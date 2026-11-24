@@ -1552,6 +1552,39 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testStringBytesReader() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"StringBytesReader.testjava"
+			).addExpectedMessage(
+				"Pass the String to \"workflowModelParser.parse\" through a " +
+					"Reader or its String overload instead of wrapping its " +
+						"bytes in an InputStream",
+				34
+			).addExpectedMessage(
+				"Pass the String to \"saxReader.read\" through a Reader or " +
+					"its String overload instead of wrapping its bytes in an " +
+						"InputStream",
+				39
+			).addExpectedMessage(
+				"Pass the String to \"new InputSource\" through a Reader or " +
+					"its String overload instead of wrapping its bytes in an " +
+						"InputStream",
+				43
+			).addExpectedMessage(
+				"Pass the String to \"PortletResponseUtil.write\" through a " +
+					"Reader or its String overload instead of wrapping its " +
+						"bytes in an InputStream",
+				54
+			));
+	}
+
+	@Test
+	public void testStringBytesReaderStreamOnly() throws Exception {
+		test("StringBytesReaderStreamOnly.testjava");
+	}
+
+	@Test
 	public void testStringConcatenation() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
