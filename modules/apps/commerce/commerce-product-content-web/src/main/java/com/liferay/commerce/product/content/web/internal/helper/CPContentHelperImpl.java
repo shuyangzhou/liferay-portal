@@ -28,7 +28,6 @@ import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.render.CPContentRenderer;
 import com.liferay.commerce.product.content.util.CPMedia;
-import com.liferay.commerce.product.content.web.internal.render.util.comparator.CPContentRendererServiceWrapperOrderComparator;
 import com.liferay.commerce.product.content.web.internal.util.CPMediaImpl;
 import com.liferay.commerce.product.content.web.internal.util.CPMediaUtil;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
@@ -61,8 +60,8 @@ import com.liferay.commerce.wish.list.service.CommerceWishListItemService;
 import com.liferay.commerce.wish.list.service.CommerceWishListService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
+import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
@@ -79,7 +78,6 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -100,12 +98,9 @@ import java.math.BigDecimal;
 
 import java.text.Format;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -265,46 +260,18 @@ public class CPContentHelperImpl implements CPContentHelper {
 
 	@Override
 	public List<CPContentRenderer> getCPContentRenderers(String cpType) {
-		List<CPContentRenderer> cpContentRenderers = new ArrayList<>();
-
-		List<ServiceWrapper<CPContentRenderer>>
-			cpContentRendererServiceWrappers = ListUtil.fromCollection(
-				_serviceTrackerMap.values());
-
-		Collections.sort(
-			cpContentRendererServiceWrappers,
-			_cpContentRendererServiceWrapperOrderComparator);
-
-		for (ServiceWrapper<CPContentRenderer> cpContentRendererServiceWrapper :
-				cpContentRendererServiceWrappers) {
-
-			if (Validator.isNull(cpType)) {
-				continue;
-			}
-
-			Map<String, Object> cpContentRendererServiceWrapperProperties =
-				cpContentRendererServiceWrapper.getProperties();
-
-			Object typeObject = cpContentRendererServiceWrapperProperties.get(
-				"commerce.product.content.renderer.type");
-
-			if (typeObject instanceof String[]) {
-				String[] types = GetterUtil.getStringValues(typeObject);
-
-				if (ArrayUtil.contains(types, cpType)) {
-					cpContentRenderers.add(
-						cpContentRendererServiceWrapper.getService());
-				}
-			}
-			else if ((typeObject instanceof String) &&
-					 cpType.equals(GetterUtil.getString(typeObject))) {
-
-				cpContentRenderers.add(
-					cpContentRendererServiceWrapper.getService());
-			}
+		if (Validator.isNull(cpType)) {
+			return Collections.emptyList();
 		}
 
-		return Collections.unmodifiableList(cpContentRenderers);
+		List<CPContentRenderer> cpContentRenderers =
+			_cpContentRenderersServiceTrackerMap.getService(cpType);
+
+		if (cpContentRenderers == null) {
+			return Collections.emptyList();
+		}
+
+		return cpContentRenderers;
 	}
 
 	@Override
@@ -898,16 +865,30 @@ public class CPContentHelperImpl implements CPContentHelper {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, CPContentRenderer.class,
-			"commerce.product.content.renderer.key",
-			ServiceTrackerCustomizerFactory.<CPContentRenderer>serviceWrapper(
-				bundleContext));
+		_cpContentRenderersServiceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, CPContentRenderer.class, null,
+				new PropertyServiceReferenceMapper<>(
+					"commerce.product.content.renderer.type"),
+				(serviceReference1, serviceReference2) -> Integer.compare(
+					GetterUtil.getInteger(
+						serviceReference1.getProperty(
+							"commerce.product.content.renderer.order"),
+						Integer.MAX_VALUE),
+					GetterUtil.getInteger(
+						serviceReference2.getProperty(
+							"commerce.product.content.renderer.order"),
+						Integer.MAX_VALUE))));
+
+		_cpContentRendererServiceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, CPContentRenderer.class,
+				"commerce.product.content.renderer.key"));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private CPContentRenderer _getCPContentRenderer(String key) {
@@ -915,22 +896,13 @@ public class CPContentHelperImpl implements CPContentHelper {
 			return null;
 		}
 
-		ServiceWrapper<CPContentRenderer> cpContentRendererServiceWrapper =
-			_serviceTrackerMap.getService(key);
-
-		if (cpContentRendererServiceWrapper == null) {
-			return null;
-		}
-
-		return cpContentRendererServiceWrapper.getService();
+		return _cpContentRendererServiceTrackerMap.getService(key);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CPContentHelperImpl.class);
 
-	private static final Comparator<ServiceWrapper<CPContentRenderer>>
-		_cpContentRendererServiceWrapperOrderComparator =
-			new CPContentRendererServiceWrapperOrderComparator();
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private AMImageHTMLTagFactory _amImageHTMLTagFactory;
@@ -966,6 +938,11 @@ public class CPContentHelperImpl implements CPContentHelper {
 
 	@Reference
 	private CPContentContributorRegistry _cpContentContributorRegistry;
+
+	private ServiceTrackerMap<String, CPContentRenderer>
+		_cpContentRendererServiceTrackerMap;
+	private ServiceTrackerMap<String, List<CPContentRenderer>>
+		_cpContentRenderersServiceTrackerMap;
 
 	@Reference
 	private CPDefinitionHelper _cpDefinitionHelper;
@@ -1015,8 +992,5 @@ public class CPContentHelperImpl implements CPContentHelper {
 
 	@Reference
 	private Portal _portal;
-
-	private ServiceTrackerMap<String, ServiceWrapper<CPContentRenderer>>
-		_serviceTrackerMap;
 
 }
