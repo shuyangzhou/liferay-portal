@@ -228,6 +228,9 @@ import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.Constants;
@@ -1514,6 +1517,45 @@ public class ObjectEntryLocalServiceTest {
 				objectEntry.getObjectEntryId()));
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
+	}
+
+	@Test
+	public void testAddObjectEntryRestoresStrictAdd() throws Throwable {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		try {
+			_addObjectEntry(
+				HashMapBuilder.<String, Serializable>put(
+					"listTypeEntryKeyRequired", "listTypeEntryKey1"
+				).build(),
+				serviceContext);
+
+			Assert.fail();
+		}
+		catch (ObjectEntryValuesException.Required objectEntryValuesException) {
+			Assert.assertEquals(
+				"emailAddressRequired",
+				objectEntryValuesException.getObjectFieldName());
+		}
+
+		Assert.assertFalse(serviceContext.isStrictAdd());
+
+		TransactionInvokerUtil.invoke(
+			_transactionConfig,
+			() -> {
+				_addObjectEntry(
+					HashMapBuilder.<String, Serializable>put(
+						"emailAddressRequired", "peter@liferay.com"
+					).put(
+						"listTypeEntryKeyRequired", "listTypeEntryKey1"
+					).build(),
+					serviceContext);
+
+				Assert.assertFalse(serviceContext.isStrictAdd());
+
+				return null;
+			});
 	}
 
 	@Test
@@ -16022,6 +16064,9 @@ public class ObjectEntryLocalServiceTest {
 	private static ServiceRegistration<?> _serviceRegistration;
 	private static final TestDLFileEntryModelListener
 		_testDLFileEntryModelListener = new TestDLFileEntryModelListener();
+	private static final TransactionConfig _transactionConfig =
+		TransactionConfig.Factory.create(
+			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
 	@Inject
 	private AccountEntryLocalService _accountEntryLocalService;
