@@ -987,6 +987,11 @@
 			<category name="Performance" />
 			<description name="Checks the initial capacity of new instances of `StringBundler`." />
 		</check>
+		<check name="JavaStringBytesReaderCheck">
+			<category name="Performance" />
+			<description name="Finds a String whose bytes are wrapped in an `InputStream` only to be passed to a consumer that also takes a `Reader` or a `String`." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaStringStartsWithSubstringCheck">
 			<category name="Bug Prevention" />
 			<description name="Checks for uses of `contains` followed by `substring`, which should be `startsWith` instead." />

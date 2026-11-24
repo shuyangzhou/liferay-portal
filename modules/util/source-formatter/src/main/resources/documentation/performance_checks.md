@@ -22,6 +22,7 @@ JavaServiceHopCheck | .java | Flags a service method that delegates to a passthr
 JavaSessionCheck | .java | Finds unnecessary calls to `Session.flush()` (calls that are followed by `Session.clear()`). |
 [JavaStringBundlerConcatCheck](check/java_string_bundler_concat_check.md#javastringbundlerconcatcheck) | .java | Finds calls to `StringBundler.concat` with less than 3 parameters. |
 JavaStringBundlerInitialCapacityCheck | .java | Checks the initial capacity of new instances of `StringBundler`. |
+[JavaStringBytesReaderCheck](check/java_string_bytes_reader_check.md#javastringbytesreadercheck) | .java | Finds a String whose bytes are wrapped in an `InputStream` only to be passed to a consumer that also takes a `Reader` or a `String`. |
 LocalPatternCheck | .java | Checks that a `java.util.Pattern` variable is declared globally, so that it is initiated only once. |
 LocalVariableTypeInferenceCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds usage of `var` in local variable declaration. |
 [MVCRenderCommandViewTemplateCheck](check/mvc_render_command_view_template_check.md#mvcrendercommandviewtemplatecheck) | .java | Finds MVC render commands that only map `/` to a constant path that the portlet can declare as `view-template`. |

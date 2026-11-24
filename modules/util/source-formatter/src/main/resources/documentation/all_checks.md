@@ -342,6 +342,7 @@ JavaStaticVariableDependencyCheck | [Bug Prevention](bug_prevention_checks.md#bu
 [JavaStopWatchCheck](check/java_stop_watch_check.md#javastopwatchcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Checks for potential NullPointerException when using `StopWatch`. |
 [JavaStringBundlerConcatCheck](check/java_string_bundler_concat_check.md#javastringbundlerconcatcheck) | [Performance](performance_checks.md#performance-checks) | .java | Finds calls to `StringBundler.concat` with less than 3 parameters. |
 JavaStringBundlerInitialCapacityCheck | [Performance](performance_checks.md#performance-checks) | .java | Checks the initial capacity of new instances of `StringBundler`. |
+[JavaStringBytesReaderCheck](check/java_string_bytes_reader_check.md#javastringbytesreadercheck) | [Performance](performance_checks.md#performance-checks) | .java | Finds a String whose bytes are wrapped in an `InputStream` only to be passed to a consumer that also takes a `Reader` or a `String`. |
 JavaStringStartsWithSubstringCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Checks for uses of `contains` followed by `substring`, which should be `startsWith` instead. |
 JavaStylingCheck | [Styling](styling_checks.md#styling-checks) | .java | Applies rules to enforce consistency in code style. |
 [JavaSwitchCheck](check/java_switch_check.md#javaswitchcheck) | [Styling](styling_checks.md#styling-checks) | .java | Checks that `if/else` statement is used instead of `switch` statement. |
