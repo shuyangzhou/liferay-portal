@@ -415,18 +415,18 @@ public class ObjectEntryLocalServiceImpl
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
+		boolean strictAdd = serviceContext.isStrictAdd();
+
 		serviceContext.setStrictAdd(true);
 
-		TransactionCallbackUtil.registerCommitCallback(
-			() -> {
-				serviceContext.setStrictAdd(false);
-
-				return null;
-			});
-
-		return _addObjectEntry(
-			groupId, userId, objectDefinitionId, objectEntryFolderId,
-			defaultLanguageId, values, serviceContext);
+		try {
+			return _addObjectEntry(
+				groupId, userId, objectDefinitionId, objectEntryFolderId,
+				defaultLanguageId, values, serviceContext);
+		}
+		finally {
+			serviceContext.setStrictAdd(strictAdd);
+		}
 	}
 
 	@Override
@@ -562,7 +562,16 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
-		_reindex(objectEntry);
+		boolean strictAdd = serviceContext.isStrictAdd();
+
+		serviceContext.setStrictAdd(true);
+
+		try {
+			_reindex(objectEntry);
+		}
+		finally {
+			serviceContext.setStrictAdd(strictAdd);
+		}
 
 		return objectEntry;
 	}
