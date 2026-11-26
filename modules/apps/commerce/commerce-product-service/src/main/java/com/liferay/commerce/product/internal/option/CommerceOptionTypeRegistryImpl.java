@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.product.internal.option;
 
-import com.liferay.commerce.product.internal.option.comparator.CommerceOptionTypeServiceWrapperDisplayOrderComparator;
 import com.liferay.commerce.product.option.CommerceOptionType;
 import com.liferay.commerce.product.option.CommerceOptionTypeRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -115,7 +114,7 @@ public class CommerceOptionTypeRegistryImpl
 
 	private static final Comparator<ServiceWrapper<CommerceOptionType>>
 		_commerceOptionTypeServiceWrapperDisplayOrderComparator =
-			new CommerceOptionTypeServiceWrapperDisplayOrderComparator();
+			ServiceWrapper.ascending("commerce.option.type.display.order");
 
 	private ServiceTrackerMap<String, ServiceWrapper<CommerceOptionType>>
 		_serviceTrackerMap;

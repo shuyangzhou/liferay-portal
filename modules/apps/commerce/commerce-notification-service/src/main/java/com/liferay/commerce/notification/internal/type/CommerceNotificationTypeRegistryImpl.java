@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.notification.internal.type;
 
-import com.liferay.commerce.notification.internal.type.comparator.CommerceNotificationTypeOrderComparator;
 import com.liferay.commerce.notification.type.CommerceNotificationType;
 import com.liferay.commerce.notification.type.CommerceNotificationTypeRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -87,7 +86,7 @@ public class CommerceNotificationTypeRegistryImpl
 
 	private final Comparator<ServiceWrapper<CommerceNotificationType>>
 		_commerceNotificationTypeServiceWrapperOrderComparator =
-			new CommerceNotificationTypeOrderComparator();
+			ServiceWrapper.ascending("commerce.notification.type.order");
 	private ServiceTrackerMap<String, ServiceWrapper<CommerceNotificationType>>
 		_serviceTrackerMap;
 

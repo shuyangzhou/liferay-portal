@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.product.internal.type;
 
-import com.liferay.commerce.product.internal.type.comparator.CPTypeServiceWrapperDisplayOrderComparator;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -102,8 +101,8 @@ public class CPTypeRegistryImpl implements CPTypeRegistry {
 		CPTypeRegistryImpl.class);
 
 	private final Comparator<ServiceWrapper<CPType>>
-		_cpTypeServiceWrapperDisplayOrderComparator =
-			new CPTypeServiceWrapperDisplayOrderComparator();
+		_cpTypeServiceWrapperDisplayOrderComparator = ServiceWrapper.ascending(
+			"commerce.product.type.display.order");
 	private ServiceTrackerMap<String, ServiceWrapper<CPType>>
 		_serviceTrackerMap;
 

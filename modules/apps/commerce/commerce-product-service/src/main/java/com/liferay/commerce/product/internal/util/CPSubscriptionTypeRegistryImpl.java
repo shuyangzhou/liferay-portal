@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.product.internal.util;
 
-import com.liferay.commerce.product.internal.util.comparator.CPSubscriptionTypeServiceWrapperOrderComparator;
 import com.liferay.commerce.product.util.CPSubscriptionType;
 import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -98,7 +97,8 @@ public class CPSubscriptionTypeRegistryImpl
 
 	private static final Comparator<ServiceWrapper<CPSubscriptionType>>
 		_cpSubscriptionTypeServiceWrapperOrderComparator =
-			new CPSubscriptionTypeServiceWrapperOrderComparator();
+			ServiceWrapper.ascending(
+				"commerce.product.subscription.type.order");
 
 	private ServiceTrackerMap<String, ServiceWrapper<CPSubscriptionType>>
 		_serviceTrackerMap;

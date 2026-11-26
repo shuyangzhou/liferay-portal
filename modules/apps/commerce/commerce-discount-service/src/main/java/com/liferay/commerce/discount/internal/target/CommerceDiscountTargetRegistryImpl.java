@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.discount.internal.target;
 
-import com.liferay.commerce.discount.internal.target.comparator.CommerceDiscountTargetOrderComparator;
 import com.liferay.commerce.discount.target.CommerceDiscountTarget;
 import com.liferay.commerce.discount.target.CommerceDiscountTargetRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -87,7 +86,7 @@ public class CommerceDiscountTargetRegistryImpl
 
 	private final Comparator<ServiceWrapper<CommerceDiscountTarget>>
 		_commerceDiscountTargetServiceWrapperOrderComparator =
-			new CommerceDiscountTargetOrderComparator();
+			ServiceWrapper.ascending("commerce.discount.target.order");
 	private ServiceTrackerMap<String, ServiceWrapper<CommerceDiscountTarget>>
 		_serviceTrackerMap;
 
