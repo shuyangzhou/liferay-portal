@@ -7,17 +7,21 @@ package com.liferay.commerce.product.content.web.internal.helper;
 
 import com.liferay.commerce.product.catalog.CPCatalogEntry;
 import com.liferay.commerce.product.content.render.CPContentRenderer;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.Assert;
@@ -35,35 +39,20 @@ public class CPContentHelperImplTest {
 
 	@Test
 	public void testGetCPContentRenderers() {
-		CPContentRenderer cpContentRenderer = new CPContentRenderer() {
+		CPContentRenderer cpContentRenderer1 = _createCPContentRenderer();
+		CPContentRenderer cpContentRenderer2 = _createCPContentRenderer();
 
-			@Override
-			public String getKey() {
-				return "key";
-			}
-
-			@Override
-			public String getLabel(Locale locale) {
-				return "label";
-			}
-
-			@Override
-			public void render(
-				CPCatalogEntry cpCatalogEntry,
-				HttpServletRequest httpServletRequest,
-				HttpServletResponse httpServletResponse) {
-			}
-
-		};
-
-		List<CPContentRenderer> cpContentRenderers = Collections.singletonList(
-			cpContentRenderer);
+		List<ServiceWrapper<CPContentRenderer>>
+			cpContentRendererServiceWrappers = Arrays.asList(
+				_createServiceWrapper(cpContentRenderer2, "2"),
+				_createServiceWrapper(cpContentRenderer1, 1));
 
 		CPContentHelperImpl cpContentHelperImpl = new CPContentHelperImpl();
 
 		ReflectionTestUtil.setFieldValue(
 			cpContentHelperImpl, "_cpContentRenderersServiceTrackerMap",
-			new ServiceTrackerMap<String, List<CPContentRenderer>>() {
+			new ServiceTrackerMap
+				<String, List<ServiceWrapper<CPContentRenderer>>>() {
 
 				@Override
 				public void close() {
@@ -75,9 +64,11 @@ public class CPContentHelperImplTest {
 				}
 
 				@Override
-				public List<CPContentRenderer> getService(String key) {
+				public List<ServiceWrapper<CPContentRenderer>> getService(
+					String key) {
+
 					if (key.equals("simple")) {
-						return cpContentRenderers;
+						return cpContentRendererServiceWrappers;
 					}
 
 					return null;
@@ -89,14 +80,20 @@ public class CPContentHelperImplTest {
 				}
 
 				@Override
-				public Collection<List<CPContentRenderer>> values() {
-					return Collections.singleton(cpContentRenderers);
+				public Collection<List<ServiceWrapper<CPContentRenderer>>>
+					values() {
+
+					return Collections.singleton(
+						cpContentRendererServiceWrappers);
 				}
 
 			});
 
-		Assert.assertSame(
-			cpContentRenderers,
+		Assert.assertEquals(
+			Collections.emptyList(),
+			cpContentHelperImpl.getCPContentRenderers(""));
+		Assert.assertEquals(
+			Arrays.asList(cpContentRenderer1, cpContentRenderer2),
 			cpContentHelperImpl.getCPContentRenderers("simple"));
 		Assert.assertEquals(
 			Collections.emptyList(),
@@ -104,9 +101,48 @@ public class CPContentHelperImplTest {
 		Assert.assertEquals(
 			Collections.emptyList(),
 			cpContentHelperImpl.getCPContentRenderers(null));
-		Assert.assertEquals(
-			Collections.emptyList(),
-			cpContentHelperImpl.getCPContentRenderers(""));
+	}
+
+	private CPContentRenderer _createCPContentRenderer() {
+		return new CPContentRenderer() {
+
+			@Override
+			public String getKey() {
+				return RandomTestUtil.randomString();
+			}
+
+			@Override
+			public String getLabel(Locale locale) {
+				return RandomTestUtil.randomString();
+			}
+
+			@Override
+			public void render(
+				CPCatalogEntry cpCatalogEntry,
+				HttpServletRequest httpServletRequest,
+				HttpServletResponse httpServletResponse) {
+			}
+
+		};
+	}
+
+	private ServiceWrapper<CPContentRenderer> _createServiceWrapper(
+		CPContentRenderer cpContentRenderer, Object order) {
+
+		return new ServiceWrapper<CPContentRenderer>() {
+
+			@Override
+			public Map<String, Object> getProperties() {
+				return Collections.singletonMap(
+					"commerce.product.content.renderer.order", order);
+			}
+
+			@Override
+			public CPContentRenderer getService() {
+				return cpContentRenderer;
+			}
+
+		};
 	}
 
 }

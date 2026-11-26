@@ -62,8 +62,11 @@ import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -79,7 +82,6 @@ import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -99,6 +101,7 @@ import java.math.BigDecimal;
 import java.text.Format;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -264,14 +267,22 @@ public class CPContentHelperImpl implements CPContentHelper {
 			return Collections.emptyList();
 		}
 
-		List<CPContentRenderer> cpContentRenderers =
-			_cpContentRenderersServiceTrackerMap.getService(cpType);
+		List<ServiceWrapper<CPContentRenderer>>
+			cpContentRendererServiceWrappers =
+				_cpContentRenderersServiceTrackerMap.getService(cpType);
 
-		if (cpContentRenderers == null) {
+		if (cpContentRendererServiceWrappers == null) {
 			return Collections.emptyList();
 		}
 
-		return cpContentRenderers;
+		cpContentRendererServiceWrappers = ListUtil.copy(
+			cpContentRendererServiceWrappers);
+
+		cpContentRendererServiceWrappers.sort(
+			_cpContentRendererServiceWrapperOrderComparator);
+
+		return TransformUtil.transform(
+			cpContentRendererServiceWrappers, ServiceWrapper::getService);
 	}
 
 	@Override
@@ -870,15 +881,7 @@ public class CPContentHelperImpl implements CPContentHelper {
 				bundleContext, CPContentRenderer.class, null,
 				new PropertyServiceReferenceMapper<>(
 					"commerce.product.content.renderer.type"),
-				(serviceReference1, serviceReference2) -> Integer.compare(
-					GetterUtil.getInteger(
-						serviceReference1.getProperty(
-							"commerce.product.content.renderer.order"),
-						Integer.MAX_VALUE),
-					GetterUtil.getInteger(
-						serviceReference2.getProperty(
-							"commerce.product.content.renderer.order"),
-						Integer.MAX_VALUE))));
+				ServiceTrackerCustomizerFactory.serviceWrapper(bundleContext)));
 
 		_cpContentRendererServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
@@ -941,7 +944,10 @@ public class CPContentHelperImpl implements CPContentHelper {
 
 	private ServiceTrackerMap<String, CPContentRenderer>
 		_cpContentRendererServiceTrackerMap;
-	private ServiceTrackerMap<String, List<CPContentRenderer>>
+	private final Comparator<ServiceWrapper<CPContentRenderer>>
+		_cpContentRendererServiceWrapperOrderComparator =
+			ServiceWrapper.ascending("commerce.product.content.renderer.order");
+	private ServiceTrackerMap<String, List<ServiceWrapper<CPContentRenderer>>>
 		_cpContentRenderersServiceTrackerMap;
 
 	@Reference
