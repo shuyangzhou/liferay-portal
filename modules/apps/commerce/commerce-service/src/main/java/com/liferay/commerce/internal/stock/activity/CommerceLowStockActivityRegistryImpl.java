@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.internal.stock.activity;
 
-import com.liferay.commerce.internal.stock.activity.comparator.CommerceLowStockActivityServiceWrapperPriorityComparator;
 import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.stock.activity.CommerceLowStockActivity;
 import com.liferay.commerce.stock.activity.CommerceLowStockActivityRegistry;
@@ -117,7 +116,8 @@ public class CommerceLowStockActivityRegistryImpl
 		<ServiceTrackerCustomizerFactory.ServiceWrapper
 			<CommerceLowStockActivity>>
 				_commerceLowStockActivityServiceWrapperPriorityComparator =
-					new CommerceLowStockActivityServiceWrapperPriorityComparator();
+					ServiceTrackerCustomizerFactory.ServiceWrapper.ascending(
+						"commerce.low.stock.activity.priority");
 
 	private ServiceTrackerMap
 		<String,

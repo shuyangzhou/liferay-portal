@@ -7,7 +7,6 @@ package com.liferay.commerce.product.content.web.internal.render.list;
 
 import com.liferay.commerce.product.content.render.list.CPContentListRenderer;
 import com.liferay.commerce.product.content.render.list.CPContentListRendererRegistry;
-import com.liferay.commerce.product.content.web.internal.render.util.comparator.CPContentListRendererServiceWrapperOrderComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -126,7 +125,8 @@ public class CPContentListRendererRegistryImpl
 
 	private final Comparator<ServiceWrapper<CPContentListRenderer>>
 		_cpContentListRendererServiceWrapperOrderComparator =
-			new CPContentListRendererServiceWrapperOrderComparator();
+			ServiceWrapper.ascending(
+				"commerce.product.content.list.renderer.order");
 	private ServiceTrackerMap<String, ServiceWrapper<CPContentListRenderer>>
 		_serviceTrackerMap;
 

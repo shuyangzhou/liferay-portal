@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.checkout.web.internal.util;
 
-import com.liferay.commerce.checkout.web.internal.util.comparator.CommerceCheckoutStepServiceWrapperOrderComparator;
 import com.liferay.commerce.util.CommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceCheckoutStepRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -203,7 +202,7 @@ public class CommerceCheckoutStepRegistryImpl
 	private BundleContext _bundleContext;
 	private final Comparator<ServiceWrapper<CommerceCheckoutStep>>
 		_commerceCheckoutStepServiceWrapperDisplayOrderComparator =
-			new CommerceCheckoutStepServiceWrapperOrderComparator();
+			ServiceWrapper.ascending("commerce.checkout.step.order");
 	private ServiceTrackerMap<String, ServiceWrapper<CommerceCheckoutStep>>
 		_serviceTrackerMap;
 

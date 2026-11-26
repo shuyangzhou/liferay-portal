@@ -7,7 +7,6 @@ package com.liferay.commerce.internal.health.status;
 
 import com.liferay.commerce.health.status.CommerceHealthStatus;
 import com.liferay.commerce.health.status.CommerceHealthStatusRegistry;
-import com.liferay.commerce.internal.health.status.comparator.CommerceHealthStatusServiceWrapperDisplayOrderComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -114,7 +113,7 @@ public class CommerceHealthStatusRegistryImpl
 
 	private static final Comparator<ServiceWrapper<CommerceHealthStatus>>
 		_commerceHealthStatusServiceWrapperDisplayOrderComparator =
-			new CommerceHealthStatusServiceWrapperDisplayOrderComparator();
+			ServiceWrapper.ascending("commerce.health.status.display.order");
 
 	private ServiceTrackerMap<String, ServiceWrapper<CommerceHealthStatus>>
 		_serviceTrackerMap;

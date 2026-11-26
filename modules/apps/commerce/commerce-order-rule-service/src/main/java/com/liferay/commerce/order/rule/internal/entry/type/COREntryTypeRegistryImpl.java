@@ -7,7 +7,6 @@ package com.liferay.commerce.order.rule.internal.entry.type;
 
 import com.liferay.commerce.order.rule.entry.type.COREntryType;
 import com.liferay.commerce.order.rule.entry.type.COREntryTypeRegistry;
-import com.liferay.commerce.order.rule.internal.entry.type.comparator.COREntryTypeOrderComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
@@ -94,7 +93,8 @@ public class COREntryTypeRegistryImpl implements COREntryTypeRegistry {
 	private final Comparator
 		<ServiceTrackerCustomizerFactory.ServiceWrapper<COREntryType>>
 			_corEntryTypeServiceWrapperOrderComparator =
-				new COREntryTypeOrderComparator();
+				ServiceTrackerCustomizerFactory.ServiceWrapper.ascending(
+					"commerce.order.rule.entry.type.order");
 	private ServiceTrackerMap
 		<String, ServiceTrackerCustomizerFactory.ServiceWrapper<COREntryType>>
 			_serviceTrackerMap;
