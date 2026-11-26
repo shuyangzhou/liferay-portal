@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.discount.internal.rule.type;
 
-import com.liferay.commerce.discount.internal.rule.type.comparator.CommerceDiscountRuleTypeOrderComparator;
 import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleType;
 import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleTypeRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -87,7 +86,7 @@ public class CommerceDiscountRuleTypeRegistryImpl
 
 	private final Comparator<ServiceWrapper<CommerceDiscountRuleType>>
 		_commerceDiscountRuleTypeServiceWrapperOrderComparator =
-			new CommerceDiscountRuleTypeOrderComparator();
+			ServiceWrapper.ascending("commerce.discount.rule.type.order");
 	private ServiceTrackerMap<String, ServiceWrapper<CommerceDiscountRuleType>>
 		_serviceTrackerMap;
 

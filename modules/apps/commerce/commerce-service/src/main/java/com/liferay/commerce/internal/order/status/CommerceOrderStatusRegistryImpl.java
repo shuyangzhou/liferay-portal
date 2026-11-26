@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.internal.order.status;
 
-import com.liferay.commerce.internal.order.comparator.CommerceOrderStatusPriorityComparator;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.status.CommerceOrderStatus;
 import com.liferay.commerce.order.status.CommerceOrderStatusRegistry;
@@ -114,7 +113,7 @@ public class CommerceOrderStatusRegistryImpl
 
 	private final Comparator<ServiceWrapper<CommerceOrderStatus>>
 		_commerceOrderStatusServiceWrapperOrderComparator =
-			new CommerceOrderStatusPriorityComparator();
+			ServiceWrapper.ascending("commerce.order.status.priority");
 	private ServiceTrackerMap<String, ServiceWrapper<CommerceOrderStatus>>
 		_serviceTrackerMap;
 

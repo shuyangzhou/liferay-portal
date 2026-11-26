@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.shop.by.diagram.internal.type;
 
-import com.liferay.commerce.shop.by.diagram.internal.type.util.comparator.CSDiagramTypeOrderComparator;
 import com.liferay.commerce.shop.by.diagram.type.CSDiagramType;
 import com.liferay.commerce.shop.by.diagram.type.CSDiagramTypeRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -88,8 +87,8 @@ public class CSDiagramTypeRegistryImpl implements CSDiagramTypeRegistry {
 		CSDiagramTypeRegistryImpl.class);
 
 	private final Comparator<ServiceWrapper<CSDiagramType>>
-		_csDiagramTypeServiceWrapperOrderComparator =
-			new CSDiagramTypeOrderComparator();
+		_csDiagramTypeServiceWrapperOrderComparator = ServiceWrapper.ascending(
+			"commerce.product.definition.diagram.type.order");
 	private ServiceTrackerMap<String, ServiceWrapper<CSDiagramType>>
 		_serviceTrackerMap;
 
