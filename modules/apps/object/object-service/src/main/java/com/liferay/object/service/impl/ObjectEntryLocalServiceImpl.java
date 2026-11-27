@@ -421,8 +421,8 @@ public class ObjectEntryLocalServiceImpl
 
 		try {
 			return _addObjectEntry(
-				groupId, userId, objectDefinitionId, objectEntryFolderId,
-				defaultLanguageId, values, serviceContext);
+				defaultLanguageId, groupId, objectDefinitionId,
+				objectEntryFolderId, serviceContext, userId, values);
 		}
 		finally {
 			serviceContext.setStrictAdd(strictAdd);
@@ -3016,9 +3016,105 @@ public class ObjectEntryLocalServiceImpl
 	}
 
 	private ObjectEntry _addObjectEntry(
-			long groupId, long userId, long objectDefinitionId,
-			long objectEntryFolderId, String defaultLanguageId,
-			Map<String, Serializable> values, ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, long userId,
+			long headObjectEntryId, long objectDefinitionId,
+			long objectEntryFolderId, String defaultLanguageId, int type,
+			int version, int status)
+		throws PortalException {
+
+		ObjectEntry objectEntry = objectEntryPersistence.create(
+			counterLocalService.increment());
+
+		objectEntry.setExternalReferenceCode(externalReferenceCode);
+		objectEntry.setGroupId(groupId);
+
+		User user = _userLocalService.getUser(userId);
+
+		objectEntry.setCompanyId(user.getCompanyId());
+		objectEntry.setUserId(user.getUserId());
+		objectEntry.setUserName(user.getFullName());
+
+		objectEntry.setHeadObjectEntryId(
+			(headObjectEntryId == 0) ? objectEntry.getObjectEntryId() :
+				headObjectEntryId);
+		objectEntry.setObjectDefinitionId(objectDefinitionId);
+		objectEntry.setObjectEntryFolderId(objectEntryFolderId);
+		objectEntry.setDefaultLanguageId(defaultLanguageId);
+		objectEntry.setTreePath(objectEntry.buildTreePath());
+		objectEntry.setType(type);
+		objectEntry.setVersion(version);
+		objectEntry.setStatus(status);
+		objectEntry.setStatusDate(new Date());
+
+		return objectEntryPersistence.updateImpl(objectEntry);
+	}
+
+	private ObjectEntry _addObjectEntry(
+			String externalReferenceCode, long groupId, long userId,
+			long headObjectEntryId, ObjectDefinition objectDefinition,
+			long objectEntryFolderId, String defaultLanguageId, int type,
+			int version, int status, Map<String, Serializable> values)
+		throws PortalException {
+
+		values = new HashMap<>(values);
+
+		ObjectFieldBusinessType objectFieldBusinessType =
+			_objectFieldBusinessTypeRegistry.getObjectFieldBusinessType(
+				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT);
+
+		for (ObjectField objectField :
+				_objectFieldPersistence.findByObjectDefinitionId(
+					objectDefinition.getObjectDefinitionId())) {
+
+			if (!objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
+
+				continue;
+			}
+
+			if (objectField.isLocalized()) {
+				Map<String, Object> localizedValues =
+					objectFieldBusinessType.getLocalizedValues(
+						groupId, objectField, userId, new HashMap<>(values));
+
+				if (localizedValues != null) {
+					values.put(
+						objectField.getI18nObjectFieldName(),
+						(Serializable)localizedValues);
+				}
+			}
+			else if (values.containsKey(objectField.getName())) {
+				values.put(
+					objectField.getName(),
+					(Serializable)objectFieldBusinessType.getValue(
+						groupId, objectField, userId, new HashMap<>(values)));
+			}
+		}
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			externalReferenceCode, groupId, userId, headObjectEntryId,
+			objectDefinition.getObjectDefinitionId(), objectEntryFolderId,
+			defaultLanguageId, type, version, status);
+
+		_insertIntoLocalizationTable(
+			defaultLanguageId, new HashMap<>(), objectDefinition,
+			objectEntry.getObjectEntryId(), null, false, values);
+		_insertIntoTable(
+			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
+				false, objectDefinition, _objectFieldLocalService),
+			new HashMap<>(), objectEntry.getObjectEntryId(), false, values);
+		_insertIntoTable(
+			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
+				true, objectDefinition, _objectFieldLocalService),
+			new HashMap<>(), objectEntry.getObjectEntryId(), false, values);
+
+		return objectEntry;
+	}
+
+	private ObjectEntry _addObjectEntry(
+			String defaultLanguageId, long groupId, long objectDefinitionId,
+			long objectEntryFolderId, ServiceContext serviceContext,
+			long userId, Map<String, Serializable> values)
 		throws PortalException {
 
 		ObjectDefinition objectDefinition =
@@ -3209,102 +3305,6 @@ public class ObjectEntryLocalServiceImpl
 			ObjectActionThreadLocal.setClearObjectEntryIdsMap(
 				clearObjectEntryIdsMap);
 		}
-
-		return objectEntry;
-	}
-
-	private ObjectEntry _addObjectEntry(
-			String externalReferenceCode, long groupId, long userId,
-			long headObjectEntryId, long objectDefinitionId,
-			long objectEntryFolderId, String defaultLanguageId, int type,
-			int version, int status)
-		throws PortalException {
-
-		ObjectEntry objectEntry = objectEntryPersistence.create(
-			counterLocalService.increment());
-
-		objectEntry.setExternalReferenceCode(externalReferenceCode);
-		objectEntry.setGroupId(groupId);
-
-		User user = _userLocalService.getUser(userId);
-
-		objectEntry.setCompanyId(user.getCompanyId());
-		objectEntry.setUserId(user.getUserId());
-		objectEntry.setUserName(user.getFullName());
-
-		objectEntry.setHeadObjectEntryId(
-			(headObjectEntryId == 0) ? objectEntry.getObjectEntryId() :
-				headObjectEntryId);
-		objectEntry.setObjectDefinitionId(objectDefinitionId);
-		objectEntry.setObjectEntryFolderId(objectEntryFolderId);
-		objectEntry.setDefaultLanguageId(defaultLanguageId);
-		objectEntry.setTreePath(objectEntry.buildTreePath());
-		objectEntry.setType(type);
-		objectEntry.setVersion(version);
-		objectEntry.setStatus(status);
-		objectEntry.setStatusDate(new Date());
-
-		return objectEntryPersistence.updateImpl(objectEntry);
-	}
-
-	private ObjectEntry _addObjectEntry(
-			String externalReferenceCode, long groupId, long userId,
-			long headObjectEntryId, ObjectDefinition objectDefinition,
-			long objectEntryFolderId, String defaultLanguageId, int type,
-			int version, int status, Map<String, Serializable> values)
-		throws PortalException {
-
-		values = new HashMap<>(values);
-
-		ObjectFieldBusinessType objectFieldBusinessType =
-			_objectFieldBusinessTypeRegistry.getObjectFieldBusinessType(
-				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT);
-
-		for (ObjectField objectField :
-				_objectFieldPersistence.findByObjectDefinitionId(
-					objectDefinition.getObjectDefinitionId())) {
-
-			if (!objectField.compareBusinessType(
-					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
-
-				continue;
-			}
-
-			if (objectField.isLocalized()) {
-				Map<String, Object> localizedValues =
-					objectFieldBusinessType.getLocalizedValues(
-						groupId, objectField, userId, new HashMap<>(values));
-
-				if (localizedValues != null) {
-					values.put(
-						objectField.getI18nObjectFieldName(),
-						(Serializable)localizedValues);
-				}
-			}
-			else if (values.containsKey(objectField.getName())) {
-				values.put(
-					objectField.getName(),
-					(Serializable)objectFieldBusinessType.getValue(
-						groupId, objectField, userId, new HashMap<>(values)));
-			}
-		}
-
-		ObjectEntry objectEntry = _addObjectEntry(
-			externalReferenceCode, groupId, userId, headObjectEntryId,
-			objectDefinition.getObjectDefinitionId(), objectEntryFolderId,
-			defaultLanguageId, type, version, status);
-
-		_insertIntoLocalizationTable(
-			defaultLanguageId, new HashMap<>(), objectDefinition,
-			objectEntry.getObjectEntryId(), null, false, values);
-		_insertIntoTable(
-			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
-				false, objectDefinition, _objectFieldLocalService),
-			new HashMap<>(), objectEntry.getObjectEntryId(), false, values);
-		_insertIntoTable(
-			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
-				true, objectDefinition, _objectFieldLocalService),
-			new HashMap<>(), objectEntry.getObjectEntryId(), false, values);
 
 		return objectEntry;
 	}
