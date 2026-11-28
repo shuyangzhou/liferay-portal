@@ -933,6 +933,10 @@
 			<category name="Bug Prevention" />
 			<description name="Performs several checks on classes with `@Reference` annotations." />
 		</check>
+		<check name="JavaReferenceCollectionCheck">
+			<category name="Performance" />
+			<description name="Finds `@Reference` annotations on collection fields, which should be a `ServiceTrackerList` instead." />
+		</check>
 		<check name="JavaReleaseInfoCheck">
 			<category name="Bug Prevention" />
 			<description name="Validates information in `ReleaseInfo.java`." />

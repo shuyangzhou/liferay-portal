@@ -1,0 +1,46 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.ReferenceCardinality;
+import org.osgi.service.component.annotations.ReferencePolicyOption;
+
+/**
+ * @author Shuyang Zhou
+ */
+@Component(service = ReferenceCollection.class)
+public class ReferenceCollection {
+
+	@Reference(
+		cardinality = ReferenceCardinality.MULTIPLE,
+		policyOption = ReferencePolicyOption.GREEDY
+	)
+	private volatile List<CMSStructureObjectFolderContributor>
+		_cmsStructureObjectFolderContributors;
+
+	@Reference
+	private Foo _foo;
+
+	@Reference
+	private volatile Collection<Foo> _fooCollection;
+
+	@Reference
+	private Map<String, List<Foo>> _fooListMap;
+
+	@Reference
+	private Map<String, Object> _fooProperties;
+
+	@Reference
+	private volatile Set<Foo> _fooSet;
+
+}

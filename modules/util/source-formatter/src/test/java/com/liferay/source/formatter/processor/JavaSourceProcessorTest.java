@@ -1226,6 +1226,27 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testReferenceCollection() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"ReferenceCollection.testjava"
+			).addExpectedMessage(
+				"Use \"ServiceTrackerList\" instead of \"@Reference\" on " +
+					"collection field " +
+						"\"_cmsStructureObjectFolderContributors\"",
+				24
+			).addExpectedMessage(
+				"Use \"ServiceTrackerList\" instead of \"@Reference\" on " +
+					"collection field \"_fooCollection\"",
+				34
+			).addExpectedMessage(
+				"Use \"ServiceTrackerList\" instead of \"@Reference\" on " +
+					"collection field \"_fooSet\"",
+				43
+			));
+	}
+
+	@Test
 	public void testReferenceMethods() throws Exception {
 		test(
 			"ReferenceMethods.testjava",
