@@ -86,6 +86,7 @@ JSPVariableOrderCheck | .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks if varia
 JSPWhitespaceCheck | .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds missing and unnecessary whitespace in `.jsp` files. |
 JSStylingCheck | .js or .jsx | Applies rules to enforce consistency in code style. |
 JSWhitespaceCheck | .js or .jsx | Finds missing and unnecessary whitespace in `.js` files. |
+[JavaActivationScopeCheck](check/java_activation_scope_check.md#javaactivationscopecheck) | .java | Closes the trackers and service registrations that an `@Activate` method opens through an `ActivationScope`, in reverse order of opening, instead of closing each field in the `@Deactivate` method. |
 JavaAggregateTestRuleParameterOrderCheck | .java | Checks the order of parameters in `new AggregateTestRule` calls. |
 JavaAnnotationDefaultAttributeCheck | .java | Finds cases where the default value is passed to annotations in package `*.bnd.annotations` or `*.bind.annotations`. |
 JavaAssertEqualsCheck | .java | Validates `Assert.assertEquals` calls. |
