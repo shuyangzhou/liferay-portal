@@ -793,6 +793,11 @@
 			<description name="Finds cases of incorrect use of certain classes." />
 			<property name="enforceJavaUtilFunctionImports" value="true" />
 		</check>
+		<check name="JavaActivationScopeCheck">
+			<category name="Styling" />
+			<description name="Closes the trackers and service registrations that an `@Activate` method opens through an `ActivationScope`, in reverse order of opening, instead of closing each field in the `@Deactivate` method." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaAnonymousInnerClassCheck">
 			<category name="Bug Prevention" />
 			<description name="Performs several checks on anonymous classes." />
