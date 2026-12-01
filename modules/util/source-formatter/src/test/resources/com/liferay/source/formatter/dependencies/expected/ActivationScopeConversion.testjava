@@ -1,0 +1,67 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.portal.kernel.util.MapUtil;
+
+import java.util.List;
+import java.util.concurrent.Executor;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Deactivate;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ActivationScopeConversion {
+
+	public List<Executor> getExecutors(String className) {
+		return _serviceTrackerMap.getService(className);
+	}
+
+	public List<Runnable> getRunnables() {
+		return _serviceTrackerList.toList();
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, Executor.class, null,
+				(serviceReference, emitter) -> {
+					Executor executor = bundleContext.getService(
+						serviceReference);
+
+					emitter.emit(executor.toString());
+
+					bundleContext.ungetService(serviceReference);
+				}));
+
+		_serviceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(bundleContext, Runnable.class));
+
+		_activationScope.add(
+			bundleContext.registerService(
+				ActivationScopeConversion.class, this,
+				MapUtil.singletonDictionary("key", "value")));
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_activationScope.close();
+	}
+
+	private final ActivationScope _activationScope = new ActivationScope();
+	private ServiceTrackerList<Runnable> _serviceTrackerList;
+	private ServiceTrackerMap<String, List<Executor>> _serviceTrackerMap;
+
+}

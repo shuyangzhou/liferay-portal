@@ -15,6 +15,22 @@ import org.junit.Test;
 public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 
 	@Test
+	public void testActivationScope() throws Exception {
+		test("ActivationScopeAlreadyConverted.testjava");
+		test("ActivationScopeConditionalOpen.testjava");
+		test("ActivationScopeConversion.testjava");
+		test("ActivationScopeExistingField.testjava");
+		test("ActivationScopeLambdaOpen.testjava");
+		test("ActivationScopeLoopOpen.testjava");
+		test("ActivationScopeMissingDependency.testjava");
+		test("ActivationScopeModifiedReopen.testjava");
+		test("ActivationScopeOtherTeardown.testjava");
+		test("ActivationScopeResourceImpl.testjava");
+		test("ActivationScopeTryOpen.testjava");
+		test("ActivationScopeUnclosedOpen.testjava");
+	}
+
+	@Test
 	public void testAnnotationParameterImports() throws Exception {
 		test("AnnotationParameterImports.testjava");
 	}

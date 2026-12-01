@@ -1,0 +1,57 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+
+import java.util.List;
+import java.util.concurrent.Executor;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Deactivate;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ActivationScopeLambdaOpen {
+
+	public List<Executor> getExecutors(String className) {
+		return _serviceTrackerMap.getService(className);
+	}
+
+	public List<Runnable> getRunnables() {
+		return _serviceTrackerList.toList();
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_serviceTrackerList = ServiceTrackerListFactory.open(
+			bundleContext, Runnable.class);
+
+		Runnable runnable = () -> {
+			_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, Executor.class, "model.class.name");
+
+			_serviceTrackerMap.keySet();
+		};
+
+		runnable.run();
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTrackerList.close();
+		_serviceTrackerMap.close();
+	}
+
+	private ServiceTrackerList<Runnable> _serviceTrackerList;
+	private ServiceTrackerMap<String, List<Executor>> _serviceTrackerMap;
+
+}
