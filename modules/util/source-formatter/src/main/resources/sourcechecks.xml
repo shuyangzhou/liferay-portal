@@ -959,6 +959,11 @@
 			<category name="Performance" />
 			<description name="Checks that there are no calls to deprecated method `ServiceTrackerFactory.open(java.lang.Class)`." />
 		</check>
+		<check name="JavaServiceTrackerFactoryRawClassCheck">
+			<category name="Styling" />
+			<description name="Passes raw class literals of generic services to the `ServiceTrackerFactory`, `ServiceTrackerListFactory`, and `ServiceTrackerMapFactory` methods, and assigns their results, without double casts." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaServiceUtilCheck">
 			<category name="Bug Prevention" />
 			<description name="Checks that there are no calls to `*ServiceImpl` from a `*ServiceUtil` class." />
