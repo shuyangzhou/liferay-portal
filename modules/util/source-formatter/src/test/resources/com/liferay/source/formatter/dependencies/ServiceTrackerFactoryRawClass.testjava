@@ -1,0 +1,130 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.asset.auto.tagger.text.extractor.TextExtractor;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.osgi.util.ServiceTrackerFactory;
+import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.workflow.WorkflowHandler;
+
+import java.util.Collection;
+import java.util.List;
+
+import org.mockito.Mockito;
+
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceReference;
+import org.osgi.framework.ServiceRegistration;
+import org.osgi.util.tracker.ServiceTracker;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ServiceTrackerFactoryRawClass {
+
+	public void activate(Bundle bundle, BundleContext bundleContext)
+		throws Exception {
+
+		_indexerServiceTrackerList = ServiceTrackerListFactory.open(
+			bundleContext, (Class<Indexer<?>>)(Class<?>)Indexer.class);
+
+		_indexerServiceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
+			bundleContext,
+			(Class<Indexer<?>>)(Class<?>)Indexer.class,
+			"model.class.name");
+
+		_modelListenersServiceTrackerMap =
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext,
+				(Class<ModelListener<Object>>)
+					(Class<?>)ModelListener.class,
+				"model.class.name");
+
+		_workflowHandlerServiceTracker = ServiceTrackerFactory.open(
+			bundleContext,
+			(Class<WorkflowHandler<?>>)(Class<?>)WorkflowHandler.class,
+			null);
+
+		_bundleWorkflowHandlerServiceTracker = ServiceTrackerFactory.create(
+			bundle, (Class<WorkflowHandler<?>>)(Class<?>)WorkflowHandler.class);
+
+		_serviceRegistration = bundleContext.registerService(
+			(Class<ModelListener<Object>>)(Class<?>)ModelListener.class, null,
+			null);
+
+		_serviceReferences = bundleContext.getServiceReferences(
+			(Class<Indexer<?>>)(Class<?>)Indexer.class, null);
+
+		_serviceTracker = new ServiceTracker<>(
+			bundleContext,
+			(Class<WorkflowHandler<?>>)(Class<?>)WorkflowHandler.class, null);
+
+		_serviceTracker.open();
+
+		_strings = Mockito.mock((Class<List<String>>)(Class<?>)List.class);
+
+		_textExtractorServiceTrackerMap =
+			(ServiceTrackerMap<String, TextExtractor<?>>)
+				(ServiceTrackerMap)ServiceTrackerMapFactory.openSingleValueMap(
+					bundleContext, TextExtractor.class, null,
+					ServiceReferenceMapperFactory.create(
+						bundleContext,
+						(textExtractor, emitter) -> emitter.emit(
+							textExtractor.getClassName())));
+
+		_rawServiceTrackerMap =
+			(ServiceTrackerMap)ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, TextExtractor.class, "model.class.name");
+
+		_wildcardServiceTrackerMap =
+			(ServiceTrackerMap<String, TextExtractor<?>>)
+				(ServiceTrackerMap)ServiceTrackerMapFactory.openSingleValueMap(
+					bundleContext, TextExtractor.class, "model.class.name");
+	}
+
+	public Indexer<?> getIndexer() {
+		return _indexerSnapshot.get();
+	}
+
+	public ServiceTrackerList<Class<?>> getServiceTrackerList(
+		BundleContext bundleContext, Class<?> clazz) {
+
+		return (ServiceTrackerList<Class<?>>)
+			(ServiceTrackerList)ServiceTrackerListFactory.open(
+				bundleContext, clazz);
+	}
+
+	private static final Snapshot<Indexer<?>> _indexerSnapshot = new Snapshot<>(
+		ServiceTrackerFactoryRawClass.class,
+		(Class<Indexer<?>>)(Class<?>)Indexer.class);
+
+	private ServiceTracker<WorkflowHandler<?>, WorkflowHandler<?>>
+		_bundleWorkflowHandlerServiceTracker;
+	private ServiceTrackerList<Indexer<?>> _indexerServiceTrackerList;
+	private ServiceTrackerMap<String, Indexer<?>> _indexerServiceTrackerMap;
+	private ServiceTrackerMap<String, List<ModelListener<Object>>>
+		_modelListenersServiceTrackerMap;
+	private ServiceTrackerMap<String, TextExtractor<?>> _rawServiceTrackerMap;
+	private Collection<ServiceReference<Indexer<?>>> _serviceReferences;
+	private ServiceRegistration<ModelListener<Object>> _serviceRegistration;
+	private ServiceTracker<WorkflowHandler<?>, WorkflowHandler<?>>
+		_serviceTracker;
+	private List<String> _strings;
+	private ServiceTrackerMap<String, TextExtractor<?>>
+		_textExtractorServiceTrackerMap;
+	private ServiceTrackerMap<String, ?> _wildcardServiceTrackerMap;
+	private ServiceTracker<WorkflowHandler<?>, WorkflowHandler<?>>
+		_workflowHandlerServiceTracker;
+
+}
