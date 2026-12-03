@@ -11,6 +11,8 @@ import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
 import com.liferay.expando.kernel.service.ExpandoTableLocalService;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
@@ -32,6 +34,7 @@ import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.db.partition.DBPartition;
+import com.liferay.portal.kernel.db.partition.DBPartitionLifecycleContributor;
 import com.liferay.portal.kernel.encryptor.CompanyKeyResolverUtil;
 import com.liferay.portal.kernel.encryptor.EncryptorException;
 import com.liferay.portal.kernel.exception.CompanyMaxUsersException;
@@ -656,6 +659,14 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 
 							_companyInfoPersistence.update(companyInfo);
 
+							for (DBPartitionLifecycleContributor
+									dbPartitionLifecycleContributor :
+										_dbPartitionLifecycleContributors) {
+
+								dbPartitionLifecycleContributor.copy(
+									fromCompanyId, companyId);
+							}
+
 							return _addDBPartitionCompany(company);
 						}
 					});
@@ -664,7 +675,27 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 						CompanyThreadLocal.setCompanyIdWithSafeCloseable(
 							companyId)) {
 
-					return _registerDBPartitionCompany(dbPartitionCompany);
+					dbPartitionCompany = _registerDBPartitionCompany(
+						dbPartitionCompany);
+
+					for (DBPartitionLifecycleContributor
+							dbPartitionLifecycleContributor :
+								_dbPartitionLifecycleContributors) {
+
+						try {
+							dbPartitionLifecycleContributor.afterCopy(
+								fromCompanyId, companyId);
+						}
+						catch (Exception exception) {
+							_log.error(
+								StringBundler.concat(
+									"Unable to complete the copy of company ",
+									fromCompanyId, " to company ", companyId),
+								exception);
+						}
+					}
+
+					return dbPartitionCompany;
 				}
 			}
 			catch (Throwable throwable1) {
@@ -1637,6 +1668,22 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 						PortalInstances.removeCompany(company.getCompanyId());
 
 						unregisterCompany(company);
+
+						for (DBPartitionLifecycleContributor
+								dbPartitionLifecycleContributor :
+									_dbPartitionLifecycleContributors) {
+
+							try {
+								dbPartitionLifecycleContributor.afterDelete(
+									companyId);
+							}
+							catch (Exception exception) {
+								_log.error(
+									"Unable to complete the deletion of " +
+										"company " + companyId,
+									exception);
+							}
+						}
 
 						_synchronizePortalInstances();
 					}
@@ -2671,6 +2718,10 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 	private static final Log _log = LogFactoryUtil.getLog(
 		CompanyLocalServiceImpl.class);
 
+	private static final ServiceTrackerList<DBPartitionLifecycleContributor>
+		_dbPartitionLifecycleContributors = ServiceTrackerListFactory.open(
+			SystemBundleUtil.getBundleContext(),
+			DBPartitionLifecycleContributor.class);
 	private static final MethodHandler _methodHandler = new MethodHandler(
 		new MethodKey(
 			CompanyLocalServiceImpl.class, "_doSynchronizePortalInstances"));
