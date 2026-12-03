@@ -134,6 +134,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.db.partition.util.DBPartitionUtil;
 import com.liferay.portal.kernel.cluster.ClusterExecutorUtil;
+import com.liferay.portal.kernel.cluster.ClusterInvokeThreadLocal;
 import com.liferay.portal.kernel.cluster.ClusterRequest;
 import com.liferay.portal.kernel.dao.jdbc.CurrentConnection;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
@@ -794,6 +795,8 @@ public class ObjectDefinitionLocalServiceImpl
 			objectDefinitionId -> InactiveObjectDefinitionDeployerUtil.deploy(
 				_bundleContext, _objectEntryService, _objectFieldLocalService,
 				_objectRelationshipLocalService, objectDefinition));
+
+		_addDeployedObjectDefinition(objectDefinition);
 	}
 
 	@Override
@@ -812,6 +815,49 @@ public class ObjectDefinitionLocalServiceImpl
 				_serviceTrackerMap.getService(objectDefinitionDeployer),
 				objectDefinition);
 		}
+
+		_addDeployedObjectDefinition(objectDefinition);
+	}
+
+	@Override
+	public void deployObjectDefinitions(long companyId) {
+		try (SafeCloseable safeCloseable = CompanyThreadLocal.lock(companyId)) {
+			Map<Long, ObjectDefinition> deployedObjectDefinitions =
+				_deployedObjectDefinitionsMap.getOrDefault(
+					companyId, Collections.emptyMap());
+
+			for (ObjectDefinition objectDefinition :
+					objectDefinitionLocalService.getObjectDefinitions(
+						companyId, WorkflowConstants.STATUS_APPROVED)) {
+
+				if (deployedObjectDefinitions.containsKey(
+						objectDefinition.getObjectDefinitionId())) {
+
+					continue;
+				}
+
+				if (objectDefinition.isActive()) {
+					deployObjectDefinition(objectDefinition);
+				}
+				else {
+					deployInactiveObjectDefinition(objectDefinition);
+				}
+			}
+		}
+
+		if (!ClusterExecutorUtil.isEnabled() ||
+			!ClusterInvokeThreadLocal.isEnabled()) {
+
+			return;
+		}
+
+		ClusterRequest clusterRequest = ClusterRequest.createMulticastRequest(
+			new MethodHandler(_deployObjectDefinitionsMethodKey, companyId),
+			true);
+
+		clusterRequest.setFireAndForget(true);
+
+		ClusterExecutorUtil.execute(clusterRequest);
 	}
 
 	@Override
@@ -1138,6 +1184,8 @@ public class ObjectDefinitionLocalServiceImpl
 							objectDefinition -> objectDefinition.isActive())));
 
 				for (ObjectDefinition objectDefinition : objectDefinitions) {
+					_addDeployedObjectDefinition(objectDefinition);
+
 					if (objectDefinition.isActive()) {
 						continue;
 					}
@@ -1174,24 +1222,33 @@ public class ObjectDefinitionLocalServiceImpl
 		try (SafeCloseable safeCloseable = CompanyThreadLocal.lock(
 				objectDefinition.getCompanyId())) {
 
-			_undeploy(
-				_objectDefinitionDeployer,
-				_objectDefinitionDeployerServiceRegistrationsMap,
-				objectDefinition);
-
-			for (ObjectDefinitionDeployer objectDefinitionDeployer :
-					_serviceTrackerMap.keySet()) {
-
-				_undeploy(
-					objectDefinitionDeployer,
-					_serviceTrackerMap.getService(objectDefinitionDeployer),
-					objectDefinition);
-			}
-
-			_unregister(objectDefinition, _inactiveServiceRegistrationsMap);
+			_undeployServiceRegistrations(objectDefinition);
 
 			_invalidatePortalCache(objectDefinition);
 		}
+	}
+
+	@Override
+	public void undeployObjectDefinitions(long companyId) {
+		try (SafeCloseable safeCloseable =
+				ClusterInvokeThreadLocal.setEnabledWithSafeCloseable(false)) {
+
+			_undeployObjectDefinitions(companyId);
+		}
+
+		if (!ClusterExecutorUtil.isEnabled() ||
+			!ClusterInvokeThreadLocal.isEnabled()) {
+
+			return;
+		}
+
+		ClusterRequest clusterRequest = ClusterRequest.createMulticastRequest(
+			new MethodHandler(_undeployObjectDefinitionsMethodKey, companyId),
+			true);
+
+		clusterRequest.setFireAndForget(true);
+
+		ClusterExecutorUtil.execute(clusterRequest);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -1409,6 +1466,18 @@ public class ObjectDefinitionLocalServiceImpl
 		}
 
 		super.runSQL(sql);
+	}
+
+	private void _addDeployedObjectDefinition(
+		ObjectDefinition objectDefinition) {
+
+		Map<Long, ObjectDefinition> deployedObjectDefinitions =
+			_deployedObjectDefinitionsMap.computeIfAbsent(
+				objectDefinition.getCompanyId(),
+				companyId -> new ConcurrentHashMap<>());
+
+		deployedObjectDefinitions.put(
+			objectDefinition.getObjectDefinitionId(), objectDefinition);
 	}
 
 	private ObjectDefinition _addObjectDefinition(
@@ -2739,6 +2808,59 @@ public class ObjectDefinitionLocalServiceImpl
 
 		_registerTransactionCallbackForCluster(
 			_undeployObjectDefinitionMethodKey, objectDefinition);
+	}
+
+	private void _undeployObjectDefinitions(long companyId) {
+		Map<Long, ObjectDefinition> deployedObjectDefinitions =
+			_deployedObjectDefinitionsMap.remove(companyId);
+
+		if (deployedObjectDefinitions == null) {
+			return;
+		}
+
+		for (ObjectDefinition objectDefinition :
+				deployedObjectDefinitions.values()) {
+
+			if (objectDefinition.isUnmodifiableSystemObject()) {
+				continue;
+			}
+
+			ObjectDefinitionResourcePermissionUtil.removeResourceActions(
+				objectDefinition, _resourceActions);
+
+			try (SafeCloseable safeCloseable = CompanyThreadLocal.lock(
+					companyId)) {
+
+				_undeployServiceRegistrations(objectDefinition);
+			}
+		}
+	}
+
+	private void _undeployServiceRegistrations(
+		ObjectDefinition objectDefinition) {
+
+		_undeploy(
+			_objectDefinitionDeployer,
+			_objectDefinitionDeployerServiceRegistrationsMap, objectDefinition);
+
+		for (ObjectDefinitionDeployer objectDefinitionDeployer :
+				_serviceTrackerMap.keySet()) {
+
+			_undeploy(
+				objectDefinitionDeployer,
+				_serviceTrackerMap.getService(objectDefinitionDeployer),
+				objectDefinition);
+		}
+
+		_unregister(objectDefinition, _inactiveServiceRegistrationsMap);
+
+		Map<Long, ObjectDefinition> deployedObjectDefinitions =
+			_deployedObjectDefinitionsMap.get(objectDefinition.getCompanyId());
+
+		if (deployedObjectDefinitions != null) {
+			deployedObjectDefinitions.remove(
+				objectDefinition.getObjectDefinitionId());
+		}
 	}
 
 	private void _unregister(
@@ -4132,10 +4254,18 @@ public class ObjectDefinitionLocalServiceImpl
 		new MethodKey(
 			ObjectDefinitionLocalServiceUtil.class, "deployObjectDefinition",
 			ObjectDefinition.class);
+	private static final MethodKey _deployObjectDefinitionsMethodKey =
+		new MethodKey(
+			ObjectDefinitionLocalServiceUtil.class, "deployObjectDefinitions",
+			long.class);
 	private static final MethodKey _undeployObjectDefinitionMethodKey =
 		new MethodKey(
 			ObjectDefinitionLocalServiceUtil.class, "undeployObjectDefinition",
 			ObjectDefinition.class);
+	private static final MethodKey _undeployObjectDefinitionsMethodKey =
+		new MethodKey(
+			ObjectDefinitionLocalServiceUtil.class, "undeployObjectDefinitions",
+			long.class);
 
 	@Reference
 	private AccountEntryLocalService _accountEntryLocalService;
@@ -4173,6 +4303,9 @@ public class ObjectDefinitionLocalServiceImpl
 
 	@Reference
 	private CurrentConnection _currentConnection;
+
+	private final Map<Long, Map<Long, ObjectDefinition>>
+		_deployedObjectDefinitionsMap = new ConcurrentHashMap<>();
 
 	@Reference
 	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
