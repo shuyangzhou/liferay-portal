@@ -204,7 +204,8 @@ public interface ObjectDefinitionLocalService
 
 	public void deployObjectDefinition(ObjectDefinition objectDefinition);
 
-	public void deployObjectDefinitions(long companyId);
+	@Transactional(enabled = false)
+	public void deployObjectDefinitions(long companyId) throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public <T> T dslQuery(DSLQuery dslQuery);
@@ -471,6 +472,7 @@ public interface ObjectDefinitionLocalService
 
 	public void undeployObjectDefinition(ObjectDefinition objectDefinition);
 
+	@Transactional(enabled = false)
 	public void undeployObjectDefinitions(long companyId);
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -542,4 +544,4 @@ public interface ObjectDefinitionLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1388891295
+// LIFERAY-SERVICE-BUILDER-HASH:-1476370405

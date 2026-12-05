@@ -244,7 +244,9 @@ public class ObjectDefinitionLocalServiceUtil {
 		getService().deployObjectDefinition(objectDefinition);
 	}
 
-	public static void deployObjectDefinitions(long companyId) {
+	public static void deployObjectDefinitions(long companyId)
+		throws PortalException {
+
 		getService().deployObjectDefinitions(companyId);
 	}
 
@@ -747,4 +749,4 @@ public class ObjectDefinitionLocalServiceUtil {
 			ObjectDefinitionLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1492980378
+// LIFERAY-SERVICE-BUILDER-HASH:2046646892

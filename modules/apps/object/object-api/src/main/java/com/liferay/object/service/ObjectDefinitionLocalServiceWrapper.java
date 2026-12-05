@@ -267,7 +267,9 @@ public class ObjectDefinitionLocalServiceWrapper
 	}
 
 	@Override
-	public void deployObjectDefinitions(long companyId) {
+	public void deployObjectDefinitions(long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
 		_objectDefinitionLocalService.deployObjectDefinitions(companyId);
 	}
 
@@ -886,4 +888,4 @@ public class ObjectDefinitionLocalServiceWrapper
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2034825111
+// LIFERAY-SERVICE-BUILDER-HASH:-2103861445
