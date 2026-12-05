@@ -169,22 +169,7 @@ public class DBPartitionUtil {
 	public static boolean existsExportedPartition(long companyId)
 		throws PortalException {
 
-		DataSource dataSource = InfrastructureUtil.getDataSource();
-
-		_initializeDBPartitionDB(dataSource);
-
-		try (SafeCloseable safeCloseable =
-				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
-					_defaultCompanyId);
-
-			Connection connection = ConnectionUtil.getConnection(dataSource)) {
-
-			return _dbPartitionDB.existsPartition(
-				connection, getExportedPartitionName(companyId));
-		}
-		catch (SQLException sqlException) {
-			throw new PortalException(sqlException);
-		}
+		return _hasPartition(getExportedPartitionName(companyId));
 	}
 
 	public static boolean exportCompany(long companyId) throws PortalException {
@@ -431,6 +416,12 @@ public class DBPartitionUtil {
 		}
 
 		return PropsValues.DATABASE_PARTITION_SCHEMA_NAME_PREFIX + companyId;
+	}
+
+	public static boolean hasDBPartition(long companyId)
+		throws PortalException {
+
+		return _hasPartition(getPartitionName(companyId));
 	}
 
 	public static boolean importDBPartition(
@@ -1749,6 +1740,26 @@ public class DBPartitionUtil {
 		}
 
 		return " where trigger_name like '%@" + companyId + "'";
+	}
+
+	private static boolean _hasPartition(String partitionName)
+		throws PortalException {
+
+		DataSource dataSource = InfrastructureUtil.getDataSource();
+
+		_initializeDBPartitionDB(dataSource);
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_defaultCompanyId);
+
+			Connection connection = ConnectionUtil.getConnection(dataSource)) {
+
+			return _dbPartitionDB.existsPartition(connection, partitionName);
+		}
+		catch (SQLException sqlException) {
+			throw new PortalException(sqlException);
+		}
 	}
 
 	private static void _importDBPartition(

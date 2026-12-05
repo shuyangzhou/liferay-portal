@@ -186,6 +186,7 @@ import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.service.persistence.ResourcePermissionPersistence;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
+import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -220,6 +221,7 @@ import com.liferay.trash.service.TrashEntryLocalService;
 import java.sql.PreparedStatement;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -789,19 +791,21 @@ public class ObjectDefinitionLocalServiceImpl
 
 		undeployObjectDefinition(objectDefinition);
 
+		_addDeployedObjectDefinition(objectDefinition);
+
 		_inactiveServiceRegistrationsMap.computeIfAbsent(
 			DBPartitionUtil.getPartitionKey(
 				objectDefinition.getObjectDefinitionId()),
 			objectDefinitionId -> InactiveObjectDefinitionDeployerUtil.deploy(
 				_bundleContext, _objectEntryService, _objectFieldLocalService,
 				_objectRelationshipLocalService, objectDefinition));
-
-		_addDeployedObjectDefinition(objectDefinition);
 	}
 
 	@Override
 	public void deployObjectDefinition(ObjectDefinition objectDefinition) {
 		undeployObjectDefinition(objectDefinition);
+
+		_addDeployedObjectDefinition(objectDefinition);
 
 		_deploy(
 			_objectDefinitionDeployer,
@@ -815,12 +819,17 @@ public class ObjectDefinitionLocalServiceImpl
 				_serviceTrackerMap.getService(objectDefinitionDeployer),
 				objectDefinition);
 		}
-
-		_addDeployedObjectDefinition(objectDefinition);
 	}
 
 	@Override
-	public void deployObjectDefinitions(long companyId) {
+	@Transactional(enabled = false)
+	public void deployObjectDefinitions(long companyId) throws PortalException {
+		if (!DBPartitionUtil.hasDBPartition(companyId)) {
+			return;
+		}
+
+		List<ObjectDefinition> objectDefinitions = new ArrayList<>();
+
 		try (SafeCloseable safeCloseable = CompanyThreadLocal.lock(companyId)) {
 			Map<Long, ObjectDefinition> deployedObjectDefinitions =
 				_deployedObjectDefinitionsMap.getOrDefault(
@@ -836,12 +845,19 @@ public class ObjectDefinitionLocalServiceImpl
 					continue;
 				}
 
+				objectDefinitions.add(objectDefinition);
+
 				if (objectDefinition.isActive()) {
 					deployObjectDefinition(objectDefinition);
 				}
 				else {
 					deployInactiveObjectDefinition(objectDefinition);
 				}
+			}
+		}
+		finally {
+			if (!DBPartitionUtil.hasDBPartition(companyId)) {
+				_undeployObjectDefinitions(objectDefinitions);
 			}
 		}
 
@@ -1229,6 +1245,7 @@ public class ObjectDefinitionLocalServiceImpl
 	}
 
 	@Override
+	@Transactional(enabled = false)
 	public void undeployObjectDefinitions(long companyId) {
 		try (SafeCloseable safeCloseable =
 				ClusterInvokeThreadLocal.setEnabledWithSafeCloseable(false)) {
@@ -2810,17 +2827,10 @@ public class ObjectDefinitionLocalServiceImpl
 			_undeployObjectDefinitionMethodKey, objectDefinition);
 	}
 
-	private void _undeployObjectDefinitions(long companyId) {
-		Map<Long, ObjectDefinition> deployedObjectDefinitions =
-			_deployedObjectDefinitionsMap.remove(companyId);
+	private void _undeployObjectDefinitions(
+		Collection<ObjectDefinition> objectDefinitions) {
 
-		if (deployedObjectDefinitions == null) {
-			return;
-		}
-
-		for (ObjectDefinition objectDefinition :
-				deployedObjectDefinitions.values()) {
-
+		for (ObjectDefinition objectDefinition : objectDefinitions) {
 			if (objectDefinition.isUnmodifiableSystemObject()) {
 				continue;
 			}
@@ -2829,10 +2839,19 @@ public class ObjectDefinitionLocalServiceImpl
 				objectDefinition, _resourceActions);
 
 			try (SafeCloseable safeCloseable = CompanyThreadLocal.lock(
-					companyId)) {
+					objectDefinition.getCompanyId())) {
 
 				_undeployServiceRegistrations(objectDefinition);
 			}
+		}
+	}
+
+	private void _undeployObjectDefinitions(long companyId) {
+		Map<Long, ObjectDefinition> deployedObjectDefinitions =
+			_deployedObjectDefinitionsMap.remove(companyId);
+
+		if (deployedObjectDefinitions != null) {
+			_undeployObjectDefinitions(deployedObjectDefinitions.values());
 		}
 	}
 
