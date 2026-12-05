@@ -7,17 +7,21 @@ package com.liferay.object.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.object.constants.ObjectDefinitionConstants;
+import com.liferay.object.deployer.ObjectDefinitionDeployer;
 import com.liferay.object.field.builder.TextObjectFieldBuilder;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.db.partition.util.DBPartitionUtil;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -34,6 +38,8 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.util.PortalInstances;
@@ -43,6 +49,12 @@ import jakarta.portlet.Portlet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+
+import org.hibernate.engine.jdbc.spi.SqlExceptionHelper;
 
 import org.junit.Assert;
 import org.junit.Assume;
@@ -56,6 +68,7 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceReference;
+import org.osgi.framework.ServiceRegistration;
 
 /**
  * @author Carolina Barbosa
@@ -130,8 +143,8 @@ public class ObjectDefinitionLocalServiceDBPartitionTest {
 
 			Assert.assertEquals(serviceId, _getServiceId(objectDefinition));
 
-			_objectDefinitionLocalService.undeployObjectDefinitions(
-				company.getCompanyId());
+			_objectDefinitionLocalService.undeployObjectDefinition(
+				objectDefinition);
 
 			_assertServiceReferencesCount(0, objectDefinition);
 
@@ -143,9 +156,135 @@ public class ObjectDefinitionLocalServiceDBPartitionTest {
 				company.getCompanyId());
 
 			_assertServiceReferencesCount(1, objectDefinition);
+
+			_objectDefinitionLocalService.undeployObjectDefinitions(
+				company.getCompanyId());
+
+			_assertServiceReferencesCount(0, objectDefinition);
+
+			_objectDefinitionLocalService.deployObjectDefinitions(
+				company.getCompanyId());
+
+			_assertServiceReferencesCount(1, objectDefinition);
 		}
 		finally {
 			_companyLocalService.deleteCompany(company);
+		}
+	}
+
+	@Test
+	public void testDeployObjectDefinitionsWhileDeletingCompany()
+		throws Exception {
+
+		Company company = CompanyTestUtil.addCompany();
+
+		ObjectDefinition objectDefinition = _publishObjectDefinition(company);
+
+		_objectDefinitionLocalService.undeployObjectDefinition(
+			objectDefinition);
+
+		CountDownLatch deployingCountDownLatch = new CountDownLatch(1);
+		CountDownLatch releaseCountDownLatch = new CountDownLatch(1);
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			ObjectDefinitionLocalServiceDBPartitionTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		ServiceRegistration<ObjectDefinitionDeployer> serviceRegistration =
+			bundleContext.registerService(
+				ObjectDefinitionDeployer.class,
+				deployedObjectDefinition -> {
+					if (deployedObjectDefinition.getObjectDefinitionId() ==
+							objectDefinition.getObjectDefinitionId()) {
+
+						deployingCountDownLatch.countDown();
+
+						try {
+							releaseCountDownLatch.await(2, TimeUnit.MINUTES);
+						}
+						catch (InterruptedException interruptedException) {
+							throw new RuntimeException(interruptedException);
+						}
+					}
+
+					return Collections.emptyList();
+				},
+				null);
+
+		try (LogCapture logCapture1 = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.osgi.web.portlet.tracker.internal.osgi." +
+					"util.tracker.PortletTracker",
+				LoggerTestUtil.OFF);
+			LogCapture logCapture2 = LoggerTestUtil.configureLog4JLogger(
+				SqlExceptionHelper.class.getName(), LoggerTestUtil.OFF);
+			SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					CompanyConstants.SYSTEM)) {
+
+			FutureTask<Void> deleteFutureTask = new FutureTask<>(
+				new CompanyInheritableThreadLocalCallable<>(
+					() -> {
+						_companyLocalService.deleteCompany(company);
+
+						return null;
+					}));
+			FutureTask<Void> deployFutureTask = new FutureTask<>(
+				new CompanyInheritableThreadLocalCallable<>(
+					() -> {
+						_objectDefinitionLocalService.deployObjectDefinitions(
+							company.getCompanyId());
+
+						return null;
+					}));
+
+			try {
+				Thread deployThread = new Thread(deployFutureTask);
+
+				deployThread.start();
+
+				Assert.assertTrue(
+					deployingCountDownLatch.await(2, TimeUnit.MINUTES));
+
+				Thread deleteThread = new Thread(deleteFutureTask);
+
+				deleteThread.start();
+
+				long deadline = System.currentTimeMillis() + 30000;
+
+				while (DBPartitionUtil.hasDBPartition(company.getCompanyId()) &&
+					   (System.currentTimeMillis() < deadline)) {
+
+					Thread.sleep(500);
+				}
+
+				Assert.assertFalse(
+					DBPartitionUtil.hasDBPartition(company.getCompanyId()));
+			}
+			finally {
+				releaseCountDownLatch.countDown();
+
+				try {
+					deployFutureTask.get(2, TimeUnit.MINUTES);
+				}
+				catch (ExecutionException executionException) {
+				}
+
+				deleteFutureTask.get(2, TimeUnit.MINUTES);
+
+				serviceRegistration.unregister();
+			}
+
+			_assertServiceReferencesCount(0, objectDefinition);
+
+			Assert.assertNull(
+				ResourceActionsUtil.getPortletRootModelResource(
+					objectDefinition.getPortletId()));
+
+			_objectDefinitionLocalService.deployObjectDefinitions(
+				company.getCompanyId());
+
+			_assertServiceReferencesCount(0, objectDefinition);
 		}
 	}
 

@@ -47,6 +47,7 @@ import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.VirtualHost;
+import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.repository.LocalRepository;
 import com.liferay.portal.kernel.repository.RepositoryFactory;
 import com.liferay.portal.kernel.repository.registry.RepositoryDefiner;
@@ -952,16 +953,7 @@ public class CompanyLocalServiceDBPartitionTest
 					copiedObjectDefinition.getClassName(),
 					objectDefinition.getClassName());
 
-				Collection<ServiceReference<Portlet>> serviceReferences =
-					_bundleContext.getServiceReferences(
-						Portlet.class,
-						StringBundler.concat(
-							"(&(com.liferay.portlet.company=",
-							copiedObjectDefinition.getCompanyId(),
-							")(jakarta.portlet.name=",
-							copiedObjectDefinition.getPortletId(), "))"));
-
-				Assert.assertFalse(serviceReferences.isEmpty());
+				_assertPortletDeployed(copiedObjectDefinition);
 
 				Assert.assertNotNull(
 					_classNameLocalService.fetchClassName(
@@ -994,6 +986,15 @@ public class CompanyLocalServiceDBPartitionTest
 				virtualHostname, webId);
 
 			Assert.assertEquals(copiedCompanyId, copiedCompany.getCompanyId());
+
+			try (SafeCloseable safeCloseable2 =
+					CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+						copiedCompanyId)) {
+
+				_assertPortletDeployed(
+					_objectDefinitionLocalService.fetchObjectDefinition(
+						objectDefinition.getObjectDefinitionId()));
+			}
 
 			_assertCopyDBPartitionCompanyCache(copiedCompanyId);
 
@@ -1770,6 +1771,22 @@ public class CompanyLocalServiceDBPartitionTest
 					virtualHostname, resultSet.getString("hostname"));
 			}
 		}
+	}
+
+	private void _assertPortletDeployed(ObjectDefinition objectDefinition)
+		throws Exception {
+
+		Collection<ServiceReference<Portlet>> serviceReferences =
+			_bundleContext.getServiceReferences(
+				Portlet.class,
+				StringBundler.concat(
+					"(&(com.liferay.portlet.company=",
+					objectDefinition.getCompanyId(), ")(jakarta.portlet.name=",
+					SystemBundleUtil.escapeFilterValue(
+						objectDefinition.getPortletId()),
+					"))"));
+
+		Assert.assertFalse(serviceReferences.isEmpty());
 	}
 
 	private void _checkPartitionDoesNotExist(long companyId) throws Exception {
