@@ -1,0 +1,109 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.classnewinstance;
+
+import com.liferay.petra.reflect.ReflectionUtil;
+
+import java.lang.reflect.Constructor;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ClassNewInstance {
+
+	public ClassNewInstance(Class<?> clazz) {
+		_clazz = clazz;
+	}
+
+	public Object createFromClassForName(String className) throws Throwable {
+		return ReflectionUtil.newInstance(Class.forName(className));
+	}
+
+	public ClassNewInstance createFromClassLiteral()
+		throws ReflectiveOperationException {
+
+		return ReflectionUtil.newInstance(ClassNewInstance.class);
+	}
+
+	public Object createFromConstructor(Class<?> clazz) throws Exception {
+		Constructor<?> constructor = clazz.getDeclaredConstructor();
+
+		return constructor.newInstance();
+	}
+
+	public DocumentBuilderFactory createFromFactory() {
+		return DocumentBuilderFactory.newInstance();
+	}
+
+	public Object createFromField() {
+		try {
+			return ReflectionUtil.newInstance(_clazz);
+		}
+		catch (Exception exception) {
+			return null;
+		}
+	}
+
+	public Object createFromLocalVariable(ClassLoader classLoader)
+		throws Exception {
+
+		Class<?> clazz = classLoader.loadClass(_clazz.getName());
+
+		return ReflectionUtil.newInstance(clazz);
+	}
+
+	public Object createFromMultiCatch(boolean create) {
+		try {
+			if (create) {
+				return ReflectionUtil.newInstance(_clazz);
+			}
+
+			return null;
+		}
+		catch (IllegalStateException | ReflectiveOperationException exception) {
+			return null;
+		}
+	}
+
+	public Runnable createFromParameter(Class<?> clazz) throws Exception {
+		return (Runnable)ReflectionUtil.newInstance(clazz);
+	}
+
+	public Object createFromWrappedCatch(int count) {
+		for (int i = 0; i < count; i++) {
+			if (i == 0) {
+				continue;
+			}
+
+			synchronized (this) {
+				try {
+					return ReflectionUtil.newInstance(_clazz);
+				}
+				catch (ReflectiveOperationException
+							reflectiveOperationException) {
+
+					return null;
+				}
+			}
+		}
+
+		return null;
+	}
+
+	public void throwFromParameter(Class<? extends RuntimeException> clazz) {
+		try {
+			throw ReflectionUtil.newInstance(clazz);
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			throw new IllegalStateException(reflectiveOperationException);
+		}
+	}
+
+	private final Class<?> _clazz;
+
+}

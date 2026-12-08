@@ -112,6 +112,83 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testClassNewInstance() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"classnewinstance/ClassNewInstance.testjava"
+			).addDependentFileName(
+				"classnewinstance/build.testgradle"
+			).addExpectedMessage(
+				"Use SecureXMLFactoryProviderUtil.newDocumentBuilderFactory " +
+					"instead of DocumentBuilderFactory.newInstance"
+			));
+	}
+
+	@Test
+	public void testClassNewInstanceBelowJava9() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"classnewinstancebelowjava9/ClassNewInstanceBelowJava9.testjava"
+			).addDependentFileName(
+				"classnewinstancebelowjava9/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testClassNewInstancePortalKernel() throws Exception {
+		test(
+			"classnewinstanceportalkernel/portal-kernel/src/com/liferay" +
+				"/portal/kernel/util/ClassNewInstancePortalKernel.testjava");
+	}
+
+	@Test
+	public void testClassNewInstanceReflectionUtilImport() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"classnewinstance/ClassNewInstanceReflectionUtilImport.testjava"
+			).addDependentFileName(
+				"classnewinstance/build.testgradle"
+			).addExpectedMessage(
+				_CLASS_NEW_INSTANCE_MESSAGE, 18
+			));
+	}
+
+	@Test
+	public void testClassNewInstanceReportOnly() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"classnewinstance/ClassNewInstanceReportOnly.testjava"
+			).addDependentFileName(
+				"classnewinstance/build.testgradle"
+			).addExpectedMessage(
+				_CLASS_NEW_INSTANCE_MESSAGE, 20
+			).addExpectedMessage(
+				_CLASS_NEW_INSTANCE_MESSAGE, 29
+			).addExpectedMessage(
+				_CLASS_NEW_INSTANCE_MESSAGE, 36
+			).addExpectedMessage(
+				_CLASS_NEW_INSTANCE_MESSAGE, 46
+			).addExpectedMessage(
+				_CLASS_NEW_INSTANCE_MESSAGE, 53
+			));
+	}
+
+	@Test
+	public void testClassNewInstanceTestIntegration() throws Exception {
+		test(
+			"classnewinstancetestintegration/src/testIntegration/java/com" +
+				"/liferay/test/ClassNewInstanceTestIntegration.testjava");
+	}
+
+	@Test
+	public void testClassNewInstanceWithoutPetraReflect() throws Exception {
+		test(
+			"classnewinstancewithoutpetrareflect" +
+				"/ClassNewInstanceWithoutPetraReflect.testjava",
+			_CLASS_NEW_INSTANCE_MESSAGE, 14);
+	}
+
+	@Test
 	public void testCollapseImports() throws Exception {
 		test("CollapseImports.testjava");
 	}
@@ -1882,5 +1959,9 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	public void testUsePassedInVariable() throws Exception {
 		test("UsePassedInVariable.testjava");
 	}
+
+	private static final String _CLASS_NEW_INSTANCE_MESSAGE =
+		"Use 'ReflectionUtil.newInstance(Class)' instead of " +
+			"'Class.newInstance()'";
 
 }

@@ -1,0 +1,107 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.classnewinstance;
+
+import java.lang.reflect.Constructor;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ClassNewInstance {
+
+	public ClassNewInstance(Class<?> clazz) {
+		_clazz = clazz;
+	}
+
+	public Object createFromClassForName(String className) throws Throwable {
+		return Class.forName(className).newInstance();
+	}
+
+	public ClassNewInstance createFromClassLiteral()
+		throws ReflectiveOperationException {
+
+		return ClassNewInstance.class.newInstance();
+	}
+
+	public Object createFromConstructor(Class<?> clazz) throws Exception {
+		Constructor<?> constructor = clazz.getDeclaredConstructor();
+
+		return constructor.newInstance();
+	}
+
+	public DocumentBuilderFactory createFromFactory() {
+		return DocumentBuilderFactory.newInstance();
+	}
+
+	public Object createFromField() {
+		try {
+			return _clazz.newInstance();
+		}
+		catch (Exception exception) {
+			return null;
+		}
+	}
+
+	public Object createFromLocalVariable(ClassLoader classLoader)
+		throws Exception {
+
+		Class<?> clazz = classLoader.loadClass(_clazz.getName());
+
+		return clazz.newInstance();
+	}
+
+	public Object createFromMultiCatch(boolean create) {
+		try {
+			if (create) {
+				return _clazz.newInstance();
+			}
+
+			return null;
+		}
+		catch (IllegalStateException | ReflectiveOperationException exception) {
+			return null;
+		}
+	}
+
+	public Runnable createFromParameter(Class<?> clazz) throws Exception {
+		return (Runnable)clazz.newInstance();
+	}
+
+	public Object createFromWrappedCatch(int count) {
+		for (int i = 0; i < count; i++) {
+			if (i == 0) {
+				continue;
+			}
+
+			synchronized (this) {
+				try {
+					return _clazz.newInstance();
+				}
+				catch (ReflectiveOperationException
+							reflectiveOperationException) {
+
+					return null;
+				}
+			}
+		}
+
+		return null;
+	}
+
+	public void throwFromParameter(Class<? extends RuntimeException> clazz) {
+		try {
+			throw clazz.newInstance();
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			throw new IllegalStateException(reflectiveOperationException);
+		}
+	}
+
+	private final Class<?> _clazz;
+
+}

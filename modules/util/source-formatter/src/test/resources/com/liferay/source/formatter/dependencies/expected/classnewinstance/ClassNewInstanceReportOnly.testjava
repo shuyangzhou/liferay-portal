@@ -1,0 +1,60 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.classnewinstance;
+
+import java.util.concurrent.Callable;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ClassNewInstanceReportOnly {
+
+	public Object createFromAnonymousClass(Class<?> clazz) throws Exception {
+		Callable<Object> callable = new Callable<Object>() {
+
+			@Override
+			public Object call() {
+				return clazz.newInstance();
+			}
+
+		};
+
+		return callable.call();
+	}
+
+	public Object createFromLambda(Class<?> clazz) throws Exception {
+		Callable<Runnable> callable = () -> (Runnable)clazz.newInstance();
+
+		return callable.call();
+	}
+
+	public Object createFromNarrowCatch(Class<?> clazz) {
+		try {
+			return clazz.newInstance();
+		}
+		catch (IllegalAccessException | InstantiationException exception) {
+			throw new IllegalStateException(exception);
+		}
+	}
+
+	public Object createFromNarrowThrows(Class<?> clazz)
+		throws IllegalAccessException, InstantiationException {
+
+		return clazz.newInstance();
+	}
+
+	private static final Object _object;
+
+	static {
+		try {
+			_object = ClassNewInstanceReportOnly.class.newInstance();
+		}
+		catch (IllegalAccessException | InstantiationException exception) {
+			throw new ExceptionInInitializerError(exception);
+		}
+	}
+
+}
