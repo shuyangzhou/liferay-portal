@@ -1,0 +1,63 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import java.util.List;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class CeilDivBadUsage {
+
+	public int ceilArrayLength(int[] values) {
+		return (int)Math.ceil(values.length / 2);
+	}
+
+	public int ceilExpression(int a, int b) {
+		return (int)Math.ceil((a + b) / 2);
+	}
+
+	public int ceilIntegers(int offset) {
+		return (int)Math.ceil(offset / 2);
+	}
+
+	public int ceilLongs(long a, long b) {
+		return (int)Math.ceil(a / b);
+	}
+
+	public int ceilSize(List<String> list) {
+		return (int)Math.ceil(list.size() / 3);
+	}
+
+	public int ceilStringLength(String s) {
+		return (int)Math.ceil(s.length() / 2);
+	}
+
+	public double ceilWithoutCast(int a, int b) {
+		return Math.ceil(a / b);
+	}
+
+	public int floorIntegers(int a, int b) {
+		return (int)Math.floor(a / b);
+	}
+
+	public double floorWithoutCast(int a, int b) {
+		return Math.floor(a / b);
+	}
+
+	public int getHalfOfConstant() {
+		return (int)Math.ceil(_SIZE / 2);
+	}
+
+	public int getHalfOfField() {
+		return (int)Math.ceil(_offset / 2);
+	}
+
+	private static final int _SIZE = 10;
+
+	private int _offset;
+
+}

@@ -1,0 +1,33 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class CeilDivRemainder {
+
+	public int remainderGreater(int count, int delta) {
+		return (count / delta) + (((count % delta) > 0) ? 1 : 0);
+	}
+
+	public int remainderNotEqual(int count, int delta) {
+		return (count / delta) + (((count % delta) != 0) ? 1 : 0);
+	}
+
+	public int remainderNotEqualReversed(int count, int delta) {
+		return (((count % delta) != 0) ? 1 : 0) + (count / delta);
+	}
+
+	public int remainderZero(int count, int delta) {
+		return (count / delta) + (((count % delta) == 0) ? 0 : 1);
+	}
+
+	public int remainderZeroReversed(int count, int delta) {
+		return (((count % delta) == 0) ? 0 : 1) + (count / delta);
+	}
+
+}

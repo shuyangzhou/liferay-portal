@@ -105,6 +105,163 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testCeilDivAddOne() throws Exception {
+		String message = StringBundler.concat(
+			"Use \"Math.ceilDiv\" instead of adding the divisor minus 1 ",
+			"before dividing, when the divisor is never 0 and neither the ",
+			"dividend nor the divisor is ever negative");
+
+		test(
+			SourceProcessorTestParameters.create(
+				"CeilDivAddOne.testjava"
+			).addExpectedMessage(
+				message, 14
+			).addExpectedMessage(
+				message, 18
+			).addExpectedMessage(
+				message, 22
+			).addExpectedMessage(
+				message, 26
+			).addExpectedMessage(
+				message, 30
+			).addExpectedMessage(
+				message, 34
+			).addExpectedMessage(
+				message, 38
+			));
+	}
+
+	@Test
+	public void testCeilDivBadUsage() throws Exception {
+		String ceilMessage = StringBundler.concat(
+			"The integer division inside \"Math.ceil\" truncates before ",
+			"rounding, so the call has no effect. Use \"Math.ceilDiv\", ",
+			"\"Math.floorDiv\", a plain \"/\" or a double division, depending ",
+			"on the intent");
+		String floorMessage = StringBundler.concat(
+			"The integer division inside \"Math.floor\" truncates before ",
+			"rounding, so the call has no effect. Use \"Math.ceilDiv\", ",
+			"\"Math.floorDiv\", a plain \"/\" or a double division, depending ",
+			"on the intent");
+
+		test(
+			SourceProcessorTestParameters.create(
+				"CeilDivBadUsage.testjava"
+			).addExpectedMessage(
+				ceilMessage, 16
+			).addExpectedMessage(
+				ceilMessage, 20
+			).addExpectedMessage(
+				ceilMessage, 24
+			).addExpectedMessage(
+				ceilMessage, 28
+			).addExpectedMessage(
+				ceilMessage, 32
+			).addExpectedMessage(
+				ceilMessage, 36
+			).addExpectedMessage(
+				ceilMessage, 40
+			).addExpectedMessage(
+				floorMessage, 44
+			).addExpectedMessage(
+				floorMessage, 48
+			).addExpectedMessage(
+				ceilMessage, 52
+			).addExpectedMessage(
+				ceilMessage, 56
+			));
+	}
+
+	@Test
+	public void testCeilDivBelowJava18() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"ceildivbelowjava18/CeilDivBelowJava18.testjava"
+			).addDependentFileName(
+				"ceildivbelowjava18/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testCeilDivDifferentDivisor() throws Exception {
+		test("CeilDivDifferentDivisor.testjava");
+	}
+
+	@Test
+	public void testCeilDivDoubleCast() throws Exception {
+		test("CeilDivDoubleCast.testjava");
+	}
+
+	@Test
+	public void testCeilDivDoubleCastVariable() throws Exception {
+		String message =
+			"Use \"Math.ceilDiv\" instead of rounding up a double division, " +
+				"when the divisor is never 0";
+
+		test(
+			SourceProcessorTestParameters.create(
+				"CeilDivDoubleCastVariable.testjava"
+			).addExpectedMessage(
+				message, 14
+			).addExpectedMessage(
+				message, 18
+			).addExpectedMessage(
+				message, 22
+			).addExpectedMessage(
+				message, 26
+			).addExpectedMessage(
+				message, 30
+			).addExpectedMessage(
+				message, 34
+			).addExpectedMessage(
+				message, 38
+			));
+	}
+
+	@Test
+	public void testCeilDivDoubleDivision() throws Exception {
+		test("CeilDivDoubleDivision.testjava");
+	}
+
+	@Test
+	public void testCeilDivDoubleLiteral() throws Exception {
+		test("CeilDivDoubleLiteral.testjava");
+	}
+
+	@Test
+	public void testCeilDivDoubleOperand() throws Exception {
+		test("CeilDivDoubleOperand.testjava");
+	}
+
+	@Test
+	public void testCeilDivNoDivision() throws Exception {
+		test("CeilDivNoDivision.testjava");
+	}
+
+	@Test
+	public void testCeilDivRemainder() throws Exception {
+		String message = StringBundler.concat(
+			"Use \"Math.ceilDiv\" instead of adding 1 when the remainder is ",
+			"not 0, when the divisor is never 0 and neither the dividend nor ",
+			"the divisor is ever negative");
+
+		test(
+			SourceProcessorTestParameters.create(
+				"CeilDivRemainder.testjava"
+			).addExpectedMessage(
+				message, 14
+			).addExpectedMessage(
+				message, 18
+			).addExpectedMessage(
+				message, 22
+			).addExpectedMessage(
+				message, 26
+			).addExpectedMessage(
+				message, 30
+			));
+	}
+
+	@Test
 	public void testChainPutForOrgJSONObject() throws Exception {
 		test(
 			"ChainPutForOrgJSONObject.testjava",

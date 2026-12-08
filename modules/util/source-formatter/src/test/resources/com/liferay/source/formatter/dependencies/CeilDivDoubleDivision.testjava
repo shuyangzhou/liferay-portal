@@ -1,0 +1,33 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class CeilDivDoubleDivision {
+
+	public double ceilDouble(int a, int b) {
+		return Math.ceil((double)a / b);
+	}
+
+	public double ceilDoubleLiteral(int a) {
+		return Math.ceil(a / 2.0);
+	}
+
+	public int floorCast(int a, int b) {
+		return (int)Math.floor((double)a / b);
+	}
+
+	public double getRatio(int a, int b) {
+		return (double)a / b;
+	}
+
+	public double getRatioLiteral(int a) {
+		return (double)a / 8;
+	}
+
+}

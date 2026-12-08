@@ -1,0 +1,41 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class CeilDivDifferentDivisor {
+
+	public int addOneDifferentDivisor(int a, int b, int c) {
+		return (a + b - 1) / c;
+	}
+
+	public int addOneDifferentLiteral(int a, int b) {
+		return (a + b - 1) / 2;
+	}
+
+	public int addOneNotOne(int a, int b) {
+		return (a + b - 2) / b;
+	}
+
+	public int addOnePlus(int a, int b) {
+		return (a + b + 1) / b;
+	}
+
+	public int remainderDifferentDividend(int a, int b, int c) {
+		return (a / b) + (((c % b) == 0) ? 0 : 1);
+	}
+
+	public int remainderDifferentDivisor(int a, int b, int c) {
+		return (a / b) + (((a % c) == 0) ? 0 : 1);
+	}
+
+	public int remainderDifferentResult(int a, int b) {
+		return (a / b) + (((a % b) == 0) ? 1 : 0);
+	}
+
+}

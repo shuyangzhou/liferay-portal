@@ -1,0 +1,37 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class CeilDivDoubleLiteral {
+
+	public int ceilArrayLength(int[] values) {
+		return (int)Math.ceil(values.length / 2.0);
+	}
+
+	public int ceilCastedNumerator(int size) {
+		return (int)Math.ceil((double)size / 2.0);
+	}
+
+	public int ceilLength(String alias) {
+		return (int)Math.ceil(alias.length() / 2.0);
+	}
+
+	public int ceilLong(long size) {
+		return (int)Math.ceil(size / 10.0);
+	}
+
+	public int ceilMasked(String alias, int maskLength) {
+		return (int)Math.ceil((alias.length() - maskLength) / 2.0);
+	}
+
+	public int ceilSuffix(int size) {
+		return (int)Math.ceil(size / 4.00D);
+	}
+
+}

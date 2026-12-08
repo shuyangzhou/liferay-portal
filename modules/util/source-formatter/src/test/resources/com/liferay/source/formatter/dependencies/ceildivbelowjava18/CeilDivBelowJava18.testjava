@@ -1,0 +1,33 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.ceildivbelowjava18;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class CeilDivBelowJava18 {
+
+	public int addOne(int size, int chunkSize) {
+		return (size + chunkSize - 1) / chunkSize;
+	}
+
+	public int ceilBadUsage(int offset) {
+		return (int)Math.ceil(offset / 2);
+	}
+
+	public int ceilByEight(int size) {
+		return (int)Math.ceil((double)size / 8);
+	}
+
+	public int ceilByTwo(int size) {
+		return (int)Math.ceil(size / 2.0);
+	}
+
+	public int remainder(int count, int delta) {
+		return (count / delta) + (((count % delta) == 0) ? 0 : 1);
+	}
+
+}
