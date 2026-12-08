@@ -1,0 +1,97 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class SizedHashCollectionNoChange {
+
+	public Map<String, Object> createAnonymousSubclass(List<String> list) {
+		return new LinkedHashMap<>(list.size()) {
+
+			@Override
+			protected boolean removeEldestEntry(
+				Map.Entry<String, Object> entry) {
+
+				if (size() > list.size()) {
+					return true;
+				}
+
+				return false;
+			}
+
+		};
+	}
+
+	public Map<String, Integer> createAnonymousSubclassWithTypeArguments(
+		List<String> strings) {
+
+		return new HashMap<String, Integer>(strings.size()) {
+
+			@Override
+			public Integer get(Object key) {
+				return getOrDefault(key, 0);
+			}
+
+		};
+	}
+
+	public Map<String, Object> createConcurrentHashMap(List<String> list) {
+		return new ConcurrentHashMap<>(list.size());
+	}
+
+	public Set<String> createCopies(List<String> list, Map<String, ?> map) {
+		Set<String> set = new HashSet<>(list);
+
+		set.addAll(new HashSet<>(map.keySet()));
+
+		return set;
+	}
+
+	public Map<String, Object> createFromBareVariable(int size) {
+		return new HashMap<>(size);
+	}
+
+	public Map<String, Object> createFromLiteral() {
+		return new HashMap<>(16);
+	}
+
+	public Map<String, Object> createFromSum(int offset, List<String> list) {
+		return new HashMap<>(offset + list.size());
+	}
+
+	public Map<String, Object> createIdentityHashMap(List<String> list) {
+		return new IdentityHashMap<>(list.size());
+	}
+
+	public Map<String, Object> createWithAccessOrder(List<String> list) {
+		return new LinkedHashMap<>(list.size(), 0.75F, true);
+	}
+
+	public Map<String, Object> createWithLoadFactor(List<String> list) {
+		return new HashMap<>(list.size(), 0.75F);
+	}
+
+	public String getMessage(List<String> list) {
+
+		// Keep new HashMap<>(list.size()) in a comment
+
+		/* new HashSet<>(list.size()) */
+
+		return "Use new LinkedHashMap<>(list.size()) for " + list.size();
+	}
+
+}

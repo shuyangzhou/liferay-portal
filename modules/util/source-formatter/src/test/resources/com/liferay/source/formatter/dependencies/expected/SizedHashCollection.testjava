@@ -1,0 +1,116 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class SizedHashCollection {
+
+	public Map<String, Object> createHashMapFromArray(String[] names) {
+		return HashMap.newHashMap(names.length);
+	}
+
+	public Map<String, Object> createHashMapFromCallChain(
+		JSONObject jsonObject) {
+
+		return HashMap.newHashMap(
+			jsonObject.getJSONArray(
+				"items"
+			).length());
+	}
+
+	public Map<String, Object> createHashMapFromJSONArray(JSONArray jsonArray) {
+		return HashMap.newHashMap(jsonArray.length());
+	}
+
+	public Map<String, Object> createHashMapFromList(List<String> list) {
+		return HashMap.newHashMap(list.size());
+	}
+
+	public Set<String> createHashSetFromArray(String[] names) {
+		return HashSet.newHashSet(names.length);
+	}
+
+	public Set<String> createHashSetFromJSONArray(JSONArray jsonArray) {
+		return HashSet.newHashSet(jsonArray.length());
+	}
+
+	public Set<String> createHashSetFromList(List<String> list) {
+		return HashSet.newHashSet(list.size());
+	}
+
+	public Map<String, Object> createLinkedHashMapFromArray(String[] names) {
+		return LinkedHashMap.newLinkedHashMap(names.length);
+	}
+
+	public Map<String, Object> createLinkedHashMapFromJSONArray(
+		JSONArray jsonArray) {
+
+		return LinkedHashMap.newLinkedHashMap(jsonArray.length());
+	}
+
+	public Map<String, Object> createLinkedHashMapFromList(List<String> list) {
+		return LinkedHashMap.newLinkedHashMap(list.size());
+	}
+
+	public Set<String> createLinkedHashSetFromArray(String[] names) {
+		return LinkedHashSet.newLinkedHashSet(names.length);
+	}
+
+	public Set<String> createLinkedHashSetFromJSONArray(JSONArray jsonArray) {
+		return LinkedHashSet.newLinkedHashSet(jsonArray.length());
+	}
+
+	public Set<String> createLinkedHashSetFromList(List<String> list) {
+		return LinkedHashSet.newLinkedHashSet(list.size());
+	}
+
+	public Map<String, Set<String>> createMapFromWrappedArguments(
+		Map<String, List<String>> layoutStructureItemsMap) {
+
+		Map<String, Set<String>> layoutStructureItemIdsMap = HashMap.newHashMap(
+			layoutStructureItemsMap.size());
+
+		for (Map.Entry<String, List<String>> entry :
+				layoutStructureItemsMap.entrySet()) {
+
+			List<String> layoutStructureItems = entry.getValue();
+
+			Set<String> layoutStructureItemIds = LinkedHashSet.newLinkedHashSet(
+				layoutStructureItems.size());
+
+			layoutStructureItemIds.addAll(layoutStructureItems);
+
+			layoutStructureItemIdsMap.put(
+				entry.getKey(), layoutStructureItemIds);
+		}
+
+		return layoutStructureItemIdsMap;
+	}
+
+	public Map<String, Object> createMapsFromArrayElements(
+		String[][] namesArray) {
+
+		Map<String, Object> map = HashMap.newHashMap(namesArray[0].length);
+
+		map.put("names", LinkedHashMap.newLinkedHashMap(namesArray[1].length));
+
+		return map;
+	}
+
+}

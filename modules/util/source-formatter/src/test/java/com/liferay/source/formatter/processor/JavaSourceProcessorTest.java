@@ -1513,6 +1513,71 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testSizedHashCollection() throws Exception {
+		test("SizedHashCollection.testjava");
+	}
+
+	@Test
+	public void testSizedHashCollectionJava8() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"sizedhashcollectionjava8/SizedHashCollectionJava8.testjava"
+			).addDependentFileName(
+				"sizedhashcollectionjava8/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testSizedHashCollectionJava17() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"sizedhashcollectionjava17/SizedHashCollectionJava17.testjava"
+			).addDependentFileName(
+				"sizedhashcollectionjava17/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testSizedHashCollectionLongArgument() throws Exception {
+		test("SizedHashCollectionLongArgument.testjava");
+	}
+
+	@Test
+	public void testSizedHashCollectionNoChange() throws Exception {
+		test("SizedHashCollectionNoChange.testjava");
+	}
+
+	@Test
+	public void testSizedHashCollectionReportOnly() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"SizedHashCollectionReportOnly.testjava"
+			).addExpectedMessage(
+				_SIZED_LINKED_HASH_MAP_MESSAGE, 25
+			).addExpectedMessage(
+				_SIZED_HASH_MAP_MESSAGE, 29
+			).addExpectedMessage(
+				_SIZED_HASH_SET_MESSAGE, 33
+			).addExpectedMessage(
+				_SIZED_HASH_MAP_MESSAGE, 40
+			).addExpectedMessage(
+				_SIZED_LINKED_HASH_SET_MESSAGE, 45
+			).addExpectedMessage(
+				_SIZED_HASH_MAP_MESSAGE, 49
+			).addExpectedMessage(
+				_SIZED_LINKED_HASH_SET_MESSAGE, 53
+			));
+	}
+
+	@Test
+	public void testSizedHashCollectionWorkspaces() throws Exception {
+		test(
+			"sizedhashcollectionworkspaces/workspaces" +
+				"/liferay-sample-workspace/src/main/java/com/liferay/sample" +
+					"/SizedHashCollectionWorkspaces.testjava");
+	}
+
+	@Test
 	public void testSortAnnotationParameters() throws Exception {
 		test("SortAnnotationParameters.testjava");
 	}
@@ -1882,5 +1947,17 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	public void testUsePassedInVariable() throws Exception {
 		test("UsePassedInVariable.testjava");
 	}
+
+	private static final String _SIZED_HASH_MAP_MESSAGE =
+		"Use 'HashMap.newHashMap(int)' and pass the entry count";
+
+	private static final String _SIZED_HASH_SET_MESSAGE =
+		"Use 'HashSet.newHashSet(int)' and pass the entry count";
+
+	private static final String _SIZED_LINKED_HASH_MAP_MESSAGE =
+		"Use 'LinkedHashMap.newLinkedHashMap(int)' and pass the entry count";
+
+	private static final String _SIZED_LINKED_HASH_SET_MESSAGE =
+		"Use 'LinkedHashSet.newLinkedHashSet(int)' and pass the entry count";
 
 }

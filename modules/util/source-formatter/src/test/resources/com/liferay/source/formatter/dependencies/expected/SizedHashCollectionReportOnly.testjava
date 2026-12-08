@@ -1,0 +1,56 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.portal.kernel.json.JSONArray;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class SizedHashCollectionReportOnly {
+
+	public Map<String, Object> createFromCeil(JSONArray jsonArray) {
+		return new LinkedHashMap<>((int)Math.ceil(jsonArray.length() / 0.75));
+	}
+
+	public Map<String, Object> createFromDivision(String[] fields) {
+		return new HashMap<>((int)(fields.length / .75));
+	}
+
+	public Set<String> createFromDivisionPlusOne(List<String> list) {
+		return new HashSet<>((int)(list.size() / 0.75F) + 1);
+	}
+
+	public Map<String, Long> createFromExplicitTypeArguments(
+		List<String> list) {
+
+		return Collections.unmodifiableMap(
+			new HashMap<String, Long>(list.size()));
+	}
+
+	public Set<String> createFromExplicitTypeArgumentsAndArray(String[] names) {
+		return Collections.unmodifiableSet(
+			new LinkedHashSet<String>(names.length));
+	}
+
+	public Map<String, Object> createFromFourThirds(String[] cookies) {
+		return new HashMap<>(cookies.length * 4 / 3);
+	}
+
+	public Set<String> createFromMultiplication(List<String> columns) {
+		return new LinkedHashSet<>((int)(columns.size() * 1.4));
+	}
+
+}
