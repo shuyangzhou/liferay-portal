@@ -20,6 +20,7 @@ JavaHibernateSQLCheck | .java | Finds calls to `com.liferay.portal.kernel.dao.or
 JavaServiceHopCheck | .java | Flags a service method that delegates to a passthrough service method in the same bundle, so it can call persistence directly and skip the AOP proxy hop. |
 [JavaServiceTrackerFactoryCheck](check/java_service_tracker_factory_check.md#javaservicetrackerfactorycheck) | .java | Checks that there are no calls to deprecated method `ServiceTrackerFactory.open(java.lang.Class)`. |
 JavaSessionCheck | .java | Finds unnecessary calls to `Session.flush()` (calls that are followed by `Session.clear()`). |
+[JavaSizedHashCollectionCheck](check/java_sized_hash_collection_check.md#javasizedhashcollectioncheck) | .java | Replaces sized `HashMap`, `HashSet`, `LinkedHashMap` and `LinkedHashSet` constructors with the Java 19 factories that take an entry count. |
 [JavaStringBundlerConcatCheck](check/java_string_bundler_concat_check.md#javastringbundlerconcatcheck) | .java | Finds calls to `StringBundler.concat` with less than 3 parameters. |
 JavaStringBundlerInitialCapacityCheck | .java | Checks the initial capacity of new instances of `StringBundler`. |
 LocalPatternCheck | .java | Checks that a `java.util.Pattern` variable is declared globally, so that it is initiated only once. |

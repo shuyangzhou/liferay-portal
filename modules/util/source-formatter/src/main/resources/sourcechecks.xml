@@ -967,6 +967,11 @@
 			<category name="Styling" />
 			<description name="Checks the order of parameters." />
 		</check>
+		<check name="JavaSizedHashCollectionCheck">
+			<category name="Performance" />
+			<description name="Replaces sized `HashMap`, `HashSet`, `LinkedHashMap` and `LinkedHashSet` constructors with the Java 19 factories that take an entry count." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaSnapshotClassNameCheck">
 			<category name="Bug Prevention" />
 			<description name="Checks the name of the class that is passed to `Snapshot` constructor." />
