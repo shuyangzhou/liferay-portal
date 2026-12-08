@@ -84,6 +84,7 @@ JavaAssertEqualsCheck | [Styling](styling_checks.md#styling-checks) | Validates 
 JavaBooleanStatementCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Performs several checks on variable declaration of type `Boolean`. |
 JavaBooleanUsageCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds incorrect use of passing boolean values in `setAttribute` calls. |
 JavaClassNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks if class names follow naming conventions. |
+[JavaClassNewInstanceCheck](check/java_class_new_instance_check.md#javaclassnewinstancecheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Replaces the deprecated `Class.newInstance()` with `ReflectionUtil.newInstance(Class)` from `petra-reflect`. |
 JavaCleanUpMethodSuperCleanUpCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that `cleanUp` method in `*Tag` class with `@Override` annotation calls the `cleanUp` method of the superclass. |
 [JavaCleanUpMethodVariablesCheck](check/java_clean_up_method_variables_check.md#javacleanupmethodvariablescheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that variables in `Tag` classes get cleaned up properly. |
 JavaCollapseImportsCheck | [Performance](performance_checks.md#performance-checks) | Collapses imports that use wildcard. |
