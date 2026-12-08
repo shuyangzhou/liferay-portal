@@ -797,6 +797,11 @@
 			<category name="Bug Prevention" />
 			<description name="Performs several checks on anonymous classes." />
 		</check>
+		<check name="JavaCeilDivCheck">
+			<category name="Bug Prevention" />
+			<description name="Replaces ceiling idioms of integer divisions with `Math.ceilDiv` and flags `Math.ceil` or `Math.floor` calls around an integer division." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaCleanUpMethodSuperCleanUpCheck">
 			<category name="Bug Prevention" />
 			<description name="Checks that `cleanUp` method in `*Tag` class with `@Override` annotation calls the `cleanUp` method of the superclass." />

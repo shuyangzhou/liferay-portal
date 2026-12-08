@@ -237,6 +237,7 @@ JavaAnnotationsCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-
 JavaAssertEqualsCheck | [Styling](styling_checks.md#styling-checks) | .java | Validates `Assert.assertEquals` calls. |
 JavaBooleanStatementCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Performs several checks on variable declaration of type `Boolean`. |
 JavaBooleanUsageCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds incorrect use of passing boolean values in `setAttribute` calls. |
+[JavaCeilDivCheck](check/java_ceil_div_check.md#javaceildivcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Replaces ceiling idioms of integer divisions with `Math.ceilDiv` and flags `Math.ceil` or `Math.floor` calls around an integer division. |
 JavaClassNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | .java | Checks if class names follow naming conventions. |
 JavaCleanUpMethodSuperCleanUpCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Checks that `cleanUp` method in `*Tag` class with `@Override` annotation calls the `cleanUp` method of the superclass. |
 [JavaCleanUpMethodVariablesCheck](check/java_clean_up_method_variables_check.md#javacleanupmethodvariablescheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Checks that variables in `Tag` classes get cleaned up properly. |
