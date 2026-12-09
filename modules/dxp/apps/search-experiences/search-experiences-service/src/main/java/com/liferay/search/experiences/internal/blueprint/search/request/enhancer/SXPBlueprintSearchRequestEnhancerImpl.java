@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.aggregation.Aggregations;
-import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
-import com.liferay.portal.search.highlight.HighlightBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.significance.SignificanceHeuristics;
 import com.liferay.portal.search.sort.Sorts;
@@ -104,8 +102,7 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 	@Activate
 	protected void activate() {
-		HighlightConverter highlightConverter = new HighlightConverter(
-			_fieldConfigBuilderFactory, _highlightBuilderFactory);
+		HighlightConverter highlightConverter = new HighlightConverter();
 
 		QueryConverter queryConverter = new QueryConverter();
 		ScriptConverter scriptConverter = new ScriptConverter();
@@ -518,12 +515,6 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;
-
-	@Reference
-	private FieldConfigBuilderFactory _fieldConfigBuilderFactory;
-
-	@Reference
-	private HighlightBuilderFactory _highlightBuilderFactory;
 
 	@Reference
 	private JSONFactory _jsonFactory;
