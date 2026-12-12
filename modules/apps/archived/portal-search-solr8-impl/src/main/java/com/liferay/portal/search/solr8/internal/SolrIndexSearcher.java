@@ -33,8 +33,6 @@ import com.liferay.portal.search.engine.adapter.search.CountSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.CountSearchResponse;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
-import com.liferay.portal.search.legacy.searcher.SearchResponseBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponseBuilder;
@@ -106,7 +104,7 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 			}
 
 			SearchResponseBuilder searchResponseBuilder =
-				_getSearchResponseBuilder(searchContext);
+				new SearchResponseBuilder(searchContext);
 
 			Hits hits = null;
 
@@ -198,7 +196,7 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 			}
 
 			populateResponse(
-				countSearchResponse, _getSearchResponseBuilder(searchContext));
+				countSearchResponse, new SearchResponseBuilder(searchContext));
 
 			return countSearchResponse.getCount();
 		}
@@ -384,16 +382,10 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 	}
 
 	private SearchRequest _getSearchRequest(SearchContext searchContext) {
-		SearchRequestBuilder searchRequestBuilder =
-			_searchRequestBuilderFactory.builder(searchContext);
+		SearchRequestBuilder searchRequestBuilder = new SearchRequestBuilder(
+			searchContext);
 
 		return searchRequestBuilder.build();
-	}
-
-	private SearchResponseBuilder _getSearchResponseBuilder(
-		SearchContext searchContext) {
-
-		return _searchResponseBuilderFactory.builder(searchContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -407,12 +399,6 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 
 	@Reference(target = "(search.engine.impl=Solr)")
 	private SearchEngineAdapter _searchEngineAdapter;
-
-	@Reference
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
-
-	@Reference
-	private SearchResponseBuilderFactory _searchResponseBuilderFactory;
 
 	private volatile SolrConfiguration _solrConfiguration;
 
