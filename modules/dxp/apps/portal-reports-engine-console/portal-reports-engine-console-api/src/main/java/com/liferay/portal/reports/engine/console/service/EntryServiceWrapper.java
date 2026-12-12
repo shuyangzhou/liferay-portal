@@ -41,6 +41,11 @@ public class EntryServiceWrapper
 			pageURL, reportName, reportParameters, serviceContext);
 	}
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 #deleteAttachment(long, String)}
+	 */
+	@Deprecated
 	@Override
 	public void deleteAttachment(long companyId, long entryId, String fileName)
 		throws com.liferay.portal.kernel.exception.PortalException {
@@ -49,11 +54,26 @@ public class EntryServiceWrapper
 	}
 
 	@Override
+	public void deleteAttachment(long entryId, String fileName)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		_entryService.deleteAttachment(entryId, fileName);
+	}
+
+	@Override
 	public com.liferay.portal.reports.engine.console.model.Entry deleteEntry(
 			long entryId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _entryService.deleteEntry(entryId);
+	}
+
+	@Override
+	public java.io.InputStream getAttachmentAsStream(
+			long entryId, String fileName)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _entryService.getAttachmentAsStream(entryId, fileName);
 	}
 
 	@Override
@@ -124,4 +144,4 @@ public class EntryServiceWrapper
 	private EntryService _entryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1963736929
+// LIFERAY-SERVICE-BUILDER-HASH:1074887092

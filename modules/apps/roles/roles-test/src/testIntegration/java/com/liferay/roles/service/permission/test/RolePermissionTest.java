@@ -50,16 +50,24 @@ public class RolePermissionTest {
 	public void testAssignMembersPermission() throws Exception {
 		Role administratorRole = _roleLocalService.getRole(
 			TestPropsValues.getCompanyId(), RoleConstants.ADMINISTRATOR);
-		Role unrelatedRole = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
 		Assert.assertFalse(_hasPermission(administratorRole));
+
+		Role ownerRole = _roleLocalService.getRole(
+			TestPropsValues.getCompanyId(), RoleConstants.OWNER);
+
+		Assert.assertFalse(_hasPermission(ownerRole));
+
+		Role unrelatedRole = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
 		Assert.assertFalse(_hasPermission(unrelatedRole));
 
 		_addResourcePermission(
 			ActionKeys.ASSIGN_MEMBERS, Role.class.getName(), _user.getUserId());
 
-		Assert.assertTrue(_hasPermission(unrelatedRole));
 		Assert.assertFalse(_hasPermission(administratorRole));
+		Assert.assertFalse(_hasPermission(ownerRole));
+		Assert.assertTrue(_hasPermission(unrelatedRole));
 	}
 
 	private void _addResourcePermission(

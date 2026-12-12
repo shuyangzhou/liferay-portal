@@ -22,7 +22,10 @@ import com.liferay.commerce.product.service.CommerceChannelLocalServiceUtil;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderNoteLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -204,16 +207,18 @@ public class EditCommerceOrderMVCActionCommandTest {
 			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 				new MockLiferayPortletActionRequest();
 
-			ThemeDisplay themeDisplay = new ThemeDisplay();
+			Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
-			themeDisplay.setCompany(
-				_companyLocalService.getCompany(_group.getCompanyId()));
+			ThemeDisplay themeDisplay = ContentLayoutTestUtil.getThemeDisplay(
+				_companyLocalService.getCompany(_group.getCompanyId()), _group,
+				layout);
+
 			themeDisplay.setPermissionChecker(
 				PermissionThreadLocal.getPermissionChecker());
-			themeDisplay.setScopeGroupId(_group.getGroupId());
-			themeDisplay.setSiteGroupId(_group.getGroupId());
 			themeDisplay.setUser(user);
 
+			mockLiferayPortletActionRequest.setAttribute(
+				WebKeys.LAYOUT, layout);
 			mockLiferayPortletActionRequest.setAttribute(
 				WebKeys.THEME_DISPLAY, themeDisplay);
 

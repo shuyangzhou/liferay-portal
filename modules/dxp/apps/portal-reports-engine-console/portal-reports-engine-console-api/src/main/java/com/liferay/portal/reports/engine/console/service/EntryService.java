@@ -17,6 +17,8 @@ import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.reports.engine.console.model.Entry;
 
+import java.io.InputStream;
+
 import java.util.Date;
 import java.util.List;
 
@@ -54,10 +56,22 @@ public interface EntryService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 #deleteAttachment(long, String)}
+	 */
+	@Deprecated
 	public void deleteAttachment(long companyId, long entryId, String fileName)
 		throws PortalException;
 
+	public void deleteAttachment(long entryId, String fileName)
+		throws PortalException;
+
 	public Entry deleteEntry(long entryId) throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public InputStream getAttachmentAsStream(long entryId, String fileName)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Entry> getEntries(
@@ -87,4 +101,4 @@ public interface EntryService extends BaseService {
 	public void unscheduleEntry(long entryId) throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:172732566
+// LIFERAY-SERVICE-BUILDER-HASH:147812284

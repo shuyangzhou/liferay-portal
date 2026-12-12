@@ -177,6 +177,47 @@ public class PlaywrightBatchTestClassGroupTest
 	}
 
 	@Test
+	public void testGetPlaywrightVersion() throws Exception {
+		File playwrightBaseDir = temporaryFolder.newFolder();
+		String playwrightVersion = RandomTestUtil.randomString();
+
+		_writePackageJSON(playwrightBaseDir, "dependencies", playwrightVersion);
+
+		Assert.assertEquals(
+			playwrightVersion,
+			ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_getPlaywrightVersion", new Class<?>[] {File.class},
+				playwrightBaseDir));
+	}
+
+	@Test
+	public void testGetPlaywrightVersionWorkspace() throws Exception {
+		File playwrightBaseDir = new File(
+			temporaryFolder.newFolder(),
+			"workspaces/" + RandomTestUtil.randomString() +
+				"/playwright-liferay");
+
+		Assert.assertNull(
+			ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_getPlaywrightVersion", new Class<?>[] {File.class},
+				playwrightBaseDir));
+
+		String playwrightVersion = RandomTestUtil.randomString();
+
+		_writePackageJSON(
+			playwrightBaseDir, "devDependencies", playwrightVersion);
+
+		Assert.assertEquals(
+			playwrightVersion,
+			ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_getPlaywrightVersion", new Class<?>[] {File.class},
+				playwrightBaseDir));
+	}
+
+	@Test
 	public void testHasRunPlaywrightGradleTask() throws Exception {
 		_testHasRunPlaywrightGradleTask("", false);
 		_testHasRunPlaywrightGradleTask("apply plugin: \"base\"", false);
@@ -317,6 +358,123 @@ public class PlaywrightBatchTestClassGroupTest
 
 			Assert.assertSame(
 				runtimeException1, invocationTargetException.getCause());
+		}
+	}
+
+	@Test
+	public void testLoadPlaywrightJSONObjectWorkspace() throws Exception {
+		File workspaceDir = new File(
+			temporaryFolder.newFolder(),
+			"workspaces/" + RandomTestUtil.randomString());
+
+		File playwrightBaseDir = new File(workspaceDir, "playwright-liferay");
+
+		JenkinsResultsParserUtil.write(
+			new File(playwrightBaseDir, "build.gradle"), "task runPlaywright");
+
+		List<Shell.ExecutionRequest> executionRequests = new ArrayList<>();
+
+		JSONObject reportJSONObject = new JSONObject(
+		).put(
+			"config",
+			new JSONObject(
+			).put(
+				"rootDir", RandomTestUtil.randomString()
+			)
+		);
+
+		Shell.setInstance(
+			Mockito.mock(
+				Shell.class,
+				invocation -> {
+					Shell.ExecutionRequest executionRequest =
+						invocation.getArgument(0);
+
+					executionRequests.add(executionRequest);
+
+					String[] commands = executionRequest.getCommands();
+
+					Matcher matcher = _playwrightJSONOutputNamePattern.matcher(
+						commands[0]);
+
+					Assert.assertTrue(commands[0], matcher.find());
+
+					JenkinsResultsParserUtil.write(
+						new File(matcher.group(1)),
+						reportJSONObject.toString());
+
+					return new Shell.ExecutionResult(0, "", "");
+				}));
+
+		try (MockedStatic<AntUtil> antUtilMockedStatic = Mockito.mockStatic(
+				AntUtil.class)) {
+
+			JSONObject playwrightJSONObject = ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_loadPlaywrightJSONObject", new Class<?>[] {File.class},
+				playwrightBaseDir);
+
+			Assert.assertTrue(
+				playwrightJSONObject.toString(),
+				reportJSONObject.similar(playwrightJSONObject));
+
+			antUtilMockedStatic.verifyNoInteractions();
+		}
+
+		Shell.ExecutionRequest executionRequest = executionRequests.get(0);
+
+		Assert.assertEquals(
+			playwrightBaseDir.getPath(),
+			String.valueOf(executionRequest.getBaseDir()));
+
+		String[] commands = executionRequest.getCommands();
+
+		Assert.assertTrue(
+			commands[0],
+			commands[0].contains(
+				JenkinsResultsParserUtil.combine(
+					JenkinsResultsParserUtil.getCanonicalPath(
+						new File(workspaceDir, "gradlew")),
+					" runPlaywright -Pplaywright.args=\"test --list ",
+					"--reporter=json\"")));
+
+		Assert.assertEquals(
+			executionRequests.toString(), 1, executionRequests.size());
+	}
+
+	@Test
+	public void testLoadPlaywrightJSONObjectWorkspaceWithoutRunPlaywright()
+		throws Exception {
+
+		File playwrightBaseDir = new File(
+			temporaryFolder.newFolder(),
+			"workspaces/" + RandomTestUtil.randomString() +
+				"/playwright-liferay");
+
+		Assert.assertTrue(playwrightBaseDir.mkdirs());
+
+		try {
+			ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_loadPlaywrightJSONObject", new Class<?>[] {File.class},
+				playwrightBaseDir);
+
+			Assert.fail();
+		}
+		catch (RuntimeException runtimeException) {
+			InvocationTargetException invocationTargetException =
+				(InvocationTargetException)runtimeException.getCause();
+
+			Throwable throwable = invocationTargetException.getCause();
+
+			Assert.assertEquals(
+				JenkinsResultsParserUtil.combine(
+					"Unable to list Playwright tests in ",
+					JenkinsResultsParserUtil.getCanonicalPath(
+						playwrightBaseDir),
+					" because its \"build.gradle\" does not have a ",
+					"\"runPlaywright\" task"),
+				throwable.getMessage());
 		}
 	}
 
@@ -570,6 +728,9 @@ public class PlaywrightBatchTestClassGroupTest
 			playwrightBatchTestClassGroup, "_projectNames",
 			new HashSet<>(
 				Collections.singleton(RandomTestUtil.randomString())));
+		ReflectionTestUtil.setFieldValue(
+			playwrightBatchTestClassGroup, "portalGitWorkingDirectory",
+			Mockito.mock(PortalGitWorkingDirectory.class));
 
 		try {
 			playwrightBatchTestClassGroup.setTestClasses();
@@ -583,6 +744,123 @@ public class PlaywrightBatchTestClassGroupTest
 						"a \"config\"",
 				runtimeException.getMessage());
 		}
+	}
+
+	@Test
+	public void testSetTestClassesWorkspace() throws Exception {
+		File workingDirectory = temporaryFolder.newFolder();
+
+		_writeTestProperties(workingDirectory);
+
+		File playwrightBaseDir = new File(
+			workingDirectory, "modules/test/playwright");
+
+		String portalProjectName = RandomTestUtil.randomString();
+
+		JenkinsResultsParserUtil.write(
+			new File(playwrightBaseDir, "tests/config/config.ts"),
+			JenkinsResultsParserUtil.combine(
+				"export const config = {\n\tname: '", portalProjectName,
+				"',\n};"));
+
+		String portalPlaywrightVersion = RandomTestUtil.randomString();
+
+		_writePackageJSON(
+			playwrightBaseDir, "devDependencies", portalPlaywrightVersion);
+
+		String portalSpecFilePath = RandomTestUtil.randomString();
+
+		_setPlaywrightJSONObject(
+			playwrightBaseDir,
+			_newPlaywrightJSONObject(
+				portalProjectName, playwrightBaseDir, portalSpecFilePath));
+
+		String workspaceName = RandomTestUtil.randomString();
+
+		_writePlaywrightConfig(workingDirectory, workspaceName);
+
+		File workspaceDir = new File(
+			workingDirectory, "workspaces/" + workspaceName);
+
+		_writePackageJSON(
+			new File(workspaceDir, "playwright-liferay"), "devDependencies",
+			RandomTestUtil.randomString());
+
+		String workspacePlaywrightVersion = RandomTestUtil.randomString();
+		File workspaceTestDir = new File(workspaceDir, "playwright-custom");
+
+		_writePackageJSON(
+			workspaceTestDir, "liferayOverrides", workspacePlaywrightVersion);
+
+		String workspaceSpecFilePath = RandomTestUtil.randomString();
+
+		_setPlaywrightJSONObject(
+			new File(workspaceDir, "playwright-liferay"),
+			_newPlaywrightJSONObject(
+				workspaceName, workspaceTestDir, workspaceSpecFilePath));
+
+		setShellCommandOutput(
+			"git remote -v", mockShell(),
+			"upstream\tgit@github.com:liferay/liferay-portal.git (fetch)\n" +
+				"upstream\tgit@github.com:liferay/liferay-portal.git (push)\n");
+
+		mockEnvironment(
+			Collections.singletonMap(
+				"PLAYWRIGHT_PROJECT_NAME",
+				portalProjectName + "," + workspaceName));
+
+		Properties jobProperties = new Properties();
+
+		jobProperties.setProperty("test.relevant.changes", "false");
+
+		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
+			new PlaywrightBatchTestClassGroup(
+				"playwright-js-tomcat101-postgresql163",
+				BatchTestClassGroupTestUtil.getPortalTestClassJob(
+					jobProperties, Collections.emptyList(), workingDirectory));
+
+		Set<File> testClassFiles = new HashSet<>();
+
+		for (TestClass testClass :
+				playwrightBatchTestClassGroup.getTestClasses()) {
+
+			testClassFiles.add(testClass.getTestClassFile());
+		}
+
+		Assert.assertEquals(
+			new HashSet<>(
+				Arrays.asList(
+					new File(playwrightBaseDir, portalSpecFilePath),
+					new File(workspaceTestDir, workspaceSpecFilePath))),
+			testClassFiles);
+
+		Map<String, String> expectedSegmentValues = new HashMap<>();
+
+		expectedSegmentValues.put(
+			portalProjectName,
+			"modules/test/playwright " + portalPlaywrightVersion);
+		expectedSegmentValues.put(
+			workspaceName,
+			JenkinsResultsParserUtil.combine(
+				"workspaces/", workspaceName, "/playwright-liferay ",
+				workspacePlaywrightVersion));
+
+		Map<String, String> segmentValues = new HashMap<>();
+
+		for (SegmentTestClassGroup segmentTestClassGroup :
+				playwrightBatchTestClassGroup.getSegmentTestClassGroups()) {
+
+			PlaywrightSegmentTestClassGroup playwrightSegmentTestClassGroup =
+				(PlaywrightSegmentTestClassGroup)segmentTestClassGroup;
+
+			segmentValues.put(
+				playwrightSegmentTestClassGroup.getProjectName(),
+				JenkinsResultsParserUtil.combine(
+					playwrightSegmentTestClassGroup.getTestDirPath(), " ",
+					playwrightSegmentTestClassGroup.getPlaywrightVersion()));
+		}
+
+		Assert.assertEquals(expectedSegmentValues, segmentValues);
 	}
 
 	@Rule
@@ -891,7 +1169,7 @@ public class PlaywrightBatchTestClassGroupTest
 		}
 
 		_setPlaywrightJSONObject(
-			new File(workingDirectory, "modules/test/playwright"),
+			new File(workspaceDir, "playwright-liferay"),
 			_newPlaywrightJSONObject(
 				workspaceName, new File(workspaceDir, "playwright-custom"),
 				RandomTestUtil.randomString()));
@@ -1138,6 +1416,23 @@ public class PlaywrightBatchTestClassGroupTest
 
 			Assert.assertSame(playwrightJSONObject, loadedPlaywrightJSONObject);
 		}
+	}
+
+	private void _writePackageJSON(
+			File dir, String key, String playwrightVersion)
+		throws Exception {
+
+		JenkinsResultsParserUtil.write(
+			new File(dir, "package.json"),
+			String.valueOf(
+				new JSONObject(
+				).put(
+					key,
+					new JSONObject(
+					).put(
+						"@playwright/test", playwrightVersion
+					)
+				)));
 	}
 
 	private void _writePlaywrightConfig(File portalDir, String workspaceName)

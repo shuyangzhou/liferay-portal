@@ -20,8 +20,10 @@ import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
+import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.link.constants.AssetLinkConstants;
 import com.liferay.asset.link.service.AssetLinkLocalService;
 import com.liferay.asset.list.model.AssetListEntry;
@@ -289,6 +291,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 		AssetEntryLocalService assetEntryLocalService,
 		AssetLinkLocalService assetLinkLocalService,
 		AssetListEntryLocalService assetListEntryLocalService,
+		AssetVocabularyLocalService assetVocabularyLocalService,
 		BlogPostingResource.Factory blogPostingResourceFactory,
 		CETManager cetManager,
 		ClientExtensionEntryLocalService clientExtensionEntryLocalService,
@@ -382,6 +385,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 		_assetEntryLocalService = assetEntryLocalService;
 		_assetLinkLocalService = assetLinkLocalService;
 		_assetListEntryLocalService = assetListEntryLocalService;
+		_assetVocabularyLocalService = assetVocabularyLocalService;
 		_blogPostingResourceFactory = blogPostingResourceFactory;
 		_cetManager = cetManager;
 		_clientExtensionEntryLocalService = clientExtensionEntryLocalService;
@@ -3792,8 +3796,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 						StringBundler.concat(
 							"No resource action found with name ",
 							jsonObject.getString("resourceName"),
-							" and action IDs ",
-							ArrayUtil.toString(actionIds, "")));
+							" and action IDs ", StringUtil.merge(actionIds)));
 				}
 
 				continue;
@@ -4176,30 +4179,32 @@ public class BundleSiteInitializer implements SiteInitializer {
 				}
 			}
 			else if (type.equals(SiteNavigationMenuItemTypeConstants.NODE)) {
+				if (menuItemJSONObject.getBoolean("append")) {
+					SiteNavigationMenuItem siteNavigationMenuItem =
+						_siteNavigationMenuItemLocalService.
+							fetchSiteNavigationMenuItemByExternalReferenceCode(
+								menuItemJSONObject.getString(
+									"externalReferenceCode"),
+								serviceContext.getScopeGroupId());
+
+					if (siteNavigationMenuItem != null) {
+						_addOrUpdateSiteNavigationMenuItems(
+							menuItemJSONObject, siteNavigationMenu,
+							siteNavigationMenuItem.
+								getSiteNavigationMenuItemId(),
+							serviceContext, siteNavigationMenuItemSettings,
+							stringUtilReplaceValues);
+					}
+
+					continue;
+				}
+
 				UnicodePropertiesBuilder.UnicodePropertiesWrapper
 					unicodePropertiesWrapper =
 						_getNavigationMenuItemUnicodePropertiesWrapper(
 							menuItemJSONObject);
 
 				if (unicodePropertiesWrapper == null) {
-					if (menuItemJSONObject.getBoolean("append")) {
-						SiteNavigationMenuItem siteNavigationMenuItem =
-							_siteNavigationMenuItemLocalService.
-								fetchSiteNavigationMenuItemByExternalReferenceCode(
-									menuItemJSONObject.getString(
-										"externalReferenceCode"),
-									serviceContext.getScopeGroupId());
-
-						if (siteNavigationMenuItem != null) {
-							_addOrUpdateSiteNavigationMenuItems(
-								menuItemJSONObject, siteNavigationMenu,
-								siteNavigationMenuItem.
-									getSiteNavigationMenuItemId(),
-								serviceContext, siteNavigationMenuItemSettings,
-								stringUtilReplaceValues);
-						}
-					}
-
 					continue;
 				}
 
@@ -4436,12 +4441,27 @@ public class BundleSiteInitializer implements SiteInitializer {
 			if (Validator.isNotNull(
 					taxonomyVocabulary.getExternalReferenceCode())) {
 
-				taxonomyVocabulary =
-					taxonomyVocabularyResource.
-						putSiteTaxonomyVocabularyByExternalReferenceCode(
-							groupId,
+				AssetVocabulary assetVocabulary =
+					_assetVocabularyLocalService.
+						fetchAssetVocabularyByExternalReferenceCode(
 							taxonomyVocabulary.getExternalReferenceCode(),
-							taxonomyVocabulary);
+							groupId);
+
+				if ((assetVocabulary != null) && assetVocabulary.isSystem()) {
+					taxonomyVocabulary =
+						taxonomyVocabularyResource.
+							getSiteTaxonomyVocabularyByExternalReferenceCode(
+								groupId,
+								taxonomyVocabulary.getExternalReferenceCode());
+				}
+				else {
+					taxonomyVocabulary =
+						taxonomyVocabularyResource.
+							putSiteTaxonomyVocabularyByExternalReferenceCode(
+								groupId,
+								taxonomyVocabulary.getExternalReferenceCode(),
+								taxonomyVocabulary);
+				}
 			}
 			else {
 				Page<TaxonomyVocabulary> taxonomyVocabularyPage =
@@ -6518,6 +6538,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 	private final AssetEntryLocalService _assetEntryLocalService;
 	private final AssetLinkLocalService _assetLinkLocalService;
 	private final AssetListEntryLocalService _assetListEntryLocalService;
+	private final AssetVocabularyLocalService _assetVocabularyLocalService;
 	private final BlogPostingResource.Factory _blogPostingResourceFactory;
 	private final CETManager _cetManager;
 	private final ClassLoader _classLoader;

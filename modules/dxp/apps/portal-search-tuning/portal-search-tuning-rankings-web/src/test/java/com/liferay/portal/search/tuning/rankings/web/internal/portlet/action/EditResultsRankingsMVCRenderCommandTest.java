@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
 import com.liferay.portal.model.impl.GroupImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -42,8 +43,9 @@ public class EditResultsRankingsMVCRenderCommandTest
 	public void setUp() throws Exception {
 		_setUpGroupLocalServiceUtil();
 
-		_editResultsRankingsMVCRenderCommand =
-			new EditResultsRankingsMVCRenderCommand();
+		PortalUtil portalUtil = new PortalUtil();
+
+		portalUtil.setPortal(portal);
 
 		ReflectionTestUtil.setFieldValue(
 			_editResultsRankingsMVCRenderCommand, "_portal", portal);
@@ -115,7 +117,8 @@ public class EditResultsRankingsMVCRenderCommandTest
 	}
 
 	private EditResultsRankingsMVCRenderCommand
-		_editResultsRankingsMVCRenderCommand;
+		_editResultsRankingsMVCRenderCommand =
+			new EditResultsRankingsMVCRenderCommand();
 	private final MockedStatic<GroupLocalServiceUtil>
 		_groupLocalServiceUtilMockedStatic = Mockito.mockStatic(
 			GroupLocalServiceUtil.class);

@@ -163,9 +163,9 @@ public class DDMTemplateSearchTest {
 			_ddmStructure.getStructureId(),
 			PortalUtil.getClassNameId(JournalArticle.class), null, nameMap,
 			null, DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, null,
-			TemplateConstants.LANG_TYPE_VM,
-			DDMTemplateTestUtil.getSampleTemplateVM(), false, false, null, null,
-			serviceContext);
+			TemplateConstants.LANG_TYPE_FTL,
+			DDMTemplateTestUtil.getSampleTemplateFTL(), false, false, null,
+			null, serviceContext);
 	}
 
 	protected void assertSearch() throws Exception {

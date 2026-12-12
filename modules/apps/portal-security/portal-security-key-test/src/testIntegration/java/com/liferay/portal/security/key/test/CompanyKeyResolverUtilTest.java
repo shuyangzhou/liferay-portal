@@ -8,23 +8,34 @@ package com.liferay.portal.security.key.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.counter.kernel.service.CounterLocalServiceUtil;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.dao.orm.EntityCacheUtil;
+import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.encryptor.CompanyKeyResolverUtil;
 import com.liferay.portal.kernel.encryptor.EncryptorUtil;
+import com.liferay.portal.kernel.exception.CompanyKeyException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyInfo;
 import com.liferay.portal.kernel.service.CompanyInfoLocalServiceUtil;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
+import com.liferay.portal.kernel.service.persistence.CompanyPersistence;
+import com.liferay.portal.kernel.service.persistence.CompanyUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.security.key.spi.crypto.CryptoProvider;
 import com.liferay.portal.security.key.test.util.TestCompanyCryptoProvider;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.security.Key;
@@ -33,6 +44,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Dictionary;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -94,7 +106,7 @@ public class CompanyKeyResolverUtilTest {
 	}
 
 	@Test
-	public void testRotateKey() throws Exception {
+	public void testRotateKey() throws Throwable {
 		Company company = _addCompany();
 
 		String keyString = company.getKey();
@@ -104,7 +116,20 @@ public class CompanyKeyResolverUtilTest {
 
 		_saveKeyManagerConfiguration(StringPool.BLANK);
 
-		Assert.assertEquals(keyString, _checkCompanyKey(company));
+		Assert.assertEquals(
+			keyString,
+			_checkCompanyKey(
+				company,
+				logEntries -> {
+					_assertPlaintextKeyLogEntry(company, logEntries.get(0));
+					_assertKeyNotRotatedLogEntry(
+						company, logEntries.get(1),
+						"Unable to wrap the regenerated key for company " +
+							company.getCompanyId());
+
+					Assert.assertEquals(
+						logEntries.toString(), 2, logEntries.size());
+				}));
 
 		Company legacyCompany = _addCompany();
 
@@ -115,10 +140,26 @@ public class CompanyKeyResolverUtilTest {
 			CompanyKeyResolverUtil.isWrappedKey(legacyKeyString));
 
 		_saveKeyManagerConfiguration(TestCompanyCryptoProvider.KEY_IDENTIFIER);
-		_saveKeyManagerCustomProfileConfiguration(
-			RandomTestUtil.randomString());
 
-		Assert.assertEquals(legacyKeyString, _checkCompanyKey(legacyCompany));
+		String companyKEKProviderId = RandomTestUtil.randomString();
+
+		_saveKeyManagerCustomProfileConfiguration(companyKEKProviderId);
+
+		Assert.assertEquals(
+			legacyKeyString,
+			_checkCompanyKey(
+				legacyCompany,
+				logEntries -> {
+					_assertKeyNotRotatedLogEntry(
+						legacyCompany, logEntries.get(0),
+						StringBundler.concat(
+							"KEK provider ", companyKEKProviderId,
+							" is not registered for company ",
+							legacyCompany.getCompanyId()));
+
+					Assert.assertEquals(
+						logEntries.toString(), 1, logEntries.size());
+				}));
 
 		_saveKeyManagerCustomProfileConfiguration(
 			TestCompanyCryptoProvider.PROVIDER_ID);
@@ -140,7 +181,14 @@ public class CompanyKeyResolverUtilTest {
 
 		_saveKeyManagerConfiguration(StringPool.BLANK);
 
-		String rotatedLegacyKeyString = _checkCompanyKey(legacyCompany);
+		String rotatedLegacyKeyString = _checkCompanyKey(
+			legacyCompany,
+			logEntries -> {
+				_assertPlaintextKeyLogEntry(legacyCompany, logEntries.get(0));
+
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
+			});
 
 		Assert.assertTrue(_isFIPSKey(rotatedLegacyKeyString));
 		Assert.assertFalse(
@@ -191,7 +239,7 @@ public class CompanyKeyResolverUtilTest {
 	}
 
 	@Test
-	public void testWrapKey() throws Exception {
+	public void testWrapKey() throws Throwable {
 		Company company = _addCompany();
 
 		Assert.assertTrue(
@@ -229,13 +277,25 @@ public class CompanyKeyResolverUtilTest {
 			legacyCompany.getKeyObj());
 	}
 
-	private Company _addCompany() throws Exception {
+	private Company _addCompany() throws Throwable {
 		Company company = CompanyLocalServiceUtil.createCompany(
 			CounterLocalServiceUtil.increment());
 
 		company.setWebId(RandomTestUtil.randomString());
 
-		company = CompanyLocalServiceUtil.updateCompany(company);
+		TransactionInvokerUtil.invoke(
+			TransactionConfig.Factory.create(
+				Propagation.REQUIRED, new Class<?>[] {Exception.class}),
+			() -> {
+				CompanyPersistence companyPersistence =
+					CompanyUtil.getPersistence();
+
+				Session session = companyPersistence.getCurrentSession();
+
+				session.save(company);
+
+				return null;
+			});
 
 		_companies.add(company);
 
@@ -244,12 +304,55 @@ public class CompanyKeyResolverUtilTest {
 		return CompanyLocalServiceUtil.getCompany(company.getCompanyId());
 	}
 
+	private void _assertKeyNotRotatedLogEntry(
+		Company company, LogEntry logEntry, String throwableMessage) {
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				"Unable to rotate the key for company ", company.getCompanyId(),
+				". The key is not allowed until a later startup rotates it."),
+			logEntry.getMessage());
+		Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+
+		Throwable throwable = logEntry.getThrowable();
+
+		Assert.assertEquals(CompanyKeyException.class, throwable.getClass());
+		Assert.assertEquals(throwableMessage, throwable.getMessage());
+	}
+
+	private void _assertPlaintextKeyLogEntry(
+		Company company, LogEntry logEntry) {
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				"The company key is stored in plaintext in FIPS mode because ",
+				"the KEK identifier is not configured for company ",
+				company.getCompanyId()),
+			logEntry.getMessage());
+		Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+		Assert.assertNull(logEntry.getThrowable());
+	}
+
 	private String _checkCompanyKey(Company company) throws Exception {
-		try (SafeCloseable safeCloseable =
+		return _checkCompanyKey(
+			company,
+			logEntries -> Assert.assertEquals(
+				logEntries.toString(), 0, logEntries.size()));
+	}
+
+	private String _checkCompanyKey(
+			Company company, Consumer<List<LogEntry>> logEntriesConsumer)
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				CompanyKeyResolverUtil.class.getName(), LoggerTestUtil.WARN);
+			SafeCloseable safeCloseable =
 				PropsValuesTestUtil.swapWithSafeCloseable(
 					"FIPS_ENABLED", true)) {
 
 			CompanyLocalServiceUtil.checkCompanyKey(company.getCompanyId());
+
+			logEntriesConsumer.accept(logCapture.getLogEntries());
 		}
 
 		EntityCacheUtil.clearCache();

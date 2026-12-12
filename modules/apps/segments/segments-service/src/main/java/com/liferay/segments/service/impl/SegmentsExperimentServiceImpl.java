@@ -48,6 +48,9 @@ public class SegmentsExperimentServiceImpl
 		LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(
 			getPermissionChecker(), plid);
 
+		_segmentsExperienceResourcePermission.check(
+			getPermissionChecker(), segmentsExperienceId, ActionKeys.UPDATE);
+
 		return segmentsExperimentLocalService.addSegmentsExperiment(
 			segmentsExperienceId, plid, name, description, goal, goalTarget,
 			serviceContext);
@@ -72,6 +75,9 @@ public class SegmentsExperimentServiceImpl
 	public SegmentsExperiment deleteSegmentsExperiment(
 			SegmentsExperiment segmentsExperiment, boolean force)
 		throws PortalException {
+
+		segmentsExperiment = segmentsExperimentPersistence.findByPrimaryKey(
+			segmentsExperiment.getSegmentsExperimentId());
 
 		_segmentsExperimentResourcePermission.check(
 			getPermissionChecker(), segmentsExperiment, ActionKeys.DELETE);
@@ -324,6 +330,12 @@ public class SegmentsExperimentServiceImpl
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.segments.model.SegmentsExperience)"
+	)
+	private ModelResourcePermission<SegmentsExperience>
+		_segmentsExperienceResourcePermission;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.segments.model.SegmentsExperiment)"

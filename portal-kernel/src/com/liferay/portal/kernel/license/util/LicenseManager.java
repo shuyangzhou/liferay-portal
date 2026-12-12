@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.license.LicenseInfo;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * @author Amos Fong
@@ -34,13 +33,6 @@ public interface LicenseManager {
 
 	public Date getAppExpirationDate(App app);
 
-	public List<Map<String, String>> getClusterLicenseProperties(
-		String clusterNodeId);
-
-	public String getHostName();
-
-	public Set<String> getIpAddresses();
-
 	public LicenseInfo getLicenseInfo(String productId);
 
 	public List<Map<String, String>> getLicenseProperties();
@@ -50,8 +42,6 @@ public interface LicenseManager {
 	public int getLicenseState(Map<String, String> licenseProperties);
 
 	public int getLicenseState(String productId);
-
-	public Set<String> getMacAddresses();
 
 	public boolean isAppEnabled(App app);
 

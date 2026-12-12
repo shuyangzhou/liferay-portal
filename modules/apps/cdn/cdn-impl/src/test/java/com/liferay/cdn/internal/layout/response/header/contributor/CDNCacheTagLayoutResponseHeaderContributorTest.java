@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
@@ -41,6 +42,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 /**
  * @author Gianmarco Brunialti Masera
  */
+@FeatureFlag("LPD-107638")
 public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@ClassRule
@@ -90,7 +92,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	@Test
-	@TestInfo("LPD-115489")
+	@TestInfo({"LPD-115489", "LPD-120956"})
 	public void testContribute() throws Exception {
 		String cacheTags = StringBundler.concat(
 			_NAMESPACE, "company", _COMPANY_ID, " ", _NAMESPACE, "group",
@@ -106,10 +108,29 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			masterLayoutPlid
 		);
 
+		Mockito.when(
+			_layoutClassedModelUsageLocalService.
+				getLayoutClassedModelUsagesByPlid(masterLayoutPlid)
+		).thenReturn(
+			Collections.emptyList()
+		);
+
 		Assert.assertEquals(
 			StringBundler.concat(
 				cacheTags, " ", _NAMESPACE, "layout", masterLayoutPlid),
 			_contribute(HttpMethods.GET, false));
+
+		Mockito.verify(
+			_layoutClassedModelUsageLocalService, Mockito.atLeastOnce()
+		).getLayoutClassedModelUsagesByPlid(
+			_PLID
+		);
+
+		Mockito.verify(
+			_layoutClassedModelUsageLocalService
+		).getLayoutClassedModelUsagesByPlid(
+			masterLayoutPlid
+		);
 
 		Assert.assertNull(_contribute(HttpMethods.GET, true));
 		Assert.assertNull(_contribute(HttpMethods.POST, false));

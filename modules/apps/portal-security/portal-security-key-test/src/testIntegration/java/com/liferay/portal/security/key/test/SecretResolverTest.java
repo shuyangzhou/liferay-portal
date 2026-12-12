@@ -7,6 +7,7 @@ package com.liferay.portal.security.key.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.google.places.constants.GooglePlacesWebKeys;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
@@ -15,6 +16,8 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
+import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
@@ -35,15 +38,21 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.security.key.KeyReference;
 import com.liferay.portal.security.key.KeyReferenceUtil;
 import com.liferay.portal.security.key.secret.Secret;
+import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretManager;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.security.key.secret.exception.SecretException;
 import com.liferay.portal.security.key.spi.secret.SecretProvider;
 import com.liferay.portal.security.key.test.util.TestSecretProvider;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.After;
@@ -77,18 +86,27 @@ public class SecretResolverTest {
 		BundleContext bundleContext = BundleContextTestUtil.getBundleContext(
 			SecretResolverTest.class);
 
-		_secretProviderServiceRegistration = bundleContext.registerService(
-			SecretProvider.class, new TestSecretProvider(_SECRET_PROVIDER_ID),
-			HashMapDictionaryBuilder.<String, Object>put(
-				"secret.provider.id", _SECRET_PROVIDER_ID
-			).build());
+		_companySecretProviderServiceRegistration =
+			bundleContext.registerService(
+				SecretProvider.class,
+				new TestSecretProvider(_SECRET_PROVIDER_ID_COMPANY, false),
+				HashMapDictionaryBuilder.<String, Object>put(
+					"secret.provider.id", _SECRET_PROVIDER_ID_COMPANY
+				).build());
+		_systemSecretProviderServiceRegistration =
+			bundleContext.registerService(
+				SecretProvider.class,
+				new TestSecretProvider(_SECRET_PROVIDER_ID_SYSTEM, true),
+				HashMapDictionaryBuilder.<String, Object>put(
+					"secret.provider.id", _SECRET_PROVIDER_ID_SYSTEM
+				).build());
 
 		ConfigurationTestUtil.saveConfiguration(
 			_KEY_MANAGER_CUSTOM_PROFILE_CONFIGURATION_PID,
 			HashMapDictionaryBuilder.<String, Object>put(
-				"companySecretProviderId", _SECRET_PROVIDER_ID
+				"companySecretProviderId", _SECRET_PROVIDER_ID_COMPANY
 			).put(
-				"systemSecretProviderId", RandomTestUtil.randomString()
+				"systemSecretProviderId", _SECRET_PROVIDER_ID_SYSTEM
 			).build());
 	}
 
@@ -97,8 +115,12 @@ public class SecretResolverTest {
 		ConfigurationTestUtil.deleteConfiguration(
 			_KEY_MANAGER_CUSTOM_PROFILE_CONFIGURATION_PID);
 
-		if (_secretProviderServiceRegistration != null) {
-			_secretProviderServiceRegistration.unregister();
+		if (_companySecretProviderServiceRegistration != null) {
+			_companySecretProviderServiceRegistration.unregister();
+		}
+
+		if (_systemSecretProviderServiceRegistration != null) {
+			_systemSecretProviderServiceRegistration.unregister();
 		}
 
 		_companyLocalService.updatePreferences(
@@ -116,6 +138,7 @@ public class SecretResolverTest {
 	public void testResolve() throws Exception {
 		_testResolve();
 		_testResolveUnderAnotherCompany();
+		_testResolveWithSecretContext();
 	}
 
 	@Test
@@ -211,8 +234,9 @@ public class SecretResolverTest {
 
 		KeyReference keyReference = _putSecret(companyId, identifier, value);
 
-		Assert.assertEquals(_SECRET_PROVIDER_ID, keyReference.getProviderId());
 		Assert.assertEquals(identifier, keyReference.getIdentifier());
+		Assert.assertEquals(
+			_SECRET_PROVIDER_ID_COMPANY, keyReference.getProviderId());
 		Assert.assertEquals(KeyReference.Type.SECRET, keyReference.getType());
 		Assert.assertEquals(
 			value,
@@ -226,11 +250,60 @@ public class SecretResolverTest {
 			TestPropsValues.getCompanyId(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString());
 
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.security.key.internal.secret." +
+					"SecretManagerImpl",
+				LoggerTestUtil.WARN)) {
+
+			SecretException secretException = Assert.assertThrows(
+				SecretException.class,
+				() -> _secretResolver.resolve(
+					CompanyConstants.SYSTEM,
+					KeyReferenceUtil.toKeyReferenceString(keyReference)));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals("Unable to get secret", logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+			Assert.assertSame(secretException, logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+	}
+
+	private void _testResolveWithSecretContext() throws Exception {
+		String key = RandomTestUtil.randomString();
+		String settingsId = RandomTestUtil.randomString();
+		String value = RandomTestUtil.randomString();
+
+		String keyReferenceString = KeyReferenceUtil.toKeyReferenceString(
+			_putSecret(
+				CompanyConstants.SYSTEM,
+				StringBundler.concat("config/", settingsId, "/system/0/", key),
+				value));
+
+		long companyId = TestPropsValues.getCompanyId();
+
+		Assert.assertEquals(
+			value,
+			_secretResolver.resolve(
+				companyId,
+				SecretContextFactory.fromSettings(
+					key,
+					new CompanyServiceSettingsLocator(companyId, settingsId)),
+				keyReferenceString));
+
+		SecretContext secretContext = SecretContextFactory.fromSettings(
+			key,
+			new GroupServiceSettingsLocator(
+				_group.getGroupId(), RandomTestUtil.randomString()));
+
 		Assert.assertThrows(
 			SecretException.class,
 			() -> _secretResolver.resolve(
-				CompanyConstants.SYSTEM,
-				KeyReferenceUtil.toKeyReferenceString(keyReference)));
+				companyId, secretContext, keyReferenceString));
 	}
 
 	private void _testStoreCompanyPreference(String key) throws Exception {
@@ -313,15 +386,37 @@ public class SecretResolverTest {
 		ConfigurationTestUtil.deleteConfiguration(
 			_KEY_MANAGER_CUSTOM_PROFILE_CONFIGURATION_PID);
 
+		long companyId = TestPropsValues.getCompanyId();
 		String value = RandomTestUtil.randomString();
 
-		_editCompany(GooglePlacesWebKeys.GOOGLE_PLACES_API_KEY, value);
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.security.key.internal.secret." +
+					"SecretResolverImpl",
+				LoggerTestUtil.WARN)) {
+
+			_editCompany(GooglePlacesWebKeys.GOOGLE_PLACES_API_KEY, value);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"preference/company/", companyId, StringPool.SLASH,
+					GooglePlacesWebKeys.GOOGLE_PLACES_API_KEY,
+					" was stored in plaintext because no secret provider is ",
+					"configured for company ", companyId),
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 
 		Assert.assertEquals(
 			value,
 			PrefsPropsUtil.getString(
-				TestPropsValues.getCompanyId(),
-				GooglePlacesWebKeys.GOOGLE_PLACES_API_KEY));
+				companyId, GooglePlacesWebKeys.GOOGLE_PLACES_API_KEY));
 	}
 
 	private static final String _GOOGLE_MAPS_API_KEY = "googleMapsAPIKey";
@@ -330,11 +425,17 @@ public class SecretResolverTest {
 		"com.liferay.portal.security.key.internal.profile.configuration." +
 			"KeyManagerCustomProfileConfiguration";
 
-	private static final String _SECRET_PROVIDER_ID =
+	private static final String _SECRET_PROVIDER_ID_COMPANY =
+		RandomTestUtil.randomString();
+
+	private static final String _SECRET_PROVIDER_ID_SYSTEM =
 		RandomTestUtil.randomString();
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	private ServiceRegistration<SecretProvider>
+		_companySecretProviderServiceRegistration;
 
 	@Inject(filter = "mvc.command.name=/portal_settings/edit_company")
 	private MVCActionCommand _editCompanyMVCActionCommand;
@@ -357,10 +458,10 @@ public class SecretResolverTest {
 	@Inject
 	private SecretManager _secretManager;
 
-	private ServiceRegistration<SecretProvider>
-		_secretProviderServiceRegistration;
-
 	@Inject
 	private SecretResolver _secretResolver;
+
+	private ServiceRegistration<SecretProvider>
+		_systemSecretProviderServiceRegistration;
 
 }

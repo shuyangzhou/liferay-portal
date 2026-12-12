@@ -11,7 +11,13 @@ interface IOAuth2ClientFromParametersOptions {
 	debug?: boolean;
 	homePageURL: string;
 	redirectURIs?: Array<string>;
+	resource?: string | Array<string>;
 	tokenURL?: string;
+}
+
+export interface IOAuth2ClientFromUserAgentApplicationOptions {
+	debug?: boolean;
+	resource?: string | Array<string>;
 }
 
 interface IOAuth2ClientOptions {
@@ -20,6 +26,7 @@ interface IOAuth2ClientOptions {
 	debug?: boolean;
 	homePageURL: string;
 	redirectURIs: Array<string>;
+	resource?: string | Array<string>;
 	tokenURL: string;
 }
 
@@ -38,6 +45,7 @@ export class OAuth2Client {
 	private debug: boolean;
 	private homePageURL: string;
 	private redirectURIs: Array<string>;
+	private resources: Array<string>;
 	private tokenURL: string;
 
 	constructor(options: IOAuth2ClientOptions) {
@@ -46,6 +54,7 @@ export class OAuth2Client {
 		this.debug = options.debug || false;
 		this.homePageURL = options.homePageURL;
 		this.redirectURIs = options.redirectURIs;
+		this.resources = toResources(options.resource);
 		this.tokenURL = options.tokenURL;
 	}
 
@@ -92,13 +101,15 @@ export class OAuth2Client {
 
 		const ifrm = document.createElement('iframe');
 
+		const state = createState();
+
 		ifrm.src = `${oauth2Client.authorizeURL}?client_id=${
 			oauth2Client.clientId
 		}&code_challenge=${
 			challenge.code_challenge
 		}&code_challenge_method=S256&redirect_uri=${encodeURIComponent(
 			redirectURI
-		)}&response_type=code&prompt=none&state=${sessionKey}`;
+		)}&response_type=code&prompt=none&state=${state}`;
 		ifrm.style.display = 'none';
 
 		document.body.appendChild(ifrm);
@@ -130,7 +141,7 @@ export class OAuth2Client {
 					return;
 				}
 
-				if (event.data.state !== sessionKey) {
+				if (event.data.state !== state) {
 
 					// Remove the iframe and reject the promise
 
@@ -229,7 +240,11 @@ export class OAuth2Client {
 
 	private async _getOrRequestToken(): Promise<any> {
 		const oauth2Client = this;
-		const sessionKey = `${oauth2Client.clientId}-${Liferay.authToken}-token`;
+		let sessionKey = `${oauth2Client.clientId}-${Liferay.authToken}-token`;
+
+		if (oauth2Client.resources.length) {
+			sessionKey = `${sessionKey}-${[...oauth2Client.resources].sort().join(' ')}`;
+		}
 
 		const cachedTokenData = Liferay.Util.SessionStorage.getItem(
 			sessionKey,
@@ -272,17 +287,23 @@ export class OAuth2Client {
 	): Promise<IOAuth2ClientTokenResponse> {
 		const oauth2Client = this;
 
+		const body = new URLSearchParams({
+			client_id: oauth2Client.clientId,
+			code,
+			code_verifier: codeVerifier,
+			grant_type: 'authorization_code',
+			redirect_uri: redirectURI,
+		});
+
+		for (const resource of oauth2Client.resources) {
+			body.append('resource', resource);
+		}
+
 		// This client must avoid using @liferay/portal/no-global-fetch in order
 		// to perform OAuth2 token authentication instead
 		// eslint-disable-next-line @liferay/portal/no-global-fetch
 		const response = await fetch(oauth2Client.tokenURL, {
-			body: new URLSearchParams({
-				client_id: oauth2Client.clientId,
-				code,
-				code_verifier: codeVerifier,
-				grant_type: 'authorization_code',
-				redirect_uri: redirectURI,
-			}),
+			body,
 			cache: 'no-cache',
 			headers: {
 				'Content-Type': 'application/x-www-form-urlencoded',
@@ -306,13 +327,14 @@ export function FromParameters(options: IOAuth2ClientFromParametersOptions) {
 		debug: options.debug,
 		homePageURL: options.homePageURL,
 		redirectURIs: options.redirectURIs || [getBuiltInRedirectURL()],
+		resource: options.resource,
 		tokenURL: options.tokenURL || getTokenURL(),
 	});
 }
 
 export async function FromUserAgentApplication(
 	userAgentApplicationName: string,
-	debug?: boolean
+	options?: boolean | IOAuth2ClientFromUserAgentApplicationOptions
 ) {
 	const userAgentApplication = await getUserAgentApplication(
 		userAgentApplicationName
@@ -324,12 +346,15 @@ export async function FromUserAgentApplication(
 		);
 	}
 
+	const {debug, resource} = toUserAgentApplicationOptions(options);
+
 	return new OAuth2Client({
 		authorizeURL: getAuthorizeURL(),
 		clientId: userAgentApplication.clientId,
 		debug,
 		homePageURL: userAgentApplication.homePageURL,
 		redirectURIs: [getBuiltInRedirectURL()],
+		resource: resource ?? userAgentApplication.homePageURL,
 		tokenURL: getTokenURL(),
 	});
 }
@@ -377,4 +402,32 @@ export async function getUserAgentApplication(externalReferenceCode: string) {
 		clientId: data.client_id as string,
 		homePageURL: data.homePageURL as string,
 	};
+}
+
+export function toUserAgentApplicationOptions(
+	options?: boolean | IOAuth2ClientFromUserAgentApplicationOptions
+): IOAuth2ClientFromUserAgentApplicationOptions {
+	if (typeof options === 'boolean') {
+		return {debug: options};
+	}
+
+	return options || {};
+}
+
+function createState(): string {
+	const bytes = new Uint8Array(16);
+
+	window.crypto.getRandomValues(bytes);
+
+	return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(
+		''
+	);
+}
+
+function toResources(resource?: string | Array<string>): Array<string> {
+	if (!resource) {
+		return [];
+	}
+
+	return Array.isArray(resource) ? resource : [resource];
 }

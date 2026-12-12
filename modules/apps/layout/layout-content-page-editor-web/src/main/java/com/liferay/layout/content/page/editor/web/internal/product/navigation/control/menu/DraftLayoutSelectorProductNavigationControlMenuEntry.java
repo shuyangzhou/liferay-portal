@@ -8,6 +8,7 @@ package com.liferay.layout.content.page.editor.web.internal.product.navigation.c
 import com.liferay.launch.set.details.LaunchSetDetails;
 import com.liferay.launch.set.details.provider.LaunchSetDetailsProvider;
 import com.liferay.launch.set.permission.LaunchSetPermission;
+import com.liferay.launch.url.provider.LaunchSetEditURLProvider;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -30,6 +31,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.template.react.renderer.ComponentDescriptor;
 import com.liferay.portal.template.react.renderer.ReactRenderer;
 import com.liferay.product.navigation.control.menu.BaseProductNavigationControlMenuEntry;
@@ -151,7 +153,7 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 	private JSONObject _getDraftLayoutJSONObject(
 		boolean disabled, Layout draftLayout,
 		HttpServletRequest httpServletRequest, String label,
-		ThemeDisplay themeDisplay) {
+		int launchSetStatus, ThemeDisplay themeDisplay) {
 
 		boolean active = draftLayout.getPlid() == themeDisplay.getPlid();
 
@@ -173,6 +175,8 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 			"label", label
 		).put(
 			"launchSetId", draftLayout.getLaunchSetId()
+		).put(
+			"launchSetStatus", launchSetStatus
 		);
 	}
 
@@ -196,7 +200,8 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 			JSONUtil.put(
 				_getDraftLayoutJSONObject(
 					false, draftLayout, httpServletRequest,
-					_language.get(httpServletRequest, "main"), themeDisplay)),
+					_language.get(httpServletRequest, "main"),
+					WorkflowConstants.STATUS_ANY, themeDisplay)),
 			_getLaunchSetDraftLayoutsJSONArray(
 				layout.getClassPK(), httpServletRequest, themeDisplay));
 	}
@@ -223,16 +228,10 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 				editURL, "redirect", redirect);
 		}
 
-		long launchSetId = draftLayout.getLaunchSetId();
-
-		if (launchSetId > 0) {
-			return HttpComponentsUtil.addParameters(
-				editURL, "editLaunchSetId", launchSetId, "p_l_mode",
-				Constants.EDIT);
-		}
-
 		return HttpComponentsUtil.addParameters(
-			editURL, "p_l_mode", Constants.EDIT);
+			_launchSetEditURLProvider.getEditURL(
+				draftLayout.getLaunchSetId(), editURL),
+			"p_l_mode", Constants.EDIT);
 	}
 
 	private JSONArray _getLaunchSetDraftLayoutsJSONArray(
@@ -268,6 +267,8 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 						disabled, draftLayout, httpServletRequest,
 						disabled ? restrictedLaunchSetLabel :
 							launchSetDetails.getName(),
+						disabled ? WorkflowConstants.STATUS_ANY :
+							launchSetDetails.getStatus(),
 						themeDisplay);
 				});
 
@@ -303,6 +304,9 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 
 	@Reference
 	private LaunchSetDetailsProvider _launchSetDetailsProvider;
+
+	@Reference
+	private LaunchSetEditURLProvider _launchSetEditURLProvider;
 
 	@Reference
 	private LaunchSetPermission _launchSetPermission;

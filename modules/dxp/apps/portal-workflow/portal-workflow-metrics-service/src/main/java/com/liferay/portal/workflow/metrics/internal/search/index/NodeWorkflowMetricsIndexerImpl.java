@@ -6,7 +6,7 @@
 package com.liferay.portal.workflow.metrics.internal.search.index;
 
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.util.PortalRunMode;
+import com.liferay.portal.kernel.search.IndexWriterHelperUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.document.DocumentBuilder;
@@ -122,7 +122,6 @@ public class NodeWorkflowMetricsIndexerImpl
 						document.getLong("nodeId"),
 						document.getLong("processId"),
 						document.getString("name"))));
-
 			bulkDocumentRequest.addBulkableDocumentRequest(
 				new IndexDocumentRequest(
 					WorkflowMetricsIndexUtil.getIndexName(
@@ -141,10 +140,8 @@ public class NodeWorkflowMetricsIndexerImpl
 					document.getLong("companyId"), _indexNameBuilder,
 					WorkflowMetricsIndexNameConstants.SUFFIX_NODE),
 				document));
-
-		if (PortalRunMode.isTestMode()) {
-			bulkDocumentRequest.setRefresh(true);
-		}
+		bulkDocumentRequest.setRefresh(
+			IndexWriterHelperUtil.isIndexCommitImmediately());
 
 		searchEngineAdapter.execute(bulkDocumentRequest);
 	}

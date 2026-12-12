@@ -10,6 +10,8 @@ import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.reports.engine.console.model.Entry;
 
+import java.io.InputStream;
+
 import java.util.List;
 
 /**
@@ -46,6 +48,11 @@ public class EntryServiceUtil {
 			pageURL, reportName, reportParameters, serviceContext);
 	}
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 #deleteAttachment(long, String)}
+	 */
+	@Deprecated
 	public static void deleteAttachment(
 			long companyId, long entryId, String fileName)
 		throws PortalException {
@@ -53,8 +60,21 @@ public class EntryServiceUtil {
 		getService().deleteAttachment(companyId, entryId, fileName);
 	}
 
+	public static void deleteAttachment(long entryId, String fileName)
+		throws PortalException {
+
+		getService().deleteAttachment(entryId, fileName);
+	}
+
 	public static Entry deleteEntry(long entryId) throws PortalException {
 		return getService().deleteEntry(entryId);
+	}
+
+	public static InputStream getAttachmentAsStream(
+			long entryId, String fileName)
+		throws PortalException {
+
+		return getService().getAttachmentAsStream(entryId, fileName);
 	}
 
 	public static List<Entry> getEntries(
@@ -110,4 +130,4 @@ public class EntryServiceUtil {
 		new Snapshot<>(EntryServiceUtil.class, EntryService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1009405847
+// LIFERAY-SERVICE-BUILDER-HASH:194181524

@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.login.web.constants.LoginPortletKeys;
 import com.liferay.multi.factor.authentication.spi.checker.headless.HeadlessMFAChecker;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
 import com.liferay.portal.kernel.model.Company;
@@ -26,11 +27,13 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -74,6 +77,7 @@ import org.junit.runner.RunWith;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceRegistration;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 
@@ -105,6 +109,9 @@ public class LoginMVCActionCommandTest {
 			ServiceContextTestUtil.getServiceContext(
 				user1.getGroupId(), user1.getUserId()));
 
+		ServiceRegistration<HeadlessMFAChecker> falseServiceRegistration = null;
+		ServiceRegistration<HeadlessMFAChecker> trueServiceRegistration = null;
+
 		try (CompanyConfigurationTemporarySwapper
 				configurationTemporarySwapper =
 					new CompanyConfigurationTemporarySwapper(
@@ -126,7 +133,7 @@ public class LoginMVCActionCommandTest {
 
 			BundleContext bundleContext = bundle.getBundleContext();
 
-			bundleContext.registerService(
+			falseServiceRegistration = bundleContext.registerService(
 				HeadlessMFAChecker.class, new FalseHeadlessMFAChecker(),
 				MapUtil.singletonDictionary(
 					"companyId", _company.getCompanyId()));
@@ -149,7 +156,7 @@ public class LoginMVCActionCommandTest {
 				user1.isPasswordReset(), user2.isPasswordReset());
 			Assert.assertTrue(user2.isPasswordReset());
 
-			bundleContext.registerService(
+			trueServiceRegistration = bundleContext.registerService(
 				HeadlessMFAChecker.class, new TrueHeadlessMFAChecker(),
 				MapUtil.singletonDictionary(
 					"companyId", _company.getCompanyId()));
@@ -207,6 +214,14 @@ public class LoginMVCActionCommandTest {
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
+
+			if (falseServiceRegistration != null) {
+				falseServiceRegistration.unregister();
+			}
+
+			if (trueServiceRegistration != null) {
+				trueServiceRegistration.unregister();
+			}
 		}
 	}
 
@@ -302,6 +317,41 @@ public class LoginMVCActionCommandTest {
 						"was found for the request with the referer header:"));
 
 			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+	}
+
+	@Test
+	public void testProcessActionWithShortPasswordInFIPSMode()
+		throws Exception {
+
+		try (CompanyConfigurationTemporarySwapper
+				configurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						_company.getCompanyId(),
+						"com.liferay.multi.factor.authentication.email.otp." +
+							"configuration.MFAEmailOTPConfiguration",
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", true
+						).build());
+			SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"FIPS_ENABLED", true)) {
+
+			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+				_getMockLiferayPortletActionRequest(
+					HashMapBuilder.put(
+						"login", RandomTestUtil.randomString() + "@liferay.com"
+					).put(
+						"password", RandomTestUtil.randomString(13)
+					).build());
+
+			_mvcActionCommand.processAction(
+				mockLiferayPortletActionRequest,
+				new MockLiferayPortletActionResponse());
+
+			Assert.assertTrue(
+				SessionErrors.contains(
+					mockLiferayPortletActionRequest, "passwordMustBeLonger"));
 		}
 	}
 

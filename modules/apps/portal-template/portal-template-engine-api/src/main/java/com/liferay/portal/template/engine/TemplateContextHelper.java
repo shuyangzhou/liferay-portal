@@ -10,16 +10,21 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.concurrent.DCLSingleton;
+import com.liferay.petra.function.UnsafeBiFunction;
+import com.liferay.petra.function.UnsafeTriFunction;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.image.ImageToolUtil_IW;
 import com.liferay.portal.kernel.audit.AuditMessageFactory;
 import com.liferay.portal.kernel.audit.AuditRouterUtil;
 import com.liferay.portal.kernel.content.security.policy.ContentSecurityPolicyNonceProviderUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletModeFactory_IW;
 import com.liferay.portal.kernel.portlet.PortletProvider;
@@ -110,6 +115,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import org.osgi.framework.BundleContext;
@@ -410,19 +416,7 @@ public class TemplateContextHelper {
 
 		// Portal util
 
-		try {
-			variables.put("portalUtil", PortalUtil.getPortal());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put("portal", PortalUtil.getPortal());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		_populatePortalUtilities(variables);
 
 		// Prefs props util
 
@@ -901,6 +895,45 @@ public class TemplateContextHelper {
 		}
 
 		return listMergeable.mergeToString(StringPool.SPACE);
+	}
+
+	private void _populatePortalUtilities(Map<String, Object> variables) {
+		try {
+			variables.put("portalUtil", PortalUtil.getPortal());
+		}
+		catch (SecurityException securityException) {
+			_log.error(securityException);
+		}
+
+		try {
+			variables.put("portal", PortalUtil.getPortal());
+		}
+		catch (SecurityException securityException) {
+			_log.error(securityException);
+		}
+
+		variables.put(
+			"escapeRedirectFunction",
+			(Function<String, String>)PortalUtil::escapeRedirect);
+		variables.put(
+			"getCanonicalURLFunction",
+			(UnsafeTriFunction
+				<String, ThemeDisplay, Layout, String, PortalException>)
+					PortalUtil::getCanonicalURL);
+		variables.put(
+			"getLayoutSetDisplayURLFunction",
+			(UnsafeBiFunction<LayoutSet, Boolean, String, PortalException>)
+				PortalUtil::getLayoutSetDisplayURL);
+		variables.put(
+			"getLayoutURLFunction",
+			(UnsafeBiFunction<Layout, ThemeDisplay, String, PortalException>)
+				PortalUtil::getLayoutURL);
+		variables.put(
+			"isSystemGroupFunction",
+			(Function<String, Boolean>)PortalUtil::isSystemGroup);
+		variables.put(
+			"setPageTitleConsumer",
+			(BiConsumer<String, HttpServletRequest>)PortalUtil::setPageTitle);
 	}
 
 	private static final String _TEMPLATE_CONTEXT_KEYS =

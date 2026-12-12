@@ -7,8 +7,12 @@ package com.liferay.cdn.internal.manager.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.cdn.manager.CDNPurgeManager;
+import com.liferay.fragment.constants.FragmentConstants;
+import com.liferay.fragment.model.FragmentEntry;
+import com.liferay.fragment.service.FragmentEntryLocalService;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
@@ -17,10 +21,12 @@ import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.LayoutLocalService;
@@ -35,11 +41,13 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -48,6 +56,8 @@ import java.io.InputStream;
 import java.net.InetSocketAddress;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -63,6 +73,7 @@ import org.junit.runner.RunWith;
 /**
  * @author Gianmarco Brunialti Masera
  */
+@FeatureFlag("LPD-107638")
 @RunWith(Arquillian.class)
 public class CDNPurgeManagerImplTest {
 
@@ -104,7 +115,6 @@ public class CDNPurgeManagerImplTest {
 		_httpServer.stop(0);
 	}
 
-	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-118900")
 	public void testPurgeByCacheTags() throws Throwable {
@@ -168,7 +178,95 @@ public class CDNPurgeManagerImplTest {
 		Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
 	}
 
-	@FeatureFlag("LPD-107638")
+	@Test
+	@TestInfo("LPD-120667")
+	public void testPurgeOnFragmentEntryLinkUpdate() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		FragmentEntry fragmentEntry =
+			_fragmentEntryLocalService.addFragmentEntry(
+				null, TestPropsValues.getUserId(), group.getGroupId(), 0,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				StringPool.BLANK,
+				"<div>" + RandomTestUtil.randomString() + "</div>",
+				StringPool.BLANK, false, "{fieldSets: []}", null, 0, false,
+				false, FragmentConstants.TYPE_COMPONENT, null,
+				WorkflowConstants.STATUS_APPROVED,
+				ServiceContextTestUtil.getServiceContext(
+					group.getGroupId(), TestPropsValues.getUserId()));
+
+		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
+			group, RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		_addFragmentEntryLinkToLayout(fragmentEntry, draftLayout);
+
+		_pollBodies();
+
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						"com.liferay.fragment.configuration." +
+							"FragmentServiceConfiguration",
+						HashMapDictionaryBuilder.<String, Object>put(
+							"propagateChanges", true
+						).build())) {
+
+			FragmentEntry draftFragmentEntry =
+				_fragmentEntryLocalService.getDraft(fragmentEntry);
+
+			draftFragmentEntry.setHtml(
+				"<div>" + RandomTestUtil.randomString() + "</div>");
+
+			draftFragmentEntry = _fragmentEntryLocalService.updateDraft(
+				draftFragmentEntry);
+
+			_fragmentEntryLocalService.publishDraft(draftFragmentEntry);
+
+			_assertPurge(false, false, layout);
+
+			ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+			_assertPurge(false, true, layout);
+
+			draftFragmentEntry = _fragmentEntryLocalService.getDraft(
+				fragmentEntry);
+
+			draftFragmentEntry.setHtml(
+				"<div>" + RandomTestUtil.randomString() + "</div>");
+
+			draftFragmentEntry = _fragmentEntryLocalService.updateDraft(
+				draftFragmentEntry);
+
+			Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
+
+			_fragmentEntryLocalService.publishDraft(draftFragmentEntry);
+
+			_assertPurge(false, true, layout);
+		}
+	}
+
+	@Test
+	@TestInfo("LPD-120667")
+	public void testPurgeOnLayoutDelete() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		String groupCacheTag = "group" + group.getGroupId();
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
+
+		_assertPurge(true, groupCacheTag);
+
+		_pollBodies();
+
+		_layoutLocalService.deleteLayout(layout);
+
+		_assertPurge(false, "layout" + layout.getPlid(), groupCacheTag);
+	}
+
 	@Test
 	@TestInfo("LPD-118900")
 	public void testPurgeOnLayoutUpdate() throws Exception {
@@ -180,6 +278,10 @@ public class CDNPurgeManagerImplTest {
 
 		ContentLayoutTestUtil.publishLayout(
 			contentLayout.fetchDraftLayout(), contentLayout);
+
+		_assertPurge(
+			true, "layout" + contentLayout.getPlid(),
+			"group" + group.getGroupId());
 
 		_testPurgeOnLayoutUpdate(contentLayout, true);
 
@@ -239,7 +341,7 @@ public class CDNPurgeManagerImplTest {
 		_testPurgeOnLayoutUpdate(
 			_layoutLocalService.getLayout(
 				widgetPageLayoutPageTemplateEntry.getPlid()),
-			true);
+			false);
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
@@ -251,6 +353,76 @@ public class CDNPurgeManagerImplTest {
 		_testPurgeOnLayoutUpdate(
 			_layoutLocalService.getLayout(layoutUtilityPageEntry.getPlid()),
 			true);
+	}
+
+	private void _addFragmentEntryLinkToLayout(
+			FragmentEntry fragmentEntry, Layout layout)
+		throws Exception {
+
+		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+			StringPool.BLANK, fragmentEntry.getCss(),
+			fragmentEntry.getConfiguration(),
+			fragmentEntry.getExternalReferenceCode(), null,
+			fragmentEntry.getHtml(), fragmentEntry.getJs(), layout,
+			fragmentEntry.getFragmentEntryKey(),
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				layout.getPlid()),
+			fragmentEntry.getType());
+	}
+
+	private void _assertPurge(
+			boolean expectGroupTag, boolean expectPurge, Layout layout)
+		throws Exception {
+
+		String body = _bodies.poll(2, TimeUnit.SECONDS);
+
+		if (!expectPurge) {
+			Assert.assertNull(body);
+
+			return;
+		}
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(body);
+
+		Assert.assertTrue(jsonObject.getBoolean("soft"));
+
+		JSONArray jsonArray = jsonObject.getJSONArray("tags");
+
+		Assert.assertEquals(
+			_NAMESPACE + "layout" + layout.getPlid(), jsonArray.getString(0));
+
+		if (!expectGroupTag || layout.isPrivateLayout() || layout.isSystem()) {
+			Assert.assertEquals(1, jsonArray.length());
+
+			return;
+		}
+
+		Assert.assertEquals(
+			_NAMESPACE + "group" + layout.getGroupId(), jsonArray.getString(1));
+		Assert.assertEquals(2, jsonArray.length());
+	}
+
+	private void _assertPurge(boolean soft, String... cacheTags)
+		throws Exception {
+
+		String body = _bodies.poll(30, TimeUnit.SECONDS);
+
+		Assert.assertNotNull(body);
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(body);
+
+		Assert.assertEquals(soft, jsonObject.getBoolean("soft"));
+
+		Set<String> expectedCacheTags = new HashSet<>();
+
+		for (String cacheTag : cacheTags) {
+			expectedCacheTags.add(_NAMESPACE + cacheTag);
+		}
+
+		Assert.assertEquals(
+			expectedCacheTags,
+			SetUtil.fromList(
+				JSONUtil.toStringList(jsonObject.getJSONArray("tags"))));
 	}
 
 	private CompanyConfigurationTemporarySwapper
@@ -277,31 +449,59 @@ public class CDNPurgeManagerImplTest {
 			).build());
 	}
 
+	private void _pollBodies() throws Exception {
+		while (_bodies.poll(500, TimeUnit.MILLISECONDS) != null);
+	}
+
 	private void _testPurgeOnLayoutUpdate(Layout layout, boolean expectPurge)
 		throws Exception {
 
-		while (_bodies.poll(500, TimeUnit.MILLISECONDS) != null);
+		_pollBodies();
 
-		_layoutLocalService.updateName(
+		layout = _layoutLocalService.updateName(
 			_layoutLocalService.getLayout(layout.getPlid()),
 			RandomTestUtil.randomString(),
 			LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()));
 
-		String body = _bodies.poll(2, TimeUnit.SECONDS);
+		_assertPurge(true, expectPurge, layout);
 
-		if (!expectPurge) {
-			Assert.assertNull(body);
+		layout.setThemeId(RandomTestUtil.randomString());
+
+		layout = _layoutLocalService.updateLayout(layout);
+
+		_assertPurge(false, expectPurge, layout);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.
+				fetchLayoutPageTemplateEntryByPlid(layout.getPlid());
+
+		if (layout.isTypeAssetDisplay() || layout.isTypeUtility() ||
+			(layoutPageTemplateEntry != null)) {
 
 			return;
 		}
 
-		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(body);
+		layout.setHidden(true);
 
-		JSONArray jsonArray = jsonObject.getJSONArray("tags");
+		layout = _layoutLocalService.updateLayout(layout);
 
-		Assert.assertEquals(
-			_NAMESPACE + "layout" + layout.getPlid(), jsonArray.getString(0));
-		Assert.assertEquals(1, jsonArray.length());
+		_assertPurge(true, expectPurge, layout);
+
+		layout.setHidden(false);
+
+		layout = _layoutLocalService.updateLayout(layout);
+
+		_assertPurge(true, expectPurge, layout);
+
+		Layout parentLayout = LayoutTestUtil.addTypePortletLayout(
+			layout.getGroup());
+
+		_pollBodies();
+
+		_layoutLocalService.updateParentLayoutId(
+			layout.getPlid(), parentLayout.getPlid());
+
+		_assertPurge(true, expectPurge, layout);
 	}
 
 	private static final String _NAMESPACE = RandomTestUtil.randomString();
@@ -317,13 +517,24 @@ public class CDNPurgeManagerImplTest {
 
 	private CompanyConfigurationTemporarySwapper
 		_companyConfigurationTemporarySwapper;
+
+	@Inject
+	private FragmentEntryLocalService _fragmentEntryLocalService;
+
 	private HttpServer _httpServer;
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
 
 	@Inject
+	private LayoutPageTemplateEntryLocalService
+		_layoutPageTemplateEntryLocalService;
+
+	@Inject
 	private LayoutUtilityPageEntryLocalService
 		_layoutUtilityPageEntryLocalService;
+
+	@Inject
+	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }

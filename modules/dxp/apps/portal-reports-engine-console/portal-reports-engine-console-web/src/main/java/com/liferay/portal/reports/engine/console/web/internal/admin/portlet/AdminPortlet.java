@@ -5,23 +5,20 @@
 
 package com.liferay.portal.reports.engine.console.web.internal.admin.portlet;
 
-import com.liferay.document.library.kernel.store.Store;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.portlet.PortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.reports.engine.console.constants.ReportsEngineConsolePortletKeys;
 import com.liferay.portal.reports.engine.console.model.Definition;
 import com.liferay.portal.reports.engine.console.model.Source;
-import com.liferay.portal.reports.engine.console.service.DefinitionLocalService;
-import com.liferay.portal.reports.engine.console.service.SourceLocalService;
+import com.liferay.portal.reports.engine.console.service.DefinitionService;
+import com.liferay.portal.reports.engine.console.service.EntryService;
+import com.liferay.portal.reports.engine.console.service.SourceService;
 import com.liferay.portal.reports.engine.console.web.internal.admin.constants.ReportsEngineWebKeys;
 
 import jakarta.portlet.Portlet;
@@ -120,28 +117,24 @@ public class AdminPortlet extends MVCPortlet {
 	}
 
 	@Reference
-	protected DefinitionLocalService definitionLocalService;
+	protected DefinitionService definitionService;
 
 	@Reference
-	protected SourceLocalService sourceLocalService;
+	protected EntryService entryService;
 
-	@Reference(target = "(default=true)")
-	protected Store store;
+	@Reference
+	protected SourceService sourceService;
 
 	private void _serveDownload(
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		String fileName = ParamUtil.getString(resourceRequest, "fileName");
 
 		String shortFileName = StringUtil.extractLast(
 			fileName, StringPool.SLASH);
-		InputStream inputStream = store.getFileAsStream(
-			themeDisplay.getCompanyId(), CompanyConstants.SYSTEM, fileName,
-			StringPool.BLANK);
+		InputStream inputStream = entryService.getAttachmentAsStream(
+			ParamUtil.getLong(resourceRequest, "entryId"), fileName);
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse, shortFileName, inputStream,
@@ -156,7 +149,7 @@ public class AdminPortlet extends MVCPortlet {
 		Definition definition = null;
 
 		if (definitionId > 0) {
-			definition = definitionLocalService.getDefinition(definitionId);
+			definition = definitionService.getDefinition(definitionId);
 		}
 
 		renderRequest.setAttribute(ReportsEngineWebKeys.DEFINITION, definition);
@@ -170,7 +163,7 @@ public class AdminPortlet extends MVCPortlet {
 		Source source = null;
 
 		if (sourceId > 0) {
-			source = sourceLocalService.getSource(sourceId);
+			source = sourceService.getSource(sourceId);
 		}
 
 		renderRequest.setAttribute(ReportsEngineWebKeys.SOURCE, source);

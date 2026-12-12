@@ -10,6 +10,7 @@ import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.utility.page.exception.DefaultLayoutUtilityPageEntryException;
 import com.liferay.layout.utility.page.exception.LayoutUtilityPageEntryNameException;
+import com.liferay.layout.utility.page.exception.LayoutUtilityPageEntryPlidException;
 import com.liferay.layout.utility.page.exception.LayoutUtilityPageEntryPreviewFileEntryIdException;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.base.LayoutUtilityPageEntryLocalServiceBaseImpl;
@@ -78,6 +79,7 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 		throws PortalException {
 
 		_validateName(groupId, 0, name, type);
+		_validatePlid(groupId, plid);
 		_validatePreviewFileEntryId(groupId, previewFileEntryId);
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
@@ -177,8 +179,8 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 
 		LayoutUtilityPageEntry targetLayoutUtilityPageEntry =
 			addLayoutUtilityPageEntry(
-				null, userId, serviceContext.getScopeGroupId(), 0, 0, false,
-				name, sourceLayoutUtilityPageEntry.getType(),
+				null, userId, groupId, 0, 0, false, name,
+				sourceLayoutUtilityPageEntry.getType(),
 				masterLayoutPageTemplateEntryERC, serviceContext);
 
 		long previewFileEntryId = _copyPreviewFileEntryId(
@@ -582,6 +584,19 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 
 			throw new LayoutUtilityPageEntryNameException.MustNotBeDuplicate(
 				groupId, name);
+		}
+	}
+
+	private void _validatePlid(long groupId, long plid) throws PortalException {
+		if (plid <= 0) {
+			return;
+		}
+
+		Layout layout = _layoutLocalService.fetchLayout(plid);
+
+		if ((layout == null) || (layout.getGroupId() != groupId)) {
+			throw new LayoutUtilityPageEntryPlidException(
+				"Unable to use layout " + plid + " for a utility page");
 		}
 	}
 

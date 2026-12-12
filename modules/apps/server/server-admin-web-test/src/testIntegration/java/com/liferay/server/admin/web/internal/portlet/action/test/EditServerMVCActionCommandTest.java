@@ -7,6 +7,7 @@ package com.liferay.server.admin.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.captcha.configuration.CaptchaConfiguration;
+import com.liferay.captcha.simplecaptcha.SimpleCaptchaImpl;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.journal.constants.JournalContentPortletKeys;
@@ -37,14 +38,11 @@ import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.security.permission.wrapper.PermissionCheckerWrapper;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutBranchLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutRevisionLocalService;
 import com.liferay.portal.kernel.service.LayoutSetBranchLocalService;
-import com.liferay.portal.kernel.service.PortalPreferencesLocalService;
 import com.liferay.portal.kernel.service.PortletPreferenceValueLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.servlet.HttpMethods;
@@ -68,6 +66,7 @@ import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -599,40 +598,57 @@ public class EditServerMVCActionCommandTest {
 			return;
 		}
 
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					new CompanyConfigurationTemporarySwapper(
-						TestPropsValues.getCompanyId(),
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				SimpleCaptchaImpl.class.getName(), LoggerTestUtil.ERROR)) {
+
+			try (CompanyConfigurationTemporarySwapper
+					companyConfigurationTemporarySwapper =
+						new CompanyConfigurationTemporarySwapper(
+							TestPropsValues.getCompanyId(),
+							CaptchaConfiguration.class.getName(),
+							new HashMapDictionaryBuilder(
+							).<String, Object>put(
+								"createAccountCaptchaEnabled", "true"
+							).put(
+								"maxChallenges", "1"
+							).put(
+								"sendPasswordCaptchaEnabled", "true"
+							).build());
+				ConfigurationTemporarySwapper configurationTemporarySwapper =
+					new ConfigurationTemporarySwapper(
 						CaptchaConfiguration.class.getName(),
-						new HashMapDictionaryBuilder(
-						).<String, Object>put(
+						HashMapDictionaryBuilder.<String, Object>put(
 							"createAccountCaptchaEnabled", "true"
 						).put(
 							"maxChallenges", "1"
 						).put(
 							"sendPasswordCaptchaEnabled", "true"
-						).build());
-			ConfigurationTemporarySwapper configurationTemporarySwapper =
-				new ConfigurationTemporarySwapper(
-					CaptchaConfiguration.class.getName(),
-					HashMapDictionaryBuilder.<String, Object>put(
-						"createAccountCaptchaEnabled", "true"
-					).put(
-						"maxChallenges", "1"
-					).put(
-						"sendPasswordCaptchaEnabled", "true"
-					).build())) {
+						).build())) {
 
-			_mvcActionCommand.processAction(
-				mockLiferayPortletActionRequest,
-				mockLiferayPortletActionResponse);
+				_mvcActionCommand.processAction(
+					mockLiferayPortletActionRequest,
+					mockLiferayPortletActionResponse);
 
-			Assert.fail();
-		}
-		catch (Exception exception) {
-			Throwable throwable = exception.getCause();
+				Assert.fail();
+			}
+			catch (Exception exception) {
+				Throwable throwable = exception.getCause();
 
-			Assert.assertTrue(throwable instanceof CaptchaTextException);
+				Assert.assertTrue(throwable instanceof CaptchaTextException);
+			}
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"CAPTCHA text is null. User null may be trying to circumvent " +
+					"the CAPTCHA.",
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 
@@ -664,9 +680,6 @@ public class EditServerMVCActionCommandTest {
 		"updateExternalServices", "updateLogLevels", "updatePortalProperties",
 		"updatePortalProperties", "verifyDatabaseState"
 	};
-
-	@Inject
-	private CompanyLocalService _companyLocalService;
 
 	@DeleteAfterTestRun
 	private CTCollection _ctCollection;
@@ -703,13 +716,7 @@ public class EditServerMVCActionCommandTest {
 	private MVCActionCommand _mvcActionCommand;
 
 	@Inject
-	private PermissionCheckerFactory _permissionCheckerFactory;
-
-	@Inject
 	private Portal _portal;
-
-	@Inject
-	private PortalPreferencesLocalService _portalPreferencesLocalService;
 
 	@Inject
 	private PortletPreferenceValueLocalService

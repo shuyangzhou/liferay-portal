@@ -27,7 +27,6 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
-import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.document.library.kernel.model.DLFileEntry;
@@ -37,7 +36,6 @@ import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.expando.kernel.service.ExpandoTableLocalService;
 import com.liferay.expando.test.util.ExpandoTestUtil;
 import com.liferay.exportimport.test.rule.LazyReferencing;
 import com.liferay.exportimport.test.rule.LazyReferencingTestRule;
@@ -281,6 +279,7 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 		super.testGetAccount();
 
 		_testGetAccountWithNestedFields();
+		_testGetAccountWithNumericExternalReferenceCode();
 		_testGetAccountWithoutLogo();
 	}
 
@@ -311,6 +310,14 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 		_testGetAccountsPageWithCustomFields();
 		_testGetAccountsPageWithExternalReferenceCodeFilter();
 		_testGetAccountsPageWithNestedFields();
+	}
+
+	@Override
+	@Test
+	public void testGetOrganizationAccountsPage() throws Exception {
+		super.testGetOrganizationAccountsPage();
+
+		_testGetOrganizationAccountsPageWithNumericExternalReferenceCode();
 	}
 
 	@Ignore
@@ -1462,6 +1469,20 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 					assetCategory.getCategoryId())));
 	}
 
+	private void _testGetAccountWithNumericExternalReferenceCode()
+		throws Exception {
+
+		Account account = testGetAccount_addAccount();
+
+		Account randomAccount = randomAccount();
+
+		randomAccount.setExternalReferenceCode(String.valueOf(account.getId()));
+
+		_postAccount(randomAccount);
+
+		assertEquals(account, accountResource.getAccount(account.getId()));
+	}
+
 	private void _testGetAccountWithoutLogo() throws Exception {
 		Account postAccount = testGetAccount_addAccount();
 
@@ -1733,6 +1754,27 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 			ArrayUtil.exists(
 				account.getAccountUserAccounts(),
 				userAccount -> userAccount.getId() == user.getUserId()));
+	}
+
+	private void _testGetOrganizationAccountsPageWithNumericExternalReferenceCode()
+		throws Exception {
+
+		String organizationId =
+			testGetOrganizationAccountsPage_getOrganizationId();
+
+		Account account = testGetOrganizationAccountsPage_addAccount(
+			organizationId, randomAccount());
+
+		Organization organization = OrganizationTestUtil.addOrganization();
+
+		organization.setExternalReferenceCode(organizationId);
+
+		_organizationLocalService.updateOrganization(organization);
+
+		Page<Account> page = accountResource.getOrganizationAccountsPage(
+			organizationId, null, null, Pagination.of(1, 10), null);
+
+		assertContains(account, (List<Account>)page.getItems());
 	}
 
 	private void _testPatchAccountByExternalReferenceCodeWithMoreExternalReferenceCodes()
@@ -3320,9 +3362,6 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Inject
-	private AssetTagLocalService _assetTagLocalService;
-
-	@Inject
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Inject
@@ -3330,9 +3369,6 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 
 	@Inject
 	private ExpandoColumnLocalService _expandoColumnLocalService;
-
-	@Inject
-	private ExpandoTableLocalService _expandoTableLocalService;
 
 	@Inject
 	private GroupLocalService _groupLocalService;

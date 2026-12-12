@@ -7,7 +7,22 @@ package com.liferay.portal.kernel.test.util;
 
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.util.PropsValues;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.function.ThrowingRunnable;
@@ -63,6 +78,25 @@ public class FIPSModeTestUtil {
 		String message = securityException.getMessage();
 
 		Assert.assertTrue(message, message.contains(expectedMessage));
+	}
+
+	public static List<JSONObject> getAuditLogJSONObjects() throws Exception {
+		Path path = getAuditLogPath();
+
+		if (Files.notExists(path)) {
+			return Collections.emptyList();
+		}
+
+		return TransformUtil.unsafeTransform(
+			Files.readAllLines(path), JSONFactoryUtil::createJSONObject);
+	}
+
+	public static Path getAuditLogPath() {
+		LocalDate localDate = LocalDate.now(ZoneOffset.UTC);
+
+		return Paths.get(
+			PropsValues.LIFERAY_HOME, "logs",
+			StringBundler.concat("fips-audit.", localDate, ".ndjson"));
 	}
 
 }

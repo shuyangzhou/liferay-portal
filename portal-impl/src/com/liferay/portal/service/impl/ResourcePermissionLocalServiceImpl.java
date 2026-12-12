@@ -16,7 +16,6 @@ import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.events.StartupHelperUtil;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.FinderCacheUtil;
 import com.liferay.portal.kernel.dao.orm.FinderPath;
@@ -116,45 +115,10 @@ public class ResourcePermissionLocalServiceImpl
 			AuditedModel auditedModel, ServiceContext serviceContext)
 		throws PortalException {
 
-		ModelPermissions modelPermissions =
-			serviceContext.getModelPermissions();
-
-		if (_matches(modelPermissions, auditedModel.getModelClassName())) {
-			ModelPermissionsImpl.setUsed(modelPermissions);
-
-			addModelResourcePermissions(
-				auditedModel.getCompanyId(), getGroupId(auditedModel),
-				auditedModel.getUserId(), auditedModel.getModelClassName(),
-				String.valueOf(auditedModel.getPrimaryKeyObj()),
-				modelPermissions);
-		}
-		else if (serviceContext.isAddGroupPermissions() ||
-				 serviceContext.isAddGuestPermissions()) {
-
-			long groupId = 0;
-
-			if (serviceContext.isAddGroupPermissions()) {
-				groupId = getGroupId(auditedModel);
-			}
-
-			addResourcePermissions(
-				auditedModel.getCompanyId(), groupId, auditedModel.getUserId(),
-				auditedModel.getModelClassName(),
-				String.valueOf(auditedModel.getPrimaryKeyObj()), false,
-				serviceContext);
-		}
-		else {
-			if (serviceContext.isDeriveDefaultPermissions()) {
-				serviceContext.deriveDefaultPermissions(
-					getGroupId(auditedModel), auditedModel.getModelClassName());
-			}
-
-			addModelResourcePermissions(
-				auditedModel.getCompanyId(), getGroupId(auditedModel),
-				auditedModel.getUserId(), auditedModel.getModelClassName(),
-				String.valueOf(auditedModel.getPrimaryKeyObj()),
-				serviceContext.getModelPermissions());
-		}
+		addModelResourcePermissions(
+			auditedModel.getCompanyId(), getGroupId(auditedModel),
+			auditedModel.getUserId(), auditedModel.getModelClassName(),
+			String.valueOf(auditedModel.getPrimaryKeyObj()), serviceContext);
 	}
 
 	@Override
@@ -224,6 +188,39 @@ public class ResourcePermissionLocalServiceImpl
 				ResourceConstants.SCOPE_INDIVIDUAL, name, primKey);
 
 			IndexWriterHelperUtil.updatePermissionFields(name, primKey);
+		}
+	}
+
+	@Override
+	public void addModelResourcePermissions(
+			long companyId, long groupId, long userId, String name,
+			String primKey, ServiceContext serviceContext)
+		throws PortalException {
+
+		ModelPermissions modelPermissions =
+			serviceContext.getModelPermissions();
+
+		if (_matches(modelPermissions, name)) {
+			ModelPermissionsImpl.setUsed(modelPermissions);
+
+			addModelResourcePermissions(
+				companyId, groupId, userId, name, primKey, modelPermissions);
+		}
+		else if (serviceContext.isAddGroupPermissions() ||
+				 serviceContext.isAddGuestPermissions()) {
+
+			addResourcePermissions(
+				companyId, groupId, userId, name, primKey, false,
+				serviceContext);
+		}
+		else {
+			if (serviceContext.isDeriveDefaultPermissions()) {
+				serviceContext.deriveDefaultPermissions(groupId, name);
+			}
+
+			addModelResourcePermissions(
+				companyId, groupId, userId, name, primKey,
+				serviceContext.getModelPermissions());
 		}
 	}
 
@@ -1677,13 +1674,11 @@ public class ResourcePermissionLocalServiceImpl
 	}
 
 	protected long getGroupId(AuditedModel auditedModel) {
-		if (auditedModel instanceof GroupedModel) {
-			GroupedModel groupedModel = (GroupedModel)auditedModel;
-
+		if (auditedModel instanceof GroupedModel groupedModel) {
 			return groupedModel.getGroupId();
 		}
 
-		return BeanPropertiesUtil.getLongSilent(auditedModel, "groupId", 0);
+		return 0;
 	}
 
 	protected Role getRole(long companyId, long groupId, String roleName)

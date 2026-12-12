@@ -6,16 +6,31 @@
 package com.liferay.portal.xml.xpath;
 
 import org.jaxen.XPathFunctionContext;
+import org.jaxen.function.ext.EndsWithFunction;
+import org.jaxen.function.ext.EvaluateFunction;
+import org.jaxen.function.ext.LowerFunction;
+import org.jaxen.function.ext.UpperFunction;
 
 /**
  * @author Raymond Augé
  */
 public class LiferayFunctionContext extends XPathFunctionContext {
 
-	public LiferayFunctionContext() {
-		super(true);
-
-		registerFunction(null, "matches", new MatchesFunction());
+	public static LiferayFunctionContext getInstance() {
+		return _liferayFunctionContext;
 	}
+
+	public LiferayFunctionContext() {
+		super(false);
+
+		registerFunction(null, "ends-with", new EndsWithFunction());
+		registerFunction(null, "evaluate", new EvaluateFunction());
+		registerFunction(null, "lower-case", new LowerFunction());
+		registerFunction(null, "matches", new MatchesFunction());
+		registerFunction(null, "upper-case", new UpperFunction());
+	}
+
+	private static final LiferayFunctionContext _liferayFunctionContext =
+		new LiferayFunctionContext();
 
 }

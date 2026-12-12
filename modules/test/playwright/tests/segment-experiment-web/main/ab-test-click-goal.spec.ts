@@ -12,6 +12,7 @@ import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginAnalyticsCloudTest} from '../../../fixtures/loginAnalyticsCloudTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
+import {liferayConfig} from '../../../liferay.config';
 import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
@@ -386,5 +387,87 @@ test(
 			'readonly',
 			''
 		);
+	}
+);
+
+test(
+	'AB Test by Click goal loads the page without errors when the target ID contains a quote',
+	{tag: '@LPD-119570'},
+	async ({
+		analyticsChannel: channel,
+		apiHelpers,
+		browser,
+		page,
+		pageEditorPage,
+		project,
+		site,
+	}) => {
+		const targetId = "target,[title='target']";
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				getFragmentDefinition({
+					id: getRandomString(),
+					key: 'BASIC_COMPONENT-html',
+				}),
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		await pageEditorPage.goto(layout, site.friendlyUrlPath);
+
+		await pageEditorPage.editHTMLEditable({
+			editableId: 'element-html',
+			fragmentId: await pageEditorPage.getFragmentId('HTML'),
+			value: `<button id="${targetId}">Target</button>`,
+		});
+
+		await pageEditorPage.publishPage();
+
+		await syncAnalyticsCloudViaAPI({
+			apiHelpers,
+			channel,
+			project,
+			siteId: Number(site.id),
+		});
+
+		await page.goto(`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`);
+
+		await openABTesSidebar(page);
+
+		await createABTest({
+			goal: 'Click',
+			name: 'AB Test ' + getRandomString(),
+			page,
+		});
+
+		await page.locator('#clickableElement').fill(targetId);
+
+		await page.locator('#clickableElement').press('Enter');
+
+		await waitForAlert(page);
+
+		const guestContext = await browser.newContext({
+			baseURL: liferayConfig.environment.baseUrl,
+			storageState: undefined,
+		});
+
+		try {
+			const guestPage = await guestContext.newPage();
+
+			const pageErrors: Error[] = [];
+
+			guestPage.on('pageerror', (error) => pageErrors.push(error));
+
+			await guestPage.goto(
+				`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`
+			);
+
+			expect(pageErrors).toEqual([]);
+		}
+		finally {
+			await guestContext.close();
+		}
 	}
 );

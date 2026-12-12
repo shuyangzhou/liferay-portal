@@ -17,8 +17,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.engine.SearchEngineInformation;
-import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderImpl;
-import com.liferay.portal.search.internal.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.web.internal.search.results.configuration.SearchResultsPortletInstanceConfiguration;
@@ -413,8 +411,7 @@ public class SearchResultsPortletSharedSearchContributorTest {
 	}
 
 	private SearchRequestBuilder _createSearchRequestBuilder() {
-		return new SearchRequestBuilderImpl(
-			new SearchRequestBuilderFactoryImpl());
+		return new SearchRequestBuilder();
 	}
 
 	private boolean _isLimitResultCountAccuracy(
@@ -468,7 +465,9 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		SearchRequest searchRequest = searchRequestBuilder.build();
 
 		Assert.assertEquals(
-			Integer.valueOf(10000), searchRequest.getFacetSampleSize());
+			Integer.valueOf(
+				SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE),
+			searchRequest.getFacetSampleSize());
 		Assert.assertEquals(
 			Integer.valueOf(10000), searchRequest.getTrackTotalHitsLimit());
 	}
@@ -533,8 +532,15 @@ public class SearchResultsPortletSharedSearchContributorTest {
 			_createPortletSharedSearchSettings(
 				null, null, searchRequestBuilder));
 
+		Integer expectedFacetSampleSize = null;
+
+		if (expectedTrackTotalHitsLimit != null) {
+			expectedFacetSampleSize =
+				SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE;
+		}
+
 		Assert.assertEquals(
-			expectedTrackTotalHitsLimit, searchRequest.getFacetSampleSize());
+			expectedFacetSampleSize, searchRequest.getFacetSampleSize());
 		Assert.assertEquals(
 			expectedTrackTotalHitsLimit,
 			searchRequest.getTrackTotalHitsLimit());
@@ -562,7 +568,9 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		SearchRequest searchRequest = searchRequestBuilder.build();
 
 		Assert.assertEquals(
-			Integer.valueOf(100), searchRequest.getFacetSampleSize());
+			Integer.valueOf(
+				SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE),
+			searchRequest.getFacetSampleSize());
 		Assert.assertEquals(
 			Integer.valueOf(100), searchRequest.getTrackTotalHitsLimit());
 	}

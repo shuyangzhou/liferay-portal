@@ -32,10 +32,19 @@ function refresh_workspaces {
 		rsync \
 			--archive \
 			--delete \
+			--exclude .DS_Store \
 			--exclude .github \
+			--exclude .gradle \
+			--exclude .idea \
+			--exclude /README.md \
+			--exclude /package.json \
+			--exclude /playwright-custom \
+			--exclude /playwright-liferay/playwright-report \
+			--exclude /playwright-liferay/test-results \
+			--exclude /yarn.lock \
 			--exclude Jenkinsfile \
-			--exclude README.md \
 			--exclude build.gradle \
+			--exclude bundles \
 			--exclude client-extensions \
 			--exclude docker-compose-*.yaml \
 			--exclude gradle-local.properties \
@@ -44,12 +53,16 @@ function refresh_workspaces {
 			--exclude modules \
 			--exclude node_modules \
 			--exclude node_modules_cache \
-			--exclude package.json \
 			--exclude poshi \
 			--exclude quickstart \
 			--exclude test.properties \
 			--exclude themes \
-			--exclude yarn.lock \
+			--filter "risk /.*/liferay-managed-*" \
+			--filter "risk /.*/*/liferay-managed-*" \
+			--filter "risk /.*/*/liferay-managed-*/**" \
+			\
+			--filter "protect /.agents/**" \
+			--filter "protect /.claude/**" \
 			"${PWD}/liferay-sample-workspace/" "${workspace_dir}"
 	done
 }

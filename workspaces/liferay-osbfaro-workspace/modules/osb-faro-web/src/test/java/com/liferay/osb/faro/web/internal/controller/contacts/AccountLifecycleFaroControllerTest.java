@@ -7,18 +7,24 @@ package com.liferay.osb.faro.web.internal.controller.contacts;
 
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.model.AccountLifecycle;
+import com.liferay.osb.faro.engine.client.model.AccountLifecycleMetricDefinition;
 import com.liferay.osb.faro.engine.client.model.Results;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.web.internal.model.display.FaroFDSResultsDisplay;
+import com.liferay.osb.faro.web.internal.param.FaroParam;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import org.springframework.test.util.ReflectionTestUtils;
@@ -103,21 +109,46 @@ public class AccountLifecycleFaroControllerTest {
 
 	@Test
 	public void testPatchAccountLifecycle() throws Exception {
-		AccountLifecycle accountLifecycle = new AccountLifecycle();
-		Boolean defaultAccountLifecycle = RandomTestUtil.randomBoolean();
-		String id = RandomTestUtil.randomString();
+		try (MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
 
-		Mockito.when(
-			_contactsEngineClient.patchAccountLifecycle(
-				_faroProject, id, defaultAccountLifecycle)
-		).thenReturn(
-			accountLifecycle
-		);
+			long userId = RandomTestUtil.randomLong();
 
-		Assert.assertSame(
-			accountLifecycle,
-			_accountLifecycleFaroController.patchAccountLifecycle(
-				RandomTestUtil.randomLong(), id, defaultAccountLifecycle));
+			Mockito.when(
+				_permissionChecker.getUserId()
+			).thenReturn(
+				userId
+			);
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				_permissionChecker
+			);
+
+			AccountLifecycle accountLifecycle = new AccountLifecycle();
+			List<AccountLifecycleMetricDefinition>
+				accountLifecycleMetricDefinitions = Collections.singletonList(
+					new AccountLifecycleMetricDefinition());
+			Boolean defaultAccountLifecycle = RandomTestUtil.randomBoolean();
+			String id = RandomTestUtil.randomString();
+
+			Mockito.when(
+				_contactsEngineClient.patchAccountLifecycle(
+					_faroProject, id, accountLifecycleMetricDefinitions,
+					defaultAccountLifecycle, userId)
+			).thenReturn(
+				accountLifecycle
+			);
+
+			Assert.assertSame(
+				accountLifecycle,
+				_accountLifecycleFaroController.patchAccountLifecycle(
+					RandomTestUtil.randomLong(), id,
+					new FaroParam<>(accountLifecycleMetricDefinitions),
+					defaultAccountLifecycle));
+		}
 	}
 
 	@Test
@@ -150,5 +181,7 @@ public class AccountLifecycleFaroControllerTest {
 	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private final FaroProjectLocalService _faroProjectLocalService =
 		Mockito.mock(FaroProjectLocalService.class);
+	private final PermissionChecker _permissionChecker = Mockito.mock(
+		PermissionChecker.class);
 
 }

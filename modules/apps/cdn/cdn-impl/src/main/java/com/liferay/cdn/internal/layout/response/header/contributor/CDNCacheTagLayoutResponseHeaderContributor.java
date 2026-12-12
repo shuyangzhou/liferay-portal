@@ -22,6 +22,7 @@ import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.layout.response.header.contributor.LayoutResponseHeaderContributor;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -55,7 +56,9 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		throws Exception {
 
 		if (!Objects.equals(httpServletRequest.getMethod(), HttpMethods.GET) ||
-			!CTCollectionThreadLocal.isProductionMode()) {
+			!CTCollectionThreadLocal.isProductionMode() ||
+			!FeatureFlagManagerUtil.isEnabled(
+				layout.getCompanyId(), "LPD-107638")) {
 
 			return;
 		}
@@ -98,6 +101,15 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		if (masterLayoutPlid > 0) {
 			cdnCacheTagBuilderImpl.add(
 				Layout.class.getName(), masterLayoutPlid);
+
+			for (LayoutClassedModelUsage layoutClassedModelUsage :
+					_layoutClassedModelUsageLocalService.
+						getLayoutClassedModelUsagesByPlid(masterLayoutPlid)) {
+
+				cdnCacheTagBuilderImpl.add(
+					layoutClassedModelUsage.getClassName(),
+					layoutClassedModelUsage.getClassPK());
+			}
 		}
 
 		for (LayoutClassedModelUsage layoutClassedModelUsage :
@@ -167,7 +179,8 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
-		if (!GetterUtil.getBoolean(
+		if ((draftLayout == null) ||
+			!GetterUtil.getBoolean(
 				draftLayout.getTypeSettingsProperty(
 					LayoutTypeSettingsConstants.KEY_PUBLISHED))) {
 

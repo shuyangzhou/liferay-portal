@@ -574,8 +574,12 @@ public class SiteResourceImpl extends BaseSiteResourceImpl {
 			return null;
 		}
 
-		UnicodeProperties unicodeProperties = UnicodePropertiesBuilder.putAll(
-			typeSettings
+		UnicodeProperties unicodeProperties = UnicodePropertiesBuilder.create(
+			true
+		).load(
+			UnicodePropertiesBuilder.create(
+				typeSettings, true
+			).buildString()
 		).build();
 
 		unicodeProperties.putIfAbsent(
@@ -587,6 +591,8 @@ public class SiteResourceImpl extends BaseSiteResourceImpl {
 		}
 
 		for (String excludedTypeSetting : _EXCLUDED_TYPE_SETTINGS) {
+			unicodeProperties.remove(excludedTypeSetting);
+
 			String typeSettingValue = oldUnicodeProperties.get(
 				excludedTypeSetting);
 

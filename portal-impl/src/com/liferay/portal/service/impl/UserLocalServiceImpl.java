@@ -112,6 +112,8 @@ import com.liferay.portal.kernel.security.auth.FullNameValidator;
 import com.liferay.portal.kernel.security.auth.PasswordModificationThreadLocal;
 import com.liferay.portal.kernel.security.auth.ScreenNameGenerator;
 import com.liferay.portal.kernel.security.auth.ScreenNameValidator;
+import com.liferay.portal.kernel.security.fips.FIPSAuditEventFactory;
+import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidator;
 import com.liferay.portal.kernel.security.ldap.LDAPSettingsUtil;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -1215,8 +1217,6 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 
 			autoScreenName = true;
 		}
-
-		// PLACEHOLDER 01
 
 		long userId = counterLocalService.increment();
 
@@ -6096,30 +6096,53 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 
 		// Authenticate against the User_ table
 
-		boolean passwordReset = false;
-
 		if (authResult == Authenticator.SKIP_LIFERAY_CHECK) {
 			authResult = Authenticator.SUCCESS;
 		}
 		else if ((authResult == Authenticator.SUCCESS) &&
 				 PropsValues.AUTH_PIPELINE_ENABLE_LIFERAY_CHECK) {
 
-			boolean authenticated = PwdAuthenticator.authenticate(
-				login, password, user.getPassword());
+			if (FIPSModeValidator.isNotAllowedEncryptedPassword(
+					user.getPassword())) {
 
-			if (authenticated) {
-				if (FIPSModeValidator.isNotAllowedPassword(password)) {
-					passwordReset = true;
+				if (PwdAuthenticator.authenticateByMAC(login, password)) {
+					authResult = Authenticator.SUCCESS;
 				}
-				else if (!StringUtil.equalsIgnoreCase(
-							PasswordEncryptorUtil.
-								getEncryptedPasswordAlgorithmSettings(
-									user.getPassword()),
-							_PASSWORDS_ENCRYPTION_ALGORITHM)) {
+				else {
+					PwdAuthenticator.pretendToAuthenticate();
+
+					_sendPassword(user);
+
+					authResult = Authenticator.FAILURE;
+				}
+			}
+			else if (FIPSModeValidator.isNotAllowedPassword(password)) {
+				PwdAuthenticator.pretendToAuthenticate();
+
+				authResult = Authenticator.FAILURE;
+			}
+			else if (PwdAuthenticator.authenticate(
+						login, password, user.getPassword())) {
+
+				String encryptedPasswordAlgorithmSettings =
+					PasswordEncryptorUtil.getEncryptedPasswordAlgorithmSettings(
+						user.getPassword());
+
+				if (!StringUtil.equalsIgnoreCase(
+						encryptedPasswordAlgorithmSettings,
+						_PASSWORDS_ENCRYPTION_ALGORITHM)) {
 
 					user.setPassword(
 						PasswordEncryptorUtil.encrypt(
 							password, user.getPassword(), true));
+
+					if (PropsValues.FIPS_ENABLED) {
+						FIPSAuditUtil.write(
+							FIPSAuditEventFactory.createPasswordRehash(
+								encryptedPasswordAlgorithmSettings,
+								_PASSWORDS_ENCRYPTION_ALGORITHM,
+								String.valueOf(user.getUserId())));
+					}
 				}
 
 				authResult = Authenticator.SUCCESS;
@@ -6160,10 +6183,6 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 					companyId, authType, login, user, headerMap, parameterMap);
 
 				throw portalException;
-			}
-
-			if (passwordReset) {
-				user.setPasswordReset(true);
 			}
 		}
 
@@ -7571,6 +7590,81 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		}
 		catch (IOException ioException) {
 			throw new SystemException(ioException);
+		}
+	}
+
+	private void _sendPassword(User user) throws PortalException {
+		Company company = _companyPersistence.findByPrimaryKey(
+			user.getCompanyId());
+
+		if (!company.isSendPasswordResetLink()) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to send the password reset email to user ",
+						user.getUserId(),
+						" because password reset links are disabled"));
+			}
+
+			return;
+		}
+
+		PasswordPolicy passwordPolicy = user.getPasswordPolicy();
+
+		if ((passwordPolicy == null) || !passwordPolicy.isChangeable()) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to send the password reset email to user ",
+						user.getUserId(),
+						" because the password policy is not changeable"));
+			}
+
+			return;
+		}
+
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		if ((serviceContext == null) ||
+			Validator.isNull(serviceContext.getPortalURL())) {
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to send the password reset email to user ",
+						user.getUserId(),
+						" because the request has no portal URL"));
+			}
+
+			return;
+		}
+
+		List<Ticket> tickets = _ticketPersistence.findByC_C_C_T(
+			user.getCompanyId(),
+			_classNameLocalService.getClassNameId(User.class.getName()),
+			user.getUserId(), TicketConstants.TYPE_PASSWORD);
+
+		for (Ticket ticket : tickets) {
+			if (!ticket.isExpired()) {
+				return;
+			}
+		}
+
+		FIPSAuditUtil.write(
+			FIPSAuditEventFactory.createPasswordResetNotification(
+				String.valueOf(user.getUserId())));
+
+		try {
+			userLocalService.sendPassword(
+				user.getCompanyId(), user.getEmailAddress(), null, null, null,
+				null, serviceContext);
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to send the password reset email to user " +
+					user.getUserId(),
+				exception);
 		}
 	}
 

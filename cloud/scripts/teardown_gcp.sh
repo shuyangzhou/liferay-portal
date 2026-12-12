@@ -49,6 +49,15 @@ function main {
 
 	project_id=$(jq --raw-output '.project_id' "${configuration_json_file}")
 
+	if ! has_tfstate_storage "${configuration_json_file}"
+	then
+		echo "Bucket ${bucket_name} does not exist. Cleaning up its KMS key."
+
+		_destroy_tfstate_kms_key_versions "${bucket_name}" "${configuration_json_file}" "${project_id}"
+
+		return
+	fi
+
 	local tfstate_prefix
 
 	tfstate_prefix=$(get_tfstate_prefix "${configuration_json_file}")
@@ -122,6 +131,13 @@ function _destroy_tfstate_kms_key_versions {
 			--keyring "${key_name}" \
 			--location "${region}" \
 			--project "${project_id}")
+
+	if [[ -z ${key_versions} ]]
+	then
+		echo "KMS key ${key_name} has no versions left to destroy. The key ring and key ${key_name} remain in the project ${project_id}."
+
+		return
+	fi
 
 	local key_version
 

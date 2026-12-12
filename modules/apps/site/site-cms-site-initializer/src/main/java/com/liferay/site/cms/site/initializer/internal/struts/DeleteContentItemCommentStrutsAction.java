@@ -18,9 +18,15 @@ import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.subscription.model.Subscription;
+import com.liferay.subscription.service.SubscriptionLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.Collections;
+import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -56,7 +62,7 @@ public class DeleteContentItemCommentStrutsAction implements StrutsAction {
 					themeDisplay.getPermissionChecker(), commentId);
 			}
 
-			_commentManager.deleteComment(commentId);
+			_deleteComment(comment, commentId);
 
 			ServletResponseUtil.write(
 				httpServletResponse,
@@ -78,6 +84,43 @@ public class DeleteContentItemCommentStrutsAction implements StrutsAction {
 		return null;
 	}
 
+	private void _deleteComment(Comment comment, long commentId)
+		throws Exception {
+
+		if (comment == null) {
+			_commentManager.deleteComment(commentId);
+
+			return;
+		}
+
+		List<Subscription> subscriptions =
+			_subscriptionLocalService.getSubscriptions(
+				comment.getCompanyId(), Comment.class.getName(), commentId);
+
+		List<Comment> promotedComments = Collections.emptyList();
+
+		if (!subscriptions.isEmpty()) {
+			int childCommentsCount = _commentManager.getChildCommentsCount(
+				commentId, WorkflowConstants.STATUS_ANY);
+
+			if (childCommentsCount > 0) {
+				promotedComments = _commentManager.getChildComments(
+					commentId, WorkflowConstants.STATUS_ANY, 0,
+					childCommentsCount);
+			}
+		}
+
+		_commentManager.deleteComment(commentId);
+
+		for (Comment promotedComment : promotedComments) {
+			for (Subscription subscription : subscriptions) {
+				_subscriptionLocalService.addSubscription(
+					subscription.getUserId(), subscription.getGroupId(),
+					Comment.class.getName(), promotedComment.getCommentId());
+			}
+		}
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		DeleteContentItemCommentStrutsAction.class);
 
@@ -92,5 +135,8 @@ public class DeleteContentItemCommentStrutsAction implements StrutsAction {
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private SubscriptionLocalService _subscriptionLocalService;
 
 }

@@ -46,7 +46,7 @@ const AudienceVariationsNav = ({
 		hiddenVariationsModal;
 
 	useEffect(() => {
-		if (!hasDeprecatedVariations || !audiences.length) {
+		if (!hasDeprecatedVariations) {
 			return;
 		}
 
@@ -70,7 +70,6 @@ const AudienceVariationsNav = ({
 		handleVisibility();
 	}, [
 		assetListEntryId,
-		audiences.length,
 		hasDeprecatedVariations,
 		onHiddenVariationsModalOpenChange,
 		portletNamespace,
@@ -98,9 +97,7 @@ const AudienceVariationsNav = ({
 						onClick: handleAddVariation,
 					},
 					{
-						label: Liferay.Language.get(
-							'manage-deprecated-personalized-variations'
-						),
+						label: Liferay.Language.get('manage-hidden-variations'),
 						onClick: handleManageDeprecatedVariations,
 					},
 				]}

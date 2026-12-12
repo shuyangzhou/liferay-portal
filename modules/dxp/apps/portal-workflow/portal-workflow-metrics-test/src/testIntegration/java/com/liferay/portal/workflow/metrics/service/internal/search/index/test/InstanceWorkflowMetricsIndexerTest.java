@@ -19,7 +19,6 @@ import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstance;
-import com.liferay.portal.workflow.kaleo.service.KaleoTaskInstanceTokenLocalService;
 import com.liferay.portal.workflow.metrics.search.index.constants.WorkflowMetricsIndexNameConstants;
 import com.liferay.portal.workflow.metrics.service.util.BaseWorkflowMetricsIndexerTestCase;
 
@@ -127,7 +126,7 @@ public class InstanceWorkflowMetricsIndexerTest
 		String indexName = _indexNameBuilder.getIndexName(
 			workflowDefinition.getCompanyId());
 
-		retryAssertCount(
+		assertCount(
 			booleanQuery -> booleanQuery.addMustQueryClauses(
 				QueriesUtil.nested(
 					"tasks",
@@ -151,7 +150,7 @@ public class InstanceWorkflowMetricsIndexerTest
 
 		assignKaleoTaskInstanceToken(kaleoInstance, user.getUserId());
 
-		retryAssertCount(
+		assertCount(
 			booleanQuery -> booleanQuery.addMustQueryClauses(
 				QueriesUtil.nested(
 					"tasks",
@@ -186,10 +185,6 @@ public class InstanceWorkflowMetricsIndexerTest
 
 	@Inject
 	private IndexNameBuilder _indexNameBuilder;
-
-	@Inject
-	private KaleoTaskInstanceTokenLocalService
-		_kaleoTaskInstanceTokenLocalService;
 
 	@Inject
 	private UserLocalService _userLocalService;

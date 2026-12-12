@@ -140,6 +140,10 @@ public class CustomAssetDisplayPageFriendlyURLResolver
 	}
 
 	private Layout _fetchLayoutByFriendlyURL(long groupId, String friendlyURL) {
+		if (DesignLibraryUtil.isDesignLibraryScope(groupId)) {
+			return null;
+		}
+
 		Layout layout = layoutLocalService.fetchLayoutByFriendlyURL(
 			groupId, false, friendlyURL);
 
@@ -172,9 +176,8 @@ public class CustomAssetDisplayPageFriendlyURLResolver
 
 		String classNameId = parts.get(parts.size() - 2);
 		String identifier = parts.getLast();
-		String friendlyURL = ListUtil.toString(
-			ListUtil.subList(parts, 0, parts.size() - 2), StringPool.BLANK,
-			StringPool.SLASH);
+		String friendlyURL = StringUtil.merge(
+			ListUtil.subList(parts, 0, parts.size() - 2), StringPool.SLASH);
 
 		return new String[] {friendlyURL, classNameId, identifier};
 	}

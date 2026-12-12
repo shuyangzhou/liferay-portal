@@ -61,6 +61,11 @@ public class GetContentItemCommentStrutsAction implements StrutsAction {
 		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
 
 		if (!_commentManager.hasDiscussion(className1, classPK)) {
+			ServletResponseUtil.write(
+				httpServletResponse,
+				JSONUtil.putAll(
+				).toString());
+
 			return null;
 		}
 

@@ -7,7 +7,6 @@ package com.liferay.portal.xml;
 
 import com.liferay.portal.kernel.xml.Node;
 import com.liferay.portal.kernel.xml.XPath;
-import com.liferay.portal.xml.xpath.LiferayFunctionContext;
 import com.liferay.portal.xml.xpath.LiferayNamespaceContext;
 
 import java.util.List;
@@ -16,7 +15,6 @@ import java.util.Map;
 import org.dom4j.Document;
 import org.dom4j.Element;
 
-import org.jaxen.FunctionContext;
 import org.jaxen.NamespaceContext;
 
 /**
@@ -28,8 +26,6 @@ public class XPathImpl implements XPath {
 		org.dom4j.XPath xPath, Map<String, String> namespaceContextMap) {
 
 		_xPath = xPath;
-
-		_xPath.setFunctionContext(_functionContext);
 
 		NamespaceContext namespaceContext = new LiferayNamespaceContext(
 			namespaceContextMap);
@@ -197,9 +193,6 @@ public class XPathImpl implements XPath {
 
 		return context;
 	}
-
-	private static final FunctionContext _functionContext =
-		new LiferayFunctionContext();
 
 	private final org.dom4j.XPath _xPath;
 

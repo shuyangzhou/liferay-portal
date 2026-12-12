@@ -159,6 +159,50 @@ public class FIPSModeValidatorTest {
 	}
 
 	@Test
+	public void testIsNotAllowedEncryptedPassword() {
+		String encryptedPassword = "{MD5}" + RandomTestUtil.randomString();
+
+		Assert.assertFalse(
+			FIPSModeValidator.isNotAllowedEncryptedPassword(encryptedPassword));
+
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"FIPS_ENABLED", true)) {
+
+			Assert.assertTrue(
+				FIPSModeValidator.isNotAllowedEncryptedPassword(
+					"{" + RandomTestUtil.randomString()));
+			Assert.assertFalse(
+				FIPSModeValidator.isNotAllowedEncryptedPassword(
+					"{PBKDF2WITHHMACSHA1}" + RandomTestUtil.randomString()));
+			Assert.assertTrue(
+				FIPSModeValidator.isNotAllowedEncryptedPassword(
+					"{PBKDF2WithHmacMD5}" + RandomTestUtil.randomString()));
+			Assert.assertTrue(
+				FIPSModeValidator.isNotAllowedEncryptedPassword(
+					"{pbkdf2withhmacsha256}" + RandomTestUtil.randomString()));
+			Assert.assertTrue(
+				FIPSModeValidator.isNotAllowedEncryptedPassword(
+					RandomTestUtil.randomString()));
+			Assert.assertTrue(
+				FIPSModeValidator.isNotAllowedEncryptedPassword(
+					encryptedPassword));
+			Assert.assertFalse(
+				FIPSModeValidator.isNotAllowedEncryptedPassword(null));
+
+			try (SafeCloseable safeCloseable1 =
+					PropsValuesTestUtil.swapWithSafeCloseable(
+						"PASSWORDS_ENCRYPTION_ALGORITHM_LEGACY",
+						"PBKDF2WithHmacSHA1/160/1300000")) {
+
+				Assert.assertFalse(
+					FIPSModeValidator.isNotAllowedEncryptedPassword(
+						RandomTestUtil.randomString()));
+			}
+		}
+	}
+
+	@Test
 	public void testIsNotAllowedPassword() {
 		String password = RandomTestUtil.randomString(13);
 
@@ -707,6 +751,14 @@ public class FIPSModeValidatorTest {
 		_assertSecurityException(
 			"iteration count", "_validatePasswordsEncryptionAlgorithm",
 			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256/256/600000");
+		_assertSecurityException(
+			"must include the output length and iteration count",
+			"_validatePasswordsEncryptionAlgorithm",
+			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256");
+		_assertSecurityException(
+			"must include the output length and iteration count",
+			"_validatePasswordsEncryptionAlgorithm",
+			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256/1300000");
 		_assertSecurityException(
 			"output length", "_validatePasswordsEncryptionAlgorithm",
 			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256/64/1300000");
