@@ -18,27 +18,19 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.ProxyUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.odata.filter.ExpressionConvert;
 import com.liferay.portal.odata.filter.FilterParserProvider;
 import com.liferay.portal.odata.sort.SortParserProvider;
-import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import jakarta.ws.rs.core.UriInfo;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -58,8 +50,7 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 		ResourceActionLocalService resourceActionLocalService,
 		ResourcePermissionLocalService resourcePermissionLocalService,
 		RoleLocalService roleLocalService,
-		SortParserProvider sortParserProvider,
-		UserLocalService userLocalService) {
+		SortParserProvider sortParserProvider) {
 
 		_companyLocalService = companyLocalService;
 		_commentResourceImplSupplier = commentResourceImplSupplier;
@@ -71,7 +62,6 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 		_resourcePermissionLocalService = resourcePermissionLocalService;
 		_roleLocalService = roleLocalService;
 		_sortParserProvider = sortParserProvider;
-		_userLocalService = userLocalService;
 	}
 
 	@Override
@@ -156,33 +146,6 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 		};
 	}
 
-	private static Function<InvocationHandler, CommentResource>
-		_getProxyProviderFunction() {
-
-		Class<?> proxyClass = ProxyUtil.getProxyClass(
-			CommentResource.class.getClassLoader(), CommentResource.class);
-
-		try {
-			Constructor<CommentResource> constructor =
-				(Constructor<CommentResource>)proxyClass.getConstructor(
-					InvocationHandler.class);
-
-			return invocationHandler -> {
-				try {
-					return constructor.newInstance(invocationHandler);
-				}
-				catch (ReflectiveOperationException
-							reflectiveOperationException) {
-
-					throw new InternalError(reflectiveOperationException);
-				}
-			};
-		}
-		catch (NoSuchMethodException noSuchMethodException) {
-			throw new InternalError(noSuchMethodException);
-		}
-	}
-
 	private Object _invoke(
 			Method method, Object[] arguments, boolean checkPermissions,
 			HttpServletRequest httpServletRequest,
@@ -210,8 +173,7 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 			_commentResourceImplSupplier.get();
 
 		commentResourceImpl.setContextAcceptLanguage(
-			new CommentResourceFactoryImpl.AcceptLanguageImpl(
-				httpServletRequest, preferredLocale, user));
+			new AcceptLanguageImpl(httpServletRequest, preferredLocale, user));
 
 		commentResourceImpl.setContextCompany(
 			_companyLocalService.getCompany(user.getCompanyId()));
@@ -254,62 +216,13 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 		_resourcePermissionLocalService;
 	private final RoleLocalService _roleLocalService;
 	private final SortParserProvider _sortParserProvider;
-	private final UserLocalService _userLocalService;
 
 	private static class ResourceProxyProviderFunctionHolder {
 
 		private static final Function<InvocationHandler, CommentResource>
-			_commentResourceProxyProviderFunction = _getProxyProviderFunction();
-
-	}
-
-	private class AcceptLanguageImpl implements AcceptLanguage {
-
-		public AcceptLanguageImpl(
-			HttpServletRequest httpServletRequest, Locale preferredLocale,
-			User user) {
-
-			_httpServletRequest = httpServletRequest;
-			_preferredLocale = preferredLocale;
-			_user = user;
-		}
-
-		@Override
-		public List<Locale> getLocales() {
-			return Arrays.asList(getPreferredLocale());
-		}
-
-		@Override
-		public String getPreferredLanguageId() {
-			return LocaleUtil.toLanguageId(getPreferredLocale());
-		}
-
-		@Override
-		public Locale getPreferredLocale() {
-			if (_preferredLocale != null) {
-				return _preferredLocale;
-			}
-
-			if (_httpServletRequest != null) {
-				Locale locale = (Locale)_httpServletRequest.getAttribute(
-					WebKeys.LOCALE);
-
-				if (locale != null) {
-					return locale;
-				}
-			}
-
-			return _user.getLocale();
-		}
-
-		@Override
-		public boolean isAcceptAllLanguages() {
-			return false;
-		}
-
-		private final HttpServletRequest _httpServletRequest;
-		private final Locale _preferredLocale;
-		private final User _user;
+			_commentResourceProxyProviderFunction =
+				ResourceProxyProviderFunctionUtil.getProxyProviderFunction(
+					CommentResource.class);
 
 	}
 
