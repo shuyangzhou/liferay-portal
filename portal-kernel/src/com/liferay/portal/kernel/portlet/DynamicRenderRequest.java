@@ -20,8 +20,6 @@ import java.util.Set;
 /**
  * @author Brian Wing Shun Chan
  * @see    DynamicActionRequest
- * @see    DynamicEventRequest
- * @see    DynamicResourceRequest
  */
 public class DynamicRenderRequest extends RenderRequestWrapper {
 
