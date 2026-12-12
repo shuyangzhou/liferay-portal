@@ -62,6 +62,13 @@ function confirm_teardown {
 	fi
 }
 
+function get_cluster_name {
+	local cluster_terraform_stack="${1}"
+	local configuration_json_file="${2}"
+
+	echo "$(jq --raw-output '.deployment_name' "${configuration_json_file}")-${cluster_terraform_stack}"
+}
+
 function get_database_engine {
 	jq --raw-output '.setup.database.engine // error("setup.database.engine is missing")' "${1}"
 }
@@ -138,7 +145,7 @@ function set_up {
 
 	local cluster_name
 
-	cluster_name=$(run_terraform "${cloud}" "${cluster_terraform_stack}" output -raw cluster_name)
+	cluster_name=$(get_cluster_name "${cluster_terraform_stack}" "${configuration_json_file}")
 
 	_connect_to_cluster "${cluster_name}" "${cluster_terraform_stack}"
 
@@ -170,19 +177,27 @@ function tear_down {
 
 	_export_terraform_options "${configuration_json_file}"
 
+	if has_remote_tfstate "${configuration_json_file}" && ! has_tfstate_storage "${configuration_json_file}"
+	then
+		echo "The Terraform state storage does not exist. Skipping the Liferay platform and Kubernetes cluster teardown." >&2
+		echo "If the storage was deleted before they were destroyed, delete their cloud resources by hand." >&2
+
+		return
+	fi
+
 	local tfstate_prefix
 
 	tfstate_prefix=$(get_tfstate_prefix "${configuration_json_file}")
 
 	_init_terraform "${cloud}" "${cluster_terraform_stack}" "${tfstate_prefix}"
 
-	local cluster_name
+	local cluster_outputs_json
 
-	cluster_name=$(run_terraform "${cloud}" "${cluster_terraform_stack}" output -json | jq --raw-output '.cluster_name.value // empty')
+	cluster_outputs_json=$(run_terraform "${cloud}" "${cluster_terraform_stack}" output -json)
 
-	if [[ -n ${cluster_name} ]]
+	if jq --exit-status '.cluster_name' <<< "${cluster_outputs_json}" > /dev/null
 	then
-		_connect_to_cluster "${cluster_name}" "${cluster_terraform_stack}"
+		_connect_to_cluster "$(get_cluster_name "${cluster_terraform_stack}" "${configuration_json_file}")" "${cluster_terraform_stack}"
 
 		_uninstall_liferay_platform_base_config_chart
 
@@ -477,6 +492,8 @@ function _uninstall_liferay_platform_base_config_chart {
 		if [ $(date +%s) -ge ${timeout} ]
 		then
 			echo "Argo CD did not delete the Liferay platform root application within ${timeout_minutes} minutes." >&2
+			echo "The teardown stopped before destroying the Kubernetes cluster, so nothing was orphaned." >&2
+			echo "Resolve what blocks the deletion, then run this script again to resume." >&2
 
 			return 1
 		fi

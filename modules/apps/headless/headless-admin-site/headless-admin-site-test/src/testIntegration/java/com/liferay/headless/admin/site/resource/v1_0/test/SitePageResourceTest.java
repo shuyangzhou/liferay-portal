@@ -347,11 +347,13 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 	@Override
 	@Test
-	@TestInfo({"LPD-103862", "LPD-116351"})
+	@TestInfo({"LPD-103862", "LPD-116147", "LPD-116351"})
 	public void testGetSiteSitePageSitePagesPage() throws Exception {
 		super.testGetSiteSitePageSitePagesPage();
 
 		_testGetSiteSitePageSitePagesPageWithContentPage();
+		_testGetSiteSitePageSitePagesPageWithDateModifiedFilter();
+		_testGetSiteSitePageSitePagesPageWithFilter();
 		_testGetSiteSitePageSitePagesPageWithFlatten();
 		_testGetSiteSitePageSitePagesPageWithPageSpecificationVersionsNestedField();
 		_testGetSiteSitePageSitePagesPageWithPermissions();
@@ -1024,6 +1026,22 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 				expectedFriendlyURLs.containsAll(
 					JSONUtil.toStringList(jsonArray)));
 		}
+	}
+
+	private void _assertGetSiteSitePageSitePagesPage(
+			Layout childLayout, String filterString, Boolean flatten,
+			Layout parentLayout, SitePageResource sitePageResource)
+		throws Exception {
+
+		Page<SitePage> page = sitePageResource.getSiteSitePageSitePagesPage(
+			testGroup.getExternalReferenceCode(),
+			parentLayout.getExternalReferenceCode(), flatten, filterString,
+			Pagination.of(1, 10));
+
+		Assert.assertEquals(1, page.getTotalCount());
+
+		_assertExternalReferenceCodes(
+			Collections.singletonList(childLayout), page);
 	}
 
 	private void _assertInputFragmentEntryLinks(
@@ -2585,7 +2603,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		for (Boolean flatten : new Boolean[] {null, true}) {
 			Page<SitePage> page = sitePageResource.getSiteSitePageSitePagesPage(
 				testGroup.getExternalReferenceCode(),
-				parentLayout.getExternalReferenceCode(), flatten,
+				parentLayout.getExternalReferenceCode(), flatten, null,
 				Pagination.of(1, 10));
 
 			Assert.assertEquals(1, page.getTotalCount());
@@ -2593,6 +2611,77 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			_assertExternalReferenceCodes(
 				Collections.singletonList(childLayout), page);
 		}
+	}
+
+	private void _testGetSiteSitePageSitePagesPageWithDateModifiedFilter()
+		throws Exception {
+
+		Layout parentLayout = LayoutTestUtil.addTypePortletLayout(testGroup);
+
+		Layout childLayout = LayoutTestUtil.addTypePortletLayout(
+			testGroup, parentLayout.getPlid());
+
+		childLayout.setModifiedDate(new Date(0));
+
+		childLayout = _layoutLocalService.updateLayout(childLayout);
+
+		childLayout = _layoutLocalService.updateName(
+			childLayout, RandomTestUtil.randomString(),
+			LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()));
+
+		_assertGetSiteSitePageSitePagesPage(
+			childLayout, "dateModified ge 2000-01-01T00:00:00Z", true,
+			parentLayout, sitePageResource);
+	}
+
+	private void _testGetSiteSitePageSitePagesPageWithFilter()
+		throws Exception {
+
+		Layout parentLayout = LayoutTestUtil.addTypePortletLayout(testGroup);
+
+		Layout childLayout = LayoutTestUtil.addTypePortletLayout(
+			testGroup, parentLayout.getPlid());
+
+		Layout grandchildLayout = LayoutTestUtil.addTypeContentLayout(
+			testGroup, childLayout.getPlid());
+
+		Layout siblingLayout = LayoutTestUtil.addTypePortletLayout(testGroup);
+
+		String filterString = StringBundler.concat(
+			"externalReferenceCode in ('",
+			childLayout.getExternalReferenceCode(), "', '",
+			grandchildLayout.getExternalReferenceCode(), "', '",
+			siblingLayout.getExternalReferenceCode(), "')");
+
+		Page<SitePage> page = sitePageResource.getSiteSitePageSitePagesPage(
+			testGroup.getExternalReferenceCode(),
+			parentLayout.getExternalReferenceCode(), null, filterString,
+			Pagination.of(1, 10));
+
+		Assert.assertEquals(1, page.getTotalCount());
+
+		_assertExternalReferenceCodes(
+			Collections.singletonList(childLayout), page);
+
+		page = sitePageResource.getSiteSitePageSitePagesPage(
+			testGroup.getExternalReferenceCode(),
+			parentLayout.getExternalReferenceCode(), true, filterString,
+			Pagination.of(1, 10));
+
+		Assert.assertEquals(2, page.getTotalCount());
+
+		_assertExternalReferenceCodes(
+			Arrays.asList(childLayout, grandchildLayout), page);
+
+		page = sitePageResource.getSiteSitePageSitePagesPage(
+			testGroup.getExternalReferenceCode(),
+			childLayout.getExternalReferenceCode(), true,
+			StringBundler.concat(
+				"externalReferenceCode eq '",
+				siblingLayout.getExternalReferenceCode(), "'"),
+			Pagination.of(1, 10));
+
+		Assert.assertEquals(0, page.getTotalCount());
 	}
 
 	private void _testGetSiteSitePageSitePagesPageWithFlatten()
@@ -2610,7 +2699,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		Page<SitePage> page = sitePageResource.getSiteSitePageSitePagesPage(
 			testGroup.getExternalReferenceCode(),
-			parentLayout.getExternalReferenceCode(), null,
+			parentLayout.getExternalReferenceCode(), null, null,
 			Pagination.of(1, 10));
 
 		Assert.assertEquals(2, page.getTotalCount());
@@ -2620,7 +2709,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		page = sitePageResource.getSiteSitePageSitePagesPage(
 			testGroup.getExternalReferenceCode(),
-			parentLayout.getExternalReferenceCode(), true,
+			parentLayout.getExternalReferenceCode(), true, null,
 			Pagination.of(1, 10));
 
 		Assert.assertEquals(3, page.getTotalCount());
@@ -2631,7 +2720,8 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		page = sitePageResource.getSiteSitePageSitePagesPage(
 			testGroup.getExternalReferenceCode(),
-			parentLayout.getExternalReferenceCode(), true, Pagination.of(2, 2));
+			parentLayout.getExternalReferenceCode(), true, null,
+			Pagination.of(2, 2));
 
 		Assert.assertEquals(3, page.getTotalCount());
 
@@ -2640,7 +2730,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		page = sitePageResource.getSiteSitePageSitePagesPage(
 			testGroup.getExternalReferenceCode(),
-			childlessLayout.getExternalReferenceCode(), true,
+			childlessLayout.getExternalReferenceCode(), true, null,
 			Pagination.of(1, 10));
 
 		Assert.assertEquals(0, page.getTotalCount());
@@ -2663,7 +2753,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		Page<SitePage> sitePagesPage =
 			sitePageResource.getSiteSitePageSitePagesPage(
 				testGroup.getExternalReferenceCode(),
-				parentLayout.getExternalReferenceCode(), null,
+				parentLayout.getExternalReferenceCode(), null, null,
 				Pagination.of(1, 10));
 
 		List<SitePage> sitePages = new ArrayList<>(sitePagesPage.getItems());
@@ -2689,7 +2779,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		Page<SitePage> page = sitePageResource.getSiteSitePageSitePagesPage(
 			testGroup.getExternalReferenceCode(),
-			parentLayout.getExternalReferenceCode(), null,
+			parentLayout.getExternalReferenceCode(), null, null,
 			Pagination.of(1, 10));
 
 		SitePage sitePage = page.fetchFirstItem();
@@ -2720,7 +2810,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 				Collections.singletonList(childLayout),
 				sitePageResource.getSiteSitePageSitePagesPage(
 					group.getExternalReferenceCode(),
-					parentLayout.getExternalReferenceCode(), null,
+					parentLayout.getExternalReferenceCode(), null, null,
 					Pagination.of(1, 10)));
 
 			Layout layout = LayoutTestUtil.addTypePortletLayout(
@@ -2732,7 +2822,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 					testCompany.getCompanyId(),
 				() -> sitePageResource.getSiteSitePageSitePagesPage(
 					testGroup.getExternalReferenceCode(),
-					layout.getExternalReferenceCode(), null,
+					layout.getExternalReferenceCode(), null, null,
 					Pagination.of(1, 10)));
 		}
 	}
@@ -2748,7 +2838,8 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			HttpInvoker.HttpResponse httpResponse =
 				sitePageResource.getSiteSitePageSitePagesPageHttpResponse(
 					testGroup.getExternalReferenceCode(),
-					RandomTestUtil.randomString(), null, Pagination.of(1, 10));
+					RandomTestUtil.randomString(), null, null,
+					Pagination.of(1, 10));
 
 			Assert.assertEquals(404, httpResponse.getStatusCode());
 		}
@@ -2768,17 +2859,16 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		_layoutLocalService.updateParentLayoutId(
 			panelLayout.getPlid(), parentLayout.getPlid());
 
-		for (Boolean flatten : new Boolean[] {null, true}) {
-			Page<SitePage> page = sitePageResource.getSiteSitePageSitePagesPage(
-				testGroup.getExternalReferenceCode(),
-				parentLayout.getExternalReferenceCode(), flatten,
-				Pagination.of(1, 10));
-
-			Assert.assertEquals(1, page.getTotalCount());
-
-			_assertExternalReferenceCodes(
-				Collections.singletonList(childLayout), page);
-		}
+		_assertGetSiteSitePageSitePagesPage(
+			childLayout, "dateModified ge 2000-01-01T00:00:00Z", null,
+			parentLayout, sitePageResource);
+		_assertGetSiteSitePageSitePagesPage(
+			childLayout, "dateModified ge 2000-01-01T00:00:00Z", true,
+			parentLayout, sitePageResource);
+		_assertGetSiteSitePageSitePagesPage(
+			childLayout, null, null, parentLayout, sitePageResource);
+		_assertGetSiteSitePageSitePagesPage(
+			childLayout, null, true, parentLayout, sitePageResource);
 	}
 
 	private void _testGetSiteSitePageSitePagesPageWithoutViewPermission()
@@ -2812,7 +2902,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		Page<SitePage> page = sitePageResource.getSiteSitePageSitePagesPage(
 			testGroup.getExternalReferenceCode(),
-			parentLayout.getExternalReferenceCode(), true,
+			parentLayout.getExternalReferenceCode(), true, null,
 			Pagination.of(1, 10));
 
 		Assert.assertEquals(3, page.getTotalCount());
@@ -2824,17 +2914,16 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		SitePageResource userSitePageResource = _getSitePageResource(
 			user.getEmailAddress(), password);
 
-		for (Boolean flatten : new Boolean[] {null, true}) {
-			page = userSitePageResource.getSiteSitePageSitePagesPage(
-				testGroup.getExternalReferenceCode(),
-				parentLayout.getExternalReferenceCode(), flatten,
-				Pagination.of(1, 10));
-
-			Assert.assertEquals(1, page.getTotalCount());
-
-			_assertExternalReferenceCodes(
-				Collections.singletonList(viewableLayout), page);
-		}
+		_assertGetSiteSitePageSitePagesPage(
+			viewableLayout, "dateModified ge 2000-01-01T00:00:00Z", null,
+			parentLayout, userSitePageResource);
+		_assertGetSiteSitePageSitePagesPage(
+			viewableLayout, "dateModified ge 2000-01-01T00:00:00Z", true,
+			parentLayout, userSitePageResource);
+		_assertGetSiteSitePageSitePagesPage(
+			viewableLayout, null, null, parentLayout, userSitePageResource);
+		_assertGetSiteSitePageSitePagesPage(
+			viewableLayout, null, true, parentLayout, userSitePageResource);
 	}
 
 	private void _testGetSiteSitePageStatus() throws Exception {

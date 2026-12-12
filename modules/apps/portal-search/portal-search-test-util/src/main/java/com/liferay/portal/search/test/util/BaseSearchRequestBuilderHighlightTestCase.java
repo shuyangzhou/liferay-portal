@@ -15,9 +15,8 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
-import com.liferay.portal.search.highlight.HighlightBuilder;
-import com.liferay.portal.search.highlight.HighlightBuilderFactory;
+import com.liferay.portal.search.highlight.FieldConfig;
+import com.liferay.portal.search.highlight.Highlight;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -67,11 +66,11 @@ public abstract class BaseSearchRequestBuilderHighlightTestCase {
 
 		List<String> fieldNames = Arrays.asList(getFieldNames());
 
-		HighlightBuilder highlightBuilder = _highlightBuilderFactory.builder();
+		Highlight.Builder builder = new Highlight.Builder();
 
 		fieldNames.forEach(
-			fieldName -> highlightBuilder.addFieldConfig(
-				_fieldConfigBuilderFactory.builder(
+			fieldName -> builder.addFieldConfig(
+				new FieldConfig.Builder(
 					fieldName
 				).fragmentSize(
 					20
@@ -90,7 +89,7 @@ public abstract class BaseSearchRequestBuilderHighlightTestCase {
 			).queryString(
 				"alpha"
 			).highlight(
-				highlightBuilder.build()
+				builder.build()
 			);
 
 		_assertSearch(
@@ -196,12 +195,6 @@ public abstract class BaseSearchRequestBuilderHighlightTestCase {
 	private boolean _isElasticsearch() {
 		return Objects.equals(_searchEngine.getVendor(), "Elasticsearch");
 	}
-
-	@Inject
-	private FieldConfigBuilderFactory _fieldConfigBuilderFactory;
-
-	@Inject
-	private HighlightBuilderFactory _highlightBuilderFactory;
 
 	@Inject
 	private SearchEngine _searchEngine;

@@ -204,15 +204,6 @@ public class DLFileShortcutLocalServiceImpl
 	}
 
 	@Override
-	public void deleteFileShortcut(String externalReferenceCode, long groupId)
-		throws PortalException {
-
-		dlFileShortcutLocalService.deleteFileShortcut(
-			dlFileShortcutPersistence.findByERC_G(
-				externalReferenceCode, groupId));
-	}
-
-	@Override
 	public void deleteFileShortcuts(long toFileEntryId) throws PortalException {
 		List<DLFileShortcut> fileShortcuts =
 			dlFileShortcutPersistence.findByToFileEntryId(toFileEntryId);
@@ -220,13 +211,6 @@ public class DLFileShortcutLocalServiceImpl
 		for (DLFileShortcut fileShortcut : fileShortcuts) {
 			dlFileShortcutLocalService.deleteFileShortcut(fileShortcut);
 		}
-	}
-
-	@Override
-	public void deleteFileShortcuts(long groupId, long folderId)
-		throws PortalException {
-
-		deleteFileShortcuts(groupId, folderId, true);
 	}
 
 	@Override
@@ -304,11 +288,6 @@ public class DLFileShortcutLocalServiceImpl
 	@Override
 	public List<DLFileShortcut> getFileShortcuts(long groupId, long folderId) {
 		return dlFileShortcutPersistence.findByG_F(groupId, folderId);
-	}
-
-	@Override
-	public List<DLFileShortcut> getGroupFileShortcuts(long groupId) {
-		return dlFileShortcutPersistence.findByGroupId(groupId);
 	}
 
 	@Override

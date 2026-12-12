@@ -8,6 +8,7 @@ package com.liferay.portal.workflow.kaleo.definition.internal.parser;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowException;
 import com.liferay.portal.security.script.management.configuration.helper.ScriptManagementConfigurationHelper;
 import com.liferay.portal.workflow.kaleo.definition.Action;
@@ -15,7 +16,6 @@ import com.liferay.portal.workflow.kaleo.definition.Assignment;
 import com.liferay.portal.workflow.kaleo.definition.Condition;
 import com.liferay.portal.workflow.kaleo.definition.Definition;
 import com.liferay.portal.workflow.kaleo.definition.Node;
-import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.definition.Notification;
 import com.liferay.portal.workflow.kaleo.definition.NotificationReceptionType;
 import com.liferay.portal.workflow.kaleo.definition.Recipient;
@@ -33,6 +33,7 @@ import com.liferay.portal.workflow.kaleo.definition.parser.WorkflowValidator;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -81,9 +82,19 @@ public class XMLWorkflowValidator implements WorkflowValidator {
 
 		for (Node node : nodes) {
 			NodeValidator<Node> nodeValidator = _serviceTrackerMap.getService(
-				node.getNodeType());
+				node.getKey());
+
+			if (nodeValidator == null) {
+				throw new KaleoDefinitionValidationException.InvalidNodeType(
+					node.getKey());
+			}
 
 			nodeValidator.validate(definition, node);
+
+			_validateLabel(node);
+			_validateName(node);
+			_validateNotifications(node);
+			_validateTransitions(node);
 		}
 	}
 
@@ -94,12 +105,53 @@ public class XMLWorkflowValidator implements WorkflowValidator {
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(nodeValidator, emitter) -> emitter.emit(
-					nodeValidator.getNodeType())));
+					nodeValidator.getKey())));
 	}
 
 	@Deactivate
 	protected void deactivate() {
 		_serviceTrackerMap.close();
+	}
+
+	private void _validateLabel(Node node)
+		throws KaleoDefinitionValidationException {
+
+		Map<Locale, String> labelMap = node.getLabelMap();
+
+		if (labelMap == null) {
+			return;
+		}
+
+		for (Map.Entry<Locale, String> entry : labelMap.entrySet()) {
+			String value = entry.getValue();
+
+			if (value.length() > _NODE_VALUE_MAX_LENGTH) {
+				throw new KaleoDefinitionValidationException.
+					MustSetValidNodeNameLength(_NODE_VALUE_MAX_LENGTH, value);
+			}
+		}
+	}
+
+	private void _validateName(Node node)
+		throws KaleoDefinitionValidationException {
+
+		String name = node.getName();
+
+		if (name.length() > _NODE_VALUE_MAX_LENGTH) {
+			throw new KaleoDefinitionValidationException.
+				MustSetValidNodeNameLength(_NODE_VALUE_MAX_LENGTH, name);
+		}
+	}
+
+	private void _validateNotifications(Node node)
+		throws KaleoDefinitionValidationException {
+
+		for (Notification notification : node.getNotifications()) {
+			if (Validator.isNull(notification.getTemplate())) {
+				throw new KaleoDefinitionValidationException.
+					EmptyNotificationTemplate(node.getDefaultLabel());
+			}
+		}
 	}
 
 	private void _validateScriptLanguage(Definition definition)
@@ -237,10 +289,26 @@ public class XMLWorkflowValidator implements WorkflowValidator {
 		_validateScriptLanguageInNotifications(name, timer.getNotifications());
 	}
 
+	private void _validateTransitions(Node node)
+		throws KaleoDefinitionValidationException {
+
+		Map<String, Transition> outgoingTransitions =
+			node.getOutgoingTransitions();
+
+		for (Transition transition : outgoingTransitions.values()) {
+			if (transition.getTargetNode() == null) {
+				throw new KaleoDefinitionValidationException.MustSetTargetNode(
+					transition.getName());
+			}
+		}
+	}
+
+	private static final int _NODE_VALUE_MAX_LENGTH = 200;
+
 	@Reference
 	private ScriptManagementConfigurationHelper
 		_scriptManagementConfigurationHelper;
 
-	private ServiceTrackerMap<NodeType, NodeValidator<Node>> _serviceTrackerMap;
+	private ServiceTrackerMap<String, NodeValidator<Node>> _serviceTrackerMap;
 
 }

@@ -29,7 +29,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Norbert Kocsis
  */
 @Component(service = NodeValidator.class)
-public class ForkNodeValidator extends BaseNodeValidator<Fork> {
+public class ForkNodeValidator implements NodeValidator<Fork> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -37,7 +37,7 @@ public class ForkNodeValidator extends BaseNodeValidator<Fork> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, Fork fork)
+	public void validate(Definition definition, Fork fork)
 		throws KaleoDefinitionValidationException {
 
 		if (fork.getIncomingTransitionsCount() == 0) {
@@ -93,13 +93,13 @@ public class ForkNodeValidator extends BaseNodeValidator<Fork> {
 
 			NodeType nodeType = sourceNode.getNodeType();
 
-			if (nodeType.equals(NodeType.FORK) &&
+			if ((nodeType == NodeType.FORK) &&
 				Objects.equals(fork, sourceNode)) {
 
 				continue;
 			}
-			else if (nodeType.equals(NodeType.JOIN) ||
-					 nodeType.equals(NodeType.JOIN_XOR)) {
+			else if ((nodeType == NodeType.JOIN) ||
+					 (nodeType == NodeType.JOIN_XOR)) {
 
 				sourceNode = joinForkMap.get(sourceNode);
 
@@ -141,7 +141,7 @@ public class ForkNodeValidator extends BaseNodeValidator<Fork> {
 
 			NodeType nodeType = targetNode.getNodeType();
 
-			if (nodeType.equals(NodeType.FORK)) {
+			if (nodeType == NodeType.FORK) {
 				Join localJoin = _traverse((Fork)targetNode);
 
 				joinForkMap.put(localJoin, (Fork)targetNode);
@@ -151,8 +151,8 @@ public class ForkNodeValidator extends BaseNodeValidator<Fork> {
 
 				targetNodes.addAll(unvisitedTargetNodes);
 			}
-			else if (nodeType.equals(NodeType.JOIN) ||
-					 nodeType.equals(NodeType.JOIN_XOR)) {
+			else if ((nodeType == NodeType.JOIN) ||
+					 (nodeType == NodeType.JOIN_XOR)) {
 
 				if (join == null) {
 					join = (Join)targetNode;
