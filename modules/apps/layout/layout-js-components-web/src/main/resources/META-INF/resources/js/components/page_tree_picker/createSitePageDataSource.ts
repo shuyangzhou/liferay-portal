@@ -12,7 +12,19 @@ import {
 	PageTreePickerSelectionEntry,
 } from '../../types/PageTreePicker';
 
+interface ChildrenScan {
+	complete: boolean;
+	items: Array<PageTreePickerItem<SitePage | null>>;
+	nextPage: number;
+}
+
+export interface DateModifiedRange {
+	endDate?: string;
+	startDate?: string;
+}
+
 export interface SitePage {
+	dateModified?: string;
 	externalReferenceCode: string;
 	name_i18n?: Record<string, string>;
 	parentSitePageExternalReferenceCode?: string | null;
@@ -29,7 +41,7 @@ export interface SitePageTreeSelection {
 }
 
 const FIELDS =
-	'externalReferenceCode,name_i18n,parentSitePageExternalReferenceCode,type';
+	'dateModified,externalReferenceCode,name_i18n,parentSitePageExternalReferenceCode,type';
 
 export const ROOT_ITEM_ID = 'liferay-page-tree-picker-root';
 
@@ -41,9 +53,7 @@ async function fetchPage(
 	});
 
 	if (!response.ok) {
-		throw new Error(
-			`Request to ${requestURL.pathname} failed with status ${response.status}`
-		);
+		throw await getError(response);
 	}
 
 	const {items = [], totalCount = 0} = (await response.json()) as {
@@ -78,6 +88,37 @@ function getChildSitePagesPath(externalReferenceCode: string): string {
 	return `site-pages/${encodeURIComponent(externalReferenceCode)}/site-pages`;
 }
 
+function getDateModifiedFilter(
+	dateModifiedRange: DateModifiedRange | undefined
+): string | null {
+	const filters: string[] = [];
+
+	if (dateModifiedRange?.endDate) {
+		filters.push(`dateModified le ${dateModifiedRange.endDate}`);
+	}
+
+	if (dateModifiedRange?.startDate) {
+		filters.push(`dateModified ge ${dateModifiedRange.startDate}`);
+	}
+
+	if (!filters.length) {
+		return null;
+	}
+
+	return filters.join(' and ');
+}
+
+async function getError(response: Response): Promise<Error> {
+	try {
+		const {message, title} = await response.json();
+
+		return new Error(title ?? message);
+	}
+	catch {
+		return new Error();
+	}
+}
+
 function getIcon(sitePage: SitePage): string {
 	if (sitePage.type === 'ContentPage') {
 		return 'page';
@@ -103,8 +144,31 @@ function getName(sitePage: SitePage): string {
 	);
 }
 
+function isInDateModifiedRange(
+	sitePage: SitePage,
+	dateModifiedRange: DateModifiedRange | undefined
+): boolean {
+	const {endDate, startDate} = dateModifiedRange ?? {};
+
+	if (!endDate && !startDate) {
+		return true;
+	}
+
+	if (!sitePage.dateModified) {
+		return false;
+	}
+
+	const dateModified = Date.parse(sitePage.dateModified);
+
+	return (
+		(!endDate || dateModified <= Date.parse(endDate)) &&
+		(!startDate || dateModified >= Date.parse(startDate))
+	);
+}
+
 function toAncestorItems(
-	ancestorSitePagesList: SitePage[][]
+	ancestorSitePagesList: SitePage[][],
+	dateModifiedRange: DateModifiedRange | undefined
 ): Array<PageTreePickerItem<SitePage | null>> {
 	const ancestorItems = new Map<
 		string,
@@ -115,7 +179,14 @@ function toAncestorItems(
 		ancestorSitePages.forEach((ancestorSitePage) =>
 			ancestorItems.set(
 				ancestorSitePage.externalReferenceCode,
-				toItem(ancestorSitePage, true)
+				toItem({
+					disabled: !isInDateModifiedRange(
+						ancestorSitePage,
+						dateModifiedRange
+					),
+					hasChildren: true,
+					sitePage: ancestorSitePage,
+				})
 			)
 		)
 	);
@@ -123,17 +194,28 @@ function toAncestorItems(
 	return Array.from(ancestorItems.values());
 }
 
-function toItem(
-	sitePage: SitePage,
-	hasChildren: boolean
-): PageTreePickerItem<SitePage | null> {
+function toItem({
+	disabled,
+	hasChildren,
+	sitePage,
+}: {
+	disabled: boolean;
+	hasChildren: boolean;
+	sitePage: SitePage;
+}): PageTreePickerItem<SitePage | null> {
 	return {
+		disabled,
 		hasChildren,
 		icon: getIcon(sitePage),
 		id: sitePage.externalReferenceCode,
 		label: getName(sitePage),
 		page: sitePage,
 		parentId: sitePage.parentSitePageExternalReferenceCode ?? ROOT_ITEM_ID,
+		title: disabled
+			? Liferay.Language.get(
+					'this-page-was-not-modified-in-the-selected-date-range'
+				)
+			: undefined,
 	};
 }
 
@@ -166,17 +248,24 @@ export type SitePageDataSource = PageTreePickerDataSource<SitePage | null> & {
 };
 
 export default function createSitePageDataSource({
+	dateModifiedRange,
 	pageSize,
 	privateLayout,
 	rootLabel,
 	siteExternalReferenceCode,
 }: {
+	dateModifiedRange?: DateModifiedRange;
 	pageSize: number;
 	privateLayout: boolean;
 	rootLabel?: string;
 	siteExternalReferenceCode: string;
 }): SitePageDataSource {
+	const childrenScanPromises = new Map<string, Promise<ChildrenScan>>();
+	const dateModifiedFilter = getDateModifiedFilter(dateModifiedRange);
 	const descendantCountPromises = new Map<string, Promise<number>>();
+	const filterSearchParams: Record<string, string> = dateModifiedFilter
+		? {filter: dateModifiedFilter}
+		: {};
 	const hasChildrenPromises = new Map<string, Promise<boolean>>();
 	const sitePagePromises = new Map<string, Promise<SitePage | null>>();
 
@@ -220,9 +309,7 @@ export default function createSitePageDataSource({
 				}
 
 				if (!response.ok) {
-					throw new Error(
-						`Request to ${requestURL.pathname} failed with status ${response.status}`
-					);
+					throw await getError(response);
 				}
 
 				return (await response.json()) as SitePage;
@@ -256,6 +343,43 @@ export default function createSitePageDataSource({
 		return ancestorSitePages;
 	}
 
+	function getChildrenURL(
+		parentItem: PageTreePickerItem<SitePage | null>,
+		page: number
+	): URL {
+		const searchParams = {
+			fields: FIELDS,
+			page: String(page),
+			pageSize: String(pageSize),
+		};
+
+		return parentItem.id === ROOT_ITEM_ID
+			? getURL('site-pages', {
+					...searchParams,
+					privateLayout: String(privateLayout),
+					sort: 'pageSettings/priority:asc',
+				})
+			: getURL(getChildSitePagesPath(parentItem.id), searchParams);
+	}
+
+	function getDescendantCount(
+		externalReferenceCode: string
+	): Promise<number> {
+		return getCachedPromise(
+			descendantCountPromises,
+			externalReferenceCode,
+			() =>
+				fetchPage(
+					getURL(getChildSitePagesPath(externalReferenceCode), {
+						fields: 'externalReferenceCode',
+						flatten: 'true',
+						pageSize: '1',
+						...filterSearchParams,
+					})
+				).then(({totalCount}) => totalCount)
+		);
+	}
+
 	function getSitePagesCount(): Promise<number> {
 		if (!sitePagesCountPromise) {
 			sitePagesCountPromise = fetchPage(
@@ -264,6 +388,7 @@ export default function createSitePageDataSource({
 					flatten: 'true',
 					pageSize: '1',
 					privateLayout: String(privateLayout),
+					...filterSearchParams,
 				})
 			).then(({totalCount}) => totalCount);
 
@@ -278,6 +403,12 @@ export default function createSitePageDataSource({
 	function hasChildSitePages(
 		externalReferenceCode: string
 	): Promise<boolean> {
+		if (dateModifiedFilter) {
+			return getDescendantCount(externalReferenceCode).then(
+				(descendantCount) => descendantCount > 0
+			);
+		}
+
 		return getCachedPromise(
 			hasChildrenPromises,
 			externalReferenceCode,
@@ -298,15 +429,77 @@ export default function createSitePageDataSource({
 		);
 	}
 
+	function scanChildren(
+		parentItem: PageTreePickerItem<SitePage | null>,
+		itemsCount: number
+	): Promise<ChildrenScan> {
+		const previousChildrenScanPromise = childrenScanPromises.get(
+			parentItem.id
+		);
+
+		const childrenScanPromise = (async () => {
+			const previousChildrenScan = await previousChildrenScanPromise;
+
+			const childrenScan: ChildrenScan = {
+				complete: previousChildrenScan?.complete ?? false,
+				items: [...(previousChildrenScan?.items ?? [])],
+				nextPage: previousChildrenScan?.nextPage ?? 1,
+			};
+
+			while (
+				!childrenScan.complete &&
+				childrenScan.items.length < itemsCount
+			) {
+				const {items: sitePages, totalCount} = await fetchPage(
+					getChildrenURL(parentItem, childrenScan.nextPage)
+				);
+
+				sitePages.forEach((sitePage) => registerSitePage(sitePage));
+
+				const childItems = await toItems(sitePages);
+
+				childrenScan.items.push(
+					...childItems.filter(
+						(childItem) =>
+							!childItem.disabled || childItem.hasChildren
+					)
+				);
+				childrenScan.complete =
+					childrenScan.nextPage * pageSize >= totalCount;
+				childrenScan.nextPage += 1;
+			}
+
+			return childrenScan;
+		})();
+
+		childrenScanPromises.set(parentItem.id, childrenScanPromise);
+
+		childrenScanPromise.catch(() => {
+			if (
+				childrenScanPromises.get(parentItem.id) === childrenScanPromise
+			) {
+				childrenScanPromises.delete(parentItem.id);
+			}
+		});
+
+		return childrenScanPromise;
+	}
+
 	function toItems(
 		sitePages: SitePage[]
 	): Promise<Array<PageTreePickerItem<SitePage | null>>> {
 		return Promise.all(
 			sitePages.map(async (sitePage) =>
-				toItem(
+				toItem({
+					disabled: !isInDateModifiedRange(
+						sitePage,
+						dateModifiedRange
+					),
+					hasChildren: await hasChildSitePages(
+						sitePage.externalReferenceCode
+					),
 					sitePage,
-					await hasChildSitePages(sitePage.externalReferenceCode)
-				)
+				})
 			)
 		);
 	}
@@ -335,22 +528,18 @@ export default function createSitePageDataSource({
 			return {items: [getRootItem()], totalCount: 1};
 		}
 
-		const searchParams = {
-			fields: FIELDS,
-			page: String(page),
-			pageSize: String(pageSize),
-		};
+		if (dateModifiedFilter) {
+			const {items} = await scanChildren(parentItem, page * pageSize + 1);
 
-		const requestURL =
-			parentItem.id === ROOT_ITEM_ID
-				? getURL('site-pages', {
-						...searchParams,
-						privateLayout: String(privateLayout),
-						sort: 'pageSettings/priority:asc',
-					})
-				: getURL(getChildSitePagesPath(parentItem.id), searchParams);
+			return {
+				items: items.slice((page - 1) * pageSize, page * pageSize),
+				totalCount: items.length,
+			};
+		}
 
-		const {items, totalCount} = await fetchPage(requestURL);
+		const {items, totalCount} = await fetchPage(
+			getChildrenURL(parentItem, page)
+		);
 
 		items.forEach((sitePage) => registerSitePage(sitePage));
 
@@ -364,15 +553,7 @@ export default function createSitePageDataSource({
 			return getSitePagesCount();
 		}
 
-		return getCachedPromise(descendantCountPromises, item.id, () =>
-			fetchPage(
-				getURL(getChildSitePagesPath(item.id), {
-					fields: 'externalReferenceCode',
-					flatten: 'true',
-					pageSize: '1',
-				})
-			).then(({totalCount}) => totalCount)
-		);
+		return getDescendantCount(item.id);
 	}
 
 	async function resolveItems(
@@ -399,7 +580,10 @@ export default function createSitePageDataSource({
 			toItems(sitePages),
 		]);
 
-		return [...toAncestorItems(ancestorSitePagesList), ...resolvedItems];
+		return [
+			...toAncestorItems(ancestorSitePagesList, dateModifiedRange),
+			...resolvedItems,
+		];
 	}
 
 	async function search(
@@ -414,6 +598,7 @@ export default function createSitePageDataSource({
 				pageSize: String(pageSize),
 				privateLayout: String(privateLayout),
 				search: query,
+				...filterSearchParams,
 			})
 		);
 
@@ -427,7 +612,10 @@ export default function createSitePageDataSource({
 		]);
 
 		return {
-			ancestors: toAncestorItems(ancestorSitePagesList),
+			ancestors: toAncestorItems(
+				ancestorSitePagesList,
+				dateModifiedRange
+			),
 			items: items.map((item, index) => ({
 				...item,
 				path: ancestorSitePagesList[index].map(getName),

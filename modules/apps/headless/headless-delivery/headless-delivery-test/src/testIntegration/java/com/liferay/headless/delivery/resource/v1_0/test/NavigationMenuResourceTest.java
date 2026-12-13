@@ -6,6 +6,8 @@
 package com.liferay.headless.delivery.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.depot.constants.DepotConstants;
@@ -38,18 +40,21 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
-import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.ExpandoTableTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -58,7 +63,6 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsValues;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LanguageIds;
@@ -71,6 +75,7 @@ import com.liferay.site.navigation.service.SiteNavigationMenuItemLocalService;
 import java.io.Serializable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -136,7 +141,7 @@ public class NavigationMenuResourceTest
 	@AfterClass
 	public static void tearDownClass() throws Exception {
 		if (_originalExpandoTable == null) {
-			_expandoTableLocalService.deleteTable(
+			ExpandoTableTestUtil.deleteTable(
 				TestPropsValues.getCompanyId(),
 				SiteNavigationMenuItem.class.getName(),
 				ExpandoTableConstants.DEFAULT_TABLE_NAME);
@@ -176,8 +181,8 @@ public class NavigationMenuResourceTest
 		super.testGetNavigationMenu();
 
 		BlogsEntry blogsEntry = _blogsEntryLocalService.addEntry(
-			TestPropsValues.getUserId(), StringUtil.randomString(),
-			StringUtil.randomString(), new Date(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), new Date(),
 			ServiceContextTestUtil.getServiceContext(
 				testGroup.getGroupId(), TestPropsValues.getUserId()));
 
@@ -237,6 +242,7 @@ public class NavigationMenuResourceTest
 		_testGetNavigationMenuWithChildNavigationMenusAndNavigationMenuItems();
 		_testGetNavigationMenuWithNestedFields();
 		_testGetNavigationMenuWithoutNestedFields();
+		_testGetNavigationMenuWithoutViewPermission();
 	}
 
 	@Override
@@ -245,8 +251,8 @@ public class NavigationMenuResourceTest
 		super.testGetSiteNavigationMenusPage();
 
 		BlogsEntry blogsEntry = _blogsEntryLocalService.addEntry(
-			TestPropsValues.getUserId(), StringUtil.randomString(),
-			StringUtil.randomString(), new Date(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), new Date(),
 			ServiceContextTestUtil.getServiceContext(
 				testGroup.getGroupId(), TestPropsValues.getUserId()));
 
@@ -390,6 +396,17 @@ public class NavigationMenuResourceTest
 
 		return navigationMenuResource.postSiteNavigationMenu(
 			testGroup.getGroupId(), _randomNavigationMenu(false));
+	}
+
+	private SiteNavigationMenuItem _addSiteNavigationMenuItem(
+			long siteNavigationMenuId, String type, String typeSettings)
+		throws Exception {
+
+		return _siteNavigationMenuItemLocalService.addSiteNavigationMenuItem(
+			null, TestPropsValues.getUserId(), testGroup.getGroupId(),
+			siteNavigationMenuId, 0, type, typeSettings,
+			ServiceContextTestUtil.getServiceContext(
+				testGroup.getGroupId(), TestPropsValues.getUserId()));
 	}
 
 	private void _assertNavigationMenuItem(
@@ -944,6 +961,203 @@ public class NavigationMenuResourceTest
 		Assert.assertNull(getNavigationMenu.getPermissions());
 	}
 
+	private void _testGetNavigationMenuWithoutViewPermission()
+		throws Exception {
+
+		NavigationMenu navigationMenu =
+			testGetNavigationMenu_addNavigationMenu();
+
+		Role userRole = _roleLocalService.getRole(
+			testCompany.getCompanyId(), RoleConstants.USER);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			testCompany.getCompanyId(), SiteNavigationMenu.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(navigationMenu.getId()), userRole.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+
+		BlogsEntry blogsEntry = _blogsEntryLocalService.addEntry(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), new Date(),
+			ServiceContextTestUtil.getServiceContext(
+				testGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		Role guestRole = _roleLocalService.getRole(
+			testCompany.getCompanyId(), RoleConstants.GUEST);
+
+		_resourcePermissionLocalService.removeResourcePermission(
+			testCompany.getCompanyId(), BlogsEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(blogsEntry.getEntryId()), guestRole.getRoleId(),
+			ActionKeys.VIEW);
+
+		_addSiteNavigationMenuItem(
+			navigationMenu.getId(), BlogsEntry.class.getName(),
+			UnicodePropertiesBuilder.create(
+				true
+			).put(
+				"className", BlogsEntry.class.getName()
+			).put(
+				"externalReferenceCode", blogsEntry.getExternalReferenceCode()
+			).put(
+				"title", blogsEntry.getTitle()
+			).buildString());
+
+		Layout privateLayout = LayoutTestUtil.addTypePortletLayout(
+			testGroup.getGroupId(), true);
+
+		_addSiteNavigationMenuItem(
+			navigationMenu.getId(), "layout",
+			UnicodePropertiesBuilder.create(
+				true
+			).put(
+				"externalReferenceCode",
+				privateLayout.getExternalReferenceCode()
+			).put(
+				"privateLayout", "true"
+			).buildString());
+		_addSiteNavigationMenuItem(
+			navigationMenu.getId(), "layout",
+			UnicodePropertiesBuilder.create(
+				true
+			).put(
+				"layoutUuid", privateLayout.getUuid()
+			).put(
+				"privateLayout", "true"
+			).buildString());
+
+		AssetVocabulary assetVocabulary =
+			_assetVocabularyLocalService.addVocabulary(
+				TestPropsValues.getUserId(), testGroup.getGroupId(),
+				RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(
+					testGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		_resourcePermissionLocalService.removeResourcePermission(
+			testCompany.getCompanyId(), AssetVocabulary.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(assetVocabulary.getVocabularyId()),
+			guestRole.getRoleId(), ActionKeys.VIEW);
+
+		_addSiteNavigationMenuItem(
+			navigationMenu.getId(), "asset_vocabulary",
+			UnicodePropertiesBuilder.create(
+				true
+			).put(
+				"externalReferenceCode",
+				assetVocabulary.getExternalReferenceCode()
+			).buildString());
+
+		_addSiteNavigationMenuItem(
+			navigationMenu.getId(), "layout",
+			UnicodePropertiesBuilder.create(
+				true
+			).put(
+				"externalReferenceCode", RandomTestUtil.randomString()
+			).put(
+				"privateLayout", "false"
+			).buildString());
+		_addSiteNavigationMenuItem(
+			navigationMenu.getId(), "layout",
+			UnicodePropertiesBuilder.create(
+				true
+			).put(
+				"layoutUuid", RandomTestUtil.randomString()
+			).put(
+				"privateLayout", "false"
+			).buildString());
+
+		BlogsEntry viewableBlogsEntry = _blogsEntryLocalService.addEntry(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), new Date(),
+			ServiceContextTestUtil.getServiceContext(
+				testGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		_addSiteNavigationMenuItem(
+			navigationMenu.getId(), BlogsEntry.class.getName(),
+			UnicodePropertiesBuilder.create(
+				true
+			).put(
+				"className", BlogsEntry.class.getName()
+			).put(
+				"classNameId",
+				String.valueOf(_portal.getClassNameId(BlogsEntry.class))
+			).put(
+				"classPK", String.valueOf(viewableBlogsEntry.getEntryId())
+			).put(
+				"title", viewableBlogsEntry.getTitle()
+			).buildString());
+
+		SiteNavigationMenuItem blogsEntrySiteNavigationMenuItem =
+			_addSiteNavigationMenuItem(
+				navigationMenu.getId(), BlogsEntry.class.getName(),
+				UnicodePropertiesBuilder.create(
+					true
+				).put(
+					"className", BlogsEntry.class.getName()
+				).put(
+					"externalReferenceCode",
+					viewableBlogsEntry.getExternalReferenceCode()
+				).put(
+					"title", viewableBlogsEntry.getTitle()
+				).buildString());
+
+		Layout publicLayout = LayoutTestUtil.addTypePortletLayout(
+			testGroup.getGroupId(), false);
+
+		SiteNavigationMenuItem layoutSiteNavigationMenuItem =
+			_addSiteNavigationMenuItem(
+				navigationMenu.getId(), "layout",
+				UnicodePropertiesBuilder.create(
+					true
+				).put(
+					"externalReferenceCode",
+					publicLayout.getExternalReferenceCode()
+				).put(
+					"privateLayout", "false"
+				).buildString());
+
+		String password = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		NavigationMenuResource userNavigationMenuResource =
+			NavigationMenuResource.builder(
+			).authentication(
+				user.getEmailAddress(), password
+			).endpoint(
+				testCompany.getVirtualHostname(),
+				_portal.getPortalServerPort(false), "http"
+			).locale(
+				LocaleUtil.getDefault()
+			).build();
+
+		navigationMenu = userNavigationMenuResource.getNavigationMenu(
+			navigationMenu.getId());
+
+		NavigationMenuItem[] navigationMenuItems =
+			navigationMenu.getNavigationMenuItems();
+
+		Assert.assertEquals(
+			blogsEntrySiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			GetterUtil.getLong(navigationMenuItems[0].getId()));
+		Assert.assertEquals(
+			layoutSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			GetterUtil.getLong(navigationMenuItems[1].getId()));
+		Assert.assertEquals(
+			Arrays.toString(navigationMenuItems), 2,
+			navigationMenuItems.length);
+
+		navigationMenu = navigationMenuResource.getNavigationMenu(
+			navigationMenu.getId());
+
+		navigationMenuItems = navigationMenu.getNavigationMenuItems();
+
+		Assert.assertEquals(
+			Arrays.toString(navigationMenuItems), 9,
+			navigationMenuItems.length);
+	}
+
 	private void _testGetSiteNavigationMenusPage(
 			long classPK, long classTypeId, Class<?> clazz,
 			String displayPageType, String title, String type,
@@ -1090,6 +1304,9 @@ public class NavigationMenuResourceTest
 	private static ExpandoTable _originalExpandoTable;
 
 	@Inject
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
+
+	@Inject
 	private BlogsEntryLocalService _blogsEntryLocalService;
 
 	private DepotEntry _depotEntry;
@@ -1107,13 +1324,13 @@ public class NavigationMenuResourceTest
 	private Portal _portal;
 
 	@Inject
-	private ResourceActionLocalService _resourceActionLocalService;
-
-	@Inject
 	private ResourceActions _resourceActions;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	@Inject
 	private SiteNavigationMenuItemLocalService

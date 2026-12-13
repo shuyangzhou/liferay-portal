@@ -41,6 +41,14 @@ public interface NodeExecutor {
 			List<PathElement> remainingPathElements)
 		throws PortalException;
 
-	public NodeType getNodeType();
+	public default String getKey() {
+		NodeType nodeType = getNodeType();
+
+		return nodeType.name();
+	}
+
+	public default NodeType getNodeType() {
+		return null;
+	}
 
 }

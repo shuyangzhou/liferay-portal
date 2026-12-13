@@ -54,6 +54,16 @@ public class CommercePaymentMethodGroupRelLocalServiceImpl
 			long countryId)
 		throws PortalException {
 
+		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
+			commercePaymentMethodGroupRelPersistence.fetchByPrimaryKey(
+				commercePaymentMethodGroupRelId);
+
+		if ((commercePaymentMethodGroupRel == null) ||
+			(commercePaymentMethodGroupRel.getGroupId() != groupId)) {
+
+			throw new NoSuchPaymentMethodGroupRelException();
+		}
+
 		return _commerceAddressRestrictionLocalService.
 			addCommerceAddressRestriction(
 				userId, groupId, CommercePaymentMethodGroupRel.class.getName(),

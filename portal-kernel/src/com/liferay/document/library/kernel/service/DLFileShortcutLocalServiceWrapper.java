@@ -171,25 +171,10 @@ public class DLFileShortcutLocalServiceWrapper
 	}
 
 	@Override
-	public void deleteFileShortcut(String externalReferenceCode, long groupId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_dlFileShortcutLocalService.deleteFileShortcut(
-			externalReferenceCode, groupId);
-	}
-
-	@Override
 	public void deleteFileShortcuts(long toFileEntryId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		_dlFileShortcutLocalService.deleteFileShortcuts(toFileEntryId);
-	}
-
-	@Override
-	public void deleteFileShortcuts(long groupId, long folderId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_dlFileShortcutLocalService.deleteFileShortcuts(groupId, folderId);
 	}
 
 	@Override
@@ -502,11 +487,6 @@ public class DLFileShortcutLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List<DLFileShortcut> getGroupFileShortcuts(long groupId) {
-		return _dlFileShortcutLocalService.getGroupFileShortcuts(groupId);
-	}
-
-	@Override
 	public com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery
 		getIndexableActionableDynamicQuery() {
 
@@ -642,4 +622,4 @@ public class DLFileShortcutLocalServiceWrapper
 	private DLFileShortcutLocalService _dlFileShortcutLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2114302384
+// LIFERAY-SERVICE-BUILDER-HASH:-2084647094

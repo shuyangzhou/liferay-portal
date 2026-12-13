@@ -9,8 +9,7 @@ import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
-import com.liferay.portal.search.internal.highlight.FieldConfigImpl;
-import com.liferay.portal.search.internal.highlight.HighlightImpl;
+import com.liferay.portal.search.highlight.FieldConfig;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.MatchQuery;
 import com.liferay.portal.search.query.QueriesUtil;
@@ -161,15 +160,15 @@ public class SearchSearchRequestAssemblerTest {
 	public void testHighlightObjectCarriesHighlightQuery() {
 		SearchSearchRequest searchSearchRequest = _createSearchSearchRequest();
 
-		HighlightImpl.HighlightBuilderImpl highlightBuilderImpl =
-			new HighlightImpl.HighlightBuilderImpl();
-
-		FieldConfigImpl.FieldConfigBuilderImpl fieldConfigBuilderImpl =
-			new FieldConfigImpl.FieldConfigBuilderImpl(_FIELD_NAME);
+		com.liferay.portal.search.highlight.Highlight.Builder builder =
+			new com.liferay.portal.search.highlight.Highlight.Builder();
 
 		searchSearchRequest.setHighlight(
-			highlightBuilderImpl.fieldConfigs(
-				Collections.singletonList(fieldConfigBuilderImpl.build())
+			builder.fieldConfigs(
+				Collections.singletonList(
+					new FieldConfig.Builder(
+						_FIELD_NAME
+					).build())
 			).build());
 
 		searchSearchRequest.setQuery(_createLegacyBooleanQuery());

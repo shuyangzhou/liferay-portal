@@ -7,10 +7,8 @@ package com.liferay.search.experiences.internal.blueprint.highlight;
 
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
+import com.liferay.portal.search.highlight.FieldConfig;
 import com.liferay.portal.search.highlight.Highlight;
-import com.liferay.portal.search.highlight.HighlightBuilder;
-import com.liferay.portal.search.highlight.HighlightBuilderFactory;
 import com.liferay.search.experiences.rest.dto.v1_0.HighlightConfiguration;
 import com.liferay.search.experiences.rest.dto.v1_0.HighlightField;
 
@@ -21,26 +19,18 @@ import java.util.Map;
  */
 public class HighlightConverter {
 
-	public HighlightConverter(
-		FieldConfigBuilderFactory fieldConfigBuilderFactory,
-		HighlightBuilderFactory highlightBuilderFactory) {
-
-		_fieldConfigBuilderFactory = fieldConfigBuilderFactory;
-		_highlightBuilderFactory = highlightBuilderFactory;
-	}
-
 	public Highlight toHighlight(
 		HighlightConfiguration highlightConfiguration) {
 
-		HighlightBuilder highlightBuilder = _highlightBuilderFactory.builder();
+		Highlight.Builder builder = new Highlight.Builder();
 
 		Map<String, HighlightField> highlightFields =
 			highlightConfiguration.getFields();
 
 		MapUtil.isNotEmptyForEach(
 			highlightFields,
-			(name, highlightField) -> highlightBuilder.addFieldConfig(
-				_fieldConfigBuilderFactory.builder(
+			(name, highlightField) -> builder.addFieldConfig(
+				new FieldConfig.Builder(
 					name
 				).fragmentOffset(
 					highlightField.getFragment_offset()
@@ -50,7 +40,7 @@ public class HighlightConverter {
 					highlightField.getNumber_of_fragments()
 				).build()));
 
-		highlightBuilder.fragmentSize(
+		builder.fragmentSize(
 			highlightConfiguration.getFragment_size()
 		).highlighterType(
 			highlightConfiguration.getType()
@@ -64,7 +54,7 @@ public class HighlightConverter {
 			highlightConfiguration.getRequire_field_match()
 		);
 
-		return highlightBuilder.build();
+		return builder.build();
 	}
 
 	public Highlight toHighlight(JSONObject jsonObject) {
@@ -77,8 +67,5 @@ public class HighlightConverter {
 
 		return toHighlight(highlightConfiguration);
 	}
-
-	private final FieldConfigBuilderFactory _fieldConfigBuilderFactory;
-	private final HighlightBuilderFactory _highlightBuilderFactory;
 
 }

@@ -9,10 +9,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.search.highlight.FieldConfig;
-import com.liferay.portal.search.highlight.FieldConfigBuilder;
 import com.liferay.portal.search.highlight.Highlight;
-import com.liferay.portal.search.internal.highlight.FieldConfigImpl;
-import com.liferay.portal.search.internal.highlight.HighlightImpl;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchTestRule;
 import com.liferay.portal.search.opensearch2.internal.query.OpenSearchQueryVisitor;
 import com.liferay.portal.search.query.Query;
@@ -534,11 +531,10 @@ public class HighlightTranslatorTest {
 	private FieldConfig _buildFieldConfig(
 		FieldConfigPrototype fieldConfigPrototype) {
 
-		FieldConfigImpl.FieldConfigBuilderImpl fieldConfigBuilderImpl =
-			new FieldConfigImpl.FieldConfigBuilderImpl(
-				fieldConfigPrototype._fieldName);
+		FieldConfig.Builder builder = new FieldConfig.Builder(
+			fieldConfigPrototype._fieldName);
 
-		return fieldConfigBuilderImpl.boundaryChars(
+		return builder.boundaryChars(
 			fieldConfigPrototype._boundaryChars
 		).boundaryMaxScan(
 			fieldConfigPrototype._boundaryMaxScan
@@ -578,10 +574,9 @@ public class HighlightTranslatorTest {
 	}
 
 	private Highlight _buildHighlight(HighlightPrototype highlightPrototype) {
-		HighlightImpl.HighlightBuilderImpl openSearchHighlightImpl =
-			new HighlightImpl.HighlightBuilderImpl();
+		Highlight.Builder builder = new Highlight.Builder();
 
-		return openSearchHighlightImpl.boundaryChars(
+		return builder.boundaryChars(
 			highlightPrototype._boundaryChars
 		).boundaryMaxScan(
 			highlightPrototype._boundaryMaxScan
@@ -656,16 +651,14 @@ public class HighlightTranslatorTest {
 	}
 
 	private HighlightPrototype _createHighlightPrototype() {
-		FieldConfigBuilder fieldConfigBuilder =
-			new FieldConfigImpl.FieldConfigBuilderImpl("abc");
+		FieldConfig.Builder builder = new FieldConfig.Builder("abc");
 
 		char[] boundaryChars = {'a', 'b'};
 		Integer boundaryMaxScan = 2;
 		String boundaryScannerLocale = "locale";
 		String boundaryScannerType = null;
 		String encoder = "default";
-		List<FieldConfig> fieldConfigs = ListUtil.toList(
-			fieldConfigBuilder.build());
+		List<FieldConfig> fieldConfigs = ListUtil.toList(builder.build());
 		Boolean forceSource = true;
 		String fragmenter = "simple";
 		Integer fragmentSize = 3;

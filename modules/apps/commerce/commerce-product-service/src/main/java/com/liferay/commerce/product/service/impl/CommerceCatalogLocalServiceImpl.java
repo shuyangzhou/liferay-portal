@@ -45,6 +45,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
@@ -111,7 +112,7 @@ public class CommerceCatalogLocalServiceImpl
 
 		// Group
 
-		_groupLocalService.addGroup(
+		Group group = _groupLocalService.addGroup(
 			StringPool.BLANK, user.getUserId(),
 			GroupConstants.DEFAULT_PARENT_GROUP_ID,
 			CommerceCatalog.class.getName(), commerceCatalogId,
@@ -124,8 +125,11 @@ public class CommerceCatalogLocalServiceImpl
 
 		// Resources
 
-		_resourceLocalService.addModelResources(
-			commerceCatalog, serviceContext);
+		_resourcePermissionLocalService.addModelResourcePermissions(
+			commerceCatalog.getCompanyId(), group.getGroupId(),
+			commerceCatalog.getUserId(), CommerceCatalog.class.getName(),
+			String.valueOf(commerceCatalog.getCommerceCatalogId()),
+			serviceContext);
 
 		// Commerce product configuration list
 
@@ -140,7 +144,7 @@ public class CommerceCatalogLocalServiceImpl
 		}
 
 		_cpConfigurationListLocalService.addCPConfigurationList(
-			null, user.getUserId(), commerceCatalog.getGroupId(), 0, true,
+			null, user.getUserId(), group.getGroupId(), 0, true,
 			_language.format(
 				LocaleUtil.fromLanguageId(
 					commerceCatalog.getCatalogDefaultLanguageId()),
@@ -604,6 +608,9 @@ public class CommerceCatalogLocalServiceImpl
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;
+
+	@Reference
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

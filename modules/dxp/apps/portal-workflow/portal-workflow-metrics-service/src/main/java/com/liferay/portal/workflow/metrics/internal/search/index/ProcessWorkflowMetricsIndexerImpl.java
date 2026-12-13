@@ -5,8 +5,8 @@
 
 package com.liferay.portal.workflow.metrics.internal.search.index;
 
+import com.liferay.portal.kernel.search.IndexWriterHelperUtil;
 import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.kernel.util.PortalRunMode;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.document.DocumentBuilder;
@@ -53,7 +53,6 @@ public class ProcessWorkflowMetricsIndexerImpl
 				_createWorkflowMetricsInstanceDocument(
 					document.getLong("companyId"),
 					document.getLong("processId"))));
-
 		bulkDocumentRequest.addBulkableDocumentRequest(
 			new IndexDocumentRequest(
 				_slaInstanceResultWorkflowMetricsIndexer.getIndexName(
@@ -61,17 +60,14 @@ public class ProcessWorkflowMetricsIndexerImpl
 				_slaInstanceResultWorkflowMetricsIndexer.createDefaultDocument(
 					document.getLong("companyId"),
 					document.getLong("processId"))));
-
 		bulkDocumentRequest.addBulkableDocumentRequest(
 			new IndexDocumentRequest(
 				WorkflowMetricsIndexUtil.getIndexName(
 					document.getLong("companyId"), _indexNameBuilder,
 					WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS),
 				document));
-
-		if (PortalRunMode.isTestMode()) {
-			bulkDocumentRequest.setRefresh(true);
-		}
+		bulkDocumentRequest.setRefresh(
+			IndexWriterHelperUtil.isIndexCommitImmediately());
 
 		searchEngineAdapter.execute(bulkDocumentRequest);
 	}
@@ -223,9 +219,8 @@ public class ProcessWorkflowMetricsIndexerImpl
 							ScriptType.INLINE
 						).build());
 
-				if (PortalRunMode.isTestMode()) {
-					updateDocumentRequest.setRefresh(true);
-				}
+				updateDocumentRequest.setRefresh(
+					IndexWriterHelperUtil.isIndexCommitImmediately());
 
 				searchEngineAdapter.execute(updateDocumentRequest);
 			});

@@ -107,6 +107,10 @@ public abstract class Node implements ActionAware, NotificationAware {
 		return _incomingTransitions.size();
 	}
 
+	public String getKey() {
+		return _nodeType.name();
+	}
+
 	public Map<Locale, String> getLabelMap() {
 		return _labelMap;
 	}

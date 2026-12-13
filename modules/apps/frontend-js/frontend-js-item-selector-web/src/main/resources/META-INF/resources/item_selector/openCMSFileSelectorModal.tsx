@@ -20,6 +20,7 @@ import {
 } from '../utils/normalize';
 import {buildDLApiURL, buildSpacesApiURL} from '../utils/searchApiURL';
 import DetachedCMSFilesItemSelectorModal from './DetachedCMSFilesItemSelectorModal';
+import URLSelector, {isValidURL} from './URLSelector';
 import {
 	getCMSItemSelectorFilters,
 	getCMSItemSelectorGroupedFilters,
@@ -37,6 +38,20 @@ import {
 } from './types';
 
 const lastActiveKeyMap = new Map<string, ActiveKey>();
+
+const IMAGE_EXTENSIONS = new Set([
+	'avif',
+	'bmp',
+	'gif',
+	'ico',
+	'jpeg',
+	'jpg',
+	'png',
+	'svg',
+	'tif',
+	'tiff',
+	'webp',
+]);
 
 const CMS_FILE_ITEM_SELECTOR_CONFIG: CMSFileItemSelectorModalConfig = {
 	items: [],
@@ -201,9 +216,14 @@ const FDS_PROPS: Omit<
 
 function SourceSidebar({
 	activeKey,
+	extensionList,
 	onActiveKeyChange,
 	sites,
 }: SourceSidebarProps) {
+	const showURLSource =
+		!extensionList.length ||
+		extensionList.some((ext) => IMAGE_EXTENSIONS.has(ext.toLowerCase()));
+
 	const sourceItems: Array<{icon: string; key: ActiveKey; label: string}> = [
 		{
 			icon: 'box-container',
@@ -215,6 +235,15 @@ function SourceSidebar({
 			key: `dm-${site.id}` as ActiveKey,
 			label: site.name,
 		})),
+		...(showURLSource
+			? [
+					{
+						icon: 'link',
+						key: 'url' as ActiveKey,
+						label: Liferay.Language.get('url'),
+					},
+				]
+			: []),
 	];
 
 	const items = sourceItems.map((source) => ({
@@ -266,6 +295,7 @@ function CMSFileSelectorModal({
 		() =>
 			(folderMemoryKey && lastActiveKeyMap.get(folderMemoryKey)) || 'cms'
 	);
+	const [pendingURL, setPendingURL] = useState('');
 	const [sites, setSites] = useState<Site[]>([]);
 
 	const fdsBaseId = useId();
@@ -307,13 +337,17 @@ function CMSFileSelectorModal({
 		[activeSiteId, cmsFdsFilters, extensionList]
 	);
 
-	const rootLabel = useMemo(
-		() =>
-			activeSiteId !== null
-				? sites.find((site) => site.id === activeSiteId)?.name
-				: undefined,
-		[activeSiteId, sites]
-	);
+	const rootLabel = useMemo(() => {
+		if (activeKey === 'url') {
+			return Liferay.Language.get('external-url');
+		}
+
+		if (activeSiteId !== null) {
+			return sites.find((site) => site.id === activeSiteId)?.name;
+		}
+
+		return undefined;
+	}, [activeKey, activeSiteId, sites]);
 
 	const {fdsFilters, fdsGroupedFilters} = useMemo(
 		() =>
@@ -331,17 +365,68 @@ function CMSFileSelectorModal({
 	const sidebar = isSidebarEnabled ? (
 		<SourceSidebar
 			activeKey={activeKey}
+			extensionList={extensionList}
 			onActiveKeyChange={setActiveKey}
 			sites={sites}
 		/>
+	) : undefined;
+
+	const isURLActive = activeKey === 'url';
+
+	const isURLValid = isURLActive && isValidURL(pendingURL);
+
+	const handleURLChange = useCallback((url: string) => {
+		setPendingURL(url);
+	}, []);
+
+	const handleItemsChange = useCallback(
+		(items: Array<CMSFile>) => {
+			if (isURLActive) {
+				const url = new URL(pendingURL.trim()).href;
+
+				onSelect([
+					{
+						description: '',
+						embedded: {
+							file: {
+								link: {href: url},
+								mimeType: '',
+								thumbnailURL: url,
+							},
+							id: 0,
+							title: url,
+						},
+						source: 'url',
+						title: url,
+					},
+				]);
+			}
+			else {
+				onSelect(
+					(items as Array<AnyFileItem>).map((item) =>
+						item.embedded.contentUrl !== undefined
+							? normalizeDLItem(item as DLFile)
+							: (item as CMSFile)
+					)
+				);
+			}
+		},
+		[isURLActive, onSelect, pendingURL]
+	);
+
+	const customBody = isURLActive ? (
+		<URLSelector onURLChange={handleURLChange} url={pendingURL} />
 	) : undefined;
 
 	return (
 		<DetachedCMSFilesItemSelectorModal
 			{...finalConfig}
 			activeKey={activeKey}
+			allowEmptySelection={isURLValid}
 			allowedExtensions={allowedExtensions}
 			buildApiURL={buildApiURL}
+			customBody={customBody}
+			emptySelectionLabel={Liferay.Language.get('image')}
 			fdsProps={{
 				...FDS_PROPS,
 				emptyState: allowDragAndDrop
@@ -370,15 +455,7 @@ function CMSFileSelectorModal({
 			groupId={activeSiteId ?? groupId}
 			itemTypeLabel={itemTypeLabel ?? Liferay.Language.get('files')}
 			maxFileSize={maxFileSize}
-			onItemsChange={(items) =>
-				onSelect(
-					(items as Array<AnyFileItem>).map((item) =>
-						item.embedded.contentUrl !== undefined
-							? normalizeDLItem(item as DLFile)
-							: (item as CMSFile)
-					)
-				)
-			}
+			onItemsChange={handleItemsChange}
 			rootLabel={rootLabel}
 			sidebar={sidebar}
 		/>

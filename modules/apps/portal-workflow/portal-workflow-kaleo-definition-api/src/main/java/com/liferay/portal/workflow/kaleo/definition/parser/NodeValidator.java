@@ -15,7 +15,15 @@ import com.liferay.portal.workflow.kaleo.definition.NodeType;
  */
 public interface NodeValidator<T extends Node> {
 
-	public NodeType getNodeType();
+	public default String getKey() {
+		NodeType nodeType = getNodeType();
+
+		return nodeType.name();
+	}
+
+	public default NodeType getNodeType() {
+		return null;
+	}
 
 	public void validate(Definition definition, T node)
 		throws WorkflowException;

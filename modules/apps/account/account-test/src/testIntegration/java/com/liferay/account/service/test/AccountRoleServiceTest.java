@@ -136,14 +136,14 @@ public class AccountRoleServiceTest {
 		UserRoleTestUtil.addResourcePermission(
 			ActionKeys.DELETE, AccountRole.class.getName(), _user.getUserId());
 
-		_accountRoleService.deleteAccountRole(accountRole);
+		_accountRoleService.deleteAccountRole(accountRole.getAccountRoleId());
 	}
 
 	@Test(expected = PrincipalException.class)
 	public void testDeleteAccountRoleWithoutPermission() throws Exception {
 		AccountRole accountRole = _addAccountRole();
 
-		_accountRoleService.deleteAccountRole(accountRole);
+		_accountRoleService.deleteAccountRole(accountRole.getAccountRoleId());
 	}
 
 	@Test

@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -36,6 +35,7 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.segments.constants.SegmentsExperimentConstants;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperiment;
+import com.liferay.segments.service.SegmentsExperimentLocalService;
 import com.liferay.segments.service.SegmentsExperimentService;
 import com.liferay.segments.test.util.SegmentsTestUtil;
 
@@ -72,6 +72,38 @@ public class SegmentsExperimentServiceTest {
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		_user = UserTestUtil.addGroupUser(_group, _role.getName());
+	}
+
+	@Test(expected = PrincipalException.MustHavePermission.class)
+	public void testAddSegmentsExperimentWithSegmentsExperienceFromDifferentGroup()
+		throws Exception {
+
+		ResourcePermissionLocalServiceUtil.addResourcePermission(
+			_group.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_GROUP, String.valueOf(_group.getGroupId()),
+			_role.getRoleId(), ActionKeys.UPDATE);
+
+		Group group = GroupTestUtil.addGroup();
+
+		Layout layout1 = LayoutTestUtil.addTypeContentLayout(group);
+
+		SegmentsExperience segmentsExperience =
+			SegmentsTestUtil.addSegmentsExperience(
+				group.getGroupId(), layout1.getPlid());
+
+		Layout layout2 = LayoutTestUtil.addTypeContentLayout(_group);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_segmentsExperimentService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(), layout2.getPlid(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(
+					_group, _user.getUserId()));
+		}
 	}
 
 	@Test
@@ -123,6 +155,61 @@ public class SegmentsExperimentServiceTest {
 			_segmentsExperimentService.deleteSegmentsExperiment(
 				segmentsExperiment.getSegmentsExperimentId());
 		}
+	}
+
+	@Test
+	public void testDeleteSegmentsExperimentWithUpdateLayoutPermissionInDifferentGroup()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
+
+		SegmentsExperience segmentsExperience =
+			SegmentsTestUtil.addSegmentsExperience(
+				group.getGroupId(), layout.getPlid());
+
+		SegmentsExperiment segmentsExperiment =
+			_segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(
+					group.getGroupId(), TestPropsValues.getUserId()));
+
+		ResourcePermissionLocalServiceUtil.addResourcePermission(
+			_group.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_GROUP, String.valueOf(_group.getGroupId()),
+			_role.getRoleId(), ActionKeys.UPDATE);
+
+		layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		segmentsExperiment =
+			_segmentsExperimentLocalService.createSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId());
+
+		segmentsExperiment.setGroupId(_group.getGroupId());
+		segmentsExperiment.setCompanyId(_group.getCompanyId());
+		segmentsExperiment.setUserId(_user.getUserId());
+		segmentsExperiment.setPlid(layout.getPlid());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_segmentsExperimentService.deleteSegmentsExperiment(
+				segmentsExperiment, true);
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertNotNull(principalException);
+		}
+
+		Assert.assertNotNull(
+			_segmentsExperimentLocalService.fetchSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId()));
 	}
 
 	@Test(expected = PrincipalException.MustHavePermission.class)
@@ -286,14 +373,14 @@ public class SegmentsExperimentServiceTest {
 		return _addSegmentsExperiment(layout, serviceContext);
 	}
 
-	@Inject
-	private ClassNameLocalService _classNameLocalService;
-
 	@DeleteAfterTestRun
 	private Group _group;
 
 	@DeleteAfterTestRun
 	private Role _role;
+
+	@Inject
+	private SegmentsExperimentLocalService _segmentsExperimentLocalService;
 
 	@Inject
 	private SegmentsExperimentService _segmentsExperimentService;

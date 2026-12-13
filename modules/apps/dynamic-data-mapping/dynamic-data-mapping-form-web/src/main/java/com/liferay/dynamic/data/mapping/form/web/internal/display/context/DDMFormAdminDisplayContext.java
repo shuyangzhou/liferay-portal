@@ -29,9 +29,6 @@ import com.liferay.dynamic.data.mapping.form.web.internal.display.context.util.D
 import com.liferay.dynamic.data.mapping.form.web.internal.search.DDMFormInstanceRowChecker;
 import com.liferay.dynamic.data.mapping.form.web.internal.search.DDMFormInstanceSearch;
 import com.liferay.dynamic.data.mapping.form.web.internal.util.DDMLayoutUtil;
-import com.liferay.dynamic.data.mapping.io.DDMFormFieldTypesSerializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormFieldTypesSerializerSerializeRequest;
-import com.liferay.dynamic.data.mapping.io.DDMFormFieldTypesSerializerSerializeResponse;
 import com.liferay.dynamic.data.mapping.io.exporter.DDMFormInstanceRecordWriterRegistry;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
@@ -105,6 +102,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.LocalizationUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -130,6 +128,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.MissingResourceException;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -145,7 +144,6 @@ public class DDMFormAdminDisplayContext {
 		DDMFormBuilderSettingsRetriever ddmFormBuilderSettingsRetriever,
 		DDMFormContextDeserializer<DDMFormValues> ddmFormContextToDDMFormValues,
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
-		DDMFormFieldTypesSerializer ddmFormFieldTypesSerializer,
 		DDMFormInstanceLocalService ddmFormInstanceLocalService,
 		DDMFormInstanceRecordLocalService ddmFormInstanceRecordLocalService,
 		DDMFormInstanceRecordService ddmFormInstanceRecordService,
@@ -167,7 +165,6 @@ public class DDMFormAdminDisplayContext {
 		_ddmFormBuilderSettingsRetriever = ddmFormBuilderSettingsRetriever;
 		_ddmFormContextToDDMFormValues = ddmFormContextToDDMFormValues;
 		_ddmFormFieldTypeServicesRegistry = ddmFormFieldTypeServicesRegistry;
-		_ddmFormFieldTypesSerializer = ddmFormFieldTypesSerializer;
 		_ddmFormInstanceLocalService = ddmFormInstanceLocalService;
 		_ddmFormInstanceRecordLocalService = ddmFormInstanceRecordLocalService;
 		_ddmFormInstanceRecordService = ddmFormInstanceRecordService;
@@ -341,11 +338,8 @@ public class DDMFormAdminDisplayContext {
 			_filterDDMFormFieldTypes(
 				_ddmFormFieldTypeServicesRegistry.getDDMFormFieldTypes());
 
-		String serializedFormFieldTypes = _serialize(
-			availableDDMFormFieldTypes);
-
 		JSONArray jsonArray = filterJSONArray(
-			jsonFactory.createJSONArray(serializedFormFieldTypes));
+			_toJSONArray(availableDDMFormFieldTypes));
 
 		HttpServletRequest httpServletRequest =
 			ddmFormAdminRequestHelper.getRequest();
@@ -1754,16 +1748,94 @@ public class DDMFormAdminDisplayContext {
 			LanguageUtil.get(moduleResourceBundle, "data-providers"));
 	}
 
-	private String _serialize(List<DDMFormFieldType> ddmFormFieldTypes) {
-		DDMFormFieldTypesSerializerSerializeRequest.Builder builder =
-			DDMFormFieldTypesSerializerSerializeRequest.Builder.newBuilder(
-				ddmFormFieldTypes);
+	private JSONArray _toJSONArray(List<DDMFormFieldType> ddmFormFieldTypes) {
+		JSONArray jsonArray = jsonFactory.createJSONArray();
 
-		DDMFormFieldTypesSerializerSerializeResponse
-			ddmFormFieldTypesSerializerSerializeResponse =
-				_ddmFormFieldTypesSerializer.serialize(builder.build());
+		try {
+			for (DDMFormFieldType ddmFormFieldType : ddmFormFieldTypes) {
+				jsonArray.put(_toJSONObject(ddmFormFieldType));
+			}
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(exception);
+			}
+		}
 
-		return ddmFormFieldTypesSerializerSerializeResponse.getContent();
+		return jsonArray;
+	}
+
+	private JSONObject _toJSONObject(DDMFormFieldType ddmFormFieldType)
+		throws PortalException {
+
+		Map<String, Object> ddmFormFieldTypeProperties =
+			_ddmFormFieldTypeServicesRegistry.getDDMFormFieldTypeProperties(
+				ddmFormFieldType.getName());
+
+		JSONObject jsonObject = JSONUtil.put(
+			"group",
+			MapUtil.getString(
+				ddmFormFieldTypeProperties, "ddm.form.field.type.group")
+		).put(
+			"icon",
+			MapUtil.getString(
+				ddmFormFieldTypeProperties, "ddm.form.field.type.icon",
+				"icon-ok-circle")
+		).put(
+			"javaScriptClass",
+			MapUtil.getString(
+				ddmFormFieldTypeProperties, "ddm.form.field.type.js.class.name",
+				"Liferay.DDM.Renderer.Field")
+		).put(
+			"javaScriptModule",
+			MapUtil.getString(
+				ddmFormFieldTypeProperties, "ddm.form.field.type.js.module",
+				"liferay-ddm-form-renderer-field")
+		).put(
+			"scope",
+			MapUtil.getString(
+				ddmFormFieldTypeProperties, "ddm.form.field.type.scope",
+				"forms")
+		);
+
+		try {
+			Locale locale = LocaleThreadLocal.getThemeDisplayLocale();
+
+			ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
+				"content.Language", locale, ddmFormFieldType.getClass());
+
+			String description = MapUtil.getString(
+				ddmFormFieldTypeProperties, "ddm.form.field.type.description");
+
+			if (Validator.isNotNull(description)) {
+				jsonObject.put(
+					"description",
+					LanguageUtil.get(resourceBundle, description));
+			}
+
+			String label = MapUtil.getString(
+				ddmFormFieldTypeProperties, "ddm.form.field.type.label");
+
+			if (Validator.isNotNull(label)) {
+				jsonObject.put(
+					"label", LanguageUtil.get(resourceBundle, label));
+			}
+		}
+		catch (MissingResourceException missingResourceException) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(missingResourceException);
+			}
+		}
+
+		jsonObject.put(
+			"name", ddmFormFieldType.getName()
+		).put(
+			"system",
+			MapUtil.getBoolean(
+				ddmFormFieldTypeProperties, "ddm.form.field.type.system")
+		);
+
+		return jsonObject;
 	}
 
 	private static final String[] _DISPLAY_VIEWS = {"descriptive", "list"};
@@ -1779,7 +1851,6 @@ public class DDMFormAdminDisplayContext {
 		_ddmFormContextToDDMFormValues;
 	private final DDMFormFieldTypeServicesRegistry
 		_ddmFormFieldTypeServicesRegistry;
-	private final DDMFormFieldTypesSerializer _ddmFormFieldTypesSerializer;
 	private DDMFormInstance _ddmFormInstance;
 	private final DDMFormInstanceLocalService _ddmFormInstanceLocalService;
 	private final DDMFormInstanceRecordLocalService

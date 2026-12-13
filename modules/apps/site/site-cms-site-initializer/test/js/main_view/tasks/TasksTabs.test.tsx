@@ -15,14 +15,14 @@ import {checkAccessibility} from '@liferay/layout-js-components-web/test/__lib__
 import TasksTabs from '../../../../src/main/resources/META-INF/resources/js/main_view/tasks/TasksTabs';
 
 function getTab(label: string) {
-	return screen.getByRole('button', {name: label});
+	return screen.getByRole('tab', {name: label});
 }
 
 function renderTasksTabs() {
 	document.body.innerHTML = `
-		<div hidden id="cmsAllTasksPanel">All tasks content</div>
-		<div hidden id="cmsProjectTasksPanel">Project tasks content</div>
-		<div hidden id="cmsWorkflowTasksPanel">Workflow tasks content</div>
+		<div aria-labelledby="cmsAllTasksPanelTab" hidden id="cmsAllTasksPanel" role="tabpanel">All tasks content</div>
+		<div aria-labelledby="cmsProjectTasksPanelTab" hidden id="cmsProjectTasksPanel" role="tabpanel">Project tasks content</div>
+		<div aria-labelledby="cmsWorkflowTasksPanelTab" hidden id="cmsWorkflowTasksPanel" role="tabpanel">Workflow tasks content</div>
 	`;
 
 	return render(<TasksTabs />);
@@ -32,31 +32,88 @@ describe('TasksTabs', () => {
 	afterEach(() => {
 		jest.restoreAllMocks();
 
+		window.history.pushState({}, '', '/');
 		window.sessionStorage.clear();
 	});
 
 	it('shows the first tab by default', () => {
 		renderTasksTabs();
 
-		expect(getTab('all-tasks')).toHaveAttribute('aria-current', 'page');
+		expect(getTab('all-tasks')).toHaveAttribute('aria-selected', 'true');
 		expect(screen.getByText('All tasks content')).toBeVisible();
 		expect(screen.getByText('Project tasks content')).not.toBeVisible();
 		expect(screen.getByText('Workflow tasks content')).not.toBeVisible();
 	});
 
-	it('shows the clicked tab and notifies which panel is active', async () => {
+	it('links each tab to its panel', () => {
+		renderTasksTabs();
+
+		expect(getTab('all-tasks')).toHaveAttribute(
+			'aria-controls',
+			'cmsAllTasksPanel'
+		);
+		expect(getTab('project-tasks')).toHaveAttribute(
+			'aria-controls',
+			'cmsProjectTasksPanel'
+		);
+		expect(getTab('workflow-tasks')).toHaveAttribute(
+			'aria-controls',
+			'cmsWorkflowTasksPanel'
+		);
+	});
+
+	it('restores the tab whose FDS config is in the URL', () => {
+		window.history.pushState(
+			{},
+			'',
+			'/?com.liferay.content.marketing.platform.web-workflow-tasks_fdsConfig=(q:x)'
+		);
+
+		renderTasksTabs();
+
+		expect(getTab('workflow-tasks')).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		expect(screen.getByText('Workflow tasks content')).toBeVisible();
+	});
+
+	it('shows the clicked tab over the one restored from the URL', async () => {
+		window.history.pushState(
+			{},
+			'',
+			'/?com.liferay.content.marketing.platform.web-workflow-tasks_fdsConfig=(q:x)'
+		);
+
+		renderTasksTabs();
+
+		await userEvent.click(getTab('all-tasks'));
+
+		expect(getTab('all-tasks')).toHaveAttribute('aria-selected', 'true');
+		expect(getTab('workflow-tasks')).toHaveAttribute(
+			'aria-selected',
+			'false'
+		);
+		expect(screen.getByText('All tasks content')).toBeVisible();
+		expect(screen.getByText('Workflow tasks content')).not.toBeVisible();
+	});
+
+	it('shows the clicked tab and refreshes its FDS', async () => {
 		const fire = jest.spyOn(Liferay, 'fire');
 
 		renderTasksTabs();
 
 		await userEvent.click(getTab('project-tasks'));
 
-		expect(getTab('project-tasks')).toHaveAttribute('aria-current', 'page');
-		expect(getTab('all-tasks')).not.toHaveAttribute('aria-current');
+		expect(getTab('project-tasks')).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		expect(getTab('all-tasks')).toHaveAttribute('aria-selected', 'false');
 		expect(screen.getByText('Project tasks content')).toBeVisible();
 		expect(screen.getByText('All tasks content')).not.toBeVisible();
-		expect(fire).toHaveBeenCalledWith('tabsFragment:activePanel', {
-			panel: screen.getByText('Project tasks content'),
+		expect(fire).toHaveBeenCalledWith('fds-update-display', {
+			id: 'com.liferay.content.marketing.platform.web-project-tasks',
 		});
 	});
 
@@ -70,8 +127,8 @@ describe('TasksTabs', () => {
 		renderTasksTabs();
 
 		expect(getTab('workflow-tasks')).toHaveAttribute(
-			'aria-current',
-			'page'
+			'aria-selected',
+			'true'
 		);
 		expect(screen.getByText('Workflow tasks content')).toBeVisible();
 	});

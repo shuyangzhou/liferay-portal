@@ -3746,6 +3746,8 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 
 							<generate-jdbc-properties properties.file="portal-impl/src/portal-ext.properties" />
 
+							<append-portal-developer-feature-flags properties.file="portal-impl/src/portal-ext.properties" />
+
 							<apply-portal-ext-properties />
 
 							<condition else="portal" property="playwright.project.name" value="${env.PLAYWRIGHT_PROJECT_NAME}">
@@ -3778,6 +3780,29 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 								</then>
 							</if>
 
+							<if>
+								<isset property="env.PLAYWRIGHT_TEST_DIR" />
+								<then>
+									<var name="playwright.dir" value="${project.dir}/${env.PLAYWRIGHT_TEST_DIR}" />
+								</then>
+							</if>
+
+							<if>
+								<isset property="env.PLAYWRIGHT_VERSION" />
+								<then>
+									<var name="playwright.version" value="${env.PLAYWRIGHT_VERSION}" />
+								</then>
+							</if>
+
+							<local name="playwright.workspace.test" />
+
+							<condition property="playwright.workspace.test">
+								<and>
+									<isset property="env.PLAYWRIGHT_TEST_DIR" />
+									<matches pattern="^workspaces/[^/]+/playwright-liferay$" string="${env.PLAYWRIGHT_TEST_DIR}" />
+								</and>
+							</condition>
+
 							<local name="exception.message" />
 
 							<trycatch property="exception.message">
@@ -3806,7 +3831,18 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 
 									<start-docker-playwright />
 
-									<gradle-execute dir="${playwright.dir}" task="npmInstall" />
+									<if>
+										<isset property="playwright.workspace.test" />
+										<then>
+											<exec dir="${playwright.dir}" executable="${playwright.dir}/../gradlew" failonerror="true">
+												<arg value="--no-daemon" />
+												<arg value="installPlaywright" />
+											</exec>
+										</then>
+										<else>
+											<gradle-execute dir="${playwright.dir}" task="npmInstall" />
+										</else>
+									</if>
 
 									<local name="playwright.test.shard" />
 
@@ -3832,13 +3868,19 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 
 									<local name="playwright.command" />
 
+									<local name="playwright.test.command" />
+
+									<condition else="npx playwright test" property="playwright.test.command" value="./test.sh">
+										<isset property="playwright.workspace.test" />
+									</condition>
+
 									<if>
 										<equals arg1="${playwright.project.name}" arg2="" />
 										<then>
-											<property name="playwright.command" value="npx playwright test ${playwright.test.shard}" />
+											<property name="playwright.command" value="${playwright.test.command} ${playwright.test.shard}" />
 										</then>
 										<else>
-											<property name="playwright.command" value="npx playwright test --project=${playwright.project.name} ${playwright.test.shard}" />
+											<property name="playwright.command" value="${playwright.test.command} --project=${playwright.project.name} ${playwright.test.shard}" />
 										</else>
 									</if>
 
@@ -5716,6 +5758,10 @@ information. Make sure to commit in all build-lib-versions results.
 		<run-db-migration-container-test database.type="mysql" database.version="8.4" />
 	</target>
 
+	<target name="db-migration-container-oracle26ai">
+		<run-db-migration-container-test database.type="oracle" database.version="23.26.1.0.0" />
+	</target>
+
 	<target name="db-migration-container-oracle193">
 		<run-db-migration-container-test database.type="oracle" database.version="19.3.0.0.0" />
 	</target>
@@ -7222,6 +7268,10 @@ information. Make sure to commit in all format-javadoc results.
 		<run-functional-test app.server.type="tomcat" database.type="oracle" test.portal.log.assert="true" />
 	</target>
 
+	<target name="functional-smoke-tomcat101-oracle26ai">
+		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="23.26.1.0.0" test.portal.log.assert="true" />
+	</target>
+
 	<target name="functional-smoke-tomcat101-oracle193">
 		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="19.3.0.0.0" test.portal.log.assert="true" />
 	</target>
@@ -7946,6 +7996,10 @@ information. Make sure to commit in all format-javadoc results.
 		<run-functional-test app.server.type="tomcat" database.type="oracle" />
 	</target>
 
+	<target name="functional-tomcat101-oracle26ai">
+		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="23.26.1.0.0" />
+	</target>
+
 	<target name="functional-tomcat101-oracle193">
 		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="19.3.0.0.0" />
 	</target>
@@ -8220,6 +8274,10 @@ information. Make sure to commit in all format-javadoc results.
 
 	<target name="functional-upgrade-tomcat101-oracle">
 		<run-functional-test app.server.type="tomcat" database.type="oracle" />
+	</target>
+
+	<target name="functional-upgrade-tomcat101-oracle26ai">
+		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="23.26.1.0.0" />
 	</target>
 
 	<target name="functional-upgrade-tomcat101-oracle193">
@@ -9688,6 +9746,10 @@ information. Make sure to commit in all format-javadoc results.
 		<run-modules-integration-test database.type="oracle" />
 	</target>
 
+	<target name="modules-integration-oracle26ai">
+		<run-modules-integration-test database.type="oracle" database.version="23.26.1.0.0" />
+	</target>
+
 	<target name="modules-integration-oracle193">
 		<run-modules-integration-test database.type="oracle" database.version="19.3.0.0.0" />
 	</target>
@@ -10031,6 +10093,10 @@ ${output.content}</echo>
 		<run-playwright-js-test database.type="mysql" />
 	</target>
 
+	<target name="playwright-js-smoke-tomcat101-oracle26ai">
+		<run-playwright-js-test database.type="oracle" />
+	</target>
+
 	<target name="playwright-js-smoke-tomcat101-oracle193">
 		<run-playwright-js-test database.type="oracle" />
 	</target>
@@ -10109,6 +10175,10 @@ ${output.content}</echo>
 
 	<target name="playwright-js-upgrade-tomcat101-mysql84">
 		<run-playwright-js-test database.type="mysql" />
+	</target>
+
+	<target name="playwright-js-upgrade-tomcat101-oracle26ai">
+		<run-playwright-js-test database.type="oracle" />
 	</target>
 
 	<target name="playwright-js-upgrade-tomcat101-oracle193">
