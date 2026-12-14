@@ -1557,6 +1557,53 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testServletContextReference() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference1.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference2.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference3.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference4.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference5.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference6.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/workspaces" +
+					"/ServletContextReference7.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+	}
+
+	@Test
 	public void testSimplifyListUtilCalls() throws Exception {
 		test("SimplifyListUtilCalls.testjava");
 	}
