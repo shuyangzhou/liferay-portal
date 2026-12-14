@@ -1,0 +1,43 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.servletcontextreference;
+
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
+
+import jakarta.servlet.ServletContext;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ServletContextReference10 extends BaseJSPDynamicInclude {
+
+	public ServletContextReference10(ServletContext servletContext) {
+		_servletContext = servletContext;
+	}
+
+	@Override
+	public ServletContext getServletContext() {
+		return _servletContext;
+	}
+
+	@Override
+	protected String getJspPath() {
+		return "/servletcontextreference10.jsp";
+	}
+
+	@Override
+	protected Log getLog() {
+		return _log;
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		ServletContextReference10.class);
+
+	private final ServletContext _servletContext;
+
+}

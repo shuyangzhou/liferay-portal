@@ -1601,6 +1601,24 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 			).addDependentFileName(
 				"servletcontextreference/bnd.testbnd"
 			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference8.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference9.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"servletcontextreference/ServletContextReference10.testjava"
+			).addDependentFileName(
+				"servletcontextreference/bnd.testbnd"
+			));
 	}
 
 	@Test
