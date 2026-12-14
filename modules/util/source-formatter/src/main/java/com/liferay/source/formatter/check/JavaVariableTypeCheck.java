@@ -5,6 +5,7 @@
 
 package com.liferay.source.formatter.check;
 
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -199,7 +200,8 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 			javaVariableContent, fieldType, "final " + fieldType);
 
 		return StringUtil.replace(
-			classContent, javaVariableContent, newJavaVariableContent);
+			classContent, "\n" + javaVariableContent,
+			"\n" + newJavaVariableContent);
 	}
 
 	private String _formatStaticableFieldType(
@@ -270,6 +272,47 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		return null;
 	}
 
+	private boolean _hasAssign(
+		JavaClass javaClass, JavaTerm javaTerm, String fieldName,
+		Pattern assignPattern) {
+
+		String content = javaTerm.getContent();
+
+		Matcher matcher = assignPattern.matcher(content);
+
+		if (!_isShadowed(javaClass, javaTerm, fieldName)) {
+			return matcher.find();
+		}
+
+		while (matcher.find()) {
+			String prefix = StringUtil.trimTrailing(
+				content.substring(
+					0, content.indexOf(fieldName, matcher.start())));
+
+			if (!prefix.endsWith(StringPool.PERIOD)) {
+				continue;
+			}
+
+			String qualifier = StringUtil.trimTrailing(
+				prefix.substring(0, prefix.length() - 1));
+
+			if (!qualifier.endsWith("this")) {
+				return true;
+			}
+
+			int x = qualifier.length() - 5;
+
+			if ((x >= 0) &&
+				((qualifier.charAt(x) == CharPool.PERIOD) ||
+				 Character.isJavaIdentifierPart(qualifier.charAt(x)))) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private boolean _hasSingleTopLevelAssign(
 		String constructorContent, String fieldName, Pattern assignPattern) {
 
@@ -333,11 +376,8 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 				continue;
 			}
 
-			String content = childJavaTerm.getContent();
-
-			Matcher matcher = pattern.matcher(content);
-
-			boolean found = matcher.find();
+			boolean found = _hasAssign(
+				javaClass, childJavaTerm, javaVariable.getName(), pattern);
 
 			if (found) {
 				if (hasInitialAssign) {
@@ -346,6 +386,8 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 
 				hasAssign = true;
 			}
+
+			String content = childJavaTerm.getContent();
 
 			if (childJavaTerm.isJavaConstructor()) {
 				JavaClass constructorClass = childJavaTerm.getParentJavaClass();
@@ -398,6 +440,30 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 
 				return true;
 			}
+		}
+
+		return false;
+	}
+
+	private boolean _isShadowed(
+		JavaClass javaClass, JavaTerm javaTerm, String fieldName) {
+
+		JavaClass termJavaClass = javaTerm.getParentJavaClass();
+
+		if (javaTerm.isJavaClass()) {
+			termJavaClass = (JavaClass)javaTerm;
+		}
+
+		while ((termJavaClass != null) && !termJavaClass.equals(javaClass)) {
+			for (JavaTerm childJavaTerm : termJavaClass.getChildJavaTerms()) {
+				if (childJavaTerm.isJavaVariable() &&
+					fieldName.equals(childJavaTerm.getName())) {
+
+					return true;
+				}
+			}
+
+			termJavaClass = termJavaClass.getParentJavaClass();
 		}
 
 		return false;

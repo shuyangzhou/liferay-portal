@@ -1,0 +1,60 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class JavaVariableFinalableFields6 {
+
+	public Integer getAbleInteger() {
+		return _ableInteger;
+	}
+
+	public Integer getBakerInteger() {
+		return _bakerInteger;
+	}
+
+	public Integer getCharlieIntegerWithAnUnnecessarilyLongName() {
+		return _charlieIntegerWithAnUnnecessarilyLongName;
+	}
+
+	public static class Builder {
+
+		public Builder ableInteger(Integer ableInteger) {
+			_ableInteger = ableInteger;
+
+			return this;
+		}
+
+		public JavaVariableFinalableFields6 build(
+			JavaVariableFinalableFields6 javaVariableFinalableFields6) {
+
+			javaVariableFinalableFields6._bakerInteger = _ableInteger;
+			javaVariableFinalableFields6.
+				_charlieIntegerWithAnUnnecessarilyLongName =
+					_charlieIntegerWithAnUnnecessarilyLongName;
+
+			return new JavaVariableFinalableFields6(_ableInteger);
+		}
+
+		private Integer _ableInteger;
+		private Integer _charlieIntegerWithAnUnnecessarilyLongName;
+
+	}
+
+	private JavaVariableFinalableFields6(Integer ableInteger) {
+		_ableInteger = ableInteger;
+
+		_bakerInteger = ableInteger;
+		_charlieIntegerWithAnUnnecessarilyLongName = ableInteger;
+	}
+
+	private final Integer _ableInteger;
+	private Integer _bakerInteger;
+	private Integer _charlieIntegerWithAnUnnecessarilyLongName;
+
+}
