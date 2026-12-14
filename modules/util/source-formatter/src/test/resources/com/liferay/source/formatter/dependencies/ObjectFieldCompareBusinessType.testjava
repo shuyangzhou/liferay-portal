@@ -1,0 +1,96 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.object.constants.ObjectFieldConstants;
+import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectFieldModel;
+import com.liferay.portal.kernel.util.StringUtil;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ObjectFieldCompareBusinessType {
+
+	public boolean isAlreadyConverted(ObjectField objectField) {
+		return objectField.compareBusinessType(
+			ObjectFieldConstants.BUSINESS_TYPE_TEXT);
+	}
+
+	public boolean isConstantEquals(ObjectField objectField) {
+		return ObjectFieldConstants.BUSINESS_TYPE_PICKLIST.equals(
+			objectField.getBusinessType());
+	}
+
+	public boolean isField() {
+		return !Objects.equals(
+			_objectField.getBusinessType(),
+			ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT);
+	}
+
+	public boolean isGetBusinessTypeEquals(ObjectField objectField) {
+		return objectField.getBusinessType().equals(
+			ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP);
+	}
+
+	public boolean isImplementation(String businessType) {
+		return Objects.equals(getBusinessType(), businessType);
+	}
+
+	public boolean isLambdaParameter(List<ObjectField> objectFields) {
+		return objectFields.removeIf(
+			objectField -> Objects.equals(
+				objectField.getBusinessType(),
+				ObjectFieldConstants.BUSINESS_TYPE_FORMULA));
+	}
+
+	public boolean isMethodCallArgument(ObjectField objectField) {
+		return Objects.equals(
+			objectField.getBusinessType(), _getBusinessType());
+	}
+
+	public boolean isModel(ObjectFieldModel objectFieldModel) {
+		return StringUtil.equals(
+			objectFieldModel.getBusinessType(),
+			ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT);
+	}
+
+	public boolean isObjectsEquals(ObjectField objectField) {
+		return Objects.equals(
+			objectField.getBusinessType(),
+			ObjectFieldConstants.BUSINESS_TYPE_TEXT);
+	}
+
+	public boolean isReversed(ObjectField objectField) {
+		return Objects.equals(
+			ObjectFieldConstants.BUSINESS_TYPE_DATE,
+			objectField.getBusinessType());
+	}
+
+	public boolean isStringUtilEquals(ObjectField objectField) {
+		return StringUtil.equals(objectField.getBusinessType(), "Text");
+	}
+
+	public boolean isUnrelatedClass(Foo foo) {
+		return Objects.equals(foo.getBusinessType(), "Text");
+	}
+
+	public boolean isVariableArgument(
+		ObjectField objectField, String businessType) {
+
+		return Objects.equals(objectField.getBusinessType(), businessType);
+	}
+
+	private String _getBusinessType() {
+		return null;
+	}
+
+	private ObjectField _objectField;
+
+}

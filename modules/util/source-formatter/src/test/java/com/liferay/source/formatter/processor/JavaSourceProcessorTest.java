@@ -1203,6 +1203,12 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testObjectFieldCompareBusinessType() throws Exception {
+		test("ObjectFieldCompareBusinessType.testjava");
+		test("ObjectFieldCompareBusinessTypeDTO.testjava");
+	}
+
+	@Test
 	public void testPackageName() throws Exception {
 		test(
 			"PackageName.testjava",

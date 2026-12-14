@@ -1,0 +1,51 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.object.admin.rest.dto.v1_0.ObjectField;
+import com.liferay.object.constants.ObjectFieldConstants;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ObjectFieldCompareBusinessTypeDTO {
+
+	public boolean isRelationship(
+		String name,
+		List<com.liferay.object.model.ObjectField> serviceBuilderObjectFields) {
+
+		serviceBuilderObjectFields.removeIf(
+			serviceBuilderObjectField -> Objects.equals(
+				serviceBuilderObjectField.getName(), name));
+
+		for (com.liferay.object.model.ObjectField serviceBuilderObjectField :
+				serviceBuilderObjectFields) {
+
+			if (Objects.equals(
+					serviceBuilderObjectField.getBusinessType(),
+					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public boolean isText(ObjectField objectField) {
+		return Objects.equals(
+			objectField.getBusinessType(), ObjectField.BusinessType.TEXT);
+	}
+
+	public boolean isTextReversed(ObjectField objectField) {
+		return ObjectField.BusinessType.TEXT.equals(
+			objectField.getBusinessType());
+	}
+
+}
