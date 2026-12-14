@@ -173,23 +173,10 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		String classContent, JavaClass javaClass, JavaVariable javaVariable,
 		String fieldType) {
 
-		if (javaVariable.hasAnnotation()) {
-			return classContent;
-		}
-
-		JavaClass parentJavaClass = javaClass;
-
-		while (true) {
-			if (parentJavaClass.getParentJavaClass() == null) {
-				break;
-			}
-
-			parentJavaClass = parentJavaClass.getParentJavaClass();
-		}
-
-		if (!_isFinalableField(
+		if (javaVariable.hasAnnotation() ||
+			!_isFinalableField(
 				javaClass, javaVariable,
-				_getAllChildJavaTerms(parentJavaClass))) {
+				_getAllChildJavaTerms(_getTopLevelJavaClass(javaClass)))) {
 
 			return classContent;
 		}
@@ -240,6 +227,19 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		return childJavaTerms;
 	}
 
+	private Pattern _getAssignPattern(String fieldName) {
+		StringBundler sb = new StringBundler(6);
+
+		sb.append("(((\\+\\+( ?))|(--( ?)))");
+		sb.append(fieldName);
+		sb.append(")|((\\b|\\.)");
+		sb.append(fieldName);
+		sb.append("((( )((=(?!=))|(\\+=)|(-=)|(\\*=)|(/=)|(%=)))");
+		sb.append("|(\\+\\+)|(--)|(( )((\\|=)|(&=)|(^=)))))");
+
+		return Pattern.compile(sb.toString());
+	}
+
 	private synchronized Map<String, String> _getDefaultPrimitiveValues() {
 		if (_defaultPrimitiveValues == null) {
 			_defaultPrimitiveValues = MapUtil.fromArray(
@@ -270,6 +270,20 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		}
 
 		return null;
+	}
+
+	private JavaClass _getTopLevelJavaClass(JavaClass javaClass) {
+		JavaClass parentJavaClass = javaClass;
+
+		while (true) {
+			if (parentJavaClass.getParentJavaClass() == null) {
+				break;
+			}
+
+			parentJavaClass = parentJavaClass.getParentJavaClass();
+		}
+
+		return parentJavaClass;
 	}
 
 	private boolean _hasAssign(
@@ -358,16 +372,7 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 			hasInitialAssign = true;
 		}
 
-		StringBundler sb = new StringBundler(6);
-
-		sb.append("(((\\+\\+( ?))|(--( ?)))");
-		sb.append(javaVariable.getName());
-		sb.append(")|((\\b|\\.)");
-		sb.append(javaVariable.getName());
-		sb.append("((( )((=(?!=))|(\\+=)|(-=)|(\\*=)|(/=)|(%=)))");
-		sb.append("|(\\+\\+)|(--)|(( )((\\|=)|(&=)|(^=)))))");
-
-		Pattern pattern = Pattern.compile(sb.toString());
+		Pattern pattern = _getAssignPattern(javaVariable.getName());
 
 		boolean hasAssign = false;
 
