@@ -967,6 +967,12 @@
 			<category name="Bug Prevention" />
 			<description name="Checks that there are no calls to `*ServiceImpl` from a `*ServiceUtil` class." />
 		</check>
+		<check name="JavaServletContextReferenceCheck">
+			<category name="Miscellaneous" />
+			<description name="Removes `getServletContext` overrides and `ServletContext` references to the class's own bundle from subclasses of base classes that find that servlet context by bundle." />
+			<property name="baseClassNames" value="com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry" />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaSignatureParametersCheck">
 			<category name="Styling" />
 			<description name="Checks the order of parameters." />
