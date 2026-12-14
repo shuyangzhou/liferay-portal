@@ -18,7 +18,6 @@
 		<suppress checks="JavaStopWatchCheck" files="src/main/java/com/liferay/source/formatter/check/JavaStopWatchCheck\.java" />
 		<suppress checks="JavaStylingCheck" files="src/main/java/com/liferay/source/formatter/check/BaseStylingCheck\.java" />
 		<suppress checks="JavaStylingCheck" files="src/main/java/com/liferay/source/formatter/check/JavaStylingCheck\.java" />
-		<suppress checks="JavaVariableTypeCheck" files="src/main/java/com/liferay/source/formatter/check/XMLSpringFileCheck\.java" />
 		<suppress checks="JavaVerifyUpgradeConnectionCheck" files="src/main/java/com/liferay/source/formatter/check/JavaUpgradeConnectionCheck\.java" />
 		<suppress checks="JavaXMLSecurityCheck" files="src/main/java/com/liferay/source/formatter/check/JavaXMLSecurityCheck\.java" />
 		<suppress checks="LanguageKeysCheck" files="src/main/java/com/liferay/source/formatter/check/JSPLanguageUtilCheck\.java" />

@@ -9,10 +9,6 @@
 		<suppress checks="IllegalImportsCheck" files="portal-tools-service-builder/src/main/java/com/liferay/portal/tools/service/builder/ServiceBuilder\.java" />
 		<suppress checks="JavaDeprecatedJavadocCheck" files=".*" />
 		<suppress checks="JavaModuleTestCheck" files="pmd/src/test/java/com/liferay/pmd/rules/junit/AssertFailJUnitRuleTest\.java" />
-		<suppress checks="JavaVariableTypeCheck" files="css-builder/src/main/java/com/liferay/css/builder/maven/BuildCSSMojo\.java" />
-		<suppress checks="JavaVariableTypeCheck" files="portal-tools-soy-builder/src/main/java/com/liferay/portal/tools/soy/builder/maven/BaseSoyJsMojo\.java" />
-		<suppress checks="JavaVariableTypeCheck" files="portal-tools-soy-builder/src/main/java/com/liferay/portal/tools/soy/builder/maven/BuildSoyMojo\.java" />
-		<suppress checks="JavaVariableTypeCheck" files="portal-tools-theme-builder/src/main/java/com/liferay/portal/tools/theme/builder/maven/BuildThemeMojo\.java" />
 		<suppress checks="JavaXMLSecurityCheck" files="portal-tools-db-support/.*" />
 		<suppress checks="LibraryVulnerabilitiesCheck" files="css-builder/build\.gradle" />
 		<suppress checks="LibraryVulnerabilitiesCheck" files="portal-tools-bundle-support/build\.gradle" />
