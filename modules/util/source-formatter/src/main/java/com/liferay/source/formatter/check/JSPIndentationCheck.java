@@ -628,7 +628,7 @@ public class JSPIndentationCheck extends BaseFileCheck {
 		private final boolean _javaSource;
 		private final String _line;
 		private final int _lineNumber;
-		private int _lineTabLevel;
+		private final int _lineTabLevel;
 		private final Pattern _openTagNamePattern = Pattern.compile(
 			"<([\\-:\\w]+?)([ >\n].*|$)");
 		private final int _tabLevel;

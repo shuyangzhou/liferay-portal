@@ -511,7 +511,7 @@ public abstract class BaseTagAttributesCheck extends BaseFileCheck {
 			return sb.toString();
 		}
 
-		private Map<String, String> _attributesMap = new TreeMap<>(
+		private final Map<String, String> _attributesMap = new TreeMap<>(
 			new NaturalOrderStringComparator());
 		private String _closingTag;
 		private final boolean _escapeQuotes;

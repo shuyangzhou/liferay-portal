@@ -1528,7 +1528,7 @@ public abstract class BaseCheck extends AbstractCheck {
 			_returnType = returnType;
 		}
 
-		private List<String> _methodNames = new ArrayList<>();
+		private final List<String> _methodNames = new ArrayList<>();
 		private String _returnType;
 
 	}

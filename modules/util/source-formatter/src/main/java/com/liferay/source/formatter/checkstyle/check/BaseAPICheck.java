@@ -569,7 +569,7 @@ public abstract class BaseAPICheck extends BaseCheck {
 			return _typeName;
 		}
 
-		private int _lineNumber;
+		private final int _lineNumber;
 		private final List<String> _parameterTypeNames;
 		private final String _typeName;
 
@@ -603,7 +603,7 @@ public abstract class BaseAPICheck extends BaseCheck {
 			return _variableTypeName;
 		}
 
-		private int _lineNumber;
+		private final int _lineNumber;
 		private final String _name;
 		private final List<String> _parameterTypeNames;
 		private final String _variableTypeName;
@@ -630,7 +630,7 @@ public abstract class BaseAPICheck extends BaseCheck {
 			return _typeName;
 		}
 
-		private int _lineNumber;
+		private final int _lineNumber;
 		private final String _name;
 		private final String _typeName;
 
