@@ -880,6 +880,11 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testJavaVariableFinalableFields7() throws Exception {
+		test("JavaVariableFinalableFields7.testjava");
+	}
+
+	@Test
 	public void testListLastElement() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(

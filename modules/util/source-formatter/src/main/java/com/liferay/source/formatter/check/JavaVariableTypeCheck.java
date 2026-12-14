@@ -360,6 +360,22 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		return matcher.find();
 	}
 
+	private boolean _isEnclosingJavaClass(
+		JavaClass javaClass, JavaTerm javaTerm) {
+
+		JavaClass parentJavaClass = javaClass;
+
+		while (parentJavaClass != null) {
+			if (parentJavaClass.equals(javaTerm)) {
+				return true;
+			}
+
+			parentJavaClass = parentJavaClass.getParentJavaClass();
+		}
+
+		return false;
+	}
+
 	private boolean _isFinalableField(
 		JavaClass javaClass, JavaVariable javaVariable,
 		List<JavaTerm> allChildJavaTerms) {
@@ -377,7 +393,9 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		boolean hasAssign = false;
 
 		for (JavaTerm childJavaTerm : allChildJavaTerms) {
-			if (childJavaTerm.equals(javaVariable)) {
+			if (childJavaTerm.equals(javaVariable) ||
+				_isEnclosingJavaClass(javaClass, childJavaTerm)) {
+
 				continue;
 			}
 
