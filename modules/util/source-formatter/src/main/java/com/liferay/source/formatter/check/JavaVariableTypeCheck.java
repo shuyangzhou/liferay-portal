@@ -380,17 +380,13 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		JavaClass javaClass, JavaVariable javaVariable,
 		List<JavaTerm> allChildJavaTerms) {
 
-		boolean hasInitialAssign = false;
-
 		String javaVariableContent = javaVariable.getContent();
 
-		if (javaVariableContent.contains(" =")) {
-			hasInitialAssign = true;
-		}
+		boolean hasInitialAssign = javaVariableContent.contains(" =");
 
 		Pattern pattern = _getAssignPattern(javaVariable.getName());
 
-		boolean hasAssign = false;
+		boolean hasInitializerAssign = false;
 
 		for (JavaTerm childJavaTerm : allChildJavaTerms) {
 			if (childJavaTerm.equals(javaVariable) ||
@@ -402,51 +398,46 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 			boolean found = _hasAssign(
 				javaClass, childJavaTerm, javaVariable.getName(), pattern);
 
-			if (found) {
-				if (hasInitialAssign) {
+			if (hasInitialAssign ||
+				!_isInitializer(javaClass, childJavaTerm, javaVariable)) {
+
+				if (found) {
 					return false;
 				}
 
-				hasAssign = true;
+				continue;
 			}
 
 			String content = childJavaTerm.getContent();
 
-			if (childJavaTerm.isJavaConstructor()) {
-				JavaClass constructorClass = childJavaTerm.getParentJavaClass();
-
-				String constructorClassName = constructorClass.getName();
-
-				if (constructorClassName.equals(javaClass.getName())) {
-					if (_isDelegatingConstructor(content)) {
-						if (found) {
-							return false;
-						}
-					}
-					else if (!hasInitialAssign &&
-							 !_hasSingleTopLevelAssign(
-								 content, javaVariable.getName(), pattern)) {
+			if (childJavaTerm.isJavaStaticBlock()) {
+				if (found) {
+					if (hasInitializerAssign ||
+						!_hasSingleTopLevelAssign(
+							content, javaVariable.getName(), pattern)) {
 
 						return false;
 					}
-				}
-				else if (found) {
-					return false;
+
+					hasInitializerAssign = true;
 				}
 			}
-			else if (childJavaTerm.isJavaMethod()) {
+			else if (_isDelegatingConstructor(content)) {
 				if (found) {
 					return false;
 				}
 			}
-			else if (childJavaTerm.isJavaVariable()) {
-				if (found && content.contains("{\n\n")) {
-					return false;
-				}
+			else if (_hasSingleTopLevelAssign(
+						content, javaVariable.getName(), pattern)) {
+
+				hasInitializerAssign = true;
+			}
+			else {
+				return false;
 			}
 		}
 
-		if (hasAssign || hasInitialAssign) {
+		if (hasInitialAssign || hasInitializerAssign) {
 			return true;
 		}
 
@@ -466,6 +457,20 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		}
 
 		return false;
+	}
+
+	private boolean _isInitializer(
+		JavaClass javaClass, JavaTerm javaTerm, JavaVariable javaVariable) {
+
+		if (!javaClass.equals(javaTerm.getParentJavaClass())) {
+			return false;
+		}
+
+		if (javaVariable.isStatic()) {
+			return javaTerm.isJavaStaticBlock();
+		}
+
+		return javaTerm.isJavaConstructor();
 	}
 
 	private boolean _isShadowed(

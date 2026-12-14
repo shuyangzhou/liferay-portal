@@ -1,0 +1,67 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class JavaVariableFinalableFields8 {
+
+	public JavaVariableFinalableFields8() {
+		_charlieInteger = 1;
+	}
+
+	public JavaVariableFinalableFields8(Integer charlieInteger) {
+		_charlieInteger = charlieInteger;
+	}
+
+	public Integer getAbleInteger() {
+		Counter counter = new Counter();
+
+		return counter.increment();
+	}
+
+	public Integer getBakerInteger() {
+		return _bakerInteger;
+	}
+
+	public Integer getCharlieInteger() {
+		return _charlieInteger;
+	}
+
+	public Integer getDogInteger() {
+		return _dogInteger;
+	}
+
+	private static final Integer _bakerInteger;
+	private static Integer _charlieInteger;
+	private static Integer _dogInteger;
+
+	static {
+		_bakerInteger = Integer.valueOf(2);
+
+		try {
+			_dogInteger = Integer.valueOf("3");
+		}
+		catch (NumberFormatException numberFormatException) {
+			_dogInteger = 0;
+		}
+	}
+
+	private static class Counter {
+
+		public int increment() {
+			_runnable.run();
+
+			return _count;
+		}
+
+		private int _count;
+		private final Runnable _runnable = () -> _count++;
+
+	}
+
+}
