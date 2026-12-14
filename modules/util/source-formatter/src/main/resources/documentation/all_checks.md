@@ -373,7 +373,7 @@ JavaUpgradeMissingCTCollectionIdDuringUpdateCheck | [Bug Prevention](bug_prevent
 JavaUpgradeMissingTestCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds missing integration tests for upgrade classes. |
 JavaUpgradeModelPermissionsCheck | [Upgrade](upgrade_checks.md#upgrade-checks) | .java | Replace setGroupPermissions and setGuestPermissions by new implementation. |
 JavaUpgradeVersionCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Verifies that the correct upgrade versions are used in classes that implement `UpgradeStepRegistrator`. |
-JavaVariableTypeCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Performs several checks on the modifiers on variables. |
+[JavaVariableTypeCheck](check/java_variable_type_check.md#javavariabletypecheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Performs several checks on the modifiers on variables. |
 JavaVerifyUpgradeConnectionCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds cases where `DataAccess.getConnection` is used (instead of using the available global variable `connection`). |
 JavaXMLSecurityCheck | [Security](security_checks.md#security-checks) | .java | Finds possible XXE or Quadratic Blowup security vulnerabilities. |
 JavadocCheck | [Javadoc](javadoc_checks.md#javadoc-checks) | .java | Performs several checks on javadoc. |
