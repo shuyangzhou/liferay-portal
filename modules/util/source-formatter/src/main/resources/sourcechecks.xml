@@ -970,7 +970,7 @@
 		<check name="JavaServletContextReferenceCheck">
 			<category name="Miscellaneous" />
 			<description name="Removes `getServletContext` overrides and `ServletContext` references to the class's own bundle from subclasses of base classes that find that servlet context by bundle." />
-			<property name="baseClassNames" value="com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry" />
+			<property name="baseClassNames" value="com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry,com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude" />
 			<property name="enabled" value="false" />
 		</check>
 		<check name="JavaSignatureParametersCheck">
