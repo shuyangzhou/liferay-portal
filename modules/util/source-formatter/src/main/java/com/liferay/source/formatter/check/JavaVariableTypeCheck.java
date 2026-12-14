@@ -296,6 +296,13 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		return topLevelAssignMatcher.find();
 	}
 
+	private boolean _isDelegatingConstructor(String constructorContent) {
+		Matcher matcher = _delegatingConstructorPattern.matcher(
+			constructorContent);
+
+		return matcher.find();
+	}
+
 	private boolean _isFinalableField(
 		JavaClass javaClass, JavaVariable javaVariable,
 		List<JavaTerm> allChildJavaTerms) {
@@ -346,9 +353,14 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 				String constructorClassName = constructorClass.getName();
 
 				if (constructorClassName.equals(javaClass.getName())) {
-					if (!hasInitialAssign &&
-						!_hasSingleTopLevelAssign(
-							content, javaVariable.getName(), pattern)) {
+					if (_isDelegatingConstructor(content)) {
+						if (found) {
+							return false;
+						}
+					}
+					else if (!hasInitialAssign &&
+							 !_hasSingleTopLevelAssign(
+								 content, javaVariable.getName(), pattern)) {
 
 						return false;
 					}
@@ -418,6 +430,9 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		"immutableFieldTypes";
 
 	private static final String _STATIC_LOG_EXCLUDES = "static.log.excludes";
+
+	private static final Pattern _delegatingConstructorPattern =
+		Pattern.compile("\\{\n\\s*this\\(");
 
 	private Map<String, String> _defaultPrimitiveValues;
 
