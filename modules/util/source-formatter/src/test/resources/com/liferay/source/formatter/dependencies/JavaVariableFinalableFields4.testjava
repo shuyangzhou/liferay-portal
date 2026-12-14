@@ -1,0 +1,44 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class JavaVariableFinalableFields4 {
+
+	public JavaVariableFinalableFields4(
+		Integer ableInteger, Integer bakerInteger, Integer charlieInteger) {
+
+		if (ableInteger != null) {
+			_ableInteger = ableInteger;
+		}
+
+		_bakerInteger = bakerInteger;
+		_charlieInteger = charlieInteger;
+
+		if (bakerInteger == null) {
+			_bakerInteger = 0;
+		}
+	}
+
+	public Integer getAbleInteger() {
+		return _ableInteger;
+	}
+
+	public Integer getBakerInteger() {
+		return _bakerInteger;
+	}
+
+	public Integer getCharlieInteger() {
+		return _charlieInteger;
+	}
+
+	private Integer _ableInteger;
+	private Integer _bakerInteger;
+	private Integer _charlieInteger;
+
+}

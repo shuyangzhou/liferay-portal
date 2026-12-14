@@ -9,6 +9,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.source.formatter.check.util.SourceUtil;
 import com.liferay.source.formatter.parser.JavaClass;
 import com.liferay.source.formatter.parser.JavaTerm;
 import com.liferay.source.formatter.parser.JavaVariable;
@@ -269,6 +270,32 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 		return null;
 	}
 
+	private boolean _hasSingleTopLevelAssign(
+		String constructorContent, String fieldName, Pattern assignPattern) {
+
+		Matcher matcher = assignPattern.matcher(constructorContent);
+
+		int count = 0;
+
+		while (matcher.find()) {
+			count++;
+		}
+
+		if (count != 1) {
+			return false;
+		}
+
+		Pattern topLevelAssignPattern = Pattern.compile(
+			StringBundler.concat(
+				"\n", SourceUtil.getIndent(constructorContent), "\t(this\\.)?",
+				fieldName, " =[^=]"));
+
+		Matcher topLevelAssignMatcher = topLevelAssignPattern.matcher(
+			constructorContent);
+
+		return topLevelAssignMatcher.find();
+	}
+
 	private boolean _isFinalableField(
 		JavaClass javaClass, JavaVariable javaVariable,
 		List<JavaTerm> allChildJavaTerms) {
@@ -319,7 +346,10 @@ public class JavaVariableTypeCheck extends BaseJavaTermCheck {
 				String constructorClassName = constructorClass.getName();
 
 				if (constructorClassName.equals(javaClass.getName())) {
-					if (!found && !hasInitialAssign) {
+					if (!hasInitialAssign &&
+						!_hasSingleTopLevelAssign(
+							content, javaVariable.getName(), pattern)) {
+
 						return false;
 					}
 				}
