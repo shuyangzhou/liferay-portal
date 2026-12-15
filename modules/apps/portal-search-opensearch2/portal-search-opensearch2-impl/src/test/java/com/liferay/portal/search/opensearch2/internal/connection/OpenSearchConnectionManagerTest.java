@@ -85,7 +85,8 @@ public class OpenSearchConnectionManagerTest {
 		OpenSearchConnectionManagerImpl openSearchConnectionManagerImpl =
 			Mockito.spy(_openSearchConnectionManagerImpl);
 
-		openSearchConnectionManagerImpl.activate();
+		openSearchConnectionManagerImpl.activate(
+			SystemBundleUtil.getBundleContext());
 
 		Mockito.verify(
 			openSearchConnectionManagerImpl, Mockito.never()
@@ -500,7 +501,8 @@ public class OpenSearchConnectionManagerTest {
 		openSearchConnectionManagerImpl.addOpenSearchConnection(
 			remoteOpenSearchConnection3);
 
-		openSearchConnectionManagerImpl.activate();
+		openSearchConnectionManagerImpl.activate(
+			SystemBundleUtil.getBundleContext());
 
 		return openSearchConnectionManagerImpl;
 	}
