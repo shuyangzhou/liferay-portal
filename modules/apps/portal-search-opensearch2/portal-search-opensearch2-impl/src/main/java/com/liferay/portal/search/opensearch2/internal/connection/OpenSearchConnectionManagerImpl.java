@@ -19,8 +19,10 @@ import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchCo
 
 import java.net.InetAddress;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.jackson.JacksonJsonpMapper;
@@ -43,8 +45,31 @@ public class OpenSearchConnectionManagerImpl
 	public void addOpenSearchConnection(
 		OpenSearchConnection openSearchConnection) {
 
-		openSearchConnectionsHolder.addOpenSearchConnection(
-			openSearchConnection);
+		String connectionId = openSearchConnection.getConnectionId();
+
+		if (connectionId == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn("Skipping connection because connection ID is null");
+			}
+
+			return;
+		}
+
+		if (openSearchConnection.isActive()) {
+			try {
+				openSearchConnection.connect();
+			}
+			catch (RuntimeException runtimeException) {
+				_log.error(
+					"OpenSearch connection could not be established. Search " +
+						"will be unavailable.",
+					runtimeException);
+
+				throw runtimeException;
+			}
+		}
+
+		_openSearchConnections.put(connectionId, openSearchConnection);
 	}
 
 	@Override
@@ -173,8 +198,8 @@ public class OpenSearchConnectionManagerImpl
 			throw new RuntimeException("OpenSearch connection not configured");
 		}
 
-		OpenSearchConnection openSearchConnection =
-			openSearchConnectionsHolder.getOpenSearchConnection(connectionId);
+		OpenSearchConnection openSearchConnection = _openSearchConnections.get(
+			connectionId);
 
 		if (openSearchConnection != null) {
 			if (_log.isDebugEnabled()) {
@@ -187,6 +212,11 @@ public class OpenSearchConnectionManagerImpl
 		throw new OpenSearchConnectionNotInitializedException(
 			_getExceptionMessage(
 				"OpenSearch connection not found.", connectionId, null));
+	}
+
+	@Override
+	public Collection<OpenSearchConnection> getOpenSearchConnections() {
+		return _openSearchConnections.values();
 	}
 
 	@Override
@@ -214,7 +244,20 @@ public class OpenSearchConnectionManagerImpl
 
 	@Override
 	public void removeOpenSearchConnection(String connectionId) {
-		openSearchConnectionsHolder.removeOpenSearchConnection(connectionId);
+		if (connectionId == null) {
+			return;
+		}
+
+		OpenSearchConnection openSearchConnection = _openSearchConnections.get(
+			connectionId);
+
+		if (openSearchConnection == null) {
+			return;
+		}
+
+		openSearchConnection.close();
+
+		_openSearchConnections.remove(connectionId);
 	}
 
 	@Activate
@@ -225,6 +268,12 @@ public class OpenSearchConnectionManagerImpl
 	@Deactivate
 	protected void deactivate() {
 		openSearchConfigurationWrapper.unregister(this);
+
+		for (OpenSearchConnection openSearchConnection :
+				_openSearchConnections.values()) {
+
+			openSearchConnection.close();
+		}
 	}
 
 	protected OpenSearchConnection getOpenSearchConnection(
@@ -271,9 +320,6 @@ public class OpenSearchConnectionManagerImpl
 	@Reference
 	protected OpenSearchConfigurationWrapper openSearchConfigurationWrapper;
 
-	@Reference
-	protected OpenSearchConnectionsHolder openSearchConnectionsHolder;
-
 	private String _getExceptionMessage(
 		String message, String connectionId, Boolean preferLocalCluster) {
 
@@ -295,5 +341,8 @@ public class OpenSearchConnectionManagerImpl
 
 	@Reference
 	private ClusterExecutor _clusterExecutor;
+
+	private final Map<String, OpenSearchConnection> _openSearchConnections =
+		new ConcurrentHashMap<>();
 
 }

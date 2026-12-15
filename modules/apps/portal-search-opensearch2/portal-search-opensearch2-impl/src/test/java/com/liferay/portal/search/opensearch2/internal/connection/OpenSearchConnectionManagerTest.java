@@ -400,9 +400,6 @@ public class OpenSearchConnectionManagerTest {
 				{
 					openSearchConfigurationWrapper =
 						_openSearchConfigurationWrapper;
-
-					openSearchConnectionsHolder =
-						new OpenSearchConnectionsHolderImpl();
 				}
 			};
 
