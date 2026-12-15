@@ -67,6 +67,7 @@ public class AggregateTestRule implements TestRule {
 		CodeCoverageAssertor.class.getName(), NewEnvTestRule.class.getName(),
 		AssumeTestRule.class.getName(),
 		"com.liferay.exportimport.test.rule.LazyReferencingTestRule",
+		"com.liferay.portal.test.rule.PermissionCheckerMethodTestRule",
 		"com.liferay.portal.test.rule.LiferayIntegrationTestRule",
 		LiferayUnitTestRule.class.getName(),
 		"com.liferay.portal.test.rule.PersistenceTestRule",
@@ -75,7 +76,6 @@ public class AggregateTestRule implements TestRule {
 		"com.liferay.portal.test.rule.SynchronousMailTestRule",
 		"com.liferay.document.library.webdav.test.rule." +
 			"WebDAVEnvironmentConfigClassTestRule",
-		"com.liferay.portal.test.rule.PermissionCheckerMethodTestRule",
 		InitializeKernelUtilTestRule.class.getName(),
 		"com.liferay.portal.security.script.management.test.rule." +
 			"ScriptManagementConfigurationTestRule"
