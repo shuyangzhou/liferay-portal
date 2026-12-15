@@ -5,6 +5,7 @@ Flags a `getServletContext()` override and its `ServletContext` field that the b
 The base classes are listed in `BASE_CLASS_NAMES` in the command below:
 
 - `com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry`
+- `com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude`
 
 ## Source Formatter Candidate
 
@@ -32,6 +33,7 @@ The check uses `command grep` so each file is searched by the system grep rather
 ```bash
 BASE_CLASS_NAMES='
 com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry
+com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude
 '
 
 SCAN='

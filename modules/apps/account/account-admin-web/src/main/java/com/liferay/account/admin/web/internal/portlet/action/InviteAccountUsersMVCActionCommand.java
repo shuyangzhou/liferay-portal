@@ -6,12 +6,18 @@
 package com.liferay.account.admin.web.internal.portlet.action;
 
 import com.liferay.account.constants.AccountPortletKeys;
-import com.liferay.account.notification.AccountUserInvitationNotificationSender;
+import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.account.service.AccountEntryUserRelService;
 import com.liferay.layout.utility.page.kernel.constants.LayoutUtilityPageEntryConstants;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
+import com.liferay.notification.context.NotificationContextBuilder;
+import com.liferay.notification.exception.NoSuchNotificationTemplateException;
+import com.liferay.notification.model.NotificationTemplate;
+import com.liferay.notification.service.NotificationTemplateLocalService;
+import com.liferay.notification.type.NotificationType;
+import com.liferay.notification.type.NotificationTypeServiceTracker;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -31,6 +37,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PrefsParamUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -69,10 +76,9 @@ public class InviteAccountUsersMVCActionCommand
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
 		try {
-			long accountEntryId = ParamUtil.getLong(
-				actionRequest, "accountEntryId");
-
-			_accountEntryLocalService.getAccountEntry(accountEntryId);
+			AccountEntry accountEntry =
+				_accountEntryLocalService.getAccountEntry(
+					ParamUtil.getLong(actionRequest, "accountEntryId"));
 
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
@@ -90,7 +96,7 @@ public class InviteAccountUsersMVCActionCommand
 					actionRequest, "emailAddresses" + index);
 
 				_inviteUsers(
-					accountEntryId, accountRoleIds, emailAddresses,
+					accountEntry, accountRoleIds, emailAddresses,
 					themeDisplay.getScopeGroupId(),
 					PrefsParamUtil.getString(
 						actionRequest.getPreferences(), actionRequest,
@@ -166,9 +172,10 @@ public class InviteAccountUsersMVCActionCommand
 	}
 
 	private void _inviteUsers(
-			long accountEntryId, long[] accountRoleIds, String[] emailAddresses,
-			long groupId, String notificationTemplateExternalReferenceCode,
-			User user, ServiceContext serviceContext)
+			AccountEntry accountEntry, long[] accountRoleIds,
+			String[] emailAddresses, long groupId,
+			String notificationTemplateExternalReferenceCode, User user,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		for (String emailAddress : emailAddresses) {
@@ -184,11 +191,11 @@ public class InviteAccountUsersMVCActionCommand
 
 				Ticket ticket =
 					_accountEntryUserRelService.addUserInvitationTicket(
-						accountEntryId, accountRoleIds, emailAddress, user,
-						serviceContext);
+						accountEntry.getAccountEntryId(), accountRoleIds,
+						emailAddress, user, serviceContext);
 
-				_accountUserInvitationNotificationSender.sendNotification(
-					accountEntryId,
+				_sendNotification(
+					accountEntry,
 					_getCallbackURL(
 						user.getCompanyId(), groupId, ticket.getKey(),
 						serviceContext),
@@ -197,10 +204,56 @@ public class InviteAccountUsersMVCActionCommand
 			}
 			else {
 				_accountEntryUserRelService.inviteUser(
-					accountEntryId, accountRoleIds, emailAddress, user,
-					serviceContext);
+					accountEntry.getAccountEntryId(), accountRoleIds,
+					emailAddress, user, serviceContext);
 			}
 		}
+	}
+
+	private void _sendNotification(
+			AccountEntry accountEntry, String callbackURL, String emailAddress,
+			String notificationTemplateExternalReferenceCode, User user)
+		throws PortalException {
+
+		NotificationTemplate notificationTemplate =
+			_notificationTemplateLocalService.
+				fetchNotificationTemplateByExternalReferenceCode(
+					notificationTemplateExternalReferenceCode,
+					user.getCompanyId());
+
+		if (notificationTemplate == null) {
+			throw new NoSuchNotificationTemplateException(
+				"No notification template was found with external reference " +
+					"code " + notificationTemplateExternalReferenceCode);
+		}
+
+		NotificationType notificationType =
+			_notificationTypeServiceTracker.getNotificationType(
+				notificationTemplate.getType());
+
+		notificationType.sendNotification(
+			new NotificationContextBuilder(
+			).className(
+				AccountEntry.class.getName()
+			).classPK(
+				accountEntry.getAccountEntryId()
+			).companyId(
+				user.getCompanyId()
+			).notificationTemplate(
+				notificationTemplate
+			).termValues(
+				HashMapBuilder.<String, Object>put(
+					"[%ACCOUNT_NAME%]", accountEntry.getName()
+				).put(
+					"[%CREATE_ACCOUNT_URL%]", callbackURL
+				).put(
+					"[%INVITE_SENDER_NAME%]", user.getFullName()
+				).put(
+					"[%TO%]", emailAddress
+				).build()
+			).userId(
+				user.getUserId()
+			).build());
 	}
 
 	@Reference
@@ -208,10 +261,6 @@ public class InviteAccountUsersMVCActionCommand
 
 	@Reference
 	private AccountEntryUserRelService _accountEntryUserRelService;
-
-	@Reference
-	private AccountUserInvitationNotificationSender
-		_accountUserInvitationNotificationSender;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
@@ -225,6 +274,12 @@ public class InviteAccountUsersMVCActionCommand
 	@Reference
 	private LayoutUtilityPageEntryLocalService
 		_layoutUtilityPageEntryLocalService;
+
+	@Reference
+	private NotificationTemplateLocalService _notificationTemplateLocalService;
+
+	@Reference
+	private NotificationTypeServiceTracker _notificationTypeServiceTracker;
 
 	@Reference
 	private UserLocalService _userLocalService;
