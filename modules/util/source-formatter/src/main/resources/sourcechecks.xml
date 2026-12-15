@@ -904,6 +904,11 @@
 			<description name="Finds cases of incorrect use of certain method calls." />
 			<property name="enabled" value="false" />
 		</check>
+		<check name="JavaLocaleOfCheck">
+			<category name="Bug Prevention" />
+			<description name="Replaces the deprecated `Locale` constructors with `Locale.of`." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaLogClassNameCheck">
 			<category name="Bug Prevention" />
 			<description name="Checks the name of the class that is passed in `LogFactoryUtil.getLog`." />
