@@ -897,6 +897,56 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testLocaleOf() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"localeof/LocaleOf.testjava"
+			).addDependentFileName(
+				"localeof/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testLocaleOfBelowJava19() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"localeofbelowjava19/LocaleOfBelowJava19.testjava"
+			).addDependentFileName(
+				"localeofbelowjava19/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testLocaleOfIdentity() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"localeof/LocaleOfIdentity.testjava"
+			).addDependentFileName(
+				"localeof/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testLocaleOfImport() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"localeof/LocaleOfImport.testjava"
+			).addDependentFileName(
+				"localeof/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testLocaleOfJava17() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"localeofjava17/LocaleOfJava17.testjava"
+			).addDependentFileName(
+				"localeofjava17/build.testgradle"
+			));
+	}
+
+	@Test
 	public void testLogLevels() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(

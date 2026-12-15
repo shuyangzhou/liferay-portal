@@ -1,0 +1,61 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.localeof;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class LocaleOf {
+
+	public static final Locale BRAZIL = Locale.of("pt", "BR");
+
+	public Locale getCountryLocale(String language, String country) {
+		return Locale.of(language, country);
+	}
+
+	public Locale getDisplayLocale(Locale locale) {
+		return Locale.of(
+			locale.getLanguage(), locale.getCountry(), locale.getVariant());
+	}
+
+	public Locale getLocale(String languageId) {
+		Locale locale = _locales.get(languageId);
+
+		if (locale == null) {
+			locale = Locale.of(languageId);
+
+			_locales.put(languageId, locale);
+		}
+
+		return locale;
+	}
+
+	public Locale[] getLocales() {
+		Locale[] locales = new Locale[2];
+
+		locales[0] = BRAZIL;
+		locales[1] = Locale.of("en", "US");
+
+		return locales;
+	}
+
+	public String getSnippet() {
+		return "new Locale(\"fr\")";
+	}
+
+	public Locale getVariantLocale(
+		String language, String country, String variant) {
+
+		return Locale.of(language, country, variant);
+	}
+
+	private final Map<String, Locale> _locales = new ConcurrentHashMap<>();
+
+}

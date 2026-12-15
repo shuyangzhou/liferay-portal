@@ -1,0 +1,77 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.localeof;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class LocaleOfIdentity {
+
+	public Locale getSuperLocale(Locale locale) {
+		Locale superLocale = _superLocales.get(locale);
+
+		if (superLocale != null) {
+			if (superLocale == _nullLocale) {
+				return null;
+			}
+
+			return superLocale;
+		}
+
+		superLocale = _getSuperLocale(locale);
+
+		if (superLocale == null) {
+			_superLocales.put(locale, _nullLocale);
+		}
+		else {
+			_superLocales.put(locale, superLocale);
+		}
+
+		return superLocale;
+	}
+
+	public boolean isEnglish(Locale locale) {
+		if (locale == new Locale("en")) {
+			return true;
+		}
+
+		return false;
+	}
+
+	public boolean isFrench(Locale locale) {
+		if (new Locale("fr") == locale) {
+			return true;
+		}
+
+		return false;
+	}
+
+	private Locale _getSuperLocale(Locale locale) {
+		String country = locale.getCountry();
+
+		if (country.length() > 0) {
+			return new Locale(locale.getLanguage());
+		}
+
+		String language = locale.getLanguage();
+
+		if (language.length() > 0) {
+			return _blankLocale;
+		}
+
+		return null;
+	}
+
+	private static final Locale _blankLocale = new Locale("");
+	private static final Locale _nullLocale = new Locale("");
+
+	private final Map<Locale, Locale> _superLocales = new ConcurrentHashMap<>();
+
+}
