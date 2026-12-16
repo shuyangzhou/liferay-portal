@@ -9,6 +9,7 @@
 
 <liferay-ui:error-header />
 
+<liferay-ui:error exception="<%= NoSuchModelException.class %>" message="the-shipment-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchShipmentException.class %>" message="the-shipment-could-not-be-found" />
 
 <liferay-ui:error-principal />

@@ -13,11 +13,10 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.base.CommerceSubscriptionEntryServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -64,11 +63,10 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public List<CommerceSubscriptionEntry> getCommerceSubscriptionEntries(
-			long companyId, long groupId, long userId, int start, int end,
+			@InCompany long companyId, long groupId, long userId, int start,
+			int end,
 			OrderByComparator<CommerceSubscriptionEntry> orderByComparator)
 		throws PortalException {
-
-		_checkCompany(companyId);
 
 		if (userId != getUserId()) {
 			_portletResourcePermission.check(
@@ -82,10 +80,8 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public int getCommerceSubscriptionEntriesCount(
-			long companyId, long groupId, long userId)
+			@InCompany long companyId, long groupId, long userId)
 		throws PortalException {
-
-		_checkCompany(companyId);
 
 		if (userId != getUserId()) {
 			_portletResourcePermission.check(
@@ -100,12 +96,10 @@ public class CommerceSubscriptionEntryServiceImpl
 	@Override
 	public BaseModelSearchResult<CommerceSubscriptionEntry>
 			searchCommerceSubscriptionEntries(
-				long companyId, Long maxSubscriptionCycles,
+				@InCompany long companyId, Long maxSubscriptionCycles,
 				Integer subscriptionStatus, String keywords, int start, int end,
 				Sort sort)
 		throws PortalException {
-
-		_checkCompany(companyId);
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), null,
@@ -155,14 +149,6 @@ public class CommerceSubscriptionEntryServiceImpl
 				deliveryNextIterationDateMonth, deliveryNextIterationDateDay,
 				deliveryNextIterationDateYear, deliveryNextIterationDateHour,
 				deliveryNextIterationDateMinute);
-	}
-
-	private void _checkCompany(long companyId) throws PortalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (companyId != permissionChecker.getCompanyId()) {
-			throw new PrincipalException();
-		}
 	}
 
 	private void _checkPortletResourcePermission(
