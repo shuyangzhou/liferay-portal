@@ -5,10 +5,15 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.LayoutBranch;
 import com.liferay.portal.kernel.model.LayoutRevision;
+import com.liferay.portal.kernel.model.LayoutSetBranch;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Transactional;
@@ -41,8 +46,11 @@ public interface LayoutRevisionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.LayoutRevisionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the layout revision remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link LayoutRevisionServiceUtil} if injection and service tracking are not available.
 	 */
 	public LayoutRevision addLayoutRevision(
-			long userId, long layoutSetBranchId, long layoutBranchId,
-			long parentLayoutRevisionId, boolean head, long plid,
+			@CheckedByMethod long userId,
+			@InCompany(model = LayoutSetBranch.class) long layoutSetBranchId,
+			@InCompany(model = LayoutBranch.class) long layoutBranchId,
+			long parentLayoutRevisionId, boolean head,
+			@InCompany(model = Layout.class) long plid,
 			long portletPreferencesPlid, boolean privateLayout, String name,
 			String title, String description, String keywords, String robots,
 			String typeSettings, boolean iconImage, long iconImageId,
@@ -58,4 +66,4 @@ public interface LayoutRevisionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-390838112
+// LIFERAY-SERVICE-BUILDER-HASH:-2052025652

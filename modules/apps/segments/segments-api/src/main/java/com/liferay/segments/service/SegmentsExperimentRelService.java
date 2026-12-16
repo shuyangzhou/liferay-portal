@@ -5,6 +5,7 @@
 
 package com.liferay.segments.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -15,6 +16,8 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
+import com.liferay.segments.model.SegmentsExperience;
+import com.liferay.segments.model.SegmentsExperiment;
 import com.liferay.segments.model.SegmentsExperimentRel;
 
 import java.util.List;
@@ -46,12 +49,16 @@ public interface SegmentsExperimentRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.segments.service.impl.SegmentsExperimentRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the segments experiment rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link SegmentsExperimentRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public SegmentsExperimentRel addSegmentsExperimentRel(
-			long segmentsExperimentId, long segmentsExperienceId,
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SegmentsExperimentRel deleteSegmentsExperimentRel(
-			long segmentsExperimentRelId)
+			@InCompany(model = SegmentsExperimentRel.class) long
+				segmentsExperimentRelId)
 		throws PortalException;
 
 	/**
@@ -63,22 +70,28 @@ public interface SegmentsExperimentRelService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsExperimentRel getSegmentsExperimentRel(
-			long segmentsExperimentId, String segmentsExperienceKey)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			String segmentsExperienceKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsExperimentRel> getSegmentsExperimentRels(
-			long segmentsExperimentId)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId)
 		throws PortalException;
 
 	public SegmentsExperimentRel updateSegmentsExperimentRel(
-			long segmentsExperimentRelId, double split)
+			@InCompany(model = SegmentsExperimentRel.class) long
+				segmentsExperimentRelId,
+			double split)
 		throws PortalException;
 
 	public SegmentsExperimentRel updateSegmentsExperimentRel(
-			long segmentsExperimentRelId, String name,
-			ServiceContext serviceContext)
+			@InCompany(model = SegmentsExperimentRel.class) long
+				segmentsExperimentRelId,
+			String name, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1536543332
+// LIFERAY-SERVICE-BUILDER-HASH:1277454469

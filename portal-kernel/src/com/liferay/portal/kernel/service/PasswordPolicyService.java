@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -53,11 +54,13 @@ public interface PasswordPolicyService extends BaseService {
 			long resetTicketMaxAge, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deletePasswordPolicy(long passwordPolicyId)
+	public void deletePasswordPolicy(
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public PasswordPolicy fetchPasswordPolicy(long passwordPolicyId)
+	public PasswordPolicy fetchPasswordPolicy(
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId)
 		throws PortalException;
 
 	/**
@@ -69,23 +72,23 @@ public interface PasswordPolicyService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<PasswordPolicy> search(
-		long companyId, String name, int start, int end,
+		@InCompany long companyId, String name, int start, int end,
 		OrderByComparator<PasswordPolicy> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int searchCount(long companyId, String name);
+	public int searchCount(@InCompany long companyId, String name);
 
 	public PasswordPolicy updatePasswordPolicy(
-			long passwordPolicyId, String name, String description,
-			boolean changeable, boolean changeRequired, long minAge,
-			boolean checkSyntax, boolean allowDictionaryWords,
-			int minAlphanumeric, int minLength, int minLowerCase,
-			int minNumbers, int minSymbols, int minUpperCase, String regex,
-			boolean history, int historyCount, boolean expireable, long maxAge,
-			long warningTime, int graceLimit, boolean lockout, int maxFailure,
-			long lockoutDuration, long resetFailureCount,
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId,
+			String name, String description, boolean changeable,
+			boolean changeRequired, long minAge, boolean checkSyntax,
+			boolean allowDictionaryWords, int minAlphanumeric, int minLength,
+			int minLowerCase, int minNumbers, int minSymbols, int minUpperCase,
+			String regex, boolean history, int historyCount, boolean expireable,
+			long maxAge, long warningTime, int graceLimit, boolean lockout,
+			int maxFailure, long lockoutDuration, long resetFailureCount,
 			long resetTicketMaxAge, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-791626226
+// LIFERAY-SERVICE-BUILDER-HASH:-621404623

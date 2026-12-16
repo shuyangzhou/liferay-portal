@@ -6,6 +6,8 @@
 package com.liferay.object.service;
 
 import com.liferay.object.model.ObjectAction;
+import com.liferay.object.model.ObjectDefinition;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -45,7 +47,8 @@ public interface ObjectActionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.object.service.impl.ObjectActionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the object action remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ObjectActionServiceUtil} if injection and service tracking are not available.
 	 */
 	public ObjectAction addObjectAction(
-			String externalReferenceCode, long objectDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			boolean active, String conditionExpression,
 			Map<Locale, String> descriptionMap,
 			Map<Locale, String> errorMessageMap, Map<Locale, String> labelMap,
@@ -54,11 +57,13 @@ public interface ObjectActionService extends BaseService {
 			UnicodeProperties parametersUnicodeProperties, boolean system)
 		throws PortalException;
 
-	public ObjectAction deleteObjectAction(long objectActionId)
+	public ObjectAction deleteObjectAction(
+			@InCompany(model = ObjectAction.class) long objectActionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectAction getObjectAction(long objectActionId)
+	public ObjectAction getObjectAction(
+			@InCompany(model = ObjectAction.class) long objectActionId)
 		throws PortalException;
 
 	/**
@@ -69,8 +74,10 @@ public interface ObjectActionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ObjectAction updateObjectAction(
-			String externalReferenceCode, long objectActionId, boolean active,
-			String conditionExpression, Map<Locale, String> descriptionMap,
+			String externalReferenceCode,
+			@InCompany(model = ObjectAction.class) long objectActionId,
+			boolean active, String conditionExpression,
+			Map<Locale, String> descriptionMap,
 			Map<Locale, String> errorMessageMap, Map<Locale, String> labelMap,
 			String name, String objectActionExecutorKey,
 			String objectActionTriggerKey,
@@ -78,4 +85,4 @@ public interface ObjectActionService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1386081864
+// LIFERAY-SERVICE-BUILDER-HASH:27194450

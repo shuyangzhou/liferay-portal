@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,11 +48,12 @@ public interface WebsiteService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteWebsite(long websiteId) throws PortalException;
+	public void deleteWebsite(@InCompany(model = Website.class) long websiteId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Website fetchWebsiteByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -62,16 +64,18 @@ public interface WebsiteService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Website getWebsite(long websiteId) throws PortalException;
+	public Website getWebsite(@InCompany(model = Website.class) long websiteId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Website> getWebsites(String className, long classPK)
 		throws PortalException;
 
 	public Website updateWebsite(
-			String externalReferenceCode, long websiteId, String url,
+			String externalReferenceCode,
+			@InCompany(model = Website.class) long websiteId, String url,
 			long typeId, boolean primary)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:226629186
+// LIFERAY-SERVICE-BUILDER-HASH:-1049705828

@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.price.list.service;
 
+import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListChannelRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -47,8 +49,9 @@ public interface CommercePriceListChannelRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.price.list.service.impl.CommercePriceListChannelRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce price list channel rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommercePriceListChannelRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommercePriceListChannelRel addCommercePriceListChannelRel(
-			long commercePriceListId, long commerceChannelId, int order,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceChannelId, int order, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommercePriceListChannelRel(
@@ -56,12 +59,15 @@ public interface CommercePriceListChannelRelService extends BaseService {
 		throws PortalException;
 
 	public void deleteCommercePriceListChannelRelsByCommercePriceListId(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceListChannelRel fetchCommercePriceListChannelRel(
-			long commerceChannelId, long commercePriceListId)
+			long commerceChannelId,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -71,26 +77,33 @@ public interface CommercePriceListChannelRelService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListChannelRel> getCommercePriceListChannelRels(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListChannelRel> getCommercePriceListChannelRels(
-			long commercePriceListId, int start, int end,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end,
 			OrderByComparator<CommercePriceListChannelRel> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListChannelRel> getCommercePriceListChannelRels(
-		long commercePriceListId, String name, int start, int end);
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommercePriceListChannelRelsCount(long commercePriceListId)
+	public int getCommercePriceListChannelRelsCount(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePriceListChannelRelsCount(
-		long commercePriceListId, String name);
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -100,4 +113,4 @@ public interface CommercePriceListChannelRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-433980355
+// LIFERAY-SERVICE-BUILDER-HASH:-554367471

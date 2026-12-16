@@ -7,10 +7,12 @@ package com.liferay.asset.kernel.service;
 
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.model.AssetVocabularyDisplay;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -51,29 +53,32 @@ public interface AssetVocabularyService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.asset.service.impl.AssetVocabularyServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the asset vocabulary remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AssetVocabularyServiceUtil} if injection and service tracking are not available.
 	 */
 	public AssetVocabulary addVocabulary(
-			long groupId, String title, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, String settings,
-			int visibilityType, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String title,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			String settings, int visibilityType, ServiceContext serviceContext)
 		throws PortalException;
 
 	public AssetVocabulary addVocabulary(
-			long groupId, String title, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, String settings,
-			ServiceContext serviceContext)
-		throws PortalException;
-
-	public AssetVocabulary addVocabulary(
-			long groupId, String title, ServiceContext serviceContext)
-		throws PortalException;
-
-	public AssetVocabulary addVocabulary(
-			long groupId, String name, String title,
+			@InCompany(model = Group.class) long groupId, String title,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String settings, ServiceContext serviceContext)
 		throws PortalException;
 
 	public AssetVocabulary addVocabulary(
-			String externalReferenceCode, long groupId, String name,
+			@InCompany(model = Group.class) long groupId, String title,
+			ServiceContext serviceContext)
+		throws PortalException;
+
+	public AssetVocabulary addVocabulary(
+			@InCompany(model = Group.class) long groupId, String name,
+			String title, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String settings,
+			ServiceContext serviceContext)
+		throws PortalException;
+
+	public AssetVocabulary addVocabulary(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			String title, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap, String settings,
 			int visibilityType, ServiceContext serviceContext)
@@ -83,24 +88,30 @@ public interface AssetVocabularyService extends BaseService {
 			long[] vocabularyIds, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteVocabulary(long vocabularyId) throws PortalException;
+	public void deleteVocabulary(
+			@InCompany(model = AssetVocabulary.class) long vocabularyId)
+		throws PortalException;
 
 	public AssetVocabulary deleteVocabularyByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetVocabulary fetchVocabulary(long vocabularyId)
+	public AssetVocabulary fetchVocabulary(
+			@InCompany(model = AssetVocabulary.class) long vocabularyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetVocabulary fetchVocabularyByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetVocabulary getAssetVocabularyByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -115,33 +126,36 @@ public interface AssetVocabularyService extends BaseService {
 		long[] groupIds, String className, long classTypePK);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<AssetVocabulary> getGroupVocabularies(long groupId)
+	public List<AssetVocabulary> getGroupVocabularies(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetVocabulary> getGroupVocabularies(
-			long groupId, boolean createDefaultVocabulary)
+			@InCompany(model = Group.class) long groupId,
+			boolean createDefaultVocabulary)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetVocabulary> getGroupVocabularies(
-			long groupId, boolean createDefaultVocabulary, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			boolean createDefaultVocabulary, int start, int end,
 			OrderByComparator<AssetVocabulary> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetVocabulary> getGroupVocabularies(
-		long groupId, int visibilityType);
+		@InCompany(model = Group.class) long groupId, int visibilityType);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetVocabulary> getGroupVocabularies(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<AssetVocabulary> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetVocabulary> getGroupVocabularies(
-		long groupId, String name, int start, int end,
-		OrderByComparator<AssetVocabulary> orderByComparator);
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end, OrderByComparator<AssetVocabulary> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetVocabulary> getGroupVocabularies(long[] groupIds);
@@ -151,30 +165,34 @@ public interface AssetVocabularyService extends BaseService {
 		long[] groupIds, int[] visibilityTypes);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupVocabulariesCount(long groupId);
+	public int getGroupVocabulariesCount(
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupVocabulariesCount(long groupId, String name);
+	public int getGroupVocabulariesCount(
+		@InCompany(model = Group.class) long groupId, String name);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupVocabulariesCount(long[] groupIds);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetVocabularyDisplay getGroupVocabulariesDisplay(
-			long groupId, String name, int start, int end,
-			boolean addDefaultVocabulary,
+			@InCompany(model = Group.class) long groupId, String name,
+			int start, int end, boolean addDefaultVocabulary,
 			OrderByComparator<AssetVocabulary> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetVocabularyDisplay getGroupVocabulariesDisplay(
-			long groupId, String name, int start, int end,
+			@InCompany(model = Group.class) long groupId, String name,
+			int start, int end,
 			OrderByComparator<AssetVocabulary> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetVocabulary getOrAddEmptyVocabulary(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -185,38 +203,43 @@ public interface AssetVocabularyService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetVocabulary getVocabulary(long vocabularyId)
+	public AssetVocabulary getVocabulary(
+			@InCompany(model = AssetVocabulary.class) long vocabularyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetVocabularyDisplay searchVocabulariesDisplay(
-			long groupId, String title, boolean addDefaultVocabulary, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId, String title,
+			boolean addDefaultVocabulary, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetVocabularyDisplay searchVocabulariesDisplay(
-			long groupId, String title, boolean addDefaultVocabulary, int start,
-			int end, Sort sort)
+			@InCompany(model = Group.class) long groupId, String title,
+			boolean addDefaultVocabulary, int start, int end, Sort sort)
 		throws PortalException;
 
 	public AssetVocabulary updateVocabulary(
-			String externalReferenceCode, long vocabularyId,
+			String externalReferenceCode,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String settings)
 		throws PortalException;
 
 	public AssetVocabulary updateVocabulary(
-			String externalReferenceCode, long vocabularyId,
+			String externalReferenceCode,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String settings, int visibilityType)
 		throws PortalException;
 
 	public AssetVocabulary updateVocabulary(
-			String externalReferenceCode, long vocabularyId, String title,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String settings, int visibilityType, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			String title, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String settings,
+			int visibilityType, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-613196736
+// LIFERAY-SERVICE-BUILDER-HASH:2095714457
