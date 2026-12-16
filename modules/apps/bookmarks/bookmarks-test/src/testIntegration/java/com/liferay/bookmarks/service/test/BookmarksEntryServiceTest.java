@@ -6,18 +6,24 @@
 package com.liferay.bookmarks.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.bookmarks.constants.BookmarksFolderConstants;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksEntryLocalServiceUtil;
 import com.liferay.bookmarks.service.BookmarksEntryServiceUtil;
+import com.liferay.bookmarks.service.BookmarksFolderLocalServiceUtil;
 import com.liferay.bookmarks.test.util.BookmarksTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
@@ -27,6 +33,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -67,6 +74,7 @@ public class BookmarksEntryServiceTest {
 	public void testAddEntry() throws Exception {
 		BookmarksTestUtil.addEntry(_group1.getGroupId(), true);
 
+		_testAddEntryWithFolderInDifferentCompany();
 		_testAddEntryWithFolderInDifferentGroup();
 	}
 
@@ -171,6 +179,27 @@ public class BookmarksEntryServiceTest {
 		_testUpdateEntryWithFolderInDifferentGroup();
 	}
 
+	private BookmarksFolder _addFolder(Company company) throws Exception {
+		User user = UserTestUtil.addCompanyAdminUser(company);
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					company.getCompanyId())) {
+
+			Group group = GroupTestUtil.addGroup(
+				company.getCompanyId(), user.getUserId(),
+				GroupConstants.DEFAULT_PARENT_GROUP_ID);
+
+			return BookmarksFolderLocalServiceUtil.addFolder(
+				user.getUserId(),
+				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(
+					company.getCompanyId(), group.getGroupId(),
+					user.getUserId()));
+		}
+	}
+
 	private User _addUser(BookmarksEntry entry) throws Exception {
 		User user = UserTestUtil.addUser();
 
@@ -201,6 +230,21 @@ public class BookmarksEntryServiceTest {
 
 			Assert.assertTrue(message.contains(actionId));
 		}
+	}
+
+	private void _testAddEntryWithFolderInDifferentCompany() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+
+		BookmarksFolder folder = _addFolder(_company);
+
+		Assert.assertThrows(
+			NoSuchModelException.class,
+			() -> BookmarksEntryServiceUtil.addEntry(
+				_group1.getGroupId(), folder.getFolderId(),
+				RandomTestUtil.randomString(), "http://www.liferay.com",
+				RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(
+					_group1.getGroupId())));
 	}
 
 	private void _testAddEntryWithFolderInDifferentGroup() throws Exception {
@@ -251,6 +295,9 @@ public class BookmarksEntryServiceTest {
 				ServiceContextTestUtil.getServiceContext(
 					_group2.getGroupId())));
 	}
+
+	@DeleteAfterTestRun
+	private Company _company;
 
 	@DeleteAfterTestRun
 	private Group _group1;
