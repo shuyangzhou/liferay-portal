@@ -98,13 +98,13 @@ public class RowLayoutStructureItemImporter
 			rowStyledLayoutStructureItem.setNumberOfColumns(numberOfColumns);
 		}
 
+		if (definitionMap.get("modulesPerRow") instanceof
+				Integer modulesPerRow) {
+
+			rowStyledLayoutStructureItem.setModulesPerRow(modulesPerRow);
+		}
+
 		if (definitionMap.get("reverseOrder") instanceof Boolean reverseOrder) {
-			if (definitionMap.get("modulesPerRow") instanceof
-					Integer modulesPerRow) {
-
-				rowStyledLayoutStructureItem.setModulesPerRow(modulesPerRow);
-			}
-
 			rowStyledLayoutStructureItem.setReverseOrder(reverseOrder);
 		}
 
