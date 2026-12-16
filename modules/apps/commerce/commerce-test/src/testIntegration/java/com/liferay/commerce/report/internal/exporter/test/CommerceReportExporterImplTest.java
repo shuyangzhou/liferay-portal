@@ -131,7 +131,9 @@ public class CommerceReportExporterImplTest {
 
 		bytes = _commerceReportExporter.export(
 			Collections.emptyList(),
-			_addFileEntry(_getJRXML(StringPool.BLANK, "\"a\".toUpperCase()")),
+			_addFileEntry(
+				_getJRXML(
+					StringPool.BLANK, "\"a\".toUpperCase()", "textField")),
 			new HashMap<>());
 
 		Assert.assertFalse(ArrayUtil.isEmpty(bytes));
@@ -145,7 +147,20 @@ public class CommerceReportExporterImplTest {
 				_addFileEntry(
 					_getJRXML(
 						StringPool.BLANK,
-						"java.util.UUID.randomUUID().toString()")),
+						"java.util.UUID.randomUUID().toString()", "textField")),
+				new HashMap<>());
+
+			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
+
+			bytes = _commerceReportExporter.export(
+				Collections.emptyList(),
+				_addFileEntry(
+					_getJRXML(
+						StringPool.BLANK,
+						StringBundler.concat(
+							"new net.sf.jasperreports.engine.data.",
+							"JRCsvDataSource(\"", _LOCATION, "\").toString()"),
+						"textField")),
 				new HashMap<>());
 
 			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
@@ -164,10 +179,36 @@ public class CommerceReportExporterImplTest {
 				_addFileEntry(
 					_getJRXML(
 						StringPool.BLANK,
-						"java.util.UUID.randomUUID().toString()")),
+						"java.util.UUID.randomUUID().toString()", "textField")),
 				new HashMap<>());
 
 			Assert.assertFalse(ArrayUtil.isEmpty(bytes));
+		}
+
+		FileEntry fileEntry = _addFileEntry(
+			_getJRXML(
+				StringPool.BLANK,
+				StringPool.QUOTE + _LOCATION + StringPool.QUOTE, "image"));
+
+		bytes = _commerceReportExporter.export(
+			Collections.emptyList(), fileEntry,
+			HashMapBuilder.<String, Object>put(
+				"logoURL", _LOCATION
+			).build());
+
+		Assert.assertFalse(ArrayUtil.isEmpty(bytes));
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL,
+				LoggerTestUtil.OFF)) {
+
+			bytes = _commerceReportExporter.export(
+				Collections.emptyList(), fileEntry,
+				HashMapBuilder.<String, Object>put(
+					"logoURL", RandomTestUtil.randomString()
+				).build());
+
+			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
 		}
 	}
 
@@ -176,7 +217,7 @@ public class CommerceReportExporterImplTest {
 		Assert.assertTrue(
 			_commerceReportExporter.isValidJRXMLTemplate(
 				new ByteArrayInputStream(
-					_getJRXML(StringPool.BLANK, "\"a\""))));
+					_getJRXML(StringPool.BLANK, "\"a\"", "textField"))));
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				_CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL,
@@ -188,18 +229,19 @@ public class CommerceReportExporterImplTest {
 						_getJRXML(
 							"formatFactoryClass=\"net.sf.jasperreports." +
 								"engine.util.DefaultFormatFactory\"",
-							"\"a\""))));
+							"\"a\"", "textField"))));
 			Assert.assertFalse(
 				_commerceReportExporter.isValidJRXMLTemplate(
 					new ByteArrayInputStream(
-						_getJRXML("language=\"groovy\"", "\"a\""))));
+						_getJRXML(
+							"language=\"groovy\"", "\"a\"", "textField"))));
 			Assert.assertFalse(
 				_commerceReportExporter.isValidJRXMLTemplate(
 					new ByteArrayInputStream(
 						_getJRXML(
 							"scriptletClass=\"net.sf.jasperreports.engine." +
 								"JRDefaultScriptlet\"",
-							"\"a\""))));
+							"\"a\"", "textField"))));
 		}
 	}
 
@@ -211,12 +253,14 @@ public class CommerceReportExporterImplTest {
 			bytes, null, null, null, _serviceContext);
 	}
 
-	private byte[] _getJRXML(String attributes, String expression) {
+	private byte[] _getJRXML(
+		String attributes, String expression, String kind) {
+
 		String jrxml = StringBundler.concat(
 			"<jasperReport ", attributes, " columnWidth=\"555\" name=\"",
 			RandomTestUtil.randomString(), "\" pageHeight=\"842\" pageWidth=",
 			"\"595\" whenNoDataType=\"AllSectionsNoDetail\"><title height=\"40",
-			"\"><element height=\"30\" kind=\"textField\" width=\"555\" x=\"0",
+			"\"><element height=\"30\" kind=\"", kind, "\" width=\"555\" x=\"0",
 			"\" y=\"0\"><expression><![CDATA[", expression,
 			"]]></expression></element></title></jasperReport>");
 
@@ -226,6 +270,9 @@ public class CommerceReportExporterImplTest {
 	private static final String _CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL =
 		"com.liferay.commerce.report.internal.exporter." +
 			"CommerceReportExporterImpl";
+
+	private static final String _LOCATION =
+		"net/sf/jasperreports/engine/images/white-transparent-pixel.png";
 
 	private AccountEntry _accountEntry;
 	private CommerceChannel _commerceChannel;

@@ -49,34 +49,65 @@ function main {
 
 	project_id=$(jq --raw-output '.project_id' "${configuration_json_file}")
 
-	if ! has_tfstate_storage "${configuration_json_file}"
+	if has_tfstate_storage "${configuration_json_file}"
 	then
-		echo "Bucket ${bucket_name} does not exist. Cleaning up its KMS key."
+		local tfstate_prefix
 
-		_destroy_tfstate_kms_key_versions "${bucket_name}" "${configuration_json_file}" "${project_id}"
+		tfstate_prefix=$(get_tfstate_prefix "${configuration_json_file}")
 
-		return
+		_delete_deployment_tfstate "${bucket_name}" "${project_id}" "${tfstate_prefix}"
+
+		if _has_other_deployment_tfstate "${bucket_name}" "${project_id}"
+		then
+			echo "Bucket ${bucket_name} was kept because it still holds the Terraform state of other deployments."
+
+			return
+		fi
+
+		if ! is_confirmed "delete the Terraform state bucket ${bucket_name}"
+		then
+			echo "Bucket ${bucket_name} was kept."
+
+			return
+		fi
+
+		_delete_tfstate_bucket "${bucket_name}" "${project_id}"
+	else
+		echo "Bucket ${bucket_name} does not exist."
 	fi
-
-	local tfstate_prefix
-
-	tfstate_prefix=$(get_tfstate_prefix "${configuration_json_file}")
-
-	if _has_other_deployment_tfstate "${bucket_name}" "${project_id}" "${tfstate_prefix}"
-	then
-		echo "Bucket ${bucket_name} was kept because it still holds the Terraform state of other deployments."
-
-		return
-	fi
-
-	if ! is_confirmed "delete the Terraform state bucket ${bucket_name}"
-	then
-		return
-	fi
-
-	_delete_tfstate_bucket "${bucket_name}" "${project_id}"
 
 	_destroy_tfstate_kms_key_versions "${bucket_name}" "${configuration_json_file}" "${project_id}"
+}
+
+function _delete_deployment_tfstate {
+	local bucket_name="${1}"
+	local project_id="${2}"
+	local tfstate_prefix="${3}"
+
+	local tfstate_object_urls
+
+	tfstate_object_urls=$( \
+		gcloud storage objects list \
+			"gs://${bucket_name}" \
+			--format json \
+			--project "${project_id}" \
+			| jq \
+				--arg bucket_name "${bucket_name}" \
+				--arg tfstate_prefix "${tfstate_prefix}" \
+				--raw-output \
+				'.[] | select((.name | startswith($tfstate_prefix)) and .noncurrent_time == null) | "gs://\($bucket_name)/\(.name)"')
+
+	if [[ -z ${tfstate_object_urls} ]]
+	then
+		return
+	fi
+
+	echo "Deleting the Terraform state of this deployment from bucket ${bucket_name}."
+
+	echo "${tfstate_object_urls}" \
+		| gcloud storage rm \
+			--project "${project_id}" \
+			--read-paths-from-stdin
 }
 
 function _delete_tfstate_bucket {
@@ -159,20 +190,12 @@ function _destroy_tfstate_kms_key_versions {
 function _has_other_deployment_tfstate {
 	local bucket_name="${1}"
 	local project_id="${2}"
-	local tfstate_prefix="${3}"
 
 	local object_urls
 
-	object_urls=$( \
-		gcloud storage ls \
-			--all-versions \
-			--project "${project_id}" \
-			"gs://${bucket_name}/**") || exit 1
+	object_urls=$(gcloud storage ls --project "${project_id}" "gs://${bucket_name}") || exit 1
 
-	grep \
-		--invert-match \
-		--quiet \
-		"^gs://${bucket_name}/${tfstate_prefix}" <<< "${object_urls}"
+	[[ -n ${object_urls} ]]
 }
 
 main "${@}"
