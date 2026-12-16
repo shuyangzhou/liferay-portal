@@ -45,9 +45,10 @@ import com.liferay.info.list.renderer.InfoListRenderer;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.info.permission.provider.InfoPermissionProvider;
 import com.liferay.info.type.Keyed;
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -75,11 +76,9 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.Filter;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.InvalidSyntaxException;
-import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
  * @author Jürgen Kappler
@@ -102,21 +101,17 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 		Class<P> serviceClass, String itemClassName,
 		InfoItemServiceFilter infoItemServiceFilter) {
 
-		List<CompanyIdServiceReferenceServiceTuple<P>>
-			serviceReferenceServiceTuples = _getServiceReferenceServiceTuples(
-				serviceClass, itemClassName);
+		List<ServiceWrapper<P>> serviceWrappers = _getServiceWrappers(
+			itemClassName, serviceClass);
 
-		if (serviceReferenceServiceTuples == null) {
+		if (serviceWrappers == null) {
 			return Collections.emptyList();
 		}
 
-		serviceReferenceServiceTuples = ListUtil.filter(
-			serviceReferenceServiceTuples,
-			_getPredicate(infoItemServiceFilter));
+		serviceWrappers = ListUtil.filter(
+			serviceWrappers, _getPredicate(infoItemServiceFilter));
 
-		return ListUtil.toList(
-			serviceReferenceServiceTuples,
-			ServiceReferenceServiceTuple::getService);
+		return ListUtil.toList(serviceWrappers, ServiceWrapper::getService);
 	}
 
 	@Override
@@ -124,22 +119,19 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 		Class<P> serviceClass, String itemClassName,
 		InfoItemServiceFilter infoItemServiceFilter) {
 
-		List<CompanyIdServiceReferenceServiceTuple<P>>
-			serviceReferenceServiceTuples = _getServiceReferenceServiceTuples(
-				serviceClass, itemClassName);
+		List<ServiceWrapper<P>> serviceWrappers = _getServiceWrappers(
+			itemClassName, serviceClass);
 
-		if (serviceReferenceServiceTuples == null) {
+		if (serviceWrappers == null) {
 			return null;
 		}
 
-		Predicate<CompanyIdServiceReferenceServiceTuple<P>> predicate =
-			_getPredicate(infoItemServiceFilter);
+		Predicate<ServiceWrapper<P>> predicate = _getPredicate(
+			infoItemServiceFilter);
 
-		for (CompanyIdServiceReferenceServiceTuple<P>
-				serviceReferenceServiceTuple : serviceReferenceServiceTuples) {
-
-			if (predicate.test(serviceReferenceServiceTuple)) {
-				return serviceReferenceServiceTuple.getService();
+		for (ServiceWrapper<P> serviceWrapper : serviceWrappers) {
+			if (predicate.test(serviceWrapper)) {
+				return serviceWrapper.getService();
 			}
 		}
 
@@ -370,7 +362,8 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 			keyClass -> ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, (Class<Object>)keyClass, null,
 				new ItemClassNameServiceReferenceMapper(_bundleContext),
-				new CompanyIdServiceTrackerCustomizer()));
+				ServiceTrackerCustomizerFactory.serviceWrapper(
+					_bundleContext)));
 	}
 
 	private ServiceTrackerMap<String, ?> _getKeyedInfoItemServiceTrackerMap(
@@ -400,8 +393,8 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 				new PropertyServiceReferenceComparator<>("service.ranking")));
 	}
 
-	private <P> Predicate<CompanyIdServiceReferenceServiceTuple<P>>
-		_getPredicate(InfoItemServiceFilter infoItemServiceFilter) {
+	private <P> Predicate<ServiceWrapper<P>> _getPredicate(
+		InfoItemServiceFilter infoItemServiceFilter) {
 
 		PropertyInfoItemServiceFilter companyIdPropertyInfoItemServiceFilter =
 			new OptionalPropertyInfoItemServiceFilter(
@@ -409,30 +402,34 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 				String.valueOf(CompanyThreadLocal.getCompanyId()));
 
 		if (infoItemServiceFilter == null) {
-			return serviceReferenceServiceTuple ->
-				companyIdPropertyInfoItemServiceFilter.matchPropertyValue(
-					serviceReferenceServiceTuple.getCompanyIdPropertyValue());
+			return serviceWrapper -> _isMatch(
+				serviceWrapper.getProperties(),
+				companyIdPropertyInfoItemServiceFilter);
 		}
 
 		if (infoItemServiceFilter instanceof
 				PropertyInfoItemServiceFilter propertyInfoItemServiceFilter) {
 
-			return serviceReferenceServiceTuple ->
-				companyIdPropertyInfoItemServiceFilter.matchPropertyValue(
-					serviceReferenceServiceTuple.getCompanyIdPropertyValue()) &&
-				propertyInfoItemServiceFilter.match(
-					serviceReferenceServiceTuple.getServiceReference());
+			return serviceWrapper -> {
+				Map<String, Object> properties = serviceWrapper.getProperties();
+
+				return _isMatch(
+					properties, companyIdPropertyInfoItemServiceFilter) &&
+					   _isMatch(properties, propertyInfoItemServiceFilter);
+			};
 		}
 
 		try {
 			Filter filter = FrameworkUtil.createFilter(
 				infoItemServiceFilter.getFilterString());
 
-			return serviceReferenceServiceTuple ->
-				filter.match(
-					serviceReferenceServiceTuple.getServiceReference()) &&
-				companyIdPropertyInfoItemServiceFilter.matchPropertyValue(
-					serviceReferenceServiceTuple.getCompanyIdPropertyValue());
+			return serviceWrapper -> {
+				Map<String, Object> properties = serviceWrapper.getProperties();
+
+				return filter.matches(properties) &&
+					   _isMatch(
+						   properties, companyIdPropertyInfoItemServiceFilter);
+			};
 		}
 		catch (InvalidSyntaxException invalidSyntaxException) {
 			throw new RuntimeException(
@@ -440,18 +437,23 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 		}
 	}
 
-	private <P> List<CompanyIdServiceReferenceServiceTuple<P>>
-		_getServiceReferenceServiceTuples(
-			Class<P> serviceClass, String itemClassName) {
+	private <P> List<ServiceWrapper<P>> _getServiceWrappers(
+		String itemClassName, Class<P> serviceClass) {
 
-		ServiceTrackerMap
-			<String, ? extends List<CompanyIdServiceReferenceServiceTuple<P>>>
-				infoItemServiceTrackerMap =
-					(ServiceTrackerMap)
-						_getItemClassNameInfoItemServiceTrackerMap(
-							serviceClass);
+		ServiceTrackerMap<String, ? extends List<ServiceWrapper<P>>>
+			infoItemServiceTrackerMap =
+				(ServiceTrackerMap)_getItemClassNameInfoItemServiceTrackerMap(
+					serviceClass);
 
 		return infoItemServiceTrackerMap.getService(itemClassName);
+	}
+
+	private boolean _isMatch(
+		Map<String, Object> properties,
+		PropertyInfoItemServiceFilter propertyInfoItemServiceFilter) {
+
+		return propertyInfoItemServiceFilter.matchPropertyValue(
+			properties.get(propertyInfoItemServiceFilter.getPropertyName()));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -480,78 +482,10 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 
 	private BundleContext _bundleContext;
 	private final Map
-		<Class<?>,
-		 ServiceTrackerMap
-			 <String, List<CompanyIdServiceReferenceServiceTuple<Object>>>>
-				_itemClassNameInfoItemServiceTrackerMap =
-					new ConcurrentHashMap<>();
+		<Class<?>, ServiceTrackerMap<String, List<ServiceWrapper<Object>>>>
+			_itemClassNameInfoItemServiceTrackerMap = new ConcurrentHashMap<>();
 	private final Map<Class<?>, ServiceTrackerMap<String, ?>>
 		_keyedInfoItemServiceTrackerMap = new ConcurrentHashMap<>();
 	private ServiceTrackerMap<String, InfoItemCapability> _serviceTrackerMap;
-
-	private static class CompanyIdServiceReferenceServiceTuple<S>
-		extends ServiceReferenceServiceTuple<S, S> {
-
-		public Object getCompanyIdPropertyValue() {
-			return _companyIdPropertyValue;
-		}
-
-		private CompanyIdServiceReferenceServiceTuple(
-			ServiceReference<S> serviceReference, S service) {
-
-			super(serviceReference, service);
-
-			_updateCompanyIdPropertyValue();
-		}
-
-		private void _updateCompanyIdPropertyValue() {
-			ServiceReference<S> serviceReference = getServiceReference();
-
-			_companyIdPropertyValue = serviceReference.getProperty(
-				"company.id");
-		}
-
-		private volatile Object _companyIdPropertyValue;
-
-	}
-
-	private class CompanyIdServiceTrackerCustomizer
-		implements ServiceTrackerCustomizer
-			<Object, CompanyIdServiceReferenceServiceTuple<Object>> {
-
-		@Override
-		public CompanyIdServiceReferenceServiceTuple<Object> addingService(
-			ServiceReference<Object> serviceReference) {
-
-			Object service = _bundleContext.getService(serviceReference);
-
-			if (service == null) {
-				return null;
-			}
-
-			return new CompanyIdServiceReferenceServiceTuple<>(
-				serviceReference, service);
-		}
-
-		@Override
-		public void modifiedService(
-			ServiceReference<Object> serviceReference,
-			CompanyIdServiceReferenceServiceTuple<Object>
-				companyIdServiceReferenceServiceTuple) {
-
-			companyIdServiceReferenceServiceTuple.
-				_updateCompanyIdPropertyValue();
-		}
-
-		@Override
-		public void removedService(
-			ServiceReference<Object> serviceReference,
-			CompanyIdServiceReferenceServiceTuple<Object>
-				companyIdServiceReferenceServiceTuple) {
-
-			_bundleContext.ungetService(serviceReference);
-		}
-
-	}
 
 }
