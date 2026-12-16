@@ -178,7 +178,7 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 		}
 
 		LayoutUtilityPageEntry targetLayoutUtilityPageEntry =
-			addLayoutUtilityPageEntry(
+			layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, userId, groupId, 0, 0, false, name,
 				sourceLayoutUtilityPageEntry.getType(),
 				masterLayoutPageTemplateEntryERC, serviceContext);
