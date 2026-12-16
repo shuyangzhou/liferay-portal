@@ -15,6 +15,7 @@ import com.liferay.object.scope.ObjectScopeProvider;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.InlineSQLHelper;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -72,6 +73,7 @@ public class SalesforceObjectEntryManagerImplTest {
 		_testGetObjectEntriesWithAccountEntryRestriction();
 		_testGetObjectEntriesWithSearch("test\\\\", "test\\");
 		_testGetObjectEntriesWithSearch("test\\}", "test}");
+		_testGetObjectEntriesWithSorts();
 	}
 
 	private AccountEntry _mockAccountEntry(String externalReferenceCode) {
@@ -249,6 +251,49 @@ public class SalesforceObjectEntryManagerImplTest {
 					"FIND {`", expectedSearch, "`} IN ALL FIELDS RETURNING ",
 					objectDefinition.getExternalReferenceCode(),
 					"(FIELDS(ALL) LIMIT 20 OFFSET 0)")));
+	}
+
+	private void _testGetObjectEntriesWithSorts() throws Exception {
+		ObjectField objectField = Mockito.mock(ObjectField.class);
+
+		Mockito.when(
+			objectField.getExternalReferenceCode()
+		).thenReturn(
+			RandomTestUtil.randomString()
+		);
+
+		Mockito.when(
+			objectField.getName()
+		).thenReturn(
+			"textObjectField"
+		);
+
+		Mockito.when(
+			_objectFieldLocalService.getObjectFields(Mockito.anyLong())
+		).thenReturn(
+			Arrays.asList(objectField)
+		);
+
+		ObjectDefinition objectDefinition = _mockObjectDefinition(false);
+
+		_salesforceObjectEntryManagerImpl.getObjectEntries(
+			RandomTestUtil.randomLong(), objectDefinition,
+			RandomTestUtil.randomString(), null,
+			Mockito.mock(DTOConverterContext.class), null, Pagination.of(1, 20),
+			null,
+			new Sort[] {
+				new Sort("userId", false), new Sort("textObjectField", true),
+				new Sort("objectEntryFolderId", false)
+			});
+
+		_httpComponentsUtilMockedStatic.verify(
+			() -> HttpComponentsUtil.addParameter(
+				"query", "q",
+				StringBundler.concat(
+					"SELECT FIELDS(ALL) FROM ",
+					objectDefinition.getExternalReferenceCode(), " ORDER BY ",
+					objectField.getExternalReferenceCode(),
+					" DESC LIMIT 20 OFFSET 0")));
 	}
 
 	private final AccountEntryLocalService _accountEntryLocalService =
