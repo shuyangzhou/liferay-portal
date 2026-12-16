@@ -9,12 +9,12 @@ import com.liferay.account.admin.web.internal.security.permission.resource.Accou
 import com.liferay.account.constants.AccountRoleConstants;
 import com.liferay.account.model.AccountRole;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,11 +34,6 @@ import org.osgi.service.component.annotations.Reference;
 public class AccountRoleDetailsScreenNavigationEntry
 	extends AccountRoleDetailsScreenNavigationCategory
 	implements ScreenNavigationEntry<AccountRole> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, AccountRole accountRole) {
@@ -63,13 +58,10 @@ public class AccountRoleDetailsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/account_entries_admin/account_role/details.jsp");
 	}
-
-	@Reference
-	protected JSPRenderer jspRenderer;
 
 	@Reference
 	private RoleLocalService _roleLocalService;

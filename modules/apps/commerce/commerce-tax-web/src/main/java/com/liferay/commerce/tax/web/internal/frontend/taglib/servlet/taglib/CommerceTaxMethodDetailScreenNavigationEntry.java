@@ -7,7 +7,7 @@ package com.liferay.commerce.tax.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,23 +30,15 @@ public class CommerceTaxMethodDetailScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceTaxMethod> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/commerce_tax_method/detail.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/commerce_tax_method/detail.jsp", _servletContext);
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(target = "(osgi.web.symbolicname=com.liferay.commerce.tax.web)")
 	private ServletContext _servletContext;

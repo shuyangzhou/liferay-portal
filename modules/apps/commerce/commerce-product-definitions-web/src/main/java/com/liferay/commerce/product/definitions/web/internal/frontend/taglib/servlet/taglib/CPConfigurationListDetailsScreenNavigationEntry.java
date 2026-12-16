@@ -17,7 +17,7 @@ import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.commerce.service.CommerceAvailabilityEstimateService;
 import com.liferay.commerce.stock.activity.CommerceLowStockActivityRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -41,11 +41,6 @@ public class CPConfigurationListDetailsScreenNavigationEntry
 	implements ScreenNavigationEntry<CPConfigurationList> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)
@@ -63,9 +58,9 @@ public class CPConfigurationListDetailsScreenNavigationEntry
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, cpConfigurationListDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/configuration_list/details.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/configuration_list/details.jsp", _servletContext);
 	}
 
 	@Reference
@@ -96,9 +91,6 @@ public class CPConfigurationListDetailsScreenNavigationEntry
 
 	@Reference
 	private CPTaxCategoryLocalService _cpTaxCategoryLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.definitions.web)"

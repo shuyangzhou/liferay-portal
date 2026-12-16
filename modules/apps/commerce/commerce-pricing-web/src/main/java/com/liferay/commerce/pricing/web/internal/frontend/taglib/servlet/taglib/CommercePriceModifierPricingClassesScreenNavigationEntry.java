@@ -15,13 +15,13 @@ import com.liferay.commerce.pricing.type.CommercePriceModifierTypeRegistry;
 import com.liferay.commerce.pricing.web.internal.display.context.CommercePriceListDisplayContext;
 import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -43,11 +43,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CommercePriceModifierPricingClassesScreenNavigationEntry
 	extends CommercePriceModifierPricingClassesScreenNavigationCategory
 	implements ScreenNavigationEntry<CommercePriceModifier> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(
@@ -99,10 +94,10 @@ public class CommercePriceModifierPricingClassesScreenNavigationEntry
 			_log.error(exception);
 		}
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/commerce_price_lists/commerce_price_modifier" +
-				"/pricing_classes.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/commerce_price_lists/commerce_price_modifier/pricing_classes.jsp",
+			_servletContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -129,9 +124,6 @@ public class CommercePriceModifierPricingClassesScreenNavigationEntry
 	@Reference
 	private CommercePriceModifierTypeRegistry
 		_commercePriceModifierTypeRegistry;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.pricing.web)"

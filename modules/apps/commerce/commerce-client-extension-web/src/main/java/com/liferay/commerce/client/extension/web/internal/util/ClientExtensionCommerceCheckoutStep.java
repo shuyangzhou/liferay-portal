@@ -14,7 +14,6 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.util.CommerceCheckoutStep;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.oauth.client.LocalOAuthClient;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
@@ -30,6 +29,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
@@ -63,8 +63,7 @@ public class ClientExtensionCommerceCheckoutStep
 		CommerceCheckoutStepCET commerceCheckoutStepCET,
 		CommercePaymentMethodGroupRelLocalService
 			commercePaymentMethodGroupRelLocalService,
-		Http http, JSONFactory jsonFactory, JSPRenderer jspRenderer,
-		LocalOAuthClient localOAuthClient,
+		Http http, JSONFactory jsonFactory, LocalOAuthClient localOAuthClient,
 		OAuth2ApplicationLocalService oAuth2ApplicationLocalService,
 		PortalCatapult portalCatapult, ServletContext servletContext,
 		UserService userService) {
@@ -73,7 +72,6 @@ public class ClientExtensionCommerceCheckoutStep
 			commercePaymentMethodGroupRelLocalService;
 		_http = http;
 		_jsonFactory = jsonFactory;
-		_jspRenderer = jspRenderer;
 		_localOAuthClient = localOAuthClient;
 		_oAuth2ApplicationLocalService = oAuth2ApplicationLocalService;
 		_portalCatapult = portalCatapult;
@@ -239,9 +237,9 @@ public class ClientExtensionCommerceCheckoutStep
 			_renderPayment(httpServletRequest);
 		}
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/checkout_step/client_extension.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/checkout_step/client_extension.jsp", _servletContext);
 	}
 
 	@Override
@@ -386,7 +384,6 @@ public class ClientExtensionCommerceCheckoutStep
 	private final Dictionary<String, Object> _dictionary;
 	private final Http _http;
 	private final JSONFactory _jsonFactory;
-	private final JSPRenderer _jspRenderer;
 	private final String _label;
 	private final LocalOAuthClient _localOAuthClient;
 	private final String _name;

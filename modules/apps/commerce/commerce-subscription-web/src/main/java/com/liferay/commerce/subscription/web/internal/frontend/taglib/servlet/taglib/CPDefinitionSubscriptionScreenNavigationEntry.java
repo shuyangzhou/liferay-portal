@@ -14,7 +14,6 @@ import com.liferay.commerce.product.util.CPSubscriptionTypeJSPContributorRegistr
 import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
 import com.liferay.commerce.subscription.web.internal.display.context.CPDefinitionSubscriptionInfoDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -23,6 +22,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -44,11 +44,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CPDefinitionSubscriptionScreenNavigationEntry
 	extends CPDefinitionSubscriptionScreenNavigationCategory
 	implements ScreenNavigationEntry<CPDefinition> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, CPDefinition cpDefinition) {
@@ -95,9 +90,10 @@ public class CPDefinitionSubscriptionScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			cpDefinitionSubscriptionInfoDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_setServletContext, httpServletRequest, httpServletResponse,
-			"/definition/edit_definition_subscription_info.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/definition/edit_definition_subscription_info.jsp",
+			_setServletContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -121,9 +117,6 @@ public class CPDefinitionSubscriptionScreenNavigationEntry
 
 	@Reference
 	private CPTypeRegistry _cpTypeRegistry;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.subscription.web)"

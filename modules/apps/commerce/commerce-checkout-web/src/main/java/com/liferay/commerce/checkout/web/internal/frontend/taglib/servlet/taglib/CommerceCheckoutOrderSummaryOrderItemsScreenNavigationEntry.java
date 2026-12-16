@@ -22,10 +22,10 @@ import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.commerce.util.CommerceOrderItemQuantityFormatter;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -48,11 +48,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 	extends CommerceCheckoutOrderSummaryOrderItemsScreenNavigationCategory
 	implements ScreenNavigationEntry<CommerceOrder> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, CommerceOrder commerceOrder) {
@@ -84,9 +79,10 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			orderSummaryCheckoutStepDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/checkout_step/view_order_summary_order_items.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/checkout_step/view_order_summary_order_items.jsp",
+			_servletContext);
 	}
 
 	@Reference
@@ -130,9 +126,6 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private PercentageFormatter _percentageFormatter;

@@ -9,13 +9,13 @@ import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.commerce.pricing.web.internal.display.context.CommercePricingClassDiscountDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,11 +36,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CommercePricingClassDiscountsScreenNavigationEntry
 	extends CommercePricingClassDiscountsScreenNavigationCategory
 	implements ScreenNavigationEntry<CommercePricingClass> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(
@@ -85,7 +80,7 @@ public class CommercePricingClassDiscountsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commercePricingClassDiscountDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_pricing_class/discounts.jsp");
 	}
@@ -101,8 +96,5 @@ public class CommercePricingClassDiscountsScreenNavigationEntry
 
 	@Reference
 	private CommercePricingClassService _commercePricingClassService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 }

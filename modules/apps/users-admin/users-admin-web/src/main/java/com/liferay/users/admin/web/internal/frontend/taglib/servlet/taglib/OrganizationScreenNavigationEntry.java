@@ -6,7 +6,6 @@
 package com.liferay.users.admin.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -18,6 +17,7 @@ import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.OrganizationService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.users.admin.constants.UserScreenNavigationEntryConstants;
@@ -159,7 +159,7 @@ public class OrganizationScreenNavigationEntry
 			UsersAdminWebKeys.ORGANIZATION_SCREEN_NAVIGATION_DISPLAY_CONTEXT,
 			organizationScreenNavigationDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/edit_organization_navigation.jsp");
 	}
@@ -168,15 +168,13 @@ public class OrganizationScreenNavigationEntry
 
 		public Builder(
 			String categoryKey, String entryKey, ItemSelector itemSelector,
-			String jspPath, JSPRenderer jspRenderer,
-			String mvcActionCommandName,
+			String jspPath, String mvcActionCommandName,
 			OrganizationService organizationService) {
 
 			_categoryKey = categoryKey;
 			_entryKey = entryKey;
 			_itemSelector = itemSelector;
 			_jspPath = jspPath;
-			_jspRenderer = jspRenderer;
 			_mvcActionCommandName = mvcActionCommandName;
 			_organizationService = organizationService;
 		}
@@ -209,7 +207,6 @@ public class OrganizationScreenNavigationEntry
 		private final String _entryKey;
 		private final ItemSelector _itemSelector;
 		private final String _jspPath;
-		private final JSPRenderer _jspRenderer;
 		private final String _mvcActionCommandName;
 		private final OrganizationService _organizationService;
 		private boolean _showControls = true;
@@ -231,7 +228,6 @@ public class OrganizationScreenNavigationEntry
 		_entryKey = builder._entryKey;
 		_itemSelector = builder._itemSelector;
 		_jspPath = builder._jspPath;
-		_jspRenderer = builder._jspRenderer;
 		_mvcActionCommandName = builder._mvcActionCommandName;
 		_organizationService = builder._organizationService;
 		_showControls = builder._showControls;
@@ -246,7 +242,6 @@ public class OrganizationScreenNavigationEntry
 	private final String _entryKey;
 	private final ItemSelector _itemSelector;
 	private final String _jspPath;
-	private final JSPRenderer _jspRenderer;
 	private final String _mvcActionCommandName;
 	private final OrganizationService _organizationService;
 	private final boolean _showControls;

@@ -6,8 +6,8 @@
 package com.liferay.object.web.internal.object.definitions.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,8 +16,6 @@ import java.io.IOException;
 
 import java.util.Locale;
 
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Marco Leo
  * @author Gabriel Albuquerque
@@ -25,11 +23,6 @@ import org.osgi.service.component.annotations.Reference;
 public abstract class BaseObjectDefinitionsScreenNavigationEntry
 	extends BaseObjectDefinitionsScreenNavigationCategory
 	implements ScreenNavigationEntry<ObjectDefinition> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	public abstract String getJspPath();
 
@@ -44,11 +37,8 @@ public abstract class BaseObjectDefinitionsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse, getJspPath());
 	}
-
-	@Reference
-	protected JSPRenderer jspRenderer;
 
 }
