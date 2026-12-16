@@ -156,19 +156,8 @@ public class KBArticleImporter {
 
 		String kbArchiveResourceName = kbArchiveResource.getName();
 
-		int slashIndex = kbArchiveResourceName.lastIndexOf(StringPool.SLASH);
-
-		if (slashIndex == -1) {
-			return KBArticleConstants.DEFAULT_PRIORITY;
-		}
-
-		String shortFileName = StringPool.BLANK;
-
-		if ((slashIndex > -1) &&
-			(kbArchiveResourceName.length() > (slashIndex + 1))) {
-
-			shortFileName = kbArchiveResourceName.substring(slashIndex + 1);
-		}
+		String shortFileName = kbArchiveResourceName.substring(
+			kbArchiveResourceName.lastIndexOf(StringPool.SLASH) + 1);
 
 		String leadingDigits = StringUtil.extractLeadingDigits(shortFileName);
 
