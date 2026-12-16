@@ -15,9 +15,10 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class FriendlyURLEntryCreateDateComparator
 	extends OrderByComparator<FriendlyURLEntry> {
 
-	public static final String ORDER_BY_ASC = "FriendlyURL.createDate ASC";
+	public static final String ORDER_BY_ASC = "FriendlyURLEntry.createDate ASC";
 
-	public static final String ORDER_BY_DESC = "FriendlyURL.createDate DESC";
+	public static final String ORDER_BY_DESC =
+		"FriendlyURLEntry.createDate DESC";
 
 	public static final String[] ORDER_BY_FIELDS = {"createDate"};
 
