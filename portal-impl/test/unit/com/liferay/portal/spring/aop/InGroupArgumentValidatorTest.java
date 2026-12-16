@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.model.PersistedModel;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
@@ -124,6 +125,30 @@ public class InGroupArgumentValidatorTest {
 			() -> _inGroupArgumentValidator.validate(
 				_inGroup, primaryKey,
 				_createArgumentValidationContext(groupId + 1)));
+	}
+
+	@Test
+	public void testValidateGroupScopeZeroOrLess() throws Exception {
+		long primaryKey = _addTestModel(
+			_COMPANY_ID, RandomTestUtil.randomLong());
+
+		_inGroupArgumentValidator.validate(
+			_inGroup, primaryKey, _createArgumentValidationContext(-1));
+		_inGroupArgumentValidator.validate(
+			_inGroup, primaryKey, _createArgumentValidationContext(0));
+
+		long otherCompanyPrimaryKey = _addTestModel(_COMPANY_ID + 1, 0);
+
+		Assert.assertThrows(
+			PrincipalException.class,
+			() -> _inGroupArgumentValidator.validate(
+				_inGroup, otherCompanyPrimaryKey,
+				_createArgumentValidationContext(-1)));
+		Assert.assertThrows(
+			PrincipalException.class,
+			() -> _inGroupArgumentValidator.validate(
+				_inGroup, otherCompanyPrimaryKey,
+				_createArgumentValidationContext(0)));
 	}
 
 	@Test
