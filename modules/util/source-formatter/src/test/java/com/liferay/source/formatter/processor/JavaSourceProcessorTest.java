@@ -320,6 +320,20 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testDeleteAfterTestRun() throws Exception {
+		_testDeleteAfterTestRun("CompanyKeptTest");
+		_testDeleteAfterTestRun("ExtendsWithoutOverrideTest");
+		_testDeleteAfterTestRun("IfNotNullTest");
+		_testDeleteAfterTestRun("ListFieldTest");
+		_testDeleteAfterTestRun("OrderKeptTest");
+		_testDeleteAfterTestRun("OverrideSuperTest");
+		_testDeleteAfterTestRun("PlainTest");
+		_testDeleteAfterTestRun("SuperWithoutOverrideTest");
+		_testDeleteAfterTestRun("WrappedFieldTest");
+		_testDeleteAfterTestRun("WrappedStatementTest");
+	}
+
+	@Test
 	public void testDeserializationSecurity() throws Exception {
 		test(
 			"DeserializationSecurity.testjava",
@@ -2004,6 +2018,14 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	@Test
 	public void testUsePassedInVariable() throws Exception {
 		test("UsePassedInVariable.testjava");
+	}
+
+	private void _testDeleteAfterTestRun(String className) throws Exception {
+		test(
+			StringBundler.concat(
+				"deleteaftertestrun/modules/apps/foo/foo-test/src",
+				"/testIntegration/java/com/liferay/foo/test/", className,
+				".testjava"));
 	}
 
 }
