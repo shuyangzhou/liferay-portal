@@ -40,7 +40,13 @@ public class LayoutPageTemplateCollectionTableReferenceDefinition
 			parentTableReferenceInfoBuilder) {
 
 		parentTableReferenceInfoBuilder.groupedModel(
-			LayoutPageTemplateCollectionTable.INSTANCE);
+			LayoutPageTemplateCollectionTable.INSTANCE
+		).parentColumnReference(
+			LayoutPageTemplateCollectionTable.INSTANCE.
+				layoutPageTemplateCollectionId,
+			LayoutPageTemplateCollectionTable.INSTANCE.
+				parentLayoutPageTemplateCollectionId
+		);
 	}
 
 	@Override
