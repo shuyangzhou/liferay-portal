@@ -76,8 +76,6 @@ public class AddDisplayPageMVCActionCommand extends BaseMVCActionCommand {
 
 			addSuccessMessage(actionRequest, actionResponse);
 		}
-
-		MultiSessionMessages.add(actionRequest, "displayPageAdded");
 	}
 
 	protected String getRedirectURL(
@@ -143,6 +141,8 @@ public class AddDisplayPageMVCActionCommand extends BaseMVCActionCommand {
 						serviceContext.getScopeGroupId()),
 					name, masterLayoutPlid, WorkflowConstants.STATUS_DRAFT,
 					serviceContext);
+
+			MultiSessionMessages.add(actionRequest, "displayPageAdded");
 
 			return JSONUtil.put(
 				"redirectURL",
