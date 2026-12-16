@@ -60,6 +60,7 @@ public class AopCacheManager {
 		List<ChainableMethodAdvice> chainableMethodAdvices = new ArrayList<>();
 
 		chainableMethodAdvices.add(new AccessControlAdvice());
+		chainableMethodAdvices.add(new ArgumentValidationAdvice());
 		chainableMethodAdvices.add(new BufferedIncrementAdvice());
 
 		if (PropsValues.CLUSTER_LINK_ENABLED) {
