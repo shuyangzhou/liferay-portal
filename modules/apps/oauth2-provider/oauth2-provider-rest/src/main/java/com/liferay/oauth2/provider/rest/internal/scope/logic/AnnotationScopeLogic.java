@@ -44,7 +44,7 @@ public class AnnotationScopeLogic implements ScopeLogic {
 			sb.append(declaringClass.getName());
 			sb.append(StringPool.POUND);
 			sb.append(resourceMethod.getName());
-			sb.append("has both @RequiresNoScope and @RequiresScope ");
+			sb.append(" has both @RequiresNoScope and @RequiresScope ");
 			sb.append("annotations defined");
 
 			throw new RuntimeException(sb.toString());
@@ -65,8 +65,8 @@ public class AnnotationScopeLogic implements ScopeLogic {
 			throw new RuntimeException(
 				StringBundler.concat(
 					"Class ", resourceClass.getName(),
-					"has both @RequiresNoScope and @RequiresScope annotations ",
-					"defined"));
+					" has both @RequiresNoScope and @RequiresScope ",
+					"annotations defined"));
 		}
 
 		if ((requiresNoScope != null) ||
