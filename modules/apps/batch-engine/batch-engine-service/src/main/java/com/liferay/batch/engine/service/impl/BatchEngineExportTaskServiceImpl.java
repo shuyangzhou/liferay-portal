@@ -9,6 +9,7 @@ import com.liferay.batch.engine.model.BatchEngineExportTask;
 import com.liferay.batch.engine.service.base.BatchEngineExportTaskServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -38,7 +39,8 @@ public class BatchEngineExportTaskServiceImpl
 
 	@Override
 	public BatchEngineExportTask addBatchEngineExportTask(
-			String externalReferenceCode, long companyId, long userId,
+			String externalReferenceCode,
+			@InCompany(omniadmin = true) long companyId, long userId,
 			String callbackURL, String className, String contentType,
 			String executeStatus, List<String> fieldNames,
 			Map<String, Serializable> parameters, String taskItemDelegateName)
@@ -69,7 +71,8 @@ public class BatchEngineExportTaskServiceImpl
 	@Override
 	public BatchEngineExportTask
 			getBatchEngineExportTaskByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode,
+				@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
 
 		_checkPermission(companyId);
@@ -85,7 +88,7 @@ public class BatchEngineExportTaskServiceImpl
 
 	@Override
 	public List<BatchEngineExportTask> getBatchEngineExportTasks(
-			long companyId, int start, int end)
+			@InCompany(omniadmin = true) long companyId, int start, int end)
 		throws PortalException {
 
 		_checkPermission(companyId);
@@ -97,7 +100,7 @@ public class BatchEngineExportTaskServiceImpl
 
 	@Override
 	public List<BatchEngineExportTask> getBatchEngineExportTasks(
-			long companyId, int start, int end,
+			@InCompany(omniadmin = true) long companyId, int start, int end,
 			OrderByComparator<BatchEngineExportTask> orderByComparator)
 		throws PortalException {
 
@@ -109,7 +112,8 @@ public class BatchEngineExportTaskServiceImpl
 	}
 
 	@Override
-	public int getBatchEngineExportTasksCount(long companyId)
+	public int getBatchEngineExportTasksCount(
+			@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
 
 		_checkPermission(companyId);
