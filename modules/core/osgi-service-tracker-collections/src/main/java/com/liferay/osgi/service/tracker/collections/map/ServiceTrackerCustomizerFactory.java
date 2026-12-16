@@ -7,6 +7,7 @@ package com.liferay.osgi.service.tracker.collections.map;
 
 import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -108,9 +109,38 @@ public class ServiceTrackerCustomizerFactory {
 
 	public interface ServiceWrapper<S> {
 
+		public static <S> Comparator<ServiceWrapper<S>> ascending(
+			String propertyKey) {
+
+			return Comparator.nullsLast(
+				Comparator.comparingDouble(
+					serviceWrapper -> {
+						Map<String, Object> properties =
+							serviceWrapper.getProperties();
+
+						return _toDouble(properties.get(propertyKey));
+					}));
+		}
+
 		public Map<String, Object> getProperties();
 
 		public S getService();
+
+		private static double _toDouble(Object propertyValue) {
+			if (propertyValue instanceof Number number) {
+				return number.doubleValue();
+			}
+
+			if (propertyValue instanceof String string) {
+				try {
+					return Double.parseDouble(string.trim());
+				}
+				catch (NumberFormatException numberFormatException) {
+				}
+			}
+
+			return Double.NaN;
+		}
 
 	}
 
