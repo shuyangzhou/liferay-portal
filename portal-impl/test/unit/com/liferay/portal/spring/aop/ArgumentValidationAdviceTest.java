@@ -1,0 +1,157 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.spring.aop;
+
+import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.ProxyUtil;
+import com.liferay.portal.security.permission.SimplePermissionChecker;
+import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import java.util.Collections;
+
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.ClassRule;
+import org.junit.Rule;
+import org.junit.Test;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ArgumentValidationAdviceTest {
+
+	@ClassRule
+	@Rule
+	public static final LiferayUnitTestRule liferayUnitTestRule =
+		LiferayUnitTestRule.INSTANCE;
+
+	@Before
+	public void setUp() {
+		_permissionChecker = PermissionThreadLocal.getPermissionChecker();
+
+		PermissionThreadLocal.setPermissionChecker(
+			new SimplePermissionChecker() {
+
+				@Override
+				public long getCompanyId() {
+					return _COMPANY_ID;
+				}
+
+				@Override
+				public boolean isOmniadmin() {
+					return _omniadmin;
+				}
+
+			});
+	}
+
+	@After
+	public void tearDown() {
+		PermissionThreadLocal.setPermissionChecker(_permissionChecker);
+	}
+
+	@Test
+	public void testCreateMethodContext() throws Exception {
+		ArgumentValidationAdvice argumentValidationAdvice =
+			new ArgumentValidationAdvice();
+		TestService testService = new TestServiceImpl();
+
+		Assert.assertNull(
+			argumentValidationAdvice.createMethodContext(
+				testService,
+				TestService.class.getMethod("getValue", long.class),
+				Collections.emptyMap()));
+		Assert.assertNotNull(
+			argumentValidationAdvice.createMethodContext(
+				testService,
+				TestService.class.getMethod("getValue", long.class, long.class),
+				Collections.emptyMap()));
+	}
+
+	@Test
+	public void testInvoke() throws Exception {
+		TestService testService = _createTestService();
+
+		Assert.assertEquals(3, testService.getValue(_COMPANY_ID, 3));
+
+		Assert.assertThrows(
+			PrincipalException.class,
+			() -> testService.getValue(_COMPANY_ID + 1, 3));
+
+		Assert.assertEquals(6, testService.getValue(6));
+	}
+
+	@Test
+	public void testInvokeOmniadmin() throws Exception {
+		TestService testService = _createTestService();
+
+		_omniadmin = true;
+
+		Assert.assertEquals(
+			3, testService.getOmniadminValue(_COMPANY_ID + 1, 3));
+
+		_omniadmin = false;
+
+		Assert.assertThrows(
+			PrincipalException.class,
+			() -> testService.getOmniadminValue(_COMPANY_ID + 1, 3));
+	}
+
+	private TestService _createTestService() {
+		return (TestService)ProxyUtil.newProxyInstance(
+			ArgumentValidationAdviceTest.class.getClassLoader(),
+			new Class<?>[] {TestService.class},
+			new AopInvocationHandler(
+				new TestServiceImpl(),
+				new ChainableMethodAdvice[] {new ArgumentValidationAdvice()},
+				null));
+	}
+
+	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
+
+	private boolean _omniadmin;
+	private PermissionChecker _permissionChecker;
+
+	private static class TestServiceImpl implements TestService {
+
+		@Override
+		public long getOmniadminValue(long companyId, long value) {
+			return value;
+		}
+
+		@Override
+		public long getValue(long value) {
+			return value;
+		}
+
+		@Override
+		public long getValue(long companyId, long value) {
+			return value;
+		}
+
+	}
+
+	private interface TestService {
+
+		public long getOmniadminValue(
+				@InCompany(omniadmin = true) long companyId, long value)
+			throws PortalException;
+
+		public long getValue(long value);
+
+		public long getValue(@InCompany long companyId, long value)
+			throws PortalException;
+
+	}
+
+}
