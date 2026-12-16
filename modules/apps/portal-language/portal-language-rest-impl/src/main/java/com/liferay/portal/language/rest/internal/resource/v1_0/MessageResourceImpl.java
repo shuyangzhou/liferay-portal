@@ -35,12 +35,13 @@ import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -138,17 +139,17 @@ public class MessageResourceImpl extends BaseMessageResourceImpl {
 			Map<String, Serializable> parameters, String search)
 		throws Exception {
 
-		List<String> keys = transform(
-			_ploEntryService.getPLOEntries(), PLOEntryModel::getKey);
+		Set<String> keySet = new TreeSet<>(
+			transform(_ploEntryService.getPLOEntries(), PLOEntryModel::getKey));
 
 		String languageId = GetterUtil.getString(parameters.get("languageId"));
 
 		ResourceBundle resourceBundle = LanguageResources.getResourceBundle(
 			LocaleUtil.fromLanguageId(languageId, true, true));
 
-		keys.addAll(resourceBundle.keySet());
+		keySet.addAll(resourceBundle.keySet());
 
-		Collections.sort(keys);
+		List<String> keys = new ArrayList<>(keySet);
 
 		List<Message> messages = new ArrayList<>();
 
