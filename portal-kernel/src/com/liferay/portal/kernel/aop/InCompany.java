@@ -21,6 +21,8 @@ import java.lang.annotation.Target;
 @Target(ElementType.PARAMETER)
 public @interface InCompany {
 
+	public ModelLookup lookup() default ModelLookup.METHOD_NAME;
+
 	public Class<?> model() default Company.class;
 
 	public boolean omniadmin() default false;

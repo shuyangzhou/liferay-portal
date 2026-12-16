@@ -8,6 +8,7 @@ package com.liferay.portal.spring.aop;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -31,42 +32,58 @@ public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
 		}
 
 		Class<?> model = inGroup.model();
+		ModelLookup modelLookup = argumentValidationContext.getModelLookup(
+			inGroup.lookup());
 
-		GroupedModel groupedModel = _getGroupedModel(model, primaryKey);
+		GroupedModel groupedModel =
+			(GroupedModel)ArgumentValidatorUtil.getPersistedModel(
+				model, primaryKey, modelLookup);
 
-		long groupId = argumentValidationContext.getGroupScopeArgument();
-
-		if (groupId <= 0) {
-			ArgumentValidatorUtil.checkCompanyId(
-				model, primaryKey, groupedModel.getCompanyId());
-
+		if (groupedModel == null) {
 			return;
 		}
 
-		GroupScope groupScope = argumentValidationContext.getGroupScope();
+		long groupId = _getGroupId(argumentValidationContext, modelLookup);
 
-		Class<?> groupScopeModel = groupScope.model();
+		if (((groupId > 0) || (modelLookup == ModelLookup.GET)) &&
+			(groupedModel.getGroupId() != groupId)) {
 
-		if (groupScopeModel != Group.class) {
-			GroupedModel groupScopeGroupedModel = _getGroupedModel(
-				groupScopeModel, groupId);
-
-			groupId = groupScopeGroupedModel.getGroupId();
-		}
-
-		if (groupedModel.getGroupId() != groupId) {
 			throw new NoSuchModelException(
 				StringBundler.concat(
 					"No ", model.getName(), " exists with the primary key ",
 					primaryKey, " in group ", groupId));
 		}
+
+		if (groupId <= 0) {
+			ArgumentValidatorUtil.checkCompanyId(
+				model, primaryKey, groupedModel.getCompanyId());
+		}
 	}
 
-	private GroupedModel _getGroupedModel(Class<?> model, long primaryKey)
+	private long _getGroupId(
+			ArgumentValidationContext argumentValidationContext,
+			ModelLookup modelLookup)
 		throws PortalException {
 
-		return (GroupedModel)ArgumentValidatorUtil.getPersistedModel(
-			model, primaryKey);
+		long groupId = argumentValidationContext.getGroupScopeArgument();
+
+		GroupScope groupScope = argumentValidationContext.getGroupScope();
+
+		Class<?> groupScopeModel = groupScope.model();
+
+		if ((groupId <= 0) || (groupScopeModel == Group.class)) {
+			return groupId;
+		}
+
+		GroupedModel groupScopeGroupedModel =
+			(GroupedModel)ArgumentValidatorUtil.getPersistedModel(
+				groupScopeModel, groupId, modelLookup);
+
+		if (groupScopeGroupedModel == null) {
+			return 0;
+		}
+
+		return groupScopeGroupedModel.getGroupId();
 	}
 
 }
