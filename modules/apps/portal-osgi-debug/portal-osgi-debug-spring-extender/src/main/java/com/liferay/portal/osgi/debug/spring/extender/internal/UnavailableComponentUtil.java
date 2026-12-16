@@ -79,29 +79,27 @@ public class UnavailableComponentUtil {
 			sb.append(bundle.getSymbolicName());
 			sb.append(", version: ");
 			sb.append(bundle.getVersion());
-			sb.append("}.\n");
+			sb.append("}.");
 
 			for (Map.Entry
 					<ComponentDeclaration, List<ComponentDependencyDeclaration>>
 						entry : unavailableComponentDeclarations.entrySet()) {
 
-				sb.append("\tComponent with ID ");
+				sb.append("\n\tComponent with ID ");
 
 				ComponentDeclaration componentDeclaration = entry.getKey();
 
 				sb.append(componentDeclaration.getId());
 
 				sb.append(" is unavailable due to missing required ");
-				sb.append("dependencies:\n\t\t");
+				sb.append("dependencies:");
 
 				for (ComponentDependencyDeclaration
 						componentDependencyDeclaration : entry.getValue()) {
 
-					sb.append(componentDependencyDeclaration);
 					sb.append("\n\t\t");
+					sb.append(componentDependencyDeclaration);
 				}
-
-				sb.setIndex(sb.index() - 1);
 			}
 		}
 
