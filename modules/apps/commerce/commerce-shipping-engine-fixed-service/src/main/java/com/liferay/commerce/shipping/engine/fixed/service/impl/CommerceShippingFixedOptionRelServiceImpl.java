@@ -9,10 +9,15 @@ import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodService;
+import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionRel;
 import com.liferay.commerce.shipping.engine.fixed.service.base.CommerceShippingFixedOptionRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -39,11 +44,16 @@ public class CommerceShippingFixedOptionRelServiceImpl
 
 	@Override
 	public CommerceShippingFixedOptionRel addCommerceShippingFixedOptionRel(
-			long groupId, long commerceInventoryWarehouseId,
-			long commerceShippingFixedOptionId, long commerceShippingMethodId,
-			long countryId, long regionId, BigDecimal fixedPrice,
-			double ratePercentage, BigDecimal rateUnitWeightPrice,
-			double weightFrom, double weightTo, String zip)
+			@InCompany(model = Group.class) long groupId,
+			long commerceInventoryWarehouseId,
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			long commerceShippingMethodId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId,
+			BigDecimal fixedPrice, double ratePercentage,
+			BigDecimal rateUnitWeightPrice, double weightFrom, double weightTo,
+			String zip)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -58,7 +68,8 @@ public class CommerceShippingFixedOptionRelServiceImpl
 
 	@Override
 	public void deleteCommerceShippingFixedOptionRel(
-			long commerceShippingFixedOptionRelId)
+			@InCompany(model = CommerceShippingFixedOptionRel.class) long
+				commerceShippingFixedOptionRelId)
 		throws PortalException {
 
 		CommerceShippingFixedOptionRel commerceShippingFixedOptionRel =
@@ -74,7 +85,8 @@ public class CommerceShippingFixedOptionRelServiceImpl
 
 	@Override
 	public CommerceShippingFixedOptionRel fetchCommerceShippingFixedOptionRel(
-			long commerceShippingFixedOptionRelId)
+			@InCompany(model = CommerceShippingFixedOptionRel.class) long
+				commerceShippingFixedOptionRelId)
 		throws PortalException {
 
 		CommerceShippingFixedOptionRel commerceShippingFixedOptionRel =
@@ -91,7 +103,8 @@ public class CommerceShippingFixedOptionRelServiceImpl
 	@Override
 	public List<CommerceShippingFixedOptionRel>
 			getCommerceShippingFixedOptionRels(
-				long commerceShippingFixedOptionId,
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId,
 				long commerceShippingMethodId, int start, int end,
 				OrderByComparator<CommerceShippingFixedOptionRel>
 					orderByComparator)
@@ -109,7 +122,9 @@ public class CommerceShippingFixedOptionRelServiceImpl
 
 	@Override
 	public int getCommerceShippingFixedOptionRelsCount(
-			long commerceShippingFixedOptionId, long commerceShippingMethodId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			long commerceShippingMethodId)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =
@@ -155,8 +170,11 @@ public class CommerceShippingFixedOptionRelServiceImpl
 
 	@Override
 	public CommerceShippingFixedOptionRel updateCommerceShippingFixedOptionRel(
-			long commerceShippingFixedOptionRelId,
-			long commerceInventoryWarehouseId, long countryId, long regionId,
+			@InCompany(model = CommerceShippingFixedOptionRel.class) long
+				commerceShippingFixedOptionRelId,
+			long commerceInventoryWarehouseId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId,
 			BigDecimal fixedPrice, double ratePercentage,
 			BigDecimal rateUnitWeightPrice, double weightFrom, double weightTo,
 			String zip)

@@ -8,8 +8,10 @@ package com.liferay.invitation.invite.members.service.impl;
 import com.liferay.invitation.invite.members.exception.MemberRequestServiceContextException;
 import com.liferay.invitation.invite.members.service.base.MemberRequestServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Team;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -40,8 +42,9 @@ public class MemberRequestServiceImpl extends MemberRequestServiceBaseImpl {
 
 	@Override
 	public void addMemberRequests(
-			long groupId, long[] receiverUserIds, long invitedRoleId,
-			long invitedTeamId, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			long[] receiverUserIds, long invitedRoleId, long invitedTeamId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_check(groupId, invitedRoleId, invitedTeamId);
@@ -54,8 +57,9 @@ public class MemberRequestServiceImpl extends MemberRequestServiceBaseImpl {
 
 	@Override
 	public void addMemberRequests(
-			long groupId, String[] emailAddresses, long invitedRoleId,
-			long invitedTeamId, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			String[] emailAddresses, long invitedRoleId, long invitedTeamId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_check(groupId, invitedRoleId, invitedTeamId);

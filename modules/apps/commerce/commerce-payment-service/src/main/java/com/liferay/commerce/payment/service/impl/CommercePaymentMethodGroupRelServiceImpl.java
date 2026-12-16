@@ -13,7 +13,10 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -45,7 +48,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long groupId, long classPK, long countryId)
+			@InCompany(model = Group.class) long groupId, long classPK,
+			@InCompany(model = Country.class) long countryId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -61,7 +65,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	@Deprecated
 	@Override
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long classPK, long countryId, ServiceContext serviceContext)
+			long classPK, @InCompany(model = Country.class) long countryId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return commercePaymentMethodGroupRelService.
@@ -71,9 +76,10 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public CommercePaymentMethodGroupRel addCommercePaymentMethodGroupRel(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active, File imageFile,
-			String paymentIntegrationKey, double priority, String typeSettings)
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, File imageFile, String paymentIntegrationKey,
+			double priority, String typeSettings)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -103,7 +109,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public void deleteCommerceAddressRestrictions(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
@@ -121,7 +128,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public void deleteCommercePaymentMethodGroupRel(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
@@ -136,7 +144,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public CommercePaymentMethodGroupRel fetchCommercePaymentMethodGroupRel(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
@@ -152,7 +161,7 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public CommercePaymentMethodGroupRel fetchCommercePaymentMethodGroupRel(
-			long groupId, String engineKey)
+			@InCompany(model = Group.class) long groupId, String engineKey)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
@@ -205,7 +214,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public CommercePaymentMethodGroupRel getCommercePaymentMethodGroupRel(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
@@ -219,7 +229,7 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public CommercePaymentMethodGroupRel getCommercePaymentMethodGroupRel(
-			long groupId, String engineKey)
+			@InCompany(model = Group.class) long groupId, String engineKey)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -230,7 +240,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public List<CommercePaymentMethodGroupRel>
-			getCommercePaymentMethodGroupRels(long groupId)
+			getCommercePaymentMethodGroupRels(
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -240,7 +251,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public List<CommercePaymentMethodGroupRel>
-			getCommercePaymentMethodGroupRels(long groupId, boolean active)
+			getCommercePaymentMethodGroupRels(
+				@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -252,7 +264,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				long groupId, boolean active, int start, int end)
+				@InCompany(model = Group.class) long groupId, boolean active,
+				int start, int end)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -264,7 +277,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				long groupId, boolean active, int start, int end,
+				@InCompany(model = Group.class) long groupId, boolean active,
+				int start, int end,
 				OrderByComparator<CommercePaymentMethodGroupRel>
 					orderByComparator)
 		throws PortalException {
@@ -278,7 +292,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				long groupId, int start, int end,
+				@InCompany(model = Group.class) long groupId, int start,
+				int end,
 				OrderByComparator<CommercePaymentMethodGroupRel>
 					orderByComparator)
 		throws PortalException {
@@ -293,7 +308,9 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				long groupId, long countryId, boolean active)
+				@InCompany(model = Group.class) long groupId,
+				@InCompany(model = Country.class) long countryId,
+				boolean active)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -303,7 +320,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	}
 
 	@Override
-	public int getCommercePaymentMethodGroupRelsCount(long groupId)
+	public int getCommercePaymentMethodGroupRelsCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -313,7 +331,7 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public int getCommercePaymentMethodGroupRelsCount(
-			long groupId, boolean active)
+			@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -324,7 +342,9 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public CommercePaymentMethodGroupRel setActive(
-			long commercePaymentMethodGroupRelId, boolean active)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId,
+			boolean active)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
@@ -364,9 +384,10 @@ public class CommercePaymentMethodGroupRelServiceImpl
 
 	@Override
 	public CommercePaymentMethodGroupRel updateCommercePaymentMethodGroupRel(
-			long commercePaymentMethodGroupRelId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, File imageFile, double priority,
-			boolean active)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			File imageFile, double priority, boolean active)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =

@@ -9,7 +9,9 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.service.base.CommercePriceModifierServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -38,7 +40,8 @@ public class CommercePriceModifierServiceImpl
 
 	@Override
 	public CommercePriceModifier addCommercePriceModifier(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
 			boolean active, int displayDateMonth, int displayDateDay,
@@ -62,8 +65,11 @@ public class CommercePriceModifierServiceImpl
 
 	@Override
 	public CommercePriceModifier addOrUpdateCommercePriceModifier(
-			String externalReferenceCode, long commercePriceModifierId,
-			long groupId, long commercePriceListId, String title, String target,
+			String externalReferenceCode,
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			@InCompany(model = Group.class) long groupId,
+			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
 			boolean active, int displayDateMonth, int displayDateDay,
 			int displayDateYear, int displayDateHour, int displayDateMinute,
@@ -111,7 +117,8 @@ public class CommercePriceModifierServiceImpl
 
 	@Override
 	public CommercePriceModifier deleteCommercePriceModifier(
-			long commercePriceModifierId)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId)
 		throws PortalException {
 
 		CommercePriceModifier commercePriceModifier =
@@ -128,7 +135,8 @@ public class CommercePriceModifierServiceImpl
 
 	@Override
 	public CommercePriceModifier fetchCommercePriceModifier(
-			long commercePriceModifierId)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId)
 		throws PortalException {
 
 		CommercePriceModifier commercePriceModifier =
@@ -148,7 +156,7 @@ public class CommercePriceModifierServiceImpl
 	@Override
 	public CommercePriceModifier
 			fetchCommercePriceModifierByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommercePriceModifier commercePriceModifier =
@@ -167,7 +175,8 @@ public class CommercePriceModifierServiceImpl
 
 	@Override
 	public CommercePriceModifier getCommercePriceModifier(
-			long commercePriceModifierId)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId)
 		throws PortalException {
 
 		CommercePriceModifier commercePriceModifier =
@@ -207,7 +216,9 @@ public class CommercePriceModifierServiceImpl
 
 	@Override
 	public CommercePriceModifier updateCommercePriceModifier(
-			long commercePriceModifierId, long groupId,
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			@InCompany(model = Group.class) long groupId,
 			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
 			boolean active, int displayDateMonth, int displayDateDay,

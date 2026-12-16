@@ -9,11 +9,14 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -45,6 +48,7 @@ import com.liferay.wiki.engine.WikiEngineRenderer;
 import com.liferay.wiki.exception.NoSuchPageException;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
+import com.liferay.wiki.model.WikiPageResource;
 import com.liferay.wiki.service.base.WikiPageServiceBaseImpl;
 import com.liferay.wiki.service.persistence.WikiNodePersistence;
 import com.liferay.wiki.util.comparator.PageCreateDateComparator;
@@ -84,8 +88,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public WikiPage addPage(
-			long nodeId, String title, String content, String summary,
-			boolean minorEdit, ServiceContext serviceContext)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String content, String summary, boolean minorEdit,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -104,9 +109,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	@Deprecated
 	@Override
 	public WikiPage addPage(
-			long nodeId, String title, String content, String summary,
-			boolean minorEdit, String format, String parentTitle,
-			String redirectTitle, ServiceContext serviceContext)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String content, String summary, boolean minorEdit, String format,
+			String parentTitle, String redirectTitle,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -120,7 +126,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public WikiPage addPage(
-			String externalReferenceCode, long nodeId, String title,
+			String externalReferenceCode,
+			@InCompany(model = WikiNode.class) long nodeId, String title,
 			double version, String content, String summary, boolean minorEdit,
 			String format, boolean head, String parentTitle,
 			String redirectTitle, ServiceContext serviceContext)
@@ -137,7 +144,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public WikiPage addPage(
-			String externalReferenceCode, long nodeId, String title,
+			String externalReferenceCode,
+			@InCompany(model = WikiNode.class) long nodeId, String title,
 			String content, String summary, boolean minorEdit, String format,
 			String parentTitle, String redirectTitle,
 			ServiceContext serviceContext)
@@ -154,8 +162,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public FileEntry addPageAttachment(
-			long nodeId, String title, String fileName, File file,
-			String mimeType)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String fileName, File file, String mimeType)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -167,8 +175,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public FileEntry addPageAttachment(
-			long nodeId, String title, String fileName, InputStream inputStream,
-			String mimeType)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String fileName, InputStream inputStream, String mimeType)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -180,7 +188,7 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<FileEntry> addPageAttachments(
-			long nodeId, String title,
+			@InCompany(model = WikiNode.class) long nodeId, String title,
 			List<ObjectValuePair<String, InputStream>> inputStreamOVPs)
 		throws PortalException {
 
@@ -193,8 +201,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public FileEntry addTempFileEntry(
-			long nodeId, String folderName, String fileName,
-			InputStream inputStream, String mimeType)
+			@InCompany(model = WikiNode.class) long nodeId, String folderName,
+			String fileName, InputStream inputStream, String mimeType)
 		throws PortalException {
 
 		WikiNode node = _wikiNodePersistence.findByPrimaryKey(nodeId);
@@ -209,8 +217,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public void changeParent(
-			long nodeId, String title, String newParentTitle,
-			ServiceContext serviceContext)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String newParentTitle, ServiceContext serviceContext)
 		throws PortalException {
 
 		_wikiPageModelResourcePermission.check(
@@ -227,8 +235,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public void copyPageAttachments(
-			long templateNodeId, String templateTitle, long nodeId,
-			String title)
+			long templateNodeId, String templateTitle,
+			@InCompany(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -245,7 +253,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public void deletePage(long nodeId, String title) throws PortalException {
+	public void deletePage(
+			@InCompany(model = WikiNode.class) long nodeId, String title)
+		throws PortalException {
+
 		WikiPage page = wikiPagePersistence.fetchByN_T_H_First(
 			nodeId, title, true, null);
 
@@ -262,7 +273,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public void deletePageAttachment(long nodeId, String title, String fileName)
+	public void deletePageAttachment(
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String fileName)
 		throws PortalException {
 
 		WikiPage page = wikiPagePersistence.fetchByN_T_H_First(
@@ -279,7 +292,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public void deletePageAttachments(long nodeId, String title)
+	public void deletePageAttachments(
+			@InCompany(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		WikiPage page = wikiPagePersistence.fetchByN_T_H_First(
@@ -297,7 +311,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public void deleteTempFileEntry(
-			long nodeId, String folderName, String fileName)
+			@InCompany(model = WikiNode.class) long nodeId, String folderName,
+			String fileName)
 		throws PortalException {
 
 		WikiNode node = _wikiNodePersistence.findByPrimaryKey(nodeId);
@@ -310,7 +325,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteTrashPageAttachments(long nodeId, String title)
+	public void deleteTrashPageAttachments(
+			@InCompany(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		WikiPage page = wikiPagePersistence.fetchByN_T_H_First(
@@ -327,7 +343,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public void discardDraft(long nodeId, String title, double version)
+	public void discardDraft(
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			double version)
 		throws PortalException {
 
 		WikiPage page = wikiPagePersistence.findByN_T_V(nodeId, title, version);
@@ -349,7 +367,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	 */
 	@Override
 	public WikiPage fetchLatestPageByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		WikiPage page = wikiPagePersistence.fetchByG_ERC_First(
@@ -365,7 +384,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage fetchPage(long nodeId, String title, double version)
+	public WikiPage fetchPage(
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			double version)
 		throws PortalException {
 
 		WikiPage page = wikiPageLocalService.fetchPage(nodeId, title, version);
@@ -380,7 +401,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getChildren(
-			long groupId, long nodeId, boolean head, String parentTitle)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = WikiNode.class) long nodeId, boolean head,
+			String parentTitle)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -392,7 +415,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage getDraftPage(long nodeId, String title)
+	public WikiPage getDraftPage(
+			@InCompany(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		WikiPage page = wikiPageLocalService.getDraftPage(nodeId, title);
@@ -414,7 +438,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	 */
 	@Override
 	public WikiPage getLatestPageByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		WikiPage wikiPage = wikiPagePersistence.findByG_ERC_First(
@@ -428,7 +453,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public List<WikiPage> getNodePages(long nodeId, int max)
+	public List<WikiPage> getNodePages(
+			@InCompany(model = WikiNode.class) long nodeId, int max)
 		throws PortalException {
 
 		List<WikiPage> pages = new ArrayList<>();
@@ -463,9 +489,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public String getNodePagesRSS(
-			long nodeId, int max, String type, double version,
-			String displayStyle, String feedURL, String entryURL,
-			String attachmentURLPrefix)
+			@InCompany(model = WikiNode.class) long nodeId, int max,
+			String type, double version, String displayStyle, String feedURL,
+			String entryURL, String attachmentURLPrefix)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -493,7 +519,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage getPage(long pageId) throws PortalException {
+	public WikiPage getPage(@InCompany(model = WikiPage.class) long pageId)
+		throws PortalException {
+
 		WikiPage page = wikiPageLocalService.getPage(pageId);
 
 		_wikiPageModelResourcePermission.check(
@@ -503,7 +531,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage getPage(long groupId, long nodeId, String title)
+	public WikiPage getPage(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		List<WikiPage> pages = wikiPagePersistence.filterFindByG_N_T_H(
@@ -518,7 +548,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage getPage(long nodeId, String title) throws PortalException {
+	public WikiPage getPage(
+			@InCompany(model = WikiNode.class) long nodeId, String title)
+		throws PortalException {
+
 		WikiPage page = wikiPageLocalService.getPage(nodeId, title);
 
 		_wikiPageModelResourcePermission.check(
@@ -528,7 +561,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage getPage(long nodeId, String title, Boolean head)
+	public WikiPage getPage(
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			Boolean head)
 		throws PortalException {
 
 		WikiPage page = wikiPageLocalService.getPage(nodeId, title, head);
@@ -540,7 +575,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage getPage(long nodeId, String title, double version)
+	public WikiPage getPage(
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			double version)
 		throws PortalException {
 
 		WikiPage page = wikiPageLocalService.getPage(nodeId, title, version);
@@ -552,7 +589,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage getPageByPageId(long pageId) throws PortalException {
+	public WikiPage getPageByPageId(
+			@InCompany(model = WikiPage.class) long pageId)
+		throws PortalException {
+
 		WikiPage page = wikiPagePersistence.findByPrimaryKey(pageId);
 
 		_wikiPageModelResourcePermission.check(
@@ -563,8 +603,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getPages(
-			long groupId, long nodeId, boolean head, int status, int start,
-			int end, OrderByComparator<WikiPage> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = WikiNode.class) long nodeId, boolean head,
+			int status, int start, int end,
+			OrderByComparator<WikiPage> orderByComparator)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -581,8 +623,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getPages(
-			long groupId, long nodeId, boolean head, long userId,
-			boolean includeOwner, int status, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = WikiNode.class) long nodeId, boolean head,
+			@InCompany(model = User.class) long userId, boolean includeOwner,
+			int status, int start, int end,
 			OrderByComparator<WikiPage> orderByComparator)
 		throws PortalException {
 
@@ -602,8 +646,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getPages(
-			long groupId, long userId, long nodeId, int status, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = WikiNode.class) long nodeId, int status,
+			int start, int end)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -621,7 +667,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public int getPagesCount(long groupId, long nodeId, boolean head)
+	public int getPagesCount(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = WikiNode.class) long nodeId, boolean head)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -633,8 +681,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public int getPagesCount(
-			long groupId, long nodeId, boolean head, long userId,
-			boolean includeOwner, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = WikiNode.class) long nodeId, boolean head,
+			@InCompany(model = User.class) long userId, boolean includeOwner,
+			int status)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -648,7 +698,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public int getPagesCount(long groupId, long userId, long nodeId, int status)
+	public int getPagesCount(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = WikiNode.class) long nodeId, int status)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -664,9 +717,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public String getPagesRSS(
-			long nodeId, String title, int max, String type, double version,
-			String displayStyle, String feedURL, String entryURL,
-			String attachmentURLPrefix, Locale locale)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			int max, String type, double version, String displayStyle,
+			String feedURL, String entryURL, String attachmentURLPrefix,
+			Locale locale)
 		throws PortalException {
 
 		WikiPage page = wikiPagePersistence.fetchByN_T_H_First(
@@ -706,7 +760,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getRecentChanges(
-			long groupId, long nodeId, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = WikiNode.class) long nodeId, int start, int end)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -722,7 +777,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public int getRecentChangesCount(long groupId, long nodeId)
+	public int getRecentChangesCount(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = WikiNode.class) long nodeId)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -737,7 +794,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public String[] getTempFileNames(long nodeId, String folderName)
+	public String[] getTempFileNames(
+			@InCompany(model = WikiNode.class) long nodeId, String folderName)
 		throws PortalException {
 
 		WikiNode node = _wikiNodePersistence.findByPrimaryKey(nodeId);
@@ -751,7 +809,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public FileEntry movePageAttachmentToTrash(
-			long nodeId, String title, String fileName)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String fileName)
 		throws PortalException {
 
 		_wikiPageModelResourcePermission.check(
@@ -763,7 +822,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage movePageToTrash(long nodeId, String title)
+	public WikiPage movePageToTrash(
+			@InCompany(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		WikiPage page = wikiPagePersistence.fetchByN_T_H_First(
@@ -780,7 +840,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage movePageToTrash(long nodeId, String title, double version)
+	public WikiPage movePageToTrash(
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			double version)
 		throws PortalException {
 
 		WikiPage headPage = wikiPagePersistence.fetchByN_T_H_First(
@@ -800,8 +862,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public void renamePage(
-			long nodeId, String title, String newTitle,
-			ServiceContext serviceContext)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String newTitle, ServiceContext serviceContext)
 		throws PortalException {
 
 		_wikiPageModelResourcePermission.check(
@@ -818,7 +880,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public void restorePageAttachmentFromTrash(
-			long nodeId, String title, String fileName)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			String fileName)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -829,7 +892,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public void restorePageFromTrash(long resourcePrimKey)
+	public void restorePageFromTrash(
+			@InCompany(model = WikiPageResource.class) long resourcePrimKey)
 		throws PortalException {
 
 		WikiPage page = wikiPageLocalService.getPage(resourcePrimKey);
@@ -842,8 +906,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public WikiPage revertPage(
-			long nodeId, String title, double version,
-			ServiceContext serviceContext)
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			double version, ServiceContext serviceContext)
 		throws PortalException {
 
 		_wikiPageModelResourcePermission.check(
@@ -856,7 +920,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribePage(long nodeId, String title)
+	public void subscribePage(
+			@InCompany(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		WikiPage page = wikiPageLocalService.getPage(nodeId, title);
@@ -870,7 +935,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribePage(long nodeId, String title)
+	public void unsubscribePage(
+			@InCompany(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		WikiPage page = wikiPageLocalService.getPage(nodeId, title);
@@ -884,9 +950,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public WikiPage updatePage(
-			long nodeId, String title, double version, String content,
-			String summary, boolean minorEdit, String format,
-			String parentTitle, String redirectTitle,
+			@InCompany(model = WikiNode.class) long nodeId, String title,
+			double version, String content, String summary, boolean minorEdit,
+			String format, String parentTitle, String redirectTitle,
 			ServiceContext serviceContext)
 		throws PortalException {
 

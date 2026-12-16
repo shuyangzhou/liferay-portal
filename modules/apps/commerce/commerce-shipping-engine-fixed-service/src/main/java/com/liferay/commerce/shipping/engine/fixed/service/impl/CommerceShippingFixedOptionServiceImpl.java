@@ -12,7 +12,9 @@ import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.service.base.CommerceShippingFixedOptionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -41,7 +43,8 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public CommerceShippingFixedOption addCommerceShippingFixedOption(
-			long groupId, long commerceShippingMethodId, BigDecimal amount,
+			@InCompany(model = Group.class) long groupId,
+			long commerceShippingMethodId, BigDecimal amount,
 			Map<Locale, String> descriptionMap, String key,
 			Map<Locale, String> nameMap, double priority)
 		throws PortalException {
@@ -56,7 +59,8 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public void deleteCommerceShippingFixedOption(
-			long commerceShippingFixedOptionId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException {
 
 		CommerceShippingFixedOption commerceShippingFixedOption =
@@ -71,7 +75,8 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public CommerceShippingFixedOption fetchCommerceShippingFixedOption(
-			long commerceShippingFixedOptionId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException {
 
 		CommerceShippingFixedOption commerceShippingFixedOption =
@@ -87,7 +92,7 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public CommerceShippingFixedOption fetchCommerceShippingFixedOption(
-			long companyId, String key)
+			@InCompany long companyId, String key)
 		throws PortalException {
 
 		CommerceShippingFixedOption commerceShippingFixedOption =
@@ -137,8 +142,9 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public List<CommerceShippingFixedOption> getCommerceShippingFixedOptions(
-			long companyId, long groupId, long commerceShippingMethodId,
-			String keywords, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
+			long commerceShippingMethodId, String keywords, int start, int end)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -167,8 +173,9 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public long getCommerceShippingFixedOptionsCount(
-			long companyId, long groupId, long commerceShippingMethodId,
-			String keywords)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
+			long commerceShippingMethodId, String keywords)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -180,8 +187,9 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public CommerceShippingFixedOption updateCommerceShippingFixedOption(
-			long commerceShippingFixedOptionId, BigDecimal amount,
-			Map<Locale, String> descriptionMap, String key,
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			BigDecimal amount, Map<Locale, String> descriptionMap, String key,
 			Map<Locale, String> nameMap, double priority)
 		throws PortalException {
 

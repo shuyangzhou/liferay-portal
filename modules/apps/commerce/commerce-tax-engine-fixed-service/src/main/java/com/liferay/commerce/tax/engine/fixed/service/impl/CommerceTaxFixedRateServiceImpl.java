@@ -17,7 +17,9 @@ import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -59,8 +61,8 @@ public class CommerceTaxFixedRateServiceImpl
 
 	@Override
 	public CommerceTaxFixedRate addCommerceTaxFixedRate(
-			long groupId, long commerceTaxMethodId, long cpTaxCategoryId,
-			double rate)
+			@InCompany(model = Group.class) long groupId,
+			long commerceTaxMethodId, long cpTaxCategoryId, double rate)
 		throws PortalException {
 
 		CommerceTaxMethod commerceTaxMethod =
@@ -84,7 +86,9 @@ public class CommerceTaxFixedRateServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceTaxFixedRate(long commerceTaxFixedRateId)
+	public void deleteCommerceTaxFixedRate(
+			@InCompany(model = CommerceTaxFixedRate.class) long
+				commerceTaxFixedRateId)
 		throws PortalException {
 
 		CommerceTaxFixedRate commerceTaxFixedRate =
@@ -102,7 +106,8 @@ public class CommerceTaxFixedRateServiceImpl
 
 	@Override
 	public CommerceTaxFixedRate fetchCommerceTaxFixedRate(
-			long commerceTaxFixedRateId)
+			@InCompany(model = CommerceTaxFixedRate.class) long
+				commerceTaxFixedRateId)
 		throws PortalException {
 
 		CommerceTaxFixedRate commerceTaxFixedRate =
@@ -140,7 +145,8 @@ public class CommerceTaxFixedRateServiceImpl
 
 	@Override
 	public List<CommerceTaxFixedRate> getCommerceTaxFixedRates(
-			long groupId, long commerceTaxMethodId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			long commerceTaxMethodId, int start, int end,
 			OrderByComparator<CommerceTaxFixedRate> orderByComparator)
 		throws PortalException {
 
@@ -155,7 +161,8 @@ public class CommerceTaxFixedRateServiceImpl
 
 	@Override
 	public int getCommerceTaxFixedRatesCount(
-			long groupId, long commerceTaxMethodId)
+			@InCompany(model = Group.class) long groupId,
+			long commerceTaxMethodId)
 		throws PortalException {
 
 		_checkPermission(
@@ -169,7 +176,9 @@ public class CommerceTaxFixedRateServiceImpl
 
 	@Override
 	public CommerceTaxFixedRate updateCommerceTaxFixedRate(
-			long commerceTaxFixedRateId, double rate)
+			@InCompany(model = CommerceTaxFixedRate.class) long
+				commerceTaxFixedRateId,
+			double rate)
 		throws PortalException {
 
 		CommerceTaxFixedRate commerceTaxFixedRate =

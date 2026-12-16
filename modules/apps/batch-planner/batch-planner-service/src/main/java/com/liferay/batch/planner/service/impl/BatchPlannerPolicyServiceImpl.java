@@ -9,6 +9,7 @@ import com.liferay.batch.planner.model.BatchPlannerPlan;
 import com.liferay.batch.planner.model.BatchPlannerPolicy;
 import com.liferay.batch.planner.service.base.BatchPlannerPolicyServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -33,7 +34,8 @@ public class BatchPlannerPolicyServiceImpl
 
 	@Override
 	public BatchPlannerPolicy addBatchPlannerPolicy(
-			long batchPlannerPlanId, String name, String value)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name, String value)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -45,7 +47,8 @@ public class BatchPlannerPolicyServiceImpl
 
 	@Override
 	public BatchPlannerPolicy deleteBatchPlannerPolicy(
-			long batchPlannerPlanId, String name)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -57,7 +60,7 @@ public class BatchPlannerPolicyServiceImpl
 
 	@Override
 	public List<BatchPlannerPolicy> getBatchPlannerPolicies(
-			long batchPlannerPlanId)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -69,7 +72,8 @@ public class BatchPlannerPolicyServiceImpl
 
 	@Override
 	public BatchPlannerPolicy getBatchPlannerPolicy(
-			long batchPlannerPlanId, String name)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -80,7 +84,9 @@ public class BatchPlannerPolicyServiceImpl
 	}
 
 	@Override
-	public boolean hasBatchPlannerPolicy(long batchPlannerPlanId, String name)
+	public boolean hasBatchPlannerPolicy(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -92,7 +98,8 @@ public class BatchPlannerPolicyServiceImpl
 
 	@Override
 	public BatchPlannerPolicy updateBatchPlannerPolicy(
-			long batchPlannerPlanId, String name, String value)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name, String value)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(

@@ -10,7 +10,9 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.base.AccountEntryServiceBaseImpl;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -52,7 +54,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AccountEntry activateAccountEntry(long accountEntryId)
+	public AccountEntry activateAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -67,7 +70,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry addAccountEntry(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
 			long parentAccountEntryId, String name, String description,
 			String[] domains, String email, byte[] logoBytes,
 			String taxIdNumber, String type, int status,
@@ -85,7 +89,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry addOrUpdateAccountEntry(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
 			long parentAccountEntryId, String name, String description,
 			String[] domains, String emailAddress, byte[] logoBytes,
 			String taxIdNumber, String type, int status,
@@ -126,7 +131,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AccountEntry deactivateAccountEntry(long accountEntryId)
+	public AccountEntry deactivateAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -150,7 +156,10 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteAccountEntry(long accountEntryId) throws PortalException {
+	public void deleteAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
+		throws PortalException {
+
 		_accountEntryModelResourcePermission.check(
 			getPermissionChecker(), accountEntryId, ActionKeys.DELETE);
 
@@ -158,7 +167,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AccountEntry fetchAccountEntry(long accountEntryId)
+	public AccountEntry fetchAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -169,7 +179,7 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry fetchAccountEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		AccountEntry accountEntry = accountEntryPersistence.fetchByERC_C(
@@ -186,7 +196,7 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public List<AccountEntry> getAccountEntries(
-			long companyId, int status, int start, int end,
+			@InCompany long companyId, int status, int start, int end,
 			OrderByComparator<AccountEntry> orderByComparator)
 		throws PortalException {
 
@@ -206,7 +216,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AccountEntry getAccountEntry(long accountEntryId)
+	public AccountEntry getAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException {
 
 		AccountEntry accountEntry = accountEntryPersistence.findByPrimaryKey(
@@ -220,7 +231,7 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry getAccountEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		AccountEntry accountEntry = accountEntryPersistence.findByERC_C(
@@ -306,7 +317,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry updateAccountEntry(
-			String externalReferenceCode, long accountEntryId,
+			String externalReferenceCode,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
 			long parentAccountEntryId, String name, String description,
 			boolean deleteLogo, String[] domains, String emailAddress,
 			byte[] logoBytes, String taxIdNumber, int status,
@@ -325,7 +337,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry updateDefaultBillingAddressId(
-			long accountEntryId, long addressId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long addressId)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -338,7 +351,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry updateDefaultShippingAddressId(
-			long accountEntryId, long addressId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long addressId)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -350,7 +364,9 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AccountEntry updateDomains(long accountEntryId, String[] domains)
+	public AccountEntry updateDomains(
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String[] domains)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -362,7 +378,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry updateExternalReferenceCode(
-			long accountEntryId, String externalReferenceCode)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -374,7 +391,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry updateRestrictMembership(
-			long accountEntryId, boolean restrictMembership)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			boolean restrictMembership)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(

@@ -7,6 +7,7 @@ package com.liferay.portal.service.impl;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -80,7 +81,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @param roleIds the primary keys of the roles
 	 */
 	@Override
-	public void addUserRoles(long userId, long[] roleIds)
+	public void addUserRoles(
+			@InCompany(model = User.class) long userId, long[] roleIds)
 		throws PortalException {
 
 		if (roleIds.length == 0) {
@@ -99,8 +101,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public Role copyRole(
-			long userId, String name, long sourceRoleId,
-			ServiceContext serviceContext)
+			@InCompany(model = User.class) long userId, String name,
+			long sourceRoleId, ServiceContext serviceContext)
 		throws PortalException {
 
 		PortalPermissionUtil.check(getPermissionChecker(), ActionKeys.ADD_ROLE);
@@ -117,7 +119,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @param roleId the primary key of the role
 	 */
 	@Override
-	public void deleteRole(long roleId) throws PortalException {
+	public void deleteRole(@InCompany(model = Role.class) long roleId)
+		throws PortalException {
+
 		RolePermissionUtil.check(
 			getPermissionChecker(), roleId, ActionKeys.DELETE);
 
@@ -125,7 +129,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	}
 
 	@Override
-	public Role fetchRole(long roleId) throws PortalException {
+	public Role fetchRole(@InCompany(model = Role.class) long roleId)
+		throws PortalException {
+
 		Role role = rolePersistence.fetchByPrimaryKey(roleId);
 
 		if (role != null) {
@@ -137,7 +143,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	}
 
 	@Override
-	public Role fetchRole(long companyId, String name) throws PortalException {
+	public Role fetchRole(@InCompany long companyId, String name)
+		throws PortalException {
+
 		Role role = rolePersistence.fetchByC_N(companyId, name);
 
 		if (role != null) {
@@ -150,7 +158,7 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public Role fetchRoleByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Role role = rolePersistence.fetchByERC_C(
@@ -171,7 +179,10 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the roles associated with the group
 	 */
 	@Override
-	public List<Role> getGroupRoles(long groupId) throws PortalException {
+	public List<Role> getGroupRoles(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		List<Role> roles = roleLocalService.getGroupRoles(groupId);
 
 		return filterRoles(roles);
@@ -179,8 +190,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public List<Role> getGroupRolesAndTeamRoles(
-		long companyId, String name, List<String> excludedNames, String title,
-		String description, int[] types, String subtype,
+		@InCompany long companyId, String name, List<String> excludedNames,
+		String title, String description, int[] types, String subtype,
 		long excludedTeamRoleId, long teamGroupId, int start, int end) {
 
 		if (!_isValidCompany(companyId)) {
@@ -194,8 +205,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public int getGroupRolesAndTeamRolesCount(
-		long companyId, String name, List<String> excludedNames, String title,
-		String description, int[] types, String subtype,
+		@InCompany long companyId, String name, List<String> excludedNames,
+		String title, String description, int[] types, String subtype,
 		long excludedTeamRoleId, long teamGroupId) {
 
 		if (!_isValidCompany(companyId)) {
@@ -235,7 +246,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the role with the primary key
 	 */
 	@Override
-	public Role getRole(long roleId) throws PortalException {
+	public Role getRole(@InCompany(model = Role.class) long roleId)
+		throws PortalException {
+
 		RolePermissionUtil.check(
 			getPermissionChecker(), roleId, ActionKeys.VIEW);
 
@@ -255,7 +268,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the role with the name
 	 */
 	@Override
-	public Role getRole(long companyId, String name) throws PortalException {
+	public Role getRole(@InCompany long companyId, String name)
+		throws PortalException {
+
 		Role role = rolePersistence.findByC_N(companyId, name);
 
 		RolePermissionUtil.check(
@@ -266,7 +281,7 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public Role getRoleByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Role role = rolePersistence.findByERC_C(
@@ -286,7 +301,7 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	}
 
 	@Override
-	public List<Role> getRoles(long companyId, int[] types) {
+	public List<Role> getRoles(@InCompany long companyId, int[] types) {
 		return filterRoles(roleLocalService.getRoles(companyId, types));
 	}
 
@@ -298,7 +313,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the user's roles within the user group
 	 */
 	@Override
-	public List<Role> getUserGroupGroupRoles(long userId, long groupId)
+	public List<Role> getUserGroupGroupRoles(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -318,7 +335,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the user's roles within the user group
 	 */
 	@Override
-	public List<Role> getUserGroupRoles(long userId, long groupId)
+	public List<Role> getUserGroupRoles(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -339,7 +358,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the union of all the user's roles within the groups
 	 */
 	@Override
-	public List<Role> getUserRelatedRoles(long userId, List<Group> groups)
+	public List<Role> getUserRelatedRoles(
+			@InCompany(model = User.class) long userId, List<Group> groups)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -357,7 +377,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the roles associated with the user
 	 */
 	@Override
-	public List<Role> getUserRoles(long userId) throws PortalException {
+	public List<Role> getUserRoles(@InCompany(model = User.class) long userId)
+		throws PortalException {
+
 		UserPermissionUtil.check(
 			getPermissionChecker(), userId, ActionKeys.VIEW);
 
@@ -380,7 +402,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 */
 	@Override
 	public boolean hasUserRole(
-			long userId, long companyId, String name, boolean inherited)
+			@InCompany(model = User.class) long userId,
+			@InCompany long companyId, String name, boolean inherited)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -403,7 +426,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 */
 	@Override
 	public boolean hasUserRoles(
-			long userId, long companyId, String[] names, boolean inherited)
+			@InCompany(model = User.class) long userId,
+			@InCompany long companyId, String[] names, boolean inherited)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -415,7 +439,7 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public List<Role> search(
-		long companyId, String keywords, Integer[] types,
+		@InCompany long companyId, String keywords, Integer[] types,
 		LinkedHashMap<String, Object> params, int start, int end,
 		OrderByComparator<Role> orderByComparator) {
 
@@ -425,7 +449,7 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		long companyId, String keywords, Integer[] types,
+		@InCompany long companyId, String keywords, Integer[] types,
 		LinkedHashMap<String, Object> params) {
 
 		return roleFinder.filterCountByKeywords(
@@ -440,7 +464,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @param roleIds the primary keys of the roles
 	 */
 	@Override
-	public void unsetUserRoles(long userId, long[] roleIds)
+	public void unsetUserRoles(
+			@InCompany(model = User.class) long userId, long[] roleIds)
 		throws PortalException {
 
 		if (roleIds.length == 0) {
@@ -459,7 +484,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public Role updateExternalReferenceCode(
-			long roleId, String externalReferenceCode)
+			@InCompany(model = Role.class) long roleId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		return updateExternalReferenceCode(
@@ -495,7 +521,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 */
 	@Override
 	public Role updateRole(
-			String externalReferenceCode, long roleId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Role.class) long roleId, String name,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String subtype, ServiceContext serviceContext)
 		throws PortalException {

@@ -14,6 +14,7 @@ import com.liferay.commerce.product.type.virtual.order.service.base.CommerceVirt
 import com.liferay.commerce.product.type.virtual.order.service.persistence.CommerceVirtualOrderItemPersistence;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -39,7 +40,8 @@ public class CommerceVirtualOrderItemFileEntryServiceImpl
 	@Override
 	public CommerceVirtualOrderItemFileEntry
 			fetchCommerceVirtualOrderItemFileEntry(
-				long commerceVirtualOrderItemFileEntryId)
+				@InCompany(model = CommerceVirtualOrderItemFileEntry.class) long
+					commerceVirtualOrderItemFileEntryId)
 		throws PortalException {
 
 		CommerceVirtualOrderItemFileEntry commerceVirtualOrderItemFileEntry =
@@ -59,7 +61,9 @@ public class CommerceVirtualOrderItemFileEntryServiceImpl
 	@Override
 	public List<CommerceVirtualOrderItemFileEntry>
 			getCommerceVirtualOrderItemFileEntries(
-				long commerceVirtualOrderItemId, int start, int end)
+				@InCompany(model = CommerceVirtualOrderItem.class) long
+					commerceVirtualOrderItemId,
+				int start, int end)
 		throws PortalException {
 
 		CommerceVirtualOrderItem commerceVirtualOrderItem =
@@ -81,8 +85,9 @@ public class CommerceVirtualOrderItemFileEntryServiceImpl
 	@Override
 	public CommerceVirtualOrderItemFileEntry
 			updateCommerceVirtualOrderItemFileEntry(
-				long commerceVirtualOrderItemFileEntryId, long fileEntryId,
-				String url, int usages, String version)
+				@InCompany(model = CommerceVirtualOrderItemFileEntry.class) long
+					commerceVirtualOrderItemFileEntryId,
+				long fileEntryId, String url, int usages, String version)
 		throws PortalException {
 
 		CommerceVirtualOrderItemFileEntry commerceVirtualOrderItemFileEntry =

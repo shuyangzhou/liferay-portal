@@ -12,16 +12,20 @@ import com.liferay.journal.constants.JournalConstants;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.internal.util.JournalArticleViewableStatusUtil;
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.model.JournalArticleResource;
 import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalFolderService;
 import com.liferay.journal.service.base.JournalArticleServiceBaseImpl;
 import com.liferay.journal.util.comparator.ArticleVersionComparator;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -157,7 +161,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle addArticle(
-			String externalReferenceCode, long groupId, long folderId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId,
 			long classNameId, long classPK, String articleId,
 			boolean autoArticleId, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap,
@@ -227,7 +233,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle addArticle(
-			String externalReferenceCode, long groupId, long folderId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String content, long ddmStructureId, String ddmTemplateKey,
 			ServiceContext serviceContext)
@@ -245,19 +253,19 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public JournalArticle addArticleDefaultValues(
-			long groupId, long classNameId, long classPK,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String content, long ddmStructureId, String ddmTemplateKey,
-			String layoutUuid, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			int expirationDateMonth, int expirationDateDay,
-			int expirationDateYear, int expirationDateHour,
-			int expirationDateMinute, boolean neverExpire, int reviewDateMonth,
-			int reviewDateDay, int reviewDateYear, int reviewDateHour,
-			int reviewDateMinute, boolean neverReview, boolean indexable,
-			boolean smallImage, long smallImageId, int smallImageSource,
-			String smallImageURL, File smallImageFile,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String content,
+			long ddmStructureId, String ddmTemplateKey, String layoutUuid,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			int expirationDateDay, int expirationDateYear,
+			int expirationDateHour, int expirationDateMinute,
+			boolean neverExpire, int reviewDateMonth, int reviewDateDay,
+			int reviewDateYear, int reviewDateHour, int reviewDateMinute,
+			boolean neverReview, boolean indexable, boolean smallImage,
+			long smallImageId, int smallImageSource, String smallImageURL,
+			File smallImageFile, ServiceContext serviceContext)
 		throws PortalException {
 
 		DDMStructure ddmStructure = _ddmStructureService.getStructure(
@@ -295,7 +303,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle copyArticle(
-			long groupId, String sourceArticleId, String targetArticleId,
+			@InCompany(model = Group.class) long groupId,
+			String sourceArticleId, String targetArticleId,
 			boolean autoArticleId, double version)
 		throws PortalException {
 
@@ -326,8 +335,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public void deleteArticle(
-			long groupId, String articleId, double version, String articleURL,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, String articleURL, ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.findByG_A_V(
@@ -355,8 +364,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public void deleteArticle(
-			long groupId, String articleId, String articleURL,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			String articleURL, ServiceContext serviceContext)
 		throws PortalException {
 
 		_journalArticleModelResourcePermission.check(
@@ -370,7 +379,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public void deleteArticleDefaultValues(
-			long groupId, String articleId, long ddmStructureId)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			long ddmStructureId)
 		throws PortalException {
 
 		DDMStructure ddmStructure = _ddmStructureService.getStructure(
@@ -411,8 +421,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle expireArticle(
-			long groupId, String articleId, double version, String articleURL,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, String articleURL, ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.findByG_A_V(
@@ -447,8 +457,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public void expireArticle(
-			long groupId, String articleId, String articleURL,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			String articleURL, ServiceContext serviceContext)
 		throws PortalException {
 
 		_journalArticleModelResourcePermission.check(
@@ -461,7 +471,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	}
 
 	@Override
-	public JournalArticle fetchArticle(long groupId, String articleId)
+	public JournalArticle fetchArticle(
+			@InCompany(model = Group.class) long groupId, String articleId)
 		throws PortalException {
 
 		JournalArticle article = journalArticleLocalService.fetchArticle(
@@ -487,7 +498,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle fetchLatestArticleByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.fetchByG_ERC_First(
@@ -530,7 +542,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public JournalArticle getArticle(long groupId, String articleId)
+	public JournalArticle getArticle(
+			@InCompany(model = Group.class) long groupId, String articleId)
 		throws PortalException {
 
 		JournalArticle article = journalArticleLocalService.getArticle(
@@ -554,7 +567,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle getArticle(
-			long groupId, String articleId, double version)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version)
 		throws PortalException {
 
 		JournalArticle article = journalArticleLocalService.getArticle(
@@ -585,7 +599,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle getArticle(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException {
 
 		JournalArticle article = journalArticleLocalService.getArticle(
@@ -608,7 +623,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public JournalArticle getArticleByUrlTitle(long groupId, String urlTitle)
+	public JournalArticle getArticleByUrlTitle(
+			@InCompany(model = Group.class) long groupId, String urlTitle)
 		throws PortalException {
 
 		JournalArticle article =
@@ -635,7 +651,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public String getArticleContent(
-			long groupId, String articleId, double version, String languageId,
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, String languageId,
 			PortletRequestModel portletRequestModel, ThemeDisplay themeDisplay)
 		throws PortalException {
 
@@ -664,8 +681,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public String getArticleContent(
-			long groupId, String articleId, String languageId,
-			PortletRequestModel portletRequestModel, ThemeDisplay themeDisplay)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			String languageId, PortletRequestModel portletRequestModel,
+			ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		JournalArticle article = journalArticleLocalService.getArticle(
@@ -681,7 +699,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public List<JournalArticle> getArticles(
-		long groupId, long folderId, Locale locale) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId, Locale locale) {
 
 		List<Long> folderIds = new ArrayList<>();
 
@@ -696,7 +715,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public List<JournalArticle> getArticles(
-		long groupId, long folderId, Locale locale, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId, Locale locale,
+		int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
 		List<Long> folderIds = new ArrayList<>();
@@ -712,7 +733,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public List<JournalArticle> getArticlesByArticleId(
-		long groupId, String articleId, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, String articleId,
+		int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
@@ -760,7 +782,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getArticlesByArticleId(
-		long groupId, String articleId, int start, int end,
+		@InCompany(model = Group.class) long groupId, String articleId,
+		int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
 		if (_getViewerUserId(groupId) == 0) {
@@ -786,7 +809,7 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getArticlesByLayoutUuid(
-		long groupId, String layoutUuid) {
+		@InCompany(model = Group.class) long groupId, String layoutUuid) {
 
 		return JournalArticleViewableStatusUtil.getViewableArticles(
 			journalArticlePersistence.filterFindByG_L(groupId, layoutUuid),
@@ -818,7 +841,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getArticlesByLayoutUuid(
-		long groupId, String layoutUuid, int start, int end) {
+		@InCompany(model = Group.class) long groupId, String layoutUuid,
+		int start, int end) {
 
 		return JournalArticleViewableStatusUtil.getViewableArticles(
 			(viewableStart, viewableEnd) ->
@@ -837,7 +861,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @return the matching web content articles
 	 */
 	@Override
-	public int getArticlesByLayoutUuidCount(long groupId, String layoutUuid) {
+	public int getArticlesByLayoutUuidCount(
+		@InCompany(model = Group.class) long groupId, String layoutUuid) {
+
 		return JournalArticleViewableStatusUtil.getViewableArticlesCount(
 			() -> journalArticlePersistence.filterCountByG_L(
 				groupId, layoutUuid),
@@ -877,7 +903,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long ddmStructureId, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long ddmStructureId,
+		int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
 		QueryDefinition<JournalArticle> queryDefinition = new QueryDefinition<>(
@@ -917,7 +944,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long ddmStructureId, int start, int end,
+		@InCompany(model = Group.class) long groupId, long ddmStructureId,
+		int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
 		return getArticlesByStructureId(
@@ -957,8 +985,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long ddmStructureId, Locale locale, int status, int start,
-		int end, OrderByComparator<JournalArticle> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, long ddmStructureId,
+		Locale locale, int status, int start, int end,
+		OrderByComparator<JournalArticle> orderByComparator) {
 
 		QueryDefinition<JournalArticle> queryDefinition = new QueryDefinition<>(
 			status, start, end, orderByComparator);
@@ -1005,8 +1034,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long classNameId, long ddmStructureId, int status,
-		int start, int end,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long ddmStructureId, int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
 		QueryDefinition<JournalArticle> queryDefinition = new QueryDefinition<>(
@@ -1053,8 +1082,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long classNameId, long ddmStructureId, Locale locale,
-		int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long ddmStructureId, Locale locale, int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
 		QueryDefinition<JournalArticle> queryDefinition = new QueryDefinition<>(
@@ -1067,8 +1096,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long folderId, long classNameId, long ddmStructureId,
-		int status, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId, long classNameId,
+		long ddmStructureId, int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
 		QueryDefinition<JournalArticle> queryDefinition = new QueryDefinition<>(
@@ -1088,7 +1118,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @return the number of matching web content articles
 	 */
 	@Override
-	public int getArticlesCount(long groupId, long folderId) {
+	public int getArticlesCount(
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId) {
+
 		return getArticlesCount(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
 	}
@@ -1105,7 +1138,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @return the number of matching web content articles
 	 */
 	@Override
-	public int getArticlesCount(long groupId, long folderId, int status) {
+	public int getArticlesCount(
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId, int status) {
+
 		List<Long> folderIds = new ArrayList<>();
 
 		folderIds.add(folderId);
@@ -1126,7 +1162,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @return the number of matching web content articles
 	 */
 	@Override
-	public int getArticlesCountByArticleId(long groupId, String articleId) {
+	public int getArticlesCountByArticleId(
+		@InCompany(model = Group.class) long groupId, String articleId) {
+
 		if (_getViewerUserId(groupId) == 0) {
 			return journalArticlePersistence.filterCountByG_A(
 				groupId, articleId);
@@ -1139,7 +1177,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public int getArticlesCountByArticleId(
-		long groupId, String articleId, int status) {
+		@InCompany(model = Group.class) long groupId, String articleId,
+		int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return getArticlesCountByArticleId(groupId, articleId);
@@ -1167,7 +1206,7 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public int getArticlesCountByStructureId(
-		long groupId, long ddmStructureId) {
+		@InCompany(model = Group.class) long groupId, long ddmStructureId) {
 
 		return getArticlesCountByStructureId(
 			groupId, ddmStructureId, WorkflowConstants.STATUS_ANY);
@@ -1187,7 +1226,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public int getArticlesCountByStructureId(
-		long groupId, long ddmStructureId, int status) {
+		@InCompany(model = Group.class) long groupId, long ddmStructureId,
+		int status) {
 
 		return getArticlesCountByStructureId(
 			groupId, JournalArticleConstants.CLASS_NAME_ID_DEFAULT,
@@ -1213,7 +1253,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public int getArticlesCountByStructureId(
-		long groupId, long classNameId, long ddmStructureId, int status) {
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long ddmStructureId, int status) {
 
 		return journalArticleFinder.filterCountByG_F_C_S(
 			groupId, Collections.emptyList(), classNameId, ddmStructureId,
@@ -1222,8 +1263,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public int getArticlesCountByStructureId(
-		long groupId, long folderId, long classNameId, long ddmStructureId,
-		int status) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId, long classNameId,
+		long ddmStructureId, int status) {
 
 		return journalArticleFinder.filterCountByG_F_C_S(
 			groupId, ListUtil.fromArray(folderId), classNameId, ddmStructureId,
@@ -1243,7 +1285,7 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle getDisplayArticleByUrlTitle(
-			long groupId, String urlTitle)
+			@InCompany(model = Group.class) long groupId, String urlTitle)
 		throws PortalException {
 
 		JournalArticle article =
@@ -1266,7 +1308,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @return the number of matching folders containing web content articles
 	 */
 	@Override
-	public int getFoldersAndArticlesCount(long groupId, List<Long> folderIds) {
+	public int getFoldersAndArticlesCount(
+		@InCompany(model = Group.class) long groupId, List<Long> folderIds) {
+
 		if (ListUtil.isEmpty(folderIds)) {
 			return 0;
 		}
@@ -1306,8 +1350,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getGroupArticles(
-			long groupId, long userId, long rootFolderId, int status,
-			boolean includeOwner, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status, boolean includeOwner, int start, int end,
 			OrderByComparator<JournalArticle> orderByComparator)
 		throws PortalException {
 
@@ -1351,8 +1396,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getGroupArticles(
-			long groupId, long userId, long rootFolderId, int status,
-			boolean includeOwner, Locale locale, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status, boolean includeOwner, Locale locale, int start, int end,
 			OrderByComparator<JournalArticle> orderByComparator)
 		throws PortalException {
 
@@ -1404,8 +1450,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getGroupArticles(
-			long groupId, long userId, long rootFolderId, int status, int start,
-			int end, OrderByComparator<JournalArticle> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status, int start, int end,
+			OrderByComparator<JournalArticle> orderByComparator)
 		throws PortalException {
 
 		return getGroupArticles(
@@ -1443,7 +1491,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getGroupArticles(
-			long groupId, long userId, long rootFolderId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int start, int end,
 			OrderByComparator<JournalArticle> orderByComparator)
 		throws PortalException {
 
@@ -1465,7 +1515,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public int getGroupArticlesCount(
-			long groupId, long userId, long rootFolderId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId)
 		throws PortalException {
 
 		return getGroupArticlesCount(
@@ -1488,7 +1539,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public int getGroupArticlesCount(
-			long groupId, long userId, long rootFolderId, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status)
 		throws PortalException {
 
 		return getGroupArticlesCount(
@@ -1513,8 +1566,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public int getGroupArticlesCount(
-			long groupId, long userId, long rootFolderId, int status,
-			boolean includeOwner)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status, boolean includeOwner)
 		throws PortalException {
 
 		List<Long> folderIds = new ArrayList<>();
@@ -1542,7 +1596,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public JournalArticle getLatestArticle(long resourcePrimKey)
+	public JournalArticle getLatestArticle(
+			@InCompany(model = JournalArticleResource.class) long
+				resourcePrimKey)
 		throws PortalException {
 
 		_journalArticleModelResourcePermission.check(
@@ -1565,7 +1621,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle getLatestArticle(
-			long groupId, String articleId, int status)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			int status)
 		throws PortalException {
 
 		JournalArticle article = journalArticleLocalService.getLatestArticle(
@@ -1595,7 +1652,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle getLatestArticle(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException {
 
 		JournalArticle article = journalArticleLocalService.getLatestArticle(
@@ -1619,7 +1677,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle getLatestArticleByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.findByG_ERC_First(
@@ -1634,8 +1693,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public List<JournalArticle> getLatestArticles(
-		long groupId, int status, int start, int end,
-		OrderByComparator<JournalArticle> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end, OrderByComparator<JournalArticle> orderByComparator) {
 
 		QueryDefinition<JournalArticle> queryDefinition = new QueryDefinition<>(
 			status, start, end, orderByComparator);
@@ -1647,7 +1706,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	}
 
 	@Override
-	public int getLatestArticlesCount(long groupId, int status) {
+	public int getLatestArticlesCount(
+		@InCompany(model = Group.class) long groupId, int status) {
+
 		QueryDefinition<JournalArticle> queryDefinition = new QueryDefinition<>(
 			status);
 
@@ -1664,7 +1725,7 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getLayoutArticles(
-		long groupId, long classNameId) {
+		@InCompany(model = Group.class) long groupId, long classNameId) {
 
 		return JournalArticleViewableStatusUtil.getViewableArticles(
 			journalArticlePersistence.filterFindByG_C_NotL(
@@ -1695,7 +1756,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public List<JournalArticle> getLayoutArticles(
-		long groupId, long classNameId, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		int start, int end) {
 
 		return JournalArticleViewableStatusUtil.getViewableArticles(
 			(viewableStart, viewableEnd) ->
@@ -1713,7 +1775,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @return the number of matching web content articles
 	 */
 	@Override
-	public int getLayoutArticlesCount(long groupId, long classNameId) {
+	public int getLayoutArticlesCount(
+		@InCompany(model = Group.class) long groupId, long classNameId) {
+
 		return JournalArticleViewableStatusUtil.getViewableArticlesCount(
 			() -> journalArticlePersistence.filterCountByG_C_NotL(
 				groupId, classNameId, new String[] {null, StringPool.BLANK}),
@@ -1742,8 +1806,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public void moveArticle(
-			long groupId, String articleId, long newFolderId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -1780,8 +1844,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle moveArticleFromTrash(
-			long groupId, long resourcePrimKey, long newFolderId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalArticleResource.class) long
+				resourcePrimKey,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalArticle article = getLatestArticle(resourcePrimKey);
@@ -1818,8 +1884,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle moveArticleFromTrash(
-			long groupId, String articleId, long newFolderId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalArticle article = getLatestArticle(
@@ -1847,7 +1913,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public JournalArticle moveArticleToTrash(long groupId, String articleId)
+	public JournalArticle moveArticleToTrash(
+			@InCompany(model = Group.class) long groupId, String articleId)
 		throws PortalException {
 
 		_journalArticleModelResourcePermission.check(
@@ -1868,7 +1935,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void removeArticleLocale(long companyId, String languageId)
+	public void removeArticleLocale(
+			@InCompany long companyId, String languageId)
 		throws PortalException {
 
 		for (JournalArticle article :
@@ -1893,7 +1961,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle removeArticleLocale(
-			long groupId, String articleId, double version, String languageId)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, String languageId)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.findByG_A_V(
@@ -1914,7 +1983,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void restoreArticleFromTrash(long resourcePrimKey)
+	public void restoreArticleFromTrash(
+			@InCompany(model = JournalArticleResource.class) long
+				resourcePrimKey)
 		throws PortalException {
 
 		JournalArticle article = getLatestArticle(resourcePrimKey);
@@ -1934,7 +2005,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void restoreArticleFromTrash(long groupId, String articleId)
+	public void restoreArticleFromTrash(
+			@InCompany(model = Group.class) long groupId, String articleId)
 		throws PortalException {
 
 		JournalArticle article = getLatestArticle(
@@ -1945,7 +2017,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public JournalArticle revertArticle(
-			long groupId, String articleId, double version)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.findByG_A_V(
@@ -1959,7 +2032,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribe(long groupId, long articleId) throws PortalException {
+	public void subscribe(
+			@InCompany(model = Group.class) long groupId, long articleId)
+		throws PortalException {
+
 		JournalArticle article = getLatestArticle(articleId);
 
 		_journalArticleModelResourcePermission.check(
@@ -1979,7 +2055,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public void subscribeStructure(
-			long groupId, long userId, long ddmStructureId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long ddmStructureId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -1992,7 +2069,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribe(long groupId, long articleId)
+	public void unsubscribe(
+			@InCompany(model = Group.class) long groupId, long articleId)
 		throws PortalException {
 
 		JournalArticle article = getLatestArticle(articleId);
@@ -2014,7 +2092,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public void unsubscribeStructure(
-			long groupId, long userId, long ddmStructureId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long ddmStructureId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -2058,8 +2137,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle updateArticle(
-			long userId, long groupId, long folderId, String articleId,
-			double version, Map<Locale, String> titleMap,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId,
+			String articleId, double version, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap, String content,
 			String layoutUuid, ServiceContext serviceContext)
 		throws PortalException {
@@ -2164,8 +2245,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle updateArticle(
-			long groupId, long folderId, String articleId, double version,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId,
+			String articleId, double version, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap,
 			Map<Locale, String> friendlyURLMap, String content,
 			String ddmTemplateKey, String layoutUuid, int displayDateMonth,
 			int displayDateDay, int displayDateYear, int displayDateHour,
@@ -2245,8 +2328,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle updateArticle(
-			long groupId, long folderId, String articleId, double version,
-			String content, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId,
+			String articleId, double version, String content,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.findByG_A_V(
@@ -2268,11 +2353,11 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public JournalArticle updateArticleDefaultValues(
-			long groupId, String articleId, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, String content,
-			String ddmTemplateKey, String layoutUuid, int displayDateMonth,
-			int displayDateDay, int displayDateYear, int displayDateHour,
-			int displayDateMinute, int expirationDateMonth,
+			@InCompany(model = Group.class) long groupId, String articleId,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			String content, String ddmTemplateKey, String layoutUuid,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, int reviewDateMonth, int reviewDateDay,
@@ -2326,9 +2411,10 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle updateArticleTranslation(
-			long groupId, String articleId, double version, Locale locale,
-			String title, String description, String content,
-			Map<String, byte[]> images, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, Locale locale, String title, String description,
+			String content, Map<String, byte[]> images,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.findByG_A_V(
@@ -2361,8 +2447,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle updateStatus(
-			long groupId, String articleId, double version, int status,
-			String articleURL, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, int status, String articleURL,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalArticle article = journalArticlePersistence.findByG_A_V(

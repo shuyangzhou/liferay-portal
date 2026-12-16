@@ -9,6 +9,7 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.model.DDLRecordSetVersion;
 import com.liferay.dynamic.data.lists.service.base.DDLRecordSetVersionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -37,7 +38,8 @@ public class DDLRecordSetVersionServiceImpl
 	extends DDLRecordSetVersionServiceBaseImpl {
 
 	@Override
-	public DDLRecordSetVersion getLatestRecordSetVersion(long recordSetId)
+	public DDLRecordSetVersion getLatestRecordSetVersion(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
 		throws PortalException {
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -48,7 +50,9 @@ public class DDLRecordSetVersionServiceImpl
 	}
 
 	@Override
-	public DDLRecordSetVersion getRecordSetVersion(long recordSetVersionId)
+	public DDLRecordSetVersion getRecordSetVersion(
+			@InCompany(model = DDLRecordSetVersion.class) long
+				recordSetVersionId)
 		throws PortalException {
 
 		DDLRecordSetVersion recordSetVersion =
@@ -63,8 +67,8 @@ public class DDLRecordSetVersionServiceImpl
 
 	@Override
 	public List<DDLRecordSetVersion> getRecordSetVersions(
-			long recordSetId, int start, int end,
-			OrderByComparator<DDLRecordSetVersion> orderByComparator)
+			@InCompany(model = DDLRecordSet.class) long recordSetId, int start,
+			int end, OrderByComparator<DDLRecordSetVersion> orderByComparator)
 		throws PortalException {
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -75,7 +79,8 @@ public class DDLRecordSetVersionServiceImpl
 	}
 
 	@Override
-	public int getRecordSetVersionsCount(long recordSetId)
+	public int getRecordSetVersionsCount(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
 		throws PortalException {
 
 		_ddlRecordSetModelResourcePermission.check(
