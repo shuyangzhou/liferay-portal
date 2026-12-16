@@ -6,6 +6,7 @@
 package com.liferay.portal.spring.aop;
 
 import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.ModelLookup;
 
 /**
  * @author Shuyang Zhou
@@ -15,5 +16,7 @@ public interface ArgumentValidationContext {
 	public GroupScope getGroupScope();
 
 	public long getGroupScopeArgument();
+
+	public ModelLookup getModelLookup(ModelLookup modelLookup);
 
 }
