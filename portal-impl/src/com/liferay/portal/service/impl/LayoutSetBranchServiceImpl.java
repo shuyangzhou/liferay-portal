@@ -6,6 +6,7 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.aop.AnyGroup;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -128,7 +129,8 @@ public class LayoutSetBranchServiceImpl extends LayoutSetBranchServiceBaseImpl {
 	@Override
 	public LayoutSetBranch updateLayoutSetBranch(
 			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = LayoutSetBranch.class) long layoutSetBranchId,
+			@AnyGroup @InCompany(model = LayoutSetBranch.class) long
+				layoutSetBranchId,
 			String name, String description, ServiceContext serviceContext)
 		throws PortalException {
 

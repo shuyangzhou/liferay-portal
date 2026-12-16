@@ -10,6 +10,7 @@ import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetCategoryDisplay;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.portal.kernel.aop.AnyGroup;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -485,7 +486,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public AssetCategoryDisplay getVocabularyCategoriesDisplay(
 			@InCompany(model = Group.class) long groupId, String name,
-			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			@AnyGroup @InCompany(model = AssetVocabulary.class) long
+				vocabularyId,
 			int start, int end,
 			OrderByComparator<AssetCategory> orderByComparator)
 		throws PortalException {
@@ -602,7 +604,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public AssetCategoryDisplay searchCategoriesDisplay(
 			@InCompany(model = Group.class) long groupId, String title,
-			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			@AnyGroup @InCompany(model = AssetVocabulary.class) long
+				vocabularyId,
 			int start, int end)
 		throws PortalException {
 
@@ -614,7 +617,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	public AssetCategoryDisplay searchCategoriesDisplay(
 			@InCompany(model = Group.class) long groupId, String title,
 			long parentCategoryId,
-			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			@AnyGroup @InCompany(model = AssetVocabulary.class) long
+				vocabularyId,
 			int start, int end)
 		throws PortalException {
 
@@ -626,7 +630,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public AssetCategoryDisplay searchCategoriesDisplay(
 			@InCompany(model = Group.class) long groupId, String title,
-			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			@AnyGroup @InCompany(model = AssetVocabulary.class) long
+				vocabularyId,
 			long parentCategoryId, int start, int end, Sort sort)
 		throws PortalException {
 
