@@ -274,7 +274,7 @@ public class LayoutUtilityPageEntryImportDisplayContext {
 	public String getWarningMessage(String layoutsImporterResultEntryName) {
 		return LanguageUtil.format(
 			_httpServletRequest, "x-was-imported-with-warnings",
-			new Object[] {layoutsImporterResultEntryName}, true);
+			new Object[] {layoutsImporterResultEntryName}, false);
 	}
 
 	private final HttpServletRequest _httpServletRequest;
