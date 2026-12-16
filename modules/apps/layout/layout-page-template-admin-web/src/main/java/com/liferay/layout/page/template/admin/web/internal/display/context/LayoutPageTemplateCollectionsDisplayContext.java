@@ -13,6 +13,7 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionServ
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -73,8 +74,22 @@ public class LayoutPageTemplateCollectionsDisplayContext {
 
 		SearchContainer<LayoutPageTemplateCollection> searchContainer =
 			new SearchContainer(
-				_renderRequest, _renderResponse.createRenderURL(), null,
-				"there-are-no-page-template-sets");
+				_renderRequest,
+				PortletURLBuilder.createRenderURL(
+					_renderResponse
+				).setMVCRenderCommandName(
+					"/layout_page_template_admin" +
+						"/select_layout_page_template_collections"
+				).setKeywords(
+					() -> {
+						if (_isSearch()) {
+							return _getKeywords();
+						}
+
+						return null;
+					}
+				).buildPortletURL(),
+				null, "there-are-no-page-template-sets");
 
 		searchContainer.setOrderByCol(_getOrderByCol());
 		searchContainer.setOrderByComparator(
