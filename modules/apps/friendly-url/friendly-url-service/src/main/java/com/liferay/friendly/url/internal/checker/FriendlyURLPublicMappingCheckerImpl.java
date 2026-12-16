@@ -27,8 +27,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -108,12 +110,18 @@ public class FriendlyURLPublicMappingCheckerImpl
 				continue;
 			}
 
+			Set<String> friendlyURLs = new HashSet<>();
+
 			for (FriendlyURLEntryLocalization friendlyURLEntryLocalization :
 					_friendlyURLEntryLocalService.
 						getFriendlyURLEntryLocalizations(
 							friendlyURLEntry.getFriendlyURLEntryId())) {
 
 				String friendlyURL = friendlyURLEntryLocalization.getUrlTitle();
+
+				if (!friendlyURLs.add(friendlyURL)) {
+					continue;
+				}
 
 				_addReservedKeywordFriendlyURLPublicMappingConflict(
 					Layout.class.getName(), plid, friendlyURL,
