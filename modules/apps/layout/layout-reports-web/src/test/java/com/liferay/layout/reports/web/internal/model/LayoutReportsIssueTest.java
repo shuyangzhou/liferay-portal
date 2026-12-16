@@ -201,6 +201,20 @@ public class LayoutReportsIssueTest {
 			"{details={link-texts=99, missing-img-alt-attributes=100}, " +
 				"key=seo, total=199}",
 			layoutReportsIssue.toString());
+
+		layoutReportsIssue = new LayoutReportsIssue(
+			Arrays.asList(
+				new LayoutReportsIssue.Detail(
+					LayoutReportsIssue.Detail.Key.LINK_TEXTS,
+					_getLighthouseAuditJSONObject(5)),
+				new LayoutReportsIssue.Detail(
+					LayoutReportsIssue.Detail.Key.MISSING_IMG_ALT_ATTRIBUTES,
+					JSONUtil.put("score", 1))),
+			LayoutReportsIssue.Key.SEO);
+
+		Assert.assertEquals(
+			"{details={link-texts=5}, key=seo, total=5}",
+			layoutReportsIssue.toString());
 	}
 
 	private JSONObject _getLighthouseAuditJSONObject(int total) {
