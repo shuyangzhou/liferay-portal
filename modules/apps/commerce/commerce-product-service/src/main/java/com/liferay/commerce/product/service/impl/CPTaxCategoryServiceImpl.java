@@ -10,6 +10,7 @@ import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.model.CPTaxCategory;
 import com.liferay.commerce.product.service.base.CPTaxCategoryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -56,7 +57,8 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public int countCPTaxCategoriesByCompanyId(long companyId, String keyword)
+	public int countCPTaxCategoriesByCompanyId(
+			@InCompany long companyId, String keyword)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -79,7 +81,7 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 
 	@Override
 	public CPTaxCategory fetchCPTaxCategoryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPTaxCategory cpTaxCategory = cpTaxCategoryPersistence.fetchByERC_C(
@@ -95,7 +97,7 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 
 	@Override
 	public List<CPTaxCategory> findCPTaxCategoriesByCompanyId(
-			long companyId, String keyword, int start, int end)
+			@InCompany long companyId, String keyword, int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -107,7 +109,7 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public List<CPTaxCategory> getCPTaxCategories(long companyId)
+	public List<CPTaxCategory> getCPTaxCategories(@InCompany long companyId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -119,7 +121,7 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 
 	@Override
 	public List<CPTaxCategory> getCPTaxCategories(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CPTaxCategory> orderByComparator)
 		throws PortalException {
 
@@ -132,7 +134,9 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public int getCPTaxCategoriesCount(long companyId) throws PortalException {
+	public int getCPTaxCategoriesCount(@InCompany long companyId)
+		throws PortalException {
+
 		_portletResourcePermission.check(
 			getPermissionChecker(), null,
 			CPActionKeys.VIEW_COMMERCE_PRODUCT_TAX_CATEGORIES);
@@ -152,7 +156,7 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 
 	@Override
 	public CPTaxCategory getCPTaxCategoryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPTaxCategory cpTaxCategory = cpTaxCategoryPersistence.findByERC_C(
@@ -190,7 +194,8 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPTaxCategory> searchCPTaxCategories(
-			long companyId, String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException {
 
 		_portletResourcePermission.check(

@@ -13,6 +13,7 @@ import com.liferay.object.model.ObjectViewSortColumn;
 import com.liferay.object.service.base.ObjectViewServiceBaseImpl;
 import com.liferay.object.service.persistence.ObjectDefinitionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -38,7 +39,8 @@ public class ObjectViewServiceImpl extends ObjectViewServiceBaseImpl {
 
 	@Override
 	public ObjectView addObjectView(
-			String externalReferenceCode, long objectDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			boolean defaultObjectView, Map<Locale, String> nameMap,
 			List<ObjectViewColumn> objectViewColumns,
 			List<ObjectViewFilterColumn> objectViewFilterColumns,
@@ -59,7 +61,8 @@ public class ObjectViewServiceImpl extends ObjectViewServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectView deleteObjectView(long objectViewId)
+	public ObjectView deleteObjectView(
+			@InCompany(model = ObjectView.class) long objectViewId)
 		throws PortalException {
 
 		ObjectView objectView = objectViewPersistence.findByPrimaryKey(
@@ -73,7 +76,10 @@ public class ObjectViewServiceImpl extends ObjectViewServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectView getObjectView(long objectViewId) throws PortalException {
+	public ObjectView getObjectView(
+			@InCompany(model = ObjectView.class) long objectViewId)
+		throws PortalException {
+
 		ObjectView objectView = objectViewPersistence.findByPrimaryKey(
 			objectViewId);
 
@@ -86,7 +92,8 @@ public class ObjectViewServiceImpl extends ObjectViewServiceBaseImpl {
 
 	@Override
 	public ObjectView updateObjectView(
-			String externalReferenceCode, long objectViewId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectView.class) long objectViewId,
 			boolean defaultObjectView, Map<Locale, String> nameMap,
 			List<ObjectViewColumn> objectViewColumns,
 			List<ObjectViewFilterColumn> objectViewFilterColumns,

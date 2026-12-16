@@ -10,6 +10,7 @@ import com.liferay.commerce.product.model.CPMeasurementUnit;
 import com.liferay.commerce.product.service.base.CPMeasurementUnitServiceBaseImpl;
 import com.liferay.commerce.product.util.comparator.CPMeasurementUnitPriorityComparator;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -80,7 +81,8 @@ public class CPMeasurementUnitServiceImpl
 	}
 
 	@Override
-	public CPMeasurementUnit fetchCPMeasurementUnit(long companyId, String key)
+	public CPMeasurementUnit fetchCPMeasurementUnit(
+			@InCompany long companyId, String key)
 		throws PortalException {
 
 		CPMeasurementUnit cpMeasurementUnit =
@@ -97,7 +99,7 @@ public class CPMeasurementUnitServiceImpl
 
 	@Override
 	public CPMeasurementUnit fetchCPMeasurementUnitByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPMeasurementUnit cpMeasurementUnit =
@@ -115,7 +117,7 @@ public class CPMeasurementUnitServiceImpl
 
 	@Override
 	public CPMeasurementUnit fetchPrimaryCPMeasurementUnit(
-			long companyId, int type)
+			@InCompany long companyId, int type)
 		throws PortalException {
 
 		CPMeasurementUnit cpMeasurementUnit =
@@ -145,7 +147,7 @@ public class CPMeasurementUnitServiceImpl
 
 	@Override
 	public List<CPMeasurementUnit> getCPMeasurementUnits(
-			long companyId, int type, int start, int end,
+			@InCompany long companyId, int type, int start, int end,
 			OrderByComparator<CPMeasurementUnit> orderByComparator)
 		throws PortalException {
 
@@ -158,7 +160,7 @@ public class CPMeasurementUnitServiceImpl
 
 	@Override
 	public List<CPMeasurementUnit> getCPMeasurementUnits(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CPMeasurementUnit> orderByComparator)
 		throws PortalException {
 
@@ -170,7 +172,7 @@ public class CPMeasurementUnitServiceImpl
 	}
 
 	@Override
-	public int getCPMeasurementUnitsCount(long companyId)
+	public int getCPMeasurementUnitsCount(@InCompany long companyId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -180,7 +182,7 @@ public class CPMeasurementUnitServiceImpl
 	}
 
 	@Override
-	public int getCPMeasurementUnitsCount(long companyId, int type)
+	public int getCPMeasurementUnitsCount(@InCompany long companyId, int type)
 		throws PortalException {
 
 		_checkPortletResourcePermission(

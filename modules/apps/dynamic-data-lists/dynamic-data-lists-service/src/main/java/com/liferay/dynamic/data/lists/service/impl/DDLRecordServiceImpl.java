@@ -11,7 +11,9 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.base.DDLRecordServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -57,8 +59,10 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecord addRecord(
-			long groupId, long recordSetId, int displayIndex,
-			DDMFormValues ddmFormValues, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			int displayIndex, DDMFormValues ddmFormValues,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -86,8 +90,10 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecord addRecord(
-			long groupId, long recordSetId, int displayIndex,
-			Map<String, Serializable> fieldsMap, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			int displayIndex, Map<String, Serializable> fieldsMap,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -105,7 +111,9 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 * @throws PortalException
 	 */
 	@Override
-	public void deleteRecord(long recordId) throws PortalException {
+	public void deleteRecord(@InCompany(model = DDLRecord.class) long recordId)
+		throws PortalException {
+
 		DDLRecord record = ddlRecordPersistence.findByPrimaryKey(recordId);
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -122,7 +130,10 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public DDLRecord getRecord(long recordId) throws PortalException {
+	public DDLRecord getRecord(
+			@InCompany(model = DDLRecord.class) long recordId)
+		throws PortalException {
+
 		DDLRecord record = ddlRecordPersistence.findByPrimaryKey(recordId);
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -139,7 +150,10 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public List<DDLRecord> getRecords(long recordSetId) throws PortalException {
+	public List<DDLRecord> getRecords(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
+		throws PortalException {
+
 		_ddlRecordSetModelResourcePermission.check(
 			getPermissionChecker(), recordSetId, ActionKeys.VIEW);
 
@@ -157,7 +171,8 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public void revertRecord(
-			long recordId, String version, ServiceContext serviceContext)
+			@InCompany(model = DDLRecord.class) long recordId, String version,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		DDLRecord record = ddlRecordPersistence.findByPrimaryKey(recordId);
@@ -186,8 +201,9 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecord updateRecord(
-			long recordId, boolean majorVersion, int displayIndex,
-			DDMFormValues ddmFormValues, ServiceContext serviceContext)
+			@InCompany(model = DDLRecord.class) long recordId,
+			boolean majorVersion, int displayIndex, DDMFormValues ddmFormValues,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		DDLRecord record = ddlRecordPersistence.findByPrimaryKey(recordId);
@@ -217,7 +233,7 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecord updateRecord(
-			long recordId, int displayIndex,
+			@InCompany(model = DDLRecord.class) long recordId, int displayIndex,
 			Map<String, Serializable> fieldsMap, boolean mergeFields,
 			ServiceContext serviceContext)
 		throws PortalException {

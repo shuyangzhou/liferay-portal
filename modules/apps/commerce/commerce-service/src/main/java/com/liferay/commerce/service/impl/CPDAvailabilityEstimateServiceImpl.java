@@ -6,6 +6,7 @@
 package com.liferay.commerce.service.impl;
 
 import com.liferay.commerce.model.CPDAvailabilityEstimate;
+import com.liferay.commerce.model.CommerceAvailabilityEstimate;
 import com.liferay.commerce.product.exception.NoSuchCPDefinitionException;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CommerceCatalog;
@@ -13,6 +14,7 @@ import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.service.base.CPDAvailabilityEstimateServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -52,7 +54,8 @@ public class CPDAvailabilityEstimateServiceImpl
 	@Override
 	public CPDAvailabilityEstimate updateCPDAvailabilityEstimate(
 			long cpdAvailabilityEstimateId, long cpDefinitionId,
-			long commerceAvailabilityEstimateId)
+			@InCompany(model = CommerceAvailabilityEstimate.class) long
+				commerceAvailabilityEstimateId)
 		throws PortalException {
 
 		_checkCommerceCatalog(cpDefinitionId, ActionKeys.UPDATE);

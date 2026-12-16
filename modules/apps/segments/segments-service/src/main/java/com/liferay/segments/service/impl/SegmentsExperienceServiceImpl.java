@@ -7,8 +7,10 @@ package com.liferay.segments.service.impl;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -45,8 +47,10 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience addSegmentsExperience(
-			String externalReferenceCode, long groupId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, long plid,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			@InCompany(model = Layout.class) long plid,
 			Map<Locale, String> nameMap, boolean active,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
@@ -62,10 +66,13 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience addSegmentsExperience(
-			String externalReferenceCode, long groupId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, String segmentsExperienceKey,
-			long plid, Map<Locale, String> nameMap, int priority,
-			boolean active, UnicodeProperties typeSettingsUnicodeProperties,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			String segmentsExperienceKey,
+			@InCompany(model = Layout.class) long plid,
+			Map<Locale, String> nameMap, int priority, boolean active,
+			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -79,8 +86,10 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience appendSegmentsExperience(
-			long groupId, String segmentsEntryERC, String segmentsEntryScopeERC,
-			long plid, Map<Locale, String> nameMap, boolean active,
+			@InCompany(model = Group.class) long groupId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			@InCompany(model = Layout.class) long plid,
+			Map<Locale, String> nameMap, boolean active,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -91,8 +100,10 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience appendSegmentsExperience(
-			long groupId, String segmentsEntryERC, String segmentsEntryScopeERC,
-			long plid, Map<Locale, String> nameMap, boolean active,
+			@InCompany(model = Group.class) long groupId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			@InCompany(model = Layout.class) long plid,
+			Map<Locale, String> nameMap, boolean active,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -106,7 +117,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience deleteSegmentsExperience(
-			long segmentsExperienceId)
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId)
 		throws PortalException {
 
 		_segmentsExperienceResourcePermission.check(
@@ -121,7 +133,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience deleteSegmentsExperience(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =
@@ -137,7 +150,9 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience fetchSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
+			@InCompany(model = Group.class) long groupId,
+			String segmentsExperienceKey,
+			@InCompany(model = Layout.class) long plid)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =
@@ -154,7 +169,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience fetchSegmentsExperienceByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =
@@ -170,7 +186,9 @@ public class SegmentsExperienceServiceImpl
 	}
 
 	@Override
-	public SegmentsExperience getSegmentsExperience(long segmentsExperienceId)
+	public SegmentsExperience getSegmentsExperience(
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =
@@ -185,7 +203,9 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience getSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
+			@InCompany(model = Group.class) long groupId,
+			String segmentsExperienceKey,
+			@InCompany(model = Layout.class) long plid)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =
@@ -200,7 +220,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience getSegmentsExperienceByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =
@@ -215,7 +236,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public List<SegmentsExperience> getSegmentsExperiences(
-			long groupId, long plid, boolean active)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = Layout.class) long plid, boolean active)
 		throws PortalException {
 
 		if (_hasUpdateLayoutPermission(plid)) {
@@ -229,7 +251,9 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public List<SegmentsExperience> getSegmentsExperiences(
-			long groupId, long plid, boolean active, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = Layout.class) long plid, boolean active,
+			int start, int end,
 			OrderByComparator<SegmentsExperience> orderByComparator)
 		throws PortalException {
 
@@ -244,7 +268,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public int getSegmentsExperiencesCount(
-			long groupId, long plid, boolean active)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = Layout.class) long plid, boolean active)
 		throws PortalException {
 
 		if (_hasUpdateLayoutPermission(plid)) {
@@ -258,9 +283,10 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience updateSegmentsExperience(
-			long segmentsExperienceId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, Map<Locale, String> nameMap,
-			boolean active)
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			Map<Locale, String> nameMap, boolean active)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience = getSegmentsExperience(
@@ -274,9 +300,11 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience updateSegmentsExperience(
-			long segmentsExperienceId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, Map<Locale, String> nameMap,
-			boolean active, UnicodeProperties typeSettingsUnicodeProperties)
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			Map<Locale, String> nameMap, boolean active,
+			UnicodeProperties typeSettingsUnicodeProperties)
 		throws PortalException {
 
 		_segmentsExperienceResourcePermission.check(
@@ -293,7 +321,9 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience updateSegmentsExperiencePriority(
-			long segmentsExperienceId, int newPriority)
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
+			int newPriority)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =

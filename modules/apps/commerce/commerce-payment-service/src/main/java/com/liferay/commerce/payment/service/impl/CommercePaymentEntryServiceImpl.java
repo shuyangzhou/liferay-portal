@@ -12,6 +12,7 @@ import com.liferay.commerce.payment.model.CommercePaymentEntry;
 import com.liferay.commerce.payment.service.base.CommercePaymentEntryServiceBaseImpl;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -99,7 +100,8 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public CommercePaymentEntry deleteCommercePaymentEntry(
-			long commercePaymentEntryId)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId)
 		throws PortalException {
 
 		_commercePaymentEntryModelResourcePermission.check(
@@ -111,7 +113,8 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public CommercePaymentEntry fetchCommercePaymentEntry(
-			long commercePaymentEntryId)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId)
 		throws PortalException {
 
 		CommercePaymentEntry commercePaymentEntry =
@@ -129,7 +132,7 @@ public class CommercePaymentEntryServiceImpl
 	@Override
 	public CommercePaymentEntry
 			fetchCommercePaymentEntryByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommercePaymentEntry commercePaymentEntry =
@@ -146,8 +149,9 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public List<CommercePaymentEntry> getCommercePaymentEntries(
-			long companyId, long classNameId, long classPK, int type, int start,
-			int end, OrderByComparator<CommercePaymentEntry> orderByComparator)
+			@InCompany long companyId, long classNameId, long classPK, int type,
+			int start, int end,
+			OrderByComparator<CommercePaymentEntry> orderByComparator)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -168,7 +172,8 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public List<CommercePaymentEntry> getCommercePaymentEntries(
-			long companyId, long classNameId, long classPK, int start, int end,
+			@InCompany long companyId, long classNameId, long classPK,
+			int start, int end,
 			OrderByComparator<CommercePaymentEntry> orderByComparator)
 		throws PortalException {
 
@@ -189,7 +194,7 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public int getCommercePaymentEntriesCount(
-			long companyId, long classNameId, long classPK, int type)
+			@InCompany long companyId, long classNameId, long classPK, int type)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -209,7 +214,8 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public CommercePaymentEntry getCommercePaymentEntry(
-			long commercePaymentEntryId)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId)
 		throws PortalException {
 
 		_commercePaymentEntryModelResourcePermission.check(
@@ -221,7 +227,7 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public BigDecimal getRefundedAmount(
-			long companyId, long classNameId, long classPK)
+			@InCompany long companyId, long classNameId, long classPK)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -241,7 +247,7 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public List<CommercePaymentEntry> search(
-			long companyId, long[] classNameIds, long[] classPKs,
+			@InCompany long companyId, long[] classNameIds, long[] classPKs,
 			String[] currencyCodes, String keywords,
 			String[] paymentMethodNames, int[] paymentStatuses,
 			boolean excludeStatuses, int start, int end, Sort sort)
@@ -272,7 +278,9 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public CommercePaymentEntry updateCommercePaymentEntry(
-			String externalReferenceCode, long commercePaymentEntryId,
+			String externalReferenceCode,
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
 			long commerceChannelId, BigDecimal amount, String callbackURL,
 			String cancelURL, String currencyCode, String errorMessages,
 			String languageId, String note, String payload,
@@ -294,7 +302,9 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public CommercePaymentEntry updateExternalReferenceCode(
-			long commercePaymentEntryId, String externalReferenceCode)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		_commercePaymentEntryModelResourcePermission.check(
@@ -306,7 +316,9 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public CommercePaymentEntry updateNote(
-			long commercePaymentEntryId, String note)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
+			String note)
 		throws PortalException {
 
 		_commercePaymentEntryModelResourcePermission.check(
@@ -318,7 +330,9 @@ public class CommercePaymentEntryServiceImpl
 
 	@Override
 	public CommercePaymentEntry updateReasonKey(
-			long commercePaymentEntryId, String reasonKey)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
+			String reasonKey)
 		throws PortalException {
 
 		_commercePaymentEntryModelResourcePermission.check(

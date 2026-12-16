@@ -9,6 +9,7 @@ import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.base.CommerceChannelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
@@ -111,7 +112,8 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceChannel deleteCommerceChannel(long commerceChannelId)
+	public CommerceChannel deleteCommerceChannel(
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(
@@ -122,7 +124,8 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceChannel fetchCommerceChannel(long commerceChannelId)
+	public CommerceChannel fetchCommerceChannel(
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException {
 
 		CommerceChannel commerceChannel =
@@ -138,7 +141,7 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 
 	@Override
 	public CommerceChannel fetchCommerceChannelByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceChannel commerceChannel =
@@ -155,7 +158,8 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceChannel getCommerceChannel(long commerceChannelId)
+	public CommerceChannel getCommerceChannel(
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(
@@ -165,7 +169,8 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceChannel getCommerceChannelByOrderGroupId(long groupId)
+	public CommerceChannel getCommerceChannelByOrderGroupId(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		CommerceChannel commerceChannel =
@@ -179,7 +184,7 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 	}
 
 	@Override
-	public List<CommerceChannel> getCommerceChannels(long companyId)
+	public List<CommerceChannel> getCommerceChannels(@InCompany long companyId)
 		throws PortalException {
 
 		return commerceChannelPersistence.filterFindByCompanyId(companyId);
@@ -236,13 +241,16 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 	}
 
 	@Override
-	public List<CommerceChannel> search(long companyId) throws PortalException {
+	public List<CommerceChannel> search(@InCompany long companyId)
+		throws PortalException {
+
 		return commerceChannelLocalService.search(companyId);
 	}
 
 	@Override
 	public List<CommerceChannel> search(
-			long companyId, String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException {
 
 		return commerceChannelLocalService.search(
@@ -250,7 +258,8 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 	}
 
 	@Override
-	public int searchCommerceChannelsCount(long companyId, String keywords)
+	public int searchCommerceChannelsCount(
+			@InCompany long companyId, String keywords)
 		throws PortalException {
 
 		return commerceChannelLocalService.searchCommerceChannelsCount(
@@ -259,8 +268,8 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 
 	@Override
 	public CommerceChannel updateCommerceChannel(
-			long commerceChannelId, long accountEntryId, long siteGroupId,
-			String name, String type,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			long accountEntryId, long siteGroupId, String name, String type,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			String commerceCurrencyCode, String priceDisplayType,
 			boolean discountsTargetNetPrice)
@@ -295,7 +304,8 @@ public class CommerceChannelServiceImpl extends CommerceChannelServiceBaseImpl {
 
 	@Override
 	public CommerceChannel updateCommerceChannelExternalReferenceCode(
-			String externalReferenceCode, long commerceChannelId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(

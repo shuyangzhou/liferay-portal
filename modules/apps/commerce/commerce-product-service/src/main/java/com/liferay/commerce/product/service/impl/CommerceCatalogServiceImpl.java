@@ -12,7 +12,9 @@ import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.base.CommerceCatalogServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -65,7 +67,8 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceCatalog deleteCommerceCatalog(long commerceCatalogId)
+	public CommerceCatalog deleteCommerceCatalog(
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId)
 		throws PortalException {
 
 		_commerceCatalogModelResourcePermission.check(
@@ -76,7 +79,8 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceCatalog fetchCommerceCatalog(long commerceCatalogId)
+	public CommerceCatalog fetchCommerceCatalog(
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId)
 		throws PortalException {
 
 		CommerceCatalog commerceCatalog =
@@ -92,7 +96,7 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 
 	@Override
 	public CommerceCatalog fetchCommerceCatalogByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceCatalog commerceCatalog =
@@ -108,7 +112,8 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceCatalog fetchCommerceCatalogByGroupId(long groupId)
+	public CommerceCatalog fetchCommerceCatalogByGroupId(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		CommerceCatalog commerceCatalog =
@@ -123,7 +128,8 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceCatalog getCommerceCatalog(long commerceCatalogId)
+	public CommerceCatalog getCommerceCatalog(
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId)
 		throws PortalException {
 
 		_commerceCatalogModelResourcePermission.check(
@@ -134,7 +140,7 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 
 	@Override
 	public List<CommerceCatalog> getCommerceCatalogs(
-		long companyId, int start, int end) {
+		@InCompany long companyId, int start, int end) {
 
 		return commerceCatalogPersistence.filterFindByCompanyId(
 			companyId, start, end);
@@ -170,7 +176,8 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 
 	@Override
 	public List<CommerceCatalog> search(
-			long companyId, String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException {
 
 		return commerceCatalogLocalService.search(
@@ -178,7 +185,8 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 	}
 
 	@Override
-	public int searchCommerceCatalogsCount(long companyId, String keywords)
+	public int searchCommerceCatalogsCount(
+			@InCompany long companyId, String keywords)
 		throws PortalException {
 
 		return commerceCatalogLocalService.searchCommerceCatalogsCount(
@@ -187,8 +195,9 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 
 	@Override
 	public CommerceCatalog updateCommerceCatalog(
-			long commerceCatalogId, long accountEntryId, String name,
-			String commerceCurrencyCode, String catalogDefaultLanguageId)
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId,
+			long accountEntryId, String name, String commerceCurrencyCode,
+			String catalogDefaultLanguageId)
 		throws PortalException {
 
 		_commerceCatalogModelResourcePermission.check(
@@ -211,7 +220,8 @@ public class CommerceCatalogServiceImpl extends CommerceCatalogServiceBaseImpl {
 
 	@Override
 	public CommerceCatalog updateCommerceCatalogExternalReferenceCode(
-			String externalReferenceCode, long commerceCatalogId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId)
 		throws PortalException {
 
 		_commerceCatalogModelResourcePermission.check(

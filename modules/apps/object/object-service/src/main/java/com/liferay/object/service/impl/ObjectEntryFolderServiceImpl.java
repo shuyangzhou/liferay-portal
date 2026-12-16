@@ -10,7 +10,9 @@ import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.base.ObjectEntryFolderServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
@@ -41,7 +43,8 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public ObjectEntryFolder addObjectEntryFolder(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long parentObjectEntryFolderId, String description,
 			Map<Locale, String> labelMap, String name,
 			ServiceContext serviceContext)
@@ -60,8 +63,10 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public ObjectEntryFolder copyObjectEntryFolder(
-			long objectEntryFolderId, long parentObjectEntryFolderId,
-			boolean replace, ServiceContext serviceContext)
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
+			long parentObjectEntryFolderId, boolean replace,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -81,7 +86,9 @@ public class ObjectEntryFolderServiceImpl
 	}
 
 	@Override
-	public ObjectEntryFolder deleteObjectEntryFolder(long objectEntryFolderId)
+	public ObjectEntryFolder deleteObjectEntryFolder(
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -93,7 +100,9 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public ObjectEntryFolder deleteObjectEntryFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long companyId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId)
 		throws PortalException {
 
 		ObjectEntryFolder objectEntryFolder =
@@ -109,7 +118,9 @@ public class ObjectEntryFolderServiceImpl
 	}
 
 	@Override
-	public ObjectEntryFolder fetchObjectEntryFolder(long objectEntryFolderId)
+	public ObjectEntryFolder fetchObjectEntryFolder(
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId)
 		throws PortalException {
 
 		ObjectEntryFolder objectEntryFolder =
@@ -125,7 +136,9 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public ObjectEntryFolder fetchObjectEntryFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long companyId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId)
 		throws PortalException {
 
 		ObjectEntryFolder objectEntryFolder =
@@ -144,7 +157,9 @@ public class ObjectEntryFolderServiceImpl
 	}
 
 	@Override
-	public ObjectEntryFolder getObjectEntryFolder(long objectEntryFolderId)
+	public ObjectEntryFolder getObjectEntryFolder(
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId)
 		throws PortalException {
 
 		ObjectEntryFolder objectEntryFolder =
@@ -158,7 +173,9 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public ObjectEntryFolder getObjectEntryFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long companyId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId)
 		throws PortalException {
 
 		ObjectEntryFolder objectEntryFolder =
@@ -174,7 +191,8 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public List<ObjectEntryFolder> getObjectEntryFolders(
-			long groupId, long companyId, long parentObjectEntryFolderId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, long parentObjectEntryFolderId,
 			int start, int end)
 		throws PortalException {
 
@@ -188,7 +206,8 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public int getObjectEntryFoldersCount(
-			long groupId, long companyId, long parentObjectEntryFolderId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, long parentObjectEntryFolderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -201,8 +220,9 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public ObjectEntryFolder getOrAddEmptyObjectEntryFolder(
-			String externalReferenceCode, long groupId, long companyId,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, ServiceContext serviceContext)
 		throws PortalException {
 
 		ObjectEntryFolder objectEntryFolder =
@@ -225,8 +245,10 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public ObjectEntryFolder moveObjectEntryFolder(
-			long objectEntryFolderId, long parentObjectEntryFolderId,
-			boolean replace, ServiceContext serviceContext)
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
+			long parentObjectEntryFolderId, boolean replace,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -273,7 +295,9 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public void subscribeObjectEntryFolder(
-			long groupId, long objectEntryFolderId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -286,7 +310,9 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public void unsubscribeObjectEntryFolder(
-			long groupId, long objectEntryFolderId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -299,8 +325,10 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public ObjectEntryFolder updateObjectEntryFolder(
-			long objectEntryFolderId, long parentObjectEntryFolderId,
-			String description, Map<Locale, String> labelMap, String name,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
+			long parentObjectEntryFolderId, String description,
+			Map<Locale, String> labelMap, String name,
 			ServiceContext serviceContext)
 		throws PortalException {
 

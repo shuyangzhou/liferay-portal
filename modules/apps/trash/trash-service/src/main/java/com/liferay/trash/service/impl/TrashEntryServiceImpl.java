@@ -8,12 +8,14 @@ package com.liferay.trash.service.impl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchPaginationUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.TrashPermissionException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -65,7 +67,9 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	 */
 	@Override
 	@Transactional(noRollbackFor = TrashPermissionException.class)
-	public void deleteEntries(long groupId) throws PortalException {
+	public void deleteEntries(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		boolean throwTrashPermissionException = false;
 
 		List<TrashEntry> entries = trashEntryPersistence.findByGroupId(groupId);
@@ -158,7 +162,9 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	 * @param entryId the primary key of the trash entry
 	 */
 	@Override
-	public void deleteEntry(long entryId) throws PortalException {
+	public void deleteEntry(@InCompany(model = TrashEntry.class) long entryId)
+		throws PortalException {
+
 		TrashEntry entry = trashEntryPersistence.findByPrimaryKey(entryId);
 
 		_deleteEntry(entry);
@@ -200,7 +206,10 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	 * @return the matching trash entries
 	 */
 	@Override
-	public TrashEntryList getEntries(long groupId) throws PrincipalException {
+	public TrashEntryList getEntries(
+			@InCompany(model = Group.class) long groupId)
+		throws PrincipalException {
+
 		return getEntries(groupId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}
 
@@ -218,7 +227,7 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	 */
 	@Override
 	public TrashEntryList getEntries(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<TrashEntry> orderByComparator)
 		throws PrincipalException {
 
@@ -226,7 +235,8 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	}
 
 	@Override
-	public List<TrashEntry> getEntries(long groupId, String className)
+	public List<TrashEntry> getEntries(
+			@InCompany(model = Group.class) long groupId, String className)
 		throws PrincipalException {
 
 		List<TrashEntry> entries = trashEntryPersistence.findByG_CN(
@@ -250,8 +260,8 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	 */
 	@Override
 	public TrashEntryList getEntries(
-			long groupId, String className, int start, int end,
-			OrderByComparator<TrashEntry> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String className,
+			int start, int end, OrderByComparator<TrashEntry> orderByComparator)
 		throws PrincipalException {
 
 		TrashEntryList trashEntriesList = new TrashEntryList();
@@ -388,7 +398,10 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	}
 
 	@Override
-	public TrashEntry restoreEntry(long entryId) throws PortalException {
+	public TrashEntry restoreEntry(
+			@InCompany(model = TrashEntry.class) long entryId)
+		throws PortalException {
+
 		return restoreEntry(entryId, 0, null);
 	}
 
@@ -428,7 +441,8 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	 */
 	@Override
 	public TrashEntry restoreEntry(
-			long entryId, long overrideClassPK, String name)
+			@InCompany(model = TrashEntry.class) long entryId,
+			long overrideClassPK, String name)
 		throws PortalException {
 
 		TrashEntry entry = trashEntryPersistence.findByPrimaryKey(entryId);

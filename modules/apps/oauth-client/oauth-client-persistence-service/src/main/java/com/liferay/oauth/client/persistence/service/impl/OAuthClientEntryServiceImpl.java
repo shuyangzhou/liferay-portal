@@ -58,7 +58,8 @@ public class OAuthClientEntryServiceImpl
 	}
 
 	@Override
-	public OAuthClientEntry deleteOAuthClientEntry(long oAuthClientEntryId)
+	public OAuthClientEntry deleteOAuthClientEntry(
+			@InCompany(model = OAuthClientEntry.class) long oAuthClientEntryId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -73,7 +74,8 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry deleteOAuthClientEntry(
-			long companyId, String authServerWellKnownURI, String clientId)
+			@InCompany long companyId, String authServerWellKnownURI,
+			String clientId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -89,7 +91,7 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry fetchOAuthClientEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -107,7 +109,7 @@ public class OAuthClientEntryServiceImpl
 	@Override
 	public List<OAuthClientEntry>
 			getAuthServerWellKnownURISuffixOAuthClientEntries(
-				long companyId, String authServerWellKnownURISuffix)
+				@InCompany long companyId, String authServerWellKnownURISuffix)
 		throws PortalException {
 
 		List<OAuthClientEntry> oAuthClientEntries =
@@ -142,7 +144,8 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry getOAuthClientEntry(
-			long companyId, String authServerWellKnownURI, String clientId)
+			@InCompany long companyId, String authServerWellKnownURI,
+			String clientId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -157,7 +160,7 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry getOAuthClientEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -189,11 +192,11 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry updateOAuthClientEntry(
-			long oAuthClientEntryId, String authRequestParametersJSON,
-			String authServerWellKnownURI, String customClaimsJSON,
-			String infoJSON, String matcherField, long metadataCacheTime,
-			String oidcUserInfoMapperJSON, int tokenConnectionTimeout,
-			String tokenRequestParametersJSON)
+			@InCompany(model = OAuthClientEntry.class) long oAuthClientEntryId,
+			String authRequestParametersJSON, String authServerWellKnownURI,
+			String customClaimsJSON, String infoJSON, String matcherField,
+			long metadataCacheTime, String oidcUserInfoMapperJSON,
+			int tokenConnectionTimeout, String tokenRequestParametersJSON)
 		throws PortalException {
 
 		_oAuthClientEntryModelResourcePermission.check(

@@ -10,6 +10,7 @@ import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetCategoryDisplay;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -17,6 +18,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -53,8 +55,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory addCategory(
-			long groupId, long parentCategoryId, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, long vocabularyId,
+			@InCompany(model = Group.class) long groupId, long parentCategoryId,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			String[] categoryProperties, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -70,7 +73,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory addCategory(
-			long groupId, String title, long vocabularyId,
+			@InCompany(model = Group.class) long groupId, String title,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -85,9 +89,11 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory addCategory(
-			String externalReferenceCode, long groupId, long parentCategoryId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long parentCategoryId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			long vocabularyId, boolean system, String[] categoryProperties,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			boolean system, String[] categoryProperties,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -118,7 +124,10 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteCategory(long categoryId) throws PortalException {
+	public void deleteCategory(
+			@InCompany(model = AssetCategory.class) long categoryId)
+		throws PortalException {
+
 		AssetCategoryPermission.check(
 			getPermissionChecker(), categoryId, ActionKeys.DELETE);
 
@@ -127,7 +136,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory deleteCategoryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetCategory assetCategory = assetCategoryPersistence.findByERC_G(
@@ -141,7 +151,10 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public AssetCategory fetchCategory(long categoryId) throws PortalException {
+	public AssetCategory fetchCategory(
+			@InCompany(model = AssetCategory.class) long categoryId)
+		throws PortalException {
+
 		AssetCategory category = assetCategoryPersistence.fetchByPrimaryKey(
 			categoryId);
 
@@ -155,7 +168,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory fetchCategoryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetCategory category = assetCategoryPersistence.fetchByERC_G(
@@ -171,7 +185,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory getAssetCategoryByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		AssetCategory category = assetCategoryPersistence.findByERC_G(
@@ -224,7 +239,10 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public AssetCategory getCategory(long categoryId) throws PortalException {
+	public AssetCategory getCategory(
+			@InCompany(model = AssetCategory.class) long categoryId)
+		throws PortalException {
+
 		AssetCategoryPermission.check(
 			getPermissionChecker(), categoryId, ActionKeys.VIEW);
 
@@ -232,7 +250,10 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public String getCategoryPath(long categoryId) throws PortalException {
+	public String getCategoryPath(
+			@InCompany(model = AssetCategory.class) long categoryId)
+		throws PortalException {
+
 		AssetCategoryPermission.check(
 			getPermissionChecker(), categoryId, ActionKeys.VIEW);
 
@@ -308,7 +329,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory getOrAddEmptyCategory(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetCategory category =
@@ -328,7 +350,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory getOrAddEmptyCategoryWithAncestors(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			String parentCategoryExternalReferenceCode,
 			String vocabularyExternalReferenceCode)
 		throws PortalException {
@@ -364,7 +387,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public List<AssetCategory> getVocabularyCategories(
-			long vocabularyId, int start, int end,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			int start, int end,
 			OrderByComparator<AssetCategory> orderByComparator)
 		throws PortalException {
 
@@ -375,7 +399,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public List<AssetCategory> getVocabularyCategories(
-			long parentCategoryId, long vocabularyId, int start, int end,
+			long parentCategoryId,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			int start, int end,
 			OrderByComparator<AssetCategory> orderByComparator)
 		throws PortalException {
 
@@ -386,7 +412,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public List<AssetCategory> getVocabularyCategories(
-		long groupId, long parentCategoryId, long vocabularyId, int start,
+		@InCompany(model = Group.class) long groupId, long parentCategoryId,
+		@InCompany(model = AssetVocabulary.class) long vocabularyId, int start,
 		int end, OrderByComparator<AssetCategory> orderByComparator) {
 
 		return assetCategoryPersistence.filterFindByG_P_V(
@@ -396,8 +423,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public List<AssetCategory> getVocabularyCategories(
-		long groupId, String name, long vocabularyId, int start, int end,
-		OrderByComparator<AssetCategory> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String name,
+		@InCompany(model = AssetVocabulary.class) long vocabularyId, int start,
+		int end, OrderByComparator<AssetCategory> orderByComparator) {
 
 		if (Validator.isNull(name)) {
 			return assetCategoryPersistence.filterFindByG_V(
@@ -409,13 +437,17 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public int getVocabularyCategoriesCount(long groupId, long vocabularyId) {
+	public int getVocabularyCategoriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = AssetVocabulary.class) long vocabularyId) {
+
 		return assetCategoryPersistence.filterCountByG_V(groupId, vocabularyId);
 	}
 
 	@Override
 	public int getVocabularyCategoriesCount(
-		long groupId, long parentCategory, long vocabularyId) {
+		@InCompany(model = Group.class) long groupId, long parentCategory,
+		@InCompany(model = AssetVocabulary.class) long vocabularyId) {
 
 		return assetCategoryPersistence.filterCountByG_P_V(
 			groupId, parentCategory, vocabularyId);
@@ -423,7 +455,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public int getVocabularyCategoriesCount(
-		long groupId, String name, long vocabularyId) {
+		@InCompany(model = Group.class) long groupId, String name,
+		@InCompany(model = AssetVocabulary.class) long vocabularyId) {
 
 		if (Validator.isNull(name)) {
 			return assetCategoryPersistence.filterCountByG_V(
@@ -436,7 +469,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategoryDisplay getVocabularyCategoriesDisplay(
-			long vocabularyId, int start, int end,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			int start, int end,
 			OrderByComparator<AssetCategory> orderByComparator)
 		throws PortalException {
 
@@ -450,7 +484,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategoryDisplay getVocabularyCategoriesDisplay(
-			long groupId, String name, long vocabularyId, int start, int end,
+			@InCompany(model = Group.class) long groupId, String name,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			int start, int end,
 			OrderByComparator<AssetCategory> orderByComparator)
 		throws PortalException {
 
@@ -475,8 +511,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public List<AssetCategory> getVocabularyRootCategories(
-		long groupId, long vocabularyId, int start, int end,
-		OrderByComparator<AssetCategory> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = AssetVocabulary.class) long vocabularyId, int start,
+		int end, OrderByComparator<AssetCategory> orderByComparator) {
 
 		return assetCategoryPersistence.filterFindByG_P_V(
 			groupId, AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
@@ -485,7 +522,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public int getVocabularyRootCategoriesCount(
-		long groupId, long vocabularyId) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = AssetVocabulary.class) long vocabularyId) {
 
 		return assetCategoryPersistence.filterCountByG_P_V(
 			groupId, AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
@@ -494,7 +532,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory moveCategory(
-			long categoryId, long parentCategoryId, long vocabularyId,
+			@InCompany(model = AssetCategory.class) long categoryId,
+			long parentCategoryId,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -507,8 +547,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public List<AssetCategory> search(
-		long groupId, String keywords, long vocabularyId, int start, int end,
-		OrderByComparator<AssetCategory> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String keywords,
+		@InCompany(model = AssetVocabulary.class) long vocabularyId, int start,
+		int end, OrderByComparator<AssetCategory> orderByComparator) {
 
 		String name = CustomSQLUtil.keywords(keywords)[0];
 
@@ -523,8 +564,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public JSONArray search(
-			long groupId, String name, String[] categoryProperties, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId, String name,
+			String[] categoryProperties, int start, int end)
 		throws PortalException {
 
 		List<AssetCategory> categories = assetCategoryLocalService.search(
@@ -560,7 +601,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategoryDisplay searchCategoriesDisplay(
-			long groupId, String title, long vocabularyId, int start, int end)
+			@InCompany(model = Group.class) long groupId, String title,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			int start, int end)
 		throws PortalException {
 
 		return searchCategoriesDisplay(
@@ -569,8 +612,10 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategoryDisplay searchCategoriesDisplay(
-			long groupId, String title, long parentCategoryId,
-			long vocabularyId, int start, int end)
+			@InCompany(model = Group.class) long groupId, String title,
+			long parentCategoryId,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			int start, int end)
 		throws PortalException {
 
 		return searchCategoriesDisplay(
@@ -580,7 +625,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategoryDisplay searchCategoriesDisplay(
-			long groupId, String title, long vocabularyId,
+			@InCompany(model = Group.class) long groupId, String title,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			long parentCategoryId, int start, int end, Sort sort)
 		throws PortalException {
 
@@ -645,9 +691,11 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory updateCategory(
-			String externalReferenceCode, long categoryId,
+			String externalReferenceCode,
+			@InCompany(model = AssetCategory.class) long categoryId,
 			long parentCategoryId, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, long vocabularyId,
+			Map<Locale, String> descriptionMap,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			String[] categoryProperties, ServiceContext serviceContext)
 		throws PortalException {
 

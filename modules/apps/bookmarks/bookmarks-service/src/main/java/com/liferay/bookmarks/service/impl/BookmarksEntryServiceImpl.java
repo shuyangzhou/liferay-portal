@@ -12,7 +12,10 @@ import com.liferay.bookmarks.service.BookmarksFolderService;
 import com.liferay.bookmarks.service.base.BookmarksEntryServiceBaseImpl;
 import com.liferay.bookmarks.util.comparator.EntryModifiedDateComparator;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -46,8 +49,10 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public BookmarksEntry addEntry(
-			long groupId, long folderId, String name, String url,
-			String description, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			String name, String url, String description,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -60,7 +65,10 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteEntry(long entryId) throws PortalException {
+	public void deleteEntry(
+			@InCompany(model = BookmarksEntry.class) long entryId)
+		throws PortalException {
+
 		_bookmarksEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.DELETE);
 
@@ -69,7 +77,9 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public List<BookmarksEntry> getEntries(
-		long groupId, long folderId, int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = BookmarksFolder.class) long folderId, int start,
+		int end) {
 
 		return bookmarksEntryPersistence.filterFindByG_F_S(
 			groupId, folderId, WorkflowConstants.STATUS_APPROVED, start, end);
@@ -77,8 +87,9 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public List<BookmarksEntry> getEntries(
-		long groupId, long folderId, int start, int end,
-		OrderByComparator<BookmarksEntry> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = BookmarksFolder.class) long folderId, int start,
+		int end, OrderByComparator<BookmarksEntry> orderByComparator) {
 
 		return bookmarksEntryPersistence.filterFindByG_F_S(
 			groupId, folderId, WorkflowConstants.STATUS_APPROVED, start, end,
@@ -86,13 +97,19 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getEntriesCount(long groupId, long folderId) {
+	public int getEntriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = BookmarksFolder.class) long folderId) {
+
 		return getEntriesCount(
 			groupId, folderId, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override
-	public int getEntriesCount(long groupId, long folderId, int status) {
+	public int getEntriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = BookmarksFolder.class) long folderId, int status) {
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return bookmarksEntryPersistence.filterCountByG_F_NotS(
 				groupId, folderId, WorkflowConstants.STATUS_IN_TRASH);
@@ -103,7 +120,10 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BookmarksEntry getEntry(long entryId) throws PortalException {
+	public BookmarksEntry getEntry(
+			@InCompany(model = BookmarksEntry.class) long entryId)
+		throws PortalException {
+
 		_bookmarksEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.VIEW);
 
@@ -111,7 +131,9 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getFoldersEntriesCount(long groupId, List<Long> folderIds) {
+	public int getFoldersEntriesCount(
+		@InCompany(model = Group.class) long groupId, List<Long> folderIds) {
+
 		if (ListUtil.isEmpty(folderIds)) {
 			return 0;
 		}
@@ -123,7 +145,7 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public List<BookmarksEntry> getGroupEntries(
-			long groupId, int start, int end)
+			@InCompany(model = Group.class) long groupId, int start, int end)
 		throws PortalException {
 
 		return getGroupEntries(
@@ -132,7 +154,8 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public List<BookmarksEntry> getGroupEntries(
-			long groupId, long userId, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		return getGroupEntries(
@@ -142,7 +165,9 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public List<BookmarksEntry> getGroupEntries(
-			long groupId, long userId, long rootFolderId, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int start, int end)
 		throws PortalException {
 
 		if (rootFolderId == BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
@@ -177,12 +202,17 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupEntriesCount(long groupId) throws PortalException {
+	public int getGroupEntriesCount(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		return getGroupEntriesCount(groupId, 0);
 	}
 
 	@Override
-	public int getGroupEntriesCount(long groupId, long userId)
+	public int getGroupEntriesCount(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		return getGroupEntriesCount(
@@ -191,7 +221,8 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public int getGroupEntriesCount(
-			long groupId, long userId, long rootFolderId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId)
 		throws PortalException {
 
 		if (rootFolderId == BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
@@ -222,7 +253,9 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BookmarksEntry moveEntry(long entryId, long parentFolderId)
+	public BookmarksEntry moveEntry(
+			@InCompany(model = BookmarksEntry.class) long entryId,
+			long parentFolderId)
 		throws PortalException {
 
 		BookmarksEntry entry = bookmarksEntryPersistence.findByPrimaryKey(
@@ -239,7 +272,9 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BookmarksEntry moveEntryFromTrash(long entryId, long parentFolderId)
+	public BookmarksEntry moveEntryFromTrash(
+			@InCompany(model = BookmarksEntry.class) long entryId,
+			long parentFolderId)
 		throws PortalException {
 
 		BookmarksEntry entry = bookmarksEntryPersistence.findByPrimaryKey(
@@ -257,7 +292,8 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BookmarksEntry moveEntryToTrash(long entryId)
+	public BookmarksEntry moveEntryToTrash(
+			@InCompany(model = BookmarksEntry.class) long entryId)
 		throws PortalException {
 
 		_bookmarksEntryModelResourcePermission.check(
@@ -278,7 +314,10 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BookmarksEntry openEntry(long entryId) throws PortalException {
+	public BookmarksEntry openEntry(
+			@InCompany(model = BookmarksEntry.class) long entryId)
+		throws PortalException {
+
 		_bookmarksEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.VIEW);
 
@@ -287,7 +326,10 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void restoreEntryFromTrash(long entryId) throws PortalException {
+	public void restoreEntryFromTrash(
+			@InCompany(model = BookmarksEntry.class) long entryId)
+		throws PortalException {
+
 		_bookmarksEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.UPDATE);
 
@@ -296,7 +338,8 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public Hits search(
-			long groupId, long creatorUserId, int status, int start, int end)
+			@InCompany(model = Group.class) long groupId, long creatorUserId,
+			int status, int start, int end)
 		throws PortalException {
 
 		return bookmarksEntryLocalService.search(
@@ -304,7 +347,10 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeEntry(long entryId) throws PortalException {
+	public void subscribeEntry(
+			@InCompany(model = BookmarksEntry.class) long entryId)
+		throws PortalException {
+
 		_bookmarksEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.SUBSCRIBE);
 
@@ -312,7 +358,10 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeEntry(long entryId) throws PortalException {
+	public void unsubscribeEntry(
+			@InCompany(model = BookmarksEntry.class) long entryId)
+		throws PortalException {
+
 		_bookmarksEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.SUBSCRIBE);
 
@@ -321,8 +370,11 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public BookmarksEntry updateEntry(
-			long entryId, long groupId, long folderId, String name, String url,
-			String description, ServiceContext serviceContext)
+			@InCompany(model = BookmarksEntry.class) long entryId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			String name, String url, String description,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		BookmarksEntry entry = bookmarksEntryPersistence.findByPrimaryKey(

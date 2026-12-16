@@ -7,6 +7,7 @@ package com.liferay.search.experiences.service.impl;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -56,7 +57,8 @@ public class SXPElementServiceImpl extends SXPElementServiceBaseImpl {
 	}
 
 	@Override
-	public SXPElement deleteSXPElement(long sxpElementId)
+	public SXPElement deleteSXPElement(
+			@InCompany(model = SXPElement.class) long sxpElementId)
 		throws PortalException {
 
 		_sxpElementModelResourcePermission.check(
@@ -76,7 +78,8 @@ public class SXPElementServiceImpl extends SXPElementServiceBaseImpl {
 	}
 
 	@Override
-	public SXPElement fetchSXPElement(long sxpElementId)
+	public SXPElement fetchSXPElement(
+			@InCompany(model = SXPElement.class) long sxpElementId)
 		throws PortalException {
 
 		SXPElement sxpElement = sxpElementPersistence.fetchByPrimaryKey(
@@ -92,7 +95,7 @@ public class SXPElementServiceImpl extends SXPElementServiceBaseImpl {
 
 	@Override
 	public SXPElement fetchSXPElementByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		SXPElement sxpElement = sxpElementPersistence.fetchByERC_C(
@@ -107,7 +110,10 @@ public class SXPElementServiceImpl extends SXPElementServiceBaseImpl {
 	}
 
 	@Override
-	public SXPElement getSXPElement(long sxpElementId) throws PortalException {
+	public SXPElement getSXPElement(
+			@InCompany(model = SXPElement.class) long sxpElementId)
+		throws PortalException {
+
 		SXPElement sxpElement = sxpElementPersistence.findByPrimaryKey(
 			sxpElementId);
 
@@ -119,7 +125,7 @@ public class SXPElementServiceImpl extends SXPElementServiceBaseImpl {
 
 	@Override
 	public SXPElement getSXPElementByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		SXPElement sxpElement = sxpElementPersistence.findByERC_C(
@@ -133,7 +139,8 @@ public class SXPElementServiceImpl extends SXPElementServiceBaseImpl {
 
 	@Override
 	public SXPElement updateSXPElement(
-			String externalReferenceCode, long sxpElementId,
+			String externalReferenceCode,
+			@InCompany(model = SXPElement.class) long sxpElementId,
 			Map<Locale, String> descriptionMap, String elementDefinitionJSON,
 			String schemaVersion, boolean hidden, Map<Locale, String> titleMap,
 			ServiceContext serviceContext)
