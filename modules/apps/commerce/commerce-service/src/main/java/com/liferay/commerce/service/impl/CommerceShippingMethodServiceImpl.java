@@ -17,6 +17,7 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
@@ -97,8 +98,10 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceShippingMethod createCommerceShippingMethod(
-			@InCompany(model = CommerceShippingMethod.class) long
-				commerceShippingMethodId)
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceShippingMethod.class
+			)
+			long commerceShippingMethodId)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =

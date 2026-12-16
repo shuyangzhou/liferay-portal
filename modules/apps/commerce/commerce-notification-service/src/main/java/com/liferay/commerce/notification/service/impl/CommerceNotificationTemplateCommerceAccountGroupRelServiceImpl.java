@@ -11,6 +11,7 @@ import com.liferay.commerce.notification.service.base.CommerceNotificationTempla
 import com.liferay.commerce.notification.service.persistence.CommerceNotificationTemplatePersistence;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -99,8 +100,11 @@ public class CommerceNotificationTemplateCommerceAccountGroupRelServiceImpl
 	@Override
 	public List<CommerceNotificationTemplateCommerceAccountGroupRel>
 			getCommerceNotificationTemplateCommerceAccountGroupRels(
-				@InCompany(model = CommerceNotificationTemplate.class) long
-					commerceNotificationTemplateId,
+				@InCompany(
+					lookup = ModelLookup.FETCH,
+					model = CommerceNotificationTemplate.class
+				)
+				long commerceNotificationTemplateId,
 				int start, int end,
 				OrderByComparator
 					<CommerceNotificationTemplateCommerceAccountGroupRel>
