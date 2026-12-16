@@ -82,6 +82,10 @@ public class PublishArticlesMVCActionCommand extends BaseMVCActionCommand {
 		for (String articleId : articleIds) {
 			JournalArticle journalArticle = _fetchArticle(groupId, articleId);
 
+			if (journalArticle == null) {
+				continue;
+			}
+
 			builder.addStagedModel(
 				() -> journalArticle
 			).addMultipleStagedModel(
