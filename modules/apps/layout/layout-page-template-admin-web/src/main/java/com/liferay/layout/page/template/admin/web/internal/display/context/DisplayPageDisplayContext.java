@@ -318,6 +318,9 @@ public class DisplayPageDisplayContext {
 		).setTabs1(
 			"display-page-templates"
 		).setParameter(
+			"layoutPageTemplateCollectionId",
+			getLayoutPageTemplateCollectionId()
+		).setParameter(
 			"orderByCol",
 			() -> {
 				String orderByCol = getOrderByCol();
