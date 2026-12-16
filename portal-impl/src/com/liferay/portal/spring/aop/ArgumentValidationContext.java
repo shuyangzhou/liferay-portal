@@ -5,8 +5,15 @@
 
 package com.liferay.portal.spring.aop;
 
+import com.liferay.portal.kernel.aop.GroupScope;
+
 /**
  * @author Shuyang Zhou
  */
 public interface ArgumentValidationContext {
+
+	public GroupScope getGroupScope();
+
+	public long getGroupScopeArgument();
+
 }
