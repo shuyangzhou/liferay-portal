@@ -39,10 +39,8 @@ public class DefaultSoapDescriptorBuilder implements SoapDescriptorBuilder {
 		public QName getEndpointName() {
 			Object soapEndpointName = _properties.get("soap.endpoint.name");
 
-			if ((soapEndpointName != null) &&
-				(soapEndpointName instanceof QName)) {
-
-				return (QName)soapEndpointName;
+			if (soapEndpointName instanceof QName qName) {
+				return qName;
 			}
 
 			return null;
@@ -65,10 +63,8 @@ public class DefaultSoapDescriptorBuilder implements SoapDescriptorBuilder {
 		public Class<?> getServiceClass() {
 			Object soapServiceClass = _properties.get("soap.service.class");
 
-			if ((soapServiceClass != null) &&
-				(soapServiceClass instanceof Class<?>)) {
-
-				return (Class<?>)soapServiceClass;
+			if (soapServiceClass instanceof Class<?> clazz) {
+				return clazz;
 			}
 
 			return null;
