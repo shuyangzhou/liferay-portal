@@ -79,6 +79,8 @@ public class WalkthroughBottomJSPDynamicInclude implements DynamicInclude {
 		}
 		catch (Exception exception) {
 			_log.error(exception);
+
+			return;
 		}
 
 		ScriptData scriptData = new ScriptData();
