@@ -181,14 +181,6 @@ public class AutoSaveArticleMVCResourceCommand extends BaseMVCResourceCommand {
 		else if (exception instanceof ArticleIdException) {
 			return _language.get(httpServletRequest, "please-enter-a-valid-id");
 		}
-		else if (exception instanceof ArticleTitleException) {
-			return _language.format(
-				httpServletRequest,
-				"please-enter-a-valid-title-for-the-default-language-x",
-				LocaleUtil.toW3cLanguageId(
-					ParamUtil.getString(
-						httpServletRequest, "defaultLanguageId")));
-		}
 		else if (exception instanceof
 					ArticleTitleException.MustNotExceedMaximumLength) {
 
@@ -197,6 +189,14 @@ public class AutoSaveArticleMVCResourceCommand extends BaseMVCResourceCommand {
 				"please-enter-a-title-with-fewer-than-x-characters",
 				ModelHintsUtil.getMaxLength(
 					JournalArticleLocalization.class.getName(), "title"));
+		}
+		else if (exception instanceof ArticleTitleException) {
+			return _language.format(
+				httpServletRequest,
+				"please-enter-a-valid-title-for-the-default-language-x",
+				LocaleUtil.toW3cLanguageId(
+					ParamUtil.getString(
+						httpServletRequest, "defaultLanguageId")));
 		}
 		else if (exception instanceof ArticleVersionException) {
 			return _language.get(
