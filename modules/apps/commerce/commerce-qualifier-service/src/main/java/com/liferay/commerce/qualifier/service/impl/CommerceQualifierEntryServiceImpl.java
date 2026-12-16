@@ -10,6 +10,7 @@ import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadataRegistry
 import com.liferay.commerce.qualifier.model.CommerceQualifierEntry;
 import com.liferay.commerce.qualifier.service.base.CommerceQualifierEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -51,7 +52,8 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public CommerceQualifierEntry deleteCommerceQualifierEntry(
-			long commerceQualifierEntryId)
+			@InCompany(model = CommerceQualifierEntry.class) long
+				commerceQualifierEntryId)
 		throws PortalException {
 
 		CommerceQualifierEntry commerceQualifierEntry =
@@ -109,7 +111,8 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public CommerceQualifierEntry getCommerceQualifierEntry(
-			long commerceQualifierEntryId)
+			@InCompany(model = CommerceQualifierEntry.class) long
+				commerceQualifierEntryId)
 		throws PortalException {
 
 		CommerceQualifierEntry commerceQualifierEntry =
@@ -129,9 +132,9 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public List<CommerceQualifierEntry> getSourceCommerceQualifierEntries(
-			long companyId, String sourceClassName, long sourceClassPK,
-			String targetCommerceQualifierMetadataKey, String keywords,
-			int start, int end)
+			@InCompany long companyId, String sourceClassName,
+			long sourceClassPK, String targetCommerceQualifierMetadataKey,
+			String keywords, int start, int end)
 		throws PortalException {
 
 		_checkPermission(sourceClassName, sourceClassPK, ActionKeys.VIEW);
@@ -144,8 +147,9 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public int getSourceCommerceQualifierEntriesCount(
-			long companyId, String sourceClassName, long sourceClassPK,
-			String targetCommerceQualifierMetadataKey, String keywords)
+			@InCompany long companyId, String sourceClassName,
+			long sourceClassPK, String targetCommerceQualifierMetadataKey,
+			String keywords)
 		throws PortalException {
 
 		_checkPermission(sourceClassName, sourceClassPK, ActionKeys.VIEW);
@@ -158,9 +162,9 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public List<CommerceQualifierEntry> getTargetCommerceQualifierEntries(
-			long companyId, String sourceCommerceQualifierMetadataKey,
-			String targetClassName, long targetClassPK, String keywords,
-			int start, int end)
+			@InCompany long companyId,
+			String sourceCommerceQualifierMetadataKey, String targetClassName,
+			long targetClassPK, String keywords, int start, int end)
 		throws PortalException {
 
 		_checkPermission(targetClassName, targetClassPK, ActionKeys.VIEW);
@@ -173,8 +177,9 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public int getTargetCommerceQualifierEntriesCount(
-			long companyId, String sourceCommerceQualifierMetadataKey,
-			String targetClassName, long targetClassPK, String keywords)
+			@InCompany long companyId,
+			String sourceCommerceQualifierMetadataKey, String targetClassName,
+			long targetClassPK, String keywords)
 		throws PortalException {
 
 		_checkPermission(targetClassName, targetClassPK, ActionKeys.VIEW);

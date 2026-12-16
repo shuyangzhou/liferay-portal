@@ -12,7 +12,9 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -68,12 +70,14 @@ public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 
 	@Override
 	public List<AuditEvent> getAuditEvents(
-			@InCompany(omniadmin = true) long companyId, long groupId,
-			long userId, String userName, Date createDateGT, Date createDateLT,
-			long[] accountEntryIds, String className, String classPK,
-			String clientHost, String clientIP, String contextName,
-			String eventType, String serverName, int serverPort,
-			String sessionID, boolean andSearch, int start, int end)
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
+			Date createDateGT, Date createDateLT, long[] accountEntryIds,
+			String className, String classPK, String clientHost,
+			String clientIP, String contextName, String eventType,
+			String serverName, int serverPort, String sessionID,
+			boolean andSearch, int start, int end)
 		throws PortalException {
 
 		_checkPermission(accountEntryIds, companyId);
@@ -87,12 +91,14 @@ public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 
 	@Override
 	public List<AuditEvent> getAuditEvents(
-			@InCompany(omniadmin = true) long companyId, long groupId,
-			long userId, String userName, Date createDateGT, Date createDateLT,
-			long[] accountEntryIds, String className, String classPK,
-			String clientHost, String clientIP, String contextName,
-			String eventType, String serverName, int serverPort,
-			String sessionID, boolean andSearch, int start, int end,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
+			Date createDateGT, Date createDateLT, long[] accountEntryIds,
+			String className, String classPK, String clientHost,
+			String clientIP, String contextName, String eventType,
+			String serverName, int serverPort, String sessionID,
+			boolean andSearch, int start, int end,
 			OrderByComparator<AuditEvent> orderByComparator)
 		throws PortalException {
 
@@ -116,12 +122,14 @@ public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 
 	@Override
 	public int getAuditEventsCount(
-			@InCompany(omniadmin = true) long companyId, long groupId,
-			long userId, String userName, Date createDateGT, Date createDateLT,
-			long[] accountEntryIds, String className, String classPK,
-			String clientHost, String clientIP, String contextName,
-			String eventType, String serverName, int serverPort,
-			String sessionID, boolean andSearch)
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
+			Date createDateGT, Date createDateLT, long[] accountEntryIds,
+			String className, String classPK, String clientHost,
+			String clientIP, String contextName, String eventType,
+			String serverName, int serverPort, String sessionID,
+			boolean andSearch)
 		throws PortalException {
 
 		_checkPermission(accountEntryIds, companyId);

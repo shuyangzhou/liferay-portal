@@ -9,6 +9,7 @@ import com.liferay.microblogs.constants.MicroblogsConstants;
 import com.liferay.microblogs.model.MicroblogsEntry;
 import com.liferay.microblogs.service.base.MicroblogsEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -36,8 +37,9 @@ public class MicroblogsEntryServiceImpl extends MicroblogsEntryServiceBaseImpl {
 
 	@Override
 	public MicroblogsEntry addMicroblogsEntry(
-			long userId, String content, int type, long parentMicroblogsEntryId,
-			int socialRelationType, ServiceContext serviceContext)
+			@InCompany(model = User.class) long userId, String content,
+			int type, long parentMicroblogsEntryId, int socialRelationType,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -54,7 +56,8 @@ public class MicroblogsEntryServiceImpl extends MicroblogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public MicroblogsEntry deleteMicroblogsEntry(long microblogsEntryId)
+	public MicroblogsEntry deleteMicroblogsEntry(
+			@InCompany(model = MicroblogsEntry.class) long microblogsEntryId)
 		throws PortalException {
 
 		_microblogsEntryModelResourcePermission.check(
@@ -104,7 +107,8 @@ public class MicroblogsEntryServiceImpl extends MicroblogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public MicroblogsEntry getMicroblogsEntry(long microblogsEntryId)
+	public MicroblogsEntry getMicroblogsEntry(
+			@InCompany(model = MicroblogsEntry.class) long microblogsEntryId)
 		throws PortalException {
 
 		_microblogsEntryModelResourcePermission.check(
@@ -151,7 +155,8 @@ public class MicroblogsEntryServiceImpl extends MicroblogsEntryServiceBaseImpl {
 
 	@Override
 	public MicroblogsEntry updateMicroblogsEntry(
-			long microblogsEntryId, String content, int socialRelationType,
+			@InCompany(model = MicroblogsEntry.class) long microblogsEntryId,
+			String content, int socialRelationType,
 			ServiceContext serviceContext)
 		throws PortalException {
 

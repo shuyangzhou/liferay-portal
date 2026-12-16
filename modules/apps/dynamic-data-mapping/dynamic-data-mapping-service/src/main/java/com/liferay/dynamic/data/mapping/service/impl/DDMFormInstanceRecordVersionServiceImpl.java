@@ -5,12 +5,15 @@
 
 package com.liferay.dynamic.data.mapping.service.impl;
 
+import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecordVersion;
 import com.liferay.dynamic.data.mapping.service.base.DDMFormInstanceRecordVersionServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.util.comparator.DDMFormInstanceRecordVersionIdComparator;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -36,8 +39,9 @@ public class DDMFormInstanceRecordVersionServiceImpl
 
 	@Override
 	public DDMFormInstanceRecordVersion fetchLatestFormInstanceRecordVersion(
-			long userId, long formInstanceId, String formInstanceVersion,
-			int status)
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = DDMFormInstance.class) long formInstanceId,
+			String formInstanceVersion, int status)
 		throws PortalException {
 
 		DDMFormInstanceRecordVersion latestFormInstanceRecordVersion =

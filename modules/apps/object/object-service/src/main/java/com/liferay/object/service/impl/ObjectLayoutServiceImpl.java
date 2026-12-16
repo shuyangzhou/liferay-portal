@@ -11,6 +11,7 @@ import com.liferay.object.model.ObjectLayoutTab;
 import com.liferay.object.service.base.ObjectLayoutServiceBaseImpl;
 import com.liferay.object.service.persistence.ObjectDefinitionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -37,8 +38,9 @@ public class ObjectLayoutServiceImpl extends ObjectLayoutServiceBaseImpl {
 
 	@Override
 	public ObjectLayout addObjectLayout(
-			long objectDefinitionId, boolean defaultObjectLayout,
-			Map<Locale, String> nameMap, List<ObjectLayoutTab> objectLayoutTabs)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			boolean defaultObjectLayout, Map<Locale, String> nameMap,
+			List<ObjectLayoutTab> objectLayoutTabs)
 		throws PortalException {
 
 		ObjectDefinition objectDefinition =
@@ -54,7 +56,8 @@ public class ObjectLayoutServiceImpl extends ObjectLayoutServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectLayout deleteObjectLayout(long objectLayoutId)
+	public ObjectLayout deleteObjectLayout(
+			@InCompany(model = ObjectLayout.class) long objectLayoutId)
 		throws PortalException {
 
 		ObjectLayout objectLayout = objectLayoutPersistence.findByPrimaryKey(
@@ -68,7 +71,8 @@ public class ObjectLayoutServiceImpl extends ObjectLayoutServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectLayout getObjectLayout(long objectLayoutId)
+	public ObjectLayout getObjectLayout(
+			@InCompany(model = ObjectLayout.class) long objectLayoutId)
 		throws PortalException {
 
 		ObjectLayout objectLayout = objectLayoutPersistence.findByPrimaryKey(
@@ -83,8 +87,9 @@ public class ObjectLayoutServiceImpl extends ObjectLayoutServiceBaseImpl {
 
 	@Override
 	public ObjectLayout updateObjectLayout(
-			long objectLayoutId, boolean defaultObjectLayout,
-			Map<Locale, String> nameMap, List<ObjectLayoutTab> objectLayoutTabs)
+			@InCompany(model = ObjectLayout.class) long objectLayoutId,
+			boolean defaultObjectLayout, Map<Locale, String> nameMap,
+			List<ObjectLayoutTab> objectLayoutTabs)
 		throws PortalException {
 
 		ObjectLayout objectLayout = objectLayoutPersistence.findByPrimaryKey(

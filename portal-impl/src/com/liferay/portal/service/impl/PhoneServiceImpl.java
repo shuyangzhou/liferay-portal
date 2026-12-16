@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Phone;
@@ -47,7 +48,9 @@ public class PhoneServiceImpl extends PhoneServiceBaseImpl {
 	}
 
 	@Override
-	public void deletePhone(long phoneId) throws PortalException {
+	public void deletePhone(@InCompany(model = Phone.class) long phoneId)
+		throws PortalException {
+
 		Phone phone = phonePersistence.findByPrimaryKey(phoneId);
 
 		String actionId = ActionKeys.UPDATE;
@@ -68,7 +71,7 @@ public class PhoneServiceImpl extends PhoneServiceBaseImpl {
 
 	@Override
 	public Phone fetchPhoneByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Phone phone = phonePersistence.fetchByERC_C(
@@ -84,7 +87,9 @@ public class PhoneServiceImpl extends PhoneServiceBaseImpl {
 	}
 
 	@Override
-	public Phone getPhone(long phoneId) throws PortalException {
+	public Phone getPhone(@InCompany(model = Phone.class) long phoneId)
+		throws PortalException {
+
 		Phone phone = phonePersistence.findByPrimaryKey(phoneId);
 
 		CommonPermissionUtil.check(
@@ -96,7 +101,7 @@ public class PhoneServiceImpl extends PhoneServiceBaseImpl {
 
 	@Override
 	public Phone getPhoneByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Phone phone = phonePersistence.findByERC_C(
@@ -125,7 +130,8 @@ public class PhoneServiceImpl extends PhoneServiceBaseImpl {
 
 	@Override
 	public Phone updatePhone(
-			String externalReferenceCode, long phoneId, String number,
+			String externalReferenceCode,
+			@InCompany(model = Phone.class) long phoneId, String number,
 			String extension, long typeId, boolean primary)
 		throws PortalException {
 

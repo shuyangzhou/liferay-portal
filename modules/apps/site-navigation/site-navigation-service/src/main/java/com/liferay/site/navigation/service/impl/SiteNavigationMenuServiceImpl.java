@@ -7,8 +7,10 @@ package com.liferay.site.navigation.service.impl;
 
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -39,7 +41,8 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public SiteNavigationMenu addSiteNavigationMenu(
-			String externalReferenceCode, long groupId, String name, int type,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name, int type,
 			boolean auto, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -54,7 +57,8 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public SiteNavigationMenu addSiteNavigationMenu(
-			String externalReferenceCode, long groupId, String name, int type,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name, int type,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -69,7 +73,8 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public SiteNavigationMenu addSiteNavigationMenu(
-			String externalReferenceCode, long groupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -83,7 +88,8 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public SiteNavigationMenu deleteSiteNavigationMenu(
-			long siteNavigationMenuId)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(
@@ -95,7 +101,8 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public SiteNavigationMenu deleteSiteNavigationMenu(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SiteNavigationMenu siteNavigationMenu =
@@ -110,7 +117,9 @@ public class SiteNavigationMenuServiceImpl
 	}
 
 	@Override
-	public SiteNavigationMenu fetchSiteNavigationMenu(long siteNavigationMenuId)
+	public SiteNavigationMenu fetchSiteNavigationMenu(
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(
@@ -122,7 +131,8 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public SiteNavigationMenu getSiteNavigationMenuByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SiteNavigationMenu siteNavigationMenu =
@@ -136,13 +146,15 @@ public class SiteNavigationMenuServiceImpl
 	}
 
 	@Override
-	public List<SiteNavigationMenu> getSiteNavigationMenus(long groupId) {
+	public List<SiteNavigationMenu> getSiteNavigationMenus(
+		@InCompany(model = Group.class) long groupId) {
+
 		return siteNavigationMenuPersistence.filterFindByGroupId(groupId);
 	}
 
 	@Override
 	public List<SiteNavigationMenu> getSiteNavigationMenus(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<SiteNavigationMenu> orderByComparator) {
 
 		return getSiteNavigationMenus(
@@ -151,7 +163,8 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public List<SiteNavigationMenu> getSiteNavigationMenus(
-		long groupId, String keywords, int start, int end,
+		@InCompany(model = Group.class) long groupId, String keywords,
+		int start, int end,
 		OrderByComparator<SiteNavigationMenu> orderByComparator) {
 
 		return getSiteNavigationMenus(
@@ -179,12 +192,16 @@ public class SiteNavigationMenuServiceImpl
 	}
 
 	@Override
-	public int getSiteNavigationMenusCount(long groupId) {
+	public int getSiteNavigationMenusCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return getSiteNavigationMenusCount(new long[] {groupId});
 	}
 
 	@Override
-	public int getSiteNavigationMenusCount(long groupId, String keywords) {
+	public int getSiteNavigationMenusCount(
+		@InCompany(model = Group.class) long groupId, String keywords) {
+
 		return getSiteNavigationMenusCount(new long[] {groupId}, keywords);
 	}
 
@@ -202,8 +219,9 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public SiteNavigationMenu updateSiteNavigationMenu(
-			long siteNavigationMenuId, int type, boolean auto,
-			ServiceContext serviceContext)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			int type, boolean auto, ServiceContext serviceContext)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(
@@ -215,8 +233,9 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public SiteNavigationMenu updateSiteNavigationMenu(
-			long siteNavigationMenuId, String name,
-			ServiceContext serviceContext)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			String name, ServiceContext serviceContext)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(

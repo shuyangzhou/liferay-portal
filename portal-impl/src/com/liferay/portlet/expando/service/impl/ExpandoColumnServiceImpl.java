@@ -6,7 +6,9 @@
 package com.liferay.portlet.expando.service.impl;
 
 import com.liferay.expando.kernel.model.ExpandoColumn;
+import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.service.permission.ExpandoColumnPermissionUtil;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
@@ -19,7 +21,9 @@ import com.liferay.portlet.expando.service.base.ExpandoColumnServiceBaseImpl;
 public class ExpandoColumnServiceImpl extends ExpandoColumnServiceBaseImpl {
 
 	@Override
-	public ExpandoColumn addColumn(long tableId, String name, int type)
+	public ExpandoColumn addColumn(
+			@InCompany(model = ExpandoTable.class) long tableId, String name,
+			int type)
 		throws PortalException {
 
 		PortletPermissionUtil.check(
@@ -31,7 +35,8 @@ public class ExpandoColumnServiceImpl extends ExpandoColumnServiceBaseImpl {
 
 	@Override
 	public ExpandoColumn addColumn(
-			long tableId, String name, int type, Object defaultData)
+			@InCompany(model = ExpandoTable.class) long tableId, String name,
+			int type, Object defaultData)
 		throws PortalException {
 
 		PortletPermissionUtil.check(
@@ -43,7 +48,10 @@ public class ExpandoColumnServiceImpl extends ExpandoColumnServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteColumn(long columnId) throws PortalException {
+	public void deleteColumn(
+			@InCompany(model = ExpandoColumn.class) long columnId)
+		throws PortalException {
+
 		ExpandoColumnPermissionUtil.check(
 			getPermissionChecker(), columnId, ActionKeys.DELETE);
 
@@ -51,7 +59,8 @@ public class ExpandoColumnServiceImpl extends ExpandoColumnServiceBaseImpl {
 	}
 
 	@Override
-	public ExpandoColumn fetchExpandoColumn(long columnId)
+	public ExpandoColumn fetchExpandoColumn(
+			@InCompany(model = ExpandoColumn.class) long columnId)
 		throws PortalException {
 
 		ExpandoColumnPermissionUtil.check(
@@ -61,7 +70,9 @@ public class ExpandoColumnServiceImpl extends ExpandoColumnServiceBaseImpl {
 	}
 
 	@Override
-	public ExpandoColumn updateColumn(long columnId, String name, int type)
+	public ExpandoColumn updateColumn(
+			@InCompany(model = ExpandoColumn.class) long columnId, String name,
+			int type)
 		throws PortalException {
 
 		ExpandoColumnPermissionUtil.check(
@@ -72,7 +83,8 @@ public class ExpandoColumnServiceImpl extends ExpandoColumnServiceBaseImpl {
 
 	@Override
 	public ExpandoColumn updateColumn(
-			long columnId, String name, int type, Object defaultData)
+			@InCompany(model = ExpandoColumn.class) long columnId, String name,
+			int type, Object defaultData)
 		throws PortalException {
 
 		ExpandoColumnPermissionUtil.check(
@@ -83,7 +95,9 @@ public class ExpandoColumnServiceImpl extends ExpandoColumnServiceBaseImpl {
 	}
 
 	@Override
-	public ExpandoColumn updateTypeSettings(long columnId, String typeSettings)
+	public ExpandoColumn updateTypeSettings(
+			@InCompany(model = ExpandoColumn.class) long columnId,
+			String typeSettings)
 		throws PortalException {
 
 		ExpandoColumnPermissionUtil.check(

@@ -7,7 +7,9 @@ package com.liferay.style.book.service.impl;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -38,7 +40,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry addStyleBookEntry(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			boolean defaultStyleBookEntry, String frontendTokenDefinition,
 			String frontendTokensValues, String name, String styleBookEntryKey,
 			String themeId, ServiceContext serviceContext)
@@ -56,7 +59,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry addStyleBookEntry(
-			String externalReferenceCode, long groupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			String styleBookEntryKey, String themeId,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -68,7 +72,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry addStyleBookEntry(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			String frontendTokenDefinition, String frontendTokensValues,
 			String name, String styleBookEntryKey, String themeId,
 			ServiceContext serviceContext)
@@ -82,8 +87,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry copyStyleBookEntry(
-			long groupId, long sourceStyleBookEntryId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			long sourceStyleBookEntryId, ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -102,7 +107,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 	}
 
 	@Override
-	public StyleBookEntry deleteStyleBookEntry(long styleBookEntryId)
+	public StyleBookEntry deleteStyleBookEntry(
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -113,7 +119,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry deleteStyleBookEntry(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -141,7 +148,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 	}
 
 	@Override
-	public StyleBookEntry discardDraftStyleBookEntry(long styleBookEntryId)
+	public StyleBookEntry discardDraftStyleBookEntry(
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -156,7 +164,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry fetchStyleBookEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -169,7 +178,7 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public List<StyleBookEntry> getStyleBookEntries(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<StyleBookEntry> orderByComparator)
 		throws PrincipalException {
 
@@ -183,7 +192,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public List<StyleBookEntry> getStyleBookEntries(
-			long groupId, String name, int start, int end,
+			@InCompany(model = Group.class) long groupId, String name,
+			int start, int end,
 			OrderByComparator<StyleBookEntry> orderByComparator)
 		throws PrincipalException {
 
@@ -196,7 +206,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getStyleBookEntriesCount(long groupId)
+	public int getStyleBookEntriesCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PrincipalException {
 
 		_portletResourcePermission.check(
@@ -207,7 +218,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getStyleBookEntriesCount(long groupId, String name)
+	public int getStyleBookEntriesCount(
+			@InCompany(model = Group.class) long groupId, String name)
 		throws PrincipalException {
 
 		_portletResourcePermission.check(
@@ -219,7 +231,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 	}
 
 	@Override
-	public StyleBookEntry getStyleBookEntry(long styleBookEntryId)
+	public StyleBookEntry getStyleBookEntry(
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -234,7 +247,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry getStyleBookEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -246,7 +260,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 	}
 
 	@Override
-	public StyleBookEntry publishDraft(long styleBookEntryId)
+	public StyleBookEntry publishDraft(
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -261,7 +276,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry updateDefaultStyleBookEntry(
-			long styleBookEntryId, boolean defaultStyleBookEntry)
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId,
+			boolean defaultStyleBookEntry)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -277,8 +293,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry updateFrontendTokenDefinition(
-			long styleBookEntryId, String frontendTokenDefinition,
-			ServiceContext serviceContext)
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId,
+			String frontendTokenDefinition, ServiceContext serviceContext)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -294,13 +310,14 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry updateFrontendTokenDefinition(
-			long styleBookEntryId, String cssVariableMappingValue,
-			String defaultValue, String editorType,
-			String frontendTokenCategoryLabel, String frontendTokenCategoryName,
-			String frontendTokenDescription, String frontendTokenLabel,
-			String frontendTokenName, String frontendTokenSetDescription,
-			String frontendTokenSetLabel, String frontendTokenSetName,
-			String frontendTokenType, ServiceContext serviceContext)
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId,
+			String cssVariableMappingValue, String defaultValue,
+			String editorType, String frontendTokenCategoryLabel,
+			String frontendTokenCategoryName, String frontendTokenDescription,
+			String frontendTokenLabel, String frontendTokenName,
+			String frontendTokenSetDescription, String frontendTokenSetLabel,
+			String frontendTokenSetName, String frontendTokenType,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -320,7 +337,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry updateFrontendTokensValues(
-			long styleBookEntryId, String frontendTokensValues)
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId,
+			String frontendTokensValues)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -335,7 +353,9 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 	}
 
 	@Override
-	public StyleBookEntry updateName(long styleBookEntryId, String name)
+	public StyleBookEntry updateName(
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId,
+			String name)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -350,8 +370,8 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry updatePreviewFileEntryId(
-			long styleBookEntryId, long previewFileEntryId,
-			ServiceContext serviceContext)
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId,
+			long previewFileEntryId, ServiceContext serviceContext)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =
@@ -367,10 +387,11 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 
 	@Override
 	public StyleBookEntry updateStyleBookEntry(
-			long styleBookEntryId, boolean defaultStyleBookEntry,
-			String frontendTokenDefinition, String frontendTokensValues,
-			String name, String styleBookEntryKey, long previewFileEntryId,
-			String themeId, ServiceContext serviceContext)
+			@InCompany(model = StyleBookEntry.class) long styleBookEntryId,
+			boolean defaultStyleBookEntry, String frontendTokenDefinition,
+			String frontendTokensValues, String name, String styleBookEntryKey,
+			long previewFileEntryId, String themeId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		StyleBookEntry styleBookEntry =

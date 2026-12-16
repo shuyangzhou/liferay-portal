@@ -10,10 +10,12 @@ import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.base.AssetListEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -41,7 +43,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public void addAssetEntrySelection(
-			long assetListEntryId, long assetEntryId, long segmentsEntryId,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long assetEntryId, long segmentsEntryId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -56,7 +59,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public void addAssetEntrySelections(
-			long assetListEntryId, long[] assetEntryIds, long segmentsEntryId,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long[] assetEntryIds, long segmentsEntryId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -72,8 +76,9 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public void addAssetEntrySelections(
-			long assetListEntryId, long[] assetEntryIds,
-			String audienceEntryERC, ServiceContext serviceContext)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long[] assetEntryIds, String audienceEntryERC,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -87,8 +92,9 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public AssetListEntry addAssetListEntry(
-			String externalReferenceCode, long groupId, String title, int type,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String title,
+			int type, ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -102,7 +108,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public AssetListEntry addDynamicAssetListEntry(
-			String externalReferenceCode, long groupId, String title,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String title,
 			String typeSettings, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -117,7 +124,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public AssetListEntry addManualAssetListEntry(
-			String externalReferenceCode, long groupId, String title,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String title,
 			long[] assetEntryIds, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -132,7 +140,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public void deleteAssetEntrySelection(
-			long assetListEntryId, long segmentsEntryId, int position)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId, int position)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -147,7 +156,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public void deleteAssetEntrySelection(
-			long assetListEntryId, String audienceEntryERC, int position)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, int position)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -175,7 +185,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AssetListEntry deleteAssetListEntry(long assetListEntryId)
+	public AssetListEntry deleteAssetListEntry(
+			@InCompany(model = AssetListEntry.class) long assetListEntryId)
 		throws PortalException {
 
 		AssetListEntry assetListEntry =
@@ -189,7 +200,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public void deleteAssetListEntry(
-			long assetListEntryId, long segmentsEntryId)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -202,7 +214,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AssetListEntry fetchAssetListEntry(long assetListEntryId)
+	public AssetListEntry fetchAssetListEntry(
+			@InCompany(model = AssetListEntry.class) long assetListEntryId)
 		throws PortalException {
 
 		AssetListEntry assetListEntry =
@@ -218,7 +231,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public AssetListEntry fetchAssetListEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetListEntry assetListEntry = assetListEntryPersistence.fetchByERC_G(
@@ -234,7 +248,7 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public List<AssetListEntry> getAssetListEntries(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<AssetListEntry> orderByComparator) {
 
 		return assetListEntryPersistence.filterFindByGroupId(
@@ -243,8 +257,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public List<AssetListEntry> getAssetListEntries(
-		long groupId, String title, int start, int end,
-		OrderByComparator<AssetListEntry> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String title, int start,
+		int end, OrderByComparator<AssetListEntry> orderByComparator) {
 
 		return assetListEntryPersistence.filterFindByG_LikeT(
 			groupId,
@@ -324,12 +338,16 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getAssetListEntriesCount(long groupId) {
+	public int getAssetListEntriesCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return assetListEntryPersistence.filterCountByGroupId(groupId);
 	}
 
 	@Override
-	public int getAssetListEntriesCount(long groupId, String title) {
+	public int getAssetListEntriesCount(
+		@InCompany(model = Group.class) long groupId, String title) {
+
 		return assetListEntryPersistence.filterCountByG_LikeT(
 			groupId,
 			_customSQL.keywords(title, false, WildcardMode.SURROUND)[0]);
@@ -393,7 +411,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AssetListEntry getAssetListEntry(long assetListEntryId)
+	public AssetListEntry getAssetListEntry(
+			@InCompany(model = AssetListEntry.class) long assetListEntryId)
 		throws PortalException {
 
 		AssetListEntry assetListEntry =
@@ -407,7 +426,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public AssetListEntry getAssetListEntry(
-			long groupId, String assetListEntryKey)
+			@InCompany(model = Group.class) long groupId,
+			String assetListEntryKey)
 		throws PortalException {
 
 		AssetListEntry assetListEntry = assetListEntryPersistence.findByG_ALEK(
@@ -421,7 +441,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public AssetListEntry getAssetListEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetListEntry assetListEntry = assetListEntryPersistence.findByERC_G(
@@ -435,7 +456,7 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public AssetListEntry getAssetListEntryByUuidAndGroupId(
-			String uuid, long groupId)
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetListEntry assetListEntry = assetListEntryPersistence.findByUUID_G(
@@ -449,8 +470,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public void moveAssetEntrySelection(
-			long assetListEntryId, long segmentsEntryId, int position,
-			int newPosition)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId, int position, int newPosition)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -465,8 +486,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public void moveAssetEntrySelection(
-			long assetListEntryId, String audienceEntryERC, int position,
-			int newPosition)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, int position, int newPosition)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -480,7 +501,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public void updateAssetListEntry(
-			long assetListEntryId, long segmentsEntryId, String typeSettings,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId, String typeSettings,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -495,7 +517,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public AssetListEntry updateAssetListEntry(
-			long assetListEntryId, String title)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String title)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -510,7 +533,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public void updateAssetListEntry(
-			long assetListEntryId, String audienceEntryERC, String typeSettings,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, String typeSettings,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -525,7 +549,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 
 	@Override
 	public void updateAssetListEntryTypeSettings(
-			long assetListEntryId, long segmentsEntryId, String typeSettings)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId, String typeSettings)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -540,7 +565,8 @@ public class AssetListEntryServiceImpl extends AssetListEntryServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public void updateAssetListEntryTypeSettings(
-			long assetListEntryId, String audienceEntryERC, String typeSettings)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, String typeSettings)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(

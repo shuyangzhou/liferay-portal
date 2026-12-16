@@ -11,7 +11,9 @@ import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
 import com.liferay.dynamic.data.mapping.service.base.DDMFormInstanceRecordServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -40,7 +42,8 @@ public class DDMFormInstanceRecordServiceImpl
 
 	@Override
 	public DDMFormInstanceRecord addFormInstanceRecord(
-			long groupId, long ddmFormInstanceId, DDMFormValues ddmFormValues,
+			@InCompany(model = Group.class) long groupId,
+			long ddmFormInstanceId, DDMFormValues ddmFormValues,
 			ServiceContext serviceContext)
 		throws PortalException {
 

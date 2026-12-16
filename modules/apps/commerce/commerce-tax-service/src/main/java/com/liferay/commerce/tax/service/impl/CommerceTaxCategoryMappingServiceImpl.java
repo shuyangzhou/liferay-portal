@@ -8,9 +8,12 @@ package com.liferay.commerce.tax.service.impl;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.tax.model.CommerceTaxCategoryMapping;
+import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.base.CommerceTaxCategoryMappingServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -36,8 +39,11 @@ public class CommerceTaxCategoryMappingServiceImpl
 
 	@Override
 	public CommerceTaxCategoryMapping addCommerceTaxCategoryMapping(
-			String externalReferenceCode, long groupId,
-			long commerceTaxMethodId, long cpTaxCategoryId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId,
+			long cpTaxCategoryId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -50,7 +56,8 @@ public class CommerceTaxCategoryMappingServiceImpl
 
 	@Override
 	public void deleteCommerceTaxCategoryMapping(
-			long commerceTaxCategoryMappingId)
+			@InCompany(model = CommerceTaxCategoryMapping.class) long
+				commerceTaxCategoryMappingId)
 		throws PortalException {
 
 		CommerceTaxCategoryMapping commerceTaxCategoryMapping =
@@ -65,7 +72,8 @@ public class CommerceTaxCategoryMappingServiceImpl
 
 	@Override
 	public CommerceTaxCategoryMapping fetchCommerceTaxCategoryMapping(
-			long commerceTaxCategoryMappingId)
+			@InCompany(model = CommerceTaxCategoryMapping.class) long
+				commerceTaxCategoryMappingId)
 		throws PortalException {
 
 		CommerceTaxCategoryMapping commerceTaxFixedRate =
@@ -81,7 +89,9 @@ public class CommerceTaxCategoryMappingServiceImpl
 
 	@Override
 	public int getCommerceTaxCategoryMappingCount(
-			long groupId, long commerceTaxMethodId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -92,7 +102,10 @@ public class CommerceTaxCategoryMappingServiceImpl
 
 	@Override
 	public List<CommerceTaxCategoryMapping> getCommerceTaxCategoryMappings(
-			long groupId, long commerceTaxMethodId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId,
+			int start, int end,
 			OrderByComparator<CommerceTaxCategoryMapping> orderByComparator)
 		throws PortalException {
 
@@ -104,7 +117,9 @@ public class CommerceTaxCategoryMappingServiceImpl
 
 	@Override
 	public CommerceTaxCategoryMapping updateExternalReferenceCode(
-			long commerceTaxCategoryMappingId, String externalReferenceCode)
+			@InCompany(model = CommerceTaxCategoryMapping.class) long
+				commerceTaxCategoryMappingId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		CommerceTaxCategoryMapping commerceTaxCategoryMapping =

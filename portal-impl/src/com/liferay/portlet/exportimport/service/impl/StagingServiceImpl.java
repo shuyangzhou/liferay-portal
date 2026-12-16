@@ -13,6 +13,7 @@ import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleManagerUti
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -73,7 +74,8 @@ public class StagingServiceImpl extends StagingServiceBaseImpl {
 	}
 
 	@Override
-	public long createStagingRequest(long groupId, String checksum)
+	public long createStagingRequest(
+			@InCompany(model = Group.class) long groupId, String checksum)
 		throws PortalException {
 
 		boolean stagingInProcessOnLive =
@@ -108,7 +110,8 @@ public class StagingServiceImpl extends StagingServiceBaseImpl {
 
 	@Override
 	public void enableLocalStaging(
-			long groupId, boolean branchingPublic, boolean branchingPrivate,
+			@InCompany(model = Group.class) long groupId,
+			boolean branchingPublic, boolean branchingPrivate,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -124,7 +127,8 @@ public class StagingServiceImpl extends StagingServiceBaseImpl {
 
 	@Override
 	public void enableRemoteStaging(
-			long groupId, boolean branchingPublic, boolean branchingPrivate,
+			@InCompany(model = Group.class) long groupId,
+			boolean branchingPublic, boolean branchingPrivate,
 			String remoteAddress, int remotePort, String remotePathContext,
 			boolean secureConnection, long remoteGroupId,
 			ServiceContext serviceContext)
@@ -143,7 +147,8 @@ public class StagingServiceImpl extends StagingServiceBaseImpl {
 
 	@Override
 	public boolean hasRemoteLayout(
-			String uuid, long groupId, boolean privateLayout)
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException {
 
 		try {

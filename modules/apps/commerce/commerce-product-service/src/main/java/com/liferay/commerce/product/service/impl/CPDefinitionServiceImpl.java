@@ -16,8 +16,10 @@ import com.liferay.commerce.product.service.base.CPDefinitionServiceBaseImpl;
 import com.liferay.commerce.product.service.persistence.CProductPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -54,7 +56,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition addCPDefinition(
-			String externalReferenceCode, long groupId, long cpTaxCategoryId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long cpTaxCategoryId,
 			boolean accountGroupFilterEnabled, boolean channelFilterEnabled,
 			String ddmStructureKey, String defaultSku,
 			long deliveryMaxSubscriptionCycles,
@@ -105,7 +108,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition addOrUpdateCPDefinition(
-			String externalReferenceCode, long groupId, long cpDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long cpDefinitionId,
 			long cpTaxCategoryId, boolean accountGroupFilterEnabled,
 			boolean channelFilterEnabled, String ddmStructureKey,
 			String defaultSku, long deliveryMaxSubscriptionCycles,
@@ -156,7 +160,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition cloneCPDefinition(
-			long cpDefinitionId, long groupId, ServiceContext serviceContext)
+			long cpDefinitionId, @InCompany(model = Group.class) long groupId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.UPDATE);
@@ -168,7 +173,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition copyCPDefinition(
-			long sourceCPDefinitionId, long groupId, int status)
+			long sourceCPDefinitionId,
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException {
 
 		_checkCommerceCatalogByCPDefinitionId(
@@ -215,7 +221,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition fetchCPDefinitionByCProductExternalReferenceCode(
-			String externalReferenceCode, long companyId, boolean excludeDraft)
+			String externalReferenceCode, @InCompany long companyId,
+			boolean excludeDraft)
 		throws PortalException {
 
 		CPDefinition cpDefinition =
@@ -233,7 +240,7 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition fetchCPDefinitionByCProductExternalReferenceCode(
-			String externalReferenceCode, long companyId, int status)
+			String externalReferenceCode, @InCompany long companyId, int status)
 		throws PortalException {
 
 		CPDefinition cpDefinition =
@@ -294,8 +301,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public List<CPDefinition> getCPDefinitions(
-			long groupId, int status, int start, int end,
-			OrderByComparator<CPDefinition> orderByComparator)
+			@InCompany(model = Group.class) long groupId, int status, int start,
+			int end, OrderByComparator<CPDefinition> orderByComparator)
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.VIEW);
@@ -305,7 +312,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 	}
 
 	@Override
-	public int getCPDefinitionsCount(long groupId, int status)
+	public int getCPDefinitionsCount(
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.VIEW);
@@ -350,7 +358,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition getOrAddEmptyCPDefinition(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			Map<Locale, String> nameMap, String productTypeName)
 		throws PortalException {
 
@@ -407,7 +416,7 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPDefinition> searchCPDefinitions(
-			long companyId, String keywords, int status,
+			@InCompany long companyId, String keywords, int status,
 			boolean ignoreCommerceAccountGroup, int start, int end, Sort sort)
 		throws PortalException {
 
@@ -423,7 +432,7 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPDefinition> searchCPDefinitions(
-			long companyId, String keywords, String filterFields,
+			@InCompany long companyId, String keywords, String filterFields,
 			String filterValues, int start, int end, Sort sort)
 		throws PortalException {
 
@@ -440,9 +449,9 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 	@Override
 	public BaseModelSearchResult<CPDefinition>
 			searchCPDefinitionsByChannelGroupId(
-				long companyId, long commerceChannelGroupId, String keywords,
-				int status, boolean ignoreCommerceAccountGroup, int start,
-				int end, Sort sort)
+				@InCompany long companyId, long commerceChannelGroupId,
+				String keywords, int status, boolean ignoreCommerceAccountGroup,
+				int start, int end, Sort sort)
 		throws PortalException {
 
 		return cpDefinitionLocalService.searchCPDefinitionsByChannelGroupId(

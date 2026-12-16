@@ -14,9 +14,11 @@ import com.liferay.commerce.machine.learning.forecast.alert.model.CommerceMLFore
 import com.liferay.commerce.machine.learning.forecast.alert.service.base.CommerceMLForecastAlertEntryServiceBaseImpl;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -44,8 +46,9 @@ public class CommerceMLForecastAlertEntryServiceImpl
 	@Override
 	public List<CommerceMLForecastAlertEntry>
 			getAboveThresholdCommerceMLForecastAlertEntries(
-				long companyId, long userId, int status, double relativeChange,
-				int start, int end)
+				@InCompany long companyId,
+				@InCompany(model = User.class) long userId, int status,
+				double relativeChange, int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -62,7 +65,9 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public int getAboveThresholdCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status, double relativeChange)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status,
+			double relativeChange)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -80,8 +85,9 @@ public class CommerceMLForecastAlertEntryServiceImpl
 	@Override
 	public List<CommerceMLForecastAlertEntry>
 			getBelowThresholdCommerceMLForecastAlertEntries(
-				long companyId, long userId, int status, double relativeChange,
-				int start, int end)
+				@InCompany long companyId,
+				@InCompany(model = User.class) long userId, int status,
+				double relativeChange, int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -98,7 +104,9 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public int getBelowThresholdCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status, double relativeChange)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status,
+			double relativeChange)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -115,7 +123,9 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public List<CommerceMLForecastAlertEntry> getCommerceMLForecastAlertEntries(
-			long companyId, long userId, int status, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status, int start,
+			int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -132,7 +142,8 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public int getCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -149,7 +160,9 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public CommerceMLForecastAlertEntry updateStatus(
-			long commerceMLForecastAlertEntryId, int status)
+			@InCompany(model = CommerceMLForecastAlertEntry.class) long
+				commerceMLForecastAlertEntryId,
+			int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(

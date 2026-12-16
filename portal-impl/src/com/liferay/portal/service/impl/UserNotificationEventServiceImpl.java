@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -19,7 +20,8 @@ public class UserNotificationEventServiceImpl
 
 	@Override
 	public UserNotificationEvent getUserNotificationEvent(
-			long userNotificationEventId)
+			@InCompany(model = UserNotificationEvent.class) long
+				userNotificationEventId)
 		throws PortalException {
 
 		UserNotificationEvent userNotificationEvent =
@@ -35,7 +37,7 @@ public class UserNotificationEventServiceImpl
 
 	@Override
 	public UserNotificationEvent updateUserNotificationEvent(
-			String uuid, long companyId, boolean archive)
+			String uuid, @InCompany long companyId, boolean archive)
 		throws PortalException {
 
 		UserNotificationEvent userNotificationEvent =

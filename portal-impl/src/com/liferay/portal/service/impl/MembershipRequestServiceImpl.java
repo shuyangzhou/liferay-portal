@@ -5,7 +5,9 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.MembershipRequest;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -20,7 +22,8 @@ public class MembershipRequestServiceImpl
 
 	@Override
 	public MembershipRequest addMembershipRequest(
-			long groupId, String comments, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String comments,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return membershipRequestLocalService.addMembershipRequest(
@@ -28,7 +31,8 @@ public class MembershipRequestServiceImpl
 	}
 
 	@Override
-	public void deleteMembershipRequests(long groupId, long statusId)
+	public void deleteMembershipRequests(
+			@InCompany(model = Group.class) long groupId, long statusId)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -39,7 +43,9 @@ public class MembershipRequestServiceImpl
 	}
 
 	@Override
-	public MembershipRequest getMembershipRequest(long membershipRequestId)
+	public MembershipRequest getMembershipRequest(
+			@InCompany(model = MembershipRequest.class) long
+				membershipRequestId)
 		throws PortalException {
 
 		MembershipRequest membershipRequest =
@@ -54,8 +60,9 @@ public class MembershipRequestServiceImpl
 
 	@Override
 	public void updateStatus(
-			long membershipRequestId, String reviewComments, long statusId,
-			ServiceContext serviceContext)
+			@InCompany(model = MembershipRequest.class) long
+				membershipRequestId,
+			String reviewComments, long statusId, ServiceContext serviceContext)
 		throws PortalException {
 
 		MembershipRequest membershipRequest =

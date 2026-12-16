@@ -13,6 +13,7 @@ import com.liferay.message.boards.service.base.MBSuspiciousActivityServiceBaseIm
 import com.liferay.message.boards.service.persistence.MBMessagePersistence;
 import com.liferay.message.boards.service.persistence.MBThreadPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -37,7 +38,7 @@ public class MBSuspiciousActivityServiceImpl
 
 	@Override
 	public MBSuspiciousActivity addOrUpdateMessageSuspiciousActivity(
-			long messageId, String reason)
+			@InCompany(model = MBMessage.class) long messageId, String reason)
 		throws PortalException {
 
 		return mbSuspiciousActivityLocalService.
@@ -47,7 +48,7 @@ public class MBSuspiciousActivityServiceImpl
 
 	@Override
 	public MBSuspiciousActivity addOrUpdateThreadSuspiciousActivity(
-			long threadId, String reason)
+			@InCompany(model = MBThread.class) long threadId, String reason)
 		throws PortalException {
 
 		return mbSuspiciousActivityLocalService.
@@ -56,7 +57,8 @@ public class MBSuspiciousActivityServiceImpl
 
 	@Override
 	public MBSuspiciousActivity deleteSuspiciousActivity(
-			long suspiciousActivityId)
+			@InCompany(model = MBSuspiciousActivity.class) long
+				suspiciousActivityId)
 		throws PortalException {
 
 		MBSuspiciousActivity mbSuspiciousActivity =
@@ -73,7 +75,7 @@ public class MBSuspiciousActivityServiceImpl
 
 	@Override
 	public List<MBSuspiciousActivity> getMessageSuspiciousActivities(
-			long messageId)
+			@InCompany(model = MBMessage.class) long messageId)
 		throws PortalException {
 
 		MBMessage mbMessage = _mbMessagePersistence.findByPrimaryKey(messageId);
@@ -86,7 +88,9 @@ public class MBSuspiciousActivityServiceImpl
 	}
 
 	@Override
-	public MBSuspiciousActivity getSuspiciousActivity(long suspiciousActivityId)
+	public MBSuspiciousActivity getSuspiciousActivity(
+			@InCompany(model = MBSuspiciousActivity.class) long
+				suspiciousActivityId)
 		throws PortalException {
 
 		MBSuspiciousActivity mbSuspiciousActivity =
@@ -102,7 +106,7 @@ public class MBSuspiciousActivityServiceImpl
 
 	@Override
 	public List<MBSuspiciousActivity> getThreadSuspiciousActivities(
-			long threadId)
+			@InCompany(model = MBThread.class) long threadId)
 		throws PortalException {
 
 		MBThread mbThread = _mbThreadPersistence.findByPrimaryKey(threadId);
@@ -114,7 +118,9 @@ public class MBSuspiciousActivityServiceImpl
 	}
 
 	@Override
-	public MBSuspiciousActivity updateValidated(long suspiciousActivityId)
+	public MBSuspiciousActivity updateValidated(
+			@InCompany(model = MBSuspiciousActivity.class) long
+				suspiciousActivityId)
 		throws PortalException {
 
 		MBSuspiciousActivity mbSuspiciousActivity =

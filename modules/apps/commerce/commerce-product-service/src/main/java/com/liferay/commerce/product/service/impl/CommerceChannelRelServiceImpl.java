@@ -12,6 +12,7 @@ import com.liferay.commerce.product.model.CommerceChannelRel;
 import com.liferay.commerce.product.service.base.CommerceChannelRelServiceBaseImpl;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -41,7 +42,8 @@ public class CommerceChannelRelServiceImpl
 
 	@Override
 	public CommerceChannelRel addCommerceChannelRel(
-			String className, long classPK, long commerceChannelId,
+			String className, long classPK,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -58,7 +60,8 @@ public class CommerceChannelRelServiceImpl
 
 	@Override
 	public List<CommerceChannelRel> addCommerceChannelRels(
-			String className, long[] classPKs, long commerceChannelId,
+			String className, long[] classPKs,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -76,7 +79,9 @@ public class CommerceChannelRelServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceChannelRel(long commerceChannelRelId)
+	public void deleteCommerceChannelRel(
+			@InCompany(model = CommerceChannelRel.class) long
+				commerceChannelRelId)
 		throws PortalException {
 
 		CommerceChannelRel commerceChannelRel =
@@ -108,7 +113,8 @@ public class CommerceChannelRelServiceImpl
 
 	@Override
 	public CommerceChannelRel fetchCommerceChannelRel(
-			String className, long classPK, long commerceChannelId)
+			String className, long classPK,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(
@@ -120,7 +126,9 @@ public class CommerceChannelRelServiceImpl
 	}
 
 	@Override
-	public CommerceChannelRel getCommerceChannelRel(long commerceChannelRelId)
+	public CommerceChannelRel getCommerceChannelRel(
+			@InCompany(model = CommerceChannelRel.class) long
+				commerceChannelRelId)
 		throws PortalException {
 
 		CommerceChannelRel commerceChannelRel =
@@ -136,7 +144,8 @@ public class CommerceChannelRelServiceImpl
 
 	@Override
 	public List<CommerceChannelRel> getCommerceChannelRels(
-			long commerceChannelId, int start, int end,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			int start, int end,
 			OrderByComparator<CommerceChannelRel> orderByComparator)
 		throws PortalException {
 
@@ -162,7 +171,8 @@ public class CommerceChannelRelServiceImpl
 	}
 
 	@Override
-	public int getCommerceChannelRelsCount(long commerceChannelId)
+	public int getCommerceChannelRelsCount(
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(
@@ -196,7 +206,8 @@ public class CommerceChannelRelServiceImpl
 
 	@Override
 	public List<CommerceChannelRel> getCommerceCurrencyCommerceChannelRels(
-			long commerceChannelId, String name, int start, int end)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name, int start, int end)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(
@@ -209,7 +220,8 @@ public class CommerceChannelRelServiceImpl
 
 	@Override
 	public int getCommerceCurrencyCommerceChannelRelsCount(
-			long commerceChannelId, String name)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(
@@ -222,7 +234,8 @@ public class CommerceChannelRelServiceImpl
 
 	@Override
 	public List<CommerceChannelRel> getCountryCommerceChannelRels(
-			long commerceChannelId, String name, int start, int end)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name, int start, int end)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(
@@ -234,7 +247,8 @@ public class CommerceChannelRelServiceImpl
 
 	@Override
 	public int getCountryCommerceChannelRelsCount(
-			long commerceChannelId, String name)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name)
 		throws PortalException {
 
 		_commerceChannelModelResourcePermission.check(
