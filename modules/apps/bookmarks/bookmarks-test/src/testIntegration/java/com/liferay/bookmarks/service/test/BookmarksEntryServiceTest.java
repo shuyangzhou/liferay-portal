@@ -76,6 +76,7 @@ public class BookmarksEntryServiceTest {
 
 		_testAddEntryWithFolderInDifferentCompany();
 		_testAddEntryWithFolderInDifferentGroup();
+		_testAddEntryWithGroupIdZero();
 	}
 
 	@Test
@@ -261,6 +262,19 @@ public class BookmarksEntryServiceTest {
 				RandomTestUtil.randomString(),
 				ServiceContextTestUtil.getServiceContext(
 					_group2.getGroupId())));
+	}
+
+	private void _testAddEntryWithGroupIdZero() throws Exception {
+		BookmarksFolder folder = BookmarksTestUtil.addFolder(
+			_group1.getGroupId(), RandomTestUtil.randomString());
+
+		Assert.assertThrows(
+			NoSuchModelException.class,
+			() -> BookmarksEntryServiceUtil.addEntry(
+				0, folder.getFolderId(), RandomTestUtil.randomString(),
+				"http://www.liferay.com", RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(
+					_group1.getGroupId())));
 	}
 
 	private void _testMoveEntryWithFolderInDifferentGroup() throws Exception {
