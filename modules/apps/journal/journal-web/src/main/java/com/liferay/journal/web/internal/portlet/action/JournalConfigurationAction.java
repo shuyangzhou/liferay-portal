@@ -118,6 +118,12 @@ public class JournalConfigurationAction
 			journalGroupServiceConfiguration.
 				emailArticleApprovalRequestedSubject());
 		removeDefaultValue(
+			portletRequest, modifiableSettings, "emailArticleExpiredBody",
+			journalGroupServiceConfiguration.emailArticleExpiredBody());
+		removeDefaultValue(
+			portletRequest, modifiableSettings, "emailArticleExpiredSubject",
+			journalGroupServiceConfiguration.emailArticleExpiredSubject());
+		removeDefaultValue(
 			portletRequest, modifiableSettings,
 			"emailArticleMovedFromFolderBody",
 			journalGroupServiceConfiguration.emailArticleMovedFromFolderBody());
