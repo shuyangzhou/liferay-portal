@@ -96,6 +96,13 @@ public class FragmentEntryLinkModelListener
 
 		_contentManager.updateLayoutClassedModelUsage(fragmentEntryLink);
 
+		try {
+			_deleteDDMTemplateLinks(originalFragmentEntryLink);
+		}
+		catch (PortalException portalException) {
+			throw new ModelListenerException(portalException);
+		}
+
 		_updateDDMTemplateLink(fragmentEntryLink);
 	}
 
