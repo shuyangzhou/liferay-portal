@@ -242,8 +242,6 @@ public class ObjectEntriesTableFDSView extends BaseTableFDSView {
 
 			stringFDSTableSchemaField.setTruncate(true);
 
-			fdsTableSchemaBuilder.add(stringFDSTableSchemaField);
-
 			fdsTableSchemaField = stringFDSTableSchemaField;
 		}
 		else if (Objects.equals(
@@ -260,8 +258,6 @@ public class ObjectEntriesTableFDSView extends BaseTableFDSView {
 			).setLocalizeLabel(
 				localizeLabel
 			);
-
-			fdsTableSchemaBuilder.add(dateFDSTableSchemaField);
 
 			fdsTableSchemaField = dateFDSTableSchemaField;
 		}
@@ -308,8 +304,6 @@ public class ObjectEntriesTableFDSView extends BaseTableFDSView {
 				localizeLabel
 			);
 
-			fdsTableSchemaBuilder.add(dateTimeFDSTableSchemaField);
-
 			fdsTableSchemaField = dateTimeFDSTableSchemaField;
 		}
 		else {
@@ -318,8 +312,6 @@ public class ObjectEntriesTableFDSView extends BaseTableFDSView {
 			).setLabel(
 				label
 			);
-
-			fdsTableSchemaBuilder.add(fdsTableSchemaField);
 
 			if (Objects.equals(dbType, ObjectFieldConstants.DB_TYPE_BOOLEAN)) {
 				fdsTableSchemaField.setContentRenderer("boolean");
