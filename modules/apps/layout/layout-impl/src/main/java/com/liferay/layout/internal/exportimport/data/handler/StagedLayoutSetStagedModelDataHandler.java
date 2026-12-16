@@ -188,7 +188,7 @@ public class StagedLayoutSetStagedModelDataHandler
 		StagedLayoutSet existingStagedLayoutSet =
 			StagedLayoutSetStagedModelRepositoryUtil.fetchExistingLayoutSet(
 				portletDataContext.getScopeGroupId(),
-				layoutSet.isPrivateLayout());
+				portletDataContext.isPrivateLayout());
 
 		layoutSet.setPrivateLayout(portletDataContext.isPrivateLayout());
 
