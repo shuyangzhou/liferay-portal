@@ -167,10 +167,6 @@ public class MessageResourceImpl extends BaseMessageResourceImpl {
 				() -> ResourceBundleUtil.getString(resourceBundle, key));
 
 			messages.add(message);
-
-			if (i >= pagination.getEndPosition()) {
-				break;
-			}
 		}
 
 		return Page.of(messages, pagination, keys.size());
