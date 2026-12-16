@@ -135,14 +135,20 @@ public class CryptoHashTrackerRegistrator {
 				).build();
 
 			try {
-				_serviceRegistrations.put(
-					pid,
-					_bundleContext.registerService(
-						CryptoHashGenerator.class,
-						new CryptoHashGeneratorImpl(
-							_cryptoHashProviderFactory.create(
-								cryptoHashProviderProperties)),
-						new HashMapDictionary<>(cryptoHashProviderProperties)));
+				ServiceRegistration<?> serviceRegistration =
+					_serviceRegistrations.put(
+						pid,
+						_bundleContext.registerService(
+							CryptoHashGenerator.class,
+							new CryptoHashGeneratorImpl(
+								_cryptoHashProviderFactory.create(
+									cryptoHashProviderProperties)),
+							new HashMapDictionary<>(
+								cryptoHashProviderProperties)));
+
+				if (serviceRegistration != null) {
+					serviceRegistration.unregister();
+				}
 			}
 			catch (CryptoHashException cryptoHashException) {
 				throw new ConfigurationException(
