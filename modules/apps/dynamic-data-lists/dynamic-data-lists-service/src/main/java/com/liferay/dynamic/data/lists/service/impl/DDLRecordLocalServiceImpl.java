@@ -10,7 +10,6 @@ import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.dynamic.data.lists.constants.DDLRecordConstants;
 import com.liferay.dynamic.data.lists.constants.DDLRecordSetConstants;
 import com.liferay.dynamic.data.lists.exception.NoSuchRecordException;
-import com.liferay.dynamic.data.lists.exception.RecordGroupIdException;
 import com.liferay.dynamic.data.lists.model.DDLFormRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
@@ -33,6 +32,8 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.language.Language;
@@ -109,8 +110,10 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public DDLRecord addRecord(
-			long userId, long groupId, long recordSetId, int displayIndex,
-			DDMFormValues ddmFormValues, ServiceContext serviceContext)
+			long userId, @GroupScope long groupId,
+			@InGroup(model = DDLRecordSet.class) long recordSetId,
+			int displayIndex, DDMFormValues ddmFormValues,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		// Record
@@ -119,8 +122,6 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 
 		DDLRecordSet recordSet = _ddlRecordSetPersistence.findByPrimaryKey(
 			recordSetId);
-
-		validate(groupId, recordSet);
 
 		long recordId = counterLocalService.increment();
 
@@ -182,8 +183,10 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public DDLRecord addRecord(
-			long userId, long groupId, long recordSetId, int displayIndex,
-			Map<String, Serializable> fieldsMap, ServiceContext serviceContext)
+			long userId, @GroupScope long groupId,
+			@InGroup(model = DDLRecordSet.class) long recordSetId,
+			int displayIndex, Map<String, Serializable> fieldsMap,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		DDLRecordSet recordSet = _ddlRecordSetPersistence.findByPrimaryKey(
@@ -206,7 +209,8 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public DDLRecord addRecord(
-			long userId, long groupId, long ddmStorageId, long ddlRecordSetId,
+			long userId, @GroupScope long groupId, long ddmStorageId,
+			@InGroup(model = DDLRecordSet.class) long ddlRecordSetId,
 			String className, long classPK, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -216,8 +220,6 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 
 		DDLRecordSet ddlRecordSet = _ddlRecordSetPersistence.findByPrimaryKey(
 			ddlRecordSetId);
-
-		validate(groupId, ddlRecordSet);
 
 		long recordId = counterLocalService.increment();
 
@@ -1133,15 +1135,6 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 		recordVersion.setStatusDate(serviceContext.getModifiedDate(null));
 
 		_ddlRecordVersionPersistence.update(recordVersion);
-	}
-
-	protected void validate(long groupId, DDLRecordSet recordSet)
-		throws PortalException {
-
-		if (recordSet.getGroupId() != groupId) {
-			throw new RecordGroupIdException(
-				"Record group ID is not the same as the record set group ID");
-		}
 	}
 
 	@Reference
