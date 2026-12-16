@@ -374,7 +374,7 @@ public class JournalContentImpl implements JournalContent {
 			groupId, articleId, WorkflowConstants.STATUS_APPROVED);
 
 		return getDisplay(
-			article, ddmTemplateKey, viewMode, languageId, 1,
+			article, ddmTemplateKey, viewMode, languageId, page,
 			portletRequestModel, themeDisplay);
 	}
 
