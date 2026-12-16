@@ -6,6 +6,7 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -30,8 +31,9 @@ public class WorkflowDefinitionLinkServiceImpl
 
 	@Override
 	public WorkflowDefinitionLink addWorkflowDefinitionLink(
-			String externalReferenceCode, long userId, long companyId,
-			long groupId, String className, long classPK, long typePK,
+			String externalReferenceCode, long userId,
+			@InCompany(omniadmin = true) long companyId, long groupId,
+			String className, long classPK, long typePK,
 			String workflowDefinitionName, int workflowDefinitionVersion)
 		throws PortalException {
 
@@ -62,8 +64,8 @@ public class WorkflowDefinitionLinkServiceImpl
 
 	@Override
 	public List<WorkflowDefinitionLink> getWorkflowDefinitionLinks(
-			long companyId, String workflowDefinitionName,
-			int workflowDefinitionVersion)
+			@InCompany(omniadmin = true) long companyId,
+			String workflowDefinitionName, int workflowDefinitionVersion)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.VIEW, companyId);
@@ -74,8 +76,9 @@ public class WorkflowDefinitionLinkServiceImpl
 
 	@Override
 	public WorkflowDefinitionLink updateWorkflowDefinitionLink(
-			String externalReferenceCode, long userId, long companyId,
-			long groupId, String className, long classPK, long typePK,
+			String externalReferenceCode, long userId,
+			@InCompany(omniadmin = true) long companyId, long groupId,
+			String className, long classPK, long typePK,
 			String workflowDefinitionName, int workflowDefinitionVersion)
 		throws PortalException {
 

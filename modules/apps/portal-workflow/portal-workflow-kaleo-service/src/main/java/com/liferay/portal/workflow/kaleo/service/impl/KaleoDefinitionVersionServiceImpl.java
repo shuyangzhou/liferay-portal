@@ -6,6 +6,7 @@
 package com.liferay.portal.workflow.kaleo.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -38,7 +39,8 @@ public class KaleoDefinitionVersionServiceImpl
 	extends KaleoDefinitionVersionServiceBaseImpl {
 
 	@Override
-	public void deleteKaleoDefinitionVersions(long companyId, String name)
+	public void deleteKaleoDefinitionVersions(
+			@InCompany(omniadmin = true) long companyId, String name)
 		throws PortalException {
 
 		_checkPermissions(ActionKeys.DELETE, companyId);
