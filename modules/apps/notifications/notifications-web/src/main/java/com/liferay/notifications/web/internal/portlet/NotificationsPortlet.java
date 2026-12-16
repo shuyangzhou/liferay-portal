@@ -234,6 +234,8 @@ public class NotificationsPortlet extends MVCPortlet {
 		_addSuccessMessage(
 			actionRequest,
 			"you-have-unsubscribed-from-this-asset-successfully");
+
+		_sendRedirect(actionRequest, actionResponse);
 	}
 
 	public void updateUserNotificationDelivery(
