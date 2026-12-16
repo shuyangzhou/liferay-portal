@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.SystemException;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
@@ -80,7 +81,8 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 		}
 
 		return new ArgumentValidationMethodContext(
-			argumentValidationEntries, groupScopeEntry);
+			argumentValidationEntries, method.getExceptionTypes(),
+			groupScopeEntry);
 	}
 
 	@Override
@@ -159,6 +161,31 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 	private static class ArgumentValidationMethodContext {
 
 		public void validate(Object[] arguments) throws PortalException {
+			try {
+				_validate(arguments);
+			}
+			catch (PortalException portalException) {
+				for (Class<?> exceptionType : _exceptionTypes) {
+					if (exceptionType.isInstance(portalException)) {
+						throw portalException;
+					}
+				}
+
+				throw new SystemException(portalException);
+			}
+		}
+
+		private ArgumentValidationMethodContext(
+			List<ArgumentValidationEntry<?>> argumentValidationEntries,
+			Class<?>[] exceptionTypes,
+			Map.Entry<Integer, GroupScope> groupScopeEntry) {
+
+			_argumentValidationEntries = argumentValidationEntries;
+			_exceptionTypes = exceptionTypes;
+			_groupScopeEntry = groupScopeEntry;
+		}
+
+		private void _validate(Object[] arguments) throws PortalException {
 			ArgumentValidationContext argumentValidationContext =
 				new ArgumentValidationContextImpl(arguments, _groupScopeEntry);
 
@@ -170,16 +197,9 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 			}
 		}
 
-		private ArgumentValidationMethodContext(
-			List<ArgumentValidationEntry<?>> argumentValidationEntries,
-			Map.Entry<Integer, GroupScope> groupScopeEntry) {
-
-			_argumentValidationEntries = argumentValidationEntries;
-			_groupScopeEntry = groupScopeEntry;
-		}
-
 		private final List<ArgumentValidationEntry<?>>
 			_argumentValidationEntries;
+		private final Class<?>[] _exceptionTypes;
 		private final Map.Entry<Integer, GroupScope> _groupScopeEntry;
 
 	}
