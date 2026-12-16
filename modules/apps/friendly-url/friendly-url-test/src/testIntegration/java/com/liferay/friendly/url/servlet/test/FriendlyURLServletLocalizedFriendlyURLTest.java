@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
@@ -32,6 +33,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LanguageIds;
@@ -587,6 +589,18 @@ public class FriendlyURLServletLocalizedFriendlyURLTest {
 
 		_testWronglyLocalizedSiteLayoutFriendlyURL(
 			false, LocaleUtil.CANADA_FRENCH, "/-/blogs/one", "/accueil", true);
+	}
+
+	@Test
+	public void testWronglyLocalizedSiteLayoutPublicFriendlyURLWithGroupFriendlyURLPrefix()
+		throws Exception {
+
+		_group = _groupLocalService.updateFriendlyURL(
+			_group.getGroupId(),
+			"/inicio" + StringUtil.toLowerCase(RandomTestUtil.randomString()));
+
+		_testWronglyLocalizedSiteLayoutFriendlyURL(
+			false, LocaleUtil.US, null, "/home", false);
 	}
 
 	@Test
