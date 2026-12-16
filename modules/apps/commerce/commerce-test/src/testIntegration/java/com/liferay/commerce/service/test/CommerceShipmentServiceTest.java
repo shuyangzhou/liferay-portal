@@ -14,7 +14,6 @@ import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
-import com.liferay.commerce.exception.NoSuchShipmentException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -33,6 +32,7 @@ import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -627,8 +627,8 @@ public class CommerceShipmentServiceTest {
 
 			Assert.fail();
 		}
-		catch (NoSuchShipmentException noSuchShipmentException) {
-			Assert.assertNotNull(noSuchShipmentException);
+		catch (NoSuchModelException noSuchModelException) {
+			Assert.assertNotNull(noSuchModelException);
 		}
 	}
 
