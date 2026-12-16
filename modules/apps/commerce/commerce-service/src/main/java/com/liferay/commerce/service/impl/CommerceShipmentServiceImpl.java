@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Region;
@@ -67,7 +68,8 @@ public class CommerceShipmentServiceImpl
 	public CommerceShipment addCommerceShipment(
 			String externalReferenceCode,
 			@GroupScope @InCompany(model = Group.class) long groupId,
-			long commerceAccountId, long commerceAddressId,
+			long commerceAccountId,
+			@InCompany(model = Address.class) long commerceAddressId,
 			@InGroup(model = CommerceShippingMethod.class) long
 				commerceShippingMethodId,
 			String commerceShippingOptionName, ServiceContext serviceContext)
@@ -180,7 +182,8 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public List<CommerceShipment> getCommerceShipments(
-			@InCompany long companyId, long commerceAddressId, int start,
+			@InCompany long companyId,
+			@InCompany(model = Address.class) long commerceAddressId, int start,
 			int end, OrderByComparator<CommerceShipment> orderByComparator)
 		throws PortalException {
 
@@ -278,7 +281,8 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public int getCommerceShipmentsCount(
-			@InCompany long companyId, long commerceAddressId)
+			@InCompany long companyId,
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
