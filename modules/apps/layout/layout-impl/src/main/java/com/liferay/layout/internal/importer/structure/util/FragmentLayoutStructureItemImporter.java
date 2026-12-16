@@ -554,10 +554,10 @@ public class FragmentLayoutStructureItemImporter
 		Map<String, Object> valueMap = (Map<String, Object>)map.get("value");
 
 		if (valueMap != null) {
-			String title = String.valueOf(valueMap.get("title"));
+			Object title = valueMap.get("title");
 
 			if (title != null) {
-				jsonObject.put("defaultValue", title);
+				jsonObject.put("defaultValue", String.valueOf(title));
 			}
 		}
 
