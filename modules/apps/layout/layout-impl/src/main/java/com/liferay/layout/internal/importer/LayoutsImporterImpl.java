@@ -1559,6 +1559,8 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 							new String[] {displayPageTemplate.getName()},
 							"x-could-not-be-imported-because-its-page-" +
 								"definition-is-invalid")));
+
+				continue;
 			}
 
 			try {
