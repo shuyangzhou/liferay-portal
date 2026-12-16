@@ -52,7 +52,7 @@ public class KBArticleImpl extends KBArticleBaseImpl {
 		List<KBFolder> folders = new ArrayList<>();
 
 		KBFolder folder = KBFolderLocalServiceUtil.fetchKBFolder(
-			getParentResourcePrimKey());
+			getKbFolderId());
 
 		while (folder != null) {
 			folders.add(folder);
