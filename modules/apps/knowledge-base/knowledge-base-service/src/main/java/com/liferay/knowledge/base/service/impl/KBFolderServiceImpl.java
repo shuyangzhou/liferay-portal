@@ -9,7 +9,9 @@ import com.liferay.knowledge.base.constants.KBActionKeys;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.service.base.KBFolderServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -67,8 +69,8 @@ public class KBFolderServiceImpl extends KBFolderServiceBaseImpl {
 
 	@Override
 	public KBFolder fetchFirstChildKBFolder(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = KBFolder.class) long kbFolderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = KBFolder.class) long kbFolderId)
 		throws PortalException {
 
 		return fetchFirstChildKBFolder(groupId, kbFolderId, null);
@@ -76,8 +78,8 @@ public class KBFolderServiceImpl extends KBFolderServiceBaseImpl {
 
 	@Override
 	public KBFolder fetchFirstChildKBFolder(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = KBFolder.class) long kbFolderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = KBFolder.class) long kbFolderId,
 			OrderByComparator<KBFolder> orderByComparator)
 		throws PortalException {
 

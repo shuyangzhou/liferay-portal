@@ -9,7 +9,9 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -401,8 +403,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getChildren(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = WikiNode.class) long nodeId, boolean head,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = WikiNode.class) long nodeId, boolean head,
 			String parentTitle)
 		throws PortalException {
 
@@ -532,8 +534,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public WikiPage getPage(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = WikiNode.class) long nodeId, String title)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = WikiNode.class) long nodeId, String title)
 		throws PortalException {
 
 		List<WikiPage> pages = wikiPagePersistence.filterFindByG_N_T_H(
@@ -603,8 +605,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getPages(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = WikiNode.class) long nodeId, boolean head,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = WikiNode.class) long nodeId, boolean head,
 			int status, int start, int end,
 			OrderByComparator<WikiPage> orderByComparator)
 		throws PortalException {
@@ -623,8 +625,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getPages(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = WikiNode.class) long nodeId, boolean head,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = WikiNode.class) long nodeId, boolean head,
 			@InCompany(model = User.class) long userId, boolean includeOwner,
 			int status, int start, int end,
 			OrderByComparator<WikiPage> orderByComparator)
@@ -646,10 +648,10 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getPages(
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InCompany(model = User.class) long userId,
-			@InCompany(model = WikiNode.class) long nodeId, int status,
-			int start, int end)
+			@InGroup(model = WikiNode.class) long nodeId, int status, int start,
+			int end)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -668,8 +670,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public int getPagesCount(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = WikiNode.class) long nodeId, boolean head)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = WikiNode.class) long nodeId, boolean head)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -681,8 +683,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public int getPagesCount(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = WikiNode.class) long nodeId, boolean head,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = WikiNode.class) long nodeId, boolean head,
 			@InCompany(model = User.class) long userId, boolean includeOwner,
 			int status)
 		throws PortalException {
@@ -699,9 +701,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public int getPagesCount(
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InCompany(model = User.class) long userId,
-			@InCompany(model = WikiNode.class) long nodeId, int status)
+			@InGroup(model = WikiNode.class) long nodeId, int status)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -760,8 +762,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getRecentChanges(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = WikiNode.class) long nodeId, int start, int end)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = WikiNode.class) long nodeId, int start, int end)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -778,8 +780,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public int getRecentChangesCount(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = WikiNode.class) long nodeId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = WikiNode.class) long nodeId)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
