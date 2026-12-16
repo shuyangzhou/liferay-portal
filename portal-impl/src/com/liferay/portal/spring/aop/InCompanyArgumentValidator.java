@@ -31,26 +31,25 @@ public class InCompanyArgumentValidator
 		Class<?> model = inCompany.model();
 		long primaryKey = (Long)argument;
 
-		if ((model != Company.class) && (primaryKey <= 0)) {
+		if (model == Company.class) {
+			ArgumentValidatorUtil.checkCompanyId(model, primaryKey, primaryKey);
+
 			return;
 		}
 
-		ArgumentValidatorUtil.checkCompanyId(
-			model, primaryKey, _getCompanyId(model, primaryKey));
-	}
-
-	private long _getCompanyId(Class<?> model, long primaryKey)
-		throws PortalException {
-
-		if (model == Company.class) {
-			return primaryKey;
+		if (primaryKey <= 0) {
+			return;
 		}
 
 		ShardedModel shardedModel =
 			(ShardedModel)ArgumentValidatorUtil.getPersistedModel(
-				model, primaryKey);
+				model, primaryKey,
+				argumentValidationContext.getModelLookup(inCompany.lookup()));
 
-		return shardedModel.getCompanyId();
+		if (shardedModel != null) {
+			ArgumentValidatorUtil.checkCompanyId(
+				model, primaryKey, shardedModel.getCompanyId());
+		}
 	}
 
 	private boolean _isOmniadmin() {

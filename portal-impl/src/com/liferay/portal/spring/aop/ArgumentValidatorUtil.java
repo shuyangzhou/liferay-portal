@@ -6,6 +6,7 @@
 package com.liferay.portal.spring.aop;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.PersistedModel;
@@ -45,7 +46,7 @@ public class ArgumentValidatorUtil {
 	}
 
 	public static PersistedModel getPersistedModel(
-			Class<?> model, long primaryKey)
+			Class<?> model, long primaryKey, ModelLookup modelLookup)
 		throws PortalException {
 
 		PersistedModelLocalService persistedModelLocalService =
@@ -56,6 +57,10 @@ public class ArgumentValidatorUtil {
 			throw new IllegalStateException(
 				"No persisted model local service is registered for " +
 					model.getName());
+		}
+
+		if (modelLookup == ModelLookup.FETCH) {
+			return persistedModelLocalService.fetchPersistedModel(primaryKey);
 		}
 
 		return persistedModelLocalService.getPersistedModel(primaryKey);
