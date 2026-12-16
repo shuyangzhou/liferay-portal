@@ -283,6 +283,10 @@ public class AddressSystemObjectDefinitionManager
 		Map<String, Object> variables = super.getVariables(
 			contentType, objectDefinition, oldValues, payloadJSONObject);
 
+		if (variables == null) {
+			return null;
+		}
+
 		Object street1 = variables.get("street1");
 
 		if (street1 != null) {
