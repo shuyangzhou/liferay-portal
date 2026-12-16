@@ -109,10 +109,8 @@ public class MasterLayoutDisplayContext {
 				new ArrayList<>();
 
 			int start = masterLayoutsSearchContainer.getStart();
-			int end = masterLayoutsSearchContainer.getEnd();
 
 			if (start == 0) {
-				end -= 1;
 				layoutPageTemplateEntries.add(_addBlankMasterLayout());
 			}
 			else {
@@ -123,7 +121,8 @@ public class MasterLayoutDisplayContext {
 				LayoutPageTemplateEntryServiceUtil.getLayoutPageTemplateEntries(
 					_themeDisplay.getScopeGroupId(),
 					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, start,
-					end, masterLayoutsSearchContainer.getOrderByComparator()));
+					masterLayoutsSearchContainer.getEnd() - 1,
+					masterLayoutsSearchContainer.getOrderByComparator()));
 
 			int layoutPageTemplateEntriesCount =
 				LayoutPageTemplateEntryServiceUtil.
