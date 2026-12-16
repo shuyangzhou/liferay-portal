@@ -15,7 +15,6 @@ import com.liferay.document.library.util.DLURLHelperUtil;
 import com.liferay.dynamic.data.mapping.constants.DDMFormConstants;
 import com.liferay.dynamic.data.mapping.constants.DDMFormInstanceReportConstants;
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
-import com.liferay.dynamic.data.mapping.exception.FormInstanceRecordGroupIdException;
 import com.liferay.dynamic.data.mapping.exception.FormInstanceSubmissionLimitException;
 import com.liferay.dynamic.data.mapping.exception.NoSuchFormInstanceRecordException;
 import com.liferay.dynamic.data.mapping.exception.StorageException;
@@ -60,6 +59,8 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -142,7 +143,8 @@ public class DDMFormInstanceRecordLocalServiceImpl
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public DDMFormInstanceRecord addFormInstanceRecord(
-			long userId, long groupId, long ddmFormInstanceId,
+			long userId, @GroupScope long groupId,
+			@InGroup(model = DDMFormInstance.class) long ddmFormInstanceId,
 			DDMFormValues ddmFormValues, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -150,8 +152,6 @@ public class DDMFormInstanceRecordLocalServiceImpl
 
 		DDMFormInstance ddmFormInstance =
 			_ddmFormInstancePersistence.findByPrimaryKey(ddmFormInstanceId);
-
-		_validate(groupId, ddmFormInstance);
 
 		DDMFormInstanceSettings ddmFormInstanceSettings =
 			ddmFormInstance.getSettingsModel();
@@ -1336,16 +1336,6 @@ public class DDMFormInstanceRecordLocalServiceImpl
 		}
 
 		_ddmFormValuesValidator.validate(ddmFormValues, timeZone.getID());
-	}
-
-	private void _validate(long groupId, DDMFormInstance ddmFormInstance)
-		throws PortalException {
-
-		if (ddmFormInstance.getGroupId() != groupId) {
-			throw new FormInstanceRecordGroupIdException(
-				"Record group ID is not the same as the form instance group " +
-					"ID");
-		}
 	}
 
 	private static final String[] _SELECTED_FIELD_NAMES = {
