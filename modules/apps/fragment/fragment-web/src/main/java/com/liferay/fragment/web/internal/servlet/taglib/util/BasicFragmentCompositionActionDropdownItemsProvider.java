@@ -149,6 +149,8 @@ public class BasicFragmentCompositionActionDropdownItemsProvider {
 					_renderResponse
 				).setActionName(
 					"/fragment/delete_fragment_composition_preview"
+				).setRedirect(
+					_themeDisplay.getURLCurrent()
 				).setParameter(
 					"fragmentCompositionId",
 					_fragmentComposition.getFragmentCompositionId()
