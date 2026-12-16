@@ -16,6 +16,7 @@ import com.liferay.change.tracking.service.persistence.CTCollectionPersistence;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -47,7 +48,8 @@ public class CTPreferencesServiceImpl extends CTPreferencesServiceBaseImpl {
 	public CTPreferences checkoutCTCollection(
 			@InCompany long companyId,
 			@InCompany(model = User.class) long userId,
-			@InCompany(model = CTCollection.class) long ctCollectionId)
+			@InCompany(lookup = ModelLookup.FETCH, model = CTCollection.class)
+				long ctCollectionId)
 		throws PortalException {
 
 		if (userId == 0) {

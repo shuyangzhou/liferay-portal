@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -459,9 +460,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	@Override
 	public String getCategoryMessagesRSS(
 			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = MBCategory.class) long categoryId, int status,
-			int max, String type, double version, String displayStyle,
-			String feedURL, String entryURL, ThemeDisplay themeDisplay)
+			@InGroup(lookup = ModelLookup.FETCH, model = MBCategory.class) long
+				categoryId,
+			int status, int max, String type, double version,
+			String displayStyle, String feedURL, String entryURL,
+			ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		String name = StringPool.BLANK;

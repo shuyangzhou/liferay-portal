@@ -12,6 +12,7 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -68,8 +69,10 @@ public class CommercePriceModifierServiceImpl
 	@Override
 	public CommercePriceModifier addOrUpdateCommercePriceModifier(
 			String externalReferenceCode,
-			@InGroup(model = CommercePriceModifier.class) long
-				commercePriceModifierId,
+			@InGroup(
+				lookup = ModelLookup.FETCH, model = CommercePriceModifier.class
+			)
+			long commercePriceModifierId,
 			@GroupScope @InCompany(model = Group.class) long groupId,
 			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
