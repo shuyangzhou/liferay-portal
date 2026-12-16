@@ -16,6 +16,7 @@ import com.liferay.commerce.service.base.CommerceAddressServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Region;
@@ -69,7 +70,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteCommerceAddress(long commerceAddressId)
+	public void deleteCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =
@@ -83,7 +85,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceAddress fetchCommerceAddress(long commerceAddressId)
+	public CommerceAddress fetchCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =
@@ -182,7 +185,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceAddress getCommerceAddress(long commerceAddressId)
+	public CommerceAddress getCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =
@@ -428,7 +432,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public CommerceAddress updateCommerceAddress(
-			String externalReferenceCode, long commerceAddressId,
+			String externalReferenceCode,
+			@InCompany(model = Address.class) long commerceAddressId,
 			@InCompany(model = Country.class) long countryId,
 			@InCompany(model = Region.class) long regionId, String city,
 			String description, String name, String phoneNumber, String street1,
