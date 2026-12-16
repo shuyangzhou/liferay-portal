@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -41,6 +42,7 @@ import com.liferay.site.service.SiteFriendlyURLLocalService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.junit.After;
@@ -109,8 +111,9 @@ public class FriendlyURLPublicMappingCheckerTest {
 		_addLayout(defaultLocaleFriendlyURL, _defaultGroup);
 
 		_addLayoutWithFriendlyURLEntry(
-			_language.getLanguageId(LocaleUtil.SPAIN),
-			nondefaultLocaleFriendlyURL);
+			Collections.singletonMap(
+				_language.getLanguageId(LocaleUtil.SPAIN),
+				nondefaultLocaleFriendlyURL));
 
 		Group group2 = _addGroup();
 
@@ -163,8 +166,9 @@ public class FriendlyURLPublicMappingCheckerTest {
 			_language.getLanguageId(LocaleUtil.SPAIN));
 
 		_addLayoutWithFriendlyURLEntry(
-			_language.getLanguageId(LocaleUtil.US),
-			PropsValues.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING);
+			Collections.singletonMap(
+				_language.getLanguageId(LocaleUtil.US),
+				PropsValues.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING));
 
 		List<FriendlyURLPublicMappingConflict>
 			friendlyURLPublicMappingConflicts = ListUtil.filter(
@@ -207,20 +211,33 @@ public class FriendlyURLPublicMappingCheckerTest {
 		throws Exception {
 
 		_addLayoutWithFriendlyURLEntry(
-			_language.getLanguageId(LocaleUtil.US),
-			_defaultGroup.getFriendlyURL());
+			HashMapBuilder.put(
+				_language.getLanguageId(LocaleUtil.SPAIN),
+				_defaultGroup.getFriendlyURL()
+			).put(
+				_language.getLanguageId(LocaleUtil.US),
+				_defaultGroup.getFriendlyURL()
+			).build());
+
+		List<FriendlyURLPublicMappingConflict>
+			friendlyURLPublicMappingConflicts = ListUtil.filter(
+				_getFriendlyURLPublicMappingConflicts(),
+				friendlyURLPublicMappingConflict -> Objects.equals(
+					_defaultGroup.getFriendlyURL(),
+					friendlyURLPublicMappingConflict.getFriendlyURL()));
 
 		FriendlyURLPublicMappingConflict friendlyURLPublicMappingConflict =
-			_findFriendlyURLPublicMappingConflictByURL(
-				_getFriendlyURLPublicMappingConflicts(),
-				_defaultGroup.getFriendlyURL());
+			friendlyURLPublicMappingConflicts.get(0);
 
-		Assert.assertNotNull(friendlyURLPublicMappingConflict);
 		Assert.assertEquals(
 			FriendlyURLPublicMappingConflict.TYPE_SELF,
 			friendlyURLPublicMappingConflict.getType());
 		Assert.assertNull(
 			friendlyURLPublicMappingConflict.getConflictingGroupId());
+
+		Assert.assertEquals(
+			friendlyURLPublicMappingConflicts.toString(), 1,
+			friendlyURLPublicMappingConflicts.size());
 	}
 
 	private Group _addGroup() throws Exception {
@@ -247,8 +264,7 @@ public class FriendlyURLPublicMappingCheckerTest {
 		return layout;
 	}
 
-	private void _addLayoutWithFriendlyURLEntry(
-			String languageId, String urlTitle)
+	private void _addLayoutWithFriendlyURLEntry(Map<String, String> urlTitleMap)
 		throws Exception {
 
 		Layout layout = _addLayout(
@@ -258,8 +274,7 @@ public class FriendlyURLPublicMappingCheckerTest {
 			_friendlyURLEntryLocalService.addFriendlyURLEntry(
 				_defaultGroup.getGroupId(),
 				_layoutFriendlyURLEntryHelper.getClassNameId(false),
-				layout.getPlid(), RandomTestUtil.randomString(),
-				Collections.singletonMap(languageId, urlTitle),
+				layout.getPlid(), RandomTestUtil.randomString(), urlTitleMap,
 				_getServiceContext()));
 	}
 
