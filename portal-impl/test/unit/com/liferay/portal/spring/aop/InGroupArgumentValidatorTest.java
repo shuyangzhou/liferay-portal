@@ -7,6 +7,7 @@ package com.liferay.portal.spring.aop;
 
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.model.PersistedModel;
@@ -82,6 +83,13 @@ public class InGroupArgumentValidatorTest {
 					PersistedModel persistedModel) {
 
 					throw new UnsupportedOperationException();
+				}
+
+				@Override
+				public PersistedModel fetchPersistedModel(
+					Serializable primaryKeyObj) {
+
+					return _persistedModels.get(primaryKeyObj);
 				}
 
 				@Override
@@ -200,6 +208,15 @@ public class InGroupArgumentValidatorTest {
 			@Override
 			public long getGroupScopeArgument() {
 				return groupId;
+			}
+
+			@Override
+			public ModelLookup getModelLookup(ModelLookup modelLookup) {
+				if (modelLookup == ModelLookup.METHOD_NAME) {
+					return ModelLookup.FETCH;
+				}
+
+				return modelLookup;
 			}
 
 		};
