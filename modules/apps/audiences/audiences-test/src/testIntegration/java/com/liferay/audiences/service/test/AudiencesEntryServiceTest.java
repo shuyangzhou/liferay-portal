@@ -11,7 +11,6 @@ import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.audiences.service.AudiencesEntryService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -63,7 +62,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				PortalException.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.deleteAudiencesEntry(
 					audiencesEntryId));
 		}
@@ -149,7 +148,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				PortalException.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntry(
 					audiencesEntryId));
 		}
@@ -168,7 +167,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				PortalException.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.updateAudiencesEntry(
 					audiencesEntryId, externalReferenceCode, json, name, null));
 		}
