@@ -204,6 +204,10 @@ public class JournalArticleInfoItemObjectProvider
 				fetchLatestArticleByExternalReferenceCode(
 					groupId, externalReferenceCode);
 
+		if (journalArticle == null) {
+			return null;
+		}
+
 		return _journalArticleLocalService.getArticle(
 			journalArticle.getGroupId(), journalArticle.getArticleId(),
 			GetterUtil.getDouble(version));
@@ -225,6 +229,10 @@ public class JournalArticleInfoItemObjectProvider
 		JournalArticle journalArticle =
 			_journalArticleLocalService.fetchLatestArticleByUrlTitle(
 				groupId, urlTitle, WorkflowConstants.STATUS_ANY);
+
+		if (journalArticle == null) {
+			return null;
+		}
 
 		return _journalArticleLocalService.getArticle(
 			groupId, journalArticle.getArticleId(),
