@@ -6,6 +6,8 @@
 package com.liferay.batch.planner.service;
 
 import com.liferay.batch.planner.model.BatchPlannerMapping;
+import com.liferay.batch.planner.model.BatchPlannerPlan;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -43,22 +45,23 @@ public interface BatchPlannerMappingService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.batch.planner.service.impl.BatchPlannerMappingServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the batch planner mapping remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link BatchPlannerMappingServiceUtil} if injection and service tracking are not available.
 	 */
 	public BatchPlannerMapping addBatchPlannerMapping(
-			long batchPlannerPlanId, String externalFieldName,
-			String externalFieldType, String internalFieldName,
-			String internalFieldType, String script)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String externalFieldName, String externalFieldType,
+			String internalFieldName, String internalFieldType, String script)
 		throws PortalException;
 
 	public BatchPlannerMapping deleteBatchPlannerMapping(
-			long batchPlannerPlanId, String externalFieldName,
-			String internalFieldName)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String externalFieldName, String internalFieldName)
 		throws PortalException;
 
-	public void deleteBatchPlannerMappings(long batchPlannerPlanId)
+	public void deleteBatchPlannerMappings(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchPlannerMapping> getBatchPlannerMappings(
-			long batchPlannerPlanId)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException;
 
 	/**
@@ -69,9 +72,10 @@ public interface BatchPlannerMappingService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public BatchPlannerMapping updateBatchPlannerMapping(
-			long batchPlannerMappingId, String externalFieldName,
-			String externalFieldType, String script)
+			@InCompany(model = BatchPlannerMapping.class) long
+				batchPlannerMappingId,
+			String externalFieldName, String externalFieldType, String script)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-732587941
+// LIFERAY-SERVICE-BUILDER-HASH:-1082201736

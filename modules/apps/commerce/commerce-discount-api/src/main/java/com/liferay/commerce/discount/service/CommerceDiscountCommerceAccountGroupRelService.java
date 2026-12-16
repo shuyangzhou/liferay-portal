@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.discount.service;
 
+import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountCommerceAccountGroupRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,35 +49,45 @@ public interface CommerceDiscountCommerceAccountGroupRelService
 	 */
 	public CommerceDiscountCommerceAccountGroupRel
 			addCommerceDiscountCommerceAccountGroupRel(
-				long commerceDiscountId, long commerceAccountGroupId,
-				ServiceContext serviceContext)
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId,
+				long commerceAccountGroupId, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommerceDiscountCommerceAccountGroupRel(
-			long commerceDiscountCommerceAccountGroupRelId)
+			@InCompany(model = CommerceDiscountCommerceAccountGroupRel.class)
+				long commerceDiscountCommerceAccountGroupRelId)
 		throws PortalException;
 
 	public void
 			deleteCommerceDiscountCommerceAccountGroupRelsByCommerceDiscountId(
-				long commerceDiscountId)
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceDiscountCommerceAccountGroupRel
 			fetchCommerceDiscountCommerceAccountGroupRel(
-				long commerceDiscountId, long commerceAccountGroupId)
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId,
+				long commerceAccountGroupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceDiscountCommerceAccountGroupRel
 			getCommerceDiscountCommerceAccountGroupRel(
+				@InCompany(
+					model = CommerceDiscountCommerceAccountGroupRel.class
+				)
 				long commerceDiscountCommerceAccountGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceDiscountCommerceAccountGroupRel>
 			getCommerceDiscountCommerceAccountGroupRels(
-				long commerceDiscountId, int start, int end,
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId,
+				int start, int end,
 				OrderByComparator<CommerceDiscountCommerceAccountGroupRel>
 					orderByComparator)
 		throws PortalException;
@@ -83,16 +95,18 @@ public interface CommerceDiscountCommerceAccountGroupRelService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceDiscountCommerceAccountGroupRel>
 		getCommerceDiscountCommerceAccountGroupRels(
-			long commerceDiscountId, String name, int start, int end);
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceDiscountCommerceAccountGroupRelsCount(
-			long commerceDiscountId)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceDiscountCommerceAccountGroupRelsCount(
-		long commerceDiscountId, String name);
+		@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+		String name);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -102,4 +116,4 @@ public interface CommerceDiscountCommerceAccountGroupRelService
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:460848164
+// LIFERAY-SERVICE-BUILDER-HASH:533389630

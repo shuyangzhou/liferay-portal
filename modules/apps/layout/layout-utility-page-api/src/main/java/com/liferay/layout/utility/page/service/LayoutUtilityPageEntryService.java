@@ -6,10 +6,15 @@
 package com.liferay.layout.utility.page.service;
 
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,15 +52,17 @@ public interface LayoutUtilityPageEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.layout.utility.page.service.impl.LayoutUtilityPageEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the layout utility page entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link LayoutUtilityPageEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public LayoutUtilityPageEntry addLayoutUtilityPageEntry(
-			String externalReferenceCode, long groupId, long plid,
-			long previewFileEntryId, boolean defaultLayoutUtilityPageEntry,
-			String name, String type, String masterLayoutPageTemplateEntryERC,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, long previewFileEntryId,
+			boolean defaultLayoutUtilityPageEntry, String name, String type,
+			String masterLayoutPageTemplateEntryERC,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public LayoutUtilityPageEntry copyLayoutUtilityPageEntry(
-			long groupId, long sourceLayoutUtilityPageEntryId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			long sourceLayoutUtilityPageEntryId, ServiceContext serviceContext)
 		throws Exception;
 
 	public LayoutUtilityPageEntry deleteLayoutUtilityPageEntry(
@@ -63,7 +70,8 @@ public interface LayoutUtilityPageEntryService extends BaseService {
 		throws PortalException;
 
 	public LayoutUtilityPageEntry deleteLayoutUtilityPageEntry(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -74,52 +82,58 @@ public interface LayoutUtilityPageEntryService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutUtilityPageEntry
 			fetchLayoutUtilityPageEntryByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutUtilityPageEntry getDefaultLayoutUtilityPageEntry(
-			long groupId, String type)
+			@InCompany(model = Group.class) long groupId, String type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId);
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<LayoutUtilityPageEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId, String type, int start, int end,
+		@InCompany(model = Group.class) long groupId, String type, int start,
+		int end, OrderByComparator<LayoutUtilityPageEntry> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
+		@InCompany(model = Group.class) long groupId, String keyword,
+		String[] types, int start, int end,
 		OrderByComparator<LayoutUtilityPageEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId, String keyword, String[] types, int start, int end,
-		OrderByComparator<LayoutUtilityPageEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId, String[] types, int start, int end,
-		OrderByComparator<LayoutUtilityPageEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutUtilityPageEntriesCount(long groupId);
+		@InCompany(model = Group.class) long groupId, String[] types, int start,
+		int end, OrderByComparator<LayoutUtilityPageEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutUtilityPageEntriesCount(
-		long groupId, String keyword, String[] types);
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutUtilityPageEntriesCount(long groupId, String[] types);
+	public int getLayoutUtilityPageEntriesCount(
+		@InCompany(model = Group.class) long groupId, String keyword,
+		String[] types);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutUtilityPageEntriesCount(
+		@InCompany(model = Group.class) long groupId, String[] types);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutUtilityPageEntry
 			getLayoutUtilityPageEntryByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -148,4 +162,4 @@ public interface LayoutUtilityPageEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1384896640
+// LIFERAY-SERVICE-BUILDER-HASH:1495044900

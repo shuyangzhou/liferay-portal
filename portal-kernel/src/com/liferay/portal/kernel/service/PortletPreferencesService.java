@@ -5,13 +5,18 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.PortletItem;
 import com.liferay.portal.kernel.model.PortletPreferences;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Transactional;
@@ -42,7 +47,8 @@ public interface PortletPreferencesService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.PortletPreferencesServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the portlet preferences remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link PortletPreferencesServiceUtil} if injection and service tracking are not available.
 	 */
-	public void deleteArchivedPreferences(long portletItemId)
+	public void deleteArchivedPreferences(
+			@InCompany(model = PortletItem.class) long portletItemId)
 		throws PortalException;
 
 	/**
@@ -53,25 +59,30 @@ public interface PortletPreferencesService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public void restoreArchivedPreferences(
-			long groupId, Layout layout, String portletId, long portletItemId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			Layout layout, String portletId,
+			@InGroup(model = PortletItem.class) long portletItemId,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException;
 
 	public void restoreArchivedPreferences(
-			long groupId, Layout layout, String portletId,
-			PortletItem portletItem,
+			@InCompany(model = Group.class) long groupId, Layout layout,
+			String portletId, PortletItem portletItem,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException;
 
 	public void restoreArchivedPreferences(
-			long groupId, String name, Layout layout, String portletId,
+			@InCompany(model = Group.class) long groupId, String name,
+			Layout layout, String portletId,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException;
 
 	public void updateArchivePreferences(
-			long userId, long groupId, String name, String portletId,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId, String name,
+			String portletId,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:352605453
+// LIFERAY-SERVICE-BUILDER-HASH:1249730405

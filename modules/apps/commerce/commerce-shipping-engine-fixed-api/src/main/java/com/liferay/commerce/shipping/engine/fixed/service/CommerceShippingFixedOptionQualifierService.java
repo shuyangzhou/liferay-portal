@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.shipping.engine.fixed.service;
 
+import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionQualifier;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,75 +49,92 @@ public interface CommerceShippingFixedOptionQualifierService
 	public CommerceShippingFixedOptionQualifier
 			addCommerceShippingFixedOptionQualifier(
 				String className, long classPK,
-				long commerceShippingFixedOptionId)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId)
 		throws PortalException;
 
 	public void deleteCommerceShippingFixedOptionQualifier(
-			long commerceShippingFixedOptionQualifierId)
+			@InCompany(model = CommerceShippingFixedOptionQualifier.class) long
+				commerceShippingFixedOptionQualifierId)
 		throws PortalException;
 
 	public void deleteCommerceShippingFixedOptionQualifiers(
-			long commerceShippingFixedOptionId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException;
 
 	public void deleteCommerceShippingFixedOptionQualifiers(
-			String className, long commerceShippingFixedOptionId)
+			String className,
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShippingFixedOptionQualifier
 			fetchCommerceShippingFixedOptionQualifier(
 				String className, long classPK,
-				long commerceShippingFixedOptionId)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingFixedOptionQualifier>
 			getCommerceOrderTypeCommerceShippingFixedOptionQualifiers(
-				long commerceShippingFixedOptionId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId,
+				String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceOrderTypeCommerceShippingFixedOptionQualifiersCount(
-			long commerceShippingFixedOptionId, String keywords)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			String keywords)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShippingFixedOptionQualifier
 			getCommerceShippingFixedOptionQualifier(
-				long commerceShippingFixedOptionQualifierId)
+				@InCompany(model = CommerceShippingFixedOptionQualifier.class)
+					long commerceShippingFixedOptionQualifierId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingFixedOptionQualifier>
 			getCommerceShippingFixedOptionQualifiers(
-				long commerceShippingFixedOptionId)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingFixedOptionQualifier>
 			getCommerceShippingFixedOptionQualifiers(
-				long commerceShippingFixedOptionId, int start, int end,
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId,
+				int start, int end,
 				OrderByComparator<CommerceShippingFixedOptionQualifier>
 					orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceShippingFixedOptionQualifiersCount(
-			long commerceShippingFixedOptionId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingFixedOptionQualifier>
 			getCommerceTermEntryCommerceShippingFixedOptionQualifiers(
-				long commerceShippingFixedOptionId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId,
+				String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceTermEntryCommerceShippingFixedOptionQualifiersCount(
-			long commerceShippingFixedOptionId, String keywords)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			String keywords)
 		throws PortalException;
 
 	/**
@@ -126,4 +145,4 @@ public interface CommerceShippingFixedOptionQualifierService
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-61689296
+// LIFERAY-SERVICE-BUILDER-HASH:682503940

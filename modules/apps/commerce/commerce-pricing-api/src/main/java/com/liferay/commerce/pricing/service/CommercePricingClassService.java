@@ -6,6 +6,8 @@
 package com.liferay.commerce.pricing.service;
 
 import com.liferay.commerce.pricing.model.CommercePricingClass;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -57,29 +59,36 @@ public interface CommercePricingClassService extends BaseService {
 		throws PortalException;
 
 	public CommercePricingClass addOrUpdateCommercePricingClass(
-			String externalReferenceCode, long commercePricingClassId,
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePricingClass.class
+			)
+			long commercePricingClassId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommercePricingClass deleteCommercePricingClass(
-			long commercePricingClassId)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePricingClass fetchCommercePricingClass(
-			long commercePricingClassId)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePricingClass
 			fetchCommercePricingClassByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePricingClass getCommercePricingClass(
-			long commercePricingClassId)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -89,12 +98,12 @@ public interface CommercePricingClassService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePricingClass> getCommercePricingClasses(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommercePricingClass> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommercePricingClassesCount(long companyId)
+	public int getCommercePricingClassesCount(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -121,17 +130,22 @@ public interface CommercePricingClassService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommercePricingClass>
 			searchCommercePricingClasses(
-				long companyId, String keywords, int start, int end, Sort sort)
+				@InCompany long companyId, String keywords, int start, int end,
+				Sort sort)
 		throws PortalException;
 
 	public CommercePricingClass updateCommercePricingClass(
-			long commercePricingClassId, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, ServiceContext serviceContext)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommercePricingClass updateCommercePricingClassExternalReferenceCode(
-			String externalReferenceCode, long commercePricingClassId)
+			String externalReferenceCode,
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:714831715
+// LIFERAY-SERVICE-BUILDER-HASH:605227790

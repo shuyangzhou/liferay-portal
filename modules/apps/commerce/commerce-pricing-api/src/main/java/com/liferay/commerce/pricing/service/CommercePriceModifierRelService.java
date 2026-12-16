@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.pricing.service;
 
+import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.model.CommercePriceModifierRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -47,50 +49,69 @@ public interface CommercePriceModifierRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.pricing.service.impl.CommercePriceModifierRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce price modifier rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommercePriceModifierRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommercePriceModifierRel addCommercePriceModifierRel(
-			long commercePriceModifierId, String className, long classPK,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className, long classPK, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteCommercePriceModifierRel(long commercePriceModifierRelId)
+	public void deleteCommercePriceModifierRel(
+			@InCompany(model = CommercePriceModifierRel.class) long
+				commercePriceModifierRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceModifierRel fetchCommercePriceModifierRel(
-			long commercePriceModifierId, String className, long classPK)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className, long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceModifierRel>
 		getCategoriesCommercePriceModifierRels(
-			long commercePriceModifierId, String name, int start, int end);
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String name, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCategoriesCommercePriceModifierRelsCount(
-		long commercePriceModifierId, String name);
+		@InCompany(model = CommercePriceModifier.class) long
+			commercePriceModifierId,
+		String name);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long[] getClassPKs(long commercePriceModifierId, String className)
+	public long[] getClassPKs(
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceModifierRel getCommercePriceModifierRel(
-			long commercePriceModifierRelId)
+			@InCompany(model = CommercePriceModifierRel.class) long
+				commercePriceModifierRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceModifierRel> getCommercePriceModifierRels(
-			long commercePriceModifierId, String className)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceModifierRel> getCommercePriceModifierRels(
-			long commercePriceModifierId, String className, int start, int end,
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className, int start, int end,
 			OrderByComparator<CommercePriceModifierRel> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePriceModifierRelsCount(
-			long commercePriceModifierId, String className)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -100,21 +121,28 @@ public interface CommercePriceModifierRelService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceModifierRel>
 		getCommercePricingClassesCommercePriceModifierRels(
-			long commercePriceModifierId, String title, int start, int end);
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String title, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePricingClassesCommercePriceModifierRelsCount(
-		long commercePriceModifierId, String title);
+		@InCompany(model = CommercePriceModifier.class) long
+			commercePriceModifierId,
+		String title);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceModifierRel>
 		getCPDefinitionsCommercePriceModifierRels(
-			long commercePriceModifierId, String name, String languageId,
-			int start, int end);
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String name, String languageId, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCPDefinitionsCommercePriceModifierRelsCount(
-		long commercePriceModifierId, String name, String languageId);
+		@InCompany(model = CommercePriceModifier.class) long
+			commercePriceModifierId,
+		String name, String languageId);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -124,4 +152,4 @@ public interface CommercePriceModifierRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2050467442
+// LIFERAY-SERVICE-BUILDER-HASH:692389730

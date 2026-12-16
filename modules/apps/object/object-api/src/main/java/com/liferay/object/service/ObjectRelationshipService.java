@@ -7,6 +7,7 @@ package com.liferay.object.service;
 
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectRelationship;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -55,22 +56,26 @@ public interface ObjectRelationshipService extends BaseService {
 		throws PortalException;
 
 	public void addObjectRelationshipMappingTableValues(
-			long objectRelationshipId, long primaryKey1, long primaryKey2,
-			ServiceContext serviceContext)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey1, long primaryKey2, ServiceContext serviceContext)
 		throws PortalException;
 
 	public ObjectRelationship deleteObjectRelationship(
-			long objectRelationshipId)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectRelationship fetchObjectRelationshipByExternalReferenceCode(
-			String externalReferenceCode, long companyId,
+			String externalReferenceCode, @InCompany long companyId,
 			long objectDefinitionId1)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectRelationship getObjectRelationship(long objectRelationshipId)
+	public ObjectRelationship getObjectRelationship(
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -91,11 +96,13 @@ public interface ObjectRelationshipService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ObjectRelationship updateObjectRelationship(
-			String externalReferenceCode, long objectRelationshipId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
 			long parameterObjectFieldId, String deletionType,
 			Map<Locale, String> descriptionMap, boolean edge,
 			Map<Locale, String> labelMap, ObjectField objectField)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:703295495
+// LIFERAY-SERVICE-BUILDER-HASH:-603562926

@@ -6,9 +6,11 @@
 package com.liferay.commerce.inventory.service;
 
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -56,61 +58,67 @@ public interface CommerceInventoryWarehouseService extends BaseService {
 		throws PortalException;
 
 	public CommerceInventoryWarehouse deleteCommerceInventoryWarehouse(
-			long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouse fetchByCommerceInventoryWarehouse(
-			long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouse
 			fetchCommerceInventoryWarehouseByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	public CommerceInventoryWarehouse geolocateCommerceInventoryWarehouse(
-			long commerceInventoryWarehouseId, double latitude,
-			double longitude)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			double latitude, double longitude)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouse getCommerceInventoryWarehouse(
-			long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouse> getCommerceInventoryWarehouses(
-			long companyId, boolean active, int start, int end,
+			@InCompany long companyId, boolean active, int start, int end,
 			OrderByComparator<CommerceInventoryWarehouse> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouse> getCommerceInventoryWarehouses(
-			long companyId, boolean active, String commerceCountryCode,
-			int start, int end,
+			@InCompany long companyId, boolean active,
+			String commerceCountryCode, int start, int end,
 			OrderByComparator<CommerceInventoryWarehouse> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouse> getCommerceInventoryWarehouses(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommerceInventoryWarehouse> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouse> getCommerceInventoryWarehouses(
-			long companyId, long accountEntryId, long groupId, boolean active)
+			@InCompany long companyId, long accountEntryId,
+			@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceInventoryWarehousesCount(long companyId)
+	public int getCommerceInventoryWarehousesCount(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceInventoryWarehousesCount(
-			long companyId, boolean active, String commerceCountryCode)
+			@InCompany long companyId, boolean active,
+			String commerceCountryCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -127,33 +135,39 @@ public interface CommerceInventoryWarehouseService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouse> search(
-			long companyId, Boolean active, String commerceCountryCode,
-			String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, Boolean active,
+			String commerceCountryCode, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCommerceInventoryWarehousesCount(
-			long companyId, Boolean active, String commerceCountryCode,
-			String keywords)
+			@InCompany long companyId, Boolean active,
+			String commerceCountryCode, String keywords)
 		throws PortalException;
 
 	public CommerceInventoryWarehouse setActive(
-			long commerceInventoryWarehouseId, boolean active)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			boolean active)
 		throws PortalException;
 
 	public CommerceInventoryWarehouse updateCommerceInventoryWarehouse(
-			long commerceInventoryWarehouseId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active, String street1,
-			String street2, String street3, String city, String zip,
-			String commerceRegionCode, String commerceCountryCode,
-			double latitude, double longitude, long mvccVersion,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, String street1, String street2, String street3,
+			String city, String zip, String commerceRegionCode,
+			String commerceCountryCode, double latitude, double longitude,
+			long mvccVersion, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceInventoryWarehouse
 			updateCommerceInventoryWarehouseExternalReferenceCode(
-				String externalReferenceCode, long commerceInventoryWarehouseId)
+				String externalReferenceCode,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2127287935
+// LIFERAY-SERVICE-BUILDER-HASH:2102965041

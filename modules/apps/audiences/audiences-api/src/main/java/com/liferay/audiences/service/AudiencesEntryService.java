@@ -6,6 +6,7 @@
 package com.liferay.audiences.service;
 
 import com.liferay.audiences.model.AudiencesEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -48,30 +49,33 @@ public interface AudiencesEntryService extends BaseService {
 			String[] groupERCs)
 		throws PortalException;
 
-	public AudiencesEntry deleteAudiencesEntry(long audiencesEntryId)
+	public AudiencesEntry deleteAudiencesEntry(
+			@InCompany(model = AudiencesEntry.class) long audiencesEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AudiencesEntry> getAudiencesEntries(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<AudiencesEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AudiencesEntry> getAudiencesEntries(
-			long companyId, String name, int start, int end,
+			@InCompany long companyId, String name, int start, int end,
 			OrderByComparator<AudiencesEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getAudiencesEntriesCount(long companyId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getAudiencesEntriesCount(long companyId, String name)
+	public int getAudiencesEntriesCount(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AudiencesEntry getAudiencesEntry(long audiencesEntryId)
+	public int getAudiencesEntriesCount(@InCompany long companyId, String name)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public AudiencesEntry getAudiencesEntry(
+			@InCompany(model = AudiencesEntry.class) long audiencesEntryId)
 		throws PortalException;
 
 	/**
@@ -82,9 +86,10 @@ public interface AudiencesEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public AudiencesEntry updateAudiencesEntry(
-			long audiencesEntryId, String externalReferenceCode, String json,
-			String name, String[] groupERCs)
+			@InCompany(model = AudiencesEntry.class) long audiencesEntryId,
+			String externalReferenceCode, String json, String name,
+			String[] groupERCs)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-635259894
+// LIFERAY-SERVICE-BUILDER-HASH:-1408662791
