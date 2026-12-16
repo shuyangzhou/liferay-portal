@@ -10,6 +10,7 @@ import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.base.CommercePricingClassServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -62,8 +63,10 @@ public class CommercePricingClassServiceImpl
 	@Override
 	public CommercePricingClass addOrUpdateCommercePricingClass(
 			String externalReferenceCode,
-			@InCompany(model = CommercePricingClass.class) long
-				commercePricingClassId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePricingClass.class
+			)
+			long commercePricingClassId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			ServiceContext serviceContext)
 		throws PortalException {
