@@ -19,6 +19,7 @@ import com.liferay.document.library.kernel.service.DLFolderService;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.portal.kernel.aop.AnyGroup;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -82,7 +83,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 			long repositoryId, @InGroup(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog,
-			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			@AnyGroup @InCompany(model = DLFileEntryType.class) long
+				fileEntryTypeId,
 			Map<String, DDMFormValues> ddmFormValuesMap, File file,
 			InputStream inputStream, long size, Date displayDate,
 			Date expirationDate, Date reviewDate, ServiceContext serviceContext)
