@@ -7038,13 +7038,6 @@ public class PortalImpl implements Portal {
 			}
 		}
 
-		if (alwaysAllowDoAsUser) {
-			httpServletRequest.setAttribute(
-				WebKeys.USER_ID, Long.valueOf(doAsUserId));
-
-			return doAsUserId;
-		}
-
 		User doAsUser = UserLocalServiceUtil.getUserById(doAsUserId);
 
 		if (doAsUser.getCompanyId() != getCompanyId(httpServletRequest)) {
@@ -7055,6 +7048,13 @@ public class PortalImpl implements Portal {
 			}
 
 			return 0;
+		}
+
+		if (alwaysAllowDoAsUser) {
+			httpServletRequest.setAttribute(
+				WebKeys.USER_ID, Long.valueOf(doAsUserId));
+
+			return doAsUserId;
 		}
 
 		if (!doAsUser.isActive()) {
