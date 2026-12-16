@@ -46,8 +46,8 @@ public class ExportImportConfigurationNameComparator
 
 		if (value == 0) {
 			value = DateUtil.compareTo(
-				exportImportConfiguration1.getCreateDate(),
-				exportImportConfiguration2.getCreateDate());
+				exportImportConfiguration2.getCreateDate(),
+				exportImportConfiguration1.getCreateDate());
 		}
 
 		if (_ascending) {
