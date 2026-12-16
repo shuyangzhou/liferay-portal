@@ -352,7 +352,7 @@ public class ContainerStyledLayoutStructureItem
 	).put(
 		"rounded-pill", "50rem"
 	).put(
-		"rounded-sm", "50rem"
+		"rounded-sm", "0.1875rem"
 	).build();
 	private static final Map<String, String> _colors = HashMapBuilder.put(
 		"danger", "#DA1414"
