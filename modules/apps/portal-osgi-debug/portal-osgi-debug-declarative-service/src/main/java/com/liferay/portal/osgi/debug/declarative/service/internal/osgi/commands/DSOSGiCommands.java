@@ -9,6 +9,7 @@ import com.liferay.osgi.util.osgi.commands.OSGiCommands;
 import com.liferay.portal.osgi.debug.declarative.service.internal.SoftCircularDependencyUtil;
 import com.liferay.portal.osgi.debug.declarative.service.internal.UnsatisfiedComponentUtil;
 
+import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -40,9 +41,17 @@ public class DSOSGiCommands implements OSGiCommands {
 	}
 
 	public void unsatisfied(long bundleId) {
+		Bundle bundle = _bundleContext.getBundle(bundleId);
+
+		if (bundle == null) {
+			System.out.println("Invalid bundle ID " + bundleId);
+
+			return;
+		}
+
 		System.out.println(
 			UnsatisfiedComponentUtil.listUnsatisfiedComponents(
-				_serviceComponentRuntime, _bundleContext.getBundle(bundleId)));
+				_serviceComponentRuntime, bundle));
 	}
 
 	@Activate
