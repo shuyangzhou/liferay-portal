@@ -9,15 +9,13 @@ import com.liferay.oauth.client.persistence.constants.OAuthClientPersistenceActi
 import com.liferay.oauth.client.persistence.model.OAuthClientEntry;
 import com.liferay.oauth.client.persistence.service.base.OAuthClientEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
-import com.liferay.portal.kernel.service.UserLocalService;
 
 import java.util.List;
 
@@ -39,7 +37,8 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry addOAuthClientEntry(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
 			String authRequestParametersJSON, String authServerWellKnownURI,
 			String customClaimsJSON, String infoJSON, String matcherField,
 			long metadataCacheTime, String oidcUserInfoMapperJSON,
@@ -50,10 +49,6 @@ public class OAuthClientEntryServiceImpl
 			_oAuthClientEntryModelResourcePermission, getPermissionChecker(),
 			GroupConstants.DEFAULT_LIVE_GROUP_ID, 0,
 			OAuthClientPersistenceActionKeys.ACTION_ADD_OAUTH_CLIENT_ENTRY);
-
-		User user = _userLocalService.getUser(userId);
-
-		_checkCompany(user.getCompanyId());
 
 		return oAuthClientEntryLocalService.addOAuthClientEntry(
 			externalReferenceCode, userId, authRequestParametersJSON,
@@ -129,20 +124,17 @@ public class OAuthClientEntryServiceImpl
 	}
 
 	@Override
-	public List<OAuthClientEntry> getCompanyOAuthClientEntries(long companyId)
+	public List<OAuthClientEntry> getCompanyOAuthClientEntries(
+			@InCompany long companyId)
 		throws PortalException {
-
-		_checkCompany(companyId);
 
 		return oAuthClientEntryPersistence.filterFindByCompanyId(companyId);
 	}
 
 	@Override
 	public List<OAuthClientEntry> getCompanyOAuthClientEntries(
-			long companyId, int start, int end)
+			@InCompany long companyId, int start, int end)
 		throws PortalException {
-
-		_checkCompany(companyId);
 
 		return oAuthClientEntryPersistence.filterFindByCompanyId(
 			companyId, start, end);
@@ -179,24 +171,17 @@ public class OAuthClientEntryServiceImpl
 	}
 
 	@Override
-	public List<OAuthClientEntry> getUserOAuthClientEntries(long userId)
+	public List<OAuthClientEntry> getUserOAuthClientEntries(
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
-
-		User user = _userLocalService.getUser(userId);
-
-		_checkCompany(user.getCompanyId());
 
 		return oAuthClientEntryPersistence.filterFindByUserId(userId);
 	}
 
 	@Override
 	public List<OAuthClientEntry> getUserOAuthClientEntries(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
-
-		User user = _userLocalService.getUser(userId);
-
-		_checkCompany(user.getCompanyId());
 
 		return oAuthClientEntryPersistence.filterFindByUserId(
 			userId, start, end);
@@ -221,21 +206,10 @@ public class OAuthClientEntryServiceImpl
 			tokenRequestParametersJSON);
 	}
 
-	private void _checkCompany(long companyId) throws PortalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (companyId != permissionChecker.getCompanyId()) {
-			throw new PrincipalException();
-		}
-	}
-
 	@Reference(
 		target = "(model.class.name=com.liferay.oauth.client.persistence.model.OAuthClientEntry)"
 	)
 	private ModelResourcePermission<OAuthClientEntry>
 		_oAuthClientEntryModelResourcePermission;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }
