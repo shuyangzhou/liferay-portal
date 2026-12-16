@@ -8,7 +8,9 @@ package com.liferay.segments.service.impl;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -49,9 +51,9 @@ public class SegmentsExperienceServiceImpl
 	@Override
 	public SegmentsExperience addSegmentsExperience(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			String segmentsEntryERC, String segmentsEntryScopeERC,
-			@InCompany(model = Layout.class) long plid,
+			@InGroup(model = Layout.class) long plid,
 			Map<Locale, String> nameMap, boolean active,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
@@ -68,10 +70,10 @@ public class SegmentsExperienceServiceImpl
 	@Override
 	public SegmentsExperience addSegmentsExperience(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			String segmentsEntryERC, String segmentsEntryScopeERC,
 			String segmentsExperienceKey,
-			@InCompany(model = Layout.class) long plid,
+			@InGroup(model = Layout.class) long plid,
 			Map<Locale, String> nameMap, int priority, boolean active,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
@@ -87,9 +89,9 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience appendSegmentsExperience(
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			String segmentsEntryERC, String segmentsEntryScopeERC,
-			@InCompany(model = Layout.class) long plid,
+			@InGroup(model = Layout.class) long plid,
 			Map<Locale, String> nameMap, boolean active,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -101,9 +103,9 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience appendSegmentsExperience(
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			String segmentsEntryERC, String segmentsEntryScopeERC,
-			@InCompany(model = Layout.class) long plid,
+			@InGroup(model = Layout.class) long plid,
 			Map<Locale, String> nameMap, boolean active,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
@@ -235,8 +237,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public List<SegmentsExperience> getSegmentsExperiences(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = Layout.class) long plid, boolean active)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, boolean active)
 		throws PortalException {
 
 		if (_hasUpdateLayoutPermission(plid)) {
@@ -250,10 +252,9 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public List<SegmentsExperience> getSegmentsExperiences(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = Layout.class) long plid, boolean active,
-			int start, int end,
-			OrderByComparator<SegmentsExperience> orderByComparator)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, boolean active, int start,
+			int end, OrderByComparator<SegmentsExperience> orderByComparator)
 		throws PortalException {
 
 		if (_hasUpdateLayoutPermission(plid)) {
@@ -267,8 +268,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public int getSegmentsExperiencesCount(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = Layout.class) long plid, boolean active)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, boolean active)
 		throws PortalException {
 
 		if (_hasUpdateLayoutPermission(plid)) {

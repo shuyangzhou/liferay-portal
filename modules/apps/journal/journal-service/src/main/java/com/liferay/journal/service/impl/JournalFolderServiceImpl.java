@@ -22,7 +22,9 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -186,8 +188,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Long> getFolderIds(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -603,8 +605,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public void subscribe(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -616,8 +618,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public void unsubscribe(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -629,8 +631,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public JournalFolder updateFolder(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			long parentFolderId, String name, String description,
 			boolean mergeWithParentFolder, ServiceContext serviceContext)
 		throws PortalException {
@@ -649,8 +651,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public JournalFolder updateFolder(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			long parentFolderId, String name, String description,
 			long[] ddmStructureIds, int restrictionType,
 			boolean mergeWithParentFolder, ServiceContext serviceContext)

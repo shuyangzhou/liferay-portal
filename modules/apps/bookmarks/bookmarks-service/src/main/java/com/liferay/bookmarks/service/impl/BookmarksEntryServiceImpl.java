@@ -13,7 +13,9 @@ import com.liferay.bookmarks.service.base.BookmarksEntryServiceBaseImpl;
 import com.liferay.bookmarks.util.comparator.EntryModifiedDateComparator;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Hits;
@@ -49,10 +51,9 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public BookmarksEntry addEntry(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = BookmarksFolder.class) long folderId,
-			String name, String url, String description,
-			ServiceContext serviceContext)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId, String name,
+			String url, String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -368,11 +369,12 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public BookmarksEntry updateEntry(
-			@InCompany(model = BookmarksEntry.class) long entryId,
+			@GroupScope(model = BookmarksEntry.class)
+			@InCompany(model = BookmarksEntry.class)
+			long entryId,
 			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = BookmarksFolder.class) long folderId,
-			String name, String url, String description,
-			ServiceContext serviceContext)
+			@InGroup(model = BookmarksFolder.class) long folderId, String name,
+			String url, String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		BookmarksEntry entry = bookmarksEntryPersistence.findByPrimaryKey(

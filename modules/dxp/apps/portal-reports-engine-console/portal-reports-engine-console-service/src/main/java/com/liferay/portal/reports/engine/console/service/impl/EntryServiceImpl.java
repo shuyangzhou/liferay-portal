@@ -9,7 +9,9 @@ import com.liferay.document.library.kernel.exception.NoSuchFileException;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -44,12 +46,12 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 
 	@Override
 	public Entry addEntry(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = Definition.class) long definitionId,
-			String format, boolean schedulerRequest, Date startDate,
-			Date endDate, boolean repeating, String recurrence,
-			String emailNotifications, String emailDelivery, String portletId,
-			String pageURL, String reportName, String reportParameters,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Definition.class) long definitionId, String format,
+			boolean schedulerRequest, Date startDate, Date endDate,
+			boolean repeating, String recurrence, String emailNotifications,
+			String emailDelivery, String portletId, String pageURL,
+			String reportName, String reportParameters,
 			ServiceContext serviceContext)
 		throws PortalException {
 

@@ -28,7 +28,9 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -80,12 +82,12 @@ public class LayoutPageTemplateEntryServiceImpl
 	@Override
 	public LayoutPageTemplateEntry addLayoutPageTemplateEntry(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = LayoutPageTemplateCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = LayoutPageTemplateCollection.class) long
 				layoutPageTemplateCollectionId,
 			String layoutPageTemplateEntryKey, long classNameId,
 			String classTypeKey, String name, int type, long previewFileEntryId,
-			boolean defaultTemplate, @InCompany(model = Layout.class) long plid,
+			boolean defaultTemplate, @InGroup(model = Layout.class) long plid,
 			long masterLayoutPlid, int status, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -105,8 +107,8 @@ public class LayoutPageTemplateEntryServiceImpl
 	@Override
 	public LayoutPageTemplateEntry addLayoutPageTemplateEntry(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = LayoutPageTemplateCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = LayoutPageTemplateCollection.class) long
 				layoutPageTemplateCollectionId,
 			String layoutPageTemplateEntryKey, long classNameId,
 			String classTypeKey, String name, long masterLayoutPlid, int status,
@@ -128,8 +130,8 @@ public class LayoutPageTemplateEntryServiceImpl
 	@Override
 	public LayoutPageTemplateEntry addLayoutPageTemplateEntry(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = LayoutPageTemplateCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = LayoutPageTemplateCollection.class) long
 				layoutPageTemplateCollectionId,
 			String layoutPageTemplateEntryKey, String name, int type,
 			long masterLayoutPlid, int status, ServiceContext serviceContext)
@@ -147,8 +149,8 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public LayoutPageTemplateEntry copyLayoutPageTemplateEntry(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = LayoutPageTemplateCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = LayoutPageTemplateCollection.class) long
 				layoutPageTemplateCollectionId,
 			long sourceLayoutPageTemplateEntryId, boolean copyPermissions,
 			ServiceContext serviceContext)
@@ -399,8 +401,11 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public List<Object> getLayoutPageCollectionsAndLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, int type, int start,
-		int end, OrderByComparator<Object> orderByComparator) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		int type, int start, int end,
+		OrderByComparator<Object> orderByComparator) {
 
 		Table<?> layoutPageTemplateCollectionAndLayoutPageTemplateEntryTable =
 			_getLayoutPageTemplateCollectionAndLayoutPageTemplateEntryTable(
@@ -422,9 +427,11 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public List<Object> getLayoutPageCollectionsAndLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, long classNameId,
-		long classTypeId, String name, int type, int status, int start, int end,
-		OrderByComparator<Object> orderByComparator) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		long classNameId, long classTypeId, String name, int type, int status,
+		int start, int end, OrderByComparator<Object> orderByComparator) {
 
 		Table<?> layoutPageTemplateCollectionAndLayoutPageTemplateEntryTable =
 			_getLayoutPageTemplateCollectionAndLayoutPageTemplateEntryTable(
@@ -446,7 +453,10 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public int getLayoutPageCollectionsAndLayoutPageTemplateEntriesCount(
-		long groupId, long layoutPageTemplateCollectionId, int type) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		int type) {
 
 		Table<?> layoutPageTemplateCollectionAndLayoutPageTemplateEntryTable =
 			_getLayoutPageTemplateCollectionAndLayoutPageTemplateEntryTable(
@@ -464,8 +474,10 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public int getLayoutPageCollectionsAndLayoutPageTemplateEntriesCount(
-		long groupId, long layoutPageTemplateCollectionId, long classNameId,
-		long classTypeId, String name, int type, int status) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		long classNameId, long classTypeId, String name, int type, int status) {
 
 		return layoutPageTemplateEntryPersistence.dslQueryCount(
 			DSLQueryFactoryUtil.count(
@@ -553,8 +565,10 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		@InCompany(model = Group.class) long groupId,
-		long layoutPageTemplateCollectionId, int start, int end) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		int start, int end) {
 
 		return getLayoutPageTemplateEntries(
 			groupId, layoutPageTemplateCollectionId,

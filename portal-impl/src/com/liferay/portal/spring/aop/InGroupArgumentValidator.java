@@ -12,6 +12,10 @@ import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupedModel;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
 import com.liferay.portal.service.PersistedModelLocalServiceRegistryUtil;
 
@@ -32,19 +36,32 @@ public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
 			return;
 		}
 
+		Class<?> model = inGroup.model();
+
+		GroupedModel groupedModel = _getGroupedModel(model, primaryKey);
+
 		long groupId = argumentValidationContext.getGroupScopeArgument();
+
+		if (groupId <= 0) {
+			if (groupedModel.getCompanyId() != _getCurrentCompanyId()) {
+				throw new PrincipalException();
+			}
+
+			return;
+		}
 
 		GroupScope groupScope = argumentValidationContext.getGroupScope();
 
 		Class<?> groupScopeModel = groupScope.model();
 
 		if (groupScopeModel != Group.class) {
-			groupId = _getGroupId(groupScopeModel, groupId);
+			GroupedModel groupScopeGroupedModel = _getGroupedModel(
+				groupScopeModel, groupId);
+
+			groupId = groupScopeGroupedModel.getGroupId();
 		}
 
-		Class<?> model = inGroup.model();
-
-		if (_getGroupId(model, primaryKey) != groupId) {
+		if (groupedModel.getGroupId() != groupId) {
 			throw new NoSuchModelException(
 				StringBundler.concat(
 					"No ", model.getName(), " exists with the primary key ",
@@ -52,18 +69,26 @@ public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
 		}
 	}
 
-	private long _getGroupId(Class<?> model, long primaryKey)
+	private long _getCurrentCompanyId() {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (permissionChecker == null) {
+			return CompanyThreadLocal.getCompanyId();
+		}
+
+		return permissionChecker.getCompanyId();
+	}
+
+	private GroupedModel _getGroupedModel(Class<?> model, long primaryKey)
 		throws PortalException {
 
 		PersistedModelLocalService persistedModelLocalService =
 			PersistedModelLocalServiceRegistryUtil.
 				getPersistedModelLocalService(model.getName());
 
-		GroupedModel groupedModel =
-			(GroupedModel)persistedModelLocalService.getPersistedModel(
-				primaryKey);
-
-		return groupedModel.getGroupId();
+		return (GroupedModel)persistedModelLocalService.getPersistedModel(
+			primaryKey);
 	}
 
 }

@@ -5,7 +5,9 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -64,9 +66,9 @@ public class PortletPreferencesServiceImpl
 
 	@Override
 	public void restoreArchivedPreferences(
-			@InCompany(model = Group.class) long groupId, Layout layout,
-			String portletId,
-			@InCompany(model = PortletItem.class) long portletItemId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			Layout layout, String portletId,
+			@InGroup(model = PortletItem.class) long portletItemId,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException {
 
