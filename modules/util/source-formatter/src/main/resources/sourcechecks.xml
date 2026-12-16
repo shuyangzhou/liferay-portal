@@ -566,6 +566,11 @@
 			<category name="Bug Prevention" />
 			<description name="Checks that we do not use `PropsKeys.DEFAULT_ADMIN_SCREEN_NAME` or `PropsValues.DEFAULT_ADMIN_SCREEN_NAME`." />
 		</check>
+		<check name="JavaDeleteAfterTestRunCheck">
+			<category name="Bug Prevention" />
+			<description name="Moves explicit deletes at the end of an `@After` method to fields annotated with `@DeleteAfterTestRun`." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaDeserializationSecurityCheck">
 			<category name="Security" />
 			<description name="Finds Java serialization vulnerabilities." />
