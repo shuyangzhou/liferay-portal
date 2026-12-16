@@ -545,8 +545,10 @@ public class JSONWebServiceActionsManagerImpl
 			return;
 		}
 
+		Class<?> targetClass = getTargetClass(bean);
+
 		JSONWebService jsonWebService = AnnotationLocator.locate(
-			getTargetClass(bean), JSONWebService.class);
+			targetClass, JSONWebService.class);
 
 		if (jsonWebService == null) {
 			return;
@@ -555,9 +557,11 @@ public class JSONWebServiceActionsManagerImpl
 		try {
 			JSONWebServiceMode jsonWebServiceMode = jsonWebService.mode();
 
-			Method[] serviceMethods = JSONWebServiceScannerUtil.scan(bean);
+			for (Method method : targetClass.getMethods()) {
+				if (method.getDeclaringClass() != targetClass) {
+					continue;
+				}
 
-			for (Method method : serviceMethods) {
 				JSONWebService methodJSONWebService = method.getAnnotation(
 					JSONWebService.class);
 
