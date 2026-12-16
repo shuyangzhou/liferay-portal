@@ -97,6 +97,15 @@ public class CommerceDiscountRuleServiceTest {
 		_testAddOrUpdateCommerceDiscountRule(
 			commerceDiscountRule,
 			commerceDiscountRule.getCommerceDiscountRuleId(), null);
+
+		_testAddOrUpdateCommerceDiscountRuleWithMissingId();
+	}
+
+	@Test
+	public void testFetchCommerceDiscountRule() throws Exception {
+		Assert.assertNull(
+			_commerceDiscountRuleService.fetchCommerceDiscountRule(
+				RandomTestUtil.nextLong()));
 	}
 
 	private CommerceDiscountRule _addCommerceDiscountRule() throws Exception {
@@ -161,6 +170,30 @@ public class CommerceDiscountRuleServiceTest {
 		Assert.assertEquals(
 			commerceDiscountRule.getName(),
 			actualCommerceDiscountRule.getName());
+	}
+
+	private void _testAddOrUpdateCommerceDiscountRuleWithMissingId()
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			String name = RandomTestUtil.randomString();
+
+			CommerceDiscountRule commerceDiscountRule =
+				_commerceDiscountRuleService.addOrUpdateCommerceDiscountRule(
+					RandomTestUtil.randomString(), RandomTestUtil.nextLong(),
+					_commerceDiscountRule.getCommerceDiscountId(), name,
+					CommerceDiscountRuleConstants.TYPE_CART_TOTAL,
+					String.valueOf(RandomTestUtil.randomInt()),
+					ServiceContextTestUtil.getServiceContext());
+
+			CommerceDiscountRule actualCommerceDiscountRule =
+				_commerceDiscountRuleLocalService.getCommerceDiscountRule(
+					commerceDiscountRule.getCommerceDiscountRuleId());
+
+			Assert.assertEquals(name, actualCommerceDiscountRule.getName());
+		}
 	}
 
 	@Inject
