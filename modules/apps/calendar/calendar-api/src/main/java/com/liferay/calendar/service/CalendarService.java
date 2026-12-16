@@ -6,10 +6,16 @@
 package com.liferay.calendar.service;
 
 import com.liferay.calendar.model.Calendar;
+import com.liferay.calendar.model.CalendarResource;
+import com.liferay.portal.kernel.aop.AnyGroup;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -49,30 +55,43 @@ public interface CalendarService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.calendar.service.impl.CalendarServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the calendar remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CalendarServiceUtil} if injection and service tracking are not available.
 	 */
 	public Calendar addCalendar(
-			long groupId, long calendarResourceId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String timeZoneId, int color,
-			boolean defaultCalendar, boolean enableComments,
-			boolean enableRatings, ServiceContext serviceContext)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CalendarResource.class) long calendarResourceId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String timeZoneId, int color, boolean defaultCalendar,
+			boolean enableComments, boolean enableRatings,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public Calendar deleteCalendar(long calendarId) throws PortalException;
+	public Calendar deleteCalendar(
+			@InCompany(model = Calendar.class) long calendarId)
+		throws PortalException;
 
-	public String exportCalendar(long calendarId, String type) throws Exception;
+	public String exportCalendar(
+			@InCompany(model = Calendar.class) long calendarId, String type)
+		throws Exception;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Calendar fetchCalendar(long calendarId) throws PortalException;
+	public Calendar fetchCalendar(
+			@InCompany(model = Calendar.class) long calendarId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Calendar getCalendar(long calendarId) throws PortalException;
+	public Calendar getCalendar(
+			@InCompany(model = Calendar.class) long calendarId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Calendar> getCalendarResourceCalendars(
-			long groupId, long calendarResourceId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CalendarResource.class) long calendarResourceId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Calendar> getCalendarResourceCalendars(
-			long groupId, long calendarResourceId, boolean defaultCalendar)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CalendarResource.class) long calendarResourceId,
+			boolean defaultCalendar)
 		throws PortalException;
 
 	/**
@@ -82,83 +101,93 @@ public interface CalendarService extends BaseService {
 	 */
 	public String getOSGiServiceIdentifier();
 
-	public void importCalendar(long calendarId, String data, String type)
+	public void importCalendar(
+			@InCompany(model = Calendar.class) long calendarId, String data,
+			String type)
 		throws Exception;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public boolean isManageableFromGroup(long calendarId, long groupId)
+	public boolean isManageableFromGroup(
+			@AnyGroup @InCompany(model = Calendar.class) long calendarId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Calendar> search(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String keywords, boolean andOperator, int start, int end,
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String keywords, boolean andOperator,
+			int start, int end, OrderByComparator<Calendar> orderByComparator)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<Calendar> search(
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String keywords, boolean andOperator,
+			int start, int end, OrderByComparator<Calendar> orderByComparator,
+			String actionId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<Calendar> search(
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String name, String description,
+			boolean andOperator, int start, int end,
 			OrderByComparator<Calendar> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Calendar> search(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String keywords, boolean andOperator, int start, int end,
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String name, String description,
+			boolean andOperator, int start, int end,
 			OrderByComparator<Calendar> orderByComparator, String actionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Calendar> search(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String name, String description, boolean andOperator, int start,
-			int end, OrderByComparator<Calendar> orderByComparator)
+	public int searchCount(
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String keywords, boolean andOperator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Calendar> search(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String name, String description, boolean andOperator, int start,
-			int end, OrderByComparator<Calendar> orderByComparator,
+	public int searchCount(
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String keywords, boolean andOperator,
 			String actionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String keywords, boolean andOperator)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String name, String description,
+			boolean andOperator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String keywords, boolean andOperator, String actionId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String name, String description, boolean andOperator)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String name, String description, boolean andOperator,
-			String actionId)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String name, String description,
+			boolean andOperator, String actionId)
 		throws PortalException;
 
 	public Calendar updateCalendar(
-			long calendarId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, int color,
+			@InCompany(model = Calendar.class) long calendarId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			int color, ServiceContext serviceContext)
+		throws PortalException;
+
+	public Calendar updateCalendar(
+			@InCompany(model = Calendar.class) long calendarId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String timeZoneId, int color, boolean defaultCalendar,
+			boolean enableComments, boolean enableRatings,
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public Calendar updateCalendar(
-			long calendarId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String timeZoneId, int color,
-			boolean defaultCalendar, boolean enableComments,
-			boolean enableRatings, ServiceContext serviceContext)
-		throws PortalException;
-
 	public Calendar updateColor(
-			long calendarId, int color, ServiceContext serviceContext)
+			@InCompany(model = Calendar.class) long calendarId, int color,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1575552442
+// LIFERAY-SERVICE-BUILDER-HASH:1967360846

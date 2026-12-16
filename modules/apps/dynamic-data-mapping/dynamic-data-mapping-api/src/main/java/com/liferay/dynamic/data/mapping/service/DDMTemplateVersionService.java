@@ -5,7 +5,9 @@
 
 package com.liferay.dynamic.data.mapping.service;
 
+import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.model.DDMTemplateVersion;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -46,7 +48,8 @@ public interface DDMTemplateVersionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.dynamic.data.mapping.service.impl.DDMTemplateVersionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ddm template version remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DDMTemplateVersionServiceUtil} if injection and service tracking are not available.
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDMTemplateVersion getLatestTemplateVersion(long templateId)
+	public DDMTemplateVersion getLatestTemplateVersion(
+			@InCompany(model = DDMTemplate.class) long templateId)
 		throws PortalException;
 
 	/**
@@ -57,17 +60,20 @@ public interface DDMTemplateVersionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDMTemplateVersion getTemplateVersion(long templateVersionId)
+	public DDMTemplateVersion getTemplateVersion(
+			@InCompany(model = DDMTemplateVersion.class) long templateVersionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplateVersion> getTemplateVersions(
-			long templateId, int start, int end,
-			OrderByComparator<DDMTemplateVersion> orderByComparator)
+			@InCompany(model = DDMTemplate.class) long templateId, int start,
+			int end, OrderByComparator<DDMTemplateVersion> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getTemplateVersionsCount(long templateId) throws PortalException;
+	public int getTemplateVersionsCount(
+			@InCompany(model = DDMTemplate.class) long templateId)
+		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1518995664
+// LIFERAY-SERVICE-BUILDER-HASH:-2059602298

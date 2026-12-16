@@ -5,9 +5,11 @@
 
 package com.liferay.redirect.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -46,21 +48,25 @@ public interface RedirectEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.redirect.service.impl.RedirectEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the redirect entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link RedirectEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String destinationURL,
+			Date expirationDate, boolean permanent, String sourceURL,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
-			boolean updateChainedRedirectEntries, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String destinationURL,
+			Date expirationDate, String groupBaseURL, boolean permanent,
+			String sourceURL, boolean updateChainedRedirectEntries,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public RedirectEntry deleteRedirectEntry(long redirectEntryId)
+	public RedirectEntry deleteRedirectEntry(
+			@InCompany(model = RedirectEntry.class) long redirectEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public RedirectEntry fetchRedirectEntry(long redirectEntryId)
+	public RedirectEntry fetchRedirectEntry(
+			@InCompany(model = RedirectEntry.class) long redirectEntryId)
 		throws PortalException;
 
 	/**
@@ -72,23 +78,27 @@ public interface RedirectEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<RedirectEntry> getRedirectEntries(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<RedirectEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getRedirectEntriesCount(long groupId) throws PortalException;
-
-	public RedirectEntry updateRedirectEntry(
-			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL)
+	public int getRedirectEntriesCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	public RedirectEntry updateRedirectEntry(
-			long redirectEntryId, String destinationURL, Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
+			@InCompany(model = RedirectEntry.class) long redirectEntryId,
+			String destinationURL, Date expirationDate, boolean permanent,
+			String sourceURL)
+		throws PortalException;
+
+	public RedirectEntry updateRedirectEntry(
+			@InCompany(model = RedirectEntry.class) long redirectEntryId,
+			String destinationURL, Date expirationDate, String groupBaseURL,
+			boolean permanent, String sourceURL,
 			boolean updateChainedRedirectEntries)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-299212871
+// LIFERAY-SERVICE-BUILDER-HASH:1422693439

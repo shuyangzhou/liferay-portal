@@ -6,9 +6,13 @@
 package com.liferay.object.service;
 
 import com.liferay.object.model.ObjectEntryFolder;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -46,57 +50,75 @@ public interface ObjectEntryFolderService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.object.service.impl.ObjectEntryFolderServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the object entry folder remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ObjectEntryFolderServiceUtil} if injection and service tracking are not available.
 	 */
 	public ObjectEntryFolder addObjectEntryFolder(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long parentObjectEntryFolderId, String description,
 			Map<Locale, String> labelMap, String name,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public ObjectEntryFolder copyObjectEntryFolder(
-			long objectEntryFolderId, long parentObjectEntryFolderId,
-			boolean replace, ServiceContext serviceContext)
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
+			long parentObjectEntryFolderId, boolean replace,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public ObjectEntryFolder deleteObjectEntryFolder(long objectEntryFolderId)
+	public ObjectEntryFolder deleteObjectEntryFolder(
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId)
 		throws PortalException;
 
 	public ObjectEntryFolder deleteObjectEntryFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long companyId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectEntryFolder fetchObjectEntryFolder(long objectEntryFolderId)
+	public ObjectEntryFolder fetchObjectEntryFolder(
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectEntryFolder fetchObjectEntryFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long companyId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectEntryFolder getObjectEntryFolder(long objectEntryFolderId)
+	public ObjectEntryFolder getObjectEntryFolder(
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectEntryFolder getObjectEntryFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long companyId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectEntryFolder> getObjectEntryFolders(
-			long groupId, long companyId, long parentObjectEntryFolderId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, long parentObjectEntryFolderId,
 			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getObjectEntryFoldersCount(
-			long groupId, long companyId, long parentObjectEntryFolderId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, long parentObjectEntryFolderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectEntryFolder getOrAddEmptyObjectEntryFolder(
-			String externalReferenceCode, long groupId, long companyId,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -107,8 +129,10 @@ public interface ObjectEntryFolderService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ObjectEntryFolder moveObjectEntryFolder(
-			long objectEntryFolderId, long parentObjectEntryFolderId,
-			boolean replace, ServiceContext serviceContext)
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
+			long parentObjectEntryFolderId, boolean replace,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public ObjectEntryFolder moveObjectEntryFolderToTrash(
@@ -120,18 +144,22 @@ public interface ObjectEntryFolderService extends BaseService {
 		throws PortalException;
 
 	public void subscribeObjectEntryFolder(
-			long groupId, long objectEntryFolderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId)
 		throws PortalException;
 
 	public void unsubscribeObjectEntryFolder(
-			long groupId, long objectEntryFolderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId)
 		throws PortalException;
 
 	public ObjectEntryFolder updateObjectEntryFolder(
-			long objectEntryFolderId, long parentObjectEntryFolderId,
-			String description, Map<Locale, String> labelMap, String name,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
+			long parentObjectEntryFolderId, String description,
+			Map<Locale, String> labelMap, String name,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1433564281
+// LIFERAY-SERVICE-BUILDER-HASH:1695877031

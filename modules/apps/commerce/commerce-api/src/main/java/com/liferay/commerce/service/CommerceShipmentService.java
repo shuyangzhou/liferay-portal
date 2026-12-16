@@ -5,10 +5,19 @@
 
 package com.liferay.commerce.service;
 
+import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceShipment;
+import com.liferay.commerce.model.CommerceShippingMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -45,83 +54,97 @@ public interface CommerceShipmentService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.service.impl.CommerceShipmentServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce shipment remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceShipmentServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceShipment addCommerceShipment(
-			long commerceOrderId, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceShipment addCommerceShipment(
-			String externalReferenceCode, long groupId, long commerceAccountId,
-			long commerceAddressId, long commerceShippingMethodId,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long commerceAccountId,
+			@InCompany(model = Address.class) long commerceAddressId,
+			@InGroup(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String commerceShippingOptionName, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommerceShipment(
-			long commerceShipmentId, boolean restoreStockQuantity)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			boolean restoreStockQuantity)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShipment fetchCommerceShipmentByExternalReferenceCode(
-			long companyId, String externalReferenceCode)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceShipment getCommerceShipment(long commerceShipmentId)
+			@InCompany long companyId, String externalReferenceCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShipment getCommerceShipment(
-			long groupId, long commerceShipmentId)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceShipment getCommerceShipment(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceShipment.class) long commerceShipmentId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShipment> getCommerceShipments(
-			long companyId, int status, int start, int end,
+			@InCompany long companyId, int status, int start, int end,
 			OrderByComparator<CommerceShipment> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShipment> getCommerceShipments(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommerceShipment> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShipment> getCommerceShipments(
-			long companyId, long commerceAddressId, int start, int end,
-			OrderByComparator<CommerceShipment> orderByComparator)
+			@InCompany long companyId,
+			@InCompany(model = Address.class) long commerceAddressId, int start,
+			int end, OrderByComparator<CommerceShipment> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShipment> getCommerceShipments(
-			long companyId, long[] groupIds, long[] commerceAccountIds,
-			String keywords, int[] shipmentStatuses,
+			@InCompany long companyId, long[] groupIds,
+			long[] commerceAccountIds, String keywords, int[] shipmentStatuses,
 			boolean excludeShipmentStatus, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShipment> getCommerceShipmentsByOrderId(
-			long commerceOrderId, int start, int end)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceShipmentsCount(long companyId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceShipmentsCount(long companyId, int status)
+	public int getCommerceShipmentsCount(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceShipmentsCount(long companyId, long commerceAddressId)
+	public int getCommerceShipmentsCount(@InCompany long companyId, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceShipmentsCount(
-			long companyId, long[] groupIds, long[] commerceAccountIds,
-			String keywords, int[] shipmentStatuses,
+			@InCompany long companyId,
+			@InCompany(model = Address.class) long commerceAddressId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCommerceShipmentsCount(
+			@InCompany long companyId, long[] groupIds,
+			long[] commerceAccountIds, String keywords, int[] shipmentStatuses,
 			boolean excludeShipmentStatus)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceShipmentsCountByOrderId(long commerceOrderId)
+	public int getCommerceShipmentsCountByOrderId(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException;
 
 	/**
@@ -131,18 +154,24 @@ public interface CommerceShipmentService extends BaseService {
 	 */
 	public String getOSGiServiceIdentifier();
 
-	public CommerceShipment reprocessCommerceShipment(long commerceShipmentId)
+	public CommerceShipment reprocessCommerceShipment(
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId)
 		throws PortalException;
 
 	public CommerceShipment updateAddress(
-			String externalReferenceCode, long commerceShipmentId, String name,
-			String description, String street1, String street2, String street3,
-			String city, String zip, long regionId, long countryId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			String name, String description, String street1, String street2,
+			String street3, String city, String zip,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
 			String phoneNumber, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceShipment updateCarrierDetails(
-			long commerceShipmentId, long commerceShippingMethodId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String carrier, String trackingNumber, String trackingURL)
 		throws PortalException;
 
@@ -151,7 +180,9 @@ public interface CommerceShipmentService extends BaseService {
 		throws PortalException;
 
 	public CommerceShipment updateCommerceShipment(
-			long commerceShipmentId, long commerceShippingMethodId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String carrier, int expectedDateMonth, int expectedDateDay,
 			int expectedDateYear, int expectedDateHour, int expectedDateMinute,
 			int shippingDateMonth, int shippingDateDay, int shippingDateYear,
@@ -160,33 +191,41 @@ public interface CommerceShipmentService extends BaseService {
 		throws PortalException;
 
 	public CommerceShipment updateCommerceShipment(
-			long commerceShipmentId, long commerceShippingMethodId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String carrier, int expectedDateMonth, int expectedDateDay,
 			int expectedDateYear, int expectedDateHour, int expectedDateMinute,
 			int shippingDateMonth, int shippingDateDay, int shippingDateYear,
 			int shippingDateHour, int shippingDateMinute, String trackingNumber,
 			String trackingURL, int status, String name, String description,
 			String street1, String street2, String street3, String city,
-			String zip, long regionId, long countryId, String phoneNumber,
-			ServiceContext serviceContext)
+			String zip, @InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
+			String phoneNumber, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceShipment updateExpectedDate(
-			long commerceShipmentId, int expectedDateMonth, int expectedDateDay,
-			int expectedDateYear, int expectedDateHour, int expectedDateMinute)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			int expectedDateMonth, int expectedDateDay, int expectedDateYear,
+			int expectedDateHour, int expectedDateMinute)
 		throws PortalException;
 
 	public CommerceShipment updateExternalReferenceCode(
-			long commerceShipmentId, String externalReferenceCode)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	public CommerceShipment updateShippingDate(
-			long commerceShipmentId, int shippingDateMonth, int shippingDateDay,
-			int shippingDateYear, int shippingDateHour, int shippingDateMinute)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			int shippingDateMonth, int shippingDateDay, int shippingDateYear,
+			int shippingDateHour, int shippingDateMinute)
 		throws PortalException;
 
-	public CommerceShipment updateStatus(long commerceShipmentId, int status)
+	public CommerceShipment updateStatus(
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			int status)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:840608334
+// LIFERAY-SERVICE-BUILDER-HASH:-1544741527

@@ -6,9 +6,11 @@
 package com.liferay.commerce.product.type.virtual.service;
 
 import com.liferay.commerce.product.type.virtual.model.CPDVirtualSettingFileEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -46,14 +48,15 @@ public interface CPDVirtualSettingFileEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.product.type.virtual.service.impl.CPDVirtualSettingFileEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the cpd virtual setting file entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CPDVirtualSettingFileEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public CPDVirtualSettingFileEntry addCPDefinitionVirtualSetting(
-			long groupId, String className, long classPK,
-			long cpDefinitionVirtualSettingId, long fileEntryId, String url,
-			String version)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, long cpDefinitionVirtualSettingId, long fileEntryId,
+			String url, String version)
 		throws PortalException;
 
 	public FileEntry addFileEntry(
-			long groupId, long folderId, InputStream inputStream,
-			String fileName, String mimeType, String serviceName)
+			@InCompany(model = Group.class) long groupId, long folderId,
+			InputStream inputStream, String fileName, String mimeType,
+			String serviceName)
 		throws PortalException;
 
 	public CPDVirtualSettingFileEntry deleteCPDVirtualSettingFileEntry(
@@ -93,4 +96,4 @@ public interface CPDVirtualSettingFileEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1442917403
+// LIFERAY-SERVICE-BUILDER-HASH:1983483851

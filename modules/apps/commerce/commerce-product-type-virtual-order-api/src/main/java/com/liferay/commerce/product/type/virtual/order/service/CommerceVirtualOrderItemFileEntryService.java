@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.product.type.virtual.order.service;
 
+import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrderItem;
 import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrderItemFileEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -45,13 +47,16 @@ public interface CommerceVirtualOrderItemFileEntryService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceVirtualOrderItemFileEntry
 			fetchCommerceVirtualOrderItemFileEntry(
-				long commerceVirtualOrderItemFileEntryId)
+				@InCompany(model = CommerceVirtualOrderItemFileEntry.class) long
+					commerceVirtualOrderItemFileEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceVirtualOrderItemFileEntry>
 			getCommerceVirtualOrderItemFileEntries(
-				long commerceVirtualOrderItemId, int start, int end)
+				@InCompany(model = CommerceVirtualOrderItem.class) long
+					commerceVirtualOrderItemId,
+				int start, int end)
 		throws PortalException;
 
 	/**
@@ -63,9 +68,10 @@ public interface CommerceVirtualOrderItemFileEntryService extends BaseService {
 
 	public CommerceVirtualOrderItemFileEntry
 			updateCommerceVirtualOrderItemFileEntry(
-				long commerceVirtualOrderItemFileEntryId, long fileEntryId,
-				String url, int usages, String version)
+				@InCompany(model = CommerceVirtualOrderItemFileEntry.class) long
+					commerceVirtualOrderItemFileEntryId,
+				long fileEntryId, String url, int usages, String version)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1959774223
+// LIFERAY-SERVICE-BUILDER-HASH:1877083672

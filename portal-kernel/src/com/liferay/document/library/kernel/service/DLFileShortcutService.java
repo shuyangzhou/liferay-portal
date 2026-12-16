@@ -6,10 +6,15 @@
 package com.liferay.document.library.kernel.service;
 
 import com.liferay.document.library.kernel.model.DLFileShortcut;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -46,33 +51,43 @@ public interface DLFileShortcutService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.documentlibrary.service.impl.DLFileShortcutServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the document library file shortcut remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DLFileShortcutServiceUtil} if injection and service tracking are not available.
 	 */
 	public DLFileShortcut addFileShortcut(
-			String externalReferenceCode, long groupId, long repositoryId,
-			long folderId, long toFileEntryId, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long repositoryId, @InGroup(model = DLFolder.class) long folderId,
+			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteFileShortcut(long fileShortcutId) throws PortalException;
+	public void deleteFileShortcut(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
+		throws PortalException;
 
-	public void deleteFileShortcut(String externalReferenceCode, long groupId)
+	public void deleteFileShortcut(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DLFileShortcut getDLFileShortcutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DLFileShortcut getFileShortcut(long fileShortcutId)
+	public DLFileShortcut getFileShortcut(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
 		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<DLFileShortcut> getGroupFileShortcuts(long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DLFileShortcut> getGroupFileShortcuts(
-		long groupId, int start, int end);
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long getGroupFileShortcutsCount(long groupId);
+	public List<DLFileShortcut> getGroupFileShortcuts(
+		@InCompany(model = Group.class) long groupId, int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public long getGroupFileShortcutsCount(
+		@InCompany(model = Group.class) long groupId);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -82,7 +97,8 @@ public interface DLFileShortcutService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public DLFileShortcut updateFileShortcut(
-			long fileShortcutId, long repositoryId, long folderId,
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId,
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
 			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException;
 
@@ -91,4 +107,4 @@ public interface DLFileShortcutService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-474922901
+// LIFERAY-SERVICE-BUILDER-HASH:1673457568

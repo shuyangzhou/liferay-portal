@@ -5,10 +5,13 @@
 
 package com.liferay.commerce.inventory.service;
 
+import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -46,99 +49,110 @@ public interface CommerceInventoryWarehouseItemService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.inventory.service.impl.CommerceInventoryWarehouseItemServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce inventory warehouse item remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceInventoryWarehouseItemServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceInventoryWarehouseItem addCommerceInventoryWarehouseItem(
-			String externalReferenceCode, long commerceInventoryWarehouseId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
 			BigDecimal quantity, BigDecimal reservedQuantity, String sku,
 			String unitOfMeasureKey)
 		throws PortalException;
 
 	public CommerceInventoryWarehouseItem
 			addOrUpdateCommerceInventoryWarehouseItem(
-				String externalReferenceCode, long companyId,
-				long commerceInventoryWarehouseId, BigDecimal quantity,
-				BigDecimal reservedQuantity, String sku,
+				String externalReferenceCode, @InCompany long companyId,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				BigDecimal quantity, BigDecimal reservedQuantity, String sku,
 				String unitOfMeasureKey)
 		throws PortalException;
 
 	public void deleteCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseItemId)
+			@InCompany(model = CommerceInventoryWarehouseItem.class) long
+				commerceInventoryWarehouseItemId)
 		throws PortalException;
 
 	public void deleteCommerceInventoryWarehouseItems(
-			long companyId, String sku, String unitOfMeasureKey)
+			@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouseItem fetchCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseId, String sku,
-			String unitOfMeasureKey)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String sku, String unitOfMeasureKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouseItem
 			fetchCommerceInventoryWarehouseItemByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouseItem getCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseItemId)
+			@InCompany(model = CommerceInventoryWarehouseItem.class) long
+				commerceInventoryWarehouseItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouseItem getCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseId, String sku,
-			String unitOfMeasureKey)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String sku, String unitOfMeasureKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseItem>
 			getCommerceInventoryWarehouseItems(
-				long commerceInventoryWarehouseId, int start, int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseItem>
 			getCommerceInventoryWarehouseItemsByCompanyId(
-				long companyId, int start, int end)
+				@InCompany long companyId, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseItem>
 		getCommerceInventoryWarehouseItemsByCompanyIdSkuAndUnitOfMeasureKey(
-			long companyId, String sku, String unitOfMeasureKey, int start,
-			int end);
+			@InCompany long companyId, String sku, String unitOfMeasureKey,
+			int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceInventoryWarehouseItemsCount(
-			long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceInventoryWarehouseItemsCount(
-			long companyId, long accountEntryId, long groupId, String sku,
+			@InCompany long companyId, long accountEntryId,
+			@InCompany(model = Group.class) long groupId, String sku,
 			String unitOfMeasureKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceInventoryWarehouseItemsCount(
-			long companyId, String sku, String unitOfMeasureKey)
+			@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceInventoryWarehouseItemsCountByCompanyId(
-			long companyId)
+			@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceInventoryWarehouseItemsCountByModifiedDate(
-			long companyId, Date startDate, Date endDate)
+			@InCompany long companyId, Date startDate, Date endDate)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseItem>
 			getCommerceInventoryWarehouseItemsCountByModifiedDate(
-				long companyId, Date startDate, Date endDate, int start,
-				int end)
+				@InCompany long companyId, Date startDate, Date endDate,
+				int start, int end)
 		throws PortalException;
 
 	/**
@@ -150,16 +164,19 @@ public interface CommerceInventoryWarehouseItemService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BigDecimal getStockQuantity(
-		long companyId, long accountEntryId, long groupId, String sku,
+		@InCompany long companyId, long accountEntryId,
+		@InCompany(model = Group.class) long groupId, String sku,
 		String unitOfMeasureKey);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BigDecimal getStockQuantity(
-		long companyId, String sku, String unitOfMeasureKey);
+		@InCompany long companyId, String sku, String unitOfMeasureKey);
 
 	public CommerceInventoryWarehouseItem
 			increaseCommerceInventoryWarehouseItemQuantity(
-				long commerceInventoryWarehouseItemId, BigDecimal quantity)
+				@InCompany(model = CommerceInventoryWarehouseItem.class) long
+					commerceInventoryWarehouseItemId,
+				BigDecimal quantity)
 		throws PortalException;
 
 	public void moveQuantitiesBetweenWarehouses(
@@ -169,10 +186,11 @@ public interface CommerceInventoryWarehouseItemService extends BaseService {
 		throws PortalException;
 
 	public CommerceInventoryWarehouseItem updateCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseItemId, BigDecimal quantity,
-			BigDecimal reservedQuantity, String unitOfMeasureKey,
-			long mvccVersion)
+			@InCompany(model = CommerceInventoryWarehouseItem.class) long
+				commerceInventoryWarehouseItemId,
+			BigDecimal quantity, BigDecimal reservedQuantity,
+			String unitOfMeasureKey, long mvccVersion)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:810902318
+// LIFERAY-SERVICE-BUILDER-HASH:1968889698

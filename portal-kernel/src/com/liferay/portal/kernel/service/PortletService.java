@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -53,11 +54,12 @@ public interface PortletService extends BaseService {
 
 	@JSONWebService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public boolean hasPortlet(long companyId, String portletId);
+	public boolean hasPortlet(@InCompany long companyId, String portletId);
 
 	public Portlet updatePortlet(
-			long companyId, String portletId, String roles, boolean active)
+			@InCompany long companyId, String portletId, String roles,
+			boolean active)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:370708496
+// LIFERAY-SERVICE-BUILDER-HASH:-1578129522

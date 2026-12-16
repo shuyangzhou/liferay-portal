@@ -6,9 +6,14 @@
 package com.liferay.commerce.tax.service;
 
 import com.liferay.commerce.tax.model.CommerceTaxCategoryMapping;
+import com.liferay.commerce.tax.model.CommerceTaxMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -44,27 +49,34 @@ public interface CommerceTaxCategoryMappingService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.tax.service.impl.CommerceTaxCategoryMappingServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce tax category mapping remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceTaxCategoryMappingServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceTaxCategoryMapping addCommerceTaxCategoryMapping(
-			String externalReferenceCode, long groupId,
-			long commerceTaxMethodId, long cpTaxCategoryId)
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceTaxMethod.class) long commerceTaxMethodId,
+			long cpTaxCategoryId)
 		throws PortalException;
 
 	public void deleteCommerceTaxCategoryMapping(
-			long commerceTaxCategoryMappingId)
+			@InCompany(model = CommerceTaxCategoryMapping.class) long
+				commerceTaxCategoryMappingId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceTaxCategoryMapping fetchCommerceTaxCategoryMapping(
-			long commerceTaxCategoryMappingId)
+			@InCompany(model = CommerceTaxCategoryMapping.class) long
+				commerceTaxCategoryMappingId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceTaxCategoryMappingCount(
-			long groupId, long commerceTaxMethodId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceTaxMethod.class) long commerceTaxMethodId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceTaxCategoryMapping> getCommerceTaxCategoryMappings(
-			long groupId, long commerceTaxMethodId, int start, int end,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceTaxMethod.class) long commerceTaxMethodId,
+			int start, int end,
 			OrderByComparator<CommerceTaxCategoryMapping> orderByComparator)
 		throws PortalException;
 
@@ -76,8 +88,10 @@ public interface CommerceTaxCategoryMappingService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceTaxCategoryMapping updateExternalReferenceCode(
-			long commerceTaxCategoryMappingId, String externalReferenceCode)
+			@InCompany(model = CommerceTaxCategoryMapping.class) long
+				commerceTaxCategoryMappingId,
+			String externalReferenceCode)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-457272686
+// LIFERAY-SERVICE-BUILDER-HASH:908207801

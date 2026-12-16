@@ -6,9 +6,11 @@
 package com.liferay.commerce.notification.service;
 
 import com.liferay.commerce.notification.model.CommerceNotificationTemplate;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -49,10 +51,11 @@ public interface CommerceNotificationTemplateService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.notification.service.impl.CommerceNotificationTemplateServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce notification template remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceNotificationTemplateServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceNotificationTemplate addCommerceNotificationTemplate(
-			long groupId, String name, String description, String from,
-			Map<Locale, String> fromNameMap, String to, String cc, String bcc,
-			String type, boolean enabled, Map<Locale, String> subjectMap,
-			Map<Locale, String> bodyMap, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String name,
+			String description, String from, Map<Locale, String> fromNameMap,
+			String to, String cc, String bcc, String type, boolean enabled,
+			Map<Locale, String> subjectMap, Map<Locale, String> bodyMap,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -67,33 +70,37 @@ public interface CommerceNotificationTemplateService extends BaseService {
 		throws PortalException;
 
 	public void deleteCommerceNotificationTemplate(
-			long commerceNotificationTemplateId)
+			@InCompany(model = CommerceNotificationTemplate.class) long
+				commerceNotificationTemplateId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceNotificationTemplate getCommerceNotificationTemplate(
-			long commerceNotificationTemplateId)
+			@InCompany(model = CommerceNotificationTemplate.class) long
+				commerceNotificationTemplateId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceNotificationTemplate> getCommerceNotificationTemplates(
-			long groupId, boolean enabled, int start, int end,
+			@InCompany(model = Group.class) long groupId, boolean enabled,
+			int start, int end,
 			OrderByComparator<CommerceNotificationTemplate> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceNotificationTemplate> getCommerceNotificationTemplates(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<CommerceNotificationTemplate> orderByComparator)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceNotificationTemplatesCount(long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceNotificationTemplatesCount(
-			long groupId, boolean enabled)
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCommerceNotificationTemplatesCount(
+			@InCompany(model = Group.class) long groupId, boolean enabled)
 		throws PortalException;
 
 	/**
@@ -104,12 +111,13 @@ public interface CommerceNotificationTemplateService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceNotificationTemplate updateCommerceNotificationTemplate(
-			long commerceNotificationTemplateId, String name,
-			String description, String from, Map<Locale, String> fromNameMap,
-			String to, String cc, String bcc, String type, boolean enabled,
-			Map<Locale, String> subjectMap, Map<Locale, String> bodyMap,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceNotificationTemplate.class) long
+				commerceNotificationTemplateId,
+			String name, String description, String from,
+			Map<Locale, String> fromNameMap, String to, String cc, String bcc,
+			String type, boolean enabled, Map<Locale, String> subjectMap,
+			Map<Locale, String> bodyMap, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:580550240
+// LIFERAY-SERVICE-BUILDER-HASH:-1392548189

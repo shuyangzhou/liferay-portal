@@ -5,9 +5,13 @@
 
 package com.liferay.portal.reports.engine.console.service;
 
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -16,6 +20,7 @@ import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.reports.engine.console.model.Definition;
+import com.liferay.portal.reports.engine.console.model.Source;
 
 import java.io.InputStream;
 
@@ -49,29 +54,35 @@ public interface DefinitionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.reports.engine.console.service.impl.DefinitionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the definition remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DefinitionServiceUtil} if injection and service tracking are not available.
 	 */
 	public Definition addDefinition(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, long sourceId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			@InGroup(model = Source.class) long sourceId,
 			String reportParameters, String fileName, InputStream inputStream,
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public Definition deleteDefinition(long definitionId)
+	public Definition deleteDefinition(
+			@InCompany(model = Definition.class) long definitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Definition getDefinition(long definitionId) throws PortalException;
+	public Definition getDefinition(
+			@InCompany(model = Definition.class) long definitionId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Definition> getDefinitions(
-			long groupId, String definitionName, String description,
-			String sourceId, String reportName, boolean andSearch, int start,
-			int end, OrderByComparator<Definition> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String definitionName,
+			String description, String sourceId, String reportName,
+			boolean andSearch, int start, int end,
+			OrderByComparator<Definition> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getDefinitionsCount(
-		long groupId, String definitionName, String description,
-		String sourceId, String reportName, boolean andSearch);
+		@InCompany(model = Group.class) long groupId, String definitionName,
+		String description, String sourceId, String reportName,
+		boolean andSearch);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -81,11 +92,12 @@ public interface DefinitionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public Definition updateDefinition(
-			long definitionId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, long sourceId,
+			@InCompany(model = Definition.class) long definitionId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			@InCompany(model = Source.class) long sourceId,
 			String reportParameters, String fileName, InputStream inputStream,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:414623370
+// LIFERAY-SERVICE-BUILDER-HASH:434501650

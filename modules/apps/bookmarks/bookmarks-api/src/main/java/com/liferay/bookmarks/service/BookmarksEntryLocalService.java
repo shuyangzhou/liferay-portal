@@ -6,9 +6,12 @@
 package com.liferay.bookmarks.service;
 
 import com.liferay.bookmarks.model.BookmarksEntry;
+import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
@@ -80,8 +83,9 @@ public interface BookmarksEntryLocalService
 
 	@Indexable(type = IndexableType.REINDEX)
 	public BookmarksEntry addEntry(
-			long userId, long groupId, long folderId, String name, String url,
-			String description, ServiceContext serviceContext)
+			long userId, @GroupScope long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId, String name,
+			String url, String description, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -339,7 +343,9 @@ public interface BookmarksEntryLocalService
 		throws PortalException;
 
 	@Indexable(type = IndexableType.REINDEX)
-	public BookmarksEntry moveEntry(long entryId, long parentFolderId)
+	public BookmarksEntry moveEntry(
+			@GroupScope(model = BookmarksEntry.class) long entryId,
+			@InGroup(model = BookmarksFolder.class) long parentFolderId)
 		throws PortalException;
 
 	public BookmarksEntry moveEntryFromTrash(
@@ -399,8 +405,10 @@ public interface BookmarksEntryLocalService
 
 	@Indexable(type = IndexableType.REINDEX)
 	public BookmarksEntry updateEntry(
-			long userId, long entryId, long groupId, long folderId, String name,
-			String url, String description, ServiceContext serviceContext)
+			long userId, @GroupScope(model = BookmarksEntry.class) long entryId,
+			long groupId, @InGroup(model = BookmarksFolder.class) long folderId,
+			String name, String url, String description,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public BookmarksEntry updateStatus(
@@ -423,4 +431,4 @@ public interface BookmarksEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-155844260
+// LIFERAY-SERVICE-BUILDER-HASH:140136424

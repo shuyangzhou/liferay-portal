@@ -7,10 +7,12 @@ package com.liferay.dynamic.data.mapping.service;
 
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -50,7 +52,8 @@ public interface DDMFormInstanceRecordService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.dynamic.data.mapping.service.impl.DDMFormInstanceRecordServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ddm form instance record remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DDMFormInstanceRecordServiceUtil} if injection and service tracking are not available.
 	 */
 	public DDMFormInstanceRecord addFormInstanceRecord(
-			long groupId, long ddmFormInstanceId, DDMFormValues ddmFormValues,
+			@InCompany(model = Group.class) long groupId,
+			long ddmFormInstanceId, DDMFormValues ddmFormValues,
 			ServiceContext serviceContext)
 		throws PortalException;
 
@@ -102,4 +105,4 @@ public interface DDMFormInstanceRecordService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:648128067
+// LIFERAY-SERVICE-BUILDER-HASH:-1690396306
