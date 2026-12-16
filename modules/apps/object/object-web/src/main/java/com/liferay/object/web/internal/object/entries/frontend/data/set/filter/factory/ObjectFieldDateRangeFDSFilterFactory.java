@@ -52,7 +52,7 @@ public class ObjectFieldDateRangeFDSFilterFactory
 		}
 
 		return new ObjectFieldDateRangeFDSFilter(
-			groupId, id,
+			id,
 			_getLabel(
 				locale, objectDefinitionId,
 				objectViewFilterColumn.getObjectFieldName()));
