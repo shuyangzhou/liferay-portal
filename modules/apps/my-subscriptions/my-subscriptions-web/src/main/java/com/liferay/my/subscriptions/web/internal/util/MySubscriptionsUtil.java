@@ -114,7 +114,9 @@ public class MySubscriptionsUtil {
 			return PortalUtil.getLayoutFullURL(classPK, PortletKeys.BLOGS);
 		}
 
-		if (className.equals(Folder.class.getName())) {
+		if (className.equals(DLFolderConstants.getClassName()) ||
+			className.equals(Folder.class.getName())) {
+
 			return PortalUtil.getLayoutFullURL(
 				classPK, PortletKeys.DOCUMENT_LIBRARY);
 		}
