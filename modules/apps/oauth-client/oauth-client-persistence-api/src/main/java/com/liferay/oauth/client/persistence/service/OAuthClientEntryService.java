@@ -6,9 +6,11 @@
 package com.liferay.oauth.client.persistence.service;
 
 import com.liferay.oauth.client.persistence.model.OAuthClientEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -43,48 +45,53 @@ public interface OAuthClientEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.oauth.client.persistence.service.impl.OAuthClientEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the o auth client entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link OAuthClientEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public OAuthClientEntry addOAuthClientEntry(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
 			String authRequestParametersJSON, String authServerWellKnownURI,
 			String customClaimsJSON, String infoJSON, String matcherField,
 			long metadataCacheTime, String oidcUserInfoMapperJSON,
 			int tokenConnectionTimeout, String tokenRequestParametersJSON)
 		throws PortalException;
 
-	public OAuthClientEntry deleteOAuthClientEntry(long oAuthClientEntryId)
+	public OAuthClientEntry deleteOAuthClientEntry(
+			@InCompany(model = OAuthClientEntry.class) long oAuthClientEntryId)
 		throws PortalException;
 
 	public OAuthClientEntry deleteOAuthClientEntry(
-			long companyId, String authServerWellKnownURI, String clientId)
+			@InCompany long companyId, String authServerWellKnownURI,
+			String clientId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientEntry fetchOAuthClientEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientEntry>
 			getAuthServerWellKnownURISuffixOAuthClientEntries(
-				long companyId, String authServerWellKnownURISuffix)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientEntry> getCompanyOAuthClientEntries(long companyId)
+				@InCompany long companyId, String authServerWellKnownURISuffix)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientEntry> getCompanyOAuthClientEntries(
-			long companyId, int start, int end)
+			@InCompany long companyId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<OAuthClientEntry> getCompanyOAuthClientEntries(
+			@InCompany long companyId, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientEntry getOAuthClientEntry(
-			long companyId, String authServerWellKnownURI, String clientId)
+			@InCompany long companyId, String authServerWellKnownURI,
+			String clientId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientEntry getOAuthClientEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -95,21 +102,22 @@ public interface OAuthClientEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientEntry> getUserOAuthClientEntries(long userId)
+	public List<OAuthClientEntry> getUserOAuthClientEntries(
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientEntry> getUserOAuthClientEntries(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	public OAuthClientEntry updateOAuthClientEntry(
-			long oAuthClientEntryId, String authRequestParametersJSON,
-			String authServerWellKnownURI, String customClaimsJSON,
-			String infoJSON, String matcherField, long metadataCacheTime,
-			String oidcUserInfoMapperJSON, int tokenConnectionTimeout,
-			String tokenRequestParametersJSON)
+			@InCompany(model = OAuthClientEntry.class) long oAuthClientEntryId,
+			String authRequestParametersJSON, String authServerWellKnownURI,
+			String customClaimsJSON, String infoJSON, String matcherField,
+			long metadataCacheTime, String oidcUserInfoMapperJSON,
+			int tokenConnectionTimeout, String tokenRequestParametersJSON)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1083549671
+// LIFERAY-SERVICE-BUILDER-HASH:479138997

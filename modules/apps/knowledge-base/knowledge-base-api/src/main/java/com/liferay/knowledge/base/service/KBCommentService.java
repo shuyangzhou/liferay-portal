@@ -6,10 +6,12 @@
 package com.liferay.knowledge.base.service;
 
 import com.liferay.knowledge.base.model.KBComment;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -49,60 +51,72 @@ public interface KBCommentService extends BaseService {
 	public KBComment deleteKBComment(KBComment kbComment)
 		throws PortalException;
 
-	public KBComment deleteKBComment(long kbCommentId) throws PortalException;
+	public KBComment deleteKBComment(
+			@InCompany(model = KBComment.class) long kbCommentId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KBComment getKBComment(long kbCommentId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<KBComment> getKBComments(
-			long groupId, int status, int start, int end)
+	public KBComment getKBComment(
+			@InCompany(model = KBComment.class) long kbCommentId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBComment> getKBComments(
-			long groupId, int status, int start, int end,
-			OrderByComparator<KBComment> orderByComparator)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<KBComment> getKBComments(
-			long groupId, int start, int end,
-			OrderByComparator<KBComment> orderByComparator)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
+			@InCompany(model = Group.class) long groupId, int status, int start,
 			int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
+			@InCompany(model = Group.class) long groupId, int status, int start,
 			int end, OrderByComparator<KBComment> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getKBCommentsCount(long groupId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getKBCommentsCount(long groupId, int status)
+	public List<KBComment> getKBComments(
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int status, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getKBCommentsCount(long groupId, String className, long classPK)
+	public List<KBComment> getKBComments(
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int status, int start, int end,
+			OrderByComparator<KBComment> orderByComparator)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<KBComment> getKBComments(
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int start, int end,
+			OrderByComparator<KBComment> orderByComparator)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getKBCommentsCount(@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getKBCommentsCount(
-			long groupId, String className, long classPK, int status)
+			@InCompany(model = Group.class) long groupId, int status)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getKBCommentsCount(
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getKBCommentsCount(
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int status)
 		throws PortalException;
 
 	/**
@@ -113,18 +127,21 @@ public interface KBCommentService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
-			int status, ServiceContext serviceContext)
+			@InCompany(model = KBComment.class) long kbCommentId,
+			long classNameId, long classPK, String content, int status,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
+			@InCompany(model = KBComment.class) long kbCommentId,
+			long classNameId, long classPK, String content,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public KBComment updateStatus(
-			long kbCommentId, int status, ServiceContext serviceContext)
+			@InCompany(model = KBComment.class) long kbCommentId, int status,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1804174515
+// LIFERAY-SERVICE-BUILDER-HASH:-1485261661

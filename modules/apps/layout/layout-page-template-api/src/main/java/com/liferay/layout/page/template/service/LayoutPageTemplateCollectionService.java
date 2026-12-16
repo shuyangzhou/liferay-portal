@@ -6,10 +6,13 @@
 package com.liferay.layout.page.template.service;
 
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,24 +50,28 @@ public interface LayoutPageTemplateCollectionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.layout.page.template.service.impl.LayoutPageTemplateCollectionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the layout page template collection remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link LayoutPageTemplateCollectionServiceUtil} if injection and service tracking are not available.
 	 */
 	public LayoutPageTemplateCollection addLayoutPageTemplateCollection(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long parentLayoutPageTemplateCollectionId,
 			String layoutPageTemplateCollectionKey, String name,
 			String description, int type, ServiceContext serviceContext)
 		throws PortalException;
 
 	public LayoutPageTemplateCollection copyLayoutPageTemplateCollection(
-			long groupId, long sourceLayoutPageTemplateCollectionId,
+			@InCompany(model = Group.class) long groupId,
+			long sourceLayoutPageTemplateCollectionId,
 			long layoutParentPageTemplateCollectionId, boolean copyPermissions,
 			ServiceContext serviceContext)
 		throws Exception;
 
 	public LayoutPageTemplateCollection deleteLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId)
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId)
 		throws PortalException;
 
 	public LayoutPageTemplateCollection deleteLayoutPageTemplateCollection(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	public void deleteLayoutPageTemplateCollections(
@@ -73,53 +80,61 @@ public interface LayoutPageTemplateCollectionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateCollection fetchLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId)
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateCollection fetchLayoutPageTemplateCollection(
-			long groupId, String name,
+			@InCompany(model = Group.class) long groupId, String name,
 			long parentLayoutPageTemplateCollectionId, int type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateCollection fetchLayoutPageTemplateCollection(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateCollection getLayoutPageTemplateCollection(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, int type);
+		@InCompany(model = Group.class) long groupId, int type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, int type, int start, int end);
+		@InCompany(model = Group.class) long groupId, int type, int start,
+		int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, int type, int start, int end,
+		@InCompany(model = Group.class) long groupId, int type, int start,
+		int end,
 		OrderByComparator<LayoutPageTemplateCollection> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, long layoutPageTemplateCollectionId);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, String name, int type, int start, int end,
+		@InCompany(model = Group.class) long groupId, String name, int type,
+		int start, int end,
 		OrderByComparator<LayoutPageTemplateCollection> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutPageTemplateCollectionsCount(long groupId, int type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateCollectionsCount(
-		long groupId, String name, int type);
+		@InCompany(model = Group.class) long groupId, int type);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutPageTemplateCollectionsCount(
+		@InCompany(model = Group.class) long groupId, String name, int type);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -129,18 +144,22 @@ public interface LayoutPageTemplateCollectionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public LayoutPageTemplateCollection moveLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId,
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
 			long targetLayoutPageTemplateCollectionId)
 		throws PortalException;
 
 	public LayoutPageTemplateCollection updateLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId, String name)
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
+			String name)
 		throws PortalException;
 
 	public LayoutPageTemplateCollection updateLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId, String name,
-			String description)
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
+			String name, String description)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2017258172
+// LIFERAY-SERVICE-BUILDER-HASH:861670203

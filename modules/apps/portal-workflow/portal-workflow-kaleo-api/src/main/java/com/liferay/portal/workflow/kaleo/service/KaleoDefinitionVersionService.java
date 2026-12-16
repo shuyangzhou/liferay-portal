@@ -5,6 +5,7 @@
 
 package com.liferay.portal.workflow.kaleo.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -44,17 +45,18 @@ public interface KaleoDefinitionVersionService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.workflow.kaleo.service.impl.KaleoDefinitionVersionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the kaleo definition version remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link KaleoDefinitionVersionServiceUtil} if injection and service tracking are not available.
 	 */
-	public void deleteKaleoDefinitionVersions(long companyId, String name)
+	public void deleteKaleoDefinitionVersions(
+			@InCompany(omniadmin = true) long companyId, String name)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KaleoDefinitionVersion getKaleoDefinitionVersion(
-			long companyId, String name, String version)
+			@InCompany long companyId, String name, String version)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KaleoDefinitionVersion> getKaleoDefinitionVersions(
-			long companyId, String name)
+			@InCompany long companyId, String name)
 		throws PortalException;
 
 	/**
@@ -65,4 +67,4 @@ public interface KaleoDefinitionVersionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2054847961
+// LIFERAY-SERVICE-BUILDER-HASH:-599646212

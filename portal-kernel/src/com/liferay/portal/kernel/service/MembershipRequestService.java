@@ -5,9 +5,11 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.MembershipRequest;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -40,14 +42,18 @@ public interface MembershipRequestService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.MembershipRequestServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the membership request remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link MembershipRequestServiceUtil} if injection and service tracking are not available.
 	 */
 	public MembershipRequest addMembershipRequest(
-			long groupId, String comments, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String comments,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteMembershipRequests(long groupId, long statusId)
+	public void deleteMembershipRequests(
+			@InCompany(model = Group.class) long groupId, long statusId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public MembershipRequest getMembershipRequest(long membershipRequestId)
+	public MembershipRequest getMembershipRequest(
+			@InCompany(model = MembershipRequest.class) long
+				membershipRequestId)
 		throws PortalException;
 
 	/**
@@ -58,9 +64,10 @@ public interface MembershipRequestService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public void updateStatus(
-			long membershipRequestId, String reviewComments, long statusId,
-			ServiceContext serviceContext)
+			@InCompany(model = MembershipRequest.class) long
+				membershipRequestId,
+			String reviewComments, long statusId, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:493792203
+// LIFERAY-SERVICE-BUILDER-HASH:-1578097089

@@ -6,9 +6,11 @@
 package com.liferay.commerce.shipping.engine.fixed.service;
 
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -48,23 +50,26 @@ public interface CommerceShippingFixedOptionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.shipping.engine.fixed.service.impl.CommerceShippingFixedOptionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce shipping fixed option remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceShippingFixedOptionServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceShippingFixedOption addCommerceShippingFixedOption(
-			long groupId, long commerceShippingMethodId, BigDecimal amount,
+			@InCompany(model = Group.class) long groupId,
+			long commerceShippingMethodId, BigDecimal amount,
 			Map<Locale, String> descriptionMap, String key,
 			Map<Locale, String> nameMap, double priority)
 		throws PortalException;
 
 	public void deleteCommerceShippingFixedOption(
-			long commerceShippingFixedOptionId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShippingFixedOption fetchCommerceShippingFixedOption(
-			long commerceShippingFixedOptionId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShippingFixedOption fetchCommerceShippingFixedOption(
-			long companyId, String key)
+			@InCompany long companyId, String key)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -80,8 +85,9 @@ public interface CommerceShippingFixedOptionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingFixedOption> getCommerceShippingFixedOptions(
-			long companyId, long groupId, long commerceShippingMethodId,
-			String keywords, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
+			long commerceShippingMethodId, String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -91,8 +97,9 @@ public interface CommerceShippingFixedOptionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public long getCommerceShippingFixedOptionsCount(
-			long companyId, long groupId, long commerceShippingMethodId,
-			String keywords)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
+			long commerceShippingMethodId, String keywords)
 		throws PortalException;
 
 	/**
@@ -103,10 +110,11 @@ public interface CommerceShippingFixedOptionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceShippingFixedOption updateCommerceShippingFixedOption(
-			long commerceShippingFixedOptionId, BigDecimal amount,
-			Map<Locale, String> descriptionMap, String key,
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			BigDecimal amount, Map<Locale, String> descriptionMap, String key,
 			Map<Locale, String> nameMap, double priority)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1911671960
+// LIFERAY-SERVICE-BUILDER-HASH:-1778899202

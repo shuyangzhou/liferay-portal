@@ -5,8 +5,10 @@
 
 package com.liferay.object.service;
 
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectLayout;
 import com.liferay.object.model.ObjectLayoutTab;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -46,15 +48,18 @@ public interface ObjectLayoutService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.object.service.impl.ObjectLayoutServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the object layout remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ObjectLayoutServiceUtil} if injection and service tracking are not available.
 	 */
 	public ObjectLayout addObjectLayout(
-			long objectDefinitionId, boolean defaultObjectLayout,
-			Map<Locale, String> nameMap, List<ObjectLayoutTab> objectLayoutTabs)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			boolean defaultObjectLayout, Map<Locale, String> nameMap,
+			List<ObjectLayoutTab> objectLayoutTabs)
 		throws PortalException;
 
-	public ObjectLayout deleteObjectLayout(long objectLayoutId)
+	public ObjectLayout deleteObjectLayout(
+			@InCompany(model = ObjectLayout.class) long objectLayoutId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectLayout getObjectLayout(long objectLayoutId)
+	public ObjectLayout getObjectLayout(
+			@InCompany(model = ObjectLayout.class) long objectLayoutId)
 		throws PortalException;
 
 	/**
@@ -65,9 +70,10 @@ public interface ObjectLayoutService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ObjectLayout updateObjectLayout(
-			long objectLayoutId, boolean defaultObjectLayout,
-			Map<Locale, String> nameMap, List<ObjectLayoutTab> objectLayoutTabs)
+			@InCompany(model = ObjectLayout.class) long objectLayoutId,
+			boolean defaultObjectLayout, Map<Locale, String> nameMap,
+			List<ObjectLayoutTab> objectLayoutTabs)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2033432445
+// LIFERAY-SERVICE-BUILDER-HASH:94586640

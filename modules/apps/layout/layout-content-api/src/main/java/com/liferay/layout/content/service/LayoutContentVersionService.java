@@ -6,9 +6,12 @@
 package com.liferay.layout.content.service;
 
 import com.liferay.layout.content.model.LayoutContentVersion;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -46,30 +49,36 @@ public interface LayoutContentVersionService extends BaseService {
 	 */
 	public LayoutContentVersion addLayoutContentVersion(
 			String externalReferenceCode, String data,
-			Map<Locale, String> nameMap, long plid, int status)
+			Map<Locale, String> nameMap,
+			@InCompany(model = Layout.class) long plid, int status)
 		throws PortalException;
 
 	public LayoutContentVersion addOrUpdateLayoutContentVersion(
 			String externalReferenceCode, String data,
-			Map<Locale, String> nameMap, long plid, int status)
+			Map<Locale, String> nameMap,
+			@InCompany(model = Layout.class) long plid, int status)
 		throws PortalException;
 
 	public LayoutContentVersion deleteLayoutContentVersion(
-			long layoutContentVersionId)
+			@InCompany(model = LayoutContentVersion.class) long
+				layoutContentVersionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutContentVersion getLayoutContentVersion(
-			long layoutContentVersionId)
+			@InCompany(model = LayoutContentVersion.class) long
+				layoutContentVersionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutContentVersion getLayoutContentVersionByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutContentVersion> getLayoutContentVersions(long plid)
+	public List<LayoutContentVersion> getLayoutContentVersions(
+			@InCompany(model = Layout.class) long plid)
 		throws PortalException;
 
 	/**
@@ -80,8 +89,10 @@ public interface LayoutContentVersionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public LayoutContentVersion updateLayoutContentVersion(
-			long layoutContentVersionId, Map<Locale, String> nameMap)
+			@InCompany(model = LayoutContentVersion.class) long
+				layoutContentVersionId,
+			Map<Locale, String> nameMap)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1822243029
+// LIFERAY-SERVICE-BUILDER-HASH:-2052581427
