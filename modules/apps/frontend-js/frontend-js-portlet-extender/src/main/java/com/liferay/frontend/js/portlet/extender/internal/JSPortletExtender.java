@@ -120,6 +120,10 @@ public class JSPortletExtender {
 		JSONObject portletJSONObject = packageJSONObject.getJSONObject(
 			"portlet");
 
+		if (portletJSONObject == null) {
+			return portletName;
+		}
+
 		String javaxPortletName = portletJSONObject.getString(
 			"jakarta.portlet.name");
 
