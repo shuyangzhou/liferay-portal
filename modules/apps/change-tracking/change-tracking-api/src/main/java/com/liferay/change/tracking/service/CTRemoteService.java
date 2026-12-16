@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.service;
 
 import com.liferay.change.tracking.model.CTRemote;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -50,7 +51,9 @@ public interface CTRemoteService extends BaseService {
 
 	public CTRemote deleteCTRemote(CTRemote ctRemote) throws PortalException;
 
-	public CTRemote deleteCTRemote(long ctRemoteId) throws PortalException;
+	public CTRemote deleteCTRemote(
+			@InCompany(model = CTRemote.class) long ctRemoteId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CTRemote> getCTRemotes(
@@ -69,9 +72,10 @@ public interface CTRemoteService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CTRemote updateCTRemote(
-			long ctRemoteId, String name, String description, String url,
-			String clientId, String clientSecret)
+			@InCompany(model = CTRemote.class) long ctRemoteId, String name,
+			String description, String url, String clientId,
+			String clientSecret)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-467106131
+// LIFERAY-SERVICE-BUILDER-HASH:136105713

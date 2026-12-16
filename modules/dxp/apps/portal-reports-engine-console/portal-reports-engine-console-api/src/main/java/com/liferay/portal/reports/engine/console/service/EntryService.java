@@ -5,9 +5,13 @@
 
 package com.liferay.portal.reports.engine.console.service;
 
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -15,6 +19,7 @@ import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.reports.engine.console.model.Definition;
 import com.liferay.portal.reports.engine.console.model.Entry;
 
 import java.io.InputStream;
@@ -48,7 +53,8 @@ public interface EntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.reports.engine.console.service.impl.EntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link EntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public Entry addEntry(
-			long groupId, long definitionId, String format,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Definition.class) long definitionId, String format,
 			boolean schedulerRequest, Date startDate, Date endDate,
 			boolean repeating, String recurrence, String emailNotifications,
 			String emailDelivery, String portletId, String pageURL,
@@ -61,29 +67,36 @@ public interface EntryService extends BaseService {
 	 #deleteAttachment(long, String)}
 	 */
 	@Deprecated
-	public void deleteAttachment(long companyId, long entryId, String fileName)
+	public void deleteAttachment(
+			@InCompany long companyId,
+			@InCompany(model = Entry.class) long entryId, String fileName)
 		throws PortalException;
 
-	public void deleteAttachment(long entryId, String fileName)
+	public void deleteAttachment(
+			@InCompany(model = Entry.class) long entryId, String fileName)
 		throws PortalException;
 
-	public Entry deleteEntry(long entryId) throws PortalException;
+	public Entry deleteEntry(@InCompany(model = Entry.class) long entryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public InputStream getAttachmentAsStream(long entryId, String fileName)
+	public InputStream getAttachmentAsStream(
+			@InCompany(model = Entry.class) long entryId, String fileName)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Entry> getEntries(
-			long groupId, String definitionName, String userName,
-			Date createDateGT, Date createDateLT, boolean andSearch, int start,
-			int end, OrderByComparator<Entry> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String definitionName,
+			String userName, Date createDateGT, Date createDateLT,
+			boolean andSearch, int start, int end,
+			OrderByComparator<Entry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getEntriesCount(
-			long groupId, String definitionName, String userName,
-			Date createDateGT, Date createDateLT, boolean andSearch)
+			@InCompany(model = Group.class) long groupId, String definitionName,
+			String userName, Date createDateGT, Date createDateLT,
+			boolean andSearch)
 		throws PortalException;
 
 	/**
@@ -94,11 +107,12 @@ public interface EntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public void sendEmails(
-			long entryId, String fileName, String[] emailAddresses,
-			boolean notification)
+			@InCompany(model = Entry.class) long entryId, String fileName,
+			String[] emailAddresses, boolean notification)
 		throws PortalException;
 
-	public void unscheduleEntry(long entryId) throws PortalException;
+	public void unscheduleEntry(@InCompany(model = Entry.class) long entryId)
+		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:147812284
+// LIFERAY-SERVICE-BUILDER-HASH:1162232505

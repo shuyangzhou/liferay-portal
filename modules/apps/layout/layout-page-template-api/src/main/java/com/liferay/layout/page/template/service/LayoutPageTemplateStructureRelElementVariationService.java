@@ -6,10 +6,15 @@
 package com.liferay.layout.page.template.service;
 
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructureRelElementVariation;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -50,20 +55,24 @@ public interface LayoutPageTemplateStructureRelElementVariationService
 	 */
 	public LayoutPageTemplateStructureRelElementVariation
 			addOrUpdateLayoutPageTemplateStructureRelElementVariation(
-				String externalReferenceCode, long groupId, boolean active,
-				String hide, Map<Locale, String> htmlMap,
-				Map<Locale, String> jsMap, String name, long plid,
+				String externalReferenceCode,
+				@GroupScope @InCompany(model = Group.class) long groupId,
+				boolean active, String hide, Map<Locale, String> htmlMap,
+				Map<Locale, String> jsMap, String name,
+				@InGroup(model = Layout.class) long plid,
 				String segmentsExperienceERC, String targetElement,
 				String[] audienceEntryERCs, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteLayoutPageTemplateStructureRelElementVariation(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateStructureRelElementVariation>
-			getLayoutPageTemplateStructureRelElementVariations(long plid)
+			getLayoutPageTemplateStructureRelElementVariations(
+				@InCompany(model = Layout.class) long plid)
 		throws PortalException;
 
 	/**
@@ -75,8 +84,9 @@ public interface LayoutPageTemplateStructureRelElementVariationService
 
 	public LayoutPageTemplateStructureRelElementVariation
 			updateLayoutPageTemplateStructureRelElementVariation(
-				String externalReferenceCode, long groupId, boolean active)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1936087384
+// LIFERAY-SERVICE-BUILDER-HASH:-779196056

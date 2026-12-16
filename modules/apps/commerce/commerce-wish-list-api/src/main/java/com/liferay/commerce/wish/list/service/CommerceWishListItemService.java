@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.wish.list.service;
 
+import com.liferay.commerce.wish.list.model.CommerceWishList;
 import com.liferay.commerce.wish.list.model.CommerceWishListItem;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -44,49 +46,60 @@ public interface CommerceWishListItemService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.wish.list.service.impl.CommerceWishListItemServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce wish list item remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceWishListItemServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceWishListItem addCommerceWishListItem(
-			long commerceAccountId, long commerceWishListId,
+			long commerceAccountId,
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
 			String cpInstanceUuid, long cProductId, String json)
 		throws PortalException;
 
 	public CommerceWishListItem addOrUpdateCommerceWishListItem(
-			long commerceAccountId, long commerceWishListId,
+			long commerceAccountId,
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
 			String cpInstanceUuid, long cProductId, String json)
 		throws PortalException;
 
-	public void deleteCommerceWishListItem(long commerceWishListItemId)
+	public void deleteCommerceWishListItem(
+			@InCompany(model = CommerceWishListItem.class) long
+				commerceWishListItemId)
 		throws PortalException;
 
-	public void deleteCommerceWishListItems(long commerceWishListId)
+	public void deleteCommerceWishListItems(
+			@InCompany(model = CommerceWishList.class) long commerceWishListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceWishListItem getCommerceWishListItem(
-			long commerceWishListItemId)
+			@InCompany(model = CommerceWishListItem.class) long
+				commerceWishListItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceWishListItem getCommerceWishListItem(
-			long commerceWishListId, String cpInstanceUuid, long cProductId)
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			String cpInstanceUuid, long cProductId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceWishListItemByContainsCPInstanceCount(
-			long commerceWishListId, String cpInstanceUuid)
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			String cpInstanceUuid)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceWishListItemByContainsCProductCount(
-			long commerceWishListId, long cProductId)
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			long cProductId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceWishListItem> getCommerceWishListItems(
-			long commerceWishListId, int start, int end,
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			int start, int end,
 			OrderByComparator<CommerceWishListItem> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceWishListItemsCount(long commerceWishListId)
+	public int getCommerceWishListItemsCount(
+			@InCompany(model = CommerceWishList.class) long commerceWishListId)
 		throws PortalException;
 
 	/**
@@ -97,9 +110,10 @@ public interface CommerceWishListItemService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceWishListItem updateCommerceWishListItem(
-			long commerceAccountId, long commerceWishListId,
+			long commerceAccountId,
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
 			String cpInstanceUuid, long cProductId, String json)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1688311546
+// LIFERAY-SERVICE-BUILDER-HASH:-959501052

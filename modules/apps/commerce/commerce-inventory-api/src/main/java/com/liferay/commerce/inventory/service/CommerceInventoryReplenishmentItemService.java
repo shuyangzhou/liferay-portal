@@ -6,6 +6,8 @@
 package com.liferay.commerce.inventory.service;
 
 import com.liferay.commerce.inventory.model.CommerceInventoryReplenishmentItem;
+import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,60 +49,68 @@ public interface CommerceInventoryReplenishmentItemService extends BaseService {
 	 */
 	public CommerceInventoryReplenishmentItem
 			addCommerceInventoryReplenishmentItem(
-				String externalReferenceCode, long commerceInventoryWarehouseId,
+				String externalReferenceCode,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
 				Date availabilityDate, BigDecimal quantity, String sku,
 				String unitOfMeasureKey)
 		throws PortalException;
 
 	public void deleteCommerceInventoryReplenishmentItem(
-			long commerceInventoryReplenishmentItemId)
+			@InCompany(model = CommerceInventoryReplenishmentItem.class) long
+				commerceInventoryReplenishmentItemId)
 		throws PortalException;
 
 	public void deleteCommerceInventoryReplenishmentItems(
-			long companyId, String sku, String unitOfMeasureKey)
+			@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryReplenishmentItem
 			fetchCommerceInventoryReplenishmentItemByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryReplenishmentItem
 			getCommerceInventoryReplenishmentItem(
-				long commerceInventoryReplenishmentItemId)
+				@InCompany(model = CommerceInventoryReplenishmentItem.class)
+					long commerceInventoryReplenishmentItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryReplenishmentItem>
 			getCommerceInventoryReplenishmentItemsByCommerceInventoryWarehouseId(
-				long commerceInventoryWarehouseId, int start, int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryReplenishmentItem>
 			getCommerceInventoryReplenishmentItemsByCompanyIdSkuAndUnitOfMeasureKey(
-				long companyId, String sku, String unitOfMeasureKey, int start,
-				int end)
+				@InCompany long companyId, String sku, String unitOfMeasureKey,
+				int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BigDecimal getCommerceInventoryReplenishmentItemsCount(
-			long commerceInventoryWarehouseId, String sku,
-			String unitOfMeasureKey)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String sku, String unitOfMeasureKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int
 			getCommerceInventoryReplenishmentItemsCountByCommerceInventoryWarehouseId(
-				long commerceInventoryWarehouseId)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int
 			getCommerceInventoryReplenishmentItemsCountByCompanyIdSkuAndUnitOfMeasureKey(
-				long companyId, String sku, String unitOfMeasureKey)
+				@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException;
 
 	/**
@@ -113,9 +123,10 @@ public interface CommerceInventoryReplenishmentItemService extends BaseService {
 	public CommerceInventoryReplenishmentItem
 			updateCommerceInventoryReplenishmentItem(
 				String externalReferenceCode,
-				long commerceInventoryReplenishmentItemId,
+				@InCompany(model = CommerceInventoryReplenishmentItem.class)
+					long commerceInventoryReplenishmentItemId,
 				Date availabilityDate, BigDecimal quantity, long mvccVersion)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1654990574
+// LIFERAY-SERVICE-BUILDER-HASH:-1838153044

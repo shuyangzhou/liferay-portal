@@ -6,10 +6,13 @@
 package com.liferay.knowledge.base.service;
 
 import com.liferay.knowledge.base.model.KBFolder;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,60 +50,77 @@ public interface KBFolderService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.knowledge.base.service.impl.KBFolderServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the kb folder remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link KBFolderServiceUtil} if injection and service tracking are not available.
 	 */
 	public KBFolder addKBFolder(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long parentResourceClassNameId, long parentResourcePrimKey,
 			String name, String description, ServiceContext serviceContext)
 		throws PortalException;
 
-	public KBFolder deleteKBFolder(long kbFolderId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KBFolder fetchFirstChildKBFolder(long groupId, long kbFolderId)
+	public KBFolder deleteKBFolder(
+			@InCompany(model = KBFolder.class) long kbFolderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBFolder fetchFirstChildKBFolder(
-			long groupId, long kbFolderId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long kbFolderId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public KBFolder fetchFirstChildKBFolder(
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long kbFolderId,
 			OrderByComparator<KBFolder> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KBFolder fetchKBFolder(long kbFolderId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KBFolder fetchKBFolderByUrlTitle(
-			long groupId, long parentKbFolderId, String urlTitle)
+	public KBFolder fetchKBFolder(
+			@InCompany(model = KBFolder.class) long kbFolderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KBFolder getKBFolder(long kbFolderId) throws PortalException;
+	public KBFolder fetchKBFolderByUrlTitle(
+			@InCompany(model = Group.class) long groupId, long parentKbFolderId,
+			String urlTitle)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public KBFolder getKBFolder(
+			@InCompany(model = KBFolder.class) long kbFolderId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBFolder getKBFolderByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBFolder getKBFolderByUrlTitle(
-			long groupId, long parentKbFolderId, String urlTitle)
+			@InCompany(model = Group.class) long groupId, long parentKbFolderId,
+			String urlTitle)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBFolder> getKBFolders(
-			long groupId, long parentKBFolderId, int start, int end)
+			@InCompany(model = Group.class) long groupId, long parentKBFolderId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getKBFoldersAndKBArticles(
-		long groupId, long parentResourcePrimKey, int status, int start,
-		int end, OrderByComparator<?> orderByComparator);
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey, int status, int start, int end,
+		OrderByComparator<?> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getKBFoldersAndKBArticlesCount(
-		long groupId, long parentResourcePrimKey, int status);
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getKBFoldersCount(long groupId, long parentKBFolderId)
+	public int getKBFoldersCount(
+			@InCompany(model = Group.class) long groupId, long parentKBFolderId)
 		throws PortalException;
 
 	/**
@@ -110,16 +130,20 @@ public interface KBFolderService extends BaseService {
 	 */
 	public String getOSGiServiceIdentifier();
 
-	public void moveKBFolder(long kbFolderId, long parentKBFolderId)
+	public void moveKBFolder(
+			@InCompany(model = KBFolder.class) long kbFolderId,
+			long parentKBFolderId)
 		throws PortalException;
 
-	public KBFolder moveKBFolderToTrash(long kbFolderId) throws PortalException;
+	public KBFolder moveKBFolderToTrash(
+			@InCompany(model = KBFolder.class) long kbFolderId)
+		throws PortalException;
 
 	public KBFolder updateKBFolder(
 			long parentResourceClassNameId, long parentResourcePrimKey,
-			long kbFolderId, String name, String description,
-			ServiceContext serviceContext)
+			@InCompany(model = KBFolder.class) long kbFolderId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-942503800
+// LIFERAY-SERVICE-BUILDER-HASH:1127807887

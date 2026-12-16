@@ -5,15 +5,20 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.EmailAddress;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.OrgLabor;
 import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.PasswordPolicy;
 import com.liferay.portal.kernel.model.Phone;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.Website;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -57,7 +62,9 @@ public interface OrganizationService extends BaseService {
 	 * @param groupId the primary key of the group
 	 * @param organizationIds the primary keys of the organizations
 	 */
-	public void addGroupOrganizations(long groupId, long[] organizationIds)
+	public void addGroupOrganizations(
+			@InCompany(model = Group.class) long groupId,
+			long[] organizationIds)
 		throws PortalException;
 
 	/**
@@ -90,7 +97,9 @@ public interface OrganizationService extends BaseService {
 	 */
 	public Organization addOrganization(
 			String externalReferenceCode, long parentOrganizationId,
-			String name, String type, long regionId, long countryId,
+			String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
 			long statusListTypeId, String comments, boolean site,
 			List<Address> addresses, List<EmailAddress> emailAddresses,
 			List<OrgLabor> orgLabors, List<Phone> phones,
@@ -122,19 +131,24 @@ public interface OrganizationService extends BaseService {
 	 */
 	public Organization addOrganization(
 			String externalReferenceCode, long parentOrganizationId,
-			String name, String type, long regionId, long countryId,
+			String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
 			long statusListTypeId, String comments, boolean site,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public User addOrganizationUserByEmailAddress(
-			String emailAddress, long organizationId,
+			String emailAddress,
+			@InCompany(model = Organization.class) long organizationId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public Organization addOrUpdateOrganization(
 			String externalReferenceCode, long parentOrganizationId,
-			String name, String type, long regionId, long countryId,
+			String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
 			long statusListTypeId, String comments, boolean hasLogo,
 			byte[] logoBytes, boolean site, List<Address> addresses,
 			List<EmailAddress> emailAddresses, List<OrgLabor> orgLabors,
@@ -150,11 +164,13 @@ public interface OrganizationService extends BaseService {
 	 * @param organizationIds the primary keys of the organizations
 	 */
 	public void addPasswordPolicyOrganizations(
-			long passwordPolicyId, long[] organizationIds)
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId,
+			long[] organizationIds)
 		throws PortalException;
 
 	public void addUserOrganizationByEmailAddress(
-			String emailAddress, long organizationId)
+			String emailAddress,
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException;
 
 	/**
@@ -162,7 +178,9 @@ public interface OrganizationService extends BaseService {
 	 *
 	 * @param organizationId the primary key of the organization
 	 */
-	public void deleteLogo(long organizationId) throws PortalException;
+	public void deleteLogo(
+			@InCompany(model = Organization.class) long organizationId)
+		throws PortalException;
 
 	/**
 	 * Deletes the organization. The organization's associated resources and
@@ -170,10 +188,13 @@ public interface OrganizationService extends BaseService {
 	 *
 	 * @param organizationId the primary key of the organization
 	 */
-	public void deleteOrganization(long organizationId) throws PortalException;
+	public void deleteOrganization(
+			@InCompany(model = Organization.class) long organizationId)
+		throws PortalException;
 
 	public void deleteUserOrganizationByEmailAddress(
-			String emailAddress, long organizationId)
+			String emailAddress,
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException;
 
 	/**
@@ -185,18 +206,19 @@ public interface OrganizationService extends BaseService {
 	 user did not have permission to view the organization
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Organization fetchOrganization(long organizationId)
+	public Organization fetchOrganization(
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Organization fetchOrganizationByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Organization> getGtOrganizations(
-		long gtOrganizationId, long companyId, long parentOrganizationId,
-		int size);
+		long gtOrganizationId, @InCompany long companyId,
+		long parentOrganizationId, int size);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Organization getOrAddEmptyOrganization(
@@ -210,12 +232,13 @@ public interface OrganizationService extends BaseService {
 	 * @return the organization with the primary key
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Organization getOrganization(long organizationId)
+	public Organization getOrganization(
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Organization getOrganizationByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -227,7 +250,7 @@ public interface OrganizationService extends BaseService {
 	 <code>0</code> if the organization could not be found
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long getOrganizationId(long companyId, String name)
+	public long getOrganizationId(@InCompany long companyId, String name)
 		throws PortalException;
 
 	/**
@@ -240,7 +263,7 @@ public interface OrganizationService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId);
+		@InCompany long companyId, long parentOrganizationId);
 
 	/**
 	 * Returns a range of all the organizations belonging to the parent
@@ -266,22 +289,23 @@ public interface OrganizationService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId, int start, int end);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId, int start, int end,
-		OrderByComparator<Organization> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId, String name, int start,
+		@InCompany long companyId, long parentOrganizationId, int start,
 		int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId, String name, int start,
+		@InCompany long companyId, long parentOrganizationId, int start,
 		int end, OrderByComparator<Organization> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<Organization> getOrganizations(
+		@InCompany long companyId, long parentOrganizationId, String name,
+		int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<Organization> getOrganizations(
+		@InCompany long companyId, long parentOrganizationId, String name,
+		int start, int end, OrderByComparator<Organization> orderByComparator);
 
 	/**
 	 * Returns the number of organizations belonging to the parent organization.
@@ -292,11 +316,12 @@ public interface OrganizationService extends BaseService {
 	 * @return the number of organizations belonging to the parent organization
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getOrganizationsCount(long companyId, long parentOrganizationId);
+	public int getOrganizationsCount(
+		@InCompany long companyId, long parentOrganizationId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getOrganizationsCount(
-			long companyId, long parentOrganizationId, String name)
+			@InCompany long companyId, long parentOrganizationId, String name)
 		throws PortalException;
 
 	/**
@@ -320,7 +345,8 @@ public interface OrganizationService extends BaseService {
 	 * @return the organizations with which the user is explicitly associated
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Organization> getUserOrganizations(long userId)
+	public List<Organization> getUserOrganizations(
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	/**
@@ -330,7 +356,9 @@ public interface OrganizationService extends BaseService {
 	 * @param groupId the primary key of the group
 	 * @param organizationIds the primary keys of the organizations
 	 */
-	public void setGroupOrganizations(long groupId, long[] organizationIds)
+	public void setGroupOrganizations(
+			@InCompany(model = Group.class) long groupId,
+			long[] organizationIds)
 		throws PortalException;
 
 	/**
@@ -339,7 +367,9 @@ public interface OrganizationService extends BaseService {
 	 * @param groupId the primary key of the group
 	 * @param organizationIds the primary keys of the organizations
 	 */
-	public void unsetGroupOrganizations(long groupId, long[] organizationIds)
+	public void unsetGroupOrganizations(
+			@InCompany(model = Group.class) long groupId,
+			long[] organizationIds)
 		throws PortalException;
 
 	/**
@@ -349,10 +379,13 @@ public interface OrganizationService extends BaseService {
 	 * @param organizationIds the primary keys of the organizations
 	 */
 	public void unsetPasswordPolicyOrganizations(
-			long passwordPolicyId, long[] organizationIds)
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId,
+			long[] organizationIds)
 		throws PortalException;
 
-	public Organization updateLogo(long organizationId, byte[] logoBytes)
+	public Organization updateLogo(
+			@InCompany(model = Organization.class) long organizationId,
+			byte[] logoBytes)
 		throws PortalException;
 
 	/**
@@ -383,13 +416,16 @@ public interface OrganizationService extends BaseService {
 	 * @return the organization
 	 */
 	public Organization updateOrganization(
-			String externalReferenceCode, long organizationId,
-			long parentOrganizationId, String name, String type, long regionId,
-			long countryId, long statusListTypeId, String comments,
-			boolean hasLogo, byte[] logoBytes, boolean site,
-			List<Address> addresses, List<EmailAddress> emailAddresses,
-			List<OrgLabor> orgLabors, List<Phone> phones,
-			List<Website> websites, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Organization.class) long organizationId,
+			long parentOrganizationId, String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
+			long statusListTypeId, String comments, boolean hasLogo,
+			byte[] logoBytes, boolean site, List<Address> addresses,
+			List<EmailAddress> emailAddresses, List<OrgLabor> orgLabors,
+			List<Phone> phones, List<Website> websites,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -413,11 +449,14 @@ public interface OrganizationService extends BaseService {
 	 * @return the organization
 	 */
 	public Organization updateOrganization(
-			String externalReferenceCode, long organizationId,
-			long parentOrganizationId, String name, String type, long regionId,
-			long countryId, long statusListTypeId, String comments,
-			boolean site, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Organization.class) long organizationId,
+			long parentOrganizationId, String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
+			long statusListTypeId, String comments, boolean site,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:712672538
+// LIFERAY-SERVICE-BUILDER-HASH:-307406439

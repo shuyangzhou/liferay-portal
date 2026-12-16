@@ -6,6 +6,8 @@
 package com.liferay.expando.kernel.service;
 
 import com.liferay.expando.kernel.model.ExpandoColumn;
+import com.liferay.expando.kernel.model.ExpandoTable;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -42,17 +44,23 @@ public interface ExpandoColumnService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.expando.service.impl.ExpandoColumnServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the expando column remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ExpandoColumnServiceUtil} if injection and service tracking are not available.
 	 */
-	public ExpandoColumn addColumn(long tableId, String name, int type)
+	public ExpandoColumn addColumn(
+			@InCompany(model = ExpandoTable.class) long tableId, String name,
+			int type)
 		throws PortalException;
 
 	public ExpandoColumn addColumn(
-			long tableId, String name, int type, Object defaultData)
+			@InCompany(model = ExpandoTable.class) long tableId, String name,
+			int type, Object defaultData)
 		throws PortalException;
 
-	public void deleteColumn(long columnId) throws PortalException;
+	public void deleteColumn(
+			@InCompany(model = ExpandoColumn.class) long columnId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ExpandoColumn fetchExpandoColumn(long columnId)
+	public ExpandoColumn fetchExpandoColumn(
+			@InCompany(model = ExpandoColumn.class) long columnId)
 		throws PortalException;
 
 	/**
@@ -62,15 +70,20 @@ public interface ExpandoColumnService extends BaseService {
 	 */
 	public String getOSGiServiceIdentifier();
 
-	public ExpandoColumn updateColumn(long columnId, String name, int type)
+	public ExpandoColumn updateColumn(
+			@InCompany(model = ExpandoColumn.class) long columnId, String name,
+			int type)
 		throws PortalException;
 
 	public ExpandoColumn updateColumn(
-			long columnId, String name, int type, Object defaultData)
+			@InCompany(model = ExpandoColumn.class) long columnId, String name,
+			int type, Object defaultData)
 		throws PortalException;
 
-	public ExpandoColumn updateTypeSettings(long columnId, String typeSettings)
+	public ExpandoColumn updateTypeSettings(
+			@InCompany(model = ExpandoColumn.class) long columnId,
+			String typeSettings)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:388456398
+// LIFERAY-SERVICE-BUILDER-HASH:-823983636

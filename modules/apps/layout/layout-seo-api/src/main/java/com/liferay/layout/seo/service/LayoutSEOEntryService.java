@@ -7,10 +7,12 @@ package com.liferay.layout.seo.service;
 
 import com.liferay.layout.seo.model.LayoutSEOEntry;
 import com.liferay.layout.seo.model.LayoutSEOEntryCustomMetaTagProperty;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -56,15 +58,17 @@ public interface LayoutSEOEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public LayoutSEOEntry updateCustomMetaTags(
-			long groupId, boolean privateLayout, long layoutId,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId,
 			List<LayoutSEOEntryCustomMetaTagProperty>
 				layoutSEOEntryCustomMetaTagProperties,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public LayoutSEOEntry updateLayoutSEOEntry(
-			long groupId, boolean privateLayout, long layoutId,
-			boolean canonicalURLEnabled, Map<Locale, String> canonicalURLMap,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, boolean canonicalURLEnabled,
+			Map<Locale, String> canonicalURLMap,
 			boolean openGraphDescriptionEnabled,
 			Map<Locale, String> openGraphDescriptionMap,
 			Map<Locale, String> openGraphImageAltMap,
@@ -76,8 +80,8 @@ public interface LayoutSEOEntryService extends BaseService {
 		throws PortalException;
 
 	public LayoutSEOEntry updateLayoutSEOEntry(
-			long groupId, boolean privateLayout, long layoutId,
-			boolean openGraphDescriptionEnabled,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, boolean openGraphDescriptionEnabled,
 			Map<Locale, String> openGraphDescriptionMap,
 			Map<Locale, String> openGraphImageAltMap,
 			String openGraphImageFileEntryERC,
@@ -88,10 +92,10 @@ public interface LayoutSEOEntryService extends BaseService {
 		throws PortalException;
 
 	public LayoutSEOEntry updateLayoutSEOEntry(
-			long groupId, boolean privateLayout, long layoutId,
-			boolean enabledCanonicalURLMap, Map<Locale, String> canonicalURLMap,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, boolean enabledCanonicalURLMap,
+			Map<Locale, String> canonicalURLMap, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:20087938
+// LIFERAY-SERVICE-BUILDER-HASH:-492163978
