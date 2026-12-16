@@ -368,20 +368,10 @@ public class SalesforceObjectEntryManagerImpl
 				continue;
 			}
 
-			if (sb.length() == 0) {
-				sb.append(" ORDER BY ");
-			}
-			else {
-				sb.append(StringPool.COMMA_AND_SPACE);
-			}
+			String columnName = _defaultObjectFieldNamesToJSONObjectKeys.get(
+				fieldName);
 
-			String defaultFieldName =
-				_defaultObjectFieldNamesToJSONObjectKeys.get(fieldName);
-
-			if (defaultFieldName != null) {
-				sb.append(defaultFieldName);
-			}
-			else {
+			if (columnName == null) {
 				ObjectField objectField = fetchObjectFieldByName(
 					fieldName, objectFields);
 
@@ -389,8 +379,17 @@ public class SalesforceObjectEntryManagerImpl
 					continue;
 				}
 
-				sb.append(objectField.getExternalReferenceCode());
+				columnName = objectField.getExternalReferenceCode();
 			}
+
+			if (sb.length() == 0) {
+				sb.append(" ORDER BY ");
+			}
+			else {
+				sb.append(StringPool.COMMA_AND_SPACE);
+			}
+
+			sb.append(columnName);
 
 			if (!sort.isReverse()) {
 				continue;
