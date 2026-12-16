@@ -105,7 +105,9 @@ public class SelectLayoutPageTemplateEntryDisplayContext {
 		return GroupLocalServiceUtil.getGroup(groupId);
 	}
 
-	public List<LayoutPageTemplateEntry> getGlobalLayoutPageTemplateEntries() {
+	public List<LayoutPageTemplateEntry> getGlobalLayoutPageTemplateEntries(
+		int start, int end) {
+
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator =
 			LayoutPageTemplatePortletUtil.
 				getLayoutPageTemplateEntryOrderByComparator("name", "asc");
@@ -113,8 +115,7 @@ public class SelectLayoutPageTemplateEntryDisplayContext {
 		return LayoutPageTemplateEntryServiceUtil.getLayoutPageTemplateEntries(
 			_themeDisplay.getCompanyGroupId(),
 			LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
-			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, orderByComparator);
+			WorkflowConstants.STATUS_APPROVED, start, end, orderByComparator);
 	}
 
 	public int getGlobalLayoutPageTemplateEntriesCount() {
