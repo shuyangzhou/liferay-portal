@@ -15,7 +15,9 @@ import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -83,9 +85,8 @@ public class CommercePriceListServiceImpl
 	@Override
 	public CommercePriceList addOrUpdateCommercePriceList(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CommercePriceList.class) long
-				commercePriceListId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommercePriceList.class) long commercePriceListId,
 			long parentCommercePriceListId, boolean catalogBasePriceList,
 			String commerceCurrencyCode, int displayDateDay,
 			int displayDateHour, int displayDateMinute, int displayDateMonth,
@@ -327,9 +328,8 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public void setCatalogBasePriceList(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CommercePriceList.class) long
-				commercePriceListId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommercePriceList.class) long commercePriceListId,
 			String type)
 		throws PortalException {
 

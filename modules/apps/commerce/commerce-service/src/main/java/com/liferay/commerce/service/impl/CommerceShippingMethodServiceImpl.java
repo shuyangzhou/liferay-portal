@@ -14,7 +14,9 @@ import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
 import com.liferay.commerce.service.base.CommerceShippingMethodServiceBaseImpl;
 import com.liferay.commerce.service.persistence.CommerceAddressRestrictionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
@@ -49,8 +51,8 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CommerceShippingMethod.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceShippingMethod.class) long
 				commerceShippingMethodId,
 			@InCompany(model = Country.class) long countryId)
 		throws PortalException {

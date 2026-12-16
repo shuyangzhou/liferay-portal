@@ -14,7 +14,9 @@ import com.liferay.fragment.service.base.FragmentCompositionServiceBaseImpl;
 import com.liferay.fragment.service.persistence.FragmentCollectionPersistence;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -44,8 +46,8 @@ public class FragmentCompositionServiceImpl
 	@Override
 	public FragmentComposition addFragmentComposition(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = FragmentCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = FragmentCollection.class) long
 				fragmentCollectionId,
 			String fragmentCompositionKey, String name, String description,
 			String data, long previewFileEntryId, int status,
@@ -174,8 +176,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = FragmentCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = FragmentCollection.class) long
 				fragmentCollectionId,
 			int status)
 		throws PortalException {
@@ -190,8 +192,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = FragmentCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = FragmentCollection.class) long
 				fragmentCollectionId,
 			int start, int end,
 			OrderByComparator<FragmentComposition> orderByComparator)
@@ -207,8 +209,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = FragmentCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = FragmentCollection.class) long
 				fragmentCollectionId,
 			String name, int start, int end,
 			OrderByComparator<FragmentComposition> orderByComparator)

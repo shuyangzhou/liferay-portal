@@ -10,7 +10,9 @@ import com.liferay.calendar.model.Calendar;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.service.base.CalendarServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -44,8 +46,8 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public Calendar addCalendar(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CalendarResource.class) long calendarResourceId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CalendarResource.class) long calendarResourceId,
 			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			String timeZoneId, int color, boolean defaultCalendar,
 			boolean enableComments, boolean enableRatings,
@@ -115,8 +117,8 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public List<Calendar> getCalendarResourceCalendars(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CalendarResource.class) long calendarResourceId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CalendarResource.class) long calendarResourceId)
 		throws PortalException {
 
 		_calendarResourceModelResourcePermission.check(
@@ -127,8 +129,8 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public List<Calendar> getCalendarResourceCalendars(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CalendarResource.class) long calendarResourceId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CalendarResource.class) long calendarResourceId,
 			boolean defaultCalendar)
 		throws PortalException {
 

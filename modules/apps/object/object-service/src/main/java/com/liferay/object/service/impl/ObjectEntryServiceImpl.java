@@ -36,7 +36,9 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -108,10 +110,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry addObjectEntry(
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
-			@InCompany(model = ObjectEntryFolder.class) long
-				objectEntryFolderId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId,
 			String defaultLanguageId, Map<String, Serializable> values,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -133,10 +134,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	public ObjectEntry addOrUpdateObjectEntry(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
-			@InCompany(model = ObjectEntryFolder.class) long
-				objectEntryFolderId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -705,8 +705,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public void subscribeObjectEntry(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = ObjectEntry.class) long objectEntryId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.SUBSCRIBE, objectEntryId);

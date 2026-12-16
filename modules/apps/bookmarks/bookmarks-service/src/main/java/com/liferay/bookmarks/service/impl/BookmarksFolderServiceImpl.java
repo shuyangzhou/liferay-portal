@@ -8,7 +8,9 @@ package com.liferay.bookmarks.service.impl;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.base.BookmarksFolderServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -97,8 +99,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Long> getFolderIds(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = BookmarksFolder.class) long folderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -153,8 +155,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndEntries(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = BookmarksFolder.class) long folderId) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = BookmarksFolder.class) long folderId) {
 
 		return getFoldersAndEntries(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
@@ -162,8 +164,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndEntries(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = BookmarksFolder.class) long folderId, int status) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = BookmarksFolder.class) long folderId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -173,8 +175,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndEntries(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = BookmarksFolder.class) long folderId, int status,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = BookmarksFolder.class) long folderId, int status,
 		int start, int end) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
@@ -186,8 +188,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndEntriesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = BookmarksFolder.class) long folderId) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = BookmarksFolder.class) long folderId) {
 
 		return getFoldersAndEntriesCount(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
@@ -195,8 +197,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndEntriesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = BookmarksFolder.class) long folderId, int status) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = BookmarksFolder.class) long folderId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -228,8 +230,9 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public void getSubfolderIds(
-		List<Long> folderIds, @InCompany(model = Group.class) long groupId,
-		@InCompany(model = BookmarksFolder.class) long folderId,
+		List<Long> folderIds,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = BookmarksFolder.class) long folderId,
 		boolean recurse) {
 
 		List<BookmarksFolder> folders =
@@ -250,8 +253,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Long> getSubfolderIds(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = BookmarksFolder.class) long folderId,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = BookmarksFolder.class) long folderId,
 		boolean recurse) {
 
 		List<Long> folderIds = new ArrayList<>();
@@ -349,8 +352,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public void subscribeFolder(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = BookmarksFolder.class) long folderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -363,8 +366,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public void unsubscribeFolder(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = BookmarksFolder.class) long folderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(

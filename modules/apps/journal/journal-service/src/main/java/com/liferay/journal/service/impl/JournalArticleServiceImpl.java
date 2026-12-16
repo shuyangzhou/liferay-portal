@@ -19,7 +19,9 @@ import com.liferay.journal.service.base.JournalArticleServiceBaseImpl;
 import com.liferay.journal.util.comparator.ArticleVersionComparator;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -162,8 +164,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	@Override
 	public JournalArticle addArticle(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			long classNameId, long classPK, String articleId,
 			boolean autoArticleId, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap,
@@ -234,8 +236,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	@Override
 	public JournalArticle addArticle(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String content, long ddmStructureId, String ddmTemplateKey,
 			ServiceContext serviceContext)
@@ -699,8 +701,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public List<JournalArticle> getArticles(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = JournalFolder.class) long folderId, Locale locale) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId, Locale locale) {
 
 		List<Long> folderIds = new ArrayList<>();
 
@@ -715,8 +717,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public List<JournalArticle> getArticles(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = JournalFolder.class) long folderId, Locale locale,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId, Locale locale,
 		int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
@@ -1096,8 +1098,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public List<JournalArticle> getArticlesByStructureId(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = JournalFolder.class) long folderId, long classNameId,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId, long classNameId,
 		long ddmStructureId, int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator) {
 
@@ -1119,8 +1121,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public int getArticlesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = JournalFolder.class) long folderId) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId) {
 
 		return getArticlesCount(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
@@ -1139,8 +1141,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public int getArticlesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = JournalFolder.class) long folderId, int status) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId, int status) {
 
 		List<Long> folderIds = new ArrayList<>();
 
@@ -1263,8 +1265,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Override
 	public int getArticlesCountByStructureId(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = JournalFolder.class) long folderId, long classNameId,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId, long classNameId,
 		long ddmStructureId, int status) {
 
 		return journalArticleFinder.filterCountByG_F_C_S(
@@ -2138,8 +2140,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	@Override
 	public JournalArticle updateArticle(
 			@InCompany(model = User.class) long userId,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			String articleId, double version, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap, String content,
 			String layoutUuid, ServiceContext serviceContext)
@@ -2245,8 +2247,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle updateArticle(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			String articleId, double version, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap,
 			Map<Locale, String> friendlyURLMap, String content,
@@ -2328,8 +2330,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle updateArticle(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			String articleId, double version, String content,
 			ServiceContext serviceContext)
 		throws PortalException {

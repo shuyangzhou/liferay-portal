@@ -8,7 +8,9 @@ package com.liferay.portlet.documentlibrary.service.impl;
 import com.liferay.document.library.kernel.exception.FileShortcutPermissionException;
 import com.liferay.document.library.kernel.model.DLFileShortcut;
 import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -33,8 +35,8 @@ public class DLFileShortcutServiceImpl extends DLFileShortcutServiceBaseImpl {
 	@Override
 	public DLFileShortcut addFileShortcut(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId, long repositoryId,
-			@InCompany(model = DLFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long repositoryId, @InGroup(model = DLFolder.class) long folderId,
 			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException {
 
