@@ -527,6 +527,12 @@ public class JSONStorageEntryLocalServiceImpl
 				type = JSONStorageEntryConstants.TYPE_VALUE_LONG_QUOTED;
 
 				valueLong = _parseLong(value);
+
+				if ((valueLong != null) &&
+					!Objects.equals(value, String.valueOf(valueLong))) {
+
+					valueLong = null;
+				}
 			}
 
 			if (valueLong != null) {
