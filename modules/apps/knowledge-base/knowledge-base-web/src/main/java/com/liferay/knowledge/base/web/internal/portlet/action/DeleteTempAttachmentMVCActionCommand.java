@@ -105,6 +105,7 @@ public class DeleteTempAttachmentMVCActionCommand extends BaseMVCActionCommand {
 	private static final Log _log = LogFactoryUtil.getLog(
 		DeleteTempAttachmentMVCActionCommand.class);
 
+	@Reference
 	private KBArticleService _kbArticleService;
 
 	@Reference
