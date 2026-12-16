@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -161,20 +162,9 @@ public class KBArticleImporter {
 
 		String leadingDigits = StringUtil.extractLeadingDigits(shortFileName);
 
-		try {
-			return Math.max(
-				KBArticleConstants.DEFAULT_PRIORITY,
-				Double.parseDouble(leadingDigits));
-		}
-		catch (NumberFormatException numberFormatException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Invalid numerical prefix: " + kbArchiveResourceName,
-					numberFormatException);
-			}
-		}
-
-		return KBArticleConstants.DEFAULT_PRIORITY;
+		return Math.max(
+			KBArticleConstants.DEFAULT_PRIORITY,
+			GetterUtil.getDouble(leadingDigits));
 	}
 
 	private Map<String, String> _getMetadata(ZipReader zipReader)
