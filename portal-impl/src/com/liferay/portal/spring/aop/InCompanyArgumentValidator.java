@@ -9,12 +9,8 @@ import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ShardedModel;
-import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
-import com.liferay.portal.service.PersistedModelLocalServiceRegistryUtil;
 
 /**
  * @author Shuyang Zhou
@@ -39,9 +35,8 @@ public class InCompanyArgumentValidator
 			return;
 		}
 
-		if (_getCompanyId(model, primaryKey) != _getCurrentCompanyId()) {
-			throw new PrincipalException();
-		}
+		ArgumentValidatorUtil.checkCompanyId(
+			model, primaryKey, _getCompanyId(model, primaryKey));
 	}
 
 	private long _getCompanyId(Class<?> model, long primaryKey)
@@ -51,26 +46,11 @@ public class InCompanyArgumentValidator
 			return primaryKey;
 		}
 
-		PersistedModelLocalService persistedModelLocalService =
-			PersistedModelLocalServiceRegistryUtil.
-				getPersistedModelLocalService(model.getName());
-
 		ShardedModel shardedModel =
-			(ShardedModel)persistedModelLocalService.getPersistedModel(
-				primaryKey);
+			(ShardedModel)ArgumentValidatorUtil.getPersistedModel(
+				model, primaryKey);
 
 		return shardedModel.getCompanyId();
-	}
-
-	private long _getCurrentCompanyId() {
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		if (permissionChecker == null) {
-			return CompanyThreadLocal.getCompanyId();
-		}
-
-		return permissionChecker.getCompanyId();
 	}
 
 	private boolean _isOmniadmin() {
