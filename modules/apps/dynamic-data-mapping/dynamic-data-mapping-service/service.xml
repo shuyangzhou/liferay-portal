@@ -752,7 +752,6 @@
 		<exception>FormInstanceExpired</exception>
 		<exception>FormInstanceName</exception>
 		<exception>FormInstanceNotPublished</exception>
-		<exception>FormInstanceRecordGroupId</exception>
 		<exception>FormInstanceSettingsRedirectURL</exception>
 		<exception>FormInstanceSettingsStorageType</exception>
 		<exception>FormInstanceStructureId</exception>
