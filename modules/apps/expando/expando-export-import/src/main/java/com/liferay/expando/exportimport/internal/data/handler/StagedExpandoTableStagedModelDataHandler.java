@@ -84,8 +84,7 @@ public class StagedExpandoTableStagedModelDataHandler
 
 		ScopeUtil.validateCompanyScoped(portletDataContext);
 
-		StagedExpandoTable importedStagedExpandoTable =
-			(StagedExpandoTable)stagedExpandoTable.clone();
+		StagedExpandoTable importedStagedExpandoTable = null;
 
 		List<StagedExpandoTable> stagedExpandoTables =
 			_stagedModelRepository.fetchStagedModelsByUuidAndCompanyId(
