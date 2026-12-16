@@ -154,6 +154,12 @@ public class UpgradeSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testUpgradeJavaJSPRendererCheck() throws Exception {
+		test("upgrade/UpgradeJavaJSPRendererCheck.testjava");
+		test("upgrade/UpgradeJavaJSPRendererCheckPassedAlong.testjava");
+	}
+
+	@Test
 	public void testUpgradeJavaLocalServiceImplCheck() throws Exception {
 		test(
 			"upgrade/src/service/impl" +

@@ -2112,6 +2112,10 @@
 			<description name="Replace getLayoutDisplayPageProvider by getLayoutDisplayPageProviderByClassName." />
 			<weight>2</weight>
 		</check>
+		<check name="UpgradeJavaJSPRendererCheck">
+			<category name="Upgrade" />
+			<description name="Replaces `JSPRenderer` with `RequestDispatcherUtil`." />
+		</check>
 		<check name="UpgradeJavaLocalServiceImplCheck">
 			<category name="Upgrade" />
 			<description name="Add Component annotation to `*LocalServiceImpl.java` file." />
