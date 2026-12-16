@@ -8,6 +8,7 @@ package com.liferay.portal.service.impl;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.db.partition.util.DBPartitionUtil;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.audit.AuditException;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.audit.AuditRouterUtil;
@@ -73,8 +74,8 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public Company addCompany(
-			long companyId, String webId, String virtualHost, String mx,
-			int maxUsers, boolean active)
+			@InCompany(omniadmin = true) long companyId, String webId,
+			String virtualHost, String mx, int maxUsers, boolean active)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -226,7 +227,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
-	public Company deleteCompany(long companyId) throws PortalException {
+	public Company deleteCompany(@InCompany(omniadmin = true) long companyId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.isOmniadmin()) {
@@ -254,7 +257,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
-	public Company exportCompany(long companyId) throws PortalException {
+	public Company exportCompany(@InCompany(omniadmin = true) long companyId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.isOmniadmin()) {
@@ -327,7 +332,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 * @return Returns the company with the primary key
 	 */
 	@Override
-	public Company getCompanyById(long companyId) throws PortalException {
+	public Company getCompanyById(@InCompany(omniadmin = true) long companyId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.isOmniadmin() &&
@@ -432,8 +439,8 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@Override
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, int maxUsers,
-			boolean active)
+			@InCompany(omniadmin = true) long companyId, String virtualHost,
+			String mx, int maxUsers, boolean active)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
