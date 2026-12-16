@@ -64,7 +64,10 @@ public class SugarCRMQueryExpressionVisitorImpl
 
 			if (objectField != null) {
 				left = objectField.getExternalReferenceCode();
-				right = StringUtil.unquote((String)right);
+
+				if (right instanceof String string) {
+					right = StringUtil.unquote(string);
+				}
 			}
 		}
 
