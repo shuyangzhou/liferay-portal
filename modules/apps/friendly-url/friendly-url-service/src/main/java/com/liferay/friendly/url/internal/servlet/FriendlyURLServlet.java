@@ -1082,6 +1082,8 @@ public class FriendlyURLServlet extends HttpServlet {
 
 		String requestURI = _getRequestURI(httpServletRequest);
 
+		int fromIndex = 0;
+
 		int[] groupFriendlyURLIndex = portal.getGroupFriendlyURLIndex(
 			requestURI);
 
@@ -1107,6 +1109,9 @@ public class FriendlyURLServlet extends HttpServlet {
 
 			if (portal.getGroupFriendlyURLIndex(originalRequestURI) == null) {
 				requestURI = requestURI.substring(groupFriendlyURLIndex[1]);
+			}
+			else {
+				fromIndex = groupFriendlyURLIndex[1];
 			}
 		}
 
@@ -1148,10 +1153,9 @@ public class FriendlyURLServlet extends HttpServlet {
 			layoutFriendlyURL = layout.getFriendlyURL(originalLocale);
 		}
 
-		if (requestURI.contains(layoutFriendlyURL)) {
-			requestURI = StringUtil.replaceFirst(
-				requestURI, layoutFriendlyURL, layout.getFriendlyURL(locale));
-		}
+		requestURI = StringUtil.replaceFirst(
+			requestURI, layoutFriendlyURL, layout.getFriendlyURL(locale),
+			fromIndex);
 
 		boolean appendI18nPath = true;
 
