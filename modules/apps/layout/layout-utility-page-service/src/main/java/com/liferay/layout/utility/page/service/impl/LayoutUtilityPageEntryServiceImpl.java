@@ -10,7 +10,9 @@ import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.base.LayoutUtilityPageEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -42,8 +44,8 @@ public class LayoutUtilityPageEntryServiceImpl
 	@Override
 	public LayoutUtilityPageEntry addLayoutUtilityPageEntry(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = Layout.class) long plid, long previewFileEntryId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, long previewFileEntryId,
 			boolean defaultLayoutUtilityPageEntry, String name, String type,
 			String masterLayoutPageTemplateEntryERC,
 			ServiceContext serviceContext)

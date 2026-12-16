@@ -6,7 +6,9 @@
 package com.liferay.segments.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -129,8 +131,9 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment fetchSegmentsExperiment(
-			@InCompany(model = Group.class) long groupId,
-			String segmentsExperienceKey, long plid)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String segmentsExperienceKey,
+			@InGroup(model = Layout.class) long plid)
 		throws PortalException {
 
 		SegmentsExperiment segmentsExperiment =

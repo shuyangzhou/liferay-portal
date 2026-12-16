@@ -10,7 +10,9 @@ import com.liferay.fragment.service.base.FragmentEntryLinkServiceBaseImpl;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -43,11 +45,11 @@ public class FragmentEntryLinkServiceImpl
 	@Override
 	public FragmentEntryLink addFragmentEntryLink(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			String fragmentEntryERC, String fragmentEntryScopeERC,
-			long segmentsExperienceId,
-			@InCompany(model = Layout.class) long plid, String editableValues,
-			String rendererKey, ServiceContext serviceContext)
+			long segmentsExperienceId, @InGroup(model = Layout.class) long plid,
+			String editableValues, String rendererKey,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_checkPermission(groupId, plid, false, true);

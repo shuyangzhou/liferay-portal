@@ -20,7 +20,9 @@ import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
@@ -77,8 +79,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 	@Override
 	public DLFileEntry addFileEntry(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId, long repositoryId,
-			@InCompany(model = DLFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long repositoryId, @InGroup(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog,
 			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
@@ -1001,8 +1003,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public Hits search(
-			@InCompany(model = Group.class) long groupId, long creatorUserId,
-			long folderId, String[] mimeTypes, int status, int start, int end)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long creatorUserId, @InGroup(model = DLFolder.class) long folderId,
+			String[] mimeTypes, int status, int start, int end)
 		throws PortalException {
 
 		return dlFileEntryLocalService.search(

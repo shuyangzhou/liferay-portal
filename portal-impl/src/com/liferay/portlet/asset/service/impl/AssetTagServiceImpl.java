@@ -8,7 +8,9 @@ package com.liferay.portlet.asset.service.impl;
 import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.model.AssetTagDisplay;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -322,8 +324,9 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public void subscribeTag(
-			long userId, @InCompany(model = Group.class) long groupId,
-			long tagId)
+			long userId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = AssetTag.class) long tagId)
 		throws PortalException {
 
 		AssetTagsPermission.check(

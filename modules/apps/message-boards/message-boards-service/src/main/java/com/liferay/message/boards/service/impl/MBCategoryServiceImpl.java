@@ -10,7 +10,9 @@ import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.service.base.MBCategoryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -101,8 +103,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public void deleteCategory(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -463,7 +465,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public long[] getCategoryIds(
-		@InCompany(model = Group.class) long groupId, long categoryId) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = MBCategory.class) long categoryId) {
 
 		List<Long> categoryIds = new ArrayList<>();
 
@@ -614,8 +617,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public void subscribeCategory(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -628,8 +631,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public void unsubscribeCategory(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(

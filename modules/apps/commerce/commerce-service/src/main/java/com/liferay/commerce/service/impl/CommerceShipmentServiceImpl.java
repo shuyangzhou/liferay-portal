@@ -66,9 +66,9 @@ public class CommerceShipmentServiceImpl
 	@Override
 	public CommerceShipment addCommerceShipment(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			long commerceAccountId, long commerceAddressId,
-			@InCompany(model = CommerceShippingMethod.class) long
+			@InGroup(model = CommerceShippingMethod.class) long
 				commerceShippingMethodId,
 			String commerceShippingOptionName, ServiceContext serviceContext)
 		throws PortalException {

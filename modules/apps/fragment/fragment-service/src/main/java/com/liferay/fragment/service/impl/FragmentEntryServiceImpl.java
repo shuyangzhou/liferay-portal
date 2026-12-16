@@ -16,7 +16,9 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -44,8 +46,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry addFragmentEntry(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = FragmentCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = FragmentCollection.class) long
 				fragmentCollectionId,
 			String fragmentEntryKey, String name, String css, String html,
 			String js, String configuration, long previewFileEntryId, int type,
@@ -68,8 +70,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 	@Override
 	public FragmentEntry addFragmentEntry(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = FragmentCollection.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = FragmentCollection.class) long
 				fragmentCollectionId,
 			String fragmentEntryKey, String name, String css, String html,
 			String js, boolean cacheable, String configuration, String icon,
@@ -91,9 +93,9 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry copyFragmentEntry(
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			long sourceFragmentEntryId,
-			@InCompany(model = FragmentCollection.class) long
+			@InGroup(model = FragmentCollection.class) long
 				fragmentCollectionId,
 			ServiceContext serviceContext)
 		throws PortalException {

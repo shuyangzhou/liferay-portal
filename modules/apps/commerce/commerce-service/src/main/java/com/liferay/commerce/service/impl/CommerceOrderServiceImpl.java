@@ -22,7 +22,9 @@ import com.liferay.commerce.service.base.CommerceOrderServiceBaseImpl;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
@@ -99,11 +101,12 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	@Override
 	public CommerceOrder addOrUpdateCommerceOrder(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId, long billingAddressId,
-			long commerceAccountId, String commerceCurrencyCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long billingAddressId, long commerceAccountId,
+			String commerceCurrencyCode,
 			@InCompany(model = CommerceOrderType.class) long
 				commerceOrderTypeId,
-			@InCompany(model = CommerceShippingMethod.class) long
+			@InGroup(model = CommerceShippingMethod.class) long
 				commerceShippingMethodId,
 			long shippingAddressId, String advanceStatus,
 			String commercePaymentMethodKey, String name, int orderDateMonth,
@@ -165,9 +168,12 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder addOrUpdateCommerceOrder(
-			String externalReferenceCode, long groupId, long billingAddressId,
-			long commerceAccountId, String commerceCurrencyCode,
-			long commerceOrderTypeId, long commerceShippingMethodId,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long billingAddressId, long commerceAccountId,
+			String commerceCurrencyCode, long commerceOrderTypeId,
+			@InGroup(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			long shippingAddressId, String advanceStatus,
 			String commercePaymentMethodKey, String name, int orderStatus,
 			int paymentStatus, String purchaseOrderNumber,
