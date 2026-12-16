@@ -591,7 +591,7 @@ public class JournalEditDDMTemplateDisplayContext {
 
 		sb.append(clazz.getSimpleName());
 
-		if (Validator.isNull(javadocURL)) {
+		if (Validator.isNotNull(javadocURL)) {
 			sb.append("</a>");
 		}
 
