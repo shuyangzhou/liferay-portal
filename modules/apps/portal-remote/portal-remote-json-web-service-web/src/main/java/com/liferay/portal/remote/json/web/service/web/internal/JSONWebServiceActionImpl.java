@@ -242,27 +242,8 @@ public class JSONWebServiceActionImpl implements JSONWebServiceAction {
 				}
 			}
 
-			List<?> list = null;
-
-			if (value instanceof List) {
-				list = (List<?>)value;
-			}
-			else {
-				String valueString = value.toString();
-
-				valueString = valueString.trim();
-
-				if (!valueString.startsWith(StringPool.OPEN_BRACKET)) {
-					valueString = StringBundler.concat(
-						StringPool.OPEN_BRACKET, valueString,
-						StringPool.CLOSE_BRACKET);
-				}
-
-				list = JSONFactoryUtil.looseDeserialize(
-					valueString, ArrayList.class);
-			}
-
-			return _convertListToArray(list, parameterType.getComponentType());
+			return _convertListToArray(
+				_toList(value), parameterType.getComponentType());
 		}
 		else if (Enum.class.isAssignableFrom(parameterType)) {
 			return Enum.valueOf((Class<Enum>)parameterType, value.toString());
@@ -281,27 +262,7 @@ public class JSONWebServiceActionImpl implements JSONWebServiceAction {
 			return calendar;
 		}
 		else if (Collection.class.isAssignableFrom(parameterType)) {
-			List<?> list = null;
-
-			if (value instanceof List) {
-				list = (List<?>)value;
-			}
-			else {
-				String valueString = value.toString();
-
-				valueString = valueString.trim();
-
-				if (!valueString.startsWith(StringPool.OPEN_BRACKET)) {
-					valueString = StringBundler.concat(
-						StringPool.OPEN_BRACKET, valueString,
-						StringPool.CLOSE_BRACKET);
-				}
-
-				list = JSONFactoryUtil.looseDeserialize(
-					valueString, ArrayList.class);
-			}
-
-			return _generifyList(list, genericParameterTypes);
+			return _generifyList(_toList(value), genericParameterTypes);
 		}
 		else if (parameterType.equals(Locale.class)) {
 			String valueString = value.toString();
@@ -542,11 +503,10 @@ public class JSONWebServiceActionImpl implements JSONWebServiceAction {
 					if ((serviceContext != null) &&
 						parameterName.equals("serviceContext")) {
 
-						if ((parameterValue != null) &&
-							(parameterValue instanceof ServiceContext)) {
+						if (parameterValue instanceof
+								ServiceContext parameterServiceContext) {
 
-							serviceContext.merge(
-								(ServiceContext)parameterValue);
+							serviceContext.merge(parameterServiceContext);
 						}
 
 						parameterValue = serviceContext;
@@ -560,6 +520,23 @@ public class JSONWebServiceActionImpl implements JSONWebServiceAction {
 		}
 
 		return parameters;
+	}
+
+	private List<?> _toList(Object value) {
+		if (value instanceof List) {
+			return (List<?>)value;
+		}
+
+		String valueString = value.toString();
+
+		valueString = valueString.trim();
+
+		if (!valueString.startsWith(StringPool.OPEN_BRACKET)) {
+			valueString = StringBundler.concat(
+				StringPool.OPEN_BRACKET, valueString, StringPool.CLOSE_BRACKET);
+		}
+
+		return JSONFactoryUtil.looseDeserialize(valueString, ArrayList.class);
 	}
 
 	private static final String[]
