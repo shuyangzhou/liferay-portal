@@ -159,7 +159,7 @@ public class LayoutUtilityPageEntryVerticalCard extends BaseVerticalCard {
 					_layoutUtilityPageEntry.getType());
 
 		if (layoutUtilityPageEntryViewRenderer == null) {
-			_log.error("Invalid type" + _layoutUtilityPageEntry.getType());
+			_log.error("Invalid type " + _layoutUtilityPageEntry.getType());
 
 			return null;
 		}
