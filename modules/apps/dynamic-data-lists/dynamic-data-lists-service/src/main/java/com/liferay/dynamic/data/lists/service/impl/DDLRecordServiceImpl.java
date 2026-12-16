@@ -11,7 +11,9 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.base.DDLRecordServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -59,8 +61,8 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecord addRecord(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DDLRecordSet.class) long recordSetId,
 			int displayIndex, DDMFormValues ddmFormValues,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -90,8 +92,8 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecord addRecord(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DDLRecordSet.class) long recordSetId,
 			int displayIndex, Map<String, Serializable> fieldsMap,
 			ServiceContext serviceContext)
 		throws PortalException {

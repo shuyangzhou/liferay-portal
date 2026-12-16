@@ -11,7 +11,9 @@ import com.liferay.commerce.tax.exception.NoSuchTaxMethodException;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.base.CommerceTaxMethodServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -71,9 +73,8 @@ public class CommerceTaxMethodServiceImpl
 
 	@Override
 	public CommerceTaxMethod createCommerceTaxMethod(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CommerceTaxMethod.class) long
-				commerceTaxMethodId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceTaxMethod.class) long commerceTaxMethodId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);

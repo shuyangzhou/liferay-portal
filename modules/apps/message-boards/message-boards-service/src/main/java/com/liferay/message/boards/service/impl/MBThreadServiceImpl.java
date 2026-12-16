@@ -19,7 +19,9 @@ import com.liferay.message.boards.service.persistence.impl.constants.MBPersisten
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -313,8 +315,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getThreads(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = MBCategory.class) long categoryId, int status,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = MBCategory.class) long categoryId, int status,
 		int start, int end) {
 
 		QueryDefinition<MBThread> queryDefinition = new QueryDefinition<>(
@@ -326,8 +328,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getThreads(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId,
 			QueryDefinition<MBThread> queryDefinition)
 		throws PortalException {
 
@@ -343,8 +345,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public int getThreadsCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = MBCategory.class) long categoryId, int status) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = MBCategory.class) long categoryId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbThreadFinder.filterCountByG_C(groupId, categoryId);
@@ -359,8 +361,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public int getThreadsCount(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId,
 			QueryDefinition<MBThread> queryDefinition)
 		throws PortalException {
 

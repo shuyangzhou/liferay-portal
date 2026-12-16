@@ -8,7 +8,9 @@ package com.liferay.layout.page.template.service.impl;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructureRelElementVariation;
 import com.liferay.layout.page.template.service.base.LayoutPageTemplateStructureRelElementVariationServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -37,10 +39,10 @@ public class LayoutPageTemplateStructureRelElementVariationServiceImpl
 	public LayoutPageTemplateStructureRelElementVariation
 			addOrUpdateLayoutPageTemplateStructureRelElementVariation(
 				String externalReferenceCode,
-				@InCompany(model = Group.class) long groupId, boolean active,
-				String hide, Map<Locale, String> htmlMap,
+				@GroupScope @InCompany(model = Group.class) long groupId,
+				boolean active, String hide, Map<Locale, String> htmlMap,
 				Map<Locale, String> jsMap, String name,
-				@InCompany(model = Layout.class) long plid,
+				@InGroup(model = Layout.class) long plid,
 				String segmentsExperienceERC, String targetElement,
 				String[] audienceEntryERCs, ServiceContext serviceContext)
 		throws PortalException {

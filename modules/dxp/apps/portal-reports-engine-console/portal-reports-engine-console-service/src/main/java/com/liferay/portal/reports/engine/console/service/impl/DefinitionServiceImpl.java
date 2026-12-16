@@ -6,7 +6,9 @@
 package com.liferay.portal.reports.engine.console.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -44,9 +46,9 @@ public class DefinitionServiceImpl extends DefinitionServiceBaseImpl {
 
 	@Override
 	public Definition addDefinition(
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			@InCompany(model = Source.class) long sourceId,
+			@InGroup(model = Source.class) long sourceId,
 			String reportParameters, String fileName, InputStream inputStream,
 			ServiceContext serviceContext)
 		throws PortalException {
