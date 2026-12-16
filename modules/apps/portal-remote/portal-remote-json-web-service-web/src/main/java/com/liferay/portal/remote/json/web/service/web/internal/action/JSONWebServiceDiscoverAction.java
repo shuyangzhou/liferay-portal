@@ -288,10 +288,7 @@ public class JSONWebServiceDiscoverAction implements JSONWebServiceAction {
 		else if (ClassUtil.isTypeOf(type, Number.class)) {
 			String typeName = null;
 
-			if (type == Character.class) {
-				typeName = "char";
-			}
-			else if (type == Integer.class) {
+			if (type == Integer.class) {
 				typeName = "int";
 			}
 			else {
