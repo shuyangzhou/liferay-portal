@@ -64,7 +64,7 @@ String wrapperCssClass = (String)request.getAttribute("liferay-journal:journal-a
 		</div>
 
 		<%
-		List<AssetTag> assetTags = AssetTagLocalServiceUtil.getTags(JournalArticleDisplay.class.getName(), articleDisplay.getResourcePrimKey());
+		List<AssetTag> assetTags = AssetTagLocalServiceUtil.getTags(JournalArticle.class.getName(), articleDisplay.getResourcePrimKey());
 
 		PortalUtil.setPageKeywords(ListUtil.toString(assetTags, AssetTag.NAME_ACCESSOR), request);
 		%>
