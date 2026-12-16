@@ -106,6 +106,21 @@ public class ExpandoConverterUtilTest {
 	}
 
 	@Test
+	public void testGetStringFromPrimitiveArrayAttribute() {
+		_assertGetStringFromAttribute(
+			ExpandoColumnConstants.BOOLEAN_ARRAY, "true,false");
+		_assertGetStringFromAttribute(
+			ExpandoColumnConstants.DOUBLE_ARRAY, "1.5,2.5");
+		_assertGetStringFromAttribute(
+			ExpandoColumnConstants.FLOAT_ARRAY, "1.5,2.5");
+		_assertGetStringFromAttribute(
+			ExpandoColumnConstants.INTEGER_ARRAY, "1,2");
+		_assertGetStringFromAttribute(ExpandoColumnConstants.LONG_ARRAY, "1,2");
+		_assertGetStringFromAttribute(
+			ExpandoColumnConstants.SHORT_ARRAY, "1,2");
+	}
+
+	@Test
 	public void testGetStringFromStringLocalizedAttribute() {
 		Locale defaultLocale = LocaleUtil.getDefault();
 
@@ -141,6 +156,14 @@ public class ExpandoConverterUtilTest {
 		Assert.assertEquals("hello", map.get(LocaleUtil.getDefault()));
 
 		Assert.assertEquals(map.toString(), 1, map.size());
+	}
+
+	private void _assertGetStringFromAttribute(int type, String value) {
+		Assert.assertEquals(
+			value,
+			ExpandoConverterUtil.getStringFromAttribute(
+				type,
+				ExpandoConverterUtil.getAttributeFromString(type, value)));
 	}
 
 }
