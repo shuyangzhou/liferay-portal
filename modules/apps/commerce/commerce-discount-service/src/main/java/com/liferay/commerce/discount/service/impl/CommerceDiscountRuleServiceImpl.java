@@ -10,6 +10,7 @@ import com.liferay.commerce.discount.model.CommerceDiscountRule;
 import com.liferay.commerce.discount.service.base.CommerceDiscountRuleServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -66,8 +67,10 @@ public class CommerceDiscountRuleServiceImpl
 	@Override
 	public CommerceDiscountRule addOrUpdateCommerceDiscountRule(
 			String externalReferenceCode,
-			@InCompany(model = CommerceDiscountRule.class) long
-				commerceDiscountRuleId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscountRule.class
+			)
+			long commerceDiscountRuleId,
 			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
 			String name, String type, String typeSettings,
 			ServiceContext serviceContext)

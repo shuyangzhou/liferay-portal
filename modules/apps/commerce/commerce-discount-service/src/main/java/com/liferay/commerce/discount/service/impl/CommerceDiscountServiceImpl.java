@@ -15,6 +15,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -149,7 +150,10 @@ public class CommerceDiscountServiceImpl
 	@Override
 	public CommerceDiscount addOrUpdateCommerceDiscount(
 			String externalReferenceCode,
-			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
 			String title, String target, boolean useCouponCode,
 			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, BigDecimal level1,
@@ -176,7 +180,10 @@ public class CommerceDiscountServiceImpl
 	@Override
 	public CommerceDiscount addOrUpdateCommerceDiscount(
 			String externalReferenceCode,
-			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
 			String title, String target, boolean useCouponCode,
 			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
@@ -204,7 +211,10 @@ public class CommerceDiscountServiceImpl
 	@Override
 	public CommerceDiscount addOrUpdateCommerceDiscount(
 			String externalReferenceCode,
-			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
 			String title, String target, boolean useCouponCode,
 			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
