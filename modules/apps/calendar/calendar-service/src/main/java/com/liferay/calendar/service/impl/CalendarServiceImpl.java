@@ -10,6 +10,7 @@ import com.liferay.calendar.model.Calendar;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.service.base.CalendarServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.AnyGroup;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -155,7 +156,7 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public boolean isManageableFromGroup(
-			@InCompany(model = Calendar.class) long calendarId,
+			@AnyGroup @InCompany(model = Calendar.class) long calendarId,
 			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 

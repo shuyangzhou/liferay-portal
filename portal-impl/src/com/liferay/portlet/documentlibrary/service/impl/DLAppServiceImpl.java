@@ -36,6 +36,7 @@ import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.AnyGroup;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
@@ -2908,7 +2909,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	public void subscribeFileEntryType(
 			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
+			@AnyGroup @InCompany(model = DLFileEntryType.class) long
+				fileEntryTypeId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -3009,7 +3011,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	public void unsubscribeFileEntryType(
 			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
+			@AnyGroup @InCompany(model = DLFileEntryType.class) long
+				fileEntryTypeId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
