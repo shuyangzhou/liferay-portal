@@ -9,7 +9,9 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.service.base.CommercePriceModifierServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -66,9 +68,9 @@ public class CommercePriceModifierServiceImpl
 	@Override
 	public CommercePriceModifier addOrUpdateCommercePriceModifier(
 			String externalReferenceCode,
-			@InCompany(model = CommercePriceModifier.class) long
+			@InGroup(model = CommercePriceModifier.class) long
 				commercePriceModifierId,
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
 			boolean active, int displayDateMonth, int displayDateDay,
@@ -216,9 +218,9 @@ public class CommercePriceModifierServiceImpl
 
 	@Override
 	public CommercePriceModifier updateCommercePriceModifier(
-			@InCompany(model = CommercePriceModifier.class) long
+			@InGroup(model = CommercePriceModifier.class) long
 				commercePriceModifierId,
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
 			boolean active, int displayDateMonth, int displayDateDay,

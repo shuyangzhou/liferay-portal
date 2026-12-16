@@ -7,7 +7,9 @@ package com.liferay.site.navigation.service.impl;
 
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -45,8 +47,8 @@ public class SiteNavigationMenuItemServiceImpl
 	@Override
 	public SiteNavigationMenuItem addSiteNavigationMenuItem(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = SiteNavigationMenu.class) long
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = SiteNavigationMenu.class) long
 				siteNavigationMenuId,
 			long parentSiteNavigationMenuItemId, String type,
 			String typeSettings, ServiceContext serviceContext)

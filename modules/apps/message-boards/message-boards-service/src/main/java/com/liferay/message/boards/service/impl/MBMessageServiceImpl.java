@@ -24,7 +24,9 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -94,8 +96,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public MBMessage addDiscussionMessage(
-			@InCompany(model = Group.class) long groupId, String className,
-			long classPK, @InCompany(model = MBThread.class) long threadId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String className, long classPK,
+			@InGroup(model = MBThread.class) long threadId,
 			long parentMessageId, String subject, String body,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -119,9 +122,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	@Deprecated
 	@Override
 	public MBMessage addMessage(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId,
-			String subject, String body, String format,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId, String subject,
+			String body, String format,
 			List<ObjectValuePair<String, InputStream>> inputStreamOVPs,
 			boolean anonymous, double priority, boolean allowPingbacks,
 			ServiceContext serviceContext)
@@ -159,11 +162,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	@Deprecated
 	@Override
 	public MBMessage addMessage(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId,
-			String subject, String body, String format, String fileName,
-			File file, boolean anonymous, double priority,
-			boolean allowPingbacks, ServiceContext serviceContext)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId, String subject,
+			String body, String format, String fileName, File file,
+			boolean anonymous, double priority, boolean allowPingbacks,
+			ServiceContext serviceContext)
 		throws FileNotFoundException, PortalException {
 
 		List<ObjectValuePair<String, InputStream>> inputStreamOVPs =
@@ -315,8 +318,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public FileEntry addTempAttachment(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId,
 			String folderName, String fileName, InputStream inputStream,
 			String mimeType)
 		throws PortalException {
@@ -375,8 +378,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public void deleteTempAttachment(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId,
 			String folderName, String fileName)
 		throws PortalException {
 
@@ -421,8 +424,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public List<MBMessage> getCategoryMessages(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId, int status,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId, int status,
 			int start, int end)
 		throws PortalException {
 
@@ -442,8 +445,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getCategoryMessagesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = MBCategory.class) long categoryId, int status) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = MBCategory.class) long categoryId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbMessagePersistence.filterCountByG_C(groupId, categoryId);
@@ -455,8 +458,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public String getCategoryMessagesRSS(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId, int status,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId, int status,
 			int max, String type, double version, String displayStyle,
 			String feedURL, String entryURL, ThemeDisplay themeDisplay)
 		throws PortalException {
@@ -697,9 +700,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getThreadAnswersCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = MBCategory.class) long categoryId,
-		@InCompany(model = MBThread.class) long threadId) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = MBCategory.class) long categoryId,
+		@InGroup(model = MBThread.class) long threadId) {
 
 		return mbMessagePersistence.filterCountByG_C_T_A(
 			groupId, categoryId, threadId, true);
@@ -707,9 +710,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public List<MBMessage> getThreadMessages(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId,
-			@InCompany(model = MBThread.class) long threadId, int status,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId,
+			@InGroup(model = MBThread.class) long threadId, int status,
 			int start, int end)
 		throws PortalException {
 
@@ -732,9 +735,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getThreadMessagesCount(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = MBCategory.class) long categoryId,
-			@InCompany(model = MBThread.class) long threadId, int status)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId,
+			@InGroup(model = MBThread.class) long threadId, int status)
 		throws PortalException {
 
 		MBThread thread = _mbThreadPersistence.findByPrimaryKey(threadId);

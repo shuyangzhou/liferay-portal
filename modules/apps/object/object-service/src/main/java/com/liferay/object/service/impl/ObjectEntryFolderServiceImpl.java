@@ -10,7 +10,9 @@ import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.base.ObjectEntryFolderServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -284,9 +286,8 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public void subscribeObjectEntryFolder(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = ObjectEntryFolder.class) long
-				objectEntryFolderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -299,9 +300,8 @@ public class ObjectEntryFolderServiceImpl
 
 	@Override
 	public void unsubscribeObjectEntryFolder(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = ObjectEntryFolder.class) long
-				objectEntryFolderId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(

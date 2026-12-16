@@ -11,7 +11,9 @@ import com.liferay.commerce.tax.model.CommerceTaxCategoryMapping;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.base.CommerceTaxCategoryMappingServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -40,9 +42,8 @@ public class CommerceTaxCategoryMappingServiceImpl
 	@Override
 	public CommerceTaxCategoryMapping addCommerceTaxCategoryMapping(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CommerceTaxMethod.class) long
-				commerceTaxMethodId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceTaxMethod.class) long commerceTaxMethodId,
 			long cpTaxCategoryId)
 		throws PortalException {
 
@@ -89,9 +90,8 @@ public class CommerceTaxCategoryMappingServiceImpl
 
 	@Override
 	public int getCommerceTaxCategoryMappingCount(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CommerceTaxMethod.class) long
-				commerceTaxMethodId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceTaxMethod.class) long commerceTaxMethodId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -102,9 +102,8 @@ public class CommerceTaxCategoryMappingServiceImpl
 
 	@Override
 	public List<CommerceTaxCategoryMapping> getCommerceTaxCategoryMappings(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = CommerceTaxMethod.class) long
-				commerceTaxMethodId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceTaxMethod.class) long commerceTaxMethodId,
 			int start, int end,
 			OrderByComparator<CommerceTaxCategoryMapping> orderByComparator)
 		throws PortalException {
