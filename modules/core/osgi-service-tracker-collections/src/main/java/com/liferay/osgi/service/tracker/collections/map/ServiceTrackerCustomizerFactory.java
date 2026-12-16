@@ -5,8 +5,6 @@
 
 package com.liferay.osgi.service.tracker.collections.map;
 
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
-
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,46 +17,6 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
  * @author Carlos Sierra Andrés
  */
 public class ServiceTrackerCustomizerFactory {
-
-	public static <S>
-		ServiceTrackerCustomizer<S, ServiceReferenceServiceTuple<S, S>>
-			serviceReferenceServiceTuple(final BundleContext bundleContext) {
-
-		return new ServiceTrackerCustomizer
-			<S, ServiceReferenceServiceTuple<S, S>>() {
-
-			@Override
-			public ServiceReferenceServiceTuple<S, S> addingService(
-				ServiceReference<S> serviceReference) {
-
-				S service = bundleContext.getService(serviceReference);
-
-				if (service == null) {
-					return null;
-				}
-
-				return new ServiceReferenceServiceTuple<>(
-					serviceReference, service);
-			}
-
-			@Override
-			public void modifiedService(
-				ServiceReference<S> serviceReference,
-				ServiceReferenceServiceTuple<S, S>
-					serviceReferenceServiceTuple) {
-			}
-
-			@Override
-			public void removedService(
-				ServiceReference<S> serviceReference,
-				ServiceReferenceServiceTuple<S, S>
-					serviceReferenceServiceTuple) {
-
-				bundleContext.ungetService(serviceReference);
-			}
-
-		};
-	}
 
 	public static <S> ServiceTrackerCustomizer<S, ServiceWrapper<S>>
 		serviceWrapper(BundleContext bundleContext) {
