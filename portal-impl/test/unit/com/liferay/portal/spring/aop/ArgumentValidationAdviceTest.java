@@ -8,6 +8,7 @@ package com.liferay.portal.spring.aop;
 import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -89,6 +90,16 @@ public class ArgumentValidationAdviceTest {
 			() -> testService.getValue(_COMPANY_ID + 1, 3));
 
 		Assert.assertEquals(6, testService.getValue(6));
+
+		Assert.assertEquals(3, testService.getUncheckedValue(_COMPANY_ID, 3));
+
+		SystemException systemException = Assert.assertThrows(
+			SystemException.class,
+			() -> testService.getUncheckedValue(_COMPANY_ID + 1, 3));
+
+		Throwable throwable = systemException.getCause();
+
+		Assert.assertSame(PrincipalException.class, throwable.getClass());
 	}
 
 	@Test
@@ -130,6 +141,11 @@ public class ArgumentValidationAdviceTest {
 		}
 
 		@Override
+		public long getUncheckedValue(long companyId, long value) {
+			return value;
+		}
+
+		@Override
 		public long getValue(long value) {
 			return value;
 		}
@@ -146,6 +162,8 @@ public class ArgumentValidationAdviceTest {
 		public long getOmniadminValue(
 				@InCompany(omniadmin = true) long companyId, long value)
 			throws PortalException;
+
+		public long getUncheckedValue(@InCompany long companyId, long value);
 
 		public long getValue(long value);
 
