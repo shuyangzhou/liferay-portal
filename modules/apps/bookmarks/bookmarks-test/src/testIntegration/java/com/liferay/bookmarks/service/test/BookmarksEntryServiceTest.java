@@ -6,13 +6,13 @@
 package com.liferay.bookmarks.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.bookmarks.exception.NoSuchFolderException;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksEntryLocalServiceUtil;
 import com.liferay.bookmarks.service.BookmarksEntryServiceUtil;
 import com.liferay.bookmarks.test.util.BookmarksTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -210,7 +210,7 @@ public class BookmarksEntryServiceTest {
 		_group2 = GroupTestUtil.addGroup();
 
 		Assert.assertThrows(
-			NoSuchFolderException.class,
+			NoSuchModelException.class,
 			() -> BookmarksEntryServiceUtil.addEntry(
 				_group2.getGroupId(), folder.getFolderId(),
 				RandomTestUtil.randomString(), "http://www.liferay.com",
@@ -229,7 +229,7 @@ public class BookmarksEntryServiceTest {
 			_group1.getGroupId(), RandomTestUtil.randomString());
 
 		Assert.assertThrows(
-			NoSuchFolderException.class,
+			NoSuchModelException.class,
 			() -> BookmarksEntryServiceUtil.moveEntry(
 				entry.getEntryId(), folder.getFolderId()));
 	}
@@ -244,7 +244,7 @@ public class BookmarksEntryServiceTest {
 			_group1.getGroupId(), RandomTestUtil.randomString());
 
 		Assert.assertThrows(
-			NoSuchFolderException.class,
+			NoSuchModelException.class,
 			() -> BookmarksEntryServiceUtil.updateEntry(
 				entry.getEntryId(), _group2.getGroupId(), folder.getFolderId(),
 				entry.getName(), entry.getUrl(), entry.getDescription(),
