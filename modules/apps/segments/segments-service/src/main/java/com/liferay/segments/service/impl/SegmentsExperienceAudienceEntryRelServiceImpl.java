@@ -6,7 +6,9 @@
 package com.liferay.segments.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,8 +38,8 @@ public class SegmentsExperienceAudienceEntryRelServiceImpl
 	@Override
 	public List<SegmentsExperienceAudienceEntryRel>
 			updateSegmentsExperienceAudienceEntryRels(
-				long groupId, String[] audienceEntryERCs,
-				String segmentsExperienceERC)
+				@InCompany(model = Group.class) long groupId,
+				String[] audienceEntryERCs, String segmentsExperienceERC)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =

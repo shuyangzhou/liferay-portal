@@ -10,7 +10,9 @@ import com.liferay.commerce.notification.model.CommerceNotificationQueueEntry;
 import com.liferay.commerce.notification.service.base.CommerceNotificationQueueEntryServiceBaseImpl;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
@@ -36,7 +38,8 @@ public class CommerceNotificationQueueEntryServiceImpl
 
 	@Override
 	public void deleteCommerceNotificationQueueEntry(
-			long commerceNotificationQueueEntryId)
+			@InCompany(model = CommerceNotificationQueueEntry.class) long
+				commerceNotificationQueueEntryId)
 		throws PortalException {
 
 		CommerceNotificationQueueEntry commerceNotificationQueueEntry =
@@ -55,7 +58,8 @@ public class CommerceNotificationQueueEntryServiceImpl
 	@Override
 	public List<CommerceNotificationQueueEntry>
 			getCommerceNotificationQueueEntries(
-				long groupId, int start, int end,
+				@InCompany(model = Group.class) long groupId, int start,
+				int end,
 				OrderByComparator<CommerceNotificationQueueEntry>
 					orderByComparator)
 		throws PortalException {
@@ -70,7 +74,8 @@ public class CommerceNotificationQueueEntryServiceImpl
 	}
 
 	@Override
-	public int getCommerceNotificationQueueEntriesCount(long groupId)
+	public int getCommerceNotificationQueueEntriesCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -84,7 +89,8 @@ public class CommerceNotificationQueueEntryServiceImpl
 
 	@Override
 	public CommerceNotificationQueueEntry resendCommerceNotificationQueueEntry(
-			long commerceNotificationQueueEntryId)
+			@InCompany(model = CommerceNotificationQueueEntry.class) long
+				commerceNotificationQueueEntryId)
 		throws PortalException {
 
 		CommerceNotificationQueueEntry commerceNotificationQueueEntry =

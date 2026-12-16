@@ -19,9 +19,12 @@ import com.liferay.journal.service.base.JournalFolderServiceBaseImpl;
 import com.liferay.journal.service.persistence.JournalArticleFinder;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -56,7 +59,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public JournalFolder addFolder(
-			String externalReferenceCode, long groupId, long parentFolderId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
 			String name, String description, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -70,7 +74,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFolder(long folderId) throws PortalException {
+	public void deleteFolder(
+			@InCompany(model = JournalFolder.class) long folderId)
+		throws PortalException {
+
 		_journalFolderModelResourcePermission.check(
 			getPermissionChecker(),
 			journalFolderPersistence.findByPrimaryKey(folderId),
@@ -80,7 +87,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFolder(long folderId, boolean includeTrashedEntries)
+	public void deleteFolder(
+			@InCompany(model = JournalFolder.class) long folderId,
+			boolean includeTrashedEntries)
 		throws PortalException {
 
 		_journalFolderModelResourcePermission.check(
@@ -92,7 +101,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public JournalFolder fetchFolder(long folderId) throws PortalException {
+	public JournalFolder fetchFolder(
+			@InCompany(model = JournalFolder.class) long folderId)
+		throws PortalException {
+
 		JournalFolder folder = journalFolderPersistence.fetchByPrimaryKey(
 			folderId);
 
@@ -106,7 +118,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> getDDMStructures(
-			long[] groupIds, long folderId, int restrictionType)
+			long[] groupIds,
+			@InCompany(model = JournalFolder.class) long folderId,
+			int restrictionType)
 		throws PortalException {
 
 		return _filterStructures(
@@ -116,7 +130,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> getDDMStructures(
-			long[] groupIds, long folderId, int restrictionType,
+			long[] groupIds,
+			@InCompany(model = JournalFolder.class) long folderId,
+			int restrictionType,
 			OrderByComparator<DDMStructure> orderByComparator)
 		throws PortalException {
 
@@ -126,7 +142,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public JournalFolder getFolder(long folderId) throws PortalException {
+	public JournalFolder getFolder(
+			@InCompany(model = JournalFolder.class) long folderId)
+		throws PortalException {
+
 		JournalFolder folder = journalFolderPersistence.findByPrimaryKey(
 			folderId);
 
@@ -138,7 +157,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public JournalFolder getFolderByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		JournalFolder folder = journalFolderPersistence.findByERC_G(
@@ -151,7 +171,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public List<Long> getFolderIds(long groupId, long folderId)
+	public List<Long> getFolderIds(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -166,19 +188,24 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public List<JournalFolder> getFolders(long groupId) {
+	public List<JournalFolder> getFolders(
+		@InCompany(model = Group.class) long groupId) {
+
 		return journalFolderPersistence.filterFindByGroupId(groupId);
 	}
 
 	@Override
-	public List<JournalFolder> getFolders(long groupId, long parentFolderId) {
+	public List<JournalFolder> getFolders(
+		@InCompany(model = Group.class) long groupId, long parentFolderId) {
+
 		return getFolders(
 			groupId, parentFolderId, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override
 	public List<JournalFolder> getFolders(
-		long groupId, long parentFolderId, int status) {
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int status) {
 
 		return journalFolderPersistence.filterFindByG_P_S(
 			groupId, parentFolderId, status);
@@ -186,7 +213,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<JournalFolder> getFolders(
-		long groupId, long parentFolderId, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int start, int end) {
 
 		return getFolders(
 			groupId, parentFolderId, WorkflowConstants.STATUS_APPROVED, start,
@@ -195,7 +223,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<JournalFolder> getFolders(
-		long groupId, long parentFolderId, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int status, int start, int end) {
 
 		return journalFolderPersistence.filterFindByG_P_S(
 			groupId, parentFolderId, status, start, end);
@@ -203,8 +232,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		long groupId, long folderId, int status, int start, int end,
-		OrderByComparator<?> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId, int status,
+		int start, int end, OrderByComparator<?> orderByComparator) {
 
 		return getFoldersAndArticles(
 			groupId, 0, folderId, status, start, end, orderByComparator);
@@ -212,8 +242,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		long groupId, long folderId, int start, int end,
-		OrderByComparator<?> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId, int start,
+		int end, OrderByComparator<?> orderByComparator) {
 
 		return getFoldersAndArticles(
 			groupId, folderId, WorkflowConstants.STATUS_ANY, start, end,
@@ -222,8 +253,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		long groupId, long userId, long folderId, int status, int start,
-		int end, OrderByComparator<?> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
+		@InCompany(model = JournalFolder.class) long folderId, int status,
+		int start, int end, OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, userId, true, start, end,
@@ -235,8 +268,11 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		long groupId, long userId, long folderId, int status, Locale locale,
-		int start, int end, OrderByComparator<?> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
+		@InCompany(model = JournalFolder.class) long folderId, int status,
+		Locale locale, int start, int end,
+		OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, userId, true, start, end,
@@ -248,8 +284,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		long groupId, long userId, long folderId, long ddmStructureId,
-		int status, Locale locale, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
+		@InCompany(model = JournalFolder.class) long folderId,
+		long ddmStructureId, int status, Locale locale, int start, int end,
 		OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
@@ -262,9 +300,11 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		long groupId, long userId, long folderId, long ddmStructureId,
-		int status, Locale locale, int[] excludedStatuses, int start, int end,
-		OrderByComparator<?> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
+		@InCompany(model = JournalFolder.class) long folderId,
+		long ddmStructureId, int status, Locale locale, int[] excludedStatuses,
+		int start, int end, OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, userId, true, start, end,
@@ -277,7 +317,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		long groupId, List<Long> folderIds, int status) {
+		@InCompany(model = Group.class) long groupId, List<Long> folderIds,
+		int status) {
 
 		QueryDefinition<JournalArticle> queryDefinition = new QueryDefinition<>(
 			status);
@@ -303,21 +344,27 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public int getFoldersAndArticlesCount(long groupId, long folderId) {
+	public int getFoldersAndArticlesCount(
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId) {
+
 		return getFoldersAndArticlesCount(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
 	}
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		long groupId, long folderId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId, int status) {
 
 		return getFoldersAndArticlesCount(groupId, 0, folderId, status);
 	}
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		long groupId, long userId, long folderId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
+		@InCompany(model = JournalFolder.class) long folderId, int status) {
 
 		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
 			status, userId, true);
@@ -328,8 +375,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		long groupId, long userId, long folderId, long ddmStructureId,
-		int status) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
+		@InCompany(model = JournalFolder.class) long folderId,
+		long ddmStructureId, int status) {
 
 		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
 			status, userId, true);
@@ -340,8 +389,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		long groupId, long userId, long folderId, long ddmStructureId,
-		int[] excludedStatuses, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
+		@InCompany(model = JournalFolder.class) long folderId,
+		long ddmStructureId, int[] excludedStatuses, int status) {
 
 		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
 			status, userId, true);
@@ -352,13 +403,18 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public int getFoldersCount(long groupId, long parentFolderId) {
+	public int getFoldersCount(
+		@InCompany(model = Group.class) long groupId, long parentFolderId) {
+
 		return getFoldersCount(
 			groupId, parentFolderId, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override
-	public int getFoldersCount(long groupId, long parentFolderId, int status) {
+	public int getFoldersCount(
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int status) {
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return journalFolderPersistence.filterCountByG_P_NotS(
 				groupId, parentFolderId, WorkflowConstants.STATUS_IN_TRASH);
@@ -370,7 +426,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public void getSubfolderIds(
-		List<Long> folderIds, long groupId, long folderId, boolean recurse) {
+		List<Long> folderIds, @InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId,
+		boolean recurse) {
 
 		List<JournalFolder> folders =
 			journalFolderPersistence.filterFindByG_P_NotS(
@@ -390,7 +448,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Long> getSubfolderIds(
-		long groupId, long folderId, boolean recurse) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = JournalFolder.class) long folderId,
+		boolean recurse) {
 
 		List<Long> folderIds = new ArrayList<>();
 
@@ -401,7 +461,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public JournalFolder moveFolder(
-			long folderId, long parentFolderId, ServiceContext serviceContext)
+			@InCompany(model = JournalFolder.class) long folderId,
+			long parentFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalFolder folder = journalFolderPersistence.findByPrimaryKey(
@@ -420,7 +481,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public JournalFolder moveFolderFromTrash(
-			long folderId, long parentFolderId, ServiceContext serviceContext)
+			@InCompany(model = JournalFolder.class) long folderId,
+			long parentFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalFolder folder = journalFolderPersistence.findByPrimaryKey(
@@ -438,7 +500,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public JournalFolder moveFolderToTrash(long folderId)
+	public JournalFolder moveFolderToTrash(
+			@InCompany(model = JournalFolder.class) long folderId)
 		throws PortalException {
 
 		_journalFolderModelResourcePermission.check(
@@ -451,7 +514,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void restoreFolderFromTrash(long folderId) throws PortalException {
+	public void restoreFolderFromTrash(
+			@InCompany(model = JournalFolder.class) long folderId)
+		throws PortalException {
+
 		_journalFolderModelResourcePermission.check(
 			getPermissionChecker(),
 			journalFolderPersistence.findByPrimaryKey(folderId),
@@ -462,8 +528,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> searchDDMStructures(
-			long companyId, long[] groupIds, long folderId, int restrictionType,
-			String keywords, int start, int end,
+			@InCompany long companyId, long[] groupIds,
+			@InCompany(model = JournalFolder.class) long folderId,
+			int restrictionType, String keywords, int start, int end,
 			OrderByComparator<DDMStructure> orderByComparator)
 		throws PortalException {
 
@@ -502,8 +569,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int searchDDMStructuresCount(
-			long companyId, long[] groupIds, long folderId, int restrictionType,
-			String keywords)
+			@InCompany long companyId, long[] groupIds,
+			@InCompany(model = JournalFolder.class) long folderId,
+			int restrictionType, String keywords)
 		throws PortalException {
 
 		if (restrictionType ==
@@ -531,7 +599,11 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribe(long groupId, long folderId) throws PortalException {
+	public void subscribe(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId)
+		throws PortalException {
+
 		ModelResourcePermissionUtil.check(
 			_journalFolderModelResourcePermission, getPermissionChecker(),
 			groupId, folderId, ActionKeys.SUBSCRIBE);
@@ -540,7 +612,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribe(long groupId, long folderId)
+	public void unsubscribe(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -552,9 +626,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public JournalFolder updateFolder(
-			long groupId, long folderId, long parentFolderId, String name,
-			String description, boolean mergeWithParentFolder,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId,
+			long parentFolderId, String name, String description,
+			boolean mergeWithParentFolder, ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalFolder folder = getFolder(folderId);
@@ -571,8 +646,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public JournalFolder updateFolder(
-			long groupId, long folderId, long parentFolderId, String name,
-			String description, long[] ddmStructureIds, int restrictionType,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = JournalFolder.class) long folderId,
+			long parentFolderId, String name, String description,
+			long[] ddmStructureIds, int restrictionType,
 			boolean mergeWithParentFolder, ServiceContext serviceContext)
 		throws PortalException {
 

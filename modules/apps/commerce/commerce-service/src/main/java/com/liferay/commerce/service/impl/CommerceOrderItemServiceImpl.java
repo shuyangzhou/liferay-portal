@@ -16,6 +16,7 @@ import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.base.CommerceOrderItemServiceBaseImpl;
 import com.liferay.commerce.service.persistence.CommerceOrderPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -51,10 +52,11 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem addCommerceOrderItem(
-			long commerceOrderId, long cpInstanceId, String json,
-			BigDecimal quantity, long replacedCPInstanceId,
-			BigDecimal shippedQuantity, String unitOfMeasureKey,
-			CommerceContext commerceContext, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long cpInstanceId, String json, BigDecimal quantity,
+			long replacedCPInstanceId, BigDecimal shippedQuantity,
+			String unitOfMeasureKey, CommerceContext commerceContext,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -68,10 +70,11 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem addOrUpdateCommerceOrderItem(
-			long commerceOrderId, long cpInstanceId, String json,
-			BigDecimal quantity, long replacedCPInstanceId,
-			BigDecimal shippedQuantity, String unitOfMeasureKey,
-			CommerceContext commerceContext, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long cpInstanceId, String json, BigDecimal quantity,
+			long replacedCPInstanceId, BigDecimal shippedQuantity,
+			String unitOfMeasureKey, CommerceContext commerceContext,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -86,7 +89,8 @@ public class CommerceOrderItemServiceImpl
 	}
 
 	@Override
-	public int countSubscriptionCommerceOrderItems(long commerceOrderId)
+	public int countSubscriptionCommerceOrderItems(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -96,7 +100,9 @@ public class CommerceOrderItemServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceOrderItem(long commerceOrderItemId)
+	public void deleteCommerceOrderItem(
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -112,7 +118,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public void deleteCommerceOrderItem(
-			long commerceOrderItemId, CommerceContext commerceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			CommerceContext commerceContext)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -127,7 +135,8 @@ public class CommerceOrderItemServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceOrderItems(long commerceOrderId)
+	public void deleteCommerceOrderItems(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -139,8 +148,8 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public void deleteMissingCommerceOrderItems(
-			long commerceOrderId, Long[] commerceOrderItemIds,
-			String[] externalReferenceCodes)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			Long[] commerceOrderItemIds, String[] externalReferenceCodes)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -152,7 +161,9 @@ public class CommerceOrderItemServiceImpl
 	}
 
 	@Override
-	public CommerceOrderItem fetchCommerceOrderItem(long commerceOrderItemId)
+	public CommerceOrderItem fetchCommerceOrderItem(
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -169,7 +180,7 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem fetchCommerceOrderItemByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -187,7 +198,7 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public List<CommerceOrderItem> getAvailableForShipmentCommerceOrderItems(
-			long commerceOrderId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -220,7 +231,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public BigDecimal getCommerceInventoryWarehouseItemQuantity(
-			long commerceOrderItemId, long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long commerceInventoryWarehouseId)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -236,7 +249,9 @@ public class CommerceOrderItemServiceImpl
 	}
 
 	@Override
-	public CommerceOrderItem getCommerceOrderItem(long commerceOrderItemId)
+	public CommerceOrderItem getCommerceOrderItem(
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -251,7 +266,8 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public List<CommerceOrderItem> getCommerceOrderItems(
-			long commerceOrderId, int start, int end)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int start, int end)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -262,7 +278,8 @@ public class CommerceOrderItemServiceImpl
 	}
 
 	@Override
-	public int getCommerceOrderItemsCount(long commerceOrderId)
+	public int getCommerceOrderItemsCount(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -274,7 +291,8 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public int getCommerceOrderItemsCount(
-			long commerceOrderId, long cpInstanceId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long cpInstanceId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -285,7 +303,8 @@ public class CommerceOrderItemServiceImpl
 	}
 
 	@Override
-	public BigDecimal getCommerceOrderItemsQuantity(long commerceOrderId)
+	public BigDecimal getCommerceOrderItemsQuantity(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -297,8 +316,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public List<CommerceOrderItem> getParentCommerceOrderItems(
-			long commerceOrderId, long parentCommerceOrderItemId, int start,
-			int end, OrderByComparator<CommerceOrderItem> orderByComparator)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long parentCommerceOrderItemId, int start, int end,
+			OrderByComparator<CommerceOrderItem> orderByComparator)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -311,7 +331,8 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public int getParentCommerceOrderItemsCount(
-			long commerceOrderId, long parentCommerceOrderItemId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long parentCommerceOrderItemId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -345,10 +366,12 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem importCommerceOrderItem(
-			String externalReferenceCode, long commerceOrderItemId,
-			long commerceOrderId, long cpInstanceId,
-			String cpMeasurementUnitKey, String json, BigDecimal quantity,
-			BigDecimal shippedQuantity,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long cpInstanceId, String cpMeasurementUnitKey, String json,
+			BigDecimal quantity, BigDecimal shippedQuantity,
 			BigDecimal unitOfMeasureIncrementalOrderQuantity,
 			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException {
@@ -365,8 +388,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public BaseModelSearchResult<CommerceOrderItem> searchCommerceOrderItems(
-			long commerceOrderId, long parentCommerceOrderItemId,
-			String keywords, int start, int end, Sort sort)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long parentCommerceOrderItemId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -379,8 +403,8 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public BaseModelSearchResult<CommerceOrderItem> searchCommerceOrderItems(
-			long commerceOrderId, String keywords, int start, int end,
-			Sort sort)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String keywords, int start, int end, Sort sort)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -392,8 +416,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public BaseModelSearchResult<CommerceOrderItem> searchCommerceOrderItems(
-			long commerceOrderId, String name, String sku, boolean andOperator,
-			int start, int end, Sort sort)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String name, String sku, boolean andOperator, int start, int end,
+			Sort sort)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -405,8 +430,10 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItem(
-			long commerceOrderItemId, BigDecimal quantity,
-			CommerceContext commerceContext, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal quantity, CommerceContext commerceContext,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -423,9 +450,10 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItem(
-			long commerceOrderItemId, long cpMeasurementUnitId,
-			BigDecimal quantity, CommerceContext commerceContext,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long cpMeasurementUnitId, BigDecimal quantity,
+			CommerceContext commerceContext, ServiceContext serviceContext)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -442,8 +470,10 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItem(
-			long commerceOrderItemId, long cpMeasurementUnitId,
-			BigDecimal quantity, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long cpMeasurementUnitId, BigDecimal quantity,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -460,8 +490,10 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItem(
-			String externalReferenceCode, long commerceOrderItemId, String json,
-			BigDecimal quantity, CommerceContext commerceContext,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			String json, BigDecimal quantity, CommerceContext commerceContext,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -480,7 +512,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemDeliveryDate(
-			long commerceOrderItemId, Date requestedDeliveryDate)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			Date requestedDeliveryDate)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -497,8 +531,10 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemInfo(
-			long commerceOrderItemId, long shippingAddressId,
-			String deliveryGroupName, String printedNote)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long shippingAddressId, String deliveryGroupName,
+			String printedNote)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -515,10 +551,11 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemInfo(
-			long commerceOrderItemId, long shippingAddressId,
-			String deliveryGroupName, String printedNote,
-			int requestedDeliveryDateMonth, int requestedDeliveryDateDay,
-			int requestedDeliveryDateYear)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long shippingAddressId, String deliveryGroupName,
+			String printedNote, int requestedDeliveryDateMonth,
+			int requestedDeliveryDateDay, int requestedDeliveryDateYear)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -540,11 +577,13 @@ public class CommerceOrderItemServiceImpl
 	@Deprecated
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemInfo(
-			long commerceOrderItemId, String deliveryGroupName,
-			long shippingAddressId, String printedNote,
-			int requestedDeliveryDateMonth, int requestedDeliveryDateDay,
-			int requestedDeliveryDateYear, int requestedDeliveryDateHour,
-			int requestedDeliveryDateMinute, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			String deliveryGroupName, long shippingAddressId,
+			String printedNote, int requestedDeliveryDateMonth,
+			int requestedDeliveryDateDay, int requestedDeliveryDateYear,
+			int requestedDeliveryDateHour, int requestedDeliveryDateMinute,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return commerceOrderItemService.updateCommerceOrderItemInfo(
@@ -555,8 +594,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemPrices(
-			long commerceOrderItemId, BigDecimal discountAmount,
-			BigDecimal discountPercentageLevel1,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal discountAmount, BigDecimal discountPercentageLevel1,
 			BigDecimal discountPercentageLevel2,
 			BigDecimal discountPercentageLevel3,
 			BigDecimal discountPercentageLevel4, BigDecimal finalPrice,
@@ -586,8 +626,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemPrices(
-			long commerceOrderItemId, BigDecimal discountAmount,
-			BigDecimal discountAmountWithTaxAmount,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal discountAmount, BigDecimal discountAmountWithTaxAmount,
 			BigDecimal discountPercentageLevel1,
 			BigDecimal discountPercentageLevel1WithTaxAmount,
 			BigDecimal discountPercentageLevel2,
@@ -628,9 +669,10 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemUnitOfMeasure(
-			long commerceOrderItemId, BigDecimal quantity,
-			String unitOfMeasureKey, CommerceContext commerceContext,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal quantity, String unitOfMeasureKey,
+			CommerceContext commerceContext, ServiceContext serviceContext)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -652,7 +694,9 @@ public class CommerceOrderItemServiceImpl
 	@Deprecated
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemUnitPrice(
-			long commerceOrderItemId, BigDecimal unitPrice)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal unitPrice)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -676,7 +720,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemUnitPrice(
-			long commerceOrderItemId, BigDecimal quantity, BigDecimal unitPrice)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal quantity, BigDecimal unitPrice)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -700,7 +746,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateCustomFields(
-			long commerceOrderItemId, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =
@@ -716,7 +764,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem updateExternalReferenceCode(
-			long commerceOrderItemId, String externalReferenceCode)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		CommerceOrderItem commerceOrderItem =

@@ -8,7 +8,9 @@ package com.liferay.layout.page.template.service.impl;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
 import com.liferay.layout.page.template.service.base.LayoutPageTemplateStructureServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -34,7 +36,9 @@ public class LayoutPageTemplateStructureServiceImpl
 
 	@Override
 	public LayoutPageTemplateStructure updateLayoutPageTemplateStructureData(
-			long groupId, long plid, long segmentsExperienceId, String data)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = Layout.class) long plid,
+			long segmentsExperienceId, String data)
 		throws PortalException {
 
 		if (GetterUtil.getBoolean(

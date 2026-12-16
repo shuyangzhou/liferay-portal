@@ -5,7 +5,9 @@
 
 package com.liferay.portlet.announcements.service.impl;
 
+import com.liferay.announcements.kernel.model.AnnouncementsEntry;
 import com.liferay.announcements.kernel.model.AnnouncementsFlag;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portlet.announcements.service.base.AnnouncementsFlagServiceBaseImpl;
@@ -18,12 +20,19 @@ public class AnnouncementsFlagServiceImpl
 	extends AnnouncementsFlagServiceBaseImpl {
 
 	@Override
-	public void addFlag(long entryId, int value) throws PortalException {
+	public void addFlag(
+			@InCompany(model = AnnouncementsEntry.class) long entryId,
+			int value)
+		throws PortalException {
+
 		announcementsFlagLocalService.addFlag(getUserId(), entryId, value);
 	}
 
 	@Override
-	public void deleteFlag(long flagId) throws PortalException {
+	public void deleteFlag(
+			@InCompany(model = AnnouncementsFlag.class) long flagId)
+		throws PortalException {
+
 		AnnouncementsFlag flag = announcementsFlagPersistence.findByPrimaryKey(
 			flagId);
 
@@ -35,7 +44,9 @@ public class AnnouncementsFlagServiceImpl
 	}
 
 	@Override
-	public AnnouncementsFlag getFlag(long entryId, int value)
+	public AnnouncementsFlag getFlag(
+			@InCompany(model = AnnouncementsEntry.class) long entryId,
+			int value)
 		throws PortalException {
 
 		return announcementsFlagPersistence.findByU_E_V(

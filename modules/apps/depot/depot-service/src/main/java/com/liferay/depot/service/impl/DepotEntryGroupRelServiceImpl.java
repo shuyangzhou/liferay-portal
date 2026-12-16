@@ -9,7 +9,9 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.base.DepotEntryGroupRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
@@ -36,7 +38,8 @@ public class DepotEntryGroupRelServiceImpl
 
 	@Override
 	public DepotEntryGroupRel addDepotEntryGroupRel(
-			long depotEntryId, long toGroupId)
+			@InCompany(model = DepotEntry.class) long depotEntryId,
+			long toGroupId)
 		throws PortalException {
 
 		_depotEntryModelResourcePermission.check(
@@ -51,7 +54,8 @@ public class DepotEntryGroupRelServiceImpl
 
 	@Override
 	public DepotEntryGroupRel deleteDepotEntryGroupRel(
-			long depotEntryGroupRelId)
+			@InCompany(model = DepotEntryGroupRel.class) long
+				depotEntryGroupRelId)
 		throws PortalException {
 
 		DepotEntryGroupRel depotEntryGroupRel =
@@ -72,7 +76,8 @@ public class DepotEntryGroupRelServiceImpl
 
 	@Override
 	public DepotEntryGroupRel getDepotEntryGroupRelByDepotEntryIdToGroupId(
-			long depotEntryId, long toGroupId)
+			@InCompany(model = DepotEntry.class) long depotEntryId,
+			long toGroupId)
 		throws PortalException {
 
 		_depotEntryModelResourcePermission.check(
@@ -97,7 +102,8 @@ public class DepotEntryGroupRelServiceImpl
 
 	@Override
 	public List<DepotEntryGroupRel> getDepotEntryGroupRels(
-			long groupId, int type, int start, int end)
+			@InCompany(model = Group.class) long groupId, int type, int start,
+			int end)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -120,7 +126,8 @@ public class DepotEntryGroupRelServiceImpl
 	}
 
 	@Override
-	public int getDepotEntryGroupRelsCount(long groupId, int type)
+	public int getDepotEntryGroupRelsCount(
+			@InCompany(model = Group.class) long groupId, int type)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -132,7 +139,9 @@ public class DepotEntryGroupRelServiceImpl
 
 	@Override
 	public DepotEntryGroupRel updateDDMStructuresAvailable(
-			long depotEntryGroupRelId, boolean ddmStructuresAvailable)
+			@InCompany(model = DepotEntryGroupRel.class) long
+				depotEntryGroupRelId,
+			boolean ddmStructuresAvailable)
 		throws PortalException {
 
 		DepotEntryGroupRel depotEntryGroupRel =
@@ -149,7 +158,9 @@ public class DepotEntryGroupRelServiceImpl
 
 	@Override
 	public DepotEntryGroupRel updateSearchable(
-			long depotEntryGroupRelId, boolean searchable)
+			@InCompany(model = DepotEntryGroupRel.class) long
+				depotEntryGroupRelId,
+			boolean searchable)
 		throws PortalException {
 
 		DepotEntryGroupRel depotEntryGroupRel =

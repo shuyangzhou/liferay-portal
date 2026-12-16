@@ -9,6 +9,7 @@ import com.liferay.commerce.order.rule.constants.COREntryActionKeys;
 import com.liferay.commerce.order.rule.model.COREntry;
 import com.liferay.commerce.order.rule.service.base.COREntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -80,7 +81,7 @@ public class COREntryServiceImpl extends COREntryServiceBaseImpl {
 
 	@Override
 	public COREntry fetchCOREntryByExternalReferenceCode(
-			long companyId, String externalReferenceCode)
+			@InCompany long companyId, String externalReferenceCode)
 		throws PortalException {
 
 		COREntry corEntry = corEntryPersistence.fetchByERC_C(
@@ -96,7 +97,7 @@ public class COREntryServiceImpl extends COREntryServiceBaseImpl {
 
 	@Override
 	public List<COREntry> getCOREntries(
-			long companyId, boolean active, int start, int end)
+			@InCompany long companyId, boolean active, int start, int end)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -111,7 +112,8 @@ public class COREntryServiceImpl extends COREntryServiceBaseImpl {
 
 	@Override
 	public List<COREntry> getCOREntries(
-			long companyId, boolean active, String type, int start, int end)
+			@InCompany long companyId, boolean active, String type, int start,
+			int end)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -126,7 +128,7 @@ public class COREntryServiceImpl extends COREntryServiceBaseImpl {
 
 	@Override
 	public List<COREntry> getCOREntries(
-			long companyId, String type, int start, int end)
+			@InCompany long companyId, String type, int start, int end)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =

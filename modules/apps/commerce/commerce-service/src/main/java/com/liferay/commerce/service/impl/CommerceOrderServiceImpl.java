@@ -15,12 +15,17 @@ import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.internal.order.comparator.CommerceOrderModifiedDateComparator;
 import com.liferay.commerce.internal.util.CommerceAddressUtil;
 import com.liferay.commerce.model.CommerceOrder;
+import com.liferay.commerce.model.CommerceOrderType;
+import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.base.CommerceOrderServiceBaseImpl;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.search.Sort;
@@ -59,7 +64,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public FileEntry addAttachmentFileEntry(
-			String externalReferenceCode, long userId, long commerceOrderId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
 			String fileName, InputStream inputStream)
 		throws PortalException {
 
@@ -73,8 +80,10 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder addCommerceOrder(
-			long groupId, long commerceAccountId, String commerceCurrencyCode,
-			long commerceOrderTypeId)
+			@InCompany(model = Group.class) long groupId,
+			long commerceAccountId, String commerceCurrencyCode,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException {
 
 		AccountEntry accountEntry = _getAccountEntry(commerceAccountId);
@@ -88,9 +97,13 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder addOrUpdateCommerceOrder(
-			String externalReferenceCode, long groupId, long billingAddressId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long billingAddressId,
 			long commerceAccountId, String commerceCurrencyCode,
-			long commerceOrderTypeId, long commerceShippingMethodId,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			long shippingAddressId, String advanceStatus,
 			String commercePaymentMethodKey, String name, int orderDateMonth,
 			int orderDateDay, int orderDateYear, int orderDateHour,
@@ -151,9 +164,13 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder addOrUpdateCommerceOrder(
-			String externalReferenceCode, long groupId, long billingAddressId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long billingAddressId,
 			long commerceAccountId, String commerceCurrencyCode,
-			long commerceOrderTypeId, long commerceShippingMethodId,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			long shippingAddressId, String advanceStatus,
 			String commercePaymentMethodKey, String name, int orderStatus,
 			int paymentStatus, String purchaseOrderNumber,
@@ -176,8 +193,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder applyCouponCode(
-			long commerceOrderId, String couponCode,
-			CommerceContext commerceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String couponCode, CommerceContext commerceContext)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -189,7 +206,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public void deleteAttachmentFileEntry(
-			long attachmentFileEntryId, long commerceOrderId)
+			long attachmentFileEntryId,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -200,7 +218,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteCommerceOrder(long commerceOrderId)
+	public void deleteCommerceOrder(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -211,8 +230,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder executeWorkflowTransition(
-			long commerceOrderId, long workflowTaskId, String transitionName,
-			String comment)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long workflowTaskId, String transitionName, String comment)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -224,7 +243,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceOrder fetchCommerceOrder(long commerceOrderId)
+	public CommerceOrder fetchCommerceOrder(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		CommerceOrder commerceOrder =
@@ -244,7 +264,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	@Deprecated
 	@Override
 	public CommerceOrder fetchCommerceOrder(
-			long commerceAccountId, long groupId, int orderStatus)
+			long commerceAccountId,
+			@InCompany(model = Group.class) long groupId, int orderStatus)
 		throws PortalException {
 
 		CommerceOrder commerceOrder =
@@ -262,7 +283,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder fetchCommerceOrder(
-			long commerceAccountId, long groupId, long userId, int orderStatus)
+			long commerceAccountId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, int orderStatus)
 		throws PortalException {
 
 		CommerceOrder commerceOrder =
@@ -278,7 +301,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceOrder fetchCommerceOrder(String uuid, long groupId)
+	public CommerceOrder fetchCommerceOrder(
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		CommerceOrder commerceOrder = commerceOrderPersistence.fetchByUUID_G(
@@ -294,7 +318,7 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder fetchCommerceOrderByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceOrder commerceOrder = commerceOrderPersistence.fetchByERC_C(
@@ -309,7 +333,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceOrder getCommerceOrder(long commerceOrderId)
+	public CommerceOrder getCommerceOrder(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		CommerceOrder commerceOrder = commerceOrderPersistence.findByPrimaryKey(
@@ -323,7 +348,7 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder getCommerceOrderByUuidAndGroupId(
-			String uuid, long groupId)
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		CommerceOrder commerceOrder = commerceOrderPersistence.findByUUID_G(
@@ -337,7 +362,7 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getCommerceOrders(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<CommerceOrder> orderByComparator)
 		throws PortalException {
 
@@ -351,7 +376,7 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getCommerceOrders(
-			long groupId, int[] orderStatuses)
+			@InCompany(model = Group.class) long groupId, int[] orderStatuses)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -364,7 +389,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getCommerceOrders(
-			long groupId, int[] orderStatuses, int start, int end)
+			@InCompany(model = Group.class) long groupId, int[] orderStatuses,
+			int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -377,7 +403,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getCommerceOrders(
-			long groupId, long commerceAccountId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			long commerceAccountId, int start, int end,
 			OrderByComparator<CommerceOrder> orderByComparator)
 		throws PortalException {
 
@@ -390,7 +417,10 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public int getCommerceOrdersCount(long groupId) throws PortalException {
+	public int getCommerceOrdersCount(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		_portletResourcePermission.check(
 			getPermissionChecker(), groupId,
 			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDERS);
@@ -399,7 +429,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public int getCommerceOrdersCount(long groupId, long commerceAccountId)
+	public int getCommerceOrdersCount(
+			@InCompany(model = Group.class) long groupId,
+			long commerceAccountId)
 		throws PortalException {
 
 		_checkAccountOrder(
@@ -411,8 +443,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getPendingCommerceOrders(
-			long groupId, long commerceAccountId, String keywords, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId,
+			long commerceAccountId, String keywords, int start, int end)
 		throws PortalException {
 
 		_checkAccountOrder(
@@ -428,7 +460,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public long getPendingCommerceOrdersCount(long companyId, long groupId)
+	public long getPendingCommerceOrdersCount(
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -440,7 +474,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public int getPendingCommerceOrdersCount(
-			long groupId, long commerceAccountId, String keywords)
+			@InCompany(model = Group.class) long groupId,
+			long commerceAccountId, String keywords)
 		throws PortalException {
 
 		_checkAccountOrder(
@@ -457,7 +492,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getPlacedCommerceOrders(
-			long companyId, long groupId, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, int start, int end)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -470,8 +506,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getPlacedCommerceOrders(
-			long groupId, long commerceAccountId, String keywords, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId,
+			long commerceAccountId, String keywords, int start, int end)
 		throws PortalException {
 
 		_checkAccountOrder(
@@ -487,7 +523,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public long getPlacedCommerceOrdersCount(long companyId, long groupId)
+	public long getPlacedCommerceOrdersCount(
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -499,7 +537,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public int getPlacedCommerceOrdersCount(
-			long groupId, long commerceAccountId, String keywords)
+			@InCompany(model = Group.class) long groupId,
+			long commerceAccountId, String keywords)
 		throws PortalException {
 
 		_checkAccountOrder(
@@ -516,7 +555,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getUserCommerceOrders(
-			long companyId, long groupId, String keywords, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
+			int start, int end)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -529,7 +570,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public long getUserCommerceOrdersCount(
-			long companyId, long groupId, String keywords)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -541,8 +583,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getUserOpenCommerceOrders(
-			long companyId, long groupId, String keywords, int start, int end,
-			Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
+			int start, int end, Sort sort)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -555,7 +598,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getUserPendingCommerceOrders(
-			long companyId, long groupId, String keywords, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
+			int start, int end)
 		throws PortalException {
 
 		return commerceOrderService.getUserOpenCommerceOrders(
@@ -564,7 +609,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public long getUserPendingCommerceOrdersCount(
-			long companyId, long groupId, String keywords)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -576,7 +622,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getUserPlacedCommerceOrders(
-			long companyId, long groupId, String keywords, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
+			int start, int end)
 		throws PortalException {
 
 		return getUserPlacedCommerceOrders(
@@ -585,8 +633,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getUserPlacedCommerceOrders(
-			long companyId, long groupId, String keywords, int start, int end,
-			Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
+			int start, int end, Sort sort)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -599,7 +648,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public long getUserPlacedCommerceOrdersCount(
-			long companyId, long groupId, String keywords)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords)
 		throws PortalException {
 
 		long[] commerceAccountIds = _getCommerceAccountIds(groupId);
@@ -611,7 +661,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder recalculatePrice(
-			long commerceOrderId, CommerceContext commerceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			CommerceContext commerceContext)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -623,7 +674,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder reorderCommerceOrder(
-			long commerceOrderId, CommerceContext commerceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			CommerceContext commerceContext)
 		throws PortalException {
 
 		CommerceOrder commerceOrder = commerceOrderPersistence.findByPrimaryKey(
@@ -641,8 +693,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder resetCommerceOrderAddresses(
-			long commerceOrderId, boolean billingAddress,
-			boolean shippingAddress)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean billingAddress, boolean shippingAddress)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -654,8 +706,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder resetTermsAndConditions(
-			long commerceOrderId, boolean deliveryCommerceTermEntry,
-			boolean paymentCommerceTermEntry)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean deliveryCommerceTermEntry, boolean paymentCommerceTermEntry)
 		throws PortalException {
 
 		if (deliveryCommerceTermEntry) {
@@ -677,7 +729,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateBillingAddress(
-			long commerceOrderId, long billingAddressId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long billingAddressId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -693,7 +746,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateBillingAddress(
-			long commerceOrderId, long countryId, long regionId, String city,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String city,
 			String description, String name, String street1, String street2,
 			String street3, String subtype, String phoneNumber, String zip,
 			ServiceContext serviceContext)
@@ -748,8 +803,11 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateCommerceOrder(
-			String externalReferenceCode, long commerceOrderId,
-			long billingAddressId, long commerceShippingMethodId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long billingAddressId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			long shippingAddressId, String advanceStatus,
 			String commercePaymentMethodKey, String name,
 			String purchaseOrderNumber, BigDecimal shippingAmount,
@@ -783,8 +841,11 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateCommerceOrder(
-			String externalReferenceCode, long commerceOrderId,
-			long billingAddressId, long commerceShippingMethodId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long billingAddressId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			long shippingAddressId, String advanceStatus,
 			String commercePaymentMethodKey, String name,
 			String purchaseOrderNumber, BigDecimal shippingAmount,
@@ -820,7 +881,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateCommerceOrderExternalReferenceCode(
-			String externalReferenceCode, long commerceOrderId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -833,8 +895,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateCommerceOrderPrices(
-			long commerceOrderId, BigDecimal shippingAmount,
-			BigDecimal shippingDiscountAmount,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			BigDecimal shippingAmount, BigDecimal shippingDiscountAmount,
 			BigDecimal shippingDiscountPercentageLevel1,
 			BigDecimal shippingDiscountPercentageLevel2,
 			BigDecimal shippingDiscountPercentageLevel3,
@@ -875,8 +937,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateCommerceOrderPrices(
-			long commerceOrderId, BigDecimal shippingAmount,
-			BigDecimal shippingDiscountAmount,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			BigDecimal shippingAmount, BigDecimal shippingDiscountAmount,
 			BigDecimal shippingDiscountPercentageLevel1,
 			BigDecimal shippingDiscountPercentageLevel2,
 			BigDecimal shippingDiscountPercentageLevel3,
@@ -950,7 +1012,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateCommercePaymentMethodKey(
-			long commerceOrderId, String commercePaymentMethodKey)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String commercePaymentMethodKey)
 		throws PortalException {
 
 		CommerceOrder commerceOrder = commerceOrderPersistence.findByPrimaryKey(
@@ -969,7 +1032,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateCommerceShippingMethod(
-			long commerceOrderId, long commerceShippingMethodId,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String commerceShippingOptionName, CommerceContext commerceContext,
 			Locale locale)
 		throws PortalException {
@@ -984,10 +1049,11 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateInfo(
-			long commerceOrderId, String printedNote,
-			int requestedDeliveryDateMonth, int requestedDeliveryDateDay,
-			int requestedDeliveryDateYear, int requestedDeliveryDateHour,
-			int requestedDeliveryDateMinute, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String printedNote, int requestedDeliveryDateMonth,
+			int requestedDeliveryDateDay, int requestedDeliveryDateYear,
+			int requestedDeliveryDateHour, int requestedDeliveryDateMinute,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -1002,8 +1068,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateOrderDate(
-			long commerceOrderId, int orderDateMonth, int orderDateDay,
-			int orderDateYear, int orderDateHour, int orderDateMinute,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int orderDateMonth, int orderDateDay, int orderDateYear,
+			int orderDateHour, int orderDateMinute,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -1022,7 +1089,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	@Deprecated
 	@Override
 	public CommerceOrder updatePaymentStatus(
-			long commerceOrderId, int paymentStatus)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int paymentStatus)
 		throws PortalException {
 
 		throw new UnsupportedOperationException();
@@ -1035,7 +1103,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	@Deprecated
 	@Override
 	public CommerceOrder updatePaymentStatusAndTransactionId(
-			long commerceOrderId, int paymentStatus, String transactionId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int paymentStatus, String transactionId)
 		throws PortalException {
 
 		throw new UnsupportedOperationException();
@@ -1043,7 +1112,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updatePrintedNote(
-			long commerceOrderId, String printedNote)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String printedNote)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -1055,7 +1125,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updatePurchaseOrderNumber(
-			long commerceOrderId, String purchaseOrderNumber)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String purchaseOrderNumber)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -1067,7 +1138,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateShippingAddress(
-			long commerceOrderId, long shippingAddressId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long shippingAddressId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -1083,7 +1155,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateShippingAddress(
-			long commerceOrderId, long countryId, long regionId, String city,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String city,
 			String description, String name, String phoneNumber, String street1,
 			String street2, String street3, String subtype, String zip,
 			ServiceContext serviceContext)
@@ -1100,8 +1174,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder updateTermsAndConditions(
-			long commerceOrderId, long deliveryCommerceTermEntryId,
-			long paymentCommerceTermEntryId, String languageId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long deliveryCommerceTermEntryId, long paymentCommerceTermEntryId,
+			String languageId)
 		throws PortalException {
 
 		CommerceOrder commerceOrder = commerceOrderPersistence.findByPrimaryKey(

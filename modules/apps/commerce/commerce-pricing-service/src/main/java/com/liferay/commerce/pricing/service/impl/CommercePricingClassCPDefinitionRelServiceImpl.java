@@ -10,6 +10,7 @@ import com.liferay.commerce.pricing.model.CommercePricingClassCPDefinitionRel;
 import com.liferay.commerce.pricing.service.base.CommercePricingClassCPDefinitionRelServiceBaseImpl;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -37,8 +38,9 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 	@Override
 	public CommercePricingClassCPDefinitionRel
 			addCommercePricingClassCPDefinitionRel(
-				long commercePricingClassId, long cpDefinitionId,
-				ServiceContext serviceContext)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				long cpDefinitionId, ServiceContext serviceContext)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(
@@ -75,7 +77,9 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 	@Override
 	public CommercePricingClassCPDefinitionRel
 			fetchCommercePricingClassCPDefinitionRel(
-				long commercePricingClassId, long cpDefinitionId)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				long cpDefinitionId)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(
@@ -86,7 +90,9 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 	}
 
 	@Override
-	public long[] getCPDefinitionIds(long commercePricingClassId)
+	public long[] getCPDefinitionIds(
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(
@@ -119,7 +125,8 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 	@Override
 	public List<CommercePricingClassCPDefinitionRel>
 			getCommercePricingClassCPDefinitionRelByClassId(
-				long commercePricingClassId)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(
@@ -132,7 +139,9 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 	@Override
 	public List<CommercePricingClassCPDefinitionRel>
 			getCommercePricingClassCPDefinitionRels(
-				long commercePricingClassId, int start, int end,
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				int start, int end,
 				OrderByComparator<CommercePricingClassCPDefinitionRel>
 					orderByComparator)
 		throws PortalException {
@@ -147,7 +156,8 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 
 	@Override
 	public int getCommercePricingClassCPDefinitionRelsCount(
-			long commercePricingClassId)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(
@@ -159,7 +169,9 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 
 	@Override
 	public int getCommercePricingClassCPDefinitionRelsCount(
-		long commercePricingClassId, String name, String languageId) {
+		@InCompany(model = CommercePricingClass.class) long
+			commercePricingClassId,
+		String name, String languageId) {
 
 		return commercePricingClassCPDefinitionRelFinder.
 			countByCommercePricingClassId(
@@ -169,8 +181,9 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 	@Override
 	public List<CommercePricingClassCPDefinitionRel>
 			searchByCommercePricingClassId(
-				long commercePricingClassId, String name, String languageId,
-				int start, int end)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				String name, String languageId, int start, int end)
 		throws PortalException {
 
 		return commercePricingClassCPDefinitionRelFinder.

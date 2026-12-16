@@ -15,8 +15,10 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -41,10 +43,12 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry addFragmentEntry(
-			long groupId, long fragmentCollectionId, String fragmentEntryKey,
-			String name, String css, String html, String js,
-			String configuration, long previewFileEntryId, int type, int status,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String fragmentEntryKey, String name, String css, String html,
+			String js, String configuration, long previewFileEntryId, int type,
+			int status, ServiceContext serviceContext)
 		throws PortalException {
 
 		// LPS-190674 Maintain method for backwards compatibility with the
@@ -62,12 +66,15 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry addFragmentEntry(
-			String externalReferenceCode, long groupId,
-			long fragmentCollectionId, String fragmentEntryKey, String name,
-			String css, String html, String js, boolean cacheable,
-			String configuration, String icon, long previewFileEntryId,
-			boolean marketplace, boolean readOnly, int type, String typeOptions,
-			int status, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String fragmentEntryKey, String name, String css, String html,
+			String js, boolean cacheable, String configuration, String icon,
+			long previewFileEntryId, boolean marketplace, boolean readOnly,
+			int type, String typeOptions, int status,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -83,7 +90,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry copyFragmentEntry(
-			long groupId, long sourceFragmentEntryId, long fragmentCollectionId,
+			@InCompany(model = Group.class) long groupId,
+			long sourceFragmentEntryId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -113,7 +123,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 	}
 
 	@Override
-	public FragmentEntry deleteFragmentEntry(long fragmentEntryId)
+	public FragmentEntry deleteFragmentEntry(
+			@InCompany(model = FragmentEntry.class) long fragmentEntryId)
 		throws PortalException {
 
 		FragmentEntry fragmentEntry = fragmentEntryPersistence.findByPrimaryKey(
@@ -128,7 +139,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry deleteFragmentEntry(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -154,7 +166,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 	}
 
 	@Override
-	public FragmentEntry fetchFragmentEntry(long fragmentEntryId)
+	public FragmentEntry fetchFragmentEntry(
+			@InCompany(model = FragmentEntry.class) long fragmentEntryId)
 		throws PortalException {
 
 		FragmentEntry fragmentEntry =
@@ -183,8 +196,11 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<Object> getFragmentCompositionsAndFragmentEntries(
-			long groupId, long fragmentCollectionId, int status, int start,
-			int end, OrderByComparator<?> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int status, int start, int end,
+			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
 		return getFragmentCompositionsAndFragmentEntries(
@@ -194,8 +210,11 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<Object> getFragmentCompositionsAndFragmentEntries(
-			long groupId, long fragmentCollectionId, String name, int status,
-			int start, int end, OrderByComparator<?> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, int status, int start, int end,
+			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -210,7 +229,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentCompositionsAndFragmentEntriesCount(
-			long groupId, long fragmentCollectionId, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int status)
 		throws PortalException {
 
 		return getFragmentCompositionsAndFragmentEntriesCount(
@@ -219,7 +241,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentCompositionsAndFragmentEntriesCount(
-			long groupId, long fragmentCollectionId, String name, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -232,7 +257,9 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 	}
 
 	@Override
-	public List<FragmentEntry> getFragmentEntries(long fragmentCollectionId)
+	public List<FragmentEntry> getFragmentEntries(
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		FragmentCollection fragmentCollection =
@@ -249,7 +276,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntries(
-			long groupId, long fragmentCollectionId, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -262,7 +292,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntries(
-			long groupId, long fragmentCollectionId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int start, int end,
 			OrderByComparator<FragmentEntry> orderByComparator)
 		throws PortalException {
 
@@ -276,8 +309,11 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntriesByName(
-			long groupId, long fragmentCollectionId, String name, int start,
-			int end, OrderByComparator<FragmentEntry> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, int start, int end,
+			OrderByComparator<FragmentEntry> orderByComparator)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -292,8 +328,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntriesByNameAndStatus(
-			long groupId, long fragmentCollectionId, String name, int status,
-			int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, int status, int start, int end,
 			OrderByComparator<FragmentEntry> orderByComparator)
 		throws PortalException {
 
@@ -316,7 +354,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntriesByStatus(
-			long groupId, long fragmentCollectionId, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -334,8 +375,11 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntriesByStatus(
-			long groupId, long fragmentCollectionId, int status, int start,
-			int end, OrderByComparator<FragmentEntry> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int status, int start, int end,
+			OrderByComparator<FragmentEntry> orderByComparator)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -354,8 +398,11 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntriesByType(
-			long groupId, long fragmentCollectionId, int type, int start,
-			int end, OrderByComparator<FragmentEntry> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int type, int start, int end,
+			OrderByComparator<FragmentEntry> orderByComparator)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -368,7 +415,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntriesByTypeAndStatus(
-			long groupId, long fragmentCollectionId, int type, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int type, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -381,8 +431,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntriesByTypeAndStatus(
-			long groupId, long fragmentCollectionId, int type, int status,
-			int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int type, int status, int start, int end,
 			OrderByComparator<FragmentEntry> orderByComparator)
 		throws PortalException {
 
@@ -402,7 +454,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getFragmentEntriesCount(long groupId, long fragmentCollectionId)
+	public int getFragmentEntriesCount(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -415,7 +470,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentEntriesCountByName(
-			long groupId, long fragmentCollectionId, String name)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -429,7 +487,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentEntriesCountByNameAndStatus(
-			long groupId, long fragmentCollectionId, String name, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -449,7 +510,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentEntriesCountByStatus(
-			long groupId, long fragmentCollectionId, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -467,7 +531,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentEntriesCountByType(
-			long groupId, long fragmentCollectionId, int type)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int type)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -480,7 +547,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentEntriesCountByTypeAndStatus(
-			long groupId, long fragmentCollectionId, int type, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int type, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -498,7 +568,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry getFragmentEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -510,7 +581,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 	}
 
 	@Override
-	public String[] getTempFileNames(long groupId, String folderName)
+	public String[] getTempFileNames(
+			@InCompany(model = Group.class) long groupId, String folderName)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -523,7 +595,9 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry moveFragmentEntry(
-			long fragmentEntryId, long fragmentCollectionId)
+			@InCompany(model = FragmentEntry.class) long fragmentEntryId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		FragmentEntry fragmentEntry = fragmentEntryPersistence.findByPrimaryKey(
@@ -569,7 +643,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry updateFragmentEntry(
-			long fragmentEntryId, boolean cacheable)
+			@InCompany(model = FragmentEntry.class) long fragmentEntryId,
+			boolean cacheable)
 		throws PortalException {
 
 		FragmentEntry fragmentEntry = fragmentEntryPersistence.findByPrimaryKey(
@@ -585,7 +660,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry updateFragmentEntry(
-			long fragmentEntryId, long previewFileEntryId)
+			@InCompany(model = FragmentEntry.class) long fragmentEntryId,
+			long previewFileEntryId)
 		throws PortalException {
 
 		FragmentEntry fragmentEntry = fragmentEntryPersistence.findByPrimaryKey(
@@ -601,8 +677,10 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public FragmentEntry updateFragmentEntry(
-			long fragmentEntryId, long fragmentCollectionId, String name,
-			String css, String html, String js, boolean cacheable,
+			@InCompany(model = FragmentEntry.class) long fragmentEntryId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, String css, String html, String js, boolean cacheable,
 			String configuration, String icon, long previewFileEntryId,
 			boolean readOnly, String typeOptions, int status)
 		throws PortalException {
@@ -624,7 +702,9 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 	}
 
 	@Override
-	public FragmentEntry updateFragmentEntry(long fragmentEntryId, String name)
+	public FragmentEntry updateFragmentEntry(
+			@InCompany(model = FragmentEntry.class) long fragmentEntryId,
+			String name)
 		throws PortalException {
 
 		FragmentEntry fragmentEntry = fragmentEntryPersistence.findByPrimaryKey(

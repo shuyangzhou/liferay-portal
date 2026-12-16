@@ -6,6 +6,7 @@
 package com.liferay.search.experiences.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -55,7 +56,8 @@ public class SXPBlueprintServiceImpl extends SXPBlueprintServiceBaseImpl {
 	}
 
 	@Override
-	public SXPBlueprint deleteSXPBlueprint(long sxpBlueprintId)
+	public SXPBlueprint deleteSXPBlueprint(
+			@InCompany(model = SXPBlueprint.class) long sxpBlueprintId)
 		throws PortalException {
 
 		_sxpBlueprintModelResourcePermission.check(
@@ -65,7 +67,8 @@ public class SXPBlueprintServiceImpl extends SXPBlueprintServiceBaseImpl {
 	}
 
 	@Override
-	public SXPBlueprint fetchSXPBlueprint(long sxpBlueprintId)
+	public SXPBlueprint fetchSXPBlueprint(
+			@InCompany(model = SXPBlueprint.class) long sxpBlueprintId)
 		throws PortalException {
 
 		SXPBlueprint sxpBlueprint = sxpBlueprintPersistence.fetchByPrimaryKey(
@@ -81,7 +84,7 @@ public class SXPBlueprintServiceImpl extends SXPBlueprintServiceBaseImpl {
 
 	@Override
 	public SXPBlueprint fetchSXPBlueprintByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		SXPBlueprint sxpBlueprint = sxpBlueprintPersistence.fetchByERC_C(
@@ -96,7 +99,8 @@ public class SXPBlueprintServiceImpl extends SXPBlueprintServiceBaseImpl {
 	}
 
 	@Override
-	public SXPBlueprint getSXPBlueprint(long sxpBlueprintId)
+	public SXPBlueprint getSXPBlueprint(
+			@InCompany(model = SXPBlueprint.class) long sxpBlueprintId)
 		throws PortalException {
 
 		SXPBlueprint sxpBlueprint = sxpBlueprintPersistence.findByPrimaryKey(
@@ -111,7 +115,7 @@ public class SXPBlueprintServiceImpl extends SXPBlueprintServiceBaseImpl {
 
 	@Override
 	public SXPBlueprint getSXPBlueprintByExternalReferenceCode(
-			long companyId, String externalReferenceCode)
+			@InCompany long companyId, String externalReferenceCode)
 		throws PortalException {
 
 		SXPBlueprint sxpBlueprint = sxpBlueprintPersistence.findByERC_C(
@@ -126,7 +130,8 @@ public class SXPBlueprintServiceImpl extends SXPBlueprintServiceBaseImpl {
 
 	@Override
 	public SXPBlueprint updateSXPBlueprint(
-			String externalReferenceCode, long sxpBlueprintId,
+			String externalReferenceCode,
+			@InCompany(model = SXPBlueprint.class) long sxpBlueprintId,
 			String configurationJSON, Map<Locale, String> descriptionMap,
 			String elementInstancesJSON, String schemaVersion,
 			Map<Locale, String> titleMap, ServiceContext serviceContext)

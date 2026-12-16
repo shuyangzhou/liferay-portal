@@ -7,9 +7,11 @@ package com.liferay.site.navigation.service.impl;
 
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -42,9 +44,12 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public SiteNavigationMenuItem addSiteNavigationMenuItem(
-			String externalReferenceCode, long groupId,
-			long siteNavigationMenuId, long parentSiteNavigationMenuItemId,
-			String type, String typeSettings, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			long parentSiteNavigationMenuItemId, String type,
+			String typeSettings, ServiceContext serviceContext)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(
@@ -57,7 +62,8 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public SiteNavigationMenuItem deleteSiteNavigationMenuItem(
-			long siteNavigationMenuItemId)
+			@InCompany(model = SiteNavigationMenuItem.class) long
+				siteNavigationMenuItemId)
 		throws PortalException {
 
 		SiteNavigationMenuItem siteNavigationMenuItem =
@@ -75,7 +81,9 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public SiteNavigationMenuItem deleteSiteNavigationMenuItem(
-			long siteNavigationMenuItemId, boolean deleteChildren)
+			@InCompany(model = SiteNavigationMenuItem.class) long
+				siteNavigationMenuItemId,
+			boolean deleteChildren)
 		throws PortalException {
 
 		SiteNavigationMenuItem siteNavigationMenuItem =
@@ -93,7 +101,8 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public SiteNavigationMenuItem deleteSiteNavigationMenuItem(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SiteNavigationMenuItem siteNavigationMenuItem =
@@ -110,7 +119,9 @@ public class SiteNavigationMenuItemServiceImpl
 	}
 
 	@Override
-	public void deleteSiteNavigationMenuItems(long siteNavigationMenuId)
+	public void deleteSiteNavigationMenuItems(
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(
@@ -122,7 +133,9 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public List<Long> getParentSiteNavigationMenuItemIds(
-			long siteNavigationMenuId, String typeSettingsKeyword)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			String typeSettingsKeyword)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(
@@ -136,7 +149,8 @@ public class SiteNavigationMenuItemServiceImpl
 	@Override
 	public SiteNavigationMenuItem
 			getSiteNavigationMenuItemByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SiteNavigationMenuItem siteNavigationMenuItem =
@@ -163,7 +177,8 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public List<SiteNavigationMenuItem> getSiteNavigationMenuItems(
-			long siteNavigationMenuId)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(
@@ -176,7 +191,9 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public List<SiteNavigationMenuItem> getSiteNavigationMenuItems(
-			long siteNavigationMenuId, long parentSiteNavigationMenuItemId)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			long parentSiteNavigationMenuItemId)
 		throws PortalException {
 
 		_siteNavigationMenuModelResourcePermission.check(
@@ -189,7 +206,8 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public List<SiteNavigationMenuItem> getSiteNavigationMenuItems(
-			long siteNavigationMenuId,
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
 			OrderByComparator<SiteNavigationMenuItem> orderByComparator)
 		throws PortalException {
 
@@ -203,8 +221,9 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public SiteNavigationMenuItem updateSiteNavigationMenuItem(
-			long siteNavigationMenuItemId, long parentSiteNavigationMenuItemId,
-			int order)
+			@InCompany(model = SiteNavigationMenuItem.class) long
+				siteNavigationMenuItemId,
+			long parentSiteNavigationMenuItemId, int order)
 		throws PortalException {
 
 		SiteNavigationMenuItem siteNavigationMenuItem =
@@ -222,8 +241,9 @@ public class SiteNavigationMenuItemServiceImpl
 
 	@Override
 	public SiteNavigationMenuItem updateSiteNavigationMenuItem(
-			long siteNavigationMenuItemId, String typeSettings,
-			ServiceContext serviceContext)
+			@InCompany(model = SiteNavigationMenuItem.class) long
+				siteNavigationMenuItemId,
+			String typeSettings, ServiceContext serviceContext)
 		throws PortalException {
 
 		SiteNavigationMenuItem siteNavigationMenuItem =

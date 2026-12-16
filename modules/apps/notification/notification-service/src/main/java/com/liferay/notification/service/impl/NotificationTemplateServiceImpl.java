@@ -18,6 +18,7 @@ import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -60,7 +61,8 @@ public class NotificationTemplateServiceImpl
 
 	@Override
 	public NotificationTemplate deleteNotificationTemplate(
-			long notificationTemplateId)
+			@InCompany(model = NotificationTemplate.class) long
+				notificationTemplateId)
 		throws PortalException {
 
 		_notificationTemplateModelResourcePermission.check(
@@ -87,7 +89,7 @@ public class NotificationTemplateServiceImpl
 	@Override
 	public NotificationTemplate
 			fetchNotificationTemplateByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		NotificationTemplate notificationTemplate =
@@ -104,7 +106,8 @@ public class NotificationTemplateServiceImpl
 
 	@Override
 	public NotificationTemplate getNotificationTemplate(
-			long notificationTemplateId)
+			@InCompany(model = NotificationTemplate.class) long
+				notificationTemplateId)
 		throws PortalException {
 
 		_notificationTemplateModelResourcePermission.check(
@@ -116,7 +119,7 @@ public class NotificationTemplateServiceImpl
 
 	@Override
 	public NotificationTemplate getNotificationTemplateByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		NotificationTemplate notificationTemplate =

@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -31,10 +32,12 @@ public class WorkflowDefinitionLinkServiceImpl
 
 	@Override
 	public WorkflowDefinitionLink addWorkflowDefinitionLink(
-			String externalReferenceCode, long userId,
-			@InCompany(omniadmin = true) long companyId, long groupId,
-			String className, long classPK, long typePK,
-			String workflowDefinitionName, int workflowDefinitionVersion)
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, long typePK, String workflowDefinitionName,
+			int workflowDefinitionVersion)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.ADD_DEFINITION, companyId, groupId, userId);
@@ -47,7 +50,8 @@ public class WorkflowDefinitionLinkServiceImpl
 	@Override
 	public WorkflowDefinitionLink
 			fetchWorkflowDefinitionLinkByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		WorkflowDefinitionLink workflowDefinitionLink =
@@ -76,10 +80,12 @@ public class WorkflowDefinitionLinkServiceImpl
 
 	@Override
 	public WorkflowDefinitionLink updateWorkflowDefinitionLink(
-			String externalReferenceCode, long userId,
-			@InCompany(omniadmin = true) long companyId, long groupId,
-			String className, long classPK, long typePK,
-			String workflowDefinitionName, int workflowDefinitionVersion)
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, long typePK, String workflowDefinitionName,
+			int workflowDefinitionVersion)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.UPDATE, companyId, groupId, userId);

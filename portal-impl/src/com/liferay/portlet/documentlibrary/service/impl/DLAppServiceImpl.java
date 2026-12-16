@@ -17,8 +17,10 @@ import com.liferay.document.library.kernel.exception.InvalidFolderException;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
+import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFileShortcut;
+import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
@@ -34,6 +36,7 @@ import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.change.tracking.CTAware;
@@ -46,7 +49,9 @@ import com.liferay.portal.kernel.lock.Lock;
 import com.liferay.portal.kernel.lock.LockManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.InvalidRepositoryIdException;
 import com.liferay.portal.kernel.repository.Repository;
 import com.liferay.portal.kernel.repository.RepositoryException;
@@ -174,9 +179,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Deprecated
 	@Override
 	public FileEntry addFileEntry(
-			long repositoryId, long folderId, String sourceFileName,
-			String mimeType, String title, String description, String changeLog,
-			File file, ServiceContext serviceContext)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String sourceFileName, String mimeType, String title,
+			String description, String changeLog, File file,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return addFileEntry(
@@ -225,7 +231,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry addFileEntry(
-			String externalReferenceCode, long repositoryId, long folderId,
+			String externalReferenceCode, long repositoryId,
+			@InCompany(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog, byte[] bytes,
 			Date displayDate, Date expirationDate, Date reviewDate,
@@ -292,7 +299,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry addFileEntry(
-			String externalReferenceCode, long repositoryId, long folderId,
+			String externalReferenceCode, long repositoryId,
+			@InCompany(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog, File file,
 			Date displayDate, Date expirationDate, Date reviewDate,
@@ -356,7 +364,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry addFileEntry(
-			String externalReferenceCode, long repositoryId, long folderId,
+			String externalReferenceCode, long repositoryId,
+			@InCompany(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog,
 			InputStream inputStream, long size, Date displayDate,
@@ -420,7 +429,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileShortcut addFileShortcut(
-			String externalReferenceCode, long repositoryId, long folderId,
+			String externalReferenceCode, long repositoryId,
+			@InCompany(model = DLFolder.class) long folderId,
 			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -484,8 +494,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry addTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName,
-			File file, String mimeType)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String folderName,
+			String fileName, File file, String mimeType)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -520,8 +531,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry addTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName,
-			InputStream inputStream, String mimeType)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String folderName,
+			String fileName, InputStream inputStream, String mimeType)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -555,7 +567,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @see    #checkOutFileEntry(long, ServiceContext)
 	 */
 	@Override
-	public void cancelCheckOut(long fileEntryId) throws PortalException {
+	public void cancelCheckOut(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException {
+
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
 			fileEntryId);
 
@@ -604,8 +619,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public void checkInFileEntry(
-			long fileEntryId, DLVersionNumberIncrease dlVersionNumberIncrease,
-			String changeLog, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			DLVersionNumberIncrease dlVersionNumberIncrease, String changeLog,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
@@ -649,7 +665,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public void checkInFileEntry(
-			long fileEntryId, String lockUuid, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String lockUuid, ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
@@ -689,7 +706,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public void checkOutFileEntry(
-			long fileEntryId, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
@@ -737,8 +755,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry checkOutFileEntry(
-			long fileEntryId, String owner, long expirationTime,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String owner, long expirationTime, ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
@@ -762,9 +780,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileEntry copyFileEntry(
-			long fileEntryId, long destinationFolderId,
-			long destinationRepositoryId, long fileEntryTypeId, long[] groupIds,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			long destinationFolderId, long destinationRepositoryId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			long[] groupIds, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -786,8 +805,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileShortcut copyFileShortcut(
-			long fileShortcutId, long destinationFolderId,
-			long destinationRepositoryId, ServiceContext serviceContext)
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId,
+			long destinationFolderId, long destinationRepositoryId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository destinationRepository = RepositoryProviderUtil.getRepository(
@@ -873,7 +893,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void deleteFileEntry(long fileEntryId) throws PortalException {
+	public void deleteFileEntry(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException {
+
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
 			fileEntryId);
 
@@ -885,7 +908,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public void deleteFileEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -908,7 +932,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public void deleteFileEntryByTitle(
-			long repositoryId, long folderId, String title)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String title)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -927,7 +952,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void deleteFileShortcut(long fileShortcutId) throws PortalException {
+	public void deleteFileShortcut(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
+		throws PortalException {
+
 		Repository repository =
 			RepositoryProviderUtil.getFileShortcutRepository(fileShortcutId);
 
@@ -936,7 +964,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public void deleteFileShortcutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -956,7 +985,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void deleteFileVersion(long fileVersionId) throws PortalException {
+	public void deleteFileVersion(
+			@InCompany(model = DLFileVersion.class) long fileVersionId)
+		throws PortalException {
+
 		Repository repository = RepositoryProviderUtil.getFileVersionRepository(
 			fileVersionId);
 
@@ -973,7 +1005,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void deleteFileVersion(long fileEntryId, String version)
+	public void deleteFileVersion(
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String version)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
@@ -990,7 +1024,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void deleteFolder(long folderId) throws PortalException {
+	public void deleteFolder(@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		Repository repository = RepositoryProviderUtil.getFolderRepository(
 			folderId);
 
@@ -1040,7 +1076,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public void deleteTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String folderName,
+			String fileName)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -1053,7 +1091,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public FileEntry fetchFileEntry(long fileEntryId) throws PortalException {
+	public FileEntry fetchFileEntry(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException {
+
 		try {
 			return getFileEntry(fileEntryId);
 		}
@@ -1067,7 +1108,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public FileEntry fetchFileEntry(long groupId, long folderId, String title)
+	public FileEntry fetchFileEntry(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String title)
 		throws PortalException {
 
 		try {
@@ -1084,7 +1127,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileEntry fetchFileEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		try {
@@ -1102,7 +1146,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileEntry fetchFileEntryByFileName(
-			long groupId, long folderId, String fileName)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String fileName)
 		throws PortalException {
 
 		try {
@@ -1118,7 +1163,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public FileEntry fetchFileEntryByUuidAndGroupId(String uuid, long groupId)
+	public FileEntry fetchFileEntryByUuidAndGroupId(
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		try {
@@ -1142,7 +1188,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public List<FileEntry> getFileEntries(long repositoryId, long folderId)
+	public List<FileEntry> getFileEntries(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId)
 		throws PortalException {
 
 		return getFileEntries(
@@ -1170,7 +1217,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, int start, int end)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int start, int end)
 		throws PortalException {
 
 		return getFileEntries(
@@ -1202,8 +1250,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, int start, int end,
-			OrderByComparator<FileEntry> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int start, int end, OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1223,7 +1271,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, long fileEntryTypeId)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException {
 
 		return getFileEntries(
@@ -1245,8 +1294,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, long fileEntryTypeId, int start,
-			int end)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			int start, int end)
 		throws PortalException {
 
 		return getFileEntries(
@@ -1271,8 +1321,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, long fileEntryTypeId, int start,
-			int end, OrderByComparator<FileEntry> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			int start, int end, OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1283,7 +1334,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, String[] mimeTypes)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String[] mimeTypes)
 		throws PortalException {
 
 		return getFileEntries(
@@ -1293,8 +1345,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, String[] mimeTypes, int start,
-			int end, OrderByComparator<FileEntry> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String[] mimeTypes, int start, int end,
+			OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1326,7 +1379,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	@SuppressWarnings("rawtypes")
 	public List<Object> getFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status, int start, int end)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, int start, int end)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1346,7 +1400,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public int getFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1366,7 +1421,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public int getFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status, String[] mimeTypes)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1384,7 +1440,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public int getFileEntriesCount(long repositoryId, long folderId)
+	public int getFileEntriesCount(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1404,7 +1461,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public int getFileEntriesCount(
-			long repositoryId, long folderId, long fileEntryTypeId)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1414,7 +1472,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public int getFileEntriesCount(
-			long repositoryId, long folderId, String[] mimeTypes)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String[] mimeTypes)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1430,7 +1489,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public FileEntry getFileEntry(long fileEntryId) throws PortalException {
+	public FileEntry getFileEntry(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException {
+
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
 			fileEntryId);
 
@@ -1447,7 +1509,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public FileEntry getFileEntry(long groupId, long folderId, String title)
+	public FileEntry getFileEntry(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String title)
 		throws PortalException {
 
 		try {
@@ -1478,7 +1542,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FileEntry getFileEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -1498,7 +1563,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry getFileEntryByFileName(
-			long groupId, long folderId, String fileName)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String fileName)
 		throws PortalException {
 
 		try {
@@ -1527,7 +1593,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public FileEntry getFileEntryByUuidAndGroupId(String uuid, long groupId)
+	public FileEntry getFileEntryByUuidAndGroupId(
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		FileEntry fileEntry = fetchFileEntryByUuidAndRepositoryId(
@@ -1577,7 +1644,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public FileShortcut getFileShortcut(long fileShortcutId)
+	public FileShortcut getFileShortcut(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
 		throws PortalException {
 
 		Repository repository =
@@ -1588,7 +1656,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileShortcut getFileShortcutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -1605,7 +1674,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public FileVersion getFileVersion(long fileVersionId)
+	public FileVersion getFileVersion(
+			@InCompany(model = DLFileVersion.class) long fileVersionId)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileVersionRepository(
@@ -1622,7 +1692,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Folder getFolder(long folderId) throws PortalException {
+	public Folder getFolder(@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		Repository repository = RepositoryProviderUtil.getFolderRepository(
 			folderId);
 
@@ -1649,7 +1721,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public Folder getFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -1899,8 +1972,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status,
-			boolean includeMountFolders, int start, int end)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, boolean includeMountFolders, int start, int end)
 		throws PortalException {
 
 		return getFoldersAndFileEntriesAndFileShortcuts(
@@ -1937,8 +2010,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status,
-			boolean includeMountFolders, int start, int end,
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, boolean includeMountFolders, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
@@ -1950,9 +2023,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	@SuppressWarnings("rawtypes")
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders, boolean includeOwner, int start,
-			int end, OrderByComparator<?> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes, boolean includeMountFolders,
+			boolean includeOwner, int start, int end,
+			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -1965,9 +2039,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	@SuppressWarnings("rawtypes")
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders, int start, int end,
-			OrderByComparator<?> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes, boolean includeMountFolders,
+			int start, int end, OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
 		return getFoldersAndFileEntriesAndFileShortcuts(
@@ -1991,8 +2065,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	@ThreadLocalCachable
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status,
-			boolean includeMountFolders)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, boolean includeMountFolders)
 		throws PortalException {
 
 		return getFoldersAndFileEntriesAndFileShortcutsCount(
@@ -2001,8 +2075,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes, boolean includeMountFolders)
 		throws PortalException {
 
 		return getFoldersAndFileEntriesAndFileShortcutsCount(
@@ -2012,8 +2086,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders, boolean includeOwner)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes, boolean includeMountFolders,
+			boolean includeOwner)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -2130,7 +2205,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		return getGroupFileEntries(
@@ -2166,7 +2242,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, int start, int end,
 			OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
 
@@ -2202,7 +2279,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, long rootFolderId, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int start, int end)
 		throws PortalException {
 
 		return getGroupFileEntries(
@@ -2240,8 +2319,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, long rootFolderId, int start, int end,
-			OrderByComparator<FileEntry> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int start, int end, OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -2252,8 +2332,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, long rootFolderId, String[] mimeTypes,
-			int status, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			String[] mimeTypes, int status, int start, int end,
 			OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
 
@@ -2277,7 +2358,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public int getGroupFileEntriesCount(long groupId, long userId)
+	public int getGroupFileEntriesCount(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		return getGroupFileEntriesCount(
@@ -2300,7 +2383,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public int getGroupFileEntriesCount(
-			long groupId, long userId, long rootFolderId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -2310,8 +2394,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public int getGroupFileEntriesCount(
-			long groupId, long userId, long rootFolderId, String[] mimeTypes,
-			int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			String[] mimeTypes, int status)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -2321,7 +2406,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public List<FileShortcut> getGroupFileShortcuts(long groupId)
+	public List<FileShortcut> getGroupFileShortcuts(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -2439,7 +2525,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public void getSubfolderIds(
-			long repositoryId, List<Long> folderIds, long folderId)
+			long repositoryId, List<Long> folderIds,
+			@InCompany(model = DLFolder.class) long folderId)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -2456,7 +2543,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public List<Long> getSubfolderIds(long repositoryId, long folderId)
+	public List<Long> getSubfolderIds(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId)
 		throws PortalException {
 
 		return getSubfolderIds(repositoryId, folderId, true);
@@ -2474,7 +2562,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<Long> getSubfolderIds(
-			long repositoryId, long folderId, boolean recurse)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			boolean recurse)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -2497,7 +2586,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@CTAware(onProduction = true)
 	@Override
 	public String[] getTempFileNames(
-			long groupId, long folderId, String folderName)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String folderName)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -2518,7 +2608,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Lock lockFolder(long repositoryId, long folderId)
+	public Lock lockFolder(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -2542,8 +2633,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public Lock lockFolder(
-			long repositoryId, long folderId, String owner, boolean inheritable,
-			long expirationTime)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String owner, boolean inheritable, long expirationTime)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -2563,7 +2654,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry moveFileEntry(
-			long fileEntryId, long newFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository fromRepository =
@@ -2607,7 +2699,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public Folder moveFolder(
-			long folderId, long parentFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFolder.class) long folderId,
+			long parentFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository fromRepository = RepositoryProviderUtil.getFolderRepository(
@@ -2654,7 +2747,7 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public Lock refreshFileEntryLock(
-			String lockUuid, long companyId, long expirationTime)
+			String lockUuid, @InCompany long companyId, long expirationTime)
 		throws PortalException {
 
 		Lock lock = LockManagerUtil.getLockByUuidAndCompanyId(
@@ -2683,7 +2776,7 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public Lock refreshFolderLock(
-			String lockUuid, long companyId, long expirationTime)
+			String lockUuid, @InCompany long companyId, long expirationTime)
 		throws PortalException {
 
 		Lock lock = LockManagerUtil.getLockByUuidAndCompanyId(
@@ -2709,7 +2802,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public void revertFileEntry(
-			long fileEntryId, String version, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String version, ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
@@ -2738,7 +2832,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public Hits search(
-			long repositoryId, long creatorUserId, long folderId,
+			long repositoryId, long creatorUserId,
+			@InCompany(model = DLFolder.class) long folderId,
 			String[] mimeTypes, int status, int start, int end)
 		throws PortalException {
 
@@ -2788,7 +2883,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeFileEntry(long groupId, long fileEntryId)
+	public void subscribeFileEntry(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -2809,7 +2906,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void subscribeFileEntryType(long groupId, long fileEntryTypeId)
+	public void subscribeFileEntryType(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -2831,7 +2930,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void subscribeFolder(long groupId, long folderId)
+	public void subscribeFolder(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -2851,7 +2952,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void unlockFolder(long repositoryId, long folderId, String lockUuid)
+	public void unlockFolder(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String lockUuid)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -2880,7 +2983,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeFileEntry(long groupId, long fileEntryId)
+	public void unsubscribeFileEntry(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -2902,7 +3007,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void unsubscribeFileEntryType(long groupId, long fileEntryTypeId)
+	public void unsubscribeFileEntryType(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -2924,7 +3031,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void unsubscribeFolder(long groupId, long folderId)
+	public void unsubscribeFolder(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -2977,8 +3086,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry updateFileEntry(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease, byte[] bytes,
 			Date displayDate, Date expirationDate, Date reviewDate,
 			ServiceContext serviceContext)
@@ -3047,8 +3157,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry updateFileEntry(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease, File file,
 			Date displayDate, Date expirationDate, Date reviewDate,
 			ServiceContext serviceContext)
@@ -3121,8 +3232,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry updateFileEntry(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease,
 			InputStream inputStream, long size, Date displayDate,
 			Date expirationDate, Date reviewDate, ServiceContext serviceContext)
@@ -3174,8 +3286,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileEntry updateFileEntryAndCheckIn(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease, File file,
 			Date displayDate, Date expirationDate, Date reviewDate,
 			ServiceContext serviceContext)
@@ -3212,8 +3325,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileEntry updateFileEntryAndCheckIn(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease,
 			InputStream inputStream, long size, Date displayDate,
 			Date expirationDate, Date reviewDate, ServiceContext serviceContext)
@@ -3257,8 +3371,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileShortcut updateFileShortcut(
-			long fileShortcutId, long folderId, long toFileEntryId,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId,
+			@InCompany(model = DLFolder.class) long folderId,
+			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository =
@@ -3292,8 +3407,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public Folder updateFolder(
-			long folderId, String name, String description,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFolder.class) long folderId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository = getFolderRepository(
@@ -3323,7 +3438,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public boolean verifyFileEntryCheckOut(
-			long repositoryId, long fileEntryId, String lockUuid)
+			long repositoryId,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String lockUuid)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -3333,7 +3450,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public boolean verifyFileEntryLock(
-			long repositoryId, long fileEntryId, String lockUuid)
+			long repositoryId,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String lockUuid)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);
@@ -3354,7 +3473,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public boolean verifyInheritableLock(
-			long repositoryId, long folderId, String lockUuid)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String lockUuid)
 		throws PortalException {
 
 		Repository repository = getRepository(repositoryId);

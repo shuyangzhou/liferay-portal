@@ -5,8 +5,10 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.OrgLabor;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.permission.OrganizationPermissionUtil;
 import com.liferay.portal.service.base.OrgLaborServiceBaseImpl;
@@ -20,10 +22,10 @@ public class OrgLaborServiceImpl extends OrgLaborServiceBaseImpl {
 
 	@Override
 	public OrgLabor addOrgLabor(
-			long organizationId, long typeId, int sunOpen, int sunClose,
-			int monOpen, int monClose, int tueOpen, int tueClose, int wedOpen,
-			int wedClose, int thuOpen, int thuClose, int friOpen, int friClose,
-			int satOpen, int satClose)
+			@InCompany(model = Organization.class) long organizationId,
+			long typeId, int sunOpen, int sunClose, int monOpen, int monClose,
+			int tueOpen, int tueClose, int wedOpen, int wedClose, int thuOpen,
+			int thuClose, int friOpen, int friClose, int satOpen, int satClose)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(
@@ -36,7 +38,10 @@ public class OrgLaborServiceImpl extends OrgLaborServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteOrgLabor(long orgLaborId) throws PortalException {
+	public void deleteOrgLabor(
+			@InCompany(model = OrgLabor.class) long orgLaborId)
+		throws PortalException {
+
 		OrgLabor orgLabor = orgLaborPersistence.findByPrimaryKey(orgLaborId);
 
 		OrganizationPermissionUtil.check(
@@ -47,7 +52,10 @@ public class OrgLaborServiceImpl extends OrgLaborServiceBaseImpl {
 	}
 
 	@Override
-	public OrgLabor getOrgLabor(long orgLaborId) throws PortalException {
+	public OrgLabor getOrgLabor(
+			@InCompany(model = OrgLabor.class) long orgLaborId)
+		throws PortalException {
+
 		OrgLabor orgLabor = orgLaborPersistence.findByPrimaryKey(orgLaborId);
 
 		OrganizationPermissionUtil.check(
@@ -58,7 +66,8 @@ public class OrgLaborServiceImpl extends OrgLaborServiceBaseImpl {
 	}
 
 	@Override
-	public List<OrgLabor> getOrgLabors(long organizationId)
+	public List<OrgLabor> getOrgLabors(
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(
@@ -69,10 +78,10 @@ public class OrgLaborServiceImpl extends OrgLaborServiceBaseImpl {
 
 	@Override
 	public OrgLabor updateOrgLabor(
-			long orgLaborId, long typeId, int sunOpen, int sunClose,
-			int monOpen, int monClose, int tueOpen, int tueClose, int wedOpen,
-			int wedClose, int thuOpen, int thuClose, int friOpen, int friClose,
-			int satOpen, int satClose)
+			@InCompany(model = OrgLabor.class) long orgLaborId, long typeId,
+			int sunOpen, int sunClose, int monOpen, int monClose, int tueOpen,
+			int tueClose, int wedOpen, int wedClose, int thuOpen, int thuClose,
+			int friOpen, int friClose, int satOpen, int satClose)
 		throws PortalException {
 
 		OrgLabor orgLabor = orgLaborPersistence.findByPrimaryKey(orgLaborId);

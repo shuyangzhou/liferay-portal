@@ -9,9 +9,11 @@ import com.liferay.asset.category.property.model.AssetCategoryProperty;
 import com.liferay.asset.category.property.service.base.AssetCategoryPropertyServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portlet.asset.service.permission.AssetCategoryPermission;
@@ -48,7 +50,9 @@ public class AssetCategoryPropertyServiceImpl
 	}
 
 	@Override
-	public void deleteCategoryProperty(long categoryPropertyId)
+	public void deleteCategoryProperty(
+			@InCompany(model = AssetCategoryProperty.class) long
+				categoryPropertyId)
 		throws PortalException {
 
 		AssetCategoryProperty assetCategoryProperty =
@@ -87,7 +91,7 @@ public class AssetCategoryPropertyServiceImpl
 
 	@Override
 	public List<AssetCategoryProperty> getCategoryPropertyValues(
-		long companyId, String key) {
+		@InCompany long companyId, String key) {
 
 		return _filterAssetCategoryProperties(
 			assetCategoryPropertyLocalService.getCategoryPropertyValues(
@@ -96,7 +100,10 @@ public class AssetCategoryPropertyServiceImpl
 
 	@Override
 	public AssetCategoryProperty updateCategoryProperty(
-			long userId, long categoryPropertyId, String key, String value)
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = AssetCategoryProperty.class) long
+				categoryPropertyId,
+			String key, String value)
 		throws PortalException {
 
 		_checkUserId(userId);
@@ -106,7 +113,9 @@ public class AssetCategoryPropertyServiceImpl
 
 	@Override
 	public AssetCategoryProperty updateCategoryProperty(
-			long categoryPropertyId, String key, String value)
+			@InCompany(model = AssetCategoryProperty.class) long
+				categoryPropertyId,
+			String key, String value)
 		throws PortalException {
 
 		return _updateCategoryProperty(0, categoryPropertyId, key, value);

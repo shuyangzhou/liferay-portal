@@ -14,7 +14,9 @@ import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.service.base.KBCommentServiceBaseImpl;
 import com.liferay.knowledge.base.service.persistence.KBArticlePersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -48,7 +50,10 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	@Override
-	public KBComment deleteKBComment(long kbCommentId) throws PortalException {
+	public KBComment deleteKBComment(
+			@InCompany(model = KBComment.class) long kbCommentId)
+		throws PortalException {
+
 		KBComment kbComment = kbCommentPersistence.findByPrimaryKey(
 			kbCommentId);
 
@@ -59,7 +64,10 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	@Override
-	public KBComment getKBComment(long kbCommentId) throws PortalException {
+	public KBComment getKBComment(
+			@InCompany(model = KBComment.class) long kbCommentId)
+		throws PortalException {
+
 		_kbCommentModelResourcePermission.check(
 			getPermissionChecker(), kbCommentId, KBActionKeys.VIEW);
 
@@ -68,7 +76,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, int status, int start, int end)
+			@InCompany(model = Group.class) long groupId, int status, int start,
+			int end)
 		throws PortalException {
 
 		if (_portletResourcePermission.contains(
@@ -84,8 +93,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, int status, int start, int end,
-			OrderByComparator<KBComment> orderByComparator)
+			@InCompany(model = Group.class) long groupId, int status, int start,
+			int end, OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
 		if (_portletResourcePermission.contains(
@@ -101,7 +110,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
@@ -118,8 +127,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int status, int start, int end)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -134,8 +143,9 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end, OrderByComparator<KBComment> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int status, int start, int end,
+			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -150,7 +160,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int start, int end,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int start, int end,
 			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
@@ -165,7 +176,9 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	@Override
-	public int getKBCommentsCount(long groupId) throws PortalException {
+	public int getKBCommentsCount(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		if (_portletResourcePermission.contains(
 				getPermissionChecker(), groupId,
 				KBActionKeys.VIEW_SUGGESTIONS)) {
@@ -177,7 +190,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	@Override
-	public int getKBCommentsCount(long groupId, int status)
+	public int getKBCommentsCount(
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException {
 
 		if (_portletResourcePermission.contains(
@@ -191,7 +205,9 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	@Override
-	public int getKBCommentsCount(long groupId, String className, long classPK)
+	public int getKBCommentsCount(
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -205,7 +221,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public int getKBCommentsCount(
-			long groupId, String className, long classPK, int status)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int status)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -220,8 +237,9 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
-			int status, ServiceContext serviceContext)
+			@InCompany(model = KBComment.class) long kbCommentId,
+			long classNameId, long classPK, String content, int status,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_kbCommentModelResourcePermission.check(
@@ -233,7 +251,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
+			@InCompany(model = KBComment.class) long kbCommentId,
+			long classNameId, long classPK, String content,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -247,7 +266,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public KBComment updateStatus(
-			long kbCommentId, int status, ServiceContext serviceContext)
+			@InCompany(model = KBComment.class) long kbCommentId, int status,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_kbCommentModelResourcePermission.check(

@@ -51,7 +51,7 @@ public class KaleoDefinitionVersionServiceImpl
 
 	@Override
 	public KaleoDefinitionVersion getKaleoDefinitionVersion(
-			long companyId, String name, String version)
+			@InCompany long companyId, String name, String version)
 		throws PortalException {
 
 		_kaleoDefinitionModelResourcePermission.check(
@@ -63,7 +63,7 @@ public class KaleoDefinitionVersionServiceImpl
 
 	@Override
 	public List<KaleoDefinitionVersion> getKaleoDefinitionVersions(
-			long companyId, String name)
+			@InCompany long companyId, String name)
 		throws PortalException {
 
 		_kaleoDefinitionModelResourcePermission.check(

@@ -6,6 +6,7 @@
 package com.liferay.portlet.announcements.service.impl;
 
 import com.liferay.announcements.kernel.model.AnnouncementsEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -140,7 +141,10 @@ public class AnnouncementsEntryServiceImpl
 	}
 
 	@Override
-	public void deleteEntry(long entryId) throws PortalException {
+	public void deleteEntry(
+			@InCompany(model = AnnouncementsEntry.class) long entryId)
+		throws PortalException {
+
 		AnnouncementsEntryPermission.check(
 			getPermissionChecker(), entryId, ActionKeys.DELETE);
 
@@ -148,7 +152,10 @@ public class AnnouncementsEntryServiceImpl
 	}
 
 	@Override
-	public AnnouncementsEntry getEntry(long entryId) throws PortalException {
+	public AnnouncementsEntry getEntry(
+			@InCompany(model = AnnouncementsEntry.class) long entryId)
+		throws PortalException {
+
 		AnnouncementsEntry entry =
 			announcementsEntryPersistence.findByPrimaryKey(entryId);
 
@@ -160,7 +167,8 @@ public class AnnouncementsEntryServiceImpl
 
 	@Override
 	public AnnouncementsEntry updateEntry(
-			long entryId, String title, String content, String url, String type,
+			@InCompany(model = AnnouncementsEntry.class) long entryId,
+			String title, String content, String url, String type,
 			Date displayDate, Date expirationDate, int priority)
 		throws PortalException {
 

@@ -20,8 +20,10 @@ import com.liferay.petra.sql.dsl.query.LimitStep;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.background.task.model.BackgroundTaskTable;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
@@ -46,7 +48,10 @@ import org.osgi.service.component.annotations.Reference;
 public class CTProcessServiceImpl extends CTProcessServiceBaseImpl {
 
 	@Override
-	public CTProcess deleteCTProcess(long ctProcessId) throws PortalException {
+	public CTProcess deleteCTProcess(
+			@InCompany(model = CTProcess.class) long ctProcessId)
+		throws PortalException {
+
 		_ctProcessModelResourcePermission.check(
 			getPermissionChecker(), ctProcessId, ActionKeys.DELETE);
 
@@ -58,8 +63,10 @@ public class CTProcessServiceImpl extends CTProcessServiceBaseImpl {
 
 	@Override
 	public List<CTProcess> getCTProcesses(
-			long companyId, long userId, String keywords, int status, int start,
-			int end, OrderByComparator<CTProcess> orderByComparator)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, String keywords,
+			int status, int start, int end,
+			OrderByComparator<CTProcess> orderByComparator)
 		throws PortalException {
 
 		PortletPermissionUtil.check(
@@ -106,7 +113,8 @@ public class CTProcessServiceImpl extends CTProcessServiceBaseImpl {
 
 	@Override
 	public int getCTProcessesCount(
-		long companyId, long userId, String keywords, int status) {
+		@InCompany long companyId, @InCompany(model = User.class) long userId,
+		String keywords, int status) {
 
 		DSLQuery dslQuery = DSLQueryFactoryUtil.count(
 		).from(

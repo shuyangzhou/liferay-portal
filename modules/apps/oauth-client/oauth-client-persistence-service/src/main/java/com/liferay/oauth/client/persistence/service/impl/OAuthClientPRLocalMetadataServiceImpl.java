@@ -74,7 +74,8 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata deleteOAuthClientPRLocalMetadata(
-			long oAuthClientPRLocalMetadataId)
+			@InCompany(model = OAuthClientPRLocalMetadata.class) long
+				oAuthClientPRLocalMetadataId)
 		throws PortalException {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
@@ -91,7 +92,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata deleteOAuthClientPRLocalMetadata(
-			long companyId, String localWellKnownURI)
+			@InCompany long companyId, String localWellKnownURI)
 		throws PortalException {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
@@ -108,7 +109,8 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata fetchOAuthClientPRLocalMetadata(
-			long oAuthClientPRLocalMetadataId)
+			@InCompany(model = OAuthClientPRLocalMetadata.class) long
+				oAuthClientPRLocalMetadataId)
 		throws PortalException {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
@@ -126,7 +128,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata fetchOAuthClientPRLocalMetadata(
-			long companyId, String protectedResourceURI)
+			@InCompany long companyId, String protectedResourceURI)
 		throws PortalException {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
@@ -145,7 +147,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 	@Override
 	public OAuthClientPRLocalMetadata
 			fetchOAuthClientPRLocalMetadataByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
@@ -182,7 +184,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata getOAuthClientPRLocalMetadata(
-			long companyId, boolean localWellKnownEnabled,
+			@InCompany long companyId, boolean localWellKnownEnabled,
 			OrderByComparator<OAuthClientPRLocalMetadata> orderByComparator)
 		throws PortalException {
 
@@ -199,7 +201,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata getOAuthClientPRLocalMetadata(
-			long companyId, String protectedResourceURI)
+			@InCompany long companyId, String protectedResourceURI)
 		throws PortalException {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
@@ -216,7 +218,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 	@Override
 	public OAuthClientPRLocalMetadata
 			getOAuthClientPRLocalMetadataByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
@@ -233,7 +235,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 	@Override
 	public OAuthClientPRLocalMetadata
 			getOAuthClientPRLocalMetadataByLocalWellKnownURI(
-				long companyId, String localWellKnownURI)
+				@InCompany long companyId, String localWellKnownURI)
 		throws PortalException {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
@@ -266,7 +268,9 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata updateOAuthClientPRLocalMetadata(
-			long oAuthClientPRLocalMetadataId, String metadataJSON)
+			@InCompany(model = OAuthClientPRLocalMetadata.class) long
+				oAuthClientPRLocalMetadataId,
+			String metadataJSON)
 		throws PortalException {
 
 		_oAuthClientPRLocalMetadataModelResourcePermission.check(
@@ -282,10 +286,11 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata updateOAuthClientPRLocalMetadata(
-			long oAuthClientPRLocalMetadataId, String[] authorizationServers,
-			String[] bearerMethodsSupported, boolean localWellKnownEnabled,
-			String protectedResourceURI, String resourceName,
-			String[] scopesSupported)
+			@InCompany(model = OAuthClientPRLocalMetadata.class) long
+				oAuthClientPRLocalMetadataId,
+			String[] authorizationServers, String[] bearerMethodsSupported,
+			boolean localWellKnownEnabled, String protectedResourceURI,
+			String resourceName, String[] scopesSupported)
 		throws PortalException {
 
 		_oAuthClientPRLocalMetadataModelResourcePermission.check(

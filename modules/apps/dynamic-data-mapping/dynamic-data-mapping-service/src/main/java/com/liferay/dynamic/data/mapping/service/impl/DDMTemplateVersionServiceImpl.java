@@ -9,6 +9,7 @@ import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.model.DDMTemplateVersion;
 import com.liferay.dynamic.data.mapping.service.base.DDMTemplateVersionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -33,7 +34,8 @@ public class DDMTemplateVersionServiceImpl
 	extends DDMTemplateVersionServiceBaseImpl {
 
 	@Override
-	public DDMTemplateVersion getLatestTemplateVersion(long templateId)
+	public DDMTemplateVersion getLatestTemplateVersion(
+			@InCompany(model = DDMTemplate.class) long templateId)
 		throws PortalException {
 
 		_ddmTemplateModelResourcePermission.check(
@@ -44,7 +46,8 @@ public class DDMTemplateVersionServiceImpl
 	}
 
 	@Override
-	public DDMTemplateVersion getTemplateVersion(long templateVersionId)
+	public DDMTemplateVersion getTemplateVersion(
+			@InCompany(model = DDMTemplateVersion.class) long templateVersionId)
 		throws PortalException {
 
 		DDMTemplateVersion templateVersion =
@@ -59,8 +62,8 @@ public class DDMTemplateVersionServiceImpl
 
 	@Override
 	public List<DDMTemplateVersion> getTemplateVersions(
-			long templateId, int start, int end,
-			OrderByComparator<DDMTemplateVersion> orderByComparator)
+			@InCompany(model = DDMTemplate.class) long templateId, int start,
+			int end, OrderByComparator<DDMTemplateVersion> orderByComparator)
 		throws PortalException {
 
 		_ddmTemplateModelResourcePermission.check(
@@ -71,7 +74,8 @@ public class DDMTemplateVersionServiceImpl
 	}
 
 	@Override
-	public int getTemplateVersionsCount(long templateId)
+	public int getTemplateVersionsCount(
+			@InCompany(model = DDMTemplate.class) long templateId)
 		throws PortalException {
 
 		_ddmTemplateModelResourcePermission.check(
