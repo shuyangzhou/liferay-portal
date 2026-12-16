@@ -27,7 +27,7 @@ import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestHelper;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -159,7 +159,7 @@ public class DDLRecordServiceTest {
 			recordSet.getVersion(), recordVersion.getRecordSetVersion());
 	}
 
-	@Test(expected = PortalException.class)
+	@Test(expected = NoSuchModelException.class)
 	public void testAddRecordWithDifferentGroupIdFromRecordSet()
 		throws Exception {
 
