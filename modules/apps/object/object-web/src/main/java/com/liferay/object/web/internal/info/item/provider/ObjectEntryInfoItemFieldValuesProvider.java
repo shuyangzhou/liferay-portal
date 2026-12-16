@@ -133,12 +133,7 @@ public class ObjectEntryInfoItemFieldValuesProvider
 				Lifecycle.REQUEST,
 				ObjectEntryInfoItemFieldValuesProvider.class.getName());
 
-		String key = String.valueOf(objectEntry.getObjectEntryId());
-
-		if (objectEntry.getVersion() > 0) {
-			key = StringBundler.concat(
-				key, StringPool.POUND, objectEntry.getVersion());
-		}
+		String key = _getKey(objectEntry);
 
 		InfoItemFieldValues infoItemFieldValues = threadLocalCache.get(key);
 
@@ -443,6 +438,24 @@ public class ObjectEntryInfoItemFieldValuesProvider
 		return new InfoItemReference(
 			objectDefinition.getClassName(),
 			new ERCInfoItemIdentifier(objectEntry.getExternalReferenceCode()));
+	}
+
+	private String _getKey(ObjectEntry objectEntry) {
+		ObjectDefinition objectDefinition = objectEntry.getObjectDefinition();
+
+		if (!objectDefinition.isDefaultStorageType()) {
+			return StringBundler.concat(
+				objectDefinition.getClassName(), StringPool.POUND,
+				objectEntry.getExternalReferenceCode());
+		}
+
+		if (objectEntry.getVersion() > 0) {
+			return StringBundler.concat(
+				objectEntry.getObjectEntryId(), StringPool.POUND,
+				objectEntry.getVersion());
+		}
+
+		return String.valueOf(objectEntry.getObjectEntryId());
 	}
 
 	private LocalDateTime _getLocalDateTime(Date date) {
