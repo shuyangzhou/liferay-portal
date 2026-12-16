@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 /**
@@ -37,7 +38,8 @@ public class OAuthClientASLocalMetadataUtil {
 			metadataJSONObject.getString("authorization_endpoint"),
 			oAuthClientASLocalMetadata.getIssuer(),
 			metadataJSONObject.getString("jwks_uri"),
-			oAuthClientASLocalMetadata.getLocalWellKnownEnabled(),
+			GetterUtil.getBoolean(
+				oAuthClientASLocalMetadata.getLocalWellKnownEnabled()),
 			oAuthASMetadataJSONObject.getString("registration_endpoint"),
 			JSONUtil.toStringArray(
 				metadataJSONObject.getJSONArray("grant_types_supported")),
