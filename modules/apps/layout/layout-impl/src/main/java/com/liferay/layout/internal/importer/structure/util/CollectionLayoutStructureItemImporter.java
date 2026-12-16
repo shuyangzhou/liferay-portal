@@ -232,7 +232,7 @@ public class CollectionLayoutStructureItemImporter
 		Map<String, Object> collectionReference =
 			(Map<String, Object>)collectionConfig.get("collectionReference");
 
-		if (MapUtil.isEmpty(collectionConfig)) {
+		if (MapUtil.isEmpty(collectionReference)) {
 			return null;
 		}
 
