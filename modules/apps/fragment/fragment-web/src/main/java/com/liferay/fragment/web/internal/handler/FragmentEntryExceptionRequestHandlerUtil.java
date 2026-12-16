@@ -5,6 +5,7 @@
 
 package com.liferay.fragment.web.internal.handler;
 
+import com.liferay.fragment.exception.FragmentCompositionNameException;
 import com.liferay.fragment.exception.FragmentEntryConfigurationException;
 import com.liferay.fragment.exception.FragmentEntryContentException;
 import com.liferay.fragment.exception.FragmentEntryFieldTypesException;
@@ -55,7 +56,9 @@ public class FragmentEntryExceptionRequestHandlerUtil {
 				themeDisplay.getRequest(),
 				"please-provide-a-valid-field-types-for-the-fragment");
 		}
-		else if (portalException instanceof FragmentEntryNameException) {
+		else if (portalException instanceof FragmentCompositionNameException ||
+				 portalException instanceof FragmentEntryNameException) {
+
 			errorMessage = LanguageUtil.get(
 				themeDisplay.getRequest(), "please-enter-a-valid-name");
 		}
