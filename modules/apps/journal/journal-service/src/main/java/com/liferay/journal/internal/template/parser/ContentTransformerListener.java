@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.templateparser.BaseTransformerListener;
 import com.liferay.portal.kernel.templateparser.TransformerListener;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
@@ -188,7 +189,7 @@ public class ContentTransformerListener extends BaseTransformerListener {
 		List<DDMFormFieldValue> ddmFormFieldValues = ddmFormFieldValuesMap.get(
 			elementName);
 
-		if (ddmFormFieldValues.isEmpty()) {
+		if (ListUtil.isEmpty(ddmFormFieldValues)) {
 			return null;
 		}
 
