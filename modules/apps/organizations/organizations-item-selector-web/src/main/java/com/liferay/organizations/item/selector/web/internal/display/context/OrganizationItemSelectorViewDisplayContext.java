@@ -73,7 +73,6 @@ public class OrganizationItemSelectorViewDisplayContext {
 
 		_searchContainer = new OrganizationSearch(_renderRequest, _portletURL);
 
-		_searchContainer.setEmptyResultsMessage("no-organizations-were-found");
 		_searchContainer.setOrderByCol(getOrderByCol());
 		_searchContainer.setOrderByComparator(
 			UsersAdminUtil.getOrganizationOrderByComparator(
