@@ -15,13 +15,13 @@
 	};
 
 	var analyticsClientChannelId =
-		'<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_CHANNEL_ID) %>';
+		'<%= HtmlUtil.escapeJS((String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_CHANNEL_ID)) %>';
 	var analyticsClientGroupIds =
 		<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_GROUP_IDS) %>;
 	var analyticsCookiesConsentMode =
 		<%= (boolean)request.getAttribute(AnalyticsWebKeys.ANALYTICS_COOKIES_EXPLICIT_CONSENT_MODE) %>;
 	var analyticsExternalReferenceCode =
-		'<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_EXTERNAL_REFERENCE_CODE) %>';
+		'<%= HtmlUtil.escapeJS((String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_EXTERNAL_REFERENCE_CODE)) %>';
 
 	// Snapshot the page title in the same script block that publishes
 	// themeDisplay, so both are refreshed at the same point of a SPA
@@ -30,28 +30,35 @@
 	// because SPA updates the title before it re-evaluates this block.
 
 	var analyticsPageTitle = document.title;
+</aui:script>
 
-	var cookieManagers = {
-		'cookie.onetrust': {
+<aui:script id="liferayAnalyticsScript" senna="permanent" type="text/javascript">
+	var analyticsConfig =
+		<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_CONFIG) %>;
+
+	var analyticsCookieManagers = [
+		{
 			checkConsent: () => {
 				var OptanonActiveGroups = window.OptanonActiveGroups;
 
-				return OptanonActiveGroups && OptanonActiveGroups.includes('C0002');
+				return (
+					!!OptanonActiveGroups && OptanonActiveGroups.includes('C0002')
+				);
 			},
 			enabled: () => {
 				if (!window.OneTrustStub && !window.OneTrust) {
 					return Promise.resolve(false);
 				}
 
-				return new Promise((resolve, reject) => {
+				return new Promise((resolve) => {
 					var startTime = Date.now();
 
 					var checkObject = () => {
-						if (window['OneTrust']) {
-							resolve(window['OneTrust']);
+						if (window.OneTrust) {
+							resolve(true);
 						}
 						else if (Date.now() - startTime >= 5000) {
-							reject();
+							resolve(false);
 						}
 						else {
 							setTimeout(checkObject, 100);
@@ -59,31 +66,20 @@
 					};
 
 					checkObject();
-				})
-					.then(() => {
-						return Promise.resolve(true);
-					})
-					.catch(() => {
-						return Promise.resolve(false);
-					});
+				});
 			},
+			name: 'cookie.onetrust',
 			onConsentChange: (callbackFn) => {
-				var OneTrust = window.OneTrust;
-
-				OneTrust.OnConsentChanged(callbackFn);
+				window.OneTrust.OnConsentChanged(callbackFn);
 			},
 		},
-		'cookie.liferay': {
-			checkConsent: ({navigation}) => {
+		{
+			checkConsent: () => {
 				var performanceCookieEnabled = Liferay.Util.Cookie.get(
 					Liferay.Util.Cookie.TYPES.PERFORMANCE
 				);
 
 				if (performanceCookieEnabled === 'false') {
-					if (window.Analytics) {
-						Analytics.dispose();
-					}
-
 					return false;
 				}
 
@@ -94,179 +90,150 @@
 					return true;
 				}
 
-				if (navigation === 'normal' && window.Analytics) {
-					return false;
-				}
-
 				return performanceCookieEnabled === 'true';
 			},
 			enabled: () => {
 				return Promise.resolve(true);
 			},
+			name: 'cookie.liferay',
 			onConsentChange: (callbackFn) => {
 				Liferay.on('cookieBannerSetCookie', callbackFn);
 			},
 		},
-	};
+	];
 
-	function <portlet:namespace />getAnalyticsSDKVersion() {
-		switch (
-			'<%= GetterUtil.getString(PropsUtil.get(PropsKeys.ANALYTICS_CLOUD_CLIENT_JS_VERSION)) %>'
+	var analyticsCookieManager;
+	var analyticsRunning = false;
+	var analyticsSDKState = 'unloaded';
+	var analyticsSPAPath;
+
+	function <portlet:namespace />hasAnalyticsConsent() {
+		return !analyticsCookieManager || analyticsCookieManager.checkConsent();
+	}
+
+	function <portlet:namespace />loadAnalyticsSDK(callbackFn) {
+		var script = document.createElement('script');
+
+		Object.assign(
+			script,
+			<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_SCRIPT_ATTRIBUTES) %>,
+			{
+				async: true,
+				onload: callbackFn,
+			}
+		);
+
+		var firstScript = document.getElementsByTagName('script')[0];
+
+		firstScript.parentNode.insertBefore(script, firstScript);
+	}
+
+	function <portlet:namespace />startAnalytics() {
+		<portlet:namespace />stopAnalytics();
+
+		if (
+			analyticsSPAPath &&
+			(themeDisplay.isControlPanel() ||
+				analyticsClientGroupIds.indexOf(
+					String(themeDisplay.getScopeGroupIdOrLiveGroupId())
+				) < 0)
 		) {
-			case 'DEV': {
-				return 'https://analytics-js-dev-cdn.liferay.com';
-			}
-			case 'INTERNAL': {
-				return 'https://analytics-js-internal-cdn.liferay.com';
-			}
-			default: {
-				return 'https://analytics-js-cdn.liferay.com';
-			}
+			return;
+		}
+
+		var dxpMiddleware = function (request) {
+			request.context.canonicalUrl = themeDisplay.getCanonicalURL();
+			request.context.channelId = analyticsClientChannelId;
+			request.context.groupId = themeDisplay.getScopeGroupIdOrLiveGroupId();
+			request.context.layoutExternalReferenceCode =
+				analyticsExternalReferenceCode;
+			request.context.title = analyticsPageTitle;
+
+			return request;
+		};
+
+		Analytics.create(analyticsConfig, [dxpMiddleware]);
+
+		if (themeDisplay.isSignedIn()) {
+			Analytics.setIdentity({
+				email: themeDisplay.getUserEmailAddress(),
+				name: themeDisplay.getUserName(),
+			});
+		}
+
+		runMiddlewares();
+
+		var properties = {
+			externalReferenceCode: analyticsExternalReferenceCode,
+		};
+
+		if (analyticsSPAPath) {
+			properties.page = analyticsSPAPath;
+		}
+
+		Analytics.send('pageViewed', 'Page', properties);
+
+		analyticsRunning = true;
+	}
+
+	function <portlet:namespace />stopAnalytics() {
+		if (analyticsRunning) {
+			Analytics.dispose();
+
+			analyticsRunning = false;
 		}
 	}
-</aui:script>
 
-<aui:script id="liferayAnalyticsScript" senna="permanent" type="text/javascript">
-	var allPromises = Object.keys(cookieManagers).map((key) =>
-		cookieManagers[key].enabled()
-	);
-
-	Promise.all(allPromises).then((result) => {
-		var selectedIndex = result.findIndex((enabled) => enabled);
-		var selectedCookieManager = Object.values(cookieManagers)[selectedIndex];
-
-		function <portlet:namespace />initializeAnalyticsSDK() {
-			(function (u, c, a, m, o, l) {
-				o = 'script';
-				l = document;
-				a = l.createElement(o);
-				m = l.getElementsByTagName(o)[0];
-				a.async = 1;
-				a.src = u;
-				a.onload = c;
-				m.parentNode.insertBefore(a, m);
-			})(<portlet:namespace />getAnalyticsSDKVersion(), () => {
-				var config =
-					<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_CONFIG) %>;
-
-				var dxpMiddleware = function (request) {
-					request.context.canonicalUrl = themeDisplay.getCanonicalURL();
-					request.context.channelId = analyticsClientChannelId;
-					request.context.groupId =
-						themeDisplay.getScopeGroupIdOrLiveGroupId();
-					request.context.layoutExternalReferenceCode =
-						analyticsExternalReferenceCode;
-					request.context.title = analyticsPageTitle;
-
-					return request;
-				};
-
-				Analytics.create(config, [dxpMiddleware]);
-
-				if (themeDisplay.isSignedIn()) {
-					Analytics.setIdentity({
-						email: themeDisplay.getUserEmailAddress(),
-						name: themeDisplay.getUserName(),
-					});
-				}
-
-				runMiddlewares();
-
-				Analytics.send('pageViewed', 'Page', {
-					externalReferenceCode: analyticsExternalReferenceCode,
-				});
-
-				<c:if test="<%= FrontendSPAUtil.isEnabled(company.getCompanyId()) %>">
-					Liferay.on('endNavigate', (event) => {
-						var allPromises = Object.keys(cookieManagers).map((key) =>
-							cookieManagers[key].enabled()
-						);
-
-						Promise.all(allPromises).then((result) => {
-							function <portlet:namespace />initializeAnalyticsSDKFromSPA(
-								event
-							) {
-								Analytics.dispose();
-
-								if (
-									!themeDisplay.isControlPanel() &&
-									analyticsClientGroupIds.indexOf(
-										String(
-											themeDisplay.getScopeGroupIdOrLiveGroupId()
-										)
-									) >= 0
-								) {
-									Analytics.create(config, [dxpMiddleware]);
-
-									if (themeDisplay.isSignedIn()) {
-										Analytics.setIdentity({
-											email: themeDisplay.getUserEmailAddress(),
-											name: themeDisplay.getUserName(),
-										});
-									}
-
-									runMiddlewares();
-
-									Analytics.send('pageViewed', 'Page', {
-										externalReferenceCode:
-											analyticsExternalReferenceCode,
-										page: event.path,
-									});
-								}
-							}
-
-							var selectedIndex = result.findIndex((enabled) => enabled);
-							var selectedCookieManager =
-								Object.values(cookieManagers)[selectedIndex];
-
-							if (selectedCookieManager) {
-								selectedCookieManager.onConsentChange(() => {
-									if (
-										selectedCookieManager.checkConsent({
-											navigation: 'spa',
-										})
-									) {
-										<portlet:namespace />initializeAnalyticsSDKFromSPA(
-											event
-										);
-									}
-								});
-
-								if (
-									selectedCookieManager.checkConsent({
-										navigation: 'spa',
-									})
-								) {
-									<portlet:namespace />initializeAnalyticsSDKFromSPA(
-										event
-									);
-								}
-							}
-							else {
-								<portlet:namespace />initializeAnalyticsSDKFromSPA(
-									event
-								);
-							}
-						});
-					});
-				</c:if>
-			});
+	function <portlet:namespace />trackAnalytics() {
+		if (analyticsSDKState === 'loaded') {
+			<portlet:namespace />startAnalytics();
 		}
+		else if (analyticsSDKState === 'unloaded') {
+			analyticsSDKState = 'loading';
 
-		if (selectedCookieManager) {
-			selectedCookieManager.onConsentChange(() => {
-				if (selectedCookieManager.checkConsent({navigation: 'normal'})) {
-					<portlet:namespace />initializeAnalyticsSDK();
+			<portlet:namespace />loadAnalyticsSDK(() => {
+				analyticsSDKState = 'loaded';
+
+				if (<portlet:namespace />hasAnalyticsConsent()) {
+					<portlet:namespace />startAnalytics();
 				}
 			});
+		}
+	}
 
-			if (selectedCookieManager.checkConsent({navigation: 'normal'})) {
-				<portlet:namespace />initializeAnalyticsSDK();
-			}
+	Promise.all(
+		analyticsCookieManagers.map((cookieManager) => cookieManager.enabled())
+	).then((enabledResults) => {
+		analyticsCookieManager =
+			analyticsCookieManagers[enabledResults.indexOf(true)];
+
+		if (analyticsCookieManager) {
+			analyticsCookieManager.onConsentChange(() => {
+				if (!<portlet:namespace />hasAnalyticsConsent()) {
+					<portlet:namespace />stopAnalytics();
+				}
+				else if (!analyticsRunning) {
+					<portlet:namespace />trackAnalytics();
+				}
+			});
 		}
-		else {
-			<portlet:namespace />initializeAnalyticsSDK();
+
+		if (<portlet:namespace />hasAnalyticsConsent()) {
+			<portlet:namespace />trackAnalytics();
 		}
+
+		<c:if test="<%= FrontendSPAUtil.isEnabled(company.getCompanyId()) %>">
+			Liferay.on('endNavigate', (event) => {
+				analyticsSPAPath = event.path;
+
+				if (<portlet:namespace />hasAnalyticsConsent()) {
+					<portlet:namespace />trackAnalytics();
+				}
+				else {
+					<portlet:namespace />stopAnalytics();
+				}
+			});
+		</c:if>
 	});
 </aui:script>
 

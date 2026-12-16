@@ -146,6 +146,32 @@ public class ExportProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118559")
+	public void testDeleteExportProcess() throws Exception {
+		super.testDeleteExportProcess();
+
+		ExportProcess exportProcess =
+			testDeleteExportProcess_addExportProcess();
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			exportProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.deleteExportProcessHttpResponse(
+					exportProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(exportProcess.getId());
+	}
+
+	@Override
+	@Test
 	public void testGetExportProcess() throws Exception {
 		super.testGetExportProcess();
 
@@ -229,6 +255,7 @@ public class ExportProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118558")
 	public void testGetExportProcessesPage() throws Exception {
 		Page<ExportProcess> page = exportProcessResource.getExportProcessesPage(
 			null, null, null, null, Pagination.of(1, 10), null);
@@ -275,6 +302,18 @@ public class ExportProcessResourceTest
 		exportProcessResource.deleteExportProcess(exportProcess1.getId());
 		exportProcessResource.deleteExportProcess(exportProcess2.getId());
 		exportProcessResource.deleteExportProcess(portletExportProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.getExportProcessesPageHttpResponse(
+					null, null, null, null, Pagination.of(1, 10),
+					RandomTestUtil.randomString() + ":desc"));
+		}
 
 		_testGetExportProcessesPageWithPortletNames();
 	}
@@ -371,6 +410,7 @@ public class ExportProcessResourceTest
 		_testPostExportProcessWithAssetLibrariesAndSites();
 		_testPostExportProcessWithSameName(companyGroup.getGroupId());
 		_testPostExportProcessWithSites();
+		_testPostExportProcessWithUnsupportedGroups(companyGroup);
 
 		String portletId = objectDefinition.getPortletId();
 
@@ -385,9 +425,11 @@ public class ExportProcessResourceTest
 
 	@Override
 	@Test
-	@TestInfo("LRQA-47649")
+	@TestInfo({"LPD-118554", "LRQA-47649"})
 	public void testPostExportProcessRelaunch() throws Exception {
 		super.testPostExportProcessRelaunch();
+
+		_testPostExportProcessRelaunchWhenStatusIsInProgress();
 
 		ObjectDefinition objectDefinition = _publishObjectDefinition(
 			ObjectDefinitionConstants.SCOPE_SITE);
@@ -989,6 +1031,29 @@ public class ExportProcessResourceTest
 		exportProcessResource.deleteExportProcess(exportProcess2.getId());
 	}
 
+	private void _testPostExportProcessRelaunchWhenStatusIsInProgress()
+		throws Exception {
+
+		ExportProcess exportProcess = _addExportProcess(
+			randomExportProcess(), _getCompanyGroupId());
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			exportProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.postExportProcessRelaunchHttpResponse(
+					exportProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(exportProcess.getId());
+	}
+
 	private void _testPostExportProcessWhenFeatureFlagIsDisabled(
 			String featureFlagKey,
 			InstanceExportProcessRequest instanceExportProcessRequest)
@@ -1147,6 +1212,7 @@ public class ExportProcessResourceTest
 		}
 	}
 
+	@TestInfo("LPD-118553")
 	private void _testPostExportProcessWithInvalidName(
 			UnsafeFunction
 				<ExportProcessRequest, HttpInvoker.HttpResponse, Exception>
@@ -1171,6 +1237,19 @@ public class ExportProcessResourceTest
 
 		Assert.assertEquals(
 			"Process name cannot exceed " + nameMaxLength + " characters.",
+			jsonObject.getString("title"));
+
+		exportProcessRequest.setName(RandomTestUtil.randomString() + ":");
+
+		httpResponse = unsafeFunction.apply(exportProcessRequest);
+
+		assertHttpResponseStatusCode(400, httpResponse);
+
+		jsonObject = JSONFactoryUtil.createJSONObject(
+			httpResponse.getContent());
+
+		Assert.assertEquals(
+			"Please enter a file with a valid file name.",
 			jsonObject.getString("title"));
 
 		exportProcessRequest.setName(
@@ -1325,6 +1404,7 @@ public class ExportProcessResourceTest
 		Assert.assertEquals(objectEntries.length, jsonArray.length());
 	}
 
+	@TestInfo("LPD-118558")
 	private void _testPostExportProcessWithPortletDataHandlers(
 			UnsafeFunction
 				<ExportProcessRequest, HttpInvoker.HttpResponse, Exception>
@@ -1464,6 +1544,20 @@ public class ExportProcessResourceTest
 									};
 							}
 						})));
+			assertHttpResponseStatusCode(
+				400,
+				httpResponseUnsafeFunction.apply(
+					_toExportProcessRequest(
+						new PortletDataHandler() {
+							{
+								name =
+									"PORTLET_DATA_" +
+										LayoutAdminPortletKeys.
+											LAYOUT_SET_LAYOUTS;
+								portletDataHandlerControls =
+									new PortletDataHandlerControl[] {null};
+							}
+						})));
 		}
 	}
 
@@ -1541,6 +1635,53 @@ public class ExportProcessResourceTest
 				ExportImportGroup::getExternalReferenceCode));
 
 		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
+	}
+
+	@TestInfo("LPD-118557")
+	private void _testPostExportProcessWithUnsupportedGroups(Group companyGroup)
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.postExportProcessHttpResponse(
+					null,
+					new InstanceExportProcessRequest() {
+						{
+							assetLibraries = new AssetLibrary[] {
+								new AssetLibrary() {
+									{
+										externalReferenceCode =
+											RandomTestUtil.randomString();
+									}
+								}
+							};
+							name = RandomTestUtil.randomString();
+						}
+					}));
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.postExportProcessHttpResponse(
+					null,
+					new InstanceExportProcessRequest() {
+						{
+							name = RandomTestUtil.randomString();
+							sites = new Site[] {
+								new Site() {
+									{
+										externalReferenceCode =
+											companyGroup.
+												getExternalReferenceCode();
+									}
+								}
+							};
+						}
+					}));
+		}
 	}
 
 	private void _testPostSiteExportProcessWithLayoutSetPrototypeGroup()
