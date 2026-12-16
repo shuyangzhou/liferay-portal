@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.constants.ConnectionConstants;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -31,6 +32,7 @@ import org.mockito.Mockito;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.service.cm.ConfigurationAdmin;
 
 /**
  * @author André de Oliveira
@@ -770,6 +772,10 @@ public class ElasticsearchConnectionManagerTest {
 					http = _http;
 				}
 			};
+
+		ReflectionTestUtil.setFieldValue(
+			elasticsearchConnectionManager, "_configurationAdmin",
+			ProxyFactory.newDummyInstance(ConfigurationAdmin.class));
 
 		elasticsearchConnectionManager.addElasticsearchConnection(
 			remoteElasticsearchConnection1);
