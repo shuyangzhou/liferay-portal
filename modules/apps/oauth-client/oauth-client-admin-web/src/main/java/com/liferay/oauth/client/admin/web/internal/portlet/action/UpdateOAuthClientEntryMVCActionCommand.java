@@ -88,7 +88,7 @@ public class UpdateOAuthClientEntryMVCActionCommand
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
-				_log.error(portalException);
+				_log.debug(portalException);
 			}
 
 			Class<?> clazz = portalException.getClass();
