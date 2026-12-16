@@ -77,6 +77,10 @@ public class FragmentCollectionStagedModelDataHandler
 			ExportImportPathUtil.getModelPath(fragmentCollection),
 			fragmentCollection);
 
+		if (fragmentCollection.getResourcesFolderId(false) <= 0) {
+			return;
+		}
+
 		for (FileEntry fileEntry : fragmentCollection.getResources()) {
 			StagedModelDataHandlerUtil.exportReferenceStagedModel(
 				portletDataContext, fragmentCollection, fileEntry,
