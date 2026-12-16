@@ -127,8 +127,13 @@ public class CollectionLayoutStructureItemImporter
 			(String)definitionMap.get("listItemStyle"));
 		collectionStyledLayoutStructureItem.setListStyle(
 			(String)definitionMap.get("listStyle"));
-		collectionStyledLayoutStructureItem.setNumberOfColumns(
-			(Integer)definitionMap.get("numberOfColumns"));
+
+		if (definitionMap.get("numberOfColumns") instanceof
+				Integer numberOfColumns) {
+
+			collectionStyledLayoutStructureItem.setNumberOfColumns(
+				numberOfColumns);
+		}
 
 		Integer numberOfItems = (Integer)definitionMap.get("numberOfItems");
 
