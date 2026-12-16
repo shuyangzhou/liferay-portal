@@ -7,7 +7,6 @@ package com.liferay.dynamic.data.lists.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.dynamic.data.lists.constants.DDLRecordConstants;
-import com.liferay.dynamic.data.lists.exception.RecordGroupIdException;
 import com.liferay.dynamic.data.lists.helper.DDLRecordSetTestHelper;
 import com.liferay.dynamic.data.lists.helper.DDLRecordTestHelper;
 import com.liferay.dynamic.data.lists.helper.test.util.DDLRecordTestUtil;
@@ -28,6 +27,7 @@ import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestHelper;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -159,7 +159,7 @@ public class DDLRecordServiceTest {
 			recordSet.getVersion(), recordVersion.getRecordSetVersion());
 	}
 
-	@Test(expected = RecordGroupIdException.class)
+	@Test(expected = PortalException.class)
 	public void testAddRecordWithDifferentGroupIdFromRecordSet()
 		throws Exception {
 
