@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 
@@ -80,9 +81,17 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 					GroupScope.class.getName()));
 		}
 
+		ModelLookup modelLookup = ModelLookup.GET;
+
+		String methodName = method.getName();
+
+		if (methodName.startsWith("fetch")) {
+			modelLookup = ModelLookup.FETCH;
+		}
+
 		return new ArgumentValidationMethodContext(
 			argumentValidationEntries, method.getExceptionTypes(),
-			groupScopeEntry);
+			groupScopeEntry, modelLookup);
 	}
 
 	@Override
@@ -115,16 +124,27 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 			return (Long)_arguments[_groupScopeEntry.getKey()];
 		}
 
+		@Override
+		public ModelLookup getModelLookup(ModelLookup modelLookup) {
+			if (modelLookup == ModelLookup.METHOD_NAME) {
+				return _modelLookup;
+			}
+
+			return modelLookup;
+		}
+
 		private ArgumentValidationContextImpl(
-			Object[] arguments,
-			Map.Entry<Integer, GroupScope> groupScopeEntry) {
+			Object[] arguments, Map.Entry<Integer, GroupScope> groupScopeEntry,
+			ModelLookup modelLookup) {
 
 			_arguments = arguments;
 			_groupScopeEntry = groupScopeEntry;
+			_modelLookup = modelLookup;
 		}
 
 		private final Object[] _arguments;
 		private final Map.Entry<Integer, GroupScope> _groupScopeEntry;
+		private final ModelLookup _modelLookup;
 
 	}
 
@@ -173,16 +193,19 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 		private ArgumentValidationMethodContext(
 			List<ArgumentValidationEntry<?>> argumentValidationEntries,
 			Class<?>[] exceptionTypes,
-			Map.Entry<Integer, GroupScope> groupScopeEntry) {
+			Map.Entry<Integer, GroupScope> groupScopeEntry,
+			ModelLookup modelLookup) {
 
 			_argumentValidationEntries = argumentValidationEntries;
 			_exceptionTypes = exceptionTypes;
 			_groupScopeEntry = groupScopeEntry;
+			_modelLookup = modelLookup;
 		}
 
 		private void _validate(Object[] arguments) throws PortalException {
 			ArgumentValidationContext argumentValidationContext =
-				new ArgumentValidationContextImpl(arguments, _groupScopeEntry);
+				new ArgumentValidationContextImpl(
+					arguments, _groupScopeEntry, _modelLookup);
 
 			for (ArgumentValidationEntry<?> argumentValidationEntry :
 					_argumentValidationEntries) {
@@ -196,6 +219,7 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 			_argumentValidationEntries;
 		private final Class<?>[] _exceptionTypes;
 		private final Map.Entry<Integer, GroupScope> _groupScopeEntry;
+		private final ModelLookup _modelLookup;
 
 	}
 
