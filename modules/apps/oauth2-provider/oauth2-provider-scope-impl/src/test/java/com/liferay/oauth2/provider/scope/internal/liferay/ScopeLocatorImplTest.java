@@ -13,12 +13,13 @@ import com.liferay.oauth2.provider.scope.spi.prefix.handler.PrefixHandlerFactory
 import com.liferay.oauth2.provider.scope.spi.scope.finder.ScopeFinder;
 import com.liferay.oauth2.provider.scope.spi.scope.mapper.ScopeMapper;
 import com.liferay.oauth2.provider.scope.spi.scope.matcher.ScopeMatcherFactory;
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.remote.jaxrs.whiteboard.lifecycle.JAXRSLifecycle;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
@@ -32,6 +33,7 @@ import java.util.Dictionary;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -51,7 +53,6 @@ import org.mockito.stubbing.Answer;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
-import org.osgi.framework.ServiceReference;
 import org.osgi.framework.ServiceRegistration;
 
 /**
@@ -95,6 +96,54 @@ public class ScopeLocatorImplTest {
 	}
 
 	@Test
+	public void testGetLiferayOAuth2ScopeWithMissingOriginalBundle()
+		throws Exception {
+
+		Builder builder = new Builder();
+
+		ScopeLocatorImpl scopeLocatorImpl = builder.build();
+
+		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
+
+		ReflectionTestUtil.setFieldValue(
+			scopeLocatorImpl, "_bundleContext", bundleContext);
+
+		ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
+			scopeFinderByNameServiceTrackerMap =
+				ReflectionTestUtil.getFieldValue(
+					scopeLocatorImpl, "_scopeFinderByNameServiceTrackerMap");
+
+		Mockito.when(
+			scopeFinderByNameServiceTrackerMap.getService(_APPLICATION_NAME)
+		).thenReturn(
+			new ServiceWrapper<ScopeFinder>() {
+
+				@Override
+				public Map<String, Object> getProperties() {
+					return HashMapBuilder.<String, Object>put(
+						"original.service.bundleid", Long.MAX_VALUE
+					).put(
+						"service.bundleid", 0L
+					).build();
+				}
+
+				@Override
+				public ScopeFinder getService() {
+					return Collections::emptySet;
+				}
+
+			}
+		);
+
+		LiferayOAuth2Scope liferayOAuth2Scope =
+			scopeLocatorImpl.getLiferayOAuth2Scope(
+				_COMPANY_ID, _APPLICATION_NAME, "everything");
+
+		Assert.assertEquals(
+			bundleContext.getBundle(0), liferayOAuth2Scope.getBundle());
+	}
+
+	@Test
 	public void testGetWaitingScopeAliases() throws Exception {
 		Set<String> scopes = new HashSet<>();
 
@@ -105,7 +154,7 @@ public class ScopeLocatorImplTest {
 				_COMPANY_ID, _APPLICATION_NAME, () -> scopes)
 		).build();
 
-		ServiceTrackerMap<String, ServiceReferenceServiceTuple<?, ScopeFinder>>
+		ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
 			scopeFinderByNameServiceTrackerMap =
 				ReflectionTestUtil.getFieldValue(
 					scopeLocatorImpl, "_scopeFinderByNameServiceTrackerMap");
@@ -228,7 +277,7 @@ public class ScopeLocatorImplTest {
 				_COMPANY_ID, _APPLICATION_NAME, () -> scopes)
 		).build();
 
-		ServiceTrackerMap<String, ServiceReferenceServiceTuple<?, ScopeFinder>>
+		ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
 			scopeFinderByNameServiceTrackerMap =
 				ReflectionTestUtil.getFieldValue(
 					scopeLocatorImpl, "_scopeFinderByNameServiceTrackerMap");
@@ -509,7 +558,7 @@ public class ScopeLocatorImplTest {
 				})
 		).build();
 
-		ServiceTrackerMap<String, ServiceReferenceServiceTuple<?, ScopeFinder>>
+		ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
 			scopeFinderByNameServiceTrackerMap =
 				ReflectionTestUtil.getFieldValue(
 					scopeLocatorImpl, "_scopeFinderByNameServiceTrackerMap");
@@ -572,7 +621,7 @@ public class ScopeLocatorImplTest {
 				_COMPANY_ID, _APPLICATION_NAME, () -> scopesSet1)
 		).build();
 
-		ServiceTrackerMap<String, ServiceReferenceServiceTuple<?, ScopeFinder>>
+		ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
 			scopeFinderByNameServiceTrackerMap =
 				ReflectionTestUtil.getFieldValue(
 					scopeLocatorImpl, "_scopeFinderByNameServiceTrackerMap");
@@ -631,7 +680,7 @@ public class ScopeLocatorImplTest {
 			}
 		).build();
 
-		ServiceTrackerMap<String, ServiceReferenceServiceTuple<?, ScopeFinder>>
+		ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
 			scopeFinderByNameServiceTrackerMap =
 				ReflectionTestUtil.getFieldValue(
 					scopeLocatorImpl, "_scopeFinderByNameServiceTrackerMap");
@@ -752,10 +801,9 @@ public class ScopeLocatorImplTest {
 				CompanyAndKeyConfigurator<ScopeFinder> configurator)
 			throws IllegalAccessException, IllegalArgumentException {
 
-			ServiceTrackerMap
-				<String, ServiceReferenceServiceTuple<?, ScopeFinder>>
-					scopeFinderByNameServiceTrackerMap = Mockito.mock(
-						ServiceTrackerMap.class);
+			ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
+				scopeFinderByNameServiceTrackerMap = Mockito.mock(
+					ServiceTrackerMap.class);
 
 			_scopeLocatorImpl.setScopeFinderByNameServiceTrackerMap(
 				scopeFinderByNameServiceTrackerMap);
@@ -769,15 +817,23 @@ public class ScopeLocatorImplTest {
 
 			configurator.configure(
 				(companyId, applicationName, service) -> {
-					ServiceReference<?> serviceReference = Mockito.mock(
-						ServiceReference.class);
-
 					Mockito.when(
 						scopeFinderByNameServiceTrackerMap.getService(
 							applicationName)
 					).thenReturn(
-						new ServiceReferenceServiceTuple(
-							serviceReference, service)
+						new ServiceWrapper<ScopeFinder>() {
+
+							@Override
+							public Map<String, Object> getProperties() {
+								return Collections.emptyMap();
+							}
+
+							@Override
+							public ScopeFinder getService() {
+								return service;
+							}
+
+						}
 					);
 
 					Mockito.when(

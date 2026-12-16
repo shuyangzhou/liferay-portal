@@ -15,11 +15,12 @@ import com.liferay.oauth2.provider.scope.spi.scope.finder.ScopeFinder;
 import com.liferay.oauth2.provider.scope.spi.scope.mapper.ScopeMapper;
 import com.liferay.oauth2.provider.scope.spi.scope.matcher.ScopeMatcher;
 import com.liferay.oauth2.provider.scope.spi.scope.matcher.ScopeMatcherFactory;
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMapFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
@@ -47,12 +48,10 @@ import java.util.concurrent.TimeUnit;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
  * @author Carlos Sierra Andrés
@@ -69,16 +68,14 @@ public class ScopeLocatorImpl implements ScopeLocator {
 
 		_jaxrsLifecycle.ensureReady();
 
-		ServiceReferenceServiceTuple<?, ScopeFinder>
-			serviceReferenceServiceTuple =
-				_scopeFinderByNameServiceTrackerMap.getService(applicationName);
+		ServiceWrapper<ScopeFinder> serviceWrapper =
+			_scopeFinderByNameServiceTrackerMap.getService(applicationName);
 
-		if (serviceReferenceServiceTuple == null) {
+		if (serviceWrapper == null) {
 			return null;
 		}
 
-		Bundle bundle = getBundle(
-			serviceReferenceServiceTuple.getServiceReference());
+		Bundle bundle = _getBundle(serviceWrapper.getProperties());
 
 		return new LiferayOAuth2ScopeImpl(applicationName, bundle, scope);
 	}
@@ -95,16 +92,14 @@ public class ScopeLocatorImpl implements ScopeLocator {
 			ScopeFinder scopeFinder =
 				_scopeFindersScopedServiceTrackerMap.getService(companyId, key);
 
-			ServiceReferenceServiceTuple<?, ScopeFinder>
-				serviceReferenceServiceTuple =
-					_scopeFinderByNameServiceTrackerMap.getService(key);
+			ServiceWrapper<ScopeFinder> serviceWrapper =
+				_scopeFinderByNameServiceTrackerMap.getService(key);
 
 			if (scopeFinder == null) {
-				scopeFinder = serviceReferenceServiceTuple.getService();
+				scopeFinder = serviceWrapper.getService();
 			}
 
-			Bundle bundle = getBundle(
-				serviceReferenceServiceTuple.getServiceReference());
+			Bundle bundle = _getBundle(serviceWrapper.getProperties());
 
 			for (String scope : scopeFinder.findScopes()) {
 				liferayOAuth2Scopes.add(
@@ -149,25 +144,23 @@ public class ScopeLocatorImpl implements ScopeLocator {
 			return Collections.emptyList();
 		}
 
-		ServiceReferenceServiceTuple<?, ScopeFinder>
-			serviceReferenceServiceTuple =
-				_scopeFinderByNameServiceTrackerMap.getService(applicationName);
+		ServiceWrapper<ScopeFinder> serviceWrapper =
+			_scopeFinderByNameServiceTrackerMap.getService(applicationName);
 
 		PrefixHandlerFactory prefixHandlerFactory =
 			_prefixHandlerFactoriesScopedServiceTrackerMap.getService(
 				companyId, applicationName);
 
-		ServiceReference<?> serviceReference =
-			serviceReferenceServiceTuple.getServiceReference();
+		Map<String, Object> properties = serviceWrapper.getProperties();
 
-		Bundle bundle = getBundle(serviceReference);
+		Bundle bundle = _getBundle(properties);
 
 		Set<LiferayOAuth2Scope> locatedScopes = new HashSet<>();
 
 		Map<String, Set<String>> mappedScopeToUnmappedScopes = new HashMap<>();
 		Map<String, Boolean> matchCache = new HashMap<>();
 		PrefixHandler prefixHandler = prefixHandlerFactory.create(
-			serviceReference::getProperty);
+			properties::get);
 		Queue<String> queue = new LinkedList<>();
 		ScopeMapper scopeMapper =
 			_scopeMappersScopedServiceTrackerMap.getService(
@@ -261,22 +254,20 @@ public class ScopeLocatorImpl implements ScopeLocator {
 
 		_jaxrsLifecycle.ensureReady();
 
-		ServiceReferenceServiceTuple<?, ScopeFinder>
-			serviceReferenceServiceTuple =
-				_scopeFinderByNameServiceTrackerMap.getService(applicationName);
+		ServiceWrapper<ScopeFinder> serviceWrapper =
+			_scopeFinderByNameServiceTrackerMap.getService(applicationName);
 
-		if (serviceReferenceServiceTuple == null) {
+		if (serviceWrapper == null) {
 			return Collections.emptyList();
 		}
 
 		PrefixHandlerFactory prefixHandlerFactory =
 			_prefixHandlerFactoriesScopedServiceTrackerMap.getService(
 				companyId, applicationName);
-		ServiceReference<?> serviceReference =
-			serviceReferenceServiceTuple.getServiceReference();
+		Map<String, Object> properties = serviceWrapper.getProperties();
 
 		PrefixHandler prefixHandler = prefixHandlerFactory.create(
-			serviceReference::getProperty);
+			properties::get);
 
 		ScopeFinder scopeFinder =
 			_scopeFindersScopedServiceTrackerMap.getService(
@@ -422,8 +413,7 @@ public class ScopeLocatorImpl implements ScopeLocator {
 
 						_notify(key);
 					}),
-				new ScopeFinderServiceTupleServiceTrackerCustomizer(
-					bundleContext)));
+				ServiceTrackerCustomizerFactory.serviceWrapper(bundleContext)));
 
 		_scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(
 			new NamedThreadFactory(
@@ -446,29 +436,6 @@ public class ScopeLocatorImpl implements ScopeLocator {
 		_scopeMatcherFactoriesServiceTrackerMap.close();
 	}
 
-	protected Bundle getBundle(ServiceReference<?> serviceReference) {
-		Object property = serviceReference.getProperty(
-			"original.service.bundleid");
-
-		if (property == null) {
-			return serviceReference.getBundle();
-		}
-
-		long bundleId = GetterUtil.getLong(property, -1L);
-
-		if (bundleId == -1) {
-			return serviceReference.getBundle();
-		}
-
-		Bundle bundle = _bundleContext.getBundle(bundleId);
-
-		if (bundle == null) {
-			return serviceReference.getBundle();
-		}
-
-		return bundle;
-	}
-
 	protected void setPrefixHandlerFactoriesScopedServiceTrackerMap(
 		ScopedServiceTrackerMap<PrefixHandlerFactory>
 			prefixHandlerFactoriesScopedServiceTrackerMap) {
@@ -478,7 +445,7 @@ public class ScopeLocatorImpl implements ScopeLocator {
 	}
 
 	protected void setScopeFinderByNameServiceTrackerMap(
-		ServiceTrackerMap<String, ServiceReferenceServiceTuple<?, ScopeFinder>>
+		ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
 			scopeFinderByNameServiceTrackerMap) {
 
 		_scopeFinderByNameServiceTrackerMap =
@@ -507,6 +474,27 @@ public class ScopeLocatorImpl implements ScopeLocator {
 
 		_scopeMatcherFactoriesServiceTrackerMap =
 			scopeMatcherFactoriesServiceTrackerMap;
+	}
+
+	private Bundle _fetchBundle(Object bundleId) {
+		long bundleIdLong = GetterUtil.getLong(bundleId, -1);
+
+		if (bundleIdLong == -1) {
+			return null;
+		}
+
+		return _bundleContext.getBundle(bundleIdLong);
+	}
+
+	private Bundle _getBundle(Map<String, Object> properties) {
+		Bundle bundle = _fetchBundle(
+			properties.get("original.service.bundleid"));
+
+		if (bundle != null) {
+			return bundle;
+		}
+
+		return _fetchBundle(properties.get("service.bundleid"));
 	}
 
 	private ScopeMatcherFactory _getScopeMatcherFactory(long companyId) {
@@ -637,9 +625,8 @@ public class ScopeLocatorImpl implements ScopeLocator {
 	private final Map<Runnable, Map.Entry<Long, Set<String>>>
 		_runnableScopeAliases = new ConcurrentHashMap<>();
 	private ScheduledExecutorService _scheduledExecutorService;
-	private ServiceTrackerMap
-		<String, ServiceReferenceServiceTuple<?, ScopeFinder>>
-			_scopeFinderByNameServiceTrackerMap;
+	private ServiceTrackerMap<String, ServiceWrapper<ScopeFinder>>
+		_scopeFinderByNameServiceTrackerMap;
 	private ScopedServiceTrackerMap<ScopeFinder>
 		_scopeFindersScopedServiceTrackerMap;
 	private ScopeLocatorConfiguration _scopeLocatorConfiguration;
@@ -647,46 +634,5 @@ public class ScopeLocatorImpl implements ScopeLocator {
 		_scopeMappersScopedServiceTrackerMap;
 	private ServiceTrackerMap<String, ScopeMatcherFactory>
 		_scopeMatcherFactoriesServiceTrackerMap;
-
-	private static class ScopeFinderServiceTupleServiceTrackerCustomizer
-		implements ServiceTrackerCustomizer
-			<ScopeFinder, ServiceReferenceServiceTuple<?, ScopeFinder>> {
-
-		public ScopeFinderServiceTupleServiceTrackerCustomizer(
-			BundleContext bundleContext) {
-
-			_bundleContext = bundleContext;
-		}
-
-		@Override
-		public ServiceReferenceServiceTuple<?, ScopeFinder> addingService(
-			ServiceReference<ScopeFinder> serviceReference) {
-
-			ScopeFinder scopeFinder = _bundleContext.getService(
-				serviceReference);
-
-			return new ServiceReferenceServiceTuple<>(
-				serviceReference, scopeFinder);
-		}
-
-		@Override
-		public void modifiedService(
-			ServiceReference<ScopeFinder> serviceReference,
-			ServiceReferenceServiceTuple<?, ScopeFinder>
-				serviceReferenceServiceTuple) {
-		}
-
-		@Override
-		public void removedService(
-			ServiceReference<ScopeFinder> serviceReference,
-			ServiceReferenceServiceTuple<?, ScopeFinder>
-				serviceReferenceServiceTuple) {
-
-			_bundleContext.ungetService(serviceReference);
-		}
-
-		private final BundleContext _bundleContext;
-
-	}
 
 }
