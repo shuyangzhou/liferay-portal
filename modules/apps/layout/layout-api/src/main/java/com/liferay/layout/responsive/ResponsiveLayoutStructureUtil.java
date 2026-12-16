@@ -48,7 +48,8 @@ public class ResponsiveLayoutStructureUtil {
 			int numberOfColumns = GetterUtil.getInteger(
 				getResponsivePropertyValue(
 					viewportSize, viewportConfigurationJSONObjects,
-					"numberOfColumns", size));
+					"numberOfColumns",
+					collectionStyledLayoutStructureItem.getNumberOfColumns()));
 
 			int columnSize =
 				LayoutStructureConstants.COLUMN_SIZES[numberOfColumns - 1]
