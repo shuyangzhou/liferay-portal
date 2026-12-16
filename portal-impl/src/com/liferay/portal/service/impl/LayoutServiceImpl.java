@@ -17,6 +17,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
@@ -1245,7 +1246,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public boolean hasPortletId(
-			@InCompany(model = Layout.class) long plid, String portletId)
+			@InCompany(lookup = ModelLookup.FETCH, model = Layout.class) long
+				plid,
+			String portletId)
 		throws PortalException {
 
 		Layout layout = layoutPersistence.fetchByPrimaryKey(plid);
