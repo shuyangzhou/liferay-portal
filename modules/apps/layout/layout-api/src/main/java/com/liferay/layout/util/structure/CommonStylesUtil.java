@@ -49,6 +49,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Pavel Savinov
@@ -694,7 +695,8 @@ public class CommonStylesUtil {
 		CommonStylesUtil.class);
 
 	private static List<String> _availableStyleNames;
-	private static final Map<Locale, JSONArray> _commonStyles = new HashMap<>();
+	private static final Map<Locale, JSONArray> _commonStyles =
+		new ConcurrentHashMap<>();
 	private static Map<String, String> _cssTemplates;
 	private static Map<String, Object> _defaultValues;
 	private static final Snapshot<FrontendTokenDefinitionRegistry>
