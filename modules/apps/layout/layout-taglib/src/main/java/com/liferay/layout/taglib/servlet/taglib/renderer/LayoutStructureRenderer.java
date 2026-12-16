@@ -909,8 +909,7 @@ public class LayoutStructureRenderer {
 			}
 
 			String templateContent = LayoutTemplateLocalServiceUtil.getContent(
-				layoutTypePortlet.getLayoutTemplateId(), false,
-				_themeDisplay.getThemeId());
+				layoutTemplateId, false, _themeDisplay.getThemeId());
 
 			if (Validator.isNotNull(templateContent)) {
 				HttpServletRequest originalHttpServletRequest =
@@ -919,15 +918,14 @@ public class LayoutStructureRenderer {
 
 				String templateId =
 					themeId + LayoutTemplateConstants.CUSTOM_SEPARATOR +
-						layoutTypePortlet.getLayoutTemplateId();
+						layoutTemplateId;
 
 				RuntimePageUtil.processTemplate(
 					originalHttpServletRequest,
 					(HttpServletResponse)_pageContext.getResponse(), null,
 					templateId, templateContent,
 					LayoutTemplateLocalServiceUtil.getLangType(
-						layoutTypePortlet.getLayoutTemplateId(), false,
-						_themeDisplay.getThemeId()));
+						layoutTemplateId, false, _themeDisplay.getThemeId()));
 			}
 		}
 		else {
