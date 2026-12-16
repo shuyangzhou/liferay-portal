@@ -10,11 +10,11 @@ import com.liferay.asset.kernel.exception.AssetTagException;
 import com.liferay.bookmarks.constants.BookmarksPortletKeys;
 import com.liferay.bookmarks.exception.EntryURLException;
 import com.liferay.bookmarks.exception.NoSuchEntryException;
-import com.liferay.bookmarks.exception.NoSuchFolderException;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.service.BookmarksEntryService;
 import com.liferay.bookmarks.service.BookmarksFolderService;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.TrashedModel;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -132,7 +132,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 					"mvcPath", "/bookmarks/error.jsp");
 			}
 			else if (exception instanceof EntryURLException ||
-					 exception instanceof NoSuchFolderException) {
+					 exception instanceof NoSuchModelException) {
 
 				SessionErrors.add(actionRequest, exception.getClass());
 			}
