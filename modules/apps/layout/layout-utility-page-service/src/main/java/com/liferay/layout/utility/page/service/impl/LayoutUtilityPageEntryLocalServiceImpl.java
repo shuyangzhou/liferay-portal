@@ -529,10 +529,10 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 	}
 
 	private String _getExternalReferenceCode(long groupId, String name) {
-		String externalReferenceCode = StringUtil.toLowerCase(name.trim());
+		String baseExternalReferenceCode = StringUtil.replace(
+			StringUtil.toLowerCase(name.trim()), CharPool.SPACE, CharPool.DASH);
 
-		externalReferenceCode = StringUtil.replace(
-			externalReferenceCode, CharPool.SPACE, CharPool.DASH);
+		String externalReferenceCode = baseExternalReferenceCode;
 
 		int count = 0;
 
@@ -546,7 +546,7 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 			}
 
 			externalReferenceCode =
-				externalReferenceCode + CharPool.DASH + count++;
+				baseExternalReferenceCode + CharPool.DASH + count++;
 		}
 	}
 
