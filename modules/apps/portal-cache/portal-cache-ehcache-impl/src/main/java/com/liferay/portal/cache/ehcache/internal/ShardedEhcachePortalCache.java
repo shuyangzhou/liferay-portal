@@ -124,6 +124,10 @@ public class ShardedEhcachePortalCache<K extends Serializable, V>
 
 	@Override
 	protected void resetEhcache() {
+		for (Long key : _caches.keySet()) {
+			_cacheManager.removeCache(_getCacheName(key));
+		}
+
 		_caches.clear();
 	}
 
