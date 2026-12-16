@@ -695,8 +695,8 @@ public class LayoutStructure {
 	}
 
 	public LayoutStructureRule deleteLayoutStructureRule(String ruleId) {
-		LayoutStructureRule layoutStructureRule = _layoutStructureRulesMap.get(
-			ruleId);
+		LayoutStructureRule layoutStructureRule =
+			_layoutStructureRulesMap.remove(ruleId);
 
 		if (layoutStructureRule != null) {
 			_layoutStructureRules.remove(layoutStructureRule);
