@@ -847,6 +847,7 @@ public class MBThreadLocalServiceImpl extends MBThreadLocalServiceBaseImpl {
 		message.setThreadId(thread.getThreadId());
 		message.setRootMessageId(thread.getRootMessageId());
 		message.setParentMessageId(0);
+		message.setTreePath(message.buildTreePath());
 
 		messageIndexer.reindex(_mbMessagePersistence.update(message));
 
@@ -1011,6 +1012,7 @@ public class MBThreadLocalServiceImpl extends MBThreadLocalServiceBaseImpl {
 			message.setCategoryId(parentMessage.getCategoryId());
 			message.setThreadId(parentMessage.getThreadId());
 			message.setRootMessageId(parentMessage.getRootMessageId());
+			message.setTreePath(message.buildTreePath());
 
 			indexer.reindex(_mbMessagePersistence.update(message));
 
