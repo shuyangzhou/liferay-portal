@@ -127,7 +127,9 @@ public class JournalArticleLayoutDisplayPageProvider
 			article = journalArticleLocalService.fetchLatestArticle(
 				classPKInfoItemIdentifier.getClassPK());
 
-			if (classPKInfoItemIdentifier.getVersion() != null) {
+			if ((article != null) &&
+				(classPKInfoItemIdentifier.getVersion() != null)) {
+
 				article = journalArticleLocalService.fetchArticle(
 					article.getGroupId(), article.getArticleId(),
 					Double.valueOf(classPKInfoItemIdentifier.getVersion()));
