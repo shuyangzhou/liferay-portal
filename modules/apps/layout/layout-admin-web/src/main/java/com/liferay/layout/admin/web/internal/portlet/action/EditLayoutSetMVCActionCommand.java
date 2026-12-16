@@ -11,6 +11,7 @@ import com.liferay.client.extension.service.ClientExtensionEntryRelLocalService;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.admin.constants.LayoutScreenNavigationEntryConstants;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSet;
@@ -30,7 +31,6 @@ import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
@@ -214,22 +214,31 @@ public class EditLayoutSetMVCActionCommand extends BaseMVCActionCommand {
 		for (String globalJSCETExternalReferenceCode :
 				globalJSCETExternalReferenceCodes) {
 
-			String[] typeSettings = StringUtil.split(
-				globalJSCETExternalReferenceCode, StringPool.UNDERLINE);
+			int scriptLocationIndex =
+				globalJSCETExternalReferenceCode.lastIndexOf(
+					CharPool.UNDERLINE);
+
+			int loadTypeIndex = globalJSCETExternalReferenceCode.lastIndexOf(
+				CharPool.UNDERLINE, scriptLocationIndex - 1);
 
 			UnicodeProperties typeSettingsUnicodeProperties =
 				UnicodePropertiesBuilder.create(
 					true
 				).put(
-					"loadType", typeSettings[1]
+					"loadType",
+					globalJSCETExternalReferenceCode.substring(
+						loadTypeIndex + 1, scriptLocationIndex)
 				).put(
-					"scriptLocation", typeSettings[2]
+					"scriptLocation",
+					globalJSCETExternalReferenceCode.substring(
+						scriptLocationIndex + 1)
 				).build();
 
 			_clientExtensionEntryRelLocalService.addClientExtensionEntryRel(
 				themeDisplay.getUserId(), layoutSet.getGroupId(),
 				_portal.getClassNameId(LayoutSet.class),
-				layoutSet.getLayoutSetId(), typeSettings[0],
+				layoutSet.getLayoutSetId(),
+				globalJSCETExternalReferenceCode.substring(0, loadTypeIndex),
 				ClientExtensionEntryConstants.TYPE_GLOBAL_JS,
 				typeSettingsUnicodeProperties.toString(), serviceContext);
 		}
