@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -56,7 +57,8 @@ public class ContactServiceImpl extends ContactServiceBaseImpl {
 	}
 
 	@Override
-	public List<Contact> getCompanyContacts(long companyId, int start, int end)
+	public List<Contact> getCompanyContacts(
+			@InCompany(omniadmin = true) long companyId, int start, int end)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -69,7 +71,10 @@ public class ContactServiceImpl extends ContactServiceBaseImpl {
 	}
 
 	@Override
-	public int getCompanyContactsCount(long companyId) throws PortalException {
+	public int getCompanyContactsCount(
+			@InCompany(omniadmin = true) long companyId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.isCompanyAdmin(companyId)) {
