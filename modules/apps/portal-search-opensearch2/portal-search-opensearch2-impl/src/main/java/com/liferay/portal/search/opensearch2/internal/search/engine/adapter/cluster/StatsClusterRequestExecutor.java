@@ -8,6 +8,7 @@ package com.liferay.portal.search.opensearch2.internal.search.engine.adapter.clu
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.search.engine.adapter.cluster.ClusterHealthStatus;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterRequest;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterResponse;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
@@ -70,14 +71,23 @@ public class StatsClusterRequestExecutor {
 			}
 
 			return new StatsClusterResponse(
-				availableInBytes,
-				ClusterHealthStatusTranslatorUtil.translate(
-					jsonObject.getString("status")),
-				jsonObject.toString(), totalInBytes - availableInBytes);
+				availableInBytes, _getClusterHealthStatus(jsonObject),
+				_isNodeStatsReported(jsonObject), jsonObject.toString(),
+				totalInBytes - availableInBytes);
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
 		}
+	}
+
+	private ClusterHealthStatus _getClusterHealthStatus(JsonObject jsonObject) {
+		String status = jsonObject.getString("status", null);
+
+		if (status == null) {
+			return null;
+		}
+
+		return ClusterHealthStatusTranslatorUtil.translate(status);
 	}
 
 	private JsonObject _getClusterStatsJsonObject(
@@ -117,6 +127,16 @@ public class StatsClusterRequestExecutor {
 		catch (IOException ioException) {
 			throw new RuntimeException(ioException);
 		}
+	}
+
+	private boolean _isNodeStatsReported(JsonObject jsonObject) {
+		JsonObject nodesHeaderJsonObject = jsonObject.getJsonObject("_nodes");
+
+		if (nodesHeaderJsonObject.getInt("successful") > 0) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private final OpenSearchConnectionManager _openSearchConnectionManager;

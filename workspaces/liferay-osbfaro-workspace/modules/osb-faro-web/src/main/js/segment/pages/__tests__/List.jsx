@@ -5,10 +5,9 @@ import {mockStoreData, mockStoreDataLDP} from 'test/mock-store';
 import React from 'react';
 import {formatDateToTimeZone, getCustomDateTimeFormat} from 'shared/util/date';
 import {getTimestamp} from 'test/data';
-import {act, cleanup, fireEvent, render, screen, within} from 'test/render';
+import {act, fireEvent, render, screen, within} from 'test/render';
 import {SegmentCategories, SegmentTypes} from 'shared/util/constants';
 import {UnassignedSegmentsContext} from 'shared/context/unassignedSegments';
-import {User} from 'shared/util/records';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -29,7 +28,6 @@ const renderList = ({ldpEnabled = true, storeData = mockStoreDataLDP} = {}) =>
 		<WorkspacePage channelId='123' groupId='23' ldpEnabled={ldpEnabled}>
 			<List
 				channelId='123'
-				currentUser={data.getImmutableMock(User, data.mockUser)}
 				groupId='23'
 			/>
 		</WorkspacePage>,
@@ -47,8 +45,6 @@ describe('List', () => {
 	});
 
 	afterEach(() => {
-		cleanup();
-
 		jest.useRealTimers();
 	});
 

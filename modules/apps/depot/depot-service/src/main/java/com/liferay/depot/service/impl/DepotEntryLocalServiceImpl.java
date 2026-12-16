@@ -138,7 +138,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 			false, true, serviceContext);
 
 		group = _groupLocalService.updateGroup(
-			group.getGroupId(),
+			group,
 			UnicodePropertiesBuilder.create(
 				group.getTypeSettingsProperties(), true
 			).put(
@@ -179,6 +179,8 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		depotEntry.setType(type);
 
 		depotEntry = depotEntryPersistence.update(depotEntry);
+
+		depotEntry.setGroup(group);
 
 		_resourceLocalService.addResources(
 			serviceContext.getCompanyId(), 0, serviceContext.getUserId(),
@@ -452,8 +454,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 			group.isInheritContent(), group.isActive(), serviceContext);
 
 		_groupLocalService.updateGroup(
-			group.getGroupId(),
-			currentTypeSettingsUnicodeProperties.toString());
+			group, currentTypeSettingsUnicodeProperties.toString());
 
 		return depotEntry;
 	}

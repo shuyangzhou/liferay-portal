@@ -26,7 +26,7 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.security.ldap.PortalLDAP;
 import com.liferay.portal.security.ldap.UserConverterKeys;
@@ -122,7 +122,7 @@ public class DefaultPortalLDAP implements PortalLDAP {
 		String securityPrincipal = ldapServerConfiguration.securityPrincipal();
 		String securityCredential = _secretResolver.resolve(
 			companyId,
-			SecretContextFactory.fromConfiguration(
+			SecretContext.fromConfiguration(
 				LDAPConstants.SECURITY_CREDENTIAL,
 				_ldapServerConfigurationProvider.getConfigurationProperties(
 					companyId, ldapServerId)),
@@ -140,17 +140,17 @@ public class DefaultPortalLDAP implements PortalLDAP {
 
 		FIPSModeValidator.validateURL(providerURL);
 
-		SystemLDAPConfiguration systemLDAPConfiguration =
-			_systemLDAPConfigurationProvider.getConfiguration(companyId);
-
 		Properties environmentProperties = new Properties();
 
 		environmentProperties.put(
 			Context.INITIAL_CONTEXT_FACTORY,
-			systemLDAPConfiguration.factoryInitial());
+			"com.sun.jndi.ldap.LdapCtxFactory");
 		environmentProperties.put(Context.PROVIDER_URL, providerURL);
 		environmentProperties.put(Context.SECURITY_CREDENTIALS, credentials);
 		environmentProperties.put(Context.SECURITY_PRINCIPAL, principal);
+
+		SystemLDAPConfiguration systemLDAPConfiguration =
+			_systemLDAPConfigurationProvider.getConfiguration(companyId);
 
 		String[] connectionProperties =
 			systemLDAPConfiguration.connectionProperties();
@@ -167,6 +167,16 @@ public class DefaultPortalLDAP implements PortalLDAP {
 
 					continue;
 				}
+			}
+
+			if (!_isAllowedConnectionProperty(connectionPropertySplit[0])) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						"Unsupported LDAP connection property " +
+							connectionPropertySplit[0]);
+				}
+
+				continue;
 			}
 
 			environmentProperties.put(
@@ -1123,6 +1133,17 @@ public class DefaultPortalLDAP implements PortalLDAP {
 
 		return StringBundler.concat(
 			originalAttributeId, ";range=", start, StringPool.DASH, end);
+	}
+
+	private boolean _isAllowedConnectionProperty(String name) {
+		if (name.startsWith("java.naming.factory.") ||
+			name.equals("java.naming.ldap.factory.socket") ||
+			name.equals(Context.PROVIDER_URL)) {
+
+			return false;
+		}
+
+		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

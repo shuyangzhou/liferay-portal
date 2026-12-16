@@ -24,10 +24,10 @@ spec:
                     azure.workload.identity/client-id: {{ dig "database-bootstrap-identity" "resource" "status" "atProvider" "clientId" "" $observedResources }}
                 name: database-bootstrap
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 {{ include "database-bootstrap-job" (dict
     "baseName" $baseName
+    "dataPlane" $activeDataPlane
     "env" (list
         (dict "name" "DATABASE_ADMIN_USERNAME" "value" $bootstrapIdentityName)
         (dict "name" "DATABASE_ENGINE" "value" $env.databaseEngine)

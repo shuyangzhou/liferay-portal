@@ -1,6 +1,6 @@
 import React from 'react';
 import UserDropdown, {Menus} from '../index';
-import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 
 const mockMenus = (): Menus => ({
 	base: [
@@ -38,8 +38,6 @@ const mockMenus = (): Menus => ({
 });
 
 describe('UserDropdown', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(
 			<UserDropdown
@@ -163,9 +161,7 @@ describe('UserDropdown', () => {
 
 		fireEvent.click(toggleButton!);
 
-		act(() => {
-			jest.advanceTimersByTime(250);
-		});
+		jest.advanceTimersByTime(250);
 
 		expect(screen.getByText(/^language$/i)).toBeInTheDocument();
 	});
