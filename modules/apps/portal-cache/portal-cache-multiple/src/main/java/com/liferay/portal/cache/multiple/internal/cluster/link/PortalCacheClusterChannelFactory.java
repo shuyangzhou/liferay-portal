@@ -5,7 +5,6 @@
 
 package com.liferay.portal.cache.multiple.internal.cluster.link;
 
-import com.liferay.portal.cache.multiple.internal.PortalCacheClusterException;
 import com.liferay.portal.cache.multiple.internal.constants.PortalCacheDestinationNames;
 import com.liferay.portal.kernel.cluster.ClusterLink;
 import com.liferay.portal.kernel.cluster.Priority;
@@ -16,9 +15,8 @@ import com.liferay.portal.kernel.cluster.Priority;
 public class PortalCacheClusterChannelFactory {
 
 	public static PortalCacheClusterChannel createPortalCacheClusterChannel(
-			ClusterLink clusterLink, Priority priority,
-			boolean usingCoalescedPipe)
-		throws PortalCacheClusterException {
+		ClusterLink clusterLink, Priority priority,
+		boolean usingCoalescedPipe) {
 
 		if (usingCoalescedPipe) {
 			return new PortalCacheClusterChannel(
