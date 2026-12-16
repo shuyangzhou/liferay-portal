@@ -9,6 +9,7 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListDiscountRel;
 import com.liferay.commerce.price.list.service.base.CommercePriceListDiscountRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,8 +37,9 @@ public class CommercePriceListDiscountRelServiceImpl
 
 	@Override
 	public CommercePriceListDiscountRel addCommercePriceListDiscountRel(
-			long commercePriceListId, long commerceDiscountId, int order,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceDiscountId, int order, ServiceContext serviceContext)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -51,7 +53,8 @@ public class CommercePriceListDiscountRelServiceImpl
 
 	@Override
 	public void deleteCommercePriceListDiscountRel(
-			long commercePriceListDiscountRelId)
+			@InCompany(model = CommercePriceListDiscountRel.class) long
+				commercePriceListDiscountRelId)
 		throws PortalException {
 
 		CommercePriceListDiscountRel commercePriceListDiscountRel =
@@ -69,7 +72,9 @@ public class CommercePriceListDiscountRelServiceImpl
 
 	@Override
 	public CommercePriceListDiscountRel fetchCommercePriceListDiscountRel(
-			long commercePriceListId, long commerceDiscountId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceDiscountId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -81,7 +86,8 @@ public class CommercePriceListDiscountRelServiceImpl
 
 	@Override
 	public CommercePriceListDiscountRel getCommercePriceListDiscountRel(
-			long commercePriceListDiscountRelId)
+			@InCompany(model = CommercePriceListDiscountRel.class) long
+				commercePriceListDiscountRelId)
 		throws PortalException {
 
 		CommercePriceListDiscountRel commercePriceListDiscountRel =
@@ -98,7 +104,8 @@ public class CommercePriceListDiscountRelServiceImpl
 
 	@Override
 	public List<CommercePriceListDiscountRel> getCommercePriceListDiscountRels(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -110,7 +117,9 @@ public class CommercePriceListDiscountRelServiceImpl
 
 	@Override
 	public List<CommercePriceListDiscountRel> getCommercePriceListDiscountRels(
-			long commercePriceListId, int start, int end,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end,
 			OrderByComparator<CommercePriceListDiscountRel> orderByComparator)
 		throws PortalException {
 
@@ -123,7 +132,9 @@ public class CommercePriceListDiscountRelServiceImpl
 	}
 
 	@Override
-	public int getCommercePriceListDiscountRelsCount(long commercePriceListId)
+	public int getCommercePriceListDiscountRelsCount(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(

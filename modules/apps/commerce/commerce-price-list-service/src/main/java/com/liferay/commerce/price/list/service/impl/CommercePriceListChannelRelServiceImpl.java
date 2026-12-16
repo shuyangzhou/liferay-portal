@@ -9,6 +9,7 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListChannelRel;
 import com.liferay.commerce.price.list.service.base.CommercePriceListChannelRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,8 +37,9 @@ public class CommercePriceListChannelRelServiceImpl
 
 	@Override
 	public CommercePriceListChannelRel addCommercePriceListChannelRel(
-			long commercePriceListId, long commerceChannelId, int order,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceChannelId, int order, ServiceContext serviceContext)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -69,7 +71,8 @@ public class CommercePriceListChannelRelServiceImpl
 
 	@Override
 	public void deleteCommercePriceListChannelRelsByCommercePriceListId(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -81,7 +84,9 @@ public class CommercePriceListChannelRelServiceImpl
 
 	@Override
 	public CommercePriceListChannelRel fetchCommercePriceListChannelRel(
-			long commerceChannelId, long commercePriceListId)
+			long commerceChannelId,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -110,7 +115,8 @@ public class CommercePriceListChannelRelServiceImpl
 
 	@Override
 	public List<CommercePriceListChannelRel> getCommercePriceListChannelRels(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -122,7 +128,9 @@ public class CommercePriceListChannelRelServiceImpl
 
 	@Override
 	public List<CommercePriceListChannelRel> getCommercePriceListChannelRels(
-			long commercePriceListId, int start, int end,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end,
 			OrderByComparator<CommercePriceListChannelRel> orderByComparator)
 		throws PortalException {
 
@@ -136,14 +144,17 @@ public class CommercePriceListChannelRelServiceImpl
 
 	@Override
 	public List<CommercePriceListChannelRel> getCommercePriceListChannelRels(
-		long commercePriceListId, String name, int start, int end) {
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name, int start, int end) {
 
 		return commercePriceListChannelRelFinder.findByCommercePriceListId(
 			commercePriceListId, name, start, end, true);
 	}
 
 	@Override
-	public int getCommercePriceListChannelRelsCount(long commercePriceListId)
+	public int getCommercePriceListChannelRelsCount(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -155,7 +166,8 @@ public class CommercePriceListChannelRelServiceImpl
 
 	@Override
 	public int getCommercePriceListChannelRelsCount(
-		long commercePriceListId, String name) {
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name) {
 
 		return commercePriceListChannelRelFinder.countByCommercePriceListId(
 			commercePriceListId, name, true);

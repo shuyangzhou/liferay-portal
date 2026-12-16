@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.service.base.ListTypeServiceBaseImpl;
@@ -17,43 +18,55 @@ import java.util.List;
 public class ListTypeServiceImpl extends ListTypeServiceBaseImpl {
 
 	@Override
-	public ListType fetchListType(long companyId, String name, String type) {
+	public ListType fetchListType(
+		@InCompany long companyId, String name, String type) {
+
 		return listTypePersistence.fetchByC_N_T(companyId, name, type);
 	}
 
 	@Override
-	public ListType getListType(long listTypeId) throws PortalException {
+	public ListType getListType(
+			@InCompany(model = ListType.class) long listTypeId)
+		throws PortalException {
+
 		return listTypePersistence.findByPrimaryKey(listTypeId);
 	}
 
 	@Override
-	public ListType getListType(long companyId, String name, String type)
+	public ListType getListType(
+			@InCompany long companyId, String name, String type)
 		throws PortalException {
 
 		return listTypePersistence.findByC_N_T(companyId, name, type);
 	}
 
 	@Override
-	public long getListTypeId(long companyId, String name, String type)
+	public long getListTypeId(
+			@InCompany long companyId, String name, String type)
 		throws PortalException {
 
 		return listTypeLocalService.getListTypeId(companyId, name, type);
 	}
 
 	@Override
-	public List<ListType> getListTypes(long companyId, String type) {
+	public List<ListType> getListTypes(@InCompany long companyId, String type) {
 		return listTypeLocalService.getListTypes(companyId, type);
 	}
 
 	@Override
-	public void validate(long listTypeId, long classNameId, String type)
+	public void validate(
+			@InCompany(model = ListType.class) long listTypeId,
+			long classNameId, String type)
 		throws PortalException {
 
 		listTypeLocalService.validate(listTypeId, classNameId, type);
 	}
 
 	@Override
-	public void validate(long listTypeId, String type) throws PortalException {
+	public void validate(
+			@InCompany(model = ListType.class) long listTypeId, String type)
+		throws PortalException {
+
 		listTypeLocalService.validate(listTypeId, type);
 	}
 

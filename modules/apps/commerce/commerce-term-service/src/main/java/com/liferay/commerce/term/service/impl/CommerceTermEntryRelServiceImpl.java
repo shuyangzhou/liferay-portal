@@ -9,6 +9,7 @@ import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.model.CommerceTermEntryRel;
 import com.liferay.commerce.term.service.base.CommerceTermEntryRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,7 +37,9 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public CommerceTermEntryRel addCommerceTermEntryRel(
-			String className, long classPK, long commerceTermEntryId)
+			String className, long classPK,
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -47,7 +50,9 @@ public class CommerceTermEntryRelServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceTermEntryRel(long commerceTermEntryRelId)
+	public void deleteCommerceTermEntryRel(
+			@InCompany(model = CommerceTermEntryRel.class) long
+				commerceTermEntryRelId)
 		throws PortalException {
 
 		CommerceTermEntryRel commerceTermEntryRel =
@@ -64,7 +69,9 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public void deleteCommerceTermEntryRels(
-			String className, long commerceTermEntryId)
+			String className,
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -76,7 +83,8 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public void deleteCommerceTermEntryRelsByCommerceTermEntryId(
-			long commerceTermEntryId)
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -88,7 +96,9 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public CommerceTermEntryRel fetchCommerceTermEntryRel(
-			String className, long classPK, long commerceTermEntryId)
+			String className, long classPK,
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -101,7 +111,9 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public List<CommerceTermEntryRel> getCommerceOrderTypeCommerceTermEntryRels(
-			long commerceTermEntryId, String keywords, int start, int end)
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId,
+			String keywords, int start, int end)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -114,7 +126,9 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public int getCommerceOrderTypeCommerceTermEntryRelsCount(
-			long commerceTermEntryId, String keywords)
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId,
+			String keywords)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -127,7 +141,8 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public CommerceTermEntryRel getCommerceTermEntryRel(
-			long commerceTermEntryRelId)
+			@InCompany(model = CommerceTermEntryRel.class) long
+				commerceTermEntryRelId)
 		throws PortalException {
 
 		CommerceTermEntryRel commerceTermEntryRel =
@@ -143,7 +158,8 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public List<CommerceTermEntryRel> getCommerceTermEntryRels(
-			long commerceTermEntryId)
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -155,7 +171,9 @@ public class CommerceTermEntryRelServiceImpl
 
 	@Override
 	public List<CommerceTermEntryRel> getCommerceTermEntryRels(
-			long commerceTermEntryId, int start, int end,
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId,
+			int start, int end,
 			OrderByComparator<CommerceTermEntryRel> orderByComparator)
 		throws PortalException {
 
@@ -167,7 +185,9 @@ public class CommerceTermEntryRelServiceImpl
 	}
 
 	@Override
-	public int getCommerceTermEntryRelsCount(long commerceTermEntryId)
+	public int getCommerceTermEntryRelsCount(
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(

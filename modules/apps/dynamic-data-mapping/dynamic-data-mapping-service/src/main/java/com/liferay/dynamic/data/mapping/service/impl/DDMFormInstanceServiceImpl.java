@@ -13,7 +13,9 @@ import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
 import com.liferay.dynamic.data.mapping.service.base.DDMFormInstanceServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -42,8 +44,8 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public DDMFormInstance addFormInstance(
-			long groupId, long ddmStructureId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap,
+			@InCompany(model = Group.class) long groupId, long ddmStructureId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			DDMFormValues settingsDDMFormValues, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -57,10 +59,10 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public DDMFormInstance addFormInstance(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, DDMFormValues settingsDDMFormValues,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMForm ddmForm, DDMFormLayout ddmFormLayout,
+			DDMFormValues settingsDDMFormValues, ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -73,8 +75,8 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public DDMFormInstance copyFormInstance(
-			long groupId, Map<Locale, String> nameMap,
-			DDMFormInstance sourceDDMFormInstance,
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, DDMFormInstance sourceDDMFormInstance,
 			DDMFormValues settingsDDMFormValues, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -126,14 +128,18 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public List<DDMFormInstance> getFormInstances(
-		long companyId, long groupId, int start, int end) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		int start, int end) {
 
 		return ddmFormInstanceFinder.filterFindByC_G(
 			companyId, groupId, start, end);
 	}
 
 	@Override
-	public int getFormInstancesCount(long companyId, long groupId) {
+	public int getFormInstancesCount(
+		@InCompany long companyId,
+		@InCompany(model = Group.class) long groupId) {
+
 		return ddmFormInstanceFinder.filterCountByC_G(companyId, groupId);
 	}
 
@@ -144,8 +150,9 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public List<DDMFormInstance> search(
-		long companyId, long groupId, String keywords, int status, int start,
-		int end, OrderByComparator<DDMFormInstance> orderByComparator) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		String keywords, int status, int start, int end,
+		OrderByComparator<DDMFormInstance> orderByComparator) {
 
 		return ddmFormInstanceFinder.filterFindByKeywords(
 			companyId, groupId, keywords, status, start, end,
@@ -154,7 +161,8 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public List<DDMFormInstance> search(
-		long companyId, long groupId, String keywords, int start, int end,
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		String keywords, int start, int end,
 		OrderByComparator<DDMFormInstance> orderByComparator) {
 
 		return ddmFormInstanceFinder.filterFindByKeywords(
@@ -163,9 +171,9 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public List<DDMFormInstance> search(
-		long companyId, long groupId, String[] names, String[] descriptions,
-		boolean andOperator, int start, int end,
-		OrderByComparator<DDMFormInstance> orderByComparator) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		String[] names, String[] descriptions, boolean andOperator, int start,
+		int end, OrderByComparator<DDMFormInstance> orderByComparator) {
 
 		return ddmFormInstanceFinder.filterFindByC_G_N_D(
 			companyId, groupId, names, descriptions, andOperator, start, end,
@@ -173,14 +181,18 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 	}
 
 	@Override
-	public int searchCount(long companyId, long groupId, String keywords) {
+	public int searchCount(
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		String keywords) {
+
 		return ddmFormInstanceFinder.filterCountByKeywords(
 			companyId, groupId, keywords);
 	}
 
 	@Override
 	public int searchCount(
-		long companyId, long groupId, String keywords, int status) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		String keywords, int status) {
 
 		return ddmFormInstanceFinder.filterCountByKeywords(
 			companyId, groupId, keywords, status);
@@ -188,8 +200,8 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		long companyId, long groupId, String[] names, String[] descriptions,
-		boolean andOperator) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		String[] names, String[] descriptions, boolean andOperator) {
 
 		return ddmFormInstanceFinder.filterCountByC_G_N_D(
 			companyId, groupId, names, descriptions, andOperator);
@@ -197,8 +209,8 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public void sendEmail(
-			long formInstanceId, String message, String subject,
-			String[] toEmailAddresses)
+			@InCompany(model = DDMFormInstance.class) long formInstanceId,
+			String message, String subject, String[] toEmailAddresses)
 		throws Exception {
 
 		_ddmFormInstanceModelResourcePermission.check(
@@ -220,7 +232,8 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 	 */
 	@Override
 	public DDMFormInstance updateFormInstance(
-			long formInstanceId, DDMFormValues settingsDDMFormValues)
+			@InCompany(model = DDMFormInstance.class) long formInstanceId,
+			DDMFormValues settingsDDMFormValues)
 		throws PortalException {
 
 		_ddmFormInstanceModelResourcePermission.check(

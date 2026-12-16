@@ -9,10 +9,12 @@ import com.liferay.oauth2.provider.constants.GrantType;
 import com.liferay.oauth2.provider.constants.OAuth2ProviderActionKeys;
 import com.liferay.oauth2.provider.exception.OAuth2ApplicationClientCredentialUserIdException;
 import com.liferay.oauth2.provider.model.OAuth2Application;
+import com.liferay.oauth2.provider.model.OAuth2ApplicationScopeAliases;
 import com.liferay.oauth2.provider.service.base.OAuth2ApplicationServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
@@ -90,7 +92,9 @@ public class OAuth2ApplicationServiceImpl
 	}
 
 	@Override
-	public OAuth2Application deleteOAuth2Application(long oAuth2ApplicationId)
+	public OAuth2Application deleteOAuth2Application(
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId)
 		throws PortalException {
 
 		_oAuth2ApplicationModelResourcePermission.check(
@@ -105,7 +109,7 @@ public class OAuth2ApplicationServiceImpl
 
 	@Override
 	public OAuth2Application fetchOAuth2Application(
-			long companyId, String clientId)
+			@InCompany long companyId, String clientId)
 		throws PortalException {
 
 		OAuth2Application oAuth2Application =
@@ -120,7 +124,9 @@ public class OAuth2ApplicationServiceImpl
 	}
 
 	@Override
-	public OAuth2Application getOAuth2Application(long oAuth2ApplicationId)
+	public OAuth2Application getOAuth2Application(
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId)
 		throws PortalException {
 
 		OAuth2Application oAuth2Application =
@@ -134,7 +140,7 @@ public class OAuth2ApplicationServiceImpl
 
 	@Override
 	public OAuth2Application getOAuth2Application(
-			long companyId, String clientId)
+			@InCompany long companyId, String clientId)
 		throws PortalException {
 
 		OAuth2Application oAuth2Application =
@@ -148,7 +154,7 @@ public class OAuth2ApplicationServiceImpl
 
 	@Override
 	public List<OAuth2Application> getOAuth2Applications(
-		long companyId, int start, int end,
+		@InCompany long companyId, int start, int end,
 		OrderByComparator<OAuth2Application> orderByComparator) {
 
 		return TransformUtil.transform(
@@ -158,13 +164,15 @@ public class OAuth2ApplicationServiceImpl
 	}
 
 	@Override
-	public int getOAuth2ApplicationsCount(long companyId) {
+	public int getOAuth2ApplicationsCount(@InCompany long companyId) {
 		return oAuth2ApplicationPersistence.filterCountByCompanyId(companyId);
 	}
 
 	@Override
 	public OAuth2Application updateIcon(
-			long oAuth2ApplicationId, InputStream inputStream)
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId,
+			InputStream inputStream)
 		throws PortalException {
 
 		_oAuth2ApplicationModelResourcePermission.check(
@@ -179,7 +187,10 @@ public class OAuth2ApplicationServiceImpl
 
 	@Override
 	public OAuth2Application updateOAuth2Application(
-			long oAuth2ApplicationId, long oAuth2ApplicationScopeAliasesId,
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId,
+			@InCompany(model = OAuth2ApplicationScopeAliases.class) long
+				oAuth2ApplicationScopeAliasesId,
 			List<GrantType> allowedGrantTypesList,
 			String clientAuthenticationMethod, long clientCredentialUserId,
 			String clientId, int clientProfile, String clientSecret,
@@ -224,7 +235,9 @@ public class OAuth2ApplicationServiceImpl
 
 	@Override
 	public OAuth2Application updateScopeAliases(
-			long oAuth2ApplicationId, List<String> scopeAliasesList)
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId,
+			List<String> scopeAliasesList)
 		throws PortalException {
 
 		OAuth2Application oAuth2Application =

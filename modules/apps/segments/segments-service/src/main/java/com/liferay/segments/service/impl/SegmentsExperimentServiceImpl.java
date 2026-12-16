@@ -6,7 +6,10 @@
 package com.liferay.segments.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -40,7 +43,9 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment addSegmentsExperiment(
-			long segmentsExperienceId, long plid, String name,
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
+			@InCompany(model = Layout.class) long plid, String name,
 			String description, String goal, String goalTarget,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -58,7 +63,8 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment deleteSegmentsExperiment(
-			long segmentsExperimentId)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId)
 		throws PortalException {
 
 		_segmentsExperimentResourcePermission.check(
@@ -103,7 +109,8 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment fetchSegmentsExperiment(
-			long groupId, String segmentsExperimentKey)
+			@InCompany(model = Group.class) long groupId,
+			String segmentsExperimentKey)
 		throws PortalException {
 
 		SegmentsExperiment segmentsExperiment =
@@ -122,7 +129,9 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment fetchSegmentsExperiment(
-			long groupId, String segmentsExperienceKey, long plid)
+			@InCompany(model = Group.class) long groupId,
+			String segmentsExperienceKey,
+			@InCompany(model = Layout.class) long plid)
 		throws PortalException {
 
 		SegmentsExperiment segmentsExperiment =
@@ -140,7 +149,9 @@ public class SegmentsExperimentServiceImpl
 	}
 
 	@Override
-	public SegmentsExperiment getSegmentsExperiment(long segmentsExperimentId)
+	public SegmentsExperiment getSegmentsExperiment(
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId)
 		throws PortalException {
 
 		SegmentsExperiment segmentsExperiment =
@@ -170,7 +181,9 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment runSegmentsExperiment(
-			long segmentsExperimentId, double confidenceLevel,
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			double confidenceLevel,
 			Map<Long, Double> segmentsExperienceIdSplitMap, String type)
 		throws PortalException {
 
@@ -216,8 +229,9 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment updateSegmentsExperiment(
-			long segmentsExperimentId, String name, String description,
-			String goal, String goalTarget)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			String name, String description, String goal, String goalTarget)
 		throws PortalException {
 
 		_segmentsExperimentResourcePermission.check(
@@ -232,7 +246,9 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment updateSegmentsExperimentStatus(
-			long segmentsExperimentId, int status)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			int status)
 		throws PortalException {
 
 		_segmentsExperimentResourcePermission.check(
@@ -247,8 +263,9 @@ public class SegmentsExperimentServiceImpl
 
 	@Override
 	public SegmentsExperiment updateSegmentsExperimentStatus(
-			long segmentsExperimentId, long winnerSegmentsExperienceId,
-			int status)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			long winnerSegmentsExperienceId, int status)
 		throws PortalException {
 
 		_segmentsExperimentResourcePermission.check(

@@ -10,6 +10,7 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderNote;
 import com.liferay.commerce.service.base.CommerceOrderNoteServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,8 +37,8 @@ public class CommerceOrderNoteServiceImpl
 
 	@Override
 	public CommerceOrderNote addCommerceOrderNote(
-			long commerceOrderId, String content, boolean restricted,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String content, boolean restricted, ServiceContext serviceContext)
 		throws PortalException {
 
 		String actionId = CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_NOTES;
@@ -56,9 +57,11 @@ public class CommerceOrderNoteServiceImpl
 
 	@Override
 	public CommerceOrderNote addOrUpdateCommerceOrderNote(
-			String externalReferenceCode, long commerceOrderNoteId,
-			long commerceOrderId, String content, boolean restricted,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String content, boolean restricted, ServiceContext serviceContext)
 		throws PortalException {
 
 		String actionId = CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_NOTES;
@@ -90,7 +93,9 @@ public class CommerceOrderNoteServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceOrderNote(long commerceOrderNoteId)
+	public void deleteCommerceOrderNote(
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId)
 		throws PortalException {
 
 		CommerceOrderNote commerceOrderNote =
@@ -112,7 +117,9 @@ public class CommerceOrderNoteServiceImpl
 	}
 
 	@Override
-	public CommerceOrderNote fetchCommerceOrderNote(long commerceOrderNoteId)
+	public CommerceOrderNote fetchCommerceOrderNote(
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId)
 		throws PortalException {
 
 		CommerceOrderNote commerceOrderNote =
@@ -125,7 +132,7 @@ public class CommerceOrderNoteServiceImpl
 
 	@Override
 	public CommerceOrderNote fetchCommerceOrderNoteByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceOrderNote commerceOrderNote =
@@ -142,7 +149,9 @@ public class CommerceOrderNoteServiceImpl
 	}
 
 	@Override
-	public CommerceOrderNote getCommerceOrderNote(long commerceOrderNoteId)
+	public CommerceOrderNote getCommerceOrderNote(
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId)
 		throws PortalException {
 
 		CommerceOrderNote commerceOrderNote =
@@ -155,7 +164,8 @@ public class CommerceOrderNoteServiceImpl
 
 	@Override
 	public List<CommerceOrderNote> getCommerceOrderNotes(
-			long commerceOrderId, boolean restricted)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted)
 		throws PortalException {
 
 		String actionId = ActionKeys.VIEW;
@@ -174,7 +184,8 @@ public class CommerceOrderNoteServiceImpl
 
 	@Override
 	public List<CommerceOrderNote> getCommerceOrderNotes(
-			long commerceOrderId, boolean restricted, int start, int end)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted, int start, int end)
 		throws PortalException {
 
 		String actionId = ActionKeys.VIEW;
@@ -193,7 +204,8 @@ public class CommerceOrderNoteServiceImpl
 
 	@Override
 	public List<CommerceOrderNote> getCommerceOrderNotes(
-			long commerceOrderId, int start, int end)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int start, int end)
 		throws PortalException {
 
 		if (_commerceOrderModelResourcePermission.contains(
@@ -210,7 +222,8 @@ public class CommerceOrderNoteServiceImpl
 	}
 
 	@Override
-	public int getCommerceOrderNotesCount(long commerceOrderId)
+	public int getCommerceOrderNotesCount(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -223,7 +236,8 @@ public class CommerceOrderNoteServiceImpl
 
 	@Override
 	public int getCommerceOrderNotesCount(
-			long commerceOrderId, boolean restricted)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted)
 		throws PortalException {
 
 		String actionId = ActionKeys.VIEW;
@@ -242,7 +256,9 @@ public class CommerceOrderNoteServiceImpl
 
 	@Override
 	public CommerceOrderNote updateCommerceOrderNote(
-			long commerceOrderNoteId, String content, boolean restricted)
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId,
+			String content, boolean restricted)
 		throws PortalException {
 
 		CommerceOrderNote commerceOrderNote =

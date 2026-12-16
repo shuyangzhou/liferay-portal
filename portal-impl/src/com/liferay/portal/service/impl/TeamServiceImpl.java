@@ -5,9 +5,11 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Team;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -28,8 +30,8 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 
 	@Override
 	public Team addTeam(
-			long groupId, String name, String description,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -40,7 +42,9 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteTeam(long teamId) throws PortalException {
+	public void deleteTeam(@InCompany(model = Team.class) long teamId)
+		throws PortalException {
+
 		TeamPermissionUtil.check(
 			getPermissionChecker(), teamId, ActionKeys.DELETE);
 
@@ -48,7 +52,10 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 	}
 
 	@Override
-	public List<Team> getGroupTeams(long groupId) throws PortalException {
+	public List<Team> getGroupTeams(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		GroupPermissionUtil.check(
 			getPermissionChecker(), groupId, ActionKeys.MANAGE_TEAMS);
 
@@ -56,7 +63,9 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 	}
 
 	@Override
-	public Team getTeam(long teamId) throws PortalException {
+	public Team getTeam(@InCompany(model = Team.class) long teamId)
+		throws PortalException {
+
 		Team team = teamPersistence.findByPrimaryKey(teamId);
 
 		TeamPermissionUtil.check(getPermissionChecker(), team, ActionKeys.VIEW);
@@ -65,7 +74,10 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 	}
 
 	@Override
-	public Team getTeam(long groupId, String name) throws PortalException {
+	public Team getTeam(
+			@InCompany(model = Group.class) long groupId, String name)
+		throws PortalException {
+
 		Team team = teamPersistence.findByG_N(groupId, name);
 
 		TeamPermissionUtil.check(getPermissionChecker(), team, ActionKeys.VIEW);
@@ -74,7 +86,9 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 	}
 
 	@Override
-	public List<Team> getUserTeams(long userId) throws PortalException {
+	public List<Team> getUserTeams(@InCompany(model = User.class) long userId)
+		throws PortalException {
+
 		UserPermissionUtil.check(
 			getPermissionChecker(), userId, ActionKeys.UPDATE);
 
@@ -82,7 +96,9 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 	}
 
 	@Override
-	public List<Team> getUserTeams(long userId, long groupId)
+	public List<Team> getUserTeams(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -101,7 +117,9 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 	}
 
 	@Override
-	public boolean hasUserTeam(long userId, long teamId)
+	public boolean hasUserTeam(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Team.class) long teamId)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -124,9 +142,9 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 
 	@Override
 	public List<Team> search(
-		long groupId, String name, String description,
-		LinkedHashMap<String, Object> params, int start, int end,
-		OrderByComparator<Team> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String name,
+		String description, LinkedHashMap<String, Object> params, int start,
+		int end, OrderByComparator<Team> orderByComparator) {
 
 		return teamFinder.filterFindByG_N_D(
 			groupId, name, description, params, start, end, orderByComparator);
@@ -134,15 +152,17 @@ public class TeamServiceImpl extends TeamServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		long groupId, String name, String description,
-		LinkedHashMap<String, Object> params) {
+		@InCompany(model = Group.class) long groupId, String name,
+		String description, LinkedHashMap<String, Object> params) {
 
 		return teamFinder.filterCountByG_N_D(
 			groupId, name, description, params);
 	}
 
 	@Override
-	public Team updateTeam(long teamId, String name, String description)
+	public Team updateTeam(
+			@InCompany(model = Team.class) long teamId, String name,
+			String description)
 		throws PortalException {
 
 		TeamPermissionUtil.check(

@@ -6,7 +6,9 @@
 package com.liferay.portal.reports.engine.console.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -15,6 +17,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.reports.engine.console.constants.ReportsEngineConsoleConstants;
 import com.liferay.portal.reports.engine.console.model.Definition;
+import com.liferay.portal.reports.engine.console.model.Source;
 import com.liferay.portal.reports.engine.console.service.base.DefinitionServiceBaseImpl;
 
 import java.io.InputStream;
@@ -41,8 +44,9 @@ public class DefinitionServiceImpl extends DefinitionServiceBaseImpl {
 
 	@Override
 	public Definition addDefinition(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, long sourceId,
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			@InCompany(model = Source.class) long sourceId,
 			String reportParameters, String fileName, InputStream inputStream,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -57,7 +61,8 @@ public class DefinitionServiceImpl extends DefinitionServiceBaseImpl {
 	}
 
 	@Override
-	public Definition deleteDefinition(long definitionId)
+	public Definition deleteDefinition(
+			@InCompany(model = Definition.class) long definitionId)
 		throws PortalException {
 
 		_definitionModelResourcePermission.check(
@@ -67,7 +72,10 @@ public class DefinitionServiceImpl extends DefinitionServiceBaseImpl {
 	}
 
 	@Override
-	public Definition getDefinition(long definitionId) throws PortalException {
+	public Definition getDefinition(
+			@InCompany(model = Definition.class) long definitionId)
+		throws PortalException {
+
 		_definitionModelResourcePermission.check(
 			getPermissionChecker(), definitionId, ActionKeys.VIEW);
 
@@ -76,9 +84,10 @@ public class DefinitionServiceImpl extends DefinitionServiceBaseImpl {
 
 	@Override
 	public List<Definition> getDefinitions(
-			long groupId, String definitionName, String description,
-			String sourceId, String reportName, boolean andSearch, int start,
-			int end, OrderByComparator<Definition> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String definitionName,
+			String description, String sourceId, String reportName,
+			boolean andSearch, int start, int end,
+			OrderByComparator<Definition> orderByComparator)
 		throws PortalException {
 
 		return definitionFinder.filterFindByG_S_N_D_RN(
@@ -88,8 +97,9 @@ public class DefinitionServiceImpl extends DefinitionServiceBaseImpl {
 
 	@Override
 	public int getDefinitionsCount(
-		long groupId, String definitionName, String description,
-		String sourceId, String reportName, boolean andSearch) {
+		@InCompany(model = Group.class) long groupId, String definitionName,
+		String description, String sourceId, String reportName,
+		boolean andSearch) {
 
 		return definitionFinder.filterCountByG_S_N_D_RN(
 			groupId, definitionName, description, GetterUtil.getLong(sourceId),
@@ -98,8 +108,9 @@ public class DefinitionServiceImpl extends DefinitionServiceBaseImpl {
 
 	@Override
 	public Definition updateDefinition(
-			long definitionId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, long sourceId,
+			@InCompany(model = Definition.class) long definitionId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			@InCompany(model = Source.class) long sourceId,
 			String reportParameters, String fileName, InputStream inputStream,
 			ServiceContext serviceContext)
 		throws PortalException {
