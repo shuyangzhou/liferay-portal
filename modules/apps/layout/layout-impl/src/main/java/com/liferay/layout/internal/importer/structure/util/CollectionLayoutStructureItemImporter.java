@@ -132,7 +132,9 @@ public class CollectionLayoutStructureItemImporter
 
 		Integer numberOfItems = (Integer)definitionMap.get("numberOfItems");
 
-		collectionStyledLayoutStructureItem.setNumberOfItems(numberOfItems);
+		if (numberOfItems != null) {
+			collectionStyledLayoutStructureItem.setNumberOfItems(numberOfItems);
+		}
 
 		Integer numberOfItemsPerPage = (Integer)definitionMap.get(
 			"numberOfItemsPerPage");
@@ -145,7 +147,9 @@ public class CollectionLayoutStructureItemImporter
 		Integer numberOfPages = (Integer)definitionMap.get("numberOfPages");
 
 		if (numberOfPages == null) {
-			if ((numberOfItemsPerPage != null) && (numberOfItemsPerPage > 0)) {
+			if ((numberOfItems != null) && (numberOfItemsPerPage != null) &&
+				(numberOfItemsPerPage > 0)) {
+
 				collectionStyledLayoutStructureItem.setNumberOfPages(
 					(int)Math.ceil(
 						numberOfItems / (double)numberOfItemsPerPage));
