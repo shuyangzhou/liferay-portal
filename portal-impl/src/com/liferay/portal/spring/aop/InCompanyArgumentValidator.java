@@ -32,9 +32,14 @@ public class InCompanyArgumentValidator
 			return;
 		}
 
-		if (_getCompanyId(inCompany.model(), (Long)argument) !=
-				_getCurrentCompanyId()) {
+		Class<?> model = inCompany.model();
+		long primaryKey = (Long)argument;
 
+		if ((model != Company.class) && (primaryKey <= 0)) {
+			return;
+		}
+
+		if (_getCompanyId(model, primaryKey) != _getCurrentCompanyId()) {
 			throw new PrincipalException();
 		}
 	}
