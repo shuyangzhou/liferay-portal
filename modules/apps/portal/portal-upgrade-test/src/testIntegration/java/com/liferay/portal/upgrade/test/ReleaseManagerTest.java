@@ -70,6 +70,50 @@ public class ReleaseManagerTest {
 	}
 
 	@Test
+	public void testGetShortStatusMessageWithPendingModuleAndPortalUpgrades()
+		throws Exception {
+
+		Bundle bundle = FrameworkUtil.getBundle(ReleaseManagerTest.class);
+
+		Release release = _releaseLocalService.addRelease(
+			bundle.getSymbolicName(), "1.0.0");
+
+		try (Connection connection = DataAccess.getConnection();
+			SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"UPGRADE_DATABASE_AUTO_RUN", false, false)) {
+
+			BundleContext bundleContext = bundle.getBundleContext();
+
+			_serviceRegistration = bundleContext.registerService(
+				UpgradeStepRegistrator.class,
+				upgradeStepRegistry -> upgradeStepRegistry.register(
+					"1.0.0", "2.0.0", new DummyUpgradeStep()),
+				null);
+
+			Version version = PortalUpgradeProcess.getCurrentSchemaVersion(
+				connection);
+
+			PortalUpgradeProcess.updateSchemaVersion(
+				connection, new Version(0, 0, 0));
+
+			try {
+				Assert.assertEquals(
+					"Optional upgrades in modules and portal are pending. " +
+						"Run the upgrade process or type upgrade:checkAll in " +
+							"the Gogo shell to get more information.",
+					_releaseManager.getShortStatusMessage(false));
+			}
+			finally {
+				PortalUpgradeProcess.updateSchemaVersion(connection, version);
+			}
+		}
+		finally {
+			_releaseLocalService.deleteRelease(release);
+		}
+	}
+
+	@Test
 	public void testGetStatusMessage() throws Exception {
 		Bundle bundle = FrameworkUtil.getBundle(ReleaseManagerTest.class);
 
