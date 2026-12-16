@@ -256,7 +256,7 @@ public class StagedExpandoColumnStagedModelRepository
 				StagedModelDataHandlerUtil.exportStagedModel(
 					portletDataContext, stagedExpandoColumn);
 			});
-		exportActionableDynamicQuery.setPrimaryKeyPropertyName("tableId");
+		exportActionableDynamicQuery.setPrimaryKeyPropertyName("columnId");
 		exportActionableDynamicQuery.setStagedModelType(
 			new StagedModelType(StagedExpandoColumn.class));
 
