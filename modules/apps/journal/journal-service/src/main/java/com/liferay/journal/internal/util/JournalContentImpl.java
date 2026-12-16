@@ -373,6 +373,10 @@ public class JournalContentImpl implements JournalContent {
 		JournalArticle article = _journalArticleLocalService.fetchLatestArticle(
 			groupId, articleId, WorkflowConstants.STATUS_APPROVED);
 
+		if (article == null) {
+			return null;
+		}
+
 		return getDisplay(
 			article, ddmTemplateKey, viewMode, languageId, page,
 			portletRequestModel, themeDisplay);
