@@ -6,7 +6,6 @@
 package com.liferay.commerce.shipment.content.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
-import com.liferay.commerce.exception.NoSuchShipmentException;
 import com.liferay.commerce.order.CommerceOrderHttpHelper;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceShipmentItemLocalService;
@@ -14,6 +13,7 @@ import com.liferay.commerce.service.CommerceShipmentLocalService;
 import com.liferay.commerce.service.CommerceShipmentService;
 import com.liferay.commerce.shipment.content.web.internal.display.context.CommerceShipmentContentDisplayContext;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -56,7 +56,7 @@ public class ViewCommerceShipmentItemsMVCRenderCommand
 			commerceShipmentContentDisplayContext.getCommerceShipment();
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchShipmentException ||
+			if (exception instanceof NoSuchModelException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(renderRequest, exception.getClass());
