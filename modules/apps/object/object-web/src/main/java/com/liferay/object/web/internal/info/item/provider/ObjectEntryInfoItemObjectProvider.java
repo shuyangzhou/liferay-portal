@@ -18,6 +18,7 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.web.internal.util.ObjectEntryUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -186,14 +187,16 @@ public class ObjectEntryInfoItemObjectProvider
 			return new HashMap<>();
 		}
 
+		String name = _OBJECT_ENTRIES + StringPool.POUND + _objectDefinitionId;
+
 		Map<InfoItemIdentifier, ObjectEntry> objectEntries =
 			(Map<InfoItemIdentifier, ObjectEntry>)
-				httpServletRequest.getAttribute(_OBJECT_ENTRIES);
+				httpServletRequest.getAttribute(name);
 
 		if (objectEntries == null) {
 			objectEntries = new HashMap<>();
 
-			httpServletRequest.setAttribute(_OBJECT_ENTRIES, objectEntries);
+			httpServletRequest.setAttribute(name, objectEntries);
 		}
 
 		return objectEntries;
