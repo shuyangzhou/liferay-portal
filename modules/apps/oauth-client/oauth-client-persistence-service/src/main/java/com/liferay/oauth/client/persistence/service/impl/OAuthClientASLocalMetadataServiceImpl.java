@@ -13,9 +13,7 @@ import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -96,21 +94,16 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata deleteOAuthClientASLocalMetadata(
-			long companyId, String localWellKnownURI)
+			@InCompany long companyId, String localWellKnownURI)
 		throws PortalException {
-
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (companyId != permissionChecker.getCompanyId()) {
-			throw new PrincipalException();
-		}
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
 			oAuthClientASLocalMetadataPersistence.findByC_LWKURI(
 				companyId, localWellKnownURI);
 
 		_oAuthClientASLocalMetadataModelResourcePermission.check(
-			permissionChecker, oAuthClientASLocalMetadata, ActionKeys.DELETE);
+			getPermissionChecker(), oAuthClientASLocalMetadata,
+			ActionKeys.DELETE);
 
 		return oAuthClientASLocalMetadataLocalService.
 			deleteOAuthClientASLocalMetadata(oAuthClientASLocalMetadata);
