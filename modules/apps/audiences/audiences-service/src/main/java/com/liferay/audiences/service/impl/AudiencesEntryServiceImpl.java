@@ -7,15 +7,13 @@ package com.liferay.audiences.service.impl;
 
 import com.liferay.audiences.constants.AudiencesActionKeys;
 import com.liferay.audiences.constants.AudiencesConstants;
-import com.liferay.audiences.exception.NoSuchAudiencesEntryException;
 import com.liferay.audiences.model.AudiencesEntry;
 import com.liferay.audiences.service.base.AudiencesEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
@@ -51,7 +49,8 @@ public class AudiencesEntryServiceImpl extends AudiencesEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AudiencesEntry deleteAudiencesEntry(long audiencesEntryId)
+	public AudiencesEntry deleteAudiencesEntry(
+			@InCompany(model = AudiencesEntry.class) long audiencesEntryId)
 		throws PortalException {
 
 		return audiencesEntryLocalService.deleteAudiencesEntry(
@@ -60,11 +59,11 @@ public class AudiencesEntryServiceImpl extends AudiencesEntryServiceBaseImpl {
 
 	@Override
 	public List<AudiencesEntry> getAudiencesEntries(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<AudiencesEntry> orderByComparator)
 		throws PortalException {
 
-		_checkPermission(companyId);
+		_checkPermission();
 
 		return audiencesEntryPersistence.findByCompanyId(
 			companyId, start, end, orderByComparator);
@@ -72,11 +71,11 @@ public class AudiencesEntryServiceImpl extends AudiencesEntryServiceBaseImpl {
 
 	@Override
 	public List<AudiencesEntry> getAudiencesEntries(
-			long companyId, String name, int start, int end,
+			@InCompany long companyId, String name, int start, int end,
 			OrderByComparator<AudiencesEntry> orderByComparator)
 		throws PortalException {
 
-		_checkPermission(companyId);
+		_checkPermission();
 
 		return audiencesEntryPersistence.findByC_LikeN(
 			companyId,
@@ -85,17 +84,19 @@ public class AudiencesEntryServiceImpl extends AudiencesEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getAudiencesEntriesCount(long companyId) throws PortalException {
-		_checkPermission(companyId);
+	public int getAudiencesEntriesCount(@InCompany long companyId)
+		throws PortalException {
+
+		_checkPermission();
 
 		return audiencesEntryPersistence.countByCompanyId(companyId);
 	}
 
 	@Override
-	public int getAudiencesEntriesCount(long companyId, String name)
+	public int getAudiencesEntriesCount(@InCompany long companyId, String name)
 		throws PortalException {
 
-		_checkPermission(companyId);
+		_checkPermission();
 
 		return audiencesEntryPersistence.countByC_LikeN(
 			companyId,
@@ -103,7 +104,8 @@ public class AudiencesEntryServiceImpl extends AudiencesEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AudiencesEntry getAudiencesEntry(long audiencesEntryId)
+	public AudiencesEntry getAudiencesEntry(
+			@InCompany(model = AudiencesEntry.class) long audiencesEntryId)
 		throws PortalException {
 
 		return _getAudiencesEntry(audiencesEntryId);
@@ -111,8 +113,9 @@ public class AudiencesEntryServiceImpl extends AudiencesEntryServiceBaseImpl {
 
 	@Override
 	public AudiencesEntry updateAudiencesEntry(
-			long audiencesEntryId, String externalReferenceCode, String json,
-			String name, String[] groupERCs)
+			@InCompany(model = AudiencesEntry.class) long audiencesEntryId,
+			String externalReferenceCode, String json, String name,
+			String[] groupERCs)
 		throws PortalException {
 
 		AudiencesEntry audiencesEntry = _getAudiencesEntry(audiencesEntryId);
@@ -122,37 +125,18 @@ public class AudiencesEntryServiceImpl extends AudiencesEntryServiceBaseImpl {
 			audiencesEntry.getAudiencesEntryId(), json, name, groupERCs);
 	}
 
-	private void _checkPermission(long companyId) throws PortalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (companyId != permissionChecker.getCompanyId()) {
-			throw new PrincipalException.MustHavePermission(
-				permissionChecker, AudiencesConstants.RESOURCE_NAME, companyId,
-				AudiencesActionKeys.MANAGE_AUDIENCES_ENTRIES);
-		}
-
+	private void _checkPermission() throws PortalException {
 		_portletResourcePermission.check(
-			permissionChecker, 0, AudiencesActionKeys.MANAGE_AUDIENCES_ENTRIES);
+			getPermissionChecker(), 0,
+			AudiencesActionKeys.MANAGE_AUDIENCES_ENTRIES);
 	}
 
 	private AudiencesEntry _getAudiencesEntry(long audiencesEntryId)
 		throws PortalException {
 
-		PermissionChecker permissionChecker = getPermissionChecker();
+		_checkPermission();
 
-		_portletResourcePermission.check(
-			permissionChecker, 0, AudiencesActionKeys.MANAGE_AUDIENCES_ENTRIES);
-
-		AudiencesEntry audiencesEntry =
-			audiencesEntryPersistence.findByPrimaryKey(audiencesEntryId);
-
-		if (audiencesEntry.getCompanyId() != permissionChecker.getCompanyId()) {
-			throw new NoSuchAudiencesEntryException(
-				"No AudiencesEntry exists with the primary key " +
-					audiencesEntryId);
-		}
-
-		return audiencesEntry;
+		return audiencesEntryPersistence.findByPrimaryKey(audiencesEntryId);
 	}
 
 	@Reference
