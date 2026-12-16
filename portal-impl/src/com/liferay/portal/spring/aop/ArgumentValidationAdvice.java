@@ -5,9 +5,12 @@
 
 package com.liferay.portal.spring.aop;
 
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.aop.AopMethodInvocation;
 import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import java.lang.annotation.Annotation;
@@ -28,11 +31,32 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 		Map<Class<? extends Annotation>, Annotation> annotations) {
 
 		List<ArgumentValidationEntry<?>> argumentValidationEntries = null;
+		Map.Entry<Integer, GroupScope> groupScopeEntry = null;
+		boolean groupScopeRequired = false;
 		Annotation[][] parameterAnnotations = method.getParameterAnnotations();
 
 		for (int i = 0; i < parameterAnnotations.length; i++) {
 			for (Annotation annotation : parameterAnnotations[i]) {
-				if (!(annotation instanceof InCompany inCompany)) {
+				if (annotation instanceof GroupScope groupScope) {
+					groupScopeEntry = Map.entry(i, groupScope);
+
+					continue;
+				}
+
+				ArgumentValidationEntry<?> argumentValidationEntry = null;
+
+				if (annotation instanceof InCompany inCompany) {
+					argumentValidationEntry = new ArgumentValidationEntry<>(
+						i, inCompany, _inCompanyArgumentValidator);
+				}
+				else if (annotation instanceof InGroup inGroup) {
+					argumentValidationEntry = new ArgumentValidationEntry<>(
+						i, inGroup, _inGroupArgumentValidator);
+
+					groupScopeRequired = true;
+				}
+
+				if (argumentValidationEntry == null) {
 					continue;
 				}
 
@@ -40,9 +64,7 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 					argumentValidationEntries = new ArrayList<>();
 				}
 
-				argumentValidationEntries.add(
-					new ArgumentValidationEntry<>(
-						i, inCompany, _inCompanyArgumentValidator));
+				argumentValidationEntries.add(argumentValidationEntry);
 			}
 		}
 
@@ -50,7 +72,15 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 			return null;
 		}
 
-		return new ArgumentValidationMethodContext(argumentValidationEntries);
+		if (groupScopeRequired && (groupScopeEntry == null)) {
+			throw new IllegalStateException(
+				StringBundler.concat(
+					"No parameter of ", method, " is annotated with ",
+					GroupScope.class.getName()));
+		}
+
+		return new ArgumentValidationMethodContext(
+			argumentValidationEntries, groupScopeEntry);
 	}
 
 	@Override
@@ -68,9 +98,37 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 
 	private static final InCompanyArgumentValidator
 		_inCompanyArgumentValidator = new InCompanyArgumentValidator();
+	private static final InGroupArgumentValidator _inGroupArgumentValidator =
+		new InGroupArgumentValidator();
 
 	private static class ArgumentValidationContextImpl
 		implements ArgumentValidationContext {
+
+		@Override
+		public GroupScope getGroupScope() {
+			if (_groupScopeEntry == null) {
+				return null;
+			}
+
+			return _groupScopeEntry.getValue();
+		}
+
+		@Override
+		public long getGroupScopeArgument() {
+			return (Long)_arguments[_groupScopeEntry.getKey()];
+		}
+
+		private ArgumentValidationContextImpl(
+			Object[] arguments,
+			Map.Entry<Integer, GroupScope> groupScopeEntry) {
+
+			_arguments = arguments;
+			_groupScopeEntry = groupScopeEntry;
+		}
+
+		private final Object[] _arguments;
+		private final Map.Entry<Integer, GroupScope> _groupScopeEntry;
+
 	}
 
 	private static class ArgumentValidationEntry<A extends Annotation> {
@@ -102,7 +160,7 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 
 		public void validate(Object[] arguments) throws PortalException {
 			ArgumentValidationContext argumentValidationContext =
-				new ArgumentValidationContextImpl();
+				new ArgumentValidationContextImpl(arguments, _groupScopeEntry);
 
 			for (ArgumentValidationEntry<?> argumentValidationEntry :
 					_argumentValidationEntries) {
@@ -113,13 +171,16 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 		}
 
 		private ArgumentValidationMethodContext(
-			List<ArgumentValidationEntry<?>> argumentValidationEntries) {
+			List<ArgumentValidationEntry<?>> argumentValidationEntries,
+			Map.Entry<Integer, GroupScope> groupScopeEntry) {
 
 			_argumentValidationEntries = argumentValidationEntries;
+			_groupScopeEntry = groupScopeEntry;
 		}
 
 		private final List<ArgumentValidationEntry<?>>
 			_argumentValidationEntries;
+		private final Map.Entry<Integer, GroupScope> _groupScopeEntry;
 
 	}
 
