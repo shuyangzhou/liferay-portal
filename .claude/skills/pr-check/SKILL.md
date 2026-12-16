@@ -189,6 +189,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Company Admin Request Company](validations/branch/company-admin-request-company.md) (static)
 
+1. [Service Argument Scope](validations/branch/service-argument-scope.md) (static)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
