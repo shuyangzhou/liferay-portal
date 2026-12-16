@@ -39,6 +39,7 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -416,7 +417,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	public int getObjectEntriesCount(
 		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+		@InCompany(lookup = ModelLookup.FETCH, model = ObjectDefinition.class)
+			long objectDefinitionId,
 		int status) {
 
 		if (!ObjectEntryThreadLocal.isSkipObjectEntryResourcePermission() &&

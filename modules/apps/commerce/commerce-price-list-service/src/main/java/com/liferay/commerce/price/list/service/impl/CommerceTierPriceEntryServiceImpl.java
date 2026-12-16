@@ -14,6 +14,7 @@ import com.liferay.commerce.price.list.service.persistence.CommercePriceEntryPer
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -118,10 +119,14 @@ public class CommerceTierPriceEntryServiceImpl
 	@Override
 	public CommerceTierPriceEntry addOrUpdateCommerceTierPriceEntry(
 			String externalReferenceCode,
-			@InCompany(model = CommerceTierPriceEntry.class) long
-				commerceTierPriceEntryId,
-			@InCompany(model = CommercePriceEntry.class) long
-				commercePriceEntryId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceTierPriceEntry.class
+			)
+			long commerceTierPriceEntryId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePriceEntry.class
+			)
+			long commercePriceEntryId,
 			BigDecimal price, BigDecimal promoPrice, BigDecimal minQuantity,
 			String priceEntryExternalReferenceCode,
 			ServiceContext serviceContext)
@@ -141,10 +146,14 @@ public class CommerceTierPriceEntryServiceImpl
 	@Override
 	public CommerceTierPriceEntry addOrUpdateCommerceTierPriceEntry(
 			String externalReferenceCode,
-			@InCompany(model = CommerceTierPriceEntry.class) long
-				commerceTierPriceEntryId,
-			@InCompany(model = CommercePriceEntry.class) long
-				commercePriceEntryId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceTierPriceEntry.class
+			)
+			long commerceTierPriceEntryId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePriceEntry.class
+			)
+			long commercePriceEntryId,
 			BigDecimal price, BigDecimal minQuantity, boolean bulkPricing,
 			boolean discountDiscovery, BigDecimal discountLevel1,
 			BigDecimal discountLevel2, BigDecimal discountLevel3,
@@ -331,8 +340,10 @@ public class CommerceTierPriceEntryServiceImpl
 	public BaseModelSearchResult<CommerceTierPriceEntry>
 			searchCommerceTierPriceEntries(
 				@InCompany long companyId,
-				@InCompany(model = CommercePriceEntry.class) long
-					commercePriceEntryId,
+				@InCompany(
+					lookup = ModelLookup.FETCH, model = CommercePriceEntry.class
+				)
+				long commercePriceEntryId,
 				String keywords, int start, int end, Sort sort)
 		throws PortalException {
 

@@ -11,6 +11,7 @@ import com.liferay.commerce.model.CommerceOrderNote;
 import com.liferay.commerce.service.base.CommerceOrderNoteServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -58,8 +59,10 @@ public class CommerceOrderNoteServiceImpl
 	@Override
 	public CommerceOrderNote addOrUpdateCommerceOrderNote(
 			String externalReferenceCode,
-			@InCompany(model = CommerceOrderNote.class) long
-				commerceOrderNoteId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceOrderNote.class
+			)
+			long commerceOrderNoteId,
 			@InCompany(model = CommerceOrder.class) long commerceOrderId,
 			String content, boolean restricted, ServiceContext serviceContext)
 		throws PortalException {
