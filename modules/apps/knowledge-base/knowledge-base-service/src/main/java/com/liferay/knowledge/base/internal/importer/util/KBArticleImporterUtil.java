@@ -75,7 +75,8 @@ public class KBArticleImporterUtil {
 			throw new KBArticleImportException(
 				StringBundler.concat(
 					"Unable to import image file ", imageFileName, ": ",
-					exception.getLocalizedMessage()));
+					exception.getLocalizedMessage()),
+				exception);
 		}
 	}
 
