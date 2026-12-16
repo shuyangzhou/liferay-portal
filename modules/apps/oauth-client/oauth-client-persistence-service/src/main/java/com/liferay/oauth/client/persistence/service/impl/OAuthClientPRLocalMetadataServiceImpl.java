@@ -9,15 +9,13 @@ import com.liferay.oauth.client.persistence.constants.OAuthClientPersistenceActi
 import com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata;
 import com.liferay.oauth.client.persistence.service.base.OAuthClientPRLocalMetadataServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
 import java.util.List;
@@ -165,10 +163,8 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public List<OAuthClientPRLocalMetadata>
-			getCompanyOAuthClientPRLocalMetadata(long companyId)
+			getCompanyOAuthClientPRLocalMetadata(@InCompany long companyId)
 		throws PortalException {
-
-		_checkCompany(companyId);
 
 		return oAuthClientPRLocalMetadataPersistence.filterFindByCompanyId(
 			companyId);
@@ -177,10 +173,8 @@ public class OAuthClientPRLocalMetadataServiceImpl
 	@Override
 	public List<OAuthClientPRLocalMetadata>
 			getCompanyOAuthClientPRLocalMetadata(
-				long companyId, int start, int end)
+				@InCompany long companyId, int start, int end)
 		throws PortalException {
-
-		_checkCompany(companyId);
 
 		return oAuthClientPRLocalMetadataPersistence.filterFindByCompanyId(
 			companyId, start, end);
@@ -255,24 +249,16 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 	@Override
 	public List<OAuthClientPRLocalMetadata> getUserOAuthClientPRLocalMetadata(
-			long userId)
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
-
-		User user = _userLocalService.getUser(userId);
-
-		_checkCompany(user.getCompanyId());
 
 		return oAuthClientPRLocalMetadataPersistence.filterFindByUserId(userId);
 	}
 
 	@Override
 	public List<OAuthClientPRLocalMetadata> getUserOAuthClientPRLocalMetadata(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
-
-		User user = _userLocalService.getUser(userId);
-
-		_checkCompany(user.getCompanyId());
 
 		return oAuthClientPRLocalMetadataPersistence.filterFindByUserId(
 			userId, start, end);
@@ -315,21 +301,10 @@ public class OAuthClientPRLocalMetadataServiceImpl
 				protectedResourceURI, resourceName, scopesSupported);
 	}
 
-	private void _checkCompany(long companyId) throws PortalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (companyId != permissionChecker.getCompanyId()) {
-			throw new PrincipalException();
-		}
-	}
-
 	@Reference(
 		target = "(model.class.name=com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata)"
 	)
 	private ModelResourcePermission<OAuthClientPRLocalMetadata>
 		_oAuthClientPRLocalMetadataModelResourcePermission;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }
