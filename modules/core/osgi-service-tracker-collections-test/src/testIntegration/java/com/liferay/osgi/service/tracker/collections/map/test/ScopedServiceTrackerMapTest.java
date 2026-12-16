@@ -6,10 +6,10 @@
 package com.liferay.osgi.service.tracker.collections.map.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMapFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -18,6 +18,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -29,7 +30,9 @@ import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
+import org.osgi.framework.Constants;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceReference;
 import org.osgi.framework.ServiceRegistration;
 
 /**
@@ -62,26 +65,29 @@ public class ScopedServiceTrackerMapTest {
 
 	@Test
 	public void testCreate() {
-		ScopedServiceTrackerMap<ServiceReferenceServiceTuple<String, String>>
+		ScopedServiceTrackerMap<ServiceWrapper<String>>
 			scopedServiceTrackerMap = ScopedServiceTrackerMapFactory.create(
 				_bundleContext, String.class, _PROPERTY_KEY, "",
-				ServiceTrackerCustomizerFactory.
-					<String>serviceReferenceServiceTuple(_bundleContext),
+				ServiceTrackerCustomizerFactory.<String>serviceWrapper(
+					_bundleContext),
 				() -> null);
 
 		try {
 			ServiceRegistration<String> serviceRegistration = _registerService(
 				"1", "key");
 
-			ServiceReferenceServiceTuple<String, String>
-				serviceReferenceServiceTuple =
-					scopedServiceTrackerMap.getService(1, "key");
+			ServiceWrapper<String> serviceWrapper =
+				scopedServiceTrackerMap.getService(1, "key");
+
+			Assert.assertEquals("key", serviceWrapper.getService());
+
+			ServiceReference<String> serviceReference =
+				serviceRegistration.getReference();
+			Map<String, Object> properties = serviceWrapper.getProperties();
 
 			Assert.assertEquals(
-				"key", serviceReferenceServiceTuple.getService());
-			Assert.assertEquals(
-				serviceRegistration.getReference(),
-				serviceReferenceServiceTuple.getServiceReference());
+				serviceReference.getProperty(Constants.SERVICE_ID),
+				properties.get(Constants.SERVICE_ID));
 
 			Assert.assertNull(scopedServiceTrackerMap.getService(2, "key"));
 
