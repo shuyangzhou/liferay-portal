@@ -97,19 +97,7 @@ public class SchedulerEngineHelperImpl implements SchedulerEngineHelper {
 
 	@Override
 	public Date getEndDate(SchedulerResponse schedulerResponse) {
-		Message message = schedulerResponse.getMessage();
-
-		JobState jobState = (JobState)message.get(SchedulerEngine.JOB_STATE);
-
-		TriggerState triggerState = jobState.getTriggerState();
-
-		if (triggerState.equals(TriggerState.NORMAL) ||
-			triggerState.equals(TriggerState.PAUSED)) {
-
-			return (Date)message.get(SchedulerEngine.END_TIME);
-		}
-
-		return jobState.getTriggerDate(SchedulerEngine.END_TIME);
+		return _getDate(SchedulerEngine.END_TIME, schedulerResponse);
 	}
 
 	@Override
@@ -123,36 +111,12 @@ public class SchedulerEngineHelperImpl implements SchedulerEngineHelper {
 
 	@Override
 	public Date getNextFireDate(SchedulerResponse schedulerResponse) {
-		Message message = schedulerResponse.getMessage();
-
-		JobState jobState = (JobState)message.get(SchedulerEngine.JOB_STATE);
-
-		TriggerState triggerState = jobState.getTriggerState();
-
-		if (triggerState.equals(TriggerState.NORMAL) ||
-			triggerState.equals(TriggerState.PAUSED)) {
-
-			return (Date)message.get(SchedulerEngine.NEXT_FIRE_TIME);
-		}
-
-		return jobState.getTriggerDate(SchedulerEngine.NEXT_FIRE_TIME);
+		return _getDate(SchedulerEngine.NEXT_FIRE_TIME, schedulerResponse);
 	}
 
 	@Override
 	public Date getPreviousFireDate(SchedulerResponse schedulerResponse) {
-		Message message = schedulerResponse.getMessage();
-
-		JobState jobState = (JobState)message.get(SchedulerEngine.JOB_STATE);
-
-		TriggerState triggerState = jobState.getTriggerState();
-
-		if (triggerState.equals(TriggerState.NORMAL) ||
-			triggerState.equals(TriggerState.PAUSED)) {
-
-			return (Date)message.get(SchedulerEngine.PREVIOUS_FIRE_TIME);
-		}
-
-		return jobState.getTriggerDate(SchedulerEngine.PREVIOUS_FIRE_TIME);
+		return _getDate(SchedulerEngine.PREVIOUS_FIRE_TIME, schedulerResponse);
 	}
 
 	@Override
@@ -188,19 +152,7 @@ public class SchedulerEngineHelperImpl implements SchedulerEngineHelper {
 
 	@Override
 	public Date getStartDate(SchedulerResponse schedulerResponse) {
-		Message message = schedulerResponse.getMessage();
-
-		JobState jobState = (JobState)message.get(SchedulerEngine.JOB_STATE);
-
-		TriggerState triggerState = jobState.getTriggerState();
-
-		if (triggerState.equals(TriggerState.NORMAL) ||
-			triggerState.equals(TriggerState.PAUSED)) {
-
-			return (Date)message.get(SchedulerEngine.START_TIME);
-		}
-
-		return jobState.getTriggerDate(SchedulerEngine.START_TIME);
+		return _getDate(SchedulerEngine.START_TIME, schedulerResponse);
 	}
 
 	@Override
@@ -337,6 +289,22 @@ public class SchedulerEngineHelperImpl implements SchedulerEngineHelper {
 		}
 
 		_bundleContext = null;
+	}
+
+	private Date _getDate(String key, SchedulerResponse schedulerResponse) {
+		Message message = schedulerResponse.getMessage();
+
+		JobState jobState = (JobState)message.get(SchedulerEngine.JOB_STATE);
+
+		TriggerState triggerState = jobState.getTriggerState();
+
+		if (triggerState.equals(TriggerState.NORMAL) ||
+			triggerState.equals(TriggerState.PAUSED)) {
+
+			return (Date)message.get(key);
+		}
+
+		return jobState.getTriggerDate(key);
 	}
 
 	private void _registerMessaging(
