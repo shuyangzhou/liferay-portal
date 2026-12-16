@@ -63,6 +63,10 @@ public class ObjectDefinitionNotificationTermEvaluatorUtil {
 								objectField.getListTypeDefinitionId(),
 								listTypeEntryKey);
 
+						if (listTypeEntry == null) {
+							return listTypeEntryKey;
+						}
+
 						return listTypeEntry.getNameCurrentValue();
 					},
 					String.class),
