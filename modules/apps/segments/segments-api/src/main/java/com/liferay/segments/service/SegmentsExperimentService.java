@@ -5,16 +5,22 @@
 
 package com.liferay.segments.service;
 
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
+import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperiment;
 
 import java.util.Map;
@@ -46,13 +52,16 @@ public interface SegmentsExperimentService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.segments.service.impl.SegmentsExperimentServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the segments experiment remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link SegmentsExperimentServiceUtil} if injection and service tracking are not available.
 	 */
 	public SegmentsExperiment addSegmentsExperiment(
-			long segmentsExperienceId, long plid, String name,
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
+			@InCompany(model = Layout.class) long plid, String name,
 			String description, String goal, String goalTarget,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SegmentsExperiment deleteSegmentsExperiment(
-			long segmentsExperimentId)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId)
 		throws PortalException;
 
 	public SegmentsExperiment deleteSegmentsExperiment(
@@ -65,12 +74,15 @@ public interface SegmentsExperimentService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsExperiment fetchSegmentsExperiment(
-			long groupId, String segmentsExperimentKey)
+			@InCompany(model = Group.class) long groupId,
+			String segmentsExperimentKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsExperiment fetchSegmentsExperiment(
-			long groupId, String segmentsExperienceKey, long plid)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String segmentsExperienceKey,
+			@InGroup(model = Layout.class) long plid)
 		throws PortalException;
 
 	/**
@@ -81,7 +93,9 @@ public interface SegmentsExperimentService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SegmentsExperiment getSegmentsExperiment(long segmentsExperimentId)
+	public SegmentsExperiment getSegmentsExperiment(
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -90,7 +104,9 @@ public interface SegmentsExperimentService extends BaseService {
 		throws PortalException;
 
 	public SegmentsExperiment runSegmentsExperiment(
-			long segmentsExperimentId, double confidenceLevel,
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			double confidenceLevel,
 			Map<Long, Double> segmentsExperienceIdSplitMap, String type)
 		throws PortalException;
 
@@ -100,17 +116,21 @@ public interface SegmentsExperimentService extends BaseService {
 		throws PortalException;
 
 	public SegmentsExperiment updateSegmentsExperiment(
-			long segmentsExperimentId, String name, String description,
-			String goal, String goalTarget)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			String name, String description, String goal, String goalTarget)
 		throws PortalException;
 
 	public SegmentsExperiment updateSegmentsExperimentStatus(
-			long segmentsExperimentId, int status)
-		throws PortalException;
-
-	public SegmentsExperiment updateSegmentsExperimentStatus(
-			long segmentsExperimentId, long winnerSegmentsExperienceId,
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
 			int status)
+		throws PortalException;
+
+	public SegmentsExperiment updateSegmentsExperimentStatus(
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			long winnerSegmentsExperienceId, int status)
 		throws PortalException;
 
 	public SegmentsExperiment updateSegmentsExperimentStatus(
@@ -123,4 +143,4 @@ public interface SegmentsExperimentService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1305646464
+// LIFERAY-SERVICE-BUILDER-HASH:-1003999820

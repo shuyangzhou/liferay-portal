@@ -7,6 +7,8 @@ package com.liferay.oauth2.provider.service;
 
 import com.liferay.oauth2.provider.constants.GrantType;
 import com.liferay.oauth2.provider.model.OAuth2Application;
+import com.liferay.oauth2.provider.model.OAuth2ApplicationScopeAliases;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -58,30 +60,34 @@ public interface OAuth2ApplicationService extends BaseService {
 			boolean trustedApplication, ServiceContext serviceContext)
 		throws PortalException;
 
-	public OAuth2Application deleteOAuth2Application(long oAuth2ApplicationId)
+	public OAuth2Application deleteOAuth2Application(
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuth2Application fetchOAuth2Application(
-			long companyId, String clientId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public OAuth2Application getOAuth2Application(long oAuth2ApplicationId)
+			@InCompany long companyId, String clientId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuth2Application getOAuth2Application(
-			long companyId, String clientId)
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public OAuth2Application getOAuth2Application(
+			@InCompany long companyId, String clientId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuth2Application> getOAuth2Applications(
-		long companyId, int start, int end,
+		@InCompany long companyId, int start, int end,
 		OrderByComparator<OAuth2Application> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getOAuth2ApplicationsCount(long companyId);
+	public int getOAuth2ApplicationsCount(@InCompany long companyId);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -91,11 +97,16 @@ public interface OAuth2ApplicationService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public OAuth2Application updateIcon(
-			long oAuth2ApplicationId, InputStream inputStream)
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId,
+			InputStream inputStream)
 		throws PortalException;
 
 	public OAuth2Application updateOAuth2Application(
-			long oAuth2ApplicationId, long oAuth2ApplicationScopeAliasesId,
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId,
+			@InCompany(model = OAuth2ApplicationScopeAliases.class) long
+				oAuth2ApplicationScopeAliasesId,
 			List<GrantType> allowedGrantTypesList,
 			String clientAuthenticationMethod, long clientCredentialUserId,
 			String clientId, int clientProfile, String clientSecret,
@@ -106,8 +117,10 @@ public interface OAuth2ApplicationService extends BaseService {
 		throws PortalException;
 
 	public OAuth2Application updateScopeAliases(
-			long oAuth2ApplicationId, List<String> scopeAliasesList)
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId,
+			List<String> scopeAliasesList)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1003406157
+// LIFERAY-SERVICE-BUILDER-HASH:1029954472

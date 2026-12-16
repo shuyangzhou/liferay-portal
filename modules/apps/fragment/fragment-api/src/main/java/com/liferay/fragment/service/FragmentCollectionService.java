@@ -6,10 +6,12 @@
 package com.liferay.fragment.service;
 
 import com.liferay.fragment.model.FragmentCollection;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -48,29 +50,35 @@ public interface FragmentCollectionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.fragment.service.impl.FragmentCollectionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the fragment collection remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link FragmentCollectionServiceUtil} if injection and service tracking are not available.
 	 */
 	public FragmentCollection addFragmentCollection(
-			String externalReferenceCode, long groupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 	public FragmentCollection addFragmentCollection(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			String fragmentCollectionKey, String name, String description,
 			boolean marketplace, ServiceContext serviceContext)
 		throws PortalException;
 
 	public FragmentCollection deleteFragmentCollection(
-			long fragmentCollectionId)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException;
 
 	public FragmentCollection deleteFragmentCollection(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	public void deleteFragmentCollections(long[] fragmentCollectionIds)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FragmentCollection fetchFragmentCollection(long fragmentCollectionId)
+	public FragmentCollection fetchFragmentCollection(
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -99,50 +107,57 @@ public interface FragmentCollectionService extends BaseService {
 		long[] groupIds, String name);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FragmentCollection getFragmentCollection(long fragmentCollectionId)
+	public FragmentCollection getFragmentCollection(
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FragmentCollection getFragmentCollectionByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getFragmentCollectionFileEntries(
-			long fragmentCollectionId)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<FragmentCollection> getFragmentCollections(long groupId)
+	public List<FragmentCollection> getFragmentCollections(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, boolean includeSystem);
+		@InCompany(model = Group.class) long groupId, boolean includeSystem);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, boolean includeSystem, int start, int end,
+		@InCompany(model = Group.class) long groupId, boolean includeSystem,
+		int start, int end,
 		OrderByComparator<FragmentCollection> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, int start, int end);
+		@InCompany(model = Group.class) long groupId, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<FragmentCollection> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, String name, boolean includeSystem, int start, int end,
+		@InCompany(model = Group.class) long groupId, String name,
+		boolean includeSystem, int start, int end,
 		OrderByComparator<FragmentCollection> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, String name, int start, int end,
-		OrderByComparator<FragmentCollection> orderByComparator);
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end, OrderByComparator<FragmentCollection> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentCollection> getFragmentCollections(long[] groupIds);
@@ -168,17 +183,21 @@ public interface FragmentCollectionService extends BaseService {
 		OrderByComparator<FragmentCollection> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFragmentCollectionsCount(long groupId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFragmentCollectionsCount(long groupId, boolean includeSystem);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFragmentCollectionsCount(long groupId, String name);
+	public int getFragmentCollectionsCount(
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFragmentCollectionsCount(
-		long groupId, String name, boolean includeSystem);
+		@InCompany(model = Group.class) long groupId, boolean includeSystem);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getFragmentCollectionsCount(
+		@InCompany(model = Group.class) long groupId, String name);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getFragmentCollectionsCount(
+		@InCompany(model = Group.class) long groupId, String name,
+		boolean includeSystem);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFragmentCollectionsCount(long[] groupIds);
@@ -202,12 +221,15 @@ public interface FragmentCollectionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public String[] getTempFileNames(long groupId, String folderName)
+	public String[] getTempFileNames(
+			@InCompany(model = Group.class) long groupId, String folderName)
 		throws PortalException;
 
 	public FragmentCollection updateFragmentCollection(
-			long fragmentCollectionId, String name, String description)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, String description)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1181115310
+// LIFERAY-SERVICE-BUILDER-HASH:-1190228792

@@ -5,11 +5,13 @@
 
 package com.liferay.social.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -49,20 +51,23 @@ public interface SocialActivitySettingService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SocialActivityDefinition getActivityDefinition(
-			long groupId, String className, int activityType)
+			@InCompany(model = Group.class) long groupId, String className,
+			int activityType)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivityDefinition> getActivityDefinitions(
-			long groupId, String className)
+			@InCompany(model = Group.class) long groupId, String className)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<SocialActivitySetting> getActivitySettings(long groupId)
+	public List<SocialActivitySetting> getActivitySettings(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public JSONArray getJSONActivityDefinitions(long groupId, String className)
+	public JSONArray getJSONActivityDefinitions(
+			@InCompany(model = Group.class) long groupId, String className)
 		throws PortalException;
 
 	/**
@@ -73,18 +78,21 @@ public interface SocialActivitySettingService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public void updateActivitySetting(
-			long groupId, String className, boolean enabled)
+			@InCompany(model = Group.class) long groupId, String className,
+			boolean enabled)
 		throws PortalException;
 
 	public void updateActivitySetting(
-			long groupId, String className, int activityType,
+			@InCompany(model = Group.class) long groupId, String className,
+			int activityType,
 			SocialActivityCounterDefinition activityCounterDefinition)
 		throws PortalException;
 
 	public void updateActivitySettings(
-			long groupId, String className, int activityType,
+			@InCompany(model = Group.class) long groupId, String className,
+			int activityType,
 			List<SocialActivityCounterDefinition> activityCounterDefinitions)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-52337584
+// LIFERAY-SERVICE-BUILDER-HASH:-545580243

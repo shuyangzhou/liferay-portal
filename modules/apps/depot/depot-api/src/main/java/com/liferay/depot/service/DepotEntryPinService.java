@@ -5,11 +5,14 @@
 
 package com.liferay.depot.service;
 
+import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryPin;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -41,10 +44,14 @@ public interface DepotEntryPinService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.depot.service.impl.DepotEntryPinServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the depot entry pin remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DepotEntryPinServiceUtil} if injection and service tracking are not available.
 	 */
-	public DepotEntryPin addDepotEntryPin(long userId, long depotEntryId)
+	public DepotEntryPin addDepotEntryPin(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = DepotEntry.class) long depotEntryId)
 		throws PortalException;
 
-	public DepotEntryPin deleteDepotEntryPin(long userId, long depotEntryId)
+	public DepotEntryPin deleteDepotEntryPin(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = DepotEntry.class) long depotEntryId)
 		throws PortalException;
 
 	/**
@@ -55,4 +62,4 @@ public interface DepotEntryPinService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1668033232
+// LIFERAY-SERVICE-BUILDER-HASH:443454328

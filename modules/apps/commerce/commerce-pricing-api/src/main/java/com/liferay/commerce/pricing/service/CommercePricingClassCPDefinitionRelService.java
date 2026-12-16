@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.pricing.service;
 
+import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.model.CommercePricingClassCPDefinitionRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -49,8 +51,9 @@ public interface CommercePricingClassCPDefinitionRelService
 	 */
 	public CommercePricingClassCPDefinitionRel
 			addCommercePricingClassCPDefinitionRel(
-				long commercePricingClassId, long cpDefinitionId,
-				ServiceContext serviceContext)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				long cpDefinitionId, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommercePricingClassCPDefinitionRel
@@ -61,7 +64,9 @@ public interface CommercePricingClassCPDefinitionRelService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePricingClassCPDefinitionRel
 			fetchCommercePricingClassCPDefinitionRel(
-				long commercePricingClassId, long cpDefinitionId)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				long cpDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -73,28 +78,36 @@ public interface CommercePricingClassCPDefinitionRelService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePricingClassCPDefinitionRel>
 			getCommercePricingClassCPDefinitionRelByClassId(
-				long commercePricingClassId)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePricingClassCPDefinitionRel>
 			getCommercePricingClassCPDefinitionRels(
-				long commercePricingClassId, int start, int end,
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				int start, int end,
 				OrderByComparator<CommercePricingClassCPDefinitionRel>
 					orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePricingClassCPDefinitionRelsCount(
-			long commercePricingClassId)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePricingClassCPDefinitionRelsCount(
-		long commercePricingClassId, String name, String languageId);
+		@InCompany(model = CommercePricingClass.class) long
+			commercePricingClassId,
+		String name, String languageId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long[] getCPDefinitionIds(long commercePricingClassId)
+	public long[] getCPDefinitionIds(
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException;
 
 	/**
@@ -107,9 +120,10 @@ public interface CommercePricingClassCPDefinitionRelService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePricingClassCPDefinitionRel>
 			searchByCommercePricingClassId(
-				long commercePricingClassId, String name, String languageId,
-				int start, int end)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				String name, String languageId, int start, int end)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2086193753
+// LIFERAY-SERVICE-BUILDER-HASH:1751514729

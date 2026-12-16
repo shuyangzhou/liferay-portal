@@ -7,10 +7,12 @@ package com.liferay.dynamic.data.mapping.service;
 
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -50,17 +52,21 @@ public interface DDMDataProviderInstanceService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.dynamic.data.mapping.service.impl.DDMDataProviderInstanceServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ddm data provider instance remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DDMDataProviderInstanceServiceUtil} if injection and service tracking are not available.
 	 */
 	public DDMDataProviderInstance addDataProviderInstance(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMFormValues ddmFormValues,
-			String type, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMFormValues ddmFormValues, String type,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteDataProviderInstance(long dataProviderInstanceId)
+	public void deleteDataProviderInstance(
+			@InCompany(model = DDMDataProviderInstance.class) long
+				dataProviderInstanceId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMDataProviderInstance fetchDataProviderInstance(
-			long dataProviderInstanceId)
+			@InCompany(model = DDMDataProviderInstance.class) long
+				dataProviderInstanceId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -69,7 +75,8 @@ public interface DDMDataProviderInstanceService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMDataProviderInstance getDataProviderInstance(
-			long dataProviderInstanceId)
+			@InCompany(model = DDMDataProviderInstance.class) long
+				dataProviderInstanceId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -78,10 +85,11 @@ public interface DDMDataProviderInstanceService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMDataProviderInstance> getDataProviderInstances(
-		long companyId, long[] groupIds, int start, int end);
+		@InCompany long companyId, long[] groupIds, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getDataProviderInstancesCount(long companyId, long[] groupIds);
+	public int getDataProviderInstancesCount(
+		@InCompany long companyId, long[] groupIds);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -92,28 +100,30 @@ public interface DDMDataProviderInstanceService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMDataProviderInstance> search(
-		long companyId, long[] groupIds, String keywords, int start, int end,
-		OrderByComparator<DDMDataProviderInstance> orderByComparator);
+		@InCompany long companyId, long[] groupIds, String keywords, int start,
+		int end, OrderByComparator<DDMDataProviderInstance> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMDataProviderInstance> search(
-		long companyId, long[] groupIds, String name, String description,
-		boolean andOperator, int start, int end,
+		@InCompany long companyId, long[] groupIds, String name,
+		String description, boolean andOperator, int start, int end,
 		OrderByComparator<DDMDataProviderInstance> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int searchCount(long companyId, long[] groupIds, String keywords);
+	public int searchCount(
+		@InCompany long companyId, long[] groupIds, String keywords);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] groupIds, String name, String description,
-		boolean andOperator);
+		@InCompany long companyId, long[] groupIds, String name,
+		String description, boolean andOperator);
 
 	public DDMDataProviderInstance updateDataProviderInstance(
-			long dataProviderInstanceId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMFormValues ddmFormValues,
-			ServiceContext serviceContext)
+			@InCompany(model = DDMDataProviderInstance.class) long
+				dataProviderInstanceId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMFormValues ddmFormValues, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2055475237
+// LIFERAY-SERVICE-BUILDER-HASH:-855107036

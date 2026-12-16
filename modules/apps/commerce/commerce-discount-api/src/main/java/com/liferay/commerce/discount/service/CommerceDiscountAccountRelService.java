@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.discount.service;
 
+import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountAccountRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -45,45 +47,52 @@ public interface CommerceDiscountAccountRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.discount.service.impl.CommerceDiscountAccountRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce discount account rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceDiscountAccountRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceDiscountAccountRel addCommerceDiscountAccountRel(
-			long commerceDiscountId, long commerceAccountId,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			long commerceAccountId, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommerceDiscountAccountRel(
-			long commerceDiscountAccountRelId)
+			@InCompany(model = CommerceDiscountAccountRel.class) long
+				commerceDiscountAccountRelId)
 		throws PortalException;
 
 	public void deleteCommerceDiscountAccountRelsByCommerceDiscountId(
-			long commerceDiscountId)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceDiscountAccountRel fetchCommerceDiscountAccountRel(
-			long commerceAccountId, long commerceDiscountId)
+			long commerceAccountId,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceDiscountAccountRel getCommerceDiscountAccountRel(
-			long commerceDiscountAccountRelId)
+			@InCompany(model = CommerceDiscountAccountRel.class) long
+				commerceDiscountAccountRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceDiscountAccountRel> getCommerceDiscountAccountRels(
-			long commerceDiscountId, int start, int end,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			int start, int end,
 			OrderByComparator<CommerceDiscountAccountRel> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceDiscountAccountRel> getCommerceDiscountAccountRels(
-		long commerceDiscountId, String name, int start, int end);
+		@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+		String name, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceDiscountAccountRelsCount(long commerceDiscountId)
+	public int getCommerceDiscountAccountRelsCount(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceDiscountAccountRelsCount(
-		long commerceDiscountId, String name);
+		@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+		String name);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -93,4 +102,4 @@ public interface CommerceDiscountAccountRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-895295848
+// LIFERAY-SERVICE-BUILDER-HASH:337146010

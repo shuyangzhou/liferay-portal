@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.price.list.service;
 
+import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListDiscountRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -47,37 +49,47 @@ public interface CommercePriceListDiscountRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.price.list.service.impl.CommercePriceListDiscountRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce price list discount rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommercePriceListDiscountRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommercePriceListDiscountRel addCommercePriceListDiscountRel(
-			long commercePriceListId, long commerceDiscountId, int order,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceDiscountId, int order, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommercePriceListDiscountRel(
-			long commercePriceListDiscountRelId)
+			@InCompany(model = CommercePriceListDiscountRel.class) long
+				commercePriceListDiscountRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceListDiscountRel fetchCommercePriceListDiscountRel(
-			long commercePriceListId, long commerceDiscountId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceDiscountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceListDiscountRel getCommercePriceListDiscountRel(
-			long commercePriceListDiscountRelId)
+			@InCompany(model = CommercePriceListDiscountRel.class) long
+				commercePriceListDiscountRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListDiscountRel> getCommercePriceListDiscountRels(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListDiscountRel> getCommercePriceListDiscountRels(
-			long commercePriceListId, int start, int end,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end,
 			OrderByComparator<CommercePriceListDiscountRel> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommercePriceListDiscountRelsCount(long commercePriceListId)
+	public int getCommercePriceListDiscountRelsCount(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	/**
@@ -88,4 +100,4 @@ public interface CommercePriceListDiscountRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1975613092
+// LIFERAY-SERVICE-BUILDER-HASH:-2026956524

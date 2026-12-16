@@ -6,9 +6,12 @@
 package com.liferay.commerce.service;
 
 import com.liferay.commerce.model.CommerceSubscriptionEntry;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -47,23 +50,27 @@ public interface CommerceSubscriptionEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.service.impl.CommerceSubscriptionEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce subscription entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceSubscriptionEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public void deleteCommerceSubscriptionEntry(
-			long commerceSubscriptionEntryId)
+			@InCompany(model = CommerceSubscriptionEntry.class) long
+				commerceSubscriptionEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceSubscriptionEntry fetchCommerceSubscriptionEntry(
-			long commerceSubscriptionEntryId)
+			@InCompany(model = CommerceSubscriptionEntry.class) long
+				commerceSubscriptionEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceSubscriptionEntry> getCommerceSubscriptionEntries(
-			long companyId, long groupId, long userId, int start, int end,
+			@InCompany long companyId, @CheckedByMethod long groupId,
+			@InCompany(model = User.class) long userId, int start, int end,
 			OrderByComparator<CommerceSubscriptionEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceSubscriptionEntriesCount(
-			long companyId, long groupId, long userId)
+			@InCompany long companyId, @CheckedByMethod long groupId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	/**
@@ -76,14 +83,15 @@ public interface CommerceSubscriptionEntryService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommerceSubscriptionEntry>
 			searchCommerceSubscriptionEntries(
-				long companyId, Long maxSubscriptionCycles,
+				@InCompany long companyId, Long maxSubscriptionCycles,
 				Integer subscriptionStatus, String keywords, int start, int end,
 				Sort sort)
 		throws PortalException;
 
 	public CommerceSubscriptionEntry updateCommerceSubscriptionEntry(
-			long commerceSubscriptionEntryId, int subscriptionLength,
-			String subscriptionType,
+			@InCompany(model = CommerceSubscriptionEntry.class) long
+				commerceSubscriptionEntryId,
+			int subscriptionLength, String subscriptionType,
 			UnicodeProperties subscriptionTypeSettingsUnicodeProperties,
 			long maxSubscriptionCycles, int subscriptionStatus,
 			int nextIterationDateMonth, int nextIterationDateDay,
@@ -99,4 +107,4 @@ public interface CommerceSubscriptionEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1123984977
+// LIFERAY-SERVICE-BUILDER-HASH:-938903723
