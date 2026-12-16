@@ -67,7 +67,12 @@ public class OpenSearchConnectionManagerImpl
 			}
 		}
 
-		_openSearchConnections.put(connectionId, openSearchConnection);
+		OpenSearchConnection previousOpenSearchConnection =
+			_openSearchConnections.put(connectionId, openSearchConnection);
+
+		if (previousOpenSearchConnection != null) {
+			previousOpenSearchConnection.close();
+		}
 	}
 
 	@Override
@@ -229,16 +234,12 @@ public class OpenSearchConnectionManagerImpl
 			return;
 		}
 
-		OpenSearchConnection openSearchConnection = _openSearchConnections.get(
-			connectionId);
+		OpenSearchConnection openSearchConnection =
+			_openSearchConnections.remove(connectionId);
 
-		if (openSearchConnection == null) {
-			return;
+		if (openSearchConnection != null) {
+			openSearchConnection.close();
 		}
-
-		openSearchConnection.close();
-
-		_openSearchConnections.remove(connectionId);
 	}
 
 	@Deactivate
