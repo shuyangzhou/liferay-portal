@@ -194,7 +194,7 @@ public class JSPortletExtender {
 		}
 		catch (PortalException portalException) {
 			_log.error(
-				"Unable to register configuration action service for portlet" +
+				"Unable to register configuration action service for portlet " +
 					portletName,
 				portalException);
 		}
