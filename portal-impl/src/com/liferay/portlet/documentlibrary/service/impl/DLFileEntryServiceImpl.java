@@ -19,7 +19,9 @@ import com.liferay.document.library.kernel.service.DLFolderService;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
@@ -76,8 +78,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 	@Override
 	public DLFileEntry addFileEntry(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId, long repositoryId,
-			@InCompany(model = DLFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long repositoryId, @InGroup(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog,
 			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
@@ -224,8 +226,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public void deleteFileEntry(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId, String title)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String title)
 		throws PortalException {
 
 		DLFileEntry dlFileEntry = getFileEntry(groupId, folderId, title);
@@ -293,8 +295,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public DLFileEntry fetchFileEntry(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId, String title)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String title)
 		throws PortalException {
 
 		DLFileEntry dlFileEntry = dlFileEntryPersistence.fetchByG_F_T(
@@ -429,8 +431,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId, int status,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, int status,
 			int start, int end,
 			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
@@ -453,9 +455,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId, int start,
-			int end, OrderByComparator<DLFileEntry> orderByComparator)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, int start, int end,
+			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
 		return getFileEntries(
@@ -465,8 +467,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId,
 			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
 			int start, int end,
 			OrderByComparator<DLFileEntry> orderByComparator)
@@ -483,9 +485,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId,
-			String[] mimeTypes, int status, int start, int end,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String[] mimeTypes,
+			int status, int start, int end,
 			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
@@ -507,9 +509,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId,
-			String[] mimeTypes, int start, int end,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String[] mimeTypes,
+			int start, int end,
 			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
@@ -566,8 +568,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public int getFileEntriesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = DLFolder.class) long folderId) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = DLFolder.class) long folderId) {
 
 		return getFileEntriesCount(
 			groupId, folderId, WorkflowConstants.STATUS_APPROVED);
@@ -575,8 +577,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public int getFileEntriesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = DLFolder.class) long folderId, int status) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = DLFolder.class) long folderId, int status) {
 
 		return dlFileEntryFinder.filterCountByG_F(
 			groupId, ListUtil.fromArray(folderId),
@@ -585,8 +587,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public int getFileEntriesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = DLFolder.class) long folderId,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = DLFolder.class) long folderId,
 		@InCompany(model = DLFileEntryType.class) long fileEntryTypeId) {
 
 		return dlFileEntryPersistence.filterCountByG_F_F(
@@ -595,8 +597,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public int getFileEntriesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = DLFolder.class) long folderId, String[] mimeTypes) {
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = DLFolder.class) long folderId, String[] mimeTypes) {
 
 		return getFileEntriesCount(
 			groupId, folderId, mimeTypes, WorkflowConstants.STATUS_ANY);
@@ -604,8 +606,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public int getFileEntriesCount(
-		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = DLFolder.class) long folderId, String[] mimeTypes,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = DLFolder.class) long folderId, String[] mimeTypes,
 		int status) {
 
 		return dlFileEntryFinder.filterCountByG_U_F_M(
@@ -630,8 +632,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public DLFileEntry getFileEntry(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId, String title)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String title)
 		throws PortalException {
 
 		ModelResourcePermission<DLFileEntry>
@@ -670,8 +672,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public DLFileEntry getFileEntryByFileName(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = DLFolder.class) long folderId, String fileName)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String fileName)
 		throws PortalException {
 
 		ModelResourcePermission<DLFileEntry>
@@ -1008,8 +1010,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public Hits search(
-			@InCompany(model = Group.class) long groupId, long creatorUserId,
-			@InCompany(model = DLFolder.class) long folderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long creatorUserId, @InGroup(model = DLFolder.class) long folderId,
 			String[] mimeTypes, int status, int start, int end)
 		throws PortalException {
 

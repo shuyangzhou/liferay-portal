@@ -13,7 +13,9 @@ import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOpt
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionRel;
 import com.liferay.commerce.shipping.engine.fixed.service.base.CommerceShippingFixedOptionRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
@@ -44,9 +46,9 @@ public class CommerceShippingFixedOptionRelServiceImpl
 
 	@Override
 	public CommerceShippingFixedOptionRel addCommerceShippingFixedOptionRel(
-			@InCompany(model = Group.class) long groupId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			long commerceInventoryWarehouseId,
-			@InCompany(model = CommerceShippingFixedOption.class) long
+			@InGroup(model = CommerceShippingFixedOption.class) long
 				commerceShippingFixedOptionId,
 			long commerceShippingMethodId,
 			@InCompany(model = Country.class) long countryId,

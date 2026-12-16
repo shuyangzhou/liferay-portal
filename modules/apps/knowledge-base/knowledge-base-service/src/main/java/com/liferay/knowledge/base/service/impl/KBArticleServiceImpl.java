@@ -24,7 +24,9 @@ import com.liferay.knowledge.base.util.comparator.KBArticlePriorityComparator;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -252,8 +254,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticle fetchKBArticleByUrlTitle(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = KBFolder.class) long kbFolderId, String urlTitle)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = KBFolder.class) long kbFolderId, String urlTitle)
 		throws PortalException {
 
 		KBArticle kbArticle = kbArticleLocalService.fetchKBArticleByUrlTitle(
@@ -294,8 +296,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticle fetchLatestKBArticleByUrlTitle(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = KBFolder.class) long kbFolderId, String urlTitle,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = KBFolder.class) long kbFolderId, String urlTitle,
 			int status)
 		throws PortalException {
 
