@@ -13,6 +13,7 @@ import com.liferay.info.item.renderer.InfoItemRenderer;
 import com.liferay.info.item.renderer.InfoItemRendererRegistry;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -100,7 +101,7 @@ public class LayoutDisplayObjectFragmentRenderer implements FragmentRenderer {
 			_infoItemRendererRegistry.getInfoItemRenderers(
 				displayObjectClassName);
 
-		if (infoItemRenderers == null) {
+		if (ListUtil.isEmpty(infoItemRenderers)) {
 			return null;
 		}
 
