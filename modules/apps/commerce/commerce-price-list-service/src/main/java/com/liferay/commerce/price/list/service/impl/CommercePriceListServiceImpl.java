@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -87,7 +88,10 @@ public class CommercePriceListServiceImpl
 	public CommercePriceList addOrUpdateCommercePriceList(
 			String externalReferenceCode,
 			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = CommercePriceList.class) long commercePriceListId,
+			@InGroup(
+				lookup = ModelLookup.FETCH, model = CommercePriceList.class
+			)
+			long commercePriceListId,
 			long parentCommercePriceListId, boolean catalogBasePriceList,
 			String commerceCurrencyCode, int displayDateDay,
 			int displayDateHour, int displayDateMinute, int displayDateMonth,

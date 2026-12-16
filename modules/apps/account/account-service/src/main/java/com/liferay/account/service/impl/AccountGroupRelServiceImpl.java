@@ -13,6 +13,7 @@ import com.liferay.account.service.base.AccountGroupRelServiceBaseImpl;
 import com.liferay.account.service.persistence.AccountGroupPersistence;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -65,7 +66,10 @@ public class AccountGroupRelServiceImpl extends AccountGroupRelServiceBaseImpl {
 
 	@Override
 	public AccountGroupRel deleteAccountGroupRel(
-			@InCompany(model = AccountGroupRel.class) long accountGroupRelId)
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = AccountGroupRel.class
+			)
+			long accountGroupRelId)
 		throws PortalException {
 
 		AccountGroupRel accountGroupRel =

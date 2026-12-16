@@ -14,6 +14,7 @@ import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.service.CPInstanceService;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -105,8 +106,10 @@ public class CommercePriceEntryServiceImpl
 	@Override
 	public CommercePriceEntry addOrUpdateCommercePriceEntry(
 			String externalReferenceCode,
-			@InCompany(model = CommercePriceEntry.class) long
-				commercePriceEntryId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePriceEntry.class
+			)
+			long commercePriceEntryId,
 			long cProductId, String cpInstanceUuid,
 			@InCompany(model = CommercePriceList.class) long
 				commercePriceListId,
@@ -134,8 +137,10 @@ public class CommercePriceEntryServiceImpl
 	@Override
 	public CommercePriceEntry addOrUpdateCommercePriceEntry(
 			String externalReferenceCode,
-			@InCompany(model = CommercePriceEntry.class) long
-				commercePriceEntryId,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePriceEntry.class
+			)
+			long commercePriceEntryId,
 			long cProductId, String cpInstanceUuid,
 			@InCompany(model = CommercePriceList.class) long
 				commercePriceListId,
