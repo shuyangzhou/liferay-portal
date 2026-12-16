@@ -41,7 +41,7 @@ public class
 			LayoutPageTemplateCollectionCreateDateComparator
 				layoutPageTemplateCollectionCreateDateComparator =
 					LayoutPageTemplateCollectionCreateDateComparator.
-						getInstance(true);
+						getInstance(_ascending);
 
 			return layoutPageTemplateCollectionCreateDateComparator.compare(
 				(LayoutPageTemplateCollection)object1,
@@ -54,7 +54,7 @@ public class
 			LayoutPageTemplateEntryCreateDateComparator
 				layoutPageTemplateEntryCreateDateComparator =
 					LayoutPageTemplateEntryCreateDateComparator.getInstance(
-						true);
+						_ascending);
 
 			return layoutPageTemplateEntryCreateDateComparator.compare(
 				(LayoutPageTemplateEntry)object1,

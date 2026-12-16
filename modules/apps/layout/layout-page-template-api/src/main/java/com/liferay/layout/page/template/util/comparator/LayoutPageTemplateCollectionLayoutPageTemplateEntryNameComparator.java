@@ -40,7 +40,7 @@ public class LayoutPageTemplateCollectionLayoutPageTemplateEntryNameComparator
 			LayoutPageTemplateCollectionNameComparator
 				layoutPageTemplateCollectionNameComparator =
 					LayoutPageTemplateCollectionNameComparator.getInstance(
-						false);
+						_ascending);
 
 			return layoutPageTemplateCollectionNameComparator.compare(
 				(LayoutPageTemplateCollection)object1,
@@ -52,7 +52,8 @@ public class LayoutPageTemplateCollectionLayoutPageTemplateEntryNameComparator
 
 			LayoutPageTemplateEntryNameComparator
 				layoutPageTemplateEntryNameComparator =
-					LayoutPageTemplateEntryNameComparator.getInstance(false);
+					LayoutPageTemplateEntryNameComparator.getInstance(
+						_ascending);
 
 			return layoutPageTemplateEntryNameComparator.compare(
 				(LayoutPageTemplateEntry)object1,
