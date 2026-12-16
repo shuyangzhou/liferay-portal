@@ -101,22 +101,6 @@ public class JSONRPCRequest {
 		return _parameters.keySet();
 	}
 
-	public void setId(Integer id) {
-		_id = id;
-	}
-
-	public void setJsonrpc(String jsonrpc) {
-		_jsonrpc = jsonrpc;
-	}
-
-	public void setMethod(String method) {
-		_method = method;
-	}
-
-	public void setParameters(Map<String, ?> parameters) {
-		_parameters = parameters;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(JSONRPCRequest.class);
 
 	private Integer _id;
