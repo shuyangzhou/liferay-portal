@@ -20,7 +20,7 @@ public class KBArticleUADAnonymizer extends BaseKBArticleUADAnonymizer {
 	@Override
 	protected AssetEntry fetchAssetEntry(KBArticle kbArticle) {
 		return assetEntryLocalService.fetchEntry(
-			KBArticle.class.getName(), kbArticle.getResourcePrimKey());
+			KBArticle.class.getName(), kbArticle.getClassPK());
 	}
 
 }
