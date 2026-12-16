@@ -115,6 +115,12 @@ public class StagedExpandoColumnStagedModelRepository
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
 		for (ExpandoColumn expandoColumn : expandoColumns) {
+			if (expandoColumn.getCompanyId() !=
+					portletDataContext.getCompanyId()) {
+
+				continue;
+			}
+
 			_expandoColumnLocalService.deleteColumn(expandoColumn);
 		}
 	}
