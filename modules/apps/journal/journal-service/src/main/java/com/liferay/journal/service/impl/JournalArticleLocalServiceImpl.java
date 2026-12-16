@@ -1278,9 +1278,11 @@ public class JournalArticleLocalServiceImpl
 					(articleResource.getPrimaryKey() !=
 						article.getResourcePrimKey())) {
 
-					articleResources.add(
+					articleResource =
 						_journalArticleResourcePersistence.findByPrimaryKey(
-							article.getResourcePrimKey()));
+							article.getResourcePrimKey());
+
+					articleResources.add(articleResource);
 				}
 
 				journalArticleLocalService.deleteArticle(article, null, null);
