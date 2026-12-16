@@ -19,6 +19,8 @@ import java.lang.annotation.Target;
 @Target(ElementType.PARAMETER)
 public @interface InGroup {
 
+	public ModelLookup lookup() default ModelLookup.METHOD_NAME;
+
 	public Class<?> model();
 
 }
