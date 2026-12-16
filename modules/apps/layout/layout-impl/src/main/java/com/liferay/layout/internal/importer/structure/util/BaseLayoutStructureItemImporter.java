@@ -170,6 +170,10 @@ public abstract class BaseLayoutStructureItemImporter {
 	protected Map<String, Object> getDefinitionMap(Object definition)
 		throws Exception {
 
+		if (definition == null) {
+			return null;
+		}
+
 		Map<String, Object> definitionMap = null;
 
 		if (definition instanceof Map) {
