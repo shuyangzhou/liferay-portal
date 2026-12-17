@@ -9,10 +9,10 @@ import com.liferay.batch.engine.model.BatchEngineExportTask;
 import com.liferay.batch.engine.service.base.BatchEngineExportTaskServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -42,10 +42,9 @@ public class BatchEngineExportTaskServiceImpl
 	public BatchEngineExportTask addBatchEngineExportTask(
 			String externalReferenceCode,
 			@InCompany(omniadmin = true) long companyId,
-			@InCompany(model = User.class) long userId, String callbackURL,
-			String className, String contentType, String executeStatus,
-			List<String> fieldNames, Map<String, Serializable> parameters,
-			String taskItemDelegateName)
+			@CheckedByMethod long userId, String callbackURL, String className,
+			String contentType, String executeStatus, List<String> fieldNames,
+			Map<String, Serializable> parameters, String taskItemDelegateName)
 		throws PortalException {
 
 		_checkPermission(companyId, userId);
@@ -58,8 +57,7 @@ public class BatchEngineExportTaskServiceImpl
 
 	@Override
 	public BatchEngineExportTask getBatchEngineExportTask(
-			@InCompany(model = BatchEngineExportTask.class) long
-				batchEngineExportTaskId)
+			@CheckedByMethod long batchEngineExportTaskId)
 		throws PortalException {
 
 		BatchEngineExportTask batchEngineExportTask =
@@ -131,8 +129,7 @@ public class BatchEngineExportTaskServiceImpl
 
 	@Override
 	public InputStream openContentInputStream(
-			@InCompany(model = BatchEngineExportTask.class) long
-				batchEngineExportTaskId)
+			@CheckedByMethod long batchEngineExportTaskId)
 		throws PortalException {
 
 		_checkPermission(
