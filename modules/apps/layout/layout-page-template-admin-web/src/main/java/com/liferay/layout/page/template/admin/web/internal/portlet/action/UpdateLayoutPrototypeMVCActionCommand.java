@@ -20,14 +20,12 @@ import com.liferay.portal.kernel.service.LayoutPrototypeService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -56,17 +54,21 @@ public class UpdateLayoutPrototypeMVCActionCommand
 			long layoutPrototypeId = ParamUtil.getLong(
 				actionRequest, "layoutPrototypeId");
 
-			Map<Locale, String> nameMap = HashMapBuilder.put(
+			LayoutPrototype layoutPrototype =
+				_layoutPrototypeService.getLayoutPrototype(layoutPrototypeId);
+
+			Map<Locale, String> nameMap = layoutPrototype.getNameMap();
+
+			nameMap.put(
 				actionRequest.getLocale(),
-				ParamUtil.getString(actionRequest, "name")
-			).build();
+				ParamUtil.getString(actionRequest, "name"));
 
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				LayoutPrototype.class.getName(), actionRequest);
 
 			_layoutPrototypeService.updateLayoutPrototype(
-				layoutPrototypeId, nameMap, new HashMap<>(), true,
-				serviceContext);
+				layoutPrototypeId, nameMap, layoutPrototype.getDescriptionMap(),
+				layoutPrototype.isActive(), serviceContext);
 
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse,

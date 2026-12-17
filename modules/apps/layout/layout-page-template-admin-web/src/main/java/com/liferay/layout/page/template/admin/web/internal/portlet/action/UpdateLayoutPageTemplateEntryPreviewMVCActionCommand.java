@@ -5,7 +5,9 @@
 
 package com.liferay.layout.page.template.admin.web.internal.portlet.action;
 
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminPortletKeys;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
@@ -77,6 +79,23 @@ public class UpdateLayoutPageTemplateEntryPreviewMVCActionCommand
 				LayoutAdminPortletKeys.GROUP_PAGES, serviceContext);
 		}
 
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryService.fetchLayoutPageTemplateEntry(
+				layoutPageTemplateEntryId);
+
+		if ((layoutPageTemplateEntry != null) &&
+			(layoutPageTemplateEntry.getPreviewFileEntryId() > 0)) {
+
+			DLFileEntry oldDLFileEntry =
+				_dlFileEntryLocalService.fetchDLFileEntry(
+					layoutPageTemplateEntry.getPreviewFileEntryId());
+
+			if (oldDLFileEntry != null) {
+				_portletFileRepository.deletePortletFileEntry(
+					oldDLFileEntry.getFileEntryId());
+			}
+		}
+
 		String fileName =
 			layoutPageTemplateEntryId + "_preview." + fileEntry.getExtension();
 
@@ -106,6 +125,9 @@ public class UpdateLayoutPageTemplateEntryPreviewMVCActionCommand
 
 	@Reference
 	private DLAppService _dlAppService;
+
+	@Reference
+	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
