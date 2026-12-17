@@ -135,7 +135,7 @@ public class OAuth2ApplicationScopeAliasesLocalServiceImpl
 					StringBundler.concat(
 						"Unable to delete required OAuth2 application scope ",
 						"aliases ", oAuth2ApplicationScopeAliasesId,
-						"because there exists at least one OAuth2 ",
+						" because there exists at least one OAuth2 ",
 						"authorization which references its OAuth2 scope ",
 						"grants"));
 			}
