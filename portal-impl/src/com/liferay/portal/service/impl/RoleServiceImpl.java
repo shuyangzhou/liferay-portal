@@ -7,6 +7,7 @@ package com.liferay.portal.service.impl;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -101,8 +102,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public Role copyRole(
-			@InCompany(model = User.class) long userId, String name,
-			long sourceRoleId, ServiceContext serviceContext)
+			@CheckedByMethod long userId, String name, long sourceRoleId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		PortalPermissionUtil.check(getPermissionChecker(), ActionKeys.ADD_ROLE);

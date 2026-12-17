@@ -15,6 +15,7 @@ import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -379,7 +380,7 @@ public class CommercePriceListServiceImpl
 	@Override
 	public CommercePriceList updateExternalReferenceCode(
 			CommercePriceList commercePriceList, String externalReferenceCode,
-			@InCompany long companyId)
+			@CheckedByMethod long companyId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(

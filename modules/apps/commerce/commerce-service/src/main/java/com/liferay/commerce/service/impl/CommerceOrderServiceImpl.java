@@ -21,6 +21,7 @@ import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.base.CommerceOrderServiceBaseImpl;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -1093,8 +1094,7 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	@Deprecated
 	@Override
 	public CommerceOrder updatePaymentStatus(
-			@InCompany(model = CommerceOrder.class) long commerceOrderId,
-			int paymentStatus)
+			@CheckedByMethod long commerceOrderId, int paymentStatus)
 		throws PortalException {
 
 		throw new UnsupportedOperationException();
@@ -1107,8 +1107,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	@Deprecated
 	@Override
 	public CommerceOrder updatePaymentStatusAndTransactionId(
-			@InCompany(model = CommerceOrder.class) long commerceOrderId,
-			int paymentStatus, String transactionId)
+			@CheckedByMethod long commerceOrderId, int paymentStatus,
+			String transactionId)
 		throws PortalException {
 
 		throw new UnsupportedOperationException();
