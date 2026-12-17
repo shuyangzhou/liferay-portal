@@ -11,6 +11,7 @@ import com.liferay.fragment.exception.FragmentEntryFieldTypesException;
 import com.liferay.fragment.exception.FragmentEntryTypeOptionsException;
 import com.liferay.fragment.validator.FragmentEntryValidator;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.json.validator.JSONValidator;
 import com.liferay.portal.json.validator.JSONValidatorException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -149,9 +150,15 @@ public class FragmentEntryValidatorImpl implements FragmentEntryValidator {
 			long max = validationJSONObject.getLong("max", Long.MAX_VALUE);
 			long min = validationJSONObject.getLong("min", Long.MIN_VALUE);
 
+			String digits = value;
+
+			if (value.startsWith(StringPool.DASH)) {
+				digits = value.substring(1);
+			}
+
 			boolean valid = false;
 
-			if (Validator.isNumber(value) &&
+			if (Validator.isNumber(digits) &&
 				(GetterUtil.getLong(value) <= max) &&
 				(GetterUtil.getLong(value) >= min)) {
 
