@@ -124,18 +124,6 @@ public class QuartzSchedulerEngine implements SchedulerEngine {
 		}
 	}
 
-	public int getDescriptionMaxLength() {
-		return _descriptionMaxLength;
-	}
-
-	public int getGroupNameMaxLength() {
-		return _groupNameMaxLength;
-	}
-
-	public int getJobNameMaxLength() {
-		return _jobNameMaxLength;
-	}
-
 	@Override
 	public SchedulerResponse getScheduledJob(
 			String jobName, String groupName, StorageType storageType)
