@@ -10,6 +10,7 @@ import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -175,10 +176,10 @@ public class WorkflowDefinitionLinkServiceImplTest {
 				user)) {
 
 			AssertUtils.assertFailure(
-				PrincipalException.MustBeCompanyAdmin.class,
+				PrincipalException.class,
 				StringBundler.concat(
-					"User ", user.getUserId(), " must be the company ",
-					"administrator to perform the action"),
+					"Company ", TestPropsValues.getCompanyId(),
+					" is not the current company ", _company.getCompanyId()),
 				() -> _workflowDefinitionLinkService.getWorkflowDefinitionLinks(
 					TestPropsValues.getCompanyId(), "Single Approver", 1));
 		}
@@ -203,9 +204,8 @@ public class WorkflowDefinitionLinkServiceImplTest {
 			AssertUtils.assertFailure(
 				PrincipalException.class,
 				StringBundler.concat(
-					"User ", _companyAdminUser.getUserId(),
-					" must be an omniadmin to act in company ",
-					TestPropsValues.getCompanyId()),
+					"Company ", TestPropsValues.getCompanyId(),
+					" is not the current company ", _company.getCompanyId()),
 				() -> _workflowDefinitionLinkService.getWorkflowDefinitionLinks(
 					TestPropsValues.getCompanyId(), "Single Approver", 1));
 		}
@@ -291,10 +291,10 @@ public class WorkflowDefinitionLinkServiceImplTest {
 				_companyAdminUser)) {
 
 			AssertUtils.assertFailure(
-				PrincipalException.MustBeCompanyAdmin.class,
+				PrincipalException.class,
 				StringBundler.concat(
-					"User ", _companyAdminUser.getUserId(),
-					" must be the company administrator to perform the action"),
+					"Company ", TestPropsValues.getCompanyId(),
+					" is not the current company ", _company.getCompanyId()),
 				() -> _workflowDefinitionLinkService.addWorkflowDefinitionLink(
 					null, _companyAdminUser.getUserId(),
 					TestPropsValues.getCompanyId(),
@@ -342,10 +342,11 @@ public class WorkflowDefinitionLinkServiceImplTest {
 				TestPropsValues.getUser())) {
 
 			AssertUtils.assertFailure(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				StringBundler.concat(
-					"User ", TestPropsValues.getUserId(),
-					" cannot act on behalf of user ", user.getUserId()),
+					"No ", User.class.getName(),
+					" exists with the primary key ", user.getUserId(),
+					" in company ", TestPropsValues.getCompanyId()),
 				() -> _addWorkflowDefinitionLink(
 					user.getUserId(), _company.getCompanyId(), 0));
 		}
@@ -362,9 +363,8 @@ public class WorkflowDefinitionLinkServiceImplTest {
 			AssertUtils.assertFailure(
 				PrincipalException.class,
 				StringBundler.concat(
-					"User ", user.getUserId(),
-					" must be an omniadmin to act in company ",
-					TestPropsValues.getCompanyId()),
+					"Company ", TestPropsValues.getCompanyId(),
+					" is not the current company ", _company.getCompanyId()),
 				() -> _addWorkflowDefinitionLink(
 					user.getUserId(), TestPropsValues.getCompanyId(), 0));
 		}
@@ -379,10 +379,12 @@ public class WorkflowDefinitionLinkServiceImplTest {
 				user)) {
 
 			AssertUtils.assertFailure(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				StringBundler.concat(
-					"Group ", TestPropsValues.getGroupId(),
-					" does not belong to company ", _company.getCompanyId()),
+					"No ", Group.class.getName(),
+					" exists with the primary key ",
+					TestPropsValues.getGroupId(), " in company ",
+					_company.getCompanyId()),
 				() -> _addWorkflowDefinitionLink(
 					user.getUserId(), _company.getCompanyId(),
 					TestPropsValues.getGroupId()));
@@ -472,10 +474,12 @@ public class WorkflowDefinitionLinkServiceImplTest {
 				user)) {
 
 			AssertUtils.assertFailure(
-				PrincipalException.MustBeCompanyAdmin.class,
+				NoSuchModelException.class,
 				StringBundler.concat(
-					"User ", user.getUserId(), " must be the company ",
-					"administrator to perform the action"),
+					"No ", User.class.getName(),
+					" exists with the primary key ",
+					TestPropsValues.getUserId(), " in company ",
+					_company.getCompanyId()),
 				() ->
 					_workflowDefinitionLinkService.updateWorkflowDefinitionLink(
 						externalReferenceCode, TestPropsValues.getUserId(),
@@ -525,10 +529,11 @@ public class WorkflowDefinitionLinkServiceImplTest {
 				TestPropsValues.getUser())) {
 
 			AssertUtils.assertFailure(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				StringBundler.concat(
-					"User ", TestPropsValues.getUserId(),
-					" cannot act on behalf of user ", user.getUserId()),
+					"No ", User.class.getName(),
+					" exists with the primary key ", user.getUserId(),
+					" in company ", TestPropsValues.getCompanyId()),
 				() -> _updateWorkflowDefinitionLink(
 					null, user.getUserId(), _company.getCompanyId(), 0));
 		}
@@ -545,9 +550,8 @@ public class WorkflowDefinitionLinkServiceImplTest {
 			AssertUtils.assertFailure(
 				PrincipalException.class,
 				StringBundler.concat(
-					"User ", user.getUserId(),
-					" must be an omniadmin to act in company ",
-					TestPropsValues.getCompanyId()),
+					"Company ", TestPropsValues.getCompanyId(),
+					" is not the current company ", _company.getCompanyId()),
 				() -> _updateWorkflowDefinitionLink(
 					null, user.getUserId(), TestPropsValues.getCompanyId(), 0));
 		}
@@ -562,10 +566,12 @@ public class WorkflowDefinitionLinkServiceImplTest {
 				user)) {
 
 			AssertUtils.assertFailure(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				StringBundler.concat(
-					"Group ", TestPropsValues.getGroupId(),
-					" does not belong to company ", _company.getCompanyId()),
+					"No ", Group.class.getName(),
+					" exists with the primary key ",
+					TestPropsValues.getGroupId(), " in company ",
+					_company.getCompanyId()),
 				() -> _updateWorkflowDefinitionLink(
 					null, user.getUserId(), _company.getCompanyId(),
 					TestPropsValues.getGroupId()));
