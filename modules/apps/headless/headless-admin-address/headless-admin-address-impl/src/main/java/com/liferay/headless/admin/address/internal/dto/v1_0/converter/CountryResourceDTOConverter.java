@@ -11,7 +11,7 @@ import com.liferay.headless.admin.address.internal.dto.v1_0.converter.constants.
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.service.CountryService;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.PermissionService;
 import com.liferay.portal.kernel.service.RegionService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
@@ -52,14 +52,14 @@ public class CountryResourceDTOConverter
 		throws Exception {
 
 		com.liferay.portal.kernel.model.Country serviceBuilderCountry =
-			_countryService.fetchCountryByExternalReferenceCode(
+			_countryLocalService.fetchCountryByExternalReferenceCode(
 				externalReferenceCode, _portal.getDefaultCompanyId());
 
 		if (serviceBuilderCountry != null) {
 			return serviceBuilderCountry;
 		}
 
-		return _countryService.getCountry(
+		return _countryLocalService.getCountry(
 			GetterUtil.getLong(externalReferenceCode));
 	}
 
@@ -145,7 +145,7 @@ public class CountryResourceDTOConverter
 	}
 
 	@Reference
-	private CountryService _countryService;
+	private CountryLocalService _countryLocalService;
 
 	@Reference
 	private Language _language;
