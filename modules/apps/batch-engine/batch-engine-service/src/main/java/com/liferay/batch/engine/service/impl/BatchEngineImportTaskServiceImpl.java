@@ -10,11 +10,11 @@ import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.base.BatchEngineImportTaskServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -45,12 +45,11 @@ public class BatchEngineImportTaskServiceImpl
 	public BatchEngineImportTask addBatchEngineImportTask(
 			String externalReferenceCode,
 			@InCompany(omniadmin = true) long companyId,
-			@InCompany(model = User.class) long userId, long batchSize,
-			String callbackURL, String className, byte[] content,
-			String contentType, String executeStatus,
-			Map<String, String> fieldNameMappingMap, int importStrategy,
-			String operation, Map<String, Serializable> parameters,
-			String taskItemDelegateName)
+			@CheckedByMethod long userId, long batchSize, String callbackURL,
+			String className, byte[] content, String contentType,
+			String executeStatus, Map<String, String> fieldNameMappingMap,
+			int importStrategy, String operation,
+			Map<String, Serializable> parameters, String taskItemDelegateName)
 		throws PortalException {
 
 		_checkPermission(companyId, userId);
@@ -65,12 +64,11 @@ public class BatchEngineImportTaskServiceImpl
 	public BatchEngineImportTask addBatchEngineImportTask(
 			String externalReferenceCode,
 			@InCompany(omniadmin = true) long companyId,
-			@InCompany(model = User.class) long userId, long batchSize,
-			String callbackURL, String className, byte[] content,
-			String contentType, String executeStatus,
-			Map<String, String> fieldNameMappingMap, int importStrategy,
-			String operation, Map<String, Serializable> parameters,
-			String taskItemDelegateName,
+			@CheckedByMethod long userId, long batchSize, String callbackURL,
+			String className, byte[] content, String contentType,
+			String executeStatus, Map<String, String> fieldNameMappingMap,
+			int importStrategy, String operation,
+			Map<String, Serializable> parameters, String taskItemDelegateName,
 			BatchEngineTaskItemDelegate<?> batchEngineTaskItemDelegate)
 		throws PortalException {
 
@@ -85,8 +83,7 @@ public class BatchEngineImportTaskServiceImpl
 
 	@Override
 	public BatchEngineImportTask getBatchEngineImportTask(
-			@InCompany(model = BatchEngineImportTask.class) long
-				batchEngineImportTaskId)
+			@CheckedByMethod long batchEngineImportTaskId)
 		throws PortalException {
 
 		BatchEngineImportTask batchEngineImportTask =
@@ -158,8 +155,7 @@ public class BatchEngineImportTaskServiceImpl
 
 	@Override
 	public InputStream openContentInputStream(
-			@InCompany(model = BatchEngineImportTask.class) long
-				batchEngineImportTaskId)
+			@CheckedByMethod long batchEngineImportTaskId)
 		throws PortalException {
 
 		_checkPermission(
