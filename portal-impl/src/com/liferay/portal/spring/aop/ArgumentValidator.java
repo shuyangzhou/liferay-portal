@@ -7,16 +7,11 @@ package com.liferay.portal.spring.aop;
 
 import com.liferay.portal.kernel.exception.PortalException;
 
-import java.lang.annotation.Annotation;
-
 /**
  * @author Shuyang Zhou
  */
-public interface ArgumentValidator<A extends Annotation> {
+public interface ArgumentValidator {
 
-	public void validate(
-			A annotation, Object argument,
-			ArgumentValidationContext argumentValidationContext)
-		throws PortalException;
+	public void validate(Object[] arguments) throws PortalException;
 
 }

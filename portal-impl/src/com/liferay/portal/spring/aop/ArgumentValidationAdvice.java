@@ -32,66 +32,70 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 		Object target, Method method,
 		Map<Class<? extends Annotation>, Annotation> annotations) {
 
-		List<ArgumentValidationEntry<?>> argumentValidationEntries = null;
+		List<ArgumentValidator> argumentValidators = null;
 		Map.Entry<Integer, GroupScope> groupScopeEntry = null;
-		boolean groupScopeRequired = false;
+		List<Map.Entry<Integer, InGroup>> inGroupEntries = null;
+		ModelLookup methodModelLookup = _getMethodModelLookup(method);
 		Annotation[][] parameterAnnotations = method.getParameterAnnotations();
 
 		for (int i = 0; i < parameterAnnotations.length; i++) {
 			for (Annotation annotation : parameterAnnotations[i]) {
 				if (annotation instanceof GroupScope groupScope) {
 					groupScopeEntry = Map.entry(i, groupScope);
-
-					continue;
 				}
+				else if (annotation instanceof InCompany inCompany) {
+					if (argumentValidators == null) {
+						argumentValidators = new ArrayList<>();
+					}
 
-				ArgumentValidationEntry<?> argumentValidationEntry = null;
-
-				if (annotation instanceof InCompany inCompany) {
-					argumentValidationEntry = new ArgumentValidationEntry<>(
-						i, inCompany, new InCompanyArgumentValidator());
+					argumentValidators.add(
+						new InCompanyArgumentValidator(
+							i, inCompany.model(), inCompany.omniadmin(),
+							_getModelLookup(
+								inCompany.lookup(), methodModelLookup)));
 				}
 				else if (annotation instanceof InGroup inGroup) {
-					argumentValidationEntry = new ArgumentValidationEntry<>(
-						i, inGroup, new InGroupArgumentValidator());
+					if (inGroupEntries == null) {
+						inGroupEntries = new ArrayList<>();
+					}
 
-					groupScopeRequired = true;
+					inGroupEntries.add(Map.entry(i, inGroup));
 				}
-
-				if (argumentValidationEntry == null) {
-					continue;
-				}
-
-				if (argumentValidationEntries == null) {
-					argumentValidationEntries = new ArrayList<>();
-				}
-
-				argumentValidationEntries.add(argumentValidationEntry);
 			}
 		}
 
-		if (argumentValidationEntries == null) {
+		if (inGroupEntries != null) {
+			if (groupScopeEntry == null) {
+				throw new IllegalStateException(
+					StringBundler.concat(
+						"No parameter of ", method, " is annotated with ",
+						GroupScope.class.getName()));
+			}
+
+			if (argumentValidators == null) {
+				argumentValidators = new ArrayList<>();
+			}
+
+			GroupScope groupScope = groupScopeEntry.getValue();
+
+			for (Map.Entry<Integer, InGroup> inGroupEntry : inGroupEntries) {
+				InGroup inGroup = inGroupEntry.getValue();
+
+				argumentValidators.add(
+					new InGroupArgumentValidator(
+						inGroupEntry.getKey(), inGroup.model(),
+						_getModelLookup(inGroup.lookup(), methodModelLookup),
+						groupScopeEntry.getKey(), groupScope.model()));
+			}
+		}
+
+		if (argumentValidators == null) {
 			return null;
 		}
 
-		if (groupScopeRequired && (groupScopeEntry == null)) {
-			throw new IllegalStateException(
-				StringBundler.concat(
-					"No parameter of ", method, " is annotated with ",
-					GroupScope.class.getName()));
-		}
-
-		ModelLookup modelLookup = ModelLookup.GET;
-
-		String methodName = method.getName();
-
-		if (methodName.startsWith("fetch")) {
-			modelLookup = ModelLookup.FETCH;
-		}
-
 		return new ArgumentValidationMethodContext(
-			argumentValidationEntries, method.getExceptionTypes(),
-			groupScopeEntry, modelLookup);
+			argumentValidators.toArray(new ArgumentValidator[0]),
+			method.getExceptionTypes());
 	}
 
 	@Override
@@ -107,77 +111,35 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 		return null;
 	}
 
-	private static class ArgumentValidationContextImpl
-		implements ArgumentValidationContext {
+	private ModelLookup _getMethodModelLookup(Method method) {
+		String methodName = method.getName();
 
-		@Override
-		public GroupScope getGroupScope() {
-			if (_groupScopeEntry == null) {
-				return null;
-			}
-
-			return _groupScopeEntry.getValue();
+		if (methodName.startsWith("fetch")) {
+			return ModelLookup.FETCH;
 		}
 
-		@Override
-		public long getGroupScopeArgument() {
-			return (Long)_arguments[_groupScopeEntry.getKey()];
-		}
-
-		@Override
-		public ModelLookup getModelLookup(ModelLookup modelLookup) {
-			if (modelLookup == ModelLookup.METHOD_NAME) {
-				return _modelLookup;
-			}
-
-			return modelLookup;
-		}
-
-		private ArgumentValidationContextImpl(
-			Object[] arguments, Map.Entry<Integer, GroupScope> groupScopeEntry,
-			ModelLookup modelLookup) {
-
-			_arguments = arguments;
-			_groupScopeEntry = groupScopeEntry;
-			_modelLookup = modelLookup;
-		}
-
-		private final Object[] _arguments;
-		private final Map.Entry<Integer, GroupScope> _groupScopeEntry;
-		private final ModelLookup _modelLookup;
-
+		return ModelLookup.GET;
 	}
 
-	private static class ArgumentValidationEntry<A extends Annotation> {
+	private ModelLookup _getModelLookup(
+		ModelLookup modelLookup, ModelLookup methodModelLookup) {
 
-		public void validate(
-				Object[] arguments,
-				ArgumentValidationContext argumentValidationContext)
-			throws PortalException {
-
-			_argumentValidator.validate(
-				_annotation, arguments[_index], argumentValidationContext);
+		if (modelLookup == ModelLookup.METHOD_NAME) {
+			return methodModelLookup;
 		}
 
-		private ArgumentValidationEntry(
-			int index, A annotation, ArgumentValidator<A> argumentValidator) {
-
-			_index = index;
-			_annotation = annotation;
-			_argumentValidator = argumentValidator;
-		}
-
-		private final A _annotation;
-		private final ArgumentValidator<A> _argumentValidator;
-		private final int _index;
-
+		return modelLookup;
 	}
 
 	private static class ArgumentValidationMethodContext {
 
 		public void validate(Object[] arguments) throws PortalException {
 			try {
-				_validate(arguments);
+				for (ArgumentValidator argumentValidator :
+						_argumentValidators) {
+
+					argumentValidator.validate(arguments);
+				}
 			}
 			catch (PortalException portalException) {
 				for (Class<?> exceptionType : _exceptionTypes) {
@@ -191,35 +153,14 @@ public class ArgumentValidationAdvice extends ChainableMethodAdvice {
 		}
 
 		private ArgumentValidationMethodContext(
-			List<ArgumentValidationEntry<?>> argumentValidationEntries,
-			Class<?>[] exceptionTypes,
-			Map.Entry<Integer, GroupScope> groupScopeEntry,
-			ModelLookup modelLookup) {
+			ArgumentValidator[] argumentValidators, Class<?>[] exceptionTypes) {
 
-			_argumentValidationEntries = argumentValidationEntries;
+			_argumentValidators = argumentValidators;
 			_exceptionTypes = exceptionTypes;
-			_groupScopeEntry = groupScopeEntry;
-			_modelLookup = modelLookup;
 		}
 
-		private void _validate(Object[] arguments) throws PortalException {
-			ArgumentValidationContext argumentValidationContext =
-				new ArgumentValidationContextImpl(
-					arguments, _groupScopeEntry, _modelLookup);
-
-			for (ArgumentValidationEntry<?> argumentValidationEntry :
-					_argumentValidationEntries) {
-
-				argumentValidationEntry.validate(
-					arguments, argumentValidationContext);
-			}
-		}
-
-		private final List<ArgumentValidationEntry<?>>
-			_argumentValidationEntries;
+		private final ArgumentValidator[] _argumentValidators;
 		private final Class<?>[] _exceptionTypes;
-		private final Map.Entry<Integer, GroupScope> _groupScopeEntry;
-		private final ModelLookup _modelLookup;
 
 	}
 

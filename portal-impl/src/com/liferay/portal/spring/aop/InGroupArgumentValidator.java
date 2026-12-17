@@ -6,8 +6,6 @@
 package com.liferay.portal.spring.aop;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.aop.GroupScope;
-import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -18,39 +16,42 @@ import com.liferay.portal.kernel.model.ShardedModel;
 /**
  * @author Shuyang Zhou
  */
-public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
+public class InGroupArgumentValidator implements ArgumentValidator {
+
+	public InGroupArgumentValidator(
+		int index, Class<?> model, ModelLookup modelLookup, int groupScopeIndex,
+		Class<?> groupScopeModel) {
+
+		_index = index;
+		_model = model;
+		_modelLookup = modelLookup;
+		_groupScopeIndex = groupScopeIndex;
+		_groupScopeModel = groupScopeModel;
+	}
 
 	@Override
-	public void validate(
-			InGroup inGroup, Object argument,
-			ArgumentValidationContext argumentValidationContext)
-		throws PortalException {
-
-		long primaryKey = (Long)argument;
+	public void validate(Object[] arguments) throws PortalException {
+		long primaryKey = (Long)arguments[_index];
 
 		if (primaryKey <= 0) {
 			return;
 		}
 
-		Class<?> model = inGroup.model();
-		ModelLookup modelLookup = argumentValidationContext.getModelLookup(
-			inGroup.lookup());
-
 		PersistedModel persistedModel = ArgumentValidatorUtil.getPersistedModel(
-			model, primaryKey, modelLookup);
+			_model, primaryKey, _modelLookup);
 
 		if (persistedModel == null) {
 			return;
 		}
 
-		long groupId = _getGroupId(argumentValidationContext, modelLookup);
+		long groupId = _getGroupId((Long)arguments[_groupScopeIndex]);
 
-		if (((groupId > 0) || (modelLookup == ModelLookup.GET)) &&
+		if (((groupId > 0) || (_modelLookup == ModelLookup.GET)) &&
 			(ArgumentValidatorUtil.getGroupId(persistedModel) != groupId)) {
 
 			throw new NoSuchModelException(
 				StringBundler.concat(
-					"No ", model.getName(), " exists with the primary key ",
+					"No ", _model.getName(), " exists with the primary key ",
 					primaryKey, " in group ", groupId));
 		}
 
@@ -58,28 +59,18 @@ public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
 			ShardedModel shardedModel = (ShardedModel)persistedModel;
 
 			ArgumentValidatorUtil.checkCompanyId(
-				model, primaryKey, shardedModel.getCompanyId());
+				_model, primaryKey, shardedModel.getCompanyId());
 		}
 	}
 
-	private long _getGroupId(
-			ArgumentValidationContext argumentValidationContext,
-			ModelLookup modelLookup)
-		throws PortalException {
-
-		long groupId = argumentValidationContext.getGroupScopeArgument();
-
-		GroupScope groupScope = argumentValidationContext.getGroupScope();
-
-		Class<?> groupScopeModel = groupScope.model();
-
-		if ((groupId <= 0) || (groupScopeModel == Group.class)) {
+	private long _getGroupId(long groupId) throws PortalException {
+		if ((groupId <= 0) || (_groupScopeModel == Group.class)) {
 			return groupId;
 		}
 
 		PersistedModel groupScopePersistedModel =
 			ArgumentValidatorUtil.getPersistedModel(
-				groupScopeModel, groupId, modelLookup);
+				_groupScopeModel, groupId, _modelLookup);
 
 		if (groupScopePersistedModel == null) {
 			return 0;
@@ -87,5 +78,11 @@ public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
 
 		return ArgumentValidatorUtil.getGroupId(groupScopePersistedModel);
 	}
+
+	private final int _groupScopeIndex;
+	private final Class<?> _groupScopeModel;
+	private final int _index;
+	private final Class<?> _model;
+	private final ModelLookup _modelLookup;
 
 }
