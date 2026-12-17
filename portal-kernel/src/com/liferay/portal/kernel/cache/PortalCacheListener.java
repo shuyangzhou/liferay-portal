@@ -16,26 +16,20 @@ public interface PortalCacheListener<K extends Serializable, V> {
 	public void dispose();
 
 	public void notifyEntryEvicted(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException;
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive);
 
 	public void notifyEntryExpired(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException;
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive);
 
 	public void notifyEntryPut(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException;
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive);
 
 	public void notifyEntryRemoved(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException;
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive);
 
 	public void notifyEntryUpdated(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException;
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive);
 
-	public void notifyRemoveAll(PortalCache<K, V> portalCache)
-		throws PortalCacheException;
+	public void notifyRemoveAll(PortalCache<K, V> portalCache);
 
 }

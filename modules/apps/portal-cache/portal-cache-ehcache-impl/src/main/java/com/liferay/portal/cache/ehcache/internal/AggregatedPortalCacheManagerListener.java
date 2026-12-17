@@ -5,7 +5,6 @@
 
 package com.liferay.portal.cache.ehcache.internal;
 
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheManagerListener;
 
 import java.util.Collections;
@@ -33,7 +32,7 @@ public class AggregatedPortalCacheManagerListener
 	}
 
 	@Override
-	public void dispose() throws PortalCacheException {
+	public void dispose() {
 		for (PortalCacheManagerListener portalCacheManagerListener :
 				_portalCacheManagerListeners) {
 
@@ -46,7 +45,7 @@ public class AggregatedPortalCacheManagerListener
 	}
 
 	@Override
-	public void init() throws PortalCacheException {
+	public void init() {
 		for (PortalCacheManagerListener portalCacheManagerListener :
 				_portalCacheManagerListeners) {
 

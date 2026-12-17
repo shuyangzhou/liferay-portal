@@ -22,22 +22,19 @@ public interface PortalCacheManager<K extends Serializable, V> {
 	public static final String PORTAL_CACHE_MANAGER_NAME =
 		"portal.cache.manager.name";
 
-	public void clearAll() throws PortalCacheException;
+	public void clearAll();
 
 	public void destroy();
 
 	public PortalCache<K, V> fetchPortalCache(String portalCacheName);
 
-	public PortalCache<K, V> getPortalCache(String portalCacheName)
-		throws PortalCacheException;
+	public PortalCache<K, V> getPortalCache(String portalCacheName);
 
 	public PortalCache<K, V> getPortalCache(
-			String portalCacheName, boolean mvcc)
-		throws PortalCacheException;
+		String portalCacheName, boolean mvcc);
 
 	public PortalCache<K, V> getPortalCache(
-			String portalCacheName, boolean mvcc, boolean sharded)
-		throws PortalCacheException;
+		String portalCacheName, boolean mvcc, boolean sharded);
 
 	public Set<PortalCacheManagerListener> getPortalCacheManagerListeners();
 

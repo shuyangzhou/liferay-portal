@@ -8,7 +8,6 @@ package com.liferay.portal.cache.internal.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.cache.internal.test.util.PortalCacheReplicationTestUtil;
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
@@ -764,49 +763,42 @@ public class ClusterCacheReplicationTest implements Serializable {
 
 		@Override
 		public void notifyEntryEvicted(
-				PortalCache<String, String> portalCache, String key,
-				String value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, String> portalCache, String key, String value,
+			int timeToLive) {
 		}
 
 		@Override
 		public void notifyEntryExpired(
-				PortalCache<String, String> portalCache, String key,
-				String value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, String> portalCache, String key, String value,
+			int timeToLive) {
 		}
 
 		@Override
 		public void notifyEntryPut(
-				PortalCache<String, String> portalCache, String key,
-				String value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, String> portalCache, String key, String value,
+			int timeToLive) {
 
 			_putCountDownLatch.countDown();
 		}
 
 		@Override
 		public void notifyEntryRemoved(
-				PortalCache<String, String> portalCache, String key,
-				String value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, String> portalCache, String key, String value,
+			int timeToLive) {
 
 			_removeCountDownLatch.countDown();
 		}
 
 		@Override
 		public void notifyEntryUpdated(
-				PortalCache<String, String> portalCache, String key,
-				String value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, String> portalCache, String key, String value,
+			int timeToLive) {
 
 			_updatedCountDownLatch.countDown();
 		}
 
 		@Override
-		public void notifyRemoveAll(PortalCache<String, String> portalCache)
-			throws PortalCacheException {
-
+		public void notifyRemoveAll(PortalCache<String, String> portalCache) {
 			_removeAllCountDownLatch.countDown();
 		}
 

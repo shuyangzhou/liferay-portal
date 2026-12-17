@@ -23,7 +23,6 @@ import com.liferay.portal.cache.ehcache.internal.events.PortalCacheManagerEventL
 import com.liferay.portal.cache.ehcache.internal.expiry.EhcacheExpiryPolicy;
 import com.liferay.portal.cache.ehcache.internal.management.ManagementService;
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.cache.PortalCacheListenerScope;
 import com.liferay.portal.kernel.cache.PortalCacheManager;
@@ -95,7 +94,7 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 	implements PortalCacheManager<K, V> {
 
 	@Override
-	public void clearAll() throws PortalCacheException {
+	public void clearAll() {
 		Configuration configuration = _cacheManager.getRuntimeConfiguration();
 
 		Map<String, CacheConfiguration<?, ?>> cacheConfigurations =
@@ -119,12 +118,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 
 		_cacheManager.close();
 
-		if (_configuratorSettingsServiceTracker != null) {
-			_configuratorSettingsServiceTracker.close();
-
-			_configuratorSettingsServiceTracker = null;
-		}
-
 		if (_mBeanServerServiceTracker != null) {
 			_mBeanServerServiceTracker.close();
 		}
@@ -136,10 +129,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 	}
 
 	public CacheConfiguration<?, ?> getDefaultCacheConfiguration() {
-		if (_defaultCacheConfiguration == null) {
-			return null;
-		}
-
 		return _defaultCacheConfiguration;
 	}
 
@@ -148,16 +137,13 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 	}
 
 	@Override
-	public PortalCache<K, V> getPortalCache(String portalCacheName)
-		throws PortalCacheException {
-
+	public PortalCache<K, V> getPortalCache(String portalCacheName) {
 		return getPortalCache(portalCacheName, false);
 	}
 
 	@Override
 	public PortalCache<K, V> getPortalCache(
-			String portalCacheName, boolean mvcc)
-		throws PortalCacheException {
+		String portalCacheName, boolean mvcc) {
 
 		return getPortalCache(
 			portalCacheName, mvcc, PropsValues.DATABASE_PARTITION_ENABLED);
@@ -165,8 +151,7 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 
 	@Override
 	public PortalCache<K, V> getPortalCache(
-			String portalCacheName, boolean mvcc, boolean sharded)
-		throws PortalCacheException {
+		String portalCacheName, boolean mvcc, boolean sharded) {
 
 		return _portalCaches.compute(
 			portalCacheName,
@@ -261,14 +246,7 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 		BaseEhcachePortalCache<K, V> baseEhcachePortalCache =
 			EhcacheUnwrapUtil.getWrappedPortalCache(portalCache);
 
-		if (baseEhcachePortalCache != null) {
-			baseEhcachePortalCache.dispose();
-		}
-		else {
-			_log.error(
-				"Unable to dispose cache with name " +
-					portalCache.getPortalCacheName());
-		}
+		baseEhcachePortalCache.dispose();
 	}
 
 	@Override
@@ -698,9 +676,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 			portalCacheNames.addAll(replicatorProperties.stringPropertyNames());
 		}
 
-		portalCacheNames.addAll(
-			portalCacheManagerConfiguration.getPortalCacheNames());
-
 		String defaultReplicatorPropertiesString =
 			getDefaultReplicatorPropertiesString();
 
@@ -747,14 +722,7 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 									EhcacheUnwrapUtil.getWrappedPortalCache(
 										portalCache);
 
-							if (baseEhcachePortalCache != null) {
-								baseEhcachePortalCache.resetEhcache();
-							}
-							else {
-								_log.error(
-									"Unable to reconfigure cache with name " +
-										portalCacheName);
-							}
+							baseEhcachePortalCache.resetEhcache();
 						}
 
 						_cacheManager.removeCache(portalCacheName);
@@ -948,7 +916,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 			new AggregatedPortalCacheManagerListener();
 	private CacheManager _cacheManager;
 	private String _configFile;
-	private ServiceTracker<?, ?> _configuratorSettingsServiceTracker;
 	private CacheConfiguration<?, ?> _defaultCacheConfiguration;
 	private String _defaultConfigFile;
 	private ServiceTracker<MBeanServer, ManagementService>
