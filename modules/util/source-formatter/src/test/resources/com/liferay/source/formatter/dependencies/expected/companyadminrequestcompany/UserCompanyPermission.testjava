@@ -1,0 +1,33 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.companyadminrequestcompany;
+
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class UserCompanyPermission {
+
+	public boolean contains(
+			HttpServletRequest httpServletRequest,
+			PermissionChecker permissionChecker)
+		throws PortalException {
+
+		if (permissionChecker.isCompanyAdmin() ||
+			permissionChecker.isCompanyAdmin() ||
+			permissionChecker.isCompanyAdmin()) {
+
+			return true;
+		}
+
+		return permissionChecker.isCompanyAdmin();
+	}
+
+}

@@ -287,6 +287,16 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testCompanyAdminRequestCompany() throws Exception {
+		test("companyadminrequestcompany/ModelCompanyPermission.testjava");
+		test(
+			"companyadminrequestcompany/RequestCompanyMVCActionCommand." +
+				"testjava");
+		test("companyadminrequestcompany/RequestCompanyPortlet.testjava");
+		test("companyadminrequestcompany/UserCompanyPermission.testjava");
+	}
+
+	@Test
 	public void testComponentEnabledAttribute() throws Exception {
 		test("ComponentEnabledAttribute1.testjava");
 		test("ComponentEnabledAttribute2.testjava");

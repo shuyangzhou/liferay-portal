@@ -1,0 +1,76 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.companyadminrequestcompany;
+
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.PortalUtil;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class ModelCompanyPermission {
+
+	public boolean contains(
+			Company company, Group group, HttpServletRequest httpServletRequest,
+			PermissionChecker permissionChecker,
+			PermissionChecker groupPermissionChecker,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		if (permissionChecker.isCompanyAdmin(company.getCompanyId()) ||
+			permissionChecker.isCompanyAdmin(group.getCompanyId()) ||
+			permissionChecker.isCompanyAdmin(serviceContext.getCompanyId()) ||
+			permissionChecker.isCompanyAdmin(
+				CompanyThreadLocal.getCompanyId()) ||
+			permissionChecker.isCompanyAdmin(
+				groupPermissionChecker.getCompanyId())) {
+
+			return true;
+		}
+
+		Company requestCompany = PortalUtil.getCompany(
+			httpServletRequest, true);
+
+		if (permissionChecker.isCompanyAdmin(requestCompany.getCompanyId())) {
+			return true;
+		}
+
+		long companyId = PortalUtil.getCompanyId(httpServletRequest);
+
+		if (group != null) {
+			companyId = group.getCompanyId();
+		}
+
+		if (permissionChecker.isCompanyAdmin(companyId) ||
+			_isCompanyAdmin(group.getCompanyId(), permissionChecker)) {
+
+			return true;
+		}
+
+		return _isCompanyAdmin(
+			PortalUtil.getCompanyId(httpServletRequest), permissionChecker);
+	}
+
+	public boolean contains(
+		long companyId, PermissionChecker permissionChecker) {
+
+		return permissionChecker.isCompanyAdmin(companyId);
+	}
+
+	private boolean _isCompanyAdmin(
+		long companyId, PermissionChecker permissionChecker) {
+
+		return permissionChecker.isCompanyAdmin(companyId);
+	}
+
+}

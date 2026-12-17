@@ -39,6 +39,12 @@ public class JSPSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testCompanyAdminRequestCompany() throws Exception {
+		test("companyadminrequestcompany/ModelCompany.testjsp");
+		test("companyadminrequestcompany/RequestCompany.testjsp");
+	}
+
+	@Test
 	public void testFormatBooleanScriptlet() throws Exception {
 		test("FormatBooleanScriptlet.testjsp");
 	}

@@ -1,0 +1,160 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.companyadminrequestcompany;
+
+import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.WebKeys;
+
+import jakarta.portlet.ActionRequest;
+import jakarta.portlet.ActionResponse;
+import jakarta.portlet.PortletException;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class RequestCompanyMVCActionCommand extends BaseMVCActionCommand {
+
+	@Override
+	protected void doProcessAction(
+			ActionRequest actionRequest, ActionResponse actionResponse)
+		throws Exception {
+
+		String cmd = ParamUtil.getString(actionRequest, "cmd");
+
+		if (cmd.equals("company")) {
+			_saveCompany(actionRequest);
+		}
+		else if (cmd.equals("error")) {
+			_saveError(actionRequest);
+		}
+		else if (cmd.equals("inline")) {
+			_saveInline(actionRequest);
+		}
+		else if (cmd.equals("move")) {
+			_saveMove(actionRequest);
+		}
+		else if (cmd.equals("user")) {
+			_saveUser(actionRequest);
+		}
+		else {
+			_saveUnused();
+		}
+	}
+
+	private void _save(long companyId, String name) {
+		_names.put(companyId, name);
+	}
+
+	private void _saveCompany(ActionRequest actionRequest) throws Exception {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin()) {
+			throw new PortletException(
+				new PrincipalException.MustBeCompanyAdmin(
+					permissionChecker.getUserId()));
+		}
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		_save(themeDisplay.getCompanyId(), "company");
+	}
+
+	private void _saveError(ActionRequest actionRequest) throws Exception {
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin()) {
+			SessionErrors.add(actionRequest, PrincipalException.class);
+
+			return;
+		}
+
+		_save(themeDisplay.getCompanyId(), "error");
+	}
+
+	private void _saveInline(ActionRequest actionRequest) throws Exception {
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		PermissionChecker permissionChecker =
+			themeDisplay.getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin()) {
+			throw new PortletException(
+				new PrincipalException.MustBeCompanyAdmin(
+					permissionChecker.getUserId()));
+		}
+
+		_save(themeDisplay.getCompanyId(), "inline");
+	}
+
+	private void _saveMove(ActionRequest actionRequest) throws Exception {
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		PermissionChecker permissionChecker =
+			themeDisplay.getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin()) {
+			throw new PortletException(
+				new PrincipalException.MustBeCompanyAdmin(
+					permissionChecker.getUserId()));
+		}
+
+		long companyId = themeDisplay.getCompanyId();
+
+		_save(companyId, "first");
+		_save(companyId, "second");
+
+		_save(0, "third");
+	}
+
+	private void _saveUnused() throws Exception {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin()) {
+			throw new PortletException(
+				new PrincipalException.MustBeCompanyAdmin(
+					permissionChecker.getUserId()));
+		}
+
+		_save(0, "unused");
+	}
+
+	private void _saveUser(ActionRequest actionRequest) throws Exception {
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		PermissionChecker permissionChecker =
+			themeDisplay.getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin()) {
+			throw new PortletException(
+				new PrincipalException.MustBeCompanyAdmin(
+					permissionChecker.getUserId()));
+		}
+
+		_save(themeDisplay.getCompanyId(), "user");
+	}
+
+	private final Map<Long, String> _names = new HashMap<>();
+
+}

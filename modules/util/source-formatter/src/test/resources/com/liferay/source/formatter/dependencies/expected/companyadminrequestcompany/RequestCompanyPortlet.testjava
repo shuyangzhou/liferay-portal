@@ -1,0 +1,109 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.companyadminrequestcompany;
+
+import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.WebKeys;
+
+import jakarta.portlet.ActionRequest;
+import jakarta.portlet.ActionResponse;
+import jakarta.portlet.PortletException;
+import jakarta.portlet.RenderRequest;
+import jakarta.portlet.RenderResponse;
+import jakarta.portlet.ResourceRequest;
+import jakarta.portlet.ResourceResponse;
+
+import java.io.IOException;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class RequestCompanyPortlet extends MVCPortlet {
+
+	@Override
+	public void processAction(
+			ActionRequest actionRequest, ActionResponse actionResponse)
+		throws IOException, PortletException {
+
+		_checkCompanyAdmin();
+
+		super.processAction(actionRequest, actionResponse);
+	}
+
+	@Override
+	public void render(
+			RenderRequest renderRequest, RenderResponse renderResponse)
+		throws IOException, PortletException {
+
+		_checkCompanyAdmin();
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		_checkThemeDisplay();
+
+		renderRequest.setAttribute("companyId", themeDisplay.getCompanyId());
+
+		super.render(renderRequest, renderResponse);
+	}
+
+	@Override
+	public void serveResource(
+			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
+		throws IOException, PortletException {
+
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		try {
+			if (!permissionChecker.isCompanyAdmin() ||
+				!permissionChecker.isCompanyAdmin()) {
+
+				throw new PortletException(
+					new PrincipalException.MustBeCompanyAdmin(
+						permissionChecker.getUserId()));
+			}
+
+			resourceRequest.setAttribute(
+				"company", _portal.getCompany(resourceRequest));
+		}
+		catch (Exception exception) {
+			throw new PortletException(exception);
+		}
+
+		super.serveResource(resourceRequest, resourceResponse);
+	}
+
+	private void _checkCompanyAdmin() throws PortletException {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin()) {
+			throw new PortletException(
+				new PrincipalException.MustBeCompanyAdmin(
+					permissionChecker.getUserId()));
+		}
+	}
+
+	private void _checkThemeDisplay() throws PortletException {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin()) {
+			throw new PortletException(
+				new PrincipalException.MustBeCompanyAdmin(
+					permissionChecker.getUserId()));
+		}
+	}
+
+	private Portal _portal;
+
+}
