@@ -19,16 +19,6 @@ public class BlockingPortalCacheClusterEventQueue
 	implements PortalCacheClusterEventQueue {
 
 	@Override
-	public long coalescedCount() {
-		return 0;
-	}
-
-	@Override
-	public int pendingCount() {
-		return _blockingQueue.size();
-	}
-
-	@Override
 	public void put(PortalCacheClusterEvent portalCacheClusterEvent)
 		throws InterruptedException {
 

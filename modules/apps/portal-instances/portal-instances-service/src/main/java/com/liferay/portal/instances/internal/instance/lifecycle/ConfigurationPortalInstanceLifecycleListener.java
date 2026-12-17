@@ -16,17 +16,16 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.util.PortalInstances;
 
 import java.nio.charset.StandardCharsets;
 
 import java.util.Dictionary;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.felix.cm.file.ConfigurationHandler;
 
@@ -50,8 +49,6 @@ public class ConfigurationPortalInstanceLifecycleListener
 		if (!PropsValues.DATABASE_PARTITION_ENABLED) {
 			return;
 		}
-
-		_configurationMap.remove(company.getCompanyId());
 
 		List<String> pids = DBPartitionUtil.getConfigurationPids(
 			company.getCompanyId());
@@ -118,13 +115,17 @@ public class ConfigurationPortalInstanceLifecycleListener
 
 	@Override
 	public void portalInstanceUnregistered(Company company) throws Exception {
-		if (!PropsValues.DATABASE_PARTITION_ENABLED ||
-			MapUtil.isEmpty(_configurationMap)) {
-
+		if (!PropsValues.DATABASE_PARTITION_ENABLED) {
 			return;
 		}
 
-		for (String pid : _configurationMap.get(company.getCompanyId())) {
+		List<String> pids = _configurationMap.remove(company.getCompanyId());
+
+		if (pids == null) {
+			return;
+		}
+
+		for (String pid : pids) {
 			Configuration configuration = _configurationAdmin.getConfiguration(
 				pid, "?");
 
@@ -134,8 +135,6 @@ public class ConfigurationPortalInstanceLifecycleListener
 
 			configuration.delete();
 		}
-
-		_configurationMap.remove(company.getCompanyId());
 	}
 
 	private void _reloadConfiguration(long companyId, String pid)
@@ -184,11 +183,11 @@ public class ConfigurationPortalInstanceLifecycleListener
 	private static final Log _log = LogFactoryUtil.getLog(
 		ConfigurationPortalInstanceLifecycleListener.class);
 
-	private static final HashMap<Long, List<String>> _configurationMap =
-		new HashMap<>();
-
 	@Reference
 	private ConfigurationAdmin _configurationAdmin;
+
+	private final Map<Long, List<String>> _configurationMap =
+		new ConcurrentHashMap<>();
 
 	@Reference
 	private ReloadablePersistenceManager _reloadablePersistenceManager;

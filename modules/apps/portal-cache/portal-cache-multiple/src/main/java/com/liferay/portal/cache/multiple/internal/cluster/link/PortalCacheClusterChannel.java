@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.Message;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * @author Shuyang Zhou
@@ -53,18 +52,6 @@ public class PortalCacheClusterChannel implements Runnable {
 		_clusterLink.sendMulticastMessage(message, _priority);
 	}
 
-	public long getCoalescedEventNumber() {
-		return _portalCacheClusterEventQueue.coalescedCount();
-	}
-
-	public int getPendingEventNumber() {
-		return _portalCacheClusterEventQueue.pendingCount();
-	}
-
-	public long getSentEventNumber() {
-		return _sentEventCounter.get();
-	}
-
 	@Override
 	public void run() {
 		while (true) {
@@ -74,8 +61,6 @@ public class PortalCacheClusterChannel implements Runnable {
 							_portalCacheClusterEventQueue.takeSnapshot()) {
 
 						dispatchEvent(event);
-
-						_sentEventCounter.incrementAndGet();
 					}
 
 					break;
@@ -86,8 +71,6 @@ public class PortalCacheClusterChannel implements Runnable {
 						_portalCacheClusterEventQueue.take();
 
 					dispatchEvent(portalCacheClusterEvent);
-
-					_sentEventCounter.incrementAndGet();
 				}
 				catch (InterruptedException interruptedException) {
 					if (_log.isDebugEnabled()) {
@@ -141,7 +124,6 @@ public class PortalCacheClusterChannel implements Runnable {
 	private final Thread _dispatchThread;
 	private final PortalCacheClusterEventQueue _portalCacheClusterEventQueue;
 	private final Priority _priority;
-	private final AtomicLong _sentEventCounter = new AtomicLong(0);
 	private volatile boolean _started;
 
 }

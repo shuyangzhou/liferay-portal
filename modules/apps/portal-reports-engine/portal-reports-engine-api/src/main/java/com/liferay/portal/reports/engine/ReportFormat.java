@@ -16,26 +16,10 @@ public enum ReportFormat {
 	XML("xml");
 
 	public static ReportFormat parse(String value) {
-		if (Objects.equals(CSV.getValue(), value)) {
-			return CSV;
-		}
-		else if (Objects.equals(HTML.getValue(), value)) {
-			return HTML;
-		}
-		else if (Objects.equals(PDF.getValue(), value)) {
-			return PDF;
-		}
-		else if (Objects.equals(RTF.getValue(), value)) {
-			return RTF;
-		}
-		else if (Objects.equals(TXT.getValue(), value)) {
-			return TXT;
-		}
-		else if (Objects.equals(XLS.getValue(), value)) {
-			return XLS;
-		}
-		else if (Objects.equals(XML.getValue(), value)) {
-			return XML;
+		for (ReportFormat reportFormat : values()) {
+			if (Objects.equals(reportFormat.getValue(), value)) {
+				return reportFormat;
+			}
 		}
 
 		throw new IllegalArgumentException("Invalid value " + value);

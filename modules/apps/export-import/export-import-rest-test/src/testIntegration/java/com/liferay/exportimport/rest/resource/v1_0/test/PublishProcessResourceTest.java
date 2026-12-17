@@ -176,6 +176,33 @@ public class PublishProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118559")
+	public void testDeletePublishProcess() throws Exception {
+		super.testDeletePublishProcess();
+
+		PublishProcess publishProcess =
+			testDeletePublishProcess_addPublishProcess();
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			publishProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				publishProcessResource.deletePublishProcessHttpResponse(
+					publishProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(
+			publishProcess.getId());
+	}
+
+	@Override
+	@Test
 	public void testGetAssetLibraryPublishProcessesPage() throws Exception {
 		Page<PublishProcess> page =
 			publishProcessResource.getAssetLibraryPublishProcessesPage(
@@ -248,6 +275,7 @@ public class PublishProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118554")
 	public void testPostPublishProcessRelaunch() throws Exception {
 		PublishProcess publishProcess = _addPublishProcess(
 			testGroup.getExternalReferenceCode(),
@@ -260,6 +288,7 @@ public class PublishProcessResourceTest
 		Assert.assertNotEquals(
 			publishProcess.getId(), relaunchedPublishProcess.getId());
 
+		_testPostPublishProcessRelaunchWhenStatusIsInProgress();
 		_testPostPublishProcessRelaunchWithPortlet();
 		_testPostPublishProcessRelaunchWithRemoteStaging();
 	}
@@ -780,6 +809,31 @@ public class PublishProcessResourceTest
 		assertEquals(
 			Collections.singletonList(publishProcess),
 			(List<PublishProcess>)page.getItems());
+	}
+
+	private void _testPostPublishProcessRelaunchWhenStatusIsInProgress()
+		throws Exception {
+
+		PublishProcess publishProcess = _addPublishProcess(
+			testGroup.getExternalReferenceCode(),
+			RandomTestUtil.randomString());
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			publishProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				publishProcessResource.postPublishProcessRelaunchHttpResponse(
+					publishProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(
+			publishProcess.getId());
 	}
 
 	private void _testPostPublishProcessRelaunchWithPortlet() throws Exception {

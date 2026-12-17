@@ -70,8 +70,46 @@ public class CXFJaxWsServiceRegistrator {
 		_soapDescriptorBuilder = soapDescriptorBuilder;
 	}
 
-	protected void registerService(
-		Bus bus, Object service, Map<String, Object> properties) {
+	private void _addBus(Bus bus) {
+		_buses.add(bus);
+
+		for (Map.Entry<Object, Map<String, Object>> entry :
+				_serviceProperties.entrySet()) {
+
+			_registerService(bus, entry.getValue(), entry.getKey());
+		}
+	}
+
+	private void _addHandler(Handler<?> handler) {
+		_handlers.add(handler);
+
+		for (Map<Object, Server> servers : _busServers.values()) {
+			for (Server server : servers.values()) {
+				JaxWsEndpointImpl jaxWsEndpointImpl =
+					(JaxWsEndpointImpl)server.getEndpoint();
+
+				Binding binding = jaxWsEndpointImpl.getJaxwsBinding();
+
+				@SuppressWarnings("rawtypes")
+				List<Handler> handlers = binding.getHandlerChain();
+
+				handlers.add(handler);
+
+				binding.setHandlerChain(handlers);
+			}
+		}
+	}
+
+	private void _addService(Map<String, Object> properties, Object service) {
+		for (Bus bus : _buses) {
+			_registerService(bus, properties, service);
+		}
+
+		_serviceProperties.put(service, properties);
+	}
+
+	private void _registerService(
+		Bus bus, Map<String, Object> properties, Object service) {
 
 		JaxWsServerFactoryBean jaxWsServerFactoryBean =
 			new JaxWsServerFactoryBean();
@@ -109,44 +147,6 @@ public class CXFJaxWsServiceRegistrator {
 		Server server = jaxWsServerFactoryBean.create();
 
 		_store(bus, server, service);
-	}
-
-	private void _addBus(Bus bus) {
-		_buses.add(bus);
-
-		for (Map.Entry<Object, Map<String, Object>> entry :
-				_serviceProperties.entrySet()) {
-
-			registerService(bus, entry.getKey(), entry.getValue());
-		}
-	}
-
-	private void _addHandler(Handler<?> handler) {
-		_handlers.add(handler);
-
-		for (Map<Object, Server> servers : _busServers.values()) {
-			for (Server server : servers.values()) {
-				JaxWsEndpointImpl jaxWsEndpointImpl =
-					(JaxWsEndpointImpl)server.getEndpoint();
-
-				Binding binding = jaxWsEndpointImpl.getJaxwsBinding();
-
-				@SuppressWarnings("rawtypes")
-				List<Handler> handlers = binding.getHandlerChain();
-
-				handlers.add(handler);
-
-				binding.setHandlerChain(handlers);
-			}
-		}
-	}
-
-	private void _addService(Map<String, Object> properties, Object service) {
-		for (Bus bus : _buses) {
-			registerService(bus, service, properties);
-		}
-
-		_serviceProperties.put(service, properties);
 	}
 
 	private void _removeBus(Bus bus) {
@@ -187,7 +187,7 @@ public class CXFJaxWsServiceRegistrator {
 		_serviceProperties.remove(service);
 
 		for (Map<Object, Server> servers : _busServers.values()) {
-			Server server = servers.get(service);
+			Server server = servers.remove(service);
 
 			if (server == null) {
 				continue;

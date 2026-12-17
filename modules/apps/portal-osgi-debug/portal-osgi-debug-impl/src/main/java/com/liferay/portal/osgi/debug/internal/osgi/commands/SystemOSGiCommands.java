@@ -16,6 +16,7 @@ import java.net.URL;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashSet;
@@ -58,10 +59,14 @@ public class SystemOSGiCommands implements OSGiCommands {
 	public void dc(long bundleId, long... additionalBundleIds) {
 		List<Bundle> bundles = new ArrayList<>();
 
-		bundles.add(_bundleContext.getBundle(bundleId));
+		if (!_addBundle(bundleId, bundles)) {
+			return;
+		}
 
 		for (long additionalBundleId : additionalBundleIds) {
-			bundles.add(_bundleContext.getBundle(additionalBundleId));
+			if (!_addBundle(additionalBundleId, bundles)) {
+				return;
+			}
 		}
 
 		System.out.println(_frameworkWiring.getDependencyClosure(bundles));
@@ -72,10 +77,14 @@ public class SystemOSGiCommands implements OSGiCommands {
 
 		Queue<Bundle> queue = new LinkedList<>();
 
-		queue.add(_bundleContext.getBundle(bundleId));
+		if (!_addBundle(bundleId, queue)) {
+			return;
+		}
 
 		for (long additionalBundleId : additionalBundleIds) {
-			queue.add(_bundleContext.getBundle(additionalBundleId));
+			if (!_addBundle(additionalBundleId, queue)) {
+				return;
+			}
 		}
 
 		Set<Bundle> invertDependencyClosureBundles = Collections.newSetFromMap(
@@ -189,6 +198,20 @@ public class SystemOSGiCommands implements OSGiCommands {
 		Bundle bundle = bundleContext.getBundle(0);
 
 		_frameworkWiring = bundle.adapt(FrameworkWiring.class);
+	}
+
+	private boolean _addBundle(long bundleId, Collection<Bundle> bundles) {
+		Bundle bundle = _bundleContext.getBundle(bundleId);
+
+		if (bundle == null) {
+			System.out.println("Invalid bundle ID " + bundleId);
+
+			return false;
+		}
+
+		bundles.add(bundle);
+
+		return true;
 	}
 
 	private void _collectCapabilities(

@@ -75,8 +75,9 @@ public class RowLayoutStructureItemImporter
 			}
 		}
 
-		rowStyledLayoutStructureItem.setGutters(
-			(Boolean)definitionMap.get("gutters"));
+		if (definitionMap.get("gutters") instanceof Boolean gutters) {
+			rowStyledLayoutStructureItem.setGutters(gutters);
+		}
 
 		Object indexed = definitionMap.get("indexed");
 
@@ -91,16 +92,19 @@ public class RowLayoutStructureItemImporter
 			rowStyledLayoutStructureItem.setName(name);
 		}
 
-		rowStyledLayoutStructureItem.setNumberOfColumns(
-			(Integer)definitionMap.get("numberOfColumns"));
+		if (definitionMap.get("numberOfColumns") instanceof
+				Integer numberOfColumns) {
+
+			rowStyledLayoutStructureItem.setNumberOfColumns(numberOfColumns);
+		}
+
+		if (definitionMap.get("modulesPerRow") instanceof
+				Integer modulesPerRow) {
+
+			rowStyledLayoutStructureItem.setModulesPerRow(modulesPerRow);
+		}
 
 		if (definitionMap.get("reverseOrder") instanceof Boolean reverseOrder) {
-			if (definitionMap.get("modulesPerRow") instanceof
-					Integer modulesPerRow) {
-
-				rowStyledLayoutStructureItem.setModulesPerRow(modulesPerRow);
-			}
-
 			rowStyledLayoutStructureItem.setReverseOrder(reverseOrder);
 		}
 

@@ -8,11 +8,13 @@ package com.liferay.layout.theme.item.selector.web.internal;
 import com.liferay.frontend.taglib.clay.servlet.taglib.VerticalCard;
 import com.liferay.item.selector.ItemSelectorViewDescriptor;
 import com.liferay.layout.theme.item.selector.web.internal.frontend.taglib.clay.servlet.taglib.SelectThemeVerticalCard;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Theme;
 import com.liferay.portal.kernel.plugin.PluginPackage;
+import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.RenderRequest;
 
@@ -53,8 +55,16 @@ public class LayoutThemeItemDescriptor
 
 	@Override
 	public String getSubtitle(Locale locale) {
-		return LanguageUtil.format(
-			_httpServletRequest, "by-x", _getPluginPackage().getAuthor());
+		PluginPackage pluginPackage = _getPluginPackage();
+
+		if ((pluginPackage != null) &&
+			Validator.isNotNull(pluginPackage.getAuthor())) {
+
+			return LanguageUtil.format(
+				_httpServletRequest, "by-x", pluginPackage.getAuthor());
+		}
+
+		return StringPool.DASH;
 	}
 
 	@Override

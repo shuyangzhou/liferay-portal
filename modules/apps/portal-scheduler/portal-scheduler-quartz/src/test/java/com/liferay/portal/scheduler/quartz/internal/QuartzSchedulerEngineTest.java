@@ -233,15 +233,20 @@ public class QuartzSchedulerEngineTest {
 
 	@Test
 	public void testMaxLengthValues() {
-		int descriptionMaxLength =
-			_quartzSchedulerEngine.getDescriptionMaxLength() +
-				RandomTestUtil.randomInt();
-		int groupNameMaxLength =
-			_quartzSchedulerEngine.getGroupNameMaxLength() +
-				RandomTestUtil.randomInt();
-		int jobNameMaxLength =
-			_quartzSchedulerEngine.getJobNameMaxLength() +
-				RandomTestUtil.randomInt();
+		int descriptionMaxLength = ReflectionTestUtil.getFieldValue(
+			_quartzSchedulerEngine, "_descriptionMaxLength");
+
+		descriptionMaxLength += RandomTestUtil.randomInt();
+
+		int groupNameMaxLength = ReflectionTestUtil.getFieldValue(
+			_quartzSchedulerEngine, "_groupNameMaxLength");
+
+		groupNameMaxLength += RandomTestUtil.randomInt();
+
+		int jobNameMaxLength = ReflectionTestUtil.getFieldValue(
+			_quartzSchedulerEngine, "_jobNameMaxLength");
+
+		jobNameMaxLength += RandomTestUtil.randomInt();
 
 		PropsUtil.set(
 			PropsKeys.SCHEDULER_DESCRIPTION_MAX_LENGTH,
@@ -263,11 +268,16 @@ public class QuartzSchedulerEngineTest {
 
 		Assert.assertEquals(
 			descriptionMaxLength,
-			_quartzSchedulerEngine.getDescriptionMaxLength());
+			(int)ReflectionTestUtil.getFieldValue(
+				_quartzSchedulerEngine, "_descriptionMaxLength"));
 		Assert.assertEquals(
-			groupNameMaxLength, _quartzSchedulerEngine.getGroupNameMaxLength());
+			groupNameMaxLength,
+			(int)ReflectionTestUtil.getFieldValue(
+				_quartzSchedulerEngine, "_groupNameMaxLength"));
 		Assert.assertEquals(
-			jobNameMaxLength, _quartzSchedulerEngine.getJobNameMaxLength());
+			jobNameMaxLength,
+			(int)ReflectionTestUtil.getFieldValue(
+				_quartzSchedulerEngine, "_jobNameMaxLength"));
 	}
 
 	@Test
