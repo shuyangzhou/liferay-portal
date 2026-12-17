@@ -22,14 +22,6 @@ public class RelatedInfoFieldValue<T> {
 		_relatedInfoFieldValues = relatedInfoFieldValues;
 	}
 
-	public InfoFieldValue<T> getInfoFieldValue(
-		String externalReferenceCode, String parentExternalReferenceCode) {
-
-		return _relatedInfoFieldValues.get(
-			new RelatedInfoFieldValueIdentifier(
-				externalReferenceCode, parentExternalReferenceCode));
-	}
-
 	public Map<RelatedInfoFieldValueIdentifier, InfoFieldValue<T>>
 		getRelatedInfoFieldValues() {
 

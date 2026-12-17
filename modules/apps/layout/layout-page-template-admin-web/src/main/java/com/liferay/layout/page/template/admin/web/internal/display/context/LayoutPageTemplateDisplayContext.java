@@ -221,31 +221,6 @@ public class LayoutPageTemplateDisplayContext {
 		return _layoutPageTemplateEntriesSearchContainer;
 	}
 
-	public LayoutPageTemplateEntry getLayoutPageTemplateEntry()
-		throws PortalException {
-
-		if (_layoutPageTemplateEntry != null) {
-			return _layoutPageTemplateEntry;
-		}
-
-		_layoutPageTemplateEntry =
-			LayoutPageTemplateEntryServiceUtil.getLayoutPageTemplateEntry(
-				getLayoutPageTemplateEntryId());
-
-		return _layoutPageTemplateEntry;
-	}
-
-	public long getLayoutPageTemplateEntryId() {
-		if (Validator.isNotNull(_layoutPageTemplateEntryId)) {
-			return _layoutPageTemplateEntryId;
-		}
-
-		_layoutPageTemplateEntryId = ParamUtil.getLong(
-			_httpServletRequest, "layoutPageTemplateEntryId");
-
-		return _layoutPageTemplateEntryId;
-	}
-
 	public String getOrderByCol() {
 		if (Validator.isNotNull(_orderByCol)) {
 			return _orderByCol;
@@ -402,8 +377,6 @@ public class LayoutPageTemplateDisplayContext {
 	private List<LayoutPageTemplateCollection> _layoutPageTemplateCollections;
 	private SearchContainer<LayoutPageTemplateEntry>
 		_layoutPageTemplateEntriesSearchContainer;
-	private LayoutPageTemplateEntry _layoutPageTemplateEntry;
-	private Long _layoutPageTemplateEntryId;
 	private String _orderByCol;
 	private String _orderByType;
 	private final RenderRequest _renderRequest;

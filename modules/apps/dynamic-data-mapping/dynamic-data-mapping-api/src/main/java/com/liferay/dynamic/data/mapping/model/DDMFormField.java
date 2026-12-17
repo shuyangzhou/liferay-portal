@@ -41,7 +41,6 @@ import java.util.Objects;
 public class DDMFormField implements Serializable {
 
 	public DDMFormField() {
-		_ddmFormFieldRules = new ArrayList<>();
 		_nestedDDMFormFields = new ArrayList<>();
 		_properties = new LinkedHashMap<>();
 	}
@@ -70,15 +69,6 @@ public class DDMFormField implements Serializable {
 		if (ddmFormFieldOptions != null) {
 			setDDMFormFieldOptions(
 				new DDMFormFieldOptions(ddmFormFieldOptions));
-		}
-
-		_ddmFormFieldRules = new ArrayList<>(
-			ddmFormField._ddmFormFieldRules.size());
-
-		for (DDMFormFieldRule ddmFormFieldRule :
-				ddmFormField._ddmFormFieldRules) {
-
-			addDDMFormFieldRule(new DDMFormFieldRule(ddmFormFieldRule));
 		}
 
 		DDMFormFieldValidation ddmFormFieldValidation =
@@ -131,7 +121,6 @@ public class DDMFormField implements Serializable {
 	}
 
 	public DDMFormField(String name, String type) {
-		_ddmFormFieldRules = new ArrayList<>();
 		_nestedDDMFormFields = new ArrayList<>();
 		_properties = new LinkedHashMap<>();
 
@@ -148,14 +137,6 @@ public class DDMFormField implements Serializable {
 		setPredefinedValue(new LocalizedValue(locale));
 		setStyle(new LocalizedValue(locale));
 		setTip(new LocalizedValue(locale));
-	}
-
-	/**
-	 * @deprecated As of Judson (7.1.x), with no direct replacement
-	 */
-	@Deprecated
-	public void addDDMFormFieldRule(DDMFormFieldRule ddmFormFieldRule) {
-		_ddmFormFieldRules.add(ddmFormFieldRule);
 	}
 
 	public void addNestedDDMFormField(DDMFormField nestedDDMFormField) {
@@ -703,8 +684,6 @@ public class DDMFormField implements Serializable {
 
 	@Property("options")
 	private DDMFormFieldOptions _ddmFormFieldOptions;
-
-	private final List<DDMFormFieldRule> _ddmFormFieldRules;
 
 	@Property("validation")
 	private DDMFormFieldValidation _ddmFormFieldValidation;

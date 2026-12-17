@@ -12,12 +12,11 @@ import com.liferay.depot.web.internal.constants.DepotAdminWebKeys;
 import com.liferay.depot.web.internal.constants.DepotScreenNavigationEntryConstants;
 import com.liferay.depot.web.internal.constants.SharingWebKeys;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.AggregateResourceBundle;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.sharing.configuration.SharingConfigurationFactory;
@@ -86,7 +85,7 @@ public abstract class BaseDepotScreenNavigationEntry
 			SharingWebKeys.GROUP_SHARING_CONFIGURATION,
 			sharingConfigurationFactory.getGroupSharingConfiguration(group));
 
-		jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/screen/navigation/edit_depot_entry_navigation.jsp");
 	}
@@ -110,12 +109,6 @@ public abstract class BaseDepotScreenNavigationEntry
 	@Reference
 	protected AssetAutoTaggerConfigurationFactory
 		assetAutoTaggerConfigurationFactory;
-
-	@Reference
-	protected JSPRenderer jspRenderer;
-
-	@Reference
-	protected Portal portal;
 
 	@Reference
 	protected SharingConfigurationFactory sharingConfigurationFactory;

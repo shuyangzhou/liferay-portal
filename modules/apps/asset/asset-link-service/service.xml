@@ -51,7 +51,4 @@
 			<finder-column name="type" />
 		</finder>
 	</entity>
-	<exceptions>
-		<exception>AssetLink</exception>
-	</exceptions>
 </service-builder>

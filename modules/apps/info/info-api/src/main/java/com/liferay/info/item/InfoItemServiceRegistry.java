@@ -46,9 +46,6 @@ public interface InfoItemServiceRegistry {
 	public List<InfoItemCapability> getInfoItemCapabilities(
 		String itemClassName);
 
-	public InfoItemCapability getInfoItemCapability(
-		String infoItemCapabilityKey);
-
 	public <P> List<InfoItemClassDetails> getInfoItemClassDetails(
 		Class<P> serviceClass);
 

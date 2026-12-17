@@ -92,10 +92,6 @@ public class Recurrence {
 			positionalWeekday -> positionalWeekday.getWeekday());
 	}
 
-	public void removeExceptionJCalendar(Calendar jCalendar) {
-		_exceptionJCalendars.remove(jCalendar);
-	}
-
 	public void setCount(int count) {
 		_count = count;
 	}

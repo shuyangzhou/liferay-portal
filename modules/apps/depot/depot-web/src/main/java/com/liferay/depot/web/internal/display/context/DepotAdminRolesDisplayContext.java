@@ -66,11 +66,6 @@ public class DepotAdminRolesDisplayContext {
 		return "asset-library-or-space";
 	}
 
-	public String getDepotRoleSyncEntitiesEventName() {
-		return PortalUtil.getPortletNamespace(DepotPortletKeys.DEPOT_ADMIN) +
-			"syncDepotRoles";
-	}
-
 	public String getEmptyResultsMessageKey() {
 		return "this-user-is-not-assigned-any-asset-library-or-space-roles";
 	}

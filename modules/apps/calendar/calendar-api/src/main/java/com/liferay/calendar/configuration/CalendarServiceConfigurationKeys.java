@@ -21,9 +21,6 @@ public class CalendarServiceConfigurationKeys {
 	public static final String CALENDAR_NOTIFICATION_DEFAULT_TYPE =
 		"calendar.notification.default.type";
 
-	public static final String CALENDAR_NOTIFICATION_ENABLED =
-		"calendar.notification.enabled";
-
 	public static final String CALENDAR_NOTIFICATION_PREFIX =
 		"calendar.notification";
 

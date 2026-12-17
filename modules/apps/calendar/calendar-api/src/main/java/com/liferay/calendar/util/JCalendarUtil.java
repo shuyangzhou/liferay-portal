@@ -19,16 +19,6 @@ import java.util.TimeZone;
  */
 public class JCalendarUtil {
 
-	public static final long DAY = Time.HOUR * 24;
-
-	public static final long HOUR = Time.MINUTE * 60;
-
-	public static final long MINUTE = Time.SECOND * 60;
-
-	public static final long MONTH = Time.DAY * 30;
-
-	public static final long SECOND = 1000;
-
 	public static long convertTimeToNewDay(long oldTime, long newTime) {
 		Calendar oldJCalendar = getJCalendar(oldTime);
 		Calendar newJCalendar = getJCalendar(newTime);
@@ -74,7 +64,7 @@ public class JCalendarUtil {
 		long startTime = startTimeJCalendar.getTimeInMillis();
 		long endTime = endTimeJCalendar.getTimeInMillis();
 
-		return Math.round((float)(endTime - startTime) / DAY);
+		return Math.round((float)(endTime - startTime) / Time.DAY);
 	}
 
 	public static Calendar getJCalendar(Calendar jCalendar, TimeZone timeZone) {
@@ -109,10 +99,6 @@ public class JCalendarUtil {
 		jCalendar.setTimeInMillis(time);
 
 		return jCalendar;
-	}
-
-	public static int getTimeZoneOffset(TimeZone timeZone) {
-		return timeZone.getOffset(System.currentTimeMillis());
 	}
 
 	public static boolean isLaterDay(Calendar jCalendar1, Calendar jCalendar2) {

@@ -8,14 +8,11 @@ package com.liferay.info.localized.bundle;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.petra.lang.HashUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
-import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.util.Locale;
 import java.util.Objects;
-import java.util.ResourceBundle;
 import java.util.Set;
 
 /**
@@ -27,17 +24,6 @@ public class ResourceBundleInfoLocalizedValue
 	public ResourceBundleInfoLocalizedValue(Class<?> clazz, String valueKey) {
 		_clazz = clazz;
 		_valueKey = valueKey;
-
-		_symbolicName = null;
-	}
-
-	public ResourceBundleInfoLocalizedValue(
-		String symbolicName, String valueKey) {
-
-		_symbolicName = symbolicName;
-		_valueKey = valueKey;
-
-		_clazz = null;
 	}
 
 	@Override
@@ -74,25 +60,8 @@ public class ResourceBundleInfoLocalizedValue
 
 	@Override
 	public String getValue(Locale locale) {
-		ResourceBundle resourceBundle = null;
-
-		if (_clazz != null) {
-			resourceBundle = ResourceBundleUtil.getBundle(locale, _clazz);
-		}
-		else {
-			ResourceBundleLoader resourceBundleLoader =
-				ResourceBundleLoaderUtil.
-					getResourceBundleLoaderByBundleSymbolicName(_symbolicName);
-
-			if (resourceBundleLoader == null) {
-				resourceBundleLoader =
-					ResourceBundleLoaderUtil.getPortalResourceBundleLoader();
-			}
-
-			resourceBundle = resourceBundleLoader.loadResourceBundle(locale);
-		}
-
-		return LanguageUtil.get(resourceBundle, _valueKey);
+		return LanguageUtil.get(
+			ResourceBundleUtil.getBundle(locale, _clazz), _valueKey);
 	}
 
 	@Override
@@ -101,7 +70,6 @@ public class ResourceBundleInfoLocalizedValue
 	}
 
 	private final Class<?> _clazz;
-	private final String _symbolicName;
 	private final String _valueKey;
 
 }

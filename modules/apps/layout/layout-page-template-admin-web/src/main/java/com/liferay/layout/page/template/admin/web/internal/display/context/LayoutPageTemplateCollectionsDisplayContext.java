@@ -37,18 +37,6 @@ public class LayoutPageTemplateCollectionsDisplayContext {
 		_renderResponse = renderResponse;
 	}
 
-	public String getEventName() {
-		if (Validator.isNotNull(_eventName)) {
-			return _eventName;
-		}
-
-		_eventName = ParamUtil.getString(
-			_httpServletRequest, "eventName",
-			_renderResponse.getNamespace() + "selectCollections");
-
-		return _eventName;
-	}
-
 	public String getOrderByType() {
 		if (Validator.isNotNull(_orderByType)) {
 			return _orderByType;
@@ -149,7 +137,6 @@ public class LayoutPageTemplateCollectionsDisplayContext {
 		return Validator.isNotNull(_getKeywords());
 	}
 
-	private String _eventName;
 	private final HttpServletRequest _httpServletRequest;
 	private String _keywords;
 	private String _orderByCol;
