@@ -910,7 +910,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	public void deleteFileEntryByExternalReferenceCode(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -966,7 +967,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	public void deleteFileShortcutByExternalReferenceCode(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -1110,7 +1112,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileEntry fetchFileEntry(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = DLFolder.class) long folderId, String title)
 		throws PortalException {
 
@@ -1129,7 +1132,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	public FileEntry fetchFileEntryByExternalReferenceCode(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException {
 
 		try {
@@ -1147,7 +1151,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public FileEntry fetchFileEntryByFileName(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = DLFolder.class) long folderId, String fileName)
 		throws PortalException {
 
@@ -1511,7 +1516,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry getFileEntry(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = DLFolder.class) long folderId, String title)
 		throws PortalException {
 
@@ -1544,7 +1550,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FileEntry getFileEntryByExternalReferenceCode(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -1564,7 +1571,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry getFileEntryByFileName(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = DLFolder.class) long folderId, String fileName)
 		throws PortalException {
 
@@ -1658,7 +1666,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	public FileShortcut getFileShortcutByExternalReferenceCode(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -1723,7 +1732,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	public Folder getFolderByExternalReferenceCode(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
@@ -2206,7 +2216,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
@@ -2243,7 +2254,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = User.class) long userId, int start, int end,
 			OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
@@ -2280,7 +2292,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = User.class) long userId, long rootFolderId,
 			int start, int end)
 		throws PortalException {
@@ -2320,7 +2333,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = User.class) long userId, long rootFolderId,
 			int start, int end, OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
@@ -2333,7 +2347,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public List<FileEntry> getGroupFileEntries(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = User.class) long userId, long rootFolderId,
 			String[] mimeTypes, int status, int start, int end,
 			OrderByComparator<FileEntry> orderByComparator)
@@ -2360,7 +2375,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public int getGroupFileEntriesCount(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
@@ -2384,7 +2400,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public int getGroupFileEntriesCount(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = User.class) long userId, long rootFolderId)
 		throws PortalException {
 
@@ -2395,7 +2412,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public int getGroupFileEntriesCount(
-			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
 			@InCompany(model = User.class) long userId, long rootFolderId,
 			String[] mimeTypes, int status)
 		throws PortalException {
@@ -2408,7 +2426,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@Override
 	public List<FileShortcut> getGroupFileShortcuts(
-			@InCompany(model = Group.class) long groupId)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException {
 
 		Repository repository = getRepository(groupId);
