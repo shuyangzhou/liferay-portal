@@ -244,7 +244,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry deleteObjectEntry(
-			@InCompany(model = ObjectEntry.class) long objectEntryId)
+			@InCompany(model = ObjectEntry.class, omniadmin = true) long
+				objectEntryId)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.DELETE, objectEntryId);
