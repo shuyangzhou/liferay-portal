@@ -72,9 +72,7 @@ public class JSONRPCResponse implements JSONSerializable {
 			response.put("id", _id);
 		}
 
-		if (_jsonrpc != null) {
-			response.put("jsonrpc", "2.0");
-		}
+		response.put("jsonrpc", "2.0");
 
 		if (_result != null) {
 			response.put("result", _result);
@@ -88,7 +86,7 @@ public class JSONRPCResponse implements JSONSerializable {
 		return jsonSerializer.serialize(response);
 	}
 
-	public class Error {
+	public static class Error {
 
 		public Error(int code, String message) {
 			_code = code;
