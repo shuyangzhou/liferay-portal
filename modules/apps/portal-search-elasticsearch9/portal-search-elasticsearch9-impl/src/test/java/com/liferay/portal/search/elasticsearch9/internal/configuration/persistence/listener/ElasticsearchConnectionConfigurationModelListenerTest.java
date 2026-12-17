@@ -5,9 +5,11 @@
 
 package com.liferay.portal.search.elasticsearch9.internal.configuration.persistence.listener;
 
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConnectionConfiguration;
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchConnection;
@@ -17,9 +19,12 @@ import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -48,6 +53,40 @@ public class ElasticsearchConnectionConfigurationModelListenerTest {
 			_configurationAdmin;
 		_elasticsearchConnectionConfigurationModelListener.
 			elasticsearchConnectionManager = _elasticsearchConnectionManager;
+
+		ReflectionTestUtil.setFieldValue(
+			_elasticsearchConnectionManager, "_configurationTrackerMap",
+			new ConfigurationTrackerMap<String, Object>() {
+
+				@Override
+				public void close() {
+				}
+
+				@Override
+				public void forEach(BiConsumer<String, Object> biConsumer) {
+				}
+
+				@Override
+				public Object getService(String key) {
+					return null;
+				}
+
+				@Override
+				public Object getService(String key, String fallbackKey) {
+					return null;
+				}
+
+				@Override
+				public Object getSystemService() {
+					return null;
+				}
+
+				@Override
+				public Set<String> keySet() {
+					return Collections.emptySet();
+				}
+
+			});
 	}
 
 	@Test

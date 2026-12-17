@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.Dictionary;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -400,6 +401,13 @@ public class RedirectProviderImplTest {
 
 				@Override
 				public void close() {
+				}
+
+				@Override
+				public void forEach(
+					BiConsumer<Long, List<RedirectPatternEntry>> biConsumer) {
+
+					throw new UnsupportedOperationException();
 				}
 
 				@Override
