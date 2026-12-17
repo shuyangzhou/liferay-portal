@@ -5,7 +5,10 @@
 
 package com.liferay.commerce.service;
 
+import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderNote;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -44,54 +47,69 @@ public interface CommerceOrderNoteService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.service.impl.CommerceOrderNoteServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce order note remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceOrderNoteServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceOrderNote addCommerceOrderNote(
-			long commerceOrderId, String content, boolean restricted,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String content, boolean restricted, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceOrderNote addOrUpdateCommerceOrderNote(
-			String externalReferenceCode, long commerceOrderNoteId,
-			long commerceOrderId, String content, boolean restricted,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceOrderNote.class
+			)
+			long commerceOrderNoteId,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String content, boolean restricted, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteCommerceOrderNote(long commerceOrderNoteId)
+	public void deleteCommerceOrderNote(
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceOrderNote fetchCommerceOrderNote(long commerceOrderNoteId)
+	public CommerceOrderNote fetchCommerceOrderNote(
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceOrderNote fetchCommerceOrderNoteByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceOrderNote getCommerceOrderNote(long commerceOrderNoteId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceOrderNote> getCommerceOrderNotes(
-			long commerceOrderId, boolean restricted)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceOrderNote> getCommerceOrderNotes(
-			long commerceOrderId, boolean restricted, int start, int end)
+	public CommerceOrderNote getCommerceOrderNote(
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceOrderNote> getCommerceOrderNotes(
-			long commerceOrderId, int start, int end)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceOrderNotesCount(long commerceOrderId)
+	public List<CommerceOrderNote> getCommerceOrderNotes(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted, int start, int end)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<CommerceOrderNote> getCommerceOrderNotes(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceOrderNotesCount(
-			long commerceOrderId, boolean restricted)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCommerceOrderNotesCount(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted)
 		throws PortalException;
 
 	/**
@@ -102,8 +120,10 @@ public interface CommerceOrderNoteService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceOrderNote updateCommerceOrderNote(
-			long commerceOrderNoteId, String content, boolean restricted)
+			@InCompany(model = CommerceOrderNote.class) long
+				commerceOrderNoteId,
+			String content, boolean restricted)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:906006663
+// LIFERAY-SERVICE-BUILDER-HASH:1389138609

@@ -9,6 +9,7 @@ import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.model.CPOptionCategory;
 import com.liferay.commerce.product.service.base.CPOptionCategoryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -122,7 +123,7 @@ public class CPOptionCategoryServiceImpl
 
 	@Override
 	public CPOptionCategory fetchCPOptionCategoryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPOptionCategory cpOptionCategory =
@@ -150,7 +151,7 @@ public class CPOptionCategoryServiceImpl
 
 	@Override
 	public CPOptionCategory getCPOptionCategoryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPOptionCategory cpOptionCategory =
@@ -195,7 +196,8 @@ public class CPOptionCategoryServiceImpl
 
 	@Override
 	public BaseModelSearchResult<CPOptionCategory> searchCPOptionCategories(
-			long companyId, String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException {
 
 		return cpOptionCategoryLocalService.searchCPOptionCategories(

@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.price.list.service;
 
+import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListOrderTypeRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -47,35 +49,45 @@ public interface CommercePriceListOrderTypeRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.price.list.service.impl.CommercePriceListOrderTypeRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce price list order type rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommercePriceListOrderTypeRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommercePriceListOrderTypeRel addCommercePriceListOrderTypeRel(
-			long commercePriceListId, long commerceOrderTypeId, int priority,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceOrderTypeId, int priority,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommercePriceListOrderTypeRel(
-			long commercePriceListOrderTypeRelId)
+			@InCompany(model = CommercePriceListOrderTypeRel.class) long
+				commercePriceListOrderTypeRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceListOrderTypeRel fetchCommercePriceListOrderTypeRel(
-			long commercePriceListId, long commerceOrderTypeId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceOrderTypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceListOrderTypeRel getCommercePriceListOrderTypeRel(
-			long commercePriceListOrderTypeRelId)
+			@InCompany(model = CommercePriceListOrderTypeRel.class) long
+				commercePriceListOrderTypeRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListOrderTypeRel>
 			getCommercePriceListOrderTypeRels(
-				long commercePriceListId, String name, int start, int end,
+				@InCompany(model = CommercePriceList.class) long
+					commercePriceListId,
+				String name, int start, int end,
 				OrderByComparator<CommercePriceListOrderTypeRel>
 					orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePriceListOrderTypeRelsCount(
-			long commercePriceListId, String name)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			String name)
 		throws PortalException;
 
 	/**
@@ -86,4 +98,4 @@ public interface CommercePriceListOrderTypeRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-521274670
+// LIFERAY-SERVICE-BUILDER-HASH:2017225976

@@ -5,10 +5,14 @@
 
 package com.liferay.change.tracking.service;
 
+import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTPreferences;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -40,10 +44,14 @@ public interface CTPreferencesService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.change.tracking.service.impl.CTPreferencesServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ct preferences remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CTPreferencesServiceUtil} if injection and service tracking are not available.
 	 */
 	public CTPreferences checkoutCTCollection(
-			long companyId, long userId, long ctCollectionId)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId,
+			@InCompany(lookup = ModelLookup.FETCH, model = CTCollection.class)
+				long ctCollectionId)
 		throws PortalException;
 
-	public CTPreferences enablePublications(long companyId, boolean enable)
+	public CTPreferences enablePublications(
+			@InCompany long companyId, boolean enable)
 		throws PortalException;
 
 	/**
@@ -54,4 +62,4 @@ public interface CTPreferencesService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1216325401
+// LIFERAY-SERVICE-BUILDER-HASH:1897354364

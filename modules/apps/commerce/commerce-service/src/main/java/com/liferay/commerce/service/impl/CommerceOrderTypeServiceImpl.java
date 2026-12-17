@@ -9,6 +9,7 @@ import com.liferay.commerce.constants.CommerceOrderActionKeys;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.service.base.CommerceOrderTypeServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -65,7 +66,9 @@ public class CommerceOrderTypeServiceImpl
 	}
 
 	@Override
-	public CommerceOrderType deleteCommerceOrderType(long commerceOrderTypeId)
+	public CommerceOrderType deleteCommerceOrderType(
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException {
 
 		_commerceOrderTypeModelResourcePermission.check(
@@ -76,7 +79,9 @@ public class CommerceOrderTypeServiceImpl
 	}
 
 	@Override
-	public CommerceOrderType fetchCommerceOrderType(long commerceOrderTypeId)
+	public CommerceOrderType fetchCommerceOrderType(
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException {
 
 		CommerceOrderType commerceOrderType =
@@ -92,7 +97,7 @@ public class CommerceOrderTypeServiceImpl
 
 	@Override
 	public CommerceOrderType fetchCommerceOrderTypeByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceOrderType commerceOrderType =
@@ -108,7 +113,9 @@ public class CommerceOrderTypeServiceImpl
 	}
 
 	@Override
-	public CommerceOrderType getCommerceOrderType(long commerceOrderTypeId)
+	public CommerceOrderType getCommerceOrderType(
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException {
 
 		_commerceOrderTypeModelResourcePermission.check(
@@ -172,7 +179,9 @@ public class CommerceOrderTypeServiceImpl
 
 	@Override
 	public CommerceOrderType updateCommerceOrderType(
-			String externalReferenceCode, long commerceOrderTypeId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
 			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			boolean active, int displayDateMonth, int displayDateDay,
 			int displayDateYear, int displayDateHour, int displayDateMinute,
@@ -196,7 +205,9 @@ public class CommerceOrderTypeServiceImpl
 
 	@Override
 	public CommerceOrderType updateCommerceOrderTypeExternalReferenceCode(
-			String externalReferenceCode, long commerceOrderTypeId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException {
 
 		_commerceOrderTypeModelResourcePermission.check(

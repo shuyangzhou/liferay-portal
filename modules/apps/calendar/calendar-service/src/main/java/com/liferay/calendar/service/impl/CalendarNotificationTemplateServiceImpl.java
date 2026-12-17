@@ -11,6 +11,7 @@ import com.liferay.calendar.notification.NotificationTemplateType;
 import com.liferay.calendar.notification.NotificationType;
 import com.liferay.calendar.service.base.CalendarNotificationTemplateServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -34,8 +35,8 @@ public class CalendarNotificationTemplateServiceImpl
 
 	@Override
 	public CalendarNotificationTemplate addCalendarNotificationTemplate(
-			long calendarId, NotificationType notificationType,
-			String notificationTypeSettings,
+			@InCompany(model = Calendar.class) long calendarId,
+			NotificationType notificationType, String notificationTypeSettings,
 			NotificationTemplateType notificationTemplateType, String subject,
 			String body, ServiceContext serviceContext)
 		throws PortalException {
@@ -52,7 +53,8 @@ public class CalendarNotificationTemplateServiceImpl
 
 	@Override
 	public CalendarNotificationTemplate updateCalendarNotificationTemplate(
-			long calendarNotificationTemplateId,
+			@InCompany(model = CalendarNotificationTemplate.class) long
+				calendarNotificationTemplateId,
 			String notificationTypeSettings, String subject, String body,
 			ServiceContext serviceContext)
 		throws PortalException {

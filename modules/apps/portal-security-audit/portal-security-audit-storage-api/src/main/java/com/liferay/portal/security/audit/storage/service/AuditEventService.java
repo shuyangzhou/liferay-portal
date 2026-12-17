@@ -5,9 +5,12 @@
 
 package com.liferay.portal.security.audit.storage.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -45,18 +48,21 @@ public interface AuditEventService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.security.audit.storage.service.impl.AuditEventServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the audit event remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AuditEventServiceUtil} if injection and service tracking are not available.
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<AuditEvent> getAuditEvents(long companyId, int start, int end)
+	public List<AuditEvent> getAuditEvents(
+			@InCompany(omniadmin = true) long companyId, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AuditEvent> getAuditEvents(
-			long companyId, int start, int end,
+			@InCompany(omniadmin = true) long companyId, int start, int end,
 			OrderByComparator<AuditEvent> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AuditEvent> getAuditEvents(
-			long companyId, long groupId, long userId, String userName,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
 			Date createDateGT, Date createDateLT, long[] accountEntryIds,
 			String className, String classPK, String clientHost,
 			String clientIP, String contextName, String eventType,
@@ -66,7 +72,9 @@ public interface AuditEventService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AuditEvent> getAuditEvents(
-			long companyId, long groupId, long userId, String userName,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
 			Date createDateGT, Date createDateLT, long[] accountEntryIds,
 			String className, String classPK, String clientHost,
 			String clientIP, String contextName, String eventType,
@@ -76,11 +84,14 @@ public interface AuditEventService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getAuditEventsCount(long companyId) throws PortalException;
+	public int getAuditEventsCount(@InCompany(omniadmin = true) long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getAuditEventsCount(
-			long companyId, long groupId, long userId, String userName,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
 			Date createDateGT, Date createDateLT, long[] accountEntryIds,
 			String className, String classPK, String clientHost,
 			String clientIP, String contextName, String eventType,
@@ -96,4 +107,4 @@ public interface AuditEventService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2104087296
+// LIFERAY-SERVICE-BUILDER-HASH:-1720057924

@@ -5,9 +5,11 @@
 
 package com.liferay.commerce.payment.service.impl;
 
+import com.liferay.commerce.payment.model.CommercePaymentEntry;
 import com.liferay.commerce.payment.model.CommercePaymentEntryAudit;
 import com.liferay.commerce.payment.service.base.CommercePaymentEntryAuditServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -37,7 +39,10 @@ public class CommercePaymentEntryAuditServiceImpl
 
 	@Override
 	public List<CommercePaymentEntryAudit> getCommercePaymentEntries(
-			long companyId, long commercePaymentEntryId, int start, int end,
+			@InCompany long companyId,
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
+			int start, int end,
 			OrderByComparator<CommercePaymentEntryAudit> orderByComparator)
 		throws PortalException {
 
@@ -59,7 +64,8 @@ public class CommercePaymentEntryAuditServiceImpl
 
 	@Override
 	public CommercePaymentEntryAudit getCommercePaymentEntryAudit(
-			long commercePaymentEntryAuditId)
+			@InCompany(model = CommercePaymentEntryAudit.class) long
+				commercePaymentEntryAuditId)
 		throws PortalException {
 
 		_commercePaymentEntryAuditModelResourcePermission.check(
@@ -72,9 +78,9 @@ public class CommercePaymentEntryAuditServiceImpl
 
 	@Override
 	public List<CommercePaymentEntryAudit> search(
-			long companyId, long[] commercePaymentEntryIds, String[] logTypes,
-			String keywords, int start, int end, String orderByField,
-			boolean reverse)
+			@InCompany long companyId, long[] commercePaymentEntryIds,
+			String[] logTypes, String keywords, int start, int end,
+			String orderByField, boolean reverse)
 		throws PortalException {
 
 		BaseModelSearchResult<CommercePaymentEntryAudit> baseModelSearchResult =

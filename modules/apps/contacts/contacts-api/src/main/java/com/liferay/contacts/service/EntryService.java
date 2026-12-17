@@ -6,6 +6,7 @@
 package com.liferay.contacts.service;
 
 import com.liferay.contacts.model.Entry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -41,7 +42,8 @@ public interface EntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.contacts.service.impl.EntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link EntryServiceUtil} if injection and service tracking are not available.
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Entry getEntry(long entryId) throws PortalException;
+	public Entry getEntry(@InCompany(model = Entry.class) long entryId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -51,4 +53,4 @@ public interface EntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:21572795
+// LIFERAY-SERVICE-BUILDER-HASH:1262910213

@@ -5,11 +5,17 @@
 
 package com.liferay.fragment.service;
 
+import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentComposition;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,62 +53,78 @@ public interface FragmentCompositionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.fragment.service.impl.FragmentCompositionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the fragment composition remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link FragmentCompositionServiceUtil} if injection and service tracking are not available.
 	 */
 	public FragmentComposition addFragmentComposition(
-			String externalReferenceCode, long groupId,
-			long fragmentCollectionId, String fragmentCompositionKey,
-			String name, String description, String data,
-			long previewFileEntryId, int status, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String fragmentCompositionKey, String name, String description,
+			String data, long previewFileEntryId, int status,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public FragmentComposition deleteFragmentComposition(
-			long fragmentCompositionId)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId)
 		throws PortalException;
 
 	public FragmentComposition deleteFragmentComposition(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FragmentComposition fetchFragmentComposition(
-		long fragmentCompositionId);
+		@InCompany(model = FragmentComposition.class) long
+			fragmentCompositionId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FragmentComposition fetchFragmentComposition(
-		long groupId, String fragmentCompositionKey);
+		@InCompany(model = Group.class) long groupId,
+		String fragmentCompositionKey);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FragmentComposition getFragmentCompositionByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentComposition> getFragmentCompositions(
-			long fragmentCollectionId)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentComposition> getFragmentCompositions(
-			long fragmentCollectionId, int start, int end)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentComposition> getFragmentCompositions(
-			long groupId, long fragmentCollectionId, int status)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentComposition> getFragmentCompositions(
-			long groupId, long fragmentCollectionId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, int start, int end,
 			OrderByComparator<FragmentComposition> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FragmentComposition> getFragmentCompositions(
-			long groupId, long fragmentCollectionId, String name, int start,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, String name, int start,
 			int end, OrderByComparator<FragmentComposition> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFragmentCompositionsCount(long fragmentCollectionId)
+	public int getFragmentCompositionsCount(
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException;
 
 	/**
@@ -113,27 +135,39 @@ public interface FragmentCompositionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public FragmentComposition moveFragmentComposition(
-			long fragmentCompositionId, long fragmentCollectionId)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException;
 
 	public FragmentComposition updateFragmentComposition(
-			long fragmentCompositionId, long previewFileEntryId)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			long previewFileEntryId)
 		throws PortalException;
 
 	public FragmentComposition updateFragmentComposition(
-			long fragmentCompositionId, long fragmentCollectionId, String name,
-			String description, String data, long previewFileEntryId,
-			int status)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, String description, String data,
+			long previewFileEntryId, int status)
 		throws PortalException;
 
 	public FragmentComposition updateFragmentComposition(
-			long fragmentCompositionId, String name)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			String name)
 		throws PortalException;
 
 	public FragmentComposition updateFragmentComposition(
-			long fragmentCompositionId, String name, String description,
-			String data, long previewFileEntryId, int status)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			String name, String description, String data,
+			long previewFileEntryId, int status)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1975666850
+// LIFERAY-SERVICE-BUILDER-HASH:322496635

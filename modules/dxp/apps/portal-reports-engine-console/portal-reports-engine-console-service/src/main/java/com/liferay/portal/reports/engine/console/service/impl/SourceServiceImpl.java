@@ -6,7 +6,9 @@
 package com.liferay.portal.reports.engine.console.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -39,7 +41,8 @@ public class SourceServiceImpl extends SourceServiceBaseImpl {
 
 	@Override
 	public Source addSource(
-			long groupId, Map<Locale, String> nameMap, String driverClassName,
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, String driverClassName,
 			String driverUrl, String driverUserName, String driverPassword,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -54,7 +57,9 @@ public class SourceServiceImpl extends SourceServiceBaseImpl {
 	}
 
 	@Override
-	public Source deleteSource(long sourceId) throws PortalException {
+	public Source deleteSource(@InCompany(model = Source.class) long sourceId)
+		throws PortalException {
+
 		_sourceModelResourcePermission.check(
 			getPermissionChecker(), sourceId, ActionKeys.DELETE);
 
@@ -62,7 +67,9 @@ public class SourceServiceImpl extends SourceServiceBaseImpl {
 	}
 
 	@Override
-	public Source getSource(long sourceId) throws PortalException {
+	public Source getSource(@InCompany(model = Source.class) long sourceId)
+		throws PortalException {
+
 		_sourceModelResourcePermission.check(
 			getPermissionChecker(), sourceId, ActionKeys.VIEW);
 
@@ -71,8 +78,9 @@ public class SourceServiceImpl extends SourceServiceBaseImpl {
 
 	@Override
 	public List<Source> getSources(
-			long groupId, String name, String driverUrl, boolean andSearch,
-			int start, int end, OrderByComparator<Source> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String name,
+			String driverUrl, boolean andSearch, int start, int end,
+			OrderByComparator<Source> orderByComparator)
 		throws PortalException {
 
 		return sourceFinder.filterFindByG_N_DU(
@@ -81,7 +89,8 @@ public class SourceServiceImpl extends SourceServiceBaseImpl {
 
 	@Override
 	public int getSourcesCount(
-		long groupId, String name, String driverUrl, boolean andSearch) {
+		@InCompany(model = Group.class) long groupId, String name,
+		String driverUrl, boolean andSearch) {
 
 		return sourceFinder.filterCountByG_N_DU(
 			groupId, name, driverUrl, andSearch);
@@ -89,7 +98,8 @@ public class SourceServiceImpl extends SourceServiceBaseImpl {
 
 	@Override
 	public Source updateSource(
-			long sourceId, Map<Locale, String> nameMap, String driverClassName,
+			@InCompany(model = Source.class) long sourceId,
+			Map<Locale, String> nameMap, String driverClassName,
 			String driverUrl, String driverUserName, String driverPassword,
 			ServiceContext serviceContext)
 		throws PortalException {

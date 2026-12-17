@@ -10,6 +10,7 @@ import com.liferay.object.model.ObjectValidationRule;
 import com.liferay.object.model.ObjectValidationRuleSetting;
 import com.liferay.object.service.base.ObjectValidationRuleServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,7 +37,8 @@ public class ObjectValidationRuleServiceImpl
 
 	@Override
 	public ObjectValidationRule addObjectValidationRule(
-			String externalReferenceCode, long objectDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			boolean active, String engine, Map<Locale, String> errorLabelMap,
 			Map<Locale, String> nameMap, String outputType, String script,
 			boolean system,
@@ -54,7 +56,8 @@ public class ObjectValidationRuleServiceImpl
 
 	@Override
 	public ObjectValidationRule deleteObjectValidationRule(
-			long objectValidationRuleId)
+			@InCompany(model = ObjectValidationRule.class) long
+				objectValidationRuleId)
 		throws PortalException {
 
 		ObjectValidationRule objectValidationRule =
@@ -71,7 +74,8 @@ public class ObjectValidationRuleServiceImpl
 
 	@Override
 	public ObjectValidationRule getObjectValidationRule(
-			long objectValidationRuleId)
+			@InCompany(model = ObjectValidationRule.class) long
+				objectValidationRuleId)
 		throws PortalException {
 
 		ObjectValidationRule objectValidationRule =
@@ -88,7 +92,9 @@ public class ObjectValidationRuleServiceImpl
 
 	@Override
 	public ObjectValidationRule updateObjectValidationRule(
-			String externalReferenceCode, long objectValidationRuleId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectValidationRule.class) long
+				objectValidationRuleId,
 			boolean active, String engine, Map<Locale, String> errorLabelMap,
 			Map<Locale, String> nameMap, String outputType, String script,
 			List<ObjectValidationRuleSetting> objectValidationRuleSettings)

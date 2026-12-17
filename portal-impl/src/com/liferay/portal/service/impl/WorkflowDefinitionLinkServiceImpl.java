@@ -6,9 +6,12 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -30,9 +33,12 @@ public class WorkflowDefinitionLinkServiceImpl
 
 	@Override
 	public WorkflowDefinitionLink addWorkflowDefinitionLink(
-			String externalReferenceCode, long userId, long companyId,
-			long groupId, String className, long classPK, long typePK,
-			String workflowDefinitionName, int workflowDefinitionVersion)
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, long typePK, String workflowDefinitionName,
+			int workflowDefinitionVersion)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.ADD_DEFINITION, companyId, groupId, userId);
@@ -45,7 +51,7 @@ public class WorkflowDefinitionLinkServiceImpl
 	@Override
 	public WorkflowDefinitionLink
 			fetchWorkflowDefinitionLinkByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode, @CheckedByMethod long groupId)
 		throws PortalException {
 
 		WorkflowDefinitionLink workflowDefinitionLink =
@@ -62,11 +68,11 @@ public class WorkflowDefinitionLinkServiceImpl
 
 	@Override
 	public List<WorkflowDefinitionLink> getWorkflowDefinitionLinks(
-			long companyId, String workflowDefinitionName,
-			int workflowDefinitionVersion)
+			@InCompany(omniadmin = true) long companyId,
+			String workflowDefinitionName, int workflowDefinitionVersion)
 		throws PortalException {
 
-		_checkPermission(ActionKeys.VIEW, companyId);
+		_checkPermission(ActionKeys.VIEW);
 
 		return workflowDefinitionLinkLocalService.getWorkflowDefinitionLinks(
 			companyId, workflowDefinitionName, workflowDefinitionVersion);
@@ -74,9 +80,12 @@ public class WorkflowDefinitionLinkServiceImpl
 
 	@Override
 	public WorkflowDefinitionLink updateWorkflowDefinitionLink(
-			String externalReferenceCode, long userId, long companyId,
-			long groupId, String className, long classPK, long typePK,
-			String workflowDefinitionName, int workflowDefinitionVersion)
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, long typePK, String workflowDefinitionName,
+			int workflowDefinitionVersion)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.UPDATE, companyId, groupId, userId);
@@ -86,9 +95,7 @@ public class WorkflowDefinitionLinkServiceImpl
 			classPK, typePK, workflowDefinitionName, workflowDefinitionVersion);
 	}
 
-	private void _checkPermission(String actionId, long companyId)
-		throws PortalException {
-
+	private void _checkPermission(String actionId) throws PortalException {
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		ModelResourcePermission<WorkflowDefinitionLink>
@@ -97,6 +104,14 @@ public class WorkflowDefinitionLinkServiceImpl
 					"com.liferay.portal.workflow.kaleo.model.KaleoDefinition");
 
 		modelResourcePermission.check(permissionChecker, null, actionId);
+	}
+
+	private void _checkPermission(String actionId, long companyId)
+		throws PortalException {
+
+		_checkPermission(actionId);
+
+		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.isOmniadmin() &&
 			(companyId != permissionChecker.getCompanyId())) {
@@ -112,7 +127,7 @@ public class WorkflowDefinitionLinkServiceImpl
 			String actionId, long companyId, long groupId, long userId)
 		throws PortalException {
 
-		_checkPermission(actionId, companyId);
+		_checkPermission(actionId);
 
 		PermissionChecker permissionChecker = getPermissionChecker();
 

@@ -6,6 +6,7 @@
 package com.liferay.commerce.order.rule.service;
 
 import com.liferay.commerce.order.rule.model.COREntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -60,22 +61,23 @@ public interface COREntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public COREntry fetchCOREntryByExternalReferenceCode(
-			long companyId, String externalReferenceCode)
+			@InCompany long companyId, String externalReferenceCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<COREntry> getCOREntries(
-			long companyId, boolean active, int start, int end)
+			@InCompany long companyId, boolean active, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<COREntry> getCOREntries(
-			long companyId, boolean active, String type, int start, int end)
+			@InCompany long companyId, boolean active, String type, int start,
+			int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<COREntry> getCOREntries(
-			long companyId, String type, int start, int end)
+			@InCompany long companyId, String type, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -107,4 +109,4 @@ public interface COREntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1416550996
+// LIFERAY-SERVICE-BUILDER-HASH:-2037676752

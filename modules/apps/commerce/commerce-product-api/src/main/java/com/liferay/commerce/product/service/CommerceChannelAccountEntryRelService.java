@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.product.service;
 
+import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -47,27 +49,32 @@ public interface CommerceChannelAccountEntryRelService extends BaseService {
 	 */
 	public CommerceChannelAccountEntryRel addCommerceChannelAccountEntryRel(
 			long accountEntryId, String className, long classPK,
-			long commerceChannelId, boolean overrideEligibility,
-			double priority, int type)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			boolean overrideEligibility, double priority, int type)
 		throws PortalException;
 
 	public void deleteCommerceChannelAccountEntryRel(
-			long commerceChannelAccountEntryRelId)
+			@InCompany(model = CommerceChannelAccountEntryRel.class) long
+				commerceChannelAccountEntryRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceChannelAccountEntryRel fetchCommerceChannelAccountEntryRel(
-			long commerceChannelAccountEntryRelId)
+			@InCompany(model = CommerceChannelAccountEntryRel.class) long
+				commerceChannelAccountEntryRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceChannelAccountEntryRel fetchCommerceChannelAccountEntryRel(
-			long accountEntryId, long commerceChannelId, int type)
+			long accountEntryId,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			int type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceChannelAccountEntryRel getCommerceChannelAccountEntryRel(
-			long commerceChannelAccountEntryRelId)
+			@InCompany(model = CommerceChannelAccountEntryRel.class) long
+				commerceChannelAccountEntryRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -81,12 +88,15 @@ public interface CommerceChannelAccountEntryRelService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceChannelAccountEntryRel>
 		getCommerceChannelAccountEntryRels(
-			long commerceChannelId, String name, int type, int start, int end);
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name, int type, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceChannelAccountEntryRel>
 		getCommerceChannelAccountEntryRels(
-			String className, long classPK, long commerceChannelId, int type);
+			String className, long classPK,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			int type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceChannelAccountEntryRelsCount(
@@ -95,7 +105,8 @@ public interface CommerceChannelAccountEntryRelService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceChannelAccountEntryRelsCount(
-		long commerceChannelId, String name, int type);
+		@InCompany(model = CommerceChannel.class) long commerceChannelId,
+		String name, int type);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -105,9 +116,11 @@ public interface CommerceChannelAccountEntryRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceChannelAccountEntryRel updateCommerceChannelAccountEntryRel(
-			long commerceChannelAccountEntryRelId, long commerceChannelId,
+			@InCompany(model = CommerceChannelAccountEntryRel.class) long
+				commerceChannelAccountEntryRelId,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
 			long classPK, boolean overrideEligibility, double priority)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2027910630
+// LIFERAY-SERVICE-BUILDER-HASH:622612036

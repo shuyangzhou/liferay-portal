@@ -7,9 +7,12 @@ package com.liferay.commerce.payment.service;
 
 import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -50,7 +53,8 @@ public interface CommercePaymentMethodGroupRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.payment.service.impl.CommercePaymentMethodGroupRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce payment method group rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommercePaymentMethodGroupRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long groupId, long classPK, long countryId)
+			@InCompany(model = Group.class) long groupId, long classPK,
+			@InCompany(model = Country.class) long countryId)
 		throws PortalException;
 
 	/**
@@ -58,13 +62,15 @@ public interface CommercePaymentMethodGroupRelService extends BaseService {
 	 */
 	@Deprecated
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long classPK, long countryId, ServiceContext serviceContext)
+			long classPK, @InCompany(model = Country.class) long countryId,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommercePaymentMethodGroupRel addCommercePaymentMethodGroupRel(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active, File imageFile,
-			String paymentIntegrationKey, double priority, String typeSettings)
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, File imageFile, String paymentIntegrationKey,
+			double priority, String typeSettings)
 		throws PortalException;
 
 	public void deleteCommerceAddressRestriction(
@@ -72,21 +78,24 @@ public interface CommercePaymentMethodGroupRelService extends BaseService {
 		throws PortalException;
 
 	public void deleteCommerceAddressRestrictions(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	public void deleteCommercePaymentMethodGroupRel(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentMethodGroupRel fetchCommercePaymentMethodGroupRel(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentMethodGroupRel fetchCommercePaymentMethodGroupRel(
-			long groupId, String engineKey)
+			@InCompany(model = Group.class) long groupId, String engineKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -101,34 +110,39 @@ public interface CommercePaymentMethodGroupRelService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentMethodGroupRel getCommercePaymentMethodGroupRel(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentMethodGroupRel getCommercePaymentMethodGroupRel(
-			long groupId, String engineKey)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommercePaymentMethodGroupRel>
-			getCommercePaymentMethodGroupRels(long groupId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommercePaymentMethodGroupRel>
-			getCommercePaymentMethodGroupRels(long groupId, boolean active)
+			@InCompany(model = Group.class) long groupId, String engineKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				long groupId, boolean active, int start, int end)
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				long groupId, boolean active, int start, int end,
+				@InCompany(model = Group.class) long groupId, boolean active)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<CommercePaymentMethodGroupRel>
+			getCommercePaymentMethodGroupRels(
+				@InCompany(model = Group.class) long groupId, boolean active,
+				int start, int end)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<CommercePaymentMethodGroupRel>
+			getCommercePaymentMethodGroupRels(
+				@InCompany(model = Group.class) long groupId, boolean active,
+				int start, int end,
 				OrderByComparator<CommercePaymentMethodGroupRel>
 					orderByComparator)
 		throws PortalException;
@@ -136,7 +150,8 @@ public interface CommercePaymentMethodGroupRelService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				long groupId, int start, int end,
+				@InCompany(model = Group.class) long groupId, int start,
+				int end,
 				OrderByComparator<CommercePaymentMethodGroupRel>
 					orderByComparator)
 		throws PortalException;
@@ -144,16 +159,19 @@ public interface CommercePaymentMethodGroupRelService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				long groupId, long countryId, boolean active)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommercePaymentMethodGroupRelsCount(long groupId)
+				@InCompany(model = Group.class) long groupId,
+				@InCompany(model = Country.class) long countryId,
+				boolean active)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePaymentMethodGroupRelsCount(
-			long groupId, boolean active)
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCommercePaymentMethodGroupRelsCount(
+			@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException;
 
 	/**
@@ -164,7 +182,9 @@ public interface CommercePaymentMethodGroupRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommercePaymentMethodGroupRel setActive(
-			long commercePaymentMethodGroupRelId, boolean active)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId,
+			boolean active)
 		throws PortalException;
 
 	public CommercePaymentMethodGroupRel updateCommercePaymentMethodGroupRel(
@@ -172,10 +192,11 @@ public interface CommercePaymentMethodGroupRelService extends BaseService {
 		throws PortalException;
 
 	public CommercePaymentMethodGroupRel updateCommercePaymentMethodGroupRel(
-			long commercePaymentMethodGroupRelId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, File imageFile, double priority,
-			boolean active)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			File imageFile, double priority, boolean active)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-228022095
+// LIFERAY-SERVICE-BUILDER-HASH:-1750485808

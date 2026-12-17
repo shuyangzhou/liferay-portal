@@ -9,6 +9,8 @@ import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountRule;
 import com.liferay.commerce.discount.service.base.CommerceDiscountRuleServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -37,8 +39,8 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public CommerceDiscountRule addCommerceDiscountRule(
-			long commerceDiscountId, String type, String typeSettings,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String type, String typeSettings, ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -50,8 +52,9 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public CommerceDiscountRule addCommerceDiscountRule(
-			long commerceDiscountId, String name, String type,
-			String typeSettings, ServiceContext serviceContext)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, String type, String typeSettings,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -63,9 +66,14 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public CommerceDiscountRule addOrUpdateCommerceDiscountRule(
-			String externalReferenceCode, long commerceDiscountRuleId,
-			long commerceDiscountId, String name, String type,
-			String typeSettings, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscountRule.class
+			)
+			long commerceDiscountRuleId,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, String type, String typeSettings,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		CommerceDiscountRule commerceDiscountRule = null;
@@ -98,7 +106,9 @@ public class CommerceDiscountRuleServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceDiscountRule(long commerceDiscountRuleId)
+	public void deleteCommerceDiscountRule(
+			@InCompany(model = CommerceDiscountRule.class) long
+				commerceDiscountRuleId)
 		throws PortalException {
 
 		CommerceDiscountRule commerceDiscountRule =
@@ -115,7 +125,8 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public CommerceDiscountRule fetchCommerceDiscountRule(
-			long commerceDiscountRuleId)
+			@InCompany(model = CommerceDiscountRule.class) long
+				commerceDiscountRuleId)
 		throws PortalException {
 
 		CommerceDiscountRule commerceDiscountRule =
@@ -134,7 +145,8 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public CommerceDiscountRule getCommerceDiscountRule(
-			long commerceDiscountRuleId)
+			@InCompany(model = CommerceDiscountRule.class) long
+				commerceDiscountRuleId)
 		throws PortalException {
 
 		CommerceDiscountRule commerceDiscountRule =
@@ -150,7 +162,8 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public List<CommerceDiscountRule> getCommerceDiscountRules(
-			long commerceDiscountId, int start, int end,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			int start, int end,
 			OrderByComparator<CommerceDiscountRule> orderByComparator)
 		throws PortalException {
 
@@ -163,7 +176,8 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public List<CommerceDiscountRule> getCommerceDiscountRules(
-			long commerceDiscountId, String name, int start, int end)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, int start, int end)
 		throws PortalException {
 
 		return commerceDiscountRuleFinder.findByCommerceDiscountId(
@@ -171,7 +185,8 @@ public class CommerceDiscountRuleServiceImpl
 	}
 
 	@Override
-	public int getCommerceDiscountRulesCount(long commerceDiscountId)
+	public int getCommerceDiscountRulesCount(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -183,7 +198,8 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public int getCommerceDiscountRulesCount(
-			long commerceDiscountId, String name)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name)
 		throws PortalException {
 
 		return commerceDiscountRuleFinder.countByCommerceDiscountId(
@@ -192,7 +208,9 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public CommerceDiscountRule updateCommerceDiscountRule(
-			long commerceDiscountRuleId, String type, String typeSettings)
+			@InCompany(model = CommerceDiscountRule.class) long
+				commerceDiscountRuleId,
+			String type, String typeSettings)
 		throws PortalException {
 
 		CommerceDiscountRule commerceDiscountRule =
@@ -209,8 +227,9 @@ public class CommerceDiscountRuleServiceImpl
 
 	@Override
 	public CommerceDiscountRule updateCommerceDiscountRule(
-			long commerceDiscountRuleId, String name, String type,
-			String typeSettings)
+			@InCompany(model = CommerceDiscountRule.class) long
+				commerceDiscountRuleId,
+			String name, String type, String typeSettings)
 		throws PortalException {
 
 		CommerceDiscountRule commerceDiscountRule =

@@ -5,16 +5,21 @@
 
 package com.liferay.social.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.social.kernel.model.SocialActivity;
+import com.liferay.social.kernel.model.SocialActivitySet;
 
 import java.util.List;
 
@@ -199,11 +204,14 @@ public interface SocialActivityService extends BaseService {
 	 * @return Returns the activity
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SocialActivity getActivity(long activityId) throws PortalException;
+	public SocialActivity getActivity(
+			@InCompany(model = SocialActivity.class) long activityId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getActivitySetActivities(
-			long activitySetId, int start, int end)
+			@InCompany(model = SocialActivitySet.class) long activitySetId,
+			int start, int end)
 		throws PortalException;
 
 	/**
@@ -229,7 +237,7 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getGroupActivities(
-			long groupId, int start, int end)
+			@InCompany(model = Group.class) long groupId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -243,7 +251,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupActivitiesCount(long groupId);
+	public int getGroupActivitiesCount(
+		@InCompany(model = Group.class) long groupId);
 
 	/**
 	 * Returns a range of activities done by users that are members of the
@@ -269,7 +278,7 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getGroupUsersActivities(
-			long groupId, int start, int end)
+			@InCompany(model = Group.class) long groupId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -284,7 +293,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupUsersActivitiesCount(long groupId);
+	public int getGroupUsersActivitiesCount(
+		@InCompany(model = Group.class) long groupId);
 
 	/**
 	 * Returns the activity that has the mirror activity.
@@ -316,7 +326,8 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getOrganizationActivities(
-			long organizationId, int start, int end)
+			@InCompany(model = Organization.class) long organizationId,
+			int start, int end)
 		throws PortalException;
 
 	/**
@@ -327,7 +338,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getOrganizationActivitiesCount(long organizationId);
+	public int getOrganizationActivitiesCount(
+		@InCompany(model = Organization.class) long organizationId);
 
 	/**
 	 * Returns a range of all the activities done by users of the organization.
@@ -349,7 +361,8 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getOrganizationUsersActivities(
-			long organizationId, int start, int end)
+			@InCompany(model = Organization.class) long organizationId,
+			int start, int end)
 		throws PortalException;
 
 	/**
@@ -360,7 +373,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getOrganizationUsersActivitiesCount(long organizationId);
+	public int getOrganizationUsersActivitiesCount(
+		@InCompany(model = Organization.class) long organizationId);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -389,7 +403,7 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getRelationActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -414,7 +428,8 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getRelationActivities(
-			long userId, int type, int start, int end)
+			@InCompany(model = User.class) long userId, int type, int start,
+			int end)
 		throws PortalException;
 
 	/**
@@ -425,7 +440,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getRelationActivitiesCount(long userId);
+	public int getRelationActivitiesCount(
+		@InCompany(model = User.class) long userId);
 
 	/**
 	 * Returns the number of activities done by users in a relationship of type
@@ -437,7 +453,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getRelationActivitiesCount(long userId, int type);
+	public int getRelationActivitiesCount(
+		@InCompany(model = User.class) long userId, int type);
 
 	/**
 	 * Returns a range of all the activities done by the user.
@@ -458,7 +475,7 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getUserActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -468,7 +485,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getUserActivitiesCount(long userId);
+	public int getUserActivitiesCount(
+		@InCompany(model = User.class) long userId);
 
 	/**
 	 * Returns a range of all the activities done in the user's groups. This
@@ -490,7 +508,7 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getUserGroupsActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -501,7 +519,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getUserGroupsActivitiesCount(long userId);
+	public int getUserGroupsActivitiesCount(
+		@InCompany(model = User.class) long userId);
 
 	/**
 	 * Returns a range of all the activities done in the user's groups and
@@ -523,7 +542,7 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getUserGroupsAndOrganizationsActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -534,7 +553,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getUserGroupsAndOrganizationsActivitiesCount(long userId);
+	public int getUserGroupsAndOrganizationsActivitiesCount(
+		@InCompany(model = User.class) long userId);
 
 	/**
 	 * Returns a range of all activities done in the user's organizations. This
@@ -556,7 +576,7 @@ public interface SocialActivityService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SocialActivity> getUserOrganizationsActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -567,7 +587,8 @@ public interface SocialActivityService extends BaseService {
 	 * @return the number of matching activities
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getUserOrganizationsActivitiesCount(long userId);
+	public int getUserOrganizationsActivitiesCount(
+		@InCompany(model = User.class) long userId);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1597414683
+// LIFERAY-SERVICE-BUILDER-HASH:-243864323

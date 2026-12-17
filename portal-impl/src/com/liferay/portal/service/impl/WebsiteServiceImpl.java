@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
@@ -47,7 +48,9 @@ public class WebsiteServiceImpl extends WebsiteServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteWebsite(long websiteId) throws PortalException {
+	public void deleteWebsite(@InCompany(model = Website.class) long websiteId)
+		throws PortalException {
+
 		Website website = websitePersistence.findByPrimaryKey(websiteId);
 
 		String actionId = ActionKeys.UPDATE;
@@ -68,7 +71,7 @@ public class WebsiteServiceImpl extends WebsiteServiceBaseImpl {
 
 	@Override
 	public Website fetchWebsiteByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Website website = websitePersistence.fetchByERC_C(
@@ -84,7 +87,9 @@ public class WebsiteServiceImpl extends WebsiteServiceBaseImpl {
 	}
 
 	@Override
-	public Website getWebsite(long websiteId) throws PortalException {
+	public Website getWebsite(@InCompany(model = Website.class) long websiteId)
+		throws PortalException {
+
 		Website website = websitePersistence.findByPrimaryKey(websiteId);
 
 		CommonPermissionUtil.check(
@@ -110,7 +115,8 @@ public class WebsiteServiceImpl extends WebsiteServiceBaseImpl {
 
 	@Override
 	public Website updateWebsite(
-			String externalReferenceCode, long websiteId, String url,
+			String externalReferenceCode,
+			@InCompany(model = Website.class) long websiteId, String url,
 			long typeId, boolean primary)
 		throws PortalException {
 

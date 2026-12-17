@@ -5,9 +5,11 @@
 
 package com.liferay.sharing.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -69,8 +71,8 @@ public interface SharingEntryService extends BaseService {
 	 */
 	public SharingEntry addOrUpdateSharingEntry(
 			String externalReferenceCode, long toTicketId, long toUserGroupId,
-			long toUserId, long classNameId, long classPK, long groupId,
-			boolean shareable,
+			long toUserId, long classNameId, long classPK,
+			@InCompany(model = Group.class) long groupId, boolean shareable,
 			Collection<SharingEntryAction> sharingEntryActions,
 			Date expirationDate, ServiceContext serviceContext)
 		throws PortalException;
@@ -97,8 +99,8 @@ public interface SharingEntryService extends BaseService {
 	 */
 	public SharingEntry addSharingEntry(
 			String externalReferenceCode, long toTicketId, long toUserGroupId,
-			long toUserId, long classNameId, long classPK, long groupId,
-			boolean shareable,
+			long toUserId, long classNameId, long classPK,
+			@InCompany(model = Group.class) long groupId, boolean shareable,
 			Collection<SharingEntryAction> sharingEntryActions,
 			Date expirationDate, ServiceContext serviceContext)
 		throws PortalException;
@@ -109,14 +111,16 @@ public interface SharingEntryService extends BaseService {
 		throws PortalException;
 
 	public SharingEntry deleteSharingEntry(
-			long sharingEntryId, ServiceContext serviceContext)
+			@InCompany(model = SharingEntry.class) long sharingEntryId,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SharingEntry deleteSharingEntry(SharingEntry sharingEntry)
 		throws PortalException;
 
 	public SharingEntry deleteSharingEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -127,7 +131,8 @@ public interface SharingEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SharingEntry fetchSharingEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -139,12 +144,14 @@ public interface SharingEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SharingEntry> getSharingEntries(
-			long classNameId, long classPK, long groupId, int start, int end,
+			long classNameId, long classPK,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<SharingEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SharingEntry getSharingEntry(long sharingEntryId)
+	public SharingEntry getSharingEntry(
+			@InCompany(model = SharingEntry.class) long sharingEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -155,7 +162,8 @@ public interface SharingEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SharingEntry getSharingEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -174,11 +182,11 @@ public interface SharingEntryService extends BaseService {
 	 value), or if the expiration date is a past value
 	 */
 	public SharingEntry updateSharingEntry(
-			long sharingEntryId,
+			@InCompany(model = SharingEntry.class) long sharingEntryId,
 			Collection<SharingEntryAction> sharingEntryActions,
 			boolean shareable, Date expirationDate,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-140366053
+// LIFERAY-SERVICE-BUILDER-HASH:1436083332

@@ -6,10 +6,12 @@
 package com.liferay.dynamic.data.mapping.service;
 
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -77,7 +79,8 @@ public interface DDMTemplateService extends BaseService {
 	 * @return the template
 	 */
 	public DDMTemplate addTemplate(
-			String externalReferenceCode, long groupId, long classNameId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId,
 			long classPK, long resourceClassNameId, Map<Locale, String> nameMap,
 			Map<Locale, String> descriptionMap, String type, String mode,
 			String language, String script, ServiceContext serviceContext)
@@ -117,7 +120,8 @@ public interface DDMTemplateService extends BaseService {
 	 * @return the template
 	 */
 	public DDMTemplate addTemplate(
-			String externalReferenceCode, long groupId, long classNameId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId,
 			long classPK, long resourceClassNameId, String templateKey,
 			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			String type, String mode, String language, String script,
@@ -178,10 +182,13 @@ public interface DDMTemplateService extends BaseService {
 	 *
 	 * @param templateId the primary key of the template to be deleted
 	 */
-	public void deleteTemplate(long templateId) throws PortalException;
+	public void deleteTemplate(
+			@InCompany(model = DDMTemplate.class) long templateId)
+		throws PortalException;
 
 	public DDMTemplate deleteTemplate(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -196,7 +203,8 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMTemplate fetchTemplate(
-			long groupId, long classNameId, String templateKey)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String templateKey)
 		throws PortalException;
 
 	/**
@@ -213,7 +221,9 @@ public interface DDMTemplateService extends BaseService {
 	 * @return the template with the ID
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDMTemplate getTemplate(long templateId) throws PortalException;
+	public DDMTemplate getTemplate(
+			@InCompany(model = DDMTemplate.class) long templateId)
+		throws PortalException;
 
 	/**
 	 * Returns the template matching the group and template key.
@@ -226,7 +236,8 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMTemplate getTemplate(
-			long groupId, long classNameId, String templateKey)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String templateKey)
 		throws PortalException;
 
 	/**
@@ -252,31 +263,33 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMTemplate getTemplate(
-			long groupId, long classNameId, String templateKey,
-			boolean includeAncestorTemplates)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String templateKey, boolean includeAncestorTemplates)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMTemplate getTemplateByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> getTemplates(
-		long companyId, long groupId, long classNameId,
-		long resourceClassNameId, int status);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long resourceClassNameId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> getTemplates(
-			long companyId, long groupId, long classNameId, long classPK,
-			long resourceClassNameId, boolean includeAncestorTemplates,
-			int status)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK, long resourceClassNameId,
+			boolean includeAncestorTemplates, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> getTemplates(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, int status);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, int status);
 
 	/**
 	 * Returns all the templates matching the group, class name ID, class PK,
@@ -295,18 +308,20 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> getTemplates(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String type, int status);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, String type,
+		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> getTemplates(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String type, String mode, int status);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, String type,
+		String mode, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> getTemplates(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, int start, int end,
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, int start, int end,
 		OrderByComparator<DDMTemplate> orderByComparator);
 
 	/**
@@ -322,8 +337,8 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> getTemplatesByClassPK(
-		long companyId, long groupId, long classPK, long resourceClassNameId,
-		int status);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classPK, long resourceClassNameId, int status);
 
 	/**
 	 * Returns an ordered range of all the templates matching the group and
@@ -351,7 +366,8 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> getTemplatesByStructureClassNameId(
-		long groupId, long structureClassNameId, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long structureClassNameId,
+		int status, int start, int end,
 		OrderByComparator<DDMTemplate> orderByComparator);
 
 	/**
@@ -367,15 +383,17 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getTemplatesByStructureClassNameIdCount(
-		long groupId, long structureClassNameId, int status);
+		@InCompany(model = Group.class) long groupId, long structureClassNameId,
+		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getTemplatesCount(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId);
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId);
 
 	public void revertTemplate(
-			long templateId, String version, ServiceContext serviceContext)
+			@InCompany(model = DDMTemplate.class) long templateId,
+			String version, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -416,10 +434,10 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> search(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String keywords, String type, String mode,
-		int status, int start, int end,
-		OrderByComparator<DDMTemplate> orderByComparator);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId,
+		String keywords, String type, String mode, int status, int start,
+		int end, OrderByComparator<DDMTemplate> orderByComparator);
 
 	/**
 	 * Returns an ordered range of all the templates matching the group, class
@@ -465,10 +483,11 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> search(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, boolean andOperator,
-		int start, int end, OrderByComparator<DDMTemplate> orderByComparator);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, String name,
+		String description, String type, String mode, String language,
+		int status, boolean andOperator, int start, int end,
+		OrderByComparator<DDMTemplate> orderByComparator);
 
 	/**
 	 * Returns an ordered range of all the templates matching the group IDs,
@@ -508,9 +527,9 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> search(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String keywords, String type, String mode,
-		int status, int start, int end,
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, String keywords, String type,
+		String mode, int status, int start, int end,
 		OrderByComparator<DDMTemplate> orderByComparator);
 
 	/**
@@ -557,10 +576,11 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMTemplate> search(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, boolean andOperator,
-		int start, int end, OrderByComparator<DDMTemplate> orderByComparator);
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, String name,
+		String description, String type, String mode, String language,
+		int status, boolean andOperator, int start, int end,
+		OrderByComparator<DDMTemplate> orderByComparator);
 
 	/**
 	 * Returns the number of templates matching the group, class name ID, class
@@ -586,9 +606,9 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String keywords, String type, String mode,
-		int status);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId,
+		String keywords, String type, String mode, int status);
 
 	/**
 	 * Returns the number of templates matching the group, class name ID, class
@@ -619,9 +639,10 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, boolean andOperator);
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, String name,
+		String description, String type, String mode, String language,
+		int status, boolean andOperator);
 
 	/**
 	 * Returns the number of templates matching the group IDs, class name IDs,
@@ -647,9 +668,9 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String keywords, String type, String mode,
-		int status);
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, String keywords, String type,
+		String mode, int status);
 
 	/**
 	 * Returns the number of templates matching the group IDs, class name IDs,
@@ -680,9 +701,10 @@ public interface DDMTemplateService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, boolean andOperator);
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, String name,
+		String description, String type, String mode, String language,
+		int status, boolean andOperator);
 
 	/**
 	 * Updates the template matching the ID.
@@ -710,11 +732,11 @@ public interface DDMTemplateService extends BaseService {
 	 * @return the updated template
 	 */
 	public DDMTemplate updateTemplate(
-			long templateId, long classPK, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String type, String mode,
-			String language, String script, boolean cacheable,
-			boolean smallImage, String smallImageURL, File smallImageFile,
-			ServiceContext serviceContext)
+			@InCompany(model = DDMTemplate.class) long templateId, long classPK,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String type, String mode, String language, String script,
+			boolean cacheable, boolean smallImage, String smallImageURL,
+			File smallImageFile, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -738,11 +760,11 @@ public interface DDMTemplateService extends BaseService {
 	 * @return the updated template
 	 */
 	public DDMTemplate updateTemplate(
-			long templateId, long classPK, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String type, String mode,
-			String language, String script, boolean cacheable,
-			ServiceContext serviceContext)
+			@InCompany(model = DDMTemplate.class) long templateId, long classPK,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String type, String mode, String language, String script,
+			boolean cacheable, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1595754126
+// LIFERAY-SERVICE-BUILDER-HASH:-1489072144

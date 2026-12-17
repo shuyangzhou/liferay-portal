@@ -7,6 +7,7 @@ package com.liferay.notification.service;
 
 import com.liferay.notification.context.NotificationContext;
 import com.liferay.notification.model.NotificationQueueEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -46,12 +47,14 @@ public interface NotificationQueueEntryService extends BaseService {
 		throws PortalException;
 
 	public NotificationQueueEntry deleteNotificationQueueEntry(
-			long notificationQueueEntryId)
+			@InCompany(model = NotificationQueueEntry.class) long
+				notificationQueueEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public NotificationQueueEntry getNotificationQueueEntry(
-			long notificationQueueEntryId)
+			@InCompany(model = NotificationQueueEntry.class) long
+				notificationQueueEntryId)
 		throws PortalException;
 
 	/**
@@ -62,8 +65,9 @@ public interface NotificationQueueEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public NotificationQueueEntry resendNotificationQueueEntry(
-			long notificationQueueEntryId)
+			@InCompany(model = NotificationQueueEntry.class) long
+				notificationQueueEntryId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-723468064
+// LIFERAY-SERVICE-BUILDER-HASH:1860455146

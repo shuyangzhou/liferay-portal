@@ -9,6 +9,8 @@ import com.liferay.commerce.pricing.constants.CommercePricingClassActionKeys;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.base.CommercePricingClassServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -60,7 +62,11 @@ public class CommercePricingClassServiceImpl
 
 	@Override
 	public CommercePricingClass addOrUpdateCommercePricingClass(
-			String externalReferenceCode, long commercePricingClassId,
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePricingClass.class
+			)
+			long commercePricingClassId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -95,7 +101,8 @@ public class CommercePricingClassServiceImpl
 
 	@Override
 	public CommercePricingClass deleteCommercePricingClass(
-			long commercePricingClassId)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(
@@ -107,7 +114,8 @@ public class CommercePricingClassServiceImpl
 
 	@Override
 	public CommercePricingClass fetchCommercePricingClass(
-			long commercePricingClassId)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException {
 
 		CommercePricingClass commercePricingClass =
@@ -125,7 +133,7 @@ public class CommercePricingClassServiceImpl
 	@Override
 	public CommercePricingClass
 			fetchCommercePricingClassByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommercePricingClass commercePricingClass =
@@ -142,7 +150,8 @@ public class CommercePricingClassServiceImpl
 
 	@Override
 	public CommercePricingClass getCommercePricingClass(
-			long commercePricingClassId)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(
@@ -163,7 +172,7 @@ public class CommercePricingClassServiceImpl
 
 	@Override
 	public List<CommercePricingClass> getCommercePricingClasses(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommercePricingClass> orderByComparator)
 		throws PortalException {
 
@@ -172,7 +181,7 @@ public class CommercePricingClassServiceImpl
 	}
 
 	@Override
-	public int getCommercePricingClassesCount(long companyId)
+	public int getCommercePricingClassesCount(@InCompany long companyId)
 		throws PortalException {
 
 		return commercePricingClassPersistence.filterCountByCompanyId(
@@ -224,7 +233,8 @@ public class CommercePricingClassServiceImpl
 	@Override
 	public BaseModelSearchResult<CommercePricingClass>
 			searchCommercePricingClasses(
-				long companyId, String keywords, int start, int end, Sort sort)
+				@InCompany long companyId, String keywords, int start, int end,
+				Sort sort)
 		throws PortalException {
 
 		return commercePricingClassLocalService.searchCommercePricingClasses(
@@ -233,8 +243,10 @@ public class CommercePricingClassServiceImpl
 
 	@Override
 	public CommercePricingClass updateCommercePricingClass(
-			long commercePricingClassId, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, ServiceContext serviceContext)
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(
@@ -247,7 +259,9 @@ public class CommercePricingClassServiceImpl
 
 	@Override
 	public CommercePricingClass updateCommercePricingClassExternalReferenceCode(
-			String externalReferenceCode, long commercePricingClassId)
+			String externalReferenceCode,
+			@InCompany(model = CommercePricingClass.class) long
+				commercePricingClassId)
 		throws PortalException {
 
 		_commercePricingClassResourcePermission.check(

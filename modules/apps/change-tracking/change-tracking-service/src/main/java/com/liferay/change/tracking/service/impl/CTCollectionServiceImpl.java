@@ -12,6 +12,7 @@ import com.liferay.change.tracking.model.CTAutoResolutionInfo;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTCollectionTable;
 import com.liferay.change.tracking.model.CTEntry;
+import com.liferay.change.tracking.model.CTRemote;
 import com.liferay.change.tracking.service.CTProcessLocalService;
 import com.liferay.change.tracking.service.base.CTCollectionServiceBaseImpl;
 import com.liferay.change.tracking.service.persistence.CTAutoResolutionInfoPersistence;
@@ -21,6 +22,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupTable;
@@ -56,7 +58,8 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 
 	@Override
 	public CTCollection addCTCollection(
-			String externalReferenceCode, long ctRemoteId, String name,
+			String externalReferenceCode,
+			@InCompany(model = CTRemote.class) long ctRemoteId, String name,
 			String description)
 		throws PortalException {
 
@@ -104,7 +107,9 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 	}
 
 	@Override
-	public void discardCTEntry(long ctCollectionId, List<CTEntry> ctEntries)
+	public void discardCTEntry(
+			@InCompany(model = CTCollection.class) long ctCollectionId,
+			List<CTEntry> ctEntries)
 		throws PortalException {
 
 		CTCollection ctCollection = ctCollectionPersistence.findByPrimaryKey(
@@ -119,7 +124,8 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 
 	@Override
 	public void discardCTEntry(
-			long ctCollectionId, long modelClassNameId, long modelClassPK)
+			@InCompany(model = CTCollection.class) long ctCollectionId,
+			long modelClassNameId, long modelClassPK)
 		throws PortalException {
 
 		CTCollection ctCollection = ctCollectionPersistence.findByPrimaryKey(
@@ -216,7 +222,9 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 	}
 
 	@Override
-	public void publishCTCollection(long userId, long ctCollectionId)
+	public void publishCTCollection(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = CTCollection.class) long ctCollectionId)
 		throws PortalException {
 
 		_ctCollectionModelResourcePermission.check(
@@ -240,7 +248,9 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 
 	@Override
 	public CTCollection undoCTCollection(
-			long ctCollectionId, long userId, String name, String description)
+			@InCompany(model = CTCollection.class) long ctCollectionId,
+			@InCompany(model = User.class) long userId, String name,
+			String description)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -257,7 +267,9 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 
 	@Override
 	public CTCollection updateCTCollection(
-			long userId, long ctCollectionId, String name, String description)
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = CTCollection.class) long ctCollectionId,
+			String name, String description)
 		throws PortalException {
 
 		_ctCollectionModelResourcePermission.check(

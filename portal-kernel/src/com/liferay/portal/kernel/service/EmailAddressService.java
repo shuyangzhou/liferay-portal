@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -49,7 +50,9 @@ public interface EmailAddressService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteEmailAddress(long emailAddressId) throws PortalException;
+	public void deleteEmailAddress(
+			@InCompany(model = EmailAddress.class) long emailAddressId)
+		throws PortalException;
 
 	/**
 	 * Returns the email address with the primary key.
@@ -60,16 +63,18 @@ public interface EmailAddressService extends BaseService {
 	 the user did not have permission to view the email address
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public EmailAddress fetchEmailAddress(long emailAddressId)
+	public EmailAddress fetchEmailAddress(
+			@InCompany(model = EmailAddress.class) long emailAddressId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public EmailAddress fetchEmailAddressByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public EmailAddress getEmailAddress(long emailAddressId)
+	public EmailAddress getEmailAddress(
+			@InCompany(model = EmailAddress.class) long emailAddressId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -84,9 +89,10 @@ public interface EmailAddressService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public EmailAddress updateEmailAddress(
-			String externalReferenceCode, long emailAddressId, String address,
-			long typeId, boolean primary)
+			String externalReferenceCode,
+			@InCompany(model = EmailAddress.class) long emailAddressId,
+			String address, long typeId, boolean primary)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1716062525
+// LIFERAY-SERVICE-BUILDER-HASH:28661014

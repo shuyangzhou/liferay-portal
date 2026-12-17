@@ -11,6 +11,7 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.base.CommerceCurrencyServiceBaseImpl;
 import com.liferay.commerce.currency.util.comparator.CommerceCurrencyPriorityComparator;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -63,7 +64,8 @@ public class CommerceCurrencyServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceCurrency(long commerceCurrencyId)
+	public void deleteCommerceCurrency(
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -75,7 +77,7 @@ public class CommerceCurrencyServiceImpl
 
 	@Override
 	public CommerceCurrency fetchCommerceCurrencyByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -87,7 +89,8 @@ public class CommerceCurrencyServiceImpl
 	}
 
 	@Override
-	public CommerceCurrency fetchPrimaryCommerceCurrency(long companyId)
+	public CommerceCurrency fetchPrimaryCommerceCurrency(
+			@InCompany long companyId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -101,7 +104,7 @@ public class CommerceCurrencyServiceImpl
 
 	@Override
 	public List<CommerceCurrency> getCommerceCurrencies(
-			long companyId, boolean active, int start, int end,
+			@InCompany long companyId, boolean active, int start, int end,
 			OrderByComparator<CommerceCurrency> orderByComparator)
 		throws PortalException {
 
@@ -115,7 +118,7 @@ public class CommerceCurrencyServiceImpl
 
 	@Override
 	public List<CommerceCurrency> getCommerceCurrencies(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommerceCurrency> orderByComparator)
 		throws PortalException {
 
@@ -128,7 +131,7 @@ public class CommerceCurrencyServiceImpl
 	}
 
 	@Override
-	public int getCommerceCurrenciesCount(long companyId)
+	public int getCommerceCurrenciesCount(@InCompany long companyId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -139,7 +142,8 @@ public class CommerceCurrencyServiceImpl
 	}
 
 	@Override
-	public int getCommerceCurrenciesCount(long companyId, boolean active)
+	public int getCommerceCurrenciesCount(
+			@InCompany long companyId, boolean active)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -150,7 +154,8 @@ public class CommerceCurrencyServiceImpl
 	}
 
 	@Override
-	public CommerceCurrency getCommerceCurrency(long commerceCurrencyId)
+	public CommerceCurrency getCommerceCurrency(
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -161,7 +166,8 @@ public class CommerceCurrencyServiceImpl
 	}
 
 	@Override
-	public CommerceCurrency getCommerceCurrency(long companyId, String code)
+	public CommerceCurrency getCommerceCurrency(
+			@InCompany long companyId, String code)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -198,7 +204,7 @@ public class CommerceCurrencyServiceImpl
 
 	@Override
 	public BaseModelSearchResult<CommerceCurrency> searchCommerceCurrencies(
-			long companyId, String keywords,
+			@InCompany long companyId, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end, Sort sort)
 		throws PortalException {
 
@@ -207,7 +213,9 @@ public class CommerceCurrencyServiceImpl
 	}
 
 	@Override
-	public CommerceCurrency setActive(long commerceCurrencyId, boolean active)
+	public CommerceCurrency setActive(
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId,
+			boolean active)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -219,7 +227,9 @@ public class CommerceCurrencyServiceImpl
 	}
 
 	@Override
-	public CommerceCurrency setPrimary(long commerceCurrencyId, boolean primary)
+	public CommerceCurrency setPrimary(
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId,
+			boolean primary)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -232,7 +242,8 @@ public class CommerceCurrencyServiceImpl
 
 	@Override
 	public CommerceCurrency updateCommerceCurrency(
-			String externalReferenceCode, long commerceCurrencyId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId,
 			Map<Locale, String> nameMap, String symbol, BigDecimal rate,
 			Map<Locale, String> formatPatternMap, int maxFractionDigits,
 			int minFractionDigits, String roundingMode, boolean primary,
@@ -251,7 +262,8 @@ public class CommerceCurrencyServiceImpl
 
 	@Override
 	public void updateExchangeRate(
-			long commerceCurrencyId, String exchangeRateProviderKey)
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId,
+			String exchangeRateProviderKey)
 		throws PortalException {
 
 		_portletResourcePermission.check(

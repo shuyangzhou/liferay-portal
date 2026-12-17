@@ -9,7 +9,9 @@ import com.liferay.journal.constants.JournalConstants;
 import com.liferay.journal.model.JournalFeed;
 import com.liferay.journal.service.base.JournalFeedServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -32,8 +34,9 @@ public class JournalFeedServiceImpl extends JournalFeedServiceBaseImpl {
 
 	@Override
 	public JournalFeed addFeed(
-			long groupId, String feedId, boolean autoFeedId, String name,
-			String description, long ddmStructureId, String ddmTemplateKey,
+			@InCompany(model = Group.class) long groupId, String feedId,
+			boolean autoFeedId, String name, String description,
+			long ddmStructureId, String ddmTemplateKey,
 			String ddmRendererTemplateKey, int delta, String orderByCol,
 			String orderByType, String targetLayoutFriendlyUrl,
 			String targetPortletId, String contentField, String feedType,
@@ -59,7 +62,10 @@ public class JournalFeedServiceImpl extends JournalFeedServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFeed(long groupId, String feedId) throws PortalException {
+	public void deleteFeed(
+			@InCompany(model = Group.class) long groupId, String feedId)
+		throws PortalException {
+
 		JournalFeed feed = journalFeedPersistence.findByG_F(groupId, feedId);
 
 		_journalFeedModelResourcePermission.check(
@@ -79,7 +85,8 @@ public class JournalFeedServiceImpl extends JournalFeedServiceBaseImpl {
 	}
 
 	@Override
-	public JournalFeed getFeed(long groupId, String feedId)
+	public JournalFeed getFeed(
+			@InCompany(model = Group.class) long groupId, String feedId)
 		throws PortalException {
 
 		JournalFeed feed = journalFeedPersistence.findByG_F(groupId, feedId);
@@ -92,12 +99,13 @@ public class JournalFeedServiceImpl extends JournalFeedServiceBaseImpl {
 
 	@Override
 	public JournalFeed updateFeed(
-			long groupId, String feedId, String name, String description,
-			long ddmStructureId, String ddmTemplateKey,
-			String ddmRendererTemplateKey, int delta, String orderByCol,
-			String orderByType, String targetLayoutFriendlyUrl,
-			String targetPortletId, String contentField, String feedType,
-			double feedVersion, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String feedId,
+			String name, String description, long ddmStructureId,
+			String ddmTemplateKey, String ddmRendererTemplateKey, int delta,
+			String orderByCol, String orderByType,
+			String targetLayoutFriendlyUrl, String targetPortletId,
+			String contentField, String feedType, double feedVersion,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		JournalFeed feed = journalFeedPersistence.findByG_F(groupId, feedId);

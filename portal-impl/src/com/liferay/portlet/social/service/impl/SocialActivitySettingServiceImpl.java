@@ -5,10 +5,12 @@
 
 package com.liferay.portlet.social.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portlet.social.service.base.SocialActivitySettingServiceBaseImpl;
@@ -29,7 +31,8 @@ public class SocialActivitySettingServiceImpl
 
 	@Override
 	public SocialActivityDefinition getActivityDefinition(
-			long groupId, String className, int activityType)
+			@InCompany(model = Group.class) long groupId, String className,
+			int activityType)
 		throws PortalException {
 
 		SocialActivityPermissionUtil.check(
@@ -41,7 +44,7 @@ public class SocialActivitySettingServiceImpl
 
 	@Override
 	public List<SocialActivityDefinition> getActivityDefinitions(
-			long groupId, String className)
+			@InCompany(model = Group.class) long groupId, String className)
 		throws PortalException {
 
 		SocialActivityPermissionUtil.check(
@@ -52,7 +55,8 @@ public class SocialActivitySettingServiceImpl
 	}
 
 	@Override
-	public List<SocialActivitySetting> getActivitySettings(long groupId)
+	public List<SocialActivitySetting> getActivitySettings(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SocialActivityPermissionUtil.check(
@@ -62,7 +66,8 @@ public class SocialActivitySettingServiceImpl
 	}
 
 	@Override
-	public JSONArray getJSONActivityDefinitions(long groupId, String className)
+	public JSONArray getJSONActivityDefinitions(
+			@InCompany(model = Group.class) long groupId, String className)
 		throws PortalException {
 
 		SocialActivityPermissionUtil.check(
@@ -116,7 +121,8 @@ public class SocialActivitySettingServiceImpl
 
 	@Override
 	public void updateActivitySetting(
-			long groupId, String className, boolean enabled)
+			@InCompany(model = Group.class) long groupId, String className,
+			boolean enabled)
 		throws PortalException {
 
 		SocialActivityPermissionUtil.check(
@@ -128,7 +134,8 @@ public class SocialActivitySettingServiceImpl
 
 	@Override
 	public void updateActivitySetting(
-			long groupId, String className, int activityType,
+			@InCompany(model = Group.class) long groupId, String className,
+			int activityType,
 			SocialActivityCounterDefinition activityCounterDefinition)
 		throws PortalException {
 
@@ -141,7 +148,8 @@ public class SocialActivitySettingServiceImpl
 
 	@Override
 	public void updateActivitySettings(
-			long groupId, String className, int activityType,
+			@InCompany(model = Group.class) long groupId, String className,
+			int activityType,
 			List<SocialActivityCounterDefinition> activityCounterDefinitions)
 		throws PortalException {
 

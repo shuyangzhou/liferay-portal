@@ -5,10 +5,14 @@
 
 package com.liferay.site.navigation.service;
 
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -16,6 +20,7 @@ import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.site.navigation.model.SiteNavigationMenu;
 import com.liferay.site.navigation.model.SiteNavigationMenuItem;
 
 import java.util.List;
@@ -47,24 +52,33 @@ public interface SiteNavigationMenuItemService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.site.navigation.service.impl.SiteNavigationMenuItemServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the site navigation menu item remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link SiteNavigationMenuItemServiceUtil} if injection and service tracking are not available.
 	 */
 	public SiteNavigationMenuItem addSiteNavigationMenuItem(
-			String externalReferenceCode, long groupId,
-			long siteNavigationMenuId, long parentSiteNavigationMenuItemId,
-			String type, String typeSettings, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			long parentSiteNavigationMenuItemId, String type,
+			String typeSettings, ServiceContext serviceContext)
 		throws PortalException;
 
 	public SiteNavigationMenuItem deleteSiteNavigationMenuItem(
-			long siteNavigationMenuItemId)
+			@InCompany(model = SiteNavigationMenuItem.class) long
+				siteNavigationMenuItemId)
 		throws PortalException;
 
 	public SiteNavigationMenuItem deleteSiteNavigationMenuItem(
-			long siteNavigationMenuItemId, boolean deleteChildren)
+			@InCompany(model = SiteNavigationMenuItem.class) long
+				siteNavigationMenuItemId,
+			boolean deleteChildren)
 		throws PortalException;
 
 	public SiteNavigationMenuItem deleteSiteNavigationMenuItem(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
-	public void deleteSiteNavigationMenuItems(long siteNavigationMenuId)
+	public void deleteSiteNavigationMenuItems(
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId)
 		throws PortalException;
 
 	/**
@@ -76,40 +90,49 @@ public interface SiteNavigationMenuItemService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Long> getParentSiteNavigationMenuItemIds(
-			long siteNavigationMenuId, String typeSettingsKeyword)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			String typeSettingsKeyword)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SiteNavigationMenuItem
 			getSiteNavigationMenuItemByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SiteNavigationMenuItem> getSiteNavigationMenuItems(
-			long siteNavigationMenuId)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SiteNavigationMenuItem> getSiteNavigationMenuItems(
-			long siteNavigationMenuId, long parentSiteNavigationMenuItemId)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			long parentSiteNavigationMenuItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SiteNavigationMenuItem> getSiteNavigationMenuItems(
-			long siteNavigationMenuId,
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
 			OrderByComparator<SiteNavigationMenuItem> orderByComparator)
 		throws PortalException;
 
 	public SiteNavigationMenuItem updateSiteNavigationMenuItem(
-			long siteNavigationMenuItemId, long parentSiteNavigationMenuItemId,
-			int order)
+			@InCompany(model = SiteNavigationMenuItem.class) long
+				siteNavigationMenuItemId,
+			long parentSiteNavigationMenuItemId, int order)
 		throws PortalException;
 
 	public SiteNavigationMenuItem updateSiteNavigationMenuItem(
-			long siteNavigationMenuItemId, String typeSettings,
-			ServiceContext serviceContext)
+			@InCompany(model = SiteNavigationMenuItem.class) long
+				siteNavigationMenuItemId,
+			String typeSettings, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1677699595
+// LIFERAY-SERVICE-BUILDER-HASH:316058069

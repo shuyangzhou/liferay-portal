@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.service;
 
 import com.liferay.change.tracking.model.CTCollectionTemplate;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -48,7 +49,8 @@ public interface CTCollectionTemplateService extends BaseService {
 		throws PortalException;
 
 	public CTCollectionTemplate deleteCTCollectionTemplate(
-			long ctCollectionTemplateId)
+			@InCompany(model = CTCollectionTemplate.class) long
+				ctCollectionTemplateId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -67,9 +69,10 @@ public interface CTCollectionTemplateService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CTCollectionTemplate updateCTCollectionTemplate(
-			long ctCollectionTemplateId, String name, String description,
-			String json)
+			@InCompany(model = CTCollectionTemplate.class) long
+				ctCollectionTemplateId,
+			String name, String description, String json)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-743871548
+// LIFERAY-SERVICE-BUILDER-HASH:-444343744

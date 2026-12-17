@@ -5,10 +5,12 @@
 
 package com.liferay.segments.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -59,20 +61,23 @@ public interface SegmentsEntryService extends BaseService {
 		throws PortalException;
 
 	public void addSegmentsEntryClassPKs(
-			long segmentsEntryId, long[] classPKs,
-			ServiceContext serviceContext)
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId,
+			long[] classPKs, ServiceContext serviceContext)
 		throws PortalException;
 
-	public SegmentsEntry deleteSegmentsEntry(long segmentsEntryId)
+	public SegmentsEntry deleteSegmentsEntry(
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId)
 		throws PortalException;
 
 	public void deleteSegmentsEntryClassPKs(
-			long segmentsEntryId, long[] classPKs)
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId,
+			long[] classPKs)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsEntry fetchSegmentsEntryByExternalReferenceCode(
-			String segmentsEntryERC, long groupId)
+			String segmentsEntryERC,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -83,46 +88,54 @@ public interface SegmentsEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<SegmentsEntry> getSegmentsEntries(long groupId);
+	public List<SegmentsEntry> getSegmentsEntries(
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsEntry> getSegmentsEntries(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<SegmentsEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsEntry> getSegmentsEntries(
-		long groupId, String[] sources, int[] types, int start, int end,
+		@InCompany(model = Group.class) long groupId, String[] sources,
+		int[] types, int start, int end,
 		OrderByComparator<SegmentsEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getSegmentsEntriesCount(long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getSegmentsEntriesCount(
-		long groupId, String[] sources, int[] types);
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SegmentsEntry getSegmentsEntry(long segmentsEntryId)
+	public int getSegmentsEntriesCount(
+		@InCompany(model = Group.class) long groupId, String[] sources,
+		int[] types);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public SegmentsEntry getSegmentsEntry(
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsEntry getSegmentsEntryByExternalReferenceCode(
-			String segmentsEntryERC, long groupId)
+			String segmentsEntryERC,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<SegmentsEntry> searchSegmentsEntries(
-			long companyId, long groupId, String keywords,
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end, Sort sort)
 		throws PortalException;
 
 	public SegmentsEntry updateSegmentsEntry(
-			String externalReferenceCode, long segmentsEntryId,
+			String externalReferenceCode,
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId,
 			String segmentsEntryKey, Map<Locale, String> nameMap,
 			Map<Locale, String> descriptionMap, boolean active, String criteria,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-67249972
+// LIFERAY-SERVICE-BUILDER-HASH:826835687

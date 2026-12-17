@@ -6,9 +6,14 @@
 package com.liferay.commerce.tax.service;
 
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -46,9 +51,9 @@ public interface CommerceTaxMethodService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.tax.service.impl.CommerceTaxMethodServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce tax method remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceTaxMethodServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceTaxMethod addCommerceTaxMethod(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String engineKey,
-			boolean percentage, boolean active)
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String engineKey, boolean percentage, boolean active)
 		throws PortalException;
 
 	/**
@@ -62,28 +67,37 @@ public interface CommerceTaxMethodService extends BaseService {
 		throws PortalException;
 
 	public CommerceTaxMethod createCommerceTaxMethod(
-			long groupId, long commerceTaxMethodId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(
+				lookup = ModelLookup.FETCH, model = CommerceTaxMethod.class
+			)
+			long commerceTaxMethodId)
 		throws PortalException;
 
-	public void deleteCommerceTaxMethod(long commerceTaxMethodId)
+	public void deleteCommerceTaxMethod(
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceTaxMethod fetchCommerceTaxMethod(
-			long groupId, String engineKey)
+			@InCompany(model = Group.class) long groupId, String engineKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceTaxMethod getCommerceTaxMethod(long commerceTaxMethodId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceTaxMethod> getCommerceTaxMethods(long groupId)
+	public CommerceTaxMethod getCommerceTaxMethod(
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceTaxMethod> getCommerceTaxMethods(
-			long groupId, boolean active)
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<CommerceTaxMethod> getCommerceTaxMethods(
+			@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException;
 
 	/**
@@ -93,7 +107,10 @@ public interface CommerceTaxMethodService extends BaseService {
 	 */
 	public String getOSGiServiceIdentifier();
 
-	public CommerceTaxMethod setActive(long commerceTaxMethodId, boolean active)
+	public CommerceTaxMethod setActive(
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId,
+			boolean active)
 		throws PortalException;
 
 	public CommerceTaxMethod updateCommerceTaxMethod(
@@ -101,10 +118,11 @@ public interface CommerceTaxMethodService extends BaseService {
 		throws PortalException;
 
 	public CommerceTaxMethod updateCommerceTaxMethod(
-			long commerceTaxMethodId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean percentage,
-			boolean active)
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean percentage, boolean active)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1313959147
+// LIFERAY-SERVICE-BUILDER-HASH:1121491169

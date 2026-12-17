@@ -6,9 +6,11 @@
 package com.liferay.commerce.machine.learning.forecast.alert.service;
 
 import com.liferay.commerce.machine.learning.forecast.alert.model.CommerceMLForecastAlertEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -45,35 +47,44 @@ public interface CommerceMLForecastAlertEntryService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceMLForecastAlertEntry>
 			getAboveThresholdCommerceMLForecastAlertEntries(
-				long companyId, long userId, int status, double relativeChange,
-				int start, int end)
+				@InCompany long companyId,
+				@InCompany(model = User.class) long userId, int status,
+				double relativeChange, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getAboveThresholdCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status, double relativeChange)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status,
+			double relativeChange)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceMLForecastAlertEntry>
 			getBelowThresholdCommerceMLForecastAlertEntries(
-				long companyId, long userId, int status, double relativeChange,
-				int start, int end)
+				@InCompany long companyId,
+				@InCompany(model = User.class) long userId, int status,
+				double relativeChange, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getBelowThresholdCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status, double relativeChange)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status,
+			double relativeChange)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceMLForecastAlertEntry> getCommerceMLForecastAlertEntries(
-			long companyId, long userId, int status, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status, int start,
+			int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status)
 		throws PortalException;
 
 	/**
@@ -84,8 +95,10 @@ public interface CommerceMLForecastAlertEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceMLForecastAlertEntry updateStatus(
-			long commerceMLForecastAlertEntryId, int status)
+			@InCompany(model = CommerceMLForecastAlertEntry.class) long
+				commerceMLForecastAlertEntryId,
+			int status)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-497925003
+// LIFERAY-SERVICE-BUILDER-HASH:-442528880

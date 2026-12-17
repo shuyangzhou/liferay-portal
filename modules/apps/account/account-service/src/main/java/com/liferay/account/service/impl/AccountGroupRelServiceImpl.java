@@ -12,6 +12,8 @@ import com.liferay.account.model.AccountGroupRel;
 import com.liferay.account.service.base.AccountGroupRelServiceBaseImpl;
 import com.liferay.account.service.persistence.AccountGroupPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -38,7 +40,8 @@ public class AccountGroupRelServiceImpl extends AccountGroupRelServiceBaseImpl {
 
 	@Override
 	public AccountGroupRel addAccountGroupRel(
-			long accountGroupId, String className, long classPK)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String className, long classPK)
 		throws PortalException {
 
 		_checkPermission(
@@ -50,7 +53,8 @@ public class AccountGroupRelServiceImpl extends AccountGroupRelServiceBaseImpl {
 
 	@Override
 	public void addAccountGroupRels(
-			long accountGroupId, String className, long[] classPKs)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String className, long[] classPKs)
 		throws PortalException {
 
 		_checkPermission(
@@ -61,7 +65,11 @@ public class AccountGroupRelServiceImpl extends AccountGroupRelServiceBaseImpl {
 	}
 
 	@Override
-	public AccountGroupRel deleteAccountGroupRel(long accountGroupRelId)
+	public AccountGroupRel deleteAccountGroupRel(
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = AccountGroupRel.class
+			)
+			long accountGroupRelId)
 		throws PortalException {
 
 		AccountGroupRel accountGroupRel =
@@ -81,7 +89,8 @@ public class AccountGroupRelServiceImpl extends AccountGroupRelServiceBaseImpl {
 
 	@Override
 	public void deleteAccountGroupRels(
-			long accountGroupId, String className, long[] classPKs)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String className, long[] classPKs)
 		throws PortalException {
 
 		_checkPermission(
@@ -93,7 +102,8 @@ public class AccountGroupRelServiceImpl extends AccountGroupRelServiceBaseImpl {
 
 	@Override
 	public AccountGroupRel fetchAccountGroupRel(
-			long accountGroupId, String className, long classPK)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String className, long classPK)
 		throws PortalException {
 
 		AccountGroupRel accountGroupRel =
@@ -110,7 +120,8 @@ public class AccountGroupRelServiceImpl extends AccountGroupRelServiceBaseImpl {
 	}
 
 	@Override
-	public AccountGroupRel getAccountGroupRel(long accountGroupRelId)
+	public AccountGroupRel getAccountGroupRel(
+			@InCompany(model = AccountGroupRel.class) long accountGroupRelId)
 		throws PortalException {
 
 		AccountGroupRel accountGroupRel =
