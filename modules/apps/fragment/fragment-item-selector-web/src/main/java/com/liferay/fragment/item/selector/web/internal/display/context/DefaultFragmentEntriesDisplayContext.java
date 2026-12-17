@@ -49,6 +49,8 @@ public class DefaultFragmentEntriesDisplayContext {
 		LiferayPortletResponse liferayPortletResponse) {
 
 		_httpServletRequest = httpServletRequest;
+		_liferayPortletRequest = liferayPortletRequest;
+		_liferayPortletResponse = liferayPortletResponse;
 
 		_fragmentCollectionContributorRegistry =
 			(FragmentCollectionContributorRegistry)
@@ -58,9 +60,6 @@ public class DefaultFragmentEntriesDisplayContext {
 		_fragmentEntryItemSelectorCriterion =
 			(FragmentEntryItemSelectorCriterion)httpServletRequest.getAttribute(
 				FragmentEntryItemSelectorCriterion.class.getName());
-
-		_liferayPortletRequest = liferayPortletRequest;
-		_liferayPortletResponse = liferayPortletResponse;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);

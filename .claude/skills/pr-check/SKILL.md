@@ -189,6 +189,12 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Company Admin Request Company](validations/branch/company-admin-request-company.md) (static)
 
+1. [Multiple Service Types](validations/branch/multiple-service-types.md) (static)
+
+1. [Unused Internal Classes](validations/branch/unused-internal-classes.md) (static)
+
+1. [Constructor Parameter Assignments](validations/branch/constructor-parameter-assignments.md) (static)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)

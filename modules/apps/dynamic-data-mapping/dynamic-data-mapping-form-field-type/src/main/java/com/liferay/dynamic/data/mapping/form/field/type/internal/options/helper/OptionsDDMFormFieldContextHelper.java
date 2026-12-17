@@ -41,10 +41,9 @@ public class OptionsDDMFormFieldContextHelper {
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
 
 		_jsonFactory = jsonFactory;
+		_ddmFormFieldRenderingContext = ddmFormFieldRenderingContext;
 
 		_ddmForm = ddmFormField.getDDMForm();
-
-		_ddmFormFieldRenderingContext = ddmFormFieldRenderingContext;
 
 		_value = ddmFormFieldRenderingContext.getValue();
 	}

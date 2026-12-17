@@ -44,15 +44,15 @@ public class Header implements Externalizable {
 	}
 
 	public Header(int intValue) {
-		_type = Type.INTEGER;
-
 		_intValue = intValue;
+
+		_type = Type.INTEGER;
 	}
 
 	public Header(long dateValue) {
-		_type = Type.DATE;
-
 		_dateValue = dateValue;
+
+		_type = Type.DATE;
 	}
 
 	public Header(String stringValue) {

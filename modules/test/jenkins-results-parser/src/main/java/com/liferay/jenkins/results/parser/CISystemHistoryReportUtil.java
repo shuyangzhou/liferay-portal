@@ -576,6 +576,7 @@ public class CISystemHistoryReportUtil {
 
 		private DurationReport(String buildType, String durationReportType) {
 			_buildType = buildType;
+			_durationReportType = durationReportType;
 
 			_description = JenkinsResultsParserUtil.getProperty(
 				_buildProperties, "ci.system.history.description", buildType,
@@ -584,8 +585,6 @@ public class CISystemHistoryReportUtil {
 			_title = JenkinsResultsParserUtil.getProperty(
 				_buildProperties, "ci.system.history.title", buildType,
 				durationReportType);
-
-			_durationReportType = durationReportType;
 		}
 
 		private long _getDuration(

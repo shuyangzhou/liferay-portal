@@ -65,15 +65,15 @@ public class CommerceCartContentMiniDisplayContext
 			cpDefinitionHelper, cpInstanceHelper, groupLocalService,
 			httpServletRequest, portal);
 
-		_commerceCartContentMiniPortletInstanceConfiguration =
-			configurationProvider.getPortletInstanceConfiguration(
-				CommerceCartContentMiniPortletInstanceConfiguration.class,
-				commerceCartContentRequestHelper.getThemeDisplay());
-
 		_commerceOrderHttpHelper = commerceOrderHttpHelper;
 		_percentageFormatter = percentageFormatter;
 		_groupLocalService = groupLocalService;
 		_httpServletRequest = httpServletRequest;
+
+		_commerceCartContentMiniPortletInstanceConfiguration =
+			configurationProvider.getPortletInstanceConfiguration(
+				CommerceCartContentMiniPortletInstanceConfiguration.class,
+				commerceCartContentRequestHelper.getThemeDisplay());
 	}
 
 	public String getCommerceCartPortletURL() throws PortalException {

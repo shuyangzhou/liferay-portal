@@ -488,11 +488,10 @@ public class TestrayBuild implements Comparable<TestrayBuild> {
 		TestrayRoutine testrayRoutine, JSONObject jsonObject) {
 
 		_testrayRoutine = testrayRoutine;
+		_jsonObject = jsonObject;
 
 		_testrayProject = testrayRoutine.getTestrayProject();
 		_testrayServer = testrayRoutine.getTestrayServer();
-
-		_jsonObject = jsonObject;
 	}
 
 	protected TestrayBuild(TestrayServer testrayServer, JSONObject jsonObject) {

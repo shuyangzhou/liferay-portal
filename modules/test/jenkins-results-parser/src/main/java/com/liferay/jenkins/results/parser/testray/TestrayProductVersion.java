@@ -40,10 +40,9 @@ public class TestrayProductVersion {
 		TestrayProject testrayProject, JSONObject jsonObject) {
 
 		_testrayProject = testrayProject;
+		_jsonObject = jsonObject;
 
 		_testrayServer = testrayProject.getTestrayServer();
-
-		_jsonObject = jsonObject;
 	}
 
 	private final JSONObject _jsonObject;
