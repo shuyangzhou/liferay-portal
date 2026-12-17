@@ -151,21 +151,14 @@ public class SortParserImpl implements SortParser {
 	}
 
 	protected boolean isAscending(String orderBy) {
-		if (orderBy == null) {
-			return _ASC_DEFAULT;
-		}
+		String lowerCaseOrderBy =
+			com.liferay.portal.kernel.util.StringUtil.toLowerCase(orderBy);
 
-		if (_ORDER_BY_ASC.equals(
-				com.liferay.portal.kernel.util.StringUtil.toLowerCase(
-					orderBy))) {
-
+		if (_ORDER_BY_ASC.equals(lowerCaseOrderBy)) {
 			return true;
 		}
 
-		if (_ORDER_BY_DESC.equals(
-				com.liferay.portal.kernel.util.StringUtil.toLowerCase(
-					orderBy))) {
-
+		if (_ORDER_BY_DESC.equals(lowerCaseOrderBy)) {
 			return false;
 		}
 

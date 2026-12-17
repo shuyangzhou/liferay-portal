@@ -78,16 +78,24 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			filter = _getEQFilter((EntityField)left, right, _locale);
 		}
 		else if (Objects.equals(BinaryExpression.Operation.GE, operation)) {
-			filter = _getGEFilter((EntityField)left, right, _locale);
+			filter = _getRangeFilter(
+				(EntityField)left, right, true, true, _locale, true,
+				"_getGEFilter");
 		}
 		else if (Objects.equals(BinaryExpression.Operation.GT, operation)) {
-			filter = _getGTFilter((EntityField)left, right, _locale);
+			filter = _getRangeFilter(
+				(EntityField)left, right, false, true, _locale, true,
+				"_getGTFilter");
 		}
 		else if (Objects.equals(BinaryExpression.Operation.LE, operation)) {
-			filter = _getLEFilter((EntityField)left, right, _locale);
+			filter = _getRangeFilter(
+				(EntityField)left, right, false, true, _locale, false,
+				"_getLEFilter");
 		}
 		else if (Objects.equals(BinaryExpression.Operation.LT, operation)) {
-			filter = _getLTFilter((EntityField)left, right, _locale);
+			filter = _getRangeFilter(
+				(EntityField)left, right, false, false, _locale, false,
+				"_getLTFilter");
 		}
 		else if (Objects.equals(BinaryExpression.Operation.NE, operation)) {
 			filter = _getNEFilter((EntityField)left, right, _locale);
@@ -342,60 +350,6 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 					fieldName, entityField.getFilterableValue(fieldValue))));
 	}
 
-	private Filter _getGEFilter(
-		EntityField entityField, Object fieldValue, Locale locale) {
-
-		if (fieldValue == null) {
-			throw new UnsupportedOperationException(
-				"Unsupported method _getGEFilter with null values");
-		}
-
-		if (Objects.equals(entityField.getType(), EntityField.Type.DATE) ||
-			Objects.equals(entityField.getType(), EntityField.Type.DATE_TIME) ||
-			Objects.equals(entityField.getType(), EntityField.Type.DOUBLE) ||
-			Objects.equals(entityField.getType(), EntityField.Type.INTEGER) ||
-			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
-
-			return new QueryFilter(
-				NestedFieldQueryUtil.getQuery(
-					entityField.getFilterableName(locale),
-					fieldName -> new TermRangeQuery(
-						fieldName, entityField.getFilterableValue(fieldValue),
-						null, true, true)));
-		}
-
-		throw new UnsupportedOperationException(
-			"Unsupported method _getGEFilter with entity field type " +
-				entityField.getType());
-	}
-
-	private Filter _getGTFilter(
-		EntityField entityField, Object fieldValue, Locale locale) {
-
-		if (fieldValue == null) {
-			throw new UnsupportedOperationException(
-				"Unsupported method _getGTFilter with null values");
-		}
-
-		if (Objects.equals(entityField.getType(), EntityField.Type.DATE) ||
-			Objects.equals(entityField.getType(), EntityField.Type.DATE_TIME) ||
-			Objects.equals(entityField.getType(), EntityField.Type.DOUBLE) ||
-			Objects.equals(entityField.getType(), EntityField.Type.INTEGER) ||
-			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
-
-			return new QueryFilter(
-				NestedFieldQueryUtil.getQuery(
-					entityField.getFilterableName(locale),
-					fieldName -> new TermRangeQuery(
-						fieldName, entityField.getFilterableValue(fieldValue),
-						null, false, true)));
-		}
-
-		throw new UnsupportedOperationException(
-			"Unsupported method _getGTFilter with entity field type " +
-				entityField.getType());
-	}
-
 	private Filter _getINFilter(
 		EntityField entityField, List<Object> fieldValues, Locale locale) {
 
@@ -411,62 +365,6 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 		}
 
 		return new QueryFilter(booleanQuery);
-	}
-
-	private Filter _getLEFilter(
-		EntityField entityField, Object fieldValue, Locale locale) {
-
-		if (fieldValue == null) {
-			throw new UnsupportedOperationException(
-				"Unsupported method _getLEFilter with null values");
-		}
-
-		if (Objects.equals(entityField.getType(), EntityField.Type.DATE) ||
-			Objects.equals(entityField.getType(), EntityField.Type.DATE_TIME) ||
-			Objects.equals(entityField.getType(), EntityField.Type.DOUBLE) ||
-			Objects.equals(entityField.getType(), EntityField.Type.INTEGER) ||
-			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
-
-			return new QueryFilter(
-				NestedFieldQueryUtil.getQuery(
-					entityField.getFilterableName(locale),
-					fieldName -> new TermRangeQuery(
-						fieldName, null,
-						entityField.getFilterableValue(fieldValue), false,
-						true)));
-		}
-
-		throw new UnsupportedOperationException(
-			"Unsupported method _getLEFilter with entity field type " +
-				entityField.getType());
-	}
-
-	private Filter _getLTFilter(
-		EntityField entityField, Object fieldValue, Locale locale) {
-
-		if (fieldValue == null) {
-			throw new UnsupportedOperationException(
-				"Unsupported method _getLTFilter with null values");
-		}
-
-		if (Objects.equals(entityField.getType(), EntityField.Type.DATE) ||
-			Objects.equals(entityField.getType(), EntityField.Type.DATE_TIME) ||
-			Objects.equals(entityField.getType(), EntityField.Type.DOUBLE) ||
-			Objects.equals(entityField.getType(), EntityField.Type.INTEGER) ||
-			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
-
-			return new QueryFilter(
-				NestedFieldQueryUtil.getQuery(
-					entityField.getFilterableName(locale),
-					fieldName -> new TermRangeQuery(
-						fieldName, null,
-						entityField.getFilterableValue(fieldValue), false,
-						false)));
-		}
-
-		throw new UnsupportedOperationException(
-			"Unsupported method _getLTFilter with entity field type " +
-				entityField.getType());
 	}
 
 	private EntityModel _getLambdaEntityModel(
@@ -539,6 +437,47 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 		booleanFilter.add(rightFilter, BooleanClauseOccur.SHOULD);
 
 		return booleanFilter;
+	}
+
+	private Filter _getRangeFilter(
+		EntityField entityField, Object fieldValue, boolean includesLower,
+		boolean includesUpper, Locale locale, boolean lowerBound,
+		String methodName) {
+
+		if (fieldValue == null) {
+			throw new UnsupportedOperationException(
+				"Unsupported method " + methodName + " with null values");
+		}
+
+		if (Objects.equals(entityField.getType(), EntityField.Type.DATE) ||
+			Objects.equals(entityField.getType(), EntityField.Type.DATE_TIME) ||
+			Objects.equals(entityField.getType(), EntityField.Type.DOUBLE) ||
+			Objects.equals(entityField.getType(), EntityField.Type.INTEGER) ||
+			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
+
+			return new QueryFilter(
+				NestedFieldQueryUtil.getQuery(
+					entityField.getFilterableName(locale),
+					fieldName -> {
+						String filterableValue = entityField.getFilterableValue(
+							fieldValue);
+
+						if (lowerBound) {
+							return new TermRangeQuery(
+								fieldName, filterableValue, null, includesLower,
+								includesUpper);
+						}
+
+						return new TermRangeQuery(
+							fieldName, null, filterableValue, includesLower,
+							includesUpper);
+					}));
+		}
+
+		throw new UnsupportedOperationException(
+			StringBundler.concat(
+				"Unsupported method ", methodName, " with entity field type ",
+				entityField.getType()));
 	}
 
 	private Object _normalizeDateLiteral(String literal) {
