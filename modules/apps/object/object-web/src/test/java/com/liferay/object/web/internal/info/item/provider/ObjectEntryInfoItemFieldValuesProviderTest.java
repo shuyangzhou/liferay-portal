@@ -28,6 +28,8 @@ import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.web.internal.model.ProxyObjectEntry;
+import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
+import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -181,6 +183,72 @@ public class ObjectEntryInfoItemFieldValuesProviderTest {
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
 		}
+	}
+
+	@Test
+	public void testGetInfoItemFieldValuesOfRemoteObjectEntries()
+		throws Exception {
+
+		ObjectDefinition objectDefinition = Mockito.mock(
+			ObjectDefinition.class);
+
+		ServiceContext serviceContext = Mockito.mock(ServiceContext.class);
+
+		Mockito.when(
+			serviceContext.getThemeDisplay()
+		).thenReturn(
+			new ThemeDisplay()
+		);
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+		try {
+			_assertGetInfoItemFieldValues(
+				RandomTestUtil.randomString(), objectDefinition);
+			_assertGetInfoItemFieldValues(
+				RandomTestUtil.randomString(), objectDefinition);
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+
+			ThreadLocalCacheManager.clearAll(Lifecycle.REQUEST);
+		}
+	}
+
+	private void _assertGetInfoItemFieldValues(
+			String externalReferenceCode, ObjectDefinition objectDefinition)
+		throws Exception {
+
+		com.liferay.object.rest.dto.v1_0.ObjectEntry objectEntry =
+			new com.liferay.object.rest.dto.v1_0.ObjectEntry();
+
+		objectEntry.setExternalReferenceCode(externalReferenceCode);
+		objectEntry.setProperties(Collections.emptyMap());
+
+		ObjectEntry serviceBuilderObjectEntry = Mockito.mock(ObjectEntry.class);
+
+		Mockito.when(
+			serviceBuilderObjectEntry.getExternalReferenceCode()
+		).thenReturn(
+			externalReferenceCode
+		);
+
+		Mockito.when(
+			serviceBuilderObjectEntry.getObjectDefinition()
+		).thenReturn(
+			objectDefinition
+		);
+
+		InfoItemFieldValues infoItemFieldValues =
+			_objectEntryInfoItemFieldValuesProvider.getInfoItemFieldValues(
+				new ProxyObjectEntry(serviceBuilderObjectEntry, objectEntry));
+
+		InfoFieldValue<Object> infoFieldValue =
+			infoItemFieldValues.getInfoFieldValue(
+				ObjectEntryInfoItemFields.externalReferenceCodeInfoField.
+					getName());
+
+		Assert.assertEquals(externalReferenceCode, infoFieldValue.getValue());
 	}
 
 	private ObjectEntryInfoItemFieldValuesProvider
