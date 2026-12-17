@@ -106,6 +106,7 @@ public abstract class BaseImportUploadResourceTestCase {
 			testGroup.getCompanyId());
 
 		irrelevantDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
@@ -117,6 +118,7 @@ public abstract class BaseImportUploadResourceTestCase {
 			});
 		irrelevantDepotEntryGroup = irrelevantDepotEntry.getGroup();
 		testDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
@@ -1697,4 +1699,4 @@ public abstract class BaseImportUploadResourceTestCase {
 		_importUploadResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2143154048
+// LIFERAY-REST-BUILDER-HASH:-330947390

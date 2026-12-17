@@ -21,7 +21,7 @@ public class LayoutPageTemplateCollectionModifiedDateComparator
 
 	public static final String ORDER_BY_DESC =
 		"LayoutPageTemplateCollection.type DESC, " +
-			"LayoutPageTemplateCollection.modified DESC";
+			"LayoutPageTemplateCollection.modifiedDate DESC";
 
 	public static final String[] ORDER_BY_FIELDS = {"modifiedDate"};
 
