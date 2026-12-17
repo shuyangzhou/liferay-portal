@@ -517,17 +517,6 @@ public class JSONWebServiceActionsManagerImpl
 		return matchedJSONWebServiceActionConfig;
 	}
 
-	private int _getJSONWebServiceActionsCount(String contextName) {
-		List<JSONWebServiceActionConfig> jsonWebServiceActionConfigs =
-			_contextNameIndexedJSONWebServiceActionConfigs.get(contextName);
-
-		if (jsonWebServiceActionConfigs == null) {
-			return 0;
-		}
-
-		return jsonWebServiceActionConfigs.size();
-	}
-
 	private int _getParameterPathIndex(String path) {
 		int index = path.indexOf(CharPool.SLASH, 1);
 
@@ -538,26 +527,32 @@ public class JSONWebServiceActionsManagerImpl
 		return index;
 	}
 
-	private void _processBean(
+	private int _processBean(
 		String contextName, String contextPath, Object bean) {
 
 		if (!PropsValues.JSON_WEB_SERVICE_ENABLED) {
-			return;
+			return 0;
 		}
+
+		Class<?> targetClass = getTargetClass(bean);
 
 		JSONWebService jsonWebService = AnnotationLocator.locate(
-			getTargetClass(bean), JSONWebService.class);
+			targetClass, JSONWebService.class);
 
 		if (jsonWebService == null) {
-			return;
+			return 0;
 		}
+
+		int count = 0;
 
 		try {
 			JSONWebServiceMode jsonWebServiceMode = jsonWebService.mode();
 
-			Method[] serviceMethods = JSONWebServiceScannerUtil.scan(bean);
+			for (Method method : targetClass.getMethods()) {
+				if (method.getDeclaringClass() != targetClass) {
+					continue;
+				}
 
-			for (Method method : serviceMethods) {
 				JSONWebService methodJSONWebService = method.getAnnotation(
 					JSONWebService.class);
 
@@ -591,36 +586,41 @@ public class JSONWebServiceActionsManagerImpl
 
 				if (!JSONWebServiceNamingUtil.isIncludedPath(
 						contextName, contextPath, path) ||
-					!JSONWebServiceNamingUtil.isIncludedMethod(method)) {
+					!JSONWebServiceNamingUtil.isIncludedMethod(method) ||
+					!_registerJSONWebServiceAction(
+						contextName, contextPath, bean, serviceBeanClass,
+						method, path, httpMethod)) {
 
 					continue;
 				}
 
-				_registerJSONWebServiceAction(
-					contextName, contextPath, bean, serviceBeanClass, method,
-					path, httpMethod);
+				count++;
 			}
 		}
 		catch (Exception exception) {
 			_log.error(exception);
 		}
+
+		return count;
 	}
 
-	private synchronized void _registerJSONWebServiceAction(
+	private synchronized boolean _registerJSONWebServiceAction(
 		String contextName, String contextPath, Object actionObject,
 		Class<?> actionClass, Method actionMethod, String path, String method) {
 
 		try {
-			if (!_addJSONWebServiceActionConfig(
+			if (_addJSONWebServiceActionConfig(
 					new JSONWebServiceActionConfig(
 						contextName, contextPath, actionObject, actionClass,
 						actionMethod, path, method))) {
 
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						"A JSON web service action is already registered at " +
-							path);
-				}
+				return true;
+			}
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"A JSON web service action is already registered at " +
+						path);
 			}
 		}
 		catch (Exception exception) {
@@ -632,14 +632,14 @@ public class JSONWebServiceActionsManagerImpl
 					contextName, ", contextPath=", contextPath, ", method=",
 					method, ", path=", path, "}: ", exception.getMessage()));
 		}
+
+		return false;
 	}
 
 	private int _registerService(
 		String contextName, String contextPath, Object service) {
 
-		_processBean(contextName, contextPath, service);
-
-		int count = _getJSONWebServiceActionsCount(contextPath);
+		int count = _processBean(contextName, contextPath, service);
 
 		if (_log.isInfoEnabled()) {
 			_log.info(

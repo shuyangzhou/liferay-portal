@@ -115,6 +115,12 @@ public class StagedExpandoColumnStagedModelRepository
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
 		for (ExpandoColumn expandoColumn : expandoColumns) {
+			if (expandoColumn.getCompanyId() !=
+					portletDataContext.getCompanyId()) {
+
+				continue;
+			}
+
 			_expandoColumnLocalService.deleteColumn(expandoColumn);
 		}
 	}
@@ -250,7 +256,7 @@ public class StagedExpandoColumnStagedModelRepository
 				StagedModelDataHandlerUtil.exportStagedModel(
 					portletDataContext, stagedExpandoColumn);
 			});
-		exportActionableDynamicQuery.setPrimaryKeyPropertyName("tableId");
+		exportActionableDynamicQuery.setPrimaryKeyPropertyName("columnId");
 		exportActionableDynamicQuery.setStagedModelType(
 			new StagedModelType(StagedExpandoColumn.class));
 

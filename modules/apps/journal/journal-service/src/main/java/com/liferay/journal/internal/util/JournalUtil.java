@@ -32,11 +32,9 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizerUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -44,7 +42,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.PortletRequest;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.NavigableMap;
 
@@ -296,32 +293,17 @@ public class JournalUtil {
 			return;
 		}
 
-		if ((_customTokens == null) &&
-			ArrayUtil.isNotEmpty(
-				journalServiceConfiguration.customTokenNames()) &&
-			ArrayUtil.isNotEmpty(
-				journalServiceConfiguration.customTokenValues())) {
+		for (String tokenName :
+				journalServiceConfiguration.customTokenNames()) {
 
-			synchronized (JournalUtil.class) {
-				_customTokens = new HashMap<>();
+			String tokenValue = _getCustomTokenValue(
+				tokenName, journalServiceConfiguration);
 
-				for (String tokenName :
-						journalServiceConfiguration.customTokenNames()) {
-
-					String tokenValue = _getCustomTokenValue(
-						tokenName, journalServiceConfiguration);
-
-					if (Validator.isNull(tokenValue)) {
-						continue;
-					}
-
-					_customTokens.put(tokenName, tokenValue);
-				}
+			if (Validator.isNull(tokenValue)) {
+				continue;
 			}
-		}
 
-		if (MapUtil.isNotEmpty(_customTokens)) {
-			tokens.putAll(_customTokens);
+			tokens.put(tokenName, tokenValue);
 		}
 	}
 
@@ -465,7 +447,5 @@ public class JournalUtil {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(JournalUtil.class);
-
-	private static Map<String, String> _customTokens;
 
 }

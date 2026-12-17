@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -39,21 +40,21 @@ public class DeleteFeedsMVCActionCommand extends BaseMVCActionCommand {
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		long[] deleteFeedIds = null;
+		String[] deleteFeedIds = null;
 
-		long deleteFeedId = ParamUtil.getLong(actionRequest, "deleteFeedId");
+		String deleteFeedId = ParamUtil.getString(
+			actionRequest, "deleteFeedId");
 
-		if (deleteFeedId > 0) {
-			deleteFeedIds = new long[] {deleteFeedId};
+		if (Validator.isNotNull(deleteFeedId)) {
+			deleteFeedIds = new String[] {deleteFeedId};
 		}
 		else {
-			deleteFeedIds = ParamUtil.getLongValues(actionRequest, "rowIds");
+			deleteFeedIds = ParamUtil.getStringValues(actionRequest, "rowIds");
 		}
 
-		for (long curDeleteFeedId : deleteFeedIds) {
+		for (String curDeleteFeedId : deleteFeedIds) {
 			_journalFeedService.deleteFeed(
-				themeDisplay.getScopeGroupId(),
-				String.valueOf(curDeleteFeedId));
+				themeDisplay.getScopeGroupId(), curDeleteFeedId);
 		}
 	}
 

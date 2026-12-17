@@ -12,16 +12,23 @@ import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.model.adapter.StagedExpandoColumn;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
 import com.liferay.expando.test.util.ExpandoTestUtil;
+import com.liferay.exportimport.kernel.lar.PortletDataContextFactoryUtil;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepositoryRegistryUtil;
+import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.model.adapter.util.ModelAdapterUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -76,6 +83,38 @@ public class StagedExpandoColumnStagedModelRepositoryTest {
 		Assert.assertEquals(
 			originalExpandoColumn.getDefaultData(),
 			importedExpandoColumn.getDefaultData());
+	}
+
+	@Test
+	public void testGetExportActionableDynamicQuery() throws Exception {
+		for (int i = 0; i < 3; i++) {
+			_expandoColumnLocalService.addColumn(
+				_expandoTable.getTableId(), RandomTestUtil.randomString(),
+				ExpandoColumnConstants.STRING);
+		}
+
+		ActionableDynamicQuery actionableDynamicQuery =
+			_stagedModelRepository.getExportActionableDynamicQuery(
+				PortletDataContextFactoryUtil.createExportPortletDataContext(
+					TestPropsValues.getCompanyId(),
+					TestPropsValues.getGroupId(), new HashMap<>(), null, null,
+					null));
+
+		actionableDynamicQuery.setInterval(1);
+
+		List<ExpandoColumn> expandoColumns = new ArrayList<>();
+
+		actionableDynamicQuery.setPerformActionMethod(
+			(ExpandoColumn expandoColumn) -> {
+				if (expandoColumn.getTableId() == _expandoTable.getTableId()) {
+					expandoColumns.add(expandoColumn);
+				}
+			});
+
+		actionableDynamicQuery.performActions();
+
+		Assert.assertEquals(
+			expandoColumns.toString(), 3, expandoColumns.size());
 	}
 
 	@Inject

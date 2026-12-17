@@ -22,6 +22,7 @@ import java.util.Map;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Carlos Sierra Andrés
@@ -61,6 +62,11 @@ public class CryptoHashVerifierImpl implements CryptoHashVerifier {
 			ServiceReferenceMapperFactory.createFromFunction(
 				bundleContext,
 				CryptoHashProviderFactory::getCryptoHashProviderFactoryName));
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTrackerMap.close();
 	}
 
 	private CryptoHashProvider _getCryptoHashProvider(

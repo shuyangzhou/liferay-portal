@@ -318,7 +318,7 @@ public class FragmentEntryConfigurationParserImpl
 
 			return _getFieldValue(
 				fragmentConfigurationField, locale,
-				configurationValuesJSONObject.getString(name));
+				configurationValuesJSONObject.getString(name, null));
 		}
 
 		return null;

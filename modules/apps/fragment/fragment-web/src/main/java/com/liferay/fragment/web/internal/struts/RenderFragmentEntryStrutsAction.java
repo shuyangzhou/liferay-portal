@@ -100,14 +100,13 @@ public class RenderFragmentEntryStrutsAction implements StrutsAction {
 		if (Validator.isNull(content)) {
 			ServletResponseUtil.write(
 				httpServletResponse, unsyncStringWriter.toString());
-
-			return null;
 		}
-
-		ServletResponseUtil.write(
-			httpServletResponse,
-			ThemeUtil.replaceBodyContent(
-				content, unsyncStringWriter.toString()));
+		else {
+			ServletResponseUtil.write(
+				httpServletResponse,
+				ThemeUtil.replaceBodyContent(
+					content, unsyncStringWriter.toString()));
+		}
 
 		SessionErrors.clear(httpServletRequest);
 

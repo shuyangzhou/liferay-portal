@@ -120,6 +120,10 @@ public class JSPortletExtender {
 		JSONObject portletJSONObject = packageJSONObject.getJSONObject(
 			"portlet");
 
+		if (portletJSONObject == null) {
+			return portletName;
+		}
+
 		String javaxPortletName = portletJSONObject.getString(
 			"jakarta.portlet.name");
 
@@ -190,7 +194,7 @@ public class JSPortletExtender {
 		}
 		catch (PortalException portalException) {
 			_log.error(
-				"Unable to register configuration action service for portlet" +
+				"Unable to register configuration action service for portlet " +
 					portletName,
 				portalException);
 		}

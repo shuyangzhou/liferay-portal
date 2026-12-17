@@ -179,6 +179,11 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 			_journalFolderModelResourcePermission, getPermissionChecker(),
 			groupId, folderId, ActionKeys.ADD_ARTICLE);
 
+		if (classNameId == _portal.getClassNameId(DDMStructure.class)) {
+			_ddmStructureModelResourcePermission.check(
+				getPermissionChecker(), classPK, ActionKeys.UPDATE);
+		}
+
 		return journalArticleLocalService.addArticle(
 			externalReferenceCode, getUserId(), groupId, folderId, classNameId,
 			classPK, articleId, autoArticleId,
@@ -1070,8 +1075,7 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 			status, start, end, orderByComparator);
 
 		return journalArticleFinder.filterFindByG_F_C_S_L(
-			groupId, ListUtil.fromArray(folderId),
-			JournalArticleConstants.CLASS_NAME_ID_DEFAULT, ddmStructureId,
+			groupId, ListUtil.fromArray(folderId), classNameId, ddmStructureId,
 			LocaleUtil.getMostRelevantLocale(), queryDefinition);
 	}
 
@@ -2422,7 +2426,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	}
 
 	private boolean _isViewable(JournalArticle journalArticle) {
-		if (!journalArticle.isDraft() && !journalArticle.isScheduled()) {
+		if (!journalArticle.isDraft() && !journalArticle.isPending() &&
+			!journalArticle.isScheduled()) {
+
 			return true;
 		}
 

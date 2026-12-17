@@ -64,21 +64,25 @@ public class UnsatisfiedComponentScanner {
 	private static void _scanUnsatisfiedComponents(
 		ServiceComponentRuntime serviceComponentRuntime) {
 
-		if (_log.isInfoEnabled()) {
-			Bundle bundle = FrameworkUtil.getBundle(
-				UnsatisfiedComponentScanner.class);
+		if (!_log.isWarnEnabled()) {
+			return;
+		}
 
-			BundleContext bundleContext = bundle.getBundleContext();
+		Bundle bundle = FrameworkUtil.getBundle(
+			UnsatisfiedComponentScanner.class);
 
-			String message = UnsatisfiedComponentUtil.listUnsatisfiedComponents(
-				serviceComponentRuntime, bundleContext.getBundles());
+		BundleContext bundleContext = bundle.getBundleContext();
 
-			if (message.isEmpty()) {
+		String message = UnsatisfiedComponentUtil.listUnsatisfiedComponents(
+			serviceComponentRuntime, bundleContext.getBundles());
+
+		if (message.isEmpty()) {
+			if (_log.isInfoEnabled()) {
 				_log.info("All declarative service components are satisfied");
 			}
-			else if (_log.isWarnEnabled()) {
-				_log.warn(message);
-			}
+		}
+		else {
+			_log.warn(message);
 		}
 	}
 
