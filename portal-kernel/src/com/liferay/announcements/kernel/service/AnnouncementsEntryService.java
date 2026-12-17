@@ -6,6 +6,7 @@
 package com.liferay.announcements.kernel.service;
 
 import com.liferay.announcements.kernel.model.AnnouncementsEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -50,10 +51,14 @@ public interface AnnouncementsEntryService extends BaseService {
 			int priority, boolean alert)
 		throws PortalException;
 
-	public void deleteEntry(long entryId) throws PortalException;
+	public void deleteEntry(
+			@InCompany(model = AnnouncementsEntry.class) long entryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AnnouncementsEntry getEntry(long entryId) throws PortalException;
+	public AnnouncementsEntry getEntry(
+			@InCompany(model = AnnouncementsEntry.class) long entryId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -63,9 +68,10 @@ public interface AnnouncementsEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public AnnouncementsEntry updateEntry(
-			long entryId, String title, String content, String url, String type,
+			@InCompany(model = AnnouncementsEntry.class) long entryId,
+			String title, String content, String url, String type,
 			Date displayDate, Date expirationDate, int priority)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:619271924
+// LIFERAY-SERVICE-BUILDER-HASH:1939452708

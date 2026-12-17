@@ -5,10 +5,12 @@
 
 package com.liferay.site.navigation.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,30 +49,37 @@ public interface SiteNavigationMenuService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.site.navigation.service.impl.SiteNavigationMenuServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the site navigation menu remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link SiteNavigationMenuServiceUtil} if injection and service tracking are not available.
 	 */
 	public SiteNavigationMenu addSiteNavigationMenu(
-			String externalReferenceCode, long groupId, String name, int type,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name, int type,
 			boolean auto, ServiceContext serviceContext)
 		throws PortalException;
 
 	public SiteNavigationMenu addSiteNavigationMenu(
-			String externalReferenceCode, long groupId, String name, int type,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name, int type,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SiteNavigationMenu addSiteNavigationMenu(
-			String externalReferenceCode, long groupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SiteNavigationMenu deleteSiteNavigationMenu(
-			long siteNavigationMenuId)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId)
 		throws PortalException;
 
 	public SiteNavigationMenu deleteSiteNavigationMenu(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SiteNavigationMenu fetchSiteNavigationMenu(long siteNavigationMenuId)
+	public SiteNavigationMenu fetchSiteNavigationMenu(
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId)
 		throws PortalException;
 
 	/**
@@ -82,20 +91,23 @@ public interface SiteNavigationMenuService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SiteNavigationMenu getSiteNavigationMenuByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<SiteNavigationMenu> getSiteNavigationMenus(long groupId);
+	public List<SiteNavigationMenu> getSiteNavigationMenus(
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SiteNavigationMenu> getSiteNavigationMenus(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<SiteNavigationMenu> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SiteNavigationMenu> getSiteNavigationMenus(
-		long groupId, String keywords, int start, int end,
+		@InCompany(model = Group.class) long groupId, String keywords,
+		int start, int end,
 		OrderByComparator<SiteNavigationMenu> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -109,10 +121,12 @@ public interface SiteNavigationMenuService extends BaseService {
 		OrderByComparator<SiteNavigationMenu> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getSiteNavigationMenusCount(long groupId);
+	public int getSiteNavigationMenusCount(
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getSiteNavigationMenusCount(long groupId, String keywords);
+	public int getSiteNavigationMenusCount(
+		@InCompany(model = Group.class) long groupId, String keywords);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getSiteNavigationMenusCount(long[] groupIds);
@@ -121,14 +135,16 @@ public interface SiteNavigationMenuService extends BaseService {
 	public int getSiteNavigationMenusCount(long[] groupIds, String keywords);
 
 	public SiteNavigationMenu updateSiteNavigationMenu(
-			long siteNavigationMenuId, int type, boolean auto,
-			ServiceContext serviceContext)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			int type, boolean auto, ServiceContext serviceContext)
 		throws PortalException;
 
 	public SiteNavigationMenu updateSiteNavigationMenu(
-			long siteNavigationMenuId, String name,
-			ServiceContext serviceContext)
+			@InCompany(model = SiteNavigationMenu.class) long
+				siteNavigationMenuId,
+			String name, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-643610618
+// LIFERAY-SERVICE-BUILDER-HASH:1804399596

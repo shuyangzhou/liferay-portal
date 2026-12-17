@@ -5,11 +5,19 @@
 
 package com.liferay.object.service;
 
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.model.ObjectEntryFolder;
+import com.liferay.object.model.ObjectRelationship;
 import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -51,20 +59,26 @@ public interface ObjectEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.object.service.impl.ObjectEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the object entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ObjectEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public ObjectEntry addObjectEntry(
-			long groupId, long objectDefinitionId, long objectEntryFolderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId,
 			String defaultLanguageId, Map<String, Serializable> values,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public ObjectEntry addOrUpdateObjectEntry(
-			String externalReferenceCode, long groupId, long objectDefinitionId,
-			long objectEntryFolderId, Map<String, Serializable> values,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId,
+			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public void checkModelResourcePermission(
-			long objectDefinitionId, long objectEntryId, String actionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			String actionId)
 		throws PortalException;
 
 	@Transactional(enabled = false)
@@ -79,70 +93,95 @@ public interface ObjectEntryService extends BaseService {
 		throws PortalException;
 
 	public ObjectEntry copyObjectEntry(
-			long objectEntryId, long objectEntryFolderId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException;
 
-	public ObjectEntry deleteObjectEntry(long objectEntryId)
+	public ObjectEntry deleteObjectEntry(
+			@InCompany(model = ObjectEntry.class, omniadmin = true) long
+				objectEntryId)
 		throws PortalException;
 
 	public ObjectEntry expireObjectEntry(
-			long objectEntryId, ServiceContext serviceContext)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectEntry fetchObjectEntry(long objectEntryId)
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectEntry fetchObjectEntry(
-			String externalReferenceCode, long groupId, long objectDefinitionId)
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public ObjectEntry fetchObjectEntry(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectEntry fetchRelatedObjectEntry(
-			long groupId, long objectRelationshipId, long primaryKey)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectEntry> getManyToManyObjectEntries(
-			long groupId, long objectRelationshipId, long primaryKey,
-			boolean related, boolean reverse, String search, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey, boolean related, boolean reverse, String search,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getManyToManyObjectEntriesCount(
-			long groupId, long objectRelationshipId, long primaryKey,
-			boolean related, boolean reverse, String search)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey, boolean related, boolean reverse, String search)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ModelResourcePermission<ObjectEntry> getModelResourcePermission(
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectEntry> getObjectEntries(
-			long groupId, long objectDefinitionId, int status, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			int status, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getObjectEntriesCount(
-		long groupId, long objectDefinitionId, int status);
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(lookup = ModelLookup.FETCH, model = ObjectDefinition.class)
+			long objectDefinitionId,
+		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectEntry getObjectEntry(long objectEntryId)
+	public ObjectEntry getObjectEntry(
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectEntry getObjectEntry(
-			String externalReferenceCode, long groupId, long objectDefinitionId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectEntry getOrAddEmptyObjectEntry(
-			String externalReferenceCode, long groupId, long objectDefinitionId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException;
 
 	/**
@@ -154,20 +193,27 @@ public interface ObjectEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectEntry> getRelatedObjectEntries(
-			long groupId, long objectRelationshipId, Predicate predicate,
-			boolean preferApproved, long primaryKey, boolean related,
-			String search, int start, int end, Sort[] sorts)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			Predicate predicate, boolean preferApproved, long primaryKey,
+			boolean related, String search, int start, int end, Sort[] sorts)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getRelatedObjectEntriesCount(
-			long groupId, long objectRelationshipId, Predicate predicate,
-			long primaryKey, boolean related, String search)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			Predicate predicate, long primaryKey, boolean related,
+			String search)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public boolean hasModelResourcePermission(
-			long objectDefinitionId, long objectEntryId, String actionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			String actionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -177,16 +223,21 @@ public interface ObjectEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public boolean hasModelResourcePermission(
-			User user, long objectEntryId, String actionId)
+			User user, @InCompany(model = ObjectEntry.class) long objectEntryId,
+			String actionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public boolean hasPortletResourcePermission(
-			long groupId, long objectDefinitionId, String actionId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			String actionId)
 		throws PortalException;
 
 	public ObjectEntry moveObjectEntry(
-			long objectEntryId, long objectEntryFolderId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException;
 
@@ -195,7 +246,9 @@ public interface ObjectEntryService extends BaseService {
 		throws PortalException;
 
 	public ObjectEntry partialUpdateObjectEntry(
-			long objectEntryId, long objectEntryFolderId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException;
 
@@ -203,22 +256,28 @@ public interface ObjectEntryService extends BaseService {
 			ObjectEntry objectEntry, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void subscribeObjectEntry(long groupId, long objectEntryId)
+	public void subscribeObjectEntry(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException;
 
-	public void unsubscribeObjectEntry(long objectEntryId)
+	public void unsubscribeObjectEntry(
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException;
 
 	public ObjectEntry updateObjectEntry(
-			long objectEntryId, long objectEntryFolderId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void validate(
-			long groupId, ObjectEntry objectEntry,
+			@InCompany(model = Group.class) long groupId,
+			ObjectEntry objectEntry,
 			List<String> objectValidationRuleExternalReferenceCodes,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-535557292
+// LIFERAY-SERVICE-BUILDER-HASH:918411672

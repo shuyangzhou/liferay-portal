@@ -6,11 +6,16 @@
 package com.liferay.message.boards.service;
 
 import com.liferay.message.boards.model.MBCategory;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -48,8 +53,8 @@ public interface MBCategoryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.message.boards.service.impl.MBCategoryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the message boards category remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link MBCategoryServiceUtil} if injection and service tracking are not available.
 	 */
 	public MBCategory addCategory(
-			String externalReferenceCode, long userId, long parentCategoryId,
-			String name, String description, ServiceContext serviceContext)
+			String externalReferenceCode, long parentCategoryId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 	public MBCategory addCategory(
@@ -63,128 +68,163 @@ public interface MBCategoryService extends BaseService {
 			boolean allowAnonymousEmail, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteCategory(long categoryId, boolean includeTrashedEntries)
+	public void deleteCategory(
+			@InCompany(model = MBCategory.class) long categoryId,
+			boolean includeTrashedEntries)
 		throws PortalException;
 
-	public void deleteCategory(long groupId, long categoryId)
+	public void deleteCategory(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException;
 
-	public void deleteCategory(String externalReferenceCode, long groupId)
+	public void deleteCategory(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public MBCategory fetchMBCategory(long groupId, String friendlyURL)
+	public MBCategory fetchMBCategory(
+			@InCompany(model = Group.class) long groupId, String friendlyURL)
 		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<MBCategory> getCategories(long groupId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<MBCategory> getCategories(long groupId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBCategory> getCategories(
-		long groupId, long parentCategoryId, int start, int end);
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBCategory> getCategories(
-		long groupId, long parentCategoryId, int status, int start, int end);
+		@InCompany(model = Group.class) long groupId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBCategory> getCategories(
-		long groupId, long excludedCategoryId, long parentCategoryId,
+		@InCompany(model = Group.class) long groupId, long parentCategoryId,
+		int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<MBCategory> getCategories(
+		@InCompany(model = Group.class) long groupId, long parentCategoryId,
 		int status, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBCategory> getCategories(
-			long groupId, long parentCategoryId,
+		@InCompany(model = Group.class) long groupId, long excludedCategoryId,
+		long parentCategoryId, int status, int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<MBCategory> getCategories(
+			@InCompany(model = Group.class) long groupId, long parentCategoryId,
 			QueryDefinition<MBCategory> queryDefinition)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBCategory> getCategories(
-		long groupId, long[] parentCategoryIds, int start, int end);
+		@InCompany(model = Group.class) long groupId, long[] parentCategoryIds,
+		int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBCategory> getCategories(
-		long groupId, long[] parentCategoryIds, int status, int start, int end);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<MBCategory> getCategories(
-		long groupId, long[] excludedCategoryIds, long[] parentCategoryIds,
+		@InCompany(model = Group.class) long groupId, long[] parentCategoryIds,
 		int status, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Object> getCategoriesAndThreads(long groupId, long categoryId);
+	public List<MBCategory> getCategories(
+		@InCompany(model = Group.class) long groupId,
+		long[] excludedCategoryIds, long[] parentCategoryIds, int status,
+		int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getCategoriesAndThreads(
-		long groupId, long categoryId, int status);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getCategoriesAndThreads(
-		long groupId, long categoryId, int status, int start, int end);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getCategoriesAndThreads(
-		long groupId, long categoryId, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<Object> getCategoriesAndThreads(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end,
 		OrderByComparator<?> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getCategoriesAndThreads(
-			long groupId, long categoryId, QueryDefinition<?> queryDefinition)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCategoriesAndThreadsCount(long groupId, long categoryId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCategoriesAndThreadsCount(
-		long groupId, long categoryId, int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCategoriesAndThreadsCount(
-			long groupId, long categoryId, QueryDefinition<?> queryDefinition)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCategoriesCount(long groupId, long parentCategoryId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCategoriesCount(
-		long groupId, long parentCategoryId, int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCategoriesCount(
-		long groupId, long excludedCategoryId, long parentCategoryId,
-		int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCategoriesCount(
-			long groupId, long parentCategoryId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<?> queryDefinition)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCategoriesCount(long groupId, long[] parentCategoryIds);
+	public int getCategoriesAndThreadsCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCategoriesAndThreadsCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCategoriesAndThreadsCount(
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
+			QueryDefinition<?> queryDefinition)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCategoriesCount(
-		long groupId, long[] parentCategoryIds, int status);
+		@InCompany(model = Group.class) long groupId, long parentCategoryId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCategoriesCount(
-		long groupId, long[] excludedCategoryIds, long[] parentCategoryIds,
+		@InCompany(model = Group.class) long groupId, long parentCategoryId,
 		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public MBCategory getCategory(long categoryId) throws PortalException;
+	public int getCategoriesCount(
+		@InCompany(model = Group.class) long groupId, long excludedCategoryId,
+		long parentCategoryId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long[] getCategoryIds(long groupId, long categoryId);
+	public int getCategoriesCount(
+			@InCompany(model = Group.class) long groupId, long parentCategoryId,
+			QueryDefinition<?> queryDefinition)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public MBCategory getMBCategory(long groupId, String friendlyURL)
+	public int getCategoriesCount(
+		@InCompany(model = Group.class) long groupId, long[] parentCategoryIds);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCategoriesCount(
+		@InCompany(model = Group.class) long groupId, long[] parentCategoryIds,
+		int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCategoriesCount(
+		@InCompany(model = Group.class) long groupId,
+		long[] excludedCategoryIds, long[] parentCategoryIds, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public MBCategory getCategory(
+			@InCompany(model = MBCategory.class) long categoryId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public long[] getCategoryIds(
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = MBCategory.class) long categoryId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public MBCategory getMBCategory(
+			@InCompany(model = Group.class) long groupId, String friendlyURL)
 		throws PortalException;
 
 	/**
@@ -196,46 +236,59 @@ public interface MBCategoryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Long> getSubcategoryIds(
-		List<Long> categoryIds, long groupId, long categoryId);
+		List<Long> categoryIds, @InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBCategory> getSubscribedCategories(
-		long groupId, long userId, int start, int end);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getSubscribedCategoriesCount(long groupId, long userId);
+	public int getSubscribedCategoriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId);
 
 	public MBCategory moveCategory(
-			long categoryId, long parentCategoryId,
-			boolean mergeWithParentCategory)
+			@InCompany(model = MBCategory.class) long categoryId,
+			long parentCategoryId, boolean mergeWithParentCategory)
 		throws PortalException;
 
-	public MBCategory moveCategoryFromTrash(long categoryId, long newCategoryId)
+	public MBCategory moveCategoryFromTrash(
+			@InCompany(model = MBCategory.class) long categoryId,
+			long newCategoryId)
 		throws PortalException;
 
-	public MBCategory moveCategoryToTrash(long categoryId)
+	public MBCategory moveCategoryToTrash(
+			@InCompany(model = MBCategory.class) long categoryId)
 		throws PortalException;
 
-	public void restoreCategoryFromTrash(long categoryId)
+	public void restoreCategoryFromTrash(
+			@InCompany(model = MBCategory.class) long categoryId)
 		throws PortalException;
 
-	public void subscribeCategory(long groupId, long categoryId)
+	public void subscribeCategory(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException;
 
-	public void unsubscribeCategory(long groupId, long categoryId)
+	public void unsubscribeCategory(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException;
 
 	public MBCategory updateCategory(
-			long categoryId, long parentCategoryId, String name,
-			String description, String displayStyle, String emailAddress,
-			String inProtocol, String inServerName, int inServerPort,
-			boolean inUseSSL, String inUserName, String inPassword,
-			int inReadInterval, String outEmailAddress, boolean outCustom,
-			String outServerName, int outServerPort, boolean outUseSSL,
-			String outUserName, String outPassword, boolean mailingListActive,
+			@InCompany(model = MBCategory.class) long categoryId,
+			long parentCategoryId, String name, String description,
+			String displayStyle, String emailAddress, String inProtocol,
+			String inServerName, int inServerPort, boolean inUseSSL,
+			String inUserName, String inPassword, int inReadInterval,
+			String outEmailAddress, boolean outCustom, String outServerName,
+			int outServerPort, boolean outUseSSL, String outUserName,
+			String outPassword, boolean mailingListActive,
 			boolean allowAnonymousEmail, boolean mergeWithParentCategory,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1715154792
+// LIFERAY-SERVICE-BUILDER-HASH:-1024478692

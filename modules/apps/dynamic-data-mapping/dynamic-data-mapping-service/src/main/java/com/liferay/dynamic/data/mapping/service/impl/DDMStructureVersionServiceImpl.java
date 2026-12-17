@@ -9,6 +9,7 @@ import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
 import com.liferay.dynamic.data.mapping.service.base.DDMStructureVersionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -33,7 +34,8 @@ public class DDMStructureVersionServiceImpl
 	extends DDMStructureVersionServiceBaseImpl {
 
 	@Override
-	public DDMStructureVersion getLatestStructureVersion(long structureId)
+	public DDMStructureVersion getLatestStructureVersion(
+			@InCompany(model = DDMStructure.class) long structureId)
 		throws PortalException {
 
 		_ddmStructureModelResourcePermission.check(
@@ -44,7 +46,9 @@ public class DDMStructureVersionServiceImpl
 	}
 
 	@Override
-	public DDMStructureVersion getStructureVersion(long structureVersionId)
+	public DDMStructureVersion getStructureVersion(
+			@InCompany(model = DDMStructureVersion.class) long
+				structureVersionId)
 		throws PortalException {
 
 		DDMStructureVersion structureVersion =
@@ -59,8 +63,8 @@ public class DDMStructureVersionServiceImpl
 
 	@Override
 	public List<DDMStructureVersion> getStructureVersions(
-			long structureId, int start, int end,
-			OrderByComparator<DDMStructureVersion> orderByComparator)
+			@InCompany(model = DDMStructure.class) long structureId, int start,
+			int end, OrderByComparator<DDMStructureVersion> orderByComparator)
 		throws PortalException {
 
 		_ddmStructureModelResourcePermission.check(
@@ -71,7 +75,8 @@ public class DDMStructureVersionServiceImpl
 	}
 
 	@Override
-	public int getStructureVersionsCount(long structureId)
+	public int getStructureVersionsCount(
+			@InCompany(model = DDMStructure.class) long structureId)
 		throws PortalException {
 
 		_ddmStructureModelResourcePermission.check(

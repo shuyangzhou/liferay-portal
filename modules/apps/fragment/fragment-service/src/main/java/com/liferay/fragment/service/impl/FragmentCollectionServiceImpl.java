@@ -11,7 +11,9 @@ import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentEntryLocalService;
 import com.liferay.fragment.service.base.FragmentCollectionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -37,7 +39,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public FragmentCollection addFragmentCollection(
-			String externalReferenceCode, long groupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			String description, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -52,7 +55,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public FragmentCollection addFragmentCollection(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			String fragmentCollectionKey, String name, String description,
 			boolean marketplace, ServiceContext serviceContext)
 		throws PortalException {
@@ -68,7 +72,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public FragmentCollection deleteFragmentCollection(
-			long fragmentCollectionId)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		FragmentCollection fragmentCollection =
@@ -85,7 +90,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public FragmentCollection deleteFragmentCollection(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -119,7 +125,9 @@ public class FragmentCollectionServiceImpl
 	}
 
 	@Override
-	public FragmentCollection fetchFragmentCollection(long fragmentCollectionId)
+	public FragmentCollection fetchFragmentCollection(
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		return fragmentCollectionLocalService.fetchFragmentCollection(
@@ -177,7 +185,9 @@ public class FragmentCollectionServiceImpl
 	}
 
 	@Override
-	public FragmentCollection getFragmentCollection(long fragmentCollectionId)
+	public FragmentCollection getFragmentCollection(
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		FragmentCollection fragmentCollection =
@@ -193,7 +203,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public FragmentCollection getFragmentCollectionByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -206,7 +217,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public List<FileEntry> getFragmentCollectionFileEntries(
-			long fragmentCollectionId)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		FragmentCollection fragmentCollection =
@@ -221,7 +233,8 @@ public class FragmentCollectionServiceImpl
 	}
 
 	@Override
-	public List<FragmentCollection> getFragmentCollections(long groupId)
+	public List<FragmentCollection> getFragmentCollections(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -233,7 +246,7 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, boolean includeSystem) {
+		@InCompany(model = Group.class) long groupId, boolean includeSystem) {
 
 		return fragmentCollectionLocalService.getFragmentCollections(
 			groupId, includeSystem);
@@ -241,7 +254,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, boolean includeSystem, int start, int end,
+		@InCompany(model = Group.class) long groupId, boolean includeSystem,
+		int start, int end,
 		OrderByComparator<FragmentCollection> orderByComparator) {
 
 		return fragmentCollectionLocalService.getFragmentCollections(
@@ -250,7 +264,7 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, int start, int end) {
+		@InCompany(model = Group.class) long groupId, int start, int end) {
 
 		return fragmentCollectionLocalService.getFragmentCollections(
 			groupId, start, end);
@@ -258,7 +272,7 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<FragmentCollection> orderByComparator) {
 
 		return getFragmentCollections(
@@ -267,7 +281,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, String name, boolean includeSystem, int start, int end,
+		@InCompany(model = Group.class) long groupId, String name,
+		boolean includeSystem, int start, int end,
 		OrderByComparator<FragmentCollection> orderByComparator) {
 
 		return fragmentCollectionLocalService.getFragmentCollections(
@@ -276,8 +291,8 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public List<FragmentCollection> getFragmentCollections(
-		long groupId, String name, int start, int end,
-		OrderByComparator<FragmentCollection> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end, OrderByComparator<FragmentCollection> orderByComparator) {
 
 		return getFragmentCollections(
 			groupId, name, false, start, end, orderByComparator);
@@ -325,26 +340,31 @@ public class FragmentCollectionServiceImpl
 	}
 
 	@Override
-	public int getFragmentCollectionsCount(long groupId) {
+	public int getFragmentCollectionsCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return getFragmentCollectionsCount(groupId, false);
 	}
 
 	@Override
 	public int getFragmentCollectionsCount(
-		long groupId, boolean includeSystem) {
+		@InCompany(model = Group.class) long groupId, boolean includeSystem) {
 
 		return fragmentCollectionLocalService.getFragmentCollectionsCount(
 			groupId, includeSystem);
 	}
 
 	@Override
-	public int getFragmentCollectionsCount(long groupId, String name) {
+	public int getFragmentCollectionsCount(
+		@InCompany(model = Group.class) long groupId, String name) {
+
 		return getFragmentCollectionsCount(groupId, name, false);
 	}
 
 	@Override
 	public int getFragmentCollectionsCount(
-		long groupId, String name, boolean includeSystem) {
+		@InCompany(model = Group.class) long groupId, String name,
+		boolean includeSystem) {
 
 		return fragmentCollectionLocalService.getFragmentCollectionsCount(
 			groupId, name, includeSystem);
@@ -379,7 +399,8 @@ public class FragmentCollectionServiceImpl
 	}
 
 	@Override
-	public String[] getTempFileNames(long groupId, String folderName)
+	public String[] getTempFileNames(
+			@InCompany(model = Group.class) long groupId, String folderName)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -392,7 +413,9 @@ public class FragmentCollectionServiceImpl
 
 	@Override
 	public FragmentCollection updateFragmentCollection(
-			long fragmentCollectionId, String name, String description)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, String description)
 		throws PortalException {
 
 		FragmentCollection fragmentCollection =

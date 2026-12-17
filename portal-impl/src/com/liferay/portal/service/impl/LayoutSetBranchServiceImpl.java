@@ -6,11 +6,15 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.aop.AnyGroup;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSetBranch;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -33,9 +37,9 @@ public class LayoutSetBranchServiceImpl extends LayoutSetBranchServiceBaseImpl {
 
 	@Override
 	public LayoutSetBranch addLayoutSetBranch(
-			long groupId, boolean privateLayout, String name,
-			String description, boolean master, long copyLayoutSetBranchId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String name, String description, boolean master,
+			long copyLayoutSetBranchId, ServiceContext serviceContext)
 		throws PortalException {
 
 		FeatureFlagManagerUtil.checkEnabled(
@@ -52,7 +56,8 @@ public class LayoutSetBranchServiceImpl extends LayoutSetBranchServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteLayoutSetBranch(long layoutSetBranchId)
+	public void deleteLayoutSetBranch(
+			@InCompany(model = LayoutSetBranch.class) long layoutSetBranchId)
 		throws PortalException {
 
 		LayoutSetBranchPermissionUtil.check(
@@ -63,7 +68,8 @@ public class LayoutSetBranchServiceImpl extends LayoutSetBranchServiceBaseImpl {
 
 	@Override
 	public void deleteLayoutSetBranch(
-			long currentLayoutPlid, long layoutSetBranchId)
+			long currentLayoutPlid,
+			@InCompany(model = LayoutSetBranch.class) long layoutSetBranchId)
 		throws PortalException {
 
 		LayoutSetBranchPermissionUtil.check(
@@ -75,7 +81,7 @@ public class LayoutSetBranchServiceImpl extends LayoutSetBranchServiceBaseImpl {
 
 	@Override
 	public List<LayoutSetBranch> getLayoutSetBranches(
-		long groupId, boolean privateLayout) {
+		@InCompany(model = Group.class) long groupId, boolean privateLayout) {
 
 		try {
 			if (GroupPermissionUtil.contains(
@@ -103,8 +109,8 @@ public class LayoutSetBranchServiceImpl extends LayoutSetBranchServiceBaseImpl {
 
 	@Override
 	public LayoutSetBranch mergeLayoutSetBranch(
-			long layoutSetBranchId, long mergeLayoutSetBranchId,
-			ServiceContext serviceContext)
+			@InCompany(model = LayoutSetBranch.class) long layoutSetBranchId,
+			long mergeLayoutSetBranchId, ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutSetBranch layoutSetBranch =
@@ -123,8 +129,10 @@ public class LayoutSetBranchServiceImpl extends LayoutSetBranchServiceBaseImpl {
 
 	@Override
 	public LayoutSetBranch updateLayoutSetBranch(
-			long groupId, long layoutSetBranchId, String name,
-			String description, ServiceContext serviceContext)
+			@CheckedByMethod long groupId,
+			@AnyGroup @InCompany(model = LayoutSetBranch.class) long
+				layoutSetBranchId,
+			String name, String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutSetBranchPermissionUtil.check(

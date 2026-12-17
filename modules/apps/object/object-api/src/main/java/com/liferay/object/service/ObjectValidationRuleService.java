@@ -5,8 +5,10 @@
 
 package com.liferay.object.service;
 
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectValidationRule;
 import com.liferay.object.model.ObjectValidationRuleSetting;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -46,7 +48,8 @@ public interface ObjectValidationRuleService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.object.service.impl.ObjectValidationRuleServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the object validation rule remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ObjectValidationRuleServiceUtil} if injection and service tracking are not available.
 	 */
 	public ObjectValidationRule addObjectValidationRule(
-			String externalReferenceCode, long objectDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			boolean active, String engine, Map<Locale, String> errorLabelMap,
 			Map<Locale, String> nameMap, String outputType, String script,
 			boolean system,
@@ -54,12 +57,14 @@ public interface ObjectValidationRuleService extends BaseService {
 		throws PortalException;
 
 	public ObjectValidationRule deleteObjectValidationRule(
-			long objectValidationRuleId)
+			@InCompany(model = ObjectValidationRule.class) long
+				objectValidationRuleId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectValidationRule getObjectValidationRule(
-			long objectValidationRuleId)
+			@InCompany(model = ObjectValidationRule.class) long
+				objectValidationRuleId)
 		throws PortalException;
 
 	/**
@@ -70,11 +75,13 @@ public interface ObjectValidationRuleService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ObjectValidationRule updateObjectValidationRule(
-			String externalReferenceCode, long objectValidationRuleId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectValidationRule.class) long
+				objectValidationRuleId,
 			boolean active, String engine, Map<Locale, String> errorLabelMap,
 			Map<Locale, String> nameMap, String outputType, String script,
 			List<ObjectValidationRuleSetting> objectValidationRuleSettings)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1175887399
+// LIFERAY-SERVICE-BUILDER-HASH:1634153916

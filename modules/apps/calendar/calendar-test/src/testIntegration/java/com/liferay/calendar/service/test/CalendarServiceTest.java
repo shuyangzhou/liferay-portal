@@ -16,6 +16,7 @@ import com.liferay.calendar.util.CalendarResourceUtil;
 import com.liferay.calendar.util.comparator.CalendarNameComparator;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
@@ -62,6 +63,44 @@ public class CalendarServiceTest {
 	@After
 	public void tearDown() {
 		CalendarStagingTestUtil.cleanUp();
+	}
+
+	@Test
+	public void testAddCalendar() throws Exception {
+		_liveGroup = GroupTestUtil.addGroup();
+		_notStagedGroup = GroupTestUtil.addGroup();
+
+		_adminUser = UserTestUtil.addOmniadminUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_adminUser)) {
+
+			ServiceContext serviceContext = new ServiceContext();
+
+			CalendarResource calendarResource =
+				CalendarResourceUtil.getGroupCalendarResource(
+					_liveGroup.getGroupId(), serviceContext);
+
+			Assert.assertThrows(
+				NoSuchModelException.class,
+				() -> _calendarService.addCalendar(
+					_notStagedGroup.getGroupId(),
+					calendarResource.getCalendarResourceId(),
+					RandomTestUtil.randomLocaleStringMap(),
+					RandomTestUtil.randomLocaleStringMap(), StringPool.UTC,
+					RandomTestUtil.randomInt(0, 255), false, false, false,
+					serviceContext));
+
+			Calendar calendar = _calendarService.addCalendar(
+				_liveGroup.getGroupId(),
+				calendarResource.getCalendarResourceId(),
+				RandomTestUtil.randomLocaleStringMap(),
+				RandomTestUtil.randomLocaleStringMap(), StringPool.UTC,
+				RandomTestUtil.randomInt(0, 255), false, false, false,
+				serviceContext);
+
+			Assert.assertEquals(_liveGroup.getGroupId(), calendar.getGroupId());
+		}
 	}
 
 	@Test

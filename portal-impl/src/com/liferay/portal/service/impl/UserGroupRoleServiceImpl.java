@@ -5,10 +5,12 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroupRole;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.membershippolicy.OrganizationMembershipPolicyUtil;
@@ -28,7 +30,9 @@ import java.util.List;
 public class UserGroupRoleServiceImpl extends UserGroupRoleServiceBaseImpl {
 
 	@Override
-	public void addUserGroupRoles(long userId, long groupId, long[] roleIds)
+	public void addUserGroupRoles(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId, long[] roleIds)
 		throws PortalException {
 
 		List<UserGroupRole> organizationUserGroupRoles = new ArrayList<>();
@@ -78,7 +82,9 @@ public class UserGroupRoleServiceImpl extends UserGroupRoleServiceBaseImpl {
 	}
 
 	@Override
-	public void addUserGroupRoles(long[] userIds, long groupId, long roleId)
+	public void addUserGroupRoles(
+			long[] userIds, @InCompany(model = Group.class) long groupId,
+			@InCompany(model = Role.class) long roleId)
 		throws PortalException {
 
 		UserGroupRolePermissionUtil.check(
@@ -121,7 +127,9 @@ public class UserGroupRoleServiceImpl extends UserGroupRoleServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteUserGroupRoles(long userId, long groupId, long[] roleIds)
+	public void deleteUserGroupRoles(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId, long[] roleIds)
 		throws PortalException {
 
 		List<UserGroupRole> filteredDepotUserGroupRoles = new ArrayList<>();
@@ -194,7 +202,9 @@ public class UserGroupRoleServiceImpl extends UserGroupRoleServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteUserGroupRoles(long[] userIds, long groupId, long roleId)
+	public void deleteUserGroupRoles(
+			long[] userIds, @InCompany(model = Group.class) long groupId,
+			@InCompany(model = Role.class) long roleId)
 		throws PortalException {
 
 		UserGroupRolePermissionUtil.check(
@@ -259,7 +269,8 @@ public class UserGroupRoleServiceImpl extends UserGroupRoleServiceBaseImpl {
 
 	@Override
 	public void updateUserGroupRoles(
-			long userId, long groupId, long[] addedRoleIds,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId, long[] addedRoleIds,
 			long[] deletedRoleIds)
 		throws PortalException {
 

@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.service;
 
+import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.model.CommerceOrderTypeRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -45,31 +47,41 @@ public interface CommerceOrderTypeRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.service.impl.CommerceOrderTypeRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce order type rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceOrderTypeRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceOrderTypeRel addCommerceOrderTypeRel(
-			String className, long classPK, long commerceOrderTypeId,
+			String className, long classPK,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceOrderTypeRel deleteCommerceOrderTypeRel(
-			long commerceOrderTypeRelId)
+			@InCompany(model = CommerceOrderTypeRel.class) long
+				commerceOrderTypeRelId)
 		throws PortalException;
 
 	public void deleteCommerceOrderTypeRels(
-			String className, long commerceOrderTypeId)
+			String className,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceOrderTypeRel> getCommerceOrderTypeCommerceChannelRels(
-			long commerceOrderTypeId, String keywords, int start, int end)
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
+			String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceOrderTypeCommerceChannelRelsCount(
-			long commerceOrderTypeId, String keywords)
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
+			String keywords)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceOrderTypeRel getCommerceOrderTypeRel(
-			long commerceOrderTypeRelId)
+			@InCompany(model = CommerceOrderTypeRel.class) long
+				commerceOrderTypeRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -90,4 +102,4 @@ public interface CommerceOrderTypeRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1965448696
+// LIFERAY-SERVICE-BUILDER-HASH:1965302216

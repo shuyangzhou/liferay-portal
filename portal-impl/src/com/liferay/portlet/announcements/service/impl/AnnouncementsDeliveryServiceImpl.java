@@ -6,7 +6,9 @@
 package com.liferay.portlet.announcements.service.impl;
 
 import com.liferay.announcements.kernel.model.AnnouncementsDelivery;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -22,7 +24,8 @@ public class AnnouncementsDeliveryServiceImpl
 
 	@Override
 	public AnnouncementsDelivery updateDelivery(
-			long userId, String type, boolean email, boolean sms)
+			@InCompany(model = User.class) long userId, String type,
+			boolean email, boolean sms)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();

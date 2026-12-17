@@ -5,28 +5,41 @@
 
 package com.liferay.multi.factor.authentication.email.otp.web.internal.checker;
 
+import com.liferay.multi.factor.authentication.email.otp.service.MFAEmailOTPEntryLocalService;
+import com.liferay.multi.factor.authentication.email.otp.web.internal.constants.MFAEmailOTPWebKeys;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.ObjectValuePair;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpSession;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
+import org.mockito.Answers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
+
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 
 /**
  * @author Stian Sigvartsen
@@ -56,6 +69,30 @@ public class EmailOTPBrowserMFACheckerTest {
 	@AfterClass
 	public static void tearDownClass() {
 		_frameworkUtilMockedStatic.close();
+	}
+
+	@Before
+	public void setUp() {
+		ReflectionTestUtil.setFieldValue(
+			_emailOTPBrowserMFAChecker, "_mfaEmailOTPEntryLocalService",
+			Mockito.mock(MFAEmailOTPEntryLocalService.class));
+
+		Portal portal = Mockito.mock(Portal.class);
+
+		Mockito.when(
+			portal.getOriginalServletRequest(Mockito.any())
+		).thenAnswer(
+			invocation -> invocation.getArgument(0)
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_emailOTPBrowserMFAChecker, "_portal", portal);
+
+		ReflectionTestUtil.setFieldValue(
+			_emailOTPBrowserMFAChecker, "_servletContext",
+			Mockito.mock(ServletContext.class, Answers.RETURNS_MOCKS));
+		ReflectionTestUtil.setFieldValue(
+			_emailOTPBrowserMFAChecker, "_userLocalService", _userLocalService);
 	}
 
 	@Test
@@ -104,6 +141,43 @@ public class EmailOTPBrowserMFACheckerTest {
 	}
 
 	@Test
+	public void testIncludeBrowserVerification() throws Exception {
+		User user = Mockito.mock(User.class);
+
+		Mockito.when(
+			user.getEmailAddress()
+		).thenReturn(
+			RandomTestUtil.randomString() + "@liferay.com"
+		);
+
+		Mockito.when(
+			_userLocalService.fetchUser(Mockito.anyLong())
+		).thenReturn(
+			user
+		);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		HttpSession httpSession = mockHttpServletRequest.getSession();
+
+		httpSession.setAttribute(
+			MFAEmailOTPWebKeys.MFA_EMAIL_OTP,
+			new ObjectValuePair<>(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomString()));
+		httpSession.setAttribute(
+			MFAEmailOTPWebKeys.MFA_EMAIL_OTP_USER_ID,
+			RandomTestUtil.randomLong());
+
+		_emailOTPBrowserMFAChecker.includeBrowserVerification(
+			mockHttpServletRequest, new MockHttpServletResponse(),
+			RandomTestUtil.randomLong());
+
+		Assert.assertNull(
+			httpSession.getAttribute(MFAEmailOTPWebKeys.MFA_EMAIL_OTP));
+	}
+
+	@Test
 	public void testObfuscateEmailAddress() throws Exception {
 		Assert.assertEquals(
 			"*@liferay.com",
@@ -126,6 +200,48 @@ public class EmailOTPBrowserMFACheckerTest {
 			"te***1@liferay.com",
 			EmailOTPBrowserMFAChecker.obfuscateEmailAddress(
 				"test11@liferay.com"));
+	}
+
+	@Test
+	public void testVerifyBrowserRequest() throws Exception {
+		Mockito.when(
+			_userLocalService.fetchUser(Mockito.anyLong())
+		).thenReturn(
+			Mockito.mock(User.class)
+		);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		HttpSession httpSession = mockHttpServletRequest.getSession();
+
+		String otp = RandomTestUtil.randomString();
+
+		mockHttpServletRequest.setParameter("otp", otp);
+
+		httpSession.setAttribute(MFAEmailOTPWebKeys.MFA_EMAIL_OTP, otp);
+
+		long userId = RandomTestUtil.randomLong();
+
+		Assert.assertFalse(
+			_emailOTPBrowserMFAChecker.verifyBrowserRequest(
+				mockHttpServletRequest, new MockHttpServletResponse(), userId));
+
+		httpSession.setAttribute(
+			MFAEmailOTPWebKeys.MFA_EMAIL_OTP,
+			new ObjectValuePair<>(RandomTestUtil.randomLong(), otp));
+
+		Assert.assertFalse(
+			_emailOTPBrowserMFAChecker.verifyBrowserRequest(
+				mockHttpServletRequest, new MockHttpServletResponse(), userId));
+
+		httpSession.setAttribute(
+			MFAEmailOTPWebKeys.MFA_EMAIL_OTP,
+			new ObjectValuePair<>(userId, otp));
+
+		Assert.assertTrue(
+			_emailOTPBrowserMFAChecker.verifyBrowserRequest(
+				mockHttpServletRequest, new MockHttpServletResponse(), userId));
 	}
 
 	private void _assertAuditMessage(
@@ -155,5 +271,10 @@ public class EmailOTPBrowserMFACheckerTest {
 
 	private static final MockedStatic<FrameworkUtil>
 		_frameworkUtilMockedStatic = Mockito.mockStatic(FrameworkUtil.class);
+
+	private final EmailOTPBrowserMFAChecker _emailOTPBrowserMFAChecker =
+		new EmailOTPBrowserMFAChecker();
+	private final UserLocalService _userLocalService = Mockito.mock(
+		UserLocalService.class);
 
 }

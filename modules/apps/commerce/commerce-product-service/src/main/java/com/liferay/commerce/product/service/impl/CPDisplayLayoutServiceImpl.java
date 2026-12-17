@@ -14,7 +14,9 @@ import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPDisplayLayoutServiceBaseImpl;
 import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -43,8 +45,8 @@ public class CPDisplayLayoutServiceImpl extends CPDisplayLayoutServiceBaseImpl {
 
 	@Override
 	public CPDisplayLayout addCPDisplayLayout(
-			long groupId, Class<?> clazz, long classPK,
-			String layoutPageTemplateEntryUuid, String layoutUuid)
+			@InCompany(model = Group.class) long groupId, Class<?> clazz,
+			long classPK, String layoutPageTemplateEntryUuid, String layoutUuid)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -125,8 +127,9 @@ public class CPDisplayLayoutServiceImpl extends CPDisplayLayoutServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPDisplayLayout> searchCPDisplayLayout(
-			long companyId, long groupId, String className, Integer type,
-			String keywords, int start, int end, Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String className,
+			Integer type, String keywords, int start, int end, Sort sort)
 		throws PortalException {
 
 		GroupPermissionUtil.check(

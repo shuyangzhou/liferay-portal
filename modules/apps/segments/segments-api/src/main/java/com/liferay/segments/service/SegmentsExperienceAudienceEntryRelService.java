@@ -5,10 +5,12 @@
 
 package com.liferay.segments.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -53,9 +55,9 @@ public interface SegmentsExperienceAudienceEntryRelService extends BaseService {
 
 	public List<SegmentsExperienceAudienceEntryRel>
 			updateSegmentsExperienceAudienceEntryRels(
-				long groupId, String[] audienceEntryERCs,
-				String segmentsExperienceERC)
+				@InCompany(model = Group.class) long groupId,
+				String[] audienceEntryERCs, String segmentsExperienceERC)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-28168982
+// LIFERAY-SERVICE-BUILDER-HASH:1519752605

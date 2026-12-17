@@ -5,10 +5,14 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Team;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -52,7 +56,8 @@ public interface UserGroupService extends BaseService {
 	 * @param groupId the primary key of the group
 	 * @param userGroupIds the primary keys of the user groups
 	 */
-	public void addGroupUserGroups(long groupId, long[] userGroupIds)
+	public void addGroupUserGroups(
+			@InCompany(model = Group.class) long groupId, long[] userGroupIds)
 		throws PortalException;
 
 	public UserGroup addOrUpdateUserGroup(
@@ -66,7 +71,8 @@ public interface UserGroupService extends BaseService {
 	 * @param teamId the primary key of the team
 	 * @param userGroupIds the primary keys of the user groups
 	 */
-	public void addTeamUserGroups(long teamId, long[] userGroupIds)
+	public void addTeamUserGroups(
+			@InCompany(model = Team.class) long teamId, long[] userGroupIds)
 		throws PortalException;
 
 	/**
@@ -95,7 +101,9 @@ public interface UserGroupService extends BaseService {
 	 *
 	 * @param userGroupId the primary key of the user group
 	 */
-	public void deleteUserGroup(long userGroupId) throws PortalException;
+	public void deleteUserGroup(
+			@InCompany(model = UserGroup.class) long userGroupId)
+		throws PortalException;
 
 	/**
 	 * Fetches the user group with the primary key.
@@ -104,16 +112,19 @@ public interface UserGroupService extends BaseService {
 	 * @return the user group with the primary key
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public UserGroup fetchUserGroup(long userGroupId) throws PortalException;
+	public UserGroup fetchUserGroup(
+			@InCompany(model = UserGroup.class) long userGroupId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public UserGroup fetchUserGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<UserGroup> getGtUserGroups(
-		long gtUserGroupId, long companyId, long parentUserGroupId, int size);
+		long gtUserGroupId, @InCompany long companyId, long parentUserGroupId,
+		int size);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public UserGroup getOrAddEmptyUserGroup(
@@ -134,7 +145,9 @@ public interface UserGroupService extends BaseService {
 	 * @return the user group with the primary key
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public UserGroup getUserGroup(long userGroupId) throws PortalException;
+	public UserGroup getUserGroup(
+			@InCompany(model = UserGroup.class) long userGroupId)
+		throws PortalException;
 
 	/**
 	 * Returns the user group with the name.
@@ -147,18 +160,19 @@ public interface UserGroupService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public UserGroup getUserGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<UserGroup> getUserGroups(long companyId) throws PortalException;
+	public List<UserGroup> getUserGroups(@InCompany long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<UserGroup> getUserGroups(
-		long companyId, String name, int start, int end);
+		@InCompany long companyId, String name, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getUserGroupsCount(long companyId, String name);
+	public int getUserGroupsCount(@InCompany long companyId, String name);
 
 	/**
 	 * Returns all the user groups to which the user belongs.
@@ -167,7 +181,8 @@ public interface UserGroupService extends BaseService {
 	 * @return the user groups to which the user belongs
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<UserGroup> getUserUserGroups(long userId)
+	public List<UserGroup> getUserUserGroups(
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	/**
@@ -199,8 +214,9 @@ public interface UserGroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<UserGroup> search(
-		long companyId, String keywords, LinkedHashMap<String, Object> params,
-		int start, int end, OrderByComparator<UserGroup> orderByComparator);
+		@InCompany long companyId, String keywords,
+		LinkedHashMap<String, Object> params, int start, int end,
+		OrderByComparator<UserGroup> orderByComparator);
 
 	/**
 	 * Returns an ordered range of all the user groups that match the name and
@@ -235,7 +251,7 @@ public interface UserGroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<UserGroup> search(
-		long companyId, String name, String description,
+		@InCompany long companyId, String name, String description,
 		LinkedHashMap<String, Object> params, boolean andOperator, int start,
 		int end, OrderByComparator<UserGroup> orderByComparator);
 
@@ -253,7 +269,8 @@ public interface UserGroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, String keywords, LinkedHashMap<String, Object> params);
+		@InCompany long companyId, String keywords,
+		LinkedHashMap<String, Object> params);
 
 	/**
 	 * Returns the number of user groups that match the name and description.
@@ -272,7 +289,7 @@ public interface UserGroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, String name, String description,
+		@InCompany long companyId, String name, String description,
 		LinkedHashMap<String, Object> params, boolean andOperator);
 
 	/**
@@ -281,7 +298,8 @@ public interface UserGroupService extends BaseService {
 	 * @param groupId the primary key of the group
 	 * @param userGroupIds the primary keys of the user groups
 	 */
-	public void unsetGroupUserGroups(long groupId, long[] userGroupIds)
+	public void unsetGroupUserGroups(
+			@InCompany(model = Group.class) long groupId, long[] userGroupIds)
 		throws PortalException;
 
 	/**
@@ -290,7 +308,8 @@ public interface UserGroupService extends BaseService {
 	 * @param teamId the primary key of the team
 	 * @param userGroupIds the primary keys of the user groups
 	 */
-	public void unsetTeamUserGroups(long teamId, long[] userGroupIds)
+	public void unsetTeamUserGroups(
+			@InCompany(model = Team.class) long teamId, long[] userGroupIds)
 		throws PortalException;
 
 	public UserGroup updateExternalReferenceCode(
@@ -310,9 +329,10 @@ public interface UserGroupService extends BaseService {
 	 * @return the user group
 	 */
 	public UserGroup updateUserGroup(
-			String externalReferenceCode, long userGroupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = UserGroup.class) long userGroupId, String name,
 			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:878462301
+// LIFERAY-SERVICE-BUILDER-HASH:1050433250

@@ -24,6 +24,9 @@ import com.liferay.knowledge.base.util.comparator.KBArticlePriorityComparator;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -108,9 +111,9 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public int addKBArticlesMarkdown(
-			long groupId, long parentKBFolderId, String fileName,
-			boolean prioritizeByNumericalPrefix, InputStream inputStream,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long parentKBFolderId,
+			String fileName, boolean prioritizeByNumericalPrefix,
+			InputStream inputStream, ServiceContext serviceContext)
 		throws PortalException {
 
 		_adminPortletResourcePermission.check(
@@ -123,8 +126,9 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public void addTempAttachment(
-			long groupId, long resourcePrimKey, String fileName,
-			String tempFolderName, InputStream inputStream, String mimeType)
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+			String fileName, String tempFolderName, InputStream inputStream,
+			String mimeType)
 		throws PortalException {
 
 		_checkAttachmentPermissions(
@@ -137,7 +141,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public int countKBArticlesByKeywords(
-		long groupId, String keywords, int status) {
+		@InCompany(model = Group.class) long groupId, String keywords,
+		int status) {
 
 		return kbArticleFinder.filterCountByKeywords(groupId, keywords, status);
 	}
@@ -164,7 +169,9 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteKBArticles(long groupId, long[] resourcePrimKeys)
+	public void deleteKBArticles(
+			@InCompany(model = Group.class) long groupId,
+			long[] resourcePrimKeys)
 		throws PortalException {
 
 		_adminPortletResourcePermission.check(
@@ -187,8 +194,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public void deleteTempAttachment(
-			long groupId, long resourcePrimKey, String fileName,
-			String tempFolderName)
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+			String fileName, String tempFolderName)
 		throws PortalException {
 
 		_checkAttachmentPermissions(
@@ -212,7 +219,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticle fetchFirstChildKBArticle(
-		long groupId, long parentResourcePrimKey) {
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey) {
 
 		List<KBArticle> kbArticles = _getViewableLatestKBArticles(
 			kbArticlePersistence.filterFindByG_P_L_NotS(
@@ -229,7 +237,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticle fetchFirstChildKBArticle(
-		long groupId, long parentResourcePrimKey, int status) {
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey, int status) {
 
 		List<KBArticle> kbArticles = kbArticlePersistence.filterFindByG_P_L_S(
 			groupId, parentResourcePrimKey, true,
@@ -245,7 +254,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticle fetchKBArticleByUrlTitle(
-			long groupId, long kbFolderId, String urlTitle)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = KBFolder.class) long kbFolderId, String urlTitle)
 		throws PortalException {
 
 		KBArticle kbArticle = kbArticleLocalService.fetchKBArticleByUrlTitle(
@@ -273,7 +283,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticle fetchLatestKBArticleByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		KBArticle kbArticle =
@@ -285,7 +296,9 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticle fetchLatestKBArticleByUrlTitle(
-			long groupId, long kbFolderId, String urlTitle, int status)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = KBFolder.class) long kbFolderId, String urlTitle,
+			int status)
 		throws PortalException {
 
 		KBArticle kbArticle =
@@ -296,7 +309,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public Lock forceLockKBArticle(long groupId, long resourcePrimKey)
+	public Lock forceLockKBArticle(
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -317,8 +331,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public List<KBArticle> getAllDescendantKBArticles(
-			long groupId, long resourcePrimKey, int status,
-			OrderByComparator<KBArticle> orderByComparator)
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+			int status, OrderByComparator<KBArticle> orderByComparator)
 		throws PortalException {
 
 		groupId = _checkGroupId(groupId, resourcePrimKey);
@@ -329,8 +343,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public List<KBArticle> getGroupKBArticles(
-		long groupId, int status, int start, int end,
-		OrderByComparator<KBArticle> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end, OrderByComparator<KBArticle> orderByComparator) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return ListUtil.subList(
@@ -355,7 +369,9 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupKBArticlesCount(long groupId, int status) {
+	public int getGroupKBArticlesCount(
+		@InCompany(model = Group.class) long groupId, int status) {
+
 		if (status == WorkflowConstants.STATUS_APPROVED) {
 			return kbArticlePersistence.filterCountByG_M_NotS(
 				groupId, true, WorkflowConstants.STATUS_IN_TRASH);
@@ -462,9 +478,9 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticleSearchDisplay getKBArticleSearchDisplay(
-			long groupId, String title, String content, int status,
-			Date startDate, Date endDate, boolean andOperator,
-			int[] curStartValues, int cur, int delta,
+			@InCompany(model = Group.class) long groupId, String title,
+			String content, int status, Date startDate, Date endDate,
+			boolean andOperator, int[] curStartValues, int cur, int delta,
 			OrderByComparator<KBArticle> orderByComparator)
 		throws PortalException {
 
@@ -537,7 +553,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public List<KBArticle> getKBArticleVersions(
-		long groupId, long resourcePrimKey, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+		int status, int start, int end,
 		OrderByComparator<KBArticle> orderByComparator) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
@@ -565,7 +582,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public int getKBArticleVersionsCount(
-		long groupId, long resourcePrimKey, int status) {
+		@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+		int status) {
 
 		if (status == WorkflowConstants.STATUS_APPROVED) {
 			return kbArticlePersistence.filterCountByR_G_S(
@@ -581,8 +599,9 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public List<KBArticle> getKBArticles(
-		long groupId, long parentResourcePrimKey, int status, int start,
-		int end, OrderByComparator<KBArticle> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey, int status, int start, int end,
+		OrderByComparator<KBArticle> orderByComparator) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return ListUtil.subList(
@@ -610,7 +629,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public List<KBArticle> getKBArticles(
-		long groupId, long[] resourcePrimKeys, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long[] resourcePrimKeys,
+		int status, int start, int end,
 		OrderByComparator<KBArticle> orderByComparator) {
 
 		List<KBArticle> kbArticles = new ArrayList<>();
@@ -657,8 +677,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public List<KBArticle> getKBArticles(
-		long groupId, long[] resourcePrimKeys, int status,
-		OrderByComparator<KBArticle> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, long[] resourcePrimKeys,
+		int status, OrderByComparator<KBArticle> orderByComparator) {
 
 		return getKBArticles(
 			groupId, resourcePrimKeys, status, QueryUtil.ALL_POS,
@@ -667,7 +687,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public List<KBArticle> getKBArticlesByKeywords(
-		long groupId, String keywords, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId, String keywords,
+		int status, int start, int end) {
 
 		return kbArticleFinder.filterFindByKeywords(
 			groupId, keywords, status, start, end);
@@ -675,7 +696,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public int getKBArticlesCount(
-		long groupId, long parentResourcePrimKey, int status) {
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey, int status) {
 
 		if (status == WorkflowConstants.STATUS_APPROVED) {
 			return kbArticlePersistence.filterCountByG_P_M_NotS(
@@ -692,7 +714,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public int getKBArticlesCount(
-		long groupId, long[] resourcePrimKeys, int status) {
+		@InCompany(model = Group.class) long groupId, long[] resourcePrimKeys,
+		int status) {
 
 		if (status != WorkflowConstants.STATUS_APPROVED) {
 			List<KBArticle> kbArticles = getKBArticles(
@@ -745,7 +768,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public KBArticle getLatestKBArticleByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		KBArticle kbArticle =
@@ -766,7 +790,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public KBArticle[] getPreviousAndNextKBArticles(long kbArticleId)
+	public KBArticle[] getPreviousAndNextKBArticles(
+			@InCompany(model = KBArticle.class) long kbArticleId)
 		throws PortalException {
 
 		KBArticle kbArticle = kbArticlePersistence.findByPrimaryKey(
@@ -784,7 +809,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public List<KBArticle> getSectionsKBArticles(
-		long groupId, String[] sections, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, String[] sections,
+		int status, int start, int end,
 		OrderByComparator<KBArticle> orderByComparator) {
 
 		String[] array = KBSectionEscapeUtil.escapeSections(sections);
@@ -810,7 +836,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public int getSectionsKBArticlesCount(
-		long groupId, String[] sections, int status) {
+		@InCompany(model = Group.class) long groupId, String[] sections,
+		int status) {
 
 		String[] array = KBSectionEscapeUtil.escapeSections(sections);
 
@@ -832,7 +859,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public String[] getTempAttachmentNames(long groupId, String tempFolderName)
+	public String[] getTempAttachmentNames(
+			@InCompany(model = Group.class) long groupId, String tempFolderName)
 		throws PortalException {
 
 		return kbArticleLocalService.getTempAttachmentNames(
@@ -887,7 +915,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeGroupKBArticles(long groupId, String portletId)
+	public void subscribeGroupKBArticles(
+			@InCompany(model = Group.class) long groupId, String portletId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -897,7 +926,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeKBArticle(long groupId, long resourcePrimKey)
+	public void subscribeKBArticle(
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey)
 		throws PortalException {
 
 		_kbArticleModelResourcePermission.check(
@@ -916,7 +946,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeGroupKBArticles(long groupId, String portletId)
+	public void unsubscribeGroupKBArticles(
+			@InCompany(model = Group.class) long groupId, String portletId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -974,12 +1005,27 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 
 	@Override
 	public void updateKBArticlesPriorities(
-			long groupId, Map<Long, Double> resourcePrimKeyToPriorityMap)
+			@InCompany(model = Group.class) long groupId,
+			Map<Long, Double> resourcePrimKeyToPriorityMap)
 		throws PortalException {
 
 		_adminPortletResourcePermission.check(
 			getPermissionChecker(), groupId,
 			KBActionKeys.UPDATE_KB_ARTICLES_PRIORITIES);
+
+		for (KBArticle kbArticle :
+				kbArticleLocalService.getKBArticles(
+					ArrayUtil.toLongArray(
+						resourcePrimKeyToPriorityMap.keySet()),
+					WorkflowConstants.STATUS_ANY, null)) {
+
+			if (kbArticle.getGroupId() == groupId) {
+				continue;
+			}
+
+			_kbArticleModelResourcePermission.check(
+				getPermissionChecker(), kbArticle, KBActionKeys.UPDATE);
+		}
 
 		kbArticleLocalService.updateKBArticlesPriorities(
 			resourcePrimKeyToPriorityMap);

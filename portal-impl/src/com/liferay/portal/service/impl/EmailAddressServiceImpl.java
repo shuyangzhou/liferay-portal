@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.EmailAddress;
@@ -48,7 +49,10 @@ public class EmailAddressServiceImpl extends EmailAddressServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteEmailAddress(long emailAddressId) throws PortalException {
+	public void deleteEmailAddress(
+			@InCompany(model = EmailAddress.class) long emailAddressId)
+		throws PortalException {
+
 		EmailAddress emailAddress = emailAddressPersistence.findByPrimaryKey(
 			emailAddressId);
 
@@ -77,7 +81,8 @@ public class EmailAddressServiceImpl extends EmailAddressServiceBaseImpl {
 	 *         the user did not have permission to view the email address
 	 */
 	@Override
-	public EmailAddress fetchEmailAddress(long emailAddressId)
+	public EmailAddress fetchEmailAddress(
+			@InCompany(model = EmailAddress.class) long emailAddressId)
 		throws PortalException {
 
 		EmailAddress emailAddress = emailAddressPersistence.fetchByPrimaryKey(
@@ -94,7 +99,7 @@ public class EmailAddressServiceImpl extends EmailAddressServiceBaseImpl {
 
 	@Override
 	public EmailAddress fetchEmailAddressByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		EmailAddress emailAddress = emailAddressPersistence.fetchByERC_C(
@@ -110,7 +115,8 @@ public class EmailAddressServiceImpl extends EmailAddressServiceBaseImpl {
 	}
 
 	@Override
-	public EmailAddress getEmailAddress(long emailAddressId)
+	public EmailAddress getEmailAddress(
+			@InCompany(model = EmailAddress.class) long emailAddressId)
 		throws PortalException {
 
 		EmailAddress emailAddress = emailAddressPersistence.findByPrimaryKey(
@@ -139,8 +145,9 @@ public class EmailAddressServiceImpl extends EmailAddressServiceBaseImpl {
 
 	@Override
 	public EmailAddress updateEmailAddress(
-			String externalReferenceCode, long emailAddressId, String address,
-			long typeId, boolean primary)
+			String externalReferenceCode,
+			@InCompany(model = EmailAddress.class) long emailAddressId,
+			String address, long typeId, boolean primary)
 		throws PortalException {
 
 		EmailAddress emailAddress = emailAddressPersistence.findByPrimaryKey(

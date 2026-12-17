@@ -5,13 +5,24 @@
 
 package com.liferay.document.library.kernel.service;
 
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFileEntryType;
+import com.liferay.document.library.kernel.model.DLFileShortcut;
+import com.liferay.document.library.kernel.model.DLFileVersion;
+import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
+import com.liferay.portal.kernel.aop.AnyGroup;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.lock.Lock;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
 import com.liferay.portal.kernel.repository.model.FileVersion;
@@ -99,9 +110,10 @@ public interface DLAppService extends BaseService {
 	 */
 	@Deprecated
 	public FileEntry addFileEntry(
-			long repositoryId, long folderId, String sourceFileName,
-			String mimeType, String title, String description, String changeLog,
-			File file, ServiceContext serviceContext)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String sourceFileName, String mimeType, String title,
+			String description, String changeLog, File file,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -143,7 +155,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileEntry addFileEntry(
-			String externalReferenceCode, long repositoryId, long folderId,
+			String externalReferenceCode, long repositoryId,
+			@InCompany(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog, byte[] bytes,
 			Date displayDate, Date expirationDate, Date reviewDate,
@@ -188,7 +201,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileEntry addFileEntry(
-			String externalReferenceCode, long repositoryId, long folderId,
+			String externalReferenceCode, long repositoryId,
+			@InCompany(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog, File file,
 			Date displayDate, Date expirationDate, Date reviewDate,
@@ -234,7 +248,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileEntry addFileEntry(
-			String externalReferenceCode, long repositoryId, long folderId,
+			String externalReferenceCode, long repositoryId,
+			@InCompany(model = DLFolder.class) long folderId,
 			String sourceFileName, String mimeType, String title,
 			String urlTitle, String description, String changeLog,
 			InputStream inputStream, long size, Date displayDate,
@@ -255,7 +270,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileShortcut addFileShortcut(
-			String externalReferenceCode, long repositoryId, long folderId,
+			String externalReferenceCode, long repositoryId,
+			@InCompany(model = DLFolder.class) long folderId,
 			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException;
 
@@ -299,8 +315,9 @@ public interface DLAppService extends BaseService {
 	 * @see TempFileEntryUtil
 	 */
 	public FileEntry addTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName,
-			File file, String mimeType)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String folderName,
+			String fileName, File file, String mimeType)
 		throws PortalException;
 
 	/**
@@ -325,8 +342,9 @@ public interface DLAppService extends BaseService {
 	 * @see TempFileEntryUtil
 	 */
 	public FileEntry addTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName,
-			InputStream inputStream, String mimeType)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String folderName,
+			String fileName, InputStream inputStream, String mimeType)
 		throws PortalException;
 
 	/**
@@ -350,7 +368,9 @@ public interface DLAppService extends BaseService {
 	 * @see #checkInFileEntry(long, String, ServiceContext)
 	 * @see #checkOutFileEntry(long, ServiceContext)
 	 */
-	public void cancelCheckOut(long fileEntryId) throws PortalException;
+	public void cancelCheckOut(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException;
 
 	/**
 	 * Checks in the file entry. If a user has not checked out the specified
@@ -377,8 +397,9 @@ public interface DLAppService extends BaseService {
 	 * @see #checkOutFileEntry(long, ServiceContext)
 	 */
 	public void checkInFileEntry(
-			long fileEntryId, DLVersionNumberIncrease dlVersionNumberIncrease,
-			String changeLog, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			DLVersionNumberIncrease dlVersionNumberIncrease, String changeLog,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -405,7 +426,8 @@ public interface DLAppService extends BaseService {
 	 * @see #checkOutFileEntry(long, String, long, ServiceContext)
 	 */
 	public void checkInFileEntry(
-			long fileEntryId, String lockUuid, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String lockUuid, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -429,7 +451,8 @@ public interface DLAppService extends BaseService {
 	 * @see #checkInFileEntry(long, String, ServiceContext)
 	 */
 	public void checkOutFileEntry(
-			long fileEntryId, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -459,19 +482,21 @@ public interface DLAppService extends BaseService {
 	 * @see #checkInFileEntry(long, String, ServiceContext)
 	 */
 	public FileEntry checkOutFileEntry(
-			long fileEntryId, String owner, long expirationTime,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String owner, long expirationTime, ServiceContext serviceContext)
 		throws PortalException;
 
 	public FileEntry copyFileEntry(
-			long fileEntryId, long destinationFolderId,
-			long destinationRepositoryId, long fileEntryTypeId, long[] groupIds,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			long destinationFolderId, long destinationRepositoryId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			long[] groupIds, ServiceContext serviceContext)
 		throws PortalException;
 
 	public FileShortcut copyFileShortcut(
-			long fileShortcutId, long destinationFolderId,
-			long destinationRepositoryId, ServiceContext serviceContext)
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId,
+			long destinationFolderId, long destinationRepositoryId,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public Folder copyFolder(
@@ -504,10 +529,14 @@ public interface DLAppService extends BaseService {
 	 * @param fileEntryId the primary key of the file entry
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void deleteFileEntry(long fileEntryId) throws PortalException;
+	public void deleteFileEntry(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException;
 
 	public void deleteFileEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException;
 
 	/**
@@ -519,7 +548,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void deleteFileEntryByTitle(
-			long repositoryId, long folderId, String title)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String title)
 		throws PortalException;
 
 	/**
@@ -529,10 +559,14 @@ public interface DLAppService extends BaseService {
 	 * @param fileShortcutId the primary key of the file shortcut
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void deleteFileShortcut(long fileShortcutId) throws PortalException;
+	public void deleteFileShortcut(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
+		throws PortalException;
 
 	public void deleteFileShortcutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException;
 
 	/**
@@ -542,7 +576,9 @@ public interface DLAppService extends BaseService {
 	 * @param fileVersionId the primary key of the file version
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void deleteFileVersion(long fileVersionId) throws PortalException;
+	public void deleteFileVersion(
+			@InCompany(model = DLFileVersion.class) long fileVersionId)
+		throws PortalException;
 
 	/**
 	 * Deletes the file version. File versions can only be deleted if it is
@@ -553,7 +589,9 @@ public interface DLAppService extends BaseService {
 	 * @param version the version label of the file version
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void deleteFileVersion(long fileEntryId, String version)
+	public void deleteFileVersion(
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String version)
 		throws PortalException;
 
 	/**
@@ -563,7 +601,8 @@ public interface DLAppService extends BaseService {
 	 * @param folderId the primary key of the folder
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void deleteFolder(long folderId) throws PortalException;
+	public void deleteFolder(@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException;
 
 	/**
 	 * Deletes the folder with the name in the parent folder and all of its
@@ -590,28 +629,46 @@ public interface DLAppService extends BaseService {
 	 * @see TempFileEntryUtil
 	 */
 	public void deleteTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String folderName,
+			String fileName)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FileEntry fetchFileEntry(long fileEntryId) throws PortalException;
+	public FileEntry fetchFileEntry(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FileEntry fetchFileEntry(long groupId, long folderId, String title)
+	public FileEntry fetchFileEntry(
+			@GroupScope(
+				model = com.liferay.portal.kernel.model.Repository.class
+			)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+			long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String title)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FileEntry fetchFileEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FileEntry fetchFileEntryByFileName(
-			long groupId, long folderId, String fileName)
+			@GroupScope(
+				model = com.liferay.portal.kernel.model.Repository.class
+			)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+			long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String fileName)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FileEntry fetchFileEntryByUuidAndGroupId(String uuid, long groupId)
+	public FileEntry fetchFileEntryByUuidAndGroupId(
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -623,7 +680,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<FileEntry> getFileEntries(long repositoryId, long folderId)
+	public List<FileEntry> getFileEntries(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId)
 		throws PortalException;
 
 	/**
@@ -647,7 +705,8 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, int start, int end)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int start, int end)
 		throws PortalException;
 
 	/**
@@ -674,8 +733,8 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, int start, int end,
-			OrderByComparator<FileEntry> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int start, int end, OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException;
 
 	/**
@@ -689,7 +748,8 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, long fileEntryTypeId)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException;
 
 	/**
@@ -706,8 +766,9 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, long fileEntryTypeId, int start,
-			int end)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			int start, int end)
 		throws PortalException;
 
 	/**
@@ -727,19 +788,22 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, long fileEntryTypeId, int start,
-			int end, OrderByComparator<FileEntry> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			int start, int end, OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, String[] mimeTypes)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String[] mimeTypes)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getFileEntries(
-			long repositoryId, long folderId, String[] mimeTypes, int start,
-			int end, OrderByComparator<FileEntry> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String[] mimeTypes, int start, int end,
+			OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException;
 
 	/**
@@ -764,7 +828,8 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status, int start, int end)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, int start, int end)
 		throws PortalException;
 
 	/**
@@ -778,7 +843,8 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status)
 		throws PortalException;
 
 	/**
@@ -793,7 +859,8 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status, String[] mimeTypes)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes)
 		throws PortalException;
 
 	/**
@@ -805,7 +872,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFileEntriesCount(long repositoryId, long folderId)
+	public int getFileEntriesCount(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId)
 		throws PortalException;
 
 	/**
@@ -820,12 +888,14 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFileEntriesCount(
-			long repositoryId, long folderId, long fileEntryTypeId)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFileEntriesCount(
-			long repositoryId, long folderId, String[] mimeTypes)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String[] mimeTypes)
 		throws PortalException;
 
 	/**
@@ -836,7 +906,9 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FileEntry getFileEntry(long fileEntryId) throws PortalException;
+	public FileEntry getFileEntry(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException;
 
 	/**
 	 * Returns the file entry with the title in the folder.
@@ -848,7 +920,13 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FileEntry getFileEntry(long groupId, long folderId, String title)
+	public FileEntry getFileEntry(
+			@GroupScope(
+				model = com.liferay.portal.kernel.model.Repository.class
+			)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+			long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String title)
 		throws PortalException;
 
 	/**
@@ -861,7 +939,9 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FileEntry getFileEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException;
 
 	/**
@@ -875,7 +955,12 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FileEntry getFileEntryByFileName(
-			long groupId, long folderId, String fileName)
+			@GroupScope(
+				model = com.liferay.portal.kernel.model.Repository.class
+			)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+			long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String fileName)
 		throws PortalException;
 
 	/**
@@ -887,7 +972,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FileEntry getFileEntryByUuidAndGroupId(String uuid, long groupId)
+	public FileEntry getFileEntryByUuidAndGroupId(
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -899,12 +985,15 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FileShortcut getFileShortcut(long fileShortcutId)
+	public FileShortcut getFileShortcut(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FileShortcut getFileShortcutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException;
 
 	/**
@@ -915,7 +1004,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public FileVersion getFileVersion(long fileVersionId)
+	public FileVersion getFileVersion(
+			@InCompany(model = DLFileVersion.class) long fileVersionId)
 		throws PortalException;
 
 	/**
@@ -926,7 +1016,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Folder getFolder(long folderId) throws PortalException;
+	public Folder getFolder(@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException;
 
 	/**
 	 * Returns the folder with the name in the parent folder.
@@ -943,7 +1034,9 @@ public interface DLAppService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Folder getFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException;
 
 	/**
@@ -1149,8 +1242,8 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status,
-			boolean includeMountFolders, int start, int end)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, boolean includeMountFolders, int start, int end)
 		throws PortalException;
 
 	/**
@@ -1182,23 +1275,24 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status,
-			boolean includeMountFolders, int start, int end,
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, boolean includeMountFolders, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders, boolean includeOwner, int start,
-			int end, OrderByComparator<?> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes, boolean includeMountFolders,
+			boolean includeOwner, int start, int end,
+			OrderByComparator<?> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long repositoryId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders, int start, int end,
-			OrderByComparator<?> orderByComparator)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes, boolean includeMountFolders,
+			int start, int end, OrderByComparator<?> orderByComparator)
 		throws PortalException;
 
 	/**
@@ -1217,20 +1311,21 @@ public interface DLAppService extends BaseService {
 	@ThreadLocalCachable
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status,
-			boolean includeMountFolders)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, boolean includeMountFolders)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes, boolean includeMountFolders)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long repositoryId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders, boolean includeOwner)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			int status, String[] mimeTypes, boolean includeMountFolders,
+			boolean includeOwner)
 		throws PortalException;
 
 	/**
@@ -1322,7 +1417,9 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, int start, int end)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -1353,7 +1450,9 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, int start, int end,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
+			@InCompany(model = User.class) long userId, int start, int end,
 			OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException;
 
@@ -1384,7 +1483,10 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, long rootFolderId, int start, int end)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int start, int end)
 		throws PortalException;
 
 	/**
@@ -1417,14 +1519,18 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, long rootFolderId, int start, int end,
-			OrderByComparator<FileEntry> orderByComparator)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int start, int end, OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FileEntry> getGroupFileEntries(
-			long groupId, long userId, long rootFolderId, String[] mimeTypes,
-			int status, int start, int end,
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			String[] mimeTypes, int status, int start, int end,
 			OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException;
 
@@ -1441,7 +1547,10 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupFileEntriesCount(long groupId, long userId)
+	public int getGroupFileEntriesCount(
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	/**
@@ -1460,17 +1569,23 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupFileEntriesCount(
-			long groupId, long userId, long rootFolderId)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupFileEntriesCount(
-			long groupId, long userId, long rootFolderId, String[] mimeTypes,
-			int status)
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			String[] mimeTypes, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<FileShortcut> getGroupFileShortcuts(long groupId)
+	public List<FileShortcut> getGroupFileShortcuts(
+			@InCompany(model = com.liferay.portal.kernel.model.Repository.class)
+				long groupId)
 		throws PortalException;
 
 	/**
@@ -1570,7 +1685,8 @@ public interface DLAppService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public void getSubfolderIds(
-			long repositoryId, List<Long> folderIds, long folderId)
+			long repositoryId, List<Long> folderIds,
+			@InCompany(model = DLFolder.class) long folderId)
 		throws PortalException;
 
 	/**
@@ -1582,7 +1698,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Long> getSubfolderIds(long repositoryId, long folderId)
+	public List<Long> getSubfolderIds(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId)
 		throws PortalException;
 
 	/**
@@ -1597,7 +1714,8 @@ public interface DLAppService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Long> getSubfolderIds(
-			long repositoryId, long folderId, boolean recurse)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			boolean recurse)
 		throws PortalException;
 
 	/**
@@ -1615,7 +1733,8 @@ public interface DLAppService extends BaseService {
 	@CTAware(onProduction = true)
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public String[] getTempFileNames(
-			long groupId, long folderId, String folderName)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String folderName)
 		throws PortalException;
 
 	/**
@@ -1626,7 +1745,8 @@ public interface DLAppService extends BaseService {
 	 * @return the lock object
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public Lock lockFolder(long repositoryId, long folderId)
+	public Lock lockFolder(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId)
 		throws PortalException;
 
 	/**
@@ -1644,8 +1764,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Lock lockFolder(
-			long repositoryId, long folderId, String owner, boolean inheritable,
-			long expirationTime)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String owner, boolean inheritable, long expirationTime)
 		throws PortalException;
 
 	/**
@@ -1658,7 +1778,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileEntry moveFileEntry(
-			long fileEntryId, long newFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -1671,7 +1792,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Folder moveFolder(
-			long folderId, long parentFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFolder.class) long folderId,
+			long parentFolderId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -1687,7 +1809,7 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Lock refreshFileEntryLock(
-			String lockUuid, long companyId, long expirationTime)
+			String lockUuid, @InCompany long companyId, long expirationTime)
 		throws PortalException;
 
 	/**
@@ -1703,7 +1825,7 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Lock refreshFolderLock(
-			String lockUuid, long companyId, long expirationTime)
+			String lockUuid, @InCompany long companyId, long expirationTime)
 		throws PortalException;
 
 	/**
@@ -1716,7 +1838,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void revertFileEntry(
-			long fileEntryId, String version, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String version, ServiceContext serviceContext)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -1727,7 +1850,8 @@ public interface DLAppService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Hits search(
-			long repositoryId, long creatorUserId, long folderId,
+			long repositoryId, long creatorUserId,
+			@InCompany(model = DLFolder.class) long folderId,
 			String[] mimeTypes, int status, int start, int end)
 		throws PortalException;
 
@@ -1740,7 +1864,9 @@ public interface DLAppService extends BaseService {
 			long repositoryId, SearchContext searchContext, Query query)
 		throws SearchException;
 
-	public void subscribeFileEntry(long groupId, long fileEntryId)
+	public void subscribeFileEntry(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException;
 
 	/**
@@ -1751,7 +1877,10 @@ public interface DLAppService extends BaseService {
 	 * @param fileEntryTypeId the primary key of the file entry type
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void subscribeFileEntryType(long groupId, long fileEntryTypeId)
+	public void subscribeFileEntryType(
+			@InCompany(model = Group.class) long groupId,
+			@AnyGroup @InCompany(model = DLFileEntryType.class) long
+				fileEntryTypeId)
 		throws PortalException;
 
 	/**
@@ -1762,7 +1891,9 @@ public interface DLAppService extends BaseService {
 	 * @param folderId the primary key of the folder
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void subscribeFolder(long groupId, long folderId)
+	public void subscribeFolder(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId)
 		throws PortalException;
 
 	/**
@@ -1773,7 +1904,9 @@ public interface DLAppService extends BaseService {
 	 * @param lockUuid the lock's UUID
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void unlockFolder(long repositoryId, long folderId, String lockUuid)
+	public void unlockFolder(
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String lockUuid)
 		throws PortalException;
 
 	/**
@@ -1790,7 +1923,9 @@ public interface DLAppService extends BaseService {
 			String lockUuid)
 		throws PortalException;
 
-	public void unsubscribeFileEntry(long groupId, long fileEntryId)
+	public void unsubscribeFileEntry(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException;
 
 	/**
@@ -1801,7 +1936,10 @@ public interface DLAppService extends BaseService {
 	 * @param fileEntryTypeId the primary key of the file entry type
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void unsubscribeFileEntryType(long groupId, long fileEntryTypeId)
+	public void unsubscribeFileEntryType(
+			@InCompany(model = Group.class) long groupId,
+			@AnyGroup @InCompany(model = DLFileEntryType.class) long
+				fileEntryTypeId)
 		throws PortalException;
 
 	/**
@@ -1812,7 +1950,9 @@ public interface DLAppService extends BaseService {
 	 * @param folderId the primary key of the folder
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void unsubscribeFolder(long groupId, long folderId)
+	public void unsubscribeFolder(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId)
 		throws PortalException;
 
 	/**
@@ -1856,8 +1996,9 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileEntry updateFileEntry(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease, byte[] bytes,
 			Date displayDate, Date expirationDate, Date reviewDate,
 			ServiceContext serviceContext)
@@ -1904,8 +2045,9 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileEntry updateFileEntry(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease, File file,
 			Date displayDate, Date expirationDate, Date reviewDate,
 			ServiceContext serviceContext)
@@ -1953,24 +2095,27 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileEntry updateFileEntry(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease,
 			InputStream inputStream, long size, Date displayDate,
 			Date expirationDate, Date reviewDate, ServiceContext serviceContext)
 		throws PortalException;
 
 	public FileEntry updateFileEntryAndCheckIn(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease, File file,
 			Date displayDate, Date expirationDate, Date reviewDate,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public FileEntry updateFileEntryAndCheckIn(
-			long fileEntryId, String sourceFileName, String mimeType,
-			String title, String urlTitle, String description, String changeLog,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String sourceFileName, String mimeType, String title,
+			String urlTitle, String description, String changeLog,
 			DLVersionNumberIncrease dlVersionNumberIncrease,
 			InputStream inputStream, long size, Date displayDate,
 			Date expirationDate, Date reviewDate, ServiceContext serviceContext)
@@ -1990,8 +2135,9 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public FileShortcut updateFileShortcut(
-			long fileShortcutId, long folderId, long toFileEntryId,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId,
+			@InCompany(model = DLFolder.class) long folderId,
+			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -2016,8 +2162,8 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Folder updateFolder(
-			long folderId, String name, String description,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFolder.class) long folderId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -2032,11 +2178,15 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public boolean verifyFileEntryCheckOut(
-			long repositoryId, long fileEntryId, String lockUuid)
+			long repositoryId,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String lockUuid)
 		throws PortalException;
 
 	public boolean verifyFileEntryLock(
-			long repositoryId, long fileEntryId, String lockUuid)
+			long repositoryId,
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String lockUuid)
 		throws PortalException;
 
 	/**
@@ -2051,8 +2201,9 @@ public interface DLAppService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public boolean verifyInheritableLock(
-			long repositoryId, long folderId, String lockUuid)
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
+			String lockUuid)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1636243556
+// LIFERAY-SERVICE-BUILDER-HASH:342741130

@@ -242,7 +242,7 @@ public class FragmentCollectionServicePermissionTest {
 		UserTestUtil.setUser(UserTestUtil.getAdminUser(company.getCompanyId()));
 
 		Assert.assertThrows(
-			PrincipalException.MustHavePermission.class,
+			PrincipalException.class,
 			() -> _fragmentCollectionService.deleteFragmentCollection(
 				fragmentCollection.getFragmentCollectionId()));
 

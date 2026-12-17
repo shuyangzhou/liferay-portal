@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -19,7 +20,7 @@ import java.util.List;
 public class ThemeServiceImpl extends ThemeServiceBaseImpl {
 
 	@Override
-	public List<Theme> getThemes(long companyId) {
+	public List<Theme> getThemes(@InCompany long companyId) {
 		return themeLocalService.getThemes(companyId);
 	}
 

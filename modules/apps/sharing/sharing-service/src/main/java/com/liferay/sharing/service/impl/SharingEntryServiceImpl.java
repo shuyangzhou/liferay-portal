@@ -5,8 +5,12 @@
 
 package com.liferay.sharing.service.impl;
 
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.sharing.model.SharingEntry;
@@ -63,8 +67,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 	@Override
 	public SharingEntry addOrUpdateSharingEntry(
 			String externalReferenceCode, long toTicketId, long toUserGroupId,
-			long toUserId, long classNameId, long classPK, long groupId,
-			boolean shareable,
+			long toUserId, long classNameId, long classPK,
+			@InCompany(model = Group.class) long groupId, boolean shareable,
 			Collection<SharingEntryAction> sharingEntryActions,
 			Date expirationDate, ServiceContext serviceContext)
 		throws PortalException {
@@ -108,8 +112,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 	@Override
 	public SharingEntry addSharingEntry(
 			String externalReferenceCode, long toTicketId, long toUserGroupId,
-			long toUserId, long classNameId, long classPK, long groupId,
-			boolean shareable,
+			long toUserId, long classNameId, long classPK,
+			@InCompany(model = Group.class) long groupId, boolean shareable,
 			Collection<SharingEntryAction> sharingEntryActions,
 			Date expirationDate, ServiceContext serviceContext)
 		throws PortalException {
@@ -142,7 +146,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 
 	@Override
 	public SharingEntry deleteSharingEntry(
-			long sharingEntryId, ServiceContext serviceContext)
+			@InCompany(model = SharingEntry.class) long sharingEntryId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return deleteSharingEntry(
@@ -172,7 +177,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 
 	@Override
 	public SharingEntry deleteSharingEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		return deleteSharingEntry(
@@ -202,7 +208,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 
 	@Override
 	public SharingEntry fetchSharingEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SharingEntry sharingEntry = sharingEntryPersistence.fetchByERC_G(
@@ -220,9 +227,17 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 
 	@Override
 	public List<SharingEntry> getSharingEntries(
-			long classNameId, long classPK, long groupId, int start, int end,
+			long classNameId, long classPK,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<SharingEntry> orderByComparator)
 		throws PortalException {
+
+		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+			classNameId, classPK);
+
+		if (assetEntry != null) {
+			groupId = assetEntry.getGroupId();
+		}
 
 		sharingPermission.checkSharePermission(
 			getPermissionChecker(), classNameId, classPK, groupId);
@@ -232,7 +247,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 	}
 
 	@Override
-	public SharingEntry getSharingEntry(long sharingEntryId)
+	public SharingEntry getSharingEntry(
+			@InCompany(model = SharingEntry.class) long sharingEntryId)
 		throws PortalException {
 
 		SharingEntry sharingEntry = sharingEntryPersistence.findByPrimaryKey(
@@ -265,7 +281,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 
 	@Override
 	public SharingEntry getSharingEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SharingEntry sharingEntry = sharingEntryPersistence.findByERC_G(
@@ -296,7 +313,7 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 	 */
 	@Override
 	public SharingEntry updateSharingEntry(
-			long sharingEntryId,
+			@InCompany(model = SharingEntry.class) long sharingEntryId,
 			Collection<SharingEntryAction> sharingEntryActions,
 			boolean shareable, Date expirationDate,
 			ServiceContext serviceContext)
@@ -309,6 +326,11 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 			getPermissionChecker(), sharingEntry.getClassNameId(),
 			sharingEntry.getClassPK(), sharingEntry.getGroupId());
 
+		sharingPermission.check(
+			getPermissionChecker(), sharingEntry.getClassNameId(),
+			sharingEntry.getClassPK(), sharingEntry.getGroupId(),
+			sharingEntryActions);
+
 		return sharingEntryLocalService.updateSharingEntry(
 			getUserId(), sharingEntryId, sharingEntryActions, shareable,
 			expirationDate, serviceContext);
@@ -316,5 +338,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 
 	@Reference
 	protected SharingPermission sharingPermission;
+
+	@Reference
+	private AssetEntryLocalService _assetEntryLocalService;
 
 }

@@ -14,8 +14,13 @@ import com.liferay.fragment.service.base.FragmentCompositionServiceBaseImpl;
 import com.liferay.fragment.service.persistence.FragmentCollectionPersistence;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -41,10 +46,13 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition addFragmentComposition(
-			String externalReferenceCode, long groupId,
-			long fragmentCollectionId, String fragmentCompositionKey,
-			String name, String description, String data,
-			long previewFileEntryId, int status, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String fragmentCompositionKey, String name, String description,
+			String data, long previewFileEntryId, int status,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -59,7 +67,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition deleteFragmentComposition(
-			long fragmentCompositionId)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId)
 		throws PortalException {
 
 		FragmentComposition fragmentComposition =
@@ -76,7 +85,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition deleteFragmentComposition(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		FragmentComposition fragmentComposition =
@@ -93,7 +103,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition fetchFragmentComposition(
-		long fragmentCompositionId) {
+		@InCompany(model = FragmentComposition.class) long
+			fragmentCompositionId) {
 
 		return fragmentCompositionPersistence.fetchByPrimaryKey(
 			fragmentCompositionId);
@@ -101,7 +112,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition fetchFragmentComposition(
-		long groupId, String fragmentCompositionKey) {
+		@InCompany(model = Group.class) long groupId,
+		String fragmentCompositionKey) {
 
 		return fragmentCompositionPersistence.fetchByG_FCK(
 			groupId,
@@ -111,7 +123,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition getFragmentCompositionByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		FragmentComposition fragmentComposition =
@@ -127,7 +140,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			long fragmentCollectionId)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		FragmentCollection fragmentCollection =
@@ -144,7 +158,9 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			long fragmentCollectionId, int start, int end)
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			int start, int end)
 		throws PortalException {
 
 		FragmentCollection fragmentCollection =
@@ -161,7 +177,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			long groupId, long fragmentCollectionId, int status)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -174,7 +191,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			long groupId, long fragmentCollectionId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, int start, int end,
 			OrderByComparator<FragmentComposition> orderByComparator)
 		throws PortalException {
 
@@ -188,7 +206,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			long groupId, long fragmentCollectionId, String name, int start,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, String name, int start,
 			int end, OrderByComparator<FragmentComposition> orderByComparator)
 		throws PortalException {
 
@@ -208,7 +227,9 @@ public class FragmentCompositionServiceImpl
 	}
 
 	@Override
-	public int getFragmentCompositionsCount(long fragmentCollectionId)
+	public int getFragmentCompositionsCount(
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		FragmentCollection fragmentCollection =
@@ -225,7 +246,10 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition moveFragmentComposition(
-			long fragmentCompositionId, long fragmentCollectionId)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId)
 		throws PortalException {
 
 		FragmentComposition fragmentComposition =
@@ -242,7 +266,9 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition updateFragmentComposition(
-			long fragmentCompositionId, long previewFileEntryId)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			long previewFileEntryId)
 		throws PortalException {
 
 		FragmentComposition fragmentComposition =
@@ -259,9 +285,12 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition updateFragmentComposition(
-			long fragmentCompositionId, long fragmentCollectionId, String name,
-			String description, String data, long previewFileEntryId,
-			int status)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			@InCompany(model = FragmentCollection.class) long
+				fragmentCollectionId,
+			String name, String description, String data,
+			long previewFileEntryId, int status)
 		throws PortalException {
 
 		FragmentComposition fragmentComposition =
@@ -279,7 +308,9 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition updateFragmentComposition(
-			long fragmentCompositionId, String name)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			String name)
 		throws PortalException {
 
 		FragmentComposition fragmentComposition =
@@ -296,8 +327,10 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public FragmentComposition updateFragmentComposition(
-			long fragmentCompositionId, String name, String description,
-			String data, long previewFileEntryId, int status)
+			@InCompany(model = FragmentComposition.class) long
+				fragmentCompositionId,
+			String name, String description, String data,
+			long previewFileEntryId, int status)
 		throws PortalException {
 
 		FragmentComposition fragmentComposition =

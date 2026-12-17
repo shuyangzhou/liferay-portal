@@ -10,7 +10,10 @@ import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.base.ListTypeEntryServiceBaseImpl;
 import com.liferay.list.type.service.persistence.ListTypeDefinitionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 
@@ -35,8 +38,11 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 
 	@Override
 	public ListTypeEntry addListTypeEntry(
-			String externalReferenceCode, long listTypeDefinitionId, String key,
-			Map<Locale, String> nameMap, boolean system)
+			String externalReferenceCode,
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId,
+			String key, Map<Locale, String> nameMap, int priority,
+			boolean system)
 		throws PortalException {
 
 		ListTypeDefinition listTypeDefinition =
@@ -49,11 +55,12 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 
 		return listTypeEntryLocalService.addListTypeEntry(
 			externalReferenceCode, getUserId(), listTypeDefinitionId, key,
-			nameMap, system);
+			nameMap, priority, system);
 	}
 
 	@Override
-	public ListTypeEntry deleteListTypeEntry(long listTypeEntryId)
+	public ListTypeEntry deleteListTypeEntry(
+			@InCompany(model = ListTypeEntry.class) long listTypeEntryId)
 		throws PortalException {
 
 		ListTypeEntry listTypeEntry = listTypeEntryPersistence.findByPrimaryKey(
@@ -68,7 +75,9 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 
 	@Override
 	public ListTypeEntry fetchListTypeEntry(
-			long listTypeDefinitionId, String key)
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId,
+			String key)
 		throws PortalException {
 
 		ListTypeEntry listTypeEntry = listTypeEntryPersistence.fetchByLTDI_K(
@@ -84,7 +93,9 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 
 	@Override
 	public List<ListTypeEntry> getListTypeEntries(
-			long listTypeDefinitionId, int start, int end)
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId,
+			int start, int end)
 		throws PortalException {
 
 		_listTypeDefinitionModelResourcePermission.check(
@@ -95,7 +106,9 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getListTypeEntriesCount(long listTypeDefinitionId)
+	public int getListTypeEntriesCount(
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId)
 		throws PortalException {
 
 		_listTypeDefinitionModelResourcePermission.check(
@@ -106,7 +119,8 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 	}
 
 	@Override
-	public ListTypeEntry getListTypeEntry(long listTypeEntryId)
+	public ListTypeEntry getListTypeEntry(
+			@InCompany(model = ListTypeEntry.class) long listTypeEntryId)
 		throws PortalException {
 
 		ListTypeEntry listTypeEntry = listTypeEntryPersistence.findByPrimaryKey(
@@ -121,8 +135,8 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 
 	@Override
 	public ListTypeEntry getListTypeEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId,
-			long listTypeDefinitionId)
+			String externalReferenceCode, @InCompany long companyId,
+			@CheckedByMethod long listTypeDefinitionId)
 		throws PortalException {
 
 		ListTypeEntry listTypeEntry = listTypeEntryPersistence.findByERC_C_LTDI(
@@ -137,7 +151,10 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 
 	@Override
 	public ListTypeEntry getOrAddEmptyListTypeEntry(
-			long userId, long listTypeDefinitionId, String key)
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId,
+			String key)
 		throws PortalException {
 
 		ListTypeEntry listTypeEntry = listTypeEntryService.fetchListTypeEntry(
@@ -161,8 +178,9 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 
 	@Override
 	public ListTypeEntry updateListTypeEntry(
-			String externalReferenceCode, long listTypeEntryId,
-			Map<Locale, String> nameMap)
+			String externalReferenceCode,
+			@InCompany(model = ListTypeEntry.class) long listTypeEntryId,
+			Map<Locale, String> nameMap, int priority)
 		throws PortalException {
 
 		ListTypeEntry listTypeEntry = listTypeEntryPersistence.findByPrimaryKey(
@@ -173,7 +191,7 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 			ActionKeys.UPDATE);
 
 		return listTypeEntryLocalService.updateListTypeEntry(
-			externalReferenceCode, listTypeEntryId, nameMap);
+			externalReferenceCode, listTypeEntryId, nameMap, priority);
 	}
 
 	@Reference(

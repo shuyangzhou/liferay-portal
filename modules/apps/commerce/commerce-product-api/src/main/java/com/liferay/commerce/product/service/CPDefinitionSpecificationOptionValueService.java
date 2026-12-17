@@ -6,6 +6,7 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CPDefinitionSpecificationOptionValue;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -73,7 +74,7 @@ public interface CPDefinitionSpecificationOptionValueService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPDefinitionSpecificationOptionValue
 			fetchCPDefinitionSpecificationOptionValueByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -85,7 +86,7 @@ public interface CPDefinitionSpecificationOptionValueService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPDefinitionSpecificationOptionValue
 			getCPDefinitionSpecificationOptionValueByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -124,4 +125,4 @@ public interface CPDefinitionSpecificationOptionValueService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2095003395
+// LIFERAY-SERVICE-BUILDER-HASH:-252495487
