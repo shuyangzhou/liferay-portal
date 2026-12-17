@@ -177,10 +177,6 @@ public class XhtmlTranslator extends XhtmlTranslationVisitor {
 			title = _getTableOfContentsLabel();
 		}
 
-		if (title == null) {
-			title = "Table of Contents";
-		}
-
 		append(title);
 
 		append(StringPool.NBSP);
