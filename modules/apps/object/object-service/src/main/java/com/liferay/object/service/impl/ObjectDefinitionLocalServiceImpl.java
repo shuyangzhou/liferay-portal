@@ -1549,9 +1549,7 @@ public class ObjectDefinitionLocalServiceImpl
 		objectDefinition.setPluralLabelMap(pluralLabelMap);
 		objectDefinition.setPortlet(portlet);
 		objectDefinition.setScope(scope);
-		objectDefinition.setStorageType(
-			Validator.isNotNull(storageType) ? storageType :
-				ObjectDefinitionConstants.STORAGE_TYPE_DEFAULT);
+		objectDefinition.setStorageType(storageType);
 		objectDefinition.setSystem(system);
 		objectDefinition.setVersion(version);
 		objectDefinition.setStatus(status);
@@ -1569,9 +1567,7 @@ public class ObjectDefinitionLocalServiceImpl
 			ObjectDefinition.class.getName(),
 			objectDefinition.getObjectDefinitionId(), false, true, true);
 
-		if (objectDefinition.isModifiable() ||
-			!objectDefinition.isUnmodifiableSystemObject()) {
-
+		if (!objectDefinition.isUnmodifiableSystemObject()) {
 			addOrUpdateObjectDefinitionPLOEntries(objectDefinition);
 
 			dbTableName = "ObjectEntry";
