@@ -5,8 +5,8 @@
 
 package com.liferay.saml.opensaml.integration.internal.service.tracker.collections;
 
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.osgi.util.ServiceTrackerFactory;
@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.util.AbstractMap;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,8 +41,7 @@ public class OrderedServiceTrackerMap<T> {
 				"(&(objectClass=", clazz.getName(), ")(default=true))"));
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, clazz, propertyKey,
-			ServiceTrackerCustomizerFactory.serviceReferenceServiceTuple(
-				bundleContext));
+			ServiceTrackerCustomizerFactory.serviceWrapper(bundleContext));
 	}
 
 	public void close() {
@@ -64,61 +62,44 @@ public class OrderedServiceTrackerMap<T> {
 	public List<Map.Entry<String, T>> getOrderedServices() {
 		Set<String> prefixes = _serviceTrackerMap.keySet();
 
-		List<ServiceReferenceServiceTuple<T, T>> serviceReferenceServiceTuples =
-			TransformUtil.transform(prefixes, _serviceTrackerMap::getService);
+		List<ServiceWrapper<T>> serviceWrappers = TransformUtil.transform(
+			prefixes, _serviceTrackerMap::getService);
 
 		Collections.sort(
-			serviceReferenceServiceTuples,
-			Comparator.comparing(
-				serviceReferenceServiceTuple -> {
-					ServiceReference<?> serviceReference =
-						serviceReferenceServiceTuple.getServiceReference();
-
-					return GetterUtil.getInteger(
-						serviceReference.getProperty("display.index"));
-				}));
+			serviceWrappers, ServiceWrapper.ascending("display.index"));
 
 		return TransformUtil.transform(
-			serviceReferenceServiceTuples,
-			serviceReferenceServiceTuple -> {
-				ServiceReference<T> serviceReference =
-					serviceReferenceServiceTuple.getServiceReference();
+			serviceWrappers,
+			serviceWrapper -> {
+				Map<String, Object> properties = serviceWrapper.getProperties();
 
 				return new AbstractMap.SimpleEntry<String, T>(
-					(String)serviceReference.getProperty(_propertyKey),
-					serviceReferenceServiceTuple.getService());
+					(String)properties.get(_propertyKey),
+					serviceWrapper.getService());
 			});
 	}
 
 	public List<String> getOrderedServicesKeys() {
-		List<ServiceReference<T>> serviceReferences = TransformUtil.transform(
-			_serviceTrackerMap.keySet(),
-			prefix -> {
-				ServiceReferenceServiceTuple<T, T>
-					serviceReferenceServiceTuple =
-						_serviceTrackerMap.getService(prefix);
-
-				return serviceReferenceServiceTuple.getServiceReference();
-			});
+		List<ServiceWrapper<T>> serviceWrappers = TransformUtil.transform(
+			_serviceTrackerMap.keySet(), _serviceTrackerMap::getService);
 
 		Collections.sort(
-			serviceReferences,
-			Comparator.comparing(
-				serviceReference -> GetterUtil.getInteger(
-					serviceReference.getProperty("display.index"))));
+			serviceWrappers, ServiceWrapper.ascending("display.index"));
 
 		return TransformUtil.transform(
-			serviceReferences,
-			serviceReference -> GetterUtil.getString(
-				serviceReference.getProperty(_propertyKey)));
+			serviceWrappers,
+			serviceWrapper -> {
+				Map<String, Object> properties = serviceWrapper.getProperties();
+
+				return GetterUtil.getString(properties.get(_propertyKey));
+			});
 	}
 
 	public T getService(String key) {
-		ServiceReferenceServiceTuple<T, T> serviceReferenceServiceTuple =
-			_serviceTrackerMap.getService(key);
+		ServiceWrapper<T> serviceWrapper = _serviceTrackerMap.getService(key);
 
-		if (serviceReferenceServiceTuple != null) {
-			return serviceReferenceServiceTuple.getService();
+		if (serviceWrapper != null) {
+			return serviceWrapper.getService();
 		}
 
 		return _defaultServiceTracker.getService();
@@ -130,7 +111,7 @@ public class OrderedServiceTrackerMap<T> {
 
 	private final ServiceTracker<T, T> _defaultServiceTracker;
 	private final String _propertyKey;
-	private final ServiceTrackerMap<String, ServiceReferenceServiceTuple<T, T>>
+	private final ServiceTrackerMap<String, ServiceWrapper<T>>
 		_serviceTrackerMap;
 
 }

@@ -7,7 +7,6 @@ package com.liferay.commerce.product.content.web.internal.info.item.renderer;
 
 import com.liferay.commerce.product.content.info.item.renderer.CPContentInfoItemRenderer;
 import com.liferay.commerce.product.content.info.item.renderer.CPContentInfoItemRendererRegistry;
-import com.liferay.commerce.product.content.web.internal.info.item.renderer.util.comparator.CPContentInfoItemRendererServiceWrapperOrderComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -92,7 +91,8 @@ public class CPContentInfoItemRendererRegistryImpl
 
 	private final Comparator<ServiceWrapper<CPContentInfoItemRenderer>>
 		_cpContentInfoItemRendererServiceWrapperOrderComparator =
-			new CPContentInfoItemRendererServiceWrapperOrderComparator();
+			ServiceWrapper.ascending(
+				"commerce.product.content.info.item.renderer.order");
 	private ServiceTrackerMap<String, ServiceWrapper<CPContentInfoItemRenderer>>
 		_serviceTrackerMap;
 

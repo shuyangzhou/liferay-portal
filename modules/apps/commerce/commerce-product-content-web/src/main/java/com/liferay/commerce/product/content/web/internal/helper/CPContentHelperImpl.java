@@ -27,7 +27,6 @@ import com.liferay.commerce.product.constants.CPOptionCategoryConstants;
 import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.render.CPContentRenderer;
-import com.liferay.commerce.product.content.render.CPContentRendererRegistry;
 import com.liferay.commerce.product.content.util.CPMedia;
 import com.liferay.commerce.product.content.web.internal.util.CPMediaImpl;
 import com.liferay.commerce.product.content.web.internal.util.CPMediaUtil;
@@ -61,6 +60,13 @@ import com.liferay.commerce.wish.list.service.CommerceWishListItemService;
 import com.liferay.commerce.wish.list.service.CommerceWishListService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
+import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -94,10 +100,15 @@ import java.math.BigDecimal;
 
 import java.text.Format;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -252,7 +263,26 @@ public class CPContentHelperImpl implements CPContentHelper {
 
 	@Override
 	public List<CPContentRenderer> getCPContentRenderers(String cpType) {
-		return _cpContentRendererRegistry.getCPContentRenderers(cpType);
+		if (Validator.isNull(cpType)) {
+			return Collections.emptyList();
+		}
+
+		List<ServiceWrapper<CPContentRenderer>>
+			cpContentRendererServiceWrappers =
+				_cpContentRenderersServiceTrackerMap.getService(cpType);
+
+		if (cpContentRendererServiceWrappers == null) {
+			return Collections.emptyList();
+		}
+
+		cpContentRendererServiceWrappers = ListUtil.copy(
+			cpContentRendererServiceWrappers);
+
+		cpContentRendererServiceWrappers.sort(
+			_cpContentRendererServiceWrapperOrderComparator);
+
+		return TransformUtil.transform(
+			cpContentRendererServiceWrappers, ServiceWrapper::getService);
 	}
 
 	@Override
@@ -795,14 +825,12 @@ public class CPContentHelperImpl implements CPContentHelper {
 			(RenderRequest)httpServletRequest.getAttribute(
 				JavaConstants.JAKARTA_PORTLET_REQUEST);
 
-		CPContentRenderer cpContentRenderer =
-			_cpContentRendererRegistry.getCPContentRenderer(
-				getCPContentRendererKey(
-					cpCatalogEntry.getProductTypeName(), renderRequest));
+		CPContentRenderer cpContentRenderer = _getCPContentRenderer(
+			getCPContentRendererKey(
+				cpCatalogEntry.getProductTypeName(), renderRequest));
 
 		if (cpContentRenderer == null) {
-			cpContentRenderer = _cpContentRendererRegistry.getCPContentRenderer(
-				"default");
+			cpContentRenderer = _getCPContentRenderer("default");
 		}
 
 		cpContentRenderer.render(
@@ -846,8 +874,38 @@ public class CPContentHelperImpl implements CPContentHelper {
 		}
 	}
 
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_cpContentRenderersServiceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, CPContentRenderer.class, null,
+				new PropertyServiceReferenceMapper<>(
+					"commerce.product.content.renderer.type"),
+				ServiceTrackerCustomizerFactory.serviceWrapper(bundleContext)));
+
+		_cpContentRendererServiceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, CPContentRenderer.class,
+				"commerce.product.content.renderer.key"));
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_activationScope.close();
+	}
+
+	private CPContentRenderer _getCPContentRenderer(String key) {
+		if (Validator.isNull(key)) {
+			return null;
+		}
+
+		return _cpContentRendererServiceTrackerMap.getService(key);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		CPContentHelperImpl.class);
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private AMImageHTMLTagFactory _amImageHTMLTagFactory;
@@ -884,8 +942,13 @@ public class CPContentHelperImpl implements CPContentHelper {
 	@Reference
 	private CPContentContributorRegistry _cpContentContributorRegistry;
 
-	@Reference
-	private CPContentRendererRegistry _cpContentRendererRegistry;
+	private ServiceTrackerMap<String, CPContentRenderer>
+		_cpContentRendererServiceTrackerMap;
+	private final Comparator<ServiceWrapper<CPContentRenderer>>
+		_cpContentRendererServiceWrapperOrderComparator =
+			ServiceWrapper.ascending("commerce.product.content.renderer.order");
+	private ServiceTrackerMap<String, List<ServiceWrapper<CPContentRenderer>>>
+		_cpContentRenderersServiceTrackerMap;
 
 	@Reference
 	private CPDefinitionHelper _cpDefinitionHelper;
