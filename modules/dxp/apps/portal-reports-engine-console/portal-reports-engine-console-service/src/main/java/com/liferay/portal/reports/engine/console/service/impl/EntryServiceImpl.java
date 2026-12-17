@@ -8,6 +8,7 @@ package com.liferay.portal.reports.engine.console.service.impl;
 import com.liferay.document.library.kernel.exception.NoSuchFileException;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -71,7 +72,7 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 	@Deprecated
 	@Override
 	public void deleteAttachment(
-			@InCompany long companyId,
+			@CheckedByMethod long companyId,
 			@InCompany(model = Entry.class) long entryId, String fileName)
 		throws PortalException {
 

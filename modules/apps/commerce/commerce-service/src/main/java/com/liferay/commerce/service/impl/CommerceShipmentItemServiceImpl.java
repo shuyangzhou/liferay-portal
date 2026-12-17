@@ -14,6 +14,7 @@ import com.liferay.commerce.service.base.CommerceShipmentItemServiceBaseImpl;
 import com.liferay.commerce.service.persistence.CommerceOrderItemPersistence;
 import com.liferay.commerce.service.persistence.CommerceShipmentPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -253,7 +254,7 @@ public class CommerceShipmentItemServiceImpl
 
 	@Override
 	public CommerceShipmentItem updateCommerceShipmentItem(
-			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@CheckedByMethod long commerceShipmentId,
 			@InCompany(model = CommerceShipmentItem.class) long
 				commerceShipmentItemId,
 			long commerceInventoryWarehouseId, BigDecimal quantity,
@@ -275,7 +276,7 @@ public class CommerceShipmentItemServiceImpl
 
 	@Override
 	public CommerceShipmentItem updateExternalReferenceCode(
-			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@CheckedByMethod long commerceShipmentId,
 			@InCompany(model = CommerceShipmentItem.class) long
 				commerceShipmentItemId,
 			String externalReferenceCode)

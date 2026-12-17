@@ -14,6 +14,7 @@ import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.service.base.KBCommentServiceBaseImpl;
 import com.liferay.knowledge.base.service.persistence.KBArticlePersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -127,8 +128,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			@InCompany(model = Group.class) long groupId, String className,
-			long classPK, int status, int start, int end)
+			@CheckedByMethod long groupId, String className, long classPK,
+			int status, int start, int end)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -143,8 +144,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			@InCompany(model = Group.class) long groupId, String className,
-			long classPK, int status, int start, int end,
+			@CheckedByMethod long groupId, String className, long classPK,
+			int status, int start, int end,
 			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
@@ -160,9 +161,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			@InCompany(model = Group.class) long groupId, String className,
-			long classPK, int start, int end,
-			OrderByComparator<KBComment> orderByComparator)
+			@CheckedByMethod long groupId, String className, long classPK,
+			int start, int end, OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -206,8 +206,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public int getKBCommentsCount(
-			@InCompany(model = Group.class) long groupId, String className,
-			long classPK)
+			@CheckedByMethod long groupId, String className, long classPK)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -221,8 +220,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public int getKBCommentsCount(
-			@InCompany(model = Group.class) long groupId, String className,
-			long classPK, int status)
+			@CheckedByMethod long groupId, String className, long classPK,
+			int status)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
