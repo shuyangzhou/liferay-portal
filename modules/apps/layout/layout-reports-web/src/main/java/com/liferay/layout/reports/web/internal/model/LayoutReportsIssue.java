@@ -118,22 +118,18 @@ public class LayoutReportsIssue {
 
 		sb.append("{details={");
 
-		for (int i = 0; i < _details.size(); i++) {
-			Detail detail = _details.get(i);
-
+		for (Detail detail : _details) {
 			if (detail.getTotal() <= 0) {
 				continue;
+			}
+
+			if (sb.index() > 1) {
+				sb.append(", ");
 			}
 
 			sb.append(detail.getKey());
 			sb.append("=");
 			sb.append(detail.getTotal());
-
-			if (i >= (_details.size() - 1)) {
-				continue;
-			}
-
-			sb.append(", ");
 		}
 
 		sb.append("}, key=");
