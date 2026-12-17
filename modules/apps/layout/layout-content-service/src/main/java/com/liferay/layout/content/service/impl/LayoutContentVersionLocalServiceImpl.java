@@ -511,7 +511,7 @@ public class LayoutContentVersionLocalServiceImpl
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.
-				fetchLayoutPageTemplateEntryByPlid(layout.getPlid());
+				fetchLayoutPageTemplateEntryByPlid(layout.getClassPK());
 
 		if (layoutPageTemplateEntry != null) {
 			throw new UnsupportedLayoutLayoutContentVersionException();
