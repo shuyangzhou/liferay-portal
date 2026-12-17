@@ -76,6 +76,9 @@ public class WorkflowDefinitionLinkDisplayContext {
 
 		_workflowDefinitionLinkLocalService =
 			workflowDefinitionLinkLocalService;
+		_resourceBundleLoader = resourceBundleLoader;
+		_workflowHandlerVisibleFilter = workflowHandlerVisibleFilter;
+		_workflowComparatorFactory = workflowComparatorFactory;
 
 		_liferayPortletRequest = PortalUtil.getLiferayPortletRequest(
 			renderRequest);
@@ -84,10 +87,6 @@ public class WorkflowDefinitionLinkDisplayContext {
 		_httpServletRequest = PortalUtil.getHttpServletRequest(renderRequest);
 		_workflowDefinitionLinkRequestHelper =
 			new WorkflowDefinitionLinkRequestHelper(renderRequest);
-
-		_resourceBundleLoader = resourceBundleLoader;
-		_workflowHandlerVisibleFilter = workflowHandlerVisibleFilter;
-		_workflowComparatorFactory = workflowComparatorFactory;
 	}
 
 	public WorkflowDefinition fetchDefaultWorkflowDefinition(String className)

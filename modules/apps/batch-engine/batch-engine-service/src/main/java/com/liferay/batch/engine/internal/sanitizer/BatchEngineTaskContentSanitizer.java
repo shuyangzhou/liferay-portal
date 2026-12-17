@@ -75,14 +75,13 @@ public class BatchEngineTaskContentSanitizer {
 
 		_batchEngineImportTask = batchEngineImportTask;
 		_configurationProvider = configurationProvider;
+		_passwordFieldNames = passwordFieldNames;
+		_passwordFieldValueUnsafeFunction = passwordFieldValueUnsafeFunction;
 
 		_objectMapper = ObjectMapperProviderUtil.getBatchEngineObjectMapper();
 
 		_parameters = GetterUtil.getObject(
 			batchEngineImportTask.getParameters(), HashMap::new);
-
-		_passwordFieldNames = passwordFieldNames;
-		_passwordFieldValueUnsafeFunction = passwordFieldValueUnsafeFunction;
 	}
 
 	public void sanitize(InputStream inputStream, OutputStream outputStream)

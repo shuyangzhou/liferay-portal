@@ -56,11 +56,11 @@ public class JournalDDMTemplateManagementToolbarDisplayContext
 			httpServletRequest, liferayPortletRequest, liferayPortletResponse,
 			journalDDMTemplateDisplayContext.getDDMTemplateSearchContainer());
 
+		_journalDDMTemplateDisplayContext = journalDDMTemplateDisplayContext;
+
 		_ddmWebConfiguration =
 			(DDMWebConfiguration)httpServletRequest.getAttribute(
 				DDMWebConfiguration.class.getName());
-
-		_journalDDMTemplateDisplayContext = journalDDMTemplateDisplayContext;
 	}
 
 	@Override

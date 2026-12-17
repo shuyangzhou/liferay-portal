@@ -13,10 +13,10 @@ public class GroovyScriptUse {
 	public GroovyScriptUse(
 		String companyId, String sourceName, String sourceURL) {
 
-		_companyWebId = companyId;
-
 		_sourceName = sourceName;
 		_sourceURL = sourceURL;
+
+		_companyWebId = companyId;
 	}
 
 	public String getCompanyWebId() {

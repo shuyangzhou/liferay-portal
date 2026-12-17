@@ -29,9 +29,9 @@ import com.liferay.portal.kernel.util.PortalUtil;
 public class DDLRecordSetTestHelper {
 
 	public DDLRecordSetTestHelper(Group group) throws Exception {
-		_userId = TestPropsValues.getUserId();
-
 		_group = group;
+
+		_userId = TestPropsValues.getUserId();
 	}
 
 	public DDLRecordSetTestHelper(Group group, long userId) throws Exception {

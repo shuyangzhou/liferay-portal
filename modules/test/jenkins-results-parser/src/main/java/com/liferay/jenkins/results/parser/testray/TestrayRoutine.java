@@ -252,10 +252,9 @@ public class TestrayRoutine {
 		TestrayProject testrayProject, JSONObject jsonObject) {
 
 		_testrayProject = testrayProject;
+		_jsonObject = jsonObject;
 
 		_testrayServer = testrayProject.getTestrayServer();
-
-		_jsonObject = jsonObject;
 	}
 
 	protected TestrayRoutine(

@@ -46,12 +46,11 @@ public class ObjectEntrySXPBlueprintInfoCollectionProvider
 		super(assetHelper, searcher, searchRequestBuilderFactory, sxpBlueprint);
 
 		_className = className;
+		_objectEntryLocalService = objectEntryLocalService;
 
 		_objectDefinition =
 			objectDefinitionLocalService.fetchObjectDefinitionByClassName(
 				sxpBlueprint.getCompanyId(), className);
-
-		_objectEntryLocalService = objectEntryLocalService;
 	}
 
 	@Override

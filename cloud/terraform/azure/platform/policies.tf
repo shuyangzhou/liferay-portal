@@ -1,5 +1,5 @@
 resource "azurerm_policy_definition" "deletion_protection" {
-	description="Denies deleting resources tagged deletion-protection=true. Set deletionProtection to false on the LiferayInfrastructure or LiferayOverlay to delete them."
+	description="Denies deleting resources tagged deletion-protection=true. Set database.deletionProtection to false on the LiferayInfrastructure to delete its database server."
 	display_name="${var.deployment_name} deletion protection"
 	mode="Indexed"
 	name="${var.deployment_name}-deletion-protection"

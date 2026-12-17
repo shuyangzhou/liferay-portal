@@ -78,6 +78,8 @@ public interface JenkinsUser {
 		}
 
 		protected APIToken(JSONObject jsonObject, String jenkinsUserID) {
+			_jenkinsUserID = jenkinsUserID;
+
 			_creationDateString = jsonObject.getString(
 				"api.token.creation.date");
 			_hash = jsonObject.getString("api.token.hash");
@@ -85,8 +87,6 @@ public interface JenkinsUser {
 			_token = jsonObject.getString("api.token");
 			_uuid = jsonObject.getString("api.token.uuid");
 			_version = jsonObject.getString("api.token.version");
-
-			_jenkinsUserID = jenkinsUserID;
 
 			_creationDate = _getCreationDate(_creationDateString);
 		}
