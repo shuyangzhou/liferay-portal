@@ -45,7 +45,7 @@ public class LayoutSegmentsExperienceInfoItemObjectProvider
 		catch (PortalException portalException) {
 			throw new NoSuchInfoItemException(
 				"No segments experience found with ID " +
-					classPKInfoItemIdentifier.getClass(),
+					classPKInfoItemIdentifier.getClassPK(),
 				portalException);
 		}
 	}

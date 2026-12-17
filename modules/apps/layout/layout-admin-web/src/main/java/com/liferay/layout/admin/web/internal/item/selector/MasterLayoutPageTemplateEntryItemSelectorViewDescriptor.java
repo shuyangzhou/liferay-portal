@@ -8,7 +8,7 @@ package com.liferay.layout.admin.web.internal.item.selector;
 import com.liferay.design.library.util.DesignLibraryUtil;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorViewDescriptor;
-import com.liferay.item.selector.criteria.AssetEntryItemSelectorReturnType;
+import com.liferay.item.selector.criteria.UUIDItemSelectorReturnType;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
@@ -102,7 +102,7 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 
 	@Override
 	public ItemSelectorReturnType getItemSelectorReturnType() {
-		return new AssetEntryItemSelectorReturnType();
+		return new UUIDItemSelectorReturnType();
 	}
 
 	@Override
