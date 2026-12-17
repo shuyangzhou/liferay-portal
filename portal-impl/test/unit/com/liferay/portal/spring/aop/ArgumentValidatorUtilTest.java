@@ -6,8 +6,6 @@
 package com.liferay.portal.spring.aop;
 
 import com.liferay.document.library.kernel.model.DLFolder;
-import com.liferay.portal.kernel.aop.GroupScope;
-import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.BaseModel;
@@ -29,9 +27,6 @@ import com.liferay.portal.security.permission.SimplePermissionChecker;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.io.Serializable;
-
-import java.lang.annotation.Annotation;
-import java.lang.reflect.Method;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -132,40 +127,16 @@ public class ArgumentValidatorUtilTest {
 
 	@Test
 	public void testValidateFallbackOfAnotherCompany() throws Exception {
-		Method method = TestService.class.getMethod("test", long.class);
-
-		Annotation[][] parameterAnnotations = method.getParameterAnnotations();
-
-		InCompany inCompany = (InCompany)parameterAnnotations[0][0];
-
 		long groupId = _addPersistedModel(
 			Group.class, _createPersistedModel(_COMPANY_ID + 1, 0));
 
 		InCompanyArgumentValidator inCompanyArgumentValidator =
-			new InCompanyArgumentValidator();
+			new InCompanyArgumentValidator(
+				0, Repository.class, false, ModelLookup.GET);
 
 		Assert.assertThrows(
 			PrincipalException.class,
-			() -> inCompanyArgumentValidator.validate(
-				inCompany, groupId,
-				new ArgumentValidationContext() {
-
-					@Override
-					public GroupScope getGroupScope() {
-						throw new UnsupportedOperationException();
-					}
-
-					@Override
-					public long getGroupScopeArgument() {
-						throw new UnsupportedOperationException();
-					}
-
-					@Override
-					public ModelLookup getModelLookup(ModelLookup modelLookup) {
-						return ModelLookup.GET;
-					}
-
-				}));
+			() -> inCompanyArgumentValidator.validate(new Object[] {groupId}));
 	}
 
 	private long _addPersistedModel(
@@ -295,12 +266,5 @@ public class ArgumentValidatorUtilTest {
 		_persistedModelsMap = new HashMap<>();
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();
-
-	private interface TestService {
-
-		public void test(
-			@InCompany(model = Repository.class) long repositoryId);
-
-	}
 
 }

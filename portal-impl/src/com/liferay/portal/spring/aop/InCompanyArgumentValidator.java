@@ -5,7 +5,7 @@
 
 package com.liferay.portal.spring.aop;
 
-import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ShardedModel;
@@ -15,24 +15,28 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 /**
  * @author Shuyang Zhou
  */
-public class InCompanyArgumentValidator
-	implements ArgumentValidator<InCompany> {
+public class InCompanyArgumentValidator implements ArgumentValidator {
+
+	public InCompanyArgumentValidator(
+		int index, Class<?> model, boolean omniadmin, ModelLookup modelLookup) {
+
+		_index = index;
+		_model = model;
+		_omniadmin = omniadmin;
+		_modelLookup = modelLookup;
+	}
 
 	@Override
-	public void validate(
-			InCompany inCompany, Object argument,
-			ArgumentValidationContext argumentValidationContext)
-		throws PortalException {
-
-		if (inCompany.omniadmin() && _isOmniadmin()) {
+	public void validate(Object[] arguments) throws PortalException {
+		if (_omniadmin && _isOmniadmin()) {
 			return;
 		}
 
-		Class<?> model = inCompany.model();
-		long primaryKey = (Long)argument;
+		long primaryKey = (Long)arguments[_index];
 
-		if (model == Company.class) {
-			ArgumentValidatorUtil.checkCompanyId(model, primaryKey, primaryKey);
+		if (_model == Company.class) {
+			ArgumentValidatorUtil.checkCompanyId(
+				_model, primaryKey, primaryKey);
 
 			return;
 		}
@@ -43,12 +47,11 @@ public class InCompanyArgumentValidator
 
 		ShardedModel shardedModel =
 			(ShardedModel)ArgumentValidatorUtil.getPersistedModel(
-				model, primaryKey,
-				argumentValidationContext.getModelLookup(inCompany.lookup()));
+				_model, primaryKey, _modelLookup);
 
 		if (shardedModel != null) {
 			ArgumentValidatorUtil.checkCompanyId(
-				model, primaryKey, shardedModel.getCompanyId());
+				_model, primaryKey, shardedModel.getCompanyId());
 		}
 	}
 
@@ -62,5 +65,10 @@ public class InCompanyArgumentValidator
 
 		return false;
 	}
+
+	private final int _index;
+	private final Class<?> _model;
+	private final ModelLookup _modelLookup;
+	private final boolean _omniadmin;
 
 }

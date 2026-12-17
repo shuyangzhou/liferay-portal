@@ -6,10 +6,9 @@
 package com.liferay.portal.spring.aop;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.aop.GroupScope;
-import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.PersistedModel;
 import com.liferay.portal.kernel.model.ShardedModel;
@@ -25,9 +24,6 @@ import com.liferay.portal.security.permission.SimplePermissionChecker;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.io.Serializable;
-
-import java.lang.annotation.Annotation;
-import java.lang.reflect.Method;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -65,17 +61,6 @@ public class InCompanyArgumentValidatorTest {
 				}
 
 			});
-
-		Method method = TestService.class.getMethod(
-			"test", long.class, long.class, long.class, long.class, long.class);
-
-		Annotation[][] parameterAnnotations = method.getParameterAnnotations();
-
-		_companyInCompany = (InCompany)parameterAnnotations[0][0];
-		_fetchInCompany = (InCompany)parameterAnnotations[3][0];
-		_getInCompany = (InCompany)parameterAnnotations[4][0];
-		_groupInCompany = (InCompany)parameterAnnotations[1][0];
-		_inCompany = (InCompany)parameterAnnotations[2][0];
 
 		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
 
@@ -132,22 +117,23 @@ public class InCompanyArgumentValidatorTest {
 
 	@Test
 	public void testValidateCompany() throws Exception {
-		_inCompanyArgumentValidator.validate(
-			_companyInCompany, _COMPANY_ID, null);
+		InCompanyArgumentValidator inCompanyArgumentValidator =
+			new InCompanyArgumentValidator(
+				0, Company.class, false, ModelLookup.GET);
+
+		inCompanyArgumentValidator.validate(new Object[] {_COMPANY_ID});
 
 		Assert.assertThrows(
 			PrincipalException.class,
-			() -> _inCompanyArgumentValidator.validate(
-				_companyInCompany, -1L, null));
+			() -> inCompanyArgumentValidator.validate(new Object[] {-1L}));
 		Assert.assertThrows(
 			PrincipalException.class,
-			() -> _inCompanyArgumentValidator.validate(
-				_companyInCompany, 0L, null));
+			() -> inCompanyArgumentValidator.validate(new Object[] {0L}));
 
 		PrincipalException principalException = Assert.assertThrows(
 			PrincipalException.class,
-			() -> _inCompanyArgumentValidator.validate(
-				_companyInCompany, _COMPANY_ID + 1, null));
+			() -> inCompanyArgumentValidator.validate(
+				new Object[] {_COMPANY_ID + 1}));
 
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -158,36 +144,34 @@ public class InCompanyArgumentValidatorTest {
 
 	@Test
 	public void testValidateFetch() throws Exception {
-		long primaryKey = RandomTestUtil.randomLong();
+		InCompanyArgumentValidator inCompanyArgumentValidator =
+			new InCompanyArgumentValidator(
+				0, TestModel.class, false, ModelLookup.FETCH);
 
-		_inCompanyArgumentValidator.validate(
-			_fetchInCompany, primaryKey,
-			_createArgumentValidationContext(ModelLookup.GET));
-		_inCompanyArgumentValidator.validate(
-			_inCompany, primaryKey,
-			_createArgumentValidationContext(ModelLookup.FETCH));
+		inCompanyArgumentValidator.validate(
+			new Object[] {RandomTestUtil.randomLong()});
 	}
 
 	@Test
 	public void testValidateGet() throws Exception {
-		long primaryKey = RandomTestUtil.randomLong();
+		InCompanyArgumentValidator inCompanyArgumentValidator =
+			new InCompanyArgumentValidator(
+				0, TestModel.class, false, ModelLookup.GET);
 
 		Assert.assertThrows(
 			NoSuchModelException.class,
-			() -> _inCompanyArgumentValidator.validate(
-				_getInCompany, primaryKey,
-				_createArgumentValidationContext(ModelLookup.FETCH)));
-		Assert.assertThrows(
-			NoSuchModelException.class,
-			() -> _inCompanyArgumentValidator.validate(
-				_inCompany, primaryKey,
-				_createArgumentValidationContext(ModelLookup.GET)));
+			() -> inCompanyArgumentValidator.validate(
+				new Object[] {RandomTestUtil.randomLong()}));
 	}
 
 	@Test
 	public void testValidateZeroOrLess() throws Exception {
-		_inCompanyArgumentValidator.validate(_groupInCompany, -1L, null);
-		_inCompanyArgumentValidator.validate(_groupInCompany, 0L, null);
+		InCompanyArgumentValidator inCompanyArgumentValidator =
+			new InCompanyArgumentValidator(
+				0, Group.class, false, ModelLookup.GET);
+
+		inCompanyArgumentValidator.validate(new Object[] {-1L});
+		inCompanyArgumentValidator.validate(new Object[] {0L});
 	}
 
 	private long _addTestModel(long companyId) {
@@ -211,47 +195,19 @@ public class InCompanyArgumentValidatorTest {
 		return primaryKey;
 	}
 
-	private ArgumentValidationContext _createArgumentValidationContext(
-		ModelLookup modelLookup) {
-
-		return new ArgumentValidationContext() {
-
-			@Override
-			public GroupScope getGroupScope() {
-				throw new UnsupportedOperationException();
-			}
-
-			@Override
-			public long getGroupScopeArgument() {
-				throw new UnsupportedOperationException();
-			}
-
-			@Override
-			public ModelLookup getModelLookup(ModelLookup lookup) {
-				if (lookup == ModelLookup.METHOD_NAME) {
-					return modelLookup;
-				}
-
-				return lookup;
-			}
-
-		};
-	}
-
 	private void _testValidate(ModelLookup modelLookup) throws Exception {
+		InCompanyArgumentValidator inCompanyArgumentValidator =
+			new InCompanyArgumentValidator(
+				1, TestModel.class, false, modelLookup);
 		long otherCompanyPrimaryKey = _addTestModel(_COMPANY_ID + 1);
 		long primaryKey = _addTestModel(_COMPANY_ID);
 
-		ArgumentValidationContext argumentValidationContext =
-			_createArgumentValidationContext(modelLookup);
-
-		_inCompanyArgumentValidator.validate(
-			_inCompany, primaryKey, argumentValidationContext);
+		inCompanyArgumentValidator.validate(new Object[] {null, primaryKey});
 
 		PrincipalException principalException = Assert.assertThrows(
 			PrincipalException.class,
-			() -> _inCompanyArgumentValidator.validate(
-				_inCompany, otherCompanyPrimaryKey, argumentValidationContext));
+			() -> inCompanyArgumentValidator.validate(
+				new Object[] {null, otherCompanyPrimaryKey}));
 
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -262,32 +218,12 @@ public class InCompanyArgumentValidatorTest {
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
 
-	private InCompany _companyInCompany;
-	private InCompany _fetchInCompany;
-	private InCompany _getInCompany;
-	private InCompany _groupInCompany;
-	private InCompany _inCompany;
-	private final InCompanyArgumentValidator _inCompanyArgumentValidator =
-		new InCompanyArgumentValidator();
 	private PermissionChecker _permissionChecker;
 	private final Map<Serializable, PersistedModel> _persistedModels =
 		new HashMap<>();
 	private ServiceRegistration<?> _serviceRegistration;
 
 	private interface TestModel {
-	}
-
-	private interface TestService {
-
-		public void test(
-			@InCompany long companyId,
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = TestModel.class) long primaryKey,
-			@InCompany(lookup = ModelLookup.FETCH, model = TestModel.class) long
-				fetchPrimaryKey,
-			@InCompany(lookup = ModelLookup.GET, model = TestModel.class) long
-				getPrimaryKey);
-
 	}
 
 }
