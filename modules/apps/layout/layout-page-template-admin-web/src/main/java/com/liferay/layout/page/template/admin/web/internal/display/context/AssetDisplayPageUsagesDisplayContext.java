@@ -126,6 +126,12 @@ public class AssetDisplayPageUsagesDisplayContext {
 		).setRedirect(
 			getRedirect()
 		).setParameter(
+			"classNameId", getClassNameId()
+		).setParameter(
+			"classTypeId", getClassTypeId()
+		).setParameter(
+			"defaultTemplate", isDefaultTemplate()
+		).setParameter(
 			"layoutPageTemplateEntryId", getLayoutPageTemplateEntryId()
 		).buildPortletURL();
 	}
