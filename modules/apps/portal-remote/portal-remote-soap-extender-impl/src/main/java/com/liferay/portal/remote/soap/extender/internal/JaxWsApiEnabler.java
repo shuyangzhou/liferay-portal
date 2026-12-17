@@ -114,6 +114,8 @@ public class JaxWsApiEnabler {
 			BusFactory.clearDefaultBusForAnyThread(_bus);
 
 			_bus = null;
+
+			_bundleContext.ungetService(serviceReference);
 		}
 
 	}

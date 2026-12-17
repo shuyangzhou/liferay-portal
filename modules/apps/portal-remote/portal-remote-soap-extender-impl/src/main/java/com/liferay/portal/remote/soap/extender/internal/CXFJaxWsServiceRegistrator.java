@@ -187,7 +187,7 @@ public class CXFJaxWsServiceRegistrator {
 		_serviceProperties.remove(service);
 
 		for (Map<Object, Server> servers : _busServers.values()) {
-			Server server = servers.get(service);
+			Server server = servers.remove(service);
 
 			if (server == null) {
 				continue;
