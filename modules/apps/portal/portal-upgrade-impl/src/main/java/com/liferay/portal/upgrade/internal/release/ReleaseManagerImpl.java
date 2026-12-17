@@ -94,7 +94,7 @@ public class ReleaseManagerImpl implements ReleaseManager {
 
 		if (_isPendingModuleUpgrades()) {
 			if (Validator.isNotNull(where)) {
-				where = "and " + where;
+				where = "modules and " + where;
 			}
 			else {
 				where = "modules";
