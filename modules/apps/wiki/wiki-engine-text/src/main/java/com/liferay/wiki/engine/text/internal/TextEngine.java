@@ -15,9 +15,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.ServletContext;
 
-import java.util.Collections;
-import java.util.Map;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -52,11 +49,6 @@ public class TextEngine extends BaseWikiEngine {
 	@Override
 	public String getHelpURL() {
 		return null;
-	}
-
-	@Override
-	public Map<String, Boolean> getOutgoingLinks(WikiPage page) {
-		return Collections.emptyMap();
 	}
 
 	@Override
