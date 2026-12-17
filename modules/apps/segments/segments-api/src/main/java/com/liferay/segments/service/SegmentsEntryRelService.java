@@ -5,16 +5,19 @@
 
 package com.liferay.segments.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsEntryRel;
 
 import java.util.List;
@@ -54,28 +57,33 @@ public interface SegmentsEntryRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<SegmentsEntryRel> getSegmentsEntryRels(long segmentsEntryId)
+	public List<SegmentsEntryRel> getSegmentsEntryRels(
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsEntryRel> getSegmentsEntryRels(
-			long segmentsEntryId, int start, int end,
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId,
+			int start, int end,
 			OrderByComparator<SegmentsEntryRel> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsEntryRel> getSegmentsEntryRels(
-			long groupId, long classNameId, long classPK)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getSegmentsEntryRelsCount(long segmentsEntryId)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getSegmentsEntryRelsCount(
-			long groupId, long classNameId, long classPK)
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getSegmentsEntryRelsCount(
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-811115250
+// LIFERAY-SERVICE-BUILDER-HASH:997846898

@@ -105,6 +105,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Integration Test Rule Once](validations/branch/integration-test-rule-once.md) (static)
 
+1. [Delete After Test Run](validations/branch/delete-after-test-run.md) (static)
+
 1. [Redundant Assert Message](validations/branch/redundant-assert-message.md) (static)
 
 1. [Redundant Contains on Race Receivers](validations/branch/redundant-contains-race-receivers.md) (static)
@@ -180,6 +182,12 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 1. [Locale Of](validations/branch/locale-of.md) (static)
 
 1. [Object Field Compare Business Type](validations/branch/object-field-compare-business-type.md) (static)
+
+1. [Screen Navigation Entry Key](validations/branch/screen-navigation-entry-key.md) (static)
+
+1. [JSPRenderer Usage](validations/branch/jsp-renderer-usage.md) (static)
+
+1. [Service Argument Scope](validations/branch/service-argument-scope.md) (static)
 
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 

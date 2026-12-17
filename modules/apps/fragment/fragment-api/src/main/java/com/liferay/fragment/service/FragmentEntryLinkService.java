@@ -6,10 +6,15 @@
 package com.liferay.fragment.service;
 
 import com.liferay.fragment.model.FragmentEntryLink;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -44,22 +49,28 @@ public interface FragmentEntryLinkService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.fragment.service.impl.FragmentEntryLinkServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the fragment entry link remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link FragmentEntryLinkServiceUtil} if injection and service tracking are not available.
 	 */
 	public FragmentEntryLink addFragmentEntryLink(
-			String externalReferenceCode, long groupId, String fragmentEntryERC,
-			String fragmentEntryScopeERC, long segmentsExperienceId, long plid,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String fragmentEntryERC, String fragmentEntryScopeERC,
+			long segmentsExperienceId, @InGroup(model = Layout.class) long plid,
 			String editableValues, String rendererKey,
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public FragmentEntryLink deleteFragmentEntryLink(long fragmentEntryLinkId)
+	public FragmentEntryLink deleteFragmentEntryLink(
+			@InCompany(model = FragmentEntryLink.class) long
+				fragmentEntryLinkId)
 		throws PortalException;
 
 	public FragmentEntryLink deleteFragmentEntryLink(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FragmentEntryLink getFragmentEntryLinkByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -70,17 +81,22 @@ public interface FragmentEntryLinkService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public FragmentEntryLink updateDeleted(
-			long fragmentEntryLinkId, boolean deleted)
+			@InCompany(model = FragmentEntryLink.class) long
+				fragmentEntryLinkId,
+			boolean deleted)
 		throws PortalException;
 
 	public FragmentEntryLink updateFragmentEntryLink(
-			long fragmentEntryLinkId, String editableValues)
+			@InCompany(model = FragmentEntryLink.class) long
+				fragmentEntryLinkId,
+			String editableValues)
 		throws PortalException;
 
 	public FragmentEntryLink updateFragmentEntryLink(
-			long fragmentEntryLinkId, String editableValues,
-			boolean updateClassedModel)
+			@InCompany(model = FragmentEntryLink.class) long
+				fragmentEntryLinkId,
+			String editableValues, boolean updateClassedModel)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1908837253
+// LIFERAY-SERVICE-BUILDER-HASH:1282915943

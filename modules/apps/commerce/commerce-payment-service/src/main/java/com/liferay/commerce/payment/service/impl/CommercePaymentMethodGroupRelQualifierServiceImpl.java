@@ -12,6 +12,7 @@ import com.liferay.commerce.payment.service.persistence.CommercePaymentMethodGro
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -40,7 +41,8 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 	public CommercePaymentMethodGroupRelQualifier
 			addCommercePaymentMethodGroupRelQualifier(
 				String className, long classPK,
-				long commercePaymentMethodGroupRelId)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -53,7 +55,8 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 
 	@Override
 	public void deleteCommercePaymentMethodGroupRelQualifier(
-			long commercePaymentMethodGroupRelQualifierId)
+			@InCompany(model = CommercePaymentMethodGroupRelQualifier.class)
+				long commercePaymentMethodGroupRelQualifierId)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRelQualifier
@@ -72,7 +75,9 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 
 	@Override
 	public void deleteCommercePaymentMethodGroupRelQualifiers(
-			String className, long commercePaymentMethodGroupRelId)
+			String className,
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -85,7 +90,8 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 	@Override
 	public void
 			deleteCommercePaymentMethodGroupRelQualifiersByCommercePaymentMethodGroupRelId(
-				long commercePaymentMethodGroupRelId)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -99,7 +105,8 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 	public CommercePaymentMethodGroupRelQualifier
 			fetchCommercePaymentMethodGroupRelQualifier(
 				String className, long classPK,
-				long commercePaymentMethodGroupRelId)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -112,8 +119,9 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRelQualifier>
 			getCommerceOrderTypeCommercePaymentMethodGroupRelQualifiers(
-				long commercePaymentMethodGroupRelId, String keywords,
-				int start, int end)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId,
+				String keywords, int start, int end)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -125,7 +133,9 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 
 	@Override
 	public int getCommerceOrderTypeCommercePaymentMethodGroupRelQualifiersCount(
-			long commercePaymentMethodGroupRelId, String keywords)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId,
+			String keywords)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -138,7 +148,8 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 	@Override
 	public CommercePaymentMethodGroupRelQualifier
 			getCommercePaymentMethodGroupRelQualifier(
-				long commercePaymentMethodGroupRelQualifierId)
+				@InCompany(model = CommercePaymentMethodGroupRelQualifier.class)
+					long commercePaymentMethodGroupRelQualifierId)
 		throws PortalException {
 
 		CommercePaymentMethodGroupRelQualifier
@@ -156,7 +167,9 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRelQualifier>
 			getCommercePaymentMethodGroupRelQualifiers(
-				long commercePaymentMethodGroupRelId, int start, int end,
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId,
+				int start, int end,
 				OrderByComparator<CommercePaymentMethodGroupRelQualifier>
 					orderByComparator)
 		throws PortalException {
@@ -171,7 +184,9 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRelQualifier>
 			getCommercePaymentMethodGroupRelQualifiers(
-				String className, long commercePaymentMethodGroupRelId)
+				String className,
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -183,7 +198,8 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 
 	@Override
 	public int getCommercePaymentMethodGroupRelQualifiersCount(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -196,8 +212,9 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRelQualifier>
 			getCommerceTermEntryCommercePaymentMethodGroupRelQualifiers(
-				long commercePaymentMethodGroupRelId, String keywords,
-				int start, int end)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId,
+				String keywords, int start, int end)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);
@@ -209,7 +226,9 @@ public class CommercePaymentMethodGroupRelQualifierServiceImpl
 
 	@Override
 	public int getCommerceTermEntryCommercePaymentMethodGroupRelQualifiersCount(
-			long commercePaymentMethodGroupRelId, String keywords)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId,
+			String keywords)
 		throws PortalException {
 
 		_checkCommerceChannel(commercePaymentMethodGroupRelId);

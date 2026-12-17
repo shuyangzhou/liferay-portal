@@ -8,6 +8,7 @@ package com.liferay.portal.workflow.kaleo.service.impl;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -117,7 +118,8 @@ public class KaleoInstanceServiceImpl extends KaleoInstanceServiceBaseImpl {
 	}
 
 	@Override
-	public KaleoInstance deleteKaleoInstance(long kaleoInstanceId)
+	public KaleoInstance deleteKaleoInstance(
+			@InCompany(model = KaleoInstance.class) long kaleoInstanceId)
 		throws PortalException {
 
 		_kaleoInstanceModelResourcePermission.check(
@@ -127,7 +129,8 @@ public class KaleoInstanceServiceImpl extends KaleoInstanceServiceBaseImpl {
 	}
 
 	@Override
-	public KaleoInstance getKaleoInstance(long kaleoInstanceId)
+	public KaleoInstance getKaleoInstance(
+			@InCompany(model = KaleoInstance.class) long kaleoInstanceId)
 		throws PortalException {
 
 		KaleoInstance kaleoInstance = kaleoInstancePersistence.findByPrimaryKey(
@@ -141,7 +144,8 @@ public class KaleoInstanceServiceImpl extends KaleoInstanceServiceBaseImpl {
 
 	@Override
 	public KaleoInstance updateKaleoInstance(
-			long kaleoInstanceId, Map<String, Serializable> workflowContext)
+			@InCompany(model = KaleoInstance.class) long kaleoInstanceId,
+			Map<String, Serializable> workflowContext)
 		throws PortalException {
 
 		_kaleoInstanceModelResourcePermission.check(

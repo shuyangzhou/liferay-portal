@@ -5,7 +5,9 @@
 
 package com.liferay.dynamic.data.mapping.service;
 
+import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -46,7 +48,8 @@ public interface DDMStructureVersionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.dynamic.data.mapping.service.impl.DDMStructureVersionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ddm structure version remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DDMStructureVersionServiceUtil} if injection and service tracking are not available.
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDMStructureVersion getLatestStructureVersion(long structureId)
+	public DDMStructureVersion getLatestStructureVersion(
+			@InCompany(model = DDMStructure.class) long structureId)
 		throws PortalException;
 
 	/**
@@ -57,18 +60,21 @@ public interface DDMStructureVersionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDMStructureVersion getStructureVersion(long structureVersionId)
+	public DDMStructureVersion getStructureVersion(
+			@InCompany(model = DDMStructureVersion.class) long
+				structureVersionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMStructureVersion> getStructureVersions(
-			long structureId, int start, int end,
-			OrderByComparator<DDMStructureVersion> orderByComparator)
+			@InCompany(model = DDMStructure.class) long structureId, int start,
+			int end, OrderByComparator<DDMStructureVersion> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getStructureVersionsCount(long structureId)
+	public int getStructureVersionsCount(
+			@InCompany(model = DDMStructure.class) long structureId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:587224086
+// LIFERAY-SERVICE-BUILDER-HASH:96345558

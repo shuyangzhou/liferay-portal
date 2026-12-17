@@ -22,6 +22,7 @@ import com.liferay.commerce.product.type.virtual.order.service.base.CommerceVirt
 import com.liferay.commerce.product.type.virtual.service.persistence.CPDVirtualSettingFileEntryPersistence;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -51,7 +52,8 @@ public class CommerceVirtualOrderItemServiceImpl
 
 	@Override
 	public CommerceVirtualOrderItem fetchCommerceVirtualOrderItem(
-			long commerceVirtualOrderItemId)
+			@InCompany(model = CommerceVirtualOrderItem.class) long
+				commerceVirtualOrderItemId)
 		throws PortalException {
 
 		CommerceVirtualOrderItem commerceVirtualOrderItem =
@@ -94,8 +96,10 @@ public class CommerceVirtualOrderItemServiceImpl
 
 	@Override
 	public File getFile(
-			long commerceVirtualOrderItemId,
-			long commerceVirtualOrderItemFileEntryId)
+			@InCompany(model = CommerceVirtualOrderItem.class) long
+				commerceVirtualOrderItemId,
+			@InCompany(model = CommerceVirtualOrderItemFileEntry.class) long
+				commerceVirtualOrderItemFileEntryId)
 		throws Exception {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -199,8 +203,9 @@ public class CommerceVirtualOrderItemServiceImpl
 
 	@Override
 	public CommerceVirtualOrderItem updateCommerceVirtualOrderItem(
-			long commerceVirtualOrderItemId, int activationStatus,
-			long duration, int maxUsages, boolean active)
+			@InCompany(model = CommerceVirtualOrderItem.class) long
+				commerceVirtualOrderItemId,
+			int activationStatus, long duration, int maxUsages, boolean active)
 		throws PortalException {
 
 		CommerceVirtualOrderItem commerceVirtualOrderItem =

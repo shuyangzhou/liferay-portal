@@ -6,6 +6,8 @@
 package com.liferay.batch.engine.service;
 
 import com.liferay.batch.engine.model.BatchEngineExportTask;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -48,36 +50,39 @@ public interface BatchEngineExportTaskService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.batch.engine.service.impl.BatchEngineExportTaskServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the batch engine export task remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link BatchEngineExportTaskServiceUtil} if injection and service tracking are not available.
 	 */
 	public BatchEngineExportTask addBatchEngineExportTask(
-			String externalReferenceCode, long companyId, long userId,
-			String callbackURL, String className, String contentType,
-			String executeStatus, List<String> fieldNames,
+			String externalReferenceCode,
+			@InCompany(omniadmin = true) long companyId,
+			@CheckedByMethod long userId, String callbackURL, String className,
+			String contentType, String executeStatus, List<String> fieldNames,
 			Map<String, Serializable> parameters, String taskItemDelegateName)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BatchEngineExportTask getBatchEngineExportTask(
-			long batchEngineExportTaskId)
+			@CheckedByMethod long batchEngineExportTaskId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BatchEngineExportTask
 			getBatchEngineExportTaskByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode,
+				@InCompany(omniadmin = true) long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchEngineExportTask> getBatchEngineExportTasks(
-			long companyId, int start, int end)
+			@InCompany(omniadmin = true) long companyId, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchEngineExportTask> getBatchEngineExportTasks(
-			long companyId, int start, int end,
+			@InCompany(omniadmin = true) long companyId, int start, int end,
 			OrderByComparator<BatchEngineExportTask> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getBatchEngineExportTasksCount(long companyId)
+	public int getBatchEngineExportTasksCount(
+			@InCompany(omniadmin = true) long companyId)
 		throws PortalException;
 
 	/**
@@ -87,8 +92,9 @@ public interface BatchEngineExportTaskService extends BaseService {
 	 */
 	public String getOSGiServiceIdentifier();
 
-	public InputStream openContentInputStream(long batchEngineExportTaskId)
+	public InputStream openContentInputStream(
+			@CheckedByMethod long batchEngineExportTaskId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1359724511
+// LIFERAY-SERVICE-BUILDER-HASH:-1474886291

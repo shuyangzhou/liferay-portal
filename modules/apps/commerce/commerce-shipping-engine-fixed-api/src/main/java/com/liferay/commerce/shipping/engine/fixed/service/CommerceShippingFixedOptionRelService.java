@@ -5,10 +5,17 @@
 
 package com.liferay.commerce.shipping.engine.fixed.service;
 
+import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionRel;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -46,26 +53,34 @@ public interface CommerceShippingFixedOptionRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.shipping.engine.fixed.service.impl.CommerceShippingFixedOptionRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce shipping fixed option rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceShippingFixedOptionRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceShippingFixedOptionRel addCommerceShippingFixedOptionRel(
-			long groupId, long commerceInventoryWarehouseId,
-			long commerceShippingFixedOptionId, long commerceShippingMethodId,
-			long countryId, long regionId, BigDecimal fixedPrice,
-			double ratePercentage, BigDecimal rateUnitWeightPrice,
-			double weightFrom, double weightTo, String zip)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long commerceInventoryWarehouseId,
+			@InGroup(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			long commerceShippingMethodId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId,
+			BigDecimal fixedPrice, double ratePercentage,
+			BigDecimal rateUnitWeightPrice, double weightFrom, double weightTo,
+			String zip)
 		throws PortalException;
 
 	public void deleteCommerceShippingFixedOptionRel(
-			long commerceShippingFixedOptionRelId)
+			@InCompany(model = CommerceShippingFixedOptionRel.class) long
+				commerceShippingFixedOptionRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShippingFixedOptionRel fetchCommerceShippingFixedOptionRel(
-			long commerceShippingFixedOptionRelId)
+			@InCompany(model = CommerceShippingFixedOptionRel.class) long
+				commerceShippingFixedOptionRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingFixedOptionRel>
 			getCommerceShippingFixedOptionRels(
-				long commerceShippingFixedOptionId,
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId,
 				long commerceShippingMethodId, int start, int end,
 				OrderByComparator<CommerceShippingFixedOptionRel>
 					orderByComparator)
@@ -73,7 +88,9 @@ public interface CommerceShippingFixedOptionRelService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceShippingFixedOptionRelsCount(
-			long commerceShippingFixedOptionId, long commerceShippingMethodId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			long commerceShippingMethodId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -97,12 +114,15 @@ public interface CommerceShippingFixedOptionRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceShippingFixedOptionRel updateCommerceShippingFixedOptionRel(
-			long commerceShippingFixedOptionRelId,
-			long commerceInventoryWarehouseId, long countryId, long regionId,
+			@InCompany(model = CommerceShippingFixedOptionRel.class) long
+				commerceShippingFixedOptionRelId,
+			long commerceInventoryWarehouseId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId,
 			BigDecimal fixedPrice, double ratePercentage,
 			BigDecimal rateUnitWeightPrice, double weightFrom, double weightTo,
 			String zip)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:981532149
+// LIFERAY-SERVICE-BUILDER-HASH:-1839746405

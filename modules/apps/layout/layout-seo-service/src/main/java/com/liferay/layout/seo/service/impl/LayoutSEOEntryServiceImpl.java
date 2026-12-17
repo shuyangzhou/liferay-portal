@@ -9,7 +9,9 @@ import com.liferay.layout.seo.model.LayoutSEOEntry;
 import com.liferay.layout.seo.model.LayoutSEOEntryCustomMetaTagProperty;
 import com.liferay.layout.seo.service.base.LayoutSEOEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
@@ -35,7 +37,8 @@ public class LayoutSEOEntryServiceImpl extends LayoutSEOEntryServiceBaseImpl {
 
 	@Override
 	public LayoutSEOEntry updateCustomMetaTags(
-			long groupId, boolean privateLayout, long layoutId,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId,
 			List<LayoutSEOEntryCustomMetaTagProperty>
 				layoutSEOEntryCustomMetaTagProperties,
 			ServiceContext serviceContext)
@@ -52,8 +55,9 @@ public class LayoutSEOEntryServiceImpl extends LayoutSEOEntryServiceBaseImpl {
 
 	@Override
 	public LayoutSEOEntry updateLayoutSEOEntry(
-			long groupId, boolean privateLayout, long layoutId,
-			boolean canonicalURLEnabled, Map<Locale, String> canonicalURLMap,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, boolean canonicalURLEnabled,
+			Map<Locale, String> canonicalURLMap,
 			boolean openGraphDescriptionEnabled,
 			Map<Locale, String> openGraphDescriptionMap,
 			Map<Locale, String> openGraphImageAltMap,
@@ -78,8 +82,8 @@ public class LayoutSEOEntryServiceImpl extends LayoutSEOEntryServiceBaseImpl {
 
 	@Override
 	public LayoutSEOEntry updateLayoutSEOEntry(
-			long groupId, boolean privateLayout, long layoutId,
-			boolean openGraphDescriptionEnabled,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, boolean openGraphDescriptionEnabled,
 			Map<Locale, String> openGraphDescriptionMap,
 			Map<Locale, String> openGraphImageAltMap,
 			String openGraphImageFileEntryERC,
@@ -103,9 +107,9 @@ public class LayoutSEOEntryServiceImpl extends LayoutSEOEntryServiceBaseImpl {
 
 	@Override
 	public LayoutSEOEntry updateLayoutSEOEntry(
-			long groupId, boolean privateLayout, long layoutId,
-			boolean enabledCanonicalURLMap, Map<Locale, String> canonicalURLMap,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, boolean enabledCanonicalURLMap,
+			Map<Locale, String> canonicalURLMap, ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(

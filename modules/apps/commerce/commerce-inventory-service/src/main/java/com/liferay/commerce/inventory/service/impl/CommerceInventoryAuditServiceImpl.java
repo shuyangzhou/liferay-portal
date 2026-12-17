@@ -10,6 +10,7 @@ import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
 import com.liferay.commerce.inventory.model.CommerceInventoryAudit;
 import com.liferay.commerce.inventory.service.base.CommerceInventoryAuditServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 
@@ -35,8 +36,8 @@ public class CommerceInventoryAuditServiceImpl
 
 	@Override
 	public List<CommerceInventoryAudit> getCommerceInventoryAudits(
-			long companyId, String sku, String unitOfMeasureKey, int start,
-			int end)
+			@InCompany long companyId, String sku, String unitOfMeasureKey,
+			int start, int end)
 		throws PortalException {
 
 		if (_portletResourcePermission.contains(
@@ -52,7 +53,7 @@ public class CommerceInventoryAuditServiceImpl
 
 	@Override
 	public int getCommerceInventoryAuditsCount(
-			long companyId, String sku, String unitOfMeasureKey)
+			@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		if (_portletResourcePermission.contains(

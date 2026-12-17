@@ -9,6 +9,7 @@ import com.liferay.batch.planner.model.BatchPlannerMapping;
 import com.liferay.batch.planner.model.BatchPlannerPlan;
 import com.liferay.batch.planner.service.base.BatchPlannerMappingServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -33,9 +34,9 @@ public class BatchPlannerMappingServiceImpl
 
 	@Override
 	public BatchPlannerMapping addBatchPlannerMapping(
-			long batchPlannerPlanId, String externalFieldName,
-			String externalFieldType, String internalFieldName,
-			String internalFieldType, String script)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String externalFieldName, String externalFieldType,
+			String internalFieldName, String internalFieldType, String script)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -48,8 +49,8 @@ public class BatchPlannerMappingServiceImpl
 
 	@Override
 	public BatchPlannerMapping deleteBatchPlannerMapping(
-			long batchPlannerPlanId, String externalFieldName,
-			String internalFieldName)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String externalFieldName, String internalFieldName)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -60,7 +61,8 @@ public class BatchPlannerMappingServiceImpl
 	}
 
 	@Override
-	public void deleteBatchPlannerMappings(long batchPlannerPlanId)
+	public void deleteBatchPlannerMappings(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -72,7 +74,7 @@ public class BatchPlannerMappingServiceImpl
 
 	@Override
 	public List<BatchPlannerMapping> getBatchPlannerMappings(
-			long batchPlannerPlanId)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -84,8 +86,9 @@ public class BatchPlannerMappingServiceImpl
 
 	@Override
 	public BatchPlannerMapping updateBatchPlannerMapping(
-			long batchPlannerMappingId, String externalFieldName,
-			String externalFieldType, String script)
+			@InCompany(model = BatchPlannerMapping.class) long
+				batchPlannerMappingId,
+			String externalFieldName, String externalFieldType, String script)
 		throws PortalException {
 
 		BatchPlannerMapping batchPlannerMapping =

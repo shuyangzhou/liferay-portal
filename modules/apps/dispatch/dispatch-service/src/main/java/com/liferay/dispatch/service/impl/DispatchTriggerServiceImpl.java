@@ -11,8 +11,10 @@ import com.liferay.dispatch.executor.DispatchTaskClusterMode;
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.service.base.DispatchTriggerServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -38,7 +40,8 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 
 	@Override
 	public DispatchTrigger addDispatchTrigger(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
 			String dispatchTaskExecutorType,
 			UnicodeProperties dispatchTaskSettingsUnicodeProperties,
 			String name)
@@ -54,7 +57,8 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteDispatchTrigger(long dispatchTriggerId)
+	public void deleteDispatchTrigger(
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId)
 		throws PortalException {
 
 		_dispatchTriggerModelResourcePermission.check(
@@ -71,7 +75,8 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 	}
 
 	@Override
-	public DispatchTrigger getDispatchTrigger(long dispatchTriggerId)
+	public DispatchTrigger getDispatchTrigger(
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId)
 		throws PortalException {
 
 		_dispatchTriggerModelResourcePermission.check(
@@ -112,7 +117,8 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 
 	@Override
 	public DispatchTrigger updateDispatchTrigger(
-			long dispatchTriggerId, boolean active, String cronExpression,
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId,
+			boolean active, String cronExpression,
 			DispatchTaskClusterMode dispatchTaskClusterMode, int endDateMonth,
 			int endDateDay, int endDateYear, int endDateHour, int endDateMinute,
 			boolean neverEnd, boolean overlapAllowed, int startDateMonth,
@@ -132,7 +138,7 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 
 	@Override
 	public DispatchTrigger updateDispatchTrigger(
-			long dispatchTriggerId,
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId,
 			UnicodeProperties dispatchTaskSettingsUnicodeProperties,
 			String name)
 		throws PortalException {

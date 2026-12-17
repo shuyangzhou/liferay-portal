@@ -18,6 +18,8 @@ import com.liferay.knowledge.base.service.base.KBFolderLocalServiceBaseImpl;
 import com.liferay.knowledge.base.util.KnowledgeBaseUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -281,7 +283,9 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 	}
 
 	@Override
-	public KBFolder moveKBFolder(long kbFolderId, long parentKBFolderId)
+	public KBFolder moveKBFolder(
+			@GroupScope(model = KBFolder.class) long kbFolderId,
+			@InGroup(model = KBFolder.class) long parentKBFolderId)
 		throws PortalException {
 
 		KBFolder kbFolder = kbFolderPersistence.findByPrimaryKey(kbFolderId);
@@ -330,7 +334,8 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 
 	@Override
 	public KBFolder moveKBFolderFromTrash(
-			long userId, long kbFolderId, long parentKBFolderId)
+			long userId, @GroupScope(model = KBFolder.class) long kbFolderId,
+			@InGroup(model = KBFolder.class) long parentKBFolderId)
 		throws PortalException {
 
 		KBFolder kbFolder = kbFolderPersistence.findByPrimaryKey(kbFolderId);
@@ -648,13 +653,6 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 
 	private void _validateParent(KBFolder kbFolder, KBFolder parentKBFolder)
 		throws PortalException {
-
-		if (kbFolder.getGroupId() != parentKBFolder.getGroupId()) {
-			throw new NoSuchFolderException(
-				String.format(
-					"No KB folder with KB folder ID %s found in group %s",
-					parentKBFolder.getKbFolderId(), kbFolder.getGroupId()));
-		}
 
 		List<Long> ancestorKBFolderIds =
 			parentKBFolder.getAncestorKBFolderIds();

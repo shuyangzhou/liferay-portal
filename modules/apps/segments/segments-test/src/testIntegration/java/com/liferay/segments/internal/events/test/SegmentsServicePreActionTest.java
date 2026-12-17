@@ -99,7 +99,7 @@ public class SegmentsServicePreActionTest {
 		_testProcessLifecycleEvent1();
 		_testProcessLifecycleEvent2();
 		_testProcessLifecycleEventSegmentsExperienceIdsOrder();
-		_testProcessLifecycleEventWithAudienceSegmentsEntry();
+		_testProcessLifecycleEventWithAudiencesEntrySegmentsEntry();
 		_testProcessLifecycleEventWithCachedSegmentsEntryId();
 		_testProcessLifecycleEventWithoutContentLayout();
 		_testProcessLifecycleEventWithoutLayout();
@@ -388,12 +388,15 @@ public class SegmentsServicePreActionTest {
 		}
 	}
 
-	private void _testProcessLifecycleEventWithAudienceSegmentsEntry()
+	private void _testProcessLifecycleEventWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
-		try (SafeCloseable safeCloseable =
+		try (SafeCloseable safeCloseable1 =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-78863")) {
+					false, "LPD-78863");
+			SafeCloseable safeCloseable2 =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-85746", "LPD-86903")) {
 
 			try (CompanyConfigurationTemporarySwapper
 					companyConfigurationTemporarySwapper =
@@ -412,7 +415,7 @@ public class SegmentsServicePreActionTest {
 				SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 					RandomTestUtil.randomString(),
 					RandomTestUtil.randomString(), null, null,
-					SegmentsEntryConstants.SOURCE_AUDIENCE,
+					SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 					ServiceContextTestUtil.getServiceContext(
 						_group.getGroupId()));
 

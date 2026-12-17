@@ -8,9 +8,12 @@ package com.liferay.object.service;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectDefinitionSetting;
 import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectFolder;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -49,11 +52,13 @@ public interface ObjectDefinitionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.object.service.impl.ObjectDefinitionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the object definition remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ObjectDefinitionServiceUtil} if injection and service tracking are not available.
 	 */
 	public ObjectDefinition addCustomObjectDefinition(
-			String externalReferenceCode, long objectFolderId, String className,
-			Map<Locale, String> descriptionMap, boolean enableCategorization,
-			boolean enableComments, boolean enableFormContainer,
-			boolean enableFriendlyURLCustomization, boolean enableIndexSearch,
-			boolean enableObjectEntryDraft, boolean enableObjectEntrySchedule,
+			String externalReferenceCode,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
+			String className, Map<Locale, String> descriptionMap,
+			boolean enableCategorization, boolean enableComments,
+			boolean enableFormContainer, boolean enableFriendlyURLCustomization,
+			boolean enableIndexSearch, boolean enableObjectEntryDraft,
+			boolean enableObjectEntrySchedule,
 			boolean enableObjectEntrySubscription,
 			boolean enableObjectEntryVersioning, String friendlyURLSeparator,
 			Map<Locale, String> labelMap, String name, String panelAppOrder,
@@ -66,12 +71,14 @@ public interface ObjectDefinitionService extends BaseService {
 		throws PortalException;
 
 	public void addOrUpdateWorkflowDefinitionLinks(
-			long objectDefinitionId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			List<WorkflowDefinitionLink> workflowDefinitionLinks)
 		throws PortalException;
 
 	public ObjectDefinition addSystemObjectDefinition(
-			String externalReferenceCode, long userId, long objectFolderId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
 			String className, Map<Locale, String> descriptionMap,
 			boolean enableCategorization, boolean enableComments,
 			boolean enableFormContainer, boolean enableFriendlyURLCustomization,
@@ -87,25 +94,27 @@ public interface ObjectDefinitionService extends BaseService {
 			List<WorkflowDefinitionLink> workflowDefinitionLinks)
 		throws PortalException;
 
-	public ObjectDefinition deleteObjectDefinition(long objectDefinitionId)
+	public ObjectDefinition deleteObjectDefinition(
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectDefinition fetchObjectDefinitionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectDefinition> getCMSObjectDefinitions(
-		long companyId, String[] objectFolderExternalReferenceCodes);
+		@InCompany long companyId, String[] objectFolderExternalReferenceCodes);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectDefinition getObjectDefinition(long objectDefinitionId)
+	public ObjectDefinition getObjectDefinition(
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectDefinition getObjectDefinitionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -123,17 +132,19 @@ public interface ObjectDefinitionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ObjectDefinition publishCustomObjectDefinition(
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException;
 
 	public ObjectDefinition publishSystemObjectDefinition(
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException;
 
 	public ObjectDefinition updateCustomObjectDefinition(
-			String externalReferenceCode, long objectDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			long accountEntryRestrictedObjectFieldId,
-			long descriptionObjectFieldId, long objectFolderId,
+			long descriptionObjectFieldId,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
 			long titleObjectFieldId, boolean accountEntryRestricted,
 			boolean active, String className,
 			Map<Locale, String> descriptionMap, boolean enableCategorization,
@@ -153,20 +164,24 @@ public interface ObjectDefinitionService extends BaseService {
 		throws PortalException;
 
 	public ObjectDefinition updateExternalReferenceCode(
-			long objectDefinitionId, String externalReferenceCode)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	public ObjectDefinition updateSystemObjectDefinition(
-			String externalReferenceCode, long objectDefinitionId,
-			long objectFolderId, long titleObjectFieldId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
+			long titleObjectFieldId,
 			List<ObjectDefinitionSetting> objectDefinitionSettings,
 			List<ObjectField> objectFields,
 			List<WorkflowDefinitionLink> workflowDefinitionLinks)
 		throws PortalException;
 
 	public ObjectDefinition updateTitleObjectFieldId(
-			long objectDefinitionId, long titleObjectFieldId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			long titleObjectFieldId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1817969760
+// LIFERAY-SERVICE-BUILDER-HASH:492543216

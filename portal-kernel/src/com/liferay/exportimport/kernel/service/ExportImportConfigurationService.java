@@ -6,6 +6,7 @@
 package com.liferay.exportimport.kernel.service;
 
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -40,7 +41,8 @@ public interface ExportImportConfigurationService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.exportimport.service.impl.ExportImportConfigurationServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the export import configuration remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ExportImportConfigurationServiceUtil} if injection and service tracking are not available.
 	 */
 	public void deleteExportImportConfiguration(
-			long exportImportConfigurationId)
+			@InCompany(model = ExportImportConfiguration.class) long
+				exportImportConfigurationId)
 		throws PortalException;
 
 	/**
@@ -51,12 +53,14 @@ public interface ExportImportConfigurationService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ExportImportConfiguration moveExportImportConfigurationToTrash(
-			long exportImportConfigurationId)
+			@InCompany(model = ExportImportConfiguration.class) long
+				exportImportConfigurationId)
 		throws PortalException;
 
 	public ExportImportConfiguration restoreExportImportConfigurationFromTrash(
-			long exportImportConfigurationId)
+			@InCompany(model = ExportImportConfiguration.class) long
+				exportImportConfigurationId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1804073376
+// LIFERAY-SERVICE-BUILDER-HASH:-815983945

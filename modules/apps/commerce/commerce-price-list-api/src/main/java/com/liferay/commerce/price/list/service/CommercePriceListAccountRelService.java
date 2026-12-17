@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.price.list.service;
 
+import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListAccountRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -47,50 +49,63 @@ public interface CommercePriceListAccountRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.price.list.service.impl.CommercePriceListAccountRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce price list account rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommercePriceListAccountRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommercePriceListAccountRel addCommercePriceListAccountRel(
-			long commercePriceListId, long commerceAccountId, int order,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceAccountId, int order, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommercePriceListAccountRel(
-			long commercePriceListAccountRelId)
+			@InCompany(model = CommercePriceListAccountRel.class) long
+				commercePriceListAccountRelId)
 		throws PortalException;
 
 	public void deleteCommercePriceListAccountRelsByCommercePriceListId(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceListAccountRel fetchCommercePriceListAccountRel(
-			long commercePriceListId, long commerceAccountId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceAccountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceListAccountRel getCommercePriceListAccountRel(
-			long commercePriceListAccountRelId)
+			@InCompany(model = CommercePriceListAccountRel.class) long
+				commercePriceListAccountRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListAccountRel> getCommercePriceListAccountRels(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListAccountRel> getCommercePriceListAccountRels(
-			long commercePriceListId, int start, int end,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end,
 			OrderByComparator<CommercePriceListAccountRel> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceListAccountRel> getCommercePriceListAccountRels(
-		long commercePriceListId, String name, int start, int end);
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommercePriceListAccountRelsCount(long commercePriceListId)
+	public int getCommercePriceListAccountRelsCount(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePriceListAccountRelsCount(
-		long commercePriceListId, String name);
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -100,4 +115,4 @@ public interface CommercePriceListAccountRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:183773067
+// LIFERAY-SERVICE-BUILDER-HASH:1089305405

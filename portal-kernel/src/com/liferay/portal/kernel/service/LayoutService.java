@@ -5,11 +5,14 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutReference;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -99,7 +102,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout addLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			long parentLayoutId, long classNameId, long classPK,
 			Map<Locale, String> localeNamesMap,
 			Map<Locale, String> localeTitlesMap,
@@ -151,7 +155,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout addLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			long parentLayoutId, Map<Locale, String> localeNamesMap,
 			Map<Locale, String> localeTitlesMap,
 			Map<Locale, String> descriptionMap, Map<Locale, String> keywordsMap,
@@ -203,7 +208,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout addLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			long parentLayoutId, Map<Locale, String> localeNamesMap,
 			Map<Locale, String> localeTitlesMap,
 			Map<Locale, String> descriptionMap, Map<Locale, String> keywordsMap,
@@ -250,26 +256,27 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout addLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			long parentLayoutId, String name, String title, String description,
 			String type, boolean hidden, String friendlyURL,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public FileEntry addTempFileEntry(
-			long groupId, String folderName, String fileName,
-			InputStream inputStream, String mimeType)
+			@InCompany(model = Group.class) long groupId, String folderName,
+			String fileName, InputStream inputStream, String mimeType)
 		throws PortalException;
 
 	public Layout convertEmptyLayout(
-			long plid, Map<Locale, String> nameMap, String type,
-			long classNameId, long classPK,
-			String masterLayoutPageTemplateEntryERC,
+			@InCompany(model = Layout.class) long plid,
+			Map<Locale, String> nameMap, String type, long classNameId,
+			long classPK, String masterLayoutPageTemplateEntryERC,
 			ServiceContext serviceContext)
 		throws Exception;
 
 	public Layout copyLayout(
-			long groupId, boolean privateLayout,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			Map<Locale, String> localeNamesMap, boolean hidden, boolean system,
 			boolean copyPermissions, long sourcePlid,
 			ServiceContext serviceContext)
@@ -294,8 +301,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void deleteLayout(
-			long groupId, boolean privateLayout, long layoutId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -306,33 +313,42 @@ public interface LayoutService extends BaseService {
 	 * @param serviceContext the service context to be applied
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void deleteLayout(long plid, ServiceContext serviceContext)
+	public void deleteLayout(
+			@InCompany(model = Layout.class) long plid,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteLayout(String externalReferenceCode, long groupId)
+	public void deleteLayout(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	public void deleteTempFileEntry(
-			long groupId, String folderName, String fileName)
+			@InCompany(model = Group.class) long groupId, String folderName,
+			String fileName)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Layout fetchFirstLayout(
-		long groupId, boolean privateLayout, boolean published);
+		@InCompany(model = Group.class) long groupId, boolean privateLayout,
+		boolean published);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Layout fetchLayout(
-			long groupId, boolean privateLayout, long layoutId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Layout fetchLayoutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public long fetchLayoutPlid(
-			String uuid, long groupId, boolean privateLayout)
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException;
 
 	/**
@@ -343,7 +359,9 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Layout> getAncestorLayouts(long plid) throws PortalException;
+	public List<Layout> getAncestorLayouts(
+			@InCompany(model = Layout.class) long plid)
+		throws PortalException;
 
 	/**
 	 * Returns the control panel layout's plid.
@@ -363,7 +381,8 @@ public interface LayoutService extends BaseService {
 	 LayoutConstants#DEFAULT_PLID}) otherwise
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long getDefaultPlid(long groupId, boolean privateLayout);
+	public long getDefaultPlid(
+		@InCompany(model = Group.class) long groupId, boolean privateLayout);
 
 	/**
 	 * Returns the primary key of the default layout for the group.
@@ -379,26 +398,31 @@ public interface LayoutService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public long getDefaultPlid(
-			long groupId, long scopeGroupId, boolean privateLayout,
-			String portletId)
+			@InCompany(model = Group.class) long groupId, long scopeGroupId,
+			boolean privateLayout, String portletId)
 		throws PortalException;
 
 	@ThreadLocalCachable
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public long getDefaultPlid(
-			long groupId, long scopeGroupId, String portletId)
+			@InCompany(model = Group.class) long groupId, long scopeGroupId,
+			String portletId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Layout getLayout(long plid) throws PortalException;
+	public Layout getLayout(@InCompany(model = Layout.class) long plid)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Layout getLayout(long groupId, boolean privateLayout, long layoutId)
+	public Layout getLayout(
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Layout getLayoutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -412,7 +436,8 @@ public interface LayoutService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Layout getLayoutByUuidAndGroupId(
-			String uuid, long groupId, boolean privateLayout)
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException;
 
 	/**
@@ -428,8 +453,8 @@ public interface LayoutService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public String getLayoutName(
-			long groupId, boolean privateLayout, long layoutId,
-			String languageId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, String languageId)
 		throws PortalException;
 
 	/**
@@ -442,7 +467,9 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long getLayoutPlid(String uuid, long groupId, boolean privateLayout)
+	public long getLayoutPlid(
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException;
 
 	/**
@@ -457,94 +484,105 @@ public interface LayoutService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutReference[] getLayoutReferences(
-		long companyId, String portletId, String preferencesKey,
+		@InCompany long companyId, String portletId, String preferencesKey,
 		String preferencesValue);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Layout> getLayouts(long groupId, boolean privateLayout);
+	public List<Layout> getLayouts(
+		@InCompany(model = Group.class) long groupId, boolean privateLayout);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, long parentLayoutId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long parentLayoutId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, long parentLayoutId,
-			boolean incomplete, int start, int end)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long parentLayoutId, boolean incomplete, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, long parentLayoutId, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long parentLayoutId, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, String type)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, String type, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String type, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, String keywords,
-			String[] types, int start, int end,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String keywords, String[] types, int start, int end,
 			OrderByComparator<Layout> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, String keywords,
-			String[] types, int[] statuses, int start, int end,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String keywords, String[] types, int[] statuses, int start, int end,
 			OrderByComparator<Layout> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Layout> getLayouts(long groupId, String type);
+	public List<Layout> getLayouts(
+		@InCompany(model = Group.class) long groupId, String type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Layout> getLayouts(
-		long groupId, String type, int start, int end);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutsCount(long groupId, boolean privateLayout);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutsCount(
-		long groupId, boolean privateLayout, long parentLayoutId);
+		@InCompany(model = Group.class) long groupId, String type, int start,
+		int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutsCount(
-		long groupId, boolean privateLayout, long parentLayoutId, int priority);
+		@InCompany(model = Group.class) long groupId, boolean privateLayout);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutsCount(
-		long groupId, boolean privateLayout, String type);
+		@InCompany(model = Group.class) long groupId, boolean privateLayout,
+		long parentLayoutId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutsCount(
-			long groupId, boolean privateLayout, String keywords,
-			String[] types)
+		@InCompany(model = Group.class) long groupId, boolean privateLayout,
+		long parentLayoutId, int priority);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutsCount(
+		@InCompany(model = Group.class) long groupId, boolean privateLayout,
+		String type);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutsCount(
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String keywords, String[] types)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutsCount(
-			long groupId, boolean privateLayout, String keywords,
-			String[] types, int[] statuses)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String keywords, String[] types, int[] statuses)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutsCount(long groupId, String type);
+	public int getLayoutsCount(
+		@InCompany(model = Group.class) long groupId, String type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Layout getOrAddEmptyLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout)
 		throws Exception;
 
 	/**
@@ -555,7 +593,8 @@ public interface LayoutService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public String[] getTempFileNames(long groupId, String folderName)
+	public String[] getTempFileNames(
+			@InCompany(model = Group.class) long groupId, String folderName)
 		throws PortalException;
 
 	/**
@@ -570,14 +609,20 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public boolean hasLayout(String uuid, long groupId, boolean privateLayout)
+	public boolean hasLayout(
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public boolean hasPortletId(long plid, String portletId)
+	public boolean hasPortletId(
+			@InCompany(lookup = ModelLookup.FETCH, model = Layout.class) long
+				plid,
+			String portletId)
 		throws PortalException;
 
-	public Layout publishLayout(long plid) throws Exception;
+	public Layout publishLayout(@InCompany(model = Layout.class) long plid)
+		throws Exception;
 
 	/**
 	 * Schedules a range of layouts to be published.
@@ -657,8 +702,9 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void setLayouts(
-			long groupId, boolean privateLayout, long parentLayoutId,
-			long[] layoutIds, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long parentLayoutId, long[] layoutIds,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -672,7 +718,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void unschedulePublishToLive(
-			long groupId, String jobName, String groupName)
+			@InCompany(model = Group.class) long groupId, String jobName,
+			String groupName)
 		throws PortalException;
 
 	/**
@@ -686,13 +733,16 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void unschedulePublishToRemote(
-			long groupId, String jobName, String groupName)
+			@InCompany(model = Group.class) long groupId, String jobName,
+			String groupName)
 		throws PortalException;
 
-	public Layout updateIconImage(long plid, byte[] bytes)
+	public Layout updateIconImage(
+			@InCompany(model = Layout.class) long plid, byte[] bytes)
 		throws PortalException;
 
-	public Layout updateIconImageId(long plid, long iconImageId)
+	public Layout updateIconImageId(
+			@InCompany(model = Layout.class) long plid, long iconImageId)
 		throws PortalException;
 
 	/**
@@ -733,8 +783,9 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout updateLayout(
-			long groupId, boolean privateLayout, long layoutId,
-			long parentLayoutId, Map<Locale, String> localeNamesMap,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, long parentLayoutId,
+			Map<Locale, String> localeNamesMap,
 			Map<Locale, String> localeTitlesMap,
 			Map<Locale, String> descriptionMap, Map<Locale, String> keywordsMap,
 			Map<Locale, String> robotsMap, String type, boolean hidden,
@@ -759,8 +810,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout updateLookAndFeel(
-			long groupId, boolean privateLayout, long layoutId, String themeId,
-			String colorSchemeId, String css)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, String themeId, String colorSchemeId, String css)
 		throws PortalException;
 
 	/**
@@ -777,8 +828,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout updateName(
-			long groupId, boolean privateLayout, long layoutId, String name,
-			String languageId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, String name, String languageId)
 		throws PortalException;
 
 	/**
@@ -791,7 +842,9 @@ public interface LayoutService extends BaseService {
 	 * @return the updated layout
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public Layout updateName(long plid, String name, String languageId)
+	public Layout updateName(
+			@InCompany(model = Layout.class) long plid, String name,
+			String languageId)
 		throws PortalException;
 
 	/**
@@ -806,8 +859,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout updateParentLayoutId(
-			long groupId, boolean privateLayout, long layoutId,
-			long parentLayoutId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, long parentLayoutId)
 		throws PortalException;
 
 	/**
@@ -821,7 +874,8 @@ public interface LayoutService extends BaseService {
 	 * @return the layout matching the primary key
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public Layout updateParentLayoutId(long plid, long parentPlid)
+	public Layout updateParentLayoutId(
+			@InCompany(model = Layout.class) long plid, long parentPlid)
 		throws PortalException;
 
 	/**
@@ -834,7 +888,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout updateParentLayoutIdAndPriority(
-			long plid, long parentPlid, int priority)
+			@InCompany(model = Layout.class) long plid, long parentPlid,
+			int priority)
 		throws PortalException;
 
 	/**
@@ -849,7 +904,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout updatePriority(
-			long groupId, boolean privateLayout, long layoutId, int priority)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, int priority)
 		throws PortalException;
 
 	/**
@@ -866,8 +922,8 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout updatePriority(
-			long groupId, boolean privateLayout, long layoutId,
-			long nextLayoutId, long previousLayoutId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, long nextLayoutId, long previousLayoutId)
 		throws PortalException;
 
 	/**
@@ -878,10 +934,13 @@ public interface LayoutService extends BaseService {
 	 * @return the updated layout
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public Layout updatePriority(long plid, int priority)
+	public Layout updatePriority(
+			@InCompany(model = Layout.class) long plid, int priority)
 		throws PortalException;
 
-	public Layout updateType(long plid, String type) throws PortalException;
+	public Layout updateType(
+			@InCompany(model = Layout.class) long plid, String type)
+		throws PortalException;
 
 	/**
 	 * Updates the layout replacing its type settings.
@@ -896,9 +955,9 @@ public interface LayoutService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public Layout updateTypeSettings(
-			long groupId, boolean privateLayout, long layoutId,
-			String typeSettings)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, String typeSettings)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:579455297
+// LIFERAY-SERVICE-BUILDER-HASH:851858534

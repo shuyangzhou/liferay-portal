@@ -5,7 +5,10 @@
 
 package com.liferay.commerce.service;
 
+import com.liferay.commerce.model.CommerceOrderItem;
+import com.liferay.commerce.model.CommerceShipment;
 import com.liferay.commerce.model.CommerceShipmentItem;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,68 +50,86 @@ public interface CommerceShipmentItemService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.service.impl.CommerceShipmentItemServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce shipment item remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceShipmentItemServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceShipmentItem addCommerceShipmentItem(
-			String externalReferenceCode, long commerceShipmentId,
-			long commerceOrderItemId, long commerceInventoryWarehouseId,
-			BigDecimal quantity, String unitOfMeasureKey,
-			boolean validateInventory, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long commerceInventoryWarehouseId, BigDecimal quantity,
+			String unitOfMeasureKey, boolean validateInventory,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceShipmentItem addOrUpdateCommerceShipmentItem(
-			String externalReferenceCode, long commerceShipmentId,
-			long commerceOrderItemId, long commerceInventoryWarehouseId,
-			BigDecimal quantity, String unitOfMeasureKey,
-			boolean validateInventory, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long commerceInventoryWarehouseId, BigDecimal quantity,
+			String unitOfMeasureKey, boolean validateInventory,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommerceShipmentItem(
-			long commerceShipmentItemId, boolean restoreStockQuantity)
+			@InCompany(model = CommerceShipmentItem.class) long
+				commerceShipmentItemId,
+			boolean restoreStockQuantity)
 		throws PortalException;
 
 	public void deleteCommerceShipmentItems(
-			long commerceShipmentId, boolean restoreStockQuantity)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			boolean restoreStockQuantity)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShipmentItem fetchCommerceShipmentItem(
-			long commerceShipmentId, long commerceOrderItemId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
 			long commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShipmentItem
 			fetchCommerceShipmentItemByExternalReferenceCode(
-				long companyId, String externalReferenceCode)
+				@InCompany long companyId, String externalReferenceCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShipmentItem getCommerceShipmentItem(
-			long commerceShipmentItemId)
+			@InCompany(model = CommerceShipmentItem.class) long
+				commerceShipmentItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShipmentItem> getCommerceShipmentItems(
-			long commerceShipmentId, int start, int end,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			int start, int end,
 			OrderByComparator<CommerceShipmentItem> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShipmentItem>
 			getCommerceShipmentItemsByCommerceOrderItemId(
-				long commerceOrderItemId)
+				@InCompany(model = CommerceOrderItem.class) long
+					commerceOrderItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceShipmentItemsCount(long commerceShipmentId)
+	public int getCommerceShipmentItemsCount(
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceShipmentItemsCountByCommerceOrderItemId(
-			long commerceOrderItemId)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BigDecimal getCommerceShipmentOrderItemsQuantity(
-			long commerceShipmentId, long commerceOrderItemId)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException;
 
 	/**
@@ -119,15 +140,19 @@ public interface CommerceShipmentItemService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceShipmentItem updateCommerceShipmentItem(
-			long commerceShipmentId, long commerceShipmentItemId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceShipmentItem.class) long
+				commerceShipmentItemId,
 			long commerceInventoryWarehouseId, BigDecimal quantity,
 			boolean validateInventory)
 		throws PortalException;
 
 	public CommerceShipmentItem updateExternalReferenceCode(
-			long commerceShipmentId, long commerceShipmentItemId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceShipmentItem.class) long
+				commerceShipmentItemId,
 			String externalReferenceCode)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:943312753
+// LIFERAY-SERVICE-BUILDER-HASH:1934421639

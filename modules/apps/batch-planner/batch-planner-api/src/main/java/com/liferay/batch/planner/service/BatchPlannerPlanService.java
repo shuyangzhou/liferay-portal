@@ -6,6 +6,7 @@
 package com.liferay.batch.planner.service;
 
 import com.liferay.batch.planner.model.BatchPlannerPlan;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -49,68 +50,73 @@ public interface BatchPlannerPlanService extends BaseService {
 			String taskItemDelegateName, boolean template)
 		throws PortalException;
 
-	public BatchPlannerPlan deleteBatchPlannerPlan(long batchPlannerPlanId)
+	public BatchPlannerPlan deleteBatchPlannerPlan(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public BatchPlannerPlan fetchBatchPlannerPlan(long batchPlannerPlanId)
+	public BatchPlannerPlan fetchBatchPlannerPlan(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public BatchPlannerPlan getBatchPlannerPlan(long batchPlannerPlanId)
+	public BatchPlannerPlan getBatchPlannerPlan(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-		long companyId, boolean export, boolean template, int start, int end,
-		OrderByComparator<BatchPlannerPlan> orderByComparator);
+		@InCompany long companyId, boolean export, boolean template, int start,
+		int end, OrderByComparator<BatchPlannerPlan> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-			long companyId, boolean export, boolean template,
+			@InCompany long companyId, boolean export, boolean template,
 			String searchByKeyword, int start, int end,
 			OrderByComparator<BatchPlannerPlan> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-		long companyId, boolean template, int start, int end,
+		@InCompany long companyId, boolean template, int start, int end,
 		OrderByComparator<BatchPlannerPlan> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-			long companyId, boolean template, String searchByKeyword, int start,
-			int end, OrderByComparator<BatchPlannerPlan> orderByComparator)
+			@InCompany long companyId, boolean template, String searchByKeyword,
+			int start, int end,
+			OrderByComparator<BatchPlannerPlan> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-		long companyId, int start, int end);
+		@InCompany long companyId, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-		long companyId, int start, int end,
+		@InCompany long companyId, int start, int end,
 		OrderByComparator<BatchPlannerPlan> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getBatchPlannerPlansCount(long companyId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getBatchPlannerPlansCount(long companyId, boolean template);
+	public int getBatchPlannerPlansCount(@InCompany long companyId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getBatchPlannerPlansCount(
-		long companyId, boolean export, boolean template);
+		@InCompany long companyId, boolean template);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getBatchPlannerPlansCount(
-			long companyId, boolean export, boolean template,
+		@InCompany long companyId, boolean export, boolean template);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getBatchPlannerPlansCount(
+			@InCompany long companyId, boolean export, boolean template,
 			String searchByKeyword)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getBatchPlannerPlansCount(
-			long companyId, boolean template, String searchByKeyword)
+			@InCompany long companyId, boolean template, String searchByKeyword)
 		throws PortalException;
 
 	/**
@@ -121,9 +127,9 @@ public interface BatchPlannerPlanService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public BatchPlannerPlan updateBatchPlannerPlan(
-			long batchPlannerPlanId, String externalType,
-			String internalClassName, String name)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String externalType, String internalClassName, String name)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-91574429
+// LIFERAY-SERVICE-BUILDER-HASH:-1825099120

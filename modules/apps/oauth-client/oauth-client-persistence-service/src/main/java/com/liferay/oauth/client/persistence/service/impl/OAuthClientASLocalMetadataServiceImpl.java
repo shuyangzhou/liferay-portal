@@ -9,11 +9,11 @@ import com.liferay.oauth.client.persistence.constants.OAuthClientPersistenceActi
 import com.liferay.oauth.client.persistence.model.OAuthClientASLocalMetadata;
 import com.liferay.oauth.client.persistence.service.base.OAuthClientASLocalMetadataServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -77,7 +77,8 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata deleteOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -94,21 +95,16 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata deleteOAuthClientASLocalMetadata(
-			long companyId, String localWellKnownURI)
+			@InCompany long companyId, String localWellKnownURI)
 		throws PortalException {
-
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (companyId != permissionChecker.getCompanyId()) {
-			throw new PrincipalException();
-		}
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
 			oAuthClientASLocalMetadataPersistence.findByC_LWKURI(
 				companyId, localWellKnownURI);
 
 		_oAuthClientASLocalMetadataModelResourcePermission.check(
-			permissionChecker, oAuthClientASLocalMetadata, ActionKeys.DELETE);
+			getPermissionChecker(), oAuthClientASLocalMetadata,
+			ActionKeys.DELETE);
 
 		return oAuthClientASLocalMetadataLocalService.
 			deleteOAuthClientASLocalMetadata(oAuthClientASLocalMetadata);
@@ -116,7 +112,8 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata fetchOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -134,7 +131,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata fetchOAuthClientASLocalMetadata(
-			long companyId, String issuer)
+			@InCompany long companyId, String issuer)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -152,7 +149,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 	@Override
 	public OAuthClientASLocalMetadata
 			fetchOAuthClientASLocalMetadataByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -170,7 +167,8 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public List<OAuthClientASLocalMetadata>
-		getCompanyOAuthClientASLocalMetadata(long companyId) {
+			getCompanyOAuthClientASLocalMetadata(@InCompany long companyId)
+		throws PortalException {
 
 		return oAuthClientASLocalMetadataPersistence.filterFindByCompanyId(
 			companyId);
@@ -178,8 +176,9 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public List<OAuthClientASLocalMetadata>
-		getCompanyOAuthClientASLocalMetadata(
-			long companyId, int start, int end) {
+			getCompanyOAuthClientASLocalMetadata(
+				@InCompany long companyId, int start, int end)
+		throws PortalException {
 
 		return oAuthClientASLocalMetadataPersistence.filterFindByCompanyId(
 			companyId, start, end);
@@ -187,7 +186,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
-			long companyId, boolean localWellKnownEnabled,
+			@InCompany long companyId, boolean localWellKnownEnabled,
 			OrderByComparator<OAuthClientASLocalMetadata> orderByComparator)
 		throws PortalException {
 
@@ -204,7 +203,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
-			long companyId, String issuer)
+			@InCompany long companyId, String issuer)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -220,7 +219,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 	@Override
 	public OAuthClientASLocalMetadata
 			getOAuthClientASLocalMetadataByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -237,7 +236,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 	@Override
 	public OAuthClientASLocalMetadata
 			getOAuthClientASLocalMetadataByLocalWellKnownURI(
-				long companyId, String localWellKnownURI)
+				@InCompany long companyId, String localWellKnownURI)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -253,14 +252,16 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-		long userId) {
+			@InCompany(model = User.class) long userId)
+		throws PortalException {
 
 		return oAuthClientASLocalMetadataPersistence.filterFindByUserId(userId);
 	}
 
 	@Override
 	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-		long userId, int start, int end) {
+			@InCompany(model = User.class) long userId, int start, int end)
+		throws PortalException {
 
 		return oAuthClientASLocalMetadataPersistence.filterFindByUserId(
 			userId, start, end);
@@ -268,8 +269,9 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId, String metadataJSON,
-			String wellKnownURISuffix)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId,
+			String metadataJSON, String wellKnownURISuffix)
 		throws PortalException {
 
 		_oAuthClientASLocalMetadataModelResourcePermission.check(
@@ -285,11 +287,13 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId, String authorizationEndpoint,
-			String issuer, String jwksURI, boolean localWellKnownEnabled,
-			String registrationEndpoint, String[] supportedGrantTypes,
-			String[] supportedScopes, String[] supportedSubjectTypes,
-			String tokenEndpoint, String userInfoEndpoint)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId,
+			String authorizationEndpoint, String issuer, String jwksURI,
+			boolean localWellKnownEnabled, String registrationEndpoint,
+			String[] supportedGrantTypes, String[] supportedScopes,
+			String[] supportedSubjectTypes, String tokenEndpoint,
+			String userInfoEndpoint)
 		throws PortalException {
 
 		_oAuthClientASLocalMetadataModelResourcePermission.check(

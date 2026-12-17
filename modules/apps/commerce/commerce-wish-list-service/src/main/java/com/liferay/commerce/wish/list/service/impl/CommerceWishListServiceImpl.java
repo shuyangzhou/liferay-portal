@@ -9,7 +9,9 @@ import com.liferay.commerce.wish.list.constants.CommerceWishListActionKeys;
 import com.liferay.commerce.wish.list.model.CommerceWishList;
 import com.liferay.commerce.wish.list.service.base.CommerceWishListServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -35,7 +37,8 @@ public class CommerceWishListServiceImpl
 
 	@Override
 	public CommerceWishList addCommerceWishList(
-			long groupId, String name, boolean defaultWishList)
+			@InCompany(model = Group.class) long groupId, String name,
+			boolean defaultWishList)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -46,7 +49,8 @@ public class CommerceWishListServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceWishList(long commerceWishListId)
+	public void deleteCommerceWishList(
+			@InCompany(model = CommerceWishList.class) long commerceWishListId)
 		throws PortalException {
 
 		_commerceWishListModelResourcePermission.check(
@@ -57,7 +61,8 @@ public class CommerceWishListServiceImpl
 
 	@Override
 	public CommerceWishList fetchCommerceWishList(
-			long groupId, boolean defaultWishList,
+			@InCompany(model = Group.class) long groupId,
+			boolean defaultWishList,
 			OrderByComparator<CommerceWishList> orderByComparator)
 		throws PortalException {
 
@@ -74,7 +79,8 @@ public class CommerceWishListServiceImpl
 	}
 
 	@Override
-	public CommerceWishList getCommerceWishList(long commerceWishListId)
+	public CommerceWishList getCommerceWishList(
+			@InCompany(model = CommerceWishList.class) long commerceWishListId)
 		throws PortalException {
 
 		_commerceWishListModelResourcePermission.check(
@@ -85,7 +91,7 @@ public class CommerceWishListServiceImpl
 
 	@Override
 	public List<CommerceWishList> getCommerceWishLists(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<CommerceWishList> orderByComparator)
 		throws PortalException {
 
@@ -97,7 +103,10 @@ public class CommerceWishListServiceImpl
 	}
 
 	@Override
-	public int getCommerceWishListsCount(long groupId) throws PortalException {
+	public int getCommerceWishListsCount(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		_checkPortletResourcePermission(
 			groupId, CommerceWishListActionKeys.VIEW_COMMERCE_WISH_LISTS);
 
@@ -105,7 +114,8 @@ public class CommerceWishListServiceImpl
 	}
 
 	@Override
-	public CommerceWishList getDefaultCommerceWishList(long groupId)
+	public CommerceWishList getDefaultCommerceWishList(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		CommerceWishList commerceWishList =
@@ -122,7 +132,8 @@ public class CommerceWishListServiceImpl
 
 	@Override
 	public CommerceWishList updateCommerceWishList(
-			long commerceWishListId, String name, boolean defaultWishList)
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			String name, boolean defaultWishList)
 		throws PortalException {
 
 		_commerceWishListModelResourcePermission.check(

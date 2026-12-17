@@ -5,7 +5,10 @@
 
 package com.liferay.commerce.notification.service;
 
+import com.liferay.commerce.notification.model.CommerceNotificationTemplate;
 import com.liferay.commerce.notification.model.CommerceNotificationTemplateCommerceAccountGroupRel;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -49,25 +52,35 @@ public interface CommerceNotificationTemplateCommerceAccountGroupRelService
 	 */
 	public CommerceNotificationTemplateCommerceAccountGroupRel
 			addCommerceNotificationTemplateCommerceAccountGroupRel(
-				long commerceNotificationTemplateId,
+				@InCompany(model = CommerceNotificationTemplate.class) long
+					commerceNotificationTemplateId,
 				long commerceAccountGroupId, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommerceNotificationTemplateCommerceAccountGroupRel(
+			@InCompany(
+				model = CommerceNotificationTemplateCommerceAccountGroupRel.class
+			)
 			long commerceNotificationTemplateCommerceAccountGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceNotificationTemplateCommerceAccountGroupRel
 			fetchCommerceNotificationTemplateCommerceAccountGroupRel(
-				long commerceNotificationTemplateId,
+				@InCompany(model = CommerceNotificationTemplate.class) long
+					commerceNotificationTemplateId,
 				long commerceAccountGroupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceNotificationTemplateCommerceAccountGroupRel>
 			getCommerceNotificationTemplateCommerceAccountGroupRels(
-				long commerceNotificationTemplateId, int start, int end,
+				@InCompany(
+					lookup = ModelLookup.FETCH,
+					model = CommerceNotificationTemplate.class
+				)
+				long commerceNotificationTemplateId,
+				int start, int end,
 				OrderByComparator
 					<CommerceNotificationTemplateCommerceAccountGroupRel>
 						orderByComparator)
@@ -81,4 +94,4 @@ public interface CommerceNotificationTemplateCommerceAccountGroupRelService
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1612599935
+// LIFERAY-SERVICE-BUILDER-HASH:-1762445090

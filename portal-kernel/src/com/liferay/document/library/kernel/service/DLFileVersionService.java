@@ -5,7 +5,9 @@
 
 package com.liferay.document.library.kernel.service;
 
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileVersion;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -45,24 +47,29 @@ public interface DLFileVersionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.documentlibrary.service.impl.DLFileVersionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the document library file version remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DLFileVersionServiceUtil} if injection and service tracking are not available.
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DLFileVersion getFileVersion(long fileVersionId)
+	public DLFileVersion getFileVersion(
+			@InCompany(model = DLFileVersion.class) long fileVersionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<DLFileVersion> getFileVersions(long fileEntryId, int status)
+	public List<DLFileVersion> getFileVersions(
+			@InCompany(model = DLFileEntry.class) long fileEntryId, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFileVersionsCount(long fileEntryId, int status)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DLFileVersion getLatestFileVersion(long fileEntryId)
+	public int getFileVersionsCount(
+			@InCompany(model = DLFileEntry.class) long fileEntryId, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DLFileVersion getLatestFileVersion(
-			long fileEntryId, boolean excludeWorkingCopy)
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DLFileVersion getLatestFileVersion(
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			boolean excludeWorkingCopy)
 		throws PortalException;
 
 	/**
@@ -73,4 +80,4 @@ public interface DLFileVersionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:622222175
+// LIFERAY-SERVICE-BUILDER-HASH:-1792283573

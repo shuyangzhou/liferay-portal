@@ -7,9 +7,11 @@ package com.liferay.exportimport.kernel.service;
 
 import com.liferay.exportimport.kernel.lar.MissingReferences;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -49,16 +51,19 @@ public interface StagingService extends BaseService {
 	public void cleanUpStagingRequest(long stagingRequestId)
 		throws PortalException;
 
-	public long createStagingRequest(long groupId, String checksum)
+	public long createStagingRequest(
+			@InCompany(model = Group.class) long groupId, String checksum)
 		throws PortalException;
 
 	public void enableLocalStaging(
-			long groupId, boolean branchingPublic, boolean branchingPrivate,
+			@InCompany(model = Group.class) long groupId,
+			boolean branchingPublic, boolean branchingPrivate,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public void enableRemoteStaging(
-			long groupId, boolean branchingPublic, boolean branchingPrivate,
+			@InCompany(model = Group.class) long groupId,
+			boolean branchingPublic, boolean branchingPrivate,
 			String remoteAddress, int remotePort, String remotePathContext,
 			boolean secureConnection, long remoteGroupId,
 			ServiceContext serviceContext)
@@ -73,7 +78,8 @@ public interface StagingService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public boolean hasRemoteLayout(
-			String uuid, long groupId, boolean privateLayout)
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException;
 
 	public void propagateExportImportLifecycleEvent(
@@ -91,4 +97,4 @@ public interface StagingService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1912302362
+// LIFERAY-SERVICE-BUILDER-HASH:1783353078

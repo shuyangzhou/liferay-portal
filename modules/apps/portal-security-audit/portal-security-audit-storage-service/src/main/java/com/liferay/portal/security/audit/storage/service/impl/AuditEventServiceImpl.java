@@ -9,9 +9,12 @@ import com.liferay.account.constants.AccountRoleConstants;
 import com.liferay.account.model.AccountRole;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -43,7 +46,8 @@ import org.osgi.service.component.annotations.Reference;
 public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 
 	@Override
-	public List<AuditEvent> getAuditEvents(long companyId, int start, int end)
+	public List<AuditEvent> getAuditEvents(
+			@InCompany(omniadmin = true) long companyId, int start, int end)
 		throws PortalException {
 
 		_checkPermission(null, companyId);
@@ -54,7 +58,7 @@ public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 
 	@Override
 	public List<AuditEvent> getAuditEvents(
-			long companyId, int start, int end,
+			@InCompany(omniadmin = true) long companyId, int start, int end,
 			OrderByComparator<AuditEvent> orderByComparator)
 		throws PortalException {
 
@@ -66,7 +70,9 @@ public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 
 	@Override
 	public List<AuditEvent> getAuditEvents(
-			long companyId, long groupId, long userId, String userName,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
 			Date createDateGT, Date createDateLT, long[] accountEntryIds,
 			String className, String classPK, String clientHost,
 			String clientIP, String contextName, String eventType,
@@ -85,7 +91,9 @@ public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 
 	@Override
 	public List<AuditEvent> getAuditEvents(
-			long companyId, long groupId, long userId, String userName,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
 			Date createDateGT, Date createDateLT, long[] accountEntryIds,
 			String className, String classPK, String clientHost,
 			String clientIP, String contextName, String eventType,
@@ -104,7 +112,9 @@ public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 	}
 
 	@Override
-	public int getAuditEventsCount(long companyId) throws PortalException {
+	public int getAuditEventsCount(@InCompany(omniadmin = true) long companyId)
+		throws PortalException {
+
 		_checkPermission(null, companyId);
 
 		return auditEventPersistence.countByCompanyId(companyId);
@@ -112,7 +122,9 @@ public class AuditEventServiceImpl extends AuditEventServiceBaseImpl {
 
 	@Override
 	public int getAuditEventsCount(
-			long companyId, long groupId, long userId, String userName,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, String userName,
 			Date createDateGT, Date createDateLT, long[] accountEntryIds,
 			String className, String classPK, String clientHost,
 			String clientIP, String contextName, String eventType,

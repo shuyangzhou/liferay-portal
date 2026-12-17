@@ -5,10 +5,12 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -54,12 +56,14 @@ public interface LayoutSetService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public void updateFaviconFileEntryId(
-			long groupId, boolean privateLayout, long faviconFileEntryId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long faviconFileEntryId)
 		throws PortalException;
 
 	public void updateLayoutSetPrototypeLinkEnabled(
-			long groupId, boolean mergeLayoutSetPrototype,
-			boolean privateLayout, boolean layoutSetPrototypeLinkEnabled,
+			@InCompany(model = Group.class) long groupId,
+			boolean mergeLayoutSetPrototype, boolean privateLayout,
+			boolean layoutSetPrototypeLinkEnabled,
 			String layoutSetPrototypeUuid)
 		throws PortalException;
 
@@ -82,42 +86,45 @@ public interface LayoutSetService extends BaseService {
 	 link with
 	 */
 	public void updateLayoutSetPrototypeLinkEnabled(
-			long groupId, boolean privateLayout,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			boolean layoutSetPrototypeLinkEnabled,
 			String layoutSetPrototypeUuid)
 		throws PortalException;
 
 	public void updateLogo(
-			long groupId, boolean privateLayout, boolean hasLogo, byte[] bytes)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean hasLogo, byte[] bytes)
 		throws PortalException;
 
 	public void updateLogo(
-			long groupId, boolean privateLayout, boolean hasLogo, File file)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean hasLogo, File file)
 		throws PortalException;
 
 	public void updateLogo(
-			long groupId, boolean privateLayout, boolean hasLogo,
-			InputStream inputStream)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean hasLogo, InputStream inputStream)
 		throws PortalException;
 
 	public void updateLogo(
-			long groupId, boolean privateLayout, boolean hasLogo,
-			InputStream inputStream, boolean cleanUpStream)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean hasLogo, InputStream inputStream, boolean cleanUpStream)
 		throws PortalException;
 
 	public LayoutSet updateLookAndFeel(
-			long groupId, boolean privateLayout, String themeId,
-			String colorSchemeId, String css)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String themeId, String colorSchemeId, String css)
 		throws PortalException;
 
 	public LayoutSet updateSettings(
-			long groupId, boolean privateLayout, String settings)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String settings)
 		throws PortalException;
 
 	public LayoutSet updateVirtualHosts(
-			long groupId, boolean privateLayout,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			TreeMap<String, String> virtualHostnames)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-738485178
+// LIFERAY-SERVICE-BUILDER-HASH:-856789156

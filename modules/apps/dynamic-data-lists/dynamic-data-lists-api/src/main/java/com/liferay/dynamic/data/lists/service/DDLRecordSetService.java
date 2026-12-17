@@ -7,10 +7,13 @@ package com.liferay.dynamic.data.lists.service;
 
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -74,9 +77,10 @@ public interface DDLRecordSetService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecordSet addRecordSet(
-			long groupId, long ddmStructureId, String recordSetKey,
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			int minDisplayRows, int scope, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long ddmStructureId,
+			String recordSetKey, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, int minDisplayRows, int scope,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -85,7 +89,9 @@ public interface DDLRecordSetService extends BaseService {
 	 * @param recordSetId the primary key of the record set
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void deleteRecordSet(long recordSetId) throws PortalException;
+	public void deleteRecordSet(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
+		throws PortalException;
 
 	/**
 	 * Returns a record set with the ID.
@@ -96,7 +102,9 @@ public interface DDLRecordSetService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDLRecordSet fetchRecordSet(long recordSetId) throws PortalException;
+	public DDLRecordSet fetchRecordSet(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -115,7 +123,9 @@ public interface DDLRecordSetService extends BaseService {
 	 record set
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDLRecordSet getRecordSet(long recordSetId) throws PortalException;
+	public DDLRecordSet getRecordSet(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
+		throws PortalException;
 
 	/**
 	 * Returns all the record sets matching the groups, filtered by the user's
@@ -161,8 +171,9 @@ public interface DDLRecordSetService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDLRecordSet> search(
-		long companyId, long groupId, String keywords, int scope, int start,
-		int end, OrderByComparator<DDLRecordSet> orderByComparator);
+		@InCompany long companyId, @CheckedByMethod long groupId,
+		String keywords, int scope, int start, int end,
+		OrderByComparator<DDLRecordSet> orderByComparator);
 
 	/**
 	 * Returns an ordered range of record sets, filtered by the user's
@@ -203,8 +214,8 @@ public interface DDLRecordSetService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDLRecordSet> search(
-		long companyId, long groupId, String name, String description,
-		int scope, boolean andOperator, int start, int end,
+		@InCompany long companyId, @CheckedByMethod long groupId, String name,
+		String description, int scope, boolean andOperator, int start, int end,
 		OrderByComparator<DDLRecordSet> orderByComparator);
 
 	/**
@@ -228,7 +239,8 @@ public interface DDLRecordSetService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long groupId, String keywords, int scope);
+		@InCompany long companyId, @CheckedByMethod long groupId,
+		String keywords, int scope);
 
 	/**
 	 * Returns the number of all record sets matching the parameters, filtered
@@ -256,8 +268,8 @@ public interface DDLRecordSetService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long groupId, String name, String description,
-		int scope, boolean andOperator);
+		@InCompany long companyId, @CheckedByMethod long groupId, String name,
+		String description, int scope, boolean andOperator);
 
 	/**
 	 * Updates the number of minimum rows to display for the record set. Useful
@@ -272,7 +284,8 @@ public interface DDLRecordSetService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecordSet updateMinDisplayRows(
-			long recordSetId, int minDisplayRows, ServiceContext serviceContext)
+			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			int minDisplayRows, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -286,7 +299,8 @@ public interface DDLRecordSetService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecordSet updateRecordSet(
-			long recordSetId, DDMFormValues settingsDDMFormValues)
+			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			DDMFormValues settingsDDMFormValues)
 		throws PortalException;
 
 	/**
@@ -306,7 +320,8 @@ public interface DDLRecordSetService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecordSet updateRecordSet(
-			long recordSetId, long ddmStructureId, Map<Locale, String> nameMap,
+			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			long ddmStructureId, Map<Locale, String> nameMap,
 			Map<Locale, String> descriptionMap, int minDisplayRows,
 			ServiceContext serviceContext)
 		throws PortalException;
@@ -329,10 +344,11 @@ public interface DDLRecordSetService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecordSet updateRecordSet(
-			long groupId, long ddmStructureId, String recordSetKey,
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			int minDisplayRows, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long ddmStructureId,
+			String recordSetKey, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, int minDisplayRows,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2025745021
+// LIFERAY-SERVICE-BUILDER-HASH:-1358784938

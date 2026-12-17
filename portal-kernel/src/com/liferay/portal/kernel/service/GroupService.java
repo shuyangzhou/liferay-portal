@@ -5,6 +5,8 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -12,6 +14,8 @@ import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Portlet;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -75,7 +79,8 @@ public interface GroupService extends BaseService {
 	 * @param groupIds the primary keys of the groups
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void addRoleGroups(long roleId, long[] groupIds)
+	public void addRoleGroups(
+			@InCompany(model = Role.class) long roleId, long[] groupIds)
 		throws PortalException;
 
 	/**
@@ -85,7 +90,9 @@ public interface GroupService extends BaseService {
 	 * @param groupId the primary key of the group
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void checkRemoteStagingGroup(long groupId) throws PortalException;
+	public void checkRemoteStagingGroup(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	/**
 	 * Deletes the group.
@@ -100,15 +107,18 @@ public interface GroupService extends BaseService {
 	 * @param groupId the primary key of the group
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void deleteGroup(long groupId) throws PortalException;
+	public void deleteGroup(@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
-	public void disableStaging(long groupId) throws PortalException;
+	public void disableStaging(@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
-	public void enableStaging(long groupId) throws PortalException;
+	public void enableStaging(@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Group fetchGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -119,7 +129,8 @@ public interface GroupService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Group getCompanyGroup(long companyId) throws PortalException;
+	public Group getCompanyGroup(@InCompany long companyId)
+		throws PortalException;
 
 	/**
 	 * Returns the group with the primary key.
@@ -129,7 +140,8 @@ public interface GroupService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Group getGroup(long groupId) throws PortalException;
+	public Group getGroup(@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	/**
 	 * Returns the group with the name.
@@ -140,12 +152,12 @@ public interface GroupService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Group getGroup(long companyId, String groupKey)
+	public Group getGroup(@InCompany long companyId, String groupKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Group getGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -161,7 +173,8 @@ public interface GroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public String getGroupDisplayURL(
-			long groupId, boolean privateLayout, boolean secureConnection)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean secureConnection)
 		throws PortalException;
 
 	/**
@@ -176,7 +189,7 @@ public interface GroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> getGroups(
-			long companyId, long parentGroupId, boolean site)
+			@InCompany long companyId, long parentGroupId, boolean site)
 		throws PortalException;
 
 	/**
@@ -193,14 +206,14 @@ public interface GroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> getGroups(
-			long companyId, long parentGroupId, boolean site, int start,
-			int end)
+			@InCompany long companyId, long parentGroupId, boolean site,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> getGroups(
-			long companyId, long parentGroupId, String name, boolean site,
-			int start, int end)
+			@InCompany long companyId, long parentGroupId, String name,
+			boolean site, int start, int end)
 		throws PortalException;
 
 	/**
@@ -213,12 +226,14 @@ public interface GroupService extends BaseService {
 	 * @return the number of matching groups
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupsCount(long companyId, long parentGroupId, boolean site)
+	public int getGroupsCount(
+			@InCompany long companyId, long parentGroupId, boolean site)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupsCount(
-			long companyId, long parentGroupId, String name, boolean site)
+			@InCompany long companyId, long parentGroupId, String name,
+			boolean site)
 		throws PortalException;
 
 	/**
@@ -232,13 +247,13 @@ public interface GroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupsCount(
-			long companyId, String className, long parentGroupId)
+			@InCompany long companyId, String className, long parentGroupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> getGtGroups(
-			long gtGroupId, long companyId, long parentGroupId, boolean site,
-			int size)
+			long gtGroupId, @InCompany long companyId, long parentGroupId,
+			boolean site, int size)
 		throws PortalException;
 
 	/**
@@ -284,7 +299,8 @@ public interface GroupService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Group getUserGroup(long companyId, long userId)
+	public Group getUserGroup(
+			@InCompany long companyId, @CheckedByMethod long userId)
 		throws PortalException;
 
 	/**
@@ -322,14 +338,15 @@ public interface GroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> getUserOrganizationsGroups(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> getUserSitesGroups() throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Group> getUserSitesGroups(long userId, int start, int end)
+	public List<Group> getUserSitesGroups(
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	/**
@@ -367,7 +384,8 @@ public interface GroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> getUserSitesGroups(
-			long userId, String[] classNames, int max)
+			@InCompany(model = User.class) long userId, String[] classNames,
+			int max)
 		throws PortalException;
 
 	/**
@@ -430,19 +448,21 @@ public interface GroupService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public boolean hasUserGroup(long userId, long groupId)
+	public boolean hasUserGroup(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> search(
-			long companyId, long[] classNameIds, String keywords,
+			@InCompany long companyId, long[] classNameIds, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end,
 			OrderByComparator<Group> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> search(
-			long companyId, long[] classNameIds, String name,
+			@InCompany long companyId, long[] classNameIds, String name,
 			String description, LinkedHashMap<String, Object> params,
 			boolean andOperator, int start, int end,
 			OrderByComparator<Group> orderByComparator)
@@ -481,13 +501,13 @@ public interface GroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Group> search(
-			long companyId, String name, String description,
+			@InCompany long companyId, String name, String description,
 			LinkedHashMap<String, Object> params, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] classNameIds, String keywords,
+		@InCompany long companyId, long[] classNameIds, String keywords,
 		LinkedHashMap<String, Object> params);
 
 	/**
@@ -509,7 +529,7 @@ public interface GroupService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, String name, String description,
+		@InCompany long companyId, String name, String description,
 		LinkedHashMap<String, Object> params);
 
 	/**
@@ -520,7 +540,8 @@ public interface GroupService extends BaseService {
 	 * @param groupIds the primary keys of the groups
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void setRoleGroups(long roleId, long[] groupIds)
+	public void setRoleGroups(
+			@InCompany(model = Role.class) long roleId, long[] groupIds)
 		throws PortalException;
 
 	/**
@@ -530,7 +551,8 @@ public interface GroupService extends BaseService {
 	 * @param groupIds the primary keys of the groups
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void unsetRoleGroups(long roleId, long[] groupIds)
+	public void unsetRoleGroups(
+			@InCompany(model = Role.class) long roleId, long[] groupIds)
 		throws PortalException;
 
 	/**
@@ -542,14 +564,16 @@ public interface GroupService extends BaseService {
 	 * @return the group
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public Group updateFriendlyURL(long groupId, String friendlyURL)
+	public Group updateFriendlyURL(
+			@InCompany(model = Group.class) long groupId, String friendlyURL)
 		throws PortalException;
 
 	public Group updateGroup(
-			long groupId, long parentGroupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, int type, String typeSettings,
-			boolean manualMembership, int membershipRestriction,
-			String friendlyURL, boolean inheritContent, boolean active,
+			@InCompany(model = Group.class) long groupId, long parentGroupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			int type, String typeSettings, boolean manualMembership,
+			int membershipRestriction, String friendlyURL,
+			boolean inheritContent, boolean active,
 			ServiceContext serviceContext)
 		throws PortalException;
 
@@ -562,12 +586,14 @@ public interface GroupService extends BaseService {
 	 * @return the group
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public Group updateGroup(long groupId, String typeSettings)
+	public Group updateGroup(
+			@InCompany(model = Group.class) long groupId, String typeSettings)
 		throws PortalException;
 
 	public void updateStagedPortlets(
-			long groupId, Map<String, String> stagedPortletIds)
+			@InCompany(model = Group.class) long groupId,
+			Map<String, String> stagedPortletIds)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-932258006
+// LIFERAY-SERVICE-BUILDER-HASH:-388740870
