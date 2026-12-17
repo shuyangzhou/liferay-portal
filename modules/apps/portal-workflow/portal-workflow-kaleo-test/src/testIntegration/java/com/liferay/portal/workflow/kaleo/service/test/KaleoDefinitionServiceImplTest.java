@@ -14,6 +14,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -722,7 +723,15 @@ public class KaleoDefinitionServiceImplTest {
 	}
 
 	private void _testGetKaleoDefinition() throws Exception {
-		KaleoDefinition kaleoDefinition = _addKaleoDefinition();
+		_setCompanyAdministratorCanPublish(true);
+
+		_setUpPermissionThreadLocal(_company1AdminUser);
+
+		KaleoDefinition kaleoDefinition = _addKaleoDefinition(
+			WorkflowDefinitionConstants.SCOPE_ALL,
+			_getCompany1ServiceContext());
+
+		_setCompanyAdministratorCanPublish(false);
 
 		User user = _addUser();
 
@@ -851,8 +860,12 @@ public class KaleoDefinitionServiceImplTest {
 		_setUpPermissionThreadLocal(_company2AdminUser);
 
 		AssertUtils.assertFailure(
-			PrincipalException.class,
-			"User is not an omniadmin and does not belong to the company",
+			NoSuchModelException.class,
+			StringBundler.concat(
+				"No ", KaleoDefinition.class.getName(),
+				" exists with the primary key ",
+				kaleoDefinition.getKaleoDefinitionId(), " in company ",
+				_company2.getCompanyId()),
 			() -> _kaleoDefinitionService.updateKaleoDefinition(
 				kaleoDefinition.getExternalReferenceCode(),
 				kaleoDefinition.getKaleoDefinitionId(),

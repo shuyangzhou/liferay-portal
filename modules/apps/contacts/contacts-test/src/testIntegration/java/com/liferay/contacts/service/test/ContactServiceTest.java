@@ -6,8 +6,10 @@
 package com.liferay.contacts.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.User;
@@ -75,7 +77,7 @@ public class ContactServiceTest {
 			Assert.assertEquals(user.getUserId(), contact.getUserId());
 
 			Assert.assertThrows(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				() -> _contactService.addContact(
 					_companyAdminUser.getUserId(), Contact.class.getName(),
 					user.getContactId(), RandomTestUtil.randomString(),
@@ -109,10 +111,16 @@ public class ContactServiceTest {
 				_contactService.getCompanyContactsCount(
 					_company.getCompanyId()));
 
-			Assert.assertThrows(
-				PrincipalException.MustBeOmniadmin.class,
+			PrincipalException principalException = Assert.assertThrows(
+				PrincipalException.class,
 				() -> _contactService.getCompanyContactsCount(
 					TestPropsValues.getCompanyId()));
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"Company ", TestPropsValues.getCompanyId(),
+					" is not the current company ", _company.getCompanyId()),
+				principalException.getMessage());
 		}
 
 		User user = UserTestUtil.addUser();
@@ -120,10 +128,17 @@ public class ContactServiceTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				user, PermissionCheckerFactoryUtil.create(user))) {
 
-			Assert.assertThrows(
-				PrincipalException.MustBeOmniadmin.class,
+			PrincipalException principalException = Assert.assertThrows(
+				PrincipalException.class,
 				() -> _contactService.getCompanyContactsCount(
 					_company.getCompanyId()));
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"Company ", _company.getCompanyId(),
+					" is not the current company ", user.getCompanyId()),
+				principalException.getMessage());
+
 			Assert.assertThrows(
 				PrincipalException.MustBeOmniadmin.class,
 				() -> _contactService.getCompanyContactsCount(
