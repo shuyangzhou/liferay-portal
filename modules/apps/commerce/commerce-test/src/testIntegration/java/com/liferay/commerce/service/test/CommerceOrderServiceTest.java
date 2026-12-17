@@ -312,8 +312,13 @@ public class CommerceOrderServiceTest {
 			Assert.fail();
 		}
 		catch (Exception exception) {
-			_assertMessage(
-				ActionKeys.DELETE, exception.getMessage(), user.getUserId());
+			Assert.assertEquals(
+				StringBundler.concat(
+					"No ", CommerceOrder.class.getName(),
+					" exists with the primary key ",
+					commerceOrder1.getCommerceOrderId(), " in company ",
+					_company.getCompanyId()),
+				exception.getMessage());
 		}
 
 		Role role = RoleTestUtil.addRole(
@@ -395,8 +400,13 @@ public class CommerceOrderServiceTest {
 			Assert.fail();
 		}
 		catch (Exception exception) {
-			_assertMessage(
-				ActionKeys.VIEW, exception.getMessage(), user.getUserId());
+			Assert.assertEquals(
+				StringBundler.concat(
+					"No ", CommerceOrder.class.getName(),
+					" exists with the primary key ",
+					_commerceOrder.getCommerceOrderId(), " in company ",
+					_company.getCompanyId()),
+				exception.getMessage());
 		}
 
 		_commerceOrderService.getCommerceOrder(
