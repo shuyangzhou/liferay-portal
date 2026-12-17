@@ -10,10 +10,6 @@ package com.liferay.wiki.constants;
  */
 public class WikiPageConstants {
 
-	public static final String BASE_ATTACHMENTS_DIR = "wiki/";
-
-	public static final String MOVED = "Moved";
-
 	public static final String NEW = "New";
 
 	public static final String REVERTED = "Reverted";
