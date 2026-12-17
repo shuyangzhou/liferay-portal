@@ -6,9 +6,13 @@
 package com.liferay.commerce.tax.engine.fixed.service;
 
 import com.liferay.commerce.tax.engine.fixed.model.CommerceTaxFixedRateAddressRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -45,8 +49,11 @@ public interface CommerceTaxFixedRateAddressRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.tax.engine.fixed.service.impl.CommerceTaxFixedRateAddressRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce tax fixed rate address rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceTaxFixedRateAddressRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceTaxFixedRateAddressRel addCommerceTaxFixedRateAddressRel(
-			long groupId, long commerceTaxMethodId, long cpTaxCategoryId,
-			long countryId, long regionId, String zip, double rate)
+			@InCompany(model = Group.class) long groupId,
+			long commerceTaxMethodId, long cpTaxCategoryId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String zip,
+			double rate)
 		throws PortalException;
 
 	/**
@@ -54,31 +61,36 @@ public interface CommerceTaxFixedRateAddressRelService extends BaseService {
 	 */
 	@Deprecated
 	public CommerceTaxFixedRateAddressRel addCommerceTaxFixedRateAddressRel(
-			long commerceTaxMethodId, long cpTaxCategoryId, long countryId,
-			long regionId, String zip, double rate,
-			ServiceContext serviceContext)
+			long commerceTaxMethodId, long cpTaxCategoryId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String zip,
+			double rate, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteCommerceTaxFixedRateAddressRel(
-			long commerceTaxFixedRateAddressRelId)
+			@InCompany(model = CommerceTaxFixedRateAddressRel.class) long
+				commerceTaxFixedRateAddressRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceTaxFixedRateAddressRel fetchCommerceTaxFixedRateAddressRel(
-			long commerceTaxFixedRateAddressRelId)
+			@InCompany(model = CommerceTaxFixedRateAddressRel.class) long
+				commerceTaxFixedRateAddressRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceTaxFixedRateAddressRel>
 			getCommerceTaxMethodFixedRateAddressRels(
-				long groupId, long commerceTaxMethodId, int start, int end,
+				@InCompany(model = Group.class) long groupId,
+				long commerceTaxMethodId, int start, int end,
 				OrderByComparator<CommerceTaxFixedRateAddressRel>
 					orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceTaxMethodFixedRateAddressRelsCount(
-			long groupId, long commerceTaxMethodId)
+			@InCompany(model = Group.class) long groupId,
+			long commerceTaxMethodId)
 		throws PortalException;
 
 	/**
@@ -89,9 +101,12 @@ public interface CommerceTaxFixedRateAddressRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceTaxFixedRateAddressRel updateCommerceTaxFixedRateAddressRel(
-			long commerceTaxFixedRateAddressRelId, long countryId,
-			long regionId, String zip, double rate)
+			@InCompany(model = CommerceTaxFixedRateAddressRel.class) long
+				commerceTaxFixedRateAddressRelId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String zip,
+			double rate)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:180428878
+// LIFERAY-SERVICE-BUILDER-HASH:458856296

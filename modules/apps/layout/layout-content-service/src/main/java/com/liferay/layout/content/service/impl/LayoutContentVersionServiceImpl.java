@@ -8,7 +8,9 @@ package com.liferay.layout.content.service.impl;
 import com.liferay.layout.content.model.LayoutContentVersion;
 import com.liferay.layout.content.service.base.LayoutContentVersionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,7 +38,8 @@ public class LayoutContentVersionServiceImpl
 	@Override
 	public LayoutContentVersion addLayoutContentVersion(
 			String externalReferenceCode, String data,
-			Map<Locale, String> nameMap, long plid, int status)
+			Map<Locale, String> nameMap,
+			@InCompany(model = Layout.class) long plid, int status)
 		throws PortalException {
 
 		_layoutModelResourcePermission.check(
@@ -49,7 +52,8 @@ public class LayoutContentVersionServiceImpl
 	@Override
 	public LayoutContentVersion addOrUpdateLayoutContentVersion(
 			String externalReferenceCode, String data,
-			Map<Locale, String> nameMap, long plid, int status)
+			Map<Locale, String> nameMap,
+			@InCompany(model = Layout.class) long plid, int status)
 		throws PortalException {
 
 		_layoutModelResourcePermission.check(
@@ -61,7 +65,8 @@ public class LayoutContentVersionServiceImpl
 
 	@Override
 	public LayoutContentVersion deleteLayoutContentVersion(
-			long layoutContentVersionId)
+			@InCompany(model = LayoutContentVersion.class) long
+				layoutContentVersionId)
 		throws PortalException {
 
 		LayoutContentVersion layoutContentVersion =
@@ -78,7 +83,8 @@ public class LayoutContentVersionServiceImpl
 
 	@Override
 	public LayoutContentVersion getLayoutContentVersion(
-			long layoutContentVersionId)
+			@InCompany(model = LayoutContentVersion.class) long
+				layoutContentVersionId)
 		throws PortalException {
 
 		LayoutContentVersion layoutContentVersion =
@@ -94,7 +100,8 @@ public class LayoutContentVersionServiceImpl
 
 	@Override
 	public LayoutContentVersion getLayoutContentVersionByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		LayoutContentVersion layoutContentVersion =
@@ -110,7 +117,8 @@ public class LayoutContentVersionServiceImpl
 	}
 
 	@Override
-	public List<LayoutContentVersion> getLayoutContentVersions(long plid)
+	public List<LayoutContentVersion> getLayoutContentVersions(
+			@InCompany(model = Layout.class) long plid)
 		throws PortalException {
 
 		_layoutModelResourcePermission.check(
@@ -121,7 +129,9 @@ public class LayoutContentVersionServiceImpl
 
 	@Override
 	public LayoutContentVersion updateLayoutContentVersion(
-			long layoutContentVersionId, Map<Locale, String> nameMap)
+			@InCompany(model = LayoutContentVersion.class) long
+				layoutContentVersionId,
+			Map<Locale, String> nameMap)
 		throws PortalException {
 
 		LayoutContentVersion layoutContentVersion =

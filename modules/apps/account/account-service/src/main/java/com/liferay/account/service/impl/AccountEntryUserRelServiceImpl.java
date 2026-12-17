@@ -10,6 +10,7 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountEntryUserRel;
 import com.liferay.account.service.base.AccountEntryUserRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.model.User;
@@ -44,10 +45,10 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public AccountEntryUserRel addAccountEntryUserRel(
-			long accountEntryId, long creatorUserId, String screenName,
-			String emailAddress, Locale locale, String firstName,
-			String middleName, String lastName, long prefixListTypeId,
-			long suffixListTypeId, String jobTitle,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long creatorUserId, String screenName, String emailAddress,
+			Locale locale, String firstName, String middleName, String lastName,
+			long prefixListTypeId, long suffixListTypeId, String jobTitle,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -73,7 +74,8 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public AccountEntryUserRel addAccountEntryUserRelByEmailAddress(
-			long accountEntryId, String emailAddress, long[] accountRoleIds,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String emailAddress, long[] accountRoleIds,
 			String userExternalReferenceCode, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -107,7 +109,8 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public void addAccountEntryUserRels(
-			long accountEntryId, long[] accountUserIds)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountUserIds)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -120,10 +123,10 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public AccountEntryUserRel addPersonTypeAccountEntryUserRel(
-			long accountEntryId, long creatorUserId, String screenName,
-			String emailAddress, Locale locale, String firstName,
-			String middleName, String lastName, long prefixListTypeId,
-			long suffixListTypeId, String jobTitle,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long creatorUserId, String screenName, String emailAddress,
+			Locale locale, String firstName, String middleName, String lastName,
+			long prefixListTypeId, long suffixListTypeId, String jobTitle,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -149,8 +152,9 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public Ticket addUserInvitationTicket(
-			long accountEntryId, long[] accountRoleIds, String emailAddress,
-			User inviter, ServiceContext serviceContext)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountRoleIds, String emailAddress, User inviter,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -164,7 +168,8 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public void deleteAccountEntryUserRelByEmailAddress(
-			long accountEntryId, String emailAddress)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String emailAddress)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -177,7 +182,8 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public void deleteAccountEntryUserRels(
-			long accountEntryId, long[] accountUserIds)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountUserIds)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -190,7 +196,8 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public AccountEntryUserRel fetchAccountEntryUserRel(
-			long accountEntryUserRelId)
+			@InCompany(model = AccountEntryUserRel.class) long
+				accountEntryUserRelId)
 		throws PortalException {
 
 		AccountEntryUserRel accountEntryUserRel =
@@ -208,7 +215,8 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public AccountEntryUserRel fetchAccountEntryUserRel(
-			long accountEntryId, long accountUserId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long accountUserId)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -221,7 +229,8 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public AccountEntryUserRel getAccountEntryUserRel(
-			long accountEntryId, long accountUserId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long accountUserId)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -234,7 +243,7 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public List<AccountEntryUserRel> getAccountEntryUserRelsByAccountEntryId(
-			long accountEntryId)
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -247,7 +256,8 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public List<AccountEntryUserRel> getAccountEntryUserRelsByAccountEntryId(
-			long accountEntryId, int start, int end)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			int start, int end)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -273,7 +283,7 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public long getAccountEntryUserRelsCountByAccountEntryId(
-			long accountEntryId)
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -286,8 +296,9 @@ public class AccountEntryUserRelServiceImpl
 
 	@Override
 	public void inviteUser(
-			long accountEntryId, long[] accountRoleIds, String emailAddress,
-			User inviter, ServiceContext serviceContext)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountRoleIds, String emailAddress, User inviter,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_modelResourcePermission.check(
@@ -300,7 +311,9 @@ public class AccountEntryUserRelServiceImpl
 	}
 
 	@Override
-	public void setPersonTypeAccountEntryUser(long accountEntryId, long userId)
+	public void setPersonTypeAccountEntryUser(
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();

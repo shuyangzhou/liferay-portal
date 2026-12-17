@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -62,13 +63,15 @@ public interface CountryService extends BaseService {
 			boolean active)
 		throws PortalException;
 
-	public void deleteCountry(long countryId) throws PortalException;
+	public void deleteCountry(@InCompany(model = Country.class) long countryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Country fetchCountry(long countryId);
+	public Country fetchCountry(
+		@InCompany(model = Country.class) long countryId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Country fetchCountryByA2(long companyId, String a2);
+	public Country fetchCountryByA2(@InCompany long companyId, String a2);
 
 	/**
 	 * @deprecated As of Cavanaugh (7.4.x)
@@ -78,7 +81,7 @@ public interface CountryService extends BaseService {
 	public Country fetchCountryByA2(String a2);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Country fetchCountryByA3(long companyId, String a3);
+	public Country fetchCountryByA3(@InCompany long companyId, String a3);
 
 	/**
 	 * @deprecated As of Cavanaugh (7.4.x)
@@ -89,31 +92,33 @@ public interface CountryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Country fetchCountryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Country> getCompanyCountries(long companyId);
+	public List<Country> getCompanyCountries(@InCompany long companyId);
 
 	@AccessControlled(guestAccessEnabled = true)
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Country> getCompanyCountries(long companyId, boolean active);
+	public List<Country> getCompanyCountries(
+		@InCompany long companyId, boolean active);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Country> getCompanyCountries(
-		long companyId, boolean active, int start, int end,
+		@InCompany long companyId, boolean active, int start, int end,
 		OrderByComparator<Country> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Country> getCompanyCountries(
-		long companyId, int start, int end,
+		@InCompany long companyId, int start, int end,
 		OrderByComparator<Country> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCompanyCountriesCount(long companyId);
+	public int getCompanyCountriesCount(@InCompany long companyId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCompanyCountriesCount(long companyId, boolean active);
+	public int getCompanyCountriesCount(
+		@InCompany long companyId, boolean active);
 
 	/**
 	 * @deprecated As of Cavanaugh (7.4.x)
@@ -131,10 +136,11 @@ public interface CountryService extends BaseService {
 	public List<Country> getCountries(boolean active);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Country getCountry(long countryId) throws PortalException;
+	public Country getCountry(@InCompany(model = Country.class) long countryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Country getCountryByA2(long companyId, String a2)
+	public Country getCountryByA2(@InCompany long companyId, String a2)
 		throws PortalException;
 
 	/**
@@ -145,7 +151,7 @@ public interface CountryService extends BaseService {
 	public Country getCountryByA2(String a2) throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Country getCountryByA3(long companyId, String a3)
+	public Country getCountryByA3(@InCompany long companyId, String a3)
 		throws PortalException;
 
 	/**
@@ -157,11 +163,11 @@ public interface CountryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Country getCountryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Country getCountryByName(long companyId, String name)
+	public Country getCountryByName(@InCompany long companyId, String name)
 		throws PortalException;
 
 	/**
@@ -172,7 +178,7 @@ public interface CountryService extends BaseService {
 	public Country getCountryByName(String name) throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Country getCountryByNumber(long companyId, String number)
+	public Country getCountryByNumber(@InCompany long companyId, String number)
 		throws PortalException;
 
 	/**
@@ -185,23 +191,26 @@ public interface CountryService extends BaseService {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<Country> searchCountries(
-			long companyId, Boolean active, String keywords, int start, int end,
-			OrderByComparator<Country> orderByComparator)
+			@InCompany long companyId, Boolean active, String keywords,
+			int start, int end, OrderByComparator<Country> orderByComparator)
 		throws PortalException;
 
-	public Country updateActive(long countryId, boolean active)
+	public Country updateActive(
+			@InCompany(model = Country.class) long countryId, boolean active)
 		throws PortalException;
 
 	public Country updateCountry(
-			String externalReferenceCode, long countryId, String a2, String a3,
-			boolean active, boolean billingAllowed, String idd, String name,
-			String number, double position, boolean shippingAllowed,
-			boolean subjectToVAT)
+			String externalReferenceCode,
+			@InCompany(model = Country.class) long countryId, String a2,
+			String a3, boolean active, boolean billingAllowed, String idd,
+			String name, String number, double position,
+			boolean shippingAllowed, boolean subjectToVAT)
 		throws PortalException;
 
 	public Country updateGroupFilterEnabled(
-			long countryId, boolean groupFilterEnabled)
+			@InCompany(model = Country.class) long countryId,
+			boolean groupFilterEnabled)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1660110941
+// LIFERAY-SERVICE-BUILDER-HASH:-1863638796

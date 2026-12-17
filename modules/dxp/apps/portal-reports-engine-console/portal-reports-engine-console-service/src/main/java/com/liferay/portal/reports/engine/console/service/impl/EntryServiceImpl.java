@@ -8,7 +8,11 @@ package com.liferay.portal.reports.engine.console.service.impl;
 import com.liferay.document.library.kernel.exception.NoSuchFileException;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -41,7 +45,8 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 
 	@Override
 	public Entry addEntry(
-			long groupId, long definitionId, String format,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Definition.class) long definitionId, String format,
 			boolean schedulerRequest, Date startDate, Date endDate,
 			boolean repeating, String recurrence, String emailNotifications,
 			String emailDelivery, String portletId, String pageURL,
@@ -65,14 +70,17 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 	 */
 	@Deprecated
 	@Override
-	public void deleteAttachment(long companyId, long entryId, String fileName)
+	public void deleteAttachment(
+			@InCompany long companyId,
+			@InCompany(model = Entry.class) long entryId, String fileName)
 		throws PortalException {
 
 		deleteAttachment(entryId, fileName);
 	}
 
 	@Override
-	public void deleteAttachment(long entryId, String fileName)
+	public void deleteAttachment(
+			@InCompany(model = Entry.class) long entryId, String fileName)
 		throws PortalException {
 
 		Entry entry = entryPersistence.findByPrimaryKey(entryId);
@@ -86,7 +94,9 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 	}
 
 	@Override
-	public Entry deleteEntry(long entryId) throws PortalException {
+	public Entry deleteEntry(@InCompany(model = Entry.class) long entryId)
+		throws PortalException {
+
 		_entryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.DELETE);
 
@@ -94,7 +104,8 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 	}
 
 	@Override
-	public InputStream getAttachmentAsStream(long entryId, String fileName)
+	public InputStream getAttachmentAsStream(
+			@InCompany(model = Entry.class) long entryId, String fileName)
 		throws PortalException {
 
 		Entry entry = entryPersistence.findByPrimaryKey(entryId);
@@ -110,9 +121,10 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 
 	@Override
 	public List<Entry> getEntries(
-			long groupId, String definitionName, String userName,
-			Date createDateGT, Date createDateLT, boolean andSearch, int start,
-			int end, OrderByComparator<Entry> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String definitionName,
+			String userName, Date createDateGT, Date createDateLT,
+			boolean andSearch, int start, int end,
+			OrderByComparator<Entry> orderByComparator)
 		throws PortalException {
 
 		return entryFinder.filterFindByG_CD_N_SN(
@@ -122,8 +134,9 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 
 	@Override
 	public int getEntriesCount(
-			long groupId, String definitionName, String userName,
-			Date createDateGT, Date createDateLT, boolean andSearch)
+			@InCompany(model = Group.class) long groupId, String definitionName,
+			String userName, Date createDateGT, Date createDateLT,
+			boolean andSearch)
 		throws PortalException {
 
 		return entryFinder.filterCountByG_CD_N_SN(
@@ -133,8 +146,8 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 
 	@Override
 	public void sendEmails(
-			long entryId, String fileName, String[] emailAddresses,
-			boolean notification)
+			@InCompany(model = Entry.class) long entryId, String fileName,
+			String[] emailAddresses, boolean notification)
 		throws PortalException {
 
 		Entry entry = entryPersistence.findByPrimaryKey(entryId);
@@ -149,7 +162,9 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 	}
 
 	@Override
-	public void unscheduleEntry(long entryId) throws PortalException {
+	public void unscheduleEntry(@InCompany(model = Entry.class) long entryId)
+		throws PortalException {
+
 		_entryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.DELETE);
 

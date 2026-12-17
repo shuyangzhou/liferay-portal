@@ -6,7 +6,9 @@
 package com.liferay.segments.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -36,7 +38,8 @@ public class SegmentsEntryRelServiceImpl
 	extends SegmentsEntryRelServiceBaseImpl {
 
 	@Override
-	public List<SegmentsEntryRel> getSegmentsEntryRels(long segmentsEntryId)
+	public List<SegmentsEntryRel> getSegmentsEntryRels(
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId)
 		throws PortalException {
 
 		_segmentsEntryResourcePermission.check(
@@ -48,7 +51,8 @@ public class SegmentsEntryRelServiceImpl
 
 	@Override
 	public List<SegmentsEntryRel> getSegmentsEntryRels(
-			long segmentsEntryId, int start, int end,
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId,
+			int start, int end,
 			OrderByComparator<SegmentsEntryRel> orderByComparator)
 		throws PortalException {
 
@@ -61,7 +65,8 @@ public class SegmentsEntryRelServiceImpl
 
 	@Override
 	public List<SegmentsEntryRel> getSegmentsEntryRels(
-			long groupId, long classNameId, long classPK)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -73,7 +78,8 @@ public class SegmentsEntryRelServiceImpl
 	}
 
 	@Override
-	public int getSegmentsEntryRelsCount(long segmentsEntryId)
+	public int getSegmentsEntryRelsCount(
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId)
 		throws PortalException {
 
 		_segmentsEntryResourcePermission.check(
@@ -85,7 +91,8 @@ public class SegmentsEntryRelServiceImpl
 
 	@Override
 	public int getSegmentsEntryRelsCount(
-			long groupId, long classNameId, long classPK)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK)
 		throws PortalException {
 
 		_portletResourcePermission.check(

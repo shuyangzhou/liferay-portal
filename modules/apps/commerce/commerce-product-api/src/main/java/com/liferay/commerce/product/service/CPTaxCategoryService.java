@@ -6,6 +6,7 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CPTaxCategory;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -55,7 +56,8 @@ public interface CPTaxCategoryService extends BaseService {
 			Map<Locale, String> descriptionMap, ServiceContext serviceContext)
 		throws PortalException;
 
-	public int countCPTaxCategoriesByCompanyId(long companyId, String keyword)
+	public int countCPTaxCategoriesByCompanyId(
+			@InCompany long companyId, String keyword)
 		throws PortalException;
 
 	public void deleteCPTaxCategory(long cpTaxCategoryId)
@@ -63,25 +65,26 @@ public interface CPTaxCategoryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPTaxCategory fetchCPTaxCategoryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	public List<CPTaxCategory> findCPTaxCategoriesByCompanyId(
-			long companyId, String keyword, int start, int end)
+			@InCompany long companyId, String keyword, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CPTaxCategory> getCPTaxCategories(long companyId)
+	public List<CPTaxCategory> getCPTaxCategories(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CPTaxCategory> getCPTaxCategories(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CPTaxCategory> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCPTaxCategoriesCount(long companyId) throws PortalException;
+	public int getCPTaxCategoriesCount(@InCompany long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPTaxCategory getCPTaxCategory(long cpTaxCategoryId)
@@ -89,7 +92,7 @@ public interface CPTaxCategoryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPTaxCategory getCPTaxCategoryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -106,7 +109,8 @@ public interface CPTaxCategoryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPTaxCategory> searchCPTaxCategories(
-			long companyId, String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException;
 
 	public CPTaxCategory updateCPTaxCategory(
@@ -115,4 +119,4 @@ public interface CPTaxCategoryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1284878944
+// LIFERAY-SERVICE-BUILDER-HASH:1340353466

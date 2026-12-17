@@ -6,10 +6,14 @@
 package com.liferay.document.library.kernel.service;
 
 import com.liferay.document.library.kernel.model.DLFileEntryType;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -49,30 +53,36 @@ public interface DLFileEntryTypeService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.documentlibrary.service.impl.DLFileEntryTypeServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the document library file entry type remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DLFileEntryTypeServiceUtil} if injection and service tracking are not available.
 	 */
 	public DLFileEntryType addFileEntryType(
-			String externalReferenceCode, long groupId, long dataDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long dataDefinitionId,
 			String fileEntryTypeKey, Map<Locale, String> nameMap,
 			Map<Locale, String> descriptionMap, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteFileEntryType(long fileEntryTypeId)
+	public void deleteFileEntryType(
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException;
 
 	public void deleteFileEntryTypeByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DLFileEntryType fetchFileEntryTypeByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DLFileEntryType getFileEntryType(long fileEntryTypeId)
+	public DLFileEntryType getFileEntryType(
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DLFileEntryType getFileEntryTypeByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -87,7 +97,8 @@ public interface DLFileEntryTypeService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DLFileEntryType> getFolderFileEntryTypes(
-			long[] groupIds, long folderId, boolean inherited)
+			long[] groupIds, @InCompany(model = DLFolder.class) long folderId,
+			boolean inherited)
 		throws PortalException;
 
 	/**
@@ -99,42 +110,43 @@ public interface DLFileEntryTypeService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DLFileEntryType> search(
-			long companyId, long folderId, long[] groupIds, String keywords,
-			boolean includeBasicFileEntryType, boolean inherited, int start,
-			int end)
+			@InCompany long companyId, @CheckedByMethod long folderId,
+			long[] groupIds, String keywords, boolean includeBasicFileEntryType,
+			boolean inherited, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DLFileEntryType> search(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, int scope, int start, int end,
 		OrderByComparator<DLFileEntryType> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DLFileEntryType> search(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, int start, int end,
 		OrderByComparator<DLFileEntryType> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long folderId, long[] groupIds, String keywords,
-		boolean includeBasicFileEntryType, boolean inherited);
+		@InCompany long companyId, @CheckedByMethod long folderId,
+		long[] groupIds, String keywords, boolean includeBasicFileEntryType,
+		boolean inherited);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, int scope);
 
 	public DLFileEntryType updateFileEntryType(
-			long fileEntryTypeId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap)
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:141762049
+// LIFERAY-SERVICE-BUILDER-HASH:670918569

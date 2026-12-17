@@ -7,9 +7,11 @@ package com.liferay.dispatch.service;
 
 import com.liferay.dispatch.executor.DispatchTaskClusterMode;
 import com.liferay.dispatch.model.DispatchTrigger;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -45,17 +47,20 @@ public interface DispatchTriggerService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.dispatch.service.impl.DispatchTriggerServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the dispatch trigger remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DispatchTriggerServiceUtil} if injection and service tracking are not available.
 	 */
 	public DispatchTrigger addDispatchTrigger(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
 			String dispatchTaskExecutorType,
 			UnicodeProperties dispatchTaskSettingsUnicodeProperties,
 			String name)
 		throws PortalException;
 
-	public void deleteDispatchTrigger(long dispatchTriggerId)
+	public void deleteDispatchTrigger(
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DispatchTrigger getDispatchTrigger(long dispatchTriggerId)
+	public DispatchTrigger getDispatchTrigger(
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -73,7 +78,8 @@ public interface DispatchTriggerService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public DispatchTrigger updateDispatchTrigger(
-			long dispatchTriggerId, boolean active, String cronExpression,
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId,
+			boolean active, String cronExpression,
 			DispatchTaskClusterMode dispatchTaskClusterMode, int endDateMonth,
 			int endDateDay, int endDateYear, int endDateHour, int endDateMinute,
 			boolean neverEnd, boolean overlapAllowed, int startDateMonth,
@@ -82,10 +88,10 @@ public interface DispatchTriggerService extends BaseService {
 		throws PortalException;
 
 	public DispatchTrigger updateDispatchTrigger(
-			long dispatchTriggerId,
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId,
 			UnicodeProperties dispatchTaskSettingsUnicodeProperties,
 			String name)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-120084972
+// LIFERAY-SERVICE-BUILDER-HASH:-1116786607

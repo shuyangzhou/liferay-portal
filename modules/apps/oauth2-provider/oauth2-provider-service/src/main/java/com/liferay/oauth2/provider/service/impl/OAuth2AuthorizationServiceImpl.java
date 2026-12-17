@@ -10,6 +10,7 @@ import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.model.OAuth2Authorization;
 import com.liferay.oauth2.provider.service.base.OAuth2AuthorizationServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -34,7 +35,9 @@ public class OAuth2AuthorizationServiceImpl
 
 	@Override
 	public List<OAuth2Authorization> getApplicationOAuth2Authorizations(
-			long oAuth2ApplicationId, int start, int end,
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId,
+			int start, int end,
 			OrderByComparator<OAuth2Authorization> orderByComparator)
 		throws PortalException {
 
@@ -46,7 +49,9 @@ public class OAuth2AuthorizationServiceImpl
 	}
 
 	@Override
-	public int getApplicationOAuth2AuthorizationsCount(long oAuth2ApplicationId)
+	public int getApplicationOAuth2AuthorizationsCount(
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId)
 		throws PortalException {
 
 		_oAuth2ApplicationModelResourcePermission.check(
@@ -76,7 +81,9 @@ public class OAuth2AuthorizationServiceImpl
 	}
 
 	@Override
-	public void revokeAllOAuth2Authorizations(long oAuth2ApplicationId)
+	public void revokeAllOAuth2Authorizations(
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId)
 		throws PortalException {
 
 		User user = getUser();
@@ -100,7 +107,9 @@ public class OAuth2AuthorizationServiceImpl
 	}
 
 	@Override
-	public void revokeOAuth2Authorization(long oAuth2AuthorizationId)
+	public void revokeOAuth2Authorization(
+			@InCompany(model = OAuth2Authorization.class) long
+				oAuth2AuthorizationId)
 		throws PortalException {
 
 		OAuth2Authorization oAuth2Authorization =

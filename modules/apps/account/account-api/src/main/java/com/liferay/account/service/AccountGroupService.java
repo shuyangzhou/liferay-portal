@@ -5,10 +5,13 @@
 
 package com.liferay.account.service;
 
+import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountGroup;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -46,41 +49,47 @@ public interface AccountGroupService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.account.service.impl.AccountGroupServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the account group remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AccountGroupServiceUtil} if injection and service tracking are not available.
 	 */
 	public AccountGroup addAccountGroup(
-			String externalReferenceCode, long userId, String description,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId, String description,
 			String name, ServiceContext serviceContext)
 		throws PortalException;
 
-	public AccountGroup deleteAccountGroup(long accountGroupId)
+	public AccountGroup deleteAccountGroup(
+			@InCompany(model = AccountGroup.class) long accountGroupId)
 		throws PortalException;
 
 	public void deleteAccountGroups(long[] accountGroupIds)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AccountGroup fetchAccountGroup(long accountGroupId)
+	public AccountGroup fetchAccountGroup(
+			@InCompany(model = AccountGroup.class) long accountGroupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AccountGroup fetchAccountGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AccountGroup getAccountGroup(long accountGroupId)
+	public AccountGroup getAccountGroup(
+			@InCompany(model = AccountGroup.class) long accountGroupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AccountGroup getAccountGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AccountGroup> getAccountGroupsByAccountEntryId(
-			long accountEntryId, int start, int end)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getAccountGroupsCountByAccountEntryId(long accountEntryId)
+	public int getAccountGroupsCountByAccountEntryId(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -97,18 +106,20 @@ public interface AccountGroupService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<AccountGroup> searchAccountGroups(
-			long companyId, String keywords, int start, int end,
+			@InCompany long companyId, String keywords, int start, int end,
 			OrderByComparator<AccountGroup> orderByComparator)
 		throws PortalException;
 
 	public AccountGroup updateAccountGroup(
-			String externalReferenceCode, long accountGroupId,
+			String externalReferenceCode,
+			@InCompany(model = AccountGroup.class) long accountGroupId,
 			String description, String name, ServiceContext serviceContext)
 		throws PortalException;
 
 	public AccountGroup updateExternalReferenceCode(
-			long accountGroupId, String externalReferenceCode)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String externalReferenceCode)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:731786075
+// LIFERAY-SERVICE-BUILDER-HASH:-1960770355

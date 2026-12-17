@@ -12,6 +12,7 @@ import com.liferay.commerce.wish.list.model.CommerceWishList;
 import com.liferay.commerce.wish.list.model.CommerceWishListItem;
 import com.liferay.commerce.wish.list.service.base.CommerceWishListItemServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -37,7 +38,8 @@ public class CommerceWishListItemServiceImpl
 
 	@Override
 	public CommerceWishListItem addCommerceWishListItem(
-			long commerceAccountId, long commerceWishListId,
+			long commerceAccountId,
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
 			String cpInstanceUuid, long cProductId, String json)
 		throws PortalException {
 
@@ -56,7 +58,8 @@ public class CommerceWishListItemServiceImpl
 
 	@Override
 	public CommerceWishListItem addOrUpdateCommerceWishListItem(
-			long commerceAccountId, long commerceWishListId,
+			long commerceAccountId,
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
 			String cpInstanceUuid, long cProductId, String json)
 		throws PortalException {
 
@@ -74,7 +77,9 @@ public class CommerceWishListItemServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceWishListItem(long commerceWishListItemId)
+	public void deleteCommerceWishListItem(
+			@InCompany(model = CommerceWishListItem.class) long
+				commerceWishListItemId)
 		throws PortalException {
 
 		CommerceWishListItem commerceWishListItem =
@@ -90,7 +95,8 @@ public class CommerceWishListItemServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceWishListItems(long commerceWishListId)
+	public void deleteCommerceWishListItems(
+			@InCompany(model = CommerceWishList.class) long commerceWishListId)
 		throws PortalException {
 
 		_commerceWishListModelResourcePermission.check(
@@ -102,7 +108,8 @@ public class CommerceWishListItemServiceImpl
 
 	@Override
 	public CommerceWishListItem getCommerceWishListItem(
-			long commerceWishListItemId)
+			@InCompany(model = CommerceWishListItem.class) long
+				commerceWishListItemId)
 		throws PortalException {
 
 		CommerceWishListItem commerceWishListItem =
@@ -118,7 +125,8 @@ public class CommerceWishListItemServiceImpl
 
 	@Override
 	public CommerceWishListItem getCommerceWishListItem(
-			long commerceWishListId, String cpInstanceUuid, long cProductId)
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			String cpInstanceUuid, long cProductId)
 		throws PortalException {
 
 		_commerceWishListModelResourcePermission.check(
@@ -130,7 +138,8 @@ public class CommerceWishListItemServiceImpl
 
 	@Override
 	public int getCommerceWishListItemByContainsCPInstanceCount(
-			long commerceWishListId, String cpInstanceUuid)
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			String cpInstanceUuid)
 		throws PortalException {
 
 		_commerceWishListModelResourcePermission.check(
@@ -142,7 +151,8 @@ public class CommerceWishListItemServiceImpl
 
 	@Override
 	public int getCommerceWishListItemByContainsCProductCount(
-			long commerceWishListId, long cProductId)
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			long cProductId)
 		throws PortalException {
 
 		_commerceWishListModelResourcePermission.check(
@@ -154,7 +164,8 @@ public class CommerceWishListItemServiceImpl
 
 	@Override
 	public List<CommerceWishListItem> getCommerceWishListItems(
-			long commerceWishListId, int start, int end,
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			int start, int end,
 			OrderByComparator<CommerceWishListItem> orderByComparator)
 		throws PortalException {
 
@@ -166,7 +177,8 @@ public class CommerceWishListItemServiceImpl
 	}
 
 	@Override
-	public int getCommerceWishListItemsCount(long commerceWishListId)
+	public int getCommerceWishListItemsCount(
+			@InCompany(model = CommerceWishList.class) long commerceWishListId)
 		throws PortalException {
 
 		_commerceWishListModelResourcePermission.check(
@@ -178,7 +190,8 @@ public class CommerceWishListItemServiceImpl
 
 	@Override
 	public CommerceWishListItem updateCommerceWishListItem(
-			long commerceAccountId, long commerceWishListId,
+			long commerceAccountId,
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
 			String cpInstanceUuid, long cProductId, String json)
 		throws PortalException {
 

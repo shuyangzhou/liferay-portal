@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -67,7 +68,9 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteCountry(long countryId) throws PortalException {
+	public void deleteCountry(@InCompany(model = Country.class) long countryId)
+		throws PortalException {
+
 		CountryPermissionUtil.check(
 			getPermissionChecker(), countryId, ActionKeys.DELETE);
 
@@ -75,12 +78,14 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public Country fetchCountry(long countryId) {
+	public Country fetchCountry(
+		@InCompany(model = Country.class) long countryId) {
+
 		return countryPersistence.fetchByPrimaryKey(countryId);
 	}
 
 	@Override
-	public Country fetchCountryByA2(long companyId, String a2) {
+	public Country fetchCountryByA2(@InCompany long companyId, String a2) {
 		return countryPersistence.fetchByC_A2(companyId, a2);
 	}
 
@@ -94,7 +99,7 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public Country fetchCountryByA3(long companyId, String a3) {
+	public Country fetchCountryByA3(@InCompany long companyId, String a3) {
 		return countryPersistence.fetchByC_A3(companyId, a3);
 	}
 
@@ -109,7 +114,7 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 
 	@Override
 	public Country fetchCountryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Country country = countryPersistence.fetchByERC_C(
@@ -125,19 +130,21 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public List<Country> getCompanyCountries(long companyId) {
+	public List<Country> getCompanyCountries(@InCompany long companyId) {
 		return countryPersistence.findByCompanyId(companyId);
 	}
 
 	@AccessControlled(guestAccessEnabled = true)
 	@Override
-	public List<Country> getCompanyCountries(long companyId, boolean active) {
+	public List<Country> getCompanyCountries(
+		@InCompany long companyId, boolean active) {
+
 		return countryPersistence.findByC_Active(companyId, active);
 	}
 
 	@Override
 	public List<Country> getCompanyCountries(
-		long companyId, boolean active, int start, int end,
+		@InCompany long companyId, boolean active, int start, int end,
 		OrderByComparator<Country> orderByComparator) {
 
 		return countryPersistence.findByC_Active(
@@ -146,7 +153,7 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 
 	@Override
 	public List<Country> getCompanyCountries(
-		long companyId, int start, int end,
+		@InCompany long companyId, int start, int end,
 		OrderByComparator<Country> orderByComparator) {
 
 		return countryPersistence.findByCompanyId(
@@ -154,12 +161,14 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public int getCompanyCountriesCount(long companyId) {
+	public int getCompanyCountriesCount(@InCompany long companyId) {
 		return countryPersistence.countByCompanyId(companyId);
 	}
 
 	@Override
-	public int getCompanyCountriesCount(long companyId, boolean active) {
+	public int getCompanyCountriesCount(
+		@InCompany long companyId, boolean active) {
+
 		return countryPersistence.countByC_Active(companyId, active);
 	}
 
@@ -184,12 +193,14 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public Country getCountry(long countryId) throws PortalException {
+	public Country getCountry(@InCompany(model = Country.class) long countryId)
+		throws PortalException {
+
 		return countryPersistence.findByPrimaryKey(countryId);
 	}
 
 	@Override
-	public Country getCountryByA2(long companyId, String a2)
+	public Country getCountryByA2(@InCompany long companyId, String a2)
 		throws PortalException {
 
 		return countryPersistence.findByC_A2(companyId, a2);
@@ -205,7 +216,7 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public Country getCountryByA3(long companyId, String a3)
+	public Country getCountryByA3(@InCompany long companyId, String a3)
 		throws PortalException {
 
 		return countryPersistence.findByC_A3(companyId, a3);
@@ -222,7 +233,7 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 
 	@Override
 	public Country getCountryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Country country = countryPersistence.findByERC_C(
@@ -235,7 +246,7 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public Country getCountryByName(long companyId, String name)
+	public Country getCountryByName(@InCompany long companyId, String name)
 		throws PortalException {
 
 		return countryPersistence.findByC_Name(companyId, name);
@@ -251,7 +262,7 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public Country getCountryByNumber(long companyId, String number)
+	public Country getCountryByNumber(@InCompany long companyId, String number)
 		throws PortalException {
 
 		return countryPersistence.findByC_Number(companyId, number);
@@ -260,8 +271,8 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public BaseModelSearchResult<Country> searchCountries(
-			long companyId, Boolean active, String keywords, int start, int end,
-			OrderByComparator<Country> orderByComparator)
+			@InCompany long companyId, Boolean active, String keywords,
+			int start, int end, OrderByComparator<Country> orderByComparator)
 		throws PortalException {
 
 		return countryLocalService.searchCountries(
@@ -269,7 +280,8 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 	}
 
 	@Override
-	public Country updateActive(long countryId, boolean active)
+	public Country updateActive(
+			@InCompany(model = Country.class) long countryId, boolean active)
 		throws PortalException {
 
 		CountryPermissionUtil.check(
@@ -280,10 +292,11 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 
 	@Override
 	public Country updateCountry(
-			String externalReferenceCode, long countryId, String a2, String a3,
-			boolean active, boolean billingAllowed, String idd, String name,
-			String number, double position, boolean shippingAllowed,
-			boolean subjectToVAT)
+			String externalReferenceCode,
+			@InCompany(model = Country.class) long countryId, String a2,
+			String a3, boolean active, boolean billingAllowed, String idd,
+			String name, String number, double position,
+			boolean shippingAllowed, boolean subjectToVAT)
 		throws PortalException {
 
 		CountryPermissionUtil.check(
@@ -296,7 +309,8 @@ public class CountryServiceImpl extends CountryServiceBaseImpl {
 
 	@Override
 	public Country updateGroupFilterEnabled(
-			long countryId, boolean groupFilterEnabled)
+			@InCompany(model = Country.class) long countryId,
+			boolean groupFilterEnabled)
 		throws PortalException {
 
 		CountryPermissionUtil.check(

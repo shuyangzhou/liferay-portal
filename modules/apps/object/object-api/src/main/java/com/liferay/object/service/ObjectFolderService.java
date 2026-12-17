@@ -6,6 +6,7 @@
 package com.liferay.object.service;
 
 import com.liferay.object.model.ObjectFolder;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -48,16 +49,18 @@ public interface ObjectFolderService extends BaseService {
 			String name)
 		throws PortalException;
 
-	public ObjectFolder deleteObjectFolder(long objectFolderId)
+	public ObjectFolder deleteObjectFolder(
+			@InCompany(model = ObjectFolder.class) long objectFolderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectFolder getObjectFolder(long objectFolderId)
+	public ObjectFolder getObjectFolder(
+			@InCompany(model = ObjectFolder.class) long objectFolderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectFolder getObjectFolderByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -68,9 +71,10 @@ public interface ObjectFolderService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ObjectFolder updateObjectFolder(
-			String externalReferenceCode, long objectFolderId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
 			Map<Locale, String> labelMap)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:770533026
+// LIFERAY-SERVICE-BUILDER-HASH:-407369526

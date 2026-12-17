@@ -5,7 +5,9 @@
 
 package com.liferay.asset.list.service;
 
+import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -40,7 +42,8 @@ public interface AssetListEntryAudienceEntryRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.asset.list.service.impl.AssetListEntryAudienceEntryRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the asset list entry audience entry rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AssetListEntryAudienceEntryRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public void deleteAssetListEntryAudienceEntryRel(
-			long assetListEntryId, String audienceEntryERC)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC)
 		throws PortalException;
 
 	/**
@@ -51,11 +54,12 @@ public interface AssetListEntryAudienceEntryRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public AssetListEntryAudienceEntryRel updateAssetListEntryAudienceEntryRel(
-			long assetListEntryId, String audienceEntryERC, boolean active)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, boolean active)
 		throws PortalException;
 
 	public void updatePriorities(long[] assetListEntryAudienceEntryRelIds)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1834111880
+// LIFERAY-SERVICE-BUILDER-HASH:933109220

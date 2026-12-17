@@ -6,10 +6,15 @@
 package com.liferay.commerce.pricing.service;
 
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -49,7 +54,8 @@ public interface CommercePriceModifierService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.pricing.service.impl.CommercePriceModifierServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce price modifier remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommercePriceModifierServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommercePriceModifier addCommercePriceModifier(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
 			boolean active, int displayDateMonth, int displayDateDay,
@@ -61,8 +67,13 @@ public interface CommercePriceModifierService extends BaseService {
 		throws PortalException;
 
 	public CommercePriceModifier addOrUpdateCommercePriceModifier(
-			String externalReferenceCode, long commercePriceModifierId,
-			long groupId, long commercePriceListId, String title, String target,
+			String externalReferenceCode,
+			@InGroup(
+				lookup = ModelLookup.FETCH, model = CommercePriceModifier.class
+			)
+			long commercePriceModifierId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
 			boolean active, int displayDateMonth, int displayDateDay,
 			int displayDateYear, int displayDateHour, int displayDateMinute,
@@ -73,23 +84,26 @@ public interface CommercePriceModifierService extends BaseService {
 		throws PortalException;
 
 	public CommercePriceModifier deleteCommercePriceModifier(
-			long commercePriceModifierId)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceModifier fetchCommercePriceModifier(
-			long commercePriceModifierId)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceModifier
 			fetchCommercePriceModifierByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceModifier getCommercePriceModifier(
-			long commercePriceModifierId)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -110,7 +124,9 @@ public interface CommercePriceModifierService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommercePriceModifier updateCommercePriceModifier(
-			long commercePriceModifierId, long groupId,
+			@InGroup(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
 			long commercePriceListId, String title, String target,
 			BigDecimal modifierAmount, String modifierType, double priority,
 			boolean active, int displayDateMonth, int displayDateDay,
@@ -122,4 +138,4 @@ public interface CommercePriceModifierService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:273172173
+// LIFERAY-SERVICE-BUILDER-HASH:2086109074
