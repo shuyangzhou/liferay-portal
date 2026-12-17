@@ -75,11 +75,7 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 	@Override
 	public void visit(BoldTextNode boldTextNode) {
 		append("<strong>");
-
-		if (boldTextNode.hasContent()) {
-			traverse(boldTextNode.getChildASTNodes());
-		}
-
+		traverse(boldTextNode.getChildASTNodes());
 		append("</strong>");
 	}
 
@@ -167,11 +163,7 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 	@Override
 	public void visit(ItalicTextNode italicTextNode) {
 		append("<em>");
-
-		if (italicTextNode.hasContent()) {
-			traverse(italicTextNode.getChildASTNodes());
-		}
-
+		traverse(italicTextNode.getChildASTNodes());
 		append("</em>");
 	}
 

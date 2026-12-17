@@ -21,13 +21,4 @@ public class ItalicTextNode extends FormattedTextNode {
 		astVisitor.visit(this);
 	}
 
-	@Override
-	public boolean hasContent() {
-		if ((getChildASTNodes() == null) && (getContent() == null)) {
-			return false;
-		}
-
-		return true;
-	}
-
 }
