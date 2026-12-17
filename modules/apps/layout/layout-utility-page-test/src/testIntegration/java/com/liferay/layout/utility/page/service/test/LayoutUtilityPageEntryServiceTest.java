@@ -10,12 +10,12 @@ import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.utility.page.constants.LayoutUtilityPageActionKeys;
-import com.liferay.layout.utility.page.exception.LayoutUtilityPageEntryPlidException;
 import com.liferay.layout.utility.page.exception.LayoutUtilityPageEntryPreviewFileEntryIdException;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryService;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -320,11 +320,9 @@ public class LayoutUtilityPageEntryServiceTest {
 
 			Assert.fail();
 		}
-		catch (LayoutUtilityPageEntryPlidException
-					layoutUtilityPageEntryPlidException) {
-
+		catch (NoSuchModelException noSuchModelException) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(layoutUtilityPageEntryPlidException);
+				_log.debug(noSuchModelException);
 			}
 		}
 	}

@@ -27,6 +27,7 @@ import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -221,9 +222,10 @@ public class JournalFolderServiceTest {
 				user, PermissionCheckerFactoryUtil.create(user))) {
 
 			AssertUtils.assertFailure(
-				NoSuchFolderException.class,
+				NoSuchModelException.class,
 				StringBundler.concat(
-					"No JournalFolder exists with the primary key ",
+					"No ", JournalFolder.class.getName(),
+					" exists with the primary key ",
 					parentJournalFolder.getFolderId(), " in group ",
 					TestPropsValues.getGroupId()),
 				() -> _journalFolderService.addFolder(

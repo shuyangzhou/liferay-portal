@@ -16,6 +16,7 @@ import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.test.util.price.list.CommercePriceListTestUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -87,7 +88,7 @@ public class CommercePriceListServiceTest {
 				_user)) {
 
 			_commercePriceListService.setCatalogBasePriceList(
-				commerceCatalog.getGroupId(),
+				_commerceCatalog.getGroupId(),
 				_commercePriceList.getCommercePriceListId(),
 				CommercePriceListConstants.TYPE_PRICE_LIST);
 
@@ -117,7 +118,7 @@ public class CommercePriceListServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				NoSuchPriceListException.class,
+				NoSuchModelException.class,
 				() -> _commercePriceListService.setCatalogBasePriceList(
 					commerceCatalog.getGroupId(),
 					_commercePriceList.getCommercePriceListId(),
