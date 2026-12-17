@@ -15,9 +15,6 @@ import java.util.Set;
  */
 public class PortalCacheConfiguration {
 
-	public static final String PORTAL_CACHE_LISTENER_PROPERTIES_KEY_SCOPE =
-		"PORTAL_CACHE_LISTENER_PROPERTIES_KEY_SCOPE";
-
 	public static final String PORTAL_CACHE_NAME_DEFAULT = "default";
 
 	public PortalCacheConfiguration(

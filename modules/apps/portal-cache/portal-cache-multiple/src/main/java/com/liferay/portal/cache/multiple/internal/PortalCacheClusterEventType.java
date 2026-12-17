@@ -10,6 +10,6 @@ package com.liferay.portal.cache.multiple.internal;
  */
 public enum PortalCacheClusterEventType {
 
-	EVICTED, EXPIRED, PUT, REMOVE, REMOVE_ALL, UPDATE
+	PUT, REMOVE, REMOVE_ALL, UPDATE
 
 }

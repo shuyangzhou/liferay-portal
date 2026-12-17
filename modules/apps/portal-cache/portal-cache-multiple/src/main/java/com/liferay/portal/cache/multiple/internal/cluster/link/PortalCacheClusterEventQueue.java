@@ -14,10 +14,6 @@ import java.util.Set;
  */
 public interface PortalCacheClusterEventQueue {
 
-	public long coalescedCount();
-
-	public int pendingCount();
-
 	public void put(PortalCacheClusterEvent portalCacheClusterEvent)
 		throws InterruptedException;
 
