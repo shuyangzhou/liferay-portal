@@ -27,6 +27,7 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -336,10 +337,9 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public LayoutPageTemplateEntry fetchLayoutPageTemplateEntry(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = LayoutPageTemplateCollection.class) long
-				layoutPageTemplateCollectionId,
-			String name, int type)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long layoutPageTemplateCollectionId, String name,
+			int type)
 		throws PortalException {
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
@@ -542,10 +542,8 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId,
-		int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return layoutPageTemplateEntryPersistence.filterFindByG_L(
@@ -579,10 +577,9 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId,
-		int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int status,
+		int start, int end) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return layoutPageTemplateEntryPersistence.filterFindByG_L(
@@ -595,10 +592,9 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId,
-		int status, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int status,
+		int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
@@ -724,10 +720,9 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId,
-		String name, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, String name,
+		int status, int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
@@ -870,10 +865,9 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntriesByType(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId,
-		int type, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int type,
+		int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator) {
 
 		return layoutPageTemplateEntryPersistence.filterFindByG_L_T(
@@ -931,10 +925,8 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public int getLayoutPageTemplateEntriesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId,
-		int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return layoutPageTemplateEntryPersistence.filterCountByG_L(
@@ -1022,10 +1014,9 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public int getLayoutPageTemplateEntriesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId,
-		String name, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, String name,
+		int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return layoutPageTemplateEntryPersistence.filterCountByG_L_LikeN(
@@ -1124,10 +1115,8 @@ public class LayoutPageTemplateEntryServiceImpl
 
 	@Override
 	public int getLayoutPageTemplateEntriesCountByType(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId,
-		int type) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int type) {
 
 		return layoutPageTemplateEntryPersistence.filterCountByG_L_T(
 			groupId, layoutPageTemplateCollectionId, type);

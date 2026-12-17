@@ -11,6 +11,7 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.base.DDLRecordSetServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -194,7 +195,7 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public List<DDLRecordSet> search(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		@InCompany long companyId, @CheckedByMethod long groupId,
 		String keywords, int scope, int start, int end,
 		OrderByComparator<DDLRecordSet> orderByComparator) {
 
@@ -241,9 +242,9 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public List<DDLRecordSet> search(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
-		String name, String description, int scope, boolean andOperator,
-		int start, int end, OrderByComparator<DDLRecordSet> orderByComparator) {
+		@InCompany long companyId, @CheckedByMethod long groupId, String name,
+		String description, int scope, boolean andOperator, int start, int end,
+		OrderByComparator<DDLRecordSet> orderByComparator) {
 
 		return ddlRecordSetFinder.filterFindByC_G_N_D_S(
 			companyId, groupId, name, description, scope, andOperator, start,
@@ -271,7 +272,7 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		@InCompany long companyId, @CheckedByMethod long groupId,
 		String keywords, int scope) {
 
 		return ddlRecordSetFinder.filterCountByKeywords(
@@ -304,8 +305,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
-		String name, String description, int scope, boolean andOperator) {
+		@InCompany long companyId, @CheckedByMethod long groupId, String name,
+		String description, int scope, boolean andOperator) {
 
 		return ddlRecordSetFinder.filterCountByC_G_N_D_S(
 			companyId, groupId, name, description, scope, andOperator);
