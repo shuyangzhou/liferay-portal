@@ -35,10 +35,6 @@ import org.osgi.service.http.whiteboard.HttpWhiteboardConstants;
 )
 public class SoapExtender {
 
-	public SoapExtenderConfiguration getSoapExtenderConfiguration() {
-		return _soapExtenderConfiguration;
-	}
-
 	@Activate
 	protected void activate(
 		BundleContext bundleContext, Map<String, Object> properties) {
@@ -57,10 +53,7 @@ public class SoapExtender {
 	}
 
 	private void _addBusDependencies(org.apache.felix.dm.Component component) {
-		SoapExtenderConfiguration soapExtenderConfiguration =
-			getSoapExtenderConfiguration();
-
-		String[] contextPaths = soapExtenderConfiguration.contextPaths();
+		String[] contextPaths = _soapExtenderConfiguration.contextPaths();
 
 		if (contextPaths == null) {
 			return;
@@ -79,11 +72,8 @@ public class SoapExtender {
 	private void _addJaxWsHandlerServiceDependencies(
 		org.apache.felix.dm.Component component) {
 
-		SoapExtenderConfiguration soapExtenderConfiguration =
-			getSoapExtenderConfiguration();
-
 		String[] jaxWsHandlerFilterStrings =
-			soapExtenderConfiguration.jaxWsHandlerFilterStrings();
+			_soapExtenderConfiguration.jaxWsHandlerFilterStrings();
 
 		if (jaxWsHandlerFilterStrings == null) {
 			return;
@@ -99,11 +89,8 @@ public class SoapExtender {
 	private void _addJaxWsServiceDependencies(
 		org.apache.felix.dm.Component component) {
 
-		SoapExtenderConfiguration soapExtenderConfiguration =
-			getSoapExtenderConfiguration();
-
 		String[] jaxWsServiceFilterStrings =
-			soapExtenderConfiguration.jaxWsServiceFilterStrings();
+			_soapExtenderConfiguration.jaxWsServiceFilterStrings();
 
 		if (jaxWsServiceFilterStrings == null) {
 			return;
@@ -131,7 +118,7 @@ public class SoapExtender {
 		component.add(serviceDependency);
 	}
 
-	private ServiceDependency _addTCCLServiceDependency(
+	private void _addTCCLServiceDependency(
 		org.apache.felix.dm.Component component, boolean required,
 		Class<?> clazz, String filterString, String addName,
 		String removeName) {
@@ -150,8 +137,6 @@ public class SoapExtender {
 		}
 
 		component.add(serviceDependency);
-
-		return serviceDependency;
 	}
 
 	private void _enableComponent() {
