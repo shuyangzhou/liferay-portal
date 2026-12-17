@@ -23,16 +23,6 @@ public class CoalescedPipePortalCacheClusterEventQueue
 	}
 
 	@Override
-	public long coalescedCount() {
-		return _coalescedPipe.coalescedCount();
-	}
-
-	@Override
-	public int pendingCount() {
-		return _coalescedPipe.pendingCount();
-	}
-
-	@Override
 	public void put(PortalCacheClusterEvent portalCacheClusterEvent)
 		throws InterruptedException {
 
