@@ -9,7 +9,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.tax.exception.NoSuchTaxMethodException;
 import com.liferay.commerce.tax.model.CommerceTaxCategoryMapping;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxCategoryMappingLocalService;
@@ -17,6 +16,7 @@ import com.liferay.commerce.tax.service.CommerceTaxCategoryMappingService;
 import com.liferay.commerce.test.util.CommerceTaxTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -107,7 +107,7 @@ public class CommerceTaxCategoryMappingServiceTest {
 						_commerceTaxMethod1.getCommerceTaxMethodId(),
 						_cpTaxCategoryId));
 			Assert.assertThrows(
-				NoSuchTaxMethodException.class,
+				NoSuchModelException.class,
 				() ->
 					_commerceTaxCategoryMappingService.
 						addCommerceTaxCategoryMapping(
@@ -148,7 +148,7 @@ public class CommerceTaxCategoryMappingServiceTest {
 						_commerceChannel1.getGroupId(),
 						_commerceTaxMethod1.getCommerceTaxMethodId()));
 			Assert.assertThrows(
-				NoSuchTaxMethodException.class,
+				NoSuchModelException.class,
 				() ->
 					_commerceTaxCategoryMappingService.
 						getCommerceTaxCategoryMappingCount(
@@ -183,7 +183,7 @@ public class CommerceTaxCategoryMappingServiceTest {
 						_commerceTaxMethod1.getCommerceTaxMethodId(),
 						QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
 			Assert.assertThrows(
-				NoSuchTaxMethodException.class,
+				NoSuchModelException.class,
 				() ->
 					_commerceTaxCategoryMappingService.
 						getCommerceTaxCategoryMappings(
