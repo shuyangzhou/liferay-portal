@@ -14,6 +14,7 @@ import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalSe
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -21,6 +22,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -92,6 +94,9 @@ public class CommercePaymentMethodGroupRelServiceTest {
 	@Test
 	@TestInfo("LPD-119801")
 	public void testAddCommerceAddressRestriction() throws Exception {
+		Country country = _countryLocalService.getCountryByA2(
+			TestPropsValues.getCompanyId(), "US");
+
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
@@ -101,7 +106,7 @@ public class CommercePaymentMethodGroupRelServiceTest {
 						_commerceChannel1.getGroupId(),
 						_commercePaymentMethodGroupRel1.
 							getCommercePaymentMethodGroupRelId(),
-						RandomTestUtil.randomLong()));
+						country.getCountryId()));
 
 			Assert.assertThrows(
 				NoSuchPaymentMethodGroupRelException.class,
@@ -111,7 +116,7 @@ public class CommercePaymentMethodGroupRelServiceTest {
 							_commerceChannel1.getGroupId(),
 							_commercePaymentMethodGroupRel2.
 								getCommercePaymentMethodGroupRelId(),
-							RandomTestUtil.randomLong()));
+							country.getCountryId()));
 		}
 
 		Assert.assertEquals(
@@ -216,6 +221,9 @@ public class CommercePaymentMethodGroupRelServiceTest {
 	@Inject
 	private CommercePaymentMethodGroupRelService
 		_commercePaymentMethodGroupRelService;
+
+	@Inject
+	private CountryLocalService _countryLocalService;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
