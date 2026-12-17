@@ -5,7 +5,6 @@
 
 package com.liferay.object.definition.util;
 
-import com.liferay.object.entry.util.ObjectEntryThreadLocal;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.lang.SafeCloseable;
 
@@ -45,7 +44,7 @@ public class ObjectDefinitionThreadLocal {
 
 	private static final CentralizedThreadLocal<Long>
 		_deleteObjectDefinitionId = new CentralizedThreadLocal<>(
-			ObjectEntryThreadLocal.class + "._deleteObjectDefinitionId");
+			ObjectDefinitionThreadLocal.class + "._deleteObjectDefinitionId");
 	private static final CentralizedThreadLocal<Boolean>
 		_skipBundleAllowedCheck = new CentralizedThreadLocal<>(
 			ObjectDefinitionThreadLocal.class + "._skipBundleAllowedCheck",

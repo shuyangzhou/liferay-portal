@@ -34,7 +34,7 @@ public class ObjectFieldCreateDateComparator
 	@Override
 	public int compare(ObjectField objectField1, ObjectField objectField2) {
 		int value = DateUtil.compareTo(
-			objectField1.getCreateDate(), objectField1.getCreateDate());
+			objectField1.getCreateDate(), objectField2.getCreateDate());
 
 		if (_ascending) {
 			return value;
