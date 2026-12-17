@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.model.ShardedModel;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -185,7 +186,9 @@ public class InGroupArgumentValidatorTest {
 			primaryKey,
 			(PersistedModel)ProxyUtil.newProxyInstance(
 				InGroupArgumentValidatorTest.class.getClassLoader(),
-				new Class<?>[] {GroupedModel.class, PersistedModel.class},
+				new Class<?>[] {
+					GroupedModel.class, PersistedModel.class, ShardedModel.class
+				},
 				(proxy, method, arguments) -> {
 					String methodName = method.getName();
 
