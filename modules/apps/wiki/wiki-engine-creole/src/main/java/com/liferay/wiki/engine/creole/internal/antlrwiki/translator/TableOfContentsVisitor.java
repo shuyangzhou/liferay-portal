@@ -31,7 +31,7 @@ public class TableOfContentsVisitor extends BaseASTVisitor {
 		_addHeadingNode(_headingNode, headingNode);
 	}
 
-	private boolean _addHeadingNode(
+	private void _addHeadingNode(
 		TreeNode<HeadingNode> treeNode, HeadingNode headingNode) {
 
 		if (!_isLastHeadingNode(treeNode, headingNode)) {
@@ -46,16 +46,12 @@ public class TableOfContentsVisitor extends BaseASTVisitor {
 				treeNode.addChildNode(headingNode);
 			}
 
-			return false;
+			return;
 		}
 
 		List<TreeNode<HeadingNode>> treeNodes = treeNode.getChildNodes();
 
-		for (int i = treeNodes.size() - 1; i >= 0; --i) {
-			return _addHeadingNode(treeNodes.get(i), headingNode);
-		}
-
-		return true;
+		_addHeadingNode(treeNodes.getLast(), headingNode);
 	}
 
 	private boolean _isLastHeadingNode(

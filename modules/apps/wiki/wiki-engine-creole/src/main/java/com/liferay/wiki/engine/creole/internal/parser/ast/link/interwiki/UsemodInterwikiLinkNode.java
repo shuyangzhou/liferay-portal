@@ -19,7 +19,7 @@ public class UsemodInterwikiLinkNode extends InterwikiLinkNode {
 
 	@Override
 	public String getBaseURL() {
-		return "http://http://www.usemod.com/cgi-bin/wiki.pl?";
+		return "http://www.usemod.com/cgi-bin/wiki.pl?";
 	}
 
 }

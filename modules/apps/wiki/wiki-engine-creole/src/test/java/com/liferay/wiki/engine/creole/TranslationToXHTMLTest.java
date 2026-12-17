@@ -179,7 +179,7 @@ public class TranslationToXHTMLTest {
 	@Test
 	public void testInterwikiUsemod() throws Exception {
 		Assert.assertEquals(
-			"<p><a href=\"http://http://www.usemod.com/cgi-bin/wiki.pl" +
+			"<p><a href=\"http://www.usemod.com/cgi-bin/wiki.pl" +
 				"?Liferay\">Liferay</a> </p>",
 			translate("interwikiusemod.creole"));
 	}

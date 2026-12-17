@@ -241,7 +241,7 @@ public class ListTypeEntryServiceTest {
 			RandomTestUtil.randomString(),
 			Collections.singletonMap(
 				LocaleUtil.US, RandomTestUtil.randomString()),
-			_listTypeDefinition.isSystem());
+			0, _listTypeDefinition.isSystem());
 	}
 
 	private void _setUser(User user) {
@@ -257,12 +257,16 @@ public class ListTypeEntryServiceTest {
 		try {
 			_setUser(user);
 
+			int priority = RandomTestUtil.randomInt();
+
 			listTypeEntry = _listTypeEntryService.addListTypeEntry(
 				null, _listTypeDefinition.getListTypeDefinitionId(),
 				RandomTestUtil.randomString(),
 				Collections.singletonMap(
 					LocaleUtil.US, RandomTestUtil.randomString()),
-				_listTypeDefinition.isSystem());
+				priority, _listTypeDefinition.isSystem());
+
+			Assert.assertEquals(priority, listTypeEntry.getPriority());
 		}
 		finally {
 			if (listTypeEntry != null) {
@@ -339,15 +343,18 @@ public class ListTypeEntryServiceTest {
 			listTypeEntry = _addListTypeEntry(user);
 
 			String externalReferenceCode = RandomTestUtil.randomString();
+			int priority = RandomTestUtil.randomInt();
 
 			listTypeEntry = _listTypeEntryService.updateListTypeEntry(
 				externalReferenceCode, listTypeEntry.getListTypeEntryId(),
 				Collections.singletonMap(
-					LocaleUtil.US, RandomTestUtil.randomString()));
+					LocaleUtil.US, RandomTestUtil.randomString()),
+				priority);
 
 			Assert.assertEquals(
 				externalReferenceCode,
 				listTypeEntry.getExternalReferenceCode());
+			Assert.assertEquals(priority, listTypeEntry.getPriority());
 		}
 		finally {
 			if (listTypeEntry != null) {
