@@ -36,60 +36,72 @@ public class CryptoHashTrackerRegistrator {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTracker =
-			new ServiceTracker
-				<CryptoHashProviderFactory, ServiceRegistration<?>>(
-					bundleContext, CryptoHashProviderFactory.class,
-					new ServiceTrackerCustomizer
-						<CryptoHashProviderFactory, ServiceRegistration<?>>() {
+		_serviceTracker = new ServiceTracker<>(
+			bundleContext, CryptoHashProviderFactory.class,
+			new ServiceTrackerCustomizer
+				<CryptoHashProviderFactory,
+				 CryptoHashGeneratorManagedServiceFactory>() {
 
-						@Override
-						public ServiceRegistration<?> addingService(
-							ServiceReference<CryptoHashProviderFactory>
-								serviceReference) {
+				@Override
+				public CryptoHashGeneratorManagedServiceFactory addingService(
+					ServiceReference<CryptoHashProviderFactory>
+						serviceReference) {
 
-							return bundleContext.registerService(
-								ManagedServiceFactory.class,
-								new CryptoHashGeneratorManagedServiceFactory(
-									bundleContext,
-									bundleContext.getService(serviceReference)),
-								MapUtil.singletonDictionary(
-									Constants.SERVICE_PID,
-									serviceReference.getProperty(
-										"configuration.pid")));
-						}
+					CryptoHashGeneratorManagedServiceFactory
+						cryptoHashGeneratorManagedServiceFactory =
+							new CryptoHashGeneratorManagedServiceFactory(
+								bundleContext,
+								bundleContext.getService(serviceReference));
 
-						@Override
-						public void modifiedService(
-							ServiceReference<CryptoHashProviderFactory>
-								serviceReference,
-							ServiceRegistration<?> serviceRegistration) {
+					cryptoHashGeneratorManagedServiceFactory.
+						_serviceRegistration = bundleContext.registerService(
+							ManagedServiceFactory.class,
+							cryptoHashGeneratorManagedServiceFactory,
+							MapUtil.singletonDictionary(
+								Constants.SERVICE_PID,
+								serviceReference.getProperty(
+									"configuration.pid")));
 
-							Object pid = serviceReference.getProperty(
-								"configuration.pid");
+					return cryptoHashGeneratorManagedServiceFactory;
+				}
 
-							if (pid == null) {
-								serviceRegistration.setProperties(null);
-							}
-							else {
-								serviceRegistration.setProperties(
-									MapUtil.singletonDictionary(
-										Constants.SERVICE_PID,
-										serviceReference.getProperty(
-											"configuration.pid")));
-							}
-						}
+				@Override
+				public void modifiedService(
+					ServiceReference<CryptoHashProviderFactory>
+						serviceReference,
+					CryptoHashGeneratorManagedServiceFactory
+						cryptoHashGeneratorManagedServiceFactory) {
 
-						@Override
-						public void removedService(
-							ServiceReference<CryptoHashProviderFactory>
-								serviceReference,
-							ServiceRegistration<?> serviceRegistration) {
+					ServiceRegistration<?> serviceRegistration =
+						cryptoHashGeneratorManagedServiceFactory.
+							_serviceRegistration;
 
-							serviceRegistration.unregister();
-						}
+					Object pid = serviceReference.getProperty(
+						"configuration.pid");
 
-					});
+					if (pid == null) {
+						serviceRegistration.setProperties(null);
+					}
+					else {
+						serviceRegistration.setProperties(
+							MapUtil.singletonDictionary(
+								Constants.SERVICE_PID,
+								serviceReference.getProperty(
+									"configuration.pid")));
+					}
+				}
+
+				@Override
+				public void removedService(
+					ServiceReference<CryptoHashProviderFactory>
+						serviceReference,
+					CryptoHashGeneratorManagedServiceFactory
+						cryptoHashGeneratorManagedServiceFactory) {
+
+					cryptoHashGeneratorManagedServiceFactory._unregister();
+				}
+
+			});
 
 		_serviceTracker.open();
 	}
@@ -99,8 +111,9 @@ public class CryptoHashTrackerRegistrator {
 		_serviceTracker.close();
 	}
 
-	private ServiceTracker<CryptoHashProviderFactory, ServiceRegistration<?>>
-		_serviceTracker;
+	private ServiceTracker
+		<CryptoHashProviderFactory, CryptoHashGeneratorManagedServiceFactory>
+			_serviceTracker;
 
 	private static class CryptoHashGeneratorManagedServiceFactory
 		implements ManagedServiceFactory {
@@ -135,14 +148,20 @@ public class CryptoHashTrackerRegistrator {
 				).build();
 
 			try {
-				_serviceRegistrations.put(
-					pid,
-					_bundleContext.registerService(
-						CryptoHashGenerator.class,
-						new CryptoHashGeneratorImpl(
-							_cryptoHashProviderFactory.create(
-								cryptoHashProviderProperties)),
-						new HashMapDictionary<>(cryptoHashProviderProperties)));
+				ServiceRegistration<?> serviceRegistration =
+					_serviceRegistrations.put(
+						pid,
+						_bundleContext.registerService(
+							CryptoHashGenerator.class,
+							new CryptoHashGeneratorImpl(
+								_cryptoHashProviderFactory.create(
+									cryptoHashProviderProperties)),
+							new HashMapDictionary<>(
+								cryptoHashProviderProperties)));
+
+				if (serviceRegistration != null) {
+					serviceRegistration.unregister();
+				}
 			}
 			catch (CryptoHashException cryptoHashException) {
 				throw new ConfigurationException(
@@ -159,8 +178,17 @@ public class CryptoHashTrackerRegistrator {
 			_cryptoHashProviderFactory = cryptoHashProviderFactory;
 		}
 
+		private void _unregister() {
+			_serviceRegistration.unregister();
+
+			for (String pid : _serviceRegistrations.keySet()) {
+				deleted(pid);
+			}
+		}
+
 		private final BundleContext _bundleContext;
 		private final CryptoHashProviderFactory _cryptoHashProviderFactory;
+		private ServiceRegistration<?> _serviceRegistration;
 		private final Map<String, ServiceRegistration<?>>
 			_serviceRegistrations = new ConcurrentHashMap<>();
 
