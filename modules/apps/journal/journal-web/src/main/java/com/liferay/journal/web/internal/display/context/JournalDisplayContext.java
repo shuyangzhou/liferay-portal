@@ -1674,16 +1674,13 @@ public class JournalDisplayContext {
 		PortletURL portletURL = _liferayPortletResponse.createRenderURL();
 
 		if (ArrayUtil.isNotEmpty(_getAssetCategoryIds())) {
-			for (long assetCategoryId : _getAssetCategoryIds()) {
-				portletURL.setParameter(
-					"assetCategoryId", String.valueOf(assetCategoryId));
-			}
+			portletURL.setParameter(
+				"assetCategoryId",
+				ArrayUtil.toStringArray(_getAssetCategoryIds()));
 		}
 
 		if (ArrayUtil.isNotEmpty(_getAssetTagNames())) {
-			for (String assetTagName : _getAssetTagNames()) {
-				portletURL.setParameter("assetTagId", assetTagName);
-			}
+			portletURL.setParameter("assetTagId", _getAssetTagNames());
 		}
 
 		if (isNavigationStructure()) {
