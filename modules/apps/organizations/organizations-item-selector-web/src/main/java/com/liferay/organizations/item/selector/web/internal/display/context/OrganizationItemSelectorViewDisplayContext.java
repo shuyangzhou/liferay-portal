@@ -54,16 +54,6 @@ public class OrganizationItemSelectorViewDisplayContext {
 			JavaConstants.JAKARTA_PORTLET_RESPONSE);
 	}
 
-	public String getOrderByCol() {
-		return ParamUtil.getString(
-			_renderRequest, SearchContainer.DEFAULT_ORDER_BY_COL_PARAM, "name");
-	}
-
-	public String getOrderByType() {
-		return ParamUtil.getString(
-			_renderRequest, SearchContainer.DEFAULT_ORDER_BY_TYPE_PARAM, "asc");
-	}
-
 	public SearchContainer<Organization> getSearchContainer()
 		throws PortalException {
 
@@ -73,12 +63,18 @@ public class OrganizationItemSelectorViewDisplayContext {
 
 		_searchContainer = new OrganizationSearch(_renderRequest, _portletURL);
 
-		_searchContainer.setEmptyResultsMessage("no-organizations-were-found");
-		_searchContainer.setOrderByCol(getOrderByCol());
+		String orderByCol = ParamUtil.getString(
+			_renderRequest, SearchContainer.DEFAULT_ORDER_BY_COL_PARAM, "name");
+
+		_searchContainer.setOrderByCol(orderByCol);
+
+		String orderByType = ParamUtil.getString(
+			_renderRequest, SearchContainer.DEFAULT_ORDER_BY_TYPE_PARAM, "asc");
+
 		_searchContainer.setOrderByComparator(
 			UsersAdminUtil.getOrganizationOrderByComparator(
-				getOrderByCol(), getOrderByType()));
-		_searchContainer.setOrderByType(getOrderByType());
+				orderByCol, orderByType));
+		_searchContainer.setOrderByType(orderByType);
 
 		OrganizationSearchTerms organizationSearchTerms =
 			(OrganizationSearchTerms)_searchContainer.getSearchTerms();
