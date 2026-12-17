@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.internal.inventory;
 
-import com.liferay.commerce.internal.inventory.comparator.CPDefinitionInventoryEngineServiceWrapperPriorityComparator;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngine;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngineRegistry;
 import com.liferay.commerce.model.CPDefinitionInventory;
@@ -124,7 +123,8 @@ public class CPDefinitionInventoryEngineRegistryImpl
 		<ServiceTrackerCustomizerFactory.ServiceWrapper
 			<CPDefinitionInventoryEngine>>
 				_cpDefinitionInventoryEngineServiceWrapperPriorityComparator =
-					new CPDefinitionInventoryEngineServiceWrapperPriorityComparator();
+					ServiceTrackerCustomizerFactory.ServiceWrapper.ascending(
+						"cp.definition.inventory.engine.priority");
 
 	private ServiceTrackerMap
 		<String,

@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.internal.order;
 
-import com.liferay.commerce.internal.order.comparator.CommerceOrderValidatorServiceWrapperPriorityComparator;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.CommerceOrderValidator;
@@ -248,7 +247,7 @@ public class CommerceOrderValidatorRegistryImpl
 
 	private static final Comparator<ServiceWrapper<CommerceOrderValidator>>
 		_commerceOrderValidatorServiceWrapperPriorityComparator =
-			new CommerceOrderValidatorServiceWrapperPriorityComparator();
+			ServiceWrapper.ascending("commerce.order.validator.priority");
 
 	private ServiceTrackerMap<String, ServiceWrapper<CommerceOrderValidator>>
 		_serviceTrackerMap;
