@@ -47,12 +47,15 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 		try {
 			Repository repository = _getRepository(true);
 
+			long resourcesFolderId = _getResourcesFolderId(
+				getResourcesFolderId(true), path, repository.getRepositoryId());
+
+			if (resourcesFolderId == 0) {
+				return null;
+			}
+
 			return PortletFileRepositoryUtil.fetchPortletFileEntry(
-				getGroupId(),
-				_getResourcesFolderId(
-					getResourcesFolderId(true), path,
-					repository.getRepositoryId()),
-				_getFileName(path));
+				getGroupId(), resourcesFolderId, _getFileName(path));
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {

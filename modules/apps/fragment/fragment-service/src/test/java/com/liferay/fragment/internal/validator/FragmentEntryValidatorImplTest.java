@@ -887,6 +887,17 @@ public class FragmentEntryValidatorImplTest {
 	}
 
 	@Test
+	public void testValidateConfigurationValuesTextFieldTypeValidNumberNegative()
+		throws Exception {
+
+		_fragmentEntryValidatorImpl.validateConfigurationValues(
+			_readJSONObject(
+				"configuration_field_text_typeoptions_validation_number_" +
+					"negative.json"),
+			JSONUtil.put("numberField", -256));
+	}
+
+	@Test
 	public void testValidateConfigurationValuesTextFieldTypeValidRegexp()
 		throws Exception {
 
