@@ -11,6 +11,7 @@ import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.NoSuchRepositoryException;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -38,7 +39,8 @@ public class RepositoryServiceImpl extends RepositoryServiceBaseImpl {
 
 	@Override
 	public Repository addRepository(
-			String externalReferenceCode, long groupId, long classNameId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId,
 			long parentFolderId, String name, String description,
 			String portletId, UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
@@ -57,12 +59,18 @@ public class RepositoryServiceImpl extends RepositoryServiceBaseImpl {
 	}
 
 	@Override
-	public void checkRepository(long repositoryId) throws PortalException {
+	public void checkRepository(
+			@InCompany(model = Repository.class) long repositoryId)
+		throws PortalException {
+
 		checkRepository(repositoryId, 0, 0, 0);
 	}
 
 	@Override
-	public void deleteRepository(long repositoryId) throws PortalException {
+	public void deleteRepository(
+			@InCompany(model = Repository.class) long repositoryId)
+		throws PortalException {
+
 		Repository repository = repositoryPersistence.findByPrimaryKey(
 			repositoryId);
 
@@ -76,7 +84,10 @@ public class RepositoryServiceImpl extends RepositoryServiceBaseImpl {
 	}
 
 	@Override
-	public Repository getRepository(long repositoryId) throws PortalException {
+	public Repository getRepository(
+			@InCompany(model = Repository.class) long repositoryId)
+		throws PortalException {
+
 		Repository repository = repositoryPersistence.findByPrimaryKey(
 			repositoryId);
 
@@ -90,7 +101,8 @@ public class RepositoryServiceImpl extends RepositoryServiceBaseImpl {
 	}
 
 	@Override
-	public Repository getRepository(long groupId, String portletId)
+	public Repository getRepository(
+			@InCompany(model = Group.class) long groupId, String portletId)
 		throws PortalException {
 
 		Repository repository = repositoryPersistence.findByG_N_P(
@@ -106,7 +118,8 @@ public class RepositoryServiceImpl extends RepositoryServiceBaseImpl {
 	}
 
 	@Override
-	public UnicodeProperties getTypeSettingsProperties(long repositoryId)
+	public UnicodeProperties getTypeSettingsProperties(
+			@InCompany(model = Repository.class) long repositoryId)
 		throws PortalException {
 
 		checkRepository(repositoryId);
@@ -116,7 +129,8 @@ public class RepositoryServiceImpl extends RepositoryServiceBaseImpl {
 
 	@Override
 	public void updateRepository(
-			long repositoryId, String name, String description)
+			@InCompany(model = Repository.class) long repositoryId, String name,
+			String description)
 		throws PortalException {
 
 		Repository repository = repositoryPersistence.findByPrimaryKey(

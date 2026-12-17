@@ -36,6 +36,10 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -44,6 +48,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
@@ -106,7 +111,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry addObjectEntry(
-			long groupId, long objectDefinitionId, long objectEntryFolderId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId,
 			String defaultLanguageId, Map<String, Serializable> values,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -127,9 +134,11 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry addOrUpdateObjectEntry(
-			String externalReferenceCode, long groupId, long objectDefinitionId,
-			long objectEntryFolderId, Map<String, Serializable> values,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InGroup(model = ObjectEntryFolder.class) long objectEntryFolderId,
+			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
 		User user = getUser();
@@ -156,7 +165,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public void checkModelResourcePermission(
-			long objectDefinitionId, long objectEntryId, String actionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			String actionId)
 		throws PortalException {
 
 		_checkPermission(
@@ -200,7 +211,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry copyObjectEntry(
-			long objectEntryId, long objectEntryFolderId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -231,7 +244,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectEntry deleteObjectEntry(long objectEntryId)
+	public ObjectEntry deleteObjectEntry(
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.DELETE, objectEntryId);
@@ -241,7 +255,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry expireObjectEntry(
-			long objectEntryId, ServiceContext serviceContext)
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.UPDATE, objectEntryId);
@@ -251,7 +266,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectEntry fetchObjectEntry(long objectEntryId)
+	public ObjectEntry fetchObjectEntry(
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryPersistence.fetchByPrimaryKey(
@@ -268,7 +284,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry fetchObjectEntry(
-			String externalReferenceCode, long groupId, long objectDefinitionId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryLocalService.fetchObjectEntry(
@@ -287,7 +305,10 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry fetchRelatedObjectEntry(
-			long groupId, long objectRelationshipId, long primaryKey)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey)
 		throws PortalException {
 
 		ObjectEntry objectEntry =
@@ -307,8 +328,11 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public List<ObjectEntry> getManyToManyObjectEntries(
-			long groupId, long objectRelationshipId, long primaryKey,
-			boolean related, boolean reverse, String search, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey, boolean related, boolean reverse, String search,
+			int start, int end)
 		throws PortalException {
 
 		return _getObjectEntries(
@@ -320,8 +344,10 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public int getManyToManyObjectEntriesCount(
-			long groupId, long objectRelationshipId, long primaryKey,
-			boolean related, boolean reverse, String search)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey, boolean related, boolean reverse, String search)
 		throws PortalException {
 
 		return objectEntryLocalService.getManyToManyObjectEntriesCount(
@@ -331,7 +357,7 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ModelResourcePermission<ObjectEntry> getModelResourcePermission(
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		ObjectDefinition objectDefinition =
@@ -343,8 +369,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public List<ObjectEntry> getObjectEntries(
-			long groupId, long objectDefinitionId, int status, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			int status, int start, int end)
 		throws PortalException {
 
 		List<ObjectEntry> objectEntries = null;
@@ -389,7 +416,10 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public int getObjectEntriesCount(
-		long groupId, long objectDefinitionId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(lookup = ModelLookup.FETCH, model = ObjectDefinition.class)
+			long objectDefinitionId,
+		int status) {
 
 		if (!ObjectEntryThreadLocal.isSkipObjectEntryResourcePermission() &&
 			(PermissionThreadLocal.getPermissionChecker() != null)) {
@@ -442,7 +472,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectEntry getObjectEntry(long objectEntryId)
+	public ObjectEntry getObjectEntry(
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryPersistence.findByPrimaryKey(
@@ -459,7 +490,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry getObjectEntry(
-			String externalReferenceCode, long groupId, long objectDefinitionId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryLocalService.getObjectEntry(
@@ -476,7 +509,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry getOrAddEmptyObjectEntry(
-			String externalReferenceCode, long groupId, long objectDefinitionId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryService.fetchObjectEntry(
@@ -499,9 +534,11 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public List<ObjectEntry> getRelatedObjectEntries(
-			long groupId, long objectRelationshipId, Predicate predicate,
-			boolean preferApproved, long primaryKey, boolean related,
-			String search, int start, int end, Sort[] sorts)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			Predicate predicate, boolean preferApproved, long primaryKey,
+			boolean related, String search, int start, int end, Sort[] sorts)
 		throws PortalException {
 
 		return _getObjectEntries(
@@ -513,8 +550,11 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public int getRelatedObjectEntriesCount(
-			long groupId, long objectRelationshipId, Predicate predicate,
-			long primaryKey, boolean related, String search)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			Predicate predicate, long primaryKey, boolean related,
+			String search)
 		throws PortalException {
 
 		return objectEntryLocalService.getRelatedObjectEntriesCount(
@@ -524,7 +564,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public boolean hasModelResourcePermission(
-			long objectDefinitionId, long objectEntryId, String actionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			String actionId)
 		throws PortalException {
 
 		ModelResourcePermission<ObjectEntry> modelResourcePermission =
@@ -551,7 +593,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public boolean hasModelResourcePermission(
-			User user, long objectEntryId, String actionId)
+			User user, @InCompany(model = ObjectEntry.class) long objectEntryId,
+			String actionId)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryPersistence.findByPrimaryKey(
@@ -566,7 +609,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public boolean hasPortletResourcePermission(
-			long groupId, long objectDefinitionId, String actionId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			String actionId)
 		throws PortalException {
 
 		ObjectDefinition objectDefinition =
@@ -582,7 +627,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry moveObjectEntry(
-			long objectEntryId, long objectEntryFolderId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -627,7 +674,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry partialUpdateObjectEntry(
-			long objectEntryId, long objectEntryFolderId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -657,7 +706,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeObjectEntry(long groupId, long objectEntryId)
+	public void subscribeObjectEntry(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.SUBSCRIBE, objectEntryId);
@@ -667,7 +718,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeObjectEntry(long objectEntryId)
+	public void unsubscribeObjectEntry(
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException {
 
 		_checkPermission(ActionKeys.SUBSCRIBE, objectEntryId);
@@ -678,7 +730,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public ObjectEntry updateObjectEntry(
-			long objectEntryId, long objectEntryFolderId,
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -696,7 +750,8 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 
 	@Override
 	public void validate(
-			long groupId, ObjectEntry objectEntry,
+			@InCompany(model = Group.class) long groupId,
+			ObjectEntry objectEntry,
 			List<String> objectValidationRuleExternalReferenceCodes,
 			ServiceContext serviceContext)
 		throws PortalException {

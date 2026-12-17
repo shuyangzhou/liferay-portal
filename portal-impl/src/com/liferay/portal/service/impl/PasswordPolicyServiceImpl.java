@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.PasswordPolicy;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -46,7 +47,8 @@ public class PasswordPolicyServiceImpl extends PasswordPolicyServiceBaseImpl {
 	}
 
 	@Override
-	public void deletePasswordPolicy(long passwordPolicyId)
+	public void deletePasswordPolicy(
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId)
 		throws PortalException {
 
 		PasswordPolicyPermissionUtil.check(
@@ -56,7 +58,8 @@ public class PasswordPolicyServiceImpl extends PasswordPolicyServiceBaseImpl {
 	}
 
 	@Override
-	public PasswordPolicy fetchPasswordPolicy(long passwordPolicyId)
+	public PasswordPolicy fetchPasswordPolicy(
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId)
 		throws PortalException {
 
 		PasswordPolicy passwordPolicy =
@@ -72,7 +75,7 @@ public class PasswordPolicyServiceImpl extends PasswordPolicyServiceBaseImpl {
 
 	@Override
 	public List<PasswordPolicy> search(
-		long companyId, String name, int start, int end,
+		@InCompany long companyId, String name, int start, int end,
 		OrderByComparator<PasswordPolicy> orderByComparator) {
 
 		return passwordPolicyFinder.filterFindByC_N(
@@ -80,20 +83,20 @@ public class PasswordPolicyServiceImpl extends PasswordPolicyServiceBaseImpl {
 	}
 
 	@Override
-	public int searchCount(long companyId, String name) {
+	public int searchCount(@InCompany long companyId, String name) {
 		return passwordPolicyFinder.filterCountByC_N(companyId, name);
 	}
 
 	@Override
 	public PasswordPolicy updatePasswordPolicy(
-			long passwordPolicyId, String name, String description,
-			boolean changeable, boolean changeRequired, long minAge,
-			boolean checkSyntax, boolean allowDictionaryWords,
-			int minAlphanumeric, int minLength, int minLowerCase,
-			int minNumbers, int minSymbols, int minUpperCase, String regex,
-			boolean history, int historyCount, boolean expireable, long maxAge,
-			long warningTime, int graceLimit, boolean lockout, int maxFailure,
-			long lockoutDuration, long resetFailureCount,
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId,
+			String name, String description, boolean changeable,
+			boolean changeRequired, long minAge, boolean checkSyntax,
+			boolean allowDictionaryWords, int minAlphanumeric, int minLength,
+			int minLowerCase, int minNumbers, int minSymbols, int minUpperCase,
+			String regex, boolean history, int historyCount, boolean expireable,
+			long maxAge, long warningTime, int graceLimit, boolean lockout,
+			int maxFailure, long lockoutDuration, long resetFailureCount,
 			long resetTicketMaxAge, ServiceContext serviceContext)
 		throws PortalException {
 

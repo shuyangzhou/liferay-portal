@@ -6,7 +6,9 @@
 package com.liferay.segments.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -61,8 +63,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 
 	@Override
 	public void addSegmentsEntryClassPKs(
-			long segmentsEntryId, long[] classPKs,
-			ServiceContext serviceContext)
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId,
+			long[] classPKs, ServiceContext serviceContext)
 		throws PortalException {
 
 		_segmentsEntryResourcePermission.check(
@@ -73,7 +75,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public SegmentsEntry deleteSegmentsEntry(long segmentsEntryId)
+	public SegmentsEntry deleteSegmentsEntry(
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId)
 		throws PortalException {
 
 		_segmentsEntryResourcePermission.check(
@@ -84,7 +87,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 
 	@Override
 	public void deleteSegmentsEntryClassPKs(
-			long segmentsEntryId, long[] classPKs)
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId,
+			long[] classPKs)
 		throws PortalException {
 
 		_segmentsEntryResourcePermission.check(
@@ -96,7 +100,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 
 	@Override
 	public SegmentsEntry fetchSegmentsEntryByExternalReferenceCode(
-			String segmentsEntryERC, long groupId)
+			String segmentsEntryERC,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SegmentsEntry segmentsEntry = segmentsEntryPersistence.fetchByERC_G(
@@ -114,14 +119,16 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public List<SegmentsEntry> getSegmentsEntries(long groupId) {
+	public List<SegmentsEntry> getSegmentsEntries(
+		@InCompany(model = Group.class) long groupId) {
+
 		return segmentsEntryPersistence.filterFindByGroupId(
 			_portal.getCurrentAndAncestorSiteGroupIds(groupId));
 	}
 
 	@Override
 	public List<SegmentsEntry> getSegmentsEntries(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<SegmentsEntry> orderByComparator) {
 
 		return segmentsEntryPersistence.filterFindByGroupId(
@@ -131,7 +138,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 
 	@Override
 	public List<SegmentsEntry> getSegmentsEntries(
-		long groupId, String[] sources, int[] types, int start, int end,
+		@InCompany(model = Group.class) long groupId, String[] sources,
+		int[] types, int start, int end,
 		OrderByComparator<SegmentsEntry> orderByComparator) {
 
 		return segmentsEntryPersistence.filterFindByG_SRC_T(
@@ -140,21 +148,25 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getSegmentsEntriesCount(long groupId) {
+	public int getSegmentsEntriesCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return segmentsEntryPersistence.filterCountByGroupId(
 			_portal.getCurrentAndAncestorSiteGroupIds(groupId));
 	}
 
 	@Override
 	public int getSegmentsEntriesCount(
-		long groupId, String[] sources, int[] types) {
+		@InCompany(model = Group.class) long groupId, String[] sources,
+		int[] types) {
 
 		return segmentsEntryPersistence.filterCountByG_SRC_T(
 			_portal.getCurrentAndAncestorSiteGroupIds(groupId), sources, types);
 	}
 
 	@Override
-	public SegmentsEntry getSegmentsEntry(long segmentsEntryId)
+	public SegmentsEntry getSegmentsEntry(
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId)
 		throws PortalException {
 
 		SegmentsEntry segmentsEntry = segmentsEntryPersistence.findByPrimaryKey(
@@ -168,7 +180,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 
 	@Override
 	public SegmentsEntry getSegmentsEntryByExternalReferenceCode(
-			String segmentsEntryERC, long groupId)
+			String segmentsEntryERC,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		SegmentsEntry segmentsEntry = segmentsEntryPersistence.findByERC_G(
@@ -183,7 +196,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<SegmentsEntry> searchSegmentsEntries(
-			long companyId, long groupId, String keywords,
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end, Sort sort)
 		throws PortalException {
 
@@ -196,7 +210,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 
 	@Override
 	public SegmentsEntry updateSegmentsEntry(
-			String externalReferenceCode, long segmentsEntryId,
+			String externalReferenceCode,
+			@InCompany(model = SegmentsEntry.class) long segmentsEntryId,
 			String segmentsEntryKey, Map<Locale, String> nameMap,
 			Map<Locale, String> descriptionMap, boolean active, String criteria,
 			ServiceContext serviceContext)

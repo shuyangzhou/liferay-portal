@@ -8,12 +8,16 @@ package com.liferay.portlet.documentlibrary.service.impl;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeTable;
+import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.FromStep;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.InlineSQLHelperUtil;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -43,7 +47,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public DLFileEntryType addFileEntryType(
-			String externalReferenceCode, long groupId, long dataDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long dataDefinitionId,
 			String fileEntryTypeKey, Map<Locale, String> nameMap,
 			Map<Locale, String> descriptionMap, ServiceContext serviceContext)
 		throws PortalException {
@@ -60,7 +65,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFileEntryType(long fileEntryTypeId)
+	public void deleteFileEntryType(
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException {
 
 		ModelResourcePermission<DLFileEntryType>
@@ -76,7 +82,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public void deleteFileEntryTypeByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		ModelResourcePermission<DLFileEntryType>
@@ -96,7 +103,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public DLFileEntryType fetchFileEntryTypeByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		DLFileEntryType dlFileEntryType =
@@ -125,7 +133,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 	}
 
 	@Override
-	public DLFileEntryType getFileEntryType(long fileEntryTypeId)
+	public DLFileEntryType getFileEntryType(
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId)
 		throws PortalException {
 
 		if (fileEntryTypeId !=
@@ -146,7 +155,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public DLFileEntryType getFileEntryTypeByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		DLFileEntryType dlFileEntryType =
@@ -201,7 +211,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntryType> getFolderFileEntryTypes(
-			long[] groupIds, long folderId, boolean inherited)
+			long[] groupIds, @InCompany(model = DLFolder.class) long folderId,
+			boolean inherited)
 		throws PortalException {
 
 		return filterFileEntryTypes(
@@ -211,9 +222,9 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntryType> search(
-			long companyId, long folderId, long[] groupIds, String keywords,
-			boolean includeBasicFileEntryType, boolean inherited, int start,
-			int end)
+			@InCompany long companyId, @CheckedByMethod long folderId,
+			long[] groupIds, String keywords, boolean includeBasicFileEntryType,
+			boolean inherited, int start, int end)
 		throws PortalException {
 
 		return dlFileEntryTypeFinder.filterFindByKeywords(
@@ -223,7 +234,7 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntryType> search(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, int scope, int start, int end,
 		OrderByComparator<DLFileEntryType> orderByComparator) {
 
@@ -240,7 +251,7 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntryType> search(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, int start, int end,
 		OrderByComparator<DLFileEntryType> orderByComparator) {
 
@@ -251,8 +262,9 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		long companyId, long folderId, long[] groupIds, String keywords,
-		boolean includeBasicFileEntryType, boolean inherited) {
+		@InCompany long companyId, @CheckedByMethod long folderId,
+		long[] groupIds, String keywords, boolean includeBasicFileEntryType,
+		boolean inherited) {
 
 		return dlFileEntryTypeFinder.filterCountByKeywords(
 			companyId, folderId, groupIds, keywords, includeBasicFileEntryType,
@@ -261,7 +273,7 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType) {
 
 		return dlFileEntryTypeFinder.filterCountByKeywords(
@@ -270,7 +282,7 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, int scope) {
 
 		return dlFileEntryTypePersistence.dslQueryCount(
@@ -283,8 +295,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public DLFileEntryType updateFileEntryType(
-			long fileEntryTypeId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap)
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap)
 		throws PortalException {
 
 		ModelResourcePermission<DLFileEntryType>

@@ -12,6 +12,7 @@ import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOpt
 import com.liferay.commerce.shipping.engine.fixed.service.base.CommerceShippingFixedOptionQualifierServiceBaseImpl;
 import com.liferay.commerce.shipping.engine.fixed.service.persistence.CommerceShippingFixedOptionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -40,7 +41,8 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 	public CommerceShippingFixedOptionQualifier
 			addCommerceShippingFixedOptionQualifier(
 				String className, long classPK,
-				long commerceShippingFixedOptionId)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -52,7 +54,8 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 
 	@Override
 	public void deleteCommerceShippingFixedOptionQualifier(
-			long commerceShippingFixedOptionQualifierId)
+			@InCompany(model = CommerceShippingFixedOptionQualifier.class) long
+				commerceShippingFixedOptionQualifierId)
 		throws PortalException {
 
 		CommerceShippingFixedOptionQualifier
@@ -71,7 +74,8 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 
 	@Override
 	public void deleteCommerceShippingFixedOptionQualifiers(
-			long commerceShippingFixedOptionId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -83,7 +87,9 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 
 	@Override
 	public void deleteCommerceShippingFixedOptionQualifiers(
-			String className, long commerceShippingFixedOptionId)
+			String className,
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -97,7 +103,8 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 	public CommerceShippingFixedOptionQualifier
 			fetchCommerceShippingFixedOptionQualifier(
 				String className, long classPK,
-				long commerceShippingFixedOptionId)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -110,8 +117,9 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 	@Override
 	public List<CommerceShippingFixedOptionQualifier>
 			getCommerceOrderTypeCommerceShippingFixedOptionQualifiers(
-				long commerceShippingFixedOptionId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId,
+				String keywords, int start, int end)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -123,7 +131,9 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 
 	@Override
 	public int getCommerceOrderTypeCommerceShippingFixedOptionQualifiersCount(
-			long commerceShippingFixedOptionId, String keywords)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			String keywords)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -136,7 +146,8 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 	@Override
 	public CommerceShippingFixedOptionQualifier
 			getCommerceShippingFixedOptionQualifier(
-				long commerceShippingFixedOptionQualifierId)
+				@InCompany(model = CommerceShippingFixedOptionQualifier.class)
+					long commerceShippingFixedOptionQualifierId)
 		throws PortalException {
 
 		CommerceShippingFixedOptionQualifier
@@ -154,7 +165,8 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 	@Override
 	public List<CommerceShippingFixedOptionQualifier>
 			getCommerceShippingFixedOptionQualifiers(
-				long commerceShippingFixedOptionId)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -166,7 +178,9 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 	@Override
 	public List<CommerceShippingFixedOptionQualifier>
 			getCommerceShippingFixedOptionQualifiers(
-				long commerceShippingFixedOptionId, int start, int end,
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId,
+				int start, int end,
 				OrderByComparator<CommerceShippingFixedOptionQualifier>
 					orderByComparator)
 		throws PortalException {
@@ -180,7 +194,8 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 
 	@Override
 	public int getCommerceShippingFixedOptionQualifiersCount(
-			long commerceShippingFixedOptionId)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -192,8 +207,9 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 	@Override
 	public List<CommerceShippingFixedOptionQualifier>
 			getCommerceTermEntryCommerceShippingFixedOptionQualifiers(
-				long commerceShippingFixedOptionId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceShippingFixedOption.class) long
+					commerceShippingFixedOptionId,
+				String keywords, int start, int end)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);
@@ -205,7 +221,9 @@ public class CommerceShippingFixedOptionQualifierServiceImpl
 
 	@Override
 	public int getCommerceTermEntryCommerceShippingFixedOptionQualifiersCount(
-			long commerceShippingFixedOptionId, String keywords)
+			@InCompany(model = CommerceShippingFixedOption.class) long
+				commerceShippingFixedOptionId,
+			String keywords)
 		throws PortalException {
 
 		_checkCommerceChannel(commerceShippingFixedOptionId);

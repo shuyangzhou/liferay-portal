@@ -6,12 +6,15 @@
 package com.liferay.dynamic.data.lists.service;
 
 import com.liferay.dynamic.data.lists.model.DDLRecord;
+import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
 import com.liferay.dynamic.data.mapping.exception.StorageException;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
@@ -102,19 +105,24 @@ public interface DDLRecordLocalService
 	 */
 	@Indexable(type = IndexableType.REINDEX)
 	public DDLRecord addRecord(
-			long userId, long groupId, long recordSetId, int displayIndex,
-			DDMFormValues ddmFormValues, ServiceContext serviceContext)
+			long userId, @GroupScope long groupId,
+			@InGroup(model = DDLRecordSet.class) long recordSetId,
+			int displayIndex, DDMFormValues ddmFormValues,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	@Indexable(type = IndexableType.REINDEX)
 	public DDLRecord addRecord(
-			long userId, long groupId, long recordSetId, int displayIndex,
-			Map<String, Serializable> fieldsMap, ServiceContext serviceContext)
+			long userId, @GroupScope long groupId,
+			@InGroup(model = DDLRecordSet.class) long recordSetId,
+			int displayIndex, Map<String, Serializable> fieldsMap,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	@Indexable(type = IndexableType.REINDEX)
 	public DDLRecord addRecord(
-			long userId, long groupId, long ddmStorageId, long ddlRecordSetId,
+			long userId, @GroupScope long groupId, long ddmStorageId,
+			@InGroup(model = DDLRecordSet.class) long ddlRecordSetId,
 			String className, long classPK, ServiceContext serviceContext)
 		throws PortalException;
 
@@ -613,4 +621,4 @@ public interface DDLRecordLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1776795608
+// LIFERAY-SERVICE-BUILDER-HASH:1219397488

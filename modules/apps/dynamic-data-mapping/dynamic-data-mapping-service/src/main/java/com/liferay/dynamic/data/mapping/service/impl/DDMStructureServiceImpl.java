@@ -19,11 +19,13 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -61,11 +63,11 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public DDMStructure addStructure(
-			long groupId, long parentStructureId, long classNameId,
-			String structureKey, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, String storageType, int type,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			long parentStructureId, long classNameId, String structureKey,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMForm ddmForm, DDMFormLayout ddmFormLayout, String storageType,
+			int type, ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddmPermissionSupport.checkAddStructurePermission(
@@ -79,9 +81,9 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public DDMStructure addStructure(
-			long groupId, long classNameId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, String storageType,
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMForm ddmForm, DDMFormLayout ddmFormLayout, String storageType,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -95,11 +97,11 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public DDMStructure addStructure(
-			long groupId, String parentStructureKey, long classNameId,
-			String structureKey, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, String storageType, int type,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			String parentStructureKey, long classNameId, String structureKey,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMForm ddmForm, DDMFormLayout ddmFormLayout, String storageType,
+			int type, ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddmPermissionSupport.checkAddStructurePermission(
@@ -138,7 +140,7 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 			getPermissionChecker(), sourceStructure, ActionKeys.VIEW);
 
 		_ddmPermissionSupport.checkAddStructurePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
+			getPermissionChecker(), sourceStructure.getGroupId(),
 			sourceStructure.getClassNameId());
 
 		return ddmStructureLocalService.copyStructure(
@@ -158,7 +160,7 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 			getPermissionChecker(), sourceStructure, ActionKeys.VIEW);
 
 		_ddmPermissionSupport.checkAddStructurePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
+			getPermissionChecker(), sourceStructure.getGroupId(),
 			sourceStructure.getClassNameId());
 
 		return ddmStructureLocalService.copyStructure(
@@ -176,7 +178,10 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 * @param structureId the primary key of the structure to be deleted
 	 */
 	@Override
-	public void deleteStructure(long structureId) throws PortalException {
+	public void deleteStructure(
+			@InCompany(model = DDMStructure.class) long structureId)
+		throws PortalException {
+
 		_ddmStructureModelResourcePermission.check(
 			getPermissionChecker(), structureId, ActionKeys.DELETE);
 
@@ -196,7 +201,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public DDMStructure fetchStructure(
-			long groupId, long classNameId, String structureKey)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String structureKey)
 		throws PortalException {
 
 		DDMStructure ddmStructure = ddmStructurePersistence.fetchByG_C_S(
@@ -212,8 +218,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public DDMStructure fetchStructure(
-			long groupId, long classNameId, String structureKey,
-			boolean includeAncestorStructures)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String structureKey, boolean includeAncestorStructures)
 		throws PortalException {
 
 		DDMStructure ddmStructure = ddmStructureLocalService.fetchStructure(
@@ -229,7 +235,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public DDMStructure fetchStructureByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long classNameId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId)
 		throws PortalException {
 
 		DDMStructure ddmStructure = ddmStructurePersistence.fetchByERC_G_C(
@@ -250,7 +257,10 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 * @return the structure with the ID
 	 */
 	@Override
-	public DDMStructure getStructure(long structureId) throws PortalException {
+	public DDMStructure getStructure(
+			@InCompany(model = DDMStructure.class) long structureId)
+		throws PortalException {
+
 		_ddmStructureModelResourcePermission.check(
 			getPermissionChecker(), structureId, ActionKeys.VIEW);
 
@@ -269,7 +279,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public DDMStructure getStructure(
-			long groupId, long classNameId, String structureKey)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String structureKey)
 		throws PortalException {
 
 		DDMStructure structure = ddmStructureLocalService.getStructure(
@@ -304,8 +315,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public DDMStructure getStructure(
-			long groupId, long classNameId, String structureKey,
-			boolean includeAncestorStructures)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String structureKey, boolean includeAncestorStructures)
 		throws PortalException {
 
 		DDMStructure structure = ddmStructureLocalService.getStructure(
@@ -319,7 +330,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public DDMStructure getStructureByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long classNameId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId)
 		throws PortalException {
 
 		DDMStructure structure = ddmStructurePersistence.findByERC_G_C(
@@ -333,7 +345,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> getStructures(
-		long companyId, long[] groupIds, long classNameId, int status) {
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		int status) {
 
 		try {
 			SearchContext searchContext =
@@ -358,8 +371,9 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> getStructures(
-		long companyId, long[] groupIds, long classNameId, int status,
-		int start, int end, OrderByComparator<DDMStructure> orderByComparator) {
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		int status, int start, int end,
+		OrderByComparator<DDMStructure> orderByComparator) {
 
 		try {
 			SearchContext searchContext =
@@ -384,8 +398,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> getStructures(
-		long companyId, long[] groupIds, long classNameId, int start, int end,
-		OrderByComparator<DDMStructure> orderByComparator) {
+		@InCompany long companyId, long[] groupIds, long classNameId, int start,
+		int end, OrderByComparator<DDMStructure> orderByComparator) {
 
 		return getStructures(
 			companyId, groupIds, classNameId, StringPool.BLANK,
@@ -394,8 +408,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> getStructures(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int status, int start, int end,
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int status, int start, int end,
 		OrderByComparator<DDMStructure> orderByComparator) {
 
 		Table<?> tempDDMStructureTable = DSLQueryFactoryUtil.selectDistinct(
@@ -426,7 +440,7 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public int getStructuresCount(
-		long companyId, long[] groupIds, long classNameId) {
+		@InCompany long companyId, long[] groupIds, long classNameId) {
 
 		return getStructuresCount(
 			companyId, groupIds, classNameId, StringPool.BLANK,
@@ -435,8 +449,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public int getStructuresCount(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int status) {
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int status) {
 
 		return ddmStructurePersistence.dslQueryCount(
 			DSLQueryFactoryUtil.countDistinct(
@@ -450,7 +464,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public void revertStructure(
-			long structureId, String version, ServiceContext serviceContext)
+			@InCompany(model = DDMStructure.class) long structureId,
+			String version, ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddmStructureModelResourcePermission.check(
@@ -462,8 +477,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> search(
-			long companyId, long[] groupIds, long classNameId, long classPK,
-			String keywords, int status, int start, int end,
+			@InCompany long companyId, long[] groupIds, long classNameId,
+			long classPK, String keywords, int status, int start, int end,
 			OrderByComparator<DDMStructure> orderByComparator)
 		throws PortalException {
 
@@ -519,8 +534,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMStructure> search(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int type, int status, int start, int end,
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int type, int status, int start, int end,
 		OrderByComparator<DDMStructure> orderByComparator) {
 
 		try {
@@ -573,8 +588,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMStructure> search(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int status, int start, int end,
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int status, int start, int end,
 		OrderByComparator<DDMStructure> orderByComparator) {
 
 		try {
@@ -633,9 +648,9 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMStructure> search(
-		long companyId, long[] groupIds, long classNameId, String name,
-		String description, String storageType, int type, int status,
-		boolean andOperator, int start, int end,
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String name, String description, String storageType, int type,
+		int status, boolean andOperator, int start, int end,
 		OrderByComparator<DDMStructure> orderByComparator) {
 
 		try {
@@ -660,8 +675,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-			long companyId, long[] groupIds, long classNameId, long classPK,
-			String keywords, int status)
+			@InCompany long companyId, long[] groupIds, long classNameId,
+			long classPK, String keywords, int status)
 		throws PortalException {
 
 		try {
@@ -698,8 +713,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int status) {
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int status) {
 
 		try {
 			SearchContext searchContext =
@@ -737,8 +752,8 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int type, int status) {
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int type, int status) {
 
 		try {
 			SearchContext searchContext =
@@ -780,9 +795,9 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, long classNameId, String name,
-		String description, String storageType, int type, int status,
-		boolean andOperator) {
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String name, String description, String storageType, int type,
+		int status, boolean andOperator) {
 
 		try {
 			SearchContext searchContext =
@@ -805,10 +820,11 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public DDMStructure updateStructure(
-			long groupId, long parentStructureId, long classNameId,
-			String structureKey, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			long parentStructureId, long classNameId, String structureKey,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMForm ddmForm, DDMFormLayout ddmFormLayout,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		DDMStructure structure = ddmStructurePersistence.findByG_C_S(
@@ -824,10 +840,10 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 
 	@Override
 	public DDMStructure updateStructure(
-			long structureId, long parentStructureId,
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			DDMForm ddmForm, DDMFormLayout ddmFormLayout,
-			ServiceContext serviceContext)
+			@InCompany(model = DDMStructure.class) long structureId,
+			long parentStructureId, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, DDMForm ddmForm,
+			DDMFormLayout ddmFormLayout, ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddmStructureModelResourcePermission.check(

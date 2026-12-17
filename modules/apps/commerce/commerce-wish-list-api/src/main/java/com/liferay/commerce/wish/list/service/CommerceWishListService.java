@@ -6,9 +6,11 @@
 package com.liferay.commerce.wish.list.service;
 
 import com.liferay.commerce.wish.list.model.CommerceWishList;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -44,33 +46,40 @@ public interface CommerceWishListService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.wish.list.service.impl.CommerceWishListServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce wish list remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceWishListServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceWishList addCommerceWishList(
-			long groupId, String name, boolean defaultWishList)
+			@InCompany(model = Group.class) long groupId, String name,
+			boolean defaultWishList)
 		throws PortalException;
 
-	public void deleteCommerceWishList(long commerceWishListId)
+	public void deleteCommerceWishList(
+			@InCompany(model = CommerceWishList.class) long commerceWishListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceWishList fetchCommerceWishList(
-			long groupId, boolean defaultWishList,
+			@InCompany(model = Group.class) long groupId,
+			boolean defaultWishList,
 			OrderByComparator<CommerceWishList> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceWishList getCommerceWishList(long commerceWishListId)
+	public CommerceWishList getCommerceWishList(
+			@InCompany(model = CommerceWishList.class) long commerceWishListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceWishList> getCommerceWishLists(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<CommerceWishList> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceWishListsCount(long groupId) throws PortalException;
+	public int getCommerceWishListsCount(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceWishList getDefaultCommerceWishList(long groupId)
+	public CommerceWishList getDefaultCommerceWishList(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -81,8 +90,9 @@ public interface CommerceWishListService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceWishList updateCommerceWishList(
-			long commerceWishListId, String name, boolean defaultWishList)
+			@InCompany(model = CommerceWishList.class) long commerceWishListId,
+			String name, boolean defaultWishList)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1366833870
+// LIFERAY-SERVICE-BUILDER-HASH:-445155093

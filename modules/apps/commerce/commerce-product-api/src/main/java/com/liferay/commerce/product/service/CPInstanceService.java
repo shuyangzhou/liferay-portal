@@ -6,10 +6,12 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -53,9 +55,9 @@ public interface CPInstanceService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.product.service.impl.CPInstanceServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the cp instance remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CPInstanceServiceUtil} if injection and service tracking are not available.
 	 */
 	public CPInstance addCPInstance(
-			String externalReferenceCode, long cpDefinitionId, long groupId,
-			String sku, String gtin, String manufacturerPartNumber,
-			boolean purchasable,
+			String externalReferenceCode, long cpDefinitionId,
+			@InCompany(model = Group.class) long groupId, String sku,
+			String gtin, String manufacturerPartNumber, boolean purchasable,
 			Map<Long, List<Long>>
 				cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds,
 			double width, double height, double depth, double weight,
@@ -79,13 +81,14 @@ public interface CPInstanceService extends BaseService {
 		throws PortalException;
 
 	public CPInstance addOrUpdateCPInstance(
-			String externalReferenceCode, long cpDefinitionId, long groupId,
-			String sku, String gtin, String manufacturerPartNumber,
-			boolean purchasable, String json, double width, double height,
-			double depth, double weight, BigDecimal price,
-			BigDecimal promoPrice, BigDecimal cost, boolean published,
-			int displayDateMonth, int displayDateDay, int displayDateYear,
-			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			String externalReferenceCode, long cpDefinitionId,
+			@InCompany(model = Group.class) long groupId, String sku,
+			String gtin, String manufacturerPartNumber, boolean purchasable,
+			String json, double width, double height, double depth,
+			double weight, BigDecimal price, BigDecimal promoPrice,
+			BigDecimal cost, boolean published, int displayDateMonth,
+			int displayDateDay, int displayDateYear, int displayDateHour,
+			int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, boolean overrideSubscriptionInfo,
@@ -113,7 +116,7 @@ public interface CPInstanceService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPInstance fetchCPInstanceByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -136,12 +139,13 @@ public interface CPInstanceService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CPInstance> getCPInstances(
-			long groupId, int status, int start, int end,
-			OrderByComparator<CPInstance> orderByComparator)
+			@InCompany(model = Group.class) long groupId, int status, int start,
+			int end, OrderByComparator<CPInstance> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCPInstancesCount(long groupId, int status)
+	public int getCPInstancesCount(
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -151,7 +155,8 @@ public interface CPInstanceService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPInstance getOrAddEmptyCPInstance(
-			String externalReferenceCode, long cpDefinitionId, long groupId)
+			String externalReferenceCode, long cpDefinitionId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -163,26 +168,27 @@ public interface CPInstanceService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPInstance> searchCPDefinitionInstances(
-			long companyId, long cpDefinitionId, String keywords, int status,
-			int start, int end, Sort sort)
+			@InCompany long companyId, long cpDefinitionId, String keywords,
+			int status, int start, int end, Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPInstance> searchCPDefinitionInstances(
-			long companyId, long cpDefinitionId, String keywords, int status,
-			Sort sort)
+			@InCompany long companyId, long cpDefinitionId, String keywords,
+			int status, Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPInstance> searchCPInstances(
-			long companyId, long groupId, String keywords, int status,
-			int start, int end, Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
+			int status, int start, int end, Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPInstance> searchCPInstances(
-			long companyId, String keywords, int status, int start, int end,
-			Sort sort)
+			@InCompany long companyId, String keywords, int status, int start,
+			int end, Sort sort)
 		throws PortalException;
 
 	public CPInstance updateCPInstance(
@@ -234,4 +240,4 @@ public interface CPInstanceService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-278010867
+// LIFERAY-SERVICE-BUILDER-HASH:-1882781770

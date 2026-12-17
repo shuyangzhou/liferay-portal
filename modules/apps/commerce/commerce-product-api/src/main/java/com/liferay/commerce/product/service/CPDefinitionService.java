@@ -7,10 +7,12 @@ package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CPAttachmentFileEntry;
 import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -55,7 +57,8 @@ public interface CPDefinitionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.product.service.impl.CPDefinitionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the cp definition remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CPDefinitionServiceUtil} if injection and service tracking are not available.
 	 */
 	public CPDefinition addCPDefinition(
-			String externalReferenceCode, long groupId, long cpTaxCategoryId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long cpTaxCategoryId,
 			boolean accountGroupFilterEnabled, boolean channelFilterEnabled,
 			String ddmStructureKey, String defaultSku,
 			long deliveryMaxSubscriptionCycles,
@@ -83,7 +86,8 @@ public interface CPDefinitionService extends BaseService {
 		throws PortalException;
 
 	public CPDefinition addOrUpdateCPDefinition(
-			String externalReferenceCode, long groupId, long cpDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long cpDefinitionId,
 			long cpTaxCategoryId, boolean accountGroupFilterEnabled,
 			boolean channelFilterEnabled, String ddmStructureKey,
 			String defaultSku, long deliveryMaxSubscriptionCycles,
@@ -111,11 +115,13 @@ public interface CPDefinitionService extends BaseService {
 		throws PortalException;
 
 	public CPDefinition cloneCPDefinition(
-			long cpDefinitionId, long groupId, ServiceContext serviceContext)
+			long cpDefinitionId, @InCompany(model = Group.class) long groupId,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CPDefinition copyCPDefinition(
-			long sourceCPDefinitionId, long groupId, int status)
+			long sourceCPDefinitionId,
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException;
 
 	public void deleteAssetCategoryCPDefinition(
@@ -130,12 +136,13 @@ public interface CPDefinitionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPDefinition fetchCPDefinitionByCProductExternalReferenceCode(
-			String externalReferenceCode, long companyId, boolean excludeDraft)
+			String externalReferenceCode, @InCompany long companyId,
+			boolean excludeDraft)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPDefinition fetchCPDefinitionByCProductExternalReferenceCode(
-			String externalReferenceCode, long companyId, int status)
+			String externalReferenceCode, @InCompany long companyId, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -154,12 +161,13 @@ public interface CPDefinitionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CPDefinition> getCPDefinitions(
-			long groupId, int status, int start, int end,
-			OrderByComparator<CPDefinition> orderByComparator)
+			@InCompany(model = Group.class) long groupId, int status, int start,
+			int end, OrderByComparator<CPDefinition> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCPDefinitionsCount(long groupId, int status)
+	public int getCPDefinitionsCount(
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -178,7 +186,8 @@ public interface CPDefinitionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPDefinition getOrAddEmptyCPDefinition(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			Map<Locale, String> nameMap, String productTypeName)
 		throws PortalException;
 
@@ -203,22 +212,22 @@ public interface CPDefinitionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPDefinition> searchCPDefinitions(
-			long companyId, String keywords, int status,
+			@InCompany long companyId, String keywords, int status,
 			boolean ignoreCommerceAccountGroup, int start, int end, Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPDefinition> searchCPDefinitions(
-			long companyId, String keywords, String filterFields,
+			@InCompany long companyId, String keywords, String filterFields,
 			String filterValues, int start, int end, Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPDefinition>
 			searchCPDefinitionsByChannelGroupId(
-				long companyId, long commerceChannelGroupId, String keywords,
-				int status, boolean ignoreCommerceAccountGroup, int start,
-				int end, Sort sort)
+				@InCompany long companyId, long commerceChannelGroupId,
+				String keywords, int status, boolean ignoreCommerceAccountGroup,
+				int start, int end, Sort sort)
 		throws PortalException;
 
 	public CPDefinition updateCPDefinition(
@@ -285,4 +294,4 @@ public interface CPDefinitionService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1099460396
+// LIFERAY-SERVICE-BUILDER-HASH:-1849119138

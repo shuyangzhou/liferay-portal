@@ -6,7 +6,9 @@
 package com.liferay.saved.content.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -40,8 +42,8 @@ public class SavedContentEntryServiceImpl
 
 	@Override
 	public SavedContentEntry addSavedContentEntry(
-			long groupId, String className, long classPK,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -64,7 +66,8 @@ public class SavedContentEntryServiceImpl
 
 	@Override
 	public SavedContentEntry fetchSavedContentEntry(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException {
 
 		SavedContentEntry savedContentEntry =
@@ -82,7 +85,7 @@ public class SavedContentEntryServiceImpl
 
 	@Override
 	public List<SavedContentEntry> getGroupUserSavedContentEntries(
-			long groupId, int start, int end)
+			@InCompany(model = Group.class) long groupId, int start, int end)
 		throws PortalException {
 
 		return savedContentEntryPersistence.findByG_U(
@@ -92,7 +95,7 @@ public class SavedContentEntryServiceImpl
 
 	@Override
 	public List<SavedContentEntry> getGroupUserSavedContentEntries(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<SavedContentEntry> orderByComparator)
 		throws PortalException {
 
@@ -101,7 +104,8 @@ public class SavedContentEntryServiceImpl
 	}
 
 	@Override
-	public int getGroupUserSavedContentEntriesCount(long groupId)
+	public int getGroupUserSavedContentEntriesCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		return savedContentEntryPersistence.filterCountByG_U(
@@ -110,7 +114,8 @@ public class SavedContentEntryServiceImpl
 
 	@Override
 	public SavedContentEntry getSavedContentEntry(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException {
 
 		SavedContentEntry savedContentEntry =

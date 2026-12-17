@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.product.service;
 
+import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -47,16 +49,20 @@ public interface CommerceChannelRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.product.service.impl.CommerceChannelRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce channel rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceChannelRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceChannelRel addCommerceChannelRel(
-			String className, long classPK, long commerceChannelId,
+			String className, long classPK,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public List<CommerceChannelRel> addCommerceChannelRels(
-			String className, long[] classPKs, long commerceChannelId,
+			String className, long[] classPKs,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteCommerceChannelRel(long commerceChannelRelId)
+	public void deleteCommerceChannelRel(
+			@InCompany(model = CommerceChannelRel.class) long
+				commerceChannelRelId)
 		throws PortalException;
 
 	public void deleteCommerceChannelRels(String className, long classPK)
@@ -64,16 +70,20 @@ public interface CommerceChannelRelService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceChannelRel fetchCommerceChannelRel(
-			String className, long classPK, long commerceChannelId)
+			String className, long classPK,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceChannelRel getCommerceChannelRel(long commerceChannelRelId)
+	public CommerceChannelRel getCommerceChannelRel(
+			@InCompany(model = CommerceChannelRel.class) long
+				commerceChannelRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceChannelRel> getCommerceChannelRels(
-			long commerceChannelId, int start, int end,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			int start, int end,
 			OrderByComparator<CommerceChannelRel> orderByComparator)
 		throws PortalException;
 
@@ -83,7 +93,8 @@ public interface CommerceChannelRelService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceChannelRelsCount(long commerceChannelId)
+	public int getCommerceChannelRelsCount(
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -97,22 +108,26 @@ public interface CommerceChannelRelService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceChannelRel> getCommerceCurrencyCommerceChannelRels(
-			long commerceChannelId, String name, int start, int end)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceCurrencyCommerceChannelRelsCount(
-			long commerceChannelId, String name)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceChannelRel> getCountryCommerceChannelRels(
-			long commerceChannelId, String name, int start, int end)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCountryCommerceChannelRelsCount(
-			long commerceChannelId, String name)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name)
 		throws PortalException;
 
 	/**
@@ -123,4 +138,4 @@ public interface CommerceChannelRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1003914633
+// LIFERAY-SERVICE-BUILDER-HASH:-1134156403

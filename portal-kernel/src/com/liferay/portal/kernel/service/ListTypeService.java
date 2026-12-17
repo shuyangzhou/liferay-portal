@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -42,21 +43,26 @@ public interface ListTypeService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.ListTypeServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the list type remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ListTypeServiceUtil} if injection and service tracking are not available.
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ListType fetchListType(long companyId, String name, String type);
+	public ListType fetchListType(
+		@InCompany long companyId, String name, String type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ListType getListType(long listTypeId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ListType getListType(long companyId, String name, String type)
+	public ListType getListType(
+			@InCompany(model = ListType.class) long listTypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long getListTypeId(long companyId, String name, String type)
+	public ListType getListType(
+			@InCompany long companyId, String name, String type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<ListType> getListTypes(long companyId, String type);
+	public long getListTypeId(
+			@InCompany long companyId, String name, String type)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<ListType> getListTypes(@InCompany long companyId, String type);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -65,10 +71,14 @@ public interface ListTypeService extends BaseService {
 	 */
 	public String getOSGiServiceIdentifier();
 
-	public void validate(long listTypeId, long classNameId, String type)
+	public void validate(
+			@InCompany(model = ListType.class) long listTypeId,
+			long classNameId, String type)
 		throws PortalException;
 
-	public void validate(long listTypeId, String type) throws PortalException;
+	public void validate(
+			@InCompany(model = ListType.class) long listTypeId, String type)
+		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-321237371
+// LIFERAY-SERVICE-BUILDER-HASH:-179301233

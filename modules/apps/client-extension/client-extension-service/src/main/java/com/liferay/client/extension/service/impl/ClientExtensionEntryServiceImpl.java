@@ -9,6 +9,7 @@ import com.liferay.client.extension.constants.ClientExtensionConstants;
 import com.liferay.client.extension.model.ClientExtensionEntry;
 import com.liferay.client.extension.service.base.ClientExtensionEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -50,7 +51,8 @@ public class ClientExtensionEntryServiceImpl
 
 	@Override
 	public ClientExtensionEntry deleteClientExtensionEntry(
-			long clientExtensionEntryId)
+			@InCompany(model = ClientExtensionEntry.class) long
+				clientExtensionEntryId)
 		throws PortalException {
 
 		_clientExtensionEntryModelResourcePermission.check(
@@ -63,7 +65,7 @@ public class ClientExtensionEntryServiceImpl
 	@Override
 	public ClientExtensionEntry
 			deleteClientExtensionEntryByExternalReferenceCode(
-				long companyId, String externalReferenceCode)
+				@InCompany long companyId, String externalReferenceCode)
 		throws PortalException {
 
 		ClientExtensionEntry clientExtensionEntry =
@@ -77,7 +79,7 @@ public class ClientExtensionEntryServiceImpl
 	@Override
 	public ClientExtensionEntry
 			fetchClientExtensionEntryByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		ClientExtensionEntry clientExtensionEntry =
@@ -96,7 +98,8 @@ public class ClientExtensionEntryServiceImpl
 
 	@Override
 	public ClientExtensionEntry getClientExtensionEntry(
-			long clientExtensionEntryId)
+			@InCompany(model = ClientExtensionEntry.class) long
+				clientExtensionEntryId)
 		throws PortalException {
 
 		_clientExtensionEntryModelResourcePermission.check(
@@ -108,8 +111,9 @@ public class ClientExtensionEntryServiceImpl
 
 	@Override
 	public ClientExtensionEntry updateClientExtensionEntry(
-			long clientExtensionEntryId, String description,
-			Map<Locale, String> nameMap, String properties,
+			@InCompany(model = ClientExtensionEntry.class) long
+				clientExtensionEntryId,
+			String description, Map<Locale, String> nameMap, String properties,
 			String sourceCodeURL, String typeSettings)
 		throws PortalException {
 

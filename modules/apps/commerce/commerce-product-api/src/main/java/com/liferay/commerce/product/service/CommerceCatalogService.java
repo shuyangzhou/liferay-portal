@@ -6,10 +6,12 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CommerceCatalog;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -52,29 +54,33 @@ public interface CommerceCatalogService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public CommerceCatalog deleteCommerceCatalog(long commerceCatalogId)
+	public CommerceCatalog deleteCommerceCatalog(
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceCatalog fetchCommerceCatalog(long commerceCatalogId)
+	public CommerceCatalog fetchCommerceCatalog(
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceCatalog fetchCommerceCatalogByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceCatalog fetchCommerceCatalogByGroupId(long groupId)
+	public CommerceCatalog fetchCommerceCatalogByGroupId(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceCatalog getCommerceCatalog(long commerceCatalogId)
+	public CommerceCatalog getCommerceCatalog(
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceCatalog> getCommerceCatalogs(
-		long companyId, int start, int end);
+		@InCompany long companyId, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceCatalog getOrAddEmptyCommerceCatalog(
@@ -91,21 +97,25 @@ public interface CommerceCatalogService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceCatalog> search(
-			long companyId, String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int searchCommerceCatalogsCount(long companyId, String keywords)
+	public int searchCommerceCatalogsCount(
+			@InCompany long companyId, String keywords)
 		throws PortalException;
 
 	public CommerceCatalog updateCommerceCatalog(
-			long commerceCatalogId, long accountEntryId, String name,
-			String commerceCurrencyCode, String catalogDefaultLanguageId)
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId,
+			long accountEntryId, String name, String commerceCurrencyCode,
+			String catalogDefaultLanguageId)
 		throws PortalException;
 
 	public CommerceCatalog updateCommerceCatalogExternalReferenceCode(
-			String externalReferenceCode, long commerceCatalogId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceCatalog.class) long commerceCatalogId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-315395064
+// LIFERAY-SERVICE-BUILDER-HASH:1811028765

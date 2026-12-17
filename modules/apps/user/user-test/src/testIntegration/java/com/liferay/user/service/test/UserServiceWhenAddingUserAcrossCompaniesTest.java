@@ -6,6 +6,7 @@
 package com.liferay.user.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -93,7 +94,9 @@ public class UserServiceWhenAddingUserAcrossCompaniesTest {
 		}
 		catch (PrincipalException principalException) {
 			Assert.assertEquals(
-				"Only the omniadmin can add users to another company",
+				StringBundler.concat(
+					"Company ", TestPropsValues.getCompanyId(),
+					" is not the current company ", company.getCompanyId()),
 				principalException.getMessage());
 		}
 		finally {

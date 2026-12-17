@@ -7,6 +7,7 @@ package com.liferay.push.notifications.service.impl;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -69,7 +70,8 @@ public class PushNotificationsDeviceServiceImpl
 
 	@Override
 	public PushNotificationsDevice deletePushNotificationsDevice(
-			long pushNotificationsDeviceId)
+			@InCompany(model = PushNotificationsDevice.class) long
+				pushNotificationsDeviceId)
 		throws PortalException {
 
 		_portletResourcePermission.check(

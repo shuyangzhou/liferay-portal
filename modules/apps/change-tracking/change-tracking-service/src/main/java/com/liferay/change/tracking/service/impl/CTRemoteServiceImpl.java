@@ -17,6 +17,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
@@ -67,7 +68,10 @@ public class CTRemoteServiceImpl extends CTRemoteServiceBaseImpl {
 	}
 
 	@Override
-	public CTRemote deleteCTRemote(long ctRemoteId) throws PortalException {
+	public CTRemote deleteCTRemote(
+			@InCompany(model = CTRemote.class) long ctRemoteId)
+		throws PortalException {
+
 		_ctRemoteModelResourcePermission.check(
 			getPermissionChecker(), ctRemoteId, ActionKeys.DELETE);
 
@@ -145,8 +149,9 @@ public class CTRemoteServiceImpl extends CTRemoteServiceBaseImpl {
 
 	@Override
 	public CTRemote updateCTRemote(
-			long ctRemoteId, String name, String description, String url,
-			String clientId, String clientSecret)
+			@InCompany(model = CTRemote.class) long ctRemoteId, String name,
+			String description, String url, String clientId,
+			String clientSecret)
 		throws PortalException {
 
 		_ctRemoteModelResourcePermission.check(

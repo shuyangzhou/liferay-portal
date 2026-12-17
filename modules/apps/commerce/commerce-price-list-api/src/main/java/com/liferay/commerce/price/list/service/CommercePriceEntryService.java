@@ -6,6 +6,9 @@
 package com.liferay.commerce.price.list.service;
 
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
+import com.liferay.commerce.price.list.model.CommercePriceList;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -52,35 +55,51 @@ public interface CommercePriceEntryService extends BaseService {
 	 */
 	public CommercePriceEntry addCommercePriceEntry(
 			String externalReferenceCode, long cpInstanceId,
-			long commercePriceListId, BigDecimal price,
-			boolean priceOnApplication, BigDecimal promoPrice,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			BigDecimal price, boolean priceOnApplication, BigDecimal promoPrice,
 			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommercePriceEntry addCommercePriceEntry(
 			String externalReferenceCode, long cProductId,
-			String cpInstanceUuid, long commercePriceListId, BigDecimal price,
-			boolean discountDiscovery, BigDecimal discountLevel1,
-			BigDecimal discountLevel2, BigDecimal discountLevel3,
-			BigDecimal discountLevel4, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			int expirationDateMonth, int expirationDateDay,
-			int expirationDateYear, int expirationDateHour,
-			int expirationDateMinute, boolean neverExpire,
-			String unitOfMeasureKey, ServiceContext serviceContext)
+			String cpInstanceUuid,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			BigDecimal price, boolean discountDiscovery,
+			BigDecimal discountLevel1, BigDecimal discountLevel2,
+			BigDecimal discountLevel3, BigDecimal discountLevel4,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			int expirationDateDay, int expirationDateYear,
+			int expirationDateHour, int expirationDateMinute,
+			boolean neverExpire, String unitOfMeasureKey,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommercePriceEntry addOrUpdateCommercePriceEntry(
-			String externalReferenceCode, long commercePriceEntryId,
-			long cProductId, String cpInstanceUuid, long commercePriceListId,
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePriceEntry.class
+			)
+			long commercePriceEntryId,
+			long cProductId, String cpInstanceUuid,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
 			BigDecimal price, BigDecimal promoPrice,
 			String skuExternalReferenceCode, String unitOfMeasureKey,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommercePriceEntry addOrUpdateCommercePriceEntry(
-			String externalReferenceCode, long commercePriceEntryId,
-			long cProductId, String cpInstanceUuid, long commercePriceListId,
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommercePriceEntry.class
+			)
+			long commercePriceEntryId,
+			long cProductId, String cpInstanceUuid,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
 			boolean discountDiscovery, BigDecimal discountLevel1,
 			BigDecimal discountLevel2, BigDecimal discountLevel3,
 			BigDecimal discountLevel4, int displayDateMonth, int displayDateDay,
@@ -92,35 +111,47 @@ public interface CommercePriceEntryService extends BaseService {
 			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteCommercePriceEntry(long commercePriceEntryId)
+	public void deleteCommercePriceEntry(
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommercePriceEntry fetchCommercePriceEntry(long commercePriceEntryId)
+	public CommercePriceEntry fetchCommercePriceEntry(
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePriceEntry fetchCommercePriceEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceEntry> getCommercePriceEntries(
-			long commercePriceListId, int start, int end)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePriceEntry> getCommercePriceEntries(
-			long commercePriceListId, int start, int end,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end,
 			OrderByComparator<CommercePriceEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommercePriceEntriesCount(long commercePriceListId)
+	public int getCommercePriceEntriesCount(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommercePriceEntry getCommercePriceEntry(long commercePriceEntryId)
+	public CommercePriceEntry getCommercePriceEntry(
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -145,26 +176,32 @@ public interface CommercePriceEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommercePriceEntry> searchCommercePriceEntries(
-			long companyId, long commercePriceListId, String keywords,
-			int start, int end, Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			String keywords, int start, int end, Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCommercePriceEntriesCount(
-			long companyId, long commercePriceListId, String keywords)
+			@InCompany long companyId,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			String keywords)
 		throws PortalException;
 
 	public CommercePriceEntry updateCommercePriceEntry(
-			long commercePriceEntryId, boolean bulkPricing,
-			boolean discountDiscovery, BigDecimal discountLevel1,
-			BigDecimal discountLevel2, BigDecimal discountLevel3,
-			BigDecimal discountLevel4, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			int expirationDateMonth, int expirationDateDay,
-			int expirationDateYear, int expirationDateHour,
-			int expirationDateMinute, boolean neverExpire, BigDecimal price,
-			boolean priceOnApplication, String unitOfMeasureKey,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId,
+			boolean bulkPricing, boolean discountDiscovery,
+			BigDecimal discountLevel1, BigDecimal discountLevel2,
+			BigDecimal discountLevel3, BigDecimal discountLevel4,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			int expirationDateDay, int expirationDateYear,
+			int expirationDateHour, int expirationDateMinute,
+			boolean neverExpire, BigDecimal price, boolean priceOnApplication,
+			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommercePriceEntry updateExternalReferenceCode(
@@ -172,10 +209,12 @@ public interface CommercePriceEntryService extends BaseService {
 		throws PortalException;
 
 	public CommercePriceEntry updatePricingInfo(
-			long commercePriceEntryId, boolean bulkPricing, BigDecimal price,
-			boolean priceOnApplication, BigDecimal promoPrice,
-			String unitOfMeasureKey, ServiceContext serviceContext)
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId,
+			boolean bulkPricing, BigDecimal price, boolean priceOnApplication,
+			BigDecimal promoPrice, String unitOfMeasureKey,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1556527082
+// LIFERAY-SERVICE-BUILDER-HASH:1627787322

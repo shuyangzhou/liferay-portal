@@ -10,6 +10,7 @@ import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
 import com.liferay.commerce.inventory.model.CommerceInventoryBookedQuantity;
 import com.liferay.commerce.inventory.service.base.CommerceInventoryBookedQuantityServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 
@@ -36,8 +37,8 @@ public class CommerceInventoryBookedQuantityServiceImpl
 	@Override
 	public List<CommerceInventoryBookedQuantity>
 			getCommerceInventoryBookedQuantities(
-				long companyId, String sku, String unitOfMeasureKey, int start,
-				int end)
+				@InCompany long companyId, String sku, String unitOfMeasureKey,
+				int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -51,7 +52,7 @@ public class CommerceInventoryBookedQuantityServiceImpl
 	@Override
 	public List<CommerceInventoryBookedQuantity>
 			getCommerceInventoryBookedQuantities(
-				long companyId, String keywords, String sku,
+				@InCompany long companyId, String keywords, String sku,
 				String unitOfMeasureKey, int start, int end)
 		throws PortalException {
 
@@ -69,7 +70,7 @@ public class CommerceInventoryBookedQuantityServiceImpl
 
 	@Override
 	public int getCommerceInventoryBookedQuantitiesCount(
-			long companyId, String sku, String unitOfMeasureKey)
+			@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -82,7 +83,7 @@ public class CommerceInventoryBookedQuantityServiceImpl
 
 	@Override
 	public int getCommerceInventoryBookedQuantitiesCount(
-			long companyId, String keywords, String sku,
+			@InCompany long companyId, String keywords, String sku,
 			String unitOfMeasureKey)
 		throws PortalException {
 

@@ -6,10 +6,15 @@
 package com.liferay.bookmarks.service;
 
 import com.liferay.bookmarks.model.BookmarksFolder;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -50,55 +55,77 @@ public interface BookmarksFolderService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteFolder(long folderId) throws PortalException;
+	public void deleteFolder(
+			@InCompany(model = BookmarksFolder.class) long folderId)
+		throws PortalException;
 
-	public void deleteFolder(long folderId, boolean includeTrashedEntries)
+	public void deleteFolder(
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			boolean includeTrashedEntries)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public BookmarksFolder getFolder(long folderId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Long> getFolderIds(long groupId, long folderId)
+	public BookmarksFolder getFolder(
+			@InCompany(model = BookmarksFolder.class) long folderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<BookmarksFolder> getFolders(long groupId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<BookmarksFolder> getFolders(long groupId, long parentFolderId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<BookmarksFolder> getFolders(
-		long groupId, long parentFolderId, int start, int end);
+	public List<Long> getFolderIds(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BookmarksFolder> getFolders(
-		long groupId, long parentFolderId, int status, int start, int end);
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Object> getFoldersAndEntries(long groupId, long folderId);
+	public List<BookmarksFolder> getFolders(
+		@InCompany(model = Group.class) long groupId, long parentFolderId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<BookmarksFolder> getFolders(
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<BookmarksFolder> getFolders(
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int status, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getFoldersAndEntries(
-		long groupId, long folderId, int status);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getFoldersAndEntries(
-		long groupId, long folderId, int status, int start, int end);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFoldersAndEntriesCount(long groupId, long folderId);
+	public List<Object> getFoldersAndEntries(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getFoldersAndEntriesCount(
-		long groupId, long folderId, int status);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFoldersCount(long groupId, long parentFolderId);
+	public int getFoldersAndEntriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFoldersCount(long groupId, long parentFolderId, int status);
+	public int getFoldersCount(
+		@InCompany(model = Group.class) long groupId, long parentFolderId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getFoldersCount(
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int status);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -109,37 +136,52 @@ public interface BookmarksFolderService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public void getSubfolderIds(
-		List<Long> folderIds, long groupId, long folderId, boolean recurse);
+		List<Long> folderIds, @InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, boolean recurse);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Long> getSubfolderIds(
-		long groupId, long folderId, boolean recurse);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, boolean recurse);
 
-	public void mergeFolders(long folderId, long parentFolderId)
+	public void mergeFolders(
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			long parentFolderId)
 		throws PortalException;
 
-	public BookmarksFolder moveFolder(long folderId, long parentFolderId)
+	public BookmarksFolder moveFolder(
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			long parentFolderId)
 		throws PortalException;
 
 	public BookmarksFolder moveFolderFromTrash(
-			long folderId, long parentFolderId)
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			long parentFolderId)
 		throws PortalException;
 
-	public BookmarksFolder moveFolderToTrash(long folderId)
+	public BookmarksFolder moveFolderToTrash(
+			@InCompany(model = BookmarksFolder.class) long folderId)
 		throws PortalException;
 
-	public void restoreFolderFromTrash(long folderId) throws PortalException;
-
-	public void subscribeFolder(long groupId, long folderId)
+	public void restoreFolderFromTrash(
+			@InCompany(model = BookmarksFolder.class) long folderId)
 		throws PortalException;
 
-	public void unsubscribeFolder(long groupId, long folderId)
+	public void subscribeFolder(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
+		throws PortalException;
+
+	public void unsubscribeFolder(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
 		throws PortalException;
 
 	public BookmarksFolder updateFolder(
-			long folderId, long parentFolderId, String name, String description,
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			long parentFolderId, String name, String description,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1273875600
+// LIFERAY-SERVICE-BUILDER-HASH:-1524191562

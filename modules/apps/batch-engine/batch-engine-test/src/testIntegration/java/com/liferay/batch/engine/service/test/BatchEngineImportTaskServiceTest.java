@@ -12,6 +12,7 @@ import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.BatchEngineImportTaskLocalService;
 import com.liferay.batch.engine.service.BatchEngineImportTaskService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -59,7 +60,10 @@ public class BatchEngineImportTaskServiceTest
 				BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
 				BatchEngineTaskOperation.CREATE.name(), new HashMap<>(), null));
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() -> _batchEngineImportTaskService.addBatchEngineImportTask(
 				null, defaultCompany.getCompanyId(), user.getUserId(), 10, null,
 				"com.liferay.headless.admin.user.dto.v1_0.UserAccount",
@@ -139,7 +143,10 @@ public class BatchEngineImportTaskServiceTest
 				_companyAdminBatchEngineImportTask.getCompanyId());
 
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() ->
 				_batchEngineImportTaskService.
 					getBatchEngineImportTaskByExternalReferenceCode(
@@ -182,7 +189,10 @@ public class BatchEngineImportTaskServiceTest
 							getExternalReferenceCode(),
 						_companyAdminBatchEngineImportTask.getCompanyId()));
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() ->
 				_batchEngineImportTaskService.
 					getBatchEngineImportTaskByExternalReferenceCode(
@@ -215,7 +225,10 @@ public class BatchEngineImportTaskServiceTest
 			CoreMatchers.hasItem(_userBatchEngineImportTask));
 
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() -> _batchEngineImportTaskService.getBatchEngineImportTasks(
 				defaultCompany.getCompanyId(), QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS));
@@ -261,7 +274,10 @@ public class BatchEngineImportTaskServiceTest
 			CoreMatchers.hasItem(_userBatchEngineImportTask));
 
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() -> _batchEngineImportTaskService.getBatchEngineImportTasks(
 				defaultCompany.getCompanyId(), QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS));

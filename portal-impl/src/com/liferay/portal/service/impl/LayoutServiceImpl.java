@@ -15,6 +15,9 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
@@ -138,7 +141,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout addLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			long parentLayoutId, long classNameId, long classPK,
 			Map<Locale, String> localeNamesMap,
 			Map<Locale, String> localeTitlesMap,
@@ -217,7 +221,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout addLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			long parentLayoutId, Map<Locale, String> localeNamesMap,
 			Map<Locale, String> localeTitlesMap,
 			Map<Locale, String> descriptionMap, Map<Locale, String> keywordsMap,
@@ -277,7 +282,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout addLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			long parentLayoutId, Map<Locale, String> localeNamesMap,
 			Map<Locale, String> localeTitlesMap,
 			Map<Locale, String> descriptionMap, Map<Locale, String> keywordsMap,
@@ -332,7 +338,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout addLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			long parentLayoutId, String name, String title, String description,
 			String type, boolean hidden, String friendlyURL,
 			ServiceContext serviceContext)
@@ -358,8 +365,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public FileEntry addTempFileEntry(
-			long groupId, String folderName, String fileName,
-			InputStream inputStream, String mimeType)
+			@InCompany(model = Group.class) long groupId, String folderName,
+			String fileName, InputStream inputStream, String mimeType)
 		throws PortalException {
 
 		Group group = _groupLocalService.getGroup(groupId);
@@ -380,9 +387,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public Layout convertEmptyLayout(
-			long plid, Map<Locale, String> nameMap, String type,
-			long classNameId, long classPK,
-			String masterLayoutPageTemplateEntryERC,
+			@InCompany(model = Layout.class) long plid,
+			Map<Locale, String> nameMap, String type, long classNameId,
+			long classPK, String masterLayoutPageTemplateEntryERC,
 			ServiceContext serviceContext)
 		throws Exception {
 
@@ -400,7 +407,7 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public Layout copyLayout(
-			long groupId, boolean privateLayout,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			Map<Locale, String> localeNamesMap, boolean hidden, boolean system,
 			boolean copyPermissions, long sourcePlid,
 			ServiceContext serviceContext)
@@ -477,8 +484,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public void deleteLayout(
-			long groupId, boolean privateLayout, long layoutId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutPermissionUtil.check(
@@ -498,7 +505,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void deleteLayout(long plid, ServiceContext serviceContext)
+	public void deleteLayout(
+			@InCompany(model = Layout.class) long plid,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutPermissionUtil.check(
@@ -508,7 +517,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteLayout(String externalReferenceCode, long groupId)
+	public void deleteLayout(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Layout layout = getLayoutByExternalReferenceCode(
@@ -522,7 +533,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public void deleteTempFileEntry(
-			long groupId, String folderName, String fileName)
+			@InCompany(model = Group.class) long groupId, String folderName,
+			String fileName)
 		throws PortalException {
 
 		Group group = _groupLocalService.getGroup(groupId);
@@ -543,7 +555,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public Layout fetchFirstLayout(
-		long groupId, boolean privateLayout, boolean published) {
+		@InCompany(model = Group.class) long groupId, boolean privateLayout,
+		boolean published) {
 
 		// Ensure that virtual layouts are merged. See LPS-42222.
 
@@ -568,7 +581,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public Layout fetchLayout(
-			long groupId, boolean privateLayout, long layoutId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId)
 		throws PortalException {
 
 		Layout layout = layoutPersistence.fetchByG_P_L(
@@ -584,7 +598,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public Layout fetchLayoutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Layout layout = layoutPersistence.fetchByERC_G(
@@ -600,7 +615,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public long fetchLayoutPlid(
-			String uuid, long groupId, boolean privateLayout)
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException {
 
 		Layout layout = layoutLocalService.fetchLayout(
@@ -624,7 +640,10 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public List<Layout> getAncestorLayouts(long plid) throws PortalException {
+	public List<Layout> getAncestorLayouts(
+			@InCompany(model = Layout.class) long plid)
+		throws PortalException {
+
 		Layout layout = layoutLocalService.getLayout(plid);
 
 		return filterLayouts(layout.getAncestors());
@@ -666,7 +685,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 *         LayoutConstants#DEFAULT_PLID}) otherwise
 	 */
 	@Override
-	public long getDefaultPlid(long groupId, boolean privateLayout) {
+	public long getDefaultPlid(
+		@InCompany(model = Group.class) long groupId, boolean privateLayout) {
+
 		return layoutLocalService.getDefaultPlid(groupId, privateLayout);
 	}
 
@@ -684,8 +705,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public long getDefaultPlid(
-			long groupId, long scopeGroupId, boolean privateLayout,
-			String portletId)
+			@InCompany(model = Group.class) long groupId, long scopeGroupId,
+			boolean privateLayout, String portletId)
 		throws PortalException {
 
 		if (groupId <= 0) {
@@ -777,7 +798,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	@Override
 	@ThreadLocalCachable
 	public long getDefaultPlid(
-			long groupId, long scopeGroupId, String portletId)
+			@InCompany(model = Group.class) long groupId, long scopeGroupId,
+			String portletId)
 		throws PortalException {
 
 		long plid = getDefaultPlid(groupId, scopeGroupId, false, portletId);
@@ -790,7 +812,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public Layout getLayout(long plid) throws PortalException {
+	public Layout getLayout(@InCompany(model = Layout.class) long plid)
+		throws PortalException {
+
 		Layout layout = layoutLocalService.getLayout(plid);
 
 		LayoutPermissionUtil.check(
@@ -800,7 +824,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public Layout getLayout(long groupId, boolean privateLayout, long layoutId)
+	public Layout getLayout(
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId)
 		throws PortalException {
 
 		Layout layout = layoutLocalService.getLayout(
@@ -814,7 +840,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public Layout getLayoutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		Layout layout = layoutLocalService.getLayoutByExternalReferenceCode(
@@ -837,7 +864,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout getLayoutByUuidAndGroupId(
-			String uuid, long groupId, boolean privateLayout)
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException {
 
 		Layout layout = layoutLocalService.getLayoutByUuidAndGroupId(
@@ -862,8 +890,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public String getLayoutName(
-			long groupId, boolean privateLayout, long layoutId,
-			String languageId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, String languageId)
 		throws PortalException {
 
 		Layout layout = layoutLocalService.getLayout(
@@ -885,7 +913,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public long getLayoutPlid(String uuid, long groupId, boolean privateLayout)
+	public long getLayoutPlid(
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException {
 
 		Layout layout = layoutLocalService.getLayoutByUuidAndGroupId(
@@ -909,7 +939,7 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public LayoutReference[] getLayoutReferences(
-		long companyId, String portletId, String preferencesKey,
+		@InCompany long companyId, String portletId, String preferencesKey,
 		String preferencesValue) {
 
 		LayoutReference[] layoutReferences = layoutLocalService.getLayouts(
@@ -943,14 +973,17 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public List<Layout> getLayouts(long groupId, boolean privateLayout) {
+	public List<Layout> getLayouts(
+		@InCompany(model = Group.class) long groupId, boolean privateLayout) {
+
 		return layoutPersistence.filterFindByG_P_S(
 			groupId, privateLayout, false);
 	}
 
 	@Override
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, long parentLayoutId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long parentLayoutId)
 		throws PortalException {
 
 		return filterLayouts(
@@ -960,8 +993,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, long parentLayoutId,
-			boolean incomplete, int start, int end)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long parentLayoutId, boolean incomplete, int start, int end)
 		throws PortalException {
 
 		if (incomplete) {
@@ -993,8 +1026,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, long parentLayoutId, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long parentLayoutId, int start, int end)
 		throws PortalException {
 
 		return filterLayouts(
@@ -1005,7 +1038,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, String type)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String type)
 		throws PortalException {
 
 		return filterLayouts(
@@ -1014,8 +1048,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, String type, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String type, int start, int end)
 		throws PortalException {
 
 		return layoutPersistence.filterFindByG_P_T(
@@ -1024,8 +1058,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, String keywords,
-			String[] types, int start, int end,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String keywords, String[] types, int start, int end,
 			OrderByComparator<Layout> orderByComparator)
 		throws PortalException {
 
@@ -1041,8 +1075,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public List<Layout> getLayouts(
-			long groupId, boolean privateLayout, String keywords,
-			String[] types, int[] statuses, int start, int end,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String keywords, String[] types, int[] statuses, int start, int end,
 			OrderByComparator<Layout> orderByComparator)
 		throws PortalException {
 
@@ -1058,26 +1092,32 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public List<Layout> getLayouts(long groupId, String type) {
+	public List<Layout> getLayouts(
+		@InCompany(model = Group.class) long groupId, String type) {
+
 		return layoutPersistence.filterFindByG_T(groupId, type);
 	}
 
 	@Override
 	public List<Layout> getLayouts(
-		long groupId, String type, int start, int end) {
+		@InCompany(model = Group.class) long groupId, String type, int start,
+		int end) {
 
 		return layoutPersistence.filterFindByG_T(groupId, type, start, end);
 	}
 
 	@Override
-	public int getLayoutsCount(long groupId, boolean privateLayout) {
+	public int getLayoutsCount(
+		@InCompany(model = Group.class) long groupId, boolean privateLayout) {
+
 		return layoutPersistence.filterCountByG_P_S(
 			groupId, privateLayout, false);
 	}
 
 	@Override
 	public int getLayoutsCount(
-		long groupId, boolean privateLayout, long parentLayoutId) {
+		@InCompany(model = Group.class) long groupId, boolean privateLayout,
+		long parentLayoutId) {
 
 		try {
 			List<Layout> layouts = getLayouts(
@@ -1096,8 +1136,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public int getLayoutsCount(
-		long groupId, boolean privateLayout, long parentLayoutId,
-		int priority) {
+		@InCompany(model = Group.class) long groupId, boolean privateLayout,
+		long parentLayoutId, int priority) {
 
 		return layoutPersistence.filterCountByG_P_P_LteP(
 			groupId, privateLayout, parentLayoutId, priority);
@@ -1105,7 +1145,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public int getLayoutsCount(
-		long groupId, boolean privateLayout, String type) {
+		@InCompany(model = Group.class) long groupId, boolean privateLayout,
+		String type) {
 
 		return layoutPersistence.filterCountByG_P_T(
 			groupId, privateLayout, type);
@@ -1113,8 +1154,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public int getLayoutsCount(
-			long groupId, boolean privateLayout, String keywords,
-			String[] types)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String keywords, String[] types)
 		throws PortalException {
 
 		if (Validator.isNull(keywords)) {
@@ -1128,8 +1169,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 
 	@Override
 	public int getLayoutsCount(
-			long groupId, boolean privateLayout, String keywords,
-			String[] types, int[] statuses)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String keywords, String[] types, int[] statuses)
 		throws PortalException {
 
 		if (Validator.isNull(keywords)) {
@@ -1142,13 +1183,16 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public int getLayoutsCount(long groupId, String type) {
+	public int getLayoutsCount(
+		@InCompany(model = Group.class) long groupId, String type) {
+
 		return layoutPersistence.filterCountByG_T(groupId, type);
 	}
 
 	@Override
 	public Layout getOrAddEmptyLayout(
-			String externalReferenceCode, long groupId, boolean privateLayout)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout)
 		throws Exception {
 
 		Layout layout = fetchLayoutByExternalReferenceCode(
@@ -1166,7 +1210,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public String[] getTempFileNames(long groupId, String folderName)
+	public String[] getTempFileNames(
+			@InCompany(model = Group.class) long groupId, String folderName)
 		throws PortalException {
 
 		Group group = _groupLocalService.getGroup(groupId);
@@ -1196,7 +1241,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public boolean hasLayout(String uuid, long groupId, boolean privateLayout)
+	public boolean hasLayout(
+			String uuid, @InCompany(model = Group.class) long groupId,
+			boolean privateLayout)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -1206,7 +1253,10 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public boolean hasPortletId(long plid, String portletId)
+	public boolean hasPortletId(
+			@InCompany(lookup = ModelLookup.FETCH, model = Layout.class) long
+				plid,
+			String portletId)
 		throws PortalException {
 
 		Layout layout = layoutPersistence.fetchByPrimaryKey(plid);
@@ -1232,7 +1282,7 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public Layout publishLayout(long plid) throws Exception {
+	public Layout publishLayout(@CheckedByMethod long plid) throws Exception {
 		throw new UnsupportedOperationException();
 	}
 
@@ -1399,8 +1449,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public void setLayouts(
-			long groupId, boolean privateLayout, long parentLayoutId,
-			long[] layoutIds, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long parentLayoutId, long[] layoutIds,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -1422,7 +1473,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public void unschedulePublishToLive(
-			long groupId, String jobName, String groupName)
+			@InCompany(model = Group.class) long groupId, String jobName,
+			String groupName)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -1444,7 +1496,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public void unschedulePublishToRemote(
-			long groupId, String jobName, String groupName)
+			@InCompany(model = Group.class) long groupId, String jobName,
+			String groupName)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -1455,7 +1508,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public Layout updateIconImage(long plid, byte[] bytes)
+	public Layout updateIconImage(
+			@InCompany(model = Layout.class) long plid, byte[] bytes)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1465,7 +1519,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public Layout updateIconImageId(long plid, long iconImageId)
+	public Layout updateIconImageId(
+			@InCompany(model = Layout.class) long plid, long iconImageId)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1513,8 +1568,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout updateLayout(
-			long groupId, boolean privateLayout, long layoutId,
-			long parentLayoutId, Map<Locale, String> localeNamesMap,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, long parentLayoutId,
+			Map<Locale, String> localeNamesMap,
 			Map<Locale, String> localeTitlesMap,
 			Map<Locale, String> descriptionMap, Map<Locale, String> keywordsMap,
 			Map<Locale, String> robotsMap, String type, boolean hidden,
@@ -1562,8 +1618,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout updateLookAndFeel(
-			long groupId, boolean privateLayout, long layoutId, String themeId,
-			String colorSchemeId, String css)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, String themeId, String colorSchemeId, String css)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -1596,8 +1652,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout updateName(
-			long groupId, boolean privateLayout, long layoutId, String name,
-			String languageId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, String name, String languageId)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1619,7 +1675,9 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Layout updateName(long plid, String name, String languageId)
+	public Layout updateName(
+			@InCompany(model = Layout.class) long plid, String name,
+			String languageId)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1641,8 +1699,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout updateParentLayoutId(
-			long groupId, boolean privateLayout, long layoutId,
-			long parentLayoutId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, long parentLayoutId)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1665,7 +1723,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Layout updateParentLayoutId(long plid, long parentPlid)
+	public Layout updateParentLayoutId(
+			@InCompany(model = Layout.class) long plid, long parentPlid)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1685,7 +1744,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout updateParentLayoutIdAndPriority(
-			long plid, long parentPlid, int priority)
+			@InCompany(model = Layout.class) long plid, long parentPlid,
+			int priority)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1708,7 +1768,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout updatePriority(
-			long groupId, boolean privateLayout, long layoutId, int priority)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, int priority)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1734,8 +1795,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout updatePriority(
-			long groupId, boolean privateLayout, long layoutId,
-			long nextLayoutId, long previousLayoutId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, long nextLayoutId, long previousLayoutId)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1755,7 +1816,8 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Layout updatePriority(long plid, int priority)
+	public Layout updatePriority(
+			@InCompany(model = Layout.class) long plid, int priority)
 		throws PortalException {
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
@@ -1765,7 +1827,10 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	}
 
 	@Override
-	public Layout updateType(long plid, String type) throws PortalException {
+	public Layout updateType(
+			@InCompany(model = Layout.class) long plid, String type)
+		throws PortalException {
+
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
 			getPermissionChecker(), plid);
 
@@ -1786,14 +1851,14 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 	 */
 	@Override
 	public Layout updateTypeSettings(
-			long groupId, boolean privateLayout, long layoutId,
-			String typeSettings)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long layoutId, String typeSettings)
 		throws PortalException {
 
 		Layout layout = layoutLocalService.getLayout(
 			groupId, privateLayout, layoutId);
 
-		LayoutPermissionUtil.checkLayoutUpdatePermission(
+		LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(
 			getPermissionChecker(), layout);
 
 		checkLayoutTypeSettings(layout, layout.getTypeSettings(), typeSettings);

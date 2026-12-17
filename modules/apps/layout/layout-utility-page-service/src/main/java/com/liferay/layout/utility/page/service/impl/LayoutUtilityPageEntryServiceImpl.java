@@ -10,8 +10,13 @@ import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.base.LayoutUtilityPageEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -38,9 +43,11 @@ public class LayoutUtilityPageEntryServiceImpl
 
 	@Override
 	public LayoutUtilityPageEntry addLayoutUtilityPageEntry(
-			String externalReferenceCode, long groupId, long plid,
-			long previewFileEntryId, boolean defaultLayoutUtilityPageEntry,
-			String name, String type, String masterLayoutPageTemplateEntryERC,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, long previewFileEntryId,
+			boolean defaultLayoutUtilityPageEntry, String name, String type,
+			String masterLayoutPageTemplateEntryERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -56,8 +63,8 @@ public class LayoutUtilityPageEntryServiceImpl
 
 	@Override
 	public LayoutUtilityPageEntry copyLayoutUtilityPageEntry(
-			long groupId, long sourceLayoutUtilityPageEntryId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			long sourceLayoutUtilityPageEntryId, ServiceContext serviceContext)
 		throws Exception {
 
 		GroupPermissionUtil.check(
@@ -99,7 +106,8 @@ public class LayoutUtilityPageEntryServiceImpl
 
 	@Override
 	public LayoutUtilityPageEntry deleteLayoutUtilityPageEntry(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
@@ -134,7 +142,8 @@ public class LayoutUtilityPageEntryServiceImpl
 	@Override
 	public LayoutUtilityPageEntry
 			fetchLayoutUtilityPageEntryByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		return layoutUtilityPageEntryPersistence.fetchByERC_G(
@@ -143,7 +152,7 @@ public class LayoutUtilityPageEntryServiceImpl
 
 	@Override
 	public LayoutUtilityPageEntry getDefaultLayoutUtilityPageEntry(
-			long groupId, String type)
+			@InCompany(model = Group.class) long groupId, String type)
 		throws PortalException {
 
 		return layoutUtilityPageEntryPersistence.findByG_D_T_First(
@@ -152,14 +161,14 @@ public class LayoutUtilityPageEntryServiceImpl
 
 	@Override
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId) {
+		@InCompany(model = Group.class) long groupId) {
 
 		return layoutUtilityPageEntryPersistence.filterFindByGroupId(groupId);
 	}
 
 	@Override
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<LayoutUtilityPageEntry> orderByComparator) {
 
 		return layoutUtilityPageEntryPersistence.filterFindByGroupId(
@@ -168,8 +177,8 @@ public class LayoutUtilityPageEntryServiceImpl
 
 	@Override
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId, String type, int start, int end,
-		OrderByComparator<LayoutUtilityPageEntry> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String type, int start,
+		int end, OrderByComparator<LayoutUtilityPageEntry> orderByComparator) {
 
 		return layoutUtilityPageEntryPersistence.filterFindByG_T(
 			groupId, type, start, end, orderByComparator);
@@ -177,7 +186,8 @@ public class LayoutUtilityPageEntryServiceImpl
 
 	@Override
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId, String keyword, String[] types, int start, int end,
+		@InCompany(model = Group.class) long groupId, String keyword,
+		String[] types, int start, int end,
 		OrderByComparator<LayoutUtilityPageEntry> orderByComparator) {
 
 		return layoutUtilityPageEntryPersistence.filterFindByG_LikeN_T(
@@ -188,21 +198,24 @@ public class LayoutUtilityPageEntryServiceImpl
 
 	@Override
 	public List<LayoutUtilityPageEntry> getLayoutUtilityPageEntries(
-		long groupId, String[] types, int start, int end,
-		OrderByComparator<LayoutUtilityPageEntry> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String[] types, int start,
+		int end, OrderByComparator<LayoutUtilityPageEntry> orderByComparator) {
 
 		return layoutUtilityPageEntryPersistence.filterFindByG_T(
 			groupId, types, start, end, orderByComparator);
 	}
 
 	@Override
-	public int getLayoutUtilityPageEntriesCount(long groupId) {
+	public int getLayoutUtilityPageEntriesCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return layoutUtilityPageEntryPersistence.filterCountByGroupId(groupId);
 	}
 
 	@Override
 	public int getLayoutUtilityPageEntriesCount(
-		long groupId, String keyword, String[] types) {
+		@InCompany(model = Group.class) long groupId, String keyword,
+		String[] types) {
 
 		return layoutUtilityPageEntryPersistence.filterCountByG_LikeN_T(
 			groupId,
@@ -211,7 +224,9 @@ public class LayoutUtilityPageEntryServiceImpl
 	}
 
 	@Override
-	public int getLayoutUtilityPageEntriesCount(long groupId, String[] types) {
+	public int getLayoutUtilityPageEntriesCount(
+		@InCompany(model = Group.class) long groupId, String[] types) {
+
 		return layoutUtilityPageEntryPersistence.filterCountByG_T(
 			groupId, types);
 	}
@@ -219,7 +234,8 @@ public class LayoutUtilityPageEntryServiceImpl
 	@Override
 	public LayoutUtilityPageEntry
 			getLayoutUtilityPageEntryByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		return layoutUtilityPageEntryPersistence.findByERC_G(

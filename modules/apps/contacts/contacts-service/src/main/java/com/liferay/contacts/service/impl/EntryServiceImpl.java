@@ -8,6 +8,7 @@ package com.liferay.contacts.service.impl;
 import com.liferay.contacts.model.Entry;
 import com.liferay.contacts.service.base.EntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -28,7 +29,9 @@ import org.osgi.service.component.annotations.Reference;
 public class EntryServiceImpl extends EntryServiceBaseImpl {
 
 	@Override
-	public Entry getEntry(long entryId) throws PortalException {
+	public Entry getEntry(@InCompany(model = Entry.class) long entryId)
+		throws PortalException {
+
 		_entryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.VIEW);
 

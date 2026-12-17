@@ -6,9 +6,11 @@
 package com.liferay.commerce.term.service;
 
 import com.liferay.commerce.term.model.CommerceTermEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -57,25 +59,32 @@ public interface CommerceTermEntryService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public CommerceTermEntry deleteCommerceTermEntry(long commerceTermEntryId)
+	public CommerceTermEntry deleteCommerceTermEntry(
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceTermEntry fetchCommerceTermEntry(long commerceTermEntryId)
+	public CommerceTermEntry fetchCommerceTermEntry(
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceTermEntry fetchCommerceTermEntryByExternalReferenceCode(
-			long companyId, String externalReferenceCode)
+			@InCompany long companyId, String externalReferenceCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceTermEntry> getCommerceTermEntries(
-			long groupId, long companyId, String type)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceTermEntry getCommerceTermEntry(long commerceTermEntryId)
+	public CommerceTermEntry getCommerceTermEntry(
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException;
 
 	/**
@@ -87,15 +96,17 @@ public interface CommerceTermEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceTermEntry> getPaymentCommerceTermEntries(
-			long groupId, long companyId, long commerceOrderTypeId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, long commerceOrderTypeId,
 			long commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	public CommerceTermEntry updateCommerceTermEntry(
-			long commerceTermEntryId, boolean active,
-			Map<Locale, String> descriptionMap, int displayDateMonth,
-			int displayDateDay, int displayDateYear, int displayDateHour,
-			int displayDateMinute, int expirationDateMonth,
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId,
+			boolean active, Map<Locale, String> descriptionMap,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, Map<Locale, String> labelMap, String name,
@@ -103,8 +114,10 @@ public interface CommerceTermEntryService extends BaseService {
 		throws PortalException;
 
 	public CommerceTermEntry updateCommerceTermEntryExternalReferenceCode(
-			String externalReferenceCode, long commerceTermEntryId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1432493145
+// LIFERAY-SERVICE-BUILDER-HASH:-774680805

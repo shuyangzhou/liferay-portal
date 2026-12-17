@@ -6,6 +6,8 @@
 package com.liferay.account.service;
 
 import com.liferay.account.model.AccountEntry;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -49,11 +51,12 @@ public interface AccountEntryService extends BaseService {
 	public void activateAccountEntries(long[] accountEntryIds)
 		throws PortalException;
 
-	public AccountEntry activateAccountEntry(long accountEntryId)
+	public AccountEntry activateAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException;
 
 	public AccountEntry addAccountEntry(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode, @CheckedByMethod long userId,
 			long parentAccountEntryId, String name, String description,
 			String[] domains, String email, byte[] logoBytes,
 			String taxIdNumber, String type, int status,
@@ -61,7 +64,7 @@ public interface AccountEntryService extends BaseService {
 		throws PortalException;
 
 	public AccountEntry addOrUpdateAccountEntry(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode, @CheckedByMethod long userId,
 			long parentAccountEntryId, String name, String description,
 			String[] domains, String emailAddress, byte[] logoBytes,
 			String taxIdNumber, String type, int status,
@@ -71,36 +74,41 @@ public interface AccountEntryService extends BaseService {
 	public void deactivateAccountEntries(long[] accountEntryIds)
 		throws PortalException;
 
-	public AccountEntry deactivateAccountEntry(long accountEntryId)
+	public AccountEntry deactivateAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException;
 
 	public void deleteAccountEntries(long[] accountEntryIds)
 		throws PortalException;
 
-	public void deleteAccountEntry(long accountEntryId) throws PortalException;
+	public void deleteAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AccountEntry fetchAccountEntry(long accountEntryId)
+	public AccountEntry fetchAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AccountEntry fetchAccountEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AccountEntry> getAccountEntries(
-			long companyId, int status, int start, int end,
+			@InCompany long companyId, int status, int start, int end,
 			OrderByComparator<AccountEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AccountEntry getAccountEntry(long accountEntryId)
+	public AccountEntry getAccountEntry(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AccountEntry getAccountEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -125,7 +133,8 @@ public interface AccountEntryService extends BaseService {
 		throws PortalException;
 
 	public AccountEntry updateAccountEntry(
-			String externalReferenceCode, long accountEntryId,
+			String externalReferenceCode,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
 			long parentAccountEntryId, String name, String description,
 			boolean deleteLogo, String[] domains, String emailAddress,
 			byte[] logoBytes, String taxIdNumber, int status,
@@ -133,23 +142,29 @@ public interface AccountEntryService extends BaseService {
 		throws PortalException;
 
 	public AccountEntry updateDefaultBillingAddressId(
-			long accountEntryId, long addressId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long addressId)
 		throws PortalException;
 
 	public AccountEntry updateDefaultShippingAddressId(
-			long accountEntryId, long addressId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long addressId)
 		throws PortalException;
 
-	public AccountEntry updateDomains(long accountEntryId, String[] domains)
+	public AccountEntry updateDomains(
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String[] domains)
 		throws PortalException;
 
 	public AccountEntry updateExternalReferenceCode(
-			long accountEntryId, String externalReferenceCode)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	public AccountEntry updateRestrictMembership(
-			long accountEntryId, boolean restrictMembership)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			boolean restrictMembership)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:188535456
+// LIFERAY-SERVICE-BUILDER-HASH:-1629055809

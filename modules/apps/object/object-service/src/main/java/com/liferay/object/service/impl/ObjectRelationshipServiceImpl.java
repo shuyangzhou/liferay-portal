@@ -16,6 +16,7 @@ import com.liferay.object.service.persistence.ObjectDefinitionPersistence;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -67,8 +68,9 @@ public class ObjectRelationshipServiceImpl
 
 	@Override
 	public void addObjectRelationshipMappingTableValues(
-			long objectRelationshipId, long primaryKey1, long primaryKey2,
-			ServiceContext serviceContext)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey1, long primaryKey2, ServiceContext serviceContext)
 		throws PortalException {
 
 		ObjectRelationship objectRelationship =
@@ -95,7 +97,8 @@ public class ObjectRelationshipServiceImpl
 
 	@Override
 	public ObjectRelationship deleteObjectRelationship(
-			long objectRelationshipId)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId)
 		throws PortalException {
 
 		ObjectRelationship objectRelationship =
@@ -112,7 +115,7 @@ public class ObjectRelationshipServiceImpl
 
 	@Override
 	public ObjectRelationship fetchObjectRelationshipByExternalReferenceCode(
-			String externalReferenceCode, long companyId,
+			String externalReferenceCode, @InCompany long companyId,
 			long objectDefinitionId1)
 		throws PortalException {
 
@@ -129,7 +132,9 @@ public class ObjectRelationshipServiceImpl
 	}
 
 	@Override
-	public ObjectRelationship getObjectRelationship(long objectRelationshipId)
+	public ObjectRelationship getObjectRelationship(
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId)
 		throws PortalException {
 
 		ObjectRelationship objectRelationship =
@@ -174,7 +179,9 @@ public class ObjectRelationshipServiceImpl
 
 	@Override
 	public ObjectRelationship updateObjectRelationship(
-			String externalReferenceCode, long objectRelationshipId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
 			long parameterObjectFieldId, String deletionType,
 			Map<Locale, String> descriptionMap, boolean edge,
 			Map<Locale, String> labelMap, ObjectField objectField)
