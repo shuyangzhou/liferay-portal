@@ -12,7 +12,9 @@ import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.portal.kernel.aop.AnyGroup;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -57,9 +59,10 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory addCategory(
-			@InCompany(model = Group.class) long groupId, long parentCategoryId,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long parentCategoryId, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap,
+			@InGroup(model = AssetVocabulary.class) long vocabularyId,
 			String[] categoryProperties, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -75,8 +78,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategory addCategory(
-			@InCompany(model = Group.class) long groupId, String title,
-			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String title,
+			@InGroup(model = AssetVocabulary.class) long vocabularyId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -92,9 +96,10 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public AssetCategory addCategory(
 			String externalReferenceCode,
-			@InCompany(model = Group.class) long groupId, long parentCategoryId,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long parentCategoryId, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap,
+			@InGroup(model = AssetVocabulary.class) long vocabularyId,
 			boolean system, String[] categoryProperties,
 			ServiceContext serviceContext)
 		throws PortalException {
