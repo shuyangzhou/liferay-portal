@@ -29,7 +29,7 @@ String externalPortletCategory = null;
 for (String portletId : PortletCategoryUtil.getFirstChildPortletIds(portletCategory)) {
 	Portlet portlet = PortletLocalServiceUtil.getPortletById(user.getCompanyId(), portletId);
 
-	if (portlet != null) {
+	if (portlet == null) {
 		continue;
 	}
 
