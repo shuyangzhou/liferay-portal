@@ -8,6 +8,7 @@ package com.liferay.bookmarks.service.impl;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.base.BookmarksFolderServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -155,8 +156,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId) {
 
 		return getFoldersAndEntries(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
@@ -164,8 +165,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -175,9 +176,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId, int status,
-		int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status, int start, int end) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, start, end, null);
@@ -188,8 +188,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndEntriesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId) {
 
 		return getFoldersAndEntriesCount(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
@@ -197,8 +197,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndEntriesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -230,10 +230,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public void getSubfolderIds(
-		List<Long> folderIds,
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId,
-		boolean recurse) {
+		List<Long> folderIds, @InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, boolean recurse) {
 
 		List<BookmarksFolder> folders =
 			bookmarksFolderPersistence.filterFindByG_P_S(
@@ -253,9 +251,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Long> getSubfolderIds(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId,
-		boolean recurse) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, boolean recurse) {
 
 		List<Long> folderIds = new ArrayList<>();
 

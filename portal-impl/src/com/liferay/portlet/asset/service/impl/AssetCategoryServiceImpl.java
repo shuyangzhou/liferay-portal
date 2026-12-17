@@ -11,6 +11,7 @@ import com.liferay.asset.kernel.model.AssetCategoryDisplay;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.portal.kernel.aop.AnyGroup;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -419,8 +420,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public List<AssetCategory> getVocabularyCategories(
 		@InCompany(model = Group.class) long groupId, long parentCategoryId,
-		@InCompany(model = AssetVocabulary.class) long vocabularyId, int start,
-		int end, OrderByComparator<AssetCategory> orderByComparator) {
+		@CheckedByMethod long vocabularyId, int start, int end,
+		OrderByComparator<AssetCategory> orderByComparator) {
 
 		return assetCategoryPersistence.filterFindByG_P_V(
 			groupId, parentCategoryId, vocabularyId, start, end,
@@ -430,8 +431,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public List<AssetCategory> getVocabularyCategories(
 		@InCompany(model = Group.class) long groupId, String name,
-		@InCompany(model = AssetVocabulary.class) long vocabularyId, int start,
-		int end, OrderByComparator<AssetCategory> orderByComparator) {
+		@CheckedByMethod long vocabularyId, int start, int end,
+		OrderByComparator<AssetCategory> orderByComparator) {
 
 		if (Validator.isNull(name)) {
 			return assetCategoryPersistence.filterFindByG_V(
@@ -445,7 +446,7 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public int getVocabularyCategoriesCount(
 		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = AssetVocabulary.class) long vocabularyId) {
+		@CheckedByMethod long vocabularyId) {
 
 		return assetCategoryPersistence.filterCountByG_V(groupId, vocabularyId);
 	}
@@ -453,7 +454,7 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public int getVocabularyCategoriesCount(
 		@InCompany(model = Group.class) long groupId, long parentCategory,
-		@InCompany(model = AssetVocabulary.class) long vocabularyId) {
+		@CheckedByMethod long vocabularyId) {
 
 		return assetCategoryPersistence.filterCountByG_P_V(
 			groupId, parentCategory, vocabularyId);
@@ -462,7 +463,7 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public int getVocabularyCategoriesCount(
 		@InCompany(model = Group.class) long groupId, String name,
-		@InCompany(model = AssetVocabulary.class) long vocabularyId) {
+		@CheckedByMethod long vocabularyId) {
 
 		if (Validator.isNull(name)) {
 			return assetCategoryPersistence.filterCountByG_V(
@@ -519,8 +520,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public List<AssetCategory> getVocabularyRootCategories(
 		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = AssetVocabulary.class) long vocabularyId, int start,
-		int end, OrderByComparator<AssetCategory> orderByComparator) {
+		@CheckedByMethod long vocabularyId, int start, int end,
+		OrderByComparator<AssetCategory> orderByComparator) {
 
 		return assetCategoryPersistence.filterFindByG_P_V(
 			groupId, AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
@@ -530,7 +531,7 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public int getVocabularyRootCategoriesCount(
 		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = AssetVocabulary.class) long vocabularyId) {
+		@CheckedByMethod long vocabularyId) {
 
 		return assetCategoryPersistence.filterCountByG_P_V(
 			groupId, AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
@@ -555,8 +556,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 	@Override
 	public List<AssetCategory> search(
 		@InCompany(model = Group.class) long groupId, String keywords,
-		@InCompany(model = AssetVocabulary.class) long vocabularyId, int start,
-		int end, OrderByComparator<AssetCategory> orderByComparator) {
+		@CheckedByMethod long vocabularyId, int start, int end,
+		OrderByComparator<AssetCategory> orderByComparator) {
 
 		String name = CustomSQLUtil.keywords(keywords)[0];
 

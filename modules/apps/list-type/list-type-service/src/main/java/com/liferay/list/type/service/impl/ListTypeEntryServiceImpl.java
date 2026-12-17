@@ -10,6 +10,7 @@ import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.base.ListTypeEntryServiceBaseImpl;
 import com.liferay.list.type.service.persistence.ListTypeDefinitionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
@@ -135,8 +136,7 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 	@Override
 	public ListTypeEntry getListTypeEntryByExternalReferenceCode(
 			String externalReferenceCode, @InCompany long companyId,
-			@InCompany(model = ListTypeDefinition.class) long
-				listTypeDefinitionId)
+			@CheckedByMethod long listTypeDefinitionId)
 		throws PortalException {
 
 		ListTypeEntry listTypeEntry = listTypeEntryPersistence.findByERC_C_LTDI(
