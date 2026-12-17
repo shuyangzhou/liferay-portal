@@ -1278,9 +1278,11 @@ public class JournalArticleLocalServiceImpl
 					(articleResource.getPrimaryKey() !=
 						article.getResourcePrimKey())) {
 
-					articleResources.add(
+					articleResource =
 						_journalArticleResourcePersistence.findByPrimaryKey(
-							article.getResourcePrimKey()));
+							article.getResourcePrimKey());
+
+					articleResources.add(articleResource);
 				}
 
 				journalArticleLocalService.deleteArticle(article, null, null);
@@ -6258,16 +6260,17 @@ public class JournalArticleLocalServiceImpl
 			}
 
 			if (liveGroupId > 0) {
-				folder = _journalFolderPersistence.fetchByUUID_G(
-					folder.getUuid(), liveGroupId);
+				JournalFolder liveFolder =
+					_journalFolderPersistence.fetchByUUID_G(
+						folder.getUuid(), liveGroupId);
 
-				if (folder != null) {
+				if (liveFolder != null) {
 					subscriptionSender.addPersistedSubscribers(
-						JournalFolder.class.getName(), folder.getFolderId(),
+						JournalFolder.class.getName(), liveFolder.getFolderId(),
 						false);
 
 					for (Long ancestorFolderId :
-							folder.getAncestorFolderIds()) {
+							liveFolder.getAncestorFolderIds()) {
 
 						subscriptionSender.addPersistedSubscribers(
 							JournalFolder.class.getName(), ancestorFolderId,
@@ -6330,12 +6333,10 @@ public class JournalArticleLocalServiceImpl
 					locale,
 					WorkflowConstants.getStatusLabel(article.getStatus()))));
 
-		JournalFolder finalFolder = folder;
-
 		subscriptionSender.setLocalizedContextAttribute(
 			"[$FOLDER_NAME$]",
 			new EscapableLocalizableFunction(
-				locale -> _getFolderName(article, locale, finalFolder)));
+				locale -> _getFolderName(article, locale, folder)));
 
 		subscriptionSender.setNotificationType(_getNotificationType(action));
 		subscriptionSender.setReplyToAddress(fromAddress);

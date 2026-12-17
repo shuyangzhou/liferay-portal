@@ -1075,8 +1075,7 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 			status, start, end, orderByComparator);
 
 		return journalArticleFinder.filterFindByG_F_C_S_L(
-			groupId, ListUtil.fromArray(folderId),
-			JournalArticleConstants.CLASS_NAME_ID_DEFAULT, ddmStructureId,
+			groupId, ListUtil.fromArray(folderId), classNameId, ddmStructureId,
 			LocaleUtil.getMostRelevantLocale(), queryDefinition);
 	}
 
