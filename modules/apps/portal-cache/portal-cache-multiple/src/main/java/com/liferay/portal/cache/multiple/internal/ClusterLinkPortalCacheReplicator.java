@@ -71,26 +71,9 @@ public class ClusterLinkPortalCacheReplicator
 			return;
 		}
 
-		PortalCacheManager<K, V> portalCacheManager =
-			portalCache.getPortalCacheManager();
-
-		PortalCacheClusterEvent portalCacheClusterEvent =
-			new PortalCacheClusterEvent(
-				portalCacheManager.getPortalCacheManagerName(),
-				portalCache.getPortalCacheName(), key,
-				PortalCacheClusterEventType.PUT);
-
-		if (_replicatePutsViaCopy) {
-			portalCacheClusterEvent.setElementValue(value);
-			portalCacheClusterEvent.setTimeToLive(timeToLive);
-		}
-
-		if (portalCache.isSharded()) {
-			portalCacheClusterEvent.setCompanyId(
-				CompanyThreadLocal.getCompanyId());
-		}
-
-		_portalCacheClusterLink.sendEvent(portalCacheClusterEvent);
+		_sendEvent(
+			key, portalCache, PortalCacheClusterEventType.PUT,
+			_replicatePutsViaCopy, timeToLive, value);
 	}
 
 	@Override
@@ -102,21 +85,9 @@ public class ClusterLinkPortalCacheReplicator
 			return;
 		}
 
-		PortalCacheManager<K, V> portalCacheManager =
-			portalCache.getPortalCacheManager();
-
-		PortalCacheClusterEvent portalCacheClusterEvent =
-			new PortalCacheClusterEvent(
-				portalCacheManager.getPortalCacheManagerName(),
-				portalCache.getPortalCacheName(), key,
-				PortalCacheClusterEventType.REMOVE);
-
-		if (portalCache.isSharded()) {
-			portalCacheClusterEvent.setCompanyId(
-				CompanyThreadLocal.getCompanyId());
-		}
-
-		_portalCacheClusterLink.sendEvent(portalCacheClusterEvent);
+		_sendEvent(
+			key, portalCache, PortalCacheClusterEventType.REMOVE, false, 0,
+			null);
 	}
 
 	@Override
@@ -128,26 +99,9 @@ public class ClusterLinkPortalCacheReplicator
 			return;
 		}
 
-		PortalCacheManager<K, V> portalCacheManager =
-			portalCache.getPortalCacheManager();
-
-		PortalCacheClusterEvent portalCacheClusterEvent =
-			new PortalCacheClusterEvent(
-				portalCacheManager.getPortalCacheManagerName(),
-				portalCache.getPortalCacheName(), key,
-				PortalCacheClusterEventType.UPDATE);
-
-		if (_replicateUpdatesViaCopy) {
-			portalCacheClusterEvent.setElementValue(value);
-			portalCacheClusterEvent.setTimeToLive(timeToLive);
-		}
-
-		if (portalCache.isSharded()) {
-			portalCacheClusterEvent.setCompanyId(
-				CompanyThreadLocal.getCompanyId());
-		}
-
-		_portalCacheClusterLink.sendEvent(portalCacheClusterEvent);
+		_sendEvent(
+			key, portalCache, PortalCacheClusterEventType.UPDATE,
+			_replicateUpdatesViaCopy, timeToLive, value);
 	}
 
 	@Override
@@ -158,14 +112,29 @@ public class ClusterLinkPortalCacheReplicator
 			return;
 		}
 
+		_sendEvent(
+			null, portalCache, PortalCacheClusterEventType.REMOVE_ALL, false, 0,
+			null);
+	}
+
+	private void _sendEvent(
+		K key, PortalCache<K, V> portalCache,
+		PortalCacheClusterEventType portalCacheClusterEventType,
+		boolean replicateViaCopy, int timeToLive, V value) {
+
 		PortalCacheManager<K, V> portalCacheManager =
 			portalCache.getPortalCacheManager();
 
 		PortalCacheClusterEvent portalCacheClusterEvent =
 			new PortalCacheClusterEvent(
 				portalCacheManager.getPortalCacheManagerName(),
-				portalCache.getPortalCacheName(), null,
-				PortalCacheClusterEventType.REMOVE_ALL);
+				portalCache.getPortalCacheName(), key,
+				portalCacheClusterEventType);
+
+		if (replicateViaCopy) {
+			portalCacheClusterEvent.setElementValue(value);
+			portalCacheClusterEvent.setTimeToLive(timeToLive);
+		}
 
 		if (portalCache.isSharded()) {
 			portalCacheClusterEvent.setCompanyId(

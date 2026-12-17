@@ -303,6 +303,19 @@ public class ShardedEhcachePortalCacheTest {
 		_shardedEhcachePortalCache.resetEhcache();
 
 		Assert.assertTrue(cachesMap.toString(), cachesMap.isEmpty());
+
+		List<String> cacheNames = _getCacheNames();
+
+		Assert.assertTrue(
+			cacheNames.toString(), cacheNames.contains(_TEST_CACHE_NAME));
+		Assert.assertFalse(
+			cacheNames.toString(),
+			cacheNames.contains(
+				_getShardedCacheName(_TEST_CACHE_NAME, _TEST_COMPANY_ID_1)));
+		Assert.assertFalse(
+			cacheNames.toString(),
+			cacheNames.contains(
+				_getShardedCacheName(_TEST_CACHE_NAME, _TEST_COMPANY_ID_2)));
 	}
 
 	@Test
