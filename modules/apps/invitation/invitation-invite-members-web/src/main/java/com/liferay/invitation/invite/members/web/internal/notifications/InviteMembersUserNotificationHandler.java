@@ -67,14 +67,19 @@ public class InviteMembersUserNotificationHandler
 		MemberRequest memberRequest =
 			_memberRequestLocalService.fetchMemberRequest(memberRequestId);
 
-		if (memberRequest.getStatus() !=
-				MembershipRequestConstants.STATUS_PENDING) {
+		if ((memberRequest != null) &&
+			(memberRequest.getStatus() !=
+				MembershipRequestConstants.STATUS_PENDING)) {
 
 			return StringPool.BLANK;
 		}
 
 		String title = _getTitle(
 			memberRequest, userNotificationEvent, serviceContext);
+
+		if (title == null) {
+			return null;
+		}
 
 		LiferayPortletResponse liferayPortletResponse =
 			serviceContext.getLiferayPortletResponse();
