@@ -471,17 +471,7 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 				continue;
 			}
 
-			PortalCacheListenerScope portalCacheListenerScope =
-				(PortalCacheListenerScope)properties.remove(
-					PortalCacheConfiguration.
-						PORTAL_CACHE_LISTENER_PROPERTIES_KEY_SCOPE);
-
-			if (portalCacheListenerScope == null) {
-				portalCacheListenerScope = PortalCacheListenerScope.ALL;
-			}
-
-			portalCache.registerPortalCacheListener(
-				portalCacheListener, portalCacheListenerScope);
+			portalCache.registerPortalCacheListener(portalCacheListener);
 		}
 	}
 
