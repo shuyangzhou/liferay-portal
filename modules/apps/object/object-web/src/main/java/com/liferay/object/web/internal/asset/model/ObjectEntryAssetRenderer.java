@@ -300,13 +300,6 @@ public class ObjectEntryAssetRenderer
 	}
 
 	@Override
-	public String getURLSharingNotification(ThemeDisplay themeDisplay)
-		throws Exception {
-
-		return getURLSharingNotification(false, themeDisplay);
-	}
-
-	@Override
 	public String getURLViewInContext(
 			LiferayPortletRequest liferayPortletRequest,
 			LiferayPortletResponse liferayPortletResponse,

@@ -1,0 +1,39 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class TextBlockIndentation {
+
+	public String getJSON() {
+		return """
+			{
+				"settings": {
+					"analysis": {
+						"type": "custom"
+					}
+				}
+			}""";
+	}
+
+	public String getSQL() {
+		String sql = """
+			create table Company (
+			companyId LONG not null primary key
+			);
+
+			create table VirtualHost (
+			virtualHostId LONG not null primary key
+			);""";
+
+		return sql + """
+			select companyId from Company where companyId = ? and \
+			name = 'test'""";
+	}
+
+}

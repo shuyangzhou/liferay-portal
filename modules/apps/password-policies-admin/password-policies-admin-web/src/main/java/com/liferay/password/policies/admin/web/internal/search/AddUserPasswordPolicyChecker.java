@@ -48,19 +48,12 @@ public class AddUserPasswordPolicyChecker extends EmptyOnClickRowChecker {
 	public boolean isDisabled(Object object) {
 		User user = (User)object;
 
-		if (isChecked(object)) {
-			return true;
-		}
-
 		try {
 			PasswordPolicyRel passwordPolicyRel =
 				PasswordPolicyRelLocalServiceUtil.fetchPasswordPolicyRel(
 					User.class.getName(), user.getUserId());
 
-			if ((passwordPolicyRel != null) &&
-				(passwordPolicyRel.getPasswordPolicyId() !=
-					_passwordPolicy.getPasswordPolicyId())) {
-
+			if (passwordPolicyRel != null) {
 				return true;
 			}
 		}

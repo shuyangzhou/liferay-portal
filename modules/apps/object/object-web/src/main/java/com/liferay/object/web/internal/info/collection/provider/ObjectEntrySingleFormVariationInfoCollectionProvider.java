@@ -465,7 +465,7 @@ public class ObjectEntrySingleFormVariationInfoCollectionProvider
 
 		return InfoPage.of(
 			TransformUtil.transform(
-				new ArrayList<>(objectEntriesPage.getItems()),
+				objectEntriesPage.getItems(),
 				objectEntry -> _toObjectEntry(objectDefinition, objectEntry)),
 			collectionQuery.getPagination(),
 			(int)objectEntriesPage.getTotalCount());
@@ -559,7 +559,7 @@ public class ObjectEntrySingleFormVariationInfoCollectionProvider
 
 		return InfoPage.of(
 			TransformUtil.transform(
-				new ArrayList<>(objectEntriesPage.getItems()),
+				objectEntriesPage.getItems(),
 				objectEntry -> _toObjectEntry(objectDefinition, objectEntry)),
 			collectionQuery.getPagination(),
 			(int)objectEntriesPage.getTotalCount());

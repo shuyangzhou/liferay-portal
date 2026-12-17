@@ -169,26 +169,11 @@ public class ViewDisplayContextFactory {
 			LanguageItemDisplay languageItemDisplay = new LanguageItemDisplay(
 				key, value);
 
-			if (keyPLOEntriesMap.containsKey(key)) {
-				languageItemDisplay.setOverride(true);
+			List<PLOEntry> ploEntries = keyPLOEntriesMap.get(key);
 
-				Set<String> overrideLanguageIds = new TreeSet<>();
-
-				for (PLOEntry ploEntry : keyPLOEntriesMap.get(key)) {
-					overrideLanguageIds.add(ploEntry.getLanguageId());
-
-					if (!Objects.equals(
-							selectedLanguageId, ploEntry.getLanguageId())) {
-
-						continue;
-					}
-
-					languageItemDisplay.setOverrideSelectedLanguageId(true);
-				}
-
-				languageItemDisplay.setOverrideLanguageIdsString(
-					_getLanguageIdsString(
-						overrideLanguageIds, selectedLanguageId));
+			if (ploEntries != null) {
+				_setOverrides(
+					languageItemDisplay, ploEntries, selectedLanguageId);
 			}
 
 			languageItemDisplays.add(languageItemDisplay);
@@ -299,30 +284,14 @@ public class ViewDisplayContextFactory {
 			LanguageItemDisplay languageItemDisplay = new LanguageItemDisplay(
 				key, value);
 
-			languageItemDisplay.setOverride(true);
-
-			Set<String> overrideLanguageIds = new TreeSet<>();
-
-			for (PLOEntry ploEntry : entry.getValue()) {
-				overrideLanguageIds.add(ploEntry.getLanguageId());
-
-				if (!Objects.equals(
-						selectedLanguageId, ploEntry.getLanguageId())) {
-
-					continue;
-				}
-
-				languageItemDisplay.setOverrideSelectedLanguageId(true);
-			}
+			_setOverrides(
+				languageItemDisplay, entry.getValue(), selectedLanguageId);
 
 			if (limitToSelectedLanguage &&
 				!languageItemDisplay.isOverrideSelectedLanguageId()) {
 
 				continue;
 			}
-
-			languageItemDisplay.setOverrideLanguageIdsString(
-				_getLanguageIdsString(overrideLanguageIds, selectedLanguageId));
 
 			languageItemDisplays.add(languageItemDisplay);
 		}
@@ -372,6 +341,28 @@ public class ViewDisplayContextFactory {
 		return dropdownItemList;
 	}
 
+	private void _setOverrides(
+		LanguageItemDisplay languageItemDisplay, List<PLOEntry> ploEntries,
+		String selectedLanguageId) {
+
+		languageItemDisplay.setOverride(true);
+
+		Set<String> overrideLanguageIds = new TreeSet<>();
+
+		for (PLOEntry ploEntry : ploEntries) {
+			overrideLanguageIds.add(ploEntry.getLanguageId());
+
+			if (!Objects.equals(selectedLanguageId, ploEntry.getLanguageId())) {
+				continue;
+			}
+
+			languageItemDisplay.setOverrideSelectedLanguageId(true);
+		}
+
+		languageItemDisplay.setOverrideLanguageIdsString(
+			_getLanguageIdsString(overrideLanguageIds, selectedLanguageId));
+	}
+
 	private void _sortLanguageItemDisplays(
 		List<LanguageItemDisplay> languageItemDisplays, String orderByType) {
 
@@ -394,14 +385,14 @@ public class ViewDisplayContextFactory {
 
 	private final Function<String, Pattern> _keyMatchPatternFunction =
 		s -> Pattern.compile(
-			".*" + StringParser.escapeRegex(s) + ".*",
+			StringParser.escapeRegex(s),
 			Pattern.CASE_INSENSITIVE + Pattern.UNICODE_CASE);
 	private final PermissionCheckerFactory _permissionCheckerFactory;
 	private final PLOEntryLocalService _ploEntryLocalService;
 	private final Portal _portal;
 	private final Function<String, Pattern> _valueMatchPatternFunction =
 		s -> Pattern.compile(
-			".*\\b" + StringParser.escapeRegex(s) + ".*",
+			"\\b" + StringParser.escapeRegex(s),
 			Pattern.CASE_INSENSITIVE + Pattern.UNICODE_CASE);
 
 }

@@ -38,7 +38,7 @@ public class ObjectEntryFolderLayoutDisplayPageProvider
 		if (infoItemReference.getInfoItemIdentifier() instanceof
 				ClassPKInfoItemIdentifier classPKInfoItemIdentifier) {
 
-			return _getObjectEntryFolderLayoutDisplayPageObjectProvider(
+			return getLayoutDisplayPageObjectProvider(
 				_objectEntryFolderLocalService.fetchObjectEntryFolder(
 					classPKInfoItemIdentifier.getClassPK()));
 		}
@@ -48,7 +48,7 @@ public class ObjectEntryFolderLayoutDisplayPageProvider
 			ServiceContext serviceContext =
 				ServiceContextThreadLocal.getServiceContext();
 
-			return _getObjectEntryFolderLayoutDisplayPageObjectProvider(
+			return getLayoutDisplayPageObjectProvider(
 				_objectEntryFolderLocalService.
 					fetchObjectEntryFolderByExternalReferenceCode(
 						ercInfoItemIdentifier.getExternalReferenceCode(),
@@ -72,45 +72,14 @@ public class ObjectEntryFolderLayoutDisplayPageProvider
 	public LayoutDisplayPageObjectProvider<ObjectEntryFolder>
 		getLayoutDisplayPageObjectProvider(long groupId, String urlTitle) {
 
-		ObjectEntryFolder objectEntryFolder =
+		return getLayoutDisplayPageObjectProvider(
 			_objectEntryFolderLocalService.fetchObjectEntryFolder(
-				GetterUtil.getLong(urlTitle));
-
-		return new ObjectEntryFolderLayoutDisplayPageObjectProvider(
-			_infoItemFriendlyURLProvider, _language, objectEntryFolder);
+				GetterUtil.getLong(urlTitle)));
 	}
 
 	@Override
 	public LayoutDisplayPageObjectProvider<ObjectEntryFolder>
 		getLayoutDisplayPageObjectProvider(
-			ObjectEntryFolder objectEntryFolder) {
-
-		if (objectEntryFolder == null) {
-			return null;
-		}
-
-		return new ObjectEntryFolderLayoutDisplayPageObjectProvider(
-			_infoItemFriendlyURLProvider, _language, objectEntryFolder);
-	}
-
-	@Override
-	public LayoutDisplayPageObjectProvider<ObjectEntryFolder>
-		getParentLayoutDisplayPageObjectProvider(
-			InfoItemReference infoItemReference) {
-
-		if (infoItemReference.getInfoItemIdentifier() instanceof
-				ClassPKInfoItemIdentifier classPKInfoItemIdentifier) {
-
-			return _getObjectEntryFolderLayoutDisplayPageObjectProvider(
-				_objectEntryFolderLocalService.fetchObjectEntryFolder(
-					classPKInfoItemIdentifier.getClassPK()));
-		}
-
-		return null;
-	}
-
-	private ObjectEntryFolderLayoutDisplayPageObjectProvider
-		_getObjectEntryFolderLayoutDisplayPageObjectProvider(
 			ObjectEntryFolder objectEntryFolder) {
 
 		if (objectEntryFolder == null) {
