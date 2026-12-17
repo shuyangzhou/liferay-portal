@@ -12,6 +12,7 @@ BrandNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conven
 [CamelCaseNameCheck](check/camel_case_name_check.md#camelcasenamecheck) | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks variable names for correct use of `CamelCase`. |
 CapsNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks the correct caps name. |
 ChainingCheck | [Styling](styling_checks.md#styling-checks) | Checks that method chaining can be used when possible. |
+[CompanyAdminRequestCompanyCheck](check/company_admin_request_company_check.md#companyadminrequestcompanycheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds `PermissionChecker.isCompanyAdmin` calls that pass the company of the request or of the permission checker's own user, and replaces them with `isCompanyAdmin()`. |
 [CompanyIterationCheck](check/company_iteration_check.md#companyiterationcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that `CompanyLocalService.forEachCompany` or `CompanyLocalService.forEachCompanyId` is used when iterating over companies. |
 CompatClassImportsCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that classes are imported from `compat` modules, when possible. |
 ConcatCheck | [Performance](performance_checks.md#performance-checks) | Checks for correct use of `StringBundler.concat`. |

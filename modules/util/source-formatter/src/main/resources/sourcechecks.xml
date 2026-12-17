@@ -493,6 +493,10 @@
 			<description name="Finds imports of non-FIPS BouncyCastle packages." />
 			<property name="enabled" value="false" />
 		</check>
+		<check name="CompanyAdminRequestCompanyCheck">
+			<category name="Bug Prevention" />
+			<description name="Finds `PermissionChecker.isCompanyAdmin` calls that pass the company of the request or of the permission checker's own user, and replaces them with `isCompanyAdmin()`." />
+		</check>
 		<check name="EmptyCollectionCheck">
 			<category name="Styling" />
 			<description name="Checks that there are no calls to `Collections.EMPTY_LIST`, `Collections.EMPTY_MAP` or `Collections.EMPTY_SET`." />
@@ -1289,6 +1293,10 @@
 		<check name="ArrayCheck">
 			<category name="Performance" />
 			<description name="Checks if performance can be improved by using different methods that can be used by collections." />
+		</check>
+		<check name="CompanyAdminRequestCompanyCheck">
+			<category name="Bug Prevention" />
+			<description name="Finds `PermissionChecker.isCompanyAdmin` calls that pass the company of the request or of the permission checker's own user, and replaces them with `isCompanyAdmin()`." />
 		</check>
 		<check name="EmptyCollectionCheck">
 			<category name="Styling" />

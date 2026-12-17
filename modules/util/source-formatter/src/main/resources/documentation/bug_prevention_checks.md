@@ -32,6 +32,7 @@ CSPTagIllegalAttributesCheck | .ftl, .html, .jsp, .jspf, .jspx, or .vm | Finds c
 CSPTagMissingAttributesCheck | .ftl, .html, .jsp, .jspf, .jspx, or .vm | Checks for missing tag attributes. |
 ClassNameIdCheck | .java | Avoid caching noncompany scoped class name IDs. |
 [CodeownersFileLocationCheck](check/codeowners_file_location_check.md#codeownersfilelocationcheck) | CODEOWNERS | Checks that `CODEOWNERS` files are located in `.github` directory. |
+[CompanyAdminRequestCompanyCheck](check/company_admin_request_company_check.md#companyadminrequestcompanycheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds `PermissionChecker.isCompanyAdmin` calls that pass the company of the request or of the permission checker's own user, and replaces them with `isCompanyAdmin()`. |
 [CompanyIterationCheck](check/company_iteration_check.md#companyiterationcheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that `CompanyLocalService.forEachCompany` or `CompanyLocalService.forEachCompanyId` is used when iterating over companies. |
 CompatClassImportsCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that classes are imported from `compat` modules, when possible. |
 ComponentAnnotationCheck | .java | Performs several checks on classes with @Component annotation. |
