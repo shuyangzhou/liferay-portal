@@ -7,6 +7,7 @@ package com.liferay.portal.search.opensearch2.internal.connection;
 
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.cluster.ClusterExecutor;
+import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
@@ -53,7 +54,7 @@ public class TestOpenSearchConnectionManager
 		super.openSearchConfigurationWrapper =
 			_createOpenSearchConfigurationWrapper();
 
-		activate();
+		activate(SystemBundleUtil.getBundleContext());
 
 		super.openSearchConnectionsHolder =
 			new OpenSearchConnectionsHolderImpl();

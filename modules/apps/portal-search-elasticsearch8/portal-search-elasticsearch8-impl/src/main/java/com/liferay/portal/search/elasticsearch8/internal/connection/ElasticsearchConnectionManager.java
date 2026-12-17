@@ -9,25 +9,37 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.JsonpMapper;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMapFactory;
+import com.liferay.petra.concurrent.DCLSingleton;
+import com.liferay.petra.process.ProcessExecutor;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.concurrent.SystemExecutorServiceUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.PortalInetSocketAddressEventListener;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.ccr.CrossClusterReplicationConfigurationHelper;
+import com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConnectionConfiguration;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationObserver;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.constants.ConnectionConstants;
+import com.liferay.portal.search.elasticsearch8.internal.sidecar.SidecarManager;
+import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.net.InetSocketAddress;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Dictionary;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,7 +48,6 @@ import java.util.concurrent.FutureTask;
 import java.util.function.Supplier;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -178,6 +189,11 @@ public class ElasticsearchConnectionManager
 		Supplier<ElasticsearchConnection> elasticsearchConnectionSupplier =
 			_elasticsearchConnectionSuppliers.get(connectionId);
 
+		if (elasticsearchConnectionSupplier == null) {
+			elasticsearchConnectionSupplier =
+				_configurationTrackerMap.getService(connectionId);
+		}
+
 		if (_log.isDebugEnabled()) {
 			if (elasticsearchConnectionSupplier != null) {
 				_log.debug("Returning connection with ID: " + connectionId);
@@ -205,6 +221,16 @@ public class ElasticsearchConnectionManager
 
 			elasticsearchConnections.add(supplier.get());
 		}
+
+		_configurationTrackerMap.forEach(
+			(connectionId, elasticsearchConnectionHolder) -> {
+				ElasticsearchConnection elasticsearchConnection =
+					elasticsearchConnectionHolder.get();
+
+				if (elasticsearchConnection != null) {
+					elasticsearchConnections.add(elasticsearchConnection);
+				}
+			});
 
 		return elasticsearchConnections;
 	}
@@ -294,6 +320,13 @@ public class ElasticsearchConnectionManager
 			_elasticsearchConnectionSuppliers.get(connectionId);
 
 		if (elasticsearchConnectionSupplier == null) {
+			ElasticsearchConnectionHolder elasticsearchConnectionHolder =
+				_configurationTrackerMap.getService(connectionId);
+
+			if (elasticsearchConnectionHolder != null) {
+				elasticsearchConnectionHolder.close();
+			}
+
 			return;
 		}
 
@@ -307,9 +340,25 @@ public class ElasticsearchConnectionManager
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceRegistration = bundleContext.registerService(
-			PortalInetSocketAddressEventListener.class,
-			new ElasticsearchPortalInetSocketAddressEventListener(), null);
+		_activationScope.add(
+			bundleContext.registerService(
+				PortalInetSocketAddressEventListener.class,
+				new ElasticsearchPortalInetSocketAddressEventListener(), null));
+
+		_configurationTrackerMap = _activationScope.add(
+			ConfigurationTrackerMapFactory.openSingleValueMap(
+				bundleContext,
+				(dictionary, emitter) -> {
+					String connectionId = _getConnectionId(dictionary);
+
+					if (connectionId != null) {
+						emitter.emit(connectionId);
+					}
+				},
+				ElasticsearchConnectionConfiguration.class.getName(), null,
+				this::_createElasticsearchConnectionHolder));
+
+		_sidecarManager = createSidecarManager(bundleContext);
 
 		elasticsearchConfigurationWrapper.register(this);
 
@@ -317,6 +366,8 @@ public class ElasticsearchConnectionManager
 	}
 
 	protected void applyConfigurations() {
+		_sidecarManager.applyConfigurations();
+
 		if (elasticsearchConfigurationWrapper.productionModeEnabled()) {
 			if (Validator.isBlank(
 					elasticsearchConfigurationWrapper.
@@ -348,6 +399,12 @@ public class ElasticsearchConnectionManager
 		).build();
 	}
 
+	protected SidecarManager createSidecarManager(BundleContext bundleContext) {
+		return new SidecarManager(
+			elasticsearchConfigurationWrapper, this, _processExecutor,
+			bundleContext.getDataFile("sidecar.process"));
+	}
+
 	@Deactivate
 	protected void deactivate() {
 		elasticsearchConfigurationWrapper.unregister(this);
@@ -360,7 +417,11 @@ public class ElasticsearchConnectionManager
 			elasticsearchConnection.close();
 		}
 
-		_serviceRegistration.unregister();
+		_configurationTrackerMap.forEach(
+			(connectionId, elasticsearchConnectionHolder) ->
+				elasticsearchConnectionHolder.close());
+
+		_activationScope.close();
 	}
 
 	protected ElasticsearchConnection getElasticsearchConnection(
@@ -427,6 +488,83 @@ public class ElasticsearchConnectionManager
 	@Reference
 	protected Http http;
 
+	private ElasticsearchConnectionHolder _createElasticsearchConnectionHolder(
+		Dictionary<String, ?> dictionary) {
+
+		if (_getConnectionId(dictionary) == null) {
+			return null;
+		}
+
+		ElasticsearchConnectionConfiguration
+			elasticsearchConnectionConfiguration =
+				ConfigurableUtil.createConfigurable(
+					ElasticsearchConnectionConfiguration.class, dictionary);
+
+		ElasticsearchConnection.Builder builder =
+			new ElasticsearchConnection.Builder(
+				elasticsearchConnectionConfiguration::networkHostAddresses);
+
+		builder.active(
+			elasticsearchConnectionConfiguration.active()
+		).authenticationEnabled(
+			elasticsearchConnectionConfiguration.authenticationEnabled()
+		).compressionEnabled(
+			elasticsearchConnectionConfiguration.compressionEnabled()
+		).connectionId(
+			elasticsearchConnectionConfiguration.connectionId()
+		).httpSSLEnabled(
+			elasticsearchConnectionConfiguration.httpSSLEnabled()
+		).maxConnections(
+			elasticsearchConnectionConfiguration.maxConnections()
+		).maxConnectionsPerRoute(
+			elasticsearchConnectionConfiguration.maxConnectionsPerRoute()
+		).password(
+			_secretResolver.resolve(
+				CompanyConstants.SYSTEM,
+				SecretContext.fromConfiguration("password", dictionary),
+				elasticsearchConnectionConfiguration.password())
+		).proxyConfig(
+			_createProxyConfig(dictionary, elasticsearchConnectionConfiguration)
+		).truststorePassword(
+			_secretResolver.resolve(
+				CompanyConstants.SYSTEM,
+				SecretContext.fromConfiguration(
+					"truststorePassword", dictionary),
+				elasticsearchConnectionConfiguration.truststorePassword())
+		).truststorePath(
+			elasticsearchConnectionConfiguration.truststorePath()
+		).truststoreType(
+			elasticsearchConnectionConfiguration.truststoreType()
+		).userName(
+			elasticsearchConnectionConfiguration.username()
+		);
+
+		return new ElasticsearchConnectionHolder(builder.build());
+	}
+
+	private ProxyConfig _createProxyConfig(
+		Dictionary<String, ?> dictionary,
+		ElasticsearchConnectionConfiguration
+			elasticsearchConnectionConfiguration) {
+
+		ProxyConfig.Builder proxyConfigBuilder = ProxyConfig.builder(http);
+
+		return proxyConfigBuilder.networkAddresses(
+			elasticsearchConnectionConfiguration.networkHostAddresses()
+		).host(
+			elasticsearchConnectionConfiguration.proxyHost()
+		).password(
+			_secretResolver.resolve(
+				CompanyConstants.SYSTEM,
+				SecretContext.fromConfiguration("proxyPassword", dictionary),
+				elasticsearchConnectionConfiguration.proxyPassword())
+		).port(
+			elasticsearchConnectionConfiguration.proxyPort()
+		).userName(
+			elasticsearchConnectionConfiguration.proxyUserName()
+		).build();
+	}
+
 	private ElasticsearchConnection _createRemoteElasticsearchConnection() {
 		ElasticsearchConnection.Builder builder =
 			new ElasticsearchConnection.Builder(
@@ -463,6 +601,22 @@ public class ElasticsearchConnectionManager
 		return builder.build();
 	}
 
+	private String _getConnectionId(Dictionary<String, ?> dictionary) {
+		ElasticsearchConnectionConfiguration
+			elasticsearchConnectionConfiguration =
+				ConfigurableUtil.createConfigurable(
+					ElasticsearchConnectionConfiguration.class, dictionary);
+
+		String connectionId =
+			elasticsearchConnectionConfiguration.connectionId();
+
+		if (Validator.isBlank(connectionId)) {
+			return null;
+		}
+
+		return connectionId;
+	}
+
 	private String _getExceptionMessage(
 		String message, String connectionId, boolean preferLocalCluster) {
 
@@ -483,10 +637,59 @@ public class ElasticsearchConnectionManager
 			ElasticsearchConnectionManager.class,
 			CrossClusterReplicationConfigurationHelper.class, null, true);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+	private ConfigurationTrackerMap<String, ElasticsearchConnectionHolder>
+		_configurationTrackerMap;
 	private final Map<String, Supplier<ElasticsearchConnection>>
 		_elasticsearchConnectionSuppliers = new ConcurrentHashMap<>();
 	private volatile InetSocketAddress _portalInetSocketAddress;
-	private ServiceRegistration<?> _serviceRegistration;
+
+	@Reference
+	private ProcessExecutor _processExecutor;
+
+	@Reference
+	private SecretResolver _secretResolver;
+
+	private SidecarManager _sidecarManager;
+
+	private static class ElasticsearchConnectionHolder
+		implements Supplier<ElasticsearchConnection> {
+
+		public void close() {
+			_closed = true;
+
+			_dclSingleton.destroy(ElasticsearchConnection::close);
+		}
+
+		@Override
+		public ElasticsearchConnection get() {
+			return _dclSingleton.getSingleton(this::_connect);
+		}
+
+		private ElasticsearchConnectionHolder(
+			ElasticsearchConnection elasticsearchConnection) {
+
+			_elasticsearchConnection = elasticsearchConnection;
+		}
+
+		private ElasticsearchConnection _connect() {
+			if (_closed) {
+				return null;
+			}
+
+			if (_elasticsearchConnection.isActive()) {
+				_elasticsearchConnection.connect();
+			}
+
+			return _elasticsearchConnection;
+		}
+
+		private volatile boolean _closed;
+		private final DCLSingleton<ElasticsearchConnection> _dclSingleton =
+			new DCLSingleton<>();
+		private final ElasticsearchConnection _elasticsearchConnection;
+
+	}
 
 	private class ElasticsearchPortalInetSocketAddressEventListener
 		implements PortalInetSocketAddressEventListener {

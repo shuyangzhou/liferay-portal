@@ -13,6 +13,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -20,6 +21,8 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Dictionary;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -95,6 +98,53 @@ public class ConfigurationTrackerMapTest {
 
 		Assert.assertEquals(
 			0, _getManagedServiceFactoryServiceReferencesCount());
+	}
+
+	@Test
+	public void testForEach() throws Exception {
+		ConfigurationTrackerMap<Long, String> configurationTrackerMap =
+			_openConfigurationTrackerMap();
+
+		String pid1 = null;
+		String pid2 = null;
+
+		try {
+			ConfigurationTestUtil.saveConfiguration(
+				_PID,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"value", "alpha"
+				).build());
+
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getSystemService());
+			Assert.assertEquals(
+				Collections.emptyMap(), _toMap(configurationTrackerMap));
+
+			pid1 = _createFactoryConfiguration(1, "beta");
+			pid2 = _createFactoryConfiguration(2, "gamma");
+
+			Assert.assertEquals(
+				HashMapBuilder.put(
+					1L, "beta"
+				).put(
+					2L, "gamma"
+				).build(),
+				_toMap(configurationTrackerMap));
+
+			_deleteFactoryConfiguration(pid1);
+
+			Assert.assertEquals(
+				Collections.singletonMap(2L, "gamma"),
+				_toMap(configurationTrackerMap));
+		}
+		finally {
+			_deleteFactoryConfiguration(pid1);
+			_deleteFactoryConfiguration(pid2);
+
+			ConfigurationTestUtil.deleteConfiguration(_PID);
+
+			configurationTrackerMap.close();
+		}
 	}
 
 	@Test
@@ -545,6 +595,16 @@ public class ConfigurationTrackerMapTest {
 
 		return ConfigurationTrackerMapFactory.openSingleValueMap(
 			_bundleContext, this::_map, _FACTORY_PID, _PID, this::_getValue);
+	}
+
+	private Map<Long, String> _toMap(
+		ConfigurationTrackerMap<Long, String> configurationTrackerMap) {
+
+		Map<Long, String> map = new HashMap<>();
+
+		configurationTrackerMap.forEach(map::put);
+
+		return map;
 	}
 
 	private static final String _FACTORY_PID =

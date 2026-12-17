@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import org.osgi.framework.BundleContext;
@@ -77,6 +78,14 @@ public class ConfigurationTrackerMapImpl<K, V>
 		}
 
 		_closed = true;
+	}
+
+	@Override
+	public void forEach(BiConsumer<K, V> biConsumer) {
+		_open();
+
+		_entries.forEach(
+			(key, entry) -> biConsumer.accept(key, entry.getValue()));
 	}
 
 	@Override

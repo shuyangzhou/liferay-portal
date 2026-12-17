@@ -8,6 +8,7 @@ package com.liferay.osgi.util.configuration;
 import java.io.Closeable;
 
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
  * @author Shuyang Zhou
@@ -16,6 +17,8 @@ public interface ConfigurationTrackerMap<K, V> extends Closeable {
 
 	@Override
 	public void close();
+
+	public void forEach(BiConsumer<K, V> biConsumer);
 
 	public V getService(K key);
 

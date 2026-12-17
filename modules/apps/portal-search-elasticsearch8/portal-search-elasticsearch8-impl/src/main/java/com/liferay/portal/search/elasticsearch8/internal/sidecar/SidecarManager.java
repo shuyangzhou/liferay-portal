@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationObserver;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnection;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionManager;
@@ -24,53 +23,28 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Tina Tian
  */
-@Component(service = {})
-public class SidecarManager implements ElasticsearchConfigurationObserver {
+public class SidecarManager {
 
-	@Override
-	public int compareTo(
-		ElasticsearchConfigurationObserver elasticsearchConfigurationObserver) {
+	public SidecarManager(
+		ElasticsearchConfigurationWrapper elasticsearchConfigurationWrapper,
+		ElasticsearchConnectionManager elasticsearchConnectionManager,
+		ProcessExecutor processExecutor, File processFile) {
 
-		return elasticsearchConfigurationWrapper.compare(
-			this, elasticsearchConfigurationObserver);
+		_elasticsearchConfigurationWrapper = elasticsearchConfigurationWrapper;
+		_elasticsearchConnectionManager = elasticsearchConnectionManager;
+		_processExecutor = processExecutor;
+		_processFile = processFile;
 	}
 
-	@Override
-	public int getPriority() {
-		return 1;
-	}
-
-	@Override
-	public void onElasticsearchConfigurationUpdate() {
-		applyConfigurations();
-	}
-
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
-		elasticsearchConfigurationWrapper.register(this);
-
-		applyConfigurations();
-	}
-
-	protected void applyConfigurations() {
-		File processFile = _bundleContext.getDataFile("sidecar.process");
-
-		if (elasticsearchConfigurationWrapper.productionModeEnabled()) {
-			elasticsearchConnectionManager.removeElasticsearchConnection(
+	public void applyConfigurations() {
+		if (_elasticsearchConfigurationWrapper.productionModeEnabled()) {
+			_elasticsearchConnectionManager.removeElasticsearchConnection(
 				ConnectionConstants.SIDECAR_CONNECTION_ID);
 
-			processFile.delete();
+			_processFile.delete();
 		}
 		else {
 			_startupSuccessful = false;
@@ -90,8 +64,8 @@ public class SidecarManager implements ElasticsearchConfigurationObserver {
 			Path workPath = Paths.get(PropsValues.LIFERAY_HOME);
 
 			Sidecar sidecar = new Sidecar(
-				elasticsearchConfigurationWrapper, processExecutor,
-				_resolveHomePath(workPath), this, processFile, workPath);
+				_elasticsearchConfigurationWrapper, _processExecutor,
+				_resolveHomePath(workPath), this, _processFile, workPath);
 
 			ElasticsearchConnection.Builder builder =
 				new ElasticsearchConnection.Builder(
@@ -102,13 +76,13 @@ public class SidecarManager implements ElasticsearchConfigurationObserver {
 			builder.active(
 				true
 			).compressionEnabled(
-				elasticsearchConfigurationWrapper.compressionEnabled()
+				_elasticsearchConfigurationWrapper.compressionEnabled()
 			).connectionId(
 				ConnectionConstants.SIDECAR_CONNECTION_ID
 			).maxConnections(
-				elasticsearchConfigurationWrapper.maxConnections()
+				_elasticsearchConfigurationWrapper.maxConnections()
 			).maxConnectionsPerRoute(
-				elasticsearchConfigurationWrapper.maxConnectionsPerRoute()
+				_elasticsearchConfigurationWrapper.maxConnectionsPerRoute()
 			).postCloseRunnable(
 				sidecar::stop
 			).preConnectRunnable(
@@ -123,34 +97,19 @@ public class SidecarManager implements ElasticsearchConfigurationObserver {
 
 			_sidecar = sidecar;
 
-			elasticsearchConnectionManager.addElasticsearchConnection(
+			_elasticsearchConnectionManager.addElasticsearchConnection(
 				builder.build());
 
 			_startupSuccessful = true;
 		}
 	}
 
-	@Deactivate
-	protected void deactivate() {
-		elasticsearchConfigurationWrapper.unregister(this);
-	}
-
 	protected boolean isStartupSuccessful() {
 		return _startupSuccessful;
 	}
 
-	@Reference
-	protected ElasticsearchConfigurationWrapper
-		elasticsearchConfigurationWrapper;
-
-	@Reference
-	protected ElasticsearchConnectionManager elasticsearchConnectionManager;
-
-	@Reference
-	protected ProcessExecutor processExecutor;
-
 	private Path _resolveHomePath(Path path) {
-		String sidecarHome = elasticsearchConfigurationWrapper.sidecarHome();
+		String sidecarHome = _elasticsearchConfigurationWrapper.sidecarHome();
 
 		if (sidecarHome.equals("elasticsearch-sidecar")) {
 			String versionNumber = StringUtil.read(
@@ -174,7 +133,12 @@ public class SidecarManager implements ElasticsearchConfigurationObserver {
 
 	private static final Log _log = LogFactoryUtil.getLog(SidecarManager.class);
 
-	private BundleContext _bundleContext;
+	private final ElasticsearchConfigurationWrapper
+		_elasticsearchConfigurationWrapper;
+	private final ElasticsearchConnectionManager
+		_elasticsearchConnectionManager;
+	private final ProcessExecutor _processExecutor;
+	private final File _processFile;
 	private Sidecar _sidecar;
 	private boolean _startupSuccessful;
 
