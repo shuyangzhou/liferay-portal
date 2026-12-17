@@ -7,6 +7,7 @@ package com.liferay.locked.items.web.internal.renderer;
 
 import com.liferay.locked.items.renderer.LockedItemsRenderer;
 import com.liferay.locked.items.renderer.LockedItemsRendererRegistry;
+import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 
@@ -59,12 +60,10 @@ public class LockedItemsRendererRegistryImpl
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, LockedItemsRenderer.class, null,
-			(serviceReference, emitter) -> {
-				LockedItemsRenderer lockedItemsRenderer =
-					bundleContext.getService(serviceReference);
-
-				emitter.emit(lockedItemsRenderer.getKey());
-			});
+			ServiceReferenceMapperFactory.create(
+				bundleContext,
+				(lockedItemsRenderer, emitter) -> emitter.emit(
+					lockedItemsRenderer.getKey())));
 	}
 
 	@Deactivate
