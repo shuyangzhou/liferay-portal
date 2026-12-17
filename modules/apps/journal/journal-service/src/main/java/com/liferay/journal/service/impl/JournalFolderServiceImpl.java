@@ -21,6 +21,7 @@ import com.liferay.journal.service.persistence.JournalArticleFinder;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -248,9 +249,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = JournalFolder.class) long folderId, int status,
-		int start, int end, OrderByComparator<?> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status, int start, int end,
+		OrderByComparator<?> orderByComparator) {
 
 		return getFoldersAndArticles(
 			groupId, 0, folderId, status, start, end, orderByComparator);
@@ -258,8 +259,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = JournalFolder.class) long folderId, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int start, int end,
 		OrderByComparator<?> orderByComparator) {
 
 		return getFoldersAndArticles(
@@ -269,10 +270,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InCompany(model = Group.class) long groupId,
 		@InCompany(model = User.class) long userId,
-		@InGroup(model = JournalFolder.class) long folderId, int status,
-		int start, int end, OrderByComparator<?> orderByComparator) {
+		@CheckedByMethod long folderId, int status, int start, int end,
+		OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, userId, true, start, end,
@@ -284,11 +285,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InCompany(model = Group.class) long groupId,
 		@InCompany(model = User.class) long userId,
-		@InGroup(model = JournalFolder.class) long folderId, int status,
-		Locale locale, int start, int end,
-		OrderByComparator<?> orderByComparator) {
+		@CheckedByMethod long folderId, int status, Locale locale, int start,
+		int end, OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, userId, true, start, end,
@@ -300,10 +300,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InCompany(model = Group.class) long groupId,
 		@InCompany(model = User.class) long userId,
-		@InGroup(model = JournalFolder.class) long folderId,
-		long ddmStructureId, int status, Locale locale, int start, int end,
+		@CheckedByMethod long folderId, long ddmStructureId, int status,
+		Locale locale, int start, int end,
 		OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
@@ -316,11 +316,11 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InCompany(model = Group.class) long groupId,
 		@InCompany(model = User.class) long userId,
-		@InGroup(model = JournalFolder.class) long folderId,
-		long ddmStructureId, int status, Locale locale, int[] excludedStatuses,
-		int start, int end, OrderByComparator<?> orderByComparator) {
+		@CheckedByMethod long folderId, long ddmStructureId, int status,
+		Locale locale, int[] excludedStatuses, int start, int end,
+		OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, userId, true, start, end,
@@ -361,8 +361,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = JournalFolder.class) long folderId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId) {
 
 		return getFoldersAndArticlesCount(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
@@ -370,17 +370,17 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = JournalFolder.class) long folderId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status) {
 
 		return getFoldersAndArticlesCount(groupId, 0, folderId, status);
 	}
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InCompany(model = Group.class) long groupId,
 		@InCompany(model = User.class) long userId,
-		@InGroup(model = JournalFolder.class) long folderId, int status) {
+		@CheckedByMethod long folderId, int status) {
 
 		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
 			status, userId, true);
@@ -391,10 +391,9 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InCompany(model = Group.class) long groupId,
 		@InCompany(model = User.class) long userId,
-		@InGroup(model = JournalFolder.class) long folderId,
-		long ddmStructureId, int status) {
+		@CheckedByMethod long folderId, long ddmStructureId, int status) {
 
 		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
 			status, userId, true);
@@ -405,10 +404,10 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InCompany(model = Group.class) long groupId,
 		@InCompany(model = User.class) long userId,
-		@InGroup(model = JournalFolder.class) long folderId,
-		long ddmStructureId, int[] excludedStatuses, int status) {
+		@CheckedByMethod long folderId, long ddmStructureId,
+		int[] excludedStatuses, int status) {
 
 		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
 			status, userId, true);
@@ -442,9 +441,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public void getSubfolderIds(
-		List<Long> folderIds,
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = JournalFolder.class) long folderId, boolean recurse) {
+		List<Long> folderIds, @InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, boolean recurse) {
 
 		List<JournalFolder> folders =
 			journalFolderPersistence.filterFindByG_P_NotS(
@@ -464,8 +462,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Long> getSubfolderIds(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = JournalFolder.class) long folderId, boolean recurse) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, boolean recurse) {
 
 		List<Long> folderIds = new ArrayList<>();
 

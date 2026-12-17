@@ -13,6 +13,7 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -593,8 +594,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public Group getUserGroup(
-			@InCompany long companyId,
-			@InCompany(model = User.class) long userId)
+			@InCompany long companyId, @CheckedByMethod long userId)
 		throws PortalException {
 
 		Group group = groupPersistence.findByC_C_C(

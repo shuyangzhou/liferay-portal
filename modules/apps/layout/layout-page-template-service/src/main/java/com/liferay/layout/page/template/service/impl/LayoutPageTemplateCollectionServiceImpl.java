@@ -11,9 +11,8 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.service.base.LayoutPageTemplateCollectionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
-import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
-import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -240,9 +239,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = LayoutPageTemplateCollection.class) long
-			layoutPageTemplateCollectionId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId) {
 
 		return layoutPageTemplateCollectionPersistence.filterFindByG_P(
 			groupId, layoutPageTemplateCollectionId);
