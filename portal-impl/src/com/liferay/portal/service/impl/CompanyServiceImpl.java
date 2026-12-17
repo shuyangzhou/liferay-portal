@@ -335,14 +335,6 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	public Company getCompanyById(@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
 
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (!permissionChecker.isOmniadmin() &&
-			(companyId != permissionChecker.getCompanyId())) {
-
-			throw new PrincipalException();
-		}
-
 		return companyPersistence.findByPrimaryKey(companyId);
 	}
 
