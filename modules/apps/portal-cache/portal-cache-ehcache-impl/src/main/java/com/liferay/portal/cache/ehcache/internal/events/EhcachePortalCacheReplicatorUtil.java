@@ -8,7 +8,6 @@ package com.liferay.portal.cache.ehcache.internal.events;
 import com.liferay.portal.cache.PortalCacheReplicator;
 import com.liferay.portal.cache.PortalCacheReplicatorFactory;
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.util.GetterUtil;
 
@@ -58,8 +57,7 @@ public class EhcachePortalCacheReplicatorUtil {
 
 		@Override
 		public void notifyEntryEvicted(
-				PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 			_portalCacheReplicator.notifyEntryEvicted(
 				portalCache, key, value, timeToLive);
@@ -67,8 +65,7 @@ public class EhcachePortalCacheReplicatorUtil {
 
 		@Override
 		public void notifyEntryExpired(
-				PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 			_portalCacheReplicator.notifyEntryExpired(
 				portalCache, key, value, timeToLive);
@@ -76,8 +73,7 @@ public class EhcachePortalCacheReplicatorUtil {
 
 		@Override
 		public void notifyEntryPut(
-				PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 			_portalCacheReplicator.notifyEntryPut(
 				portalCache, key, value, timeToLive);
@@ -85,8 +81,7 @@ public class EhcachePortalCacheReplicatorUtil {
 
 		@Override
 		public void notifyEntryRemoved(
-				PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 			_portalCacheReplicator.notifyEntryRemoved(
 				portalCache, key, value, timeToLive);
@@ -94,17 +89,14 @@ public class EhcachePortalCacheReplicatorUtil {
 
 		@Override
 		public void notifyEntryUpdated(
-				PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 			_portalCacheReplicator.notifyEntryUpdated(
 				portalCache, key, value, timeToLive);
 		}
 
 		@Override
-		public void notifyRemoveAll(PortalCache<K, V> portalCache)
-			throws PortalCacheException {
-
+		public void notifyRemoveAll(PortalCache<K, V> portalCache) {
 			_portalCacheReplicator.notifyRemoveAll(portalCache);
 		}
 

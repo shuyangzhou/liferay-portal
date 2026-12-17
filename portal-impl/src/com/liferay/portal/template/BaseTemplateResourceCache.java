@@ -6,7 +6,6 @@
 package com.liferay.portal.template;
 
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
@@ -167,9 +166,8 @@ public abstract class BaseTemplateResourceCache
 
 		@Override
 		public void notifyEntryEvicted(
-				PortalCache<String, TemplateResource> portalCache, String key,
-				TemplateResource templateResource, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, TemplateResource> portalCache, String key,
+			TemplateResource templateResource, int timeToLive) {
 
 			if (templateResource != null) {
 				_portalCache.remove(templateResource);
@@ -178,9 +176,8 @@ public abstract class BaseTemplateResourceCache
 
 		@Override
 		public void notifyEntryExpired(
-				PortalCache<String, TemplateResource> portalCache, String key,
-				TemplateResource templateResource, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, TemplateResource> portalCache, String key,
+			TemplateResource templateResource, int timeToLive) {
 
 			if (templateResource != null) {
 				_portalCache.remove(templateResource);
@@ -189,16 +186,14 @@ public abstract class BaseTemplateResourceCache
 
 		@Override
 		public void notifyEntryPut(
-				PortalCache<String, TemplateResource> portalCache, String key,
-				TemplateResource templateResource, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, TemplateResource> portalCache, String key,
+			TemplateResource templateResource, int timeToLive) {
 		}
 
 		@Override
 		public void notifyEntryRemoved(
-				PortalCache<String, TemplateResource> portalCache, String key,
-				TemplateResource templateResource, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, TemplateResource> portalCache, String key,
+			TemplateResource templateResource, int timeToLive) {
 
 			if (templateResource != null) {
 				_portalCache.remove(templateResource);
@@ -207,9 +202,8 @@ public abstract class BaseTemplateResourceCache
 
 		@Override
 		public void notifyEntryUpdated(
-				PortalCache<String, TemplateResource> portalCache, String key,
-				TemplateResource templateResource, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<String, TemplateResource> portalCache, String key,
+			TemplateResource templateResource, int timeToLive) {
 
 			if (templateResource != null) {
 				_portalCache.remove(templateResource);
@@ -218,8 +212,7 @@ public abstract class BaseTemplateResourceCache
 
 		@Override
 		public void notifyRemoveAll(
-				PortalCache<String, TemplateResource> portalCache)
-			throws PortalCacheException {
+			PortalCache<String, TemplateResource> portalCache) {
 
 			_portalCache.removeAll();
 		}

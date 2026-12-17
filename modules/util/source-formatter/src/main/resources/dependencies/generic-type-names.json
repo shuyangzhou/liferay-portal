@@ -521,14 +521,6 @@
 			"name": "com.liferay.petra.memory.EqualityWeakReference"
 		},
 		{
-			"genericTypeCount": 2,
-			"name": "com.liferay.petra.memory.PoolAction"
-		},
-		{
-			"genericTypeCount": 2,
-			"name": "com.liferay.petra.memory.SoftReferencePool"
-		},
-		{
 			"genericTypeCount": 1,
 			"name": "com.liferay.petra.process.ProcessCallable"
 		},
@@ -887,10 +879,6 @@
 		{
 			"genericTypeCount": 2,
 			"name": "com.liferay.portal.kernel.util.HashMapDictionary"
-		},
-		{
-			"genericTypeCount": 2,
-			"name": "com.liferay.portal.kernel.util.InheritableMap"
 		},
 		{
 			"genericTypeCount": 1,

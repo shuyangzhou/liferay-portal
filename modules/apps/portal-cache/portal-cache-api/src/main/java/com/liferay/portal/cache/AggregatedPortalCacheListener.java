@@ -6,7 +6,6 @@
 package com.liferay.portal.cache;
 
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.cache.PortalCacheListenerScope;
 import com.liferay.portal.kernel.cache.SkipReplicationThreadLocal;
@@ -66,8 +65,7 @@ public class AggregatedPortalCacheListener<K extends Serializable, V>
 
 	@Override
 	public void notifyEntryEvicted(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException {
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 		for (Map.Entry<PortalCacheListener<K, V>, PortalCacheListenerScope>
 				entry : _portalCacheListeners.entrySet()) {
@@ -85,8 +83,7 @@ public class AggregatedPortalCacheListener<K extends Serializable, V>
 
 	@Override
 	public void notifyEntryExpired(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException {
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 		for (Map.Entry<PortalCacheListener<K, V>, PortalCacheListenerScope>
 				entry : _portalCacheListeners.entrySet()) {
@@ -104,8 +101,7 @@ public class AggregatedPortalCacheListener<K extends Serializable, V>
 
 	@Override
 	public void notifyEntryPut(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException {
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 		for (Map.Entry<PortalCacheListener<K, V>, PortalCacheListenerScope>
 				entry : _portalCacheListeners.entrySet()) {
@@ -123,8 +119,7 @@ public class AggregatedPortalCacheListener<K extends Serializable, V>
 
 	@Override
 	public void notifyEntryRemoved(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException {
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 		for (Map.Entry<PortalCacheListener<K, V>, PortalCacheListenerScope>
 				entry : _portalCacheListeners.entrySet()) {
@@ -142,8 +137,7 @@ public class AggregatedPortalCacheListener<K extends Serializable, V>
 
 	@Override
 	public void notifyEntryUpdated(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException {
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 		for (Map.Entry<PortalCacheListener<K, V>, PortalCacheListenerScope>
 				entry : _portalCacheListeners.entrySet()) {
@@ -160,9 +154,7 @@ public class AggregatedPortalCacheListener<K extends Serializable, V>
 	}
 
 	@Override
-	public void notifyRemoveAll(PortalCache<K, V> portalCache)
-		throws PortalCacheException {
-
+	public void notifyRemoveAll(PortalCache<K, V> portalCache) {
 		for (Map.Entry<PortalCacheListener<K, V>, PortalCacheListenerScope>
 				entry : _portalCacheListeners.entrySet()) {
 

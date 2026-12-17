@@ -8,7 +8,6 @@ package com.liferay.portal.cache.multiple.internal;
 import com.liferay.portal.cache.PortalCacheReplicator;
 import com.liferay.portal.cache.multiple.internal.cluster.link.PortalCacheClusterLink;
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheManager;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -64,8 +63,7 @@ public class ClusterLinkPortalCacheReplicator
 
 	@Override
 	public void notifyEntryPut(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException {
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 		if (!_replicatePuts) {
 			return;
@@ -95,8 +93,7 @@ public class ClusterLinkPortalCacheReplicator
 
 	@Override
 	public void notifyEntryRemoved(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException {
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 		if (!_replicateRemovals) {
 			return;
@@ -121,8 +118,7 @@ public class ClusterLinkPortalCacheReplicator
 
 	@Override
 	public void notifyEntryUpdated(
-			PortalCache<K, V> portalCache, K key, V value, int timeToLive)
-		throws PortalCacheException {
+		PortalCache<K, V> portalCache, K key, V value, int timeToLive) {
 
 		if (!_replicateUpdates) {
 			return;
@@ -151,9 +147,7 @@ public class ClusterLinkPortalCacheReplicator
 	}
 
 	@Override
-	public void notifyRemoveAll(PortalCache<K, V> portalCache)
-		throws PortalCacheException {
-
+	public void notifyRemoveAll(PortalCache<K, V> portalCache) {
 		if (!_replicateRemovals) {
 			return;
 		}

@@ -10,7 +10,6 @@ import com.liferay.portal.dao.db.DBManagerImpl;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.cache.PortalCacheListenerScope;
 import com.liferay.portal.kernel.cache.PortalCacheManager;
@@ -362,7 +361,7 @@ public class ToolDependencies {
 		implements PortalCacheManager<K, V> {
 
 		@Override
-		public void clearAll() throws PortalCacheException {
+		public void clearAll() {
 			for (PortalCache<K, V> portalCache : _portalCaches.values()) {
 				portalCache.removeAll();
 			}
@@ -378,16 +377,13 @@ public class ToolDependencies {
 		}
 
 		@Override
-		public PortalCache<K, V> getPortalCache(String portalCacheName)
-			throws PortalCacheException {
-
+		public PortalCache<K, V> getPortalCache(String portalCacheName) {
 			return getPortalCache(portalCacheName, false);
 		}
 
 		@Override
 		public PortalCache<K, V> getPortalCache(
-				String portalCacheName, boolean mvcc)
-			throws PortalCacheException {
+			String portalCacheName, boolean mvcc) {
 
 			return getPortalCache(
 				portalCacheName, mvcc, PropsValues.DATABASE_PARTITION_ENABLED);
@@ -395,8 +391,7 @@ public class ToolDependencies {
 
 		@Override
 		public PortalCache<K, V> getPortalCache(
-				String portalCacheName, boolean mvcc, boolean sharded)
-			throws PortalCacheException {
+			String portalCacheName, boolean mvcc, boolean sharded) {
 
 			PortalCache<K, V> portalCache = _portalCaches.get(portalCacheName);
 

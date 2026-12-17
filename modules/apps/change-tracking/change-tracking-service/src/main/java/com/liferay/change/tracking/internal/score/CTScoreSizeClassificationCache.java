@@ -7,7 +7,6 @@ package com.liferay.change.tracking.internal.score;
 
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.cache.PortalCacheListenerScope;
@@ -87,45 +86,38 @@ public class CTScoreSizeClassificationCache {
 
 		@Override
 		public void notifyEntryEvicted(
-				PortalCache<Long, String> portalCache, Long ctCollectionId,
-				String scoreSizeClassification, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Long, String> portalCache, Long ctCollectionId,
+			String scoreSizeClassification, int timeToLive) {
 		}
 
 		@Override
 		public void notifyEntryExpired(
-				PortalCache<Long, String> portalCache, Long ctCollectionId,
-				String scoreSizeClassification, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Long, String> portalCache, Long ctCollectionId,
+			String scoreSizeClassification, int timeToLive) {
 		}
 
 		@Override
 		public void notifyEntryPut(
-				PortalCache<Long, String> portalCache, Long ctCollectionId,
-				String scoreSizeClassification, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Long, String> portalCache, Long ctCollectionId,
+			String scoreSizeClassification, int timeToLive) {
 		}
 
 		@Override
 		public void notifyEntryRemoved(
-				PortalCache<Long, String> portalCache, Long ctCollectionId,
-				String scoreSizeClassification, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Long, String> portalCache, Long ctCollectionId,
+			String scoreSizeClassification, int timeToLive) {
 
 			_ctScoreCache.remove(ctCollectionId);
 		}
 
 		@Override
 		public void notifyEntryUpdated(
-				PortalCache<Long, String> portalCache, Long ctCollectionId,
-				String scoreSizeClassification, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Long, String> portalCache, Long ctCollectionId,
+			String scoreSizeClassification, int timeToLive) {
 		}
 
 		@Override
-		public void notifyRemoveAll(PortalCache<Long, String> portalCache)
-			throws PortalCacheException {
-
+		public void notifyRemoveAll(PortalCache<Long, String> portalCache) {
 			_ctScoreCache.removeAll();
 		}
 

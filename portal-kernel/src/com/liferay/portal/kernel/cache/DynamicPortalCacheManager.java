@@ -32,7 +32,7 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 	}
 
 	@Override
-	public void clearAll() throws PortalCacheException {
+	public void clearAll() {
 		_portalCacheManager.clearAll();
 	}
 
@@ -60,16 +60,13 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 	}
 
 	@Override
-	public PortalCache<K, V> getPortalCache(String portalCacheName)
-		throws PortalCacheException {
-
+	public PortalCache<K, V> getPortalCache(String portalCacheName) {
 		return getPortalCache(portalCacheName, false);
 	}
 
 	@Override
 	public PortalCache<K, V> getPortalCache(
-			String portalCacheName, boolean mvcc)
-		throws PortalCacheException {
+		String portalCacheName, boolean mvcc) {
 
 		return getPortalCache(
 			portalCacheName, mvcc, PropsValues.DATABASE_PARTITION_ENABLED);
@@ -77,8 +74,7 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 
 	@Override
 	public PortalCache<K, V> getPortalCache(
-			String portalCacheName, boolean mvcc, boolean sharded)
-		throws PortalCacheException {
+		String portalCacheName, boolean mvcc, boolean sharded) {
 
 		return _dynamicPortalCaches.computeIfAbsent(
 			portalCacheName,

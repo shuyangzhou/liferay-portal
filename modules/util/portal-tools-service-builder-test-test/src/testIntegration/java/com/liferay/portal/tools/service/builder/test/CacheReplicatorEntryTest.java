@@ -9,7 +9,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.cache.PortalCacheReplicator;
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.cache.PortalCacheException;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.dao.orm.EntityCacheUtil;
 import com.liferay.portal.kernel.dao.orm.FinderCacheUtil;
@@ -215,53 +214,47 @@ public class CacheReplicatorEntryTest implements Serializable {
 
 		@Override
 		public void notifyEntryEvicted(
-				PortalCache<Serializable, Serializable> portalCache,
-				Serializable key, Serializable value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
 
 			record(portalCache, "evicted");
 		}
 
 		@Override
 		public void notifyEntryExpired(
-				PortalCache<Serializable, Serializable> portalCache,
-				Serializable key, Serializable value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
 
 			record(portalCache, "expired");
 		}
 
 		@Override
 		public void notifyEntryPut(
-				PortalCache<Serializable, Serializable> portalCache,
-				Serializable key, Serializable value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
 
 			record(portalCache, "put");
 		}
 
 		@Override
 		public void notifyEntryRemoved(
-				PortalCache<Serializable, Serializable> portalCache,
-				Serializable key, Serializable value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
 
 			record(portalCache, "remove");
 		}
 
 		@Override
 		public void notifyEntryUpdated(
-				PortalCache<Serializable, Serializable> portalCache,
-				Serializable key, Serializable value, int timeToLive)
-			throws PortalCacheException {
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
 
 			record(portalCache, "updated");
 		}
 
 		@Override
 		public void notifyRemoveAll(
-				PortalCache<Serializable, Serializable> portalCache)
-			throws PortalCacheException {
+			PortalCache<Serializable, Serializable> portalCache) {
 
 			record(portalCache, "removeAll");
 		}

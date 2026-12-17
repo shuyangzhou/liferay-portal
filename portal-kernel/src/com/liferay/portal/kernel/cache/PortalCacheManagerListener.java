@@ -10,9 +10,9 @@ package com.liferay.portal.kernel.cache;
  */
 public interface PortalCacheManagerListener {
 
-	public void dispose() throws PortalCacheException;
+	public void dispose();
 
-	public void init() throws PortalCacheException;
+	public void init();
 
 	public void notifyPortalCacheAdded(String portalCacheName);
 
