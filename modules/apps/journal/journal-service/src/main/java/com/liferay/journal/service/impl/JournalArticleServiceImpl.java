@@ -1846,9 +1846,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle moveArticleFromTrash(
-			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = JournalArticleResource.class) long
-				resourcePrimKey,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalArticleResource.class) long resourcePrimKey,
 			long newFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
