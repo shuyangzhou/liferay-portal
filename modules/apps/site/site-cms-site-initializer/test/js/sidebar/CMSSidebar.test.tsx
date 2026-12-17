@@ -120,7 +120,7 @@ describe('CMSSidebar', () => {
 					<span class="inline-item">open</span>
 					<span class="hide inline-item">closed</span>
 				</button>
-				<h1 class="cms-title">Liferay CMS</h1>
+				<h1 class="cms-title">Content Hub</h1>
 			</nav>`
 		);
 
@@ -160,7 +160,7 @@ describe('CMSSidebar', () => {
 
 		expect(getTrigger()).not.toBeVisible();
 
-		await userEvent.click(screen.getByLabelText('unpin-product-menu'));
+		await userEvent.click(screen.getByLabelText('close-menu'));
 
 		expect(getTrigger()).toBeVisible();
 	});
@@ -168,7 +168,7 @@ describe('CMSSidebar', () => {
 	it('moves the focus to the page bar trigger when unpinned from the header', async () => {
 		renderComponent();
 
-		const headerToggle = screen.getByLabelText('unpin-product-menu');
+		const headerToggle = screen.getByLabelText('close-menu');
 
 		headerToggle.focus();
 
@@ -181,7 +181,7 @@ describe('CMSSidebar', () => {
 		renderComponent();
 
 		const navigation = screen.getByRole('navigation', {
-			name: 'Liferay CMS',
+			name: 'Content Hub',
 		});
 
 		expect(within(navigation).getByText('Assets')).toHaveAttribute(
@@ -193,6 +193,41 @@ describe('CMSSidebar', () => {
 			'href',
 			'/web/cms/files'
 		);
+	});
+
+	it('renders pinned in the page editor and leaves the page bar trigger alone', async () => {
+		renderComponent({preview: true, visible: false});
+
+		expect(
+			screen.getByRole('navigation', {name: 'Content Hub'})
+		).toBeVisible();
+
+		const trigger = getTrigger();
+
+		expect(trigger).toBeDisabled();
+		expect(trigger).toBeVisible();
+		expect(trigger).not.toHaveAttribute('aria-controls');
+
+		await userEvent.click(screen.getByLabelText('unpin-product-menu'));
+
+		await userEvent.keyboard('{Control>}{Alt>}m{/Alt}{/Control}');
+
+		expect(
+			screen.getByRole('navigation', {name: 'Content Hub'})
+		).toBeVisible();
+		expect(document.body).toHaveClass('cms-sidebar-open');
+		expect(document.body).not.toHaveClass('c-slideout-transition');
+		expect(Liferay.Util.Session.set).not.toHaveBeenCalled();
+	});
+
+	it('renders the navigation with the product name when the page bar has no title', () => {
+		document.querySelector('.cms-title')?.remove();
+
+		renderComponent();
+
+		expect(
+			screen.getByRole('navigation', {name: 'content-hub'})
+		).toBeInTheDocument();
 	});
 
 	it('renders the spaces with links and the button to add one', () => {
@@ -221,7 +256,7 @@ describe('CMSSidebar', () => {
 		await userEvent.hover(getTrigger());
 
 		expect(
-			screen.getByLabelText('pin-product-menu').querySelector('img')
+			screen.getByLabelText('pin-menu').querySelector('img')
 		).toHaveAttribute(
 			'src',
 			`${Liferay.ThemeDisplay.getPathThemeImages()}/product_icons/cms_sm.svg`
