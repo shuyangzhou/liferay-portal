@@ -12,6 +12,7 @@ import com.liferay.commerce.price.list.service.CommercePriceEntryLocalService;
 import com.liferay.commerce.price.list.service.base.CommerceTierPriceEntryServiceBaseImpl;
 import com.liferay.commerce.price.list.service.persistence.CommercePriceEntryPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -326,7 +327,7 @@ public class CommerceTierPriceEntryServiceImpl
 	@Deprecated
 	@Override
 	public int getCommerceTierPriceEntriesCountByCompanyId(
-			@InCompany long companyId)
+			@CheckedByMethod long companyId)
 		throws PortalException {
 
 		throw new UnsupportedOperationException();
