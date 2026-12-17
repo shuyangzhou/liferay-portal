@@ -13,6 +13,7 @@ import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
 import com.liferay.dynamic.data.mapping.service.base.DDMFormInstanceServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -128,8 +129,8 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public List<DDMFormInstance> getFormInstances(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
-		int start, int end) {
+		@InCompany long companyId, @CheckedByMethod long groupId, int start,
+		int end) {
 
 		return ddmFormInstanceFinder.filterFindByC_G(
 			companyId, groupId, start, end);
@@ -137,8 +138,7 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public int getFormInstancesCount(
-		@InCompany long companyId,
-		@InCompany(model = Group.class) long groupId) {
+		@InCompany long companyId, @CheckedByMethod long groupId) {
 
 		return ddmFormInstanceFinder.filterCountByC_G(companyId, groupId);
 	}
@@ -150,7 +150,7 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public List<DDMFormInstance> search(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		@InCompany long companyId, @CheckedByMethod long groupId,
 		String keywords, int status, int start, int end,
 		OrderByComparator<DDMFormInstance> orderByComparator) {
 
@@ -161,7 +161,7 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public List<DDMFormInstance> search(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		@InCompany long companyId, @CheckedByMethod long groupId,
 		String keywords, int start, int end,
 		OrderByComparator<DDMFormInstance> orderByComparator) {
 
@@ -171,7 +171,7 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public List<DDMFormInstance> search(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		@InCompany long companyId, @CheckedByMethod long groupId,
 		String[] names, String[] descriptions, boolean andOperator, int start,
 		int end, OrderByComparator<DDMFormInstance> orderByComparator) {
 
@@ -182,7 +182,7 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		@InCompany long companyId, @CheckedByMethod long groupId,
 		String keywords) {
 
 		return ddmFormInstanceFinder.filterCountByKeywords(
@@ -191,7 +191,7 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		@InCompany long companyId, @CheckedByMethod long groupId,
 		String keywords, int status) {
 
 		return ddmFormInstanceFinder.filterCountByKeywords(
@@ -200,7 +200,7 @@ public class DDMFormInstanceServiceImpl extends DDMFormInstanceServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		@InCompany long companyId, @CheckedByMethod long groupId,
 		String[] names, String[] descriptions, boolean andOperator) {
 
 		return ddmFormInstanceFinder.filterCountByC_G_N_D(

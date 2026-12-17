@@ -12,6 +12,7 @@ import com.liferay.bookmarks.service.BookmarksFolderService;
 import com.liferay.bookmarks.service.base.BookmarksEntryServiceBaseImpl;
 import com.liferay.bookmarks.util.comparator.EntryModifiedDateComparator;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -78,9 +79,8 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public List<BookmarksEntry> getEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId, int start,
-		int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int start, int end) {
 
 		return bookmarksEntryPersistence.filterFindByG_F_S(
 			groupId, folderId, WorkflowConstants.STATUS_APPROVED, start, end);
@@ -88,9 +88,9 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public List<BookmarksEntry> getEntries(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId, int start,
-		int end, OrderByComparator<BookmarksEntry> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int start, int end,
+		OrderByComparator<BookmarksEntry> orderByComparator) {
 
 		return bookmarksEntryPersistence.filterFindByG_F_S(
 			groupId, folderId, WorkflowConstants.STATUS_APPROVED, start, end,
@@ -99,8 +99,8 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public int getEntriesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId) {
 
 		return getEntriesCount(
 			groupId, folderId, WorkflowConstants.STATUS_APPROVED);
@@ -108,8 +108,8 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public int getEntriesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = BookmarksFolder.class) long folderId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return bookmarksEntryPersistence.filterCountByG_F_NotS(
