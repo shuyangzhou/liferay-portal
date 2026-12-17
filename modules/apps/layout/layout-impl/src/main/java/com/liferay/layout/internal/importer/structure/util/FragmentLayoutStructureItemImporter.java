@@ -554,10 +554,10 @@ public class FragmentLayoutStructureItemImporter
 		Map<String, Object> valueMap = (Map<String, Object>)map.get("value");
 
 		if (valueMap != null) {
-			String title = String.valueOf(valueMap.get("title"));
+			Object title = valueMap.get("title");
 
 			if (title != null) {
-				jsonObject.put("defaultValue", title);
+				jsonObject.put("defaultValue", String.valueOf(title));
 			}
 		}
 
@@ -1458,26 +1458,28 @@ public class FragmentLayoutStructureItemImporter
 								fragmentImageClassPKReferences.get(
 									"fragmentImageConfiguration");
 
-						JSONObject amImageConfigurationJSONObject =
-							JSONFactoryUtil.createJSONObject();
+						if (fragmentImageConfigurationMap != null) {
+							JSONObject amImageConfigurationJSONObject =
+								JSONFactoryUtil.createJSONObject();
 
-						for (Map.Entry<String, String> entry :
-								fragmentImageConfigurationMap.entrySet()) {
+							for (Map.Entry<String, String> entry :
+									fragmentImageConfigurationMap.entrySet()) {
 
-							amImageConfigurationJSONObject.put(
-								entry.getKey(), entry.getValue());
-						}
+								amImageConfigurationJSONObject.put(
+									entry.getKey(), entry.getValue());
+							}
 
-						try {
-							editableFieldConfigJSONObject = JSONUtil.merge(
-								editableFieldConfigJSONObject,
-								JSONUtil.put(
-									"imageConfiguration",
-									amImageConfigurationJSONObject));
-						}
-						catch (JSONException jsonException) {
-							if (_log.isWarnEnabled()) {
-								_log.warn(jsonException);
+							try {
+								editableFieldConfigJSONObject = JSONUtil.merge(
+									editableFieldConfigJSONObject,
+									JSONUtil.put(
+										"imageConfiguration",
+										amImageConfigurationJSONObject));
+							}
+							catch (JSONException jsonException) {
+								if (_log.isWarnEnabled()) {
+									_log.warn(jsonException);
+								}
 							}
 						}
 					}
