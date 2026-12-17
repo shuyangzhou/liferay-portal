@@ -99,15 +99,7 @@ public class ObjectDefinitionsActionsDisplayContext
 
 		return Arrays.asList(
 			new FDSActionDropdownItem(
-				PortletURLBuilder.create(
-					getPortletURL()
-				).setMVCRenderCommandName(
-					"/object_definitions/edit_object_action"
-				).setParameter(
-					"objectActionId", "{id}"
-				).setWindowState(
-					LiferayWindowState.POP_UP
-				).buildString(),
+				getEditObjectActionURL(),
 				hasUpdatePermission ? "pencil" : "view",
 				hasUpdatePermission ? "edit" : "view",
 				LanguageUtil.get(
@@ -136,14 +128,6 @@ public class ObjectDefinitionsActionsDisplayContext
 			getObjectDefinitionId(),
 			objectField -> !objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_AGGREGATION));
-	}
-
-	public ObjectActionExecutor getObjectActionExecutor() {
-		ObjectAction objectAction = getObjectAction();
-
-		return _objectActionExecutorRegistry.getObjectActionExecutor(
-			objectAction.getCompanyId(),
-			objectAction.getObjectActionExecutorKey());
 	}
 
 	public JSONArray getObjectActionExecutorsJSONArray() {
@@ -274,15 +258,6 @@ public class ObjectDefinitionsActionsDisplayContext
 		}
 
 		return objectActionTriggersJSONArray;
-	}
-
-	@Override
-	public ObjectDefinition getObjectDefinition() {
-		HttpServletRequest httpServletRequest =
-			objectRequestHelper.getRequest();
-
-		return (ObjectDefinition)httpServletRequest.getAttribute(
-			ObjectWebKeys.OBJECT_DEFINITION);
 	}
 
 	public String getObjectDefinitionsRelationshipsURL() {

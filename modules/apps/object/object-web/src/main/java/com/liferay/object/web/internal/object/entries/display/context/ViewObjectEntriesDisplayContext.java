@@ -82,6 +82,8 @@ public class ViewObjectEntriesDisplayContext {
 		_restContextPath = restContextPath;
 
 		_apiURL = _getAPIURL();
+		_objectDefinition = (ObjectDefinition)httpServletRequest.getAttribute(
+			ObjectWebKeys.OBJECT_DEFINITION);
 		_objectRequestHelper = new ObjectRequestHelper(httpServletRequest);
 	}
 
@@ -269,16 +271,6 @@ public class ViewObjectEntriesDisplayContext {
 	}
 
 	public ObjectDefinition getObjectDefinition() {
-		if (_objectDefinition != null) {
-			return _objectDefinition;
-		}
-
-		HttpServletRequest httpServletRequest =
-			_objectRequestHelper.getRequest();
-
-		_objectDefinition = (ObjectDefinition)httpServletRequest.getAttribute(
-			ObjectWebKeys.OBJECT_DEFINITION);
-
 		return _objectDefinition;
 	}
 
@@ -431,7 +423,7 @@ public class ViewObjectEntriesDisplayContext {
 	private final String _apiURL;
 	private final HttpServletRequest _httpServletRequest;
 	private final ObjectActionLocalService _objectActionLocalService;
-	private ObjectDefinition _objectDefinition;
+	private final ObjectDefinition _objectDefinition;
 	private final ObjectFieldFDSFilterFactoryRegistry
 		_objectFieldFDSFilterFactoryRegistry;
 	private final ObjectFieldLocalService _objectFieldLocalService;

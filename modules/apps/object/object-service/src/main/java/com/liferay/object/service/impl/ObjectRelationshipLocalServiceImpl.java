@@ -28,6 +28,7 @@ import com.liferay.object.exception.ObjectRelationshipParameterObjectFieldIdExce
 import com.liferay.object.exception.ObjectRelationshipReverseException;
 import com.liferay.object.exception.ObjectRelationshipSystemException;
 import com.liferay.object.exception.ObjectRelationshipTypeException;
+import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.internal.dao.db.ObjectDBManagerUtil;
 import com.liferay.object.internal.info.collection.provider.ManyToManyObjectRelationshipRelatedInfoCollectionProvider;
 import com.liferay.object.internal.info.collection.provider.OneToManyObjectRelationshipRelatedInfoCollectionProvider;
@@ -1020,20 +1021,18 @@ public class ObjectRelationshipLocalServiceImpl
 			return objectRelationshipPersistence.update(objectRelationship);
 		}
 
-		_validateParameterObjectFieldId(
-			_objectDefinitionPersistence.findByPrimaryKey(
-				objectRelationship.getObjectDefinitionId1()),
-			_objectDefinitionPersistence.findByPrimaryKey(
-				objectRelationship.getObjectDefinitionId2()),
-			parameterObjectFieldId, objectRelationship.getType());
-		_validateDeletionType(deletionType, edge, objectRelationship);
-
 		ObjectDefinition objectDefinition1 =
 			_objectDefinitionPersistence.findByPrimaryKey(
 				objectRelationship.getObjectDefinitionId1());
 		ObjectDefinition objectDefinition2 =
 			_objectDefinitionPersistence.findByPrimaryKey(
 				objectRelationship.getObjectDefinitionId2());
+
+		_validateParameterObjectFieldId(
+			objectDefinition1, objectDefinition2, parameterObjectFieldId,
+			objectRelationship.getType());
+
+		_validateDeletionType(deletionType, edge, objectRelationship);
 
 		_validateEdge(
 			edge, objectDefinition1, objectDefinition2, objectRelationship,
@@ -1251,6 +1250,8 @@ public class ObjectRelationshipLocalServiceImpl
 		objectField.setIndexedLanguageId(null);
 		objectField.setLabelMap(labelMap, LocaleUtil.getSiteDefault());
 		objectField.setName(dbColumnName);
+		objectField.setPriority(
+			_getNextPriority(objectDefinition2.getObjectDefinitionId()));
 		objectField.setReadOnly(readOnly);
 		objectField.setReadOnlyConditionExpression(readOnlyConditionExpression);
 		objectField.setRelationshipType(relationshipType);
@@ -1444,6 +1445,9 @@ public class ObjectRelationshipLocalServiceImpl
 				parameterObjectFieldId, deletionType, descriptionMap, false,
 				labelMap, name, true, system, type, objectField);
 
+			objectRelationship.setPriority(
+				_getNextPriority(objectRelationship.getObjectDefinitionId1()));
+
 			return objectRelationshipLocalService.
 				createManyToManyObjectRelationshipTable(
 					user.getUserId(), objectRelationship);
@@ -1459,6 +1463,9 @@ public class ObjectRelationshipLocalServiceImpl
 				_objectDefinitionSettingLocalService, _objectEntryLocalService,
 				objectRelationship, objectRelationshipLocalService);
 		}
+
+		objectRelationship.setPriority(
+			_getNextPriority(objectRelationship.getObjectDefinitionId1()));
 
 		return objectRelationshipLocalService.updateObjectRelationship(
 			objectRelationship);
@@ -1579,6 +1586,14 @@ public class ObjectRelationshipLocalServiceImpl
 		}
 
 		return classPKs.size();
+	}
+
+	private int _getNextPriority(long objectDefinitionId) {
+		int priority = Math.max(
+			ObjectFieldUtil.getMaxPriority(objectDefinitionId),
+			ObjectRelationshipUtil.getMaxPriority(objectDefinitionId));
+
+		return priority + 1000;
 	}
 
 	private long _getObjectEntryGroupId(

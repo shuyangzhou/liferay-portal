@@ -6,7 +6,7 @@
 package com.liferay.portal.odata.internal.tracker;
 
 import com.liferay.osgi.util.ServiceTrackerFactory;
-import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.filter.FilterParser;
 import com.liferay.portal.odata.filter.FilterParserProvider;
@@ -154,9 +154,8 @@ public class ParserRegistrar {
 						}
 
 					},
-					HashMapDictionaryBuilder.<String, Object>put(
-						"entity.model.name", _entityModelName
-					).build());
+					MapUtil.singletonDictionary(
+						"entity.model.name", _entityModelName));
 
 			_serviceRegistrations.add(serviceRegistration);
 		}

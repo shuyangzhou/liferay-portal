@@ -7,6 +7,7 @@ package com.liferay.organizations.internal.search.spi.model.index.contributor;
 
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.NoSuchCountryException;
 import com.liferay.portal.kernel.exception.NoSuchRegionException;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -214,9 +215,15 @@ public class OrganizationModelDocumentContributor
 			for (Address address : organization.getAddresses()) {
 				cities.add(StringUtil.toLowerCase(address.getCity()));
 
-				Country country = address.getCountry();
+				String countryName = StringPool.BLANK;
 
-				countryNames.addAll(_getCountryNames(country.getName()));
+				if (address.getCountryId() > 0) {
+					Country country = address.getCountry();
+
+					countryName = country.getName();
+				}
+
+				countryNames.addAll(_getCountryNames(countryName));
 
 				Region region = address.getRegion();
 

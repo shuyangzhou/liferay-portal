@@ -285,6 +285,13 @@ public class FileEntryMetadataOpenGraphTagsProviderTest {
 			Collections.singletonList(Mockito.mock(DDMField.class))
 		);
 
+		Mockito.when(
+			_ddmFieldLocalService.getDDMFields(
+				_dlFileEntryMetadata.getDDMStorageId(), "TIFF_IMAGE_WIDTH")
+		).thenReturn(
+			Collections.singletonList(Mockito.mock(DDMField.class))
+		);
+
 		String expectedValue = StringUtil.randomString();
 
 		Mockito.when(
@@ -295,7 +302,8 @@ public class FileEntryMetadataOpenGraphTagsProviderTest {
 
 		Assert.assertEquals(
 			ListUtil.fromArray(
-				new KeyValuePair("og:image:height", expectedValue)),
+				new KeyValuePair("og:image:height", expectedValue),
+				new KeyValuePair("og:image:width", expectedValue)),
 			_fileEntryMetadataOpenGraphTagsProvider.
 				getFileEntryMetadataOpenGraphTagKeyValuePairs(_fileEntry));
 	}

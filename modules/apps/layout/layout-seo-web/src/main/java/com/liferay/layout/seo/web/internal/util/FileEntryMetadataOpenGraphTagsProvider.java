@@ -15,7 +15,6 @@ import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFieldLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.util.comparator.StructureStructureKeyComparator;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -24,6 +23,7 @@ import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -60,34 +60,38 @@ public class FileEntryMetadataOpenGraphTagsProvider {
 				_portal.getClassNameId(RawMetadataProcessor.class),
 				StructureStructureKeyComparator.getInstance(false));
 
-		return TransformUtil.transform(
-			ddmStructures,
-			ddmStructure -> {
-				DLFileEntryMetadata fileEntryMetadata =
-					_dlFileEntryMetadataLocalService.fetchFileEntryMetadata(
-						ddmStructure.getStructureId(),
-						fileVersion.getFileVersionId());
+		List<KeyValuePair> keyValuePairs = new ArrayList<>();
 
-				if (fileEntryMetadata == null) {
-					return null;
-				}
+		for (DDMStructure ddmStructure : ddmStructures) {
+			DLFileEntryMetadata fileEntryMetadata =
+				_dlFileEntryMetadataLocalService.fetchFileEntryMetadata(
+					ddmStructure.getStructureId(),
+					fileVersion.getFileVersionId());
 
-				String tiffImageLength = _getDDMFormFieldsValueValue(
-					fileEntryMetadata.getDDMStorageId(), "TIFF_IMAGE_LENGTH");
+			if (fileEntryMetadata == null) {
+				continue;
+			}
 
-				if (tiffImageLength != null) {
-					return new KeyValuePair("og:image:height", tiffImageLength);
-				}
+			String tiffImageLength = _getDDMFormFieldsValueValue(
+				fileEntryMetadata.getDDMStorageId(), "TIFF_IMAGE_LENGTH");
 
-				String tiffImageWidth = _getDDMFormFieldsValueValue(
-					fileEntryMetadata.getDDMStorageId(), "TIFF_IMAGE_WIDTH");
+			if (tiffImageLength != null) {
+				keyValuePairs.add(
+					new KeyValuePair("og:image:height", tiffImageLength));
+			}
 
-				if (tiffImageWidth != null) {
-					return new KeyValuePair("og:image:width", tiffImageWidth);
-				}
+			String tiffImageWidth = _getDDMFormFieldsValueValue(
+				fileEntryMetadata.getDDMStorageId(), "TIFF_IMAGE_WIDTH");
 
-				return null;
-			});
+			if (tiffImageWidth == null) {
+				continue;
+			}
+
+			keyValuePairs.add(
+				new KeyValuePair("og:image:width", tiffImageWidth));
+		}
+
+		return keyValuePairs;
 	}
 
 	private String _getDDMFormFieldsValueValue(

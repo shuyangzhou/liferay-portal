@@ -751,7 +751,7 @@ public class ObjectEntryInfoItemObjectProviderTest {
 	}
 
 	private static final String _OBJECT_ENTRIES =
-		ObjectEntryInfoItemObjectProvider.class.getName() + "#OBJECT_ENTRIES";
+		ObjectEntryInfoItemObjectProvider.class.getName() + "#OBJECT_ENTRIES#0";
 
 	private static final MockedStatic<ObjectEntryUtil>
 		_objectEntryUtilMockedStatic = Mockito.mockStatic(

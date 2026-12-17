@@ -60,7 +60,13 @@ public class OpenAPIContributorUtil {
 
 		Object object = bundleContext.getService(serviceReferences[0]);
 
-		return openAPIResource.getSchemas(SetUtil.fromArray(object.getClass()));
+		try {
+			return openAPIResource.getSchemas(
+				SetUtil.fromArray(object.getClass()));
+		}
+		finally {
+			bundleContext.ungetService(serviceReferences[0]);
+		}
 	}
 
 	private static void _copySchema(
