@@ -6,14 +6,19 @@
 package com.liferay.json.storage.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.json.storage.model.JSONStorageEntry;
 import com.liferay.json.storage.model.JSONStorageEntryTable;
 import com.liferay.json.storage.service.JSONStorageEntryLocalService;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.BaseModelListener;
+import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -21,6 +26,11 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceRegistration;
 
 import org.skyscreamer.jsonassert.JSONAssert;
 
@@ -150,6 +160,20 @@ public class JSONStorageEntryLocalServiceTest {
 			Assert.assertEquals(
 				"Invalid JSON: null", illegalArgumentException.getMessage());
 		}
+	}
+
+	@Test
+	public void testLeadingZerosAndSigns() {
+		String json =
+			"{\"minusZero\": \"-0\", \"plus\": \"+5\", \"zeros\": \"007\"}";
+
+		_jsonStorageEntryLocalService.updateJSONStorageEntries(
+			_COMPANY_ID, _CLASS_NAME_ID, _CLASS_PK_1, json);
+
+		JSONAssert.assertEquals(
+			json,
+			_jsonStorageEntryLocalService.getJSON(_CLASS_NAME_ID, _CLASS_PK_1),
+			true);
 	}
 
 	@Test
@@ -393,6 +417,52 @@ public class JSONStorageEntryLocalServiceTest {
 				_jsonStorageEntryLocalService.getJSONObject(
 					_CLASS_NAME_ID, _CLASS_PK_1)),
 			true);
+		JSONAssert.assertEquals(
+			json,
+			_jsonStorageEntryLocalService.getJSON(_CLASS_NAME_ID, _CLASS_PK_1),
+			true);
+	}
+
+	@Test
+	public void testUpdateSameJSON() {
+		String json = "{\"empty\": {}, \"quotedLong\": \"5\"}";
+
+		_jsonStorageEntryLocalService.updateJSONStorageEntries(
+			_COMPANY_ID, _CLASS_NAME_ID, _CLASS_PK_1, json);
+
+		AtomicInteger atomicInteger = new AtomicInteger();
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			JSONStorageEntryLocalServiceTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		ServiceRegistration<?> serviceRegistration =
+			bundleContext.registerService(
+				ModelListener.class,
+				new BaseModelListener<JSONStorageEntry>() {
+
+					@Override
+					public void onAfterUpdate(
+						JSONStorageEntry originalJSONStorageEntry,
+						JSONStorageEntry jsonStorageEntry) {
+
+						atomicInteger.incrementAndGet();
+					}
+
+				},
+				null);
+
+		try {
+			_jsonStorageEntryLocalService.updateJSONStorageEntries(
+				_COMPANY_ID, _CLASS_NAME_ID, _CLASS_PK_1, json);
+		}
+		finally {
+			serviceRegistration.unregister();
+		}
+
+		Assert.assertEquals(0, atomicInteger.get());
+
 		JSONAssert.assertEquals(
 			json,
 			_jsonStorageEntryLocalService.getJSON(_CLASS_NAME_ID, _CLASS_PK_1),

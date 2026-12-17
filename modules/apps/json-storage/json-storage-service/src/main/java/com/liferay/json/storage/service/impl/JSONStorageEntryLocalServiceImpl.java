@@ -325,8 +325,7 @@ public class JSONStorageEntryLocalServiceImpl
 			(index != jsonStorageEntry.getIndex()) ||
 			!Objects.equals(StringPool.BLANK, jsonStorageEntry.getKey()) ||
 			(jsonStorageEntry.getType() !=
-				JSONStorageEntryConstants.TYPE_EMPTY) ||
-			!Objects.equals(StringPool.BLANK, jsonStorageEntry.getValue())) {
+				JSONStorageEntryConstants.TYPE_EMPTY)) {
 
 			jsonStorageEntry.setIndex(index);
 			jsonStorageEntry.setKey(StringPool.BLANK);
@@ -527,6 +526,12 @@ public class JSONStorageEntryLocalServiceImpl
 				type = JSONStorageEntryConstants.TYPE_VALUE_LONG_QUOTED;
 
 				valueLong = _parseLong(value);
+
+				if ((valueLong != null) &&
+					!Objects.equals(value, String.valueOf(valueLong))) {
+
+					valueLong = null;
+				}
 			}
 
 			if (valueLong != null) {
@@ -547,9 +552,10 @@ public class JSONStorageEntryLocalServiceImpl
 			!Objects.equals(key, jsonStorageEntry.getKey()) ||
 			(type != jsonStorageEntry.getType()) ||
 			(((type == JSONStorageEntryConstants.TYPE_VALUE_LONG) ||
-			  (type == JSONStorageEntryConstants.TYPE_VALUE_LONG_QUOTED) ||
-			  (type == JSONStorageEntryConstants.TYPE_VALUE_STRING)) &&
-			 !Objects.equals(value, jsonStorageEntry.getValue()))) {
+			  (type == JSONStorageEntryConstants.TYPE_VALUE_LONG_QUOTED)) &&
+			 !Objects.equals(value, jsonStorageEntry.getValueLong())) ||
+			((type == JSONStorageEntryConstants.TYPE_VALUE_STRING) &&
+			 !Objects.equals(value, jsonStorageEntry.getValueString()))) {
 
 			jsonStorageEntry.setIndex(index);
 			jsonStorageEntry.setKey(key);
