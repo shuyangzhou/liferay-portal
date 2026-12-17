@@ -1575,14 +1575,6 @@ com/liferay/commerce/inventory/service/persistence/impl/CommerceInventoryWarehou
 com/liferay/commerce/inventory/service/persistence/impl/CommerceInventoryWarehousePersistenceImpl.getPKDBName()Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/service/persistence/impl/CommerceInventoryWarehousePersistenceImpl.getSelectSQL()Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/service/persistence/impl/CommerceInventoryWarehousePersistenceImpl.getTableColumnsMap()Ljava/util/Map;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseCityComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseCityComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseItemQuantityComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseItemQuantityComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseItemWarehouseNameComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseItemWarehouseNameComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseNameComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseNameComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/util/comparator/CommerceReplenishmentAvailabilityDateComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/util/comparator/CommerceReplenishmentAvailabilityDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/web/internal/application/list/CommerceInventoryPanelApp.getPortletId()Ljava/lang/String;:SAFE
@@ -2008,7 +2000,6 @@ com/liferay/commerce/model/CommerceSubscriptionEntryWrapper.getLastIterationDate
 com/liferay/commerce/model/CommerceSubscriptionEntryWrapper.getModifiedDate()Ljava/util/Date;:SAFE
 com/liferay/commerce/model/CommerceSubscriptionEntryWrapper.getNextIterationDate()Ljava/util/Date;:SAFE
 com/liferay/commerce/model/CommerceSubscriptionEntryWrapper.getStartDate()Ljava/util/Date;:SAFE
-com/liferay/commerce/model/Dimensions.toString()Ljava/lang/String;:SAFE
 com/liferay/commerce/model/impl/CPDAvailabilityEstimateCacheModel.toEntityModel()Lcom/liferay/commerce/model/CPDAvailabilityEstimate;:SAFE
 com/liferay/commerce/model/impl/CPDAvailabilityEstimateCacheModel.toEntityModel()Ljava/lang/Object;:SAFE
 com/liferay/commerce/model/impl/CPDAvailabilityEstimateModelImpl.clone()Ljava/lang/Object;:SAFE
@@ -2358,14 +2349,6 @@ com/liferay/commerce/notification/type/CommerceNotificationType.getKey()Ljava/la
 com/liferay/commerce/notification/type/CommerceNotificationType.getLabel(Ljava/util/Locale;)Ljava/lang/String;:SAFE
 com/liferay/commerce/notification/util/comparator/CommerceNotificationAttachmentCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/notification/util/comparator/CommerceNotificationAttachmentCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/notification/util/comparator/CommerceNotificationQueueEntryPriorityComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/notification/util/comparator/CommerceNotificationQueueEntryPriorityComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/notification/util/comparator/CommerceNotificationTemplateCommerceAccountGroupRelCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/notification/util/comparator/CommerceNotificationTemplateCommerceAccountGroupRelCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/notification/util/comparator/CommerceNotificationTemplateModifiedDateComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/notification/util/comparator/CommerceNotificationTemplateModifiedDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/notification/util/comparator/CommerceNotificationTemplateNameComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/notification/util/comparator/CommerceNotificationTemplateNameComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/notification/web/internal/display/context/CommerceNotificationQueueEntriesDisplayContext.getAddNotificationTemplateURL()Ljava/lang/String;:SAFE
 com/liferay/commerce/notification/web/internal/display/context/CommerceNotificationQueueEntriesDisplayContext.getPortletURL()Ljavax/portlet/PortletURL;:SAFE
 com/liferay/commerce/notification/web/internal/frontend/CommerceNotificationTemplateClayTable._getType(Lcom/liferay/commerce/notification/model/CommerceNotificationTemplate;Ljava/util/Locale;)Ljava/lang/String;:SAFE
@@ -2679,7 +2662,6 @@ com/liferay/commerce/price/CommerceProductOptionValueRelativePriceRequest.access
 com/liferay/commerce/price/CommerceProductPriceImpl.getTaxValue()Ljava/math/BigDecimal;:SAFE
 com/liferay/commerce/price/list/internal/search/CommercePriceEntryIndexer.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/price/list/internal/search/CommercePriceListIndexer.getClassName()Ljava/lang/String;:SAFE
-com/liferay/commerce/price/list/internal/search/CommercePriceListSearcher.getSearchClassNames()[Ljava/lang/String;:SAFE
 com/liferay/commerce/price/list/internal/search/CommerceTierPriceEntryIndexer.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/price/list/internal/security/permission/resource/CommercePriceListModelResourcePermission.getModelName()Ljava/lang/String;:SAFE
 com/liferay/commerce/price/list/internal/security/permission/resource/CommercePriceListModelResourcePermission.getPortletResourcePermission()Lcom/liferay/portal/kernel/security/permission/resource/PortletResourcePermission;:NULL
@@ -3845,7 +3827,6 @@ com/liferay/commerce/product/internal/search/CPInstanceIndexer.getClassName()Lja
 com/liferay/commerce/product/internal/search/CPOptionCategoryIndexer.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/search/CPOptionIndexer.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/search/CPOptionValueIndexer.getClassName()Ljava/lang/String;:SAFE
-com/liferay/commerce/product/internal/search/CPSearcher.getSearchClassNames()[Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/search/CPSpecificationOptionIndexer.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/search/CommerceCatalogIndexer.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/search/CommerceChannelIndexer.getClassName()Ljava/lang/String;:SAFE

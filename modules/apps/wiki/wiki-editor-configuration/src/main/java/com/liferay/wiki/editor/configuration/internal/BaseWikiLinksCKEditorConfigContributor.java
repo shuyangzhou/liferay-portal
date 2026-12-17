@@ -8,7 +8,6 @@ package com.liferay.wiki.editor.configuration.internal;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.ItemSelectorReturnType;
-import com.liferay.item.selector.ItemSelectorViewReturnTypeProvider;
 import com.liferay.item.selector.criteria.URLItemSelectorReturnType;
 import com.liferay.portal.kernel.editor.configuration.BaseEditorConfigContributor;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -18,7 +17,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.wiki.item.selector.WikiAttachmentItemSelectorCriterion;
 import com.liferay.wiki.item.selector.WikiPageItemSelectorCriterion;
-import com.liferay.wiki.item.selector.constants.WikiItemSelectorViewConstants;
 
 import java.util.List;
 import java.util.Map;
@@ -96,12 +94,6 @@ public abstract class BaseWikiLinksCKEditorConfigContributor
 
 	@Reference
 	protected ItemSelector itemSelector;
-
-	@Reference(
-		target = "(item.selector.view.key=" + WikiItemSelectorViewConstants.ITEM_SELECTOR_VIEW_KEY + ")"
-	)
-	protected ItemSelectorViewReturnTypeProvider
-		itemSelectorViewReturnTypeProvider;
 
 	private ItemSelectorCriterion _getWikiPageItemSelectorCriterion(
 		long nodeId) {

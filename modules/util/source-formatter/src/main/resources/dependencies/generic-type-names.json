@@ -49,10 +49,6 @@
 			"name": "com.liferay.adaptive.media.AdaptiveMedia"
 		},
 		{
-			"genericTypeCount": 1,
-			"name": "com.liferay.adaptive.media.content.transformer.ContentTransformerContentType"
-		},
-		{
 			"genericTypeCount": 3,
 			"name": "com.liferay.adaptive.media.finder.AMFinder"
 		},

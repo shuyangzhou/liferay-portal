@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.wiki.item.selector.WikiAttachmentItemSelectorCriterion;
 import com.liferay.wiki.item.selector.WikiPageItemSelectorCriterion;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -51,69 +50,28 @@ public abstract class BaseWikiContentAlloyEditorLinkBrowseConfigContributor
 		String documentBrowseLinkUrl = jsonObject.getString(
 			"documentBrowseLinkUrl");
 
-		List<ItemSelectorCriterion> itemSelectorCriteria = new ArrayList<>();
+		List<ItemSelectorCriterion> itemSelectorCriteria =
+			itemSelector.getItemSelectorCriteria(documentBrowseLinkUrl);
 
-		String itemSelectedEventName = null;
-
-		if (documentBrowseLinkUrl == null) {
-			if (nodeId != 0) {
-				itemSelectorCriteria.add(
-					_getWikiPageItemSelectorCriterion(nodeId));
-			}
-
-			if (wikiPageResourcePrimKey == 0) {
-				itemSelectorCriteria.add(
-					_getWikiAttachmentItemSelectorCriterion(
-						wikiPageResourcePrimKey));
-			}
-
-			if (itemSelectorCriteria.isEmpty()) {
-				return;
-			}
-
-			String name = GetterUtil.getString(
-				inputEditorTaglibAttributes.get(
-					"liferay-ui:input-editor:name"));
-
-			boolean inlineEdit = GetterUtil.getBoolean(
-				inputEditorTaglibAttributes.get(
-					"liferay-ui:input-editor:inlineEdit"));
-
-			if (!inlineEdit) {
-				String namespace = GetterUtil.getString(
-					inputEditorTaglibAttributes.get(
-						"liferay-ui:input-editor:namespace"));
-
-				name = namespace + name;
-			}
-
-			itemSelectedEventName = name + "selectItem";
+		if (wikiPageResourcePrimKey != 0) {
+			itemSelectorCriteria.add(
+				0,
+				_getWikiAttachmentItemSelectorCriterion(
+					wikiPageResourcePrimKey));
 		}
-		else {
-			itemSelectorCriteria = itemSelector.getItemSelectorCriteria(
-				documentBrowseLinkUrl);
 
-			itemSelectedEventName = itemSelector.getItemSelectedEventName(
-				documentBrowseLinkUrl);
-
-			if (wikiPageResourcePrimKey != 0) {
-				itemSelectorCriteria.add(
-					0,
-					_getWikiAttachmentItemSelectorCriterion(
-						wikiPageResourcePrimKey));
-			}
-
-			if (nodeId != 0) {
-				itemSelectorCriteria.add(
-					0, _getWikiPageItemSelectorCriterion(nodeId));
-			}
+		if (nodeId != 0) {
+			itemSelectorCriteria.add(
+				0, _getWikiPageItemSelectorCriterion(nodeId));
 		}
 
 		jsonObject.put(
 			"documentBrowseLinkUrl",
 			String.valueOf(
 				itemSelector.getItemSelectorURL(
-					requestBackedPortletURLFactory, itemSelectedEventName,
+					requestBackedPortletURLFactory,
+					itemSelector.getItemSelectedEventName(
+						documentBrowseLinkUrl),
 					itemSelectorCriteria.toArray(
 						new ItemSelectorCriterion[0]))));
 	}
