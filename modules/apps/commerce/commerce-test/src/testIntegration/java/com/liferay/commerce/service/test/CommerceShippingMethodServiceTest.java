@@ -14,6 +14,8 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.service.CommerceShippingMethodLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -21,6 +23,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -90,6 +93,9 @@ public class CommerceShippingMethodServiceTest {
 	@Test
 	@TestInfo("LPD-119801")
 	public void testAddCommerceAddressRestriction() throws Exception {
+		Country country = _countryLocalService.getCountryByA2(
+			TestPropsValues.getCompanyId(), "US");
+
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
@@ -97,17 +103,17 @@ public class CommerceShippingMethodServiceTest {
 				_commerceShippingMethodService.addCommerceAddressRestriction(
 					_commerceChannel1.getGroupId(),
 					_commerceShippingMethod1.getCommerceShippingMethodId(),
-					RandomTestUtil.randomLong()));
+					country.getCountryId()));
 
 			Assert.assertThrows(
-				NoSuchShippingMethodException.class,
+				NoSuchModelException.class,
 				() ->
 					_commerceShippingMethodService.
 						addCommerceAddressRestriction(
 							_commerceChannel1.getGroupId(),
 							_commerceShippingMethod2.
 								getCommerceShippingMethodId(),
-							RandomTestUtil.randomLong()));
+							country.getCountryId()));
 		}
 
 		Assert.assertEquals(
@@ -199,6 +205,9 @@ public class CommerceShippingMethodServiceTest {
 
 	@Inject
 	private CommerceShippingMethodService _commerceShippingMethodService;
+
+	@Inject
+	private CountryLocalService _countryLocalService;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
