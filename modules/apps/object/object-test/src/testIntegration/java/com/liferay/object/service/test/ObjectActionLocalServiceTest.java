@@ -30,6 +30,7 @@ import com.liferay.expando.kernel.model.ExpandoTableConstants;
 import com.liferay.expando.test.util.ExpandoTestUtil;
 import com.liferay.map.geocoder.GeocoderResult;
 import com.liferay.map.test.util.GeocoderTestUtil;
+import com.liferay.notification.constants.NotificationActionKeys;
 import com.liferay.notification.constants.NotificationConstants;
 import com.liferay.notification.constants.NotificationQueueEntryConstants;
 import com.liferay.notification.constants.NotificationRecipientSettingConstants;
@@ -111,9 +112,11 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
@@ -128,9 +131,11 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -281,11 +286,6 @@ public class ObjectActionLocalServiceTest {
 			_objectActionExecutorRegistry.getObjectActionExecutor(
 				0, ObjectActionExecutorConstants.KEY_GROOVY),
 			"_objectScriptingExecutor", _originalObjectScriptingExecutor);
-
-		if (_objectDefinition != null) {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				_objectDefinition);
-		}
 	}
 
 	@Test
@@ -684,6 +684,42 @@ public class ObjectActionLocalServiceTest {
 			true);
 
 		_objectDefinition = _publishCustomObjectDefinition();
+
+		// Add object actions with notification templates
+
+		User guestUser = _userLocalService.getGuestUser(_user.getCompanyId());
+		NotificationTemplate notificationTemplate1 =
+			_addObjectActionNotificationTemplate();
+
+		Assert.assertEquals(
+			guestUser.getUserId(), notificationTemplate1.getUserId());
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", guestUser.getUserId(), " must have ",
+				ActionKeys.UPDATE, " permission for ",
+				NotificationTemplate.class.getName(), StringPool.SPACE,
+				notificationTemplate1.getNotificationTemplateId()),
+			() -> _notificationTemplateModelResourcePermission.check(
+				PermissionCheckerFactoryUtil.create(guestUser),
+				notificationTemplate1, ActionKeys.UPDATE));
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role, NotificationConstants.RESOURCE_NAME_NOTIFICATION_TEMPLATE,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(role.getCompanyId()),
+			NotificationActionKeys.ADD_NOTIFICATION_TEMPLATE);
+
+		_userLocalService.addRoleUser(role.getRoleId(), _user);
+
+		NotificationTemplate notificationTemplate2 =
+			_addObjectActionNotificationTemplate();
+
+		Assert.assertEquals(
+			_user.getUserId(), notificationTemplate2.getUserId());
 
 		// Auto increment object field should not be populated by object actions
 
@@ -4014,6 +4050,34 @@ public class ObjectActionLocalServiceTest {
 			unicodeProperties, system);
 	}
 
+	private NotificationTemplate _addObjectActionNotificationTemplate()
+		throws Exception {
+
+		ObjectAction objectAction = _objectActionLocalService.addObjectAction(
+			RandomTestUtil.randomString(), _user.getUserId(),
+			_objectDefinition.getObjectDefinitionId(), true, StringPool.BLANK,
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			RandomTestUtil.randomString(),
+			ObjectActionExecutorConstants.KEY_NOTIFICATION,
+			ObjectActionTriggerConstants.KEY_ON_AFTER_ADD,
+			UnicodePropertiesBuilder.put(
+				"notificationTemplateExternalReferenceCode",
+				RandomTestUtil.randomString()
+			).put(
+				"type", NotificationConstants.TYPE_EMAIL
+			).build(),
+			false);
+
+		UnicodeProperties unicodeProperties =
+			objectAction.getParametersUnicodeProperties();
+
+		return _notificationTemplateLocalService.getNotificationTemplate(
+			GetterUtil.getLong(
+				unicodeProperties.get("notificationTemplateId")));
+	}
+
 	private ObjectEntry _addObjectEntry(
 			ObjectDefinition objectDefinition, Map<String, Serializable> values)
 		throws Exception {
@@ -4860,6 +4924,12 @@ public class ObjectActionLocalServiceTest {
 	@Inject
 	private NotificationTemplateLocalService _notificationTemplateLocalService;
 
+	@Inject(
+		filter = "model.class.name=com.liferay.notification.model.NotificationTemplate"
+	)
+	private ModelResourcePermission<NotificationTemplate>
+		_notificationTemplateModelResourcePermission;
+
 	@Inject
 	private ObjectActionEngine _objectActionEngine;
 
@@ -4872,6 +4942,7 @@ public class ObjectActionLocalServiceTest {
 	@Inject
 	private ObjectActionTriggerRegistry _objectActionTriggerRegistry;
 
+	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition;
 
 	@Inject

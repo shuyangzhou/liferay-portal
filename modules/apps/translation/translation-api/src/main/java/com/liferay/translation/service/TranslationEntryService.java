@@ -7,10 +7,12 @@ package com.liferay.translation.service;
 
 import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.item.InfoItemReference;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -45,18 +47,21 @@ public interface TranslationEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.translation.service.impl.TranslationEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the translation entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link TranslationEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public TranslationEntry addOrUpdateTranslationEntry(
-			long groupId, InfoItemReference infoItemReference, String content,
+			@InCompany(model = Group.class) long groupId,
+			InfoItemReference infoItemReference, String content,
 			String contentType, ServiceContext serviceContext)
 		throws PortalException;
 
 	public TranslationEntry addOrUpdateTranslationEntry(
-			long groupId, String sourceLanguageId, String targetLanguageId,
+			@InCompany(model = Group.class) long groupId,
+			String sourceLanguageId, String targetLanguageId,
 			InfoItemReference infoItemReference,
 			InfoItemFieldValues infoItemFieldValues,
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public TranslationEntry deleteTranslationEntry(long translationEntryId)
+	public TranslationEntry deleteTranslationEntry(
+			@InCompany(model = TranslationEntry.class) long translationEntryId)
 		throws PortalException;
 
 	/**
@@ -67,4 +72,4 @@ public interface TranslationEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1339992184
+// LIFERAY-SERVICE-BUILDER-HASH:180827771

@@ -6,7 +6,6 @@
 package com.liferay.audiences.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.audiences.exception.NoSuchAudiencesEntryException;
 import com.liferay.audiences.model.AudiencesEntry;
 import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.audiences.service.AudiencesEntryService;
@@ -63,7 +62,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				NoSuchAudiencesEntryException.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.deleteAudiencesEntry(
 					audiencesEntryId));
 		}
@@ -99,12 +98,12 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntries(
 					companyId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
 
 			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntries(
 					companyId, name, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 					null));
@@ -125,12 +124,12 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntriesCount(
 					companyId));
 
 			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntriesCount(
 					companyId, name));
 		}
@@ -149,7 +148,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				NoSuchAudiencesEntryException.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntry(
 					audiencesEntryId));
 		}
@@ -168,7 +167,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				NoSuchAudiencesEntryException.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.updateAudiencesEntry(
 					audiencesEntryId, externalReferenceCode, json, name, null));
 		}

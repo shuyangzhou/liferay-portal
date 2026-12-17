@@ -6,6 +6,7 @@
 package com.liferay.marketplace.service;
 
 import com.liferay.marketplace.model.App;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -41,7 +42,8 @@ public interface AppService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.marketplace.service.impl.AppServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the app remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AppServiceUtil} if injection and service tracking are not available.
 	 */
-	public App deleteApp(long appId) throws PortalException;
+	public App deleteApp(@InCompany(model = App.class) long appId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -57,4 +59,4 @@ public interface AppService extends BaseService {
 	public App updateApp(File file) throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-860018420
+// LIFERAY-SERVICE-BUILDER-HASH:2086349465

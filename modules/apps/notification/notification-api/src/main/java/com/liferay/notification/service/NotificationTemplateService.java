@@ -7,6 +7,7 @@ package com.liferay.notification.service;
 
 import com.liferay.notification.context.NotificationContext;
 import com.liferay.notification.model.NotificationTemplate;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -46,7 +47,8 @@ public interface NotificationTemplateService extends BaseService {
 		throws PortalException;
 
 	public NotificationTemplate deleteNotificationTemplate(
-			long notificationTemplateId)
+			@InCompany(model = NotificationTemplate.class) long
+				notificationTemplateId)
 		throws PortalException;
 
 	public NotificationTemplate deleteNotificationTemplate(
@@ -56,17 +58,18 @@ public interface NotificationTemplateService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public NotificationTemplate
 			fetchNotificationTemplateByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public NotificationTemplate getNotificationTemplate(
-			long notificationTemplateId)
+			@InCompany(model = NotificationTemplate.class) long
+				notificationTemplateId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public NotificationTemplate getNotificationTemplateByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -81,4 +84,4 @@ public interface NotificationTemplateService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1823797729
+// LIFERAY-SERVICE-BUILDER-HASH:-1089171331

@@ -5,10 +5,14 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Transactional;
@@ -39,16 +43,24 @@ public interface UserGroupRoleService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.UserGroupRoleServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the user group role remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link UserGroupRoleServiceUtil} if injection and service tracking are not available.
 	 */
-	public void addUserGroupRoles(long userId, long groupId, long[] roleIds)
+	public void addUserGroupRoles(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId, long[] roleIds)
 		throws PortalException;
 
-	public void addUserGroupRoles(long[] userIds, long groupId, long roleId)
+	public void addUserGroupRoles(
+			long[] userIds, @InCompany(model = Group.class) long groupId,
+			@InCompany(model = Role.class) long roleId)
 		throws PortalException;
 
-	public void deleteUserGroupRoles(long userId, long groupId, long[] roleIds)
+	public void deleteUserGroupRoles(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId, long[] roleIds)
 		throws PortalException;
 
-	public void deleteUserGroupRoles(long[] userIds, long groupId, long roleId)
+	public void deleteUserGroupRoles(
+			long[] userIds, @InCompany(model = Group.class) long groupId,
+			@InCompany(model = Role.class) long roleId)
 		throws PortalException;
 
 	/**
@@ -59,9 +71,10 @@ public interface UserGroupRoleService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public void updateUserGroupRoles(
-			long userId, long groupId, long[] addedRoleIds,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId, long[] addedRoleIds,
 			long[] deletedRoleIds)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-327166150
+// LIFERAY-SERVICE-BUILDER-HASH:-1148335156

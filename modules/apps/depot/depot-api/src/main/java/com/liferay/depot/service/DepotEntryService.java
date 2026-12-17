@@ -6,10 +6,13 @@
 package com.liferay.depot.service;
 
 import com.liferay.depot.model.DepotEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -53,40 +56,52 @@ public interface DepotEntryService extends BaseService {
 			int type, ServiceContext serviceContext)
 		throws PortalException;
 
-	public DepotEntry deleteDepotEntry(long depotEntryId)
+	public DepotEntry deleteDepotEntry(
+			@InCompany(model = DepotEntry.class) long depotEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DepotEntry fetchGroupDepotEntry(long groupId) throws PortalException;
+	public DepotEntry fetchGroupDepotEntry(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DepotEntry> getCurrentAndGroupConnectedDepotEntries(
-			long groupId, int type, int start, int end)
+			@InCompany(model = Group.class) long groupId, int type, int start,
+			int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DepotEntry getDepotEntry(long depotEntryId) throws PortalException;
+	public DepotEntry getDepotEntry(
+			@InCompany(model = DepotEntry.class) long depotEntryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Long> getDepotEntryGroupIds(
-		long companyId, long userId, int type);
+		@InCompany long companyId, @InCompany(model = User.class) long userId,
+		int type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DepotEntry> getGroupConnectedDepotEntries(
-			long groupId, boolean ddmStructuresAvailable, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			boolean ddmStructuresAvailable, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DepotEntry> getGroupConnectedDepotEntries(
-			long groupId, int type, int start, int end)
+			@InCompany(model = Group.class) long groupId, int type, int start,
+			int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupConnectedDepotEntriesCount(long groupId, int type)
+	public int getGroupConnectedDepotEntriesCount(
+			@InCompany(model = Group.class) long groupId, int type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DepotEntry getGroupDepotEntry(long groupId) throws PortalException;
+	public DepotEntry getGroupDepotEntry(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -96,12 +111,12 @@ public interface DepotEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public DepotEntry updateDepotEntry(
-			long depotEntryId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap,
+			@InCompany(model = DepotEntry.class) long depotEntryId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			Map<String, Boolean> depotAppCustomizationMap, String friendlyURL,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1881212834
+// LIFERAY-SERVICE-BUILDER-HASH:-1554383672

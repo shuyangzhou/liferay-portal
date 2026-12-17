@@ -15,10 +15,16 @@ import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -53,7 +59,8 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public CommercePriceList addCommercePriceList(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long parentCommercePriceListId, boolean catalogBasePriceList,
 			String commerceCurrencyCode, int displayDateDay,
 			int displayDateHour, int displayDateMinute, int displayDateMonth,
@@ -79,14 +86,19 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public CommercePriceList addOrUpdateCommercePriceList(
-			String externalReferenceCode, long groupId,
-			long commercePriceListId, long parentCommercePriceListId,
-			boolean catalogBasePriceList, String commerceCurrencyCode,
-			int displayDateDay, int displayDateHour, int displayDateMinute,
-			int displayDateMonth, int displayDateYear, int expirationDateDay,
-			int expirationDateHour, int expirationDateMinute,
-			int expirationDateMonth, int expirationDateYear, String name,
-			boolean netPrice, boolean neverExpire, double priority, String type,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(
+				lookup = ModelLookup.FETCH, model = CommercePriceList.class
+			)
+			long commercePriceListId,
+			long parentCommercePriceListId, boolean catalogBasePriceList,
+			String commerceCurrencyCode, int displayDateDay,
+			int displayDateHour, int displayDateMinute, int displayDateMonth,
+			int displayDateYear, int expirationDateDay, int expirationDateHour,
+			int expirationDateMinute, int expirationDateMonth,
+			int expirationDateYear, String name, boolean netPrice,
+			boolean neverExpire, double priority, String type,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -142,7 +154,9 @@ public class CommercePriceListServiceImpl
 	}
 
 	@Override
-	public void deleteCommercePriceList(long commercePriceListId)
+	public void deleteCommercePriceList(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -154,7 +168,7 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public CommercePriceList fetchCatalogBaseCommercePriceListByType(
-			long groupId, String type)
+			@InCompany(model = Group.class) long groupId, String type)
 		throws PortalException {
 
 		CommercePriceList commercePriceList =
@@ -170,7 +184,9 @@ public class CommercePriceListServiceImpl
 	}
 
 	@Override
-	public CommercePriceList fetchCommercePriceList(long commercePriceListId)
+	public CommercePriceList fetchCommercePriceList(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		CommercePriceList commercePriceList =
@@ -186,7 +202,7 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public CommercePriceList fetchCommercePriceListByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommercePriceList commercePriceList =
@@ -202,7 +218,9 @@ public class CommercePriceListServiceImpl
 	}
 
 	@Override
-	public CommercePriceList getCommercePriceList(long commercePriceListId)
+	public CommercePriceList getCommercePriceList(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -214,7 +232,7 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public List<CommercePriceList> getCommercePriceLists(
-			long companyId, int status, int start, int end,
+			@InCompany long companyId, int status, int start, int end,
 			OrderByComparator<CommercePriceList> orderByComparator)
 		throws PortalException {
 
@@ -236,8 +254,8 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public List<CommercePriceList> getCommercePriceLists(
-			long companyId, String type, int status, int start, int end,
-			OrderByComparator<CommercePriceList> orderByComparator)
+			@InCompany long companyId, String type, int status, int start,
+			int end, OrderByComparator<CommercePriceList> orderByComparator)
 		throws PortalException {
 
 		long[] groupIds = _getGroupIds(companyId);
@@ -257,7 +275,7 @@ public class CommercePriceListServiceImpl
 	}
 
 	@Override
-	public int getCommercePriceListsCount(long companyId, int status)
+	public int getCommercePriceListsCount(@InCompany long companyId, int status)
 		throws PortalException {
 
 		long[] groupIds = _getGroupIds(companyId);
@@ -295,8 +313,8 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public BaseModelSearchResult<CommercePriceList> searchCommercePriceLists(
-			long companyId, String keywords, int status, int start, int end,
-			Sort sort)
+			@InCompany long companyId, String keywords, int status, int start,
+			int end, Sort sort)
 		throws PortalException {
 
 		return commercePriceListLocalService.searchCommercePriceLists(
@@ -306,7 +324,7 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public int searchCommercePriceListsCount(
-			long companyId, String keywords, int status)
+			@InCompany long companyId, String keywords, int status)
 		throws PortalException {
 
 		return commercePriceListLocalService.searchCommercePriceListsCount(
@@ -315,7 +333,9 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public void setCatalogBasePriceList(
-			long groupId, long commercePriceListId, String type)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommercePriceList.class) long commercePriceListId,
+			String type)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -337,13 +357,15 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public CommercePriceList updateCommercePriceList(
-			long commercePriceListId, long parentCommercePriceListId,
-			boolean catalogBasePriceList, String commerceCurrencyCode,
-			int displayDateDay, int displayDateHour, int displayDateMinute,
-			int displayDateMonth, int displayDateYear, int expirationDateDay,
-			int expirationDateHour, int expirationDateMinute,
-			int expirationDateMonth, int expirationDateYear, String name,
-			boolean netPrice, boolean neverExpire, double priority, String type,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long parentCommercePriceListId, boolean catalogBasePriceList,
+			String commerceCurrencyCode, int displayDateDay,
+			int displayDateHour, int displayDateMinute, int displayDateMonth,
+			int displayDateYear, int expirationDateDay, int expirationDateHour,
+			int expirationDateMinute, int expirationDateMonth,
+			int expirationDateYear, String name, boolean netPrice,
+			boolean neverExpire, double priority, String type,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -362,7 +384,7 @@ public class CommercePriceListServiceImpl
 	@Override
 	public CommercePriceList updateExternalReferenceCode(
 			CommercePriceList commercePriceList, String externalReferenceCode,
-			long companyId)
+			@CheckedByMethod long companyId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(

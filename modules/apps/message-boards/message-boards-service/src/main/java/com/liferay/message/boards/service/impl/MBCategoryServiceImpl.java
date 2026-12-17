@@ -9,8 +9,14 @@ import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.service.base.MBCategoryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
@@ -41,7 +47,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public MBCategory addCategory(
-			String externalReferenceCode, long userId, long parentCategoryId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId, long parentCategoryId,
 			String name, String description, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -82,7 +89,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteCategory(long categoryId, boolean includeTrashedEntries)
+	public void deleteCategory(
+			@InCompany(model = MBCategory.class) long categoryId,
+			boolean includeTrashedEntries)
 		throws PortalException {
 
 		MBCategory category = mbCategoryPersistence.findByPrimaryKey(
@@ -95,7 +104,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteCategory(long groupId, long categoryId)
+	public void deleteCategory(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -106,7 +117,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteCategory(String externalReferenceCode, long groupId)
+	public void deleteCategory(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		MBCategory category = mbCategoryPersistence.findByERC_G(
@@ -119,7 +132,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public MBCategory fetchMBCategory(long groupId, String friendlyURL)
+	public MBCategory fetchMBCategory(
+			@InCompany(model = Group.class) long groupId, String friendlyURL)
 		throws PortalException {
 
 		MBCategory mbCategory = mbCategoryPersistence.fetchByG_F(
@@ -138,18 +152,23 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public List<MBCategory> getCategories(long groupId) {
+	public List<MBCategory> getCategories(
+		@InCompany(model = Group.class) long groupId) {
+
 		return mbCategoryPersistence.filterFindByGroupId(groupId);
 	}
 
 	@Override
-	public List<MBCategory> getCategories(long groupId, int status) {
+	public List<MBCategory> getCategories(
+		@InCompany(model = Group.class) long groupId, int status) {
+
 		return mbCategoryPersistence.filterFindByG_S(groupId, status);
 	}
 
 	@Override
 	public List<MBCategory> getCategories(
-		long groupId, long parentCategoryId, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long parentCategoryId,
+		int start, int end) {
 
 		return mbCategoryPersistence.filterFindByG_P(
 			groupId, parentCategoryId, start, end);
@@ -157,7 +176,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<MBCategory> getCategories(
-		long groupId, long parentCategoryId, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long parentCategoryId,
+		int status, int start, int end) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbCategoryPersistence.filterFindByG_P(
@@ -170,8 +190,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<MBCategory> getCategories(
-		long groupId, long excludedCategoryId, long parentCategoryId,
-		int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long excludedCategoryId,
+		long parentCategoryId, int status, int start, int end) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbCategoryPersistence.filterFindByNotC_G_P(
@@ -184,7 +204,7 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<MBCategory> getCategories(
-			long groupId, long parentCategoryId,
+			@InCompany(model = Group.class) long groupId, long parentCategoryId,
 			QueryDefinition<MBCategory> queryDefinition)
 		throws PortalException {
 
@@ -200,7 +220,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<MBCategory> getCategories(
-		long groupId, long[] parentCategoryIds, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long[] parentCategoryIds,
+		int start, int end) {
 
 		return mbCategoryPersistence.filterFindByG_P(
 			groupId, parentCategoryIds, start, end);
@@ -208,8 +229,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<MBCategory> getCategories(
-		long groupId, long[] parentCategoryIds, int status, int start,
-		int end) {
+		@InCompany(model = Group.class) long groupId, long[] parentCategoryIds,
+		int status, int start, int end) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbCategoryPersistence.filterFindByG_P(
@@ -222,8 +243,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<MBCategory> getCategories(
-		long groupId, long[] excludedCategoryIds, long[] parentCategoryIds,
-		int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		long[] excludedCategoryIds, long[] parentCategoryIds, int status,
+		int start, int end) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbCategoryPersistence.filterFindByNotC_G_P(
@@ -236,7 +258,10 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public List<Object> getCategoriesAndThreads(long groupId, long categoryId) {
+	public List<Object> getCategoriesAndThreads(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId) {
+
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			WorkflowConstants.STATUS_ANY);
 
@@ -246,7 +271,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-		long groupId, long categoryId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -256,7 +282,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-		long groupId, long categoryId, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, start, end, null);
@@ -267,7 +294,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-		long groupId, long categoryId, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end,
 		OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
@@ -279,7 +307,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-			long groupId, long categoryId, QueryDefinition<?> queryDefinition)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
+			QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
 		if (queryDefinition.isIncludeOwner() &&
@@ -293,7 +323,10 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public int getCategoriesAndThreadsCount(long groupId, long categoryId) {
+	public int getCategoriesAndThreadsCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId) {
+
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			WorkflowConstants.STATUS_ANY);
 
@@ -303,7 +336,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public int getCategoriesAndThreadsCount(
-		long groupId, long categoryId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -313,7 +347,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public int getCategoriesAndThreadsCount(
-			long groupId, long categoryId, QueryDefinition<?> queryDefinition)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
+			QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
 		if (queryDefinition.isIncludeOwner() &&
@@ -327,14 +363,17 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public int getCategoriesCount(long groupId, long parentCategoryId) {
+	public int getCategoriesCount(
+		@InCompany(model = Group.class) long groupId, long parentCategoryId) {
+
 		return mbCategoryPersistence.filterCountByG_P(
 			groupId, parentCategoryId);
 	}
 
 	@Override
 	public int getCategoriesCount(
-		long groupId, long parentCategoryId, int status) {
+		@InCompany(model = Group.class) long groupId, long parentCategoryId,
+		int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbCategoryPersistence.filterCountByG_P(
@@ -347,8 +386,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public int getCategoriesCount(
-		long groupId, long excludedCategoryId, long parentCategoryId,
-		int status) {
+		@InCompany(model = Group.class) long groupId, long excludedCategoryId,
+		long parentCategoryId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbCategoryPersistence.filterCountByNotC_G_P(
@@ -361,7 +400,7 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public int getCategoriesCount(
-			long groupId, long parentCategoryId,
+			@InCompany(model = Group.class) long groupId, long parentCategoryId,
 			QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
@@ -376,14 +415,18 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public int getCategoriesCount(long groupId, long[] parentCategoryIds) {
+	public int getCategoriesCount(
+		@InCompany(model = Group.class) long groupId,
+		long[] parentCategoryIds) {
+
 		return mbCategoryPersistence.filterCountByG_P(
 			groupId, parentCategoryIds);
 	}
 
 	@Override
 	public int getCategoriesCount(
-		long groupId, long[] parentCategoryIds, int status) {
+		@InCompany(model = Group.class) long groupId, long[] parentCategoryIds,
+		int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbCategoryPersistence.filterCountByG_P(
@@ -396,8 +439,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public int getCategoriesCount(
-		long groupId, long[] excludedCategoryIds, long[] parentCategoryIds,
-		int status) {
+		@InCompany(model = Group.class) long groupId,
+		long[] excludedCategoryIds, long[] parentCategoryIds, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbCategoryPersistence.filterCountByNotC_G_P(
@@ -409,7 +452,10 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public MBCategory getCategory(long categoryId) throws PortalException {
+	public MBCategory getCategory(
+			@InCompany(model = MBCategory.class) long categoryId)
+		throws PortalException {
+
 		MBCategory category = mbCategoryPersistence.findByPrimaryKey(
 			categoryId);
 
@@ -420,7 +466,10 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public long[] getCategoryIds(long groupId, long categoryId) {
+	public long[] getCategoryIds(
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = MBCategory.class) long categoryId) {
+
 		List<Long> categoryIds = new ArrayList<>();
 
 		categoryIds.add(categoryId);
@@ -431,7 +480,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public MBCategory getMBCategory(long groupId, String friendlyURL)
+	public MBCategory getMBCategory(
+			@InCompany(model = Group.class) long groupId, String friendlyURL)
 		throws PortalException {
 
 		MBCategory mbCategory = mbCategoryPersistence.findByG_F(
@@ -447,7 +497,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Long> getSubcategoryIds(
-		List<Long> categoryIds, long groupId, long categoryId) {
+		List<Long> categoryIds, @InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId) {
 
 		List<MBCategory> categories = mbCategoryPersistence.filterFindByG_P(
 			groupId, categoryId);
@@ -468,7 +519,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<MBCategory> getSubscribedCategories(
-		long groupId, long userId, int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int start, int end) {
 
 		long[] categoryIds = getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
@@ -485,7 +537,10 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public int getSubscribedCategoriesCount(long groupId, long userId) {
+	public int getSubscribedCategoriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId) {
+
 		long[] categoryIds = getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
 
@@ -502,8 +557,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public MBCategory moveCategory(
-			long categoryId, long parentCategoryId,
-			boolean mergeWithParentCategory)
+			@InCompany(model = MBCategory.class) long categoryId,
+			long parentCategoryId, boolean mergeWithParentCategory)
 		throws PortalException {
 
 		MBCategory category = mbCategoryPersistence.findByPrimaryKey(
@@ -517,7 +572,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public MBCategory moveCategoryFromTrash(long categoryId, long newCategoryId)
+	public MBCategory moveCategoryFromTrash(
+			@InCompany(model = MBCategory.class) long categoryId,
+			long newCategoryId)
 		throws PortalException {
 
 		MBCategory category = mbCategoryPersistence.findByPrimaryKey(
@@ -531,7 +588,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public MBCategory moveCategoryToTrash(long categoryId)
+	public MBCategory moveCategoryToTrash(
+			@InCompany(model = MBCategory.class) long categoryId)
 		throws PortalException {
 
 		MBCategory category = mbCategoryPersistence.findByPrimaryKey(
@@ -545,7 +603,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public void restoreCategoryFromTrash(long categoryId)
+	public void restoreCategoryFromTrash(
+			@InCompany(model = MBCategory.class) long categoryId)
 		throws PortalException {
 
 		MBCategory category = mbCategoryPersistence.findByPrimaryKey(
@@ -559,7 +618,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeCategory(long groupId, long categoryId)
+	public void subscribeCategory(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -571,7 +632,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeCategory(long groupId, long categoryId)
+	public void unsubscribeCategory(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -584,13 +647,14 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public MBCategory updateCategory(
-			long categoryId, long parentCategoryId, String name,
-			String description, String displayStyle, String emailAddress,
-			String inProtocol, String inServerName, int inServerPort,
-			boolean inUseSSL, String inUserName, String inPassword,
-			int inReadInterval, String outEmailAddress, boolean outCustom,
-			String outServerName, int outServerPort, boolean outUseSSL,
-			String outUserName, String outPassword, boolean mailingListActive,
+			@InCompany(model = MBCategory.class) long categoryId,
+			long parentCategoryId, String name, String description,
+			String displayStyle, String emailAddress, String inProtocol,
+			String inServerName, int inServerPort, boolean inUseSSL,
+			String inUserName, String inPassword, int inReadInterval,
+			String outEmailAddress, boolean outCustom, String outServerName,
+			int outServerPort, boolean outUseSSL, String outUserName,
+			String outPassword, boolean mailingListActive,
 			boolean allowAnonymousEmail, boolean mergeWithParentCategory,
 			ServiceContext serviceContext)
 		throws PortalException {

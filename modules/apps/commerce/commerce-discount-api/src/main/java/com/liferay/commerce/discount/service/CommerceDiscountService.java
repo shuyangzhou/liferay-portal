@@ -6,6 +6,8 @@
 package com.liferay.commerce.discount.service;
 
 import com.liferay.commerce.discount.model.CommerceDiscount;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -91,26 +93,16 @@ public interface CommerceDiscountService extends BaseService {
 		throws PortalException;
 
 	public CommerceDiscount addOrUpdateCommerceDiscount(
-			String externalReferenceCode, long commerceDiscountId, String title,
-			String target, boolean useCouponCode, String couponCode,
-			boolean usePercentage, BigDecimal maximumDiscountAmount,
-			BigDecimal level1, BigDecimal level2, BigDecimal level3,
-			BigDecimal level4, String limitationType, int limitationTimes,
-			boolean active, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			int expirationDateMonth, int expirationDateDay,
-			int expirationDateYear, int expirationDateHour,
-			int expirationDateMinute, boolean neverExpire,
-			ServiceContext serviceContext)
-		throws PortalException;
-
-	public CommerceDiscount addOrUpdateCommerceDiscount(
-			String externalReferenceCode, long commerceDiscountId, String title,
-			String target, boolean useCouponCode, String couponCode,
-			boolean usePercentage, BigDecimal maximumDiscountAmount,
-			String level, BigDecimal level1, BigDecimal level2,
-			BigDecimal level3, BigDecimal level4, String limitationType,
-			int limitationTimes, boolean rulesConjunction, boolean active,
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
+			BigDecimal maximumDiscountAmount, BigDecimal level1,
+			BigDecimal level2, BigDecimal level3, BigDecimal level4,
+			String limitationType, int limitationTimes, boolean active,
 			int displayDateMonth, int displayDateDay, int displayDateYear,
 			int displayDateHour, int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
@@ -119,12 +111,16 @@ public interface CommerceDiscountService extends BaseService {
 		throws PortalException;
 
 	public CommerceDiscount addOrUpdateCommerceDiscount(
-			String externalReferenceCode, long commerceDiscountId, String title,
-			String target, boolean useCouponCode, String couponCode,
-			boolean usePercentage, BigDecimal maximumDiscountAmount,
-			String level, BigDecimal level1, BigDecimal level2,
-			BigDecimal level3, BigDecimal level4, String limitationType,
-			int limitationTimes, int limitationTimesPerAccount,
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
+			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
+			BigDecimal level2, BigDecimal level3, BigDecimal level4,
+			String limitationType, int limitationTimes,
 			boolean rulesConjunction, boolean active, int displayDateMonth,
 			int displayDateDay, int displayDateYear, int displayDateHour,
 			int displayDateMinute, int expirationDateMonth,
@@ -133,20 +129,43 @@ public interface CommerceDiscountService extends BaseService {
 			boolean neverExpire, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteCommerceDiscount(long commerceDiscountId)
+	public CommerceDiscount addOrUpdateCommerceDiscount(
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
+			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
+			BigDecimal level2, BigDecimal level3, BigDecimal level4,
+			String limitationType, int limitationTimes,
+			int limitationTimesPerAccount, boolean rulesConjunction,
+			boolean active, int displayDateMonth, int displayDateDay,
+			int displayDateYear, int displayDateHour, int displayDateMinute,
+			int expirationDateMonth, int expirationDateDay,
+			int expirationDateYear, int expirationDateHour,
+			int expirationDateMinute, boolean neverExpire,
+			ServiceContext serviceContext)
+		throws PortalException;
+
+	public void deleteCommerceDiscount(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceDiscount fetchCommerceDiscount(long commerceDiscountId)
+	public CommerceDiscount fetchCommerceDiscount(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceDiscount fetchCommerceDiscountByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceDiscount getCommerceDiscount(long commerceDiscountId)
+	public CommerceDiscount getCommerceDiscount(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException;
 
 	/**
@@ -155,12 +174,12 @@ public interface CommerceDiscountService extends BaseService {
 	@Deprecated
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceDiscount> getCommerceDiscounts(
-			long companyId, String couponCode)
+			@InCompany long companyId, String couponCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceDiscount> getCommerceDiscounts(
-			long companyId, String level, boolean active, int status)
+			@InCompany long companyId, String level, boolean active, int status)
 		throws PortalException;
 
 	/**
@@ -168,7 +187,8 @@ public interface CommerceDiscountService extends BaseService {
 	 */
 	@Deprecated
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceDiscountsCount(long companyId, String couponCode)
+	public int getCommerceDiscountsCount(
+			@InCompany long companyId, String couponCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -195,13 +215,14 @@ public interface CommerceDiscountService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommerceDiscount> searchCommerceDiscounts(
-			long companyId, String keywords, int status, int start, int end,
-			Sort sort)
+			@InCompany long companyId, String keywords, int status, int start,
+			int end, Sort sort)
 		throws PortalException;
 
 	public CommerceDiscount updateCommerceDiscount(
-			long commerceDiscountId, String title, String target,
-			boolean useCouponCode, String couponCode, boolean usePercentage,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, BigDecimal level1,
 			BigDecimal level2, BigDecimal level3, BigDecimal level4,
 			String limitationType, int limitationTimes, boolean active,
@@ -213,8 +234,9 @@ public interface CommerceDiscountService extends BaseService {
 		throws PortalException;
 
 	public CommerceDiscount updateCommerceDiscount(
-			long commerceDiscountId, String title, String target,
-			boolean useCouponCode, String couponCode, boolean usePercentage,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
 			BigDecimal level2, BigDecimal level3, BigDecimal level4,
 			String limitationType, int limitationTimes,
@@ -227,8 +249,9 @@ public interface CommerceDiscountService extends BaseService {
 		throws PortalException;
 
 	public CommerceDiscount updateCommerceDiscount(
-			long commerceDiscountId, String title, String target,
-			boolean useCouponCode, String couponCode, boolean usePercentage,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
 			BigDecimal level2, BigDecimal level3, BigDecimal level4,
 			String limitationType, int limitationTimes,
@@ -247,12 +270,14 @@ public interface CommerceDiscountService extends BaseService {
 	 */
 	@Deprecated
 	public CommerceDiscount updateCommerceDiscountExternalReferenceCode(
-			long commerceDiscountId, String externalReferenceCode)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	public CommerceDiscount updateCommerceDiscountExternalReferenceCode(
-			String externalReferenceCode, long commerceDiscountId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:414150375
+// LIFERAY-SERVICE-BUILDER-HASH:101232965

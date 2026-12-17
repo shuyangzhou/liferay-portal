@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.PluginSetting;
@@ -20,8 +21,8 @@ public class PluginSettingServiceImpl extends PluginSettingServiceBaseImpl {
 
 	@Override
 	public PluginSetting updatePluginSetting(
-			long companyId, String pluginId, String pluginType, String roles,
-			boolean active)
+			@InCompany long companyId, String pluginId, String pluginType,
+			String roles, boolean active)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(

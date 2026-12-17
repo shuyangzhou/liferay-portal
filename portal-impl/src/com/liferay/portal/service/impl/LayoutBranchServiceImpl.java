@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
@@ -30,8 +31,9 @@ public class LayoutBranchServiceImpl extends LayoutBranchServiceBaseImpl {
 
 	@Override
 	public LayoutBranch addLayoutBranch(
-			long layoutRevisionId, String name, String description,
-			boolean master, ServiceContext serviceContext)
+			@InCompany(model = LayoutRevision.class) long layoutRevisionId,
+			String name, String description, boolean master,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		FeatureFlagManagerUtil.checkEnabled(
@@ -59,7 +61,10 @@ public class LayoutBranchServiceImpl extends LayoutBranchServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteLayoutBranch(long layoutBranchId) throws PortalException {
+	public void deleteLayoutBranch(
+			@InCompany(model = LayoutBranch.class) long layoutBranchId)
+		throws PortalException {
+
 		LayoutBranchPermissionUtil.check(
 			getPermissionChecker(), layoutBranchId, ActionKeys.DELETE);
 
@@ -68,8 +73,8 @@ public class LayoutBranchServiceImpl extends LayoutBranchServiceBaseImpl {
 
 	@Override
 	public LayoutBranch updateLayoutBranch(
-			long layoutBranchId, String name, String description,
-			ServiceContext serviceContext)
+			@InCompany(model = LayoutBranch.class) long layoutBranchId,
+			String name, String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutBranchPermissionUtil.check(

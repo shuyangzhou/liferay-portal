@@ -9,6 +9,8 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
@@ -375,11 +377,14 @@ public interface KBFolderLocalService
 	public PersistedModel getPersistedModel(Serializable primaryKeyObj)
 		throws PortalException;
 
-	public KBFolder moveKBFolder(long kbFolderId, long parentKBFolderId)
+	public KBFolder moveKBFolder(
+			@GroupScope(model = KBFolder.class) long kbFolderId,
+			@InGroup(model = KBFolder.class) long parentKBFolderId)
 		throws PortalException;
 
 	public KBFolder moveKBFolderFromTrash(
-			long userId, long kbFolderId, long parentKBFolderId)
+			long userId, @GroupScope(model = KBFolder.class) long kbFolderId,
+			@InGroup(model = KBFolder.class) long parentKBFolderId)
 		throws PortalException;
 
 	public KBFolder moveKBFolderToTrash(long userId, long kbFolderId)
@@ -425,4 +430,4 @@ public interface KBFolderLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1829498509
+// LIFERAY-SERVICE-BUILDER-HASH:-687787828

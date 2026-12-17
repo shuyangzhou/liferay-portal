@@ -5,7 +5,11 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.service.permission.UserGroupRolePermissionUtil;
 import com.liferay.portal.service.base.UserGroupGroupRoleServiceBaseImpl;
 
@@ -18,7 +22,8 @@ public class UserGroupGroupRoleServiceImpl
 
 	@Override
 	public void addUserGroupGroupRoles(
-			long userGroupId, long groupId, long[] roleIds)
+			@InCompany(model = UserGroup.class) long userGroupId,
+			@InCompany(model = Group.class) long groupId, long[] roleIds)
 		throws PortalException {
 
 		checkPermission(groupId, roleIds);
@@ -29,7 +34,8 @@ public class UserGroupGroupRoleServiceImpl
 
 	@Override
 	public void addUserGroupGroupRoles(
-			long[] userGroupIds, long groupId, long roleId)
+			long[] userGroupIds, @InCompany(model = Group.class) long groupId,
+			@InCompany(model = Role.class) long roleId)
 		throws PortalException {
 
 		checkPermission(groupId, new long[] {roleId});
@@ -40,7 +46,8 @@ public class UserGroupGroupRoleServiceImpl
 
 	@Override
 	public void deleteUserGroupGroupRoles(
-			long userGroupId, long groupId, long[] roleIds)
+			@InCompany(model = UserGroup.class) long userGroupId,
+			@InCompany(model = Group.class) long groupId, long[] roleIds)
 		throws PortalException {
 
 		checkPermission(groupId, roleIds);
@@ -51,7 +58,8 @@ public class UserGroupGroupRoleServiceImpl
 
 	@Override
 	public void deleteUserGroupGroupRoles(
-			long[] userGroupIds, long groupId, long roleId)
+			long[] userGroupIds, @InCompany(model = Group.class) long groupId,
+			@InCompany(model = Role.class) long roleId)
 		throws PortalException {
 
 		checkPermission(groupId, new long[] {roleId});

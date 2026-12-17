@@ -6,6 +6,7 @@
 package com.liferay.commerce.service;
 
 import com.liferay.commerce.model.CommerceOrderType;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -56,20 +57,26 @@ public interface CommerceOrderTypeService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public CommerceOrderType deleteCommerceOrderType(long commerceOrderTypeId)
+	public CommerceOrderType deleteCommerceOrderType(
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceOrderType fetchCommerceOrderType(long commerceOrderTypeId)
+	public CommerceOrderType fetchCommerceOrderType(
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceOrderType fetchCommerceOrderTypeByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceOrderType getCommerceOrderType(long commerceOrderTypeId)
+	public CommerceOrderType getCommerceOrderType(
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -95,7 +102,9 @@ public interface CommerceOrderTypeService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceOrderType updateCommerceOrderType(
-			String externalReferenceCode, long commerceOrderTypeId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
 			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			boolean active, int displayDateMonth, int displayDateDay,
 			int displayDateYear, int displayDateHour, int displayDateMinute,
@@ -106,8 +115,10 @@ public interface CommerceOrderTypeService extends BaseService {
 		throws PortalException;
 
 	public CommerceOrderType updateCommerceOrderTypeExternalReferenceCode(
-			String externalReferenceCode, long commerceOrderTypeId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:724344696
+// LIFERAY-SERVICE-BUILDER-HASH:1872652414

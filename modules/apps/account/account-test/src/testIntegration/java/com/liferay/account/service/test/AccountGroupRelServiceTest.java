@@ -92,8 +92,7 @@ public class AccountGroupRelServiceTest {
 			Assert.fail();
 		}
 		catch (Exception exception) {
-			_assertMessage(
-				ActionKeys.VIEW, exception.getMessage(), _user.getUserId());
+			_assertCompanyMessage(exception.getMessage());
 		}
 
 		_updateAccountGroup(TestPropsValues.getCompanyId());
@@ -140,8 +139,7 @@ public class AccountGroupRelServiceTest {
 			Assert.fail();
 		}
 		catch (Exception exception) {
-			_assertMessage(
-				ActionKeys.VIEW, exception.getMessage(), _user.getUserId());
+			_assertCompanyMessage(exception.getMessage());
 		}
 
 		_updateAccountGroup(TestPropsValues.getCompanyId());
@@ -242,8 +240,7 @@ public class AccountGroupRelServiceTest {
 			Assert.fail();
 		}
 		catch (Exception exception) {
-			_assertMessage(
-				ActionKeys.VIEW, exception.getMessage(), _user.getUserId());
+			_assertCompanyMessage(exception.getMessage());
 		}
 
 		_updateAccountGroup(TestPropsValues.getCompanyId());
@@ -299,8 +296,7 @@ public class AccountGroupRelServiceTest {
 			Assert.fail();
 		}
 		catch (Exception exception) {
-			_assertMessage(
-				ActionKeys.VIEW, exception.getMessage(), _user.getUserId());
+			_assertCompanyMessage(exception.getMessage());
 		}
 
 		_updateAccountGroup(TestPropsValues.getCompanyId());
@@ -371,6 +367,16 @@ public class AccountGroupRelServiceTest {
 			_accountGroupRelService.getAccountGroupRel(
 				accountGroupRel.getAccountGroupRelId());
 		}
+	}
+
+	private void _assertCompanyMessage(String message) throws Exception {
+		Assert.assertEquals(
+			StringBundler.concat(
+				"No ", AccountGroup.class.getName(),
+				" exists with the primary key ",
+				_accountGroup.getAccountGroupId(), " in company ",
+				TestPropsValues.getCompanyId()),
+			message);
 	}
 
 	private void _assertMessage(String actionId, String message, long userId) {

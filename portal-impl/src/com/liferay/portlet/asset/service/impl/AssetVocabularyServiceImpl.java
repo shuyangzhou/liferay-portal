@@ -8,9 +8,11 @@ package com.liferay.portlet.asset.service.impl;
 import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.model.AssetVocabularyDisplay;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -48,9 +50,9 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary addVocabulary(
-			long groupId, String title, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, String settings,
-			int visibilityType, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String title,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			String settings, int visibilityType, ServiceContext serviceContext)
 		throws PortalException {
 
 		AssetCategoriesPermission.check(
@@ -65,9 +67,9 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary addVocabulary(
-			long groupId, String title, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, String settings,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String title,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			String settings, ServiceContext serviceContext)
 		throws PortalException {
 
 		AssetCategoriesPermission.check(
@@ -82,7 +84,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary addVocabulary(
-			long groupId, String title, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String title,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		AssetCategoriesPermission.check(
@@ -94,9 +97,10 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary addVocabulary(
-			long groupId, String name, String title,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String settings, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String name,
+			String title, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String settings,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		AssetCategoriesPermission.check(
@@ -111,7 +115,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary addVocabulary(
-			String externalReferenceCode, long groupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			String title, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap, String settings,
 			int visibilityType, ServiceContext serviceContext)
@@ -166,7 +171,10 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteVocabulary(long vocabularyId) throws PortalException {
+	public void deleteVocabulary(
+			@InCompany(model = AssetVocabulary.class) long vocabularyId)
+		throws PortalException {
+
 		AssetVocabularyPermission.check(
 			getPermissionChecker(), vocabularyId, ActionKeys.DELETE);
 
@@ -175,7 +183,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary deleteVocabularyByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetVocabulary vocabulary = assetVocabularyPersistence.findByERC_G(
@@ -189,7 +198,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 	}
 
 	@Override
-	public AssetVocabulary fetchVocabulary(long vocabularyId)
+	public AssetVocabulary fetchVocabulary(
+			@InCompany(model = AssetVocabulary.class) long vocabularyId)
 		throws PortalException {
 
 		AssetVocabulary vocabulary =
@@ -205,7 +215,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary fetchVocabularyByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetVocabulary vocabulary = assetVocabularyPersistence.fetchByERC_G(
@@ -221,7 +232,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary getAssetVocabularyByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		AssetVocabulary vocabulary = assetVocabularyPersistence.findByERC_G(
@@ -235,7 +247,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 	}
 
 	@Override
-	public List<AssetVocabulary> getGroupVocabularies(long groupId)
+	public List<AssetVocabulary> getGroupVocabularies(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		return getGroupVocabularies(groupId, true);
@@ -243,7 +256,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public List<AssetVocabulary> getGroupVocabularies(
-			long groupId, boolean createDefaultVocabulary)
+			@InCompany(model = Group.class) long groupId,
+			boolean createDefaultVocabulary)
 		throws PortalException {
 
 		return getGroupVocabularies(
@@ -253,7 +267,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public List<AssetVocabulary> getGroupVocabularies(
-			long groupId, boolean createDefaultVocabulary, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			boolean createDefaultVocabulary, int start, int end,
 			OrderByComparator<AssetVocabulary> orderByComparator)
 		throws PortalException {
 
@@ -283,7 +298,7 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public List<AssetVocabulary> getGroupVocabularies(
-		long groupId, int visibilityType) {
+		@InCompany(model = Group.class) long groupId, int visibilityType) {
 
 		return assetVocabularyPersistence.filterFindByG_V(
 			groupId, visibilityType);
@@ -291,7 +306,7 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public List<AssetVocabulary> getGroupVocabularies(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<AssetVocabulary> orderByComparator) {
 
 		return assetVocabularyPersistence.filterFindByGroupId(
@@ -300,8 +315,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public List<AssetVocabulary> getGroupVocabularies(
-		long groupId, String name, int start, int end,
-		OrderByComparator<AssetVocabulary> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end, OrderByComparator<AssetVocabulary> orderByComparator) {
 
 		return assetVocabularyPersistence.filterFindByG_LikeN(
 			groupId, name, start, end, orderByComparator);
@@ -329,12 +344,16 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupVocabulariesCount(long groupId) {
+	public int getGroupVocabulariesCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return assetVocabularyPersistence.filterCountByGroupId(groupId);
 	}
 
 	@Override
-	public int getGroupVocabulariesCount(long groupId, String name) {
+	public int getGroupVocabulariesCount(
+		@InCompany(model = Group.class) long groupId, String name) {
+
 		return assetVocabularyPersistence.filterCountByG_LikeN(groupId, name);
 	}
 
@@ -349,8 +368,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabularyDisplay getGroupVocabulariesDisplay(
-			long groupId, String name, int start, int end,
-			boolean addDefaultVocabulary,
+			@InCompany(model = Group.class) long groupId, String name,
+			int start, int end, boolean addDefaultVocabulary,
 			OrderByComparator<AssetVocabulary> orderByComparator)
 		throws PortalException {
 
@@ -386,7 +405,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabularyDisplay getGroupVocabulariesDisplay(
-			long groupId, String name, int start, int end,
+			@InCompany(model = Group.class) long groupId, String name,
+			int start, int end,
 			OrderByComparator<AssetVocabulary> orderByComparator)
 		throws PortalException {
 
@@ -432,7 +452,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 	}
 
 	public AssetVocabulary getOrAddEmptyVocabulary(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		AssetVocabulary vocabulary =
@@ -451,7 +472,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 	}
 
 	@Override
-	public AssetVocabulary getVocabulary(long vocabularyId)
+	public AssetVocabulary getVocabulary(
+			@InCompany(model = AssetVocabulary.class) long vocabularyId)
 		throws PortalException {
 
 		AssetVocabularyPermission.check(
@@ -462,8 +484,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabularyDisplay searchVocabulariesDisplay(
-			long groupId, String title, boolean addDefaultVocabulary, int start,
-			int end)
+			@InCompany(model = Group.class) long groupId, String title,
+			boolean addDefaultVocabulary, int start, int end)
 		throws PortalException {
 
 		return searchVocabulariesDisplay(
@@ -472,8 +494,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabularyDisplay searchVocabulariesDisplay(
-			long groupId, String title, boolean addDefaultVocabulary, int start,
-			int end, Sort sort)
+			@InCompany(model = Group.class) long groupId, String title,
+			boolean addDefaultVocabulary, int start, int end, Sort sort)
 		throws PortalException {
 
 		User user = getUser();
@@ -507,7 +529,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary updateVocabulary(
-			String externalReferenceCode, long vocabularyId,
+			String externalReferenceCode,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String settings)
 		throws PortalException {
@@ -524,7 +547,8 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary updateVocabulary(
-			String externalReferenceCode, long vocabularyId,
+			String externalReferenceCode,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String settings, int visibilityType)
 		throws PortalException {
@@ -541,9 +565,11 @@ public class AssetVocabularyServiceImpl extends AssetVocabularyServiceBaseImpl {
 
 	@Override
 	public AssetVocabulary updateVocabulary(
-			String externalReferenceCode, long vocabularyId, String title,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String settings, int visibilityType, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			String title, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String settings,
+			int visibilityType, ServiceContext serviceContext)
 		throws PortalException {
 
 		AssetVocabularyPermission.check(

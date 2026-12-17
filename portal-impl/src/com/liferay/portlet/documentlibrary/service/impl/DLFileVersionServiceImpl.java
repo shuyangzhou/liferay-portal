@@ -5,7 +5,9 @@
 
 package com.liferay.portlet.documentlibrary.service.impl;
 
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileVersion;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -21,7 +23,8 @@ import java.util.List;
 public class DLFileVersionServiceImpl extends DLFileVersionServiceBaseImpl {
 
 	@Override
-	public DLFileVersion getFileVersion(long fileVersionId)
+	public DLFileVersion getFileVersion(
+			@InCompany(model = DLFileVersion.class) long fileVersionId)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -39,7 +42,8 @@ public class DLFileVersionServiceImpl extends DLFileVersionServiceBaseImpl {
 	}
 
 	@Override
-	public List<DLFileVersion> getFileVersions(long fileEntryId, int status)
+	public List<DLFileVersion> getFileVersions(
+			@InCompany(model = DLFileEntry.class) long fileEntryId, int status)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -53,7 +57,8 @@ public class DLFileVersionServiceImpl extends DLFileVersionServiceBaseImpl {
 	}
 
 	@Override
-	public int getFileVersionsCount(long fileEntryId, int status)
+	public int getFileVersionsCount(
+			@InCompany(model = DLFileEntry.class) long fileEntryId, int status)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -67,7 +72,8 @@ public class DLFileVersionServiceImpl extends DLFileVersionServiceBaseImpl {
 	}
 
 	@Override
-	public DLFileVersion getLatestFileVersion(long fileEntryId)
+	public DLFileVersion getLatestFileVersion(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -83,7 +89,8 @@ public class DLFileVersionServiceImpl extends DLFileVersionServiceBaseImpl {
 
 	@Override
 	public DLFileVersion getLatestFileVersion(
-			long fileEntryId, boolean excludeWorkingCopy)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			boolean excludeWorkingCopy)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =

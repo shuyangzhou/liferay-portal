@@ -9,6 +9,7 @@ import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.model.CPOptionValue;
 import com.liferay.commerce.product.service.base.CPOptionValueServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -102,7 +103,7 @@ public class CPOptionValueServiceImpl extends CPOptionValueServiceBaseImpl {
 
 	@Override
 	public CPOptionValue fetchCPOptionValueByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPOptionValue cpOptionValue = cpOptionValuePersistence.fetchByERC_C(
@@ -153,8 +154,8 @@ public class CPOptionValueServiceImpl extends CPOptionValueServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPOptionValue> searchCPOptionValues(
-			long companyId, long cpOptionId, String keywords, int start,
-			int end, Sort[] sorts)
+			@InCompany long companyId, long cpOptionId, String keywords,
+			int start, int end, Sort[] sorts)
 		throws PortalException {
 
 		_cpOptionModelResourcePermission.check(
@@ -166,7 +167,7 @@ public class CPOptionValueServiceImpl extends CPOptionValueServiceBaseImpl {
 
 	@Override
 	public int searchCPOptionValuesCount(
-			long companyId, long cpOptionId, String keywords)
+			@InCompany long companyId, long cpOptionId, String keywords)
 		throws PortalException {
 
 		_cpOptionModelResourcePermission.check(

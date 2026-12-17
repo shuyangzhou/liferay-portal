@@ -15,8 +15,10 @@ import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemPermissionProvider;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -63,7 +65,8 @@ public class TranslationEntryServiceImpl
 
 	@Override
 	public TranslationEntry addOrUpdateTranslationEntry(
-			long groupId, InfoItemReference infoItemReference, String content,
+			@InCompany(model = Group.class) long groupId,
+			InfoItemReference infoItemReference, String content,
 			String contentType, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -102,7 +105,8 @@ public class TranslationEntryServiceImpl
 
 	@Override
 	public TranslationEntry addOrUpdateTranslationEntry(
-			long groupId, String sourceLanguageId, String targetLanguageId,
+			@InCompany(model = Group.class) long groupId,
+			String sourceLanguageId, String targetLanguageId,
 			InfoItemReference infoItemReference,
 			InfoItemFieldValues infoItemFieldValues,
 			ServiceContext serviceContext)
@@ -116,7 +120,8 @@ public class TranslationEntryServiceImpl
 	}
 
 	@Override
-	public TranslationEntry deleteTranslationEntry(long translationEntryId)
+	public TranslationEntry deleteTranslationEntry(
+			@InCompany(model = TranslationEntry.class) long translationEntryId)
 		throws PortalException {
 
 		_modelResourcePermission.check(

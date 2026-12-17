@@ -11,6 +11,7 @@ import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
 import com.liferay.dynamic.data.lists.service.base.DDLRecordVersionServiceBaseImpl;
 import com.liferay.dynamic.data.lists.service.persistence.DDLRecordPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -47,7 +48,8 @@ public class DDLRecordVersionServiceImpl
 	 *         record set
 	 */
 	@Override
-	public DDLRecordVersion getRecordVersion(long recordVersionId)
+	public DDLRecordVersion getRecordVersion(
+			@InCompany(model = DDLRecordVersion.class) long recordVersionId)
 		throws PortalException {
 
 		DDLRecordVersion recordVersion =
@@ -70,7 +72,8 @@ public class DDLRecordVersionServiceImpl
 	 *         user do not have the required permission to access the record set
 	 */
 	@Override
-	public DDLRecordVersion getRecordVersion(long recordId, String version)
+	public DDLRecordVersion getRecordVersion(
+			@InCompany(model = DDLRecord.class) long recordId, String version)
 		throws PortalException {
 
 		DDLRecordVersion recordVersion = ddlRecordVersionPersistence.findByR_V(
@@ -91,7 +94,8 @@ public class DDLRecordVersionServiceImpl
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public List<DDLRecordVersion> getRecordVersions(long recordId)
+	public List<DDLRecordVersion> getRecordVersions(
+			@InCompany(model = DDLRecord.class) long recordId)
 		throws PortalException {
 
 		DDLRecord record = _ddlRecordPersistence.findByPrimaryKey(recordId);
@@ -125,8 +129,8 @@ public class DDLRecordVersionServiceImpl
 	 */
 	@Override
 	public List<DDLRecordVersion> getRecordVersions(
-			long recordId, int start, int end,
-			OrderByComparator<DDLRecordVersion> orderByComparator)
+			@InCompany(model = DDLRecord.class) long recordId, int start,
+			int end, OrderByComparator<DDLRecordVersion> orderByComparator)
 		throws PortalException {
 
 		DDLRecord record = _ddlRecordPersistence.findByPrimaryKey(recordId);
@@ -146,7 +150,10 @@ public class DDLRecordVersionServiceImpl
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public int getRecordVersionsCount(long recordId) throws PortalException {
+	public int getRecordVersionsCount(
+			@InCompany(model = DDLRecord.class) long recordId)
+		throws PortalException {
+
 		DDLRecord record = _ddlRecordPersistence.findByPrimaryKey(recordId);
 
 		_ddlRecordSetModelResourcePermission.check(

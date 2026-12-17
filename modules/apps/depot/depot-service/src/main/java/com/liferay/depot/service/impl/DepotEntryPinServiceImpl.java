@@ -9,7 +9,9 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryPin;
 import com.liferay.depot.service.base.DepotEntryPinServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 
@@ -31,7 +33,9 @@ import org.osgi.service.component.annotations.ReferencePolicyOption;
 public class DepotEntryPinServiceImpl extends DepotEntryPinServiceBaseImpl {
 
 	@Override
-	public DepotEntryPin addDepotEntryPin(long userId, long depotEntryId)
+	public DepotEntryPin addDepotEntryPin(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = DepotEntry.class) long depotEntryId)
 		throws PortalException {
 
 		_depotEntryModelResourcePermission.check(
@@ -41,7 +45,9 @@ public class DepotEntryPinServiceImpl extends DepotEntryPinServiceBaseImpl {
 	}
 
 	@Override
-	public DepotEntryPin deleteDepotEntryPin(long userId, long depotEntryId)
+	public DepotEntryPin deleteDepotEntryPin(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = DepotEntry.class) long depotEntryId)
 		throws PortalException {
 
 		_depotEntryModelResourcePermission.check(

@@ -5,8 +5,10 @@
 
 package com.liferay.object.service;
 
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectFieldSetting;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,7 +49,8 @@ public interface ObjectFieldService extends BaseService {
 	 */
 	public ObjectField addCustomObjectField(
 			String externalReferenceCode, long listTypeDefinitionId,
-			long objectDefinitionId, String businessType, String dbType,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			String businessType, String dbType,
 			Map<Locale, String> descriptionMap, boolean indexed,
 			boolean indexedAsKeyword, String indexedLanguageId,
 			Map<Locale, String> labelMap, boolean localized, String name,
@@ -56,10 +59,13 @@ public interface ObjectFieldService extends BaseService {
 			List<ObjectFieldSetting> objectFieldSettings)
 		throws PortalException;
 
-	public ObjectField deleteObjectField(long objectFieldId) throws Exception;
+	public ObjectField deleteObjectField(
+			@InCompany(model = ObjectField.class) long objectFieldId)
+		throws Exception;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ObjectField getObjectField(long objectFieldId)
+	public ObjectField getObjectField(
+			@InCompany(model = ObjectField.class) long objectFieldId)
 		throws PortalException;
 
 	/**
@@ -70,7 +76,8 @@ public interface ObjectFieldService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ObjectField updateObjectField(
-			String externalReferenceCode, long objectFieldId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectField.class) long objectFieldId,
 			long listTypeDefinitionId, String businessType, String dbType,
 			Map<Locale, String> descriptionMap, boolean indexed,
 			boolean indexedAsKeyword, String indexedLanguageId,
@@ -81,4 +88,4 @@ public interface ObjectFieldService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:849419468
+// LIFERAY-SERVICE-BUILDER-HASH:854521411

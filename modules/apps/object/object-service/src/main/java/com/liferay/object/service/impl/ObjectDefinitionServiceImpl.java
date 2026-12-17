@@ -16,8 +16,10 @@ import com.liferay.object.service.base.ObjectDefinitionServiceBaseImpl;
 import com.liferay.object.service.persistence.ObjectFolderPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -55,11 +57,13 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition addCustomObjectDefinition(
-			String externalReferenceCode, long objectFolderId, String className,
-			Map<Locale, String> descriptionMap, boolean enableCategorization,
-			boolean enableComments, boolean enableFormContainer,
-			boolean enableFriendlyURLCustomization, boolean enableIndexSearch,
-			boolean enableObjectEntryDraft, boolean enableObjectEntrySchedule,
+			String externalReferenceCode,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
+			String className, Map<Locale, String> descriptionMap,
+			boolean enableCategorization, boolean enableComments,
+			boolean enableFormContainer, boolean enableFriendlyURLCustomization,
+			boolean enableIndexSearch, boolean enableObjectEntryDraft,
+			boolean enableObjectEntrySchedule,
 			boolean enableObjectEntrySubscription,
 			boolean enableObjectEntryVersioning, String friendlyURLSeparator,
 			Map<Locale, String> labelMap, String name, String panelAppOrder,
@@ -95,7 +99,7 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public void addOrUpdateWorkflowDefinitionLinks(
-			long objectDefinitionId,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			List<WorkflowDefinitionLink> workflowDefinitionLinks)
 		throws PortalException {
 
@@ -114,7 +118,9 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition addSystemObjectDefinition(
-			String externalReferenceCode, long userId, long objectFolderId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
 			String className, Map<Locale, String> descriptionMap,
 			boolean enableCategorization, boolean enableComments,
 			boolean enableFormContainer, boolean enableFriendlyURLCustomization,
@@ -153,7 +159,8 @@ public class ObjectDefinitionServiceImpl
 	}
 
 	@Override
-	public ObjectDefinition deleteObjectDefinition(long objectDefinitionId)
+	public ObjectDefinition deleteObjectDefinition(
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		_objectDefinitionModelResourcePermission.check(
@@ -165,7 +172,7 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition fetchObjectDefinitionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		ObjectDefinition objectDefinition =
@@ -182,7 +189,8 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public List<ObjectDefinition> getCMSObjectDefinitions(
-		long companyId, String[] objectFolderExternalReferenceCodes) {
+		@InCompany long companyId,
+		String[] objectFolderExternalReferenceCodes) {
 
 		long[] objectFolderIds = TransformUtil.transformToLongArray(
 			Arrays.asList(objectFolderExternalReferenceCodes),
@@ -206,7 +214,8 @@ public class ObjectDefinitionServiceImpl
 	}
 
 	@Override
-	public ObjectDefinition getObjectDefinition(long objectDefinitionId)
+	public ObjectDefinition getObjectDefinition(
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		_objectDefinitionModelResourcePermission.check(
@@ -218,7 +227,7 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition getObjectDefinitionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		ObjectDefinition objectDefinition =
@@ -251,7 +260,7 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition publishCustomObjectDefinition(
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -264,7 +273,7 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition publishSystemObjectDefinition(
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -277,9 +286,11 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition updateCustomObjectDefinition(
-			String externalReferenceCode, long objectDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			long accountEntryRestrictedObjectFieldId,
-			long descriptionObjectFieldId, long objectFolderId,
+			long descriptionObjectFieldId,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
 			long titleObjectFieldId, boolean accountEntryRestricted,
 			boolean active, String className,
 			Map<Locale, String> descriptionMap, boolean enableCategorization,
@@ -325,7 +336,8 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition updateExternalReferenceCode(
-			long objectDefinitionId, String externalReferenceCode)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		_objectDefinitionModelResourcePermission.check(
@@ -337,8 +349,10 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition updateSystemObjectDefinition(
-			String externalReferenceCode, long objectDefinitionId,
-			long objectFolderId, long titleObjectFieldId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
+			long titleObjectFieldId,
 			List<ObjectDefinitionSetting> objectDefinitionSettings,
 			List<ObjectField> objectFields,
 			List<WorkflowDefinitionLink> workflowDefinitionLinks)
@@ -363,7 +377,8 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition updateTitleObjectFieldId(
-			long objectDefinitionId, long titleObjectFieldId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			long titleObjectFieldId)
 		throws PortalException {
 
 		_objectDefinitionModelResourcePermission.check(

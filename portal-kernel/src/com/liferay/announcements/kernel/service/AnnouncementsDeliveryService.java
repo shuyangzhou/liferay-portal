@@ -6,10 +6,12 @@
 package com.liferay.announcements.kernel.service;
 
 import com.liferay.announcements.kernel.model.AnnouncementsDelivery;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -50,8 +52,9 @@ public interface AnnouncementsDeliveryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public AnnouncementsDelivery updateDelivery(
-			long userId, String type, boolean email, boolean sms)
+			@InCompany(model = User.class) long userId, String type,
+			boolean email, boolean sms)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:994799215
+// LIFERAY-SERVICE-BUILDER-HASH:1130523042

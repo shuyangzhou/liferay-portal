@@ -5,14 +5,19 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.PortletItem;
 import com.liferay.portal.kernel.model.PortletPreferences;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -38,7 +43,8 @@ public class PortletPreferencesServiceImpl
 	extends PortletPreferencesServiceBaseImpl {
 
 	@Override
-	public void deleteArchivedPreferences(long portletItemId)
+	public void deleteArchivedPreferences(
+			@InCompany(model = PortletItem.class) long portletItemId)
 		throws PortalException {
 
 		PortletItem portletItem = _portletItemPersistence.findByPrimaryKey(
@@ -60,7 +66,9 @@ public class PortletPreferencesServiceImpl
 
 	@Override
 	public void restoreArchivedPreferences(
-			long groupId, Layout layout, String portletId, long portletItemId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			Layout layout, String portletId,
+			@InGroup(model = PortletItem.class) long portletItemId,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException {
 
@@ -72,8 +80,8 @@ public class PortletPreferencesServiceImpl
 
 	@Override
 	public void restoreArchivedPreferences(
-			long groupId, Layout layout, String portletId,
-			PortletItem portletItem,
+			@InCompany(model = Group.class) long groupId, Layout layout,
+			String portletId, PortletItem portletItem,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException {
 
@@ -95,7 +103,8 @@ public class PortletPreferencesServiceImpl
 
 	@Override
 	public void restoreArchivedPreferences(
-			long groupId, String name, Layout layout, String portletId,
+			@InCompany(model = Group.class) long groupId, String name,
+			Layout layout, String portletId,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException {
 
@@ -110,7 +119,9 @@ public class PortletPreferencesServiceImpl
 
 	@Override
 	public void updateArchivePreferences(
-			long userId, long groupId, String name, String portletId,
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId, String name,
+			String portletId,
 			jakarta.portlet.PortletPreferences jxPortletPreferences)
 		throws PortalException {
 

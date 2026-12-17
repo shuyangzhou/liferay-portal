@@ -6,7 +6,9 @@
 package com.liferay.commerce.service;
 
 import com.liferay.commerce.context.CommerceContext;
+import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -51,49 +53,59 @@ public interface CommerceOrderItemService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.service.impl.CommerceOrderItemServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce order item remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceOrderItemServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceOrderItem addCommerceOrderItem(
-			long commerceOrderId, long cpInstanceId, String json,
-			BigDecimal quantity, long replacedCPInstanceId,
-			BigDecimal shippedQuantity, String unitOfMeasureKey,
-			CommerceContext commerceContext, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long cpInstanceId, String json, BigDecimal quantity,
+			long replacedCPInstanceId, BigDecimal shippedQuantity,
+			String unitOfMeasureKey, CommerceContext commerceContext,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceOrderItem addOrUpdateCommerceOrderItem(
-			long commerceOrderId, long cpInstanceId, String json,
-			BigDecimal quantity, long replacedCPInstanceId,
-			BigDecimal shippedQuantity, String unitOfMeasureKey,
-			CommerceContext commerceContext, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long cpInstanceId, String json, BigDecimal quantity,
+			long replacedCPInstanceId, BigDecimal shippedQuantity,
+			String unitOfMeasureKey, CommerceContext commerceContext,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public int countSubscriptionCommerceOrderItems(long commerceOrderId)
-		throws PortalException;
-
-	public void deleteCommerceOrderItem(long commerceOrderItemId)
+	public int countSubscriptionCommerceOrderItems(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException;
 
 	public void deleteCommerceOrderItem(
-			long commerceOrderItemId, CommerceContext commerceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException;
 
-	public void deleteCommerceOrderItems(long commerceOrderId)
+	public void deleteCommerceOrderItem(
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			CommerceContext commerceContext)
+		throws PortalException;
+
+	public void deleteCommerceOrderItems(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException;
 
 	public void deleteMissingCommerceOrderItems(
-			long commerceOrderId, Long[] commerceOrderItemIds,
-			String[] externalReferenceCodes)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			Long[] commerceOrderItemIds, String[] externalReferenceCodes)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceOrderItem fetchCommerceOrderItem(long commerceOrderItemId)
+	public CommerceOrderItem fetchCommerceOrderItem(
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceOrderItem fetchCommerceOrderItemByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceOrderItem> getAvailableForShipmentCommerceOrderItems(
-			long commerceOrderId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -103,29 +115,37 @@ public interface CommerceOrderItemService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BigDecimal getCommerceInventoryWarehouseItemQuantity(
-			long commerceOrderItemId, long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceOrderItem getCommerceOrderItem(long commerceOrderItemId)
+	public CommerceOrderItem getCommerceOrderItem(
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceOrderItem> getCommerceOrderItems(
-			long commerceOrderId, int start, int end)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceOrderItemsCount(long commerceOrderId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceOrderItemsCount(
-			long commerceOrderId, long cpInstanceId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public BigDecimal getCommerceOrderItemsQuantity(long commerceOrderId)
+	public int getCommerceOrderItemsCount(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long cpInstanceId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public BigDecimal getCommerceOrderItemsQuantity(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException;
 
 	/**
@@ -137,13 +157,15 @@ public interface CommerceOrderItemService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceOrderItem> getParentCommerceOrderItems(
-			long commerceOrderId, long parentCommerceOrderItemId, int start,
-			int end, OrderByComparator<CommerceOrderItem> orderByComparator)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long parentCommerceOrderItemId, int start, int end,
+			OrderByComparator<CommerceOrderItem> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getParentCommerceOrderItemsCount(
-			long commerceOrderId, long parentCommerceOrderItemId)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long parentCommerceOrderItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -152,68 +174,84 @@ public interface CommerceOrderItemService extends BaseService {
 		throws PortalException;
 
 	public CommerceOrderItem importCommerceOrderItem(
-			String externalReferenceCode, long commerceOrderItemId,
-			long commerceOrderId, long cpInstanceId,
-			String cpMeasurementUnitKey, String json, BigDecimal quantity,
-			BigDecimal shippedQuantity,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long cpInstanceId, String cpMeasurementUnitKey, String json,
+			BigDecimal quantity, BigDecimal shippedQuantity,
 			BigDecimal unitOfMeasureIncrementalOrderQuantity,
 			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommerceOrderItem> searchCommerceOrderItems(
-			long commerceOrderId, long parentCommerceOrderItemId,
-			String keywords, int start, int end, Sort sort)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public BaseModelSearchResult<CommerceOrderItem> searchCommerceOrderItems(
-			long commerceOrderId, String keywords, int start, int end,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			long parentCommerceOrderItemId, String keywords, int start, int end,
 			Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommerceOrderItem> searchCommerceOrderItems(
-			long commerceOrderId, String name, String sku, boolean andOperator,
-			int start, int end, Sort sort)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String keywords, int start, int end, Sort sort)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public BaseModelSearchResult<CommerceOrderItem> searchCommerceOrderItems(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			String name, String sku, boolean andOperator, int start, int end,
+			Sort sort)
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItem(
-			long commerceOrderItemId, BigDecimal quantity,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal quantity, CommerceContext commerceContext,
+			ServiceContext serviceContext)
+		throws PortalException;
+
+	public CommerceOrderItem updateCommerceOrderItem(
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long cpMeasurementUnitId, BigDecimal quantity,
 			CommerceContext commerceContext, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItem(
-			long commerceOrderItemId, long cpMeasurementUnitId,
-			BigDecimal quantity, CommerceContext commerceContext,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long cpMeasurementUnitId, BigDecimal quantity,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItem(
-			long commerceOrderItemId, long cpMeasurementUnitId,
-			BigDecimal quantity, ServiceContext serviceContext)
-		throws PortalException;
-
-	public CommerceOrderItem updateCommerceOrderItem(
-			String externalReferenceCode, long commerceOrderItemId, String json,
-			BigDecimal quantity, CommerceContext commerceContext,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			String json, BigDecimal quantity, CommerceContext commerceContext,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItemDeliveryDate(
-			long commerceOrderItemId, Date requestedDeliveryDate)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			Date requestedDeliveryDate)
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItemInfo(
-			long commerceOrderItemId, long shippingAddressId,
-			String deliveryGroupName, String printedNote)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long shippingAddressId, String deliveryGroupName,
+			String printedNote)
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItemInfo(
-			long commerceOrderItemId, long shippingAddressId,
-			String deliveryGroupName, String printedNote,
-			int requestedDeliveryDateMonth, int requestedDeliveryDateDay,
-			int requestedDeliveryDateYear)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long shippingAddressId, String deliveryGroupName,
+			String printedNote, int requestedDeliveryDateMonth,
+			int requestedDeliveryDateDay, int requestedDeliveryDateYear)
 		throws PortalException;
 
 	/**
@@ -221,16 +259,19 @@ public interface CommerceOrderItemService extends BaseService {
 	 */
 	@Deprecated
 	public CommerceOrderItem updateCommerceOrderItemInfo(
-			long commerceOrderItemId, String deliveryGroupName,
-			long shippingAddressId, String printedNote,
-			int requestedDeliveryDateMonth, int requestedDeliveryDateDay,
-			int requestedDeliveryDateYear, int requestedDeliveryDateHour,
-			int requestedDeliveryDateMinute, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			String deliveryGroupName, long shippingAddressId,
+			String printedNote, int requestedDeliveryDateMonth,
+			int requestedDeliveryDateDay, int requestedDeliveryDateYear,
+			int requestedDeliveryDateHour, int requestedDeliveryDateMinute,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItemPrices(
-			long commerceOrderItemId, BigDecimal discountAmount,
-			BigDecimal discountPercentageLevel1,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal discountAmount, BigDecimal discountPercentageLevel1,
 			BigDecimal discountPercentageLevel2,
 			BigDecimal discountPercentageLevel3,
 			BigDecimal discountPercentageLevel4, BigDecimal finalPrice,
@@ -238,8 +279,9 @@ public interface CommerceOrderItemService extends BaseService {
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItemPrices(
-			long commerceOrderItemId, BigDecimal discountAmount,
-			BigDecimal discountAmountWithTaxAmount,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal discountAmount, BigDecimal discountAmountWithTaxAmount,
 			BigDecimal discountPercentageLevel1,
 			BigDecimal discountPercentageLevel1WithTaxAmount,
 			BigDecimal discountPercentageLevel2,
@@ -254,9 +296,10 @@ public interface CommerceOrderItemService extends BaseService {
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItemUnitOfMeasure(
-			long commerceOrderItemId, BigDecimal quantity,
-			String unitOfMeasureKey, CommerceContext commerceContext,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal quantity, String unitOfMeasureKey,
+			CommerceContext commerceContext, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -264,20 +307,28 @@ public interface CommerceOrderItemService extends BaseService {
 	 */
 	@Deprecated
 	public CommerceOrderItem updateCommerceOrderItemUnitPrice(
-			long commerceOrderItemId, BigDecimal unitPrice)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal unitPrice)
 		throws PortalException;
 
 	public CommerceOrderItem updateCommerceOrderItemUnitPrice(
-			long commerceOrderItemId, BigDecimal quantity, BigDecimal unitPrice)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			BigDecimal quantity, BigDecimal unitPrice)
 		throws PortalException;
 
 	public CommerceOrderItem updateCustomFields(
-			long commerceOrderItemId, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceOrderItem updateExternalReferenceCode(
-			long commerceOrderItemId, String externalReferenceCode)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			String externalReferenceCode)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-470112626
+// LIFERAY-SERVICE-BUILDER-HASH:2146016789

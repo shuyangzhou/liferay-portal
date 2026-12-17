@@ -5,6 +5,7 @@
 
 package com.liferay.portal.workflow.kaleo.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -65,12 +66,13 @@ public interface KaleoDefinitionService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KaleoDefinition getKaleoDefinition(long kaleoDefinitionId)
+	public KaleoDefinition getKaleoDefinition(
+			@InCompany(model = KaleoDefinition.class) long kaleoDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KaleoDefinition getKaleoDefinition(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -100,10 +102,12 @@ public interface KaleoDefinitionService extends BaseService {
 		throws PortalException;
 
 	public KaleoDefinition updateKaleoDefinition(
-			String externalReferenceCode, long kaleoDefinitionId, String title,
-			String description, String content, boolean system,
+			String externalReferenceCode,
+			@InCompany(model = KaleoDefinition.class, omniadmin = true) long
+				kaleoDefinitionId,
+			String title, String description, String content, boolean system,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1471598551
+// LIFERAY-SERVICE-BUILDER-HASH:892195863

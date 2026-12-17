@@ -9,6 +9,7 @@ import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseRel;
 import com.liferay.commerce.inventory.service.base.CommerceInventoryWarehouseRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -35,7 +36,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public CommerceInventoryWarehouseRel addCommerceInventoryWarehouseRel(
-			String className, long classPK, long commerceInventoryWarehouseId)
+			String className, long classPK,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -49,7 +52,8 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public void deleteCommerceInventoryWarehouseRel(
-			long commerceInventoryWarehouseRelId)
+			@InCompany(model = CommerceInventoryWarehouseRel.class) long
+				commerceInventoryWarehouseRelId)
 		throws PortalException {
 
 		CommerceInventoryWarehouseRel commerceInventoryWarehouseRel =
@@ -67,7 +71,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public void deleteCommerceInventoryWarehouseRels(
-			String className, long commerceInventoryWarehouseId)
+			String className,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -82,7 +88,8 @@ public class CommerceInventoryWarehouseRelServiceImpl
 	@Override
 	public void
 			deleteCommerceInventoryWarehouseRelsByCommerceInventoryWarehouseId(
-				long commerceInventoryWarehouseId)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -95,7 +102,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public CommerceInventoryWarehouseRel fetchCommerceInventoryWarehouseRel(
-			String className, long classPK, long commerceInventoryWarehouseId)
+			String className, long classPK,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -110,8 +119,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseRel>
 			getAccountEntryCommerceInventoryWarehouseRels(
-				long commerceInventoryWarehouseId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				String keywords, int start, int end)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -125,7 +135,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public int getAccountEntryCommerceInventoryWarehouseRelsCount(
-			long commerceInventoryWarehouseId, String keywords)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String keywords)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -140,8 +152,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseRel>
 			getAccountGroupCommerceInventoryWarehouseRels(
-				long commerceInventoryWarehouseId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				String keywords, int start, int end)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -155,7 +168,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public int getAccountGroupCommerceInventoryWarehouseRelsCount(
-			long commerceInventoryWarehouseId, String keywords)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String keywords)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -169,7 +184,8 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public CommerceInventoryWarehouseRel getCommerceInventoryWarehouseRel(
-			long commerceInventoryWarehouseRelId)
+			@InCompany(model = CommerceInventoryWarehouseRel.class) long
+				commerceInventoryWarehouseRelId)
 		throws PortalException {
 
 		CommerceInventoryWarehouseRel commerceInventoryWarehouseRel =
@@ -186,7 +202,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public List<CommerceInventoryWarehouseRel>
-			getCommerceInventoryWarehouseRels(long commerceInventoryWarehouseId)
+			getCommerceInventoryWarehouseRels(
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -200,7 +218,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseRel>
 			getCommerceInventoryWarehouseRels(
-				long commerceInventoryWarehouseId, int start, int end,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				int start, int end,
 				OrderByComparator<CommerceInventoryWarehouseRel>
 					orderByComparator)
 		throws PortalException {
@@ -217,7 +237,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseRel>
 			getCommerceInventoryWarehouseRels(
-				String className, long commerceInventoryWarehouseId)
+				String className,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -232,8 +254,10 @@ public class CommerceInventoryWarehouseRelServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseRel>
 			getCommerceInventoryWarehouseRels(
-				String className, long commerceInventoryWarehouseId, int start,
-				int end,
+				String className,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				int start, int end,
 				OrderByComparator<CommerceInventoryWarehouseRel>
 					orderByComparator)
 		throws PortalException {
@@ -249,7 +273,8 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public int getCommerceInventoryWarehouseRelsCount(
-			long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -262,7 +287,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public int getCommerceInventoryWarehouseRelsCount(
-			String className, long commerceInventoryWarehouseId)
+			String className,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -277,8 +304,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseRel>
 			getCommerceOrderTypeCommerceInventoryWarehouseRels(
-				long commerceInventoryWarehouseId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				String keywords, int start, int end)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -292,7 +320,9 @@ public class CommerceInventoryWarehouseRelServiceImpl
 
 	@Override
 	public int getCommerceOrderTypeCommerceInventoryWarehouseRelsCount(
-			long commerceInventoryWarehouseId, String keywords)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String keywords)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
