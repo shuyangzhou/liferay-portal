@@ -231,8 +231,7 @@ public class KBArticleItemSelectorViewDisplayContext {
 
 				breadcrumbEntries.add(
 					BreadcrumbEntryBuilder.setTitle(
-						LanguageUtil.get(
-							_httpServletRequest, kbArticle.getTitle())
+						kbArticle.getTitle()
 					).setURL(
 						PortletURLBuilder.create(
 							getPortletURL()
