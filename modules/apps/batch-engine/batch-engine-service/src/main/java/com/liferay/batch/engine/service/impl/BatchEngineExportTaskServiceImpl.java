@@ -47,7 +47,7 @@ public class BatchEngineExportTaskServiceImpl
 			Map<String, Serializable> parameters, String taskItemDelegateName)
 		throws PortalException {
 
-		_checkPermission(companyId, userId);
+		_checkUserId(userId);
 
 		return batchEngineExportTaskLocalService.addBatchEngineExportTask(
 			externalReferenceCode, companyId, userId, callbackURL, className,
@@ -76,8 +76,6 @@ public class BatchEngineExportTaskServiceImpl
 				@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
 
-		_checkPermission(companyId);
-
 		BatchEngineExportTask batchEngineExportTask =
 			batchEngineExportTaskPersistence.findByERC_C(
 				externalReferenceCode, companyId);
@@ -92,8 +90,6 @@ public class BatchEngineExportTaskServiceImpl
 			@InCompany(omniadmin = true) long companyId, int start, int end)
 		throws PortalException {
 
-		_checkPermission(companyId);
-
 		return _filterBatchEngineExportTasks(
 			batchEngineExportTaskPersistence.findByCompanyId(
 				companyId, start, end));
@@ -105,8 +101,6 @@ public class BatchEngineExportTaskServiceImpl
 			OrderByComparator<BatchEngineExportTask> orderByComparator)
 		throws PortalException {
 
-		_checkPermission(companyId);
-
 		return _filterBatchEngineExportTasks(
 			batchEngineExportTaskPersistence.findByCompanyId(
 				companyId, start, end, orderByComparator));
@@ -116,8 +110,6 @@ public class BatchEngineExportTaskServiceImpl
 	public int getBatchEngineExportTasksCount(
 			@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
-
-		_checkPermission(companyId);
 
 		List<BatchEngineExportTask> filteredBatchEngineExportTasks =
 			_filterBatchEngineExportTasks(
@@ -148,21 +140,7 @@ public class BatchEngineExportTaskServiceImpl
 		}
 	}
 
-	private void _checkPermission(long companyId) throws PrincipalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if ((companyId != permissionChecker.getCompanyId()) &&
-			!permissionChecker.isOmniadmin()) {
-
-			throw new PrincipalException();
-		}
-	}
-
-	private void _checkPermission(long companyId, long userId)
-		throws PrincipalException {
-
-		_checkPermission(companyId);
-
+	private void _checkUserId(long userId) throws PrincipalException {
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (userId != permissionChecker.getUserId()) {

@@ -52,7 +52,7 @@ public class BatchEngineImportTaskServiceImpl
 			Map<String, Serializable> parameters, String taskItemDelegateName)
 		throws PortalException {
 
-		_checkPermission(companyId, userId);
+		_checkUserId(userId);
 
 		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
 			externalReferenceCode, companyId, userId, batchSize, callbackURL,
@@ -72,7 +72,7 @@ public class BatchEngineImportTaskServiceImpl
 			BatchEngineTaskItemDelegate<?> batchEngineTaskItemDelegate)
 		throws PortalException {
 
-		_checkPermission(companyId, userId);
+		_checkUserId(userId);
 
 		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
 			externalReferenceCode, companyId, userId, batchSize, callbackURL,
@@ -102,8 +102,6 @@ public class BatchEngineImportTaskServiceImpl
 				@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
 
-		_checkPermission(companyId);
-
 		BatchEngineImportTask batchEngineImportTask =
 			batchEngineImportTaskPersistence.findByERC_C(
 				externalReferenceCode, companyId);
@@ -118,8 +116,6 @@ public class BatchEngineImportTaskServiceImpl
 			@InCompany(omniadmin = true) long companyId, int start, int end)
 		throws PortalException {
 
-		_checkPermission(companyId);
-
 		return _filterBatchEngineImportTasks(
 			batchEngineImportTaskPersistence.findByCompanyId(
 				companyId, start, end));
@@ -131,8 +127,6 @@ public class BatchEngineImportTaskServiceImpl
 			OrderByComparator<BatchEngineImportTask> orderByComparator)
 		throws PortalException {
 
-		_checkPermission(companyId);
-
 		return _filterBatchEngineImportTasks(
 			batchEngineImportTaskPersistence.findByCompanyId(
 				companyId, start, end, orderByComparator));
@@ -142,8 +136,6 @@ public class BatchEngineImportTaskServiceImpl
 	public int getBatchEngineImportTasksCount(
 			@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
-
-		_checkPermission(companyId);
 
 		List<BatchEngineImportTask> filteredBatchEngineImportTasks =
 			_filterBatchEngineImportTasks(
@@ -174,21 +166,7 @@ public class BatchEngineImportTaskServiceImpl
 		}
 	}
 
-	private void _checkPermission(long companyId) throws PrincipalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if ((companyId != permissionChecker.getCompanyId()) &&
-			!permissionChecker.isOmniadmin()) {
-
-			throw new PrincipalException();
-		}
-	}
-
-	private void _checkPermission(long companyId, long userId)
-		throws PrincipalException {
-
-		_checkPermission(companyId);
-
+	private void _checkUserId(long userId) throws PrincipalException {
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (userId != permissionChecker.getUserId()) {
