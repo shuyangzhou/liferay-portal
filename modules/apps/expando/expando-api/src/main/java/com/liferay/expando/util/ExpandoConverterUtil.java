@@ -180,13 +180,25 @@ public class ExpandoConverterUtil {
 
 			return String.valueOf(attribute);
 		}
-		else if ((type == ExpandoColumnConstants.BOOLEAN_ARRAY) ||
-				 (type == ExpandoColumnConstants.DOUBLE_ARRAY) ||
-				 (type == ExpandoColumnConstants.FLOAT_ARRAY) ||
-				 (type == ExpandoColumnConstants.INTEGER_ARRAY) ||
-				 (type == ExpandoColumnConstants.LONG_ARRAY) ||
-				 (type == ExpandoColumnConstants.NUMBER_ARRAY) ||
-				 (type == ExpandoColumnConstants.SHORT_ARRAY) ||
+		else if (type == ExpandoColumnConstants.BOOLEAN_ARRAY) {
+			return StringUtil.merge((boolean[])attribute);
+		}
+		else if (type == ExpandoColumnConstants.DOUBLE_ARRAY) {
+			return StringUtil.merge((double[])attribute);
+		}
+		else if (type == ExpandoColumnConstants.FLOAT_ARRAY) {
+			return StringUtil.merge((float[])attribute);
+		}
+		else if (type == ExpandoColumnConstants.INTEGER_ARRAY) {
+			return StringUtil.merge((int[])attribute);
+		}
+		else if (type == ExpandoColumnConstants.LONG_ARRAY) {
+			return StringUtil.merge((long[])attribute);
+		}
+		else if (type == ExpandoColumnConstants.SHORT_ARRAY) {
+			return StringUtil.merge((short[])attribute);
+		}
+		else if ((type == ExpandoColumnConstants.NUMBER_ARRAY) ||
 				 (type == ExpandoColumnConstants.STRING_ARRAY)) {
 
 			return StringUtil.merge(
