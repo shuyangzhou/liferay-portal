@@ -108,11 +108,15 @@ public class MySubscriptionsUtil {
 			ThemeDisplay themeDisplay, String className, long classPK)
 		throws PortalException {
 
-		if (className.equals(_CLASS_NAME_BLOGS_ENTRY)) {
+		if (className.equals(BlogsEntry.class.getName()) ||
+			className.equals(_CLASS_NAME_BLOGS_ENTRY)) {
+
 			return PortalUtil.getLayoutFullURL(classPK, PortletKeys.BLOGS);
 		}
 
-		if (className.equals(Folder.class.getName())) {
+		if (className.equals(DLFolderConstants.getClassName()) ||
+			className.equals(Folder.class.getName())) {
+
 			return PortalUtil.getLayoutFullURL(
 				classPK, PortletKeys.DOCUMENT_LIBRARY);
 		}
