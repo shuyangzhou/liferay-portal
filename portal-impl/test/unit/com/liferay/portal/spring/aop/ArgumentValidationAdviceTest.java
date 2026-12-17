@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.model.ShardedModel;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -215,7 +216,9 @@ public class ArgumentValidationAdviceTest {
 			primaryKey,
 			(PersistedModel)ProxyUtil.newProxyInstance(
 				ArgumentValidationAdviceTest.class.getClassLoader(),
-				new Class<?>[] {GroupedModel.class, PersistedModel.class},
+				new Class<?>[] {
+					GroupedModel.class, PersistedModel.class, ShardedModel.class
+				},
 				(proxy, method, arguments) -> {
 					String methodName = method.getName();
 
