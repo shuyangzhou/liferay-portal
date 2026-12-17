@@ -372,7 +372,7 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 			@GroupScope(model = BookmarksEntry.class)
 			@InCompany(model = BookmarksEntry.class)
 			long entryId,
-			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long groupId,
 			@InGroup(model = BookmarksFolder.class) long folderId, String name,
 			String url, String description, ServiceContext serviceContext)
 		throws PortalException {
