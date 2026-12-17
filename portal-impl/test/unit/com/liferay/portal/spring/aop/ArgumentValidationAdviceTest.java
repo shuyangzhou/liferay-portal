@@ -135,6 +135,13 @@ public class ArgumentValidationAdviceTest {
 				testService,
 				TestService.class.getMethod("getValue", long.class, long.class),
 				Collections.emptyMap()));
+		Assert.assertThrows(
+			IllegalStateException.class,
+			() -> argumentValidationAdvice.createMethodContext(
+				testService,
+				TestService.class.getMethod(
+					"getUnscopedGroupValue", long.class),
+				Collections.emptyMap()));
 	}
 
 	@Test
@@ -282,6 +289,11 @@ public class ArgumentValidationAdviceTest {
 		}
 
 		@Override
+		public long getUnscopedGroupValue(long primaryKey) {
+			return primaryKey;
+		}
+
+		@Override
 		public long getValue(long value) {
 			return value;
 		}
@@ -315,6 +327,9 @@ public class ArgumentValidationAdviceTest {
 			throws PortalException;
 
 		public long getUncheckedValue(@InCompany long companyId, long value);
+
+		public long getUnscopedGroupValue(
+			@InGroup(model = TestModel.class) long primaryKey);
 
 		public long getValue(long value);
 
