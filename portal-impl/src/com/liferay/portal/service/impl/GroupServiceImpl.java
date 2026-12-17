@@ -12,12 +12,10 @@ import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.NoSuchGroupException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -194,16 +192,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
-		Group group = getGroup(groupId);
-
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (group.getCompanyId() != permissionChecker.getCompanyId()) {
-			throw new NoSuchGroupException(
-				StringBundler.concat(
-					"Group ", groupId, " does not belong in company ",
-					permissionChecker.getCompanyId()));
-		}
+		getGroup(groupId);
 	}
 
 	/**
