@@ -191,7 +191,8 @@ public class KaleoDefinitionServiceImpl extends KaleoDefinitionServiceBaseImpl {
 	@Override
 	public KaleoDefinition updateKaleoDefinition(
 			String externalReferenceCode,
-			@InCompany(model = KaleoDefinition.class) long kaleoDefinitionId,
+			@InCompany(model = KaleoDefinition.class, omniadmin = true) long
+				kaleoDefinitionId,
 			String title, String description, String content, boolean system,
 			ServiceContext serviceContext)
 		throws PortalException {
