@@ -80,7 +80,7 @@ public class LayoutPageTemplateStructureRenderUtil {
 					fragmentStyledLayoutStructureItem.getFragmentEntryLinkId());
 
 			if (fragmentEntryLink == null) {
-				return StringPool.BLANK;
+				continue;
 			}
 
 			DefaultFragmentRendererContext fragmentRendererContext =

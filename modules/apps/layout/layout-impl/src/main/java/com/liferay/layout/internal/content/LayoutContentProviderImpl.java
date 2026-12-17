@@ -84,13 +84,19 @@ public class LayoutContentProviderImpl implements LayoutContentProvider {
 			Layout originalThemeDisplayLayout = themeDisplay.getLayout();
 			long originalThemeDisplayPlid = themeDisplay.getPlid();
 
+			boolean switchLayout = false;
+
+			if ((layout != originalRequestLayout) ||
+				(layout != originalThemeDisplayLayout)) {
+
+				switchLayout = true;
+			}
+
 			try {
 				httpServletRequest.setAttribute(
 					WebKeys.SHOW_PORTLET_TOPPER, Boolean.FALSE);
 
-				if ((layout != originalRequestLayout) ||
-					(layout != themeDisplay.getLayout())) {
-
+				if (switchLayout) {
 					httpServletRequest.setAttribute(WebKeys.LAYOUT, layout);
 
 					themeDisplay.setLayout(layout);
@@ -127,9 +133,7 @@ public class LayoutContentProviderImpl implements LayoutContentProvider {
 			finally {
 				httpServletRequest.removeAttribute(WebKeys.SHOW_PORTLET_TOPPER);
 
-				if ((layout != originalRequestLayout) ||
-					(layout != themeDisplay.getLayout())) {
-
+				if (switchLayout) {
 					httpServletRequest.setAttribute(
 						WebKeys.LAYOUT, originalRequestLayout);
 
