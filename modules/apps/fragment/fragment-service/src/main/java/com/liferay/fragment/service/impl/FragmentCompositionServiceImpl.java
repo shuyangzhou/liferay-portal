@@ -14,6 +14,7 @@ import com.liferay.fragment.service.base.FragmentCompositionServiceBaseImpl;
 import com.liferay.fragment.service.persistence.FragmentCollectionPersistence;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -176,10 +177,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = FragmentCollection.class) long
-				fragmentCollectionId,
-			int status)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -192,10 +191,8 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = FragmentCollection.class) long
-				fragmentCollectionId,
-			int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, int start, int end,
 			OrderByComparator<FragmentComposition> orderByComparator)
 		throws PortalException {
 
@@ -209,11 +206,9 @@ public class FragmentCompositionServiceImpl
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = FragmentCollection.class) long
-				fragmentCollectionId,
-			String name, int start, int end,
-			OrderByComparator<FragmentComposition> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long fragmentCollectionId, String name, int start,
+			int end, OrderByComparator<FragmentComposition> orderByComparator)
 		throws PortalException {
 
 		_portletResourcePermission.check(

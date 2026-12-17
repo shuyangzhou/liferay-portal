@@ -19,9 +19,8 @@ import com.liferay.message.boards.service.persistence.impl.constants.MBPersisten
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
-import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
-import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -88,7 +87,7 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	@Override
 	public List<MBThread> getGroupThreads(
 			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = User.class) long userId, Date modifiedDate,
+			@CheckedByMethod long userId, Date modifiedDate,
 			boolean includeAnonymous, int status, int start, int end)
 		throws PortalException {
 
@@ -132,8 +131,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	@Override
 	public List<MBThread> getGroupThreads(
 			@InCompany(model = Group.class) long groupId,
-			@InCompany(model = User.class) long userId, Date modifiedDate,
-			int status, int start, int end)
+			@CheckedByMethod long userId, Date modifiedDate, int status,
+			int start, int end)
 		throws PortalException {
 
 		return mbThreadService.getGroupThreads(
@@ -214,7 +213,7 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	@Override
 	public int getGroupThreadsCount(
 		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = User.class) long userId, Date modifiedDate,
+		@CheckedByMethod long userId, Date modifiedDate,
 		boolean includeAnonymous, int status) {
 
 		if (!_inlineSQLHelper.isEnabled(groupId)) {
@@ -249,8 +248,7 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	@Override
 	public int getGroupThreadsCount(
 		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = User.class) long userId, Date modifiedDate,
-		int status) {
+		@CheckedByMethod long userId, Date modifiedDate, int status) {
 
 		return mbThreadService.getGroupThreadsCount(
 			groupId, userId, modifiedDate, true, status);
@@ -315,9 +313,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getThreads(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId, int status,
-		int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end) {
 
 		QueryDefinition<MBThread> queryDefinition = new QueryDefinition<>(
 			status, start, end, null);
@@ -328,8 +325,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getThreads(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = MBCategory.class) long categoryId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<MBThread> queryDefinition)
 		throws PortalException {
 
@@ -345,8 +342,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public int getThreadsCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbThreadFinder.filterCountByG_C(groupId, categoryId);
@@ -361,8 +358,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public int getThreadsCount(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = MBCategory.class) long categoryId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<MBThread> queryDefinition)
 		throws PortalException {
 

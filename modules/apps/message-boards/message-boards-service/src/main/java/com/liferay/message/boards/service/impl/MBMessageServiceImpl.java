@@ -24,6 +24,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -424,9 +425,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public List<MBMessage> getCategoryMessages(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = MBCategory.class) long categoryId, int status,
-			int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId, int status, int start, int end)
 		throws PortalException {
 
 		return TransformUtil.transform(
@@ -445,8 +445,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getCategoryMessagesCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbMessagePersistence.filterCountByG_C(groupId, categoryId);
@@ -700,9 +700,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getThreadAnswersCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId,
-		@InGroup(model = MBThread.class) long threadId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, @CheckedByMethod long threadId) {
 
 		return mbMessagePersistence.filterCountByG_C_T_A(
 			groupId, categoryId, threadId, true);

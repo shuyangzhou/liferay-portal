@@ -14,6 +14,7 @@ import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.FromStep;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -221,9 +222,8 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntryType> search(
-			@InCompany long companyId,
-			@InCompany(model = DLFolder.class) long folderId, long[] groupIds,
-			String keywords, boolean includeBasicFileEntryType,
+			@InCompany long companyId, @CheckedByMethod long folderId,
+			long[] groupIds, String keywords, boolean includeBasicFileEntryType,
 			boolean inherited, int start, int end)
 		throws PortalException {
 
@@ -262,9 +262,9 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		@InCompany long companyId,
-		@InCompany(model = DLFolder.class) long folderId, long[] groupIds,
-		String keywords, boolean includeBasicFileEntryType, boolean inherited) {
+		@InCompany long companyId, @CheckedByMethod long folderId,
+		long[] groupIds, String keywords, boolean includeBasicFileEntryType,
+		boolean inherited) {
 
 		return dlFileEntryTypeFinder.filterCountByKeywords(
 			companyId, folderId, groupIds, keywords, includeBasicFileEntryType,

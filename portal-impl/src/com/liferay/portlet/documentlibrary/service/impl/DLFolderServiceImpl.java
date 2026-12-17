@@ -11,6 +11,7 @@ import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.model.DLFolderTable;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -404,8 +405,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
 			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InGroup(model = DLFolder.class) long folderId, String[] mimeTypes,
-			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
-			boolean includeMountFolders, int status, int start, int end,
+			@CheckedByMethod long fileEntryTypeId, boolean includeMountFolders,
+			int status, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
@@ -517,8 +518,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
 			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InGroup(model = DLFolder.class) long folderId, String[] mimeTypes,
-			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
-			boolean includeMountFolders, int status)
+			@CheckedByMethod long fileEntryTypeId, boolean includeMountFolders,
+			int status)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(

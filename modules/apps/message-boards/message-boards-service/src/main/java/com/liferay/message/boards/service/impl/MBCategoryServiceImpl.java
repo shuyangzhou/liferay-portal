@@ -9,6 +9,7 @@ import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.service.base.MBCategoryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -258,8 +259,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			WorkflowConstants.STATUS_ANY);
@@ -270,8 +271,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -281,9 +282,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId, int status,
-		int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, start, end, null);
@@ -294,9 +294,9 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId, int status,
-		int start, int end, OrderByComparator<?> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end,
+		OrderByComparator<?> orderByComparator) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, start, end, orderByComparator);
@@ -307,8 +307,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Object> getCategoriesAndThreads(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = MBCategory.class) long categoryId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
@@ -324,8 +324,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public int getCategoriesAndThreadsCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			WorkflowConstants.STATUS_ANY);
@@ -336,8 +336,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public int getCategoriesAndThreadsCount(
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -347,8 +347,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public int getCategoriesAndThreadsCount(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			@InGroup(model = MBCategory.class) long categoryId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
@@ -497,9 +497,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public List<Long> getSubcategoryIds(
-		List<Long> categoryIds,
-		@GroupScope @InCompany(model = Group.class) long groupId,
-		@InGroup(model = MBCategory.class) long categoryId) {
+		List<Long> categoryIds, @InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId) {
 
 		List<MBCategory> categories = mbCategoryPersistence.filterFindByG_P(
 			groupId, categoryId);
@@ -521,7 +520,7 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	@Override
 	public List<MBCategory> getSubscribedCategories(
 		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = User.class) long userId, int start, int end) {
+		@CheckedByMethod long userId, int start, int end) {
 
 		long[] categoryIds = getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
@@ -540,7 +539,7 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	@Override
 	public int getSubscribedCategoriesCount(
 		@InCompany(model = Group.class) long groupId,
-		@InCompany(model = User.class) long userId) {
+		@CheckedByMethod long userId) {
 
 		long[] categoryIds = getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
