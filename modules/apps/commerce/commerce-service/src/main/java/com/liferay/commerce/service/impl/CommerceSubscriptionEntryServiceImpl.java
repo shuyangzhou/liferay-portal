@@ -13,9 +13,9 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.base.CommerceSubscriptionEntryServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -67,8 +67,7 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public List<CommerceSubscriptionEntry> getCommerceSubscriptionEntries(
-			@InCompany long companyId,
-			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, @CheckedByMethod long groupId,
 			@InCompany(model = User.class) long userId, int start, int end,
 			OrderByComparator<CommerceSubscriptionEntry> orderByComparator)
 		throws PortalException {
@@ -85,8 +84,7 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public int getCommerceSubscriptionEntriesCount(
-			@InCompany long companyId,
-			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, @CheckedByMethod long groupId,
 			@InCompany(model = User.class) long userId)
 		throws PortalException {
 

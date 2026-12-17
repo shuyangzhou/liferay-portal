@@ -7,6 +7,7 @@ package com.liferay.segments.service.impl;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
@@ -205,9 +206,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience getSegmentsExperience(
-			@GroupScope @InCompany(model = Group.class) long groupId,
-			String segmentsExperienceKey,
-			@InGroup(model = Layout.class) long plid)
+			@InCompany(model = Group.class) long groupId,
+			String segmentsExperienceKey, @CheckedByMethod long plid)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =
