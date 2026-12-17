@@ -220,28 +220,28 @@ public class SugarCRMObjectEntryManagerImpl
 			return;
 		}
 
-		sb.append("&order_by=");
-
 		List<ObjectField> objectFields =
 			objectFieldLocalService.getObjectFields(
 				objectDefinition.getObjectDefinitionId());
 
-		for (int i = 0; i < sorts.length; i++) {
+		String separator = "&order_by=";
+
+		for (Sort sort : sorts) {
 			ObjectField objectField = fetchObjectFieldByName(
-				sorts[i].getFieldName(), objectFields);
+				sort.getFieldName(), objectFields);
 
 			if (objectField == null) {
 				continue;
 			}
 
-			if (i > 0) {
-				sb.append(",");
-			}
+			sb.append(separator);
+
+			separator = StringPool.COMMA;
 
 			sb.append(objectField.getExternalReferenceCode());
 			sb.append(":");
 
-			if (sorts[i].isReverse()) {
+			if (sort.isReverse()) {
 				sb.append("DESC");
 			}
 			else {
