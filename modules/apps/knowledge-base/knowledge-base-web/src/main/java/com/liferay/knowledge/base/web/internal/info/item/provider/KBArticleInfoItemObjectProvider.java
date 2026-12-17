@@ -96,6 +96,10 @@ public class KBArticleInfoItemObjectProvider
 		KBArticle latestKBArticle = _kbArticleLocalService.fetchLatestKBArticle(
 			classPK, WorkflowConstants.STATUS_ANY);
 
+		if (latestKBArticle == null) {
+			return null;
+		}
+
 		return _kbArticleLocalService.fetchKBArticle(
 			classPK, latestKBArticle.getGroupId(),
 			GetterUtil.getInteger(version));

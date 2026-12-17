@@ -149,7 +149,7 @@ public class GetItemDetailsMVCResourceCommand extends BaseMVCResourceCommand {
 
 		InfoItemFieldValues infoItemFieldValues =
 			layoutDisplayPageInfoItemFieldValuesProvider.getInfoItemFieldValues(
-				layoutDisplayPageObjectProvider);
+				layoutDisplayPageObjectProvider.getDisplayObject());
 
 		return JSONUtil.toJSONArray(
 			infoItemFieldValues.getInfoFieldValues(),

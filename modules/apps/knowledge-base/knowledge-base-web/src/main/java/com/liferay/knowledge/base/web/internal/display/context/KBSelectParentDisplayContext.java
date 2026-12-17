@@ -84,7 +84,7 @@ public class KBSelectParentDisplayContext {
 		}
 
 		KBArticle kbArticle = KBArticleServiceUtil.getLatestKBArticle(
-			resourcePrimKey, WorkflowConstants.STATUS_APPROVED);
+			resourcePrimKey, WorkflowConstants.STATUS_ANY);
 
 		return kbArticle.getTitle();
 	}

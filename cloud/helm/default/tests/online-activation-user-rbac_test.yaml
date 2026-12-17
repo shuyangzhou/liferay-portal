@@ -26,6 +26,7 @@ tests:
         set:
             licensing.enabled: true
             licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: true
     -   asserts:
             -   contains:
                     content:
@@ -49,6 +50,7 @@ tests:
         set:
             licensing.enabled: true
             licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: true
     -   asserts:
             -   equal:
                     path: roleRef.kind
@@ -69,6 +71,14 @@ tests:
         set:
             licensing.enabled: true
             licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: true
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the login identity unless user access is enabled
+        set:
+            licensing.enabled: true
+            licensing.onlineActivationWorkflow.enabled: true
     -   asserts:
             -   hasDocuments:
                     count: 0
@@ -76,6 +86,7 @@ tests:
         set:
             licensing.enabled: false
             licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: true
     -   asserts:
             -   hasDocuments:
                     count: 0
@@ -83,6 +94,7 @@ tests:
         set:
             licensing.enabled: true
             licensing.onlineActivationWorkflow.enabled: false
+            licensing.onlineActivationWorkflow.userAccess.enabled: true
     -   asserts:
             -   hasDocuments:
                     count: 4
@@ -90,6 +102,7 @@ tests:
         set:
             licensing.enabled: true
             licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: true
     -   asserts:
             -   equal:
                     path: type
@@ -104,6 +117,7 @@ tests:
         set:
             licensing.enabled: true
             licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: true
     -   asserts:
             -   equal:
                     path: metadata.name
@@ -115,4 +129,5 @@ tests:
         set:
             licensing.enabled: true
             licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: true
             licensing.onlineActivationWorkflow.userAccess.serviceAccountName: custom-user-service-account

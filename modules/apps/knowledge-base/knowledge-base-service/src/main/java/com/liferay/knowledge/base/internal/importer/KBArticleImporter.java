@@ -7,6 +7,7 @@ package com.liferay.knowledge.base.internal.importer;
 
 import com.liferay.asset.kernel.exception.AssetCategoryException;
 import com.liferay.document.library.helper.DLURLHelper;
+import com.liferay.knowledge.base.constants.KBActionKeys;
 import com.liferay.knowledge.base.constants.KBArticleConstants;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.exception.KBArticleImportException;
@@ -21,7 +22,12 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -82,7 +88,7 @@ public class KBArticleImporter {
 			long parentResourceClassNameId, long parentResourcePrimaryKey,
 			String markdown, String fileEntryName, ZipReader zipReader,
 			Map<String, String> metadata, ServiceContext serviceContext)
-		throws KBArticleImportException {
+		throws PortalException {
 
 		if (Validator.isNull(markdown)) {
 			throw new KBArticleImportException(
@@ -98,6 +104,20 @@ public class KBArticleImporter {
 
 		KBArticle kbArticle = _kbArticleLocalService.fetchKBArticleByUrlTitle(
 			groupId, parentKBFolderId, urlTitle);
+
+		if (kbArticle != null) {
+			PermissionChecker permissionChecker =
+				PermissionThreadLocal.getPermissionChecker();
+
+			if (permissionChecker != null) {
+				ModelResourcePermission<KBArticle> modelResourcePermission =
+					ModelResourcePermissionRegistryUtil.
+						getModelResourcePermission(KBArticle.class.getName());
+
+				modelResourcePermission.check(
+					permissionChecker, kbArticle, KBActionKeys.UPDATE);
+			}
+		}
 
 		try {
 			if (kbArticle == null) {
@@ -156,36 +176,14 @@ public class KBArticleImporter {
 
 		String kbArchiveResourceName = kbArchiveResource.getName();
 
-		int slashIndex = kbArchiveResourceName.lastIndexOf(StringPool.SLASH);
-
-		if (slashIndex == -1) {
-			return KBArticleConstants.DEFAULT_PRIORITY;
-		}
-
-		String shortFileName = StringPool.BLANK;
-
-		if ((slashIndex > -1) &&
-			(kbArchiveResourceName.length() > (slashIndex + 1))) {
-
-			shortFileName = kbArchiveResourceName.substring(slashIndex + 1);
-		}
+		String shortFileName = kbArchiveResourceName.substring(
+			kbArchiveResourceName.lastIndexOf(StringPool.SLASH) + 1);
 
 		String leadingDigits = StringUtil.extractLeadingDigits(shortFileName);
 
-		try {
-			return Math.max(
-				KBArticleConstants.DEFAULT_PRIORITY,
-				Double.parseDouble(leadingDigits));
-		}
-		catch (NumberFormatException numberFormatException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Invalid numerical prefix: " + kbArchiveResourceName,
-					numberFormatException);
-			}
-		}
-
-		return KBArticleConstants.DEFAULT_PRIORITY;
+		return Math.max(
+			KBArticleConstants.DEFAULT_PRIORITY,
+			GetterUtil.getDouble(leadingDigits));
 	}
 
 	private Map<String, String> _getMetadata(ZipReader zipReader)

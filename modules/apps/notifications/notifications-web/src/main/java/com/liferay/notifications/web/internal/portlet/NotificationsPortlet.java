@@ -84,8 +84,7 @@ public class NotificationsPortlet extends MVCPortlet {
 
 		userNotificationEventBulkSelection.forEach(
 			userNotificationEvent -> _deleteUserNotificationEvent(
-				themeDisplay.getUserId(),
-				userNotificationEvent.getUserNotificationEventId()));
+				themeDisplay.getUserId(), userNotificationEvent));
 
 		String message = "notification-was-deleted-successfully";
 
@@ -111,8 +110,7 @@ public class NotificationsPortlet extends MVCPortlet {
 
 		userNotificationEventBulkSelection.forEach(
 			userNotificationEvent -> _updateArchived(
-				themeDisplay.getUserId(),
-				userNotificationEvent.getUserNotificationEventId(), true));
+				true, themeDisplay.getUserId(), userNotificationEvent));
 
 		String message = "notification-was-marked-as-read-successfully";
 
@@ -143,8 +141,7 @@ public class NotificationsPortlet extends MVCPortlet {
 
 		userNotificationEventBulkSelection.forEach(
 			userNotificationEvent -> _updateArchived(
-				themeDisplay.getUserId(),
-				userNotificationEvent.getUserNotificationEventId(), false));
+				false, themeDisplay.getUserId(), userNotificationEvent));
 
 		String message = "notification-was-marked-as-unread-successfully";
 
@@ -231,12 +228,14 @@ public class NotificationsPortlet extends MVCPortlet {
 			!userNotificationEvent.isArchived()) {
 
 			_updateArchived(
-				themeDisplay.getUserId(), userNotificationEventId, true);
+				true, themeDisplay.getUserId(), userNotificationEvent);
 		}
 
 		_addSuccessMessage(
 			actionRequest,
 			"you-have-unsubscribed-from-this-asset-successfully");
+
+		_sendRedirect(actionRequest, actionResponse);
 	}
 
 	public void updateUserNotificationDelivery(
@@ -292,12 +291,8 @@ public class NotificationsPortlet extends MVCPortlet {
 	}
 
 	private void _deleteUserNotificationEvent(
-			long userId, long userNotificationEventId)
+			long userId, UserNotificationEvent userNotificationEvent)
 		throws PortalException {
-
-		UserNotificationEvent userNotificationEvent =
-			_userNotificationEventLocalService.fetchUserNotificationEvent(
-				userNotificationEventId);
 
 		if (userNotificationEvent == null) {
 			return;
@@ -375,12 +370,9 @@ public class NotificationsPortlet extends MVCPortlet {
 	}
 
 	private void _updateArchived(
-			long userId, long userNotificationEventId, boolean archived)
+			boolean archived, long userId,
+			UserNotificationEvent userNotificationEvent)
 		throws PortalException {
-
-		UserNotificationEvent userNotificationEvent =
-			_userNotificationEventLocalService.fetchUserNotificationEvent(
-				userNotificationEventId);
 
 		if (userNotificationEvent == null) {
 			return;

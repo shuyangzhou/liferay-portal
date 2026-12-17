@@ -28,8 +28,8 @@ public class UserModelListener extends BaseModelListener<User> {
 		try {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
-					"Removing chat entries and status for user " +
-						user.getUserId());
+					"Removing user notification deliveries and events for " +
+						"user " + user.getUserId());
 			}
 
 			_userNotificationDeliveryLocalService.
@@ -40,8 +40,8 @@ public class UserModelListener extends BaseModelListener<User> {
 		}
 		catch (Exception exception) {
 			_log.error(
-				"Unable to remove chat entries and status for user " +
-					user.getUserId(),
+				"Unable to remove user notification deliveries and events " +
+					"for user " + user.getUserId(),
 				exception);
 		}
 	}

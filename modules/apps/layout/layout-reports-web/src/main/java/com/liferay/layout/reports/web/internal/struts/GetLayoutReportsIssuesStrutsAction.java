@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.cache.PortalCache;
 import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
@@ -63,18 +64,17 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
+		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
+		Layout layout = themeDisplay.getLayout();
 		Locale locale = themeDisplay.getLocale();
 
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			locale, getClass());
-
-		if (!_hasViewPermission(
-				themeDisplay.getLayout(),
-				themeDisplay.getPermissionChecker())) {
+		if ((groupId != layout.getGroupId()) ||
+			!_hasViewPermission(layout, themeDisplay.getPermissionChecker())) {
 
 			_log.error("You do not have permissions to access this app");
 
@@ -88,9 +88,10 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 			return null;
 		}
 
-		try {
-			long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
+			locale, getClass());
 
+		try {
 			Group group = _groupLocalService.fetchGroup(groupId);
 
 			if (group == null) {
@@ -244,6 +245,9 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 			_layoutReportsIssuesPortalCache.get(cacheKey);
 
 		if (layoutReportsIssuesJSONObject != null) {
+			layoutReportsIssuesJSONObject = _jsonFactory.createJSONObject(
+				layoutReportsIssuesJSONObject.toString());
+
 			Format format = DateFormatFactoryUtil.getSimpleDateFormat(
 				"MMMM d, yyyy HH:mm a", resourceBundle.getLocale(),
 				themeDisplay.getTimeZone());
@@ -277,6 +281,9 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 
 	@Reference
 	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private JSONFactory _jsonFactory;
 
 	@Reference
 	private Language _language;

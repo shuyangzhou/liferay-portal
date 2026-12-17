@@ -187,7 +187,7 @@ public class KBTemplatesManagementToolbarDisplayContext
 
 	@Override
 	public Boolean isDisabled() {
-		return !searchContainer.hasResults();
+		return !searchContainer.hasResults() && !searchContainer.isSearch();
 	}
 
 	@Override
