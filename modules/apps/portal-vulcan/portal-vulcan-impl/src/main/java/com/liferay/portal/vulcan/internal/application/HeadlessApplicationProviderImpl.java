@@ -6,9 +6,9 @@
 package com.liferay.portal.vulcan.internal.application;
 
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.osgi.util.ServiceTrackerFactory;
@@ -48,6 +48,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -104,10 +105,13 @@ public class HeadlessApplicationProviderImpl
 		Company company = _companyLocalService.fetchCompany(companyId);
 
 		for (ApplicationDTO applicationDTO : applicationDTOs) {
-			if (!_isRegistered(
-					companyId,
-					_companyIdsServiceTrackerMap.getService(
-						applicationDTO.serviceId)) ||
+			ServiceReference<?> serviceReference =
+				_companyIdsServiceTrackerMap.getService(
+					applicationDTO.serviceId);
+
+			if (((serviceReference != null) &&
+				 !_isRegistered(
+					 companyId, serviceReference.getProperty("companyId"))) ||
 				!ConfigurationUtil.isRESTEnabled(
 					company, _configurationAdmin, applicationDTO.base)) {
 
@@ -196,8 +200,7 @@ public class HeadlessApplicationProviderImpl
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, null, "(openapi.resource=true)",
 				new PropertyServiceReferenceMapper<>("openapi.resource.path"),
-				ServiceTrackerCustomizerFactory.serviceReferenceServiceTuple(
-					bundleContext)));
+				ServiceTrackerCustomizerFactory.serviceWrapper(bundleContext)));
 	}
 
 	@Deactivate
@@ -314,15 +317,7 @@ public class HeadlessApplicationProviderImpl
 		};
 	}
 
-	private boolean _isRegistered(
-		long companyId, ServiceReference<?> serviceReference) {
-
-		if (serviceReference == null) {
-			return true;
-		}
-
-		Object companyIds = serviceReference.getProperty("companyId");
-
+	private boolean _isRegistered(long companyId, Object companyIds) {
 		if (companyIds == null) {
 			return true;
 		}
@@ -357,9 +352,8 @@ public class HeadlessApplicationProviderImpl
 
 	private ServiceTracker<JaxrsServiceRuntime, JaxrsServiceRuntime>
 		_jaxrsServiceRuntimeServiceTracker;
-	private ServiceTrackerMap
-		<String, List<ServiceReferenceServiceTuple<Object, Object>>>
-			_openAPIResourceServiceTrackerMap;
+	private ServiceTrackerMap<String, List<ServiceWrapper<Object>>>
+		_openAPIResourceServiceTrackerMap;
 
 	private static class ResourceMethodImpl implements ResourceMethod {
 
@@ -557,15 +551,13 @@ public class HeadlessApplicationProviderImpl
 
 		@Override
 		public String getDescription() {
-			ServiceReferenceServiceTuple<Object, Object>
-				serviceReferenceServiceTuple =
-					_getServiceReferenceServiceTuple();
+			ServiceWrapper<Object> serviceWrapper = _getServiceWrapper();
 
-			if (serviceReferenceServiceTuple == null) {
+			if (serviceWrapper == null) {
 				return null;
 			}
 
-			Object service = serviceReferenceServiceTuple.getService();
+			Object service = serviceWrapper.getService();
 
 			if (service == null) {
 				return null;
@@ -624,16 +616,14 @@ public class HeadlessApplicationProviderImpl
 		}
 
 		private Object _getEntity(String serverURL, Type type) {
-			ServiceReferenceServiceTuple<Object, Object>
-				serviceReferenceServiceTuple =
-					_getServiceReferenceServiceTuple();
+			ServiceWrapper<Object> serviceWrapper = _getServiceWrapper();
 
-			if (serviceReferenceServiceTuple == null) {
+			if (serviceWrapper == null) {
 				return null;
 			}
 
 			try {
-				Object service = serviceReferenceServiceTuple.getService();
+				Object service = serviceWrapper.getService();
 
 				Class<?> serviceClass = service.getClass();
 
@@ -656,33 +646,26 @@ public class HeadlessApplicationProviderImpl
 			}
 		}
 
-		private ServiceReferenceServiceTuple<Object, Object>
-			_getServiceReferenceServiceTuple() {
+		private ServiceWrapper<Object> _getServiceWrapper() {
+			List<ServiceWrapper<Object>> serviceWrappers =
+				_openAPIResourceServiceTrackerMap.getService(
+					_applicationImpl.getBasePath());
 
-			List<ServiceReferenceServiceTuple<Object, Object>>
-				serviceReferenceServiceTuples =
-					_openAPIResourceServiceTrackerMap.getService(
-						_applicationImpl.getBasePath());
-
-			if (serviceReferenceServiceTuples == null) {
+			if (serviceWrappers == null) {
 				return null;
 			}
 
 			String version = getVersion();
 
-			for (ServiceReferenceServiceTuple<Object, Object>
-					serviceReferenceServiceTuple :
-						serviceReferenceServiceTuples) {
+			for (ServiceWrapper<Object> serviceWrapper : serviceWrappers) {
+				Map<String, Object> properties = serviceWrapper.getProperties();
 
-				ServiceReference<Object> serviceReference =
-					serviceReferenceServiceTuple.getServiceReference();
-
-				if (Objects.equals(
-						version, serviceReference.getProperty("api.version")) &&
+				if (Objects.equals(version, properties.get("api.version")) &&
 					_isRegistered(
-						_applicationImpl._companyId, serviceReference)) {
+						_applicationImpl._companyId,
+						properties.get("companyId"))) {
 
-					return serviceReferenceServiceTuple;
+					return serviceWrapper;
 				}
 			}
 
@@ -690,15 +673,13 @@ public class HeadlessApplicationProviderImpl
 		}
 
 		private boolean _isFeatureFlagEnabled() {
-			ServiceReferenceServiceTuple<Object, Object>
-				serviceReferenceServiceTuple =
-					_getServiceReferenceServiceTuple();
+			ServiceWrapper<Object> serviceWrapper = _getServiceWrapper();
 
-			if (serviceReferenceServiceTuple == null) {
+			if (serviceWrapper == null) {
 				return true;
 			}
 
-			Object service = serviceReferenceServiceTuple.getService();
+			Object service = serviceWrapper.getService();
 
 			if (service == null) {
 				return true;

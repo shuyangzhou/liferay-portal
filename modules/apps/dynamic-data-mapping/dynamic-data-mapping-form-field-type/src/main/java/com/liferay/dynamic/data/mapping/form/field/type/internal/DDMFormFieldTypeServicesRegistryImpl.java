@@ -12,7 +12,6 @@ import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueAccesso
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueLocalizer;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueRenderer;
 import com.liferay.dynamic.data.mapping.form.field.type.DefaultDDMFormFieldValueRenderer;
-import com.liferay.dynamic.data.mapping.form.field.type.internal.util.comparator.DDMFormFieldTypeServiceWrapperDisplayOrderComparator;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
@@ -201,7 +200,7 @@ public class DDMFormFieldTypeServicesRegistryImpl
 		_ddmFormFieldTypeServiceTrackerMap;
 	private final Comparator<ServiceWrapper<DDMFormFieldType>>
 		_ddmFormFieldTypeServiceWrapperDisplayOrderComparator =
-			new DDMFormFieldTypeServiceWrapperDisplayOrderComparator();
+			ServiceWrapper.ascending("ddm.form.field.type.display.order");
 	private ServiceTrackerMap<String, DDMFormFieldValueAccessor<?>>
 		_ddmFormFieldValueAccessorServiceTrackerMap;
 	private ServiceTrackerMap<String, DDMFormFieldValueLocalizer>

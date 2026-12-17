@@ -6,7 +6,7 @@
 package com.liferay.osgi.service.tracker.collections.internal.list;
 
 import com.liferay.osgi.service.tracker.collections.EagerServiceTrackerCustomizer;
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
+import com.liferay.osgi.service.tracker.collections.internal.ServiceReferenceServiceTuple;
 import com.liferay.osgi.service.tracker.collections.internal.ServiceReferenceServiceTupleComparator;
 import com.liferay.osgi.service.tracker.collections.internal.ServiceTrackerManager;
 import com.liferay.osgi.service.tracker.collections.internal.ServiceTrackerUtil;

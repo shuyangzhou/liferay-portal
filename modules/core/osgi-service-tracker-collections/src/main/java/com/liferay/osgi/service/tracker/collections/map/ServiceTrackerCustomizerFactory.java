@@ -5,8 +5,7 @@
 
 package com.liferay.osgi.service.tracker.collections.map;
 
-import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
-
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,46 +17,6 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
  * @author Carlos Sierra Andrés
  */
 public class ServiceTrackerCustomizerFactory {
-
-	public static <S>
-		ServiceTrackerCustomizer<S, ServiceReferenceServiceTuple<S, S>>
-			serviceReferenceServiceTuple(final BundleContext bundleContext) {
-
-		return new ServiceTrackerCustomizer
-			<S, ServiceReferenceServiceTuple<S, S>>() {
-
-			@Override
-			public ServiceReferenceServiceTuple<S, S> addingService(
-				ServiceReference<S> serviceReference) {
-
-				S service = bundleContext.getService(serviceReference);
-
-				if (service == null) {
-					return null;
-				}
-
-				return new ServiceReferenceServiceTuple<>(
-					serviceReference, service);
-			}
-
-			@Override
-			public void modifiedService(
-				ServiceReference<S> serviceReference,
-				ServiceReferenceServiceTuple<S, S>
-					serviceReferenceServiceTuple) {
-			}
-
-			@Override
-			public void removedService(
-				ServiceReference<S> serviceReference,
-				ServiceReferenceServiceTuple<S, S>
-					serviceReferenceServiceTuple) {
-
-				bundleContext.ungetService(serviceReference);
-			}
-
-		};
-	}
 
 	public static <S> ServiceTrackerCustomizer<S, ServiceWrapper<S>>
 		serviceWrapper(BundleContext bundleContext) {
@@ -108,9 +67,38 @@ public class ServiceTrackerCustomizerFactory {
 
 	public interface ServiceWrapper<S> {
 
+		public static <S> Comparator<ServiceWrapper<S>> ascending(
+			String propertyKey) {
+
+			return Comparator.nullsLast(
+				Comparator.comparingDouble(
+					serviceWrapper -> {
+						Map<String, Object> properties =
+							serviceWrapper.getProperties();
+
+						return _toDouble(properties.get(propertyKey));
+					}));
+		}
+
 		public Map<String, Object> getProperties();
 
 		public S getService();
+
+		private static double _toDouble(Object propertyValue) {
+			if (propertyValue instanceof Number number) {
+				return number.doubleValue();
+			}
+
+			if (propertyValue instanceof String string) {
+				try {
+					return Double.parseDouble(string.trim());
+				}
+				catch (NumberFormatException numberFormatException) {
+				}
+			}
+
+			return Double.NaN;
+		}
 
 	}
 

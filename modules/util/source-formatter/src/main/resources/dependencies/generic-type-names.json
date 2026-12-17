@@ -426,11 +426,19 @@
 		},
 		{
 			"genericTypeCount": 2,
-			"name": "com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple"
+			"name": "com.liferay.osgi.service.tracker.collections.internal.ServiceReferenceServiceTuple"
 		},
 		{
 			"genericTypeCount": 1,
 			"name": "com.liferay.osgi.service.tracker.collections.internal.ServiceReferenceServiceTupleComparator"
+		},
+		{
+			"genericTypeCount": 3,
+			"name": "com.liferay.osgi.service.tracker.collections.internal.map.ServiceTrackerBucket"
+		},
+		{
+			"genericTypeCount": 3,
+			"name": "com.liferay.osgi.service.tracker.collections.internal.map.ServiceTrackerBucketFactory"
 		},
 		{
 			"genericTypeCount": 2,
@@ -447,14 +455,6 @@
 		{
 			"genericTypeCount": 1,
 			"name": "com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper.Emitter"
-		},
-		{
-			"genericTypeCount": 3,
-			"name": "com.liferay.osgi.service.tracker.collections.map.ServiceTrackerBucket"
-		},
-		{
-			"genericTypeCount": 3,
-			"name": "com.liferay.osgi.service.tracker.collections.map.ServiceTrackerBucketFactory"
 		},
 		{
 			"genericTypeCount": 1,
