@@ -191,9 +191,10 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public List<Role> getGroupRolesAndTeamRoles(
-		@InCompany long companyId, String name, List<String> excludedNames,
-		String title, String description, int[] types, String subtype,
-		long excludedTeamRoleId, long teamGroupId, int start, int end) {
+		@CheckedByMethod long companyId, String name,
+		List<String> excludedNames, String title, String description,
+		int[] types, String subtype, long excludedTeamRoleId, long teamGroupId,
+		int start, int end) {
 
 		if (!_isValidCompany(companyId)) {
 			return Collections.emptyList();
@@ -206,9 +207,10 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public int getGroupRolesAndTeamRolesCount(
-		@InCompany long companyId, String name, List<String> excludedNames,
-		String title, String description, int[] types, String subtype,
-		long excludedTeamRoleId, long teamGroupId) {
+		@CheckedByMethod long companyId, String name,
+		List<String> excludedNames, String title, String description,
+		int[] types, String subtype, long excludedTeamRoleId,
+		long teamGroupId) {
 
 		if (!_isValidCompany(companyId)) {
 			return 0;
