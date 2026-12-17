@@ -11,6 +11,7 @@ import com.liferay.batch.engine.internal.test.BlogPosting;
 import com.liferay.batch.engine.model.BatchEngineExportTask;
 import com.liferay.batch.engine.service.BatchEngineExportTaskLocalService;
 import com.liferay.batch.engine.service.BatchEngineExportTaskService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -64,7 +65,10 @@ public class BatchEngineExportTaskServiceTest
 				).build(),
 				null));
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() -> _batchEngineExportTaskService.addBatchEngineExportTask(
 				null, defaultCompany.getCompanyId(), user.getUserId(), null,
 				BlogPosting.class.getName(), "JSON",
@@ -149,7 +153,10 @@ public class BatchEngineExportTaskServiceTest
 				_companyAdminBatchEngineExportTask.getCompanyId());
 
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() ->
 				_batchEngineExportTaskService.
 					getBatchEngineExportTaskByExternalReferenceCode(
@@ -192,7 +199,10 @@ public class BatchEngineExportTaskServiceTest
 							getExternalReferenceCode(),
 						_companyAdminBatchEngineExportTask.getCompanyId()));
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() ->
 				_batchEngineExportTaskService.
 					getBatchEngineExportTaskByExternalReferenceCode(
@@ -225,7 +235,10 @@ public class BatchEngineExportTaskServiceTest
 			CoreMatchers.hasItem(_userBatchEngineExportTask));
 
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() -> _batchEngineExportTaskService.getBatchEngineExportTasks(
 				defaultCompany.getCompanyId(), QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS));
@@ -271,7 +284,10 @@ public class BatchEngineExportTaskServiceTest
 			CoreMatchers.hasItem(_userBatchEngineExportTask));
 
 		AssertUtils.assertFailure(
-			PrincipalException.class, null,
+			PrincipalException.class,
+			StringBundler.concat(
+				"Company ", defaultCompany.getCompanyId(),
+				" is not the current company ", company.getCompanyId()),
 			() -> _batchEngineExportTaskService.getBatchEngineExportTasks(
 				defaultCompany.getCompanyId(), QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS));
