@@ -51,7 +51,12 @@ public class FragmentCollectionFilterRegistryImpl
 				FragmentCollectionFilter fragmentCollectionFilter =
 					bundleContext.getService(serviceReference);
 
-				emitter.emit(fragmentCollectionFilter.getFilterKey());
+				try {
+					emitter.emit(fragmentCollectionFilter.getFilterKey());
+				}
+				finally {
+					bundleContext.ungetService(serviceReference);
+				}
 			},
 			new FragmentCollectionFilterServiceTrackerCustomizer(
 				bundleContext));
@@ -107,6 +112,8 @@ public class FragmentCollectionFilterRegistryImpl
 							LocaleUtil.getMostRelevantLocale())),
 					fragmentEntryConfigurationException);
 			}
+
+			_bundleContext.ungetService(serviceReference);
 
 			return null;
 		}
