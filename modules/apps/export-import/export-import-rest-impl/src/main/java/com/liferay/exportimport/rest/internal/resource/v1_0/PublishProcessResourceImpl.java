@@ -93,6 +93,11 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 			backgroundTask.getGroupId(),
 			PermissionUtil.getPublishGroupActionId(backgroundTask));
 
+		if (backgroundTask.isInProgress()) {
+			throw new BadRequestException(
+				"In progress processes cannot be deleted");
+		}
+
 		_backgroundTaskLocalService.deleteBackgroundTask(backgroundTask);
 	}
 
@@ -189,6 +194,11 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 		PermissionUtil.checkPublishPermission(
 			backgroundTask.getGroupId(),
 			PermissionUtil.getPublishGroupActionId(backgroundTask));
+
+		if (!backgroundTask.isCompleted()) {
+			throw new BadRequestException(
+				"Only finished processes can be relaunched");
+		}
 
 		ExportImportConfiguration exportImportConfiguration =
 			ExportImportConfigurationFactory.cloneExportImportConfiguration(

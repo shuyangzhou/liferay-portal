@@ -50,6 +50,7 @@ import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionLocalizationTable
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionLocalizationTableFactory;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTable;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTableUtil;
+import com.liferay.object.relationship.util.ObjectRelationshipUtil;
 import com.liferay.object.service.ObjectFieldSettingLocalService;
 import com.liferay.object.service.ObjectFilterLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
@@ -860,15 +861,14 @@ public class ObjectFieldLocalServiceImpl
 						"Syntax error in: " + readOnlyConditionExpression),
 					"readOnlyConditionExpression", readOnlyConditionExpression);
 			}
-		}
 
-		if (required &&
-			!Objects.equals(readOnly, ObjectFieldConstants.READ_ONLY_FALSE)) {
-
-			_handleException(
-				new ObjectFieldReadOnlyException(
-					"Required object field cannot be read only"),
-				"readOnly", readOnly);
+			if (required) {
+				_handleException(
+					new ObjectFieldReadOnlyException(
+						"Required object field cannot be conditionally read " +
+							"only"),
+					"readOnly", readOnly);
+			}
 		}
 	}
 
@@ -996,6 +996,7 @@ public class ObjectFieldLocalServiceImpl
 		objectField.setLabelMap(labelMap, LocaleUtil.getSiteDefault());
 		objectField.setLocalized(localized);
 		objectField.setName(name);
+		objectField.setPriority(_getNextPriority(objectDefinitionId));
 		objectField.setReadOnly(
 			_getReadOnly(
 				businessType, objectDefinition.isDefaultStorageType(), name,
@@ -1482,6 +1483,14 @@ public class ObjectFieldLocalServiceImpl
 		}
 
 		return indexedLanguageId;
+	}
+
+	private int _getNextPriority(long objectDefinitionId) {
+		int priority = Math.max(
+			ObjectFieldUtil.getMaxPriority(objectDefinitionId),
+			ObjectRelationshipUtil.getMaxPriority(objectDefinitionId));
+
+		return priority + 1000;
 	}
 
 	private ObjectFieldSettingContributor _getObjectFieldSettingContributor(
