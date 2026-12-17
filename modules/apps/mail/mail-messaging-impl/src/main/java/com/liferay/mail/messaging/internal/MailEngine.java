@@ -397,31 +397,29 @@ public class MailEngine {
 					session.getProperty("mail.transport.protocol"),
 					Account.PROTOCOL_SMTP);
 
-				Transport transport = session.getTransport(protocol);
+				try (Transport transport = session.getTransport(protocol)) {
+					transport.connect(smtpHost, smtpPort, user, password);
 
-				transport.connect(smtpHost, smtpPort, user, password);
+					Address[] addresses = null;
 
-				Address[] addresses = null;
-
-				if (ArrayUtil.isNotEmpty(bulkAddresses)) {
-					addresses = bulkAddresses;
-				}
-				else {
-					addresses = message.getAllRecipients();
-				}
-
-				for (int i = 0;; i++) {
-					Address[] batchAddresses = _getBatchAddresses(
-						addresses, i, batchSize);
-
-					if (ArrayUtil.isEmpty(batchAddresses)) {
-						break;
+					if (ArrayUtil.isNotEmpty(bulkAddresses)) {
+						addresses = bulkAddresses;
+					}
+					else {
+						addresses = message.getAllRecipients();
 					}
 
-					transport.sendMessage(message, batchAddresses);
-				}
+					for (int i = 0;; i++) {
+						Address[] batchAddresses = _getBatchAddresses(
+							addresses, i, batchSize);
 
-				transport.close();
+						if (ArrayUtil.isEmpty(batchAddresses)) {
+							break;
+						}
+
+						transport.sendMessage(message, batchAddresses);
+					}
+				}
 			}
 			else {
 				if (ArrayUtil.isNotEmpty(bulkAddresses)) {

@@ -6,6 +6,7 @@
 package com.liferay.password.policies.admin.web.internal.search;
 
 import com.liferay.password.policies.admin.constants.PasswordPoliciesAdminPortletKeys;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -47,15 +48,9 @@ public class PasswordPolicySearch extends SearchContainer<PasswordPolicy> {
 		PortletRequest portletRequest, PortletURL iteratorURL) {
 
 		super(
-			portletRequest, new PasswordPolicyDisplayTerms(portletRequest),
-			new PasswordPolicyDisplayTerms(portletRequest), DEFAULT_CUR_PARAM,
-			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
-
-		PasswordPolicyDisplayTerms displayTerms =
-			(PasswordPolicyDisplayTerms)getDisplayTerms();
-
-		iteratorURL.setParameter(
-			PasswordPolicyDisplayTerms.NAME, displayTerms.getName());
+			portletRequest, new DisplayTerms(portletRequest),
+			new DisplayTerms(portletRequest), DEFAULT_CUR_PARAM, DEFAULT_DELTA,
+			iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
 
 		try {
 			setOrderableHeaders(orderableHeaders);
@@ -85,28 +80,13 @@ public class PasswordPolicySearch extends SearchContainer<PasswordPolicy> {
 	private OrderByComparator<PasswordPolicy> _getOrderByComparator(
 		String orderByCol, String orderByType) {
 
-		OrderByComparator<PasswordPolicy> orderByComparator = null;
+		boolean orderByAsc = orderByType.equals("asc");
 
-		boolean orderByAsc = false;
-
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
+		if (orderByCol.equals("description")) {
+			return PasswordPolicyDescriptionComparator.getInstance(orderByAsc);
 		}
 
-		if (orderByCol.equals("name")) {
-			orderByComparator = PasswordPolicyNameComparator.getInstance(
-				orderByAsc);
-		}
-		else if (orderByCol.equals("description")) {
-			orderByComparator = PasswordPolicyDescriptionComparator.getInstance(
-				orderByAsc);
-		}
-		else {
-			orderByComparator = PasswordPolicyNameComparator.getInstance(
-				orderByAsc);
-		}
-
-		return orderByComparator;
+		return PasswordPolicyNameComparator.getInstance(orderByAsc);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

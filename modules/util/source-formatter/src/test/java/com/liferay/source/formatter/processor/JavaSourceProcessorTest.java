@@ -1784,18 +1784,12 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 
 	@Test
 	public void testTextBlock() throws Exception {
-		test(
-			SourceProcessorTestParameters.create(
-				"TextBlock.testjava"
-			).addExpectedMessage(
-				"Do not use text block", 14
-			).addExpectedMessage(
-				"Do not use text block", 23
-			).addExpectedMessage(
-				"Do not use text block", 29
-			).addExpectedMessage(
-				"Do not use text block", 42
-			));
+		test("TextBlock.testjava");
+	}
+
+	@Test
+	public void testTextBlockIndentation() throws Exception {
+		test("TextBlockIndentation.testjava");
 	}
 
 	@Test

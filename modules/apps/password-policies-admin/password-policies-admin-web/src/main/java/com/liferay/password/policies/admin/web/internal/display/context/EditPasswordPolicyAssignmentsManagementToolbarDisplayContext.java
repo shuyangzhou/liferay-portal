@@ -17,9 +17,9 @@ import com.liferay.organizations.search.OrganizationSearchTerms;
 import com.liferay.password.policies.admin.constants.PasswordPoliciesAdminPortletKeys;
 import com.liferay.password.policies.admin.web.internal.search.AddOrganizationPasswordPolicyChecker;
 import com.liferay.password.policies.admin.web.internal.search.AddUserPasswordPolicyChecker;
-import com.liferay.password.policies.admin.web.internal.search.DeleteOrganizationPasswordPolicyChecker;
 import com.liferay.password.policies.admin.web.internal.search.DeleteUserPasswordPolicyChecker;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -174,8 +174,7 @@ public class EditPasswordPolicyAssignmentsManagementToolbarDisplayContext {
 			new LinkedHashMap<>();
 
 		if (_mvcPath.equals("/edit_password_policy_assignments.jsp")) {
-			rowChecker = new DeleteOrganizationPasswordPolicyChecker(
-				_renderResponse, _passwordPolicy);
+			rowChecker = new EmptyOnClickRowChecker(_renderResponse);
 
 			organizationParams.put(
 				"organizationsPasswordPolicies",
@@ -293,8 +292,7 @@ public class EditPasswordPolicyAssignmentsManagementToolbarDisplayContext {
 		LinkedHashMap<String, Object> userParams = new LinkedHashMap<>();
 
 		if (_mvcPath.equals("/edit_password_policy_assignments.jsp")) {
-			rowChecker = new DeleteUserPasswordPolicyChecker(
-				_renderResponse, _passwordPolicy);
+			rowChecker = new DeleteUserPasswordPolicyChecker(_renderResponse);
 
 			userParams.put(
 				"usersPasswordPolicies",

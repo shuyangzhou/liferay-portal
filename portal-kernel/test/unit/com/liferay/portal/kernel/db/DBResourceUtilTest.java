@@ -245,14 +245,17 @@ public class DBResourceUtilTest {
 				() -> StringUtil.read(
 					Mockito.nullable(Class.class), Mockito.anyString())
 			).thenReturn(
-				StringBundler.concat(
-					"create table Company (\n",
-					"companyId LONG not null primary key,\n",
-					"mvccVersion LONG default 0 not null\n);\n\n",
-					"create table VirtualHost (\n",
-					"ctCollectionId LONG default 0 not null,\n",
-					"virtualHostId LONG not null,\n",
-					"primary key (virtualHostId, ctCollectionId)\n);")
+				"""
+				create table Company (
+				companyId LONG not null primary key,
+				mvccVersion LONG default 0 not null
+				);
+
+				create table VirtualHost (
+				ctCollectionId LONG default 0 not null,
+				virtualHostId LONG not null,
+				primary key (virtualHostId, ctCollectionId)
+				);"""
 			);
 
 			Map<String, List<String>> portalColumnDefinitionsMap =
@@ -394,10 +397,10 @@ public class DBResourceUtilTest {
 			!moduleIndexesSQL.contains(StringPool.RETURN_NEW_LINE));
 	}
 
-	private static final String _INDEXES_SQL = StringBundler.concat(
-		"create index IX_TEST1 on TestTable1 (column1);\n",
-		"create unique index IX_TEST2 on TestTable1 (column2, ",
-		"column3[$COLUMN_LENGTH:75$]);\n\n",
-		"create index IX_TEST3 on TestTable2 (column1);");
+	private static final String _INDEXES_SQL = """
+		create index IX_TEST1 on TestTable1 (column1);
+		create unique index IX_TEST2 on TestTable1 (column2, column3[$COLUMN_LENGTH:75$]);
+
+		create index IX_TEST3 on TestTable2 (column1);""";
 
 }

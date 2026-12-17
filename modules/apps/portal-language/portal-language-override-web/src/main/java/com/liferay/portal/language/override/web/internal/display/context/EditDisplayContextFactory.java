@@ -74,11 +74,6 @@ public class EditDisplayContextFactory {
 					_portal.getLocale(renderRequest), "add-language-key"));
 		}
 
-		editDisplayContext.setSelectedLanguageId(
-			ParamUtil.getString(
-				renderRequest, "selectedLanguageId",
-				LocaleUtil.toLanguageId(_portal.getLocale(renderRequest))));
-
 		if (MapUtil.isNotEmpty(originalValuesLocalizedValuesMap.getValues())) {
 			editDisplayContext.setShowOriginalValues(true);
 		}

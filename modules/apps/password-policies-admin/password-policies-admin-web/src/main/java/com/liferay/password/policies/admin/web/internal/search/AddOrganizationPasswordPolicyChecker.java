@@ -50,20 +50,13 @@ public class AddOrganizationPasswordPolicyChecker
 	public boolean isDisabled(Object object) {
 		Organization organization = (Organization)object;
 
-		if (isChecked(object)) {
-			return true;
-		}
-
 		try {
 			PasswordPolicyRel passwordPolicyRel =
 				PasswordPolicyRelLocalServiceUtil.fetchPasswordPolicyRel(
 					Organization.class.getName(),
 					organization.getOrganizationId());
 
-			if ((passwordPolicyRel != null) &&
-				(passwordPolicyRel.getPasswordPolicyId() !=
-					_passwordPolicy.getPasswordPolicyId())) {
-
+			if (passwordPolicyRel != null) {
 				return true;
 			}
 		}

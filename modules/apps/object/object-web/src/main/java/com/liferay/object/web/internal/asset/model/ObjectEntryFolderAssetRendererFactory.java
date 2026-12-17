@@ -53,11 +53,6 @@ public class ObjectEntryFolderAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return ObjectEntryFolder.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "folder";
 	}

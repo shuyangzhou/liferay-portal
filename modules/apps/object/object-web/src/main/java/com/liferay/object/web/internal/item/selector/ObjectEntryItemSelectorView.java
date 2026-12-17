@@ -124,8 +124,7 @@ public class ObjectEntryItemSelectorView
 	private static final List<ItemSelectorReturnType>
 		_supportedItemSelectorReturnTypes = Arrays.asList(
 			new ActionableInfoItemItemSelectorReturnType(),
-			new InfoItemItemSelectorReturnType(),
-			new ObjectEntryItemSelectorReturnType());
+			new InfoItemItemSelectorReturnType());
 
 	private final GroupLocalService _groupLocalService;
 	private final InfoPermissionProvider<ObjectEntry> _infoPermissionProvider;

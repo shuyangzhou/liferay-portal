@@ -13,7 +13,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.UserNotificationEvent;
-import com.liferay.portal.kernel.notifications.BaseModelUserNotificationHandler;
+import com.liferay.portal.kernel.notifications.BaseUserNotificationHandler;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
@@ -34,7 +34,7 @@ import jakarta.portlet.WindowState;
  * @author Feliphe Marinho
  */
 public class ObjectUserNotificationsHandler
-	extends BaseModelUserNotificationHandler {
+	extends BaseUserNotificationHandler {
 
 	public ObjectUserNotificationsHandler(
 		AssetDisplayPageFriendlyURLProvider assetDisplayPageFriendlyURLProvider,

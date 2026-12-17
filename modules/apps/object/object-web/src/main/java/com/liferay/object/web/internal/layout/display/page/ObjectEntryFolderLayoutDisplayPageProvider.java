@@ -90,22 +90,6 @@ public class ObjectEntryFolderLayoutDisplayPageProvider
 			_infoItemFriendlyURLProvider, _language, objectEntryFolder);
 	}
 
-	@Override
-	public LayoutDisplayPageObjectProvider<ObjectEntryFolder>
-		getParentLayoutDisplayPageObjectProvider(
-			InfoItemReference infoItemReference) {
-
-		if (infoItemReference.getInfoItemIdentifier() instanceof
-				ClassPKInfoItemIdentifier classPKInfoItemIdentifier) {
-
-			return getLayoutDisplayPageObjectProvider(
-				_objectEntryFolderLocalService.fetchObjectEntryFolder(
-					classPKInfoItemIdentifier.getClassPK()));
-		}
-
-		return null;
-	}
-
 	@Reference(
 		target = "(item.class.name=com.liferay.object.model.ObjectEntryFolder)"
 	)

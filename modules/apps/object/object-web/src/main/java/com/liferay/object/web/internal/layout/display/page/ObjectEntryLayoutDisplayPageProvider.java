@@ -152,15 +152,8 @@ public class ObjectEntryLayoutDisplayPageProvider
 		InfoItemIdentifier infoItemIdentifier =
 			infoItemReference.getInfoItemIdentifier();
 
-		if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier) &&
-			!(infoItemIdentifier instanceof ERCInfoItemIdentifier)) {
-
-			return null;
-		}
-
-		if (infoItemIdentifier instanceof ClassPKInfoItemIdentifier) {
-			ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-				(ClassPKInfoItemIdentifier)infoItemIdentifier;
+		if (infoItemIdentifier instanceof
+				ClassPKInfoItemIdentifier classPKInfoItemIdentifier) {
 
 			ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
 				classPKInfoItemIdentifier.getClassPK());
@@ -190,8 +183,11 @@ public class ObjectEntryLayoutDisplayPageProvider
 				_objectEntryLocalService, _objectRelationshipLocalService);
 		}
 
-		ERCInfoItemIdentifier ercInfoItemIdentifier =
-			(ERCInfoItemIdentifier)infoItemIdentifier;
+		if (!(infoItemIdentifier instanceof
+				ERCInfoItemIdentifier ercInfoItemIdentifier)) {
+
+			return null;
+		}
 
 		try {
 			ServiceContext serviceContext =
