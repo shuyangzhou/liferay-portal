@@ -65,6 +65,10 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 		for (String key : _serviceTrackerMap.keySet()) {
 			DataBag dataBag = _serviceTrackerMap.getService(key);
 
+			if (dataBag == null) {
+				continue;
+			}
+
 			biConsumer.accept(
 				FrontendJSWebUtil.getServletContextNameFromServletContextPath(
 					_portal, key),
