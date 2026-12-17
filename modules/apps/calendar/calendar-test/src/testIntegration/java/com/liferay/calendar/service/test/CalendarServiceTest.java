@@ -6,7 +6,6 @@
 package com.liferay.calendar.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.calendar.exception.NoSuchResourceException;
 import com.liferay.calendar.model.Calendar;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.service.CalendarLocalService;
@@ -17,6 +16,7 @@ import com.liferay.calendar.util.CalendarResourceUtil;
 import com.liferay.calendar.util.comparator.CalendarNameComparator;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
@@ -82,7 +82,7 @@ public class CalendarServiceTest {
 					_liveGroup.getGroupId(), serviceContext);
 
 			Assert.assertThrows(
-				NoSuchResourceException.class,
+				NoSuchModelException.class,
 				() -> _calendarService.addCalendar(
 					_notStagedGroup.getGroupId(),
 					calendarResource.getCalendarResourceId(),

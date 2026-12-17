@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -598,7 +599,7 @@ public class MBMessageServiceTest {
 			threadMessages.toString(), 3, threadMessages.size());
 
 		Assert.assertThrows(
-			NoSuchThreadException.class,
+			NoSuchModelException.class,
 			() -> MBMessageServiceUtil.getThreadMessages(
 				TestPropsValues.getGroupId(), _category.getCategoryId(),
 				message.getThreadId(), WorkflowConstants.STATUS_ANY,
@@ -673,7 +674,7 @@ public class MBMessageServiceTest {
 				message.getThreadId(), WorkflowConstants.STATUS_ANY));
 
 		Assert.assertThrows(
-			NoSuchThreadException.class,
+			NoSuchModelException.class,
 			() -> MBMessageServiceUtil.getThreadMessagesCount(
 				TestPropsValues.getGroupId(), _category.getCategoryId(),
 				message.getThreadId(), WorkflowConstants.STATUS_ANY));

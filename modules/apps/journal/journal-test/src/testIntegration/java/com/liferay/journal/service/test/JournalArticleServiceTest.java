@@ -22,7 +22,6 @@ import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
 import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalFolderConstants;
-import com.liferay.journal.exception.InvalidFolderException;
 import com.liferay.journal.exception.NoSuchArticleException;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalFolder;
@@ -39,6 +38,7 @@ import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -2125,7 +2125,7 @@ public class JournalArticleServiceTest {
 			journalFolder.getFolderId(), journalArticle.getFolderId());
 	}
 
-	@Test(expected = InvalidFolderException.class)
+	@Test(expected = NoSuchModelException.class)
 	public void testUpdateArticleFolderOfAnotherGroup() throws Exception {
 		_otherGroup = GroupTestUtil.addGroup();
 
