@@ -14,6 +14,7 @@ import com.liferay.fragment.service.FragmentCollectionService;
 import com.liferay.fragment.test.util.FragmentTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
@@ -242,7 +243,7 @@ public class FragmentCollectionServicePermissionTest {
 		UserTestUtil.setUser(UserTestUtil.getAdminUser(company.getCompanyId()));
 
 		Assert.assertThrows(
-			PrincipalException.MustHavePermission.class,
+			NoSuchModelException.class,
 			() -> _fragmentCollectionService.deleteFragmentCollection(
 				fragmentCollection.getFragmentCollectionId()));
 
