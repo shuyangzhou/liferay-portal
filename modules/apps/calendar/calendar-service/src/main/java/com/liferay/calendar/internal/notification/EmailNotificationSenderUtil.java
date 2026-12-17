@@ -109,8 +109,7 @@ public class EmailNotificationSenderUtil {
 			subscriptionSender.setFrom(
 				notificationTemplateContext.getFromAddress(),
 				notificationTemplateContext.getFromName());
-			subscriptionSender.setHtmlFormat(
-				notificationRecipient.isHTMLFormat());
+			subscriptionSender.setHtmlFormat(true);
 			subscriptionSender.setMailId(
 				"event", notificationTemplateContext.getCalendarId());
 			subscriptionSender.setPortletId(

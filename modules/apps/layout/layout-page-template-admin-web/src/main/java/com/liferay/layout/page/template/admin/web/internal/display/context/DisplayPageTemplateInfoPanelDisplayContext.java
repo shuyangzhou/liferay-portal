@@ -66,13 +66,6 @@ public class DisplayPageTemplateInfoPanelDisplayContext {
 				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE);
 	}
 
-	public LayoutPageTemplateCollection getLayoutPageTemplateCollection(
-		long layoutPageTemplateCollectionId) {
-
-		return LayoutPageTemplateCollectionLocalServiceUtil.
-			fetchLayoutPageTemplateCollection(layoutPageTemplateCollectionId);
-	}
-
 	public int getLayoutPageTemplateCollectionItemsCount(
 		LayoutPageTemplateCollection layoutPageTemplateCollection) {
 

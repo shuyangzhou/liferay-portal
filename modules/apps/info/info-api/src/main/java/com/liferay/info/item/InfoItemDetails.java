@@ -22,10 +22,6 @@ public class InfoItemDetails {
 		return _infoItemClassDetails.getClassName();
 	}
 
-	public InfoItemClassDetails getInfoItemClassDetails() {
-		return _infoItemClassDetails;
-	}
-
 	public InfoItemReference getInfoItemReference() {
 		return _infoItemReference;
 	}

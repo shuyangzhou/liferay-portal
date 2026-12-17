@@ -225,9 +225,7 @@
 	</entity>
 	<exceptions>
 		<exception>CalendarBookingDuration</exception>
-		<exception>CalendarBookingEndTime</exception>
 		<exception>CalendarBookingRecurrence</exception>
-		<exception>CalendarBookingStartTime</exception>
 		<exception>CalendarName</exception>
 		<exception>CalendarResourceCode</exception>
 		<exception>CalendarResourceName</exception>

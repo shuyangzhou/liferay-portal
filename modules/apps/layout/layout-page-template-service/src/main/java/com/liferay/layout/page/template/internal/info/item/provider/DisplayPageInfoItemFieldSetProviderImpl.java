@@ -353,8 +353,6 @@ public class DisplayPageInfoItemFieldSetProviderImpl
 				).name(
 					_getName(
 						layoutPageTemplateEntry, themeDisplay.getScopeGroupId())
-				).attribute(
-					URLInfoFieldType.NOFOLLOW, Boolean.TRUE
 				).externalUniqueId(
 					_getExternalUniqueId(
 						layoutPageTemplateEntry.getExternalReferenceCode())
@@ -373,8 +371,6 @@ public class DisplayPageInfoItemFieldSetProviderImpl
 				).name(
 					_getName(
 						layoutPageTemplateEntry, themeDisplay.getScopeGroupId())
-				).attribute(
-					URLInfoFieldType.NOFOLLOW, Boolean.TRUE
 				).externalUniqueId(
 					_getExternalUniqueId(
 						layoutPageTemplateEntry.getExternalReferenceCode())

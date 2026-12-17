@@ -5,16 +5,12 @@
 
 package com.liferay.account.admin.web.internal.display;
 
-import com.liferay.account.model.AccountEntry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.ListType;
-import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.Region;
-import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.AddressLocalServiceUtil;
-import com.liferay.portal.kernel.service.ListTypeLocalServiceUtil;
 import com.liferay.portal.kernel.util.AggregateResourceBundle;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -46,10 +42,6 @@ public class AddressDisplay {
 
 	public String getCity() {
 		return _city;
-	}
-
-	public long getListTypeId() {
-		return _listTypeId;
 	}
 
 	public String getListTypeName() {
@@ -93,18 +85,6 @@ public class AddressDisplay {
 	private AddressDisplay() {
 		_addressId = 0;
 		_city = StringPool.BLANK;
-
-		ListType listType = ListTypeLocalServiceUtil.fetchListType(
-			CompanyThreadLocal.getCompanyId(), "billing-and-shipping",
-			AccountEntry.class.getName() + ListTypeConstants.ADDRESS);
-
-		if (listType == null) {
-			_listTypeId = 0;
-		}
-		else {
-			_listTypeId = listType.getListTypeId();
-		}
-
 		_listTypeName = StringPool.BLANK;
 		_name = StringPool.BLANK;
 		_region = null;
@@ -117,7 +97,6 @@ public class AddressDisplay {
 	private AddressDisplay(Address address) {
 		_addressId = address.getAddressId();
 		_city = HtmlUtil.escape(address.getCity());
-		_listTypeId = address.getListTypeId();
 		_listTypeName = _getListTypeName(address);
 		_name = HtmlUtil.escape(address.getName());
 		_region = address.getRegion();
@@ -137,7 +116,6 @@ public class AddressDisplay {
 
 	private final long _addressId;
 	private final String _city;
-	private final long _listTypeId;
 	private final String _listTypeName;
 	private final String _name;
 	private final Region _region;

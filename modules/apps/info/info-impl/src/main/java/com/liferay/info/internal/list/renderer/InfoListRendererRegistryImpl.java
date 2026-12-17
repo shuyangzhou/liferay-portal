@@ -27,13 +27,6 @@ public class InfoListRendererRegistryImpl implements InfoListRendererRegistry {
 	}
 
 	@Override
-	public List<InfoListRenderer<?>> getInfoListRenderers() {
-		return (List<InfoListRenderer<?>>)
-			(List<?>)_infoItemServiceRegistry.getAllInfoItemServices(
-				InfoListRenderer.class);
-	}
-
-	@Override
 	public List<InfoListRenderer<?>> getInfoListRenderers(
 		String itemClassName) {
 

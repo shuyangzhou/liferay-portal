@@ -21,9 +21,6 @@ import com.liferay.portal.kernel.util.GroupSubscriptionCheckSubscriptionSender;
 public class DLSubscriptionSender
 	extends GroupSubscriptionCheckSubscriptionSender {
 
-	public DLSubscriptionSender() {
-	}
-
 	public DLSubscriptionSender(String resourceName, long targetFolderId) {
 		super(resourceName);
 
@@ -52,6 +49,6 @@ public class DLSubscriptionSender
 			Snapshot.cast(ModelResourcePermission.class),
 			"(model.class.name=" + DLFolder.class.getName() + ")");
 
-	private long _targetFolderId;
+	private final long _targetFolderId;
 
 }

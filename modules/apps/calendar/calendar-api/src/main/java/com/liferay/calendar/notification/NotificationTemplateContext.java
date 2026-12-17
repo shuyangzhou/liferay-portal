@@ -6,7 +6,6 @@
 package com.liferay.calendar.notification;
 
 import com.liferay.calendar.model.CalendarNotificationTemplate;
-import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.io.Serializable;
 
@@ -60,12 +59,6 @@ public class NotificationTemplateContext implements Cloneable, Serializable {
 
 	public NotificationType getNotificationType() {
 		return _notificationType;
-	}
-
-	public String getString(String name) {
-		Serializable value = getAttribute(name);
-
-		return GetterUtil.getString(value);
 	}
 
 	public String getToAddress() {

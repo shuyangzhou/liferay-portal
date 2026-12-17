@@ -23,15 +23,7 @@ public class InfoItemRendererTemplate {
 		return _templateKey;
 	}
 
-	public void setLabel(String label) {
-		_label = label;
-	}
-
-	public void setTemplateKey(String templateKey) {
-		_templateKey = templateKey;
-	}
-
-	private String _label;
-	private String _templateKey;
+	private final String _label;
+	private final String _templateKey;
 
 }

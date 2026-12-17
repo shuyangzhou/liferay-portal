@@ -5,29 +5,12 @@
 
 package com.liferay.calendar.notification;
 
-import java.util.Objects;
-
 /**
  * @author Adam Brandizzi
  */
 public enum NotificationField {
 
 	BODY("body"), SUBJECT("subject");
-
-	public static NotificationField parse(String value) {
-		if (Objects.equals(BODY.getValue(), value)) {
-			return BODY;
-		}
-		else if (Objects.equals(SUBJECT.getValue(), value)) {
-			return SUBJECT;
-		}
-
-		throw new IllegalArgumentException("Invalid value " + value);
-	}
-
-	public String getValue() {
-		return _value;
-	}
 
 	@Override
 	public String toString() {

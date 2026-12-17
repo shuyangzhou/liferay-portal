@@ -58,12 +58,6 @@ public class InfoItemServiceRegistryUtil {
 		return getService().getInfoItemCapabilities(itemClassName);
 	}
 
-	public static InfoItemCapability getInfoItemCapability(
-		String infoItemCapabilityKey) {
-
-		return getService().getInfoItemCapability(infoItemCapabilityKey);
-	}
-
 	public static <P> List<InfoItemClassDetails> getInfoItemClassDetails(
 		Class<P> serviceClass) {
 

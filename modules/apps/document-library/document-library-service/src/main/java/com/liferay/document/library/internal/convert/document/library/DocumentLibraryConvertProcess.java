@@ -6,7 +6,6 @@
 package com.liferay.document.library.internal.convert.document.library;
 
 import com.liferay.document.library.kernel.store.Store;
-import com.liferay.document.library.kernel.util.comparator.FileVersionVersionComparator;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
@@ -18,17 +17,12 @@ import com.liferay.portal.convert.BaseConvertProcess;
 import com.liferay.portal.convert.ConvertProcess;
 import com.liferay.portal.convert.documentlibrary.DLStoreConvertProcess;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsValues;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.util.MaintenanceUtil;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 
 import org.osgi.framework.BundleContext;
@@ -125,12 +119,6 @@ public class DocumentLibraryConvertProcess extends BaseConvertProcess {
 				targetStoreClassName));
 
 		PropsValues.DL_STORE_IMPL = targetStoreClassName;
-	}
-
-	protected List<FileVersion> getFileVersions(FileEntry fileEntry) {
-		return ListUtil.sort(
-			fileEntry.getFileVersions(WorkflowConstants.STATUS_ANY),
-			new FileVersionVersionComparator(true));
 	}
 
 	protected String getTargetStoreClassName() {

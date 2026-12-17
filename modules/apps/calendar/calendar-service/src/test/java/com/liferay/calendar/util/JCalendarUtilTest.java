@@ -7,6 +7,7 @@ package com.liferay.calendar.util;
 
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -64,7 +65,7 @@ public class JCalendarUtilTest {
 		int shift = JCalendarUtil.getDSTShift(
 			jCalendar1, jCalendar2, _losAngelesTimeZone);
 
-		Assert.assertEquals(JCalendarUtil.HOUR, shift);
+		Assert.assertEquals(Time.HOUR, shift);
 	}
 
 	@Test
@@ -77,7 +78,7 @@ public class JCalendarUtilTest {
 		int shift = JCalendarUtil.getDSTShift(
 			jCalendar1, jCalendar2, _losAngelesTimeZone);
 
-		Assert.assertEquals(-1 * JCalendarUtil.HOUR, shift);
+		Assert.assertEquals(-1 * Time.HOUR, shift);
 	}
 
 	@Test

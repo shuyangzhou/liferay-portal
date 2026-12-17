@@ -162,18 +162,6 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 	}
 
 	@Override
-	public InfoItemCapability getInfoItemCapability(
-		String infoItemCapabilityKey) {
-
-		ServiceTrackerMap<String, InfoItemCapability>
-			infoItemCapabilityServiceTrackerMap =
-				_getInfoItemCapabilityServiceTrackerMap();
-
-		return infoItemCapabilityServiceTrackerMap.getService(
-			infoItemCapabilityKey);
-	}
-
-	@Override
 	public <P> List<InfoItemClassDetails> getInfoItemClassDetails(
 		Class<P> serviceClass) {
 

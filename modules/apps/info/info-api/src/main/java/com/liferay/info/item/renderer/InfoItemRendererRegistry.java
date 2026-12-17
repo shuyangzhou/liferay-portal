@@ -17,8 +17,6 @@ public interface InfoItemRendererRegistry {
 
 	public InfoItemRenderer<?> getInfoItemRenderer(String key);
 
-	public List<InfoItemRenderer<?>> getInfoItemRenderers();
-
 	public List<InfoItemRenderer<?>> getInfoItemRenderers(String itemClassName);
 
 }
