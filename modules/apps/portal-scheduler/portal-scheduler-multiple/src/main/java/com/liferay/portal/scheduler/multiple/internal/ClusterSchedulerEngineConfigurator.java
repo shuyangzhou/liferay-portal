@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.cluster.ClusterMasterExecutor;
 import com.liferay.portal.kernel.module.framework.service.IdentifiableOSGiService;
 import com.liferay.portal.kernel.scheduler.SchedulerEngine;
 import com.liferay.portal.kernel.scheduler.TriggerFactory;
-import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.MapUtil;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
@@ -47,9 +47,8 @@ public class ClusterSchedulerEngineConfigurator {
 
 		_schedulerEngineServiceRegistration = bundleContext.registerService(
 			SchedulerEngine.class, schedulerEngine,
-			HashMapDictionaryBuilder.<String, Object>put(
-				"scheduler.engine.proxy", Boolean.TRUE
-			).build());
+			MapUtil.singletonDictionary(
+				"scheduler.engine.proxy", Boolean.TRUE));
 	}
 
 	@Deactivate
