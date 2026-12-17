@@ -12,7 +12,8 @@ import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.GroupedModel;
+import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.model.ShardedModel;
 
 /**
  * @author Shuyang Zhou
@@ -35,18 +36,17 @@ public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
 		ModelLookup modelLookup = argumentValidationContext.getModelLookup(
 			inGroup.lookup());
 
-		GroupedModel groupedModel =
-			(GroupedModel)ArgumentValidatorUtil.getPersistedModel(
-				model, primaryKey, modelLookup);
+		PersistedModel persistedModel = ArgumentValidatorUtil.getPersistedModel(
+			model, primaryKey, modelLookup);
 
-		if (groupedModel == null) {
+		if (persistedModel == null) {
 			return;
 		}
 
 		long groupId = _getGroupId(argumentValidationContext, modelLookup);
 
 		if (((groupId > 0) || (modelLookup == ModelLookup.GET)) &&
-			(groupedModel.getGroupId() != groupId)) {
+			(ArgumentValidatorUtil.getGroupId(persistedModel) != groupId)) {
 
 			throw new NoSuchModelException(
 				StringBundler.concat(
@@ -55,8 +55,10 @@ public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
 		}
 
 		if (groupId <= 0) {
+			ShardedModel shardedModel = (ShardedModel)persistedModel;
+
 			ArgumentValidatorUtil.checkCompanyId(
-				model, primaryKey, groupedModel.getCompanyId());
+				model, primaryKey, shardedModel.getCompanyId());
 		}
 	}
 
@@ -75,15 +77,15 @@ public class InGroupArgumentValidator implements ArgumentValidator<InGroup> {
 			return groupId;
 		}
 
-		GroupedModel groupScopeGroupedModel =
-			(GroupedModel)ArgumentValidatorUtil.getPersistedModel(
+		PersistedModel groupScopePersistedModel =
+			ArgumentValidatorUtil.getPersistedModel(
 				groupScopeModel, groupId, modelLookup);
 
-		if (groupScopeGroupedModel == null) {
+		if (groupScopePersistedModel == null) {
 			return 0;
 		}
 
-		return groupScopeGroupedModel.getGroupId();
+		return ArgumentValidatorUtil.getGroupId(groupScopePersistedModel);
 	}
 
 }
