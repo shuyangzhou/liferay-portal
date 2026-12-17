@@ -34,10 +34,6 @@ import org.osgi.service.http.whiteboard.HttpWhiteboardConstants;
 )
 public class RESTExtender {
 
-	public RestExtenderConfiguration getRestExtenderConfiguration() {
-		return _restExtenderConfiguration;
-	}
-
 	@Activate
 	protected void activate(
 		BundleContext bundleContext, Map<String, Object> properties) {
@@ -68,10 +64,7 @@ public class RESTExtender {
 	}
 
 	private void _addBusDependencies() {
-		RestExtenderConfiguration restExtenderConfiguration =
-			getRestExtenderConfiguration();
-
-		String[] contextPaths = restExtenderConfiguration.contextPaths();
+		String[] contextPaths = _restExtenderConfiguration.contextPaths();
 
 		if (contextPaths == null) {
 			return;
@@ -92,11 +85,8 @@ public class RESTExtender {
 	}
 
 	private void _addJaxRsApplicationDependencies() {
-		RestExtenderConfiguration restExtenderConfiguration =
-			getRestExtenderConfiguration();
-
 		String[] jaxRsApplicationFilterStrings =
-			restExtenderConfiguration.jaxRsApplicationFilterStrings();
+			_restExtenderConfiguration.jaxRsApplicationFilterStrings();
 
 		if (jaxRsApplicationFilterStrings == null) {
 			_addTCCLServiceDependency(
@@ -116,11 +106,8 @@ public class RESTExtender {
 	}
 
 	private void _addJaxRsProviderServiceDependencies() {
-		RestExtenderConfiguration restExtenderConfiguration =
-			getRestExtenderConfiguration();
-
 		String[] jaxRsProviderFilterStrings =
-			restExtenderConfiguration.jaxRsProviderFilterStrings();
+			_restExtenderConfiguration.jaxRsProviderFilterStrings();
 
 		if (jaxRsProviderFilterStrings == null) {
 			return;
@@ -138,11 +125,8 @@ public class RESTExtender {
 	}
 
 	private void _addJaxRsServiceDependencies() {
-		RestExtenderConfiguration restExtenderConfiguration =
-			getRestExtenderConfiguration();
-
 		String[] jaxRsServiceFilterStrings =
-			restExtenderConfiguration.jaxRsServiceFilterStrings();
+			_restExtenderConfiguration.jaxRsServiceFilterStrings();
 
 		if (jaxRsServiceFilterStrings == null) {
 			return;
@@ -159,7 +143,7 @@ public class RESTExtender {
 		}
 	}
 
-	private ServiceDependency _addTCCLServiceDependency(
+	private void _addTCCLServiceDependency(
 		boolean required, Class<?> clazz, String filter, String addName,
 		String removeName) {
 
@@ -182,8 +166,6 @@ public class RESTExtender {
 		}
 
 		_component.add(serviceDependency);
-
-		return serviceDependency;
 	}
 
 	private org.apache.felix.dm.Component _component;
