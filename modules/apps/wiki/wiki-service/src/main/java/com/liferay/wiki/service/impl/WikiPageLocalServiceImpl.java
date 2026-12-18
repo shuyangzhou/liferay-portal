@@ -113,6 +113,7 @@ import com.liferay.wiki.exception.PageContentException;
 import com.liferay.wiki.exception.PageTitleException;
 import com.liferay.wiki.exception.PageVersionException;
 import com.liferay.wiki.exception.WikiAttachmentMimeTypeException;
+import com.liferay.wiki.exception.WikiFormatException;
 import com.liferay.wiki.internal.util.WikiCacheThreadLocal;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
@@ -3351,6 +3352,10 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		throws PortalException {
 
 		WikiEngine wikiEngine = _wikiEngineRenderer.fetchWikiEngine(format);
+
+		if (wikiEngine == null) {
+			throw new WikiFormatException(format);
+		}
 
 		if (!wikiEngine.validate(nodeId, content)) {
 			throw new PageContentException();
