@@ -530,6 +530,10 @@
 			<category name="Styling" />
 			<description name="Validates `Assert.assertEquals` calls." />
 		</check>
+		<check name="JavaBackEndRemoteServiceCheck">
+			<category name="Bug Prevention" />
+			<description name="Replaces calls of pass-through remote service methods with their local service twins outside the web layer, and finds remote service references in back-end classes." />
+		</check>
 		<check name="JavaBooleanStatementCheck">
 			<category name="Bug Prevention" />
 			<description name="Performs several checks on variable declaration of type `Boolean`." />

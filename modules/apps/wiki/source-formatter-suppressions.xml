@@ -5,6 +5,7 @@
 		<suppress checks="PlusStatementCheck" files="wiki-engine-html/src/test/java/com/liferay/wiki/engine/html/internal/processor/WikiPageRenameHTMLContentProcessorTest\.java" />
 	</checkstyle>
 	<source-check>
+		<suppress checks="JavaBackEndRemoteServiceCheck" files="wiki-service/src/main/java/com/liferay/wiki/model/impl/WikiPageImpl\.java" />
 		<suppress checks="XMLWhitespaceCheck" files="wiki-test/src/testIntegration/resources/com/liferay/wiki/service/test/dependencies/liferay_media_wiki\.xml" />
 	</source-check>
 </suppressions>

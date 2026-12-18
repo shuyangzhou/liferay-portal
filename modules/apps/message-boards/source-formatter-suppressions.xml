@@ -10,4 +10,7 @@
 		<suppress checks="GenericTypeCheck" files="message-boards-web/src/main/java/com/liferay/message/boards/web/internal/display/context/MBEntriesManagementToolbarDisplayContext\.java" />
 		<suppress checks="GenericTypeCheck" files="message-boards-web/src/main/resources/META-INF/resources/message_boards/view\.jsp" />
 	</checkstyle>
+	<source-check>
+		<suppress checks="JavaBackEndRemoteServiceCheck" files="message-boards-service/src/main/java/com/liferay/message/boards/internal/messaging/MailingListMessageListener\.java" />
+	</source-check>
 </suppressions>

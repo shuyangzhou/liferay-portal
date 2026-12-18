@@ -11,7 +11,6 @@ import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.processor.FragmentEntryProcessorRegistry;
 import com.liferay.fragment.service.FragmentCollectionLocalServiceWrapper;
-import com.liferay.fragment.service.FragmentCollectionServiceWrapper;
 import com.liferay.fragment.service.FragmentEntryLocalServiceWrapper;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.json.JSONFactoryImpl;
@@ -78,8 +77,8 @@ public class FragmentsImporterImplTest {
 				new AtomicReference<>();
 
 		ReflectionTestUtil.setFieldValue(
-			_fragmentsImporterImpl, "_fragmentCollectionService",
-			new FragmentCollectionServiceWrapper() {
+			_fragmentsImporterImpl, "_fragmentCollectionLocalService",
+			new FragmentCollectionLocalServiceWrapper() {
 
 				@Override
 				public FragmentCollection fetchFragmentCollection(

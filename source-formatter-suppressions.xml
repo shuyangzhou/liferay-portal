@@ -88,6 +88,9 @@
 		<suppress checks="GradleDependencyConfigurationCheck" files="workspaces/.*" />
 		<suppress checks="GradleMissingDependenciesForUpgradeJava21Check" files="workspaces/.*" />
 		<suppress checks="IllegalImportsCheck" files="util-slf4j/src/com/liferay/util/slf4j/LiferayLoggerFactory\.java" />
+		<suppress checks="JavaBackEndRemoteServiceCheck" files="portal-impl/src/com/liferay/portal/model/impl/GroupImpl\.java" />
+		<suppress checks="JavaBackEndRemoteServiceCheck" files="portal-impl/src/com/liferay/portal/model/impl/UserImpl\.java" />
+		<suppress checks="JavaBackEndRemoteServiceCheck" files="portal-impl/src/com/liferay/portlet/documentlibrary/model/impl/DLFileEntryImpl\.java" />
 		<suppress checks="JavaCleanUpMethodVariablesCheck" files="util-taglib/src/com/liferay/taglib/util/IncludeTag\.java" />
 		<suppress checks="JavaCompanyThreadLocalCheck" files="portal-impl/src/com/liferay/portal/db/partition/util/DBPartitionUtil\.java" />
 		<suppress checks="JavaCompanyThreadLocalCheck" files="portal-impl/src/com/liferay/portal/internal/increment/BufferedIncreasableEntry\.java" />

@@ -1,0 +1,40 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.backendremoteservice;
+
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.service.CountryLocalService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Shuyang Zhou
+ */
+@Component(service = OrganizationImporter.class)
+public class OrganizationImporter {
+
+	public long getCountryId(long companyId, String a2) throws PortalException {
+		Country country = _countryLocalService.getCountryByA2(companyId, a2);
+
+		return country.getCountryId();
+	}
+
+	public long getListTypeId(long companyId, String name, String type)
+		throws PortalException {
+
+		return _listTypeLocalService.getListTypeId(companyId, name, type);
+	}
+
+	@Reference
+	private CountryLocalService _countryLocalService;
+
+	@Reference
+	private ListTypeLocalService _listTypeLocalService;
+
+}

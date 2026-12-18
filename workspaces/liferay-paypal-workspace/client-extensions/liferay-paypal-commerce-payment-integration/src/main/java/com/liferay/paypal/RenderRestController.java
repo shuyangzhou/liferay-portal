@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -47,6 +49,11 @@ public class RenderRestController extends BaseRestController {
 
 		long orderId = jsonObject.getLong("orderId");
 
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-delivery-cart/v1.0/carts/" + orderId +
+				"/payment-url"
+		).build();
+
 		sb.append(
 			get(
 				HashMapBuilder.put(
@@ -54,11 +61,7 @@ public class RenderRestController extends BaseRestController {
 				).put(
 					HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue()
 				).build(),
-				UriComponentsBuilder.fromPath(
-					"/o/headless-commerce-delivery-cart/v1.0/carts/" + orderId +
-						"/payment-url"
-				).build(
-				).toUri()));
+				uriComponents.toUri()));
 
 		if (jsonObject.has("callbackURL")) {
 			sb.append("&callbackURL=");
@@ -68,13 +71,21 @@ public class RenderRestController extends BaseRestController {
 		if (jsonObject.has("cancel")) {
 			sb.append("&cancel=");
 			sb.append(jsonObject.getBoolean("cancel"));
-			delete(
-				"Bearer " + jwt.getTokenValue(), StringPool.BLANK,
-				UriComponentsBuilder.fromPath(
+
+			String transactionCode = jsonObject.getString("transactionCode");
+
+			if (StringUtils.isNotBlank(
+					_getPaymentEntryId(jwt, orderId, transactionCode))) {
+
+				uriComponents = UriComponentsBuilder.fromPath(
 					"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
-						jsonObject.getString("transactionCode")
-				).build(
-				).toUri());
+						transactionCode
+				).build();
+
+				delete(
+					getAuthorization(), StringPool.BLANK,
+					uriComponents.toUri());
+			}
 		}
 
 		if (jsonObject.has("transactionCode")) {
@@ -105,15 +116,14 @@ public class RenderRestController extends BaseRestController {
 	private String _getPaymentEntryId(
 		Jwt jwt, long orderId, String transactionCode) {
 
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-admin-payment/v1.0/payments/"
+		).queryParam(
+			"filter", "relatedItemId eq " + orderId
+		).build();
+
 		JSONObject paymentsJSONObject = new JSONObject(
-			get(
-				"Bearer " + jwt.getTokenValue(),
-				UriComponentsBuilder.fromPath(
-					"/o/headless-commerce-admin-payment/v1.0/payments/"
-				).queryParam(
-					"filter", "relatedItemId eq " + orderId
-				).build(
-				).toUri()));
+			get("Bearer " + jwt.getTokenValue(), uriComponents.toUri()));
 
 		JSONArray itemsJSONArray = paymentsJSONObject.getJSONArray("items");
 
