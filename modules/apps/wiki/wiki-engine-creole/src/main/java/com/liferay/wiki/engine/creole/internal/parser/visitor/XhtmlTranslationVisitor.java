@@ -74,6 +74,12 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 
 	@Override
 	public void visit(BoldTextNode boldTextNode) {
+		if (_imageAlt) {
+			traverse(boldTextNode.getChildASTNodes());
+
+			return;
+		}
+
 		append("<strong>");
 
 		if (boldTextNode.hasContent()) {
@@ -107,7 +113,12 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 
 	@Override
 	public void visit(ForcedEndOfLineNode forcedEndOfLineNode) {
-		append("<br/>");
+		if (_imageAlt) {
+			append(StringPool.SPACE);
+		}
+		else {
+			append("<br/>");
+		}
 	}
 
 	@Override
@@ -148,17 +159,7 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 	@Override
 	public void visit(ImageNode imageNode) {
 		append("<img");
-
-		if (imageNode.hasAltCollectionNode()) {
-			append(" alt=\"");
-
-			CollectionNode altCollectionNode = imageNode.getAltNode();
-
-			traverse(altCollectionNode.getASTNodes());
-
-			append("\"");
-		}
-
+		appendImageAlt(imageNode);
 		append(" src=\"");
 		append(HtmlUtil.escape(imageNode.getLink()));
 		append("\" />");
@@ -166,6 +167,12 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 
 	@Override
 	public void visit(ItalicTextNode italicTextNode) {
+		if (_imageAlt) {
+			traverse(italicTextNode.getChildASTNodes());
+
+			return;
+		}
+
 		append("<em>");
 
 		if (italicTextNode.hasContent()) {
@@ -379,6 +386,24 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 		}
 	}
 
+	protected void appendImageAlt(ImageNode imageNode) {
+		if (!imageNode.hasAltCollectionNode()) {
+			return;
+		}
+
+		append(" alt=\"");
+
+		_imageAlt = true;
+
+		CollectionNode altCollectionNode = imageNode.getAltNode();
+
+		traverse(altCollectionNode.getASTNodes());
+
+		_imageAlt = false;
+
+		append("\"");
+	}
+
 	protected void traverse(List<ASTNode> astNodes) {
 		if (astNodes != null) {
 			for (ASTNode astNode : astNodes) {
@@ -425,6 +450,7 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 		}
 	}
 
+	private boolean _imageAlt;
 	private final StringBundler _sb = new StringBundler();
 
 }

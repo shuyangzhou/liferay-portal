@@ -387,6 +387,9 @@ public class SettingsLocatorHelperImpl implements SettingsLocatorHelper {
 							configurationBeanClass, properties),
 						_portalPropertiesSettings));
 			}
+			else {
+				_configurationBeanSettings.remove(configurationPid);
+			}
 		};
 
 		try {

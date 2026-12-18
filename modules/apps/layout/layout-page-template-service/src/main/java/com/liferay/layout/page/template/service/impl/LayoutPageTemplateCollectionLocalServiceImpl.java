@@ -449,12 +449,13 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 				layoutPageTemplateCollection.
 					getParentLayoutPageTemplateCollectionId(),
 				layoutPageTemplateCollection.getType());
+
+			layoutPageTemplateCollection.setLayoutPageTemplateCollectionKey(
+				_generateLayoutPageTemplateCollectionKey(
+					layoutPageTemplateCollection.getGroupId(), name,
+					layoutPageTemplateCollection.getType()));
 		}
 
-		layoutPageTemplateCollection.setLayoutPageTemplateCollectionKey(
-			_generateLayoutPageTemplateCollectionKey(
-				layoutPageTemplateCollection.getGroupId(), name,
-				layoutPageTemplateCollection.getType()));
 		layoutPageTemplateCollection.setName(name);
 
 		return layoutPageTemplateCollectionPersistence.update(
@@ -478,13 +479,14 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 				layoutPageTemplateCollection.
 					getParentLayoutPageTemplateCollectionId(),
 				layoutPageTemplateCollection.getType());
+
+			layoutPageTemplateCollection.setLayoutPageTemplateCollectionKey(
+				_generateLayoutPageTemplateCollectionKey(
+					layoutPageTemplateCollection.getGroupId(), name,
+					layoutPageTemplateCollection.getType()));
 		}
 
 		layoutPageTemplateCollection.setModifiedDate(new Date());
-		layoutPageTemplateCollection.setLayoutPageTemplateCollectionKey(
-			_generateLayoutPageTemplateCollectionKey(
-				layoutPageTemplateCollection.getGroupId(), name,
-				layoutPageTemplateCollection.getType()));
 		layoutPageTemplateCollection.setName(name);
 		layoutPageTemplateCollection.setDescription(description);
 

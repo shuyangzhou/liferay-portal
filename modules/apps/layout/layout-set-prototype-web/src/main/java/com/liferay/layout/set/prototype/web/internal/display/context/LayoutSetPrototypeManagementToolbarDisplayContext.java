@@ -129,7 +129,7 @@ public class LayoutSetPrototypeManagementToolbarDisplayContext
 
 	@Override
 	protected String[] getOrderByKeys() {
-		return new String[] {"createDate"};
+		return new String[] {"create-date"};
 	}
 
 	private final LayoutSetPrototypeDisplayContext

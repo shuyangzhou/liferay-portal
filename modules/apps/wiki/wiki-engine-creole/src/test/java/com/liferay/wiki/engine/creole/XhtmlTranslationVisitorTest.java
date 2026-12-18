@@ -414,6 +414,13 @@ public class XhtmlTranslationVisitorTest {
 	}
 
 	@Test
+	public void testParseImageTagWithFormattedAlternative() {
+		Assert.assertEquals(
+			"<p><img alt=\"italic end line\" src=\"link\" /> </p>",
+			translate("image-7.creole"));
+	}
+
+	@Test
 	public void testParseLinkEmpty() {
 		Assert.assertEquals("<p></p>", translate("link-8.creole"));
 	}

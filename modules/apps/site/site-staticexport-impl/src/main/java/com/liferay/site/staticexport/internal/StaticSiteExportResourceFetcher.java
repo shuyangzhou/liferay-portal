@@ -142,6 +142,11 @@ public class StaticSiteExportResourceFetcher {
 
 			StreamUtil.transfer(inputStream, outputStream);
 		}
+		catch (Exception exception) {
+			FileUtil.delete(file);
+
+			throw exception;
+		}
 
 		Http.Response response = options.getResponse();
 
@@ -202,6 +207,11 @@ public class StaticSiteExportResourceFetcher {
 			PrintWriter printWriter = pipingServletResponse.getWriter();
 
 			printWriter.flush();
+		}
+		catch (Exception exception) {
+			FileUtil.delete(file);
+
+			throw exception;
 		}
 
 		if ((file.length() == 0) ||
