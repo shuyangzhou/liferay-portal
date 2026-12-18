@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -43,9 +44,10 @@ public class BatchEngineImportTaskServiceImpl
 	@Override
 	public BatchEngineImportTask addBatchEngineImportTask(
 			String externalReferenceCode,
-			@InCompany(omniadmin = true) long companyId, long userId,
-			long batchSize, String callbackURL, String className,
-			byte[] content, String contentType, String executeStatus,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = User.class) long userId, long batchSize,
+			String callbackURL, String className, byte[] content,
+			String contentType, String executeStatus,
 			Map<String, String> fieldNameMappingMap, int importStrategy,
 			String operation, Map<String, Serializable> parameters,
 			String taskItemDelegateName)
@@ -62,9 +64,10 @@ public class BatchEngineImportTaskServiceImpl
 	@Override
 	public BatchEngineImportTask addBatchEngineImportTask(
 			String externalReferenceCode,
-			@InCompany(omniadmin = true) long companyId, long userId,
-			long batchSize, String callbackURL, String className,
-			byte[] content, String contentType, String executeStatus,
+			@InCompany(omniadmin = true) long companyId,
+			@InCompany(model = User.class) long userId, long batchSize,
+			String callbackURL, String className, byte[] content,
+			String contentType, String executeStatus,
 			Map<String, String> fieldNameMappingMap, int importStrategy,
 			String operation, Map<String, Serializable> parameters,
 			String taskItemDelegateName,
@@ -82,7 +85,8 @@ public class BatchEngineImportTaskServiceImpl
 
 	@Override
 	public BatchEngineImportTask getBatchEngineImportTask(
-			long batchEngineImportTaskId)
+			@InCompany(model = BatchEngineImportTask.class) long
+				batchEngineImportTaskId)
 		throws PortalException {
 
 		BatchEngineImportTask batchEngineImportTask =
@@ -153,7 +157,9 @@ public class BatchEngineImportTaskServiceImpl
 	}
 
 	@Override
-	public InputStream openContentInputStream(long batchEngineImportTaskId)
+	public InputStream openContentInputStream(
+			@InCompany(model = BatchEngineImportTask.class) long
+				batchEngineImportTaskId)
 		throws PortalException {
 
 		_checkPermission(

@@ -11,6 +11,7 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.base.DepotEntryServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -62,7 +63,8 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 	}
 
 	@Override
-	public DepotEntry deleteDepotEntry(long depotEntryId)
+	public DepotEntry deleteDepotEntry(
+			@InCompany(model = DepotEntry.class) long depotEntryId)
 		throws PortalException {
 
 		_depotEntryModelResourcePermission.check(
@@ -72,7 +74,8 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 	}
 
 	@Override
-	public DepotEntry fetchGroupDepotEntry(long groupId)
+	public DepotEntry fetchGroupDepotEntry(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		DepotEntry depotEntry = depotEntryPersistence.fetchByGroupId(groupId);
@@ -87,7 +90,8 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 
 	@Override
 	public List<DepotEntry> getCurrentAndGroupConnectedDepotEntries(
-			long groupId, int type, int start, int end)
+			@InCompany(model = Group.class) long groupId, int type, int start,
+			int end)
 		throws PortalException {
 
 		if (!GroupPermissionUtil.contains(
@@ -112,7 +116,10 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 	}
 
 	@Override
-	public DepotEntry getDepotEntry(long depotEntryId) throws PortalException {
+	public DepotEntry getDepotEntry(
+			@InCompany(model = DepotEntry.class) long depotEntryId)
+		throws PortalException {
+
 		if (!_depotEntryModelResourcePermission.contains(
 				getPermissionChecker(), depotEntryId, ActionKeys.VIEW) &&
 			!_depotEntryModelResourcePermission.contains(
@@ -128,7 +135,7 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 
 	@Override
 	public List<Long> getDepotEntryGroupIds(
-		long companyId, long userId, int type) {
+		@InCompany long companyId, long userId, int type) {
 
 		try {
 			PermissionChecker permissionChecker = getPermissionChecker();
@@ -161,7 +168,8 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 
 	@Override
 	public List<DepotEntry> getGroupConnectedDepotEntries(
-			long groupId, boolean ddmStructuresAvailable, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			boolean ddmStructuresAvailable, int start, int end)
 		throws PortalException {
 
 		if (!GroupPermissionUtil.contains(
@@ -176,7 +184,8 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 
 	@Override
 	public List<DepotEntry> getGroupConnectedDepotEntries(
-			long groupId, int type, int start, int end)
+			@InCompany(model = Group.class) long groupId, int type, int start,
+			int end)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -207,7 +216,8 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupConnectedDepotEntriesCount(long groupId, int type)
+	public int getGroupConnectedDepotEntriesCount(
+			@InCompany(model = Group.class) long groupId, int type)
 		throws PortalException {
 
 		if (!GroupPermissionUtil.contains(
@@ -221,7 +231,10 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 	}
 
 	@Override
-	public DepotEntry getGroupDepotEntry(long groupId) throws PortalException {
+	public DepotEntry getGroupDepotEntry(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		DepotEntry depotEntry = depotEntryPersistence.findByGroupId(groupId);
 
 		_depotEntryModelResourcePermission.check(
@@ -232,8 +245,8 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 
 	@Override
 	public DepotEntry updateDepotEntry(
-			long depotEntryId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap,
+			@InCompany(model = DepotEntry.class) long depotEntryId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			Map<String, Boolean> depotAppCustomizationMap, String friendlyURL,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)

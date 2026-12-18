@@ -15,6 +15,7 @@ import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -63,7 +64,8 @@ public class BatchPlannerPlanServiceImpl
 	}
 
 	@Override
-	public BatchPlannerPlan deleteBatchPlannerPlan(long batchPlannerPlanId)
+	public BatchPlannerPlan deleteBatchPlannerPlan(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -74,7 +76,8 @@ public class BatchPlannerPlanServiceImpl
 	}
 
 	@Override
-	public BatchPlannerPlan fetchBatchPlannerPlan(long batchPlannerPlanId)
+	public BatchPlannerPlan fetchBatchPlannerPlan(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException {
 
 		BatchPlannerPlan batchPlannerPlan =
@@ -91,7 +94,8 @@ public class BatchPlannerPlanServiceImpl
 	}
 
 	@Override
-	public BatchPlannerPlan getBatchPlannerPlan(long batchPlannerPlanId)
+	public BatchPlannerPlan getBatchPlannerPlan(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(
@@ -102,8 +106,8 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-		long companyId, boolean export, boolean template, int start, int end,
-		OrderByComparator<BatchPlannerPlan> orderByComparator) {
+		@InCompany long companyId, boolean export, boolean template, int start,
+		int end, OrderByComparator<BatchPlannerPlan> orderByComparator) {
 
 		return batchPlannerPlanPersistence.filterFindByC_E_T(
 			companyId, export, template, start, end, orderByComparator);
@@ -153,7 +157,7 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-		long companyId, boolean template, int start, int end,
+		@InCompany long companyId, boolean template, int start, int end,
 		OrderByComparator<BatchPlannerPlan> orderByComparator) {
 
 		return batchPlannerPlanPersistence.filterFindByC_T(
@@ -201,7 +205,7 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-		long companyId, int start, int end) {
+		@InCompany long companyId, int start, int end) {
 
 		return batchPlannerPlanPersistence.filterFindByCompanyId(
 			companyId, start, end);
@@ -209,7 +213,7 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-		long companyId, int start, int end,
+		@InCompany long companyId, int start, int end,
 		OrderByComparator<BatchPlannerPlan> orderByComparator) {
 
 		return batchPlannerPlanPersistence.filterFindByCompanyId(
@@ -217,19 +221,21 @@ public class BatchPlannerPlanServiceImpl
 	}
 
 	@Override
-	public int getBatchPlannerPlansCount(long companyId) {
+	public int getBatchPlannerPlansCount(@InCompany long companyId) {
 		return batchPlannerPlanPersistence.filterCountByCompanyId(companyId);
 	}
 
 	@Override
-	public int getBatchPlannerPlansCount(long companyId, boolean template) {
+	public int getBatchPlannerPlansCount(
+		@InCompany long companyId, boolean template) {
+
 		return batchPlannerPlanPersistence.filterCountByC_T(
 			companyId, template);
 	}
 
 	@Override
 	public int getBatchPlannerPlansCount(
-		long companyId, boolean export, boolean template) {
+		@InCompany long companyId, boolean export, boolean template) {
 
 		return batchPlannerPlanPersistence.filterCountByC_E_T(
 			companyId, export, template);
@@ -306,8 +312,8 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public BatchPlannerPlan updateBatchPlannerPlan(
-			long batchPlannerPlanId, String externalType,
-			String internalClassName, String name)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String externalType, String internalClassName, String name)
 		throws PortalException {
 
 		_batchPlannerPlanModelResourcePermission.check(

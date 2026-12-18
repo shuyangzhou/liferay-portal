@@ -9,6 +9,7 @@ import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountOrderTypeRel;
 import com.liferay.commerce.discount.service.base.CommerceDiscountOrderTypeRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -35,7 +36,8 @@ public class CommerceDiscountOrderTypeRelServiceImpl
 
 	@Override
 	public CommerceDiscountOrderTypeRel addCommerceDiscountOrderTypeRel(
-			long commerceDiscountId, long commerceOrderTypeId, int priority,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			long commerceOrderTypeId, int priority,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -68,7 +70,8 @@ public class CommerceDiscountOrderTypeRelServiceImpl
 
 	@Override
 	public CommerceDiscountOrderTypeRel fetchCommerceDiscountOrderTypeRel(
-			long commerceDiscountId, long commerceOrderTypeId)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			long commerceOrderTypeId)
 		throws PortalException {
 
 		_commerceDiscountModelResourcePermission.check(
@@ -97,7 +100,8 @@ public class CommerceDiscountOrderTypeRelServiceImpl
 
 	@Override
 	public List<CommerceDiscountOrderTypeRel> getCommerceDiscountOrderTypeRels(
-			long commerceDiscountId, String name, int start, int end,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, int start, int end,
 			OrderByComparator<CommerceDiscountOrderTypeRel> orderByComparator)
 		throws PortalException {
 
@@ -111,7 +115,8 @@ public class CommerceDiscountOrderTypeRelServiceImpl
 
 	@Override
 	public int getCommerceDiscountOrderTypeRelsCount(
-			long commerceDiscountId, String name)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name)
 		throws PortalException {
 
 		_commerceDiscountModelResourcePermission.check(
@@ -123,7 +128,9 @@ public class CommerceDiscountOrderTypeRelServiceImpl
 
 	@Override
 	public CommerceDiscountOrderTypeRel updatePriority(
-			long commerceDiscountOrderTypeRelId, int priority)
+			@InCompany(model = CommerceDiscountOrderTypeRel.class) long
+				commerceDiscountOrderTypeRelId,
+			int priority)
 		throws PortalException {
 
 		CommerceDiscountOrderTypeRel commerceDiscountOrderTypeRel =

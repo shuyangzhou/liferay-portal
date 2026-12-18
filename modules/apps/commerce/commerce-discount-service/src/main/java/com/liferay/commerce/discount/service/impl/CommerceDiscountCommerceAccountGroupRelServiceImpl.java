@@ -9,6 +9,7 @@ import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountCommerceAccountGroupRel;
 import com.liferay.commerce.discount.service.base.CommerceDiscountCommerceAccountGroupRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -37,8 +38,9 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 	@Override
 	public CommerceDiscountCommerceAccountGroupRel
 			addCommerceDiscountCommerceAccountGroupRel(
-				long commerceDiscountId, long commerceAccountGroupId,
-				ServiceContext serviceContext)
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId,
+				long commerceAccountGroupId, ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -52,7 +54,8 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 
 	@Override
 	public void deleteCommerceDiscountCommerceAccountGroupRel(
-			long commerceDiscountCommerceAccountGroupRelId)
+			@InCompany(model = CommerceDiscountCommerceAccountGroupRel.class)
+				long commerceDiscountCommerceAccountGroupRelId)
 		throws PortalException {
 
 		CommerceDiscountCommerceAccountGroupRel
@@ -73,7 +76,8 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 	@Override
 	public void
 			deleteCommerceDiscountCommerceAccountGroupRelsByCommerceDiscountId(
-				long commerceDiscountId)
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -108,6 +112,9 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 	@Override
 	public CommerceDiscountCommerceAccountGroupRel
 			getCommerceDiscountCommerceAccountGroupRel(
+				@InCompany(
+					model = CommerceDiscountCommerceAccountGroupRel.class
+				)
 				long commerceDiscountCommerceAccountGroupRelId)
 		throws PortalException {
 
@@ -127,7 +134,9 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 	@Override
 	public List<CommerceDiscountCommerceAccountGroupRel>
 			getCommerceDiscountCommerceAccountGroupRels(
-				long commerceDiscountId, int start, int end,
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId,
+				int start, int end,
 				OrderByComparator<CommerceDiscountCommerceAccountGroupRel>
 					orderByComparator)
 		throws PortalException {
@@ -152,7 +161,7 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 
 	@Override
 	public int getCommerceDiscountCommerceAccountGroupRelsCount(
-			long commerceDiscountId)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(

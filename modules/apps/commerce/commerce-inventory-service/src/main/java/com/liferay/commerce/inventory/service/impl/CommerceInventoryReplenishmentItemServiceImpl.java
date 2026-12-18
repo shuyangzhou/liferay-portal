@@ -9,6 +9,7 @@ import com.liferay.commerce.inventory.model.CommerceInventoryReplenishmentItem;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.base.CommerceInventoryReplenishmentItemServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -38,7 +39,9 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 	@Override
 	public CommerceInventoryReplenishmentItem
 			addCommerceInventoryReplenishmentItem(
-				String externalReferenceCode, long commerceInventoryWarehouseId,
+				String externalReferenceCode,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
 				Date availabilityDate, BigDecimal quantity, String sku,
 				String unitOfMeasureKey)
 		throws PortalException {
@@ -56,7 +59,8 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 
 	@Override
 	public void deleteCommerceInventoryReplenishmentItem(
-			long commerceInventoryReplenishmentItemId)
+			@InCompany(model = CommerceInventoryReplenishmentItem.class) long
+				commerceInventoryReplenishmentItemId)
 		throws PortalException {
 
 		CommerceInventoryReplenishmentItem commerceInventoryReplenishmentItem =
@@ -102,7 +106,7 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 	@Override
 	public CommerceInventoryReplenishmentItem
 			fetchCommerceInventoryReplenishmentItemByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceInventoryReplenishmentItem commerceInventoryReplenishmentItem =
@@ -123,7 +127,8 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 	@Override
 	public CommerceInventoryReplenishmentItem
 			getCommerceInventoryReplenishmentItem(
-				long commerceInventoryReplenishmentItemId)
+				@InCompany(model = CommerceInventoryReplenishmentItem.class)
+					long commerceInventoryReplenishmentItemId)
 		throws PortalException {
 
 		CommerceInventoryReplenishmentItem commerceInventoryReplenishmentItem =
@@ -142,7 +147,9 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 	@Override
 	public List<CommerceInventoryReplenishmentItem>
 			getCommerceInventoryReplenishmentItemsByCommerceInventoryWarehouseId(
-				long commerceInventoryWarehouseId, int start, int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				int start, int end)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -168,8 +175,9 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 
 	@Override
 	public BigDecimal getCommerceInventoryReplenishmentItemsCount(
-			long commerceInventoryWarehouseId, String sku,
-			String unitOfMeasureKey)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -184,7 +192,8 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 	@Override
 	public int
 			getCommerceInventoryReplenishmentItemsCountByCommerceInventoryWarehouseId(
-				long commerceInventoryWarehouseId)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -198,7 +207,7 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 	@Override
 	public int
 			getCommerceInventoryReplenishmentItemsCountByCompanyIdSkuAndUnitOfMeasureKey(
-				long companyId, String sku, String unitOfMeasureKey)
+				@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		return commerceInventoryReplenishmentItemPersistence.countByC_S_U(
@@ -209,7 +218,8 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 	public CommerceInventoryReplenishmentItem
 			updateCommerceInventoryReplenishmentItem(
 				String externalReferenceCode,
-				long commerceInventoryReplenishmentItemId,
+				@InCompany(model = CommerceInventoryReplenishmentItem.class)
+					long commerceInventoryReplenishmentItemId,
 				Date availabilityDate, BigDecimal quantity, long mvccVersion)
 		throws PortalException {
 

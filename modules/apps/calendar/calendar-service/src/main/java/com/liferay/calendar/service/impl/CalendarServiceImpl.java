@@ -10,8 +10,11 @@ import com.liferay.calendar.model.Calendar;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.service.base.CalendarServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -42,10 +45,12 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public Calendar addCalendar(
-			long groupId, long calendarResourceId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String timeZoneId, int color,
-			boolean defaultCalendar, boolean enableComments,
-			boolean enableRatings, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = CalendarResource.class) long calendarResourceId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String timeZoneId, int color, boolean defaultCalendar,
+			boolean enableComments, boolean enableRatings,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_calendarResourceModelResourcePermission.check(
@@ -59,7 +64,10 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 	}
 
 	@Override
-	public Calendar deleteCalendar(long calendarId) throws PortalException {
+	public Calendar deleteCalendar(
+			@InCompany(model = Calendar.class) long calendarId)
+		throws PortalException {
+
 		_calendarModelResourcePermission.check(
 			getPermissionChecker(), calendarId, ActionKeys.DELETE);
 
@@ -67,7 +75,8 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 	}
 
 	@Override
-	public String exportCalendar(long calendarId, String type)
+	public String exportCalendar(
+			@InCompany(model = Calendar.class) long calendarId, String type)
 		throws Exception {
 
 		_calendarModelResourcePermission.check(
@@ -78,7 +87,10 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 	}
 
 	@Override
-	public Calendar fetchCalendar(long calendarId) throws PortalException {
+	public Calendar fetchCalendar(
+			@InCompany(model = Calendar.class) long calendarId)
+		throws PortalException {
+
 		Calendar calendar = calendarPersistence.fetchByPrimaryKey(calendarId);
 
 		if (calendar == null) {
@@ -92,7 +104,10 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 	}
 
 	@Override
-	public Calendar getCalendar(long calendarId) throws PortalException {
+	public Calendar getCalendar(
+			@InCompany(model = Calendar.class) long calendarId)
+		throws PortalException {
+
 		_calendarModelResourcePermission.check(
 			getPermissionChecker(), calendarId, ActionKeys.VIEW);
 
@@ -101,7 +116,8 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public List<Calendar> getCalendarResourceCalendars(
-			long groupId, long calendarResourceId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = CalendarResource.class) long calendarResourceId)
 		throws PortalException {
 
 		_calendarResourceModelResourcePermission.check(
@@ -112,7 +128,9 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public List<Calendar> getCalendarResourceCalendars(
-			long groupId, long calendarResourceId, boolean defaultCalendar)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = CalendarResource.class) long calendarResourceId,
+			boolean defaultCalendar)
 		throws PortalException {
 
 		_calendarResourceModelResourcePermission.check(
@@ -123,7 +141,9 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 	}
 
 	@Override
-	public void importCalendar(long calendarId, String data, String type)
+	public void importCalendar(
+			@InCompany(model = Calendar.class) long calendarId, String data,
+			String type)
 		throws Exception {
 
 		_calendarModelResourcePermission.check(
@@ -133,7 +153,9 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 	}
 
 	@Override
-	public boolean isManageableFromGroup(long calendarId, long groupId)
+	public boolean isManageableFromGroup(
+			@InCompany(model = Calendar.class) long calendarId,
+			@CheckedByMethod long groupId)
 		throws PortalException {
 
 		if (!_calendarModelResourcePermission.contains(
@@ -164,9 +186,9 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public List<Calendar> search(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String keywords, boolean andOperator, int start, int end,
-			OrderByComparator<Calendar> orderByComparator)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String keywords, boolean andOperator,
+			int start, int end, OrderByComparator<Calendar> orderByComparator)
 		throws PortalException {
 
 		return search(
@@ -176,9 +198,10 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public List<Calendar> search(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String keywords, boolean andOperator, int start, int end,
-			OrderByComparator<Calendar> orderByComparator, String actionId)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String keywords, boolean andOperator,
+			int start, int end, OrderByComparator<Calendar> orderByComparator,
+			String actionId)
 		throws PortalException {
 
 		List<Calendar> calendars = calendarFinder.findByKeywords(
@@ -190,9 +213,10 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public List<Calendar> search(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String name, String description, boolean andOperator, int start,
-			int end, OrderByComparator<Calendar> orderByComparator)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String name, String description,
+			boolean andOperator, int start, int end,
+			OrderByComparator<Calendar> orderByComparator)
 		throws PortalException {
 
 		return search(
@@ -202,10 +226,10 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public List<Calendar> search(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String name, String description, boolean andOperator, int start,
-			int end, OrderByComparator<Calendar> orderByComparator,
-			String actionId)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String name, String description,
+			boolean andOperator, int start, int end,
+			OrderByComparator<Calendar> orderByComparator, String actionId)
 		throws PortalException {
 
 		List<Calendar> calendars = calendarFinder.findByC_G_C_N_D(
@@ -217,8 +241,8 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String keywords, boolean andOperator)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String keywords, boolean andOperator)
 		throws PortalException {
 
 		return searchCount(
@@ -228,8 +252,9 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String keywords, boolean andOperator, String actionId)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String keywords, boolean andOperator,
+			String actionId)
 		throws PortalException {
 
 		List<Calendar> calendars = search(
@@ -241,8 +266,9 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String name, String description, boolean andOperator)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String name, String description,
+			boolean andOperator)
 		throws PortalException {
 
 		return searchCount(
@@ -252,9 +278,9 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarResourceIds,
-			String name, String description, boolean andOperator,
-			String actionId)
+			@InCompany long companyId, long[] groupIds,
+			long[] calendarResourceIds, String name, String description,
+			boolean andOperator, String actionId)
 		throws PortalException {
 
 		List<Calendar> calendars = search(
@@ -266,9 +292,9 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public Calendar updateCalendar(
-			long calendarId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, int color,
-			ServiceContext serviceContext)
+			@InCompany(model = Calendar.class) long calendarId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			int color, ServiceContext serviceContext)
 		throws PortalException {
 
 		_calendarModelResourcePermission.check(
@@ -280,10 +306,11 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public Calendar updateCalendar(
-			long calendarId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String timeZoneId, int color,
-			boolean defaultCalendar, boolean enableComments,
-			boolean enableRatings, ServiceContext serviceContext)
+			@InCompany(model = Calendar.class) long calendarId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String timeZoneId, int color, boolean defaultCalendar,
+			boolean enableComments, boolean enableRatings,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_calendarModelResourcePermission.check(
@@ -296,7 +323,8 @@ public class CalendarServiceImpl extends CalendarServiceBaseImpl {
 
 	@Override
 	public Calendar updateColor(
-			long calendarId, int color, ServiceContext serviceContext)
+			@InCompany(model = Calendar.class) long calendarId, int color,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_calendarModelResourcePermission.check(

@@ -6,6 +6,7 @@
 package com.liferay.segments.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -50,7 +51,10 @@ public class SegmentsExperimentRelServiceImpl
 
 	@Override
 	public SegmentsExperimentRel addSegmentsExperimentRel(
-			long segmentsExperimentId, long segmentsExperienceId,
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -65,7 +69,8 @@ public class SegmentsExperimentRelServiceImpl
 
 	@Override
 	public SegmentsExperimentRel deleteSegmentsExperimentRel(
-			long segmentsExperimentRelId)
+			@InCompany(model = SegmentsExperimentRel.class) long
+				segmentsExperimentRelId)
 		throws PortalException {
 
 		SegmentsExperimentRel segmentsExperimentRel =
@@ -85,7 +90,9 @@ public class SegmentsExperimentRelServiceImpl
 
 	@Override
 	public SegmentsExperimentRel getSegmentsExperimentRel(
-			long segmentsExperimentId, String segmentsExperienceKey)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId,
+			String segmentsExperienceKey)
 		throws PortalException {
 
 		SegmentsExperimentRel segmentsExperimentRel =
@@ -100,7 +107,8 @@ public class SegmentsExperimentRelServiceImpl
 
 	@Override
 	public List<SegmentsExperimentRel> getSegmentsExperimentRels(
-			long segmentsExperimentId)
+			@InCompany(model = SegmentsExperiment.class) long
+				segmentsExperimentId)
 		throws PortalException {
 
 		SegmentsExperiment segmentsExperiment =
@@ -121,7 +129,9 @@ public class SegmentsExperimentRelServiceImpl
 
 	@Override
 	public SegmentsExperimentRel updateSegmentsExperimentRel(
-			long segmentsExperimentRelId, double split)
+			@InCompany(model = SegmentsExperimentRel.class) long
+				segmentsExperimentRelId,
+			double split)
 		throws PortalException {
 
 		SegmentsExperimentRel segmentsExperimentRel =
@@ -138,8 +148,9 @@ public class SegmentsExperimentRelServiceImpl
 
 	@Override
 	public SegmentsExperimentRel updateSegmentsExperimentRel(
-			long segmentsExperimentRelId, String name,
-			ServiceContext serviceContext)
+			@InCompany(model = SegmentsExperimentRel.class) long
+				segmentsExperimentRelId,
+			String name, ServiceContext serviceContext)
 		throws PortalException {
 
 		SegmentsExperimentRel segmentsExperimentRel =

@@ -6,8 +6,11 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Team;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.search.Indexer;
@@ -51,7 +54,8 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 * @param userGroupIds the primary keys of the user groups
 	 */
 	@Override
-	public void addGroupUserGroups(long groupId, long[] userGroupIds)
+	public void addGroupUserGroups(
+			@InCompany(model = Group.class) long groupId, long[] userGroupIds)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -94,7 +98,8 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 * @param userGroupIds the primary keys of the user groups
 	 */
 	@Override
-	public void addTeamUserGroups(long teamId, long[] userGroupIds)
+	public void addTeamUserGroups(
+			@InCompany(model = Team.class) long teamId, long[] userGroupIds)
 		throws PortalException {
 
 		TeamPermissionUtil.check(
@@ -145,7 +150,10 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 * @param userGroupId the primary key of the user group
 	 */
 	@Override
-	public void deleteUserGroup(long userGroupId) throws PortalException {
+	public void deleteUserGroup(
+			@InCompany(model = UserGroup.class) long userGroupId)
+		throws PortalException {
+
 		UserGroupPermissionUtil.check(
 			getPermissionChecker(), userGroupId, ActionKeys.DELETE);
 
@@ -159,7 +167,10 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 * @return the user group with the primary key
 	 */
 	@Override
-	public UserGroup fetchUserGroup(long userGroupId) throws PortalException {
+	public UserGroup fetchUserGroup(
+			@InCompany(model = UserGroup.class) long userGroupId)
+		throws PortalException {
+
 		UserGroup userGroup = userGroupPersistence.fetchByPrimaryKey(
 			userGroupId);
 
@@ -173,7 +184,7 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 
 	@Override
 	public UserGroup fetchUserGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		UserGroup userGroup = userGroupPersistence.fetchByERC_C(
@@ -190,7 +201,8 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 
 	@Override
 	public List<UserGroup> getGtUserGroups(
-		long gtUserGroupId, long companyId, long parentUserGroupId, int size) {
+		long gtUserGroupId, @InCompany long companyId, long parentUserGroupId,
+		int size) {
 
 		return userGroupPersistence.filterFindByGtU_C_P(
 			gtUserGroupId, companyId, parentUserGroupId, 0, size,
@@ -229,7 +241,10 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 * @return the user group with the primary key
 	 */
 	@Override
-	public UserGroup getUserGroup(long userGroupId) throws PortalException {
+	public UserGroup getUserGroup(
+			@InCompany(model = UserGroup.class) long userGroupId)
+		throws PortalException {
+
 		UserGroup userGroup = userGroupPersistence.findByPrimaryKey(
 			userGroupId);
 
@@ -261,7 +276,7 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 
 	@Override
 	public UserGroup getUserGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		UserGroup userGroup = userGroupPersistence.findByERC_C(
@@ -275,7 +290,7 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	}
 
 	@Override
-	public List<UserGroup> getUserGroups(long companyId)
+	public List<UserGroup> getUserGroups(@InCompany long companyId)
 		throws PortalException {
 
 		return filterUserGroups(userGroupLocalService.getUserGroups(companyId));
@@ -283,7 +298,7 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 
 	@Override
 	public List<UserGroup> getUserGroups(
-		long companyId, String name, int start, int end) {
+		@InCompany long companyId, String name, int start, int end) {
 
 		if (Validator.isNull(name)) {
 			return userGroupPersistence.filterFindByCompanyId(
@@ -295,7 +310,7 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	}
 
 	@Override
-	public int getUserGroupsCount(long companyId, String name) {
+	public int getUserGroupsCount(@InCompany long companyId, String name) {
 		if (Validator.isNull(name)) {
 			return userGroupPersistence.filterCountByCompanyId(companyId);
 		}
@@ -310,7 +325,8 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 * @return the user groups to which the user belongs
 	 */
 	@Override
-	public List<UserGroup> getUserUserGroups(long userId)
+	public List<UserGroup> getUserUserGroups(
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -351,8 +367,9 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 */
 	@Override
 	public List<UserGroup> search(
-		long companyId, String keywords, LinkedHashMap<String, Object> params,
-		int start, int end, OrderByComparator<UserGroup> orderByComparator) {
+		@InCompany long companyId, String keywords,
+		LinkedHashMap<String, Object> params, int start, int end,
+		OrderByComparator<UserGroup> orderByComparator) {
 
 		if (isUseCustomSQL(params)) {
 			return userGroupFinder.filterFindByKeywords(
@@ -459,7 +476,8 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, String keywords, LinkedHashMap<String, Object> params) {
+		@InCompany long companyId, String keywords,
+		LinkedHashMap<String, Object> params) {
 
 		if (isUseCustomSQL(params)) {
 			return userGroupFinder.filterCountByKeywords(
@@ -505,7 +523,8 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 * @param userGroupIds the primary keys of the user groups
 	 */
 	@Override
-	public void unsetGroupUserGroups(long groupId, long[] userGroupIds)
+	public void unsetGroupUserGroups(
+			@InCompany(model = Group.class) long groupId, long[] userGroupIds)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -521,7 +540,8 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 * @param userGroupIds the primary keys of the user groups
 	 */
 	@Override
-	public void unsetTeamUserGroups(long teamId, long[] userGroupIds)
+	public void unsetTeamUserGroups(
+			@InCompany(model = Team.class) long teamId, long[] userGroupIds)
 		throws PortalException {
 
 		TeamPermissionUtil.check(

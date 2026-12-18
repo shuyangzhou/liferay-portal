@@ -8,6 +8,7 @@ package com.liferay.portlet.exportimport.service.impl;
 import com.liferay.exportimport.kernel.lar.MissingReferences;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -69,7 +70,8 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 	@CTAware
 	@Override
 	public long exportLayoutsAsFileInBackground(
-			long exportImportConfigurationId)
+			@InCompany(model = ExportImportConfiguration.class) long
+				exportImportConfigurationId)
 		throws PortalException {
 
 		ExportImportConfiguration exportImportConfiguration =

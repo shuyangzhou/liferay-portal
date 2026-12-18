@@ -9,6 +9,7 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListCommerceAccountGroupRel;
 import com.liferay.commerce.price.list.service.base.CommercePriceListCommerceAccountGroupRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,8 +37,10 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 	@Override
 	public CommercePriceListCommerceAccountGroupRel
 			addCommercePriceListCommerceAccountGroupRel(
-				long commercePriceListId, long commerceAccountGroupId,
-				int order, ServiceContext serviceContext)
+				@InCompany(model = CommercePriceList.class) long
+					commercePriceListId,
+				long commerceAccountGroupId, int order,
+				ServiceContext serviceContext)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -51,7 +54,8 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 
 	@Override
 	public void deleteCommercePriceListAccountGroupRelsByCommercePriceListId(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -64,7 +68,8 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 
 	@Override
 	public void deleteCommercePriceListCommerceAccountGroupRel(
-			long commercePriceListCommerceAccountGroupRelId)
+			@InCompany(model = CommercePriceListCommerceAccountGroupRel.class)
+				long commercePriceListCommerceAccountGroupRelId)
 		throws PortalException {
 
 		CommercePriceListCommerceAccountGroupRel
@@ -86,7 +91,9 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 	@Override
 	public CommercePriceListCommerceAccountGroupRel
 			fetchCommercePriceListCommerceAccountGroupRel(
-				long commercePriceListId, long commerceAccountGroupId)
+				@InCompany(model = CommercePriceList.class) long
+					commercePriceListId,
+				long commerceAccountGroupId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -119,7 +126,8 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 	@Override
 	public List<CommercePriceListCommerceAccountGroupRel>
 			getCommercePriceListCommerceAccountGroupRels(
-				long commercePriceListId)
+				@InCompany(model = CommercePriceList.class) long
+					commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -132,7 +140,9 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 	@Override
 	public List<CommercePriceListCommerceAccountGroupRel>
 			getCommercePriceListCommerceAccountGroupRels(
-				long commercePriceListId, int start, int end,
+				@InCompany(model = CommercePriceList.class) long
+					commercePriceListId,
+				int start, int end,
 				OrderByComparator<CommercePriceListCommerceAccountGroupRel>
 					orderByComparator)
 		throws PortalException {
@@ -156,7 +166,8 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 
 	@Override
 	public int getCommercePriceListCommerceAccountGroupRelsCount(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -177,8 +188,11 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 	@Override
 	public CommercePriceListCommerceAccountGroupRel
 			updateCommercePriceListCommerceAccountGroupRel(
-				long commercePriceListCommerceAccountGroupRelId, int order,
-				ServiceContext serviceContext)
+				@InCompany(
+					model = CommercePriceListCommerceAccountGroupRel.class
+				)
+				long commercePriceListCommerceAccountGroupRelId,
+				int order, ServiceContext serviceContext)
 		throws PortalException {
 
 		CommercePriceListCommerceAccountGroupRel

@@ -12,7 +12,9 @@ import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPConfigurationEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -39,7 +41,8 @@ public class CPConfigurationEntryServiceImpl
 
 	@Override
 	public CPConfigurationEntry addCPConfigurationEntry(
-			String externalReferenceCode, long groupId, long classNameId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId,
 			long classPK, long cpConfigurationListId, long cpTaxCategoryId,
 			String allowedOrderQuantities, boolean backOrders,
 			long commerceAvailabilityEstimateId,
@@ -125,7 +128,7 @@ public class CPConfigurationEntryServiceImpl
 
 	@Override
 	public CPConfigurationEntry getCPConfigurationEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPConfigurationEntry cpConfigurationEntry =

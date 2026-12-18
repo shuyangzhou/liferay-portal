@@ -13,6 +13,7 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.base.CommerceSubscriptionEntryServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -41,7 +42,8 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public void deleteCommerceSubscriptionEntry(
-			long commerceSubscriptionEntryId)
+			@InCompany(model = CommerceSubscriptionEntry.class) long
+				commerceSubscriptionEntryId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(commerceSubscriptionEntryId);
@@ -52,7 +54,8 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public CommerceSubscriptionEntry fetchCommerceSubscriptionEntry(
-			long commerceSubscriptionEntryId)
+			@InCompany(model = CommerceSubscriptionEntry.class) long
+				commerceSubscriptionEntryId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(commerceSubscriptionEntryId);
@@ -63,8 +66,8 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public List<CommerceSubscriptionEntry> getCommerceSubscriptionEntries(
-			@InCompany long companyId, long groupId, long userId, int start,
-			int end,
+			@InCompany long companyId, @CheckedByMethod long groupId,
+			@CheckedByMethod long userId, int start, int end,
 			OrderByComparator<CommerceSubscriptionEntry> orderByComparator)
 		throws PortalException {
 
@@ -80,7 +83,8 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public int getCommerceSubscriptionEntriesCount(
-			@InCompany long companyId, long groupId, long userId)
+			@InCompany long companyId, @CheckedByMethod long groupId,
+			@CheckedByMethod long userId)
 		throws PortalException {
 
 		if (userId != getUserId()) {
@@ -117,8 +121,9 @@ public class CommerceSubscriptionEntryServiceImpl
 
 	@Override
 	public CommerceSubscriptionEntry updateCommerceSubscriptionEntry(
-			long commerceSubscriptionEntryId, int subscriptionLength,
-			String subscriptionType,
+			@InCompany(model = CommerceSubscriptionEntry.class) long
+				commerceSubscriptionEntryId,
+			int subscriptionLength, String subscriptionType,
 			UnicodeProperties subscriptionTypeSettingsUnicodeProperties,
 			long maxSubscriptionCycles, int subscriptionStatus,
 			int nextIterationDateMonth, int nextIterationDateDay,

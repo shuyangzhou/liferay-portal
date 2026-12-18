@@ -7,6 +7,7 @@ package com.liferay.portal.workflow.kaleo.service.impl;
 
 import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -111,7 +112,8 @@ public class KaleoDefinitionServiceImpl extends KaleoDefinitionServiceBaseImpl {
 	}
 
 	@Override
-	public KaleoDefinition getKaleoDefinition(long kaleoDefinitionId)
+	public KaleoDefinition getKaleoDefinition(
+			@InCompany(model = KaleoDefinition.class) long kaleoDefinitionId)
 		throws PortalException {
 
 		KaleoDefinition kaleoDefinition =
@@ -125,7 +127,7 @@ public class KaleoDefinitionServiceImpl extends KaleoDefinitionServiceBaseImpl {
 
 	@Override
 	public KaleoDefinition getKaleoDefinition(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		KaleoDefinition kaleoDefinition =
@@ -188,8 +190,9 @@ public class KaleoDefinitionServiceImpl extends KaleoDefinitionServiceBaseImpl {
 
 	@Override
 	public KaleoDefinition updateKaleoDefinition(
-			String externalReferenceCode, long kaleoDefinitionId, String title,
-			String description, String content, boolean system,
+			String externalReferenceCode,
+			@InCompany(model = KaleoDefinition.class) long kaleoDefinitionId,
+			String title, String description, String content, boolean system,
 			ServiceContext serviceContext)
 		throws PortalException {
 

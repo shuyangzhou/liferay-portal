@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -164,8 +165,9 @@ public class ResourcePermissionServiceImpl
 	 */
 	@Override
 	public void setIndividualResourcePermissions(
-			long groupId, long companyId, String name, String primKey,
-			long roleId, String[] actionIds)
+			long groupId, @InCompany long companyId, String name,
+			String primKey, @InCompany(model = Role.class) long roleId,
+			String[] actionIds)
 		throws PortalException {
 
 		_permissionService.checkPermission(groupId, name, primKey);
@@ -200,8 +202,8 @@ public class ResourcePermissionServiceImpl
 	 */
 	@Override
 	public void setIndividualResourcePermissions(
-			long groupId, long companyId, String name, String primKey,
-			Map<Long, String[]> roleIdsToActionIds)
+			long groupId, @InCompany long companyId, String name,
+			String primKey, Map<Long, String[]> roleIdsToActionIds)
 		throws PortalException {
 
 		_permissionService.checkPermission(groupId, name, primKey);

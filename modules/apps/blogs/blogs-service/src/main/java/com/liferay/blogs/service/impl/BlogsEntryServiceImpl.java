@@ -17,6 +17,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -83,7 +84,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public FileEntry addAttachmentFileEntry(
-			String externalReferenceCode, long groupId, String fileName,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String fileName,
 			String mimeType, InputStream inputStream)
 		throws PortalException {
 
@@ -96,7 +98,10 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public Folder addAttachmentsFolder(long groupId) throws PortalException {
+	public Folder addAttachmentsFolder(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		_portletResourcePermission.check(
 			getPermissionChecker(), groupId, ActionKeys.ADD_ENTRY);
 
@@ -165,7 +170,9 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteEntry(long entryId) throws PortalException {
+	public void deleteEntry(@InCompany(model = BlogsEntry.class) long entryId)
+		throws PortalException {
+
 		_blogsEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.DELETE);
 
@@ -174,7 +181,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public BlogsEntry fetchBlogsEntryByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		BlogsEntry blogsEntry = blogsEntryPersistence.fetchByERC_G(
@@ -219,7 +227,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public BlogsEntry getBlogsEntryByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		BlogsEntry entry = blogsEntryPersistence.findByERC_G(
@@ -233,7 +242,7 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getCompanyEntries(
-			long companyId, Date displayDate, int status, int max)
+			@InCompany long companyId, Date displayDate, int status, int max)
 		throws PortalException {
 
 		List<BlogsEntry> blogsEntries1 = new ArrayList<>();
@@ -278,8 +287,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public String getCompanyEntriesRSS(
-			long companyId, Date displayDate, int status, int max, String type,
-			double version, String displayStyle, String feedURL,
+			@InCompany long companyId, Date displayDate, int status, int max,
+			String type, double version, String displayStyle, String feedURL,
 			String entryURL, ThemeDisplay themeDisplay)
 		throws PortalException {
 
@@ -296,7 +305,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BlogsEntry[] getEntriesPrevAndNext(long entryId)
+	public BlogsEntry[] getEntriesPrevAndNext(
+			@InCompany(model = BlogsEntry.class) long entryId)
 		throws PortalException {
 
 		BlogsEntry entry = blogsEntryPersistence.findByPrimaryKey(entryId);
@@ -343,7 +353,10 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BlogsEntry getEntry(long entryId) throws PortalException {
+	public BlogsEntry getEntry(
+			@InCompany(model = BlogsEntry.class) long entryId)
+		throws PortalException {
+
 		BlogsEntry entry = blogsEntryPersistence.findByPrimaryKey(entryId);
 
 		_blogsEntryModelResourcePermission.check(
@@ -353,7 +366,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BlogsEntry getEntry(long groupId, String urlTitle)
+	public BlogsEntry getEntry(
+			@InCompany(model = Group.class) long groupId, String urlTitle)
 		throws PortalException {
 
 		BlogsEntry entry = blogsEntryLocalService.getEntry(groupId, urlTitle);
@@ -366,14 +380,16 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getGroupEntries(
-		long groupId, Date displayDate, int status, int max) {
+		@InCompany(model = Group.class) long groupId, Date displayDate,
+		int status, int max) {
 
 		return getGroupEntries(groupId, displayDate, status, 0, max);
 	}
 
 	@Override
 	public List<BlogsEntry> getGroupEntries(
-		long groupId, Date displayDate, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId, Date displayDate,
+		int status, int start, int end) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -400,13 +416,16 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public List<BlogsEntry> getGroupEntries(long groupId, int status, int max) {
+	public List<BlogsEntry> getGroupEntries(
+		@InCompany(model = Group.class) long groupId, int status, int max) {
+
 		return getGroupEntries(groupId, status, 0, max);
 	}
 
 	@Override
 	public List<BlogsEntry> getGroupEntries(
-		long groupId, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -429,8 +448,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getGroupEntries(
-		long groupId, int status, int start, int end,
-		OrderByComparator<BlogsEntry> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end, OrderByComparator<BlogsEntry> orderByComparator) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -454,7 +473,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public int getGroupEntriesCount(
-		long groupId, Date displayDate, int status) {
+		@InCompany(model = Group.class) long groupId, Date displayDate,
+		int status) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -479,7 +499,9 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupEntriesCount(long groupId, int status) {
+	public int getGroupEntriesCount(
+		@InCompany(model = Group.class) long groupId, int status) {
+
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
 
@@ -499,9 +521,10 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public String getGroupEntriesRSS(
-			long groupId, Date displayDate, int status, int max, String type,
-			double version, String displayStyle, String feedURL,
-			String entryURL, ThemeDisplay themeDisplay)
+			@InCompany(model = Group.class) long groupId, Date displayDate,
+			int status, int max, String type, double version,
+			String displayStyle, String feedURL, String entryURL,
+			ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		Group group = _groupLocalService.getGroup(groupId);
@@ -518,8 +541,9 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getGroupUserEntries(
-		long groupId, @CheckedByMethod long userId, int status, int start,
-		int end, OrderByComparator<BlogsEntry> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int status, int start, int end,
+		OrderByComparator<BlogsEntry> orderByComparator) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -547,8 +571,9 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getGroupUserEntries(
-		long groupId, @CheckedByMethod long userId, int[] statuses, int start,
-		int end, OrderByComparator<BlogsEntry> orderByComparator) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int[] statuses, int start, int end,
+		OrderByComparator<BlogsEntry> orderByComparator) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -570,7 +595,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public int getGroupUserEntriesCount(
-		long groupId, @CheckedByMethod long userId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int status) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -596,7 +622,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public int getGroupUserEntriesCount(
-		long groupId, @CheckedByMethod long userId, int[] statuses) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int[] statuses) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -617,8 +644,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getGroupsEntries(
-			long companyId, @CheckedByMethod long groupId, Date displayDate,
-			int status, int max)
+			@InCompany long companyId, @CheckedByMethod long groupId,
+			Date displayDate, int status, int max)
 		throws PortalException {
 
 		List<BlogsEntry> blogsEntries1 = new ArrayList<>();
@@ -663,7 +690,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getOrganizationEntries(
-			long organizationId, Date displayDate, int status, int max)
+			@InCompany(model = Organization.class) long organizationId,
+			Date displayDate, int status, int max)
 		throws PortalException {
 
 		List<BlogsEntry> blogsEntries1 = new ArrayList<>();
@@ -708,9 +736,10 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public String getOrganizationEntriesRSS(
-			long organizationId, Date displayDate, int status, int max,
-			String type, double version, String displayStyle, String feedURL,
-			String entryURL, ThemeDisplay themeDisplay)
+			@InCompany(model = Organization.class) long organizationId,
+			Date displayDate, int status, int max, String type, double version,
+			String displayStyle, String feedURL, String entryURL,
+			ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		Organization organization = _organizationLocalService.getOrganization(
@@ -727,7 +756,10 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public BlogsEntry moveEntryToTrash(long entryId) throws PortalException {
+	public BlogsEntry moveEntryToTrash(
+			@InCompany(model = BlogsEntry.class) long entryId)
+		throws PortalException {
+
 		_blogsEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.DELETE);
 
@@ -735,7 +767,10 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void restoreEntryFromTrash(long entryId) throws PortalException {
+	public void restoreEntryFromTrash(
+			@InCompany(model = BlogsEntry.class) long entryId)
+		throws PortalException {
+
 		_blogsEntryModelResourcePermission.check(
 			getPermissionChecker(), entryId, ActionKeys.DELETE);
 
@@ -743,7 +778,9 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribe(long groupId) throws PortalException {
+	public void subscribe(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		_portletResourcePermission.check(
 			getPermissionChecker(), groupId, ActionKeys.SUBSCRIBE);
 
@@ -751,7 +788,9 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribe(long groupId) throws PortalException {
+	public void unsubscribe(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		_portletResourcePermission.check(
 			getPermissionChecker(), groupId, ActionKeys.SUBSCRIBE);
 
@@ -760,12 +799,12 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public BlogsEntry updateEntry(
-			long entryId, String title, String subtitle, String description,
-			String content, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			boolean allowPingbacks, boolean allowTrackbacks,
-			String[] trackbacks, String coverImageCaption,
-			ImageSelector coverImageImageSelector,
+			@InCompany(model = BlogsEntry.class) long entryId, String title,
+			String subtitle, String description, String content,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, boolean allowPingbacks,
+			boolean allowTrackbacks, String[] trackbacks,
+			String coverImageCaption, ImageSelector coverImageImageSelector,
 			ImageSelector smallImageImageSelector,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -780,12 +819,13 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public BlogsEntry updateEntry(
-			long entryId, String title, String subtitle, String urlTitle,
-			String description, String content, int displayDateMonth,
-			int displayDateDay, int displayDateYear, int displayDateHour,
-			int displayDateMinute, boolean allowPingbacks,
-			boolean allowTrackbacks, String[] trackbacks,
-			String coverImageCaption, ImageSelector coverImageImageSelector,
+			@InCompany(model = BlogsEntry.class) long entryId, String title,
+			String subtitle, String urlTitle, String description,
+			String content, int displayDateMonth, int displayDateDay,
+			int displayDateYear, int displayDateHour, int displayDateMinute,
+			boolean allowPingbacks, boolean allowTrackbacks,
+			String[] trackbacks, String coverImageCaption,
+			ImageSelector coverImageImageSelector,
 			ImageSelector smallImageImageSelector,
 			ServiceContext serviceContext)
 		throws PortalException {

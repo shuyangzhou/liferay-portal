@@ -10,6 +10,7 @@ import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.base.CommerceChannelAccountEntryRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -54,7 +55,8 @@ public class CommerceChannelAccountEntryRelServiceImpl
 
 	@Override
 	public void deleteCommerceChannelAccountEntryRel(
-			long commerceChannelAccountEntryRelId)
+			@InCompany(model = CommerceChannelAccountEntryRel.class) long
+				commerceChannelAccountEntryRelId)
 		throws PortalException {
 
 		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
@@ -73,7 +75,8 @@ public class CommerceChannelAccountEntryRelServiceImpl
 
 	@Override
 	public CommerceChannelAccountEntryRel fetchCommerceChannelAccountEntryRel(
-			long commerceChannelAccountEntryRelId)
+			@InCompany(model = CommerceChannelAccountEntryRel.class) long
+				commerceChannelAccountEntryRelId)
 		throws PortalException {
 
 		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
@@ -112,7 +115,8 @@ public class CommerceChannelAccountEntryRelServiceImpl
 
 	@Override
 	public CommerceChannelAccountEntryRel getCommerceChannelAccountEntryRel(
-			long commerceChannelAccountEntryRelId)
+			@InCompany(model = CommerceChannelAccountEntryRel.class) long
+				commerceChannelAccountEntryRelId)
 		throws PortalException {
 
 		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
@@ -188,8 +192,10 @@ public class CommerceChannelAccountEntryRelServiceImpl
 
 	@Override
 	public CommerceChannelAccountEntryRel updateCommerceChannelAccountEntryRel(
-			long commerceChannelAccountEntryRelId, long commerceChannelId,
-			long classPK, boolean overrideEligibility, double priority)
+			@InCompany(model = CommerceChannelAccountEntryRel.class) long
+				commerceChannelAccountEntryRelId,
+			long commerceChannelId, long classPK, boolean overrideEligibility,
+			double priority)
 		throws PortalException {
 
 		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =

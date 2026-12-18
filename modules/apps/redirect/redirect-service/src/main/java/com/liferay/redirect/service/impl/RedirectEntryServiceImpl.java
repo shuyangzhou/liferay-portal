@@ -7,7 +7,9 @@ package com.liferay.redirect.service.impl;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -42,8 +44,9 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String destinationURL,
+			Date expirationDate, boolean permanent, String sourceURL,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -56,9 +59,10 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
-			boolean updateChainedRedirectEntries, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String destinationURL,
+			Date expirationDate, String groupBaseURL, boolean permanent,
+			String sourceURL, boolean updateChainedRedirectEntries,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -74,7 +78,8 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 	}
 
 	@Override
-	public RedirectEntry deleteRedirectEntry(long redirectEntryId)
+	public RedirectEntry deleteRedirectEntry(
+			@InCompany(model = RedirectEntry.class) long redirectEntryId)
 		throws PortalException {
 
 		_redirectEntryModelResourcePermission.check(
@@ -84,7 +89,8 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 	}
 
 	@Override
-	public RedirectEntry fetchRedirectEntry(long redirectEntryId)
+	public RedirectEntry fetchRedirectEntry(
+			@InCompany(model = RedirectEntry.class) long redirectEntryId)
 		throws PortalException {
 
 		RedirectEntry redirectEntry =
@@ -100,7 +106,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public List<RedirectEntry> getRedirectEntries(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<RedirectEntry> orderByComparator)
 		throws PortalException {
 
@@ -120,7 +126,10 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getRedirectEntriesCount(long groupId) throws PortalException {
+	public int getRedirectEntriesCount(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.hasPermission(
@@ -137,8 +146,9 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public RedirectEntry updateRedirectEntry(
-			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL)
+			@InCompany(model = RedirectEntry.class) long redirectEntryId,
+			String destinationURL, Date expirationDate, boolean permanent,
+			String sourceURL)
 		throws PortalException {
 
 		_redirectEntryModelResourcePermission.check(
@@ -151,8 +161,9 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public RedirectEntry updateRedirectEntry(
-			long redirectEntryId, String destinationURL, Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
+			@InCompany(model = RedirectEntry.class) long redirectEntryId,
+			String destinationURL, Date expirationDate, String groupBaseURL,
+			boolean permanent, String sourceURL,
 			boolean updateChainedRedirectEntries)
 		throws PortalException {
 

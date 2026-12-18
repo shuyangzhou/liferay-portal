@@ -12,12 +12,14 @@ import com.liferay.dynamic.data.mapping.service.base.DDMDataProviderInstanceServ
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -48,9 +50,10 @@ public class DDMDataProviderInstanceServiceImpl
 
 	@Override
 	public DDMDataProviderInstance addDataProviderInstance(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMFormValues ddmFormValues,
-			String type, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMFormValues ddmFormValues, String type,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -63,7 +66,9 @@ public class DDMDataProviderInstanceServiceImpl
 	}
 
 	@Override
-	public void deleteDataProviderInstance(long dataProviderInstanceId)
+	public void deleteDataProviderInstance(
+			@InCompany(model = DDMDataProviderInstance.class) long
+				dataProviderInstanceId)
 		throws PortalException {
 
 		_ddmDataProviderInstanceModelResourcePermission.check(
@@ -75,7 +80,8 @@ public class DDMDataProviderInstanceServiceImpl
 
 	@Override
 	public DDMDataProviderInstance fetchDataProviderInstance(
-			long dataProviderInstanceId)
+			@InCompany(model = DDMDataProviderInstance.class) long
+				dataProviderInstanceId)
 		throws PortalException {
 
 		DDMDataProviderInstance dataProviderInstance =
@@ -114,7 +120,8 @@ public class DDMDataProviderInstanceServiceImpl
 
 	@Override
 	public DDMDataProviderInstance getDataProviderInstance(
-			long dataProviderInstanceId)
+			@InCompany(model = DDMDataProviderInstance.class) long
+				dataProviderInstanceId)
 		throws PortalException {
 
 		_ddmDataProviderInstanceModelResourcePermission.check(
@@ -151,7 +158,9 @@ public class DDMDataProviderInstanceServiceImpl
 	}
 
 	@Override
-	public int getDataProviderInstancesCount(long companyId, long[] groupIds) {
+	public int getDataProviderInstancesCount(
+		@InCompany long companyId, long[] groupIds) {
+
 		return ddmDataProviderInstanceFinder.filterCountByC_G(
 			companyId, groupIds);
 	}
@@ -187,8 +196,8 @@ public class DDMDataProviderInstanceServiceImpl
 
 	@Override
 	public List<DDMDataProviderInstance> search(
-		long companyId, long[] groupIds, String name, String description,
-		boolean andOperator, int start, int end,
+		@InCompany long companyId, long[] groupIds, String name,
+		String description, boolean andOperator, int start, int end,
 		OrderByComparator<DDMDataProviderInstance> orderByComparator) {
 
 		return _getDDMDataProviderInstances(
@@ -198,15 +207,17 @@ public class DDMDataProviderInstanceServiceImpl
 	}
 
 	@Override
-	public int searchCount(long companyId, long[] groupIds, String keywords) {
+	public int searchCount(
+		@InCompany long companyId, long[] groupIds, String keywords) {
+
 		return ddmDataProviderInstanceFinder.filterCountByKeywords(
 			companyId, groupIds, keywords);
 	}
 
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, String name, String description,
-		boolean andOperator) {
+		@InCompany long companyId, long[] groupIds, String name,
+		String description, boolean andOperator) {
 
 		return ddmDataProviderInstanceFinder.filterCountByC_G_N_D(
 			companyId, groupIds, name, description, andOperator);
@@ -214,9 +225,10 @@ public class DDMDataProviderInstanceServiceImpl
 
 	@Override
 	public DDMDataProviderInstance updateDataProviderInstance(
-			long dataProviderInstanceId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMFormValues ddmFormValues,
-			ServiceContext serviceContext)
+			@InCompany(model = DDMDataProviderInstance.class) long
+				dataProviderInstanceId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMFormValues ddmFormValues, ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddmDataProviderInstanceModelResourcePermission.check(

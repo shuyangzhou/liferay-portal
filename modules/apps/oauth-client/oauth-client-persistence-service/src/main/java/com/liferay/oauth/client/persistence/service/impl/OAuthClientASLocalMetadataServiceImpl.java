@@ -77,7 +77,8 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata deleteOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -111,7 +112,8 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata fetchOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -129,7 +131,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata fetchOAuthClientASLocalMetadata(
-			long companyId, String issuer)
+			@InCompany long companyId, String issuer)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -147,7 +149,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 	@Override
 	public OAuthClientASLocalMetadata
 			fetchOAuthClientASLocalMetadataByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -184,7 +186,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
-			long companyId, boolean localWellKnownEnabled,
+			@InCompany long companyId, boolean localWellKnownEnabled,
 			OrderByComparator<OAuthClientASLocalMetadata> orderByComparator)
 		throws PortalException {
 
@@ -201,7 +203,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
-			long companyId, String issuer)
+			@InCompany long companyId, String issuer)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -217,7 +219,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 	@Override
 	public OAuthClientASLocalMetadata
 			getOAuthClientASLocalMetadataByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -234,7 +236,7 @@ public class OAuthClientASLocalMetadataServiceImpl
 	@Override
 	public OAuthClientASLocalMetadata
 			getOAuthClientASLocalMetadataByLocalWellKnownURI(
-				long companyId, String localWellKnownURI)
+				@InCompany long companyId, String localWellKnownURI)
 		throws PortalException {
 
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
@@ -267,8 +269,9 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId, String metadataJSON,
-			String wellKnownURISuffix)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId,
+			String metadataJSON, String wellKnownURISuffix)
 		throws PortalException {
 
 		_oAuthClientASLocalMetadataModelResourcePermission.check(
@@ -284,11 +287,13 @@ public class OAuthClientASLocalMetadataServiceImpl
 
 	@Override
 	public OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId, String authorizationEndpoint,
-			String issuer, String jwksURI, boolean localWellKnownEnabled,
-			String registrationEndpoint, String[] supportedGrantTypes,
-			String[] supportedScopes, String[] supportedSubjectTypes,
-			String tokenEndpoint, String userInfoEndpoint)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId,
+			String authorizationEndpoint, String issuer, String jwksURI,
+			boolean localWellKnownEnabled, String registrationEndpoint,
+			String[] supportedGrantTypes, String[] supportedScopes,
+			String[] supportedSubjectTypes, String tokenEndpoint,
+			String userInfoEndpoint)
 		throws PortalException {
 
 		_oAuthClientASLocalMetadataModelResourcePermission.check(

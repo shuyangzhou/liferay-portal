@@ -10,7 +10,9 @@ import com.liferay.fragment.service.base.FragmentEntryLinkServiceBaseImpl;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -40,10 +42,12 @@ public class FragmentEntryLinkServiceImpl
 
 	@Override
 	public FragmentEntryLink addFragmentEntryLink(
-			String externalReferenceCode, long groupId, String fragmentEntryERC,
-			String fragmentEntryScopeERC, long segmentsExperienceId, long plid,
-			String editableValues, String rendererKey,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
+			String fragmentEntryERC, String fragmentEntryScopeERC,
+			long segmentsExperienceId,
+			@InCompany(model = Layout.class) long plid, String editableValues,
+			String rendererKey, ServiceContext serviceContext)
 		throws PortalException {
 
 		_checkPermission(groupId, plid, false, true);
@@ -55,7 +59,9 @@ public class FragmentEntryLinkServiceImpl
 	}
 
 	@Override
-	public FragmentEntryLink deleteFragmentEntryLink(long fragmentEntryLinkId)
+	public FragmentEntryLink deleteFragmentEntryLink(
+			@InCompany(model = FragmentEntryLink.class) long
+				fragmentEntryLinkId)
 		throws PortalException {
 
 		FragmentEntryLink fragmentEntryLink =
@@ -71,7 +77,8 @@ public class FragmentEntryLinkServiceImpl
 
 	@Override
 	public FragmentEntryLink deleteFragmentEntryLink(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		FragmentEntryLink fragmentEntryLink =
@@ -88,7 +95,8 @@ public class FragmentEntryLinkServiceImpl
 
 	@Override
 	public FragmentEntryLink getFragmentEntryLinkByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		FragmentEntryLink fragmentEntryLink =
@@ -104,7 +112,9 @@ public class FragmentEntryLinkServiceImpl
 
 	@Override
 	public FragmentEntryLink updateDeleted(
-			long fragmentEntryLinkId, boolean deleted)
+			@InCompany(model = FragmentEntryLink.class) long
+				fragmentEntryLinkId,
+			boolean deleted)
 		throws PortalException {
 
 		FragmentEntryLink fragmentEntryLink =
@@ -120,7 +130,9 @@ public class FragmentEntryLinkServiceImpl
 
 	@Override
 	public FragmentEntryLink updateFragmentEntryLink(
-			long fragmentEntryLinkId, String editableValues)
+			@InCompany(model = FragmentEntryLink.class) long
+				fragmentEntryLinkId,
+			String editableValues)
 		throws PortalException {
 
 		return updateFragmentEntryLink(
@@ -129,8 +141,9 @@ public class FragmentEntryLinkServiceImpl
 
 	@Override
 	public FragmentEntryLink updateFragmentEntryLink(
-			long fragmentEntryLinkId, String editableValues,
-			boolean updateClassedModel)
+			@InCompany(model = FragmentEntryLink.class) long
+				fragmentEntryLinkId,
+			String editableValues, boolean updateClassedModel)
 		throws PortalException {
 
 		FragmentEntryLink fragmentEntryLink =

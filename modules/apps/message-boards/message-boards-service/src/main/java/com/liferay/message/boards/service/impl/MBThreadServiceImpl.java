@@ -20,11 +20,13 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lock.Lock;
 import com.liferay.portal.kernel.lock.LockManager;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.InlineSQLHelper;
@@ -59,7 +61,9 @@ import org.osgi.service.component.annotations.Reference;
 public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
-	public void deleteThread(long threadId) throws PortalException {
+	public void deleteThread(@InCompany(model = MBThread.class) long threadId)
+		throws PortalException {
+
 		if (_lockManager.isLocked(MBThread.class.getName(), threadId)) {
 			throw new LockedThreadException(
 				StringBundler.concat(
@@ -81,7 +85,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getGroupThreads(
-			long groupId, long userId, Date modifiedDate,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, Date modifiedDate,
 			boolean includeAnonymous, int status, int start, int end)
 		throws PortalException {
 
@@ -134,7 +139,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getGroupThreads(
-			long groupId, long userId, int status, boolean subscribed,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, int status, boolean subscribed,
 			boolean includeAnonymous, int start, int end)
 		throws PortalException {
 
@@ -183,7 +189,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getGroupThreads(
-			long groupId, long userId, int status, boolean subscribed,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, int status, boolean subscribed,
 			int start, int end)
 		throws PortalException {
 
@@ -193,7 +200,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getGroupThreads(
-			long groupId, long userId, int status, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, int status, int start, int end)
 		throws PortalException {
 
 		return getGroupThreads(groupId, userId, status, false, start, end);
@@ -201,8 +209,9 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public int getGroupThreadsCount(
-		long groupId, long userId, Date modifiedDate, boolean includeAnonymous,
-		int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, Date modifiedDate,
+		boolean includeAnonymous, int status) {
 
 		if (!_inlineSQLHelper.isEnabled(groupId)) {
 			QueryDefinition<MBThread> queryDefinition = new QueryDefinition<>(
@@ -243,20 +252,25 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupThreadsCount(long groupId, long userId, int status) {
+	public int getGroupThreadsCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int status) {
+
 		return getGroupThreadsCount(groupId, userId, status, false);
 	}
 
 	@Override
 	public int getGroupThreadsCount(
-		long groupId, long userId, int status, boolean subscribed) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int status, boolean subscribed) {
 
 		return getGroupThreadsCount(groupId, userId, status, subscribed, true);
 	}
 
 	@Override
 	public int getGroupThreadsCount(
-		long groupId, long userId, int status, boolean subscribed,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int status, boolean subscribed,
 		boolean includeAnonymous) {
 
 		if (!_inlineSQLHelper.isEnabled(groupId)) {
@@ -295,7 +309,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getThreads(
-		long groupId, long categoryId, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end) {
 
 		QueryDefinition<MBThread> queryDefinition = new QueryDefinition<>(
 			status, start, end, null);
@@ -306,7 +321,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getThreads(
-			long groupId, long categoryId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<MBThread> queryDefinition)
 		throws PortalException {
 
@@ -321,7 +337,10 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	}
 
 	@Override
-	public int getThreadsCount(long groupId, long categoryId, int status) {
+	public int getThreadsCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status) {
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbThreadFinder.filterCountByG_C(groupId, categoryId);
 		}
@@ -335,7 +354,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public int getThreadsCount(
-			long groupId, long categoryId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<MBThread> queryDefinition)
 		throws PortalException {
 
@@ -350,7 +370,9 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	}
 
 	@Override
-	public Lock lockThread(long threadId) throws PortalException {
+	public Lock lockThread(@InCompany(model = MBThread.class) long threadId)
+		throws PortalException {
+
 		MBThread thread = mbThreadPersistence.findByPrimaryKey(threadId);
 
 		ModelResourcePermissionUtil.check(
@@ -364,7 +386,9 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	}
 
 	@Override
-	public MBThread moveThread(long categoryId, long threadId)
+	public MBThread moveThread(
+			@InCompany(model = MBCategory.class) long categoryId,
+			@InCompany(model = MBThread.class) long threadId)
 		throws PortalException {
 
 		if (_lockManager.isLocked(MBThread.class.getName(), threadId)) {
@@ -390,7 +414,9 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	}
 
 	@Override
-	public MBThread moveThreadFromTrash(long categoryId, long threadId)
+	public MBThread moveThreadFromTrash(
+			@InCompany(model = MBCategory.class) long categoryId,
+			@InCompany(model = MBThread.class) long threadId)
 		throws PortalException {
 
 		MBThread thread = mbThreadPersistence.findByPrimaryKey(threadId);
@@ -404,7 +430,10 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	}
 
 	@Override
-	public MBThread moveThreadToTrash(long threadId) throws PortalException {
+	public MBThread moveThreadToTrash(
+			@InCompany(model = MBThread.class) long threadId)
+		throws PortalException {
+
 		if (_lockManager.isLocked(MBThread.class.getName(), threadId)) {
 			throw new LockedThreadException(
 				StringBundler.concat(
@@ -425,7 +454,10 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	}
 
 	@Override
-	public void restoreThreadFromTrash(long threadId) throws PortalException {
+	public void restoreThreadFromTrash(
+			@InCompany(model = MBThread.class) long threadId)
+		throws PortalException {
+
 		List<MBMessage> messages = _mbMessageLocalService.getThreadMessages(
 			threadId, WorkflowConstants.STATUS_ANY, null);
 
@@ -440,7 +472,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public Hits search(
-			long groupId, long creatorUserId, int status, int start, int end)
+			@InCompany(model = Group.class) long groupId, long creatorUserId,
+			int status, int start, int end)
 		throws PortalException {
 
 		return mbThreadLocalService.search(
@@ -449,8 +482,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public Hits search(
-			long groupId, long creatorUserId, long startDate, long endDate,
-			int status, int start, int end)
+			@InCompany(model = Group.class) long groupId, long creatorUserId,
+			long startDate, long endDate, int status, int start, int end)
 		throws PortalException {
 
 		return mbThreadLocalService.search(
@@ -460,7 +493,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public MBThread splitThread(
-			long messageId, String subject, ServiceContext serviceContext)
+			@InCompany(model = MBMessage.class) long messageId, String subject,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -480,7 +514,9 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 	}
 
 	@Override
-	public void unlockThread(long threadId) throws PortalException {
+	public void unlockThread(@InCompany(model = MBThread.class) long threadId)
+		throws PortalException {
+
 		MBThread thread = mbThreadPersistence.findByPrimaryKey(threadId);
 
 		ModelResourcePermissionUtil.check(

@@ -17,7 +17,9 @@ import com.liferay.commerce.product.service.persistence.CPDefinitionOptionRelPer
 import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
 import com.liferay.commerce.product.service.persistence.CPInstancePersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -160,7 +162,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 	@Override
 	public CPDefinitionOptionValueRel
 			fetchCPDefinitionOptionValueRelByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
@@ -235,7 +237,8 @@ public class CPDefinitionOptionValueRelServiceImpl
 
 	@Override
 	public List<CPDefinitionOptionValueRel> getCPDefinitionOptionValueRels(
-			long groupId, String key, int start, int end)
+			@InCompany(model = Group.class) long groupId, String key, int start,
+			int end)
 		throws PortalException {
 
 		CommerceCatalog commerceCatalog =

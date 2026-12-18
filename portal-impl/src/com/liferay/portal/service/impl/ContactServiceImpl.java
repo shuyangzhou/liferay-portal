@@ -8,6 +8,7 @@ package com.liferay.portal.service.impl;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Contact;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -26,12 +27,12 @@ public class ContactServiceImpl extends ContactServiceBaseImpl {
 
 	@Override
 	public Contact addContact(
-			long userId, String className, long classPK, String emailAddress,
-			String firstName, String middleName, String lastName,
-			long prefixListTypeId, long suffixListTypeId, boolean male,
-			int birthdayMonth, int birthdayDay, int birthdayYear, String smsSn,
-			String facebookSn, String jabberSn, String skypeSn,
-			String twitterSn, String jobTitle)
+			@InCompany(model = User.class) long userId, String className,
+			long classPK, String emailAddress, String firstName,
+			String middleName, String lastName, long prefixListTypeId,
+			long suffixListTypeId, boolean male, int birthdayMonth,
+			int birthdayDay, int birthdayYear, String smsSn, String facebookSn,
+			String jabberSn, String skypeSn, String twitterSn, String jobTitle)
 		throws PortalException {
 
 		if (userId != getUserId()) {
@@ -85,7 +86,9 @@ public class ContactServiceImpl extends ContactServiceBaseImpl {
 	}
 
 	@Override
-	public Contact getContact(long contactId) throws PortalException {
+	public Contact getContact(@InCompany(model = Contact.class) long contactId)
+		throws PortalException {
+
 		Contact contact = contactPersistence.findByPrimaryKey(contactId);
 
 		CommonPermissionUtil.check(
@@ -120,11 +123,12 @@ public class ContactServiceImpl extends ContactServiceBaseImpl {
 
 	@Override
 	public Contact updateContact(
-			long contactId, String emailAddress, String firstName,
-			String middleName, String lastName, long prefixListTypeId,
-			long suffixListTypeId, boolean male, int birthdayMonth,
-			int birthdayDay, int birthdayYear, String smsSn, String facebookSn,
-			String jabberSn, String skypeSn, String twitterSn, String jobTitle)
+			@InCompany(model = Contact.class) long contactId,
+			String emailAddress, String firstName, String middleName,
+			String lastName, long prefixListTypeId, long suffixListTypeId,
+			boolean male, int birthdayMonth, int birthdayDay, int birthdayYear,
+			String smsSn, String facebookSn, String jabberSn, String skypeSn,
+			String twitterSn, String jobTitle)
 		throws PortalException {
 
 		Contact contact = contactPersistence.findByPrimaryKey(contactId);

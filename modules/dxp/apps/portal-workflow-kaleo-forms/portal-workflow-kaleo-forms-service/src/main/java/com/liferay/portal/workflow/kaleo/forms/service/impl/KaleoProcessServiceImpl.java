@@ -8,7 +8,9 @@ package com.liferay.portal.workflow.kaleo.forms.service.impl;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -66,9 +68,10 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 	 */
 	@Override
 	public KaleoProcess addKaleoProcess(
-			long groupId, long ddmStructureId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, long ddmTemplateId,
-			String workflowDefinitionName, int workflowDefinitionVersion,
+			@InCompany(model = Group.class) long groupId, long ddmStructureId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			long ddmTemplateId, String workflowDefinitionName,
+			int workflowDefinitionVersion,
 			KaleoTaskFormPairs kaleoTaskFormPairs,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -93,7 +96,8 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public KaleoProcess deleteKaleoProcess(long kaleoProcessId)
+	public KaleoProcess deleteKaleoProcess(
+			@InCompany(model = KaleoProcess.class) long kaleoProcessId)
 		throws PortalException {
 
 		_kaleoProcessModelResourcePermission.check(
@@ -111,7 +115,8 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 	 *         be found
 	 */
 	@Override
-	public KaleoProcess getKaleoProcess(long kaleoProcessId)
+	public KaleoProcess getKaleoProcess(
+			@InCompany(model = KaleoProcess.class) long kaleoProcessId)
 		throws PortalException {
 
 		if (!_kaleoProcessModelResourcePermission.contains(
@@ -153,8 +158,8 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 	 */
 	@Override
 	public List<KaleoProcess> search(
-		long groupId, String keywords, int start, int end,
-		OrderByComparator<KaleoProcess> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String keywords,
+		int start, int end, OrderByComparator<KaleoProcess> orderByComparator) {
 
 		return kaleoProcessFinder.filterFindByKeywords(
 			groupId, keywords, start, end, orderByComparator);
@@ -174,7 +179,9 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 	 * @return the number of matching Kaleo processes
 	 */
 	@Override
-	public int searchCount(long groupId, String keywords) {
+	public int searchCount(
+		@InCompany(model = Group.class) long groupId, String keywords) {
+
 		return kaleoProcessFinder.filterCountByKeywords(groupId, keywords);
 	}
 

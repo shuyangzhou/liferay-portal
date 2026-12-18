@@ -5,8 +5,10 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.Plugin;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -31,7 +33,8 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public void updateFaviconFileEntryId(
-			long groupId, boolean privateLayout, long faviconFileEntryId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			long faviconFileEntryId)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -58,8 +61,9 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public void updateLayoutSetPrototypeLinkEnabled(
-			long groupId, boolean mergeLayoutSetPrototype,
-			boolean privateLayout, boolean layoutSetPrototypeLinkEnabled,
+			@InCompany(model = Group.class) long groupId,
+			boolean mergeLayoutSetPrototype, boolean privateLayout,
+			boolean layoutSetPrototypeLinkEnabled,
 			String layoutSetPrototypeUuid)
 		throws PortalException {
 
@@ -113,7 +117,8 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public void updateLogo(
-			long groupId, boolean privateLayout, boolean hasLogo, byte[] bytes)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean hasLogo, byte[] bytes)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -125,7 +130,8 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public void updateLogo(
-			long groupId, boolean privateLayout, boolean hasLogo, File file)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean hasLogo, File file)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -136,8 +142,8 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public void updateLogo(
-			long groupId, boolean privateLayout, boolean hasLogo,
-			InputStream inputStream)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean hasLogo, InputStream inputStream)
 		throws PortalException {
 
 		updateLogo(groupId, privateLayout, hasLogo, inputStream, true);
@@ -145,8 +151,8 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public void updateLogo(
-			long groupId, boolean privateLayout, boolean hasLogo,
-			InputStream inputStream, boolean cleanUpStream)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean hasLogo, InputStream inputStream, boolean cleanUpStream)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -158,8 +164,8 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public LayoutSet updateLookAndFeel(
-			long groupId, boolean privateLayout, String themeId,
-			String colorSchemeId, String css)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String themeId, String colorSchemeId, String css)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -176,7 +182,8 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public LayoutSet updateSettings(
-			long groupId, boolean privateLayout, String settings)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String settings)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -188,7 +195,7 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 
 	@Override
 	public LayoutSet updateVirtualHosts(
-			long groupId, boolean privateLayout,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			TreeMap<String, String> virtualHostnames)
 		throws PortalException {
 

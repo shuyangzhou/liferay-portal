@@ -8,6 +8,7 @@ package com.liferay.layout.page.template.service.impl;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructureRelElementVariation;
 import com.liferay.layout.page.template.service.base.LayoutPageTemplateStructureRelElementVariationServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -36,7 +37,8 @@ public class LayoutPageTemplateStructureRelElementVariationServiceImpl
 			addOrUpdateLayoutPageTemplateStructureRelElementVariation(
 				String externalReferenceCode, long groupId, boolean active,
 				String hide, Map<Locale, String> htmlMap,
-				Map<Locale, String> jsMap, String name, long plid,
+				Map<Locale, String> jsMap, String name,
+				@InCompany(model = Layout.class) long plid,
 				String segmentsExperienceERC, String targetElement,
 				String[] audienceEntryERCs, ServiceContext serviceContext)
 		throws PortalException {
@@ -82,7 +84,8 @@ public class LayoutPageTemplateStructureRelElementVariationServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateStructureRelElementVariation>
-			getLayoutPageTemplateStructureRelElementVariations(long plid)
+			getLayoutPageTemplateStructureRelElementVariations(
+				@InCompany(model = Layout.class) long plid)
 		throws PortalException {
 
 		_layoutModelResourcePermission.check(

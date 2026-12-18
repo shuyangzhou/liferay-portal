@@ -9,6 +9,7 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListOrderTypeRel;
 import com.liferay.commerce.price.list.service.base.CommercePriceListOrderTypeRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -35,7 +36,9 @@ public class CommercePriceListOrderTypeRelServiceImpl
 
 	@Override
 	public CommercePriceListOrderTypeRel addCommercePriceListOrderTypeRel(
-			long commercePriceListId, long commerceOrderTypeId, int priority,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceOrderTypeId, int priority,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -69,7 +72,9 @@ public class CommercePriceListOrderTypeRelServiceImpl
 
 	@Override
 	public CommercePriceListOrderTypeRel fetchCommercePriceListOrderTypeRel(
-			long commercePriceListId, long commerceOrderTypeId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceOrderTypeId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -100,7 +105,9 @@ public class CommercePriceListOrderTypeRelServiceImpl
 	@Override
 	public List<CommercePriceListOrderTypeRel>
 			getCommercePriceListOrderTypeRels(
-				long commercePriceListId, String name, int start, int end,
+				@InCompany(model = CommercePriceList.class) long
+					commercePriceListId,
+				String name, int start, int end,
 				OrderByComparator<CommercePriceListOrderTypeRel>
 					orderByComparator)
 		throws PortalException {
@@ -115,7 +122,9 @@ public class CommercePriceListOrderTypeRelServiceImpl
 
 	@Override
 	public int getCommercePriceListOrderTypeRelsCount(
-			long commercePriceListId, String name)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			String name)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(

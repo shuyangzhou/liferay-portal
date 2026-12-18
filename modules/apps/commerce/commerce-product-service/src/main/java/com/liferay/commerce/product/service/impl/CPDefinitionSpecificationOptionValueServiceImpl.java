@@ -13,6 +13,7 @@ import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPDefinitionSpecificationOptionValueServiceBaseImpl;
 import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -111,7 +112,7 @@ public class CPDefinitionSpecificationOptionValueServiceImpl
 	@Override
 	public CPDefinitionSpecificationOptionValue
 			fetchCPDefinitionSpecificationOptionValueByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPDefinitionSpecificationOptionValue
@@ -149,7 +150,7 @@ public class CPDefinitionSpecificationOptionValueServiceImpl
 	@Override
 	public CPDefinitionSpecificationOptionValue
 			getCPDefinitionSpecificationOptionValueByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPDefinitionSpecificationOptionValue
