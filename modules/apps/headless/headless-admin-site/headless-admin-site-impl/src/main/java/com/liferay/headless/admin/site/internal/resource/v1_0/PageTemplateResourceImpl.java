@@ -10,6 +10,7 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.exportimport.constants.ExportImportConstants;
+import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.fragment.processor.FragmentEntryProcessorRegistry;
 import com.liferay.headless.admin.site.dto.v1_0.ContentPageSpecification;
@@ -71,6 +72,7 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
+import com.liferay.portal.vulcan.permission.Permission;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 import com.liferay.portal.vulcan.util.SearchUtil;
 
@@ -335,6 +337,25 @@ public class PageTemplateResourceImpl
 	}
 
 	@Override
+	public Page<Permission> putSitePageTemplatePermissionsPage(
+			String siteExternalReferenceCode,
+			String pageTemplateExternalReferenceCode, Permission[] permissions)
+		throws Exception {
+
+		if (_isCompanyStagingGroup(
+				getPermissionCheckerGroupId(siteExternalReferenceCode))) {
+
+			return getSitePageTemplatePermissionsPage(
+				siteExternalReferenceCode, pageTemplateExternalReferenceCode,
+				null);
+		}
+
+		return super.putSitePageTemplatePermissionsPage(
+			siteExternalReferenceCode, pageTemplateExternalReferenceCode,
+			permissions);
+	}
+
+	@Override
 	protected PageTemplate doGetSitePageTemplate(
 			String siteExternalReferenceCode,
 			String pageTemplateExternalReferenceCode)
@@ -420,6 +441,23 @@ public class PageTemplateResourceImpl
 			_isTypeWidgetPageTemplate(pageTemplate),
 			contextCompany.getCompanyId(), siteExternalReferenceCode);
 
+		if (_isTypeWidgetPageTemplate(pageTemplate) &&
+			_isCompanyStagingGroup(groupId)) {
+
+			LayoutPageTemplateEntry layoutPageTemplateEntry =
+				_layoutPageTemplateEntryService.
+					fetchLayoutPageTemplateEntryByExternalReferenceCode(
+						pageTemplateExternalReferenceCode,
+						contextCompany.getGroupId());
+
+			if (layoutPageTemplateEntry == null) {
+				return _addPageTemplate(
+					contextCompany.getGroupId(), pageTemplate);
+			}
+
+			return _toPageTemplate(layoutPageTemplateEntry);
+		}
+
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryService.
 				fetchLayoutPageTemplateEntryByExternalReferenceCode(
@@ -495,11 +533,16 @@ public class PageTemplateResourceImpl
 			String groupExternalReferenceCode, String externalReferenceCode)
 		throws Exception {
 
+		long groupId = getPermissionCheckerGroupId(groupExternalReferenceCode);
+
+		if (_isCompanyStagingGroup(groupId)) {
+			groupId = contextCompany.getGroupId();
+		}
+
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryService.
 				getLayoutPageTemplateEntryByExternalReferenceCode(
-					externalReferenceCode,
-					getPermissionCheckerGroupId(groupExternalReferenceCode));
+					externalReferenceCode, groupId);
 
 		return layoutPageTemplateEntry.getPrimaryKey();
 	}
@@ -879,6 +922,18 @@ public class PageTemplateResourceImpl
 		return unicodeProperties;
 	}
 
+	private boolean _isCompanyStagingGroup(long groupId) {
+		if (groupId == contextCompany.getGroupId()) {
+			return false;
+		}
+
+		if (_staging.getLiveGroupId(groupId) == contextCompany.getGroupId()) {
+			return true;
+		}
+
+		return false;
+	}
+
 	private boolean _isTypeWidgetPageTemplate(PageTemplate pageTemplate) {
 		return Objects.equals(
 			pageTemplate.getType(), PageTemplate.Type.WIDGET_PAGE_TEMPLATE);
@@ -1063,5 +1118,8 @@ public class PageTemplateResourceImpl
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private Staging _staging;
 
 }
