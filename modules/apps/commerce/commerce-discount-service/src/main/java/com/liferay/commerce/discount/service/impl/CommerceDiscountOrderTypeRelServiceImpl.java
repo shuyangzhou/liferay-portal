@@ -52,7 +52,8 @@ public class CommerceDiscountOrderTypeRelServiceImpl
 
 	@Override
 	public void deleteCommerceDiscountOrderTypeRel(
-			long commerceDiscountOrderTypeRelId)
+			@InCompany(model = CommerceDiscountOrderTypeRel.class) long
+				commerceDiscountOrderTypeRelId)
 		throws PortalException {
 
 		CommerceDiscountOrderTypeRel commerceDiscountOrderTypeRel =
@@ -83,7 +84,8 @@ public class CommerceDiscountOrderTypeRelServiceImpl
 
 	@Override
 	public CommerceDiscountOrderTypeRel getCommerceDiscountOrderTypeRel(
-			long commerceDiscountOrderTypeRelId)
+			@InCompany(model = CommerceDiscountOrderTypeRel.class) long
+				commerceDiscountOrderTypeRelId)
 		throws PortalException {
 
 		CommerceDiscountOrderTypeRel commerceDiscountOrderTypeRel =

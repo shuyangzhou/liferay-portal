@@ -171,7 +171,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 			String externalReferenceCode,
 			@GroupScope @InCompany(model = Group.class) long groupId,
 			long billingAddressId, long commerceAccountId,
-			String commerceCurrencyCode, long commerceOrderTypeId,
+			String commerceCurrencyCode,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
 			@InGroup(model = CommerceShippingMethod.class) long
 				commerceShippingMethodId,
 			long shippingAddressId, String advanceStatus,
@@ -601,7 +603,9 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public List<CommerceOrder> getUserPendingCommerceOrders(
-			long companyId, long groupId, String keywords, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
+			int start, int end)
 		throws PortalException {
 
 		return commerceOrderService.getUserOpenCommerceOrders(

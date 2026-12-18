@@ -72,9 +72,9 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public void associateUser(
-			long accountEntryId,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
 			@InCompany(model = AccountRole.class) long accountRoleId,
-			long userId)
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		try (SafeCloseable safeCloseable =
@@ -92,7 +92,8 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public void associateUser(
-			long accountEntryId, long[] accountRoleIds, long userId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountRoleIds, @InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		for (long accountRoleId : accountRoleIds) {
@@ -171,9 +172,9 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public void unassociateUser(
-			long accountEntryId,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
 			@InCompany(model = AccountRole.class) long accountRoleId,
-			long userId)
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		try (SafeCloseable safeCloseable =

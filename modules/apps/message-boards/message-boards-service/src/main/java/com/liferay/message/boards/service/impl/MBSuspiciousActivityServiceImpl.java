@@ -38,7 +38,7 @@ public class MBSuspiciousActivityServiceImpl
 
 	@Override
 	public MBSuspiciousActivity addOrUpdateMessageSuspiciousActivity(
-			long messageId, String reason)
+			@InCompany(model = MBMessage.class) long messageId, String reason)
 		throws PortalException {
 
 		return mbSuspiciousActivityLocalService.
@@ -48,7 +48,7 @@ public class MBSuspiciousActivityServiceImpl
 
 	@Override
 	public MBSuspiciousActivity addOrUpdateThreadSuspiciousActivity(
-			long threadId, String reason)
+			@InCompany(model = MBThread.class) long threadId, String reason)
 		throws PortalException {
 
 		return mbSuspiciousActivityLocalService.

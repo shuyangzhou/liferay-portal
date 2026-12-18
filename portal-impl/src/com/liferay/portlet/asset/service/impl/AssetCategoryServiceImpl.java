@@ -406,7 +406,9 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public List<AssetCategory> getVocabularyCategories(
-			long parentCategoryId, long vocabularyId, int start, int end,
+			long parentCategoryId,
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			int start, int end,
 			OrderByComparator<AssetCategory> orderByComparator)
 		throws PortalException {
 
@@ -607,7 +609,7 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategoryDisplay searchCategoriesDisplay(
-			long groupId, String title,
+			@InCompany(model = Group.class) long groupId, String title,
 			@AnyGroup @InCompany(model = AssetVocabulary.class) long
 				vocabularyId,
 			int start, int end)
@@ -619,7 +621,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategoryDisplay searchCategoriesDisplay(
-			long groupId, String title, long parentCategoryId,
+			@InCompany(model = Group.class) long groupId, String title,
+			long parentCategoryId,
 			@AnyGroup @InCompany(model = AssetVocabulary.class) long
 				vocabularyId,
 			int start, int end)
@@ -632,7 +635,7 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 	@Override
 	public AssetCategoryDisplay searchCategoriesDisplay(
-			long groupId, String title,
+			@InCompany(model = Group.class) long groupId, String title,
 			@AnyGroup @InCompany(model = AssetVocabulary.class) long
 				vocabularyId,
 			long parentCategoryId, int start, int end, Sort sort)

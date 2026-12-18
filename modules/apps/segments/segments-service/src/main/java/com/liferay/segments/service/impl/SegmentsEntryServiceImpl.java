@@ -119,14 +119,16 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public List<SegmentsEntry> getSegmentsEntries(long groupId) {
+	public List<SegmentsEntry> getSegmentsEntries(
+		@InCompany(model = Group.class) long groupId) {
+
 		return segmentsEntryPersistence.filterFindByGroupId(
 			_portal.getCurrentAndAncestorSiteGroupIds(groupId));
 	}
 
 	@Override
 	public List<SegmentsEntry> getSegmentsEntries(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<SegmentsEntry> orderByComparator) {
 
 		return segmentsEntryPersistence.filterFindByGroupId(
@@ -136,7 +138,8 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 
 	@Override
 	public List<SegmentsEntry> getSegmentsEntries(
-		long groupId, String[] sources, int[] types, int start, int end,
+		@InCompany(model = Group.class) long groupId, String[] sources,
+		int[] types, int start, int end,
 		OrderByComparator<SegmentsEntry> orderByComparator) {
 
 		return segmentsEntryPersistence.filterFindByG_SRC_T(
@@ -145,14 +148,17 @@ public class SegmentsEntryServiceImpl extends SegmentsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getSegmentsEntriesCount(long groupId) {
+	public int getSegmentsEntriesCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return segmentsEntryPersistence.filterCountByGroupId(
 			_portal.getCurrentAndAncestorSiteGroupIds(groupId));
 	}
 
 	@Override
 	public int getSegmentsEntriesCount(
-		long groupId, String[] sources, int[] types) {
+		@InCompany(model = Group.class) long groupId, String[] sources,
+		int[] types) {
 
 		return segmentsEntryPersistence.filterCountByG_SRC_T(
 			_portal.getCurrentAndAncestorSiteGroupIds(groupId), sources, types);

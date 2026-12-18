@@ -132,9 +132,9 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public List<CommerceQualifierEntry> getSourceCommerceQualifierEntries(
-			long companyId, String sourceClassName, long sourceClassPK,
-			String targetCommerceQualifierMetadataKey, String keywords,
-			int start, int end)
+			@InCompany long companyId, String sourceClassName,
+			long sourceClassPK, String targetCommerceQualifierMetadataKey,
+			String keywords, int start, int end)
 		throws PortalException {
 
 		_checkPermission(sourceClassName, sourceClassPK, ActionKeys.VIEW);
@@ -147,8 +147,9 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public int getSourceCommerceQualifierEntriesCount(
-			long companyId, String sourceClassName, long sourceClassPK,
-			String targetCommerceQualifierMetadataKey, String keywords)
+			@InCompany long companyId, String sourceClassName,
+			long sourceClassPK, String targetCommerceQualifierMetadataKey,
+			String keywords)
 		throws PortalException {
 
 		_checkPermission(sourceClassName, sourceClassPK, ActionKeys.VIEW);
@@ -161,9 +162,9 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public List<CommerceQualifierEntry> getTargetCommerceQualifierEntries(
-			long companyId, String sourceCommerceQualifierMetadataKey,
-			String targetClassName, long targetClassPK, String keywords,
-			int start, int end)
+			@InCompany long companyId,
+			String sourceCommerceQualifierMetadataKey, String targetClassName,
+			long targetClassPK, String keywords, int start, int end)
 		throws PortalException {
 
 		_checkPermission(targetClassName, targetClassPK, ActionKeys.VIEW);
@@ -176,8 +177,9 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public int getTargetCommerceQualifierEntriesCount(
-			long companyId, String sourceCommerceQualifierMetadataKey,
-			String targetClassName, long targetClassPK, String keywords)
+			@InCompany long companyId,
+			String sourceCommerceQualifierMetadataKey, String targetClassName,
+			long targetClassPK, String keywords)
 		throws PortalException {
 
 		_checkPermission(targetClassName, targetClassPK, ActionKeys.VIEW);

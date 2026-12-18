@@ -643,7 +643,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getGroupUserMessageBoardMessagesActivityCount(
-			long groupId, @InCompany(model = User.class) long userId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		UserPermissionUtil.check(

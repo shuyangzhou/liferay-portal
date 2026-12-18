@@ -132,7 +132,9 @@ public class CommerceShipmentItemServiceImpl
 	@Override
 	public CommerceShipmentItem fetchCommerceShipmentItem(
 			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
-			long commerceOrderItemId, long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			long commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(
@@ -238,7 +240,8 @@ public class CommerceShipmentItemServiceImpl
 	@Override
 	public BigDecimal getCommerceShipmentOrderItemsQuantity(
 			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
-			long commerceOrderItemId)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(

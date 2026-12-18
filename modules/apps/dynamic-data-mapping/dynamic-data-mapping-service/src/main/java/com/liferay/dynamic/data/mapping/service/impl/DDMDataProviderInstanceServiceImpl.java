@@ -150,7 +150,7 @@ public class DDMDataProviderInstanceServiceImpl
 
 	@Override
 	public List<DDMDataProviderInstance> getDataProviderInstances(
-		long companyId, long[] groupIds, int start, int end) {
+		@InCompany long companyId, long[] groupIds, int start, int end) {
 
 		return _getDDMDataProviderInstances(
 			ddmDataProviderInstanceFinder.filterByC_G(
@@ -167,8 +167,8 @@ public class DDMDataProviderInstanceServiceImpl
 
 	@Override
 	public List<DDMDataProviderInstance> search(
-		long companyId, long[] groupIds, String keywords, int start, int end,
-		OrderByComparator<DDMDataProviderInstance> orderByComparator) {
+		@InCompany long companyId, long[] groupIds, String keywords, int start,
+		int end, OrderByComparator<DDMDataProviderInstance> orderByComparator) {
 
 		return TransformUtil.transform(
 			ddmDataProviderInstanceFinder.filterByKeywords(

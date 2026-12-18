@@ -69,9 +69,10 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecordSet addRecordSet(
-			long groupId, long ddmStructureId, String recordSetKey,
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			int minDisplayRows, int scope, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long ddmStructureId,
+			String recordSetKey, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, int minDisplayRows, int scope,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -194,8 +195,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public List<DDLRecordSet> search(
-		long companyId, @CheckedByMethod long groupId, String keywords,
-		int scope, int start, int end,
+		@InCompany long companyId, @CheckedByMethod long groupId,
+		String keywords, int scope, int start, int end,
 		OrderByComparator<DDLRecordSet> orderByComparator) {
 
 		return ddlRecordSetFinder.filterFindByKeywords(
@@ -325,7 +326,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecordSet updateMinDisplayRows(
-			long recordSetId, int minDisplayRows, ServiceContext serviceContext)
+			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			int minDisplayRows, ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddlRecordSetModelResourcePermission.check(

@@ -152,7 +152,10 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public List<DDLRecord> getRecords(long recordSetId) throws PortalException {
+	public List<DDLRecord> getRecords(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
+		throws PortalException {
+
 		_ddlRecordSetModelResourcePermission.check(
 			getPermissionChecker(), recordSetId, ActionKeys.VIEW);
 
@@ -200,8 +203,9 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecord updateRecord(
-			long recordId, boolean majorVersion, int displayIndex,
-			DDMFormValues ddmFormValues, ServiceContext serviceContext)
+			@InCompany(model = DDLRecord.class) long recordId,
+			boolean majorVersion, int displayIndex, DDMFormValues ddmFormValues,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		DDLRecord record = ddlRecordPersistence.findByPrimaryKey(recordId);

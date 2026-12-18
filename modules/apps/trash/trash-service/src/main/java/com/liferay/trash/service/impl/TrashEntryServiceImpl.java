@@ -398,7 +398,10 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	}
 
 	@Override
-	public TrashEntry restoreEntry(long entryId) throws PortalException {
+	public TrashEntry restoreEntry(
+			@InCompany(model = TrashEntry.class) long entryId)
+		throws PortalException {
+
 		return restoreEntry(entryId, 0, null);
 	}
 
@@ -438,7 +441,8 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 	 */
 	@Override
 	public TrashEntry restoreEntry(
-			long entryId, long overrideClassPK, String name)
+			@InCompany(model = TrashEntry.class) long entryId,
+			long overrideClassPK, String name)
 		throws PortalException {
 
 		TrashEntry entry = trashEntryPersistence.findByPrimaryKey(entryId);

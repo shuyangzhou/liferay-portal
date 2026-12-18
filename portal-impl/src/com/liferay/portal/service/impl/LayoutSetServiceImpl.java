@@ -105,7 +105,7 @@ public class LayoutSetServiceImpl extends LayoutSetServiceBaseImpl {
 	 */
 	@Override
 	public void updateLayoutSetPrototypeLinkEnabled(
-			long groupId, boolean privateLayout,
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
 			boolean layoutSetPrototypeLinkEnabled,
 			String layoutSetPrototypeUuid)
 		throws PortalException {

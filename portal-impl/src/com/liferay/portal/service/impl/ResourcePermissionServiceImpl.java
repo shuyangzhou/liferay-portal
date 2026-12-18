@@ -8,6 +8,7 @@ package com.liferay.portal.service.impl;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.service.PermissionService;
@@ -68,8 +69,9 @@ public class ResourcePermissionServiceImpl
 	 */
 	@Override
 	public void addResourcePermission(
-			long groupId, long companyId, String name, int scope,
-			String primKey, long roleId, String actionId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, int scope, String primKey,
+			@InCompany(model = Role.class) long roleId, String actionId)
 		throws PortalException {
 
 		_permissionService.checkPermission(
@@ -101,8 +103,9 @@ public class ResourcePermissionServiceImpl
 	 */
 	@Override
 	public void removeResourcePermission(
-			long groupId, long companyId, String name, int scope,
-			String primKey, long roleId, String actionId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, int scope, String primKey,
+			@InCompany(model = Role.class) long roleId, String actionId)
 		throws PortalException {
 
 		_permissionService.checkPermission(
@@ -128,8 +131,9 @@ public class ResourcePermissionServiceImpl
 	 */
 	@Override
 	public void removeResourcePermissions(
-			long groupId, long companyId, String name, int scope, long roleId,
-			String actionId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, int scope,
+			@InCompany(model = Role.class) long roleId, String actionId)
 		throws PortalException {
 
 		_permissionService.checkPermission(
@@ -165,9 +169,9 @@ public class ResourcePermissionServiceImpl
 	 */
 	@Override
 	public void setIndividualResourcePermissions(
-			long groupId, @InCompany long companyId, String name,
-			String primKey, @InCompany(model = Role.class) long roleId,
-			String[] actionIds)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, String primKey,
+			@InCompany(model = Role.class) long roleId, String[] actionIds)
 		throws PortalException {
 
 		_permissionService.checkPermission(groupId, name, primKey);
@@ -202,8 +206,9 @@ public class ResourcePermissionServiceImpl
 	 */
 	@Override
 	public void setIndividualResourcePermissions(
-			long groupId, @InCompany long companyId, String name,
-			String primKey, Map<Long, String[]> roleIdsToActionIds)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, String primKey,
+			Map<Long, String[]> roleIdsToActionIds)
 		throws PortalException {
 
 		_permissionService.checkPermission(groupId, name, primKey);

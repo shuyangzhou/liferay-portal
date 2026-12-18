@@ -252,7 +252,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<DLFolder> getFolders(
-			long groupId, double score, int start, int end)
+			@InCompany(model = Group.class) long groupId, double score,
+			int start, int end)
 		throws PortalException {
 
 		return dlFolderPersistence.dslQuery(
@@ -538,7 +539,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public int getFoldersCount(long groupId, double score)
+	public int getFoldersCount(
+			@InCompany(model = Group.class) long groupId, double score)
 		throws PortalException {
 
 		return dlFolderPersistence.dslQueryCount(
@@ -716,7 +718,10 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public boolean hasFolderLock(long folderId) throws PortalException {
+	public boolean hasFolderLock(
+			@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		return LockManagerUtil.hasLock(
 			getUserId(), DLFolder.class.getName(), folderId);
 	}
@@ -730,7 +735,9 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public boolean isFolderLocked(long folderId) {
+	public boolean isFolderLocked(
+		@InCompany(model = DLFolder.class) long folderId) {
+
 		return LockManagerUtil.isLocked(DLFolder.class.getName(), folderId);
 	}
 
@@ -788,7 +795,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public Lock refreshFolderLock(
-			String lockUuid, long companyId, long expirationTime)
+			String lockUuid, @InCompany long companyId, long expirationTime)
 		throws PortalException {
 
 		Lock lock = LockManagerUtil.getLockByUuidAndCompanyId(
@@ -939,7 +946,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public boolean verifyInheritableLock(long folderId, String lockUuid)
+	public boolean verifyInheritableLock(
+			@InCompany(model = DLFolder.class) long folderId, String lockUuid)
 		throws PortalException {
 
 		return dlFolderLocalService.verifyInheritableLock(folderId, lockUuid);

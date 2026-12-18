@@ -209,10 +209,10 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 	 */
 	@Override
 	public KaleoProcess updateKaleoProcess(
-			long kaleoProcessId, long ddmStructureId,
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			long ddmTemplateId, String workflowDefinitionName,
-			int workflowDefinitionVersion,
+			@InCompany(model = KaleoProcess.class) long kaleoProcessId,
+			long ddmStructureId, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, long ddmTemplateId,
+			String workflowDefinitionName, int workflowDefinitionVersion,
 			KaleoTaskFormPairs kaleoTaskFormPairs,
 			ServiceContext serviceContext)
 		throws PortalException {

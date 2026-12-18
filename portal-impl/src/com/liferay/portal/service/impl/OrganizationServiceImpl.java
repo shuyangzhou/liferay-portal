@@ -201,7 +201,9 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	@Override
 	public Organization addOrganization(
 			String externalReferenceCode, long parentOrganizationId,
-			String name, String type, long regionId, long countryId,
+			String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
 			long statusListTypeId, String comments, boolean site,
 			List<Address> addresses, List<EmailAddress> emailAddresses,
 			List<OrgLabor> orgLabors, List<Phone> phones,
@@ -386,7 +388,10 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 * @param organizationId the primary key of the organization
 	 */
 	@Override
-	public void deleteLogo(long organizationId) throws PortalException {
+	public void deleteLogo(
+			@InCompany(model = Organization.class) long organizationId)
+		throws PortalException {
+
 		OrganizationPermissionUtil.check(
 			getPermissionChecker(), organizationId, ActionKeys.UPDATE);
 
@@ -400,7 +405,10 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 * @param organizationId the primary key of the organization
 	 */
 	@Override
-	public void deleteOrganization(long organizationId) throws PortalException {
+	public void deleteOrganization(
+			@InCompany(model = Organization.class) long organizationId)
+		throws PortalException {
+
 		OrganizationPermissionUtil.check(
 			getPermissionChecker(), organizationId, ActionKeys.DELETE);
 
@@ -834,13 +842,16 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 */
 	@Override
 	public Organization updateOrganization(
-			String externalReferenceCode, long organizationId,
-			long parentOrganizationId, String name, String type, long regionId,
-			long countryId, long statusListTypeId, String comments,
-			boolean hasLogo, byte[] logoBytes, boolean site,
-			List<Address> addresses, List<EmailAddress> emailAddresses,
-			List<OrgLabor> orgLabors, List<Phone> phones,
-			List<Website> websites, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Organization.class) long organizationId,
+			long parentOrganizationId, String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
+			long statusListTypeId, String comments, boolean hasLogo,
+			byte[] logoBytes, boolean site, List<Address> addresses,
+			List<EmailAddress> emailAddresses, List<OrgLabor> orgLabors,
+			List<Phone> phones, List<Website> websites,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		Organization organization = organizationPersistence.findByPrimaryKey(
@@ -939,10 +950,13 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 */
 	@Override
 	public Organization updateOrganization(
-			String externalReferenceCode, long organizationId,
-			long parentOrganizationId, String name, String type, long regionId,
-			long countryId, long statusListTypeId, String comments,
-			boolean site, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Organization.class) long organizationId,
+			long parentOrganizationId, String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
+			long statusListTypeId, String comments, boolean site,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return updateOrganization(

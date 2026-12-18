@@ -15,6 +15,7 @@ import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntry;
 import com.liferay.commerce.product.type.grouped.service.base.CPDefinitionGroupedEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -111,8 +112,8 @@ public class CPDefinitionGroupedEntryServiceImpl
 
 	@Override
 	public List<CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
-			long companyId, long cpDefinitionId, String keywords, int start,
-			int end, Sort sort)
+			@InCompany long companyId, long cpDefinitionId, String keywords,
+			int start, int end, Sort sort)
 		throws PortalException {
 
 		_checkCommerceCatalog(cpDefinitionId, ActionKeys.VIEW);
@@ -134,7 +135,7 @@ public class CPDefinitionGroupedEntryServiceImpl
 
 	@Override
 	public int getCPDefinitionGroupedEntriesCount(
-			long companyId, long cpDefinitionId, String keywords)
+			@InCompany long companyId, long cpDefinitionId, String keywords)
 		throws PortalException {
 
 		_checkCommerceCatalog(cpDefinitionId, ActionKeys.VIEW);

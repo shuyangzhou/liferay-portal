@@ -311,8 +311,10 @@ public class CPDefinitionOptionValueRelServiceImpl
 	@Override
 	public BaseModelSearchResult<CPDefinitionOptionValueRel>
 			searchCPDefinitionOptionValueRels(
-				long companyId, long groupId, long cpDefinitionOptionRelId,
-				String keywords, int start, int end, Sort[] sorts)
+				@InCompany long companyId,
+				@InCompany(model = Group.class) long groupId,
+				long cpDefinitionOptionRelId, String keywords, int start,
+				int end, Sort[] sorts)
 		throws PortalException {
 
 		CPDefinitionOptionRel cpDefinitionOptionRel =
@@ -330,8 +332,9 @@ public class CPDefinitionOptionValueRelServiceImpl
 
 	@Override
 	public int searchCPDefinitionOptionValueRelsCount(
-			long companyId, long groupId, long cpDefinitionOptionRelId,
-			String keywords)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
+			long cpDefinitionOptionRelId, String keywords)
 		throws PortalException {
 
 		CPDefinitionOptionRel cpDefinitionOptionRel =

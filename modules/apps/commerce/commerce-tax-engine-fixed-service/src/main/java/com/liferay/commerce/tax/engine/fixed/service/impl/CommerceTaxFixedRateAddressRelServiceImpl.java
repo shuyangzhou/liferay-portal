@@ -20,6 +20,8 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,7 +49,9 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 	@Override
 	public CommerceTaxFixedRateAddressRel addCommerceTaxFixedRateAddressRel(
 			@CheckedByMethod long groupId, long commerceTaxMethodId,
-			long cpTaxCategoryId, long countryId, long regionId, String zip,
+			long cpTaxCategoryId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String zip,
 			double rate)
 		throws PortalException {
 
@@ -79,9 +83,10 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 	@Deprecated
 	@Override
 	public CommerceTaxFixedRateAddressRel addCommerceTaxFixedRateAddressRel(
-			long commerceTaxMethodId, long cpTaxCategoryId, long countryId,
-			long regionId, String zip, double rate,
-			ServiceContext serviceContext)
+			long commerceTaxMethodId, long cpTaxCategoryId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String zip,
+			double rate, ServiceContext serviceContext)
 		throws PortalException {
 
 		return commerceTaxFixedRateAddressRelService.
@@ -167,7 +172,9 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 	public CommerceTaxFixedRateAddressRel updateCommerceTaxFixedRateAddressRel(
 			@InCompany(model = CommerceTaxFixedRateAddressRel.class) long
 				commerceTaxFixedRateAddressRelId,
-			long countryId, long regionId, String zip, double rate)
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String zip,
+			double rate)
 		throws PortalException {
 
 		CommerceTaxFixedRateAddressRel commerceTaxFixedRateAddressRel =

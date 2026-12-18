@@ -115,7 +115,7 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-			long companyId, boolean export, boolean template,
+			@InCompany long companyId, boolean export, boolean template,
 			String searchByKeyword, int start, int end,
 			OrderByComparator<BatchPlannerPlan> orderByComparator)
 		throws PortalException {
@@ -166,8 +166,9 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public List<BatchPlannerPlan> getBatchPlannerPlans(
-			long companyId, boolean template, String searchByKeyword, int start,
-			int end, OrderByComparator<BatchPlannerPlan> orderByComparator)
+			@InCompany long companyId, boolean template, String searchByKeyword,
+			int start, int end,
+			OrderByComparator<BatchPlannerPlan> orderByComparator)
 		throws PortalException {
 
 		_checkAmbiguousKeyword(searchByKeyword);
@@ -243,7 +244,7 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public int getBatchPlannerPlansCount(
-			long companyId, boolean export, boolean template,
+			@InCompany long companyId, boolean export, boolean template,
 			String searchByKeyword)
 		throws PortalException {
 
@@ -279,7 +280,7 @@ public class BatchPlannerPlanServiceImpl
 
 	@Override
 	public int getBatchPlannerPlansCount(
-			long companyId, boolean template, String searchByKeyword)
+			@InCompany long companyId, boolean template, String searchByKeyword)
 		throws PortalException {
 
 		_checkAmbiguousKeyword(searchByKeyword);

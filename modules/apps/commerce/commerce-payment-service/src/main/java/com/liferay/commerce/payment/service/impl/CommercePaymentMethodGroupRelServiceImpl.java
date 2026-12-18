@@ -15,6 +15,7 @@ import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -48,7 +49,7 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	@Override
 	public CommerceAddressRestriction addCommerceAddressRestriction(
 			@InCompany(model = Group.class) long groupId, long classPK,
-			long countryId)
+			@InCompany(model = Country.class) long countryId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -64,7 +65,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	@Deprecated
 	@Override
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long classPK, long countryId, ServiceContext serviceContext)
+			long classPK, @InCompany(model = Country.class) long countryId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return commercePaymentMethodGroupRelService.
@@ -306,7 +308,8 @@ public class CommercePaymentMethodGroupRelServiceImpl
 	@Override
 	public List<CommercePaymentMethodGroupRel>
 			getCommercePaymentMethodGroupRels(
-				@InCompany(model = Group.class) long groupId, long countryId,
+				@InCompany(model = Group.class) long groupId,
+				@InCompany(model = Country.class) long countryId,
 				boolean active)
 		throws PortalException {
 

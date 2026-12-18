@@ -688,7 +688,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getUserGroupsActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -707,7 +707,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getUserGroupsActivitiesCount(long userId) {
+	public int getUserGroupsActivitiesCount(
+		@InCompany(model = User.class) long userId) {
+
 		if (!_hasUserPermission(userId)) {
 			return 0;
 		}
@@ -735,7 +737,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getUserGroupsAndOrganizationsActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -754,7 +756,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getUserGroupsAndOrganizationsActivitiesCount(long userId) {
+	public int getUserGroupsAndOrganizationsActivitiesCount(
+		@InCompany(model = User.class) long userId) {
+
 		if (!_hasUserPermission(userId)) {
 			return 0;
 		}
@@ -783,7 +787,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getUserOrganizationsActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -802,7 +806,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getUserOrganizationsActivitiesCount(long userId) {
+	public int getUserOrganizationsActivitiesCount(
+		@InCompany(model = User.class) long userId) {
+
 		if (!_hasUserPermission(userId)) {
 			return 0;
 		}

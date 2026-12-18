@@ -109,7 +109,7 @@ public class OAuthClientEntryServiceImpl
 	@Override
 	public List<OAuthClientEntry>
 			getAuthServerWellKnownURISuffixOAuthClientEntries(
-				long companyId, String authServerWellKnownURISuffix)
+				@InCompany long companyId, String authServerWellKnownURISuffix)
 		throws PortalException {
 
 		List<OAuthClientEntry> oAuthClientEntries =

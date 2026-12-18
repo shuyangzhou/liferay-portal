@@ -17,7 +17,9 @@ import com.liferay.portal.kernel.aop.GroupScope;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -48,7 +50,9 @@ public class CommerceShippingFixedOptionRelServiceImpl
 			long commerceInventoryWarehouseId,
 			@InGroup(model = CommerceShippingFixedOption.class) long
 				commerceShippingFixedOptionId,
-			long commerceShippingMethodId, long countryId, long regionId,
+			long commerceShippingMethodId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId,
 			BigDecimal fixedPrice, double ratePercentage,
 			BigDecimal rateUnitWeightPrice, double weightFrom, double weightTo,
 			String zip)
@@ -170,7 +174,9 @@ public class CommerceShippingFixedOptionRelServiceImpl
 	public CommerceShippingFixedOptionRel updateCommerceShippingFixedOptionRel(
 			@InCompany(model = CommerceShippingFixedOptionRel.class) long
 				commerceShippingFixedOptionRelId,
-			long commerceInventoryWarehouseId, long countryId, long regionId,
+			long commerceInventoryWarehouseId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId,
 			BigDecimal fixedPrice, double ratePercentage,
 			BigDecimal rateUnitWeightPrice, double weightFrom, double weightTo,
 			String zip)

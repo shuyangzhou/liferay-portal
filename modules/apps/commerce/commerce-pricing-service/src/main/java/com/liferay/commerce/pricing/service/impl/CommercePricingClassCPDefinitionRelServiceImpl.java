@@ -169,7 +169,9 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 
 	@Override
 	public int getCommercePricingClassCPDefinitionRelsCount(
-		long commercePricingClassId, String name, String languageId) {
+		@InCompany(model = CommercePricingClass.class) long
+			commercePricingClassId,
+		String name, String languageId) {
 
 		return commercePricingClassCPDefinitionRelFinder.
 			countByCommercePricingClassId(
@@ -179,8 +181,9 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 	@Override
 	public List<CommercePricingClassCPDefinitionRel>
 			searchByCommercePricingClassId(
-				long commercePricingClassId, String name, String languageId,
-				int start, int end)
+				@InCompany(model = CommercePricingClass.class) long
+					commercePricingClassId,
+				String name, String languageId, int start, int end)
 		throws PortalException {
 
 		return commercePricingClassCPDefinitionRelFinder.

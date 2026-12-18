@@ -137,7 +137,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection fetchLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId)
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId)
 		throws PortalException {
 
 		LayoutPageTemplateCollection layoutPageTemplateCollection =

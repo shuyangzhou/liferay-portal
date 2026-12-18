@@ -287,7 +287,7 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	public ObjectEntry fetchObjectEntry(
 			String externalReferenceCode,
 			@InCompany(model = Group.class) long groupId,
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryLocalService.fetchObjectEntry(
@@ -307,7 +307,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	public ObjectEntry fetchRelatedObjectEntry(
 			@InCompany(model = Group.class) long groupId,
-			long objectRelationshipId, long primaryKey)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey)
 		throws PortalException {
 
 		ObjectEntry objectEntry =
@@ -328,8 +330,10 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	public List<ObjectEntry> getManyToManyObjectEntries(
 			@InCompany(model = Group.class) long groupId,
-			long objectRelationshipId, long primaryKey, boolean related,
-			boolean reverse, String search, int start, int end)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey, boolean related, boolean reverse, String search,
+			int start, int end)
 		throws PortalException {
 
 		return _getObjectEntries(
@@ -342,8 +346,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	public int getManyToManyObjectEntriesCount(
 			@InCompany(model = Group.class) long groupId,
-			long objectRelationshipId, long primaryKey, boolean related,
-			boolean reverse, String search)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			long primaryKey, boolean related, boolean reverse, String search)
 		throws PortalException {
 
 		return objectEntryLocalService.getManyToManyObjectEntriesCount(
@@ -488,7 +493,7 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	public ObjectEntry getObjectEntry(
 			String externalReferenceCode,
 			@InCompany(model = Group.class) long groupId,
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryLocalService.getObjectEntry(
@@ -531,9 +536,10 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	public List<ObjectEntry> getRelatedObjectEntries(
 			@InCompany(model = Group.class) long groupId,
-			long objectRelationshipId, Predicate predicate,
-			boolean preferApproved, long primaryKey, boolean related,
-			String search, int start, int end, Sort[] sorts)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			Predicate predicate, boolean preferApproved, long primaryKey,
+			boolean related, String search, int start, int end, Sort[] sorts)
 		throws PortalException {
 
 		return _getObjectEntries(
@@ -546,8 +552,10 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	public int getRelatedObjectEntriesCount(
 			@InCompany(model = Group.class) long groupId,
-			long objectRelationshipId, Predicate predicate, long primaryKey,
-			boolean related, String search)
+			@InCompany(model = ObjectRelationship.class) long
+				objectRelationshipId,
+			Predicate predicate, long primaryKey, boolean related,
+			String search)
 		throws PortalException {
 
 		return objectEntryLocalService.getRelatedObjectEntriesCount(
@@ -668,8 +676,9 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 	@Override
 	public ObjectEntry partialUpdateObjectEntry(
 			@InCompany(model = ObjectEntry.class) long objectEntryId,
-			long objectEntryFolderId, Map<String, Serializable> values,
-			ServiceContext serviceContext)
+			@InCompany(model = ObjectEntryFolder.class) long
+				objectEntryFolderId,
+			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
 		ObjectEntry objectEntry = objectEntryPersistence.findByPrimaryKey(

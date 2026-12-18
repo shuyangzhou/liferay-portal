@@ -1147,7 +1147,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userId the primary key of the user
 	 */
 	@Override
-	public void deletePortrait(long userId) throws PortalException {
+	public void deletePortrait(@InCompany(model = User.class) long userId)
+		throws PortalException {
+
 		UserPermissionUtil.check(
 			getPermissionChecker(), userId, ActionKeys.UPDATE);
 
@@ -1753,7 +1755,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public boolean hasRoleUser(
-			long companyId, String name, long userId, boolean inherited)
+			@InCompany long companyId, String name,
+			@InCompany(model = User.class) long userId, boolean inherited)
 		throws PortalException {
 
 		if (!UserPermissionUtil.contains(
@@ -1858,7 +1861,10 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
-	public boolean sendPasswordByUserId(long userId) throws PortalException {
+	public boolean sendPasswordByUserId(
+			@InCompany(model = User.class) long userId)
+		throws PortalException {
+
 		UserPermissionUtil.check(
 			getPermissionChecker(), userId, ActionKeys.UPDATE);
 
@@ -2178,7 +2184,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	@CTAware(onProduction = true)
 	@Override
 	public User updateAgreedToTermsOfUse(
-			long userId, boolean agreedToTermsOfUse)
+			@InCompany(model = User.class) long userId,
+			boolean agreedToTermsOfUse)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2462,8 +2469,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	@CTAware(onProduction = true)
 	@Override
 	public User updatePassword(
-			long userId, String password1, String password2,
-			boolean passwordReset)
+			@InCompany(model = User.class) long userId, String password1,
+			String password2, boolean passwordReset)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2481,7 +2488,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the user
 	 */
 	@Override
-	public User updatePortrait(long userId, byte[] bytes)
+	public User updatePortrait(
+			@InCompany(model = User.class) long userId, byte[] bytes)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2500,7 +2508,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@CTAware(onProduction = true)
 	@Override
-	public User updateReminderQuery(long userId, String question, String answer)
+	public User updateReminderQuery(
+			@InCompany(model = User.class) long userId, String question,
+			String answer)
 		throws PortalException {
 
 		UserPermissionUtil.check(

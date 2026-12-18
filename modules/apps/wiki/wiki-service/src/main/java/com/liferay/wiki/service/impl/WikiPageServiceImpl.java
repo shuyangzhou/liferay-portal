@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -369,7 +370,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	 */
 	@Override
 	public WikiPage fetchLatestPageByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		WikiPage page = wikiPagePersistence.fetchByG_ERC_First(
@@ -439,7 +441,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	 */
 	@Override
 	public WikiPage getLatestPageByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		WikiPage wikiPage = wikiPagePersistence.findByG_ERC_First(
@@ -626,7 +629,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	public List<WikiPage> getPages(
 			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InGroup(model = WikiNode.class) long nodeId, boolean head,
-			long userId, boolean includeOwner, int status, int start, int end,
+			@InCompany(model = User.class) long userId, boolean includeOwner,
+			int status, int start, int end,
 			OrderByComparator<WikiPage> orderByComparator)
 		throws PortalException {
 
@@ -683,7 +687,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	public int getPagesCount(
 			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InGroup(model = WikiNode.class) long nodeId, boolean head,
-			long userId, boolean includeOwner, int status)
+			@InCompany(model = User.class) long userId, boolean includeOwner,
+			int status)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(

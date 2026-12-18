@@ -74,7 +74,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public CommerceDiscountRel fetchCommerceDiscountRel(
-			long commerceDiscountId, String className, long classPK)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String className, long classPK)
 		throws PortalException {
 
 		CommerceDiscountRel commerceDiscountRel =

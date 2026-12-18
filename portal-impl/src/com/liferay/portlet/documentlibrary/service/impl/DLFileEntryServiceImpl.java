@@ -395,7 +395,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			long groupId, double score, int start, int end)
+			@InCompany(model = Group.class) long groupId, double score,
+			int start, int end)
 		throws PortalException {
 
 		return dlFileEntryPersistence.dslQuery(
@@ -532,7 +533,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getFileEntriesCount(long groupId, double score)
+	public int getFileEntriesCount(
+			@InCompany(model = Group.class) long groupId, double score)
 		throws PortalException {
 
 		return dlFileEntryPersistence.dslQueryCount(
@@ -945,7 +947,7 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public Lock refreshFileEntryLock(
-			String lockUuid, long companyId, long expirationTime)
+			String lockUuid, @InCompany long companyId, long expirationTime)
 		throws PortalException {
 
 		Lock lock = LockManagerUtil.getLockByUuidAndCompanyId(
@@ -1093,7 +1095,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 	}
 
 	@Override
-	public boolean verifyFileEntryCheckOut(long fileEntryId, String lockUuid)
+	public boolean verifyFileEntryCheckOut(
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String lockUuid)
 		throws PortalException {
 
 		return dlFileEntryLocalService.verifyFileEntryCheckOut(
@@ -1101,7 +1105,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 	}
 
 	@Override
-	public boolean verifyFileEntryLock(long fileEntryId, String lockUuid)
+	public boolean verifyFileEntryLock(
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String lockUuid)
 		throws PortalException {
 
 		return dlFileEntryLocalService.verifyFileEntryLock(

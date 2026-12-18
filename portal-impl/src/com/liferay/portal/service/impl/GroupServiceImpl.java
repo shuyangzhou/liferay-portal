@@ -876,7 +876,9 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public boolean hasUserGroup(long userId, long groupId)
+	public boolean hasUserGroup(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		try {
@@ -960,7 +962,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public List<Group> search(
-			long companyId, String name, String description,
+			@InCompany long companyId, String name, String description,
 			LinkedHashMap<String, Object> params, int start, int end)
 		throws PortalException {
 
@@ -1002,7 +1004,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, String name, String description,
+		@InCompany long companyId, String name, String description,
 		LinkedHashMap<String, Object> params) {
 
 		if (params == null) {

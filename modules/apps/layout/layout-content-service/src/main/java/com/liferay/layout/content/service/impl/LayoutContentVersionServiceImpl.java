@@ -10,6 +10,7 @@ import com.liferay.layout.content.service.base.LayoutContentVersionServiceBaseIm
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -99,7 +100,8 @@ public class LayoutContentVersionServiceImpl
 
 	@Override
 	public LayoutContentVersion getLayoutContentVersionByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		LayoutContentVersion layoutContentVersion =

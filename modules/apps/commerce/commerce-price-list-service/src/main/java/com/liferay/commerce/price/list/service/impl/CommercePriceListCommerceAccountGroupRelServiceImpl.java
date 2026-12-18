@@ -158,7 +158,9 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 	@Override
 	public List<CommercePriceListCommerceAccountGroupRel>
 		getCommercePriceListCommerceAccountGroupRels(
-			long commercePriceListId, String name, int start, int end) {
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			String name, int start, int end) {
 
 		return commercePriceListCommerceAccountGroupRelFinder.
 			findByCommercePriceListId(commercePriceListId, name, start, end);
@@ -179,7 +181,8 @@ public class CommercePriceListCommerceAccountGroupRelServiceImpl
 
 	@Override
 	public int getCommercePriceListCommerceAccountGroupRelsCount(
-		long commercePriceListId, String name) {
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name) {
 
 		return commercePriceListCommerceAccountGroupRelFinder.
 			countByCommercePriceListId(commercePriceListId, name);
