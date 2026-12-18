@@ -9153,9 +9153,7 @@ public class DefaultObjectEntryManagerImplTest
 
 		AssertUtils.assertFailure(
 			NoSuchFileEntryException.class,
-			StringBundler.concat(
-				"No FileEntry exists with the key {fileEntryId=",
-				tempFileEntryId1, "}"),
+			"No DLFileEntry exists with the primary key " + tempFileEntryId1,
 			() -> _dlAppLocalService.getFileEntry(tempFileEntryId1));
 
 		FileEntry fileEntry1 = (FileEntry)_getLocalizedPropertyValue(
@@ -9184,9 +9182,7 @@ public class DefaultObjectEntryManagerImplTest
 
 		AssertUtils.assertFailure(
 			NoSuchFileEntryException.class,
-			StringBundler.concat(
-				"No FileEntry exists with the key {fileEntryId=",
-				tempFileEntryId2, "}"),
+			"No DLFileEntry exists with the primary key " + tempFileEntryId2,
 			() -> _dlAppLocalService.getFileEntry(tempFileEntryId2));
 
 		Assert.assertNotNull(
@@ -9228,9 +9224,7 @@ public class DefaultObjectEntryManagerImplTest
 
 		AssertUtils.assertFailure(
 			NoSuchFileEntryException.class,
-			StringBundler.concat(
-				"No FileEntry exists with the key {fileEntryId=",
-				fileEntry1.getId(), "}"),
+			"No DLFileEntry exists with the primary key " + fileEntry1.getId(),
 			() -> _dlAppLocalService.getFileEntry(fileEntry1.getId()));
 		Assert.assertNotNull(
 			_dlAppLocalService.getFileEntry(fileEntry2.getId()));
@@ -9240,9 +9234,7 @@ public class DefaultObjectEntryManagerImplTest
 
 		AssertUtils.assertFailure(
 			NoSuchFileEntryException.class,
-			StringBundler.concat(
-				"No FileEntry exists with the key {fileEntryId=",
-				fileEntry2.getId(), "}"),
+			"No DLFileEntry exists with the primary key " + fileEntry2.getId(),
 			() -> _dlAppLocalService.getFileEntry(fileEntry2.getId()));
 
 		objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
