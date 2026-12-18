@@ -184,15 +184,18 @@ public class TemplateContextHelper {
 	}
 
 	public Map<String, Object> getHelperUtilities(boolean restricted) {
-		if (_helperUtilitiesMapArray == null) {
-			_helperUtilitiesMapArray = (Map<String, Object>[])new Map<?, ?>[2];
+		Map<String, Object>[] helperUtilitiesMapArray =
+			_helperUtilitiesMapArray;
+
+		if (helperUtilitiesMapArray == null) {
+			helperUtilitiesMapArray = (Map<String, Object>[])new Map<?, ?>[2];
 
 			Map<String, Object> helperUtilities = new HashMap<>();
 
 			populateCommonHelperUtilities(helperUtilities);
 			populateExtraHelperUtilities(helperUtilities, false);
 
-			_helperUtilitiesMapArray[0] = helperUtilities;
+			helperUtilitiesMapArray[0] = helperUtilities;
 
 			Map<String, Object> restrictedHelperUtilities = new HashMap<>();
 
@@ -205,14 +208,16 @@ public class TemplateContextHelper {
 				restrictedHelperUtilities.remove(restrictedVariable);
 			}
 
-			_helperUtilitiesMapArray[1] = restrictedHelperUtilities;
+			helperUtilitiesMapArray[1] = restrictedHelperUtilities;
+
+			_helperUtilitiesMapArray = helperUtilitiesMapArray;
 		}
 
 		if (restricted) {
-			return _helperUtilitiesMapArray[1];
+			return helperUtilitiesMapArray[1];
 		}
 
-		return _helperUtilitiesMapArray[0];
+		return helperUtilitiesMapArray[0];
 	}
 
 	public Set<String> getRestrictedVariables() {
@@ -948,7 +953,7 @@ public class TemplateContextHelper {
 		<String, TemplateContextContributor> _serviceReferenceMapper =
 			new PropertyServiceReferenceMapper<>(_TEMPLATE_CONTEXT_KEYS);
 
-	private Map<String, Object>[] _helperUtilitiesMapArray;
+	private volatile Map<String, Object>[] _helperUtilitiesMapArray;
 	private final DCLSingleton
 		<Map<String, Function<HttpServletRequest, Object>>>
 			_lazyContextFunctionsDCLSingleton = new DCLSingleton<>();

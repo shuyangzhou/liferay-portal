@@ -281,7 +281,7 @@ public class BlogsEntryItemSelectorView
 
 			_orderByCol = SearchOrderByUtil.getOrderByCol(
 				_httpServletRequest, BlogsPortletKeys.BLOGS_ADMIN,
-				"selector-order-by-type", "title");
+				"selector-order-by-col", "title");
 
 			return _orderByCol;
 		}

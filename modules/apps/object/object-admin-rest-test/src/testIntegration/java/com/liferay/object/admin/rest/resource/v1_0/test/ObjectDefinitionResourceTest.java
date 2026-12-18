@@ -436,6 +436,7 @@ public class ObjectDefinitionResourceTest
 
 		_testPatchObjectDefinitionWithObjectFields();
 		_testPatchObjectDefinitionWithPermissions();
+		_testPatchObjectDefinitionWithoutObjectDefinitionSettings();
 	}
 
 	@FeatureFlag("LPD-108620")
@@ -1360,6 +1361,7 @@ public class ObjectDefinitionResourceTest
 		randomObjectDefinition.setScope(ObjectDefinitionConstants.SCOPE_DEPOT);
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -1397,6 +1399,7 @@ public class ObjectDefinitionResourceTest
 			postObjectDefinition.getObjectDefinitionSettings());
 
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -3208,6 +3211,38 @@ public class ObjectDefinitionResourceTest
 			ResourceConstants.SCOPE_COMPANY,
 			String.valueOf(TestPropsValues.getCompanyId()), role1.getRoleId(),
 			ActionKeys.DELETE);
+	}
+
+	private void _testPatchObjectDefinitionWithoutObjectDefinitionSettings()
+		throws Exception {
+
+		ObjectDefinition objectDefinition = _addObjectDefinition(
+			_randomModifiableSystemObjectDefinition(
+				new ObjectDefinitionSetting() {
+					{
+						name = ObjectDefinitionSettingConstants.NAME_VISIBLE;
+						value = StringPool.TRUE;
+					}
+				}));
+
+		Assert.assertFalse(
+			ArrayUtil.isEmpty(objectDefinition.getObjectDefinitionSettings()));
+
+		objectDefinitionResource.patchObjectDefinition(
+			objectDefinition.getId(),
+			new ObjectDefinition() {
+				{
+					label = RandomTestUtil.randomLanguageIdStringMap();
+				}
+			});
+
+		ObjectDefinition getObjectDefinition =
+			objectDefinitionResource.getObjectDefinition(
+				objectDefinition.getId());
+
+		Assert.assertArrayEquals(
+			objectDefinition.getObjectDefinitionSettings(),
+			getObjectDefinition.getObjectDefinitionSettings());
 	}
 
 	private void _testPostObjectDefinitionBatch() throws Exception {

@@ -38,11 +38,11 @@ public class ParamConverterProviderImpl implements ParamConverterProvider {
 			return null;
 		}
 
-		if ((!clazz.equals(Integer.class) && !clazz.equals(Integer.TYPE)) ||
-			(!clazz.equals(Long.class) && !clazz.equals(Long.TYPE)) ||
-			(!clazz.equals(Double.class) && !clazz.equals(Double.TYPE)) ||
-			(!clazz.equals(Float.class) && !clazz.equals(Float.TYPE)) ||
-			(!clazz.equals(Boolean.class) && !clazz.equals(Boolean.TYPE))) {
+		if (!clazz.equals(Integer.class) && !clazz.equals(Integer.TYPE) &&
+			!clazz.equals(Long.class) && !clazz.equals(Long.TYPE) &&
+			!clazz.equals(Double.class) && !clazz.equals(Double.TYPE) &&
+			!clazz.equals(Float.class) && !clazz.equals(Float.TYPE) &&
+			!clazz.equals(Boolean.class) && !clazz.equals(Boolean.TYPE)) {
 
 			return null;
 		}
