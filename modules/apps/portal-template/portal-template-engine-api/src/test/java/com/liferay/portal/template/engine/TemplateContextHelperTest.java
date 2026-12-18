@@ -17,6 +17,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -233,6 +234,41 @@ public class TemplateContextHelperTest {
 			declaredServiceRegistration.unregister();
 			undeclaredServiceRegistration.unregister();
 		}
+	}
+
+	@Test
+	public void testGetHelperUtilities() {
+		List<Map<String, Object>> helperUtilitiesMaps = new ArrayList<>();
+
+		TemplateContextHelper templateContextHelper =
+			new TemplateContextHelper() {
+
+				@Override
+				protected void populateCommonHelperUtilities(
+					Map<String, Object> variables) {
+				}
+
+				@Override
+				protected void populateExtraHelperUtilities(
+					Map<String, Object> variables, boolean restricted) {
+
+					if (_count++ == 0) {
+						helperUtilitiesMaps.add(getHelperUtilities(false));
+						helperUtilitiesMaps.add(getHelperUtilities(true));
+					}
+				}
+
+				private int _count;
+
+			};
+
+		Assert.assertEquals(
+			Collections.emptyMap(),
+			templateContextHelper.getHelperUtilities(false));
+
+		Assert.assertEquals(
+			Arrays.asList(Collections.emptyMap(), Collections.emptyMap()),
+			helperUtilitiesMaps);
 	}
 
 	private final Map<String, Integer> _counts = new HashMap<>();

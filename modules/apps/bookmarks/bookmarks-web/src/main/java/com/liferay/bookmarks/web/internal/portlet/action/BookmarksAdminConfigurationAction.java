@@ -47,8 +47,8 @@ public class BookmarksAdminConfigurationAction
 			ActionResponse actionResponse)
 		throws Exception {
 
-		validateEmail(actionRequest, "emailMessageAdded");
-		validateEmail(actionRequest, "emailMessageUpdated");
+		validateEmail(actionRequest, "emailEntryAdded");
+		validateEmail(actionRequest, "emailEntryUpdated");
 
 		_validateRootFolder(actionRequest);
 

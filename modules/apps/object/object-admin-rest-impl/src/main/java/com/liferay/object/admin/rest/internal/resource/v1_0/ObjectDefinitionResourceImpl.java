@@ -1045,8 +1045,10 @@ public class ObjectDefinitionResourceImpl
 		ObjectDefinition objectDefinition,
 		ObjectDefinition existingObjectDefinition) {
 
-		existingObjectDefinition.setObjectDefinitionSettings(
-			objectDefinition::getObjectDefinitionSettings);
+		if (objectDefinition.getObjectDefinitionSettings() != null) {
+			existingObjectDefinition.setObjectDefinitionSettings(
+				objectDefinition::getObjectDefinitionSettings);
+		}
 
 		if (objectDefinition.getObjectFields() != null) {
 			Map<String, ObjectField> externalReferenceCodeObjectFieldsMap =

@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.dao.search.SearchContainerResults;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.BaseModel;
+import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -121,7 +122,8 @@ public class BlogsViewDisplayContext {
 			_renderRequest, null, null, SearchContainer.DEFAULT_CUR_PARAM,
 			GetterUtil.getInteger(
 				blogsPortletInstanceConfiguration.pageDelta()),
-			getPortletURL(), null, null);
+			PortletURLUtil.getCurrent(_renderRequest, _renderResponse), null,
+			null);
 
 		searchContainer.setDeltaConfigurable(false);
 

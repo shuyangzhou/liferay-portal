@@ -116,7 +116,8 @@ public class EditFolderMVCActionCommand extends BaseMVCActionCommand {
 	}
 
 	private void _deleteFolders(
-		ActionRequest actionRequest, boolean moveToTrash) {
+			ActionRequest actionRequest, boolean moveToTrash)
+		throws Exception {
 
 		long[] deleteFolderIds = null;
 
@@ -130,7 +131,7 @@ public class EditFolderMVCActionCommand extends BaseMVCActionCommand {
 				ParamUtil.getString(actionRequest, "folderIds"), 0L);
 		}
 
-		List<TrashedModel> trashedModels = TransformUtil.transformToList(
+		List<TrashedModel> trashedModels = TransformUtil.unsafeTransformToList(
 			deleteFolderIds,
 			deleteFolderId -> {
 				if (moveToTrash) {
