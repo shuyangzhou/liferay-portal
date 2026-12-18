@@ -61,6 +61,7 @@ public class UpdateStyleBookEntryNameMVCActionCommandTest {
 
 		_serviceContext = new ServiceContext();
 
+		_serviceContext.setCompanyId(TestPropsValues.getCompanyId());
 		_serviceContext.setScopeGroupId(_group.getGroupId());
 		_serviceContext.setUserId(TestPropsValues.getUserId());
 

@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.PermissionService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.test.rule.Inject;
@@ -145,7 +146,7 @@ public class PermissionServiceImplTest {
 			calledCheckBaseModel[0] = false;
 
 			_permissionService.checkPermission(
-				RandomTestUtil.randomLong(), compositeModelName,
+				TestPropsValues.getGroupId(), compositeModelName,
 				RandomTestUtil.randomLong());
 
 			Assert.assertTrue(calledCheckBaseModel[0]);
@@ -153,7 +154,7 @@ public class PermissionServiceImplTest {
 			long siteGroupId = RandomTestUtil.randomLong();
 
 			_permissionService.checkPermission(
-				RandomTestUtil.randomLong(), rootModelName,
+				TestPropsValues.getGroupId(), rootModelName,
 				String.valueOf(siteGroupId));
 
 			Assert.assertEquals(siteGroupId, groupId[0]);
@@ -161,19 +162,19 @@ public class PermissionServiceImplTest {
 			String modelName = RandomTestUtil.randomString();
 
 			_permissionService.checkPermission(
-				RandomTestUtil.randomLong(), modelName, modelName);
+				TestPropsValues.getGroupId(), modelName, modelName);
 
 			Assert.assertEquals(0, groupId[0]);
 
 			_permissionService.checkPermission(
-				RandomTestUtil.randomLong(), portletName, portletName);
+				TestPropsValues.getGroupId(), portletName, portletName);
 
 			Assert.assertEquals(0, groupId[0]);
 
 			groupId[0] = RandomTestUtil.randomLong();
 
 			_permissionService.checkPermission(
-				RandomTestUtil.randomLong(), portalModelName,
+				TestPropsValues.getGroupId(), portalModelName,
 				RandomTestUtil.randomLong());
 
 			Assert.assertEquals(0, groupId[0]);
