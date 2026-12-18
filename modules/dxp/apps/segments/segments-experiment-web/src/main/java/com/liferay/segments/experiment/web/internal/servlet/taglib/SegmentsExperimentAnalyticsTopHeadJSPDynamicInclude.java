@@ -6,8 +6,6 @@
 package com.liferay.segments.experiment.web.internal.servlet.taglib;
 
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
@@ -19,7 +17,6 @@ import com.liferay.segments.manager.SegmentsExperienceManager;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -37,11 +34,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class SegmentsExperimentAnalyticsTopHeadJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -90,11 +82,6 @@ public class SegmentsExperimentAnalyticsTopHeadJSPDynamicInclude
 		return "/dynamic_include/top_head.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private String _getSegmentsExperienceKey(long segmentsExperienceId) {
 		SegmentsExperience segmentsExperience =
 			_segmentsExperienceLocalService.fetchSegmentsExperience(
@@ -107,18 +94,10 @@ public class SegmentsExperimentAnalyticsTopHeadJSPDynamicInclude
 		return SegmentsExperienceConstants.KEY_DEFAULT;
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		SegmentsExperimentAnalyticsTopHeadJSPDynamicInclude.class);
-
 	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.segments.experiment.web)"
-	)
-	private ServletContext _servletContext;
 
 }

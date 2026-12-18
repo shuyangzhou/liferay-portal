@@ -8,7 +8,7 @@ package com.liferay.layout.internal.exportimport.data.handler;
 import com.liferay.client.extension.model.ClientExtensionEntryRel;
 import com.liferay.client.extension.service.ClientExtensionEntryRelLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
-import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.exportimport.content.processor.ExportImportContentProcessor;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportDateUtil;
@@ -466,7 +466,7 @@ public class StagedLayoutSetStagedModelDataHandler
 		FileEntry faviconFileEntry = null;
 
 		try {
-			faviconFileEntry = _dlAppService.getFileEntry(
+			faviconFileEntry = _dlAppLocalService.getFileEntry(
 				layoutSet.getFaviconFileEntryId());
 		}
 		catch (PortalException portalException) {
@@ -764,7 +764,7 @@ public class StagedLayoutSetStagedModelDataHandler
 
 			try {
 				FileEntry faviconFileEntry =
-					_dlAppService.getFileEntryByUuidAndGroupId(
+					_dlAppLocalService.getFileEntryByUuidAndGroupId(
 						faviconFileEntryUuid, faviconFileEntryGroupId);
 
 				faviconFileEntryId = faviconFileEntry.getFileEntryId();
@@ -1153,7 +1153,7 @@ public class StagedLayoutSetStagedModelDataHandler
 		_clientExtensionEntryRelLocalService;
 
 	@Reference
-	private DLAppService _dlAppService;
+	private DLAppLocalService _dlAppLocalService;
 
 	@Reference(target = "(content.processor.type=DLReferences)")
 	private ExportImportContentProcessor<String>

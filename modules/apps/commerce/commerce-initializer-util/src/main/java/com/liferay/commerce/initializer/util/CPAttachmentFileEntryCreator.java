@@ -8,7 +8,7 @@ package com.liferay.commerce.initializer.util;
 import com.liferay.commerce.product.model.CPAttachmentFileEntry;
 import com.liferay.commerce.product.service.CPAttachmentFileEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
-import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -104,7 +104,7 @@ public class CPAttachmentFileEntryCreator {
 		FileEntry fileEntry = null;
 
 		try {
-			fileEntry = _dlAppService.fetchFileEntry(
+			fileEntry = _dlAppLocalService.fetchFileEntry(
 				serviceContext.getScopeGroupId(),
 				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, fileName);
 
@@ -114,8 +114,8 @@ public class CPAttachmentFileEntryCreator {
 
 				file = _file.createTempFile(inputStream);
 
-				fileEntry = _dlAppService.addFileEntry(
-					null, repository.getRepositoryId(),
+				fileEntry = _dlAppLocalService.addFileEntry(
+					null, userId, repository.getRepositoryId(),
 					DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, fileName,
 					_mimeTypes.getContentType(file), fileName, null, null, null,
 					file, null, null, null, serviceContext);
@@ -182,7 +182,7 @@ public class CPAttachmentFileEntryCreator {
 		_cpAttachmentFileEntryLocalService;
 
 	@Reference
-	private DLAppService _dlAppService;
+	private DLAppLocalService _dlAppLocalService;
 
 	@Reference
 	private com.liferay.portal.kernel.util.File _file;

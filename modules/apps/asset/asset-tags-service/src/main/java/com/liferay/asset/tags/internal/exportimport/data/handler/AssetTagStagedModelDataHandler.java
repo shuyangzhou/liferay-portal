@@ -13,7 +13,7 @@ import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.tags.internal.configuration.AssetTagsServiceConfigurationValues;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
-import com.liferay.depot.service.DepotEntryService;
+import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
@@ -312,8 +312,9 @@ public class AssetTagStagedModelDataHandler
 				continue;
 			}
 
-			DepotEntry depotEntry = _depotEntryService.fetchGroupDepotEntry(
-				group.getGroupId());
+			DepotEntry depotEntry =
+				_depotEntryLocalService.fetchGroupDepotEntry(
+					group.getGroupId());
 
 			if (depotEntry == null) {
 				continue;
@@ -341,7 +342,7 @@ public class AssetTagStagedModelDataHandler
 	private AssetTagLocalService _assetTagLocalService;
 
 	@Reference
-	private DepotEntryService _depotEntryService;
+	private DepotEntryLocalService _depotEntryLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
