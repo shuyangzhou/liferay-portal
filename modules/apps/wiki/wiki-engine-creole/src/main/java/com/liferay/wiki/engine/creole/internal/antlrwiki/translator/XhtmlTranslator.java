@@ -93,17 +93,7 @@ public class XhtmlTranslator extends XhtmlTranslationVisitor {
 	@Override
 	public void visit(ImageNode imageNode) {
 		append("<img");
-
-		if (imageNode.hasAltCollectionNode()) {
-			append(" alt=\"");
-
-			CollectionNode altCollectionNode = imageNode.getAltNode();
-
-			traverse(altCollectionNode.getASTNodes());
-
-			append(StringPool.QUOTE);
-		}
-
+		appendImageAlt(imageNode);
 		append(" src=\"");
 
 		if (_isAbsoluteLink(imageNode) ||

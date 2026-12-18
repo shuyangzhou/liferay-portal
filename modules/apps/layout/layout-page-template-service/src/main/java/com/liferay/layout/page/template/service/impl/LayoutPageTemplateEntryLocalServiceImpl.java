@@ -802,12 +802,13 @@ public class LayoutPageTemplateEntryLocalServiceImpl
 				layoutPageTemplateEntry.getLayoutPageTemplateCollectionId(),
 				name, layoutPageTemplateEntry.getType(),
 				layoutPageTemplateEntry.isDefaultTemplate(), status);
+
+			layoutPageTemplateEntry.setLayoutPageTemplateEntryKey(
+				_generateLayoutPageTemplateEntryKey(
+					layoutPageTemplateEntry.getGroupId(), name));
 		}
 
 		layoutPageTemplateEntry.setModifiedDate(new Date());
-		layoutPageTemplateEntry.setLayoutPageTemplateEntryKey(
-			_generateLayoutPageTemplateEntryKey(
-				layoutPageTemplateEntry.getGroupId(), name));
 		layoutPageTemplateEntry.setName(name);
 		layoutPageTemplateEntry.setStatus(status);
 		layoutPageTemplateEntry.setStatusByUserId(userId);
