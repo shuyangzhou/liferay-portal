@@ -41,7 +41,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * @author Roberto Díaz
@@ -170,14 +169,6 @@ public class WikiPageItemSelectorViewDisplayContext {
 
 	public int getStatus() throws PortalException {
 		return _wikiPageItemSelectorCriterion.getStatus();
-	}
-
-	public String getTitle(Locale locale) {
-		return _wikiPageItemSelectorView.getTitle(locale);
-	}
-
-	public WikiPageItemSelectorCriterion getWikiPageItemSelectorCriterion() {
-		return _wikiPageItemSelectorCriterion;
 	}
 
 	public WikiPageItemSelectorReturnTypeResolver

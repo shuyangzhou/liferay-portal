@@ -103,7 +103,7 @@ public class WikiPortletDataHandler extends BasePortletDataHandler {
 	@Activate
 	protected void activate() {
 		setDataLevel(DataLevel.PORTLET_INSTANCE);
-		setDataPortletPreferences("hiddenNodes, visibleNodes");
+		setDataPortletPreferences("hiddenNodes", "visibleNodes");
 		setDeletionSystemEventStagedModelTypes(
 			new StagedModelType(WikiNode.class),
 			new StagedModelType(WikiPage.class));

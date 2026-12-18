@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -19,7 +18,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ProgressTracker;
 import com.liferay.portal.kernel.util.ProgressTrackerThreadLocal;
 import com.liferay.wiki.constants.WikiPortletKeys;
-import com.liferay.wiki.exception.NoSuchNodeException;
 import com.liferay.wiki.service.WikiNodeService;
 
 import jakarta.portlet.ActionRequest;
@@ -52,18 +50,11 @@ public class ImportPagesMVCActionCommand extends BaseMVCActionCommand {
 		try {
 			_importPages(actionRequest);
 		}
+		catch (PortalException portalException) {
+			SessionErrors.add(actionRequest, portalException.getClass());
+		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchNodeException ||
-				exception instanceof PrincipalException) {
-
-				SessionErrors.add(actionRequest, exception.getClass());
-			}
-			else if (exception instanceof PortalException) {
-				SessionErrors.add(actionRequest, exception.getClass());
-			}
-			else {
-				throw new PortletException(exception);
-			}
+			throw new PortletException(exception);
 		}
 	}
 

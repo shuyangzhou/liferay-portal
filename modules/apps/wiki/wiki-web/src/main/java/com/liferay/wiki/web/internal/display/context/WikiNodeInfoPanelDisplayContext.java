@@ -41,15 +41,15 @@ public class WikiNodeInfoPanelDisplayContext {
 	}
 
 	public int getSelectedNodesCount() {
-		List<?> items = _getSelectedNodes();
+		List<WikiNode> nodes = _wikiNodeInfoPanelRequestHelper.getNodes();
 
-		return items.size();
+		return nodes.size();
 	}
 
 	public boolean isMultipleNodeSelection() {
-		List<?> items = _getSelectedNodes();
+		List<WikiNode> nodes = _wikiNodeInfoPanelRequestHelper.getNodes();
 
-		if (items.size() > 1) {
+		if (nodes.size() > 1) {
 			return true;
 		}
 
@@ -64,10 +64,6 @@ public class WikiNodeInfoPanelDisplayContext {
 		}
 
 		return false;
-	}
-
-	private List<?> _getSelectedNodes() {
-		return _wikiNodeInfoPanelRequestHelper.getNodes();
 	}
 
 	private final WikiNodeInfoPanelRequestHelper

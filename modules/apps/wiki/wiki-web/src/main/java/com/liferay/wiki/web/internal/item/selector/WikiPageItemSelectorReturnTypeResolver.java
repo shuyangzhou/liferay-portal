@@ -14,7 +14,7 @@ import com.liferay.wiki.model.WikiPage;
  * @author Roberto Díaz
  */
 public interface WikiPageItemSelectorReturnTypeResolver
-	<T extends ItemSelectorReturnType, S>
+	<T extends ItemSelectorReturnType>
 		extends ItemSelectorReturnTypeResolver<T, WikiPage> {
 
 	public String getTitle(WikiPage page, ThemeDisplay themeDisplay)

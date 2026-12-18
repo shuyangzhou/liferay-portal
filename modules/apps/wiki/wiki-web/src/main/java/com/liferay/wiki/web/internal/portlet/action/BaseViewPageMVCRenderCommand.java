@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.wiki.constants.WikiWebKeys;
 import com.liferay.wiki.exception.NoSuchNodeException;
 import com.liferay.wiki.exception.NoSuchPageException;
-import com.liferay.wiki.model.WikiNode;
 
 import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
@@ -65,16 +64,6 @@ public abstract class BaseViewPageMVCRenderCommand implements MVCRenderCommand {
 		}
 
 		return getPath();
-	}
-
-	protected void getNode(RenderRequest renderRequest) throws Exception {
-		WikiNode node = ActionUtil.getNode(renderRequest);
-
-		if (node == null) {
-			node = ActionUtil.getFirstVisibleNode(renderRequest);
-		}
-
-		renderRequest.setAttribute(WikiWebKeys.WIKI_NODE, node);
 	}
 
 	protected abstract String getPath();

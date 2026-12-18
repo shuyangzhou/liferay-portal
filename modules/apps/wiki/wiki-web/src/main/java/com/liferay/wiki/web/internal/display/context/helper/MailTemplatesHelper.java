@@ -29,42 +29,6 @@ public class MailTemplatesHelper {
 			wikiRequestHelper.getWikiGroupServiceConfiguration();
 	}
 
-	public Map<String, String> getEmailFromDefinitionTerms() {
-		ResourceBundle resourceBundle = _getResourceBundle();
-
-		return LinkedHashMapBuilder.put(
-			"[$COMPANY_ID$]",
-			LanguageUtil.get(
-				resourceBundle, "the-company-id-associated-with-the-wiki")
-		).put(
-			"[$COMPANY_MX$]",
-			LanguageUtil.get(
-				resourceBundle, "the-company-mx-associated-with-the-wiki")
-		).put(
-			"[$COMPANY_NAME$]",
-			LanguageUtil.get(
-				resourceBundle, "the-company-name-associated-with-the-wiki")
-		).put(
-			"[$PAGE_STATUS_BY_USER_NAME$]",
-			LanguageUtil.get(resourceBundle, "the-user-who-updated-the-page")
-		).put(
-			"[$PAGE_USER_ADDRESS$]",
-			LanguageUtil.get(
-				resourceBundle,
-				"the-email-address-of-the-user-who-added-the-page")
-		).put(
-			"[$PAGE_USER_NAME$]",
-			LanguageUtil.get(resourceBundle, "the-user-who-added-the-page")
-		).put(
-			"[$PORTLET_NAME$]",
-			HtmlUtil.escape(_wikiRequestHelper.getPortletTitle())
-		).put(
-			"[$SITE_NAME$]",
-			LanguageUtil.get(
-				resourceBundle, "the-site-name-associated-with-the-wiki")
-		).build();
-	}
-
 	public Map<String, String> getEmailNotificationDefinitionTerms() {
 		ResourceBundle resourceBundle = _getResourceBundle();
 

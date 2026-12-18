@@ -54,15 +54,15 @@ public class WikiPageInfoPanelDisplayContext {
 	}
 
 	public int getSelectedPagesCount() {
-		List<?> items = _getSelectedPages();
+		List<WikiPage> pages = _wikiPageInfoPanelRequestHelper.getPages();
 
-		return items.size();
+		return pages.size();
 	}
 
 	public boolean isMultiplePageSelection() {
-		List<?> items = _getSelectedPages();
+		List<WikiPage> pages = _wikiPageInfoPanelRequestHelper.getPages();
 
-		if (items.size() > 1) {
+		if (pages.size() > 1) {
 			return true;
 		}
 
@@ -87,10 +87,6 @@ public class WikiPageInfoPanelDisplayContext {
 		}
 
 		return false;
-	}
-
-	private List<WikiPage> _getSelectedPages() {
-		return _wikiPageInfoPanelRequestHelper.getPages();
 	}
 
 	private final WikiPageInfoPanelRequestHelper

@@ -68,7 +68,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
@@ -105,7 +104,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -161,12 +159,30 @@ public class ImportProcessResourceTest
 		).build();
 	}
 
-	@After
 	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
+	@Test
+	@TestInfo("LPD-118559")
+	public void testDeleteImportProcess() throws Exception {
+		super.testDeleteImportProcess();
 
-		_userLocalService.deleteUser(_user);
+		ImportProcess importProcess =
+			testDeleteImportProcess_addImportProcess();
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			importProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				importProcessResource.deleteImportProcessHttpResponse(
+					importProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(importProcess.getId());
 	}
 
 	@Override
@@ -1698,9 +1714,7 @@ public class ImportProcessResourceTest
 	@Inject
 	private StagingGroupHelper _stagingGroupHelper;
 
+	@DeleteAfterTestRun
 	private User _user;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

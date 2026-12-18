@@ -45,7 +45,6 @@ import jakarta.portlet.PortletRequest;
 import java.io.IOException;
 import java.io.InputStream;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -192,26 +191,6 @@ public class UploadPageAttachmentMVCActionCommand extends BaseMVCActionCommand {
 				"imageBlob");
 		}
 
-		private String[] _getValidMimeTypes(
-			String[] mimeTypes, List<String> wikiAttachmentMimeTypes) {
-
-			if (wikiAttachmentMimeTypes.contains(StringPool.STAR)) {
-				return mimeTypes;
-			}
-
-			List<String> validMimeTypes = new ArrayList<>();
-
-			for (String mimeType : mimeTypes) {
-				if (!wikiAttachmentMimeTypes.contains(mimeType)) {
-					continue;
-				}
-
-				validMimeTypes.add(mimeType);
-			}
-
-			return validMimeTypes.toArray(new String[0]);
-		}
-
 		private void _validateFile(
 				String fileName, String contentType, String[] mimeTypes,
 				long size)
@@ -233,10 +212,14 @@ public class UploadPageAttachmentMVCActionCommand extends BaseMVCActionCommand {
 				return;
 			}
 
-			for (String mimeType :
-					_getValidMimeTypes(mimeTypes, wikiAttachmentMimeTypes)) {
+			boolean allMimeTypesAllowed = wikiAttachmentMimeTypes.contains(
+				StringPool.STAR);
 
-				if (mimeType.equals(contentType)) {
+			for (String mimeType : mimeTypes) {
+				if (mimeType.equals(contentType) &&
+					(allMimeTypesAllowed ||
+					 wikiAttachmentMimeTypes.contains(mimeType))) {
+
 					return;
 				}
 			}

@@ -262,7 +262,7 @@ public class WikiPageAssetRenderer
 		WikiPage previousVersionPage =
 			WikiPageLocalServiceUtil.getPreviousVersionPage(_page);
 
-		if (previousVersionPage.getVersion() == _page.getVersion()) {
+		if (previousVersionPage == null) {
 			return null;
 		}
 

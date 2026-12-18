@@ -62,12 +62,8 @@ public class WikiConfigurationDisplayContext {
 		}
 
 		_navigation = ParamUtil.getString(
-			_renderRequest, "navigation", "email-from");
-
-		if (PortalUtil.isRSSFeedsEnabled()) {
-			_navigation = ParamUtil.getString(
-				_renderRequest, "navigation", "rss");
-		}
+			_renderRequest, "navigation",
+			PortalUtil.isRSSFeedsEnabled() ? "rss" : "email-from");
 
 		return _navigation;
 	}
@@ -82,7 +78,25 @@ public class WikiConfigurationDisplayContext {
 		).build();
 	}
 
-	public PortletURL getPortletURL() {
+	public VerticalNavItemList getSettingsVerticalNavItemList() {
+		return VerticalNavItemListBuilder.add(
+			_getVerticalNavItemUnsafeConsumer("rss")
+		).build();
+	}
+
+	public String getSubtitle() {
+		if (Objects.equals(getNavigation(), "rss")) {
+			return LanguageUtil.get(_httpServletRequest, "rss-subscription");
+		}
+
+		return LanguageUtil.get(_httpServletRequest, "email");
+	}
+
+	public String getTitle() {
+		return LanguageUtil.get(_httpServletRequest, getNavigation());
+	}
+
+	private PortletURL _getPortletURL() {
 		if (_portletURL != null) {
 			return _portletURL;
 		}
@@ -105,32 +119,6 @@ public class WikiConfigurationDisplayContext {
 		return _portletURL;
 	}
 
-	public PortletURL getRedirect() {
-		return PortletURLBuilder.create(
-			getPortletURL()
-		).setNavigation(
-			getNavigation()
-		).buildPortletURL();
-	}
-
-	public VerticalNavItemList getSettingsVerticalNavItemList() {
-		return VerticalNavItemListBuilder.add(
-			_getVerticalNavItemUnsafeConsumer("rss")
-		).build();
-	}
-
-	public String getSubtitle() {
-		if (Objects.equals(getNavigation(), "rss")) {
-			return LanguageUtil.get(_httpServletRequest, "rss-subscription");
-		}
-
-		return LanguageUtil.get(_httpServletRequest, "email");
-	}
-
-	public String getTitle() {
-		return LanguageUtil.get(_httpServletRequest, getNavigation());
-	}
-
 	private UnsafeConsumer<VerticalNavItem, Exception>
 		_getVerticalNavItemUnsafeConsumer(String key) {
 
@@ -138,7 +126,7 @@ public class WikiConfigurationDisplayContext {
 			verticalNavItem.setActive(Objects.equals(getNavigation(), key));
 			verticalNavItem.setHref(
 				PortletURLBuilder.create(
-					getPortletURL()
+					_getPortletURL()
 				).setNavigation(
 					key
 				).buildString());

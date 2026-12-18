@@ -35,7 +35,7 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class WikiPageURLItemSelectorReturnTypeResolver
 	implements WikiPageItemSelectorReturnTypeResolver
-		<WikiPageURLItemSelectorReturnType, WikiPage> {
+		<WikiPageURLItemSelectorReturnType> {
 
 	@Override
 	public Class<WikiPageURLItemSelectorReturnType>

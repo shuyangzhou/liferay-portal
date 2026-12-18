@@ -22,13 +22,11 @@ public class MediaWikiToCreoleTranslator extends BaseTranslator {
 
 	public static final String TABLE_OF_CONTENTS = "<<TableOfContents>>\n\n";
 
-	public MediaWikiToCreoleTranslator() {
+	public MediaWikiToCreoleTranslator(boolean strictImportMode) {
+		_strictImportMode = strictImportMode;
+
 		initRegexps();
 		_initNowikiRegexps();
-	}
-
-	public void setStrictImportMode(boolean strictImportMode) {
-		_strictImportMode = strictImportMode;
 	}
 
 	protected void initRegexps() {
@@ -275,7 +273,7 @@ public class MediaWikiToCreoleTranslator extends BaseTranslator {
 			sb.replace(matcher1.start(1), matcher1.end(1), link);
 		}
 
-		return TABLE_OF_CONTENTS + super.postProcess(sb.toString());
+		return TABLE_OF_CONTENTS + sb.toString();
 	}
 
 	private void _initNowikiRegexps() {
@@ -318,6 +316,6 @@ public class MediaWikiToCreoleTranslator extends BaseTranslator {
 	private static final Pattern _titlePattern = Pattern.compile(
 		"^=([^=]+)=", Pattern.MULTILINE);
 
-	private boolean _strictImportMode;
+	private final boolean _strictImportMode;
 
 }

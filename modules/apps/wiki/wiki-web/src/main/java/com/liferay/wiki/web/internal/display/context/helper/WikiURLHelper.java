@@ -15,7 +15,6 @@ import com.liferay.wiki.model.WikiNode;
 
 import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletURL;
-import jakarta.portlet.RenderResponse;
 
 /**
  * @author Adolfo Pérez
@@ -31,17 +30,6 @@ public class WikiURLHelper {
 
 		_liferayPortletResponse = PortalUtil.getLiferayPortletResponse(
 			portletResponse);
-	}
-
-	public WikiURLHelper(
-		WikiRequestHelper wikiRequestHelper, RenderResponse renderResponse,
-		WikiGroupServiceConfiguration wikiGroupServiceConfiguration) {
-
-		_wikiRequestHelper = wikiRequestHelper;
-		_wikiGroupServiceConfiguration = wikiGroupServiceConfiguration;
-
-		_liferayPortletResponse = PortalUtil.getLiferayPortletResponse(
-			renderResponse);
 	}
 
 	public PortletURL getBackToNodeURL(WikiNode wikiNode) {

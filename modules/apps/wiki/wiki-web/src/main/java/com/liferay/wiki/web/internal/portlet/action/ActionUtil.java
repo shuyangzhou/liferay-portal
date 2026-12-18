@@ -253,7 +253,7 @@ public class ActionUtil {
 		PortletURL viewPageURL = PortletURLBuilder.createRenderURL(
 			liferayPortletResponse
 		).setMVCRenderCommandName(
-			"wiki/view"
+			"/wiki/view"
 		).setParameter(
 			"nodeName",
 			() -> {
@@ -268,7 +268,7 @@ public class ActionUtil {
 			PortletURLBuilder.createRenderURL(
 				liferayPortletResponse
 			).setMVCRenderCommandName(
-				"wiki/edit_page"
+				"/wiki/edit_page"
 			).setParameter(
 				"nodeId", nodeId
 			).setParameter(
