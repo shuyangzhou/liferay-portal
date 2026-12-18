@@ -67,10 +67,10 @@ public class TableJoinHolder {
 	public String toString() {
 		return StringBundler.concat(
 			"{childPKColumn=", _childPKColumn, ", joinFunction=", _joinFunction,
-			", missingParentWhereStep", _missingRequirementWhereStep,
-			", _missingRequirementWherePredicate",
-			_missingRequirementWherePredicate, ", parentPKColumn=",
-			_parentPKColumn, ", reversed=", _reversed, "}");
+			", missingRequirementWherePredicate=",
+			_missingRequirementWherePredicate, ", missingRequirementWhereStep=",
+			_missingRequirementWhereStep, ", parentPKColumn=", _parentPKColumn,
+			", reversed=", _reversed, "}");
 	}
 
 	private TableJoinHolder(

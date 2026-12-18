@@ -779,7 +779,7 @@ public class CalendarBookingLocalServiceImpl
 
 		CalendarResource calendarResource = calendar.getCalendarResource();
 
-		if (calendarResource.isGroup() && calendarResource.isUser()) {
+		if (calendarResource.isGroup() || calendarResource.isUser()) {
 			return false;
 		}
 
