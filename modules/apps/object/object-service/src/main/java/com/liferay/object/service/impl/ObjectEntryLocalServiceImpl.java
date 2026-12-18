@@ -388,11 +388,7 @@ public class ObjectEntryLocalServiceImpl
 			ObjectEntryConstants.TYPE_DRAFT, version,
 			WorkflowConstants.STATUS_DRAFT, values);
 
-		_updateAsset(
-			userId, draftObjectEntry, serviceContext.getAssetCategoryIds(),
-			serviceContext.getAssetTagNames(),
-			serviceContext.getAssetLinkEntryIds(),
-			serviceContext.getAssetPriority(), serviceContext);
+		_updateAsset(draftObjectEntry, serviceContext, userId);
 
 		return draftObjectEntry;
 	}
@@ -419,209 +415,18 @@ public class ObjectEntryLocalServiceImpl
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
+		boolean strictAdd = serviceContext.isStrictAdd();
+
 		serviceContext.setStrictAdd(true);
 
-		TransactionCallbackUtil.registerCommitCallback(
-			() -> {
-				serviceContext.setStrictAdd(false);
-
-				return null;
-			});
-
-		ObjectDefinition objectDefinition =
-			_objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId);
-
-		_validateGroupId(groupId, objectDefinition);
-
-		_validateObjectEntryFolderId(groupId, objectEntryFolderId);
-
-		int status = _getStatus(
-			objectDefinition,
-			GetterUtil.getInteger(serviceContext.getAttribute("status")));
-
-		if (ExportImportThreadLocal.isImportInProcess()) {
-			if (status == WorkflowConstants.STATUS_DRAFT) {
-				serviceContext.setWorkflowAction(
-					WorkflowConstants.ACTION_SAVE_DRAFT);
-			}
-			else {
-				serviceContext.setWorkflowAction(
-					WorkflowConstants.ACTION_PUBLISH);
-			}
-		}
-
-		int workflowAction = serviceContext.getWorkflowAction();
-
-		_validateWorkflowAction(
-			objectDefinition.isEnableObjectEntryDraft(), objectDefinition, null,
-			workflowAction);
-
-		defaultLanguageId = _getDefaultLanguageId(defaultLanguageId, groupId);
-
-		_fillDefaultValue(defaultLanguageId, groupId, objectDefinition, values);
-
-		_contributeValues(groupId, objectDefinition, userId, values);
-
-		Map<ObjectField, Set<DLFileEntry>> dlFileEntriesMap = new HashMap<>();
-		long objectEntryId = counterLocalService.increment();
-		ObjectFieldBag objectFieldBag = objectDefinition.getObjectFieldBag();
-		User user = _userLocalService.getUser(userId);
-
-		_validateValues(
-			defaultLanguageId, dlFileEntriesMap, null, groupId,
-			user.isGuestUser(), objectDefinition, null,
-			objectFieldBag.getObjectFields(), false, objectEntryId,
-			serviceContext, null, userId, null, values);
-
-		_addDLFileEntries(
-			dlFileEntriesMap, groupId, objectDefinition, objectEntryId,
-			serviceContext, userId, values);
-
-		Map<String, Serializable> insertedValues = new HashMap<>();
-
-		_insertIntoLocalizationTable(
-			defaultLanguageId, insertedValues, objectDefinition, objectEntryId,
-			null, false, values);
-
-		boolean dynamicObjectDefinitionStaticValues = _insertIntoTable(
-			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
-				false, objectDefinition, objectFieldBag.getObjectFields()),
-			insertedValues, objectEntryId, false, values);
-		boolean extensionDynamicObjectDefinitionStaticValues = _insertIntoTable(
-			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
-				true, objectDefinition, objectFieldBag.getObjectFields()),
-			insertedValues, objectEntryId, false, values);
-
-		ObjectEntry objectEntry = objectEntryPersistence.create(objectEntryId);
-
-		objectEntry.setGroupId(groupId);
-		objectEntry.setCompanyId(user.getCompanyId());
-		objectEntry.setUserId(user.getUserId());
-		objectEntry.setUserName(user.getFullName());
-		objectEntry.setCreateDate(new Date());
-		objectEntry.setHeadObjectEntryId(objectEntryId);
-		objectEntry.setObjectDefinition(objectDefinition);
-		objectEntry.setObjectDefinitionId(objectDefinitionId);
-		objectEntry.setObjectEntryFolderId(objectEntryFolderId);
-		objectEntry.setDefaultLanguageId(defaultLanguageId);
-		objectEntry.setTreePath(objectEntry.buildTreePath());
-
-		_setExternalReferenceCode(objectEntry, values);
-
-		if (Validator.isNull(objectEntry.getExternalReferenceCode())) {
-			objectEntry.setExternalReferenceCode(objectEntry.getUuid());
-		}
-
-		_setRootObjectEntryId(objectDefinition, objectEntry, values);
-		_setDisplayDate(objectEntry, values);
-
-		boolean copy = StringUtil.equals(
-			GetterUtil.getString(serviceContext.getAttribute(Constants.ACTION)),
-			Constants.COPY);
-
-		if (ExportImportThreadLocal.isImportInProcess() || copy) {
-			if (status == WorkflowConstants.STATUS_EXPIRED) {
-				objectEntry.setExpirationDate(
-					(Date)values.get("expirationDate"));
-			}
-		}
-		else {
-			_setExpirationDate(objectEntry, values);
-		}
-
-		_setReviewDate(objectEntry, values);
-
-		objectEntry.setStatus(status);
-		objectEntry.setStatusByUserId(user.getUserId());
-		objectEntry.setStatusDate(serviceContext.getModifiedDate(null));
-
-		if (dynamicObjectDefinitionStaticValues &&
-			extensionDynamicObjectDefinitionStaticValues) {
-
-			_addObjectRelationshipERCFieldValue(
-				objectFieldBag.getObjectFields(), insertedValues);
-
-			objectEntry.setValues(insertedValues);
-		}
-
-		_addResourcePermissions(objectDefinition, objectEntry);
-
-		if (ExportImportThreadLocal.isImportInProcess() ||
-			objectEntry.isRootDescendantNode() ||
-			(workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT)) {
-
-			try {
-				if (workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT) {
-					ObjectEntryThreadLocal.setSkipObjectValidationRules(true);
-
-					if (objectDefinition.isCMS()) {
-						AssetVocabularyThreadLocal.
-							setSkipRequiredCategoryValidation(true);
-					}
-				}
-
-				objectEntry = objectEntryPersistence.update(objectEntry);
-
-				_updateAsset(
-					serviceContext.getUserId(), objectEntry,
-					serviceContext.getAssetCategoryIds(),
-					serviceContext.getAssetTagNames(),
-					serviceContext.getAssetLinkEntryIds(),
-					serviceContext.getAssetPriority(), serviceContext);
-			}
-			finally {
-				AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(
-					false);
-				ObjectEntryThreadLocal.setSkipObjectValidationRules(false);
-			}
-		}
-
-		_addFriendlyURLEntry(
-			objectDefinition, objectEntry, serviceContext, values);
-
-		try (SafeCloseable safeCloseable =
-				ObjectEntryThreadLocal.setObjectEntryFolderIdWithSafeCloseable(
-					objectEntryFolderId)) {
-
-			_startWorkflowInstance(userId, objectEntry, serviceContext, false);
-		}
-
-		_addOrUpdateComments(
-			groupId, userId, objectDefinition, objectEntry, serviceContext);
-
-		ObjectDefinitionResourcePermissionUtil.updateResourcePermissions(
-			objectDefinition.getCompanyId(), objectEntry.getGroupId(),
-			objectDefinition.getClassName(), objectEntry.getObjectEntryId(),
-			serviceContext);
-
-		if (!copy) {
-			_deleteTempFileEntries(dlFileEntriesMap);
-		}
-
-		objectEntry = _addObjectEntryVersion(
-			userId, objectDefinition, objectEntry);
-
-		boolean clearObjectEntryIdsMap =
-			ObjectActionThreadLocal.isClearObjectEntryIdsMap();
-
 		try {
-			if (clearObjectEntryIdsMap) {
-				ObjectActionThreadLocal.clearObjectEntryIdsMap();
-			}
-
-			ObjectActionThreadLocal.setClearObjectEntryIdsMap(false);
-
-			_executeObjectActions(
-				objectEntry.getCompanyId(),
-				ObjectActionTriggerConstants.KEY_ON_AFTER_ADD, objectDefinition,
-				objectEntry, null, serviceContext.getLanguageId(), user);
+			return _addObjectEntry(
+				defaultLanguageId, groupId, objectDefinitionId,
+				objectEntryFolderId, serviceContext, userId, values);
 		}
 		finally {
-			ObjectActionThreadLocal.setClearObjectEntryIdsMap(
-				clearObjectEntryIdsMap);
+			serviceContext.setStrictAdd(strictAdd);
 		}
-
-		return objectEntry;
 	}
 
 	@Override
@@ -757,7 +562,16 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
-		_reindex(objectEntry);
+		boolean strictAdd = serviceContext.isStrictAdd();
+
+		serviceContext.setStrictAdd(true);
+
+		try {
+			_reindex(objectEntry);
+		}
+		finally {
+			serviceContext.setStrictAdd(strictAdd);
+		}
 
 		return objectEntry;
 	}
@@ -828,7 +642,8 @@ public class ObjectEntryLocalServiceImpl
 				objectDefinition.getObjectDefinitionId());
 
 		for (ObjectField objectField : objectFields) {
-			if (!ObjectFieldUtil.isReadOnly(
+			if (ObjectFieldUtil.isImmutable(objectField) ||
+				!ObjectFieldUtil.isReadOnly(
 					_ddmExpressionFactory, objectEntry, objectField, userId)) {
 
 				continue;
@@ -2761,11 +2576,7 @@ public class ObjectEntryLocalServiceImpl
 
 			try {
 				_updateAsset(
-					serviceContext.getUserId(), objectEntry,
-					serviceContext.getAssetCategoryIds(),
-					serviceContext.getAssetTagNames(),
-					serviceContext.getAssetLinkEntryIds(),
-					serviceContext.getAssetPriority(), serviceContext);
+					objectEntry, serviceContext, serviceContext.getUserId());
 			}
 			finally {
 				serviceContext.setIndexingEnabled(indexingEnabled);
@@ -3296,6 +3107,204 @@ public class ObjectEntryLocalServiceImpl
 			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
 				true, objectDefinition, _objectFieldLocalService),
 			new HashMap<>(), objectEntry.getObjectEntryId(), false, values);
+
+		return objectEntry;
+	}
+
+	private ObjectEntry _addObjectEntry(
+			String defaultLanguageId, long groupId, long objectDefinitionId,
+			long objectEntryFolderId, ServiceContext serviceContext,
+			long userId, Map<String, Serializable> values)
+		throws PortalException {
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId);
+
+		_validateGroupId(groupId, objectDefinition);
+
+		_validateObjectEntryFolderId(groupId, objectEntryFolderId);
+
+		int status = _getStatus(
+			objectDefinition,
+			GetterUtil.getInteger(serviceContext.getAttribute("status")));
+
+		if (ExportImportThreadLocal.isImportInProcess()) {
+			if (status == WorkflowConstants.STATUS_DRAFT) {
+				serviceContext.setWorkflowAction(
+					WorkflowConstants.ACTION_SAVE_DRAFT);
+			}
+			else {
+				serviceContext.setWorkflowAction(
+					WorkflowConstants.ACTION_PUBLISH);
+			}
+		}
+
+		int workflowAction = serviceContext.getWorkflowAction();
+
+		_validateWorkflowAction(
+			objectDefinition.isEnableObjectEntryDraft(), objectDefinition, null,
+			workflowAction);
+
+		defaultLanguageId = _getDefaultLanguageId(defaultLanguageId, groupId);
+
+		_fillDefaultValue(defaultLanguageId, groupId, objectDefinition, values);
+
+		_contributeValues(groupId, objectDefinition, userId, values);
+
+		Map<ObjectField, Set<DLFileEntry>> dlFileEntriesMap = new HashMap<>();
+		long objectEntryId = counterLocalService.increment();
+		ObjectFieldBag objectFieldBag = objectDefinition.getObjectFieldBag();
+		User user = _userLocalService.getUser(userId);
+
+		_validateValues(
+			defaultLanguageId, dlFileEntriesMap, null, groupId,
+			user.isGuestUser(), objectDefinition, null,
+			objectFieldBag.getObjectFields(), false, objectEntryId,
+			serviceContext, null, userId, null, values);
+
+		_addDLFileEntries(
+			dlFileEntriesMap, groupId, objectDefinition, objectEntryId,
+			serviceContext, userId, values);
+
+		Map<String, Serializable> insertedValues = new HashMap<>();
+
+		_insertIntoLocalizationTable(
+			defaultLanguageId, insertedValues, objectDefinition, objectEntryId,
+			null, false, values);
+
+		boolean dynamicObjectDefinitionStaticValues = _insertIntoTable(
+			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
+				false, objectDefinition, objectFieldBag.getObjectFields()),
+			insertedValues, objectEntryId, false, values);
+		boolean extensionDynamicObjectDefinitionStaticValues = _insertIntoTable(
+			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
+				true, objectDefinition, objectFieldBag.getObjectFields()),
+			insertedValues, objectEntryId, false, values);
+
+		ObjectEntry objectEntry = objectEntryPersistence.create(objectEntryId);
+
+		objectEntry.setGroupId(groupId);
+		objectEntry.setCompanyId(user.getCompanyId());
+		objectEntry.setUserId(user.getUserId());
+		objectEntry.setUserName(user.getFullName());
+		objectEntry.setCreateDate(new Date());
+		objectEntry.setHeadObjectEntryId(objectEntryId);
+		objectEntry.setObjectDefinition(objectDefinition);
+		objectEntry.setObjectDefinitionId(objectDefinitionId);
+		objectEntry.setObjectEntryFolderId(objectEntryFolderId);
+		objectEntry.setDefaultLanguageId(defaultLanguageId);
+		objectEntry.setTreePath(objectEntry.buildTreePath());
+
+		_setExternalReferenceCode(objectEntry, values);
+
+		if (Validator.isNull(objectEntry.getExternalReferenceCode())) {
+			objectEntry.setExternalReferenceCode(objectEntry.getUuid());
+		}
+
+		_setRootObjectEntryId(objectDefinition, objectEntry, values);
+		_setDisplayDate(objectEntry, values);
+
+		boolean copy = StringUtil.equals(
+			GetterUtil.getString(serviceContext.getAttribute(Constants.ACTION)),
+			Constants.COPY);
+
+		if (ExportImportThreadLocal.isImportInProcess() || copy) {
+			if (status == WorkflowConstants.STATUS_EXPIRED) {
+				objectEntry.setExpirationDate(
+					(Date)values.get("expirationDate"));
+			}
+		}
+		else {
+			_setExpirationDate(objectEntry, values);
+		}
+
+		_setReviewDate(objectEntry, values);
+
+		objectEntry.setStatus(status);
+		objectEntry.setStatusByUserId(user.getUserId());
+		objectEntry.setStatusDate(serviceContext.getModifiedDate(null));
+
+		if (dynamicObjectDefinitionStaticValues &&
+			extensionDynamicObjectDefinitionStaticValues) {
+
+			_addObjectRelationshipERCFieldValue(
+				objectFieldBag.getObjectFields(), insertedValues);
+
+			objectEntry.setValues(insertedValues);
+		}
+
+		_addResourcePermissions(objectDefinition, objectEntry);
+
+		if (ExportImportThreadLocal.isImportInProcess() ||
+			objectEntry.isRootDescendantNode() ||
+			(workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT)) {
+
+			try {
+				if (workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT) {
+					ObjectEntryThreadLocal.setSkipObjectValidationRules(true);
+
+					if (objectDefinition.isCMS()) {
+						AssetVocabularyThreadLocal.
+							setSkipRequiredCategoryValidation(true);
+					}
+				}
+
+				objectEntry = objectEntryPersistence.update(objectEntry);
+
+				_updateAsset(
+					objectEntry, serviceContext, serviceContext.getUserId());
+			}
+			finally {
+				AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(
+					false);
+				ObjectEntryThreadLocal.setSkipObjectValidationRules(false);
+			}
+		}
+
+		_addFriendlyURLEntry(
+			objectDefinition, objectEntry, serviceContext, values);
+
+		try (SafeCloseable safeCloseable =
+				ObjectEntryThreadLocal.setObjectEntryFolderIdWithSafeCloseable(
+					objectEntryFolderId)) {
+
+			_startWorkflowInstance(userId, objectEntry, serviceContext, false);
+		}
+
+		_addOrUpdateComments(
+			groupId, userId, objectDefinition, objectEntry, serviceContext);
+
+		ObjectDefinitionResourcePermissionUtil.updateResourcePermissions(
+			objectDefinition.getCompanyId(), objectEntry.getGroupId(),
+			objectDefinition.getClassName(), objectEntry.getObjectEntryId(),
+			serviceContext);
+
+		if (!copy) {
+			_deleteTempFileEntries(dlFileEntriesMap);
+		}
+
+		objectEntry = _addObjectEntryVersion(
+			userId, objectDefinition, objectEntry);
+
+		boolean clearObjectEntryIdsMap =
+			ObjectActionThreadLocal.isClearObjectEntryIdsMap();
+
+		try {
+			if (clearObjectEntryIdsMap) {
+				ObjectActionThreadLocal.clearObjectEntryIdsMap();
+			}
+
+			ObjectActionThreadLocal.setClearObjectEntryIdsMap(false);
+
+			_executeObjectActions(
+				objectEntry.getCompanyId(),
+				ObjectActionTriggerConstants.KEY_ON_AFTER_ADD, objectDefinition,
+				objectEntry, null, serviceContext.getLanguageId(), user);
+		}
+		finally {
+			ObjectActionThreadLocal.setClearObjectEntryIdsMap(
+				clearObjectEntryIdsMap);
+		}
 
 		return objectEntry;
 	}
@@ -4374,6 +4383,8 @@ public class ObjectEntryLocalServiceImpl
 
 					String deletionType = objectRelationship.getDeletionType();
 
+					boolean disassociateRelatedModels = false;
+
 					if (ObjectEntryThreadLocal.isDisassociateRelatedModels() ||
 						(Objects.equals(
 							deletionType,
@@ -4385,19 +4396,26 @@ public class ObjectEntryLocalServiceImpl
 						deletionType =
 							ObjectRelationshipConstants.
 								DELETION_TYPE_DISASSOCIATE;
+						disassociateRelatedModels = true;
 					}
 
-					if (moveToTrash) {
-						objectRelatedModelsProvider.moveRelatedModelToTrash(
-							PrincipalThreadLocal.getUserId(), groupId,
-							objectRelationship.getObjectRelationshipId(),
-							primaryKey, deletionType);
-					}
-					else {
-						objectRelatedModelsProvider.deleteRelatedModel(
-							PrincipalThreadLocal.getUserId(), groupId,
-							objectRelationship.getObjectRelationshipId(),
-							primaryKey, deletionType);
+					try (SafeCloseable disassociateRelatedModelsSafeCloseable =
+							ObjectEntryThreadLocal.
+								setDisassociateRelatedModelsWithSafeCloseable(
+									disassociateRelatedModels)) {
+
+						if (moveToTrash) {
+							objectRelatedModelsProvider.moveRelatedModelToTrash(
+								PrincipalThreadLocal.getUserId(), groupId,
+								objectRelationship.getObjectRelationshipId(),
+								primaryKey, deletionType);
+						}
+						else {
+							objectRelatedModelsProvider.deleteRelatedModel(
+								PrincipalThreadLocal.getUserId(), groupId,
+								objectRelationship.getObjectRelationshipId(),
+								primaryKey, deletionType);
+						}
 					}
 				}
 				catch (PrincipalException principalException) {
@@ -6502,10 +6520,12 @@ public class ObjectEntryLocalServiceImpl
 			return new Expression<?>[0];
 		}
 
-		List<Expression<?>> selectExpressions = new ArrayList<>(
-			dynamicObjectDefinitionLocalizationTable.getObjectFieldColumns());
+		List<Column<DynamicObjectDefinitionLocalizationTable, ?>>
+			objectFieldColumns =
+				dynamicObjectDefinitionLocalizationTable.
+					getObjectFieldColumns();
 
-		return selectExpressions.toArray(new Expression<?>[0]);
+		return objectFieldColumns.toArray(new Expression<?>[0]);
 	}
 
 	private Expression<?>[] _getSelectExpressions(
@@ -6777,6 +6797,135 @@ public class ObjectEntryLocalServiceImpl
 		return function.apply(object);
 	}
 
+	private ValueColumn[] _getValueColumns(
+			ObjectFieldBag objectFieldBag, Expression<?>[] selectExpressions)
+		throws PortalException {
+
+		ValueColumn[] valueColumns = new ValueColumn[selectExpressions.length];
+
+		for (int i = 0; i < selectExpressions.length; i++) {
+			Expression<?> selectExpression = selectExpressions[i];
+
+			String columnName = null;
+			Class<?> javaTypeClass = null;
+
+			if (selectExpression instanceof Alias) {
+				Alias<?> alias = (Alias<?>)selectExpression;
+
+				columnName = alias.getName();
+
+				javaTypeClass = DynamicObjectDefinitionTableUtil.getJavaClass(
+					_getDBType(objectFieldBag.getObjectField(alias.getName())));
+			}
+			else if (selectExpression instanceof Column) {
+				Column<?, ?> column = (Column<?, ?>)selectExpressions[i];
+
+				columnName = column.getName();
+				javaTypeClass = column.getJavaType();
+			}
+			else if (selectExpression instanceof ScalarDSLQueryAlias) {
+				ScalarDSLQueryAlias scalarDSLQueryAlias =
+					(ScalarDSLQueryAlias)selectExpressions[i];
+
+				columnName = scalarDSLQueryAlias.getName();
+				javaTypeClass = scalarDSLQueryAlias.getJavaType();
+			}
+
+			if (!columnName.endsWith(StringPool.UNDERLINE)) {
+				valueColumns[i] = new ValueColumn(
+					false, javaTypeClass, columnName, null);
+
+				continue;
+			}
+
+			String[] parts = _splitColumnName(columnName);
+
+			if (parts != null) {
+				valueColumns[i] = new ValueColumn(
+					false, javaTypeClass, parts[0], parts[1]);
+
+				continue;
+			}
+
+			columnName = columnName.substring(0, columnName.length() - 1);
+
+			ObjectField objectField = objectFieldBag.getObjectField(columnName);
+
+			valueColumns[i] = new ValueColumn(
+				(objectField != null) &&
+				objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_ENCRYPTED),
+				javaTypeClass, columnName, null);
+		}
+
+		return valueColumns;
+	}
+
+	private Map<String, Serializable> _getValues(
+			Object[] objects, ValueColumn[] valueColumns)
+		throws PortalException {
+
+		Map<String, Serializable> values = new HashMap<>();
+
+		for (int i = 0; i < valueColumns.length; i++) {
+			Object object = null;
+
+			if (objects != null) {
+				object = objects[i];
+			}
+
+			ValueColumn valueColumn = valueColumns[i];
+
+			if (valueColumn._parentName != null) {
+				_putValue(
+					valueColumn._javaTypeClass, valueColumn._name, object,
+					(Map<String, Serializable>)values.computeIfAbsent(
+						valueColumn._parentName,
+						parentName -> new HashMap<>()));
+
+				continue;
+			}
+
+			if ((object != null) && valueColumn._encrypted) {
+				try {
+					object = EncryptedObjectFieldUtil.decrypt(
+						_encryptor, _getKey(), (String)object);
+				}
+				catch (EncryptorException encryptorException) {
+					if (!EncryptedObjectFieldUtil.isAESKey(_getKey())) {
+						throw new PortalException(encryptorException);
+					}
+
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							StringBundler.concat(
+								"Unable to decrypt object field \"",
+								valueColumn._name, "\" of object entry ",
+								objects[0]),
+							encryptorException);
+					}
+
+					object = null;
+				}
+				catch (IllegalArgumentException illegalArgumentException) {
+					throw new IllegalArgumentException(
+						"Please insert an encryption key or remove the " +
+							"object's encryption field to recover these " +
+								"entries.",
+						illegalArgumentException);
+				}
+				catch (Exception exception) {
+					throw new PortalException(exception);
+				}
+			}
+
+			_putValue(
+				valueColumn._javaTypeClass, valueColumn._name, object, values);
+		}
+
+		return values;
+	}
+
 	private Map<String, Serializable> _getValues(
 			ObjectDefinition objectDefinition, ObjectEntry objectEntry,
 			ObjectFieldBag objectFieldBag, Object[] row,
@@ -6801,100 +6950,8 @@ public class ObjectEntryLocalServiceImpl
 			Expression<?>[] selectExpressions)
 		throws PortalException {
 
-		Map<String, Serializable> values = new HashMap<>();
-
-		for (int i = 0; i < selectExpressions.length; i++) {
-			Expression<?> selectExpression = selectExpressions[i];
-
-			String columnName = null;
-			Class<?> javaTypeClass = null;
-
-			Object object = null;
-
-			if (objects != null) {
-				object = objects[i];
-			}
-
-			if (selectExpression instanceof Alias) {
-				Alias<?> alias = (Alias<?>)selectExpression;
-
-				columnName = alias.getName();
-
-				javaTypeClass = DynamicObjectDefinitionTableUtil.getJavaClass(
-					_getDBType(objectFieldBag.getObjectField(alias.getName())));
-			}
-			else if (selectExpression instanceof Column) {
-				Column<?, ?> column = (Column<?, ?>)selectExpressions[i];
-
-				columnName = column.getName();
-				javaTypeClass = column.getJavaType();
-			}
-			else if (selectExpression instanceof ScalarDSLQueryAlias) {
-				ScalarDSLQueryAlias scalarDSLQueryAlias =
-					(ScalarDSLQueryAlias)selectExpressions[i];
-
-				columnName = scalarDSLQueryAlias.getName();
-				javaTypeClass = scalarDSLQueryAlias.getJavaType();
-			}
-
-			if (columnName.endsWith(StringPool.UNDERLINE)) {
-				String[] parts = _splitColumnName(columnName);
-
-				if (parts != null) {
-					_putValue(
-						javaTypeClass, parts[0], object,
-						(Map<String, Serializable>)values.computeIfAbsent(
-							parts[1], key -> new HashMap<>()));
-
-					continue;
-				}
-
-				columnName = columnName.substring(0, columnName.length() - 1);
-
-				ObjectField objectField = objectFieldBag.getObjectField(
-					columnName);
-
-				if ((object != null) && (objectField != null) &&
-					objectField.compareBusinessType(
-						ObjectFieldConstants.BUSINESS_TYPE_ENCRYPTED)) {
-
-					try {
-						object = EncryptedObjectFieldUtil.decrypt(
-							_encryptor, _getKey(), (String)object);
-					}
-					catch (EncryptorException encryptorException) {
-						if (!EncryptedObjectFieldUtil.isAESKey(_getKey())) {
-							throw new PortalException(encryptorException);
-						}
-
-						if (_log.isWarnEnabled()) {
-							_log.warn(
-								StringBundler.concat(
-									"Unable to decrypt object field \"",
-									objectField.getName(),
-									"\" of object entry ", objects[0]),
-								encryptorException);
-						}
-
-						object = null;
-					}
-					catch (IllegalArgumentException illegalArgumentException) {
-						throw new IllegalArgumentException(
-							"Please insert an encryption key or remove the " +
-								"object's encryption field to recover these " +
-									"entries.",
-							illegalArgumentException);
-					}
-					catch (Exception exception) {
-						throw new PortalException(exception);
-					}
-				}
-			}
-
-			_putValue(javaTypeClass, columnName, object, values);
-		}
-
-		return values;
+		return _getValues(
+			objects, _getValueColumns(objectFieldBag, selectExpressions));
 	}
 
 	private void _handle(
@@ -7076,6 +7133,12 @@ public class ObjectEntryLocalServiceImpl
 
 						localizedValue = GetterUtil.getObject(
 							localizedValue, StringPool.BLANK);
+					}
+
+					if (objectField.hasMultipleDBColumns() &&
+						Objects.equals(localizedValue, StringPool.BLANK)) {
+
+						localizedValue = Collections.emptyMap();
 					}
 
 					for (String dbColumnName : objectField.getDBColumnNames()) {
@@ -7440,6 +7503,8 @@ public class ObjectEntryLocalServiceImpl
 					objectDefinition, objectFields);
 
 		Map<Long, List<Object[]>> localizedRowsMap = new HashMap<>();
+		ValueColumn[] valueColumns = _getValueColumns(
+			objectFieldBag, selectExpressions);
 		Map<Long, Map<String, Serializable>> valuesMap = new HashMap<>();
 
 		DBInParametersUtil.forEach(
@@ -7462,9 +7527,7 @@ public class ObjectEntryLocalServiceImpl
 					objectFieldBag, selectExpressions, true);
 
 				for (Object[] row : rows) {
-					valuesMap.put(
-						(Long)row[0],
-						_getValues(objectFieldBag, row, selectExpressions));
+					valuesMap.put((Long)row[0], _getValues(row, valueColumns));
 				}
 
 				if (dynamicObjectDefinitionLocalizationTable == null) {
@@ -8516,9 +8579,7 @@ public class ObjectEntryLocalServiceImpl
 	}
 
 	private void _updateAsset(
-			long userId, ObjectEntry objectEntry, long[] assetCategoryIds,
-			String[] assetTagNames, long[] assetLinkEntryIds, Double priority,
-			ServiceContext serviceContext)
+			ObjectEntry objectEntry, ServiceContext serviceContext, long userId)
 		throws PortalException {
 
 		ObjectDefinition objectDefinition =
@@ -8560,6 +8621,10 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
+		long[] assetCategoryIds = serviceContext.getAssetCategoryIds();
+		long[] assetLinkEntryIds = serviceContext.getAssetLinkEntryIds();
+		String[] assetTagNames = serviceContext.getAssetTagNames();
+
 		boolean originalSkipRequiredCategoryValidation =
 			AssetVocabularyThreadLocal.isSkipRequiredCategoryValidation();
 
@@ -8580,7 +8645,8 @@ public class ObjectEntryLocalServiceImpl
 				assetTagNames, true, objectEntry.isApproved(), null, null,
 				objectEntry.getPublishDate(), objectEntry.getExpirationDate(),
 				mimeType, title, String.valueOf(objectEntry.getObjectEntryId()),
-				null, null, null, 0, 0, priority, serviceContext);
+				null, null, null, 0, 0, serviceContext.getAssetPriority(),
+				serviceContext);
 
 			if (assetLinkEntryIds != null) {
 				_assetLinkLocalService.updateLinks(
@@ -8668,6 +8734,13 @@ public class ObjectEntryLocalServiceImpl
 				objectDefinition, values);
 		}
 
+		ObjectFieldBag objectFieldBag = objectDefinition.getObjectFieldBag();
+
+		List<ObjectField> objectFields = objectFieldBag.getObjectFields();
+
+		ObjectFieldUtil.validateImmutableObjectFields(
+			objectEntry.getValues(), objectFields, values);
+
 		_contributeValues(
 			objectEntry.getGroupId(), objectDefinition, userId, values);
 
@@ -8679,10 +8752,6 @@ public class ObjectEntryLocalServiceImpl
 		}
 
 		Map<ObjectField, Set<DLFileEntry>> dlFileEntriesMap = new HashMap<>();
-
-		ObjectFieldBag objectFieldBag = objectDefinition.getObjectFieldBag();
-
-		List<ObjectField> objectFields = objectFieldBag.getObjectFields();
 
 		_validateValues(
 			objectEntry.getDefaultLanguageId(), dlFileEntriesMap,
@@ -8824,12 +8893,7 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
-		_updateAsset(
-			serviceContext.getUserId(), objectEntry,
-			serviceContext.getAssetCategoryIds(),
-			serviceContext.getAssetTagNames(),
-			serviceContext.getAssetLinkEntryIds(),
-			serviceContext.getAssetPriority(), serviceContext);
+		_updateAsset(objectEntry, serviceContext, serviceContext.getUserId());
 
 		if (move) {
 			_updateLatestObjectEntryVersion(
@@ -8976,7 +9040,6 @@ public class ObjectEntryLocalServiceImpl
 		throws PortalException {
 
 		List<String> columnNames = new ArrayList<>();
-		int count = 0;
 
 		StringBundler sb = new StringBundler();
 
@@ -8988,6 +9051,7 @@ public class ObjectEntryLocalServiceImpl
 			dynamicObjectDefinitionTable.getObjectFields();
 
 		boolean staticValues = true;
+		List<ObjectField> updatedObjectFields = new ArrayList<>();
 
 		for (ObjectField objectField : objectFields) {
 			if (objectField.compareBusinessType(
@@ -9008,12 +9072,12 @@ public class ObjectEntryLocalServiceImpl
 				continue;
 			}
 
+			updatedObjectFields.add(objectField);
+
 			for (String dbColumnName : objectField.getDBColumnNames()) {
 				columnNames.add(dbColumnName);
 
-				count++;
-
-				if (count > 1) {
+				if (columnNames.size() > 1) {
 					sb.append(", ");
 				}
 
@@ -9022,7 +9086,7 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
-		if (count == 0) {
+		if (columnNames.isEmpty()) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					"No values were provided for object entry " +
@@ -9055,19 +9119,7 @@ public class ObjectEntryLocalServiceImpl
 
 			int index = 1;
 
-			for (ObjectField objectField : objectFields) {
-				if (!objectField.hasUpdateValues() ||
-					objectField.isLocalized()) {
-
-					continue;
-				}
-
-				if (!values.containsKey(objectField.getName()) &&
-					!_processMissingObjectField(objectField, partialUpdate)) {
-
-					continue;
-				}
-
+			for (ObjectField objectField : updatedObjectFields) {
 				for (String dbColumnName : objectField.getDBColumnNames()) {
 					_setColumn(
 						dynamicObjectDefinitionTable.getColumn(dbColumnName),
@@ -9299,12 +9351,10 @@ public class ObjectEntryLocalServiceImpl
 				listTypeEntryKey);
 		}
 		catch (NoSuchListTypeEntryException noSuchListTypeEntryException) {
-			if (Validator.isNotNull(listTypeEntryKey)) {
-				_handle(
-					new ObjectEntryValuesException.ListTypeEntry(
-						objectField.getName()),
-					validationErrors);
-			}
+			_handle(
+				new ObjectEntryValuesException.ListTypeEntry(
+					objectField.getName()),
+				validationErrors);
 
 			if (_log.isDebugEnabled()) {
 				_log.debug(noSuchListTypeEntryException);
@@ -9373,30 +9423,24 @@ public class ObjectEntryLocalServiceImpl
 			return;
 		}
 
-		boolean invalidObjectStateTransition = true;
-
 		for (ObjectState nextObjectState :
 				_objectStateLocalService.getNextObjectStates(
 					sourceObjectState.getObjectStateId())) {
 
-			if (nextObjectState.getListTypeEntryId() !=
+			if (nextObjectState.getListTypeEntryId() ==
 					targetObjectState.getListTypeEntryId()) {
 
-				continue;
+				return;
 			}
-
-			invalidObjectStateTransition = false;
 		}
 
-		if (invalidObjectStateTransition) {
-			Locale locale = _getLocale(userId);
+		Locale locale = _getLocale(userId);
 
-			_handle(
-				new ObjectEntryValuesException.InvalidObjectStateTransition(
-					originalListTypeEntry.getName(locale), sourceObjectState,
-					listTypeEntry.getName(locale), targetObjectState),
-				validationErrors);
-		}
+		_handle(
+			new ObjectEntryValuesException.InvalidObjectStateTransition(
+				originalListTypeEntry.getName(locale), sourceObjectState,
+				listTypeEntry.getName(locale), targetObjectState),
+			validationErrors);
 	}
 
 	private void _validateOneToOneObjectRelationship(
@@ -9532,8 +9576,9 @@ public class ObjectEntryLocalServiceImpl
 		throws PortalException {
 
 		if (!objectField.isRequired() ||
-			(serviceContext.getWorkflowAction() ==
-				WorkflowConstants.ACTION_SAVE_DRAFT)) {
+			(!ObjectFieldUtil.isImmutable(objectField) &&
+			 (serviceContext.getWorkflowAction() ==
+				 WorkflowConstants.ACTION_SAVE_DRAFT))) {
 
 			return;
 		}
@@ -9625,14 +9670,6 @@ public class ObjectEntryLocalServiceImpl
 					maxLength, objectField.getName()),
 				validationErrors);
 		}
-	}
-
-	private void _validateTextMaxLength280(
-			ObjectField objectField, List<ValidationError> validationErrors,
-			String value)
-		throws PortalException {
-
-		_validateTextMaxLength(280, value, objectField, validationErrors);
 	}
 
 	private void _validateUniqueValues(
@@ -9750,8 +9787,9 @@ public class ObjectEntryLocalServiceImpl
 		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ENCRYPTED)) {
 
-			_validateTextMaxLength280(
-				objectField, validationErrors, GetterUtil.getString(value));
+			_validateTextMaxLength(
+				280, GetterUtil.getString(value), objectField,
+				validationErrors);
 		}
 		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT)) {
@@ -10462,6 +10500,25 @@ public class ObjectEntryLocalServiceImpl
 
 		private final long _objectEntryId;
 		private final Date _reviewDate;
+
+	}
+
+	private static class ValueColumn {
+
+		private ValueColumn(
+			boolean encrypted, Class<?> javaTypeClass, String name,
+			String parentName) {
+
+			_encrypted = encrypted;
+			_javaTypeClass = javaTypeClass;
+			_name = name;
+			_parentName = parentName;
+		}
+
+		private final boolean _encrypted;
+		private final Class<?> _javaTypeClass;
+		private final String _name;
+		private final String _parentName;
 
 	}
 

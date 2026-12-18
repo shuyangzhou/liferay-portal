@@ -7,10 +7,10 @@ package com.liferay.paypal;
 
 import com.liferay.petra.function.RetryableUnsafeSupplier;
 import com.liferay.petra.function.UnsafeSupplier;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 
 import java.util.Objects;
 
@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -125,34 +126,12 @@ public class SetUpPaymentRestController extends BaseRestController {
 			new RetryableUnsafeSupplier<>(
 				(exception, maxRetries, retryCount) -> {
 				},
-				() -> get(
-					"Bearer " + jwt.getTokenValue(),
-					UriComponentsBuilder.fromPath(
-						"/o/c/b9k3paypaltransactions" +
-							"/by-external-reference-code/" + orderId
-					).build(
-					).toUri()));
-
-		String transactionCode = new JSONObject(
-			unsafeSupplier.get()
-		).getString(
-			"transactionCode"
-		);
-
-		if (StringUtils.isNotBlank(transactionCode)) {
-			delete(
-				"Bearer " + jwt.getTokenValue(), StringPool.BLANK,
-				UriComponentsBuilder.fromPath(
-					"/o/c/b9k3paypaltransactions/by-external-reference-code/" +
-						orderId
-				).build(
-				).toUri());
-		}
+				() -> _getTransactionCode(jwt, orderId));
 
 		return new ResponseEntity<>(
 			new JSONObject(
 			).put(
-				"id", transactionCode
+				"id", unsafeSupplier.get()
 			).toString(),
 			HttpStatus.OK);
 	}
@@ -184,6 +163,12 @@ public class SetUpPaymentRestController extends BaseRestController {
 			JSONObject orderJSONObject = _getOrderJSONObject(
 				jwt, commercePaymentEntryJSONObject.getLong("classPK"));
 
+			UriComponents uriComponents = UriComponentsBuilder.fromUriString(
+				getPayPalURL(typeSettingsJSONObject.getString("mode"))
+			).path(
+				"/v2/checkout/orders"
+			).build();
+
 			JSONObject ordersResponseJSONObject = new JSONObject(
 				post(
 					new JSONObject(
@@ -214,12 +199,7 @@ public class SetUpPaymentRestController extends BaseRestController {
 					).put(
 						"Prefer", "return=representation"
 					).build(),
-					UriComponentsBuilder.fromUriString(
-						getPayPalURL(typeSettingsJSONObject.getString("mode"))
-					).path(
-						"/v2/checkout/orders"
-					).build(
-					).toUri()));
+					uriComponents.toUri()));
 
 			payload = ordersResponseJSONObject.toString();
 
@@ -227,22 +207,12 @@ public class SetUpPaymentRestController extends BaseRestController {
 
 			transactionCode = ordersResponseJSONObject.getString("id");
 
-			post(
-				"Bearer " + jwt.getTokenValue(),
-				new JSONObject(
-				).put(
-					"externalReferenceCode",
-					commercePaymentEntryJSONObject.getString("classPK")
-				).put(
-					"transactionCode", transactionCode
-				).toString(),
-				UriComponentsBuilder.fromPath(
-					"/o/c/b9k3paypaltransactions"
-				).build(
-				).toUri());
+			uriComponents = UriComponentsBuilder.fromPath(
+				"/o/c/b9k3paypalwebhooks"
+			).build();
 
 			post(
-				"Bearer " + jwt.getTokenValue(),
+				getAuthorization(),
 				new JSONObject(
 				).put(
 					"clientId", typeSettingsJSONObject.getString("clientId")
@@ -260,10 +230,7 @@ public class SetUpPaymentRestController extends BaseRestController {
 				).put(
 					"webhookId", typeSettingsJSONObject.getString("webhookId")
 				).toString(),
-				UriComponentsBuilder.fromPath(
-					"/o/c/b9k3paypalwebhooks"
-				).build(
-				).toUri());
+				uriComponents.toUri());
 		}
 		catch (Exception exception) {
 			errorMessages = ExceptionUtils.getStackTrace(exception);
@@ -299,9 +266,9 @@ public class SetUpPaymentRestController extends BaseRestController {
 					"currency_code", currencyCode
 				).put(
 					"value",
-					BigDecimal.valueOf(
-						orderJSONObject.getDouble("subtotalAmount")
-					).longValue()
+					getPayPalValue(
+						BigDecimal.valueOf(
+							orderJSONObject.getDouble("subtotalAmount")))
 				)
 			).put(
 				"shipping",
@@ -310,9 +277,9 @@ public class SetUpPaymentRestController extends BaseRestController {
 					"currency_code", currencyCode
 				).put(
 					"value",
-					BigDecimal.valueOf(
-						orderJSONObject.getDouble("shippingAmountValue")
-					).longValue()
+					getPayPalValue(
+						BigDecimal.valueOf(
+							orderJSONObject.getDouble("shippingAmountValue")))
 				)
 			).put(
 				"tax_total",
@@ -321,18 +288,17 @@ public class SetUpPaymentRestController extends BaseRestController {
 					"currency_code", currencyCode
 				).put(
 					"value",
-					BigDecimal.valueOf(
-						orderJSONObject.getDouble("taxAmount")
-					).longValue()
+					getPayPalValue(
+						BigDecimal.valueOf(
+							orderJSONObject.getDouble("taxAmount")))
 				)
 			)
 		).put(
 			"currency_code", currencyCode
 		).put(
 			"value",
-			BigDecimal.valueOf(
-				orderJSONObject.getDouble("totalAmount")
-			).longValue()
+			getPayPalValue(
+				BigDecimal.valueOf(orderJSONObject.getDouble("totalAmount")))
 		);
 	}
 
@@ -412,11 +378,12 @@ public class SetUpPaymentRestController extends BaseRestController {
 						"currency_code", currencyCode
 					).put(
 						"value",
-						BigDecimal.valueOf(
-							orderItemJSONObject.getDouble("finalPrice")
-						).divide(
-							quantity
-						).longValue()
+						getPayPalValue(
+							BigDecimal.valueOf(
+								orderItemJSONObject.getDouble("finalPrice")
+							).divide(
+								quantity, MathContext.DECIMAL64
+							))
 					)
 				));
 		}
@@ -425,15 +392,14 @@ public class SetUpPaymentRestController extends BaseRestController {
 	}
 
 	private JSONObject _getOrderJSONObject(Jwt jwt, long orderId) {
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-admin-order/v1.0/orders/" + orderId
+		).queryParam(
+			"nestedFields", "billingAddress,orderItems,shippingAddress"
+		).build();
+
 		return new JSONObject(
-			get(
-				"Bearer " + jwt.getTokenValue(),
-				UriComponentsBuilder.fromPath(
-					"/o/headless-commerce-admin-order/v1.0/orders/" + orderId
-				).queryParam(
-					"nestedFields", "billingAddress,orderItems,shippingAddress"
-				).build(
-				).toUri()));
+			get("Bearer " + jwt.getTokenValue(), uriComponents.toUri()));
 	}
 
 	private JSONObject _getPayPalPaymentSourceJSONObject(
@@ -566,6 +532,44 @@ public class SetUpPaymentRestController extends BaseRestController {
 				"full_name", shippingAddressJSONObject.getString("name")
 			)
 		);
+	}
+
+	private String _getTransactionCode(Jwt jwt, long orderId) {
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-admin-payment/v1.0/payments/"
+		).queryParam(
+			"filter", "relatedItemId eq " + orderId
+		).queryParam(
+			"sort", "createDate:desc"
+		).build();
+
+		JSONObject paymentsJSONObject = new JSONObject(
+			get("Bearer " + jwt.getTokenValue(), uriComponents.toUri()));
+
+		JSONArray itemsJSONArray = paymentsJSONObject.getJSONArray("items");
+
+		for (int i = 0; i < itemsJSONArray.length(); i++) {
+			JSONObject itemJSONObject = itemsJSONArray.getJSONObject(i);
+
+			if (!Objects.equals(
+					itemJSONObject.optString("paymentIntegrationKey"),
+					"liferay-paypal-commerce-payment-integration")) {
+
+				continue;
+			}
+
+			String transactionCode = itemJSONObject.optString(
+				"transactionCode");
+
+			if (StringUtils.isBlank(transactionCode)) {
+				break;
+			}
+
+			return transactionCode;
+		}
+
+		throw new IllegalStateException(
+			"No PayPal transaction code was found for order " + orderId);
 	}
 
 	private static final String[] _FUNDING_SOURCES = {
