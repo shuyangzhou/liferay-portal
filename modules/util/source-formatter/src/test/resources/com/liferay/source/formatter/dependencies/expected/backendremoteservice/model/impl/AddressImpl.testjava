@@ -1,0 +1,44 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.backendremoteservice.model.impl;
+
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.CountryLocalServiceUtil;
+import com.liferay.portal.kernel.service.CountryServiceUtil;
+import com.liferay.portal.kernel.service.ListTypeLocalServiceUtil;
+import com.liferay.portal.kernel.service.RegionLocalServiceUtil;
+import com.liferay.portal.kernel.service.UserServiceUtil;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class AddressImpl extends AddressBaseImpl {
+
+	public Country getCountry() throws PortalException {
+		return CountryLocalServiceUtil.getCountry(getCountryId());
+	}
+
+	public Country getCountryByA3(String a3) throws PortalException {
+		return CountryServiceUtil.getCountryByA3(a3);
+	}
+
+	public ListType getListType() throws PortalException {
+		return ListTypeLocalServiceUtil.getListType(getListTypeId());
+	}
+
+	public Region getRegion() {
+		return RegionLocalServiceUtil.fetchRegion(getRegionId());
+	}
+
+	public User getUser() throws PortalException {
+		return UserServiceUtil.getUserById(getUserId());
+	}
+
+}

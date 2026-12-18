@@ -10,7 +10,7 @@ import com.liferay.commerce.discount.exception.NoSuchDiscountException;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.service.base.CommerceDiscountServiceBaseImpl;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceChannelService;
+import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
@@ -418,7 +418,7 @@ public class CommerceDiscountServiceImpl
 		return commerceDiscountLocalService.searchCommerceDiscounts(
 			companyId,
 			TransformUtil.transformToLongArray(
-				_commerceChannelService.search(companyId),
+				_commerceChannelLocalService.search(companyId),
 				CommerceChannel::getGroupId),
 			keywords, status, start, end, sort);
 	}
@@ -539,7 +539,7 @@ public class CommerceDiscountServiceImpl
 		CommerceDiscountServiceImpl.class);
 
 	@Reference
-	private CommerceChannelService _commerceChannelService;
+	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.discount.model.CommerceDiscount)"

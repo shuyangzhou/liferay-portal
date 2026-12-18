@@ -100,6 +100,7 @@ JSPTaglibMissingAttributesCheck | .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Check
 JavaAbstractMethodCheck | .java | Finds incorrect `abstract` methods in `interface`. |
 JavaAnnotationsCheck | .java | Performs several checks on annotations. |
 [JavaAnonymousInnerClassCheck](check/java_anonymous_inner_class_check.md#javaanonymousinnerclasscheck) | .java | Performs several checks on anonymous classes. |
+[JavaBackEndRemoteServiceCheck](check/java_back_end_remote_service_check.md#javabackendremoteservicecheck) | .java | Replaces calls of pass-through remote service methods with their local service twins outside the web layer, and finds remote service references in back-end classes. |
 JavaBooleanStatementCheck | .java | Performs several checks on variable declaration of type `Boolean`. |
 JavaBooleanUsageCheck | .java | Finds incorrect use of passing boolean values in `setAttribute` calls. |
 JavaCleanUpMethodSuperCleanUpCheck | .java | Checks that `cleanUp` method in `*Tag` class with `@Override` annotation calls the `cleanUp` method of the superclass. |

@@ -158,7 +158,7 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 				MapUtil.isNotEmpty(orphanFragmentEntries)) {
 
 				FragmentCollection fragmentCollection =
-					_fragmentCollectionService.fetchFragmentCollection(
+					_fragmentCollectionLocalService.fetchFragmentCollection(
 						fragmentCollectionId);
 
 				if (fragmentCollection == null) {
@@ -938,7 +938,7 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 				fragmentCompositions.entrySet()) {
 
 			FragmentComposition fragmentComposition =
-				_fragmentCompositionService.fetchFragmentComposition(
+				_fragmentCompositionLocalService.fetchFragmentComposition(
 					groupId, entry.getKey());
 
 			if ((fragmentComposition != null) &&
@@ -1335,7 +1335,7 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 				fragmentCompositions.entrySet()) {
 
 			FragmentComposition fragmentComposition =
-				_fragmentCompositionService.fetchFragmentComposition(
+				_fragmentCompositionLocalService.fetchFragmentComposition(
 					groupId, orphanFragmentComposition.getKey());
 
 			if (fragmentComposition != null) {

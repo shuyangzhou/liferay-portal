@@ -60,6 +60,45 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testBackEndRemoteService() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"backendremoteservice/DLFileEntryChecker.testjava"
+			).addExpectedMessage(
+				StringBundler.concat(
+					"Use \"DLFileEntryLocalService.isFileEntryCheckedOut\" ",
+					"instead of the remote \"DLFileEntryService.",
+					"isFileEntryCheckedOut\", and remove the catch of ",
+					"\"PortalException\" that the local method does not ",
+					"throw"),
+				21
+			));
+		test("backendremoteservice/FragmentsImporterImpl.testjava");
+		test(
+			SourceProcessorTestParameters.create(
+				"backendremoteservice/model/impl/AddressImpl.testjava"
+			).addExpectedMessage(
+				"Use \"CountryLocalServiceUtil\" instead of the remote " +
+					"\"CountryServiceUtil\" in back-end code",
+				14
+			).addExpectedMessage(
+				"Use \"UserLocalServiceUtil\" instead of the remote " +
+					"\"UserServiceUtil\" in back-end code",
+				17
+			));
+		test("backendremoteservice/OrganizationAdminUtil.testjava");
+		test("backendremoteservice/OrganizationImporter.testjava");
+		test(
+			SourceProcessorTestParameters.create(
+				"backendremoteservice/OrganizationModelListener.testjava"
+			).addExpectedMessage(
+				"Use \"GroupLocalService\" instead of the remote " +
+					"\"GroupService\" in back-end code",
+				13
+			));
+	}
+
+	@Test
 	public void testBaseReferenceVariableWithoutComponent() throws Exception {
 		test(
 			"BaseReferenceVariableWithoutComponent.testjava",

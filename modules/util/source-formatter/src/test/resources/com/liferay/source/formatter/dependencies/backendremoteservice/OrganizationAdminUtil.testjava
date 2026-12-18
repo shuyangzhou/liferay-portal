@@ -1,0 +1,31 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.backendremoteservice;
+
+import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.service.RegionServiceUtil;
+import com.liferay.portal.kernel.util.ParamUtil;
+
+import jakarta.portlet.PortletRequest;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class OrganizationAdminUtil {
+
+	public static long getRegionId(PortletRequest portletRequest) {
+		return ParamUtil.getLong(portletRequest, "regionId");
+	}
+
+	public static String getRegionName(Organization organization) {
+		Region region = RegionServiceUtil.fetchRegion(
+			organization.getRegionId());
+
+		return region.getName();
+	}
+
+}

@@ -4,4 +4,7 @@
 	<checkstyle>
 		<suppress checks="UnusedVariableCheck" files="digital-sales-room-web/src/main/java/com/liferay/digital/sales/room/web/internal/instance/lifecycle/DSRInitialRequestPortalInstanceLifecycleListener\.java" />
 	</checkstyle>
+	<source-check>
+		<suppress checks="JavaBackEndRemoteServiceCheck" files="digital-sales-room-web/src/main/java/com/liferay/digital/sales/room/web/internal/model/listener/ObjectEntryModelListener\.java" />
+	</source-check>
 </suppressions>

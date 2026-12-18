@@ -1,0 +1,47 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.backendremoteservice;
+
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.BaseModelListener;
+import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.service.GroupService;
+import com.liferay.portal.kernel.service.RegionService;
+import com.liferay.portal.kernel.service.UserService;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Shuyang Zhou
+ */
+@Component(service = ModelListener.class)
+public class OrganizationModelListener extends BaseModelListener<Organization> {
+
+	public String getUserServiceClassName() {
+		return UserService.class.getName();
+	}
+
+	@Override
+	public void onAfterUpdate(
+			Organization originalOrganization, Organization organization)
+		throws PortalException {
+
+		Region region = _regionService.getRegion(organization.getRegionId());
+
+		_groupService.updateFriendlyURL(
+			organization.getGroupId(), "/" + region.getRegionCode());
+	}
+
+	@Reference
+	private GroupService _groupService;
+
+	@Reference
+	private RegionService _regionService;
+
+}

@@ -10,7 +10,7 @@ import com.liferay.commerce.exception.NoSuchShipmentException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceShipment;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceChannelService;
+import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.base.CommerceShipmentServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
@@ -141,8 +141,8 @@ public class CommerceShipmentServiceImpl
 		_checkPortletResourcePermission(
 			CommerceActionKeys.VIEW_COMMERCE_SHIPMENTS);
 
-		List<CommerceChannel> commerceChannels = _commerceChannelService.search(
-			companyId);
+		List<CommerceChannel> commerceChannels =
+			_commerceChannelLocalService.search(companyId);
 
 		if (commerceChannels.isEmpty()) {
 			return Collections.emptyList();
@@ -163,8 +163,8 @@ public class CommerceShipmentServiceImpl
 		_checkPortletResourcePermission(
 			CommerceActionKeys.VIEW_COMMERCE_SHIPMENTS);
 
-		List<CommerceChannel> commerceChannels = _commerceChannelService.search(
-			companyId);
+		List<CommerceChannel> commerceChannels =
+			_commerceChannelLocalService.search(companyId);
 
 		if (commerceChannels.isEmpty()) {
 			return Collections.emptyList();
@@ -185,8 +185,8 @@ public class CommerceShipmentServiceImpl
 		_checkPortletResourcePermission(
 			CommerceActionKeys.VIEW_COMMERCE_SHIPMENTS);
 
-		List<CommerceChannel> commerceChannels = _commerceChannelService.search(
-			companyId);
+		List<CommerceChannel> commerceChannels =
+			_commerceChannelLocalService.search(companyId);
 
 		if (commerceChannels.isEmpty()) {
 			return Collections.emptyList();
@@ -241,8 +241,8 @@ public class CommerceShipmentServiceImpl
 		_checkPortletResourcePermission(
 			CommerceActionKeys.VIEW_COMMERCE_SHIPMENTS);
 
-		List<CommerceChannel> commerceChannels = _commerceChannelService.search(
-			companyId);
+		List<CommerceChannel> commerceChannels =
+			_commerceChannelLocalService.search(companyId);
 
 		if (commerceChannels.isEmpty()) {
 			return 0;
@@ -260,8 +260,8 @@ public class CommerceShipmentServiceImpl
 		_checkPortletResourcePermission(
 			CommerceActionKeys.VIEW_COMMERCE_SHIPMENTS);
 
-		List<CommerceChannel> commerceChannels = _commerceChannelService.search(
-			companyId);
+		List<CommerceChannel> commerceChannels =
+			_commerceChannelLocalService.search(companyId);
 
 		if (commerceChannels.isEmpty()) {
 			return 0;
@@ -280,8 +280,8 @@ public class CommerceShipmentServiceImpl
 		_checkPortletResourcePermission(
 			CommerceActionKeys.VIEW_COMMERCE_SHIPMENTS);
 
-		List<CommerceChannel> commerceChannels = _commerceChannelService.search(
-			companyId);
+		List<CommerceChannel> commerceChannels =
+			_commerceChannelLocalService.search(companyId);
 
 		if (commerceChannels.isEmpty()) {
 			return 0;
@@ -493,7 +493,7 @@ public class CommerceShipmentServiceImpl
 	}
 
 	@Reference
-	private CommerceChannelService _commerceChannelService;
+	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.model.CommerceOrder)"

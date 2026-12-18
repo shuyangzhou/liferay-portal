@@ -1,0 +1,72 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.backendremoteservice;
+
+import com.liferay.fragment.model.FragmentCollection;
+import com.liferay.fragment.model.FragmentComposition;
+import com.liferay.fragment.service.FragmentCollectionLocalService;
+import com.liferay.fragment.service.FragmentCollectionService;
+import com.liferay.fragment.service.FragmentCompositionLocalService;
+import com.liferay.fragment.service.FragmentCompositionService;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.ParamUtil;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Shuyang Zhou
+ */
+@Component(service = FragmentsImporterImpl.class)
+public class FragmentsImporterImpl {
+
+	public FragmentCollection getFragmentCollection(
+		HttpServletRequest httpServletRequest) {
+
+		return _fragmentCollectionService.fetchFragmentCollection(
+			ParamUtil.getLong(httpServletRequest, "fragmentCollectionId"));
+	}
+
+	public FragmentCollection importFragmentCollection(
+			long fragmentCollectionId, long groupId, String name,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		FragmentCollection fragmentCollection =
+			_fragmentCollectionService.fetchFragmentCollection(
+				fragmentCollectionId);
+
+		if (fragmentCollection != null) {
+			return fragmentCollection;
+		}
+
+		return _fragmentCollectionService.addFragmentCollection(
+			null, groupId, name, null, serviceContext);
+	}
+
+	public FragmentComposition importFragmentComposition(
+		long groupId, String fragmentCompositionKey) {
+
+		return _fragmentCompositionService.fetchFragmentComposition(
+			groupId, fragmentCompositionKey);
+	}
+
+	@Reference
+	private FragmentCollectionLocalService _fragmentCollectionLocalService;
+
+	@Reference
+	private FragmentCollectionService _fragmentCollectionService;
+
+	@Reference
+	private FragmentCompositionLocalService _fragmentCompositionLocalService;
+
+	@Reference
+	private FragmentCompositionService _fragmentCompositionService;
+
+}

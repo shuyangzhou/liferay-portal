@@ -414,7 +414,7 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 		return cpDefinitionLocalService.searchCPDefinitions(
 			companyId,
 			TransformUtil.transformToLongArray(
-				_commerceCatalogService.search(
+				_commerceCatalogLocalService.search(
 					companyId, null, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 					null),
 				CommerceCatalog::getGroupId),
@@ -430,7 +430,7 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 		return cpDefinitionLocalService.searchCPDefinitions(
 			companyId,
 			TransformUtil.transformToLongArray(
-				_commerceCatalogService.search(
+				_commerceCatalogLocalService.search(
 					companyId, null, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 					null),
 				CommerceCatalog::getGroupId),
