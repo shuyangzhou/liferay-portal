@@ -21,12 +21,11 @@ import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
@@ -160,7 +159,7 @@ public class ContentEditorSidePanelComponentSectionFragmentRenderer
 		).put(
 			"assetType", classNameId
 		).put(
-			"cmpEnabled", LicenseManagerUtil.isAppEnabled(App.CMP)
+			"cmpEnabled", EntitlementManagerUtil.isAppEnabled(App.CMP)
 		).put(
 			"cmpProjectLinkObjectDefinitionId",
 			() -> {
@@ -318,20 +317,11 @@ public class ContentEditorSidePanelComponentSectionFragmentRenderer
 			}
 		).put(
 			"getMentionUsersURL",
-			() -> {
-				if (FeatureFlagManagerUtil.isEnabled(
-						themeDisplay.getCompanyId(), "LPD-104086")) {
-
-					return StringBundler.concat(
-						themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
-						GroupConstants.CMS_FRIENDLY_URL,
-						"/get_content_item_mention_users?classNameId=",
-						classNameId, "&classPK=",
-						objectEntry.getObjectEntryId());
-				}
-
-				return null;
-			}
+			StringBundler.concat(
+				themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
+				GroupConstants.CMS_FRIENDLY_URL,
+				"/get_content_item_mention_users?classNameId=", classNameId,
+				"&classPK=", objectEntry.getObjectEntryId())
 		).put(
 			"hasUpdatePermission",
 			() -> {

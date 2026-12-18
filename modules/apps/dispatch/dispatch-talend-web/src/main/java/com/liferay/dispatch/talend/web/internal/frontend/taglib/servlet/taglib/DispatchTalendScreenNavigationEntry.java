@@ -11,8 +11,8 @@ import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.talend.web.internal.display.context.TalendDispatchDisplayContext;
 import com.liferay.dispatch.talend.web.internal.executor.TalendDispatchTaskExecutor;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portlet.admin.util.OmniadminUtil;
 
@@ -37,11 +37,6 @@ import org.osgi.service.component.annotations.Reference;
 public class DispatchTalendScreenNavigationEntry
 	extends DispatchTalendScreenNavigationCategory
 	implements ScreenNavigationEntry<DispatchTrigger> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, DispatchTrigger dispatchTrigger) {
@@ -69,9 +64,9 @@ public class DispatchTalendScreenNavigationEntry
 				_dispatchTriggerMetadataProvider.getDispatchTriggerMetadata(
 					_getDispatchTriggerId(httpServletRequest))));
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/view.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/view.jsp",
+			_servletContext);
 	}
 
 	private long _getDispatchTriggerId(HttpServletRequest httpServletRequest) {
@@ -88,9 +83,6 @@ public class DispatchTalendScreenNavigationEntry
 
 	@Reference
 	private DispatchTriggerMetadataProvider _dispatchTriggerMetadataProvider;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.dispatch.talend.web)"
