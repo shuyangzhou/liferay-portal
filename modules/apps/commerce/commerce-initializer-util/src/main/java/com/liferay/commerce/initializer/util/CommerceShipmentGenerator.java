@@ -14,8 +14,8 @@ import com.liferay.commerce.model.CommerceShipment;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
-import com.liferay.commerce.service.CommerceOrderItemService;
-import com.liferay.commerce.service.CommerceOrderService;
+import com.liferay.commerce.service.CommerceOrderItemLocalService;
+import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceShipmentItemLocalService;
 import com.liferay.commerce.service.CommerceShipmentLocalService;
 import com.liferay.portal.kernel.log.Log;
@@ -92,8 +92,9 @@ public class CommerceShipmentGenerator {
 		// Commerce order items
 
 		List<CommerceOrderItem> commerceOrderItems =
-			_commerceOrderItemService.getAvailableForShipmentCommerceOrderItems(
-				commerceOrder.getCommerceOrderId());
+			_commerceOrderItemLocalService.
+				getAvailableForShipmentCommerceOrderItems(
+					commerceOrder.getCommerceOrderId());
 
 		if (commerceOrderItems == null) {
 			_log.error(
@@ -204,7 +205,7 @@ public class CommerceShipmentGenerator {
 				groupId);
 
 		List<CommerceOrder> commerceOrders =
-			_commerceOrderService.getCommerceOrders(
+			_commerceOrderLocalService.getCommerceOrders(
 				commerceChannelGroupId,
 				CommerceShipmentConstants.ALLOWED_ORDER_STATUSES, 0,
 				shipmentsCount - 1);
@@ -247,9 +248,11 @@ public class CommerceShipmentGenerator {
 		throws Exception {
 
 		BigDecimal commerceInventoryWarehouseItemQuantity =
-			_commerceOrderItemService.getCommerceInventoryWarehouseItemQuantity(
-				commerceOrderItem.getCommerceOrderItemId(),
-				commerceInventoryWarehouse.getCommerceInventoryWarehouseId());
+			_commerceOrderItemLocalService.
+				getCommerceInventoryWarehouseItemQuantity(
+					commerceOrderItem.getCommerceOrderItemId(),
+					commerceInventoryWarehouse.
+						getCommerceInventoryWarehouseId());
 
 		if (BigDecimalUtil.lt(
 				quantity, commerceInventoryWarehouseItemQuantity)) {
@@ -368,10 +371,10 @@ public class CommerceShipmentGenerator {
 		_commerceInventoryWarehouseLocalService;
 
 	@Reference
-	private CommerceOrderItemService _commerceOrderItemService;
+	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
 
 	@Reference
-	private CommerceOrderService _commerceOrderService;
+	private CommerceOrderLocalService _commerceOrderLocalService;
 
 	@Reference
 	private CommerceShipmentItemLocalService _commerceShipmentItemLocalService;
