@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
-import com.liferay.portal.kernel.service.PermissionService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
@@ -318,7 +317,8 @@ public class ListTypeDefinitionLocalServiceImpl
 				_listTypeEntryLocalService.addListTypeEntry(
 					listTypeEntry.getExternalReferenceCode(), userId,
 					listTypeDefinitionId, listTypeEntry.getKey(),
-					listTypeEntry.getNameMap(), listTypeEntry.isSystem());
+					listTypeEntry.getNameMap(), listTypeEntry.getPriority(),
+					listTypeEntry.isSystem());
 
 				continue;
 			}
@@ -326,7 +326,7 @@ public class ListTypeDefinitionLocalServiceImpl
 			_listTypeEntryLocalService.updateListTypeEntry(
 				listTypeEntry.getExternalReferenceCode(),
 				existingListTypeEntry.getListTypeEntryId(),
-				listTypeEntry.getNameMap());
+				listTypeEntry.getNameMap(), listTypeEntry.getPriority());
 
 			existingListTypeEntries.removeIf(
 				listTypeEntry1 -> StringUtil.equals(
@@ -354,10 +354,6 @@ public class ListTypeDefinitionLocalServiceImpl
 		if (modelPermissions == null) {
 			return;
 		}
-
-		_permissionService.checkPermission(
-			0, listTypeDefinition.getModelClassName(),
-			String.valueOf(listTypeDefinition.getListTypeDefinitionId()));
 
 		Collection<String> roleNames = modelPermissions.getRoleNames();
 
@@ -421,9 +417,6 @@ public class ListTypeDefinitionLocalServiceImpl
 
 	@Reference
 	private ObjectFieldLocalService _objectFieldLocalService;
-
-	@Reference
-	private PermissionService _permissionService;
 
 	@Reference
 	private ResourceActionLocalService _resourceActionLocalService;

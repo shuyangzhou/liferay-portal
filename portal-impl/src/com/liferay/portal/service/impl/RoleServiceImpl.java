@@ -7,6 +7,7 @@ package com.liferay.portal.service.impl;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -22,6 +23,7 @@ import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.service.permission.PortalPermissionUtil;
 import com.liferay.portal.kernel.service.permission.RolePermissionUtil;
 import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
+import com.liferay.portal.kernel.service.persistence.ResourcePermissionPersistence;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.security.membershippolicy.RoleMembershipPolicyUtil;
 import com.liferay.portal.security.membershippolicy.SiteMembershipPolicyUtil;
@@ -107,8 +109,19 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 		RolePermissionUtil.check(
 			getPermissionChecker(), sourceRoleId, ActionKeys.VIEW);
 
-		return roleLocalService.copyRole(
+		Role targetRole = roleLocalService.copyRole(
 			getUserId(), name, sourceRoleId, serviceContext);
+
+		int count = _resourcePermissionPersistence.countByRoleId(
+			targetRole.getRoleId());
+
+		if (count > 0) {
+			RolePermissionUtil.check(
+				getPermissionChecker(), targetRole.getRoleId(),
+				ActionKeys.PERMISSIONS);
+		}
+
+		return targetRole;
 	}
 
 	/**
@@ -594,5 +607,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		RoleServiceImpl.class);
+
+	@BeanReference(type = ResourcePermissionPersistence.class)
+	private ResourcePermissionPersistence _resourcePermissionPersistence;
 
 }

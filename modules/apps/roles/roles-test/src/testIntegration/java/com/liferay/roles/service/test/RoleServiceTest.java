@@ -134,6 +134,27 @@ public class RoleServiceTest extends BasePermissionTestCase {
 		Role role3 = _copyRole(role1, user);
 
 		Assert.assertEquals(user.getUserId(), role3.getUserId());
+
+		RoleTestUtil.addResourcePermission(
+			role1, Role.class.getName(), ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), ActionKeys.VIEW);
+
+		mustHavePermission = Assert.assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _copyRole(role1, user));
+
+		Assert.assertTrue(
+			ArrayUtil.contains(
+				mustHavePermission.actionId, ActionKeys.PERMISSIONS));
+
+		RoleTestUtil.addResourcePermission(
+			role2, Role.class.getName(), ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()),
+			ActionKeys.PERMISSIONS);
+
+		Role role4 = _copyRole(role1, user);
+
+		Assert.assertEquals(user.getUserId(), role4.getUserId());
 	}
 
 	@Test

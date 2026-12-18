@@ -11,12 +11,23 @@ import com.liferay.notification.model.NotificationTemplate;
 import com.liferay.notification.service.NotificationTemplateLocalService;
 import com.liferay.notification.service.NotificationTemplateService;
 import com.liferay.notification.test.util.NotificationTemplateUtil;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.service.permission.ModelPermissions;
+import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -135,6 +146,7 @@ public class NotificationTemplateServiceTest {
 
 		_testUpdateNotificationTemplate(_adminUser, _adminUser);
 		_testUpdateNotificationTemplate(_user, _user);
+		_testUpdateNotificationTemplatePermissions();
 	}
 
 	private void _setUser(User user) {
@@ -243,6 +255,55 @@ public class NotificationTemplateServiceTest {
 		}
 	}
 
+	private void _testUpdateNotificationTemplatePermissions() throws Exception {
+		ModelPermissions modelPermissions = ModelPermissionsFactory.create(
+			NotificationTemplate.class.getName());
+
+		modelPermissions.addRolePermissions(
+			RoleConstants.USER, ActionKeys.UPDATE, ActionKeys.VIEW);
+
+		NotificationContext notificationContext =
+			NotificationTemplateUtil.createNotificationContext(_adminUser);
+
+		notificationContext.setModelPermissions(modelPermissions);
+
+		_setUser(_user);
+
+		NotificationTemplate notificationTemplate =
+			_notificationTemplateLocalService.addNotificationTemplate(
+				notificationContext);
+
+		notificationContext.setNotificationTemplate(notificationTemplate);
+
+		_notificationTemplateLocalService.updateNotificationTemplate(
+			notificationContext);
+
+		Role role = _roleLocalService.getRole(
+			TestPropsValues.getCompanyId(), RoleConstants.USER);
+
+		Assert.assertTrue(
+			_resourcePermissionLocalService.hasResourcePermission(
+				TestPropsValues.getCompanyId(),
+				NotificationTemplate.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(
+					notificationTemplate.getNotificationTemplateId()),
+				role.getRoleId(), ActionKeys.UPDATE));
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", _user.getUserId(), " must have ",
+				ActionKeys.PERMISSIONS, " permission for ",
+				NotificationTemplate.class.getName(), StringPool.SPACE,
+				notificationTemplate.getNotificationTemplateId()),
+			() -> _notificationTemplateService.updateNotificationTemplate(
+				notificationContext));
+
+		_notificationTemplateLocalService.deleteNotificationTemplate(
+			notificationTemplate);
+	}
+
 	private User _adminUser;
 
 	@Inject
@@ -253,6 +314,13 @@ public class NotificationTemplateServiceTest {
 
 	private String _originalName;
 	private PermissionChecker _originalPermissionChecker;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
+
 	private User _user;
 
 }

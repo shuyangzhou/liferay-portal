@@ -6,10 +6,19 @@
 package com.liferay.cdn.internal.manager.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.blogs.model.BlogsEntry;
+import com.liferay.blogs.service.BlogsEntryLocalService;
+import com.liferay.blogs.test.util.BlogsTestUtil;
 import com.liferay.cdn.manager.CDNPurgeManager;
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
+import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentEntryLocalService;
+import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -19,6 +28,15 @@ import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.utility.page.kernel.constants.LayoutUtilityPageEntryConstants;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
+import com.liferay.object.constants.ObjectEntryFolderConstants;
+import com.liferay.object.constants.ObjectFieldConstants;
+import com.liferay.object.field.util.ObjectFieldUtil;
+import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.test.util.ObjectDefinitionTestUtil;
+import com.liferay.object.test.util.ObjectEntryTestUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -48,6 +66,9 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
+import com.liferay.site.navigation.constants.SiteNavigationConstants;
+import com.liferay.site.navigation.model.SiteNavigationMenu;
+import com.liferay.site.navigation.service.SiteNavigationMenuLocalService;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -56,6 +77,7 @@ import java.io.InputStream;
 import java.net.InetSocketAddress;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.BlockingQueue;
@@ -106,6 +128,8 @@ public class CDNPurgeManagerImplTest {
 
 		_companyConfigurationTemporarySwapper =
 			_getCDNCompanyConfigurationTemporarySwapper();
+
+		_group = GroupTestUtil.addGroup();
 	}
 
 	@After
@@ -179,13 +203,48 @@ public class CDNPurgeManagerImplTest {
 	}
 
 	@Test
+	@TestInfo({"LPD-120955", "LPD-122406"})
+	public void testPurgeOnBlogsEntryUpdate() throws Exception {
+		BlogsEntry blogsEntry = BlogsTestUtil.addEntry(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_pollBodies();
+
+		_blogsEntryLocalService.updateEntry(
+			TestPropsValues.getUserId(), blogsEntry.getEntryId(),
+			RandomTestUtil.randomString(), blogsEntry.getContent(),
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_assertPurge(true, "blogs-entry" + blogsEntry.getEntryId());
+	}
+
+	@Test
+	@TestInfo({"LPD-120955", "LPD-122406"})
+	public void testPurgeOnDLFileEntryUpdate() throws Exception {
+		DLFolder dlFolder = DLTestUtil.addDLFolder(_group.getGroupId());
+
+		DLFileEntry dlFileEntry = DLTestUtil.addDLFileEntry(
+			dlFolder.getFolderId());
+
+		_pollBodies();
+
+		dlFileEntry.setDescription(RandomTestUtil.randomString());
+
+		dlFileEntry = _dlFileEntryLocalService.updateDLFileEntry(dlFileEntry);
+
+		_assertPurge(true, "file-entry" + dlFileEntry.getFileEntryId());
+	}
+
+	@Test
 	@TestInfo("LPD-120667")
 	public void testPurgeOnFragmentEntryLinkUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		FragmentEntry fragmentEntry =
 			_fragmentEntryLocalService.addFragmentEntry(
-				null, TestPropsValues.getUserId(), group.getGroupId(), 0,
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 				StringPool.BLANK,
 				"<div>" + RandomTestUtil.randomString() + "</div>",
@@ -193,10 +252,10 @@ public class CDNPurgeManagerImplTest {
 				false, FragmentConstants.TYPE_COMPONENT, null,
 				WorkflowConstants.STATUS_APPROVED,
 				ServiceContextTestUtil.getServiceContext(
-					group.getGroupId(), TestPropsValues.getUserId()));
+					_group.getGroupId(), TestPropsValues.getUserId()));
 
 		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
-			group, RandomTestUtil.randomString(),
+			_group, RandomTestUtil.randomString(),
 			WorkflowConstants.STATUS_APPROVED);
 
 		Layout draftLayout = layout.fetchDraftLayout();
@@ -238,10 +297,12 @@ public class CDNPurgeManagerImplTest {
 			draftFragmentEntry.setHtml(
 				"<div>" + RandomTestUtil.randomString() + "</div>");
 
+			_pollBodies();
+
 			draftFragmentEntry = _fragmentEntryLocalService.updateDraft(
 				draftFragmentEntry);
 
-			Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
+			_assertPurge(false, false, layout);
 
 			_fragmentEntryLocalService.publishDraft(draftFragmentEntry);
 
@@ -250,14 +311,30 @@ public class CDNPurgeManagerImplTest {
 	}
 
 	@Test
+	@TestInfo({"LPD-120955", "LPD-122406"})
+	public void testPurgeOnJournalArticleUpdate() throws Exception {
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(), 0);
+
+		_pollBodies();
+
+		JournalTestUtil.updateArticle(
+			journalArticle, RandomTestUtil.randomString(),
+			journalArticle.getContent(), false, true,
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_assertPurge(
+			true, "journal-article" + journalArticle.getResourcePrimKey());
+	}
+
+	@Test
 	@TestInfo({"LPD-120667", "LPD-120925"})
 	public void testPurgeOnLayoutDelete() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
-		String groupCacheTag = "group" + group.getGroupId();
+		String groupCacheTag = "group" + _group.getGroupId();
 
 		Layout contentLayout = LayoutTestUtil.addTypeContentPublishedLayout(
-			group, RandomTestUtil.randomString(),
+			_group, RandomTestUtil.randomString(),
 			WorkflowConstants.STATUS_APPROVED);
 
 		_pollBodies();
@@ -266,7 +343,7 @@ public class CDNPurgeManagerImplTest {
 
 		_assertPurge(false, "layout" + contentLayout.getPlid(), groupCacheTag);
 
-		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
 		_assertPurge(true, groupCacheTag);
 
@@ -280,9 +357,7 @@ public class CDNPurgeManagerImplTest {
 	@Test
 	@TestInfo("LPD-118900")
 	public void testPurgeOnLayoutUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
-		Layout contentLayout = LayoutTestUtil.addTypeContentLayout(group);
+		Layout contentLayout = LayoutTestUtil.addTypeContentLayout(_group);
 
 		_testPurgeOnLayoutUpdate(contentLayout, false);
 
@@ -291,12 +366,12 @@ public class CDNPurgeManagerImplTest {
 
 		_assertPurge(
 			true, "layout" + contentLayout.getPlid(),
-			"group" + group.getGroupId());
+			"group" + _group.getGroupId());
 
 		_testPurgeOnLayoutUpdate(contentLayout, true);
 
 		Layout privateContentLayout = LayoutTestUtil.addTypeContentLayout(
-			group, true, false);
+			_group, true, false);
 
 		_testPurgeOnLayoutUpdate(privateContentLayout, false);
 
@@ -306,13 +381,13 @@ public class CDNPurgeManagerImplTest {
 		_testPurgeOnLayoutUpdate(privateContentLayout, false);
 
 		_testPurgeOnLayoutUpdate(
-			LayoutTestUtil.addTypePortletLayout(group), true);
+			LayoutTestUtil.addTypePortletLayout(_group), true);
 		_testPurgeOnLayoutUpdate(
-			LayoutTestUtil.addTypePortletLayout(group, true), false);
+			LayoutTestUtil.addTypePortletLayout(_group, true), false);
 
 		LayoutPageTemplateEntry basicLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				group.getGroupId(), LayoutPageTemplateEntryTypeConstants.BASIC,
+				_group.getGroupId(), LayoutPageTemplateEntryTypeConstants.BASIC,
 				WorkflowConstants.STATUS_APPROVED);
 
 		_testPurgeOnLayoutUpdate(
@@ -322,7 +397,7 @@ public class CDNPurgeManagerImplTest {
 
 		LayoutPageTemplateEntry displayPageLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				group.getGroupId(),
+				_group.getGroupId(),
 				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
 				WorkflowConstants.STATUS_APPROVED);
 
@@ -333,7 +408,7 @@ public class CDNPurgeManagerImplTest {
 
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				group.getGroupId(),
+				_group.getGroupId(),
 				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
 				WorkflowConstants.STATUS_APPROVED);
 
@@ -344,7 +419,7 @@ public class CDNPurgeManagerImplTest {
 
 		LayoutPageTemplateEntry widgetPageLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				group.getGroupId(),
+				_group.getGroupId(),
 				LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
 				WorkflowConstants.STATUS_APPROVED);
 
@@ -355,7 +430,7 @@ public class CDNPurgeManagerImplTest {
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
-				null, TestPropsValues.getUserId(), group.getGroupId(), 0, 0,
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				true, RandomTestUtil.randomString(),
 				LayoutUtilityPageEntryConstants.TYPE_SC_INTERNAL_SERVER_ERROR,
 				null, ServiceContextTestUtil.getServiceContext());
@@ -363,6 +438,89 @@ public class CDNPurgeManagerImplTest {
 		_testPurgeOnLayoutUpdate(
 			_layoutLocalService.getLayout(layoutUtilityPageEntry.getPlid()),
 			true);
+	}
+
+	@Test
+	@TestInfo({"LPD-120955", "LPD-122406"})
+	public void testPurgeOnObjectEntryUpdate() throws Exception {
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.addCustomObjectDefinition(
+				Collections.singletonList(
+					ObjectFieldUtil.createObjectField(
+						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
+						ObjectFieldConstants.DB_TYPE_STRING,
+						"a" + RandomTestUtil.randomString())));
+
+		objectDefinition =
+			_objectDefinitionLocalService.publishCustomObjectDefinition(
+				TestPropsValues.getUserId(),
+				objectDefinition.getObjectDefinitionId());
+
+		try {
+			ObjectEntry objectEntry = ObjectEntryTestUtil.addObjectEntry(
+				objectDefinition);
+
+			_pollBodies();
+
+			_objectEntryLocalService.updateObjectEntry(
+				TestPropsValues.getUserId(), objectEntry.getObjectEntryId(),
+				ObjectEntryFolderConstants.
+					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+				Collections.emptyMap(),
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+			_assertPurge(true, "object-entry" + objectEntry.getObjectEntryId());
+		}
+		finally {
+			_objectDefinitionLocalService.deleteObjectDefinition(
+				objectDefinition);
+		}
+	}
+
+	@Test
+	@TestInfo({"LPD-115753", "LPD-120955"})
+	public void testPurgeOnSiteNavigationMenuUpdate() throws Exception {
+		SiteNavigationMenu defaultSiteNavigationMenu =
+			_siteNavigationMenuLocalService.addSiteNavigationMenu(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				RandomTestUtil.randomString(),
+				SiteNavigationConstants.TYPE_DEFAULT,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+		SiteNavigationMenu primarySiteNavigationMenu =
+			_siteNavigationMenuLocalService.addSiteNavigationMenu(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				RandomTestUtil.randomString(),
+				SiteNavigationConstants.TYPE_PRIMARY,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_pollBodies();
+
+		_siteNavigationMenuLocalService.updateSiteNavigationMenu(
+			TestPropsValues.getUserId(),
+			defaultSiteNavigationMenu.getSiteNavigationMenuId(),
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_assertPurge(
+			true,
+			"site-navigation-menu" +
+				defaultSiteNavigationMenu.getSiteNavigationMenuId());
+
+		_siteNavigationMenuLocalService.updateSiteNavigationMenu(
+			TestPropsValues.getUserId(),
+			primarySiteNavigationMenu.getSiteNavigationMenuId(),
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_assertPurge(
+			true, "group" + _group.getGroupId(),
+			"site-navigation-menu" +
+				primarySiteNavigationMenu.getSiteNavigationMenuId());
 	}
 
 	private void _addFragmentEntryLinkToLayout(
@@ -520,6 +678,9 @@ public class CDNPurgeManagerImplTest {
 		TransactionConfig.Factory.create(
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
+	@Inject
+	private BlogsEntryLocalService _blogsEntryLocalService;
+
 	private final BlockingQueue<String> _bodies = new LinkedBlockingQueue<>();
 
 	@Inject
@@ -529,8 +690,12 @@ public class CDNPurgeManagerImplTest {
 		_companyConfigurationTemporarySwapper;
 
 	@Inject
+	private DLFileEntryLocalService _dlFileEntryLocalService;
+
+	@Inject
 	private FragmentEntryLocalService _fragmentEntryLocalService;
 
+	private Group _group;
 	private HttpServer _httpServer;
 
 	@Inject
@@ -545,6 +710,15 @@ public class CDNPurgeManagerImplTest {
 		_layoutUtilityPageEntryLocalService;
 
 	@Inject
+	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Inject
+	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
+
+	@Inject
+	private SiteNavigationMenuLocalService _siteNavigationMenuLocalService;
 
 }

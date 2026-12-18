@@ -27,12 +27,22 @@ import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.EntityCacheUtil;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.permission.ModelPermissions;
+import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -332,6 +342,49 @@ public class ListTypeDefinitionLocalServiceTest {
 			_listTypeEntryLocalService.getListTypeEntriesCount(
 				listTypeDefinition.getListTypeDefinitionId()));
 
+		ListTypeEntry listTypeEntry1 = ListTypeEntryUtil.createListTypeEntry(
+			"able");
+
+		listTypeEntry1.setPriority(3000);
+
+		listTypeDefinition =
+			_listTypeDefinitionLocalService.updateListTypeDefinition(
+				null, listTypeDefinition.getListTypeDefinitionId(),
+				TestPropsValues.getUserId(),
+				Collections.singletonMap(LocaleUtil.getDefault(), name),
+				Arrays.asList(
+					listTypeEntry1,
+					ListTypeEntryUtil.createListTypeEntry("baker")),
+				new ServiceContext());
+
+		_assertPriority(
+			3000, "able", listTypeDefinition.getListTypeDefinitionId());
+		_assertPriority(
+			4000, "baker", listTypeDefinition.getListTypeDefinitionId());
+
+		ListTypeEntry listTypeEntry2 = ListTypeEntryUtil.createListTypeEntry(
+			"baker");
+
+		listTypeEntry2.setPriority(500);
+
+		listTypeDefinition =
+			_listTypeDefinitionLocalService.updateListTypeDefinition(
+				null, listTypeDefinition.getListTypeDefinitionId(),
+				TestPropsValues.getUserId(),
+				Collections.singletonMap(LocaleUtil.getDefault(), name),
+				Arrays.asList(
+					ListTypeEntryUtil.createListTypeEntry("able"),
+					listTypeEntry2,
+					ListTypeEntryUtil.createListTypeEntry("charlie")),
+				new ServiceContext());
+
+		_assertPriority(
+			500, "baker", listTypeDefinition.getListTypeDefinitionId());
+		_assertPriority(
+			3000, "able", listTypeDefinition.getListTypeDefinitionId());
+		_assertPriority(
+			4000, "charlie", listTypeDefinition.getListTypeDefinitionId());
+
 		ListTypeDefinition systemListTypeDefinition =
 			_addSystemListTypeDefinition();
 
@@ -362,6 +415,46 @@ public class ListTypeDefinitionLocalServiceTest {
 
 		Assert.assertEquals(
 			name, systemListTypeDefinition.getName(LocaleUtil.getDefault()));
+
+		// Add and update permissions as a user without permissions
+
+		ModelPermissions modelPermissions = ModelPermissionsFactory.create(
+			ListTypeDefinition.class.getName());
+
+		modelPermissions.addRolePermissions(
+			RoleConstants.USER, ActionKeys.VIEW);
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setModelPermissions(modelPermissions);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addUser())) {
+
+			listTypeDefinition =
+				_listTypeDefinitionLocalService.addListTypeDefinition(
+					null, TestPropsValues.getUserId(),
+					Collections.singletonMap(LocaleUtil.US, name), false,
+					Collections.emptyList(), serviceContext);
+
+			listTypeDefinition =
+				_listTypeDefinitionLocalService.updateListTypeDefinition(
+					null, listTypeDefinition.getListTypeDefinitionId(),
+					TestPropsValues.getUserId(),
+					Collections.singletonMap(LocaleUtil.US, name),
+					Collections.emptyList(), serviceContext);
+		}
+
+		Role role = _roleLocalService.getRole(
+			TestPropsValues.getCompanyId(), RoleConstants.USER);
+
+		Assert.assertTrue(
+			_resourcePermissionLocalService.hasResourcePermission(
+				TestPropsValues.getCompanyId(),
+				ListTypeDefinition.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(listTypeDefinition.getListTypeDefinitionId()),
+				role.getRoleId(), ActionKeys.VIEW));
 	}
 
 	private ListTypeDefinition _addListTypeDefinition() throws Exception {
@@ -386,6 +479,17 @@ public class ListTypeDefinitionLocalServiceTest {
 				ListTypeEntryUtil.createListTypeEntry(
 					RandomTestUtil.randomString())),
 			new ServiceContext());
+	}
+
+	private void _assertPriority(
+			int expectedPriority, String key, long listTypeDefinitionId)
+		throws Exception {
+
+		ListTypeEntry listTypeEntry =
+			_listTypeEntryLocalService.getListTypeEntry(
+				listTypeDefinitionId, key);
+
+		Assert.assertEquals(expectedPriority, listTypeEntry.getPriority());
 	}
 
 	private void _testDeleteListTypeDefinition(long listTypeDefinitionId)
@@ -415,5 +519,11 @@ public class ListTypeDefinitionLocalServiceTest {
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 }

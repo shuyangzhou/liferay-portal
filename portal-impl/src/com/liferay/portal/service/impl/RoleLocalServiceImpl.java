@@ -74,7 +74,6 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
-import com.liferay.portal.kernel.service.ResourcePermissionService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserGroupGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
@@ -459,8 +458,7 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 			}
 
 			for (String actionId : actionIdsSet) {
-				_resourcePermissionService.addResourcePermission(
-					serviceContext.getScopeGroupId(),
+				_resourcePermissionLocalService.addResourcePermission(
 					serviceContext.getCompanyId(), resourcePermission.getName(),
 					resourcePermission.getScope(),
 					resourcePermission.getPrimKey(), targetRole.getRoleId(),
@@ -542,8 +540,7 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 					"defaultSiteRoleIds", StringUtil.merge(defaultSiteRoleIds));
 
 				_groupLocalService.updateGroup(
-					group.getGroupId(),
-					typeSettingsUnicodeProperties.toString());
+					group, typeSettingsUnicodeProperties.toString());
 			}
 
 			_userGroupRoleLocalService.deleteUserGroupRolesByRoleId(
@@ -2138,9 +2135,6 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 
 	@BeanReference(type = ResourcePermissionPersistence.class)
 	private ResourcePermissionPersistence _resourcePermissionPersistence;
-
-	@BeanReference(type = ResourcePermissionService.class)
-	private ResourcePermissionService _resourcePermissionService;
 
 	@BeanReference(type = TeamPersistence.class)
 	private TeamPersistence _teamPersistence;

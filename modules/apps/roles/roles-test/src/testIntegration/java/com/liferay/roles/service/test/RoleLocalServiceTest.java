@@ -34,8 +34,6 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.search.Sort;
-import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
-import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
@@ -48,6 +46,7 @@ import com.liferay.portal.kernel.service.UserGroupGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -161,9 +160,6 @@ public class RoleLocalServiceTest {
 
 	@Test
 	public void testCopyRole() throws Exception {
-		PermissionThreadLocal.setPermissionChecker(
-			PermissionCheckerFactoryUtil.create(TestPropsValues.getUser()));
-
 		Role sourceRole = _roleLocalService.addRole(
 			RandomTestUtil.randomString(), TestPropsValues.getUserId(), null, 0,
 			RandomTestUtil.randomString(),
@@ -188,10 +184,15 @@ public class RoleLocalServiceTest {
 			sourceRole.getRoleId(), ResourceConstants.SCOPE_GROUP_TEMPLATE);
 
 		String name = RandomTestUtil.randomString();
+		Role targetRole = null;
 
-		Role targetRole = _roleLocalService.copyRole(
-			TestPropsValues.getUserId(), name, sourceRole.getRoleId(),
-			new ServiceContext());
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addUser())) {
+
+			targetRole = _roleLocalService.copyRole(
+				TestPropsValues.getUserId(), name, sourceRole.getRoleId(),
+				new ServiceContext());
+		}
 
 		Assert.assertNotEquals(sourceRole.getRoleId(), targetRole.getRoleId());
 		Assert.assertEquals(name, targetRole.getName());
