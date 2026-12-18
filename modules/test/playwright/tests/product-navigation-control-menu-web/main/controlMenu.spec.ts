@@ -150,7 +150,7 @@ test(
 			await page.getByRole('button', {name: 'Select'}).click();
 
 			const frameLocator = page.frameLocator(
-				'[id="_com_liferay_site_admin_web_portlet_SiteSettingsPortlet_selectRole>_iframe_"]'
+				'[id="_com_liferay_site_admin_web_portlet_SiteSettingsPortlet_selectRole_iframe_"]'
 			);
 
 			await frameLocator
