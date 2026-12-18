@@ -22,18 +22,16 @@ import java.util.regex.Pattern;
 public abstract class BaseTranslator {
 
 	public String translate(String content) {
-		_protectedMap.clear();
+		Map<String, String> protectedMap = new LinkedHashMap<>();
 
-		content = _preProcess(content);
+		content = _preProcess(content, protectedMap);
 		content = runRegexps(content);
 		content = postProcess(content);
 
-		return content;
+		return _unprotectNowikiText(content, protectedMap);
 	}
 
-	protected String postProcess(String content) {
-		return _unprotectNowikiText(content);
-	}
+	protected abstract String postProcess(String content);
 
 	protected String runRegexp(
 		String content, String regexp, String replacement) {
@@ -66,17 +64,21 @@ public abstract class BaseTranslator {
 			new String[] {StringPool.NEW_LINE, StringPool.NEW_LINE});
 	}
 
-	private String _preProcess(String content) {
+	private String _preProcess(
+		String content, Map<String, String> protectedMap) {
+
 		content = _normalizeLineBreaks(content);
 
 		for (String regexp : nowikiRegexps) {
-			content = _protectText(content, regexp);
+			content = _protectText(content, regexp, protectedMap);
 		}
 
 		return content;
 	}
 
-	private String _protectText(String content, String markupRegex) {
+	private String _protectText(
+		String content, String markupRegex, Map<String, String> protectedMap) {
+
 		Pattern pattern = Pattern.compile(
 			markupRegex, Pattern.MULTILINE | Pattern.DOTALL);
 
@@ -91,7 +93,7 @@ public abstract class BaseTranslator {
 
 			matcher.appendReplacement(sb, "$1" + hash + "$3");
 
-			_protectedMap.put(hash, matcher.group(2));
+			protectedMap.put(hash, matcher.group(2));
 		}
 
 		matcher.appendTail(sb);
@@ -99,8 +101,10 @@ public abstract class BaseTranslator {
 		return sb.toString();
 	}
 
-	private String _unprotectNowikiText(String content) {
-		for (Map.Entry<String, String> entry : _protectedMap.entrySet()) {
+	private String _unprotectNowikiText(
+		String content, Map<String, String> protectedMap) {
+
+		for (Map.Entry<String, String> entry : protectedMap.entrySet()) {
 			String hash = entry.getKey();
 			String protectedMarkup = entry.getValue();
 
@@ -109,7 +113,5 @@ public abstract class BaseTranslator {
 
 		return content;
 	}
-
-	private final Map<String, String> _protectedMap = new LinkedHashMap<>();
 
 }

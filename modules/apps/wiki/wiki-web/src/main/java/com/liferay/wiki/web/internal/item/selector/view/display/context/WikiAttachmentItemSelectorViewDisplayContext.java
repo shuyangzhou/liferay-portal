@@ -143,12 +143,6 @@ public class WikiAttachmentItemSelectorViewDisplayContext {
 		).buildPortletURL();
 	}
 
-	public WikiAttachmentItemSelectorCriterion
-		getWikiAttachmentItemSelectorCriterion() {
-
-		return _wikiAttachmentItemSelectorCriterion;
-	}
-
 	public long getWikiAttachmentMaxSize() throws ConfigurationException {
 		WikiFileUploadConfiguration wikiFileUploadConfiguration =
 			_getWikiFileUploadConfiguration();

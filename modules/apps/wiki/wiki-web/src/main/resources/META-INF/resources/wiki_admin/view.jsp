@@ -78,7 +78,7 @@ request.setAttribute("view.jsp-orderByType", wikiNodesManagementToolbarDisplayCo
 			<liferay-ui:search-container
 				id="wikiNodes"
 				searchContainer="<%= wikiNodesManagementToolbarDisplayContext.getSearchContainer() %>"
-				total="<%= wikiNodesManagementToolbarDisplayContext.getSearchContainerTotal() %>"
+				total="<%= wikiNodesManagementToolbarDisplayContext.getTotalItems() %>"
 			>
 				<liferay-ui:search-container-row
 					className="com.liferay.wiki.model.WikiNode"

@@ -363,8 +363,7 @@ public class EditPageAttachmentMVCActionCommand extends BaseMVCActionCommand {
 		}
 		else if (exception instanceof DuplicateLockException ||
 				 exception instanceof InvalidFileVersionException ||
-				 exception instanceof NoSuchFileEntryException ||
-				 exception instanceof PrincipalException) {
+				 exception instanceof NoSuchFileEntryException) {
 
 			if (exception instanceof DuplicateLockException) {
 				DuplicateLockException duplicateLockException =

@@ -289,6 +289,15 @@ public class WikiListPagesDisplayContext {
 						"nodeId", wikiPage.getNodeId()
 					).setParameter(
 						"title", HtmlUtil.unescape(wikiPage.getTitle())
+					).setParameter(
+						"version",
+						() -> {
+							if (wikiPage.isDraft()) {
+								return wikiPage.getVersion();
+							}
+
+							return null;
+						}
 					).buildString());
 				dropdownItem.putData(
 					"trashEnabled",

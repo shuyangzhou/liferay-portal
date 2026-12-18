@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.subscription.service.SubscriptionLocalService;
 import com.liferay.wiki.configuration.WikiGroupServiceConfiguration;
 import com.liferay.wiki.constants.WikiPortletKeys;
-import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.web.internal.display.context.helper.WikiRequestHelper;
 import com.liferay.wiki.web.internal.portlet.action.ActionUtil;
@@ -145,7 +144,7 @@ public class PageSubscriptionPortletConfigurationIcon
 
 		return _subscriptionLocalService.isSubscribed(
 			themeDisplay.getCompanyId(), themeDisplay.getUserId(),
-			WikiNode.class.getName(), page.getNodeId());
+			WikiPage.class.getName(), page.getResourcePrimKey());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

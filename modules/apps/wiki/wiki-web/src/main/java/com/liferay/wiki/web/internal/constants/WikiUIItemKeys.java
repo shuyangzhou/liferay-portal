@@ -13,9 +13,6 @@ public class WikiUIItemKeys {
 	public static final String ADD_CHILD_PAGE =
 		WikiUIItemKeys.class.getName() + "#add-child-page";
 
-	public static final String ADD_PAGE =
-		WikiUIItemKeys.class.getName() + "#add-page";
-
 	public static final String COPY = WikiUIItemKeys.class.getName() + "#copy";
 
 	public static final String DELETE =

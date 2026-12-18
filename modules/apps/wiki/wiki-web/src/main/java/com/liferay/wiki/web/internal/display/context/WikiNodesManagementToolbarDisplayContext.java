@@ -252,12 +252,6 @@ public class WikiNodesManagementToolbarDisplayContext {
 		return _searchContainer;
 	}
 
-	public int getSearchContainerTotal() throws Exception {
-		SearchContainer<WikiNode> searchContainer = getSearchContainer();
-
-		return searchContainer.getTotal();
-	}
-
 	public String getSortingOrder() {
 		return getOrderByType();
 	}

@@ -381,6 +381,33 @@ public class MediaWikiToCreoleTranslatorTest {
 	}
 
 	@Test
+	public void testTranslateWithinTranslate() throws Exception {
+		MediaWikiToCreoleTranslator mediaWikiToCreoleTranslator =
+			new MediaWikiToCreoleTranslator(false) {
+
+				@Override
+				protected String runRegexps(String content) {
+					if (!_translating) {
+						_translating = true;
+
+						Assert.assertEquals(
+							TABLE_OF_CONTENTS + "{{{{inner}}}}",
+							translate("<nowiki>inner</nowiki>"));
+					}
+
+					return super.runRegexps(content);
+				}
+
+				private boolean _translating;
+
+			};
+
+		Assert.assertEquals(
+			MediaWikiToCreoleTranslator.TABLE_OF_CONTENTS + "{{{{outer}}}}",
+			mediaWikiToCreoleTranslator.translate("<nowiki>outer</nowiki>"));
+	}
+
+	@Test
 	public void testURL() throws Exception {
 		String content = "text[http://www.liferay.com]text";
 
@@ -435,6 +462,6 @@ public class MediaWikiToCreoleTranslatorTest {
 	}
 
 	private final MediaWikiToCreoleTranslator _mediaWikiToCreoleTranslator =
-		new MediaWikiToCreoleTranslator();
+		new MediaWikiToCreoleTranslator(false);
 
 }

@@ -26,19 +26,6 @@ public class WikiNodeInfoPanelRequestHelper extends BaseRequestHelper {
 		super(httpServletRequest);
 	}
 
-	public WikiNode getNode() {
-		if (_node != null) {
-			return _node;
-		}
-
-		HttpServletRequest httpServletRequest = getRequest();
-
-		_node = (WikiNode)httpServletRequest.getAttribute(
-			WikiWebKeys.WIKI_NODE);
-
-		return _node;
-	}
-
 	public List<WikiNode> getNodes() {
 		if (_nodes != null) {
 			return _nodes;
@@ -56,7 +43,6 @@ public class WikiNodeInfoPanelRequestHelper extends BaseRequestHelper {
 		return _nodes;
 	}
 
-	private WikiNode _node;
 	private List<WikiNode> _nodes;
 
 }

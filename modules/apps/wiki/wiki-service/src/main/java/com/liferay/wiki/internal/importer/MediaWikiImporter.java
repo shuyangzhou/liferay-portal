@@ -760,7 +760,9 @@ public class MediaWikiImporter {
 	private String _translateMediaWikiToCreole(
 		String content, boolean strictImportMode) {
 
-		_translator.setStrictImportMode(strictImportMode);
+		if (strictImportMode) {
+			return _strictTranslator.translate(content);
+		}
 
 		return _translator.translate(content);
 	}
@@ -787,8 +789,10 @@ public class MediaWikiImporter {
 	private final CompanyLocalService _companyLocalService;
 	private final ConfigurationProvider _configurationProvider;
 	private final PortletFileRepository _portletFileRepository;
+	private final MediaWikiToCreoleTranslator _strictTranslator =
+		new MediaWikiToCreoleTranslator(true);
 	private final MediaWikiToCreoleTranslator _translator =
-		new MediaWikiToCreoleTranslator();
+		new MediaWikiToCreoleTranslator(false);
 	private final UserLocalService _userLocalService;
 	private final WikiPageLocalService _wikiPageLocalService;
 

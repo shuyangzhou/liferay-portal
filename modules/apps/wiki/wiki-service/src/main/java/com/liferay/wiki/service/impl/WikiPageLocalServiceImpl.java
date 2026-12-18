@@ -1943,12 +1943,13 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 	public void updateLastPostDate(long nodeId, Date lastPostDate) {
 		WikiNode node = _wikiNodePersistence.fetchByPrimaryKey(nodeId);
 
+		if (node == null) {
+			return;
+		}
+
 		Date oldLastPostDate = node.getLastPostDate();
 
-		if ((node == null) ||
-			((oldLastPostDate != null) &&
-			 lastPostDate.before(oldLastPostDate))) {
-
+		if ((oldLastPostDate != null) && lastPostDate.before(oldLastPostDate)) {
 			return;
 		}
 
