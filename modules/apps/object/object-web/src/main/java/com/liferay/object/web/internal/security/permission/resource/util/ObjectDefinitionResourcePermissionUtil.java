@@ -7,8 +7,10 @@ package com.liferay.object.web.internal.security.permission.resource.util;
 
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.rest.dto.v1_0.ObjectEntry;
-import com.liferay.object.service.ObjectEntryService;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 
 /**
  * @author Guilherme Camacho
@@ -16,8 +18,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 public class ObjectDefinitionResourcePermissionUtil {
 
 	public static boolean hasModelResourcePermission(
-			boolean defaultStorageType, long objectDefinitionId,
-			Long objectEntryId, ObjectEntryService objectEntryService,
+			boolean defaultStorageType, String className, Long objectEntryId,
 			String actionId)
 		throws PortalException {
 
@@ -25,19 +26,24 @@ public class ObjectDefinitionResourcePermissionUtil {
 			return true;
 		}
 
-		return objectEntryService.hasModelResourcePermission(
-			objectDefinitionId, objectEntryId, actionId);
+		ModelResourcePermission<com.liferay.object.model.ObjectEntry>
+			modelResourcePermission =
+				ModelResourcePermissionRegistryUtil.getModelResourcePermission(
+					className);
+
+		return modelResourcePermission.contains(
+			PermissionThreadLocal.getPermissionChecker(), objectEntryId,
+			actionId);
 	}
 
 	public static boolean hasModelResourcePermission(
 			ObjectDefinition objectDefinition, ObjectEntry objectEntry,
-			ObjectEntryService objectEntryService, String actionId)
+			String actionId)
 		throws PortalException {
 
 		return hasModelResourcePermission(
 			objectDefinition.isDefaultStorageType(),
-			objectDefinition.getObjectDefinitionId(), objectEntry.getId(),
-			objectEntryService, actionId);
+			objectDefinition.getClassName(), objectEntry.getId(), actionId);
 	}
 
 }

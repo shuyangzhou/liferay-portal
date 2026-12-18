@@ -68,7 +68,6 @@ import com.liferay.object.scope.ObjectScopeProvider;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
-import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectEntryServiceUtil;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectLayoutLocalService;
@@ -162,7 +161,6 @@ public class ObjectEntryDisplayContextImpl
 		ObjectDefinitionLocalService objectDefinitionLocalService,
 		ObjectEntryManagerRegistry objectEntryManagerRegistry,
 		ObjectEntryLocalService objectEntryLocalService,
-		ObjectEntryService objectEntryService,
 		ObjectFieldBusinessTypeRegistry objectFieldBusinessTypeRegistry,
 		ObjectFieldLocalService objectFieldLocalService,
 		ObjectLayoutLocalService objectLayoutLocalService,
@@ -176,7 +174,6 @@ public class ObjectEntryDisplayContextImpl
 		_objectDefinitionLocalService = objectDefinitionLocalService;
 		_objectEntryManagerRegistry = objectEntryManagerRegistry;
 		_objectEntryLocalService = objectEntryLocalService;
-		_objectEntryService = objectEntryService;
 		_objectFieldBusinessTypeRegistry = objectFieldBusinessTypeRegistry;
 		_objectFieldLocalService = objectFieldLocalService;
 		_objectLayoutLocalService = objectLayoutLocalService;
@@ -329,11 +326,11 @@ public class ObjectEntryDisplayContextImpl
 				}
 
 				com.liferay.object.model.ObjectEntry
-					grandParentServiceBuilderObjectEntry =
+					serviceBuilderGrandParentObjectEntry =
 						_objectEntryLocalService.getObjectEntry(
 							grandParentNode.getPrimaryKey());
 
-				return grandParentServiceBuilderObjectEntry.
+				return serviceBuilderGrandParentObjectEntry.
 					getExternalReferenceCode();
 			}
 		).setParameter(
@@ -894,8 +891,7 @@ public class ObjectEntryDisplayContextImpl
 
 			return !ObjectDefinitionResourcePermissionUtil.
 				hasModelResourcePermission(
-					getObjectDefinition1(), objectEntry, _objectEntryService,
-					ActionKeys.UPDATE);
+					getObjectDefinition1(), objectEntry, ActionKeys.UPDATE);
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -1261,8 +1257,7 @@ public class ObjectEntryDisplayContextImpl
 			readOnly =
 				!ObjectDefinitionResourcePermissionUtil.
 					hasModelResourcePermission(
-						objectDefinition, objectEntry, _objectEntryService,
-						ActionKeys.UPDATE);
+						objectDefinition, objectEntry, ActionKeys.UPDATE);
 		}
 
 		if (objectLayoutTab == null) {
@@ -1932,7 +1927,6 @@ public class ObjectEntryDisplayContextImpl
 	private ObjectEntry _objectEntry;
 	private final ObjectEntryLocalService _objectEntryLocalService;
 	private final ObjectEntryManagerRegistry _objectEntryManagerRegistry;
-	private final ObjectEntryService _objectEntryService;
 	private final ObjectFieldBusinessTypeRegistry
 		_objectFieldBusinessTypeRegistry;
 	private final ObjectFieldLocalService _objectFieldLocalService;

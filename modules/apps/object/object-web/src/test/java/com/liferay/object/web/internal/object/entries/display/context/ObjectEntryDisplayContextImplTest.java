@@ -26,7 +26,6 @@ import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
-import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectLayoutLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
@@ -319,7 +318,6 @@ public class ObjectEntryDisplayContextImplTest {
 			Mockito.mock(ItemSelector.class),
 			Mockito.mock(ObjectDefinitionLocalService.class),
 			objectEntryManagerRegistry, _objectEntryLocalService,
-			Mockito.mock(ObjectEntryService.class),
 			objectFieldBusinessTypeRegistry,
 			Mockito.mock(ObjectFieldLocalService.class),
 			Mockito.mock(ObjectLayoutLocalService.class),
