@@ -8,7 +8,6 @@ package com.liferay.site.navigation.menu.item.layout.internal.type;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.staging.LayoutStaging;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.criteria.UUIDItemSelectorReturnType;
 import com.liferay.layout.item.selector.LayoutItemSelectorCriterion;
@@ -34,6 +33,7 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -277,10 +277,10 @@ public class LayoutSiteNavigationMenuItemType
 					siteNavigationMenuItem.getTypeSettings()
 				).build();
 
-			String privateLayout = typeSettingsUnicodeProperties.getProperty(
-				"privateLayout");
+			if (GetterUtil.getBoolean(
+					typeSettingsUnicodeProperties.getProperty(
+						"privateLayout"))) {
 
-			if (privateLayout.equals("true")) {
 				return _language.get(locale, "private-page");
 			}
 
@@ -512,7 +512,7 @@ public class LayoutSiteNavigationMenuItemType
 					StringBundler.concat(
 						"%externalReferenceCode=",
 						curLayout.getExternalReferenceCode(),
-						StringPool.PERCENT));
+						StringPool.NEW_LINE, StringPool.PERCENT));
 
 		for (Long parentSiteNavigationMenuItemId :
 				parentSiteNavigationMenuItemIds) {
@@ -591,9 +591,9 @@ public class LayoutSiteNavigationMenuItemType
 			WebKeys.TITLE,
 			getTitle(siteNavigationMenuItem, themeDisplay.getLocale()));
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_layout.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/edit_layout.jsp",
+			_servletContext);
 	}
 
 	private Layout _fetchLayout(SiteNavigationMenuItem siteNavigationMenuItem) {
@@ -717,9 +717,6 @@ public class LayoutSiteNavigationMenuItemType
 
 	@Reference
 	private ItemSelector _itemSelector;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

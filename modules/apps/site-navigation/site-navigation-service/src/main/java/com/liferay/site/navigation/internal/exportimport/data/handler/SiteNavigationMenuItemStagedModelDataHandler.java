@@ -62,7 +62,8 @@ public class SiteNavigationMenuItemStagedModelDataHandler
 			_siteNavigationMenuItemTypeRegistry.getSiteNavigationMenuItemType(
 				siteNavigationMenuItem.getType());
 
-		if (!siteNavigationMenuItemType.exportData(
+		if ((siteNavigationMenuItemType == null) ||
+			!siteNavigationMenuItemType.exportData(
 				portletDataContext, siteNavigationMenuItemElement,
 				siteNavigationMenuItem)) {
 
@@ -183,7 +184,8 @@ public class SiteNavigationMenuItemStagedModelDataHandler
 			_siteNavigationMenuItemTypeRegistry.getSiteNavigationMenuItemType(
 				siteNavigationMenuItem.getType());
 
-		if (!siteNavigationMenuItemType.importData(
+		if ((siteNavigationMenuItemType == null) ||
+			!siteNavigationMenuItemType.importData(
 				portletDataContext, siteNavigationMenuItem,
 				importedSiteNavigationMenuItem)) {
 

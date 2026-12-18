@@ -5,7 +5,6 @@
 
 package com.liferay.site.navigation.type;
 
-import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 
 import org.osgi.annotation.versioning.ProviderType;
@@ -15,8 +14,6 @@ import org.osgi.annotation.versioning.ProviderType;
  */
 @ProviderType
 public interface SiteNavigationMenuItemTypeContext {
-
-	public Company getCompany();
 
 	public Group getGroup();
 

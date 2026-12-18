@@ -84,8 +84,6 @@ public class GetSiteNavigationMenuPreviewMVCResourceCommand
 		themeDisplay.setLookAndFeel(
 			layoutSet.getTheme(), layoutSet.getColorScheme());
 
-		httpServletRequest.setAttribute(WebKeys.THEME_DISPLAY, themeDisplay);
-
 		String html = ThemeUtil.include(
 			ServletContextPool.get(StringPool.BLANK), httpServletRequest,
 			httpServletResponse, "portal_normal.ftl", layoutSet.getTheme(),

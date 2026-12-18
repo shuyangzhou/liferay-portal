@@ -8,10 +8,10 @@ package com.liferay.site.cms.site.initializer.internal.bulk.selection;
 import com.liferay.bulk.selection.BulkSelectionAction;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionService;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowDefinition;
 import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 import com.liferay.site.cms.site.initializer.bulk.selection.BaseObjectBulkSelectionAction;
@@ -56,7 +56,7 @@ public class AssignStructureDefaultWorkflowBulkSelectionAction
 
 			String workflow = (String)inputMap.get("workflow");
 
-			if (!workflow.equals(StringPool.BLANK)) {
+			if (Validator.isNotNull(workflow)) {
 				WorkflowDefinition workflowDefinition =
 					_workflowDefinitionManager.
 						liberalGetLatestWorkflowDefinition(

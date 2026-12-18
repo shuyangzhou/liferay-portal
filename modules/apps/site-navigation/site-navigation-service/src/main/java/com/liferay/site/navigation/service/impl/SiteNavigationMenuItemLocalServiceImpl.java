@@ -530,6 +530,10 @@ public class SiteNavigationMenuItemLocalServiceImpl
 			long parentSiteNavigationMenuItemId)
 		throws PortalException {
 
+		if (siteNavigationMenuItemId == parentSiteNavigationMenuItemId) {
+			throw new InvalidSiteNavigationMenuItemOrderException();
+		}
+
 		List<SiteNavigationMenuItem> siteNavigationMenuItems =
 			getSiteNavigationMenuItems(
 				siteNavigationMenuId, siteNavigationMenuItemId);
@@ -537,15 +541,9 @@ public class SiteNavigationMenuItemLocalServiceImpl
 		for (SiteNavigationMenuItem siteNavigationMenuItem :
 				siteNavigationMenuItems) {
 
-			siteNavigationMenuItemId =
-				siteNavigationMenuItem.getSiteNavigationMenuItemId();
-
-			if (siteNavigationMenuItemId == parentSiteNavigationMenuItemId) {
-				throw new InvalidSiteNavigationMenuItemOrderException();
-			}
-
 			_validate(
-				siteNavigationMenuId, siteNavigationMenuItemId,
+				siteNavigationMenuId,
+				siteNavigationMenuItem.getSiteNavigationMenuItemId(),
 				parentSiteNavigationMenuItemId);
 		}
 	}

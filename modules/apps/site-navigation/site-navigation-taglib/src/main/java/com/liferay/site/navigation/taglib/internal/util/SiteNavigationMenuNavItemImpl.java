@@ -48,12 +48,11 @@ public class SiteNavigationMenuNavItemImpl
 
 	@Override
 	public boolean equals(Object object) {
-		if (object instanceof SiteNavigationMenuNavItemImpl) {
-			SiteNavigationMenuNavItemImpl siteNavigationMenuNavItemImpl =
-				(SiteNavigationMenuNavItemImpl)object;
+		if (object instanceof
+				SiteNavigationMenuNavItemImpl siteNavigationMenuNavItemImpl) {
 
 			return _siteNavigationMenuItem.equals(
-				siteNavigationMenuNavItemImpl);
+				siteNavigationMenuNavItemImpl._siteNavigationMenuItem);
 		}
 
 		return false;

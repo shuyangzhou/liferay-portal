@@ -133,9 +133,9 @@ public class AddMultipleDisplayPageTypeSiteNavigationMenuItemMVCActionCommand
 					_addSiteNavigationMenuItem(
 						themeDisplay.getCompanyId(),
 						themeDisplay.getScopeGroupId(), infoItemReference,
-						jsonObjects, order + i, parentSiteNavigationMenuItemId,
-						serviceContext, siteNavigationMenuId,
-						siteNavigationMenuItemTypeString);
+						jsonObjects, (order < 0) ? -1 : order + i,
+						parentSiteNavigationMenuItemId, serviceContext,
+						siteNavigationMenuId, siteNavigationMenuItemTypeString);
 				}
 
 				SiteNavigationMenuItemType siteNavigationMenuItemType =

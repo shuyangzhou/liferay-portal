@@ -14,18 +14,26 @@ import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.site.cms.site.initializer.internal.display.context.ViewAllRelatedAssetsSectionDisplayContext;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Map;
+
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carolina Barbosa
  */
-@Component(service = FragmentRenderer.class)
+@Component(
+	configurationPid = "com.liferay.document.library.configuration.DLConfiguration",
+	service = FragmentRenderer.class
+)
 public class ViewAllRelatedAssetsJSPSectionFragmentRenderer
 	extends BaseJSPSectionFragmentRenderer
 		<ViewAllRelatedAssetsSectionDisplayContext> {
@@ -38,6 +46,13 @@ public class ViewAllRelatedAssetsJSPSectionFragmentRenderer
 	@Override
 	public String getLabelKey() {
 		return "all-related-assets";
+	}
+
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		_dlConfiguration = ConfigurableUtil.createConfigurable(
+			DLConfiguration.class, properties);
 	}
 
 	@Override
@@ -72,7 +87,7 @@ public class ViewAllRelatedAssetsJSPSectionFragmentRenderer
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;
 
-	private DLConfiguration _dlConfiguration;
+	private volatile DLConfiguration _dlConfiguration;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
