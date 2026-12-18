@@ -10,6 +10,7 @@ import com.liferay.commerce.discount.model.CommerceDiscountRel;
 import com.liferay.commerce.discount.service.base.CommerceDiscountRelServiceBaseImpl;
 import com.liferay.commerce.discount.util.comparator.CommerceDiscountRelCreateDateComparator;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -39,7 +40,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public CommerceDiscountRel addCommerceDiscountRel(
-			long commerceDiscountId, String className, long classPK,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String className, long classPK,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -53,7 +55,9 @@ public class CommerceDiscountRelServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceDiscountRel(long commerceDiscountRelId)
+	public void deleteCommerceDiscountRel(
+			@InCompany(model = CommerceDiscountRel.class) long
+				commerceDiscountRelId)
 		throws PortalException {
 
 		CommerceDiscountRel commerceDiscountRel =
@@ -70,7 +74,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public CommerceDiscountRel fetchCommerceDiscountRel(
-			long commerceDiscountId, String className, long classPK)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String className, long classPK)
 		throws PortalException {
 
 		CommerceDiscountRel commerceDiscountRel =
@@ -109,8 +114,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public List<CommerceDiscountRel> getCPDefinitionsByCommerceDiscountId(
-			long commerceDiscountId, String name, String languageId, int start,
-			int end)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, String languageId, int start, int end)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -123,7 +128,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public int getCPDefinitionsByCommerceDiscountIdCount(
-			long commerceDiscountId, String name, String languageId)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, String languageId)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -136,7 +142,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public List<CommerceDiscountRel> getCPInstancesByCommerceDiscountId(
-			long commerceDiscountId, String sku, int start, int end)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String sku, int start, int end)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -149,7 +156,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public int getCPInstancesByCommerceDiscountIdCount(
-			long commerceDiscountId, String sku)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String sku)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -161,7 +169,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public List<CommerceDiscountRel> getCategoriesByCommerceDiscountId(
-			long commerceDiscountId, String name, int start, int end)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, int start, int end)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -174,7 +183,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public int getCategoriesByCommerceDiscountIdCount(
-			long commerceDiscountId, String name)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -185,7 +195,9 @@ public class CommerceDiscountRelServiceImpl
 	}
 
 	@Override
-	public long[] getClassPKs(long commerceDiscountId, String className)
+	public long[] getClassPKs(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String className)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -197,7 +209,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public CommerceDiscountRel getCommerceDiscountRel(
-			long commerceDiscountRelId)
+			@InCompany(model = CommerceDiscountRel.class) long
+				commerceDiscountRelId)
 		throws PortalException {
 
 		CommerceDiscountRel commerceDiscountRel =
@@ -213,7 +226,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public List<CommerceDiscountRel> getCommerceDiscountRels(
-			long commerceDiscountId, String className)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String className)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -225,7 +239,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public List<CommerceDiscountRel> getCommerceDiscountRels(
-			long commerceDiscountId, String className, int start, int end,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String className, int start, int end,
 			OrderByComparator<CommerceDiscountRel> orderByComparator)
 		throws PortalException {
 
@@ -240,7 +255,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public List<CommerceDiscountRel> getCommerceDiscountRels(
-			long commerceDiscountId, String className, long classPK)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String className, long classPK)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -252,7 +268,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public int getCommerceDiscountRelsCount(
-			long commerceDiscountId, String className)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String className)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -266,7 +283,9 @@ public class CommerceDiscountRelServiceImpl
 	@Override
 	public List<CommerceDiscountRel>
 			getCommercePricingClassesByCommerceDiscountId(
-				long commerceDiscountId, String title, int start, int end)
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId,
+				String title, int start, int end)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -279,7 +298,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public int getCommercePricingClassesByCommerceDiscountIdCount(
-			long commerceDiscountId, String title)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String title)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -292,7 +312,8 @@ public class CommerceDiscountRelServiceImpl
 
 	@Override
 	public CommerceDiscountRel updateTypeSettings(
-			long commerceDiscountRelId,
+			@InCompany(model = CommerceDiscountRel.class) long
+				commerceDiscountRelId,
 			UnicodeProperties typeSettingsUnicodeProperties)
 		throws PortalException {
 

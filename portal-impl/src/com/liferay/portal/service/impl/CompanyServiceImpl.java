@@ -8,6 +8,7 @@ package com.liferay.portal.service.impl;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.db.partition.util.DBPartitionUtil;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.audit.AuditException;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.audit.AuditRouterUtil;
@@ -73,8 +74,8 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public Company addCompany(
-			long companyId, String webId, String virtualHost, String mx,
-			int maxUsers, boolean active)
+			@InCompany(omniadmin = true) long companyId, String webId,
+			String virtualHost, String mx, int maxUsers, boolean active)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -226,7 +227,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
-	public Company deleteCompany(long companyId) throws PortalException {
+	public Company deleteCompany(@InCompany(omniadmin = true) long companyId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.isOmniadmin()) {
@@ -242,7 +245,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 * @param companyId the primary key of the company
 	 */
 	@Override
-	public void deleteLogo(long companyId) throws PortalException {
+	public void deleteLogo(@InCompany long companyId) throws PortalException {
 		if (!_roleLocalService.hasUserRole(
 				getUserId(), companyId, RoleConstants.ADMINISTRATOR, true)) {
 
@@ -254,7 +257,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
-	public Company exportCompany(long companyId) throws PortalException {
+	public Company exportCompany(@InCompany(omniadmin = true) long companyId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.isOmniadmin()) {
@@ -327,14 +332,8 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 * @return Returns the company with the primary key
 	 */
 	@Override
-	public Company getCompanyById(long companyId) throws PortalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (!permissionChecker.isOmniadmin() &&
-			(companyId != permissionChecker.getCompanyId())) {
-
-			throw new PrincipalException();
-		}
+	public Company getCompanyById(@InCompany(omniadmin = true) long companyId)
+		throws PortalException {
 
 		return companyPersistence.findByPrimaryKey(companyId);
 	}
@@ -407,7 +406,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 * @param keys the company's preferences keys to be remove
 	 */
 	@Override
-	public void removePreferences(long companyId, String[] keys)
+	public void removePreferences(@InCompany long companyId, String[] keys)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -432,8 +431,8 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@Override
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, int maxUsers,
-			boolean active)
+			@InCompany(omniadmin = true) long companyId, String virtualHost,
+			String mx, int maxUsers, boolean active)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -474,9 +473,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@Override
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, String homeURL,
-			boolean hasLogo, byte[] logoBytes, String name, String legalName,
-			String legalId, String legalType, String sicCode,
+			@InCompany long companyId, String virtualHost, String mx,
+			String homeURL, boolean hasLogo, byte[] logoBytes, String name,
+			String legalName, String legalId, String legalType, String sicCode,
 			String tickerSymbol, String industry, String type, String size)
 		throws PortalException {
 
@@ -528,9 +527,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, String homeURL,
-			boolean hasLogo, byte[] logoBytes, String name, String legalName,
-			String legalId, String legalType, String sicCode,
+			@InCompany long companyId, String virtualHost, String mx,
+			String homeURL, boolean hasLogo, byte[] logoBytes, String name,
+			String legalName, String legalId, String legalType, String sicCode,
 			String tickerSymbol, String industry, String type, String size,
 			String languageId, String timeZoneId, List<Address> addresses,
 			List<EmailAddress> emailAddresses, List<Phone> phones,
@@ -577,7 +576,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@Override
 	public void updateDisplay(
-			long companyId, String languageId, String timeZoneId)
+			@InCompany long companyId, String languageId, String timeZoneId)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -597,7 +596,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 * @return the company with the primary key
 	 */
 	@Override
-	public Company updateLogo(long companyId, byte[] bytes)
+	public Company updateLogo(@InCompany long companyId, byte[] bytes)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -618,7 +617,8 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
-	public Company updateLogo(long companyId, InputStream inputStream)
+	public Company updateLogo(
+			@InCompany long companyId, InputStream inputStream)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -640,7 +640,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@Override
 	public void updatePreferences(
-			long companyId, UnicodeProperties unicodeProperties)
+			@InCompany long companyId, UnicodeProperties unicodeProperties)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -684,7 +684,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public void updateSecurity(
-			long companyId, String authType, boolean autoLogin,
+			@InCompany long companyId, String authType, boolean autoLogin,
 			boolean sendPassword, boolean strangers, boolean strangersWithMx,
 			boolean strangersVerify, boolean siteLogo)
 		throws PortalException {

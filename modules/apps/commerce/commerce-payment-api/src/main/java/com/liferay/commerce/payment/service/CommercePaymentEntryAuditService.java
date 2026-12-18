@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.payment.service;
 
+import com.liferay.commerce.payment.model.CommercePaymentEntry;
 import com.liferay.commerce.payment.model.CommercePaymentEntryAudit;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -45,13 +47,17 @@ public interface CommercePaymentEntryAuditService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentEntryAudit> getCommercePaymentEntries(
-			long companyId, long commercePaymentEntryId, int start, int end,
+			@InCompany long companyId,
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
+			int start, int end,
 			OrderByComparator<CommercePaymentEntryAudit> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentEntryAudit getCommercePaymentEntryAudit(
-			long commercePaymentEntryAuditId)
+			@InCompany(model = CommercePaymentEntryAudit.class) long
+				commercePaymentEntryAuditId)
 		throws PortalException;
 
 	/**
@@ -63,10 +69,10 @@ public interface CommercePaymentEntryAuditService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentEntryAudit> search(
-			long companyId, long[] commercePaymentEntryIds, String[] logTypes,
-			String keywords, int start, int end, String orderByField,
-			boolean reverse)
+			@InCompany long companyId, long[] commercePaymentEntryIds,
+			String[] logTypes, String keywords, int start, int end,
+			String orderByField, boolean reverse)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-478915961
+// LIFERAY-SERVICE-BUILDER-HASH:267758132

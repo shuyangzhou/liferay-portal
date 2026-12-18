@@ -5,6 +5,7 @@
 
 package com.liferay.portlet.social.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -23,7 +24,8 @@ public class SocialRequestServiceImpl extends SocialRequestServiceBaseImpl {
 
 	@Override
 	public SocialRequest updateRequest(
-			long requestId, int status, ThemeDisplay themeDisplay)
+			@InCompany(model = SocialRequest.class) long requestId, int status,
+			ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		_check(getPermissionChecker(), requestId, ActionKeys.UPDATE);

@@ -9,6 +9,7 @@ import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.model.CPSpecificationOption;
 import com.liferay.commerce.product.service.base.CPSpecificationOptionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -72,7 +73,7 @@ public class CPSpecificationOptionServiceImpl
 
 	@Override
 	public CPSpecificationOption fetchCPSpecificationOption(
-			long companyId, String key)
+			@InCompany long companyId, String key)
 		throws PortalException {
 
 		CPSpecificationOption cpSpecificationOption =
@@ -90,7 +91,7 @@ public class CPSpecificationOptionServiceImpl
 	@Override
 	public CPSpecificationOption
 			fetchCPSpecificationOptionByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPSpecificationOption cpSpecificationOption =
@@ -121,7 +122,7 @@ public class CPSpecificationOptionServiceImpl
 
 	@Override
 	public CPSpecificationOption getCPSpecificationOption(
-			long companyId, String key)
+			@InCompany long companyId, String key)
 		throws PortalException {
 
 		CPSpecificationOption cpSpecificationOption =
@@ -137,7 +138,7 @@ public class CPSpecificationOptionServiceImpl
 	@Override
 	public BaseModelSearchResult<CPSpecificationOption>
 			searchCPSpecificationOptions(
-				long companyId, Boolean facetable, Boolean visible,
+				@InCompany long companyId, Boolean facetable, Boolean visible,
 				String keywords, int start, int end, Sort sort)
 		throws PortalException {
 

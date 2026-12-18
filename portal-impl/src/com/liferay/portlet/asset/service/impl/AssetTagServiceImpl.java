@@ -8,11 +8,16 @@ package com.liferay.portlet.asset.service.impl;
 import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.model.AssetTagDisplay;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -46,7 +51,8 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public AssetTag addTag(
-			String externalReferenceCode, long groupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -58,7 +64,9 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteTag(long tagId) throws PortalException {
+	public void deleteTag(@InCompany(model = AssetTag.class) long tagId)
+		throws PortalException {
+
 		deleteTags(new long[] {tagId});
 	}
 
@@ -77,20 +85,25 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public AssetTag fetchAssetTagByExternalReferenceCode(
-		String externalReferenceCode, long groupId) {
+		String externalReferenceCode,
+		@InCompany(model = Group.class) long groupId) {
 
 		return sanitize(
 			assetTagPersistence.fetchByERC_G(externalReferenceCode, groupId));
 	}
 
 	@Override
-	public AssetTag fetchTag(long groupId, String name) throws PortalException {
+	public AssetTag fetchTag(
+			@InCompany(model = Group.class) long groupId, String name)
+		throws PortalException {
+
 		return sanitize(assetTagLocalService.fetchTag(groupId, name));
 	}
 
 	@Override
 	public AssetTag getAssetTagByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		return sanitize(
@@ -98,13 +111,15 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public List<AssetTag> getGroupTags(long groupId) {
+	public List<AssetTag> getGroupTags(
+		@InCompany(model = Group.class) long groupId) {
+
 		return sanitize(assetTagPersistence.findByGroupId(groupId));
 	}
 
 	@Override
 	public List<AssetTag> getGroupTags(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<AssetTag> orderByComparator) {
 
 		return sanitize(
@@ -113,13 +128,14 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupTagsCount(long groupId) {
+	public int getGroupTagsCount(@InCompany(model = Group.class) long groupId) {
 		return assetTagPersistence.countByGroupId(groupId);
 	}
 
 	@Override
 	public AssetTagDisplay getGroupTagsDisplay(
-		long groupId, String name, int start, int end) {
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end) {
 
 		List<AssetTag> tags = null;
 		int total = 0;
@@ -151,17 +167,25 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public AssetTag getTag(long tagId) throws PortalException {
+	public AssetTag getTag(@InCompany(model = AssetTag.class) long tagId)
+		throws PortalException {
+
 		return sanitize(assetTagPersistence.findByPrimaryKey(tagId));
 	}
 
 	@Override
-	public AssetTag getTag(long groupId, String name) throws PortalException {
+	public AssetTag getTag(
+			@InCompany(model = Group.class) long groupId, String name)
+		throws PortalException {
+
 		return sanitize(assetTagLocalService.getTag(groupId, name));
 	}
 
 	@Override
-	public List<AssetTag> getTags(long groupId, long classNameId, String name) {
+	public List<AssetTag> getTags(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		String name) {
+
 		return sanitize(
 			assetTagFinder.findByG_C_N(
 				groupId, classNameId, name, QueryUtil.ALL_POS,
@@ -170,7 +194,8 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public List<AssetTag> getTags(
-		long groupId, long classNameId, String name, int start, int end,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		String name, int start, int end,
 		OrderByComparator<AssetTag> orderByComparator) {
 
 		return sanitize(
@@ -180,15 +205,16 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public List<AssetTag> getTags(
-		long groupId, String name, int start, int end) {
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end) {
 
 		return getTags(new long[] {groupId}, name, start, end);
 	}
 
 	@Override
 	public List<AssetTag> getTags(
-		long groupId, String name, int start, int end,
-		OrderByComparator<AssetTag> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end, OrderByComparator<AssetTag> orderByComparator) {
 
 		return getTags(
 			new long[] {groupId}, name, start, end, orderByComparator);
@@ -229,7 +255,9 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public int getTagsCount(long groupId, String name) {
+	public int getTagsCount(
+		@InCompany(model = Group.class) long groupId, String name) {
+
 		if (Validator.isNull(name)) {
 			return assetTagPersistence.countByGroupId(groupId);
 		}
@@ -254,7 +282,8 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public int getVisibleAssetsTagsCount(
-		long groupId, long classNameId, String name) {
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		String name) {
 
 		return assetTagFinder.countByG_C_N(groupId, classNameId, name);
 	}
@@ -285,7 +314,10 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public JSONArray search(long groupId, String name, int start, int end) {
+	public JSONArray search(
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end) {
+
 		return search(new long[] {groupId}, name, start, end);
 	}
 
@@ -298,7 +330,10 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeTag(long userId, long groupId, long tagId)
+	public void subscribeTag(
+			@InCompany(model = User.class) long userId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = AssetTag.class) long tagId)
 		throws PortalException {
 
 		AssetTagsPermission.check(
@@ -310,7 +345,11 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeTag(long userId, long tagId) throws PortalException {
+	public void unsubscribeTag(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = AssetTag.class) long tagId)
+		throws PortalException {
+
 		AssetTag tag = assetTagPersistence.findByPrimaryKey(tagId);
 
 		AssetTagsPermission.check(
@@ -323,7 +362,8 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public AssetTag updateTag(
-			String externalReferenceCode, long tagId, String name,
+			String externalReferenceCode,
+			@InCompany(model = AssetTag.class) long tagId, String name,
 			ServiceContext serviceContext)
 		throws PortalException {
 

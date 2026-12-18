@@ -14,7 +14,12 @@ import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.service.base.CommerceAddressServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -48,10 +53,11 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	@Override
 	public CommerceAddress addCommerceAddress(
 			String externalReferenceCode, String className, long classPK,
-			long countryId, long regionId, String city, String description,
-			String name, String phoneNumber, String street1, String street2,
-			String street3, String subtype, int type, String zip,
-			ServiceContext serviceContext)
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String city,
+			String description, String name, String phoneNumber, String street1,
+			String street2, String street3, String subtype, int type,
+			String zip, ServiceContext serviceContext)
 		throws PortalException {
 
 		_checkPermission(
@@ -64,7 +70,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteCommerceAddress(long commerceAddressId)
+	public void deleteCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =
@@ -78,7 +85,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceAddress fetchCommerceAddress(long commerceAddressId)
+	public CommerceAddress fetchCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =
@@ -95,7 +103,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public CommerceAddress fetchCommerceAddressByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =
@@ -114,7 +122,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public List<CommerceAddress> getBillingCommerceAddresses(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException {
 
 		_checkPermission(
@@ -138,7 +146,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public List<CommerceAddress> getBillingCommerceAddresses(
-			long companyId, String className, long classPK,
+			@InCompany long companyId, String className, long classPK,
 			long commerceChannelId, String keywords, int start, int end,
 			Sort sort)
 		throws PortalException {
@@ -165,7 +173,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public int getBillingCommerceAddressesCount(
-			long companyId, String className, long classPK,
+			@InCompany long companyId, String className, long classPK,
 			long commerceChannelId, String keywords)
 		throws PortalException {
 
@@ -177,7 +185,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	}
 
 	@Override
-	public CommerceAddress getCommerceAddress(long commerceAddressId)
+	public CommerceAddress getCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =
@@ -196,7 +205,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	@Deprecated
 	@Override
 	public List<CommerceAddress> getCommerceAddresses(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException {
 
 		_checkPermission(
@@ -212,7 +222,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	@Deprecated
 	@Override
 	public List<CommerceAddress> getCommerceAddresses(
-			long groupId, String className, long classPK, int start, int end,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int start, int end,
 			OrderByComparator<CommerceAddress> orderByComparator)
 		throws PortalException {
 
@@ -238,7 +249,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public List<CommerceAddress> getCommerceAddressesByCompanyId(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException {
 
 		_checkPermission(
@@ -250,7 +261,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public List<CommerceAddress> getCommerceAddressesByCompanyId(
-			long companyId, String className, long classPK, int start, int end,
+			@InCompany long companyId, String className, long classPK,
+			int start, int end,
 			OrderByComparator<CommerceAddress> orderByComparator)
 		throws PortalException {
 
@@ -267,7 +279,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	@Deprecated
 	@Override
 	public int getCommerceAddressesCount(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException {
 
 		_checkPermission(
@@ -290,7 +303,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public int getCommerceAddressesCountByCompanyId(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException {
 
 		_checkPermission(
@@ -301,8 +314,31 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	}
 
 	@Override
+	public CommerceAddress getOrAddEmptyCommerceAddress(
+			String externalReferenceCode, String className, long classPK)
+		throws PortalException {
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		CommerceAddress commerceAddress =
+			commerceAddressService.fetchCommerceAddressByExternalReferenceCode(
+				externalReferenceCode, permissionChecker.getCompanyId());
+
+		if (commerceAddress != null) {
+			return commerceAddress;
+		}
+
+		_checkPermission(
+			className, classPK, true, AccountActionKeys.MANAGE_ADDRESSES);
+
+		return commerceAddressLocalService.getOrAddEmptyCommerceAddress(
+			externalReferenceCode, permissionChecker.getCompanyId(),
+			permissionChecker.getUserId(), className, classPK);
+	}
+
+	@Override
 	public List<CommerceAddress> getShippingCommerceAddresses(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException {
 
 		_checkPermission(
@@ -326,7 +362,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public List<CommerceAddress> getShippingCommerceAddresses(
-			long companyId, String className, long classPK,
+			@InCompany long companyId, String className, long classPK,
 			long commerceChannelId, String keywords, int start, int end,
 			Sort sort)
 		throws PortalException {
@@ -353,7 +389,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public int getShippingCommerceAddressesCount(
-			long companyId, String className, long classPK,
+			@InCompany long companyId, String className, long classPK,
 			long commerceChannelId, String keywords)
 		throws PortalException {
 
@@ -370,8 +406,9 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	@Deprecated
 	@Override
 	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
-			long companyId, long groupId, String className, long classPK,
-			String keywords, int start, int end, Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, String keywords, int start, int end, Sort sort)
 		throws PortalException {
 
 		_checkPermission(
@@ -383,8 +420,8 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
-			long companyId, String className, long classPK, String keywords,
-			int start, int end, Sort sort)
+			@InCompany long companyId, String className, long classPK,
+			String keywords, int start, int end, Sort sort)
 		throws PortalException {
 
 		_checkPermission(
@@ -396,11 +433,13 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public CommerceAddress updateCommerceAddress(
-			String externalReferenceCode, long commerceAddressId,
-			long countryId, long regionId, String city, String description,
-			String name, String phoneNumber, String street1, String street2,
-			String street3, String subtype, int type, String zip,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Address.class) long commerceAddressId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String city,
+			String description, String name, String phoneNumber, String street1,
+			String street2, String street3, String subtype, int type,
+			String zip, ServiceContext serviceContext)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =

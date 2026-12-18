@@ -8,8 +8,13 @@ package com.liferay.bookmarks.service.impl;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.base.BookmarksFolderServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
@@ -52,7 +57,10 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFolder(long folderId) throws PortalException {
+	public void deleteFolder(
+			@InCompany(model = BookmarksFolder.class) long folderId)
+		throws PortalException {
+
 		_bookmarksFolderModelResourcePermission.check(
 			getPermissionChecker(),
 			bookmarksFolderPersistence.findByPrimaryKey(folderId),
@@ -62,7 +70,9 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFolder(long folderId, boolean includeTrashedEntries)
+	public void deleteFolder(
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			boolean includeTrashedEntries)
 		throws PortalException {
 
 		_bookmarksFolderModelResourcePermission.check(
@@ -75,7 +85,10 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public BookmarksFolder getFolder(long folderId) throws PortalException {
+	public BookmarksFolder getFolder(
+			@InCompany(model = BookmarksFolder.class) long folderId)
+		throws PortalException {
+
 		BookmarksFolder folder = bookmarksFolderPersistence.findByPrimaryKey(
 			folderId);
 
@@ -86,7 +99,9 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public List<Long> getFolderIds(long groupId, long folderId)
+	public List<Long> getFolderIds(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -101,19 +116,24 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public List<BookmarksFolder> getFolders(long groupId) {
+	public List<BookmarksFolder> getFolders(
+		@InCompany(model = Group.class) long groupId) {
+
 		return bookmarksFolderPersistence.filterFindByGroupId(groupId);
 	}
 
 	@Override
-	public List<BookmarksFolder> getFolders(long groupId, long parentFolderId) {
+	public List<BookmarksFolder> getFolders(
+		@InCompany(model = Group.class) long groupId, long parentFolderId) {
+
 		return bookmarksFolderPersistence.filterFindByG_P_S(
 			groupId, parentFolderId, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override
 	public List<BookmarksFolder> getFolders(
-		long groupId, long parentFolderId, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int start, int end) {
 
 		return getFolders(
 			groupId, parentFolderId, WorkflowConstants.STATUS_APPROVED, start,
@@ -122,7 +142,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<BookmarksFolder> getFolders(
-		long groupId, long parentFolderId, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int status, int start, int end) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return bookmarksFolderPersistence.filterFindByG_P(
@@ -134,14 +155,18 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public List<Object> getFoldersAndEntries(long groupId, long folderId) {
+	public List<Object> getFoldersAndEntries(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId) {
+
 		return getFoldersAndEntries(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
 	}
 
 	@Override
 	public List<Object> getFoldersAndEntries(
-		long groupId, long folderId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -151,7 +176,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndEntries(
-		long groupId, long folderId, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status, int start, int end) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(
 			status, start, end, null);
@@ -161,14 +187,18 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public int getFoldersAndEntriesCount(long groupId, long folderId) {
+	public int getFoldersAndEntriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId) {
+
 		return getFoldersAndEntriesCount(
 			groupId, folderId, WorkflowConstants.STATUS_ANY);
 	}
 
 	@Override
 	public int getFoldersAndEntriesCount(
-		long groupId, long folderId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, int status) {
 
 		QueryDefinition<?> queryDefinition = new QueryDefinition<>(status);
 
@@ -177,13 +207,18 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public int getFoldersCount(long groupId, long parentFolderId) {
+	public int getFoldersCount(
+		@InCompany(model = Group.class) long groupId, long parentFolderId) {
+
 		return getFoldersCount(
 			groupId, parentFolderId, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override
-	public int getFoldersCount(long groupId, long parentFolderId, int status) {
+	public int getFoldersCount(
+		@InCompany(model = Group.class) long groupId, long parentFolderId,
+		int status) {
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return bookmarksFolderPersistence.filterCountByG_P_NotS(
 				groupId, parentFolderId, WorkflowConstants.STATUS_IN_TRASH);
@@ -195,7 +230,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public void getSubfolderIds(
-		List<Long> folderIds, long groupId, long folderId, boolean recurse) {
+		List<Long> folderIds, @InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, boolean recurse) {
 
 		List<BookmarksFolder> folders =
 			bookmarksFolderPersistence.filterFindByG_P_S(
@@ -215,7 +251,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public List<Long> getSubfolderIds(
-		long groupId, long folderId, boolean recurse) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, boolean recurse) {
 
 		List<Long> folderIds = new ArrayList<>();
 
@@ -225,7 +262,9 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void mergeFolders(long folderId, long parentFolderId)
+	public void mergeFolders(
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			long parentFolderId)
 		throws PortalException {
 
 		BookmarksFolder folder = bookmarksFolderPersistence.findByPrimaryKey(
@@ -242,7 +281,9 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public BookmarksFolder moveFolder(long folderId, long parentFolderId)
+	public BookmarksFolder moveFolder(
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			long parentFolderId)
 		throws PortalException {
 
 		BookmarksFolder folder = bookmarksFolderPersistence.findByPrimaryKey(
@@ -260,7 +301,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public BookmarksFolder moveFolderFromTrash(
-			long folderId, long parentFolderId)
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			long parentFolderId)
 		throws PortalException {
 
 		BookmarksFolder folder = bookmarksFolderPersistence.findByPrimaryKey(
@@ -278,7 +320,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public BookmarksFolder moveFolderToTrash(long folderId)
+	public BookmarksFolder moveFolderToTrash(
+			@InCompany(model = BookmarksFolder.class) long folderId)
 		throws PortalException {
 
 		_bookmarksFolderModelResourcePermission.check(
@@ -291,7 +334,10 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void restoreFolderFromTrash(long folderId) throws PortalException {
+	public void restoreFolderFromTrash(
+			@InCompany(model = BookmarksFolder.class) long folderId)
+		throws PortalException {
+
 		_bookmarksFolderModelResourcePermission.check(
 			getPermissionChecker(),
 			bookmarksFolderPersistence.findByPrimaryKey(folderId),
@@ -302,7 +348,9 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeFolder(long groupId, long folderId)
+	public void subscribeFolder(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -314,7 +362,9 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeFolder(long groupId, long folderId)
+	public void unsubscribeFolder(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -327,7 +377,8 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 
 	@Override
 	public BookmarksFolder updateFolder(
-			long folderId, long parentFolderId, String name, String description,
+			@InCompany(model = BookmarksFolder.class) long folderId,
+			long parentFolderId, String name, String description,
 			ServiceContext serviceContext)
 		throws PortalException {
 

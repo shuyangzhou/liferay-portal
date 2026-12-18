@@ -5,11 +5,14 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Team;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
@@ -46,14 +49,17 @@ public interface TeamService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.TeamServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the team remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link TeamServiceUtil} if injection and service tracking are not available.
 	 */
 	public Team addTeam(
-			long groupId, String name, String description,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteTeam(long teamId) throws PortalException;
+	public void deleteTeam(@InCompany(model = Team.class) long teamId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Team> getGroupTeams(long groupId) throws PortalException;
+	public List<Team> getGroupTeams(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -63,34 +69,45 @@ public interface TeamService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Team getTeam(long teamId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Team getTeam(long groupId, String name) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Team> getUserTeams(long userId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Team> getUserTeams(long userId, long groupId)
+	public Team getTeam(@InCompany(model = Team.class) long teamId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public boolean hasUserTeam(long userId, long teamId) throws PortalException;
+	public Team getTeam(
+			@InCompany(model = Group.class) long groupId, String name)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<Team> getUserTeams(@InCompany(model = User.class) long userId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<Team> getUserTeams(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public boolean hasUserTeam(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = Team.class) long teamId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Team> search(
-		long groupId, String name, String description,
-		LinkedHashMap<String, Object> params, int start, int end,
-		OrderByComparator<Team> orderByComparator);
+		@InCompany(model = Group.class) long groupId, String name,
+		String description, LinkedHashMap<String, Object> params, int start,
+		int end, OrderByComparator<Team> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long groupId, String name, String description,
-		LinkedHashMap<String, Object> params);
+		@InCompany(model = Group.class) long groupId, String name,
+		String description, LinkedHashMap<String, Object> params);
 
-	public Team updateTeam(long teamId, String name, String description)
+	public Team updateTeam(
+			@InCompany(model = Team.class) long teamId, String name,
+			String description)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-744995781
+// LIFERAY-SERVICE-BUILDER-HASH:-1262414898

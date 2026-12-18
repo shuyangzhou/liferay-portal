@@ -10,6 +10,7 @@ import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.model.CommerceOrderTypeRel;
 import com.liferay.commerce.service.base.CommerceOrderTypeRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -38,7 +39,9 @@ public class CommerceOrderTypeRelServiceImpl
 
 	@Override
 	public CommerceOrderTypeRel addCommerceOrderTypeRel(
-			String className, long classPK, long commerceOrderTypeId,
+			String className, long classPK,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -52,7 +55,8 @@ public class CommerceOrderTypeRelServiceImpl
 
 	@Override
 	public CommerceOrderTypeRel deleteCommerceOrderTypeRel(
-			long commerceOrderTypeRelId)
+			@InCompany(model = CommerceOrderTypeRel.class) long
+				commerceOrderTypeRelId)
 		throws PortalException {
 
 		CommerceOrderTypeRel commerceOrderTypeRel =
@@ -69,7 +73,9 @@ public class CommerceOrderTypeRelServiceImpl
 
 	@Override
 	public void deleteCommerceOrderTypeRels(
-			String className, long commerceOrderTypeId)
+			String className,
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId)
 		throws PortalException {
 
 		_commerceOrderTypeModelResourcePermission.check(
@@ -81,7 +87,9 @@ public class CommerceOrderTypeRelServiceImpl
 
 	@Override
 	public List<CommerceOrderTypeRel> getCommerceOrderTypeCommerceChannelRels(
-			long commerceOrderTypeId, String keywords, int start, int end)
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
+			String keywords, int start, int end)
 		throws PortalException {
 
 		_commerceOrderTypeModelResourcePermission.check(
@@ -94,7 +102,9 @@ public class CommerceOrderTypeRelServiceImpl
 
 	@Override
 	public int getCommerceOrderTypeCommerceChannelRelsCount(
-			long commerceOrderTypeId, String keywords)
+			@InCompany(model = CommerceOrderType.class) long
+				commerceOrderTypeId,
+			String keywords)
 		throws PortalException {
 
 		_commerceOrderTypeModelResourcePermission.check(
@@ -107,7 +117,8 @@ public class CommerceOrderTypeRelServiceImpl
 
 	@Override
 	public CommerceOrderTypeRel getCommerceOrderTypeRel(
-			long commerceOrderTypeRelId)
+			@InCompany(model = CommerceOrderTypeRel.class) long
+				commerceOrderTypeRelId)
 		throws PortalException {
 
 		CommerceOrderTypeRel commerceOrderTypeRel =

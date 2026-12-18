@@ -15,6 +15,7 @@ import com.liferay.account.service.test.util.AccountEntryTestUtil;
 import com.liferay.account.service.test.util.UserRoleTestUtil;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Company;
@@ -233,12 +234,12 @@ public class AccountEntryServiceTest {
 			Assert.fail();
 		}
 		catch (Exception exception) {
-			String message = exception.getMessage();
-
-			Assert.assertTrue(
-				message.contains(
-					"User " + _companyAdminUser.getUserId() +
-						" must have VIEW permission"));
+			Assert.assertEquals(
+				StringBundler.concat(
+					"No ", Address.class.getName(),
+					" exists with the primary key ", address.getAddressId(),
+					" in company ", _companyAdminUser.getCompanyId()),
+				exception.getMessage());
 		}
 	}
 

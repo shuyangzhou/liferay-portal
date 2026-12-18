@@ -13,8 +13,10 @@ import com.liferay.knowledge.base.model.KBTemplateSearchDisplay;
 import com.liferay.knowledge.base.model.impl.KBTemplateSearchDisplayImpl;
 import com.liferay.knowledge.base.service.base.KBTemplateServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -57,7 +59,8 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 	}
 
 	@Override
-	public KBTemplate deleteKBTemplate(long kbTemplateId)
+	public KBTemplate deleteKBTemplate(
+			@InCompany(model = KBTemplate.class) long kbTemplateId)
 		throws PortalException {
 
 		_kbTemplateModelResourcePermission.check(
@@ -67,7 +70,8 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteKBTemplates(long groupId, long[] kbTemplateIds)
+	public void deleteKBTemplates(
+			@InCompany(model = Group.class) long groupId, long[] kbTemplateIds)
 		throws PortalException {
 
 		_adminPortletResourcePermission.check(
@@ -90,7 +94,7 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 
 	@Override
 	public List<KBTemplate> getGroupKBTemplates(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<KBTemplate> orderByComparator) {
 
 		return kbTemplatePersistence.filterFindByGroupId(
@@ -98,12 +102,17 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupKBTemplatesCount(long groupId) {
+	public int getGroupKBTemplatesCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return kbTemplatePersistence.filterCountByGroupId(groupId);
 	}
 
 	@Override
-	public KBTemplate getKBTemplate(long kbTemplateId) throws PortalException {
+	public KBTemplate getKBTemplate(
+			@InCompany(model = KBTemplate.class) long kbTemplateId)
+		throws PortalException {
+
 		_kbTemplateModelResourcePermission.check(
 			getPermissionChecker(), kbTemplateId, KBActionKeys.VIEW);
 
@@ -112,9 +121,10 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 
 	@Override
 	public KBTemplateSearchDisplay getKBTemplateSearchDisplay(
-			long groupId, String title, String content, Date startDate,
-			Date endDate, boolean andOperator, int[] curStartValues, int cur,
-			int delta, OrderByComparator<KBTemplate> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String title,
+			String content, Date startDate, Date endDate, boolean andOperator,
+			int[] curStartValues, int cur, int delta,
+			OrderByComparator<KBTemplate> orderByComparator)
 		throws PortalException {
 
 		// See LPS-9546
@@ -186,8 +196,8 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 
 	@Override
 	public KBTemplate updateKBTemplate(
-			long kbTemplateId, String title, String content,
-			ServiceContext serviceContext)
+			@InCompany(model = KBTemplate.class) long kbTemplateId,
+			String title, String content, ServiceContext serviceContext)
 		throws PortalException {
 
 		_kbTemplateModelResourcePermission.check(

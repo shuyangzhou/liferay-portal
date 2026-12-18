@@ -24,9 +24,15 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.lock.LockManager;
@@ -49,6 +55,7 @@ import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
+import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -70,6 +77,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.function.BiFunction;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -90,7 +98,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public MBMessage addDiscussionMessage(
-			long groupId, String className, long classPK, long threadId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String className, long classPK,
+			@InGroup(model = MBThread.class) long threadId,
 			long parentMessageId, String subject, String body,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -114,8 +124,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	@Deprecated
 	@Override
 	public MBMessage addMessage(
-			long groupId, long categoryId, String subject, String body,
-			String format,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId, String subject,
+			String body, String format,
 			List<ObjectValuePair<String, InputStream>> inputStreamOVPs,
 			boolean anonymous, double priority, boolean allowPingbacks,
 			ServiceContext serviceContext)
@@ -153,9 +164,10 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	@Deprecated
 	@Override
 	public MBMessage addMessage(
-			long groupId, long categoryId, String subject, String body,
-			String format, String fileName, File file, boolean anonymous,
-			double priority, boolean allowPingbacks,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId, String subject,
+			String body, String format, String fileName, File file,
+			boolean anonymous, double priority, boolean allowPingbacks,
 			ServiceContext serviceContext)
 		throws FileNotFoundException, PortalException {
 
@@ -182,8 +194,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	@Deprecated
 	@Override
 	public MBMessage addMessage(
-			long categoryId, String subject, String body,
-			ServiceContext serviceContext)
+			@InCompany(model = MBCategory.class) long categoryId,
+			String subject, String body, ServiceContext serviceContext)
 		throws PortalException {
 
 		MBCategory category = _mbCategoryLocalService.getCategory(categoryId);
@@ -279,8 +291,12 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public void addMessageAttachment(
-			long messageId, String fileName, File file, String mimeType)
+			@InCompany(model = MBMessage.class) long messageId, String fileName,
+			File file, String mimeType)
 		throws PortalException {
+
+		_messageModelResourcePermission.check(
+			getPermissionChecker(), messageId, ActionKeys.UPDATE);
 
 		MBMessage message = mbMessagePersistence.findByPrimaryKey(messageId);
 
@@ -304,8 +320,10 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public FileEntry addTempAttachment(
-			long groupId, long categoryId, String folderName, String fileName,
-			InputStream inputStream, String mimeType)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId,
+			String folderName, String fileName, InputStream inputStream,
+			String mimeType)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -317,7 +335,10 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteDiscussionMessage(long messageId) throws PortalException {
+	public void deleteDiscussionMessage(
+			@InCompany(model = MBMessage.class) long messageId)
+		throws PortalException {
+
 		_discussionPermission.checkDeletePermission(
 			getPermissionChecker(), messageId);
 
@@ -325,7 +346,10 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteMessage(long messageId) throws PortalException {
+	public void deleteMessage(
+			@InCompany(model = MBMessage.class) long messageId)
+		throws PortalException {
+
 		_messageModelResourcePermission.check(
 			getPermissionChecker(), messageId, ActionKeys.DELETE);
 
@@ -333,7 +357,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteMessageAttachment(long messageId, String fileName)
+	public void deleteMessageAttachment(
+			@InCompany(model = MBMessage.class) long messageId, String fileName)
 		throws PortalException {
 
 		_messageModelResourcePermission.check(
@@ -343,7 +368,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteMessageAttachments(long messageId)
+	public void deleteMessageAttachments(
+			@InCompany(model = MBMessage.class) long messageId)
 		throws PortalException {
 
 		_messageModelResourcePermission.check(
@@ -354,7 +380,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public void deleteTempAttachment(
-			long groupId, long categoryId, String folderName, String fileName)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = MBCategory.class) long categoryId,
+			String folderName, String fileName)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -366,7 +394,10 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public void emptyMessageAttachments(long messageId) throws PortalException {
+	public void emptyMessageAttachments(
+			@InCompany(model = MBMessage.class) long messageId)
+		throws PortalException {
+
 		_messageModelResourcePermission.check(
 			getPermissionChecker(), messageId, ActionKeys.DELETE);
 
@@ -374,7 +405,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public MBMessage fetchMBMessageByUrlSubject(long groupId, String urlSubject)
+	public MBMessage fetchMBMessageByUrlSubject(
+			@InCompany(model = Group.class) long groupId, String urlSubject)
 		throws PortalException {
 
 		MBMessage mbMessage = mbMessagePersistence.fetchByG_US(
@@ -394,7 +426,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public List<MBMessage> getCategoryMessages(
-			long groupId, long categoryId, int status, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId, int status, int start, int end)
 		throws PortalException {
 
 		return TransformUtil.transform(
@@ -413,7 +446,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getCategoryMessagesCount(
-		long groupId, long categoryId, int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbMessagePersistence.filterCountByG_C(groupId, categoryId);
@@ -425,9 +459,12 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public String getCategoryMessagesRSS(
-			long groupId, long categoryId, int status, int max, String type,
-			double version, String displayStyle, String feedURL,
-			String entryURL, ThemeDisplay themeDisplay)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(lookup = ModelLookup.FETCH, model = MBCategory.class) long
+				categoryId,
+			int status, int max, String type, double version,
+			String displayStyle, String feedURL, String entryURL,
+			ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		String name = StringPool.BLANK;
@@ -452,36 +489,18 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			description = category.getDescription();
 		}
 
-		List<MBMessage> messages = new ArrayList<>();
+		ModelResourcePermissionUtil.check(
+			_categoryModelResourcePermission, getPermissionChecker(), groupId,
+			categoryId, ActionKeys.VIEW);
 
-		int lastIntervalStart = 0;
-		boolean listNotExhausted = true;
-		MessageCreateDateComparator comparator =
-			MessageCreateDateComparator.getInstance(false);
+		long messagesGroupId = groupId;
+		long messagesCategoryId = categoryId;
 
-		while ((messages.size() < max) && listNotExhausted) {
-			List<MBMessage> messageList =
-				mbMessageLocalService.getCategoryMessages(
-					groupId, categoryId, status, lastIntervalStart,
-					lastIntervalStart + max, comparator);
-
-			lastIntervalStart += max;
-			listNotExhausted = messageList.size() == max;
-
-			for (MBMessage message : messageList) {
-				if (messages.size() >= max) {
-					break;
-				}
-
-				if (!_messageModelResourcePermission.contains(
-						getPermissionChecker(), message, ActionKeys.VIEW)) {
-
-					continue;
-				}
-
-				messages.add(message);
-			}
-		}
+		List<MBMessage> messages = _getRSSMessages(
+			max,
+			(start, end) -> _getCategoryMessages(
+				messagesGroupId, messagesCategoryId, status, start, end,
+				MessageCreateDateComparator.getInstance(false)));
 
 		return _exportToRSS(
 			name, description, type, version, displayStyle, feedURL, entryURL,
@@ -528,9 +547,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public String getCompanyMessagesRSS(
-			long companyId, int status, int max, String type, double version,
-			String displayStyle, String feedURL, String entryURL,
-			ThemeDisplay themeDisplay)
+			@InCompany long companyId, int status, int max, String type,
+			double version, String displayStyle, String feedURL,
+			String entryURL, ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		Company company = _companyLocalService.getCompany(companyId);
@@ -538,36 +557,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		String name = company.getName();
 		String description = company.getName();
 
-		List<MBMessage> messages = new ArrayList<>();
-
-		int lastIntervalStart = 0;
-		boolean listNotExhausted = true;
-		MessageCreateDateComparator comparator =
-			MessageCreateDateComparator.getInstance(false);
-
-		while ((messages.size() < max) && listNotExhausted) {
-			List<MBMessage> messageList =
-				mbMessageLocalService.getCompanyMessages(
-					companyId, status, lastIntervalStart,
-					lastIntervalStart + max, comparator);
-
-			lastIntervalStart += max;
-			listNotExhausted = messageList.size() == max;
-
-			for (MBMessage message : messageList) {
-				if (messages.size() >= max) {
-					break;
-				}
-
-				if (!_messageModelResourcePermission.contains(
-						getPermissionChecker(), message, ActionKeys.VIEW)) {
-
-					continue;
-				}
-
-				messages.add(message);
-			}
-		}
+		List<MBMessage> messages = _getRSSMessages(
+			max,
+			(start, end) -> mbMessageLocalService.getCompanyMessages(
+				companyId, status, start, end,
+				MessageCreateDateComparator.getInstance(false)));
 
 		return _exportToRSS(
 			name, description, type, version, displayStyle, feedURL, entryURL,
@@ -575,7 +569,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupMessagesCount(long groupId, int status) {
+	public int getGroupMessagesCount(
+		@InCompany(model = Group.class) long groupId, int status) {
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return mbMessagePersistence.filterCountByGroupId(groupId);
 		}
@@ -585,9 +581,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public String getGroupMessagesRSS(
-			long groupId, int status, int max, String type, double version,
-			String displayStyle, String feedURL, String entryURL,
-			ThemeDisplay themeDisplay)
+			@InCompany(model = Group.class) long groupId, int status, int max,
+			String type, double version, String displayStyle, String feedURL,
+			String entryURL, ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		Group group = _groupLocalService.getGroup(groupId);
@@ -596,36 +592,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		String description = group.getDescription(
 			LocaleUtil.getMostRelevantLocale());
 
-		List<MBMessage> messages = new ArrayList<>();
-
-		int lastIntervalStart = 0;
-		boolean listNotExhausted = true;
-		MessageCreateDateComparator comparator =
-			MessageCreateDateComparator.getInstance(false);
-
-		while ((messages.size() < max) && listNotExhausted) {
-			List<MBMessage> messageList =
-				mbMessageLocalService.getGroupMessages(
-					groupId, status, lastIntervalStart, lastIntervalStart + max,
-					comparator);
-
-			lastIntervalStart += max;
-			listNotExhausted = messageList.size() == max;
-
-			for (MBMessage message : messageList) {
-				if (messages.size() >= max) {
-					break;
-				}
-
-				if (!_messageModelResourcePermission.contains(
-						getPermissionChecker(), message, ActionKeys.VIEW)) {
-
-					continue;
-				}
-
-				messages.add(message);
-			}
-		}
+		List<MBMessage> messages = _getRSSMessages(
+			max,
+			(start, end) -> _getGroupMessages(
+				groupId, status, start, end,
+				MessageCreateDateComparator.getInstance(false)));
 
 		return _exportToRSS(
 			name, description, type, version, displayStyle, feedURL, entryURL,
@@ -634,7 +605,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public String getGroupMessagesRSS(
-			long groupId, long userId, int status, int max, String type,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, int status, int max, String type,
 			double version, String displayStyle, String feedURL,
 			String entryURL, ThemeDisplay themeDisplay)
 		throws PortalException {
@@ -645,36 +617,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		String description = group.getDescription(
 			LocaleUtil.getMostRelevantLocale());
 
-		List<MBMessage> messages = new ArrayList<>();
-
-		int lastIntervalStart = 0;
-		boolean listNotExhausted = true;
-		MessageCreateDateComparator comparator =
-			MessageCreateDateComparator.getInstance(false);
-
-		while ((messages.size() < max) && listNotExhausted) {
-			List<MBMessage> messageList =
-				mbMessageLocalService.getGroupMessages(
-					groupId, userId, status, lastIntervalStart,
-					lastIntervalStart + max, comparator);
-
-			lastIntervalStart += max;
-			listNotExhausted = messageList.size() == max;
-
-			for (MBMessage message : messageList) {
-				if (messages.size() >= max) {
-					break;
-				}
-
-				if (!_messageModelResourcePermission.contains(
-						getPermissionChecker(), message, ActionKeys.VIEW)) {
-
-					continue;
-				}
-
-				messages.add(message);
-			}
-		}
+		List<MBMessage> messages = _getRSSMessages(
+			max,
+			(start, end) -> _getGroupMessages(
+				groupId, userId, status, start, end,
+				MessageCreateDateComparator.getInstance(false)));
 
 		return _exportToRSS(
 			name, description, type, version, displayStyle, feedURL, entryURL,
@@ -683,7 +630,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public List<MBMessage> getGroupUserMessageBoardMessagesActivity(
-			long groupId, long userId, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -695,7 +643,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getGroupUserMessageBoardMessagesActivityCount(
-			long groupId, long userId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -707,7 +656,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public MBMessage getMBMessageByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		MBMessage mbMessage = mbMessagePersistence.findByERC_G(
@@ -720,7 +670,10 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public MBMessage getMessage(long messageId) throws PortalException {
+	public MBMessage getMessage(
+			@InCompany(model = MBMessage.class) long messageId)
+		throws PortalException {
+
 		_messageModelResourcePermission.check(
 			getPermissionChecker(), messageId, ActionKeys.VIEW);
 
@@ -728,7 +681,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public MBMessageDisplay getMessageDisplay(long messageId, int status)
+	public MBMessageDisplay getMessageDisplay(
+			@InCompany(model = MBMessage.class) long messageId, int status)
 		throws PortalException {
 
 		_messageModelResourcePermission.check(
@@ -739,7 +693,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public String[] getTempAttachmentNames(long groupId, String folderName)
+	public String[] getTempAttachmentNames(
+			@InCompany(model = Group.class) long groupId, String folderName)
 		throws PortalException {
 
 		return mbMessageLocalService.getTempAttachmentNames(
@@ -748,7 +703,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getThreadAnswersCount(
-		long groupId, long categoryId, long threadId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, @CheckedByMethod long threadId) {
 
 		return mbMessagePersistence.filterCountByG_C_T_A(
 			groupId, categoryId, threadId, true);
@@ -756,8 +712,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public List<MBMessage> getThreadMessages(
-			long groupId, long categoryId, long threadId, int status, int start,
-			int end)
+			@CheckedByMethod long groupId, @CheckedByMethod long categoryId,
+			@InCompany(model = MBThread.class) long threadId, int status,
+			int start, int end)
 		throws PortalException {
 
 		MBThread thread = _mbThreadPersistence.findByPrimaryKey(threadId);
@@ -779,7 +736,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public int getThreadMessagesCount(
-			long groupId, long categoryId, long threadId, int status)
+			@CheckedByMethod long groupId, @CheckedByMethod long categoryId,
+			@InCompany(model = MBThread.class) long threadId, int status)
 		throws PortalException {
 
 		MBThread thread = _mbThreadPersistence.findByPrimaryKey(threadId);
@@ -801,9 +759,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public String getThreadMessagesRSS(
-			long threadId, int status, int max, String type, double version,
-			String displayStyle, String feedURL, String entryURL,
-			ThemeDisplay themeDisplay)
+			@InCompany(model = MBThread.class) long threadId, int status,
+			int max, String type, double version, String displayStyle,
+			String feedURL, String entryURL, ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		String name = StringPool.BLANK;
@@ -852,7 +810,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public void moveMessageAttachmentToTrash(long messageId, String fileName)
+	public void moveMessageAttachmentToTrash(
+			@InCompany(model = MBMessage.class) long messageId, String fileName)
 		throws PortalException {
 
 		_messageModelResourcePermission.check(
@@ -864,21 +823,21 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public void restoreMessageAttachmentFromTrash(
-			long messageId, String fileName)
+			@InCompany(model = MBMessage.class) long messageId, String fileName)
 		throws PortalException {
 
-		MBMessage message = mbMessagePersistence.findByPrimaryKey(messageId);
-
-		ModelResourcePermissionUtil.check(
-			_categoryModelResourcePermission, getPermissionChecker(),
-			message.getGroupId(), message.getCategoryId(), ActionKeys.ADD_FILE);
+		_messageModelResourcePermission.check(
+			getPermissionChecker(), messageId, ActionKeys.UPDATE);
 
 		mbMessageLocalService.restoreMessageAttachmentFromTrash(
 			getUserId(), messageId, fileName);
 	}
 
 	@Override
-	public void subscribeMessage(long messageId) throws PortalException {
+	public void subscribeMessage(
+			@InCompany(model = MBMessage.class) long messageId)
+		throws PortalException {
+
 		_messageModelResourcePermission.check(
 			getPermissionChecker(), messageId, ActionKeys.SUBSCRIBE);
 
@@ -886,7 +845,10 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeMessage(long messageId) throws PortalException {
+	public void unsubscribeMessage(
+			@InCompany(model = MBMessage.class) long messageId)
+		throws PortalException {
+
 		_messageModelResourcePermission.check(
 			getPermissionChecker(), messageId, ActionKeys.SUBSCRIBE);
 
@@ -895,7 +857,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public MBMessage updateAnswer(
-			long messageId, boolean answer, boolean cascade)
+			@InCompany(model = MBMessage.class) long messageId, boolean answer,
+			boolean cascade)
 		throws PortalException {
 
 		MBMessage message = mbMessagePersistence.findByPrimaryKey(messageId);
@@ -909,7 +872,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public MBMessage updateDiscussionMessage(
-			String className, long classPK, long messageId, String subject,
+			String className, long classPK,
+			@InCompany(model = MBMessage.class) long messageId, String subject,
 			String body, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -923,7 +887,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Override
 	public MBMessage updateMessage(
-			long messageId, String subject, String body,
+			@InCompany(model = MBMessage.class) long messageId, String subject,
+			String body,
 			List<ObjectValuePair<String, InputStream>> inputStreamOVPs,
 			double priority, boolean allowPingbacks,
 			ServiceContext serviceContext)
@@ -1114,6 +1079,84 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		syndFeed.setUri(feedURL);
 
 		return _rssExporter.export(syndFeed);
+	}
+
+	private List<MBMessage> _getCategoryMessages(
+		long groupId, long categoryId, int status, int start, int end,
+		OrderByComparator<MBMessage> orderByComparator) {
+
+		if (status == WorkflowConstants.STATUS_ANY) {
+			return mbMessagePersistence.filterFindByG_C(
+				groupId, categoryId, start, end, orderByComparator);
+		}
+
+		return mbMessagePersistence.filterFindByG_C_S(
+			groupId, categoryId, status, start, end, orderByComparator);
+	}
+
+	private List<MBMessage> _getGroupMessages(
+		long groupId, int status, int start, int end,
+		OrderByComparator<MBMessage> orderByComparator) {
+
+		if (status == WorkflowConstants.STATUS_ANY) {
+			return mbMessagePersistence.filterFindByGroupId(
+				groupId, start, end, orderByComparator);
+		}
+
+		return mbMessagePersistence.filterFindByG_S(
+			groupId, status, start, end, orderByComparator);
+	}
+
+	private List<MBMessage> _getGroupMessages(
+		long groupId, long userId, int status, int start, int end,
+		OrderByComparator<MBMessage> orderByComparator) {
+
+		if (status == WorkflowConstants.STATUS_ANY) {
+			return mbMessagePersistence.filterFindByG_U(
+				groupId, userId, start, end, orderByComparator);
+		}
+
+		return mbMessagePersistence.filterFindByG_U_S(
+			groupId, userId, status, start, end, orderByComparator);
+	}
+
+	private List<MBMessage> _getRSSMessages(
+			int max, BiFunction<Integer, Integer, List<MBMessage>> biFunction)
+		throws PortalException {
+
+		List<MBMessage> messages = new ArrayList<>();
+
+		max = Math.min(max, SearchContainer.MAX_DELTA);
+
+		int start = 0;
+
+		while ((messages.size() < max) && (start < SearchContainer.MAX_DELTA)) {
+			int end = Math.min(start + max, SearchContainer.MAX_DELTA);
+
+			List<MBMessage> pageMessages = biFunction.apply(start, end);
+
+			for (MBMessage message : pageMessages) {
+				if (messages.size() >= max) {
+					break;
+				}
+
+				if (!_messageModelResourcePermission.contains(
+						getPermissionChecker(), message, ActionKeys.VIEW)) {
+
+					continue;
+				}
+
+				messages.add(message);
+			}
+
+			if (pageMessages.size() < (end - start)) {
+				break;
+			}
+
+			start = end;
+		}
+
+		return messages;
 	}
 
 	@Reference(

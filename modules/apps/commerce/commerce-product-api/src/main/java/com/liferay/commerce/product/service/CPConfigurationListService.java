@@ -6,10 +6,13 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CPConfigurationList;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -48,7 +51,8 @@ public interface CPConfigurationListService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.product.service.impl.CPConfigurationListServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the cp configuration list remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CPConfigurationListServiceUtil} if injection and service tracking are not available.
 	 */
 	public CPConfigurationList addCPConfigurationList(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long parentCPConfigurationListId, boolean masterCPConfigurationList,
 			String name, double priority, int displayDateMonth,
 			int displayDateDay, int displayDateYear, int displayDateHour,
@@ -59,7 +63,8 @@ public interface CPConfigurationListService extends BaseService {
 		throws PortalException;
 
 	public CPConfigurationList addOrUpdateCPConfigurationList(
-			String externalReferenceCode, long companyId, long groupId,
+			String externalReferenceCode, @InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
 			long parentCPConfigurationListId, boolean masterCPConfigurationList,
 			String name, double priority, int displayDateMonth,
 			int displayDateDay, int displayDateYear, int displayDateHour,
@@ -76,7 +81,7 @@ public interface CPConfigurationListService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPConfigurationList fetchCPConfigurationListByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -85,21 +90,23 @@ public interface CPConfigurationListService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPConfigurationList getCPConfigurationListByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CPConfigurationList> getCPConfigurationLists(
-			long groupId, long companyId)
+			@CheckedByMethod long groupId, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CPConfigurationList getMasterCPConfigurationList(long groupId)
+	public CPConfigurationList getMasterCPConfigurationList(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPConfigurationList getOrAddEmptyCPConfigurationList(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -112,10 +119,11 @@ public interface CPConfigurationListService extends BaseService {
 	@Indexable(type = IndexableType.REINDEX)
 	public CPConfigurationList updateCPConfigurationList(
 			String externalReferenceCode, long cpConfigurationListId,
-			long groupId, long parentCPConfigurationListId,
-			boolean masterCPConfigurationList, String name, double priority,
-			int displayDateMonth, int displayDateDay, int displayDateYear,
-			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			@InCompany(model = Group.class) long groupId,
+			long parentCPConfigurationListId, boolean masterCPConfigurationList,
+			String name, double priority, int displayDateMonth,
+			int displayDateDay, int displayDateYear, int displayDateHour,
+			int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, ServiceContext serviceContext)
@@ -127,4 +135,4 @@ public interface CPConfigurationListService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:267531120
+// LIFERAY-SERVICE-BUILDER-HASH:957140994

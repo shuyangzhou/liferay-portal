@@ -14,14 +14,21 @@ import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalServiceUtil;
 import com.liferay.document.library.test.util.BaseDLAppTestCase;
+import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestDataConstants;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -100,6 +107,57 @@ public class DLAppServiceWhenGettingAFileEntryTest extends BaseDLAppTestCase {
 		FileVersion fileVersion = fileEntry.getFileVersion();
 
 		Assert.assertTrue(fileVersion.isExpired());
+	}
+
+	@Test
+	public void testGetFileEntryInPortletRepository() throws Exception {
+		String portletId = RandomTestUtil.randomString();
+
+		Repository repository = PortletFileRepositoryUtil.addPortletRepository(
+			group.getGroupId(), portletId,
+			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		FileEntry fileEntry1 = PortletFileRepositoryUtil.addPortletFileEntry(
+			group.getGroupId(), TestPropsValues.getUserId(),
+			User.class.getName(), TestPropsValues.getUserId(), portletId,
+			repository.getDlFolderId(), TestDataConstants.TEST_BYTE_ARRAY,
+			RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+			false);
+
+		FileEntry fileEntry2 = dlAppService.fetchFileEntry(
+			repository.getRepositoryId(), repository.getDlFolderId(),
+			fileEntry1.getTitle());
+
+		Assert.assertEquals(
+			fileEntry1.getFileEntryId(), fileEntry2.getFileEntryId());
+
+		fileEntry2 = dlAppService.fetchFileEntryByFileName(
+			repository.getRepositoryId(), repository.getDlFolderId(),
+			fileEntry1.getFileName());
+
+		Assert.assertEquals(
+			fileEntry1.getFileEntryId(), fileEntry2.getFileEntryId());
+
+		fileEntry2 = dlAppService.getFileEntry(
+			repository.getRepositoryId(), repository.getDlFolderId(),
+			fileEntry1.getTitle());
+
+		Assert.assertEquals(
+			fileEntry1.getFileEntryId(), fileEntry2.getFileEntryId());
+
+		fileEntry2 = dlAppService.getFileEntryByExternalReferenceCode(
+			fileEntry1.getExternalReferenceCode(),
+			repository.getRepositoryId());
+
+		Assert.assertEquals(
+			fileEntry1.getFileEntryId(), fileEntry2.getFileEntryId());
+
+		fileEntry2 = dlAppService.getFileEntryByFileName(
+			repository.getRepositoryId(), repository.getDlFolderId(),
+			fileEntry1.getFileName());
+
+		Assert.assertEquals(
+			fileEntry1.getFileEntryId(), fileEntry2.getFileEntryId());
 	}
 
 	@Test(expected = NoSuchFileEntryException.class)

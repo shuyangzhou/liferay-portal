@@ -5,10 +5,12 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -43,15 +45,20 @@ public interface RepositoryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.RepositoryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the repository remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link RepositoryServiceUtil} if injection and service tracking are not available.
 	 */
 	public Repository addRepository(
-			String externalReferenceCode, long groupId, long classNameId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId,
 			long parentFolderId, String name, String description,
 			String portletId, UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void checkRepository(long repositoryId) throws PortalException;
+	public void checkRepository(
+			@InCompany(model = Repository.class) long repositoryId)
+		throws PortalException;
 
-	public void deleteRepository(long repositoryId) throws PortalException;
+	public void deleteRepository(
+			@InCompany(model = Repository.class) long repositoryId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -61,19 +68,24 @@ public interface RepositoryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Repository getRepository(long repositoryId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Repository getRepository(long groupId, String portletId)
+	public Repository getRepository(
+			@InCompany(model = Repository.class) long repositoryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public UnicodeProperties getTypeSettingsProperties(long repositoryId)
+	public Repository getRepository(
+			@InCompany(model = Group.class) long groupId, String portletId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public UnicodeProperties getTypeSettingsProperties(
+			@InCompany(model = Repository.class) long repositoryId)
 		throws PortalException;
 
 	public void updateRepository(
-			long repositoryId, String name, String description)
+			@InCompany(model = Repository.class) long repositoryId, String name,
+			String description)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:229222295
+// LIFERAY-SERVICE-BUILDER-HASH:-1849462053

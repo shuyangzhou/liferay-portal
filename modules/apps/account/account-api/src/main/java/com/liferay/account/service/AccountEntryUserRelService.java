@@ -5,7 +5,9 @@
 
 package com.liferay.account.service;
 
+import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountEntryUserRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,66 +49,75 @@ public interface AccountEntryUserRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.account.service.impl.AccountEntryUserRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the account entry user rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AccountEntryUserRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public AccountEntryUserRel addAccountEntryUserRel(
-			long accountEntryId, long creatorUserId, String screenName,
-			String emailAddress, Locale locale, String firstName,
-			String middleName, String lastName, long prefixListTypeId,
-			long suffixListTypeId, String jobTitle,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long creatorUserId, String screenName, String emailAddress,
+			Locale locale, String firstName, String middleName, String lastName,
+			long prefixListTypeId, long suffixListTypeId, String jobTitle,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public AccountEntryUserRel addAccountEntryUserRelByEmailAddress(
-			long accountEntryId, String emailAddress, long[] accountRoleIds,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String emailAddress, long[] accountRoleIds,
 			String userExternalReferenceCode, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void addAccountEntryUserRels(
-			long accountEntryId, long[] accountUserIds)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountUserIds)
 		throws PortalException;
 
 	public AccountEntryUserRel addPersonTypeAccountEntryUserRel(
-			long accountEntryId, long creatorUserId, String screenName,
-			String emailAddress, Locale locale, String firstName,
-			String middleName, String lastName, long prefixListTypeId,
-			long suffixListTypeId, String jobTitle,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long creatorUserId, String screenName, String emailAddress,
+			Locale locale, String firstName, String middleName, String lastName,
+			long prefixListTypeId, long suffixListTypeId, String jobTitle,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public Ticket addUserInvitationTicket(
-			long accountEntryId, long[] accountRoleIds, String emailAddress,
-			User inviter, ServiceContext serviceContext)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountRoleIds, String emailAddress, User inviter,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteAccountEntryUserRelByEmailAddress(
-			long accountEntryId, String emailAddress)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String emailAddress)
 		throws PortalException;
 
 	public void deleteAccountEntryUserRels(
-			long accountEntryId, long[] accountUserIds)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountUserIds)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AccountEntryUserRel fetchAccountEntryUserRel(
-			long accountEntryUserRelId)
+			@InCompany(model = AccountEntryUserRel.class) long
+				accountEntryUserRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AccountEntryUserRel fetchAccountEntryUserRel(
-			long accountEntryId, long accountUserId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long accountUserId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AccountEntryUserRel getAccountEntryUserRel(
-			long accountEntryId, long accountUserId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long accountUserId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AccountEntryUserRel> getAccountEntryUserRelsByAccountEntryId(
-			long accountEntryId)
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AccountEntryUserRel> getAccountEntryUserRelsByAccountEntryId(
-			long accountEntryId, int start, int end)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -116,7 +127,7 @@ public interface AccountEntryUserRelService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public long getAccountEntryUserRelsCountByAccountEntryId(
-			long accountEntryId)
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException;
 
 	/**
@@ -127,11 +138,14 @@ public interface AccountEntryUserRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public void inviteUser(
-			long accountEntryId, long[] accountRoleIds, String emailAddress,
-			User inviter, ServiceContext serviceContext)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountRoleIds, String emailAddress, User inviter,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void setPersonTypeAccountEntryUser(long accountEntryId, long userId)
+	public void setPersonTypeAccountEntryUser(
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	public void updateAccountEntryUserRels(
@@ -140,4 +154,4 @@ public interface AccountEntryUserRelService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1889984070
+// LIFERAY-SERVICE-BUILDER-HASH:-181427938

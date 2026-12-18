@@ -6,6 +6,7 @@
 package com.liferay.commerce.currency.service;
 
 import com.liferay.commerce.currency.model.CommerceCurrency;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -59,44 +60,49 @@ public interface CommerceCurrencyService extends BaseService {
 			double priority, boolean active)
 		throws PortalException;
 
-	public void deleteCommerceCurrency(long commerceCurrencyId)
+	public void deleteCommerceCurrency(
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceCurrency fetchCommerceCurrencyByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceCurrency fetchPrimaryCommerceCurrency(long companyId)
+	public CommerceCurrency fetchPrimaryCommerceCurrency(
+			@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceCurrency> getCommerceCurrencies(
-			long companyId, boolean active, int start, int end,
+			@InCompany long companyId, boolean active, int start, int end,
 			OrderByComparator<CommerceCurrency> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceCurrency> getCommerceCurrencies(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommerceCurrency> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceCurrenciesCount(long companyId)
+	public int getCommerceCurrenciesCount(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceCurrenciesCount(long companyId, boolean active)
+	public int getCommerceCurrenciesCount(
+			@InCompany long companyId, boolean active)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceCurrency getCommerceCurrency(long commerceCurrencyId)
+	public CommerceCurrency getCommerceCurrency(
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceCurrency getCommerceCurrency(long companyId, String code)
+	public CommerceCurrency getCommerceCurrency(
+			@InCompany long companyId, String code)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -113,18 +119,23 @@ public interface CommerceCurrencyService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommerceCurrency> searchCommerceCurrencies(
-			long companyId, String keywords,
+			@InCompany long companyId, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end, Sort sort)
 		throws PortalException;
 
-	public CommerceCurrency setActive(long commerceCurrencyId, boolean active)
+	public CommerceCurrency setActive(
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId,
+			boolean active)
 		throws PortalException;
 
-	public CommerceCurrency setPrimary(long commerceCurrencyId, boolean primary)
+	public CommerceCurrency setPrimary(
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId,
+			boolean primary)
 		throws PortalException;
 
 	public CommerceCurrency updateCommerceCurrency(
-			String externalReferenceCode, long commerceCurrencyId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId,
 			Map<Locale, String> nameMap, String symbol, BigDecimal rate,
 			Map<Locale, String> formatPatternMap, int maxFractionDigits,
 			int minFractionDigits, String roundingMode, boolean primary,
@@ -132,10 +143,11 @@ public interface CommerceCurrencyService extends BaseService {
 		throws PortalException;
 
 	public void updateExchangeRate(
-			long commerceCurrencyId, String exchangeRateProviderKey)
+			@InCompany(model = CommerceCurrency.class) long commerceCurrencyId,
+			String exchangeRateProviderKey)
 		throws PortalException;
 
 	public void updateExchangeRates() throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-267213737
+// LIFERAY-SERVICE-BUILDER-HASH:851586259

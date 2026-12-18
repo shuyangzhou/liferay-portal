@@ -5,6 +5,7 @@
 
 package com.liferay.push.notifications.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,7 +48,8 @@ public interface PushNotificationsDeviceService extends BaseService {
 		throws PortalException;
 
 	public PushNotificationsDevice deletePushNotificationsDevice(
-			long pushNotificationsDeviceId)
+			@InCompany(model = PushNotificationsDevice.class) long
+				pushNotificationsDeviceId)
 		throws PortalException;
 
 	@AccessControlled(guestAccessEnabled = true)
@@ -69,4 +71,4 @@ public interface PushNotificationsDeviceService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1798203125
+// LIFERAY-SERVICE-BUILDER-HASH:-396550953

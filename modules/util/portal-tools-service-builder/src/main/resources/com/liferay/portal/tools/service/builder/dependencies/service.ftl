@@ -181,6 +181,9 @@ public interface ${entity.name}${sessionTypeName}Service
 			${serviceBuilder.getTypeParametersDefinition(method.typeParameters)} ${serviceBuilder.getTypeGenericsName(method.returns)} ${method.name}(
 
 			<#list method.parameters as parameter>
+				<#list parameter.annotations as annotation>
+					${serviceBuilder.javaAnnotationToString(annotation)}
+				</#list>
 				${serviceBuilder.getTypeGenericsName(parameter.type)} ${parameter.name}
 
 				<#if parameter_has_next>

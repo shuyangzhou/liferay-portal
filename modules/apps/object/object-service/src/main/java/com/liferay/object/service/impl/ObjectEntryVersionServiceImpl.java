@@ -11,6 +11,7 @@ import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.base.ObjectEntryVersionServiceBaseImpl;
 import com.liferay.object.service.persistence.ObjectEntryPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -36,7 +37,8 @@ public class ObjectEntryVersionServiceImpl
 
 	@Override
 	public ObjectEntryVersion deleteObjectEntryVersion(
-			long objectEntryId, int version)
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			int version)
 		throws PortalException {
 
 		_checkModelResourcePermission(objectEntryId, ActionKeys.DELETE);
@@ -73,7 +75,8 @@ public class ObjectEntryVersionServiceImpl
 
 	@Override
 	public ObjectEntryVersion getObjectEntryVersion(
-			long objectEntryId, int version)
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			int version)
 		throws PortalException {
 
 		_checkModelResourcePermission(objectEntryId, ActionKeys.UPDATE);
@@ -84,7 +87,8 @@ public class ObjectEntryVersionServiceImpl
 
 	@Override
 	public List<ObjectEntryVersion> getObjectEntryVersions(
-			long objectEntryId, int start, int end)
+			@InCompany(model = ObjectEntry.class) long objectEntryId, int start,
+			int end)
 		throws PortalException {
 
 		_checkModelResourcePermission(objectEntryId, ActionKeys.UPDATE);
@@ -95,8 +99,8 @@ public class ObjectEntryVersionServiceImpl
 
 	@Override
 	public List<ObjectEntryVersion> getObjectEntryVersions(
-			long objectEntryId, int start, int end,
-			OrderByComparator<ObjectEntryVersion> orderByComparator)
+			@InCompany(model = ObjectEntry.class) long objectEntryId, int start,
+			int end, OrderByComparator<ObjectEntryVersion> orderByComparator)
 		throws PortalException {
 
 		_checkModelResourcePermission(objectEntryId, ActionKeys.UPDATE);
@@ -106,7 +110,8 @@ public class ObjectEntryVersionServiceImpl
 	}
 
 	@Override
-	public int getObjectEntryVersionsCount(long objectEntryId)
+	public int getObjectEntryVersionsCount(
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException {
 
 		_checkModelResourcePermission(objectEntryId, ActionKeys.UPDATE);

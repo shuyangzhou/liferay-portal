@@ -6,12 +6,12 @@
 package com.liferay.audiences.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.audiences.exception.NoSuchAudiencesEntryException;
 import com.liferay.audiences.model.AudiencesEntry;
 import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.audiences.service.AudiencesEntryService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -63,7 +63,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				NoSuchAudiencesEntryException.class,
+				NoSuchModelException.class,
 				() -> _audiencesEntryService.deleteAudiencesEntry(
 					audiencesEntryId));
 		}
@@ -99,12 +99,12 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntries(
 					companyId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
 
 			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntries(
 					companyId, name, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 					null));
@@ -125,12 +125,12 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntriesCount(
 					companyId));
 
 			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
+				PrincipalException.class,
 				() -> _audiencesEntryService.getAudiencesEntriesCount(
 					companyId, name));
 		}
@@ -149,7 +149,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				NoSuchAudiencesEntryException.class,
+				NoSuchModelException.class,
 				() -> _audiencesEntryService.getAudiencesEntry(
 					audiencesEntryId));
 		}
@@ -168,7 +168,7 @@ public class AudiencesEntryServiceTest {
 				_user)) {
 
 			Assert.assertThrows(
-				NoSuchAudiencesEntryException.class,
+				NoSuchModelException.class,
 				() -> _audiencesEntryService.updateAudiencesEntry(
 					audiencesEntryId, externalReferenceCode, json, name, null));
 		}

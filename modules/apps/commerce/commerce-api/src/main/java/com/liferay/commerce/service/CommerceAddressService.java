@@ -6,9 +6,14 @@
 package com.liferay.commerce.service;
 
 import com.liferay.commerce.model.CommerceAddress;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -48,27 +53,30 @@ public interface CommerceAddressService extends BaseService {
 	 */
 	public CommerceAddress addCommerceAddress(
 			String externalReferenceCode, String className, long classPK,
-			long countryId, long regionId, String city, String description,
-			String name, String phoneNumber, String street1, String street2,
-			String street3, String subtype, int type, String zip,
-			ServiceContext serviceContext)
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String city,
+			String description, String name, String phoneNumber, String street1,
+			String street2, String street3, String subtype, int type,
+			String zip, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteCommerceAddress(long commerceAddressId)
+	public void deleteCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceAddress fetchCommerceAddress(long commerceAddressId)
+	public CommerceAddress fetchCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceAddress fetchCommerceAddressByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddress> getBillingCommerceAddresses(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -78,7 +86,7 @@ public interface CommerceAddressService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddress> getBillingCommerceAddresses(
-			long companyId, String className, long classPK,
+			@InCompany long companyId, String className, long classPK,
 			long commerceChannelId, String keywords, int start, int end,
 			Sort sort)
 		throws PortalException;
@@ -90,12 +98,13 @@ public interface CommerceAddressService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getBillingCommerceAddressesCount(
-			long companyId, String className, long classPK,
+			@InCompany long companyId, String className, long classPK,
 			long commerceChannelId, String keywords)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceAddress getCommerceAddress(long commerceAddressId)
+	public CommerceAddress getCommerceAddress(
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException;
 
 	/**
@@ -104,7 +113,8 @@ public interface CommerceAddressService extends BaseService {
 	@Deprecated
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddress> getCommerceAddresses(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException;
 
 	/**
@@ -113,7 +123,8 @@ public interface CommerceAddressService extends BaseService {
 	@Deprecated
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddress> getCommerceAddresses(
-			long groupId, String className, long classPK, int start, int end,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, int start, int end,
 			OrderByComparator<CommerceAddress> orderByComparator)
 		throws PortalException;
 
@@ -125,12 +136,13 @@ public interface CommerceAddressService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddress> getCommerceAddressesByCompanyId(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddress> getCommerceAddressesByCompanyId(
-			long companyId, String className, long classPK, int start, int end,
+			@InCompany long companyId, String className, long classPK,
+			int start, int end,
 			OrderByComparator<CommerceAddress> orderByComparator)
 		throws PortalException;
 
@@ -140,7 +152,8 @@ public interface CommerceAddressService extends BaseService {
 	@Deprecated
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceAddressesCount(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -149,7 +162,12 @@ public interface CommerceAddressService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceAddressesCountByCompanyId(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceAddress getOrAddEmptyCommerceAddress(
+			String externalReferenceCode, String className, long classPK)
 		throws PortalException;
 
 	/**
@@ -161,7 +179,7 @@ public interface CommerceAddressService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddress> getShippingCommerceAddresses(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -171,7 +189,7 @@ public interface CommerceAddressService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddress> getShippingCommerceAddresses(
-			long companyId, String className, long classPK,
+			@InCompany long companyId, String className, long classPK,
 			long commerceChannelId, String keywords, int start, int end,
 			Sort sort)
 		throws PortalException;
@@ -183,7 +201,7 @@ public interface CommerceAddressService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getShippingCommerceAddressesCount(
-			long companyId, String className, long classPK,
+			@InCompany long companyId, String className, long classPK,
 			long commerceChannelId, String keywords)
 		throws PortalException;
 
@@ -193,23 +211,26 @@ public interface CommerceAddressService extends BaseService {
 	@Deprecated
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
-			long companyId, long groupId, String className, long classPK,
-			String keywords, int start, int end, Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, String keywords, int start, int end, Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
-			long companyId, String className, long classPK, String keywords,
-			int start, int end, Sort sort)
+			@InCompany long companyId, String className, long classPK,
+			String keywords, int start, int end, Sort sort)
 		throws PortalException;
 
 	public CommerceAddress updateCommerceAddress(
-			String externalReferenceCode, long commerceAddressId,
-			long countryId, long regionId, String city, String description,
-			String name, String phoneNumber, String street1, String street2,
-			String street3, String subtype, int type, String zip,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(model = Address.class) long commerceAddressId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = Region.class) long regionId, String city,
+			String description, String name, String phoneNumber, String street1,
+			String street2, String street3, String subtype, int type,
+			String zip, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1366753960
+// LIFERAY-SERVICE-BUILDER-HASH:356326396

@@ -12,6 +12,7 @@ import com.liferay.notification.model.NotificationQueueEntry;
 import com.liferay.notification.service.NotificationQueueEntryLocalService;
 import com.liferay.notification.service.base.NotificationQueueEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -48,7 +49,8 @@ public class NotificationQueueEntryServiceImpl
 
 	@Override
 	public NotificationQueueEntry deleteNotificationQueueEntry(
-			long notificationQueueEntryId)
+			@InCompany(model = NotificationQueueEntry.class) long
+				notificationQueueEntryId)
 		throws PortalException {
 
 		_notificationQueueEntryModelResourcePermission.check(
@@ -61,7 +63,8 @@ public class NotificationQueueEntryServiceImpl
 
 	@Override
 	public NotificationQueueEntry getNotificationQueueEntry(
-			long notificationQueueEntryId)
+			@InCompany(model = NotificationQueueEntry.class) long
+				notificationQueueEntryId)
 		throws PortalException {
 
 		_notificationQueueEntryModelResourcePermission.check(
@@ -73,7 +76,8 @@ public class NotificationQueueEntryServiceImpl
 
 	@Override
 	public NotificationQueueEntry resendNotificationQueueEntry(
-			long notificationQueueEntryId)
+			@InCompany(model = NotificationQueueEntry.class) long
+				notificationQueueEntryId)
 		throws PortalException {
 
 		_notificationQueueEntryModelResourcePermission.check(

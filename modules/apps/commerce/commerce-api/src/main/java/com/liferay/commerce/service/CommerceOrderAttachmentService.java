@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.service;
 
+import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderAttachment;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -46,48 +48,57 @@ public interface CommerceOrderAttachmentService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.service.impl.CommerceOrderAttachmentServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce order attachment remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceOrderAttachmentServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceOrderAttachment addCommerceOrderAttachment(
-			long commerceOrderId, double priority, boolean restricted,
-			String title, String type, String fileName, InputStream inputStream)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			double priority, boolean restricted, String title, String type,
+			String fileName, InputStream inputStream)
 		throws PortalException;
 
-	public void deleteCommerceOrderAttachment(long commerceOrderAttachmentId)
+	public void deleteCommerceOrderAttachment(
+			@InCompany(model = CommerceOrderAttachment.class) long
+				commerceOrderAttachmentId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceOrderAttachment fetchCommerceOrderAttachment(
-			long commerceOrderAttachmentId)
+			@InCompany(model = CommerceOrderAttachment.class) long
+				commerceOrderAttachmentId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceOrderAttachment
 			fetchCommerceOrderAttachmentByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceOrderAttachment getCommerceOrderAttachment(
-			long commerceOrderAttachmentId)
+			@InCompany(model = CommerceOrderAttachment.class) long
+				commerceOrderAttachmentId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceOrderAttachment> getCommerceOrderAttachments(
-			long commerceOrderId, boolean restricted, int start, int end,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted, int start, int end,
 			OrderByComparator<CommerceOrderAttachment> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceOrderAttachment> getCommerceOrderAttachments(
-			long commerceOrderId, int start, int end,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int start, int end,
 			OrderByComparator<CommerceOrderAttachment> orderByComparator)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceOrderAttachmentsCount(long commerceOrderId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceOrderAttachmentsCount(
-			long commerceOrderId, boolean restricted)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCommerceOrderAttachmentsCount(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted)
 		throws PortalException;
 
 	/**
@@ -98,9 +109,10 @@ public interface CommerceOrderAttachmentService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceOrderAttachment updateCommerceOrderAttachment(
-			long commerceOrderAttachmentId, double priority, boolean restricted,
-			String title, String type)
+			@InCompany(model = CommerceOrderAttachment.class) long
+				commerceOrderAttachmentId,
+			double priority, boolean restricted, String title, String type)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2090663514
+// LIFERAY-SERVICE-BUILDER-HASH:850214936

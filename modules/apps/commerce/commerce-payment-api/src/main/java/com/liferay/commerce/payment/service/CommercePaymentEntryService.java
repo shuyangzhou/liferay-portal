@@ -6,6 +6,7 @@
 package com.liferay.commerce.payment.service;
 
 import com.liferay.commerce.payment.model.CommercePaymentEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -67,40 +68,45 @@ public interface CommercePaymentEntryService extends BaseService {
 		throws PortalException;
 
 	public CommercePaymentEntry deleteCommercePaymentEntry(
-			long commercePaymentEntryId)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentEntry fetchCommercePaymentEntry(
-			long commercePaymentEntryId)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentEntry
 			fetchCommercePaymentEntryByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentEntry> getCommercePaymentEntries(
-			long companyId, long classNameId, long classPK, int type, int start,
-			int end, OrderByComparator<CommercePaymentEntry> orderByComparator)
+			@InCompany long companyId, long classNameId, long classPK, int type,
+			int start, int end,
+			OrderByComparator<CommercePaymentEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentEntry> getCommercePaymentEntries(
-			long companyId, long classNameId, long classPK, int start, int end,
+			@InCompany long companyId, long classNameId, long classPK,
+			int start, int end,
 			OrderByComparator<CommercePaymentEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePaymentEntriesCount(
-			long companyId, long classNameId, long classPK, int type)
+			@InCompany long companyId, long classNameId, long classPK, int type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentEntry getCommercePaymentEntry(
-			long commercePaymentEntryId)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId)
 		throws PortalException;
 
 	/**
@@ -112,19 +118,21 @@ public interface CommercePaymentEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BigDecimal getRefundedAmount(
-			long companyId, long classNameId, long classPK)
+			@InCompany long companyId, long classNameId, long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentEntry> search(
-			long companyId, long[] classNameIds, long[] classPKs,
+			@InCompany long companyId, long[] classNameIds, long[] classPKs,
 			String[] currencyCodes, String keywords,
 			String[] paymentMethodNames, int[] paymentStatuses,
 			boolean excludeStatuses, int start, int end, Sort sort)
 		throws PortalException;
 
 	public CommercePaymentEntry updateCommercePaymentEntry(
-			String externalReferenceCode, long commercePaymentEntryId,
+			String externalReferenceCode,
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
 			long commerceChannelId, BigDecimal amount, String callbackURL,
 			String cancelURL, String currencyCode, String errorMessages,
 			String languageId, String note, String payload,
@@ -134,16 +142,22 @@ public interface CommercePaymentEntryService extends BaseService {
 		throws PortalException;
 
 	public CommercePaymentEntry updateExternalReferenceCode(
-			long commercePaymentEntryId, String externalReferenceCode)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	public CommercePaymentEntry updateNote(
-			long commercePaymentEntryId, String note)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
+			String note)
 		throws PortalException;
 
 	public CommercePaymentEntry updateReasonKey(
-			long commercePaymentEntryId, String reasonKey)
+			@InCompany(model = CommercePaymentEntry.class) long
+				commercePaymentEntryId,
+			String reasonKey)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-972145700
+// LIFERAY-SERVICE-BUILDER-HASH:-1533397919

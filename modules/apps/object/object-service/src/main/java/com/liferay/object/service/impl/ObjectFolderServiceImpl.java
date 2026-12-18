@@ -10,6 +10,7 @@ import com.liferay.object.constants.ObjectConstants;
 import com.liferay.object.model.ObjectFolder;
 import com.liferay.object.service.base.ObjectFolderServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -47,7 +48,8 @@ public class ObjectFolderServiceImpl extends ObjectFolderServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectFolder deleteObjectFolder(long objectFolderId)
+	public ObjectFolder deleteObjectFolder(
+			@InCompany(model = ObjectFolder.class) long objectFolderId)
 		throws PortalException {
 
 		_objectFolderModelResourcePermission.check(
@@ -57,7 +59,8 @@ public class ObjectFolderServiceImpl extends ObjectFolderServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectFolder getObjectFolder(long objectFolderId)
+	public ObjectFolder getObjectFolder(
+			@InCompany(model = ObjectFolder.class) long objectFolderId)
 		throws PortalException {
 
 		_objectFolderModelResourcePermission.check(
@@ -68,7 +71,7 @@ public class ObjectFolderServiceImpl extends ObjectFolderServiceBaseImpl {
 
 	@Override
 	public ObjectFolder getObjectFolderByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		ObjectFolder objectFolder = objectFolderPersistence.findByERC_C(
@@ -82,7 +85,8 @@ public class ObjectFolderServiceImpl extends ObjectFolderServiceBaseImpl {
 
 	@Override
 	public ObjectFolder updateObjectFolder(
-			String externalReferenceCode, long objectFolderId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectFolder.class) long objectFolderId,
 			Map<Locale, String> labelMap)
 		throws PortalException {
 

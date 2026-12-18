@@ -5,8 +5,12 @@
 
 package com.liferay.portlet.asset.service.impl;
 
+import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.model.AssetVocabularyGroupRel;
+import com.liferay.portal.kernel.aop.AnyGroup;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portlet.asset.service.base.AssetVocabularyGroupRelServiceBaseImpl;
 import com.liferay.portlet.asset.service.permission.AssetVocabularyPermission;
@@ -21,7 +25,10 @@ public class AssetVocabularyGroupRelServiceImpl
 
 	@Override
 	public AssetVocabularyGroupRel addAssetVocabularyGroupRel(
-			long groupId, long vocabularyId, int depotEntryType)
+			@InCompany(model = Group.class) long groupId,
+			@AnyGroup @InCompany(model = AssetVocabulary.class) long
+				vocabularyId,
+			int depotEntryType)
 		throws PortalException {
 
 		AssetVocabularyPermission.check(
@@ -33,7 +40,8 @@ public class AssetVocabularyGroupRelServiceImpl
 
 	@Override
 	public List<AssetVocabularyGroupRel>
-			getAssetVocabularyGroupRelsByVocabularyId(long vocabularyId)
+			getAssetVocabularyGroupRelsByVocabularyId(
+				@InCompany(model = AssetVocabulary.class) long vocabularyId)
 		throws PortalException {
 
 		AssetVocabularyPermission.check(
@@ -45,7 +53,8 @@ public class AssetVocabularyGroupRelServiceImpl
 
 	@Override
 	public void setAssetVocabularyGroupRels(
-			long vocabularyId, long[] groupIds, int depotEntryType)
+			@InCompany(model = AssetVocabulary.class) long vocabularyId,
+			long[] groupIds, int depotEntryType)
 		throws PortalException {
 
 		AssetVocabularyPermission.check(

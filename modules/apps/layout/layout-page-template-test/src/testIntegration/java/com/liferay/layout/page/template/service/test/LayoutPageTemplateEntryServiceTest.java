@@ -12,7 +12,6 @@ import com.liferay.layout.page.template.constants.LayoutPageTemplateCollectionTy
 import com.liferay.layout.page.template.constants.LayoutPageTemplateConstants;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryNameException;
-import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryPlidException;
 import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryPreviewFileEntryIdException;
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
@@ -26,6 +25,7 @@ import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -500,17 +500,9 @@ public class LayoutPageTemplateEntryServiceTest {
 
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group2);
 
-		try {
-			_addLayoutPageTemplateEntry(layout.getPlid());
-
-			Assert.fail();
-		}
-		catch (LayoutPageTemplateEntryPlidException
-					layoutPageTemplateEntryPlidException) {
-
-			Assert.assertEquals(
-				layout.getPlid(), layoutPageTemplateEntryPlidException.plid);
-		}
+		Assert.assertThrows(
+			NoSuchModelException.class,
+			() -> _addLayoutPageTemplateEntry(layout.getPlid()));
 	}
 
 	private void _testAddLayoutPageTemplateEntryWithPlidWithLayoutSetPrototype()

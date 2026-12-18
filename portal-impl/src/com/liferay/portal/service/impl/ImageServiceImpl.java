@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Image;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -19,7 +20,9 @@ import com.liferay.portal.service.base.ImageServiceBaseImpl;
 public class ImageServiceImpl extends ImageServiceBaseImpl {
 
 	@Override
-	public Image getImage(long imageId) throws PortalException {
+	public Image getImage(@CheckedByMethod long imageId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.isCompanyAdmin()) {

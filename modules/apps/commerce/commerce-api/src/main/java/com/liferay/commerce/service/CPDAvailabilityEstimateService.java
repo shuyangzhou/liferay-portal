@@ -6,6 +6,8 @@
 package com.liferay.commerce.service;
 
 import com.liferay.commerce.model.CPDAvailabilityEstimate;
+import com.liferay.commerce.model.CommerceAvailabilityEstimate;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -54,8 +56,9 @@ public interface CPDAvailabilityEstimateService extends BaseService {
 
 	public CPDAvailabilityEstimate updateCPDAvailabilityEstimate(
 			long cpdAvailabilityEstimateId, long cpDefinitionId,
-			long commerceAvailabilityEstimateId)
+			@InCompany(model = CommerceAvailabilityEstimate.class) long
+				commerceAvailabilityEstimateId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-295233350
+// LIFERAY-SERVICE-BUILDER-HASH:-2138203995

@@ -5,8 +5,12 @@
 
 package com.liferay.portlet.asset.service.impl;
 
+import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.model.AssetTagGroupRel;
+import com.liferay.portal.kernel.aop.AnyGroup;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portlet.asset.service.base.AssetTagGroupRelServiceBaseImpl;
 import com.liferay.portlet.asset.service.permission.AssetTagsPermission;
@@ -21,7 +25,9 @@ public class AssetTagGroupRelServiceImpl
 
 	@Override
 	public AssetTagGroupRel addAssetTagGroupRel(
-			long groupId, long tagId, int depotEntryType)
+			@InCompany(model = Group.class) long groupId,
+			@AnyGroup @InCompany(model = AssetTag.class) long tagId,
+			int depotEntryType)
 		throws PortalException {
 
 		AssetTagsPermission.check(
@@ -32,7 +38,8 @@ public class AssetTagGroupRelServiceImpl
 	}
 
 	@Override
-	public List<AssetTagGroupRel> getAssetTagGroupRelsByTagId(long tagId)
+	public List<AssetTagGroupRel> getAssetTagGroupRelsByTagId(
+			@InCompany(model = AssetTag.class) long tagId)
 		throws PortalException {
 
 		AssetTagsPermission.check(
@@ -43,7 +50,8 @@ public class AssetTagGroupRelServiceImpl
 
 	@Override
 	public void setAssetTagGroupRels(
-			long tagId, long[] groupIds, int depotEntryType)
+			@InCompany(model = AssetTag.class) long tagId, long[] groupIds,
+			int depotEntryType)
 		throws PortalException {
 
 		AssetTagsPermission.check(

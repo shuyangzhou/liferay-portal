@@ -7,11 +7,14 @@ package com.liferay.knowledge.base.service;
 
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBArticleSearchDisplay;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.lock.Lock;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -64,18 +67,20 @@ public interface KBArticleService extends BaseService {
 		throws PortalException;
 
 	public int addKBArticlesMarkdown(
-			long groupId, long parentKBFolderId, String fileName,
-			boolean prioritizeByNumericalPrefix, InputStream inputStream,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long parentKBFolderId,
+			String fileName, boolean prioritizeByNumericalPrefix,
+			InputStream inputStream, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void addTempAttachment(
-			long groupId, long resourcePrimKey, String fileName,
-			String tempFolderName, InputStream inputStream, String mimeType)
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+			String fileName, String tempFolderName, InputStream inputStream,
+			String mimeType)
 		throws PortalException;
 
 	public int countKBArticlesByKeywords(
-		long groupId, String keywords, int status);
+		@InCompany(model = Group.class) long groupId, String keywords,
+		int status);
 
 	public KBArticle deleteKBArticle(long resourcePrimKey)
 		throws PortalException;
@@ -83,12 +88,14 @@ public interface KBArticleService extends BaseService {
 	public void deleteKBArticleAttachment(long fileEntryId)
 		throws PortalException;
 
-	public void deleteKBArticles(long groupId, long[] resourcePrimKeys)
+	public void deleteKBArticles(
+			@InCompany(model = Group.class) long groupId,
+			long[] resourcePrimKeys)
 		throws PortalException;
 
 	public void deleteTempAttachment(
-			long groupId, long resourcePrimKey, String fileName,
-			String tempFolderName)
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+			String fileName, String tempFolderName)
 		throws PortalException;
 
 	public KBArticle expireKBArticle(
@@ -97,15 +104,18 @@ public interface KBArticleService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBArticle fetchFirstChildKBArticle(
-		long groupId, long parentResourcePrimKey);
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBArticle fetchFirstChildKBArticle(
-		long groupId, long parentResourcePrimKey, int status);
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBArticle fetchKBArticleByUrlTitle(
-			long groupId, long kbFolderId, String urlTitle)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long kbFolderId, String urlTitle)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -114,30 +124,34 @@ public interface KBArticleService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBArticle fetchLatestKBArticleByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBArticle fetchLatestKBArticleByUrlTitle(
-			long groupId, long kbFolderId, String urlTitle, int status)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long kbFolderId, String urlTitle, int status)
 		throws PortalException;
 
-	public Lock forceLockKBArticle(long groupId, long resourcePrimKey)
+	public Lock forceLockKBArticle(
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBArticle> getAllDescendantKBArticles(
-			long groupId, long resourcePrimKey, int status,
-			OrderByComparator<KBArticle> orderByComparator)
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+			int status, OrderByComparator<KBArticle> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBArticle> getGroupKBArticles(
-		long groupId, int status, int start, int end,
-		OrderByComparator<KBArticle> orderByComparator);
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end, OrderByComparator<KBArticle> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupKBArticlesCount(long groupId, int status);
+	public int getGroupKBArticlesCount(
+		@InCompany(model = Group.class) long groupId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public String getGroupKBArticlesRSS(
@@ -167,47 +181,54 @@ public interface KBArticleService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBArticle> getKBArticles(
-		long groupId, long parentResourcePrimKey, int status, int start,
-		int end, OrderByComparator<KBArticle> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<KBArticle> getKBArticles(
-		long groupId, long[] resourcePrimKeys, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey, int status, int start, int end,
 		OrderByComparator<KBArticle> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBArticle> getKBArticles(
-		long groupId, long[] resourcePrimKeys, int status,
+		@InCompany(model = Group.class) long groupId, long[] resourcePrimKeys,
+		int status, int start, int end,
 		OrderByComparator<KBArticle> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<KBArticle> getKBArticles(
+		@InCompany(model = Group.class) long groupId, long[] resourcePrimKeys,
+		int status, OrderByComparator<KBArticle> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBArticle> getKBArticlesByKeywords(
-		long groupId, String keywords, int status, int start, int end);
+		@InCompany(model = Group.class) long groupId, String keywords,
+		int status, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getKBArticlesCount(
-		long groupId, long parentResourcePrimKey, int status);
+		@InCompany(model = Group.class) long groupId,
+		long parentResourcePrimKey, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getKBArticlesCount(
-		long groupId, long[] resourcePrimKeys, int status);
+		@InCompany(model = Group.class) long groupId, long[] resourcePrimKeys,
+		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBArticleSearchDisplay getKBArticleSearchDisplay(
-			long groupId, String title, String content, int status,
-			Date startDate, Date endDate, boolean andOperator,
-			int[] curStartValues, int cur, int delta,
+			@InCompany(model = Group.class) long groupId, String title,
+			String content, int status, Date startDate, Date endDate,
+			boolean andOperator, int[] curStartValues, int cur, int delta,
 			OrderByComparator<KBArticle> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBArticle> getKBArticleVersions(
-		long groupId, long resourcePrimKey, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+		int status, int start, int end,
 		OrderByComparator<KBArticle> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getKBArticleVersionsCount(
-		long groupId, long resourcePrimKey, int status);
+		@InCompany(model = Group.class) long groupId, long resourcePrimKey,
+		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBArticle getLatestKBArticle(long resourcePrimKey)
@@ -219,7 +240,8 @@ public interface KBArticleService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBArticle getLatestKBArticleByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	/**
@@ -230,20 +252,24 @@ public interface KBArticleService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KBArticle[] getPreviousAndNextKBArticles(long kbArticleId)
+	public KBArticle[] getPreviousAndNextKBArticles(
+			@InCompany(model = KBArticle.class) long kbArticleId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBArticle> getSectionsKBArticles(
-		long groupId, String[] sections, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, String[] sections,
+		int status, int start, int end,
 		OrderByComparator<KBArticle> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getSectionsKBArticlesCount(
-		long groupId, String[] sections, int status);
+		@InCompany(model = Group.class) long groupId, String[] sections,
+		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public String[] getTempAttachmentNames(long groupId, String tempFolderName)
+	public String[] getTempAttachmentNames(
+			@InCompany(model = Group.class) long groupId, String tempFolderName)
 		throws PortalException;
 
 	public Lock lockKBArticle(long resourcePrimKey) throws PortalException;
@@ -260,15 +286,18 @@ public interface KBArticleService extends BaseService {
 			long resourcePrimKey, int version, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void subscribeGroupKBArticles(long groupId, String portletId)
+	public void subscribeGroupKBArticles(
+			@InCompany(model = Group.class) long groupId, String portletId)
 		throws PortalException;
 
-	public void subscribeKBArticle(long groupId, long resourcePrimKey)
+	public void subscribeKBArticle(
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey)
 		throws PortalException;
 
 	public void unlockKBArticle(long resourcePrimKey) throws PortalException;
 
-	public void unsubscribeGroupKBArticles(long groupId, String portletId)
+	public void unsubscribeGroupKBArticles(
+			@InCompany(model = Group.class) long groupId, String portletId)
 		throws PortalException;
 
 	public void unsubscribeKBArticle(long resourcePrimKey)
@@ -291,8 +320,9 @@ public interface KBArticleService extends BaseService {
 		throws PortalException;
 
 	public void updateKBArticlesPriorities(
-			long groupId, Map<Long, Double> resourcePrimKeyToPriorityMap)
+			@InCompany(model = Group.class) long groupId,
+			Map<Long, Double> resourcePrimKeyToPriorityMap)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1809869297
+// LIFERAY-SERVICE-BUILDER-HASH:-2146811488

@@ -73,6 +73,7 @@ public class AddStyleBookEntryFrontendTokenMVCActionCommandTest {
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
 
+		_serviceContext.setCompanyId(TestPropsValues.getCompanyId());
 		_serviceContext.setScopeGroupId(_group.getGroupId());
 
 		_serviceContext.setUserId(TestPropsValues.getUserId());

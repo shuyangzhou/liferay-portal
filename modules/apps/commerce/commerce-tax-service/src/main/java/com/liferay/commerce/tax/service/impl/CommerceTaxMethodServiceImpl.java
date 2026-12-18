@@ -7,10 +7,16 @@ package com.liferay.commerce.tax.service.impl;
 
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
+import com.liferay.commerce.tax.exception.NoSuchTaxMethodException;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.base.CommerceTaxMethodServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -38,9 +44,9 @@ public class CommerceTaxMethodServiceImpl
 
 	@Override
 	public CommerceTaxMethod addCommerceTaxMethod(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String engineKey,
-			boolean percentage, boolean active)
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String engineKey, boolean percentage, boolean active)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -68,7 +74,11 @@ public class CommerceTaxMethodServiceImpl
 
 	@Override
 	public CommerceTaxMethod createCommerceTaxMethod(
-			long groupId, long commerceTaxMethodId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(
+				lookup = ModelLookup.FETCH, model = CommerceTaxMethod.class
+			)
+			long commerceTaxMethodId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -78,7 +88,9 @@ public class CommerceTaxMethodServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceTaxMethod(long commerceTaxMethodId)
+	public void deleteCommerceTaxMethod(
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId)
 		throws PortalException {
 
 		CommerceTaxMethod commerceTaxMethod =
@@ -92,7 +104,7 @@ public class CommerceTaxMethodServiceImpl
 
 	@Override
 	public CommerceTaxMethod fetchCommerceTaxMethod(
-			long groupId, String engineKey)
+			@InCompany(model = Group.class) long groupId, String engineKey)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -101,7 +113,9 @@ public class CommerceTaxMethodServiceImpl
 	}
 
 	@Override
-	public CommerceTaxMethod getCommerceTaxMethod(long commerceTaxMethodId)
+	public CommerceTaxMethod getCommerceTaxMethod(
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId)
 		throws PortalException {
 
 		CommerceTaxMethod commerceTaxMethod =
@@ -114,7 +128,8 @@ public class CommerceTaxMethodServiceImpl
 	}
 
 	@Override
-	public List<CommerceTaxMethod> getCommerceTaxMethods(long groupId)
+	public List<CommerceTaxMethod> getCommerceTaxMethods(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -124,7 +139,7 @@ public class CommerceTaxMethodServiceImpl
 
 	@Override
 	public List<CommerceTaxMethod> getCommerceTaxMethods(
-			long groupId, boolean active)
+			@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
@@ -134,7 +149,10 @@ public class CommerceTaxMethodServiceImpl
 	}
 
 	@Override
-	public CommerceTaxMethod setActive(long commerceTaxMethodId, boolean active)
+	public CommerceTaxMethod setActive(
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId,
+			boolean active)
 		throws PortalException {
 
 		CommerceTaxMethod commerceTaxMethod =
@@ -153,7 +171,17 @@ public class CommerceTaxMethodServiceImpl
 			CommerceTaxMethod commerceTaxMethod)
 		throws PortalException {
 
-		_checkCommerceChannel(commerceTaxMethod.getGroupId());
+		CommerceTaxMethod persistedCommerceTaxMethod =
+			commerceTaxMethodPersistence.findByPrimaryKey(
+				commerceTaxMethod.getCommerceTaxMethodId());
+
+		_checkCommerceChannel(persistedCommerceTaxMethod.getGroupId());
+
+		if (commerceTaxMethod.getGroupId() !=
+				persistedCommerceTaxMethod.getGroupId()) {
+
+			throw new NoSuchTaxMethodException();
+		}
 
 		return commerceTaxMethodLocalService.updateCommerceTaxMethod(
 			commerceTaxMethod);
@@ -161,9 +189,10 @@ public class CommerceTaxMethodServiceImpl
 
 	@Override
 	public CommerceTaxMethod updateCommerceTaxMethod(
-			long commerceTaxMethodId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean percentage,
-			boolean active)
+			@InCompany(model = CommerceTaxMethod.class) long
+				commerceTaxMethodId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean percentage, boolean active)
 		throws PortalException {
 
 		CommerceTaxMethod commerceTaxMethod =
