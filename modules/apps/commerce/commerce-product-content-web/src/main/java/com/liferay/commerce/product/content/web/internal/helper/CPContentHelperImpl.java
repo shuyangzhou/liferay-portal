@@ -58,7 +58,7 @@ import com.liferay.commerce.service.CPDefinitionInventoryLocalService;
 import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.commerce.wish.list.model.CommerceWishList;
 import com.liferay.commerce.wish.list.service.CommerceWishListItemService;
-import com.liferay.commerce.wish.list.service.CommerceWishListService;
+import com.liferay.commerce.wish.list.service.CommerceWishListLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.petra.string.StringPool;
@@ -745,8 +745,8 @@ public class CPContentHelperImpl implements CPContentHelper {
 		throws Exception {
 
 		CommerceWishList commerceWishList =
-			_commerceWishListService.getDefaultCommerceWishList(
-				themeDisplay.getScopeGroupId());
+			_commerceWishListLocalService.fetchDefaultCommerceWishList(
+				themeDisplay.getUserId(), themeDisplay.getScopeGroupId(), null);
 
 		if (commerceWishList != null) {
 			long commerceWishListId = commerceWishList.getCommerceWishListId();
@@ -875,7 +875,7 @@ public class CPContentHelperImpl implements CPContentHelper {
 	private CommerceWishListItemService _commerceWishListItemService;
 
 	@Reference
-	private CommerceWishListService _commerceWishListService;
+	private CommerceWishListLocalService _commerceWishListLocalService;
 
 	@Reference
 	private CPAttachmentFileEntryLocalService

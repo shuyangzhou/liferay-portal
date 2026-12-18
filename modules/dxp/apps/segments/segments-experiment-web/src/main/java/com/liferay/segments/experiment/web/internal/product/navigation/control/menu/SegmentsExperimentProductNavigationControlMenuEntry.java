@@ -55,7 +55,7 @@ import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperiment;
 import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
-import com.liferay.segments.service.SegmentsExperimentService;
+import com.liferay.segments.service.SegmentsExperimentLocalService;
 import com.liferay.taglib.util.BodyBottomTag;
 
 import jakarta.portlet.PortletRequest;
@@ -402,7 +402,7 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 				selectedSegmentsExperienceId);
 
 		SegmentsExperiment segmentsExperiment =
-			_segmentsExperimentService.fetchSegmentsExperiment(
+			_segmentsExperimentLocalService.fetchSegmentsExperiment(
 				themeDisplay.getScopeGroupId(),
 				segmentsExperience.getSegmentsExperienceKey(),
 				themeDisplay.getPlid());
@@ -540,6 +540,6 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	@Reference
-	private SegmentsExperimentService _segmentsExperimentService;
+	private SegmentsExperimentLocalService _segmentsExperimentLocalService;
 
 }

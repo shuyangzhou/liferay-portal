@@ -15,7 +15,6 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.service.ObjectDefinitionLocalService;
-import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.web.internal.security.permission.resource.util.ObjectDefinitionResourcePermissionUtil;
 import com.liferay.object.web.internal.util.ObjectEntryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -36,13 +35,12 @@ public class ObjectEntryInfoItemPermissionProvider
 	public ObjectEntryInfoItemPermissionProvider(
 		ObjectDefinition objectDefinition,
 		ObjectDefinitionLocalService objectDefinitionLocalService,
-		ObjectEntryManager objectEntryManager,
-		ObjectEntryService objectEntryService) {
+		ObjectEntryManager objectEntryManager) {
 
 		_objectDefinitionLocalService = objectDefinitionLocalService;
 		_objectEntryManager = objectEntryManager;
-		_objectEntryService = objectEntryService;
 
+		_className = objectDefinition.getClassName();
 		_defaultStorageType = objectDefinition.isDefaultStorageType();
 		_objectDefinitionId = objectDefinition.getObjectDefinitionId();
 	}
@@ -131,8 +129,7 @@ public class ObjectEntryInfoItemPermissionProvider
 		try {
 			return ObjectDefinitionResourcePermissionUtil.
 				hasModelResourcePermission(
-					_defaultStorageType, _objectDefinitionId, objectEntryId,
-					_objectEntryService, actionId);
+					_defaultStorageType, _className, objectEntryId, actionId);
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -146,10 +143,10 @@ public class ObjectEntryInfoItemPermissionProvider
 	private static final Log _log = LogFactoryUtil.getLog(
 		ObjectEntryInfoItemPermissionProvider.class);
 
+	private final String _className;
 	private final boolean _defaultStorageType;
 	private final long _objectDefinitionId;
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
 	private final ObjectEntryManager _objectEntryManager;
-	private final ObjectEntryService _objectEntryService;
 
 }

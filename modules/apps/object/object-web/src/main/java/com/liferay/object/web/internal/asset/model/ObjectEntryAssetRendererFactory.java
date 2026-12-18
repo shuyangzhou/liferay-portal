@@ -72,6 +72,7 @@ public class ObjectEntryAssetRendererFactory
 		_objectFieldLocalService = objectFieldLocalService;
 		_servletContext = servletContext;
 
+		_className = objectDefinition.getClassName();
 		_companyId = objectDefinition.getCompanyId();
 		_defaultStorageType = objectDefinition.isDefaultStorageType();
 		_objectDefinitionId = objectDefinition.getObjectDefinitionId();
@@ -157,8 +158,7 @@ public class ObjectEntryAssetRendererFactory
 
 			return ObjectDefinitionResourcePermissionUtil.
 				hasModelResourcePermission(
-					_defaultStorageType, _objectDefinitionId, classPK,
-					_objectEntryService, actionId);
+					_defaultStorageType, _className, classPK, actionId);
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -208,6 +208,7 @@ public class ObjectEntryAssetRendererFactory
 
 	private final AssetDisplayPageFriendlyURLProvider
 		_assetDisplayPageFriendlyURLProvider;
+	private final String _className;
 	private final long _companyId;
 	private final boolean _defaultStorageType;
 	private final DLAppLocalService _dlAppLocalService;
