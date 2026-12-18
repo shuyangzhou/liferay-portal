@@ -475,7 +475,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 				currencyId = _commerceCurrency.getCommerceCurrencyId();
 				externalReferenceCode = RandomTestUtil.randomString();
 				name = RandomTestUtil.randomString();
-				orderTypeId = RandomTestUtil.randomLong();
+				orderTypeId = null;
 				orderUUID = RandomTestUtil.randomString();
 				paymentStatus = RandomTestUtil.randomInt();
 				shippingAddressId = 0L;
