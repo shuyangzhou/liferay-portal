@@ -6,10 +6,18 @@
 package com.liferay.journal.service;
 
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.model.JournalArticleResource;
+import com.liferay.journal.model.JournalFolder;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -137,7 +145,9 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle addArticle(
-			String externalReferenceCode, long groupId, long folderId,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			long classNameId, long classPK, String articleId,
 			boolean autoArticleId, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap,
@@ -183,26 +193,28 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle addArticle(
-			String externalReferenceCode, long groupId, long folderId,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String content, long ddmStructureId, String ddmTemplateKey,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public JournalArticle addArticleDefaultValues(
-			long groupId, long classNameId, long classPK,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String content, long ddmStructureId, String ddmTemplateKey,
-			String layoutUuid, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			int expirationDateMonth, int expirationDateDay,
-			int expirationDateYear, int expirationDateHour,
-			int expirationDateMinute, boolean neverExpire, int reviewDateMonth,
-			int reviewDateDay, int reviewDateYear, int reviewDateHour,
-			int reviewDateMinute, boolean neverReview, boolean indexable,
-			boolean smallImage, long smallImageId, int smallImageSource,
-			String smallImageURL, File smallImageFile,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String content,
+			long ddmStructureId, String ddmTemplateKey, String layoutUuid,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			int expirationDateDay, int expirationDateYear,
+			int expirationDateHour, int expirationDateMinute,
+			boolean neverExpire, int reviewDateMonth, int reviewDateDay,
+			int reviewDateYear, int reviewDateHour, int reviewDateMinute,
+			boolean neverReview, boolean indexable, boolean smallImage,
+			long smallImageId, int smallImageSource, String smallImageURL,
+			File smallImageFile, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -219,7 +231,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle copyArticle(
-			long groupId, String sourceArticleId, String targetArticleId,
+			@InCompany(model = Group.class) long groupId,
+			String sourceArticleId, String targetArticleId,
 			boolean autoArticleId, double version)
 		throws PortalException;
 
@@ -238,8 +251,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void deleteArticle(
-			long groupId, String articleId, double version, String articleURL,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, String articleURL, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -256,12 +269,13 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void deleteArticle(
-			long groupId, String articleId, String articleURL,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			String articleURL, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteArticleDefaultValues(
-			long groupId, String articleId, long ddmStructureId)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			long ddmStructureId)
 		throws PortalException;
 
 	/**
@@ -284,8 +298,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle expireArticle(
-			long groupId, String articleId, double version, String articleURL,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, String articleURL, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -308,12 +322,13 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void expireArticle(
-			long groupId, String articleId, String articleURL,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			String articleURL, ServiceContext serviceContext)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public JournalArticle fetchArticle(long groupId, String articleId)
+	public JournalArticle fetchArticle(
+			@InCompany(model = Group.class) long groupId, String articleId)
 		throws PortalException;
 
 	/**
@@ -328,7 +343,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JournalArticle fetchLatestArticleByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	/**
@@ -352,7 +368,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public JournalArticle getArticle(long groupId, String articleId)
+	public JournalArticle getArticle(
+			@InCompany(model = Group.class) long groupId, String articleId)
 		throws PortalException;
 
 	/**
@@ -367,7 +384,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JournalArticle getArticle(
-			long groupId, String articleId, double version)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version)
 		throws PortalException;
 
 	/**
@@ -389,7 +407,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JournalArticle getArticle(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException;
 
 	/**
@@ -403,7 +422,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public JournalArticle getArticleByUrlTitle(long groupId, String urlTitle)
+	public JournalArticle getArticleByUrlTitle(
+			@InCompany(model = Group.class) long groupId, String urlTitle)
 		throws PortalException;
 
 	/**
@@ -421,7 +441,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public String getArticleContent(
-			long groupId, String articleId, double version, String languageId,
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, String languageId,
 			PortletRequestModel portletRequestModel, ThemeDisplay themeDisplay)
 		throws PortalException;
 
@@ -439,22 +460,27 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public String getArticleContent(
-			long groupId, String articleId, String languageId,
-			PortletRequestModel portletRequestModel, ThemeDisplay themeDisplay)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			String languageId, PortletRequestModel portletRequestModel,
+			ThemeDisplay themeDisplay)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticles(
-		long groupId, long folderId, Locale locale);
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId, Locale locale);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticles(
-		long groupId, long folderId, Locale locale, int start, int end,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId, Locale locale,
+		int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByArticleId(
-		long groupId, String articleId, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, String articleId,
+		int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator);
 
 	/**
@@ -484,7 +510,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByArticleId(
-		long groupId, String articleId, int start, int end,
+		@InCompany(model = Group.class) long groupId, String articleId,
+		int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator);
 
 	/**
@@ -497,7 +524,7 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByLayoutUuid(
-		long groupId, String layoutUuid);
+		@InCompany(model = Group.class) long groupId, String layoutUuid);
 
 	/**
 	 * Returns all the web content articles that the user has permission to view
@@ -524,7 +551,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByLayoutUuid(
-		long groupId, String layoutUuid, int start, int end);
+		@InCompany(model = Group.class) long groupId, String layoutUuid,
+		int start, int end);
 
 	/**
 	 * Returns the number of web content articles that the user has permission
@@ -536,7 +564,8 @@ public interface JournalArticleService extends BaseService {
 	 * @return the matching web content articles
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getArticlesByLayoutUuidCount(long groupId, String layoutUuid);
+	public int getArticlesByLayoutUuidCount(
+		@InCompany(model = Group.class) long groupId, String layoutUuid);
 
 	/**
 	 * Returns an ordered range of all the web content articles matching the
@@ -569,7 +598,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long ddmStructureId, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long ddmStructureId,
+		int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator);
 
 	/**
@@ -600,7 +630,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long ddmStructureId, int start, int end,
+		@InCompany(model = Group.class) long groupId, long ddmStructureId,
+		int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator);
 
 	/**
@@ -635,47 +666,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long ddmStructureId, Locale locale, int status, int start,
-		int end, OrderByComparator<JournalArticle> orderByComparator);
-
-	/**
-	 * Returns an ordered range of all the web content articles matching the
-	 * group, class name ID, DDM structure key, and workflow status.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end -
-	 * start</code> instances. <code>start</code> and <code>end</code> are not
-	 * primary keys, they are indexes in the result set. Thus, <code>0</code>
-	 * refers to the first result in the set. Setting both <code>start</code>
-	 * and <code>end</code> to {@link
-	 * com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS} will return the full
-	 * result set.
-	 * </p>
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param classNameId the primary key of the DDMStructure class if the web
-	 content article is related to a DDM structure, the primary key of
-	 the class name associated with the article, or
-	 JournalArticleConstants.CLASS_NAME_ID_DEFAULT in the journal-api
-	 module otherwise
-	 * @param ddmStructureId the primary key of the web content article's DDM
-	 structure
-	 * @param status the web content article's workflow status. For more
-	 information see {@link WorkflowConstants} for constants starting
-	 with the "STATUS_" prefix.
-	 * @param start the lower bound of the range of web content articles to
-	 return
-	 * @param end the upper bound of the range of web content articles to
-	 return (not inclusive)
-	 * @param orderByComparator the comparator to order the web content
-	 articles
-	 * @return the range of matching web content articles ordered by the
-	 comparator
-	 */
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long classNameId, long ddmStructureId, int status,
-		int start, int end,
+		@InCompany(model = Group.class) long groupId, long ddmStructureId,
+		Locale locale, int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator);
 
 	/**
@@ -714,13 +706,54 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long classNameId, long ddmStructureId, Locale locale,
-		int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long ddmStructureId, int status, int start, int end,
+		OrderByComparator<JournalArticle> orderByComparator);
+
+	/**
+	 * Returns an ordered range of all the web content articles matching the
+	 * group, class name ID, DDM structure key, and workflow status.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end -
+	 * start</code> instances. <code>start</code> and <code>end</code> are not
+	 * primary keys, they are indexes in the result set. Thus, <code>0</code>
+	 * refers to the first result in the set. Setting both <code>start</code>
+	 * and <code>end</code> to {@link
+	 * com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS} will return the full
+	 * result set.
+	 * </p>
+	 *
+	 * @param groupId the primary key of the web content article's group
+	 * @param classNameId the primary key of the DDMStructure class if the web
+	 content article is related to a DDM structure, the primary key of
+	 the class name associated with the article, or
+	 JournalArticleConstants.CLASS_NAME_ID_DEFAULT in the journal-api
+	 module otherwise
+	 * @param ddmStructureId the primary key of the web content article's DDM
+	 structure
+	 * @param status the web content article's workflow status. For more
+	 information see {@link WorkflowConstants} for constants starting
+	 with the "STATUS_" prefix.
+	 * @param start the lower bound of the range of web content articles to
+	 return
+	 * @param end the upper bound of the range of web content articles to
+	 return (not inclusive)
+	 * @param orderByComparator the comparator to order the web content
+	 articles
+	 * @return the range of matching web content articles ordered by the
+	 comparator
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<JournalArticle> getArticlesByStructureId(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long ddmStructureId, Locale locale, int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getArticlesByStructureId(
-		long groupId, long folderId, long classNameId, long ddmStructureId,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, long classNameId, long ddmStructureId,
 		int status, int start, int end,
 		OrderByComparator<JournalArticle> orderByComparator);
 
@@ -732,7 +765,9 @@ public interface JournalArticleService extends BaseService {
 	 * @return the number of matching web content articles
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getArticlesCount(long groupId, long folderId);
+	public int getArticlesCount(
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId);
 
 	/**
 	 * Returns the number of web content articles matching the group, folder,
@@ -746,7 +781,9 @@ public interface JournalArticleService extends BaseService {
 	 * @return the number of matching web content articles
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getArticlesCount(long groupId, long folderId, int status);
+	public int getArticlesCount(
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = JournalFolder.class) long folderId, int status);
 
 	/**
 	 * Returns the number of web content articles matching the group and article
@@ -757,11 +794,13 @@ public interface JournalArticleService extends BaseService {
 	 * @return the number of matching web content articles
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getArticlesCountByArticleId(long groupId, String articleId);
+	public int getArticlesCountByArticleId(
+		@InCompany(model = Group.class) long groupId, String articleId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getArticlesCountByArticleId(
-		long groupId, String articleId, int status);
+		@InCompany(model = Group.class) long groupId, String articleId,
+		int status);
 
 	/**
 	 * Returns the number of web content articles matching the group, default
@@ -773,7 +812,8 @@ public interface JournalArticleService extends BaseService {
 	 * @return the number of matching web content articles
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getArticlesCountByStructureId(long groupId, long ddmStructureId);
+	public int getArticlesCountByStructureId(
+		@InCompany(model = Group.class) long groupId, long ddmStructureId);
 
 	/**
 	 * Returns the number of web content articles matching the group, default
@@ -789,7 +829,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getArticlesCountByStructureId(
-		long groupId, long ddmStructureId, int status);
+		@InCompany(model = Group.class) long groupId, long ddmStructureId,
+		int status);
 
 	/**
 	 * Returns the number of web content articles matching the group, class name
@@ -810,11 +851,13 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getArticlesCountByStructureId(
-		long groupId, long classNameId, long ddmStructureId, int status);
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long ddmStructureId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getArticlesCountByStructureId(
-		long groupId, long folderId, long classNameId, long ddmStructureId,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long folderId, long classNameId, long ddmStructureId,
 		int status);
 
 	/**
@@ -830,7 +873,7 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JournalArticle getDisplayArticleByUrlTitle(
-			long groupId, String urlTitle)
+			@InCompany(model = Group.class) long groupId, String urlTitle)
 		throws PortalException;
 
 	/**
@@ -843,7 +886,8 @@ public interface JournalArticleService extends BaseService {
 	 * @return the number of matching folders containing web content articles
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getFoldersAndArticlesCount(long groupId, List<Long> folderIds);
+	public int getFoldersAndArticlesCount(
+		@InCompany(model = Group.class) long groupId, List<Long> folderIds);
 
 	/**
 	 * Returns an ordered range of all the web content articles matching the
@@ -869,8 +913,9 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getGroupArticles(
-			long groupId, long userId, long rootFolderId, int status,
-			boolean includeOwner, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status, boolean includeOwner, int start, int end,
 			OrderByComparator<JournalArticle> orderByComparator)
 		throws PortalException;
 
@@ -899,8 +944,9 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getGroupArticles(
-			long groupId, long userId, long rootFolderId, int status,
-			boolean includeOwner, Locale locale, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status, boolean includeOwner, Locale locale, int start, int end,
 			OrderByComparator<JournalArticle> orderByComparator)
 		throws PortalException;
 
@@ -937,8 +983,10 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getGroupArticles(
-			long groupId, long userId, long rootFolderId, int status, int start,
-			int end, OrderByComparator<JournalArticle> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status, int start, int end,
+			OrderByComparator<JournalArticle> orderByComparator)
 		throws PortalException;
 
 	/**
@@ -971,7 +1019,9 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getGroupArticles(
-			long groupId, long userId, long rootFolderId, int start, int end,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int start, int end,
 			OrderByComparator<JournalArticle> orderByComparator)
 		throws PortalException;
 
@@ -988,7 +1038,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupArticlesCount(
-			long groupId, long userId, long rootFolderId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId)
 		throws PortalException;
 
 	/**
@@ -1007,7 +1058,9 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupArticlesCount(
-			long groupId, long userId, long rootFolderId, int status)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status)
 		throws PortalException;
 
 	/**
@@ -1028,8 +1081,9 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupArticlesCount(
-			long groupId, long userId, long rootFolderId, int status,
-			boolean includeOwner)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long rootFolderId,
+			int status, boolean includeOwner)
 		throws PortalException;
 
 	/**
@@ -1042,7 +1096,9 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public JournalArticle getLatestArticle(long resourcePrimKey)
+	public JournalArticle getLatestArticle(
+			@InCompany(model = JournalArticleResource.class) long
+				resourcePrimKey)
 		throws PortalException;
 
 	/**
@@ -1059,7 +1115,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JournalArticle getLatestArticle(
-			long groupId, String articleId, int status)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			int status)
 		throws PortalException;
 
 	/**
@@ -1080,7 +1137,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JournalArticle getLatestArticle(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException;
 
 	/**
@@ -1095,16 +1153,18 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JournalArticle getLatestArticleByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getLatestArticles(
-		long groupId, int status, int start, int end,
-		OrderByComparator<JournalArticle> orderByComparator);
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end, OrderByComparator<JournalArticle> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLatestArticlesCount(long groupId, int status);
+	public int getLatestArticlesCount(
+		@InCompany(model = Group.class) long groupId, int status);
 
 	/**
 	 * Returns all the web content articles that the user has permission to view
@@ -1115,7 +1175,7 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getLayoutArticles(
-		long groupId, long classNameId);
+		@InCompany(model = Group.class) long groupId, long classNameId);
 
 	/**
 	 * Returns all the web content articles that the user has permission to view
@@ -1140,7 +1200,8 @@ public interface JournalArticleService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<JournalArticle> getLayoutArticles(
-		long groupId, long classNameId, int start, int end);
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		int start, int end);
 
 	/**
 	 * Returns the number of web content articles that the user has permission
@@ -1150,7 +1211,8 @@ public interface JournalArticleService extends BaseService {
 	 * @return the number of matching web content articles
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutArticlesCount(long groupId, long classNameId);
+	public int getLayoutArticlesCount(
+		@InCompany(model = Group.class) long groupId, long classNameId);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -1178,8 +1240,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void moveArticle(
-			long groupId, String articleId, long newFolderId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -1202,8 +1264,9 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle moveArticleFromTrash(
-			long groupId, long resourcePrimKey, long newFolderId,
-			ServiceContext serviceContext)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalArticleResource.class) long resourcePrimKey,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -1226,8 +1289,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle moveArticleFromTrash(
-			long groupId, String articleId, long newFolderId,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -1240,7 +1303,8 @@ public interface JournalArticleService extends BaseService {
 	 article was found
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public JournalArticle moveArticleToTrash(long groupId, String articleId)
+	public JournalArticle moveArticleToTrash(
+			@InCompany(model = Group.class) long groupId, String articleId)
 		throws PortalException;
 
 	/**
@@ -1251,7 +1315,8 @@ public interface JournalArticleService extends BaseService {
 	 * @param languageId the primary key of the language locale to remove
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void removeArticleLocale(long companyId, String languageId)
+	public void removeArticleLocale(
+			@InCompany long companyId, String languageId)
 		throws PortalException;
 
 	/**
@@ -1266,7 +1331,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle removeArticleLocale(
-			long groupId, String articleId, double version, String languageId)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, String languageId)
 		throws PortalException;
 
 	/**
@@ -1276,7 +1342,9 @@ public interface JournalArticleService extends BaseService {
 	 * @param resourcePrimKey the primary key of the resource instance
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void restoreArticleFromTrash(long resourcePrimKey)
+	public void restoreArticleFromTrash(
+			@InCompany(model = JournalArticleResource.class) long
+				resourcePrimKey)
 		throws PortalException;
 
 	/**
@@ -1286,14 +1354,18 @@ public interface JournalArticleService extends BaseService {
 	 * @param articleId the primary key of the web content article
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void restoreArticleFromTrash(long groupId, String articleId)
+	public void restoreArticleFromTrash(
+			@InCompany(model = Group.class) long groupId, String articleId)
 		throws PortalException;
 
 	public JournalArticle revertArticle(
-			long groupId, String articleId, double version)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version)
 		throws PortalException;
 
-	public void subscribe(long groupId, long articleId) throws PortalException;
+	public void subscribe(
+			@InCompany(model = Group.class) long groupId, long articleId)
+		throws PortalException;
 
 	/**
 	 * Subscribes the user to changes in elements that belong to the web content
@@ -1305,10 +1377,12 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void subscribeStructure(
-			long groupId, long userId, long ddmStructureId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long ddmStructureId)
 		throws PortalException;
 
-	public void unsubscribe(long groupId, long articleId)
+	public void unsubscribe(
+			@InCompany(model = Group.class) long groupId, long articleId)
 		throws PortalException;
 
 	/**
@@ -1321,7 +1395,8 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void unsubscribeStructure(
-			long groupId, long userId, long ddmStructureId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId, long ddmStructureId)
 		throws PortalException;
 
 	/**
@@ -1355,8 +1430,10 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle updateArticle(
-			long userId, long groupId, long folderId, String articleId,
-			double version, Map<Locale, String> titleMap,
+			@InCompany(model = User.class) long userId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
+			String articleId, double version, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap, String content,
 			String layoutUuid, ServiceContext serviceContext)
 		throws PortalException;
@@ -1441,8 +1518,10 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle updateArticle(
-			long groupId, long folderId, String articleId, double version,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
+			String articleId, double version, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap,
 			Map<Locale, String> friendlyURLMap, String content,
 			String ddmTemplateKey, String layoutUuid, int displayDateMonth,
 			int displayDateDay, int displayDateYear, int displayDateHour,
@@ -1497,16 +1576,18 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle updateArticle(
-			long groupId, long folderId, String articleId, double version,
-			String content, ServiceContext serviceContext)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = JournalFolder.class) long folderId,
+			String articleId, double version, String content,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public JournalArticle updateArticleDefaultValues(
-			long groupId, String articleId, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, String content,
-			String ddmTemplateKey, String layoutUuid, int displayDateMonth,
-			int displayDateDay, int displayDateYear, int displayDateHour,
-			int displayDateMinute, int expirationDateMonth,
+			@InCompany(model = Group.class) long groupId, String articleId,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			String content, String ddmTemplateKey, String layoutUuid,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, int reviewDateMonth, int reviewDateDay,
@@ -1535,9 +1616,10 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle updateArticleTranslation(
-			long groupId, String articleId, double version, Locale locale,
-			String title, String description, String content,
-			Map<String, byte[]> images, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, Locale locale, String title, String description,
+			String content, Map<String, byte[]> images,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -1558,9 +1640,10 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle updateStatus(
-			long groupId, String articleId, double version, int status,
-			String articleURL, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String articleId,
+			double version, int status, String articleURL,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1845924699
+// LIFERAY-SERVICE-BUILDER-HASH:91987308

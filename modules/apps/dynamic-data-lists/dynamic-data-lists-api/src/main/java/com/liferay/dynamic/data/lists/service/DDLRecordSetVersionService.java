@@ -5,7 +5,9 @@
 
 package com.liferay.dynamic.data.lists.service;
 
+import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.model.DDLRecordSetVersion;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -46,7 +48,8 @@ public interface DDLRecordSetVersionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.dynamic.data.lists.service.impl.DDLRecordSetVersionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ddl record set version remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DDLRecordSetVersionServiceUtil} if injection and service tracking are not available.
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDLRecordSetVersion getLatestRecordSetVersion(long recordSetId)
+	public DDLRecordSetVersion getLatestRecordSetVersion(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
 		throws PortalException;
 
 	/**
@@ -57,18 +60,21 @@ public interface DDLRecordSetVersionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDLRecordSetVersion getRecordSetVersion(long recordSetVersionId)
+	public DDLRecordSetVersion getRecordSetVersion(
+			@InCompany(model = DDLRecordSetVersion.class) long
+				recordSetVersionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDLRecordSetVersion> getRecordSetVersions(
-			long recordSetId, int start, int end,
-			OrderByComparator<DDLRecordSetVersion> orderByComparator)
+			@InCompany(model = DDLRecordSet.class) long recordSetId, int start,
+			int end, OrderByComparator<DDLRecordSetVersion> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getRecordSetVersionsCount(long recordSetId)
+	public int getRecordSetVersionsCount(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1009626664
+// LIFERAY-SERVICE-BUILDER-HASH:401902808

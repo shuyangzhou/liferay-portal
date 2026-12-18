@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -51,10 +52,10 @@ public interface ThemeService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Theme> getThemes(long companyId);
+	public List<Theme> getThemes(@InCompany long companyId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JSONArray getWARThemes();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1884480917
+// LIFERAY-SERVICE-BUILDER-HASH:1662861696

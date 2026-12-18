@@ -5,13 +5,19 @@
 
 package com.liferay.layout.page.template.service;
 
+import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -51,31 +57,39 @@ public interface LayoutPageTemplateEntryService extends BaseService {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public LayoutPageTemplateEntry addLayoutPageTemplateEntry(
-			String externalReferenceCode, long groupId,
-			long layoutPageTemplateCollectionId,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
 			String layoutPageTemplateEntryKey, long classNameId,
 			String classTypeKey, String name, int type, long previewFileEntryId,
-			boolean defaultTemplate, long plid, long masterLayoutPlid,
-			int status, ServiceContext serviceContext)
+			boolean defaultTemplate, @InGroup(model = Layout.class) long plid,
+			long masterLayoutPlid, int status, ServiceContext serviceContext)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry addLayoutPageTemplateEntry(
-			String externalReferenceCode, long groupId,
-			long layoutPageTemplateCollectionId,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
 			String layoutPageTemplateEntryKey, long classNameId,
 			String classTypeKey, String name, long masterLayoutPlid, int status,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry addLayoutPageTemplateEntry(
-			String externalReferenceCode, long groupId,
-			long layoutPageTemplateCollectionId,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
 			String layoutPageTemplateEntryKey, String name, int type,
 			long masterLayoutPlid, int status, ServiceContext serviceContext)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry copyLayoutPageTemplateEntry(
-			long groupId, long layoutPageTemplateCollectionId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
 			long sourceLayoutPageTemplateEntryId, boolean copyPermissions,
 			ServiceContext serviceContext)
 		throws Exception;
@@ -91,180 +105,216 @@ public interface LayoutPageTemplateEntryService extends BaseService {
 		throws PortalException;
 
 	public LayoutPageTemplateEntry deleteLayoutPageTemplateEntry(
-			long layoutPageTemplateEntryId)
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry deleteLayoutPageTemplateEntry(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry fetchDefaultLayoutPageTemplateEntry(
-		long groupId, int type, int status);
+		@InCompany(model = Group.class) long groupId, int type, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry fetchDefaultLayoutPageTemplateEntry(
-		long groupId, long classNameId, long classTypeId);
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry fetchLayoutPageTemplateEntry(
-			long layoutPageTemplateEntryId)
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry fetchLayoutPageTemplateEntry(
-			long groupId, long layoutPageTemplateCollectionId, String name,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long layoutPageTemplateCollectionId, String name,
 			int type)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry
 			fetchLayoutPageTemplateEntryByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public LayoutPageTemplateEntry fetchLayoutPageTemplateEntryByPlid(long plid)
+	public LayoutPageTemplateEntry fetchLayoutPageTemplateEntryByPlid(
+			@InCompany(model = Layout.class) long plid)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry fetchLayoutPageTemplateEntryByUuidAndGroupId(
-		String uuid, long groupId);
+		String uuid, @InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Object> getLayoutPageCollectionsAndLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, int type, int start,
-		int end, OrderByComparator<Object> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Object> getLayoutPageCollectionsAndLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, long classNameId,
-		long classTypeId, String name, int type, int status, int start, int end,
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		int type, int start, int end,
 		OrderByComparator<Object> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutPageCollectionsAndLayoutPageTemplateEntriesCount(
-		long groupId, long layoutPageTemplateCollectionId, int type);
+	public List<Object> getLayoutPageCollectionsAndLayoutPageTemplateEntries(
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		long classNameId, long classTypeId, String name, int type, int status,
+		int start, int end, OrderByComparator<Object> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageCollectionsAndLayoutPageTemplateEntriesCount(
-		long groupId, long layoutPageTemplateCollectionId, long classNameId,
-		long classTypeId, String name, int type, int status);
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		int type);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutPageCollectionsAndLayoutPageTemplateEntriesCount(
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		long classNameId, long classTypeId, String name, int type, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, int status);
+		@InCompany(model = Group.class) long groupId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, int type, int status, int start, int end,
-		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, int type, int start, int end,
-		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, int[] types, int status, int start, int end,
-		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, int[] types, int start, int end,
-		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long classNameId, int type, boolean defaultTemplate);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, int start, int end);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, int status,
-		int start, int end);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, int status,
+		@InCompany(model = Group.class) long groupId, int type, int status,
 		int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, int start, int end,
-		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long classNameId, long classTypeId, int type);
-
-	@ThreadLocalCachable
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long classNameId, long classTypeId, int type, int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long classNameId, long classTypeId, int type, int status,
-		int start, int end,
-		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long classNameId, long classTypeId, int type, int start,
+		@InCompany(model = Group.class) long groupId, int type, int start,
 		int end, OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long classNameId, long classTypeId, String name, int type,
-		int status, int start, int end,
-		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long classNameId, long classTypeId, String name, int type,
+		@InCompany(model = Group.class) long groupId, int[] types, int status,
 		int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, String name,
-		int status, int start, int end,
-		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
+		@InCompany(model = Group.class) long groupId, int[] types, int start,
+		int end, OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, long layoutPageTemplateCollectionId, String name,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		int type, boolean defaultTemplate);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@GroupScope @InCompany(model = Group.class) long groupId,
+		@InGroup(model = LayoutPageTemplateCollection.class) long
+			layoutPageTemplateCollectionId,
+		int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int status,
+		int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int status,
 		int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, String name, int type, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int start,
+		int end, OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, int type);
+
+	@ThreadLocalCachable
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, int type, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, int type, int status, int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, String name, int type, int start, int end,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, int type, int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, String name, int[] types, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, String name, int type, int status, int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
-		long groupId, String name, int[] types, int start, int end,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, String name, int type, int start, int end,
+		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, String name,
+		int status, int start, int end,
+		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, String name,
+		int start, int end,
+		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId, String name, int type,
+		int status, int start, int end,
+		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId, String name, int type,
+		int start, int end,
+		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId, String name, int[] types,
+		int status, int start, int end,
+		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntries(
+		@InCompany(model = Group.class) long groupId, String name, int[] types,
+		int start, int end,
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -286,73 +336,85 @@ public interface LayoutPageTemplateEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPageTemplateEntry> getLayoutPageTemplateEntriesByType(
-		long groupId, long layoutPageTemplateCollectionId, int type, int start,
-		int end, OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutPageTemplateEntriesCount(long groupId, int type);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutPageTemplateEntriesCount(
-		long groupId, int type, int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutPageTemplateEntriesCount(long groupId, int[] types);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int type,
+		int start, int end,
+		OrderByComparator<LayoutPageTemplateEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, int[] types, int status);
+		@InCompany(model = Group.class) long groupId, int type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, long layoutPageTemplateCollectionId);
+		@InCompany(model = Group.class) long groupId, int type, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, long layoutPageTemplateCollectionId, int status);
+		@InCompany(model = Group.class) long groupId, int[] types);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, long classNameId, long classTypeId, int type);
+		@InCompany(model = Group.class) long groupId, int[] types, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, long classNameId, long classTypeId, int type, int status);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, long classNameId, long classTypeId, String name,
-		int type);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, long classNameId, long classTypeId, String name, int type,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, int type);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutPageTemplateEntriesCount(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, int type, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutPageTemplateEntriesCount(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, String name, int type);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutPageTemplateEntriesCount(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		long classTypeId, String name, int type, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutPageTemplateEntriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, String name);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutPageTemplateEntriesCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, String name,
 		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, long layoutPageTemplateCollectionId, String name);
+		@InCompany(model = Group.class) long groupId, String name, int type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, long layoutPageTemplateCollectionId, String name,
+		@InCompany(model = Group.class) long groupId, String name, int type,
 		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, String name, int type);
+		@InCompany(model = Group.class) long groupId, String name, int[] types);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
-		long groupId, String name, int type, int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutPageTemplateEntriesCount(
-		long groupId, String name, int[] types);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getLayoutPageTemplateEntriesCount(
-		long groupId, String name, int[] types, int status);
+		@InCompany(model = Group.class) long groupId, String name, int[] types,
+		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCount(
@@ -366,22 +428,26 @@ public interface LayoutPageTemplateEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getLayoutPageTemplateEntriesCountByType(
-		long groupId, long layoutPageTemplateCollectionId, int type);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId, int type);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry getLayoutPageTemplateEntry(
-			long layoutPageTemplateEntryId)
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry getLayoutPageTemplateEntry(
-			long groupId, String layoutPageTemplateEntryKey)
+			@InCompany(model = Group.class) long groupId,
+			String layoutPageTemplateEntryKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutPageTemplateEntry
 			getLayoutPageTemplateEntryByExternalReferenceCode(
-				String externalReferenceCode, long groupId)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -392,30 +458,40 @@ public interface LayoutPageTemplateEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public LayoutPageTemplateEntry moveLayoutPageTemplateEntry(
-			long layoutPageTemplateEntryId,
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId,
 			long targetLayoutPageTemplateCollectionId)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry updateLayoutPageTemplateEntry(
-			long layoutPageTemplateEntryId, boolean defaultTemplate)
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId,
+			boolean defaultTemplate)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry updateLayoutPageTemplateEntry(
-			long layoutPageTemplateEntryId, long previewFileEntryId)
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId,
+			long previewFileEntryId)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry updateLayoutPageTemplateEntry(
-			long layoutPageTemplateEntryId, long classNameId,
-			String classTypeKey)
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId,
+			long classNameId, String classTypeKey)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry updateLayoutPageTemplateEntry(
-			long layoutPageTemplateEntryId, String name)
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId,
+			String name)
 		throws PortalException;
 
 	public LayoutPageTemplateEntry updateStatus(
-			long layoutPageTemplateEntryId, int status)
+			@InCompany(model = LayoutPageTemplateEntry.class) long
+				layoutPageTemplateEntryId,
+			int status)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1343167466
+// LIFERAY-SERVICE-BUILDER-HASH:-1967919255

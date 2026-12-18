@@ -6,6 +6,7 @@
 package com.liferay.commerce.product.type.grouped.service;
 
 import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -67,8 +68,8 @@ public interface CPDefinitionGroupedEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
-			long companyId, long cpDefinitionId, String keywords, int start,
-			int end, Sort sort)
+			@InCompany long companyId, long cpDefinitionId, String keywords,
+			int start, int end, Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -77,7 +78,7 @@ public interface CPDefinitionGroupedEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCPDefinitionGroupedEntriesCount(
-			long companyId, long cpDefinitionId, String keywords)
+			@InCompany long companyId, long cpDefinitionId, String keywords)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -109,4 +110,4 @@ public interface CPDefinitionGroupedEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1320900980
+// LIFERAY-SERVICE-BUILDER-HASH:-541075334

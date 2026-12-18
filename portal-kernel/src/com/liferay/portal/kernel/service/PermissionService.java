@@ -5,11 +5,13 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Transactional;
@@ -50,7 +52,9 @@ public interface PermissionService extends BaseService {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Transactional(readOnly = true)
-	public void checkPermission(long groupId, String name, long primKey)
+	public void checkPermission(
+			@InCompany(model = Group.class) long groupId, String name,
+			long primKey)
 		throws PortalException;
 
 	/**
@@ -61,7 +65,9 @@ public interface PermissionService extends BaseService {
 	 * @param primKey the primary key of the service
 	 */
 	@Transactional(readOnly = true)
-	public void checkPermission(long groupId, String name, String primKey)
+	public void checkPermission(
+			@InCompany(model = Group.class) long groupId, String name,
+			String primKey)
 		throws PortalException;
 
 	/**
@@ -72,4 +78,4 @@ public interface PermissionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1997576232
+// LIFERAY-SERVICE-BUILDER-HASH:-1668595070

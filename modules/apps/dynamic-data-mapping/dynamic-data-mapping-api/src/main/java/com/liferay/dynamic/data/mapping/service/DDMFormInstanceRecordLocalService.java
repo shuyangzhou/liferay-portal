@@ -7,11 +7,14 @@ package com.liferay.dynamic.data.mapping.service;
 
 import com.liferay.dynamic.data.mapping.exception.StorageException;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
+import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
@@ -86,7 +89,8 @@ public interface DDMFormInstanceRecordLocalService
 
 	@Indexable(type = IndexableType.REINDEX)
 	public DDMFormInstanceRecord addFormInstanceRecord(
-			long userId, long groupId, long ddmFormInstanceId,
+			long userId, @GroupScope long groupId,
+			@InGroup(model = DDMFormInstance.class) long ddmFormInstanceId,
 			DDMFormValues ddmFormValues, ServiceContext serviceContext)
 		throws PortalException;
 
@@ -456,4 +460,4 @@ public interface DDMFormInstanceRecordLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-291790377
+// LIFERAY-SERVICE-BUILDER-HASH:898403404

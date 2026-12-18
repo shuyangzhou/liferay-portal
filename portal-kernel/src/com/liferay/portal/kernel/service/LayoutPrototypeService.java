@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -51,15 +52,18 @@ public interface LayoutPrototypeService extends BaseService {
 			boolean active, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteLayoutPrototype(long layoutPrototypeId)
+	public void deleteLayoutPrototype(
+			@InCompany(model = LayoutPrototype.class) long layoutPrototypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public LayoutPrototype fetchLayoutPrototype(long layoutPrototypeId)
+	public LayoutPrototype fetchLayoutPrototype(
+			@InCompany(model = LayoutPrototype.class) long layoutPrototypeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public LayoutPrototype getLayoutPrototype(long layoutPrototypeId)
+	public LayoutPrototype getLayoutPrototype(
+			@InCompany(model = LayoutPrototype.class) long layoutPrototypeId)
 		throws PortalException;
 
 	/**
@@ -71,15 +75,15 @@ public interface LayoutPrototypeService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutPrototype> search(
-			long companyId, Boolean active,
+			@InCompany long companyId, Boolean active,
 			OrderByComparator<LayoutPrototype> orderByComparator)
 		throws PortalException;
 
 	public LayoutPrototype updateLayoutPrototype(
-			long layoutPrototypeId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active,
-			ServiceContext serviceContext)
+			@InCompany(model = LayoutPrototype.class) long layoutPrototypeId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:938456384
+// LIFERAY-SERVICE-BUILDER-HASH:-1128212483

@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.payment.service;
 
+import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRelQualifier;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,51 +49,63 @@ public interface CommercePaymentMethodGroupRelQualifierService
 	public CommercePaymentMethodGroupRelQualifier
 			addCommercePaymentMethodGroupRelQualifier(
 				String className, long classPK,
-				long commercePaymentMethodGroupRelId)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	public void deleteCommercePaymentMethodGroupRelQualifier(
-			long commercePaymentMethodGroupRelQualifierId)
+			@InCompany(model = CommercePaymentMethodGroupRelQualifier.class)
+				long commercePaymentMethodGroupRelQualifierId)
 		throws PortalException;
 
 	public void deleteCommercePaymentMethodGroupRelQualifiers(
-			String className, long commercePaymentMethodGroupRelId)
+			String className,
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	public void
 			deleteCommercePaymentMethodGroupRelQualifiersByCommercePaymentMethodGroupRelId(
-				long commercePaymentMethodGroupRelId)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentMethodGroupRelQualifier
 			fetchCommercePaymentMethodGroupRelQualifier(
 				String className, long classPK,
-				long commercePaymentMethodGroupRelId)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentMethodGroupRelQualifier>
 			getCommerceOrderTypeCommercePaymentMethodGroupRelQualifiers(
-				long commercePaymentMethodGroupRelId, String keywords,
-				int start, int end)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId,
+				String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceOrderTypeCommercePaymentMethodGroupRelQualifiersCount(
-			long commercePaymentMethodGroupRelId, String keywords)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId,
+			String keywords)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommercePaymentMethodGroupRelQualifier
 			getCommercePaymentMethodGroupRelQualifier(
-				long commercePaymentMethodGroupRelQualifierId)
+				@InCompany(model = CommercePaymentMethodGroupRelQualifier.class)
+					long commercePaymentMethodGroupRelQualifierId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentMethodGroupRelQualifier>
 			getCommercePaymentMethodGroupRelQualifiers(
-				long commercePaymentMethodGroupRelId, int start, int end,
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId,
+				int start, int end,
 				OrderByComparator<CommercePaymentMethodGroupRelQualifier>
 					orderByComparator)
 		throws PortalException;
@@ -99,24 +113,30 @@ public interface CommercePaymentMethodGroupRelQualifierService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentMethodGroupRelQualifier>
 			getCommercePaymentMethodGroupRelQualifiers(
-				String className, long commercePaymentMethodGroupRelId)
+				String className,
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommercePaymentMethodGroupRelQualifiersCount(
-			long commercePaymentMethodGroupRelId)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommercePaymentMethodGroupRelQualifier>
 			getCommerceTermEntryCommercePaymentMethodGroupRelQualifiers(
-				long commercePaymentMethodGroupRelId, String keywords,
-				int start, int end)
+				@InCompany(model = CommercePaymentMethodGroupRel.class) long
+					commercePaymentMethodGroupRelId,
+				String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceTermEntryCommercePaymentMethodGroupRelQualifiersCount(
-			long commercePaymentMethodGroupRelId, String keywords)
+			@InCompany(model = CommercePaymentMethodGroupRel.class) long
+				commercePaymentMethodGroupRelId,
+			String keywords)
 		throws PortalException;
 
 	/**
@@ -127,4 +147,4 @@ public interface CommercePaymentMethodGroupRelQualifierService
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-164792808
+// LIFERAY-SERVICE-BUILDER-HASH:513786664

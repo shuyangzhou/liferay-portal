@@ -6,10 +6,15 @@
 package com.liferay.layout.page.template.service;
 
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -50,8 +55,10 @@ public interface LayoutPageTemplateStructureService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public LayoutPageTemplateStructure updateLayoutPageTemplateStructureData(
-			long groupId, long plid, long segmentsExperienceId, String data)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, long segmentsExperienceId,
+			String data)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-883604700
+// LIFERAY-SERVICE-BUILDER-HASH:-657654444

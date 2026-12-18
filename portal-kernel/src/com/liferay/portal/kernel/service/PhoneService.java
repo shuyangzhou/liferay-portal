@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -49,11 +50,12 @@ public interface PhoneService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deletePhone(long phoneId) throws PortalException;
+	public void deletePhone(@InCompany(model = Phone.class) long phoneId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Phone fetchPhoneByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -64,11 +66,12 @@ public interface PhoneService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Phone getPhone(long phoneId) throws PortalException;
+	public Phone getPhone(@InCompany(model = Phone.class) long phoneId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Phone getPhoneByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -76,9 +79,10 @@ public interface PhoneService extends BaseService {
 		throws PortalException;
 
 	public Phone updatePhone(
-			String externalReferenceCode, long phoneId, String number,
+			String externalReferenceCode,
+			@InCompany(model = Phone.class) long phoneId, String number,
 			String extension, long typeId, boolean primary)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:648349215
+// LIFERAY-SERVICE-BUILDER-HASH:-1813590585

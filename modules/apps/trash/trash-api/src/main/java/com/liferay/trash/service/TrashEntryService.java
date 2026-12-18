@@ -5,11 +5,13 @@
 
 package com.liferay.trash.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.exception.TrashPermissionException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.BaseService;
@@ -57,7 +59,8 @@ public interface TrashEntryService extends BaseService {
 	 * @param groupId the primary key of the group
 	 */
 	@Transactional(noRollbackFor = TrashPermissionException.class)
-	public void deleteEntries(long groupId) throws PortalException;
+	public void deleteEntries(@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	/**
 	 * Deletes the trash entries with the primary keys.
@@ -78,7 +81,8 @@ public interface TrashEntryService extends BaseService {
 	 *
 	 * @param entryId the primary key of the trash entry
 	 */
-	public void deleteEntry(long entryId) throws PortalException;
+	public void deleteEntry(@InCompany(model = TrashEntry.class) long entryId)
+		throws PortalException;
 
 	/**
 	 * Deletes the trash entry with the entity class name and class primary key.
@@ -102,7 +106,9 @@ public interface TrashEntryService extends BaseService {
 	 * @return the matching trash entries
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public TrashEntryList getEntries(long groupId) throws PrincipalException;
+	public TrashEntryList getEntries(
+			@InCompany(model = Group.class) long groupId)
+		throws PrincipalException;
 
 	/**
 	 * Returns a range of all the trash entries matching the group ID.
@@ -118,12 +124,13 @@ public interface TrashEntryService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public TrashEntryList getEntries(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<TrashEntry> orderByComparator)
 		throws PrincipalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<TrashEntry> getEntries(long groupId, String className)
+	public List<TrashEntry> getEntries(
+			@InCompany(model = Group.class) long groupId, String className)
 		throws PrincipalException;
 
 	/**
@@ -141,8 +148,8 @@ public interface TrashEntryService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public TrashEntryList getEntries(
-			long groupId, String className, int start, int end,
-			OrderByComparator<TrashEntry> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String className,
+			int start, int end, OrderByComparator<TrashEntry> orderByComparator)
 		throws PrincipalException;
 
 	/**
@@ -186,7 +193,9 @@ public interface TrashEntryService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public TrashEntry restoreEntry(long entryId) throws PortalException;
+	public TrashEntry restoreEntry(
+			@InCompany(model = TrashEntry.class) long entryId)
+		throws PortalException;
 
 	/**
 	 * Restores the trash entry to its original location. In order to handle a
@@ -223,7 +232,8 @@ public interface TrashEntryService extends BaseService {
 	 * @return the restored trash entry
 	 */
 	public TrashEntry restoreEntry(
-			long entryId, long overrideClassPK, String name)
+			@InCompany(model = TrashEntry.class) long entryId,
+			long overrideClassPK, String name)
 		throws PortalException;
 
 	public TrashEntry restoreEntry(String className, long classPK)
@@ -234,4 +244,4 @@ public interface TrashEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-600540147
+// LIFERAY-SERVICE-BUILDER-HASH:-695215106

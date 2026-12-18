@@ -5,10 +5,12 @@
 
 package com.liferay.saved.content.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,8 +49,8 @@ public interface SavedContentEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.saved.content.service.impl.SavedContentEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the saved content entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link SavedContentEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public SavedContentEntry addSavedContentEntry(
-			long groupId, String className, long classPK,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteSavedContentEntry(SavedContentEntry savedContentEntry)
@@ -56,22 +58,24 @@ public interface SavedContentEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SavedContentEntry fetchSavedContentEntry(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SavedContentEntry> getGroupUserSavedContentEntries(
-			long groupId, int start, int end)
+			@InCompany(model = Group.class) long groupId, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SavedContentEntry> getGroupUserSavedContentEntries(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<SavedContentEntry> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupUserSavedContentEntriesCount(long groupId)
+	public int getGroupUserSavedContentEntriesCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -83,8 +87,9 @@ public interface SavedContentEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SavedContentEntry getSavedContentEntry(
-			long groupId, String className, long classPK)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:731484033
+// LIFERAY-SERVICE-BUILDER-HASH:1354982447

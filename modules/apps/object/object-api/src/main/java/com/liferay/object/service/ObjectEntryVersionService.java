@@ -7,6 +7,7 @@ package com.liferay.object.service;
 
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryVersion;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -46,7 +47,8 @@ public interface ObjectEntryVersionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.object.service.impl.ObjectEntryVersionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the object entry version remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ObjectEntryVersionServiceUtil} if injection and service tracking are not available.
 	 */
 	public ObjectEntryVersion deleteObjectEntryVersion(
-			long objectEntryId, int version)
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			int version)
 		throws PortalException;
 
 	public ObjectEntryVersion expireObjectEntryVersion(
@@ -59,22 +61,25 @@ public interface ObjectEntryVersionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ObjectEntryVersion getObjectEntryVersion(
-			long objectEntryId, int version)
+			@InCompany(model = ObjectEntry.class) long objectEntryId,
+			int version)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectEntryVersion> getObjectEntryVersions(
-			long objectEntryId, int start, int end)
+			@InCompany(model = ObjectEntry.class) long objectEntryId, int start,
+			int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectEntryVersion> getObjectEntryVersions(
-			long objectEntryId, int start, int end,
-			OrderByComparator<ObjectEntryVersion> orderByComparator)
+			@InCompany(model = ObjectEntry.class) long objectEntryId, int start,
+			int end, OrderByComparator<ObjectEntryVersion> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getObjectEntryVersionsCount(long objectEntryId)
+	public int getObjectEntryVersionsCount(
+			@InCompany(model = ObjectEntry.class) long objectEntryId)
 		throws PortalException;
 
 	/**
@@ -85,4 +90,4 @@ public interface ObjectEntryVersionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1922811430
+// LIFERAY-SERVICE-BUILDER-HASH:228501557
