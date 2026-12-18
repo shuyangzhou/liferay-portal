@@ -519,7 +519,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	@Override
-	public WikiPage getPage(@InCompany(model = WikiPage.class) long pageId)
+	public WikiPage getPage(
+			@InCompany(model = WikiPageResource.class) long pageId)
 		throws PortalException {
 
 		WikiPage page = wikiPageLocalService.getPage(pageId);
