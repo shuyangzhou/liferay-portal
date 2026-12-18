@@ -48,6 +48,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -253,6 +254,36 @@ public class NotificationTemplateResourceTest
 		_testPutNotificationTemplateWithObjectDefinition();
 		_testPutNotificationTemplateWithPermissions();
 		_testPutNotificationTemplateWithRecipientsWithoutViewPermission();
+	}
+
+	@Override
+	@Test
+	public void testPutNotificationTemplateByExternalReferenceCode()
+		throws Exception {
+
+		super.testPutNotificationTemplateByExternalReferenceCode();
+
+		com.liferay.notification.model.NotificationTemplate
+			serviceBuilderNotificationTemplate =
+				_notificationTemplateLocalService.addNotificationTemplate(
+					RandomTestUtil.randomString(),
+					_userLocalService.getGuestUserId(
+						TestPropsValues.getCompanyId()),
+					NotificationConstants.TYPE_USER_NOTIFICATION);
+
+		_notificationTemplates.add(serviceBuilderNotificationTemplate);
+
+		NotificationTemplate notificationTemplate =
+			notificationTemplateResource.
+				putNotificationTemplateByExternalReferenceCode(
+					serviceBuilderNotificationTemplate.
+						getExternalReferenceCode(),
+					randomNotificationTemplate());
+
+		Creator creator = notificationTemplate.getCreator();
+
+		Assert.assertEquals(
+			TestPropsValues.getUserId(), GetterUtil.getLong(creator.getId()));
 	}
 
 	@Override
