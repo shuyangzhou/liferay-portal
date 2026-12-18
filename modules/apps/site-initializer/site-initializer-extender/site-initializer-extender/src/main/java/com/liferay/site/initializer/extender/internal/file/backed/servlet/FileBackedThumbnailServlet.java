@@ -64,6 +64,12 @@ public class FileBackedThumbnailServlet extends HttpServlet {
 
 		file = new File(file, "thumbnail.png");
 
+		if (!file.exists()) {
+			httpServletResponse.sendError(HttpServletResponse.SC_NOT_FOUND);
+
+			return;
+		}
+
 		httpServletResponse.setContentLength((int)file.length());
 
 		httpServletResponse.setContentType("image/png");

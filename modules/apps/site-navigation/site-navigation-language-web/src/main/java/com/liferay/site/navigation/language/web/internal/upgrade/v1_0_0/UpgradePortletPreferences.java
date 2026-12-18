@@ -37,7 +37,10 @@ public class UpgradePortletPreferences
 		String displayStyleString = portletPreferences.getValue(
 			"displayStyle", null);
 
-		if (Validator.isNull(displayStyleString)) {
+		if (Validator.isNull(displayStyleString) ||
+			displayStyleString.startsWith(
+				PortletDisplayTemplateConstants.DISPLAY_STYLE_PREFIX)) {
+
 			return;
 		}
 

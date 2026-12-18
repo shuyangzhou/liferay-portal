@@ -695,7 +695,8 @@ public class LiferayCommercePIMConnector extends BasePIMConnector {
 				skuPIMProductObjectEntry -> _createSkuJSONObject(
 					skuPIMProductObjectEntry.getExternalReferenceCode(),
 					objectDefinition, pimFieldMappingObjectEntriesMap,
-					pimFieldMappingRuleObjectEntriesMap, pimProductObjectEntry,
+					pimFieldMappingRuleObjectEntriesMap,
+					skuPIMProductObjectEntry,
 					valuesList.get(
 						pimProductObjectEntries.indexOf(
 							skuPIMProductObjectEntry))))

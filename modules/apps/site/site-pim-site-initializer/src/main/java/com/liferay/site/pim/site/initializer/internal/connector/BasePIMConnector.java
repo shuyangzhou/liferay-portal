@@ -283,8 +283,7 @@ public abstract class BasePIMConnector implements PIMConnector {
 					"filter"
 				).query(
 					QueriesUtil.rangeTerm(
-						Field.ENTRY_CLASS_PK, false, true, entryClassPK,
-						Long.MAX_VALUE)
+						Field.ENTRY_CLASS_PK, false, false, entryClassPK, null)
 				).build()
 			).addComplexQueryPart(
 				new ComplexQueryPart.Builder(
