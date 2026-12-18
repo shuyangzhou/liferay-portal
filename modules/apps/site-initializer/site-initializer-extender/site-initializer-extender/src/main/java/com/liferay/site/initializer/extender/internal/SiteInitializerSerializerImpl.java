@@ -19,6 +19,7 @@ import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.service.JournalFolderService;
+import com.liferay.layout.admin.kernel.model.LayoutTypePortletConstants;
 import com.liferay.layout.exporter.LayoutsExporter;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
@@ -36,6 +37,7 @@ import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -58,7 +60,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
@@ -164,6 +166,24 @@ public class SiteInitializerSerializerImpl
 
 		zipWriter.addEntry(
 			"site-initializer/" + fileName, unsafeSupplier.get());
+	}
+
+	private String _getTypeSettingsValue(
+			String key, Layout layout, String value)
+		throws PortalException {
+
+		if (Objects.equals(
+				layout.getType(), LayoutConstants.TYPE_LINK_TO_LAYOUT) &&
+			Objects.equals(key, LayoutTypePortletConstants.LINK_TO_LAYOUT_ID)) {
+
+			Layout linkToLayout = _layoutLocalService.getLayout(
+				layout.getGroupId(), layout.isPrivateLayout(),
+				GetterUtil.getLong(value));
+
+			return "[$LAYOUT_ID:" + linkToLayout.getName(LocaleUtil.US) + "$]";
+		}
+
+		return value;
 	}
 
 	private String _normalize(String string) {
@@ -357,35 +377,22 @@ public class SiteInitializerSerializerImpl
 			).put(
 				"typeSettings",
 				() -> {
-					if (Validator.isNull(layout.getTypeSettings())) {
+					UnicodeProperties typeSettingsUnicodeProperties =
+						layout.getTypeSettingsProperties();
+
+					if (typeSettingsUnicodeProperties.isEmpty()) {
 						return null;
 					}
 
-					String[] parts = StringUtil.split(
-						layout.getTypeSettings(), CharPool.EQUAL);
-
-					JSONObject jsonObject = JSONUtil.put("key", parts[0]);
-
-					if (Objects.equals(
-							layout.getType(),
-							LayoutConstants.TYPE_LINK_TO_LAYOUT)) {
-
-						Layout linkToLayout = _layoutLocalService.getLayout(
-							layout.getGroupId(), layout.isPrivateLayout(),
-							GetterUtil.getLong(parts[1].replace("\n", "")));
-
-						jsonObject.put(
+					return JSONUtil.toJSONArray(
+						typeSettingsUnicodeProperties.entrySet(),
+						entry -> JSONUtil.put(
+							"key", entry.getKey()
+						).put(
 							"value",
-							"[$LAYOUT_ID:" +
-								linkToLayout.getName(LocaleUtil.US) + "$]");
-					}
-					else if (Objects.equals(
-								layout.getType(), LayoutConstants.TYPE_URL)) {
-
-						jsonObject.put("value", parts[1].replace("\n", ""));
-					}
-
-					return JSONUtil.put(jsonObject);
+							_getTypeSettingsValue(
+								entry.getKey(), layout, entry.getValue())
+						));
 				}
 			),
 			zipWriter);

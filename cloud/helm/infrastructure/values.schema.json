@@ -143,6 +143,10 @@
 			"additionalProperties": false,
 			"description": "The environment's database.",
 			"properties": {
+				"deletionProtection": {
+					"description": "Makes the cloud refuse to delete the database, including when the environment is deleted. Set it to false and sync before deleting the environment.",
+					"type": "boolean"
+				},
 				"highAvailability": {
 					"description": "Runs a standby database instance.",
 					"type": "boolean"
@@ -211,10 +215,6 @@
 				}
 			},
 			"type": "object"
-		},
-		"deletionProtection": {
-			"description": "Blocks deleting the environment and its database, document library and backups.",
-			"type": "boolean"
 		},
 		"enabled": {
 			"description": "Renders the environment's infrastructure.",
@@ -528,10 +528,6 @@
 			},
 			"type": "object"
 		},
-		"orphanOnDelete": {
-			"description": "Keeps the cloud resources when the environment is deleted.",
-			"type": "boolean"
-		},
 		"overlayAccess": {
 			"additionalProperties": false,
 			"description": "Access to the deployment's overlay bucket.",
@@ -554,16 +550,12 @@
 					"description": "Tags for the overlay bucket.",
 					"type": "object"
 				},
-				"deletionProtection": {
-					"description": "Blocks deleting the overlay bucket.",
-					"type": "boolean"
-				},
 				"enabled": {
 					"description": "Creates the overlay bucket.",
 					"type": "boolean"
 				},
-				"orphanOnDelete": {
-					"description": "Keeps the overlay bucket when it is deleted from the cluster.",
+				"retainData": {
+					"description": "Keeps the overlay bucket when it is deleted. Set to false to delete it.",
 					"type": "boolean"
 				}
 			},
@@ -586,6 +578,10 @@
 				"integer",
 				"string"
 			]
+		},
+		"retainData": {
+			"description": "Keeps the data of the environment when it is deleted: the document library, backups and keys as they are, and the database as a final backup, or the database server itself on Azure. Set to false to delete everything.",
+			"type": "boolean"
 		},
 		"search": {
 			"additionalProperties": false,

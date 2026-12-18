@@ -236,7 +236,7 @@ public class WikiActivityInterpreter extends BaseSocialActivityInterpreter {
 					serviceContext.getPlid(), "&nodeId=",
 					pageResource.getNodeId(), "&title=",
 					URLCodec.encodeURL(pageResource.getTitle()), "&fileName=",
-					fileEntryTitle);
+					URLCodec.encodeURL(fileEntryTitle));
 			}
 
 			return wrapLink(link, fileEntryTitle);
