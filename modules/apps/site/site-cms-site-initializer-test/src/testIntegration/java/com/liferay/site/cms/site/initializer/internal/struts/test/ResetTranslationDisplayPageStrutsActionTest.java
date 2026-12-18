@@ -144,8 +144,12 @@ public class ResetTranslationDisplayPageStrutsActionTest {
 			translationLayoutPageTemplateEntryKey,
 			WorkflowConstants.STATUS_APPROVED);
 
-		_resetStructureDisplayPageStrutsAction.execute(
-			_getMockHttpServletRequest(), new MockHttpServletResponse());
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			_resetStructureDisplayPageStrutsAction.execute(
+				_getMockHttpServletRequest(), new MockHttpServletResponse());
+		}
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(

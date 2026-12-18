@@ -86,6 +86,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.VirtualHostLocalService;
 import com.liferay.portal.kernel.service.persistence.PortletUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.randomizerbumpers.NumericStringRandomizerBumper;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
@@ -313,9 +314,13 @@ public class CompanyLocalServiceTest {
 
 			companyGroup = company.getGroup();
 
-			_stagingLocalService.enableLocalStaging(
-				_userLocalService.getGuestUserId(company.getCompanyId()),
-				companyGroup, false, false, new ServiceContext());
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					UserTestUtil.getAdminUser(company.getCompanyId()))) {
+
+				_stagingLocalService.enableLocalStaging(
+					_userLocalService.getGuestUserId(company.getCompanyId()),
+					companyGroup, false, false, new ServiceContext());
+			}
 
 			companyStagingGroup = companyGroup.getStagingGroup();
 		}
@@ -423,14 +428,18 @@ public class CompanyLocalServiceTest {
 			long layoutSetPrototypeId =
 				layoutSetPrototype.getLayoutSetPrototypeId();
 
-			TransactionInvokerUtil.invoke(
-				_transactionConfig,
-				() -> {
-					_sites.updateLayoutSetPrototypesLinks(
-						group, layoutSetPrototypeId, 0, true, false);
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					UserTestUtil.getAdminUser(company.getCompanyId()))) {
 
-					return null;
-				});
+				TransactionInvokerUtil.invoke(
+					_transactionConfig,
+					() -> {
+						_sites.updateLayoutSetPrototypesLinks(
+							group, layoutSetPrototypeId, 0, true, false);
+
+						return null;
+					});
+			}
 		}
 		finally {
 			_companyLocalService.deleteCompany(company.getCompanyId());
@@ -472,16 +481,20 @@ public class CompanyLocalServiceTest {
 
 			userGroupId = userGroup.getUserGroupId();
 
-			TransactionInvokerUtil.invoke(
-				_transactionConfig,
-				() -> {
-					_sites.updateLayoutSetPrototypesLinks(
-						userGroup.getGroup(),
-						layoutSetPrototype.getLayoutSetPrototypeId(), 0, true,
-						false);
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					UserTestUtil.getAdminUser(company.getCompanyId()))) {
 
-					return null;
-				});
+				TransactionInvokerUtil.invoke(
+					_transactionConfig,
+					() -> {
+						_sites.updateLayoutSetPrototypesLinks(
+							userGroup.getGroup(),
+							layoutSetPrototype.getLayoutSetPrototypeId(), 0,
+							true, false);
+
+						return null;
+					});
+			}
 		}
 		finally {
 			_companyLocalService.deleteCompany(company.getCompanyId());
@@ -619,8 +632,12 @@ public class CompanyLocalServiceTest {
 
 			companyOrganizationGroup = companyOrganization.getGroup();
 
-			GroupTestUtil.enableLocalStaging(
-				companyOrganizationGroup, companyAdminUser.getUserId());
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					companyAdminUser)) {
+
+				GroupTestUtil.enableLocalStaging(
+					companyOrganizationGroup, companyAdminUser.getUserId());
+			}
 		}
 		finally {
 			_companyLocalService.deleteCompany(company);

@@ -27,7 +27,6 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.security.auth.AuthTokenWhitelistUtil;
-import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -88,7 +87,7 @@ public class EditInGoogleDocsMVCActionCommandTest {
 	public void setUp() throws Exception {
 		_user = UserTestUtil.addGroupAdminUser(_company.getGroup());
 
-		PrincipalThreadLocal.setName(_user.getUserId());
+		UserTestUtil.setUser(_user);
 	}
 
 	@Test

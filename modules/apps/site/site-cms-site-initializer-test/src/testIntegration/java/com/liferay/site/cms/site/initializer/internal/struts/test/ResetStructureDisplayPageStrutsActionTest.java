@@ -234,8 +234,12 @@ public class ResetStructureDisplayPageStrutsActionTest {
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_resetStructureDisplayPageStrutsAction.execute(
-			httpServletRequest, new MockHttpServletResponse());
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			_resetStructureDisplayPageStrutsAction.execute(
+				httpServletRequest, new MockHttpServletResponse());
+		}
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.
