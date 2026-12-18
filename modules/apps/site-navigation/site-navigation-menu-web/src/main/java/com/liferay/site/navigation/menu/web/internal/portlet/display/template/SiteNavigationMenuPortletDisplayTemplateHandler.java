@@ -83,11 +83,7 @@ public class SiteNavigationMenuPortletDisplayTemplateHandler
 		templateVariableGroup.empty();
 
 		templateVariableGroup.addVariable(
-			"header-type", String.class, "headerType");
-		templateVariableGroup.addVariable(
 			"included-layouts", String.class, "includedLayouts");
-		templateVariableGroup.addVariable(
-			"nested-children", String.class, "nestedChildren");
 		templateVariableGroup.addVariable(
 			"root-layout-level", Integer.class, "rootLayoutLevel");
 		templateVariableGroup.addVariable(

@@ -137,7 +137,7 @@ public class FileBackedBundleDelegate {
 				});
 		}
 		else {
-			_collect(urls, rootPathObject, filePattern);
+			_collect(urls, searchPathObject, filePattern);
 		}
 
 		return Collections.enumeration(urls);

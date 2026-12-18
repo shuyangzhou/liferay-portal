@@ -83,18 +83,18 @@ public class SynchronizeSiteInitializerMVCActionCommand
 		File tempFile = FileUtil.createTempFile(inputStream);
 		File tempFolder = FileUtil.createTempFolder();
 
-		FileUtil.unzip(tempFile, tempFolder);
-
-		tempFile.delete();
-
 		try {
+			FileUtil.unzip(tempFile, tempFolder);
+
 			SiteInitializer siteInitializer = _siteInitializerFactory.create(
 				new File(tempFolder, "site-initializer"), siteInitializerKey);
 
 			siteInitializer.initialize(groupId);
 		}
 		finally {
-			tempFolder.delete();
+			FileUtil.deltree(tempFolder);
+
+			tempFile.delete();
 		}
 	}
 

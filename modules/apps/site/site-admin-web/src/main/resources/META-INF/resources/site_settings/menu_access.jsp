@@ -193,7 +193,7 @@ String textCssClass = menuAccessConfigurationDisplayContext.isShowControlMenuByR
 	};
 
 	const roleConfig = {
-		id: '<%= menuAccessConfigurationDisplayContext.getEventName() %>>',
+		id: '<%= menuAccessConfigurationDisplayContext.getEventName() %>',
 		idAttr: 'roleid',
 		inputId: '<portlet:namespace />roleSearchContainerPrimaryKeys',
 		linkId: '<portlet:namespace />selectRoleLink',

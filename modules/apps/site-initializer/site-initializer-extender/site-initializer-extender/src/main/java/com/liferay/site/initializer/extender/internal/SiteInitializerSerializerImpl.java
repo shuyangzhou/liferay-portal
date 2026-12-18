@@ -313,7 +313,7 @@ public class SiteInitializerSerializerImpl
 				_normalize(
 					StringBundler.concat(
 						zipDirName, "/", journalFolder.getName(),
-						"metadata.json")),
+						".metadata.json")),
 				JSONUtil.put(
 					"description", journalFolder.getDescription()
 				).put(
@@ -478,13 +478,14 @@ public class SiteInitializerSerializerImpl
 			groupId, privateLayout, layoutId);
 
 		for (Layout layout : layouts) {
-			zipDirName +=
-				CharPool.SLASH + _normalize(layout.getName(LocaleUtil.US));
+			String layoutZipDirName =
+				zipDirName + CharPool.SLASH +
+					_normalize(layout.getName(LocaleUtil.US));
 
-			_serializeLayout(layout, zipDirName, zipWriter);
+			_serializeLayout(layout, layoutZipDirName, zipWriter);
 			_serializeLayouts(
 				groupId, layout.isPrivateLayout(), layout.getLayoutId(),
-				zipDirName, zipWriter);
+				layoutZipDirName, zipWriter);
 		}
 	}
 
@@ -717,7 +718,7 @@ public class SiteInitializerSerializerImpl
 					).put(
 						"alternateName", user.getScreenName()
 					).put(
-						"emailAddress", user.getEmailAddresses()
+						"emailAddress", user.getEmailAddress()
 					).put(
 						"externalReferenceCode", user.getExternalReferenceCode()
 					).put(
