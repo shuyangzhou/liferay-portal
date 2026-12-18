@@ -13,7 +13,6 @@ import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryAuditLocalService;
 import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemLocalService;
-import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemService;
 import com.liferay.commerce.inventory.type.CommerceInventoryAuditType;
 import com.liferay.commerce.inventory.type.CommerceInventoryAuditTypeRegistry;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -130,7 +129,7 @@ public class DefaultCommerceInventoryMethodImpl
 		String sku, String unitOfMeasureKey) {
 
 		BigDecimal stockQuantity =
-			_commerceInventoryWarehouseItemService.getStockQuantity(
+			_commerceInventoryWarehouseItemLocalService.getStockQuantity(
 				companyId, accountEntryId, commerceChannelGroupId, sku,
 				unitOfMeasureKey);
 
@@ -145,7 +144,7 @@ public class DefaultCommerceInventoryMethodImpl
 		long companyId, String sku, String unitOfMeasureKey) {
 
 		BigDecimal stockQuantity =
-			_commerceInventoryWarehouseItemService.getStockQuantity(
+			_commerceInventoryWarehouseItemLocalService.getStockQuantity(
 				companyId, sku, unitOfMeasureKey);
 
 		return stockQuantity.subtract(
@@ -240,10 +239,6 @@ public class DefaultCommerceInventoryMethodImpl
 	@Reference
 	private CommerceInventoryWarehouseItemLocalService
 		_commerceInventoryWarehouseItemLocalService;
-
-	@Reference
-	private CommerceInventoryWarehouseItemService
-		_commerceInventoryWarehouseItemService;
 
 	@Reference
 	private Language _language;

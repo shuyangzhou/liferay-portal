@@ -12,7 +12,6 @@ import com.liferay.commerce.price.list.service.base.CommercePriceListServiceBase
 import com.liferay.commerce.product.exception.NoSuchCatalogException;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
-import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -385,7 +384,7 @@ public class CommercePriceListServiceImpl
 
 	private long[] _getGroupIds(long companyId) throws PortalException {
 		return TransformUtil.transformToLongArray(
-			_commerceCatalogService.search(
+			_commerceCatalogLocalService.search(
 				companyId, null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
 			CommerceCatalog::getGroupId);
 	}
@@ -401,9 +400,6 @@ public class CommercePriceListServiceImpl
 	)
 	private ModelResourcePermission<CommerceCatalog>
 		_commerceCatalogModelResourcePermission;
-
-	@Reference
-	private CommerceCatalogService _commerceCatalogService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.price.list.model.CommercePriceList)"

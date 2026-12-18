@@ -238,6 +238,7 @@ JavaAnnotationDefaultAttributeCheck | [Styling](styling_checks.md#styling-checks
 JavaAnnotationsCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Performs several checks on annotations. |
 [JavaAnonymousInnerClassCheck](check/java_anonymous_inner_class_check.md#javaanonymousinnerclasscheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Performs several checks on anonymous classes. |
 JavaAssertEqualsCheck | [Styling](styling_checks.md#styling-checks) | .java | Validates `Assert.assertEquals` calls. |
+[JavaBackEndRemoteServiceCheck](check/java_back_end_remote_service_check.md#javabackendremoteservicecheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Replaces calls of pass-through remote service methods with their local service twins outside the web layer, and finds remote service references in back-end classes. |
 JavaBooleanStatementCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Performs several checks on variable declaration of type `Boolean`. |
 JavaBooleanUsageCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds incorrect use of passing boolean values in `setAttribute` calls. |
 JavaClassNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | .java | Checks if class names follow naming conventions. |
@@ -564,9 +565,10 @@ TXTStylingCheck | [Styling](styling_checks.md#styling-checks) | .txt | Applies r
 TernaryOperatorCheck | [Styling](styling_checks.md#styling-checks) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds use of ternary operator in `java` files (use if statement instead). |
 TestClassCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | .java | Checks that names of test classes follow naming conventions. |
 TestClassDBConnectionCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds cases of incorrect use of database connection. |
-[TestClassGetterSetterCallOrderCheck](check/test_class_getter_setter_call_order_check.md#testclassgettersettercallordercheck) | [Styling](styling_checks.md#styling-checks) | .java | Checks that a variable assigned from a getter call on a `ThemeDisplay` or mock request in a test comes before the setter calls on the same object right above it. |
+[TestClassGetterSetterCallsOrderCheck](check/test_class_getter_setter_calls_order_check.md#testclassgettersettercallsordercheck) | [Styling](styling_checks.md#styling-checks) | .java | Checks that a variable assigned from a getter call on a `ThemeDisplay` or mock request in a test comes before the setter calls on the same object right above it. |
 TestClassHardcodedPortCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Checks usages of `PortalUtil.getPortalServerPort()` in test classes. |
 TestClassMissingLiferayUnitTestRuleCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds missing LiferayUnitTestRule. |
+[TestClassMockRequestAddSetCallsOrderCheck](check/test_class_mock_request_add_set_calls_order_check.md#testclassmockrequestaddsetcallsordercheck) | [Styling](styling_checks.md#styling-checks) | .java | Checks that an add call on a mock request in a test comes before the setter calls on the same object. |
 [TestClassStaticInitializerCheck](check/test_class_static_initializer_check.md#testclassstaticinitializercheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Checks that static initializers of Arquillian tests do not call portal test utilities and service methods. |
 TestClassStaticVariableCheck | [Performance](performance_checks.md#performance-checks) | .java | Finds unnecessary static modifiers in test classes. |
 TextBlockCheck | [Styling](styling_checks.md#styling-checks) | .java | Finds usage of text block. |

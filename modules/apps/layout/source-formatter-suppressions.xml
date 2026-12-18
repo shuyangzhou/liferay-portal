@@ -9,4 +9,8 @@
 		<suppress checks="PersistenceCallCheck" files="layout-test/src/testIntegration/java/com/liferay/layout/service/persistence/test/LayoutFinderTest\.java" />
 		<suppress checks="VariableDeclarationAsUsedCheck" files="layout-impl/src/main/java/com/liferay/layout/internal/struts/UpdateLayoutStrutsAction\.java" />
 	</checkstyle>
+	<source-check>
+		<suppress checks="JavaBackEndRemoteServiceCheck" files="layout-content-service/src/main/java/com/liferay/layout/content/service/impl/LayoutContentVersionLocalServiceImpl\.java" />
+		<suppress checks="JavaBackEndRemoteServiceCheck" files="layout-impl/src/main/java/com/liferay/layout/internal/importer/structure/util/FragmentLayoutStructureItemImporter\.java" />
+	</source-check>
 </suppressions>

@@ -2977,17 +2977,19 @@ public class ServiceBuilder {
 		if (changeTrackingEnabled) {
 			entityColumns.add(
 				new EntityColumn(
-					this, "ctCollectionId", null, "ctCollectionId", null,
-					"long", true, false, false, null, null, true, true, false,
-					null, null, false, null, null, true, true, false, false,
-					CTColumnResolutionType.STRICT, false, false, null, false));
+					false, null, false, true, null, false, true,
+					CTColumnResolutionType.STRICT, "ctCollectionId", null,
+					false, null, null, false, true, false, null, null,
+					"ctCollectionId", true, false, false, null, true, this,
+					false, "long", null, false));
 
 			entityColumns.add(
 				new EntityColumn(
-					this, "ctChangeType", null, "ctChangeType", null, "boolean",
-					false, false, false, null, null, true, true, false, null,
-					null, false, null, null, true, true, false, false,
-					CTColumnResolutionType.STRICT, false, false, null, false));
+					false, null, false, true, null, false, true,
+					CTColumnResolutionType.STRICT, "ctChangeType", null, false,
+					null, null, false, true, false, null, null, "ctChangeType",
+					true, false, false, null, false, this, false, "boolean",
+					null, false));
 		}
 
 		String name = entityMapping.getTableName();
@@ -6916,7 +6918,7 @@ public class ServiceBuilder {
 		}
 
 		if (columnElements.contains(
-				new EntityColumn(this, "externalReferenceCode"))) {
+				new EntityColumn("externalReferenceCode", this))) {
 
 			externalReferenceCode = "none";
 		}
@@ -7068,6 +7070,8 @@ public class ServiceBuilder {
 				columnElement.attributeValue("container-model"));
 			boolean parentContainerModel = GetterUtil.getBoolean(
 				columnElement.attributeValue("parent-container-model"));
+			boolean toStringMasked = GetterUtil.getBoolean(
+				columnElement.attributeValue("to-string-masked"));
 			String uadAnonymizeFieldName = GetterUtil.getString(
 				columnElement.attributeValue("uad-anonymize-field-name"));
 			boolean uadNonanonymizable = GetterUtil.getBoolean(
@@ -7084,11 +7088,11 @@ public class ServiceBuilder {
 			}
 
 			EntityColumn entityColumn = new EntityColumn(
-				this, columnName, columnPluralName, columnDBName,
-				columnMethodName, columnType, primary, accessor, filterPrimary,
-				columnEntityName, mappingTableName, idType, idParam,
-				convertNull, lazy, localized, colJsonEnabled,
-				ctColumnResolutionType, containerModel, parentContainerModel,
+				accessor, containerModel, convertNull, ctColumnResolutionType,
+				columnDBName, columnEntityName, filterPrimary, idParam, idType,
+				colJsonEnabled, lazy, localized, mappingTableName,
+				columnMethodName, columnName, parentContainerModel,
+				columnPluralName, primary, this, toStringMasked, columnType,
 				uadAnonymizeFieldName, uadNonanonymizable);
 
 			if (primary) {
@@ -7173,7 +7177,7 @@ public class ServiceBuilder {
 				}
 
 				int index = entityColumns.indexOf(
-					new EntityColumn(this, orderColName));
+					new EntityColumn(orderColName, this));
 
 				if (index < 0) {
 					throw new IllegalArgumentException(
@@ -7199,7 +7203,7 @@ public class ServiceBuilder {
 		List<Element> finderElements = entityElement.elements("finder");
 
 		if (uuid) {
-			if (entityColumns.contains(new EntityColumn(this, "companyId"))) {
+			if (entityColumns.contains(new EntityColumn("companyId", this))) {
 				Element finderElement = DocumentHelper.createElement("finder");
 
 				finderElement.addAttribute("name", "Uuid_C");
@@ -7217,7 +7221,7 @@ public class ServiceBuilder {
 				finderElements.add(0, finderElement);
 			}
 
-			if (entityColumns.contains(new EntityColumn(this, "groupId"))) {
+			if (entityColumns.contains(new EntityColumn("groupId", this))) {
 				Element finderElement = DocumentHelper.createElement("finder");
 
 				if (entityName.equals("Layout")) {
@@ -7651,9 +7655,9 @@ public class ServiceBuilder {
 
 		if (versioned) {
 			EntityColumn headEntityColumn = new EntityColumn(
-				this, "head", null, "head", null, "boolean", false, false,
-				false, null, null, null, null, true, false, false, false,
-				CTColumnResolutionType.STRICT, false, false, null, false);
+				false, false, true, CTColumnResolutionType.STRICT, "head", null,
+				false, null, null, false, false, false, null, null, "head",
+				false, null, false, this, false, "boolean", null, false);
 
 			headEntityColumn.setComparator("=");
 			headEntityColumn.setFinderPath(true);
@@ -7663,7 +7667,7 @@ public class ServiceBuilder {
 				entity.getDatabaseRegularEntityColumns();
 
 			int index = databaseRegularEntityColumns.indexOf(
-				new EntityColumn(this, "headId"));
+				new EntityColumn("headId", this));
 
 			databaseRegularEntityColumns.add(index + 1, headEntityColumn);
 
@@ -7897,7 +7901,7 @@ public class ServiceBuilder {
 			}
 
 			localizedEntityColumns.add(
-				new EntityColumn(this, columnName, columnDBName));
+				new EntityColumn(columnDBName, columnName, this));
 
 			newLocalizedColumnElement = newLocalizedEntityElement.addElement(
 				"column");

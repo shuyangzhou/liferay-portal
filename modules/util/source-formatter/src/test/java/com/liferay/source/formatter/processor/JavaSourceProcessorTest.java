@@ -60,6 +60,45 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testBackEndRemoteService() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"backendremoteservice/DLFileEntryChecker.testjava"
+			).addExpectedMessage(
+				StringBundler.concat(
+					"Use \"DLFileEntryLocalService.isFileEntryCheckedOut\" ",
+					"instead of the remote \"DLFileEntryService.",
+					"isFileEntryCheckedOut\", and remove the catch of ",
+					"\"PortalException\" that the local method does not ",
+					"throw"),
+				21
+			));
+		test("backendremoteservice/FragmentsImporterImpl.testjava");
+		test(
+			SourceProcessorTestParameters.create(
+				"backendremoteservice/model/impl/AddressImpl.testjava"
+			).addExpectedMessage(
+				"Use \"CountryLocalServiceUtil\" instead of the remote " +
+					"\"CountryServiceUtil\" in back-end code",
+				14
+			).addExpectedMessage(
+				"Use \"UserLocalServiceUtil\" instead of the remote " +
+					"\"UserServiceUtil\" in back-end code",
+				17
+			));
+		test("backendremoteservice/OrganizationAdminUtil.testjava");
+		test("backendremoteservice/OrganizationImporter.testjava");
+		test(
+			SourceProcessorTestParameters.create(
+				"backendremoteservice/OrganizationModelListener.testjava"
+			).addExpectedMessage(
+				"Use \"GroupLocalService\" instead of the remote " +
+					"\"GroupService\" in back-end code",
+				13
+			));
+	}
+
+	@Test
 	public void testBaseReferenceVariableWithoutComponent() throws Exception {
 		test(
 			"BaseReferenceVariableWithoutComponent.testjava",
@@ -1680,10 +1719,10 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
-	public void testTestClassGetterSetterCallOrder() throws Exception {
+	public void testTestClassGetterSetterCallsOrder() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
-				"TestClassGetterSetterCallOrderTest.testjava"
+				"TestClassGetterSetterCallsOrderTest.testjava"
 			).addExpectedMessage(
 				"Move the call to \"themeDisplay.getPortletDisplay\" at line " +
 					"\"29\" before the setter calls starting at line \"26\"",
@@ -1698,6 +1737,39 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"line \"84\" before the setter calls starting at line " +
 						"\"80\"",
 				84
+			));
+	}
+
+	@Test
+	public void testTestClassMockRequestAddSetCallsOrder() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"TestClassMockRequestAddSetCallsOrderTest.testjava"
+			).addExpectedMessage(
+				"Move the call to \"mockLiferayPortletActionRequest." +
+					"addParameter\" at line \"34\" after the definition of " +
+						"\"mockLiferayPortletActionRequest\" at line \"24\"",
+				34
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"46\" before the setter calls starting at line " +
+						"\"42\"",
+				46
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"91\" before the setter calls starting at line " +
+						"\"90\"",
+				91
+			).addExpectedMessage(
+				"Move the call to \"mockLiferayPortletActionRequest." +
+					"addParameter\" at line \"113\" before the setter calls " +
+						"starting at line \"110\"",
+				113
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"147\" before the setter calls starting at line " +
+						"\"146\"",
+				147
 			));
 	}
 
