@@ -2156,6 +2156,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			if (group == null) {
 				depotEntry = _depotEntryLocalService.addDepotEntry(
+					serviceContext.getUserId(),
 					SiteInitializerUtil.toMap(
 						jsonObject.getString("name_i18n")),
 					SiteInitializerUtil.toMap(
@@ -4768,7 +4769,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 				_servletContext);
 
 			if (json == null) {
-				return;
+				continue;
 			}
 
 			json = _replace(json, stringUtilReplaceValues);
@@ -6431,7 +6432,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 			"siteInitializerKey", getKey());
 
 		_groupLocalService.updateGroup(
-			group.getGroupId(), typeSettingsUnicodeProperties.toString());
+			group, typeSettingsUnicodeProperties.toString());
 	}
 
 	private void _updateLayoutSet(

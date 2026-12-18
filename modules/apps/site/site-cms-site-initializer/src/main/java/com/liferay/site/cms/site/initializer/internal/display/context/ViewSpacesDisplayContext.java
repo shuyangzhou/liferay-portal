@@ -98,7 +98,7 @@ public class ViewSpacesDisplayContext {
 			return Collections.emptyList();
 		}
 
-		if (pinnedByMeAssetLibrariesPage.getTotalCount() == 5) {
+		if (pinnedByMeAssetLibrariesPage.getTotalCount() >= 5) {
 			return pinnedByMeAssetLibrariesPage.getItems();
 		}
 
