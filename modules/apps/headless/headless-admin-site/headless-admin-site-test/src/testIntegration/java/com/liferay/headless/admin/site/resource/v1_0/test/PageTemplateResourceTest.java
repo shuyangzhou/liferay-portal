@@ -12,7 +12,9 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationParameterMapFactoryUtil;
 import com.liferay.exportimport.kernel.service.StagingLocalService;
+import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.exportimport.test.util.LazyReferencingTestUtil;
 import com.liferay.headless.admin.site.client.dto.v1_0.ContentPageSpecification;
 import com.liferay.headless.admin.site.client.dto.v1_0.ContentPageTemplate;
@@ -59,6 +61,8 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
@@ -66,10 +70,13 @@ import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -84,6 +91,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -557,6 +565,7 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 				putWidgetPageTemplate.getExternalReferenceCode(),
 				putWidgetPageTemplate));
 
+		_testPutSitePageTemplateInCompanyStagingGroup();
 		_testPutSitePageTemplateWithPageSpecifications();
 		_testPutSitePageTemplateWithPageTemplateSet();
 		_testPutSitePageTemplateWithThumbnail();
@@ -1021,6 +1030,17 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 				setName(layoutPageTemplateCollection::getName);
 			}
 		};
+	}
+
+	private List<ResourcePermission> _getResourcePermissions(
+		LayoutPageTemplateEntry layoutPageTemplateEntry) {
+
+		return _resourcePermissionLocalService.getResourcePermissions(
+			layoutPageTemplateEntry.getCompanyId(),
+			LayoutPageTemplateEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(
+				layoutPageTemplateEntry.getLayoutPageTemplateEntryId()));
 	}
 
 	private long _getSitePageTemplatesPageTotalCount(
@@ -2281,6 +2301,123 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 				pageTemplate.getExternalReferenceCode(), pageTemplate));
 	}
 
+	private void _testPutSitePageTemplateInCompanyStagingGroup()
+		throws Exception {
+
+		Company company = CompanyTestUtil.addCompany();
+
+		try {
+			Group group = company.getGroup();
+
+			List<LayoutPageTemplateEntry> layoutPageTemplateEntries =
+				_layoutPageTemplateEntryLocalService.
+					getLayoutPageTemplateEntries(
+						group.getGroupId(),
+						LayoutPageTemplateConstants.
+							PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT);
+
+			Assert.assertFalse(layoutPageTemplateEntries.isEmpty());
+
+			Map<Long, List<ResourcePermission>> resourcePermissionsMap =
+				new HashMap<>();
+
+			for (LayoutPageTemplateEntry layoutPageTemplateEntry :
+					layoutPageTemplateEntries) {
+
+				resourcePermissionsMap.put(
+					layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+					_getResourcePermissions(layoutPageTemplateEntry));
+			}
+
+			User user = UserTestUtil.getAdminUser(company.getCompanyId());
+
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					user);
+				LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					"com.liferay.batch.engine.internal." +
+						"BatchEngineImportTaskExecutorImpl",
+					LoggerTestUtil.ERROR)) {
+
+				_stagingLocalService.enableLocalStaging(
+					user.getUserId(), group, true, false,
+					ServiceContextTestUtil.getServiceContext(
+						group, user.getUserId()));
+
+				Group stagingGroup = group.getStagingGroup();
+
+				List<LayoutPageTemplateEntry> stagingLayoutPageTemplateEntries =
+					_layoutPageTemplateEntryLocalService.
+						getLayoutPageTemplateEntries(
+							stagingGroup.getGroupId(),
+							LayoutPageTemplateConstants.
+								PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT);
+
+				Assert.assertEquals(
+					stagingLayoutPageTemplateEntries.toString(), 0,
+					stagingLayoutPageTemplateEntries.size());
+
+				StagingUtil.publishLayouts(
+					user.getUserId(), stagingGroup.getGroupId(),
+					group.getGroupId(), false,
+					ExportImportConfigurationParameterMapFactoryUtil.
+						buildFullPublishParameterMap());
+
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				Assert.assertEquals(
+					logEntries.toString(), 0, logEntries.size());
+			}
+
+			Assert.assertEquals(
+				layoutPageTemplateEntries,
+				_layoutPageTemplateEntryLocalService.
+					getLayoutPageTemplateEntries(
+						group.getGroupId(),
+						LayoutPageTemplateConstants.
+							PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT));
+
+			for (LayoutPageTemplateEntry layoutPageTemplateEntry :
+					layoutPageTemplateEntries) {
+
+				LayoutPageTemplateEntry curLayoutPageTemplateEntry =
+					_layoutPageTemplateEntryLocalService.
+						getLayoutPageTemplateEntry(
+							layoutPageTemplateEntry.
+								getLayoutPageTemplateEntryId());
+
+				Assert.assertEquals(
+					layoutPageTemplateEntry.getMvccVersion(),
+					curLayoutPageTemplateEntry.getMvccVersion());
+
+				List<ResourcePermission> resourcePermissions =
+					resourcePermissionsMap.get(
+						layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+
+				Assert.assertEquals(
+					resourcePermissions,
+					_getResourcePermissions(layoutPageTemplateEntry));
+
+				for (ResourcePermission resourcePermission :
+						resourcePermissions) {
+
+					ResourcePermission curResourcePermission =
+						_resourcePermissionLocalService.getResourcePermission(
+							resourcePermission.getResourcePermissionId());
+
+					Assert.assertEquals(
+						resourcePermission.getActionIds(),
+						curResourcePermission.getActionIds());
+					Assert.assertEquals(
+						resourcePermission.getMvccVersion(),
+						curResourcePermission.getMvccVersion());
+				}
+			}
+		}
+		finally {
+			_companyLocalService.deleteCompany(company);
+		}
+	}
+
 	private void _testPutSitePageTemplateWidgetPageTemplateWithPageSpecifications()
 		throws Exception {
 
@@ -2665,6 +2802,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 
 	@Inject
 	private PortletFileRepository _portletFileRepository;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
 
 	@Inject
 	private StagingLocalService _stagingLocalService;
