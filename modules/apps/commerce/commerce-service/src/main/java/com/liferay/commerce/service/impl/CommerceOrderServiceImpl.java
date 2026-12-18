@@ -19,6 +19,7 @@ import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.base.CommerceOrderServiceBaseImpl;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
@@ -262,7 +263,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 
 	@Override
 	public CommerceOrder fetchCommerceOrder(
-			long commerceAccountId, long groupId, long userId, int orderStatus)
+			long commerceAccountId, long groupId, @CheckedByMethod long userId,
+			int orderStatus)
 		throws PortalException {
 
 		CommerceOrder commerceOrder =

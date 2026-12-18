@@ -11,6 +11,7 @@ import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.model.DLFolderTable;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -304,8 +305,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long groupId, long folderId, boolean includeMountFolders,
-			int status, int start, int end,
+			long groupId, @CheckedByMethod long folderId,
+			boolean includeMountFolders, int status, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
@@ -327,7 +328,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long groupId, long folderId, String[] mimeTypes,
+			long groupId, @CheckedByMethod long folderId, String[] mimeTypes,
 			boolean includeMountFolders, int status, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException {
@@ -350,7 +351,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long groupId, long folderId, String[] mimeTypes,
+			long groupId, @CheckedByMethod long folderId, String[] mimeTypes,
 			boolean includeMountFolders, QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
@@ -375,7 +376,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long groupId, long folderId, String[] mimeTypes,
+			long groupId, @CheckedByMethod long folderId, String[] mimeTypes,
 			long fileEntryTypeId, boolean includeMountFolders, int status,
 			int start, int end, OrderByComparator<?> orderByComparator)
 		throws PortalException {
@@ -399,7 +400,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, int status,
+			long groupId, @CheckedByMethod long folderId, int status,
 			boolean includeMountFolders)
 		throws PortalException {
 
@@ -426,8 +427,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	@Deprecated
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, int status, String[] mimeTypes,
-			boolean includeMountFolders)
+			long groupId, @CheckedByMethod long folderId, int status,
+			String[] mimeTypes, boolean includeMountFolders)
 		throws PortalException {
 
 		return getFoldersAndFileEntriesAndFileShortcutsCount(
@@ -436,7 +437,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, String[] mimeTypes,
+			long groupId, @CheckedByMethod long folderId, String[] mimeTypes,
 			boolean includeMountFolders, int status)
 		throws PortalException {
 
@@ -457,7 +458,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, String[] mimeTypes,
+			long groupId, @CheckedByMethod long folderId, String[] mimeTypes,
 			boolean includeMountFolders, QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
@@ -482,7 +483,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, String[] mimeTypes,
+			long groupId, @CheckedByMethod long folderId, String[] mimeTypes,
 			long fileEntryTypeId, boolean includeMountFolders, int status)
 		throws PortalException {
 
