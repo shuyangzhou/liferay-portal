@@ -47,9 +47,9 @@ public class CPDVirtualSettingFileEntryServiceImpl
 
 	@Override
 	public CPDVirtualSettingFileEntry addCPDefinitionVirtualSetting(
-			long groupId, String className, long classPK,
-			long cpDefinitionVirtualSettingId, long fileEntryId, String url,
-			String version)
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, long cpDefinitionVirtualSettingId, long fileEntryId,
+			String url, String version)
 		throws PortalException {
 
 		_checkFileEntry(fileEntryId);

@@ -142,7 +142,8 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public List<CommerceShippingFixedOption> getCommerceShippingFixedOptions(
-			long companyId, @InCompany(model = Group.class) long groupId,
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
 			long commerceShippingMethodId, String keywords, int start, int end)
 		throws PortalException {
 
@@ -172,7 +173,8 @@ public class CommerceShippingFixedOptionServiceImpl
 
 	@Override
 	public long getCommerceShippingFixedOptionsCount(
-			long companyId, @InCompany(model = Group.class) long groupId,
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
 			long commerceShippingMethodId, String keywords)
 		throws PortalException {
 

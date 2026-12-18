@@ -307,7 +307,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public Lock forceLockKBArticle(long groupId, long resourcePrimKey)
+	public Lock forceLockKBArticle(
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -923,7 +924,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeKBArticle(long groupId, long resourcePrimKey)
+	public void subscribeKBArticle(
+			@InCompany(model = Group.class) long groupId, long resourcePrimKey)
 		throws PortalException {
 
 		_kbArticleModelResourcePermission.check(

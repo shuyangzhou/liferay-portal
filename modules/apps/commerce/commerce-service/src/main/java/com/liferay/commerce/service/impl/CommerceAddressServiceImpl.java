@@ -103,7 +103,7 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 
 	@Override
 	public CommerceAddress fetchCommerceAddressByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceAddress commerceAddress =
@@ -406,8 +406,9 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	@Deprecated
 	@Override
 	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
-			long companyId, long groupId, String className, long classPK,
-			String keywords, int start, int end, Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String className,
+			long classPK, String keywords, int start, int end, Sort sort)
 		throws PortalException {
 
 		_checkPermission(

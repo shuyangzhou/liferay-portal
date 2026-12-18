@@ -245,7 +245,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 * @param companyId the primary key of the company
 	 */
 	@Override
-	public void deleteLogo(long companyId) throws PortalException {
+	public void deleteLogo(@InCompany long companyId) throws PortalException {
 		if (!_roleLocalService.hasUserRole(
 				getUserId(), companyId, RoleConstants.ADMINISTRATOR, true)) {
 
@@ -527,9 +527,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, String homeURL,
-			boolean hasLogo, byte[] logoBytes, String name, String legalName,
-			String legalId, String legalType, String sicCode,
+			@InCompany long companyId, String virtualHost, String mx,
+			String homeURL, boolean hasLogo, byte[] logoBytes, String name,
+			String legalName, String legalId, String legalType, String sicCode,
 			String tickerSymbol, String industry, String type, String size,
 			String languageId, String timeZoneId, List<Address> addresses,
 			List<EmailAddress> emailAddresses, List<Phone> phones,
@@ -576,7 +576,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@Override
 	public void updateDisplay(
-			long companyId, String languageId, String timeZoneId)
+			@InCompany long companyId, String languageId, String timeZoneId)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -640,7 +640,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@Override
 	public void updatePreferences(
-			long companyId, UnicodeProperties unicodeProperties)
+			@InCompany long companyId, UnicodeProperties unicodeProperties)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(

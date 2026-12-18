@@ -221,7 +221,8 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition fetchCPDefinitionByCProductExternalReferenceCode(
-			String externalReferenceCode, long companyId, boolean excludeDraft)
+			String externalReferenceCode, @InCompany long companyId,
+			boolean excludeDraft)
 		throws PortalException {
 
 		CPDefinition cpDefinition =
@@ -239,7 +240,7 @@ public class CPDefinitionServiceImpl extends CPDefinitionServiceBaseImpl {
 
 	@Override
 	public CPDefinition fetchCPDefinitionByCProductExternalReferenceCode(
-			String externalReferenceCode, long companyId, int status)
+			String externalReferenceCode, @InCompany long companyId, int status)
 		throws PortalException {
 
 		CPDefinition cpDefinition =

@@ -430,7 +430,7 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 */
 	@Override
 	public List<UserGroup> search(
-		long companyId, String name, String description,
+		@InCompany long companyId, String name, String description,
 		LinkedHashMap<String, Object> params, boolean andOperator, int start,
 		int end, OrderByComparator<UserGroup> orderByComparator) {
 
@@ -504,7 +504,7 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, String name, String description,
+		@InCompany long companyId, String name, String description,
 		LinkedHashMap<String, Object> params, boolean andOperator) {
 
 		if (isUseCustomSQL(params)) {
@@ -577,7 +577,8 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 	 */
 	@Override
 	public UserGroup updateUserGroup(
-			String externalReferenceCode, long userGroupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = UserGroup.class) long userGroupId, String name,
 			String description, ServiceContext serviceContext)
 		throws PortalException {
 

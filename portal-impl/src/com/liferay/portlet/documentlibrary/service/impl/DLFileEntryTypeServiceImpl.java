@@ -234,7 +234,7 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntryType> search(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, int scope, int start, int end,
 		OrderByComparator<DLFileEntryType> orderByComparator) {
 
@@ -282,7 +282,7 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, String keywords,
+		@InCompany long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, int scope) {
 
 		return dlFileEntryTypePersistence.dslQueryCount(

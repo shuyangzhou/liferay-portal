@@ -70,7 +70,9 @@ public class CommerceShippingMethodServiceImpl
 	@Deprecated
 	@Override
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long commerceShippingMethodId, long countryId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			@InCompany(model = Country.class) long countryId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -287,8 +289,8 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public List<CommerceShippingMethod> getCommerceShippingMethods(
-			@InCompany(model = Group.class) long groupId, long countryId,
-			boolean active)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = Country.class) long countryId, boolean active)
 		throws PortalException {
 
 		_checkCommerceChannel(ActionKeys.VIEW, groupId);

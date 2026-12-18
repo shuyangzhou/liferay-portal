@@ -12,6 +12,7 @@ import com.liferay.account.service.base.AccountEntryOrganizationRelServiceBaseIm
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 
 import java.util.List;
@@ -37,7 +38,7 @@ public class AccountEntryOrganizationRelServiceImpl
 	@Override
 	public AccountEntryOrganizationRel addAccountEntryOrganizationRel(
 			@InCompany(model = AccountEntry.class) long accountEntryId,
-			long organizationId)
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -65,7 +66,7 @@ public class AccountEntryOrganizationRelServiceImpl
 	@Override
 	public void deleteAccountEntryOrganizationRel(
 			@InCompany(model = AccountEntry.class) long accountEntryId,
-			long organizationId)
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -112,7 +113,8 @@ public class AccountEntryOrganizationRelServiceImpl
 
 	@Override
 	public AccountEntryOrganizationRel fetchAccountEntryOrganizationRel(
-			long accountEntryId, long organizationId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		AccountEntryOrganizationRel accountEntryOrganizationRel =
@@ -132,7 +134,7 @@ public class AccountEntryOrganizationRelServiceImpl
 	@Override
 	public AccountEntryOrganizationRel getAccountEntryOrganizationRel(
 			@InCompany(model = AccountEntry.class) long accountEntryId,
-			long organizationId)
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(

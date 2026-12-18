@@ -11,6 +11,7 @@ import com.liferay.commerce.inventory.service.base.CommerceInventoryWarehouseSer
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -186,7 +187,7 @@ public class CommerceInventoryWarehouseServiceImpl
 
 	@Override
 	public List<CommerceInventoryWarehouse> getCommerceInventoryWarehouses(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommerceInventoryWarehouse> orderByComparator)
 		throws PortalException {
 
@@ -205,7 +206,8 @@ public class CommerceInventoryWarehouseServiceImpl
 
 	@Override
 	public List<CommerceInventoryWarehouse> getCommerceInventoryWarehouses(
-			long companyId, long accountEntryId, long groupId, boolean active)
+			@InCompany long companyId, long accountEntryId,
+			@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -239,7 +241,8 @@ public class CommerceInventoryWarehouseServiceImpl
 
 	@Override
 	public int getCommerceInventoryWarehousesCount(
-			long companyId, boolean active, String commerceCountryCode)
+			@InCompany long companyId, boolean active,
+			String commerceCountryCode)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -305,8 +308,8 @@ public class CommerceInventoryWarehouseServiceImpl
 
 	@Override
 	public int searchCommerceInventoryWarehousesCount(
-			long companyId, Boolean active, String commerceCountryCode,
-			String keywords)
+			@InCompany long companyId, Boolean active,
+			String commerceCountryCode, String keywords)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =

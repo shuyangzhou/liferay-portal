@@ -154,7 +154,7 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public List<SiteNavigationMenu> getSiteNavigationMenus(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<SiteNavigationMenu> orderByComparator) {
 
 		return getSiteNavigationMenus(
@@ -163,7 +163,8 @@ public class SiteNavigationMenuServiceImpl
 
 	@Override
 	public List<SiteNavigationMenu> getSiteNavigationMenus(
-		long groupId, String keywords, int start, int end,
+		@InCompany(model = Group.class) long groupId, String keywords,
+		int start, int end,
 		OrderByComparator<SiteNavigationMenu> orderByComparator) {
 
 		return getSiteNavigationMenus(
@@ -191,12 +192,16 @@ public class SiteNavigationMenuServiceImpl
 	}
 
 	@Override
-	public int getSiteNavigationMenusCount(long groupId) {
+	public int getSiteNavigationMenusCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return getSiteNavigationMenusCount(new long[] {groupId});
 	}
 
 	@Override
-	public int getSiteNavigationMenusCount(long groupId, String keywords) {
+	public int getSiteNavigationMenusCount(
+		@InCompany(model = Group.class) long groupId, String keywords) {
+
 		return getSiteNavigationMenusCount(new long[] {groupId}, keywords);
 	}
 

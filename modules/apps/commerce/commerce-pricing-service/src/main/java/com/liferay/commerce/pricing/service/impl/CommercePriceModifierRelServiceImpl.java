@@ -79,7 +79,9 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public CommercePriceModifierRel fetchCommercePriceModifierRel(
-			long commercePriceModifierId, String className, long classPK)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className, long classPK)
 		throws PortalException {
 
 		CommercePriceModifierRel commercePriceModifierRel =
@@ -104,8 +106,9 @@ public class CommercePriceModifierRelServiceImpl
 	@Override
 	public List<CommercePriceModifierRel>
 		getCPDefinitionsCommercePriceModifierRels(
-			long commercePriceModifierId, String name, String languageId,
-			int start, int end) {
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String name, String languageId, int start, int end) {
 
 		return commercePriceModifierRelFinder.
 			findCPDefinitionsByCommercePriceModifierId(
@@ -114,7 +117,9 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public int getCPDefinitionsCommercePriceModifierRelsCount(
-		long commercePriceModifierId, String name, String languageId) {
+		@InCompany(model = CommercePriceModifier.class) long
+			commercePriceModifierId,
+		String name, String languageId) {
 
 		return commercePriceModifierRelFinder.
 			countCPDefinitionsByCommercePriceModifierId(
@@ -124,7 +129,9 @@ public class CommercePriceModifierRelServiceImpl
 	@Override
 	public List<CommercePriceModifierRel>
 		getCategoriesCommercePriceModifierRels(
-			long commercePriceModifierId, String name, int start, int end) {
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String name, int start, int end) {
 
 		return commercePriceModifierRelFinder.
 			findCategoriesByCommercePriceModifierId(
@@ -133,7 +140,9 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public int getCategoriesCommercePriceModifierRelsCount(
-		long commercePriceModifierId, String name) {
+		@InCompany(model = CommercePriceModifier.class) long
+			commercePriceModifierId,
+		String name) {
 
 		return commercePriceModifierRelFinder.
 			countCategoriesByCommercePriceModifierId(
@@ -251,7 +260,9 @@ public class CommercePriceModifierRelServiceImpl
 	@Override
 	public List<CommercePriceModifierRel>
 		getCommercePricingClassesCommercePriceModifierRels(
-			long commercePriceModifierId, String title, int start, int end) {
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String title, int start, int end) {
 
 		return commercePriceModifierRelFinder.
 			findPricingClassesByCommercePriceModifierId(
@@ -260,7 +271,9 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public int getCommercePricingClassesCommercePriceModifierRelsCount(
-		long commercePriceModifierId, String title) {
+		@InCompany(model = CommercePriceModifier.class) long
+			commercePriceModifierId,
+		String title) {
 
 		return commercePriceModifierRelFinder.
 			countPricingClassesByCommercePriceModifierId(

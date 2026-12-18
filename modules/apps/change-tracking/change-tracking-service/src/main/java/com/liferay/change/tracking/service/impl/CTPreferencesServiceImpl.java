@@ -21,11 +21,14 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.GroupTable;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
+
 import java.util.List;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -42,7 +45,12 @@ import org.osgi.service.component.annotations.Reference;
 public class CTPreferencesServiceImpl extends CTPreferencesServiceBaseImpl {
 
 	@Override
-	public CTPreferences checkoutCTCollection(@InCompany long companyId, long userId, @InCompany(lookup = ModelLookup.FETCH, model = CTCollection.class) long ctCollectionId) throws PortalException {
+	public CTPreferences checkoutCTCollection(
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId,
+			@InCompany(lookup = ModelLookup.FETCH, model = CTCollection.class)
+				long ctCollectionId)
+		throws PortalException {
 
 		if (userId == 0) {
 			return enablePublications(companyId, true);
@@ -83,7 +91,9 @@ public class CTPreferencesServiceImpl extends CTPreferencesServiceBaseImpl {
 	}
 
 	@Override
-	public CTPreferences enablePublications(@InCompany long companyId, boolean enable) throws PortalException {
+	public CTPreferences enablePublications(
+			@InCompany long companyId, boolean enable)
+		throws PortalException {
 
 		PortletPermissionUtil.check(
 			getPermissionChecker(), CTPortletKeys.PUBLICATIONS,

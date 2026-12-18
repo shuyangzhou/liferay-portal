@@ -52,7 +52,7 @@ public class CommerceInventoryBookedQuantityServiceImpl
 	@Override
 	public List<CommerceInventoryBookedQuantity>
 			getCommerceInventoryBookedQuantities(
-				long companyId, String keywords, String sku,
+				@InCompany long companyId, String keywords, String sku,
 				String unitOfMeasureKey, int start, int end)
 		throws PortalException {
 
@@ -83,7 +83,7 @@ public class CommerceInventoryBookedQuantityServiceImpl
 
 	@Override
 	public int getCommerceInventoryBookedQuantitiesCount(
-			long companyId, String keywords, String sku,
+			@InCompany long companyId, String keywords, String sku,
 			String unitOfMeasureKey)
 		throws PortalException {
 

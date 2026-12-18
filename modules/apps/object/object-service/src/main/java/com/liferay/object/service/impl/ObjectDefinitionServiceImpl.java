@@ -260,7 +260,7 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition publishCustomObjectDefinition(
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -273,7 +273,7 @@ public class ObjectDefinitionServiceImpl
 
 	@Override
 	public ObjectDefinition publishSystemObjectDefinition(
-			long objectDefinitionId)
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId)
 		throws PortalException {
 
 		_portletResourcePermission.check(

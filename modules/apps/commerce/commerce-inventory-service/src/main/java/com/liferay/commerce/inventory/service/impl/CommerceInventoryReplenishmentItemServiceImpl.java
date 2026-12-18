@@ -82,7 +82,7 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 
 	@Override
 	public void deleteCommerceInventoryReplenishmentItems(
-			long companyId, String sku, String unitOfMeasureKey)
+			@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		for (Long commerceInventoryWarehouseId :
@@ -164,8 +164,8 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 	@Override
 	public List<CommerceInventoryReplenishmentItem>
 			getCommerceInventoryReplenishmentItemsByCompanyIdSkuAndUnitOfMeasureKey(
-				long companyId, String sku, String unitOfMeasureKey, int start,
-				int end)
+				@InCompany long companyId, String sku, String unitOfMeasureKey,
+				int start, int end)
 		throws PortalException {
 
 		return commerceInventoryReplenishmentItemLocalService.

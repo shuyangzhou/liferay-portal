@@ -162,7 +162,7 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 	@AccessControlled(guestAccessEnabled = true)
 	@Override
 	public AssetEntry incrementViewCounter(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException {
 
 		AssetEntryPermission.check(

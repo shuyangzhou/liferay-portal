@@ -75,12 +75,13 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 	@Override
 	public CalendarBooking addCalendarBooking(
-			long calendarId, long[] childCalendarIds,
-			long parentCalendarBookingId, long recurringCalendarBookingId,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String location, int startTimeYear, int startTimeMonth,
-			int startTimeDay, int startTimeHour, int startTimeMinute,
-			int endTimeYear, int endTimeMonth, int endTimeDay, int endTimeHour,
+			@InCompany(model = Calendar.class) long calendarId,
+			long[] childCalendarIds, long parentCalendarBookingId,
+			long recurringCalendarBookingId, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String location,
+			int startTimeYear, int startTimeMonth, int startTimeDay,
+			int startTimeHour, int startTimeMinute, int endTimeYear,
+			int endTimeMonth, int endTimeDay, int endTimeHour,
 			int endTimeMinute, String timeZoneId, boolean allDay,
 			String recurrence, long firstReminder, String firstReminderType,
 			long secondReminder, String secondReminderType,
@@ -288,7 +289,8 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 	@Override
 	public List<CalendarBooking> getCalendarBookings(
-			long calendarId, long startTime, long endTime)
+			@InCompany(model = Calendar.class) long calendarId, long startTime,
+			long endTime)
 		throws PortalException {
 
 		return getCalendarBookings(
@@ -297,7 +299,8 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 	@Override
 	public List<CalendarBooking> getCalendarBookings(
-			long calendarId, long startTime, long endTime, int max)
+			@InCompany(model = Calendar.class) long calendarId, long startTime,
+			long endTime, int max)
 		throws PortalException {
 
 		List<CalendarBooking> calendarBookings =
@@ -313,8 +316,9 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 	@Override
 	public String getCalendarBookingsRSS(
-			long calendarId, long startTime, long endTime, int max, String type,
-			double version, String displayStyle, ThemeDisplay themeDisplay)
+			@InCompany(model = Calendar.class) long calendarId, long startTime,
+			long endTime, int max, String type, double version,
+			String displayStyle, ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		Calendar calendar = _calendarService.getCalendar(calendarId);
@@ -654,7 +658,9 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 	@Override
 	public CalendarBooking updateCalendarBookingInstance(
-			long calendarBookingId, int instanceIndex, long calendarId,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex,
+			@InCompany(model = Calendar.class) long calendarId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String location, int startTimeYear, int startTimeMonth,
 			int startTimeDay, int startTimeHour, int startTimeMinute,
@@ -728,12 +734,12 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 	@Override
 	public CalendarBooking updateOffsetAndDuration(
 			@InCompany(model = CalendarBooking.class) long calendarBookingId,
-			long calendarId, long[] childCalendarIds,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String location, long offset, long duration, boolean allDay,
-			String recurrence, long firstReminder, String firstReminderType,
-			long secondReminder, String secondReminderType,
-			ServiceContext serviceContext)
+			@InCompany(model = Calendar.class) long calendarId,
+			long[] childCalendarIds, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String location, long offset,
+			long duration, boolean allDay, String recurrence,
+			long firstReminder, String firstReminderType, long secondReminder,
+			String secondReminderType, ServiceContext serviceContext)
 		throws PortalException {
 
 		CalendarBooking calendarBooking =
@@ -756,11 +762,12 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 	@Override
 	public CalendarBooking updateOffsetAndDuration(
 			@InCompany(model = CalendarBooking.class) long calendarBookingId,
-			long calendarId, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, String location, long offset,
-			long duration, boolean allDay, String recurrence,
-			long firstReminder, String firstReminderType, long secondReminder,
-			String secondReminderType, ServiceContext serviceContext)
+			@InCompany(model = Calendar.class) long calendarId,
+			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+			String location, long offset, long duration, boolean allDay,
+			String recurrence, long firstReminder, String firstReminderType,
+			long secondReminder, String secondReminderType,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		long[] childCalendarIds =

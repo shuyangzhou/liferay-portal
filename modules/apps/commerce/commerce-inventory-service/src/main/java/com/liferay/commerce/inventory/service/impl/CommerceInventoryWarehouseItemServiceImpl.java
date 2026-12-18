@@ -12,6 +12,7 @@ import com.liferay.commerce.inventory.service.base.CommerceInventoryWarehouseIte
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -61,7 +62,7 @@ public class CommerceInventoryWarehouseItemServiceImpl
 	@Override
 	public CommerceInventoryWarehouseItem
 			addOrUpdateCommerceInventoryWarehouseItem(
-				String externalReferenceCode, long companyId,
+				String externalReferenceCode, @InCompany long companyId,
 				@InCompany(model = CommerceInventoryWarehouse.class) long
 					commerceInventoryWarehouseId,
 				BigDecimal quantity, BigDecimal reservedQuantity, String sku,
@@ -104,7 +105,7 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public void deleteCommerceInventoryWarehouseItems(
-			long companyId, String sku, String unitOfMeasureKey)
+			@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		for (Long commerceInventoryWarehouseId :
@@ -241,8 +242,8 @@ public class CommerceInventoryWarehouseItemServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseItem>
 		getCommerceInventoryWarehouseItemsByCompanyIdSkuAndUnitOfMeasureKey(
-			long companyId, String sku, String unitOfMeasureKey, int start,
-			int end) {
+			@InCompany long companyId, String sku, String unitOfMeasureKey,
+			int start, int end) {
 
 		return commerceInventoryWarehouseItemLocalService.
 			getCommerceInventoryWarehouseItemsByCompanyIdSkuAndUnitOfMeasureKey(
@@ -265,7 +266,8 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public int getCommerceInventoryWarehouseItemsCount(
-			long companyId, long accountEntryId, long groupId, String sku,
+			@InCompany long companyId, long accountEntryId,
+			@InCompany(model = Group.class) long groupId, String sku,
 			String unitOfMeasureKey)
 		throws PortalException {
 
@@ -284,7 +286,7 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public int getCommerceInventoryWarehouseItemsCount(
-			long companyId, String sku, String unitOfMeasureKey)
+			@InCompany long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		return commerceInventoryWarehouseItemLocalService.
@@ -311,7 +313,7 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public int getCommerceInventoryWarehouseItemsCountByModifiedDate(
-			long companyId, Date startDate, Date endDate)
+			@InCompany long companyId, Date startDate, Date endDate)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -330,8 +332,8 @@ public class CommerceInventoryWarehouseItemServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseItem>
 			getCommerceInventoryWarehouseItemsCountByModifiedDate(
-				long companyId, Date startDate, Date endDate, int start,
-				int end)
+				@InCompany long companyId, Date startDate, Date endDate,
+				int start, int end)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -349,8 +351,9 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public BigDecimal getStockQuantity(
-		@InCompany long companyId, long accountEntryId, long groupId,
-		String sku, String unitOfMeasureKey) {
+		@InCompany long companyId, long accountEntryId,
+		@InCompany(model = Group.class) long groupId, String sku,
+		String unitOfMeasureKey) {
 
 		return commerceInventoryWarehouseItemLocalService.getStockQuantity(
 			companyId, accountEntryId, groupId, sku, unitOfMeasureKey);

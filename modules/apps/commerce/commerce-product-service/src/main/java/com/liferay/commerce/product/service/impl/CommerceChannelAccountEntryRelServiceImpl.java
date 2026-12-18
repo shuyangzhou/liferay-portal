@@ -7,6 +7,7 @@ package com.liferay.commerce.product.service.impl;
 
 import com.liferay.commerce.constants.CommerceAccountActionKeys;
 import com.liferay.commerce.product.model.CommerceCatalog;
+import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.base.CommerceChannelAccountEntryRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
@@ -39,8 +40,8 @@ public class CommerceChannelAccountEntryRelServiceImpl
 	@Override
 	public CommerceChannelAccountEntryRel addCommerceChannelAccountEntryRel(
 			long accountEntryId, String className, long classPK,
-			long commerceChannelId, boolean overrideEligibility,
-			double priority, int type)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			boolean overrideEligibility, double priority, int type)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -95,7 +96,9 @@ public class CommerceChannelAccountEntryRelServiceImpl
 
 	@Override
 	public CommerceChannelAccountEntryRel fetchCommerceChannelAccountEntryRel(
-			long accountEntryId, long commerceChannelId, int type)
+			long accountEntryId,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			int type)
 		throws PortalException {
 
 		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
@@ -151,7 +154,8 @@ public class CommerceChannelAccountEntryRelServiceImpl
 	@Override
 	public List<CommerceChannelAccountEntryRel>
 		getCommerceChannelAccountEntryRels(
-			long commerceChannelId, String name, int type, int start, int end) {
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			String name, int type, int start, int end) {
 
 		return commerceChannelAccountEntryRelLocalService.
 			getCommerceChannelAccountEntryRels(
@@ -161,7 +165,9 @@ public class CommerceChannelAccountEntryRelServiceImpl
 	@Override
 	public List<CommerceChannelAccountEntryRel>
 		getCommerceChannelAccountEntryRels(
-			String className, long classPK, long commerceChannelId, int type) {
+			String className, long classPK,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			int type) {
 
 		return commerceChannelAccountEntryRelPersistence.findByC_C_C_T(
 			_classNameLocalService.getClassNameId(className), classPK,
@@ -183,7 +189,8 @@ public class CommerceChannelAccountEntryRelServiceImpl
 
 	@Override
 	public int getCommerceChannelAccountEntryRelsCount(
-		long commerceChannelId, String name, int type) {
+		@InCompany(model = CommerceChannel.class) long commerceChannelId,
+		String name, int type) {
 
 		return commerceChannelAccountEntryRelLocalService.
 			getCommerceChannelAccountEntryRelsCount(
@@ -194,8 +201,8 @@ public class CommerceChannelAccountEntryRelServiceImpl
 	public CommerceChannelAccountEntryRel updateCommerceChannelAccountEntryRel(
 			@InCompany(model = CommerceChannelAccountEntryRel.class) long
 				commerceChannelAccountEntryRelId,
-			long commerceChannelId, long classPK, boolean overrideEligibility,
-			double priority)
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			long classPK, boolean overrideEligibility, double priority)
 		throws PortalException {
 
 		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =

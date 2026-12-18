@@ -295,7 +295,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public DDMTemplate fetchTemplate(
-			long groupId, long classNameId, String templateKey)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String templateKey)
 		throws PortalException {
 
 		DDMTemplate ddmTemplate = ddmTemplatePersistence.fetchByG_C_T(
@@ -338,7 +339,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public DDMTemplate getTemplate(
-			long groupId, long classNameId, String templateKey)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String templateKey)
 		throws PortalException {
 
 		DDMTemplate ddmTemplate = ddmTemplatePersistence.findByG_C_T(
@@ -404,8 +406,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 
 	@Override
 	public List<DDMTemplate> getTemplates(
-		@InCompany long companyId, long groupId, long classNameId,
-		long resourceClassNameId, int status) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long resourceClassNameId, int status) {
 
 		return _getTemplates(
 			companyId, new long[] {groupId}, classNameId, 0,
@@ -414,7 +416,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 
 	@Override
 	public List<DDMTemplate> getTemplates(
-			@InCompany long companyId, long groupId, long classNameId,
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, long classNameId,
 			long classPK, long resourceClassNameId,
 			boolean includeAncestorTemplates, int status)
 		throws PortalException {
@@ -440,8 +443,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 
 	@Override
 	public List<DDMTemplate> getTemplates(
-		@InCompany long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, int status) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, int status) {
 
 		return _getTemplates(
 			companyId, new long[] {groupId}, classNameId, classPK,
@@ -465,8 +468,9 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMTemplate> getTemplates(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String type, int status) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, String type,
+		int status) {
 
 		return _getTemplates(
 			companyId, new long[] {groupId}, classNameId, classPK,
@@ -475,8 +479,9 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 
 	@Override
 	public List<DDMTemplate> getTemplates(
-		@InCompany long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String type, String mode, int status) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, String type,
+		String mode, int status) {
 
 		return _getTemplates(
 			companyId, new long[] {groupId}, classNameId, classPK,
@@ -508,8 +513,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMTemplate> getTemplatesByClassPK(
-		long companyId, long groupId, long classPK, long resourceClassNameId,
-		int status) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classPK, long resourceClassNameId, int status) {
 
 		return _getTemplates(
 			companyId, new long[] {groupId}, 0, classPK, resourceClassNameId,
@@ -542,7 +547,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMTemplate> getTemplatesByStructureClassNameId(
-		long groupId, long structureClassNameId, int status, int start, int end,
+		@InCompany(model = Group.class) long groupId, long structureClassNameId,
+		int status, int start, int end,
 		OrderByComparator<DDMTemplate> orderByComparator) {
 
 		return ddmTemplateFinder.filterFindByG_SC_S(
@@ -563,7 +569,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public int getTemplatesByStructureClassNameIdCount(
-		long groupId, long structureClassNameId, int status) {
+		@InCompany(model = Group.class) long groupId, long structureClassNameId,
+		int status) {
 
 		return ddmTemplateFinder.filterCountByG_SC_S(
 			groupId, structureClassNameId, status);
@@ -630,10 +637,10 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMTemplate> search(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String keywords, String type, String mode,
-		int status, int start, int end,
-		OrderByComparator<DDMTemplate> orderByComparator) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId,
+		String keywords, String type, String mode, int status, int start,
+		int end, OrderByComparator<DDMTemplate> orderByComparator) {
 
 		try {
 			SearchContext searchContext =
@@ -700,10 +707,11 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMTemplate> search(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, boolean andOperator,
-		int start, int end, OrderByComparator<DDMTemplate> orderByComparator) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, String name,
+		String description, String type, String mode, String language,
+		int status, boolean andOperator, int start, int end,
+		OrderByComparator<DDMTemplate> orderByComparator) {
 
 		try {
 			SearchContext searchContext =
@@ -764,9 +772,9 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMTemplate> search(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String keywords, String type, String mode,
-		int status, int start, int end,
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, String keywords, String type,
+		String mode, int status, int start, int end,
 		OrderByComparator<DDMTemplate> orderByComparator) {
 
 		try {
@@ -834,10 +842,11 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public List<DDMTemplate> search(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, boolean andOperator,
-		int start, int end, OrderByComparator<DDMTemplate> orderByComparator) {
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, String name,
+		String description, String type, String mode, String language,
+		int status, boolean andOperator, int start, int end,
+		OrderByComparator<DDMTemplate> orderByComparator) {
 
 		try {
 			SearchContext searchContext =
@@ -884,9 +893,9 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String keywords, String type, String mode,
-		int status) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId,
+		String keywords, String type, String mode, int status) {
 
 		try {
 			SearchContext searchContext =
@@ -937,9 +946,10 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long groupId, long classNameId, long classPK,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, boolean andOperator) {
+		@InCompany long companyId, @InCompany(model = Group.class) long groupId,
+		long classNameId, long classPK, long resourceClassNameId, String name,
+		String description, String type, String mode, String language,
+		int status, boolean andOperator) {
 
 		try {
 			SearchContext searchContext =
@@ -985,9 +995,9 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String keywords, String type, String mode,
-		int status) {
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, String keywords, String type,
+		String mode, int status) {
 
 		try {
 			SearchContext searchContext =
@@ -1038,9 +1048,10 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, boolean andOperator) {
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		long[] classPKs, long resourceClassNameId, String name,
+		String description, String type, String mode, String language,
+		int status, boolean andOperator) {
 
 		try {
 			SearchContext searchContext =
@@ -1089,11 +1100,11 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public DDMTemplate updateTemplate(
-			long templateId, long classPK, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String type, String mode,
-			String language, String script, boolean cacheable,
-			boolean smallImage, String smallImageURL, File smallImageFile,
-			ServiceContext serviceContext)
+			@InCompany(model = DDMTemplate.class) long templateId, long classPK,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String type, String mode, String language, String script,
+			boolean cacheable, boolean smallImage, String smallImageURL,
+			File smallImageFile, ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddmTemplateModelResourcePermission.check(
@@ -1127,10 +1138,10 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	 */
 	@Override
 	public DDMTemplate updateTemplate(
-			long templateId, long classPK, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, String type, String mode,
-			String language, String script, boolean cacheable,
-			ServiceContext serviceContext)
+			@InCompany(model = DDMTemplate.class) long templateId, long classPK,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			String type, String mode, String language, String script,
+			boolean cacheable, ServiceContext serviceContext)
 		throws PortalException {
 
 		_ddmTemplateModelResourcePermission.check(

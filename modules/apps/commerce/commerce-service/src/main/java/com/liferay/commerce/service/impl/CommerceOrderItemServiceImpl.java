@@ -366,7 +366,9 @@ public class CommerceOrderItemServiceImpl
 
 	@Override
 	public CommerceOrderItem importCommerceOrderItem(
-			String externalReferenceCode, long commerceOrderItemId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
 			@InCompany(model = CommerceOrder.class) long commerceOrderId,
 			long cpInstanceId, String cpMeasurementUnitKey, String json,
 			BigDecimal quantity, BigDecimal shippedQuantity,
@@ -575,11 +577,13 @@ public class CommerceOrderItemServiceImpl
 	@Deprecated
 	@Override
 	public CommerceOrderItem updateCommerceOrderItemInfo(
-			long commerceOrderItemId, String deliveryGroupName,
-			long shippingAddressId, String printedNote,
-			int requestedDeliveryDateMonth, int requestedDeliveryDateDay,
-			int requestedDeliveryDateYear, int requestedDeliveryDateHour,
-			int requestedDeliveryDateMinute, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrderItem.class) long
+				commerceOrderItemId,
+			String deliveryGroupName, long shippingAddressId,
+			String printedNote, int requestedDeliveryDateMonth,
+			int requestedDeliveryDateDay, int requestedDeliveryDateYear,
+			int requestedDeliveryDateHour, int requestedDeliveryDateMinute,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return commerceOrderItemService.updateCommerceOrderItemInfo(

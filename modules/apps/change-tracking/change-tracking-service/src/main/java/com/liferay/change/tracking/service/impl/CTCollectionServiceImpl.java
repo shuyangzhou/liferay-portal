@@ -249,7 +249,8 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 	@Override
 	public CTCollection undoCTCollection(
 			@InCompany(model = CTCollection.class) long ctCollectionId,
-			long userId, String name, String description)
+			@InCompany(model = User.class) long userId, String name,
+			String description)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();

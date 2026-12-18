@@ -68,7 +68,8 @@ public class LayoutPageTemplateStructureRelElementVariationServiceImpl
 
 	@Override
 	public void deleteLayoutPageTemplateStructureRelElementVariation(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		LayoutPageTemplateStructureRelElementVariation
@@ -102,7 +103,8 @@ public class LayoutPageTemplateStructureRelElementVariationServiceImpl
 	@Override
 	public LayoutPageTemplateStructureRelElementVariation
 			updateLayoutPageTemplateStructureRelElementVariation(
-				String externalReferenceCode, long groupId, boolean active)
+				String externalReferenceCode,
+				@InCompany(model = Group.class) long groupId, boolean active)
 		throws PortalException {
 
 		LayoutPageTemplateStructureRelElementVariation

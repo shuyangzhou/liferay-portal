@@ -84,7 +84,8 @@ public class CommerceDiscountAccountRelServiceImpl
 
 	@Override
 	public CommerceDiscountAccountRel fetchCommerceDiscountAccountRel(
-			long commerceAccountId, long commerceDiscountId)
+			long commerceAccountId,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException {
 
 		CommerceDiscountAccountRel commerceDiscountAccountRel =

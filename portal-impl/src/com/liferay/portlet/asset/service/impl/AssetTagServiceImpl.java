@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -63,7 +64,9 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteTag(long tagId) throws PortalException {
+	public void deleteTag(@InCompany(model = AssetTag.class) long tagId)
+		throws PortalException {
+
 		deleteTags(new long[] {tagId});
 	}
 
@@ -202,15 +205,16 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public List<AssetTag> getTags(
-		long groupId, String name, int start, int end) {
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end) {
 
 		return getTags(new long[] {groupId}, name, start, end);
 	}
 
 	@Override
 	public List<AssetTag> getTags(
-		long groupId, String name, int start, int end,
-		OrderByComparator<AssetTag> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end, OrderByComparator<AssetTag> orderByComparator) {
 
 		return getTags(
 			new long[] {groupId}, name, start, end, orderByComparator);
@@ -310,7 +314,10 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	}
 
 	@Override
-	public JSONArray search(long groupId, String name, int start, int end) {
+	public JSONArray search(
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end) {
+
 		return search(new long[] {groupId}, name, start, end);
 	}
 
@@ -324,7 +331,7 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public void subscribeTag(
-			long userId,
+			@InCompany(model = User.class) long userId,
 			@GroupScope @InCompany(model = Group.class) long groupId,
 			@InGroup(model = AssetTag.class) long tagId)
 		throws PortalException {
@@ -339,7 +346,8 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 
 	@Override
 	public void unsubscribeTag(
-			long userId, @InCompany(model = AssetTag.class) long tagId)
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = AssetTag.class) long tagId)
 		throws PortalException {
 
 		AssetTag tag = assetTagPersistence.findByPrimaryKey(tagId);

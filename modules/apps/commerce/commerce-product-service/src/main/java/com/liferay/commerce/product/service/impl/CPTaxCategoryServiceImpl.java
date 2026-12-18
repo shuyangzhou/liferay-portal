@@ -97,7 +97,7 @@ public class CPTaxCategoryServiceImpl extends CPTaxCategoryServiceBaseImpl {
 
 	@Override
 	public List<CPTaxCategory> findCPTaxCategoriesByCompanyId(
-			long companyId, String keyword, int start, int end)
+			@InCompany long companyId, String keyword, int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(

@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -256,7 +257,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@InCompany(model = Group.class) long groupId, long userId,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
 		@CheckedByMethod long folderId, int status, int start, int end,
 		OrderByComparator<?> orderByComparator) {
 
@@ -270,7 +272,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@InCompany(model = Group.class) long groupId, long userId,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
 		@CheckedByMethod long folderId, int status, Locale locale, int start,
 		int end, OrderByComparator<?> orderByComparator) {
 
@@ -284,7 +287,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@InCompany(model = Group.class) long groupId, long userId,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
 		@CheckedByMethod long folderId, long ddmStructureId, int status,
 		Locale locale, int start, int end,
 		OrderByComparator<?> orderByComparator) {
@@ -299,7 +303,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndArticles(
-		@InCompany(model = Group.class) long groupId, long userId,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
 		@CheckedByMethod long folderId, long ddmStructureId, int status,
 		Locale locale, int[] excludedStatuses, int start, int end,
 		OrderByComparator<?> orderByComparator) {
@@ -360,7 +365,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		@InCompany(model = Group.class) long groupId, long userId,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
 		@CheckedByMethod long folderId, int status) {
 
 		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
@@ -372,7 +378,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		@InCompany(model = Group.class) long groupId, long userId,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
 		@CheckedByMethod long folderId, long ddmStructureId, int status) {
 
 		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
@@ -384,7 +391,8 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndArticlesCount(
-		@InCompany(model = Group.class) long groupId, long userId,
+		@InCompany(model = Group.class) long groupId,
+		@InCompany(model = User.class) long userId,
 		@CheckedByMethod long folderId, long ddmStructureId,
 		int[] excludedStatuses, int status) {
 
@@ -520,7 +528,7 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public List<DDMStructure> searchDDMStructures(
-			long companyId, long[] groupIds,
+			@InCompany long companyId, long[] groupIds,
 			@InCompany(model = JournalFolder.class) long folderId,
 			int restrictionType, String keywords, int start, int end,
 			OrderByComparator<DDMStructure> orderByComparator)
@@ -561,7 +569,7 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 
 	@Override
 	public int searchDDMStructuresCount(
-			long companyId, long[] groupIds,
+			@InCompany long companyId, long[] groupIds,
 			@InCompany(model = JournalFolder.class) long folderId,
 			int restrictionType, String keywords)
 		throws PortalException {

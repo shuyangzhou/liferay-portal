@@ -271,7 +271,9 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the role with the name
 	 */
 	@Override
-	public Role getRole(long companyId, String name) throws PortalException {
+	public Role getRole(@InCompany long companyId, String name)
+		throws PortalException {
+
 		Role role = rolePersistence.findByC_N(companyId, name);
 
 		RolePermissionUtil.check(
@@ -359,7 +361,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @return the union of all the user's roles within the groups
 	 */
 	@Override
-	public List<Role> getUserRelatedRoles(long userId, List<Group> groups)
+	public List<Role> getUserRelatedRoles(
+			@InCompany(model = User.class) long userId, List<Group> groups)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -402,7 +405,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 */
 	@Override
 	public boolean hasUserRole(
-			long userId, long companyId, String name, boolean inherited)
+			@InCompany(model = User.class) long userId,
+			@InCompany long companyId, String name, boolean inherited)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -425,7 +429,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 */
 	@Override
 	public boolean hasUserRoles(
-			long userId, long companyId, String[] names, boolean inherited)
+			@InCompany(model = User.class) long userId,
+			@InCompany long companyId, String[] names, boolean inherited)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -462,7 +467,8 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 	 * @param roleIds the primary keys of the roles
 	 */
 	@Override
-	public void unsetUserRoles(long userId, long[] roleIds)
+	public void unsetUserRoles(
+			@InCompany(model = User.class) long userId, long[] roleIds)
 		throws PortalException {
 
 		if (roleIds.length == 0) {

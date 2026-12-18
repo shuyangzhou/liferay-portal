@@ -129,8 +129,9 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getGroupThreads(
-			long groupId, @CheckedByMethod long userId, Date modifiedDate,
-			int status, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, Date modifiedDate, int status,
+			int start, int end)
 		throws PortalException {
 
 		return mbThreadService.getGroupThreads(
@@ -244,8 +245,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public int getGroupThreadsCount(
-		long groupId, @CheckedByMethod long userId, Date modifiedDate,
-		int status) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, Date modifiedDate, int status) {
 
 		return mbThreadService.getGroupThreadsCount(
 			groupId, userId, modifiedDate, true, status);

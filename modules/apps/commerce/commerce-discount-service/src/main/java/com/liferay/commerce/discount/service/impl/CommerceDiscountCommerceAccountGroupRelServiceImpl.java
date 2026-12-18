@@ -91,7 +91,9 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 	@Override
 	public CommerceDiscountCommerceAccountGroupRel
 			fetchCommerceDiscountCommerceAccountGroupRel(
-				long commerceDiscountId, long commerceAccountGroupId)
+				@InCompany(model = CommerceDiscount.class) long
+					commerceDiscountId,
+				long commerceAccountGroupId)
 		throws PortalException {
 
 		CommerceDiscountCommerceAccountGroupRel
@@ -152,7 +154,8 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 	@Override
 	public List<CommerceDiscountCommerceAccountGroupRel>
 		getCommerceDiscountCommerceAccountGroupRels(
-			long commerceDiscountId, String name, int start, int end) {
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String name, int start, int end) {
 
 		return commerceDiscountCommerceAccountGroupRelFinder.
 			findByCommerceDiscountId(
@@ -173,7 +176,8 @@ public class CommerceDiscountCommerceAccountGroupRelServiceImpl
 
 	@Override
 	public int getCommerceDiscountCommerceAccountGroupRelsCount(
-		long commerceDiscountId, String name) {
+		@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+		String name) {
 
 		return commerceDiscountCommerceAccountGroupRelFinder.
 			countByCommerceDiscountId(commerceDiscountId, name, true);
