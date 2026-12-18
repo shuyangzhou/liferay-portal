@@ -11,6 +11,7 @@ import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.headless.delivery.dto.v1_0.Comment;
 import com.liferay.headless.delivery.dto.v1_0.util.CommentUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectFieldConstants;
@@ -42,7 +43,6 @@ import com.liferay.object.rest.dto.v1_0.SubscribedObjectEntryFolderBrief;
 import com.liferay.object.rest.dto.v1_0.SystemProperties;
 import com.liferay.object.rest.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.object.rest.dto.v1_0.Version;
-import com.liferay.object.rest.dto.v1_0.util.CreatorUtil;
 import com.liferay.object.rest.dto.v1_0.util.ListEntryUtil;
 import com.liferay.object.rest.internal.dto.v1_0.util.TaxonomyCategoryBriefUtil;
 import com.liferay.object.rest.internal.loader.AssetCategorizationLoader;
@@ -415,21 +415,21 @@ public class ObjectEntryDTOConverter
 					contentObjectEntry.getProperties();
 
 				com.liferay.object.model.ObjectEntry
-					clonedServiceBuilderObjectEntry =
+					serviceBuilderClonedObjectEntry =
 						(com.liferay.object.model.ObjectEntry)
 							serviceBuilderObjectEntry.clone();
 
 				Map<String, Serializable> values =
 					(Map<String, Serializable>)properties.get("properties");
 
-				clonedServiceBuilderObjectEntry.setValues(values);
+				serviceBuilderClonedObjectEntry.setValues(values);
 
 				Map<String, Object> objectEntryProperties = _toProperties(
 					dtoConverterContext,
 					_objectDefinitionLocalService.getObjectDefinition(
-						clonedServiceBuilderObjectEntry.
+						serviceBuilderClonedObjectEntry.
 							getObjectDefinitionId()),
-					clonedServiceBuilderObjectEntry);
+					serviceBuilderClonedObjectEntry);
 
 				if (!FeatureFlagManagerUtil.isEnabled(
 						objectDefinition.getCompanyId(), "LPD-116183") ||

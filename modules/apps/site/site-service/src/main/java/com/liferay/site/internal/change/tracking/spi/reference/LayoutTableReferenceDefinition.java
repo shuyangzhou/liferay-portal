@@ -94,9 +94,40 @@ public class LayoutTableReferenceDefinition
 			LayoutTable.INSTANCE
 		).parentColumnReference(
 			LayoutTable.INSTANCE.plid, LayoutTable.INSTANCE.parentPlid
-		).singleColumnReference(
-			LayoutTable.INSTANCE.masterLayoutPageTemplateEntryERC,
-			LayoutPageTemplateEntryTable.INSTANCE.externalReferenceCode
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				LayoutPageTemplateEntryTable.INSTANCE
+			).innerJoinON(
+				LayoutTable.INSTANCE,
+				LayoutTable.INSTANCE.masterLayoutPageTemplateEntryERC.eq(
+					LayoutPageTemplateEntryTable.INSTANCE.externalReferenceCode
+				).and(
+					LayoutTable.INSTANCE.masterLayoutPageTemplateEntryScopeERC.
+						eq((String)null)
+				).and(
+					LayoutTable.INSTANCE.groupId.eq(
+						LayoutPageTemplateEntryTable.INSTANCE.groupId)
+				)
+			)
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				LayoutPageTemplateEntryTable.INSTANCE
+			).innerJoinON(
+				LayoutTable.INSTANCE,
+				LayoutTable.INSTANCE.masterLayoutPageTemplateEntryERC.eq(
+					LayoutPageTemplateEntryTable.INSTANCE.externalReferenceCode)
+			).innerJoinON(
+				GroupTable.INSTANCE,
+				LayoutTable.INSTANCE.masterLayoutPageTemplateEntryScopeERC.eq(
+					GroupTable.INSTANCE.externalReferenceCode
+				).and(
+					LayoutTable.INSTANCE.companyId.eq(
+						GroupTable.INSTANCE.companyId)
+				).and(
+					GroupTable.INSTANCE.groupId.eq(
+						LayoutPageTemplateEntryTable.INSTANCE.groupId)
+				)
+			)
 		).referenceInnerJoin(
 			fromStep -> {
 				LayoutTable aliasLayoutTable = LayoutTable.INSTANCE.as(

@@ -298,6 +298,7 @@ public class JournalEditArticleDisplayContextTest {
 			).build());
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -363,6 +364,25 @@ public class JournalEditArticleDisplayContextTest {
 		Assert.assertEquals(
 			designLibraryLayoutPageTemplateEntry.getName(),
 			selectAssetDisplayPageContext.get("defaultDisplayPageName"));
+	}
+
+	@Test
+	@TestInfo("LPD-119260")
+	public void testGetSelectedLanguageId() throws Exception {
+		Object journalEditArticleDisplayContext =
+			_getJournalEditArticleDisplayContext(
+				HashMapBuilder.put(
+					"languageId", RandomTestUtil.randomString()
+				).build());
+
+		String defaultArticleLanguageId = ReflectionTestUtil.invoke(
+			journalEditArticleDisplayContext, "getDefaultArticleLanguageId",
+			new Class<?>[0]);
+		String selectedLanguageId = ReflectionTestUtil.invoke(
+			journalEditArticleDisplayContext, "getSelectedLanguageId",
+			new Class<?>[0]);
+
+		Assert.assertEquals(defaultArticleLanguageId, selectedLanguageId);
 	}
 
 	@FeatureFlag("LPD-11228")

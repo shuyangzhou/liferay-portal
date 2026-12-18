@@ -206,6 +206,10 @@ public abstract class BaseCMSServlet extends HttpServlet {
 	}
 
 	private Filter _toFilter(String filterString, Locale locale) {
+		if (Validator.isBlank(filterString)) {
+			return null;
+		}
+
 		try {
 			FilterParser filterParser = filterParserProvider.provide(
 				entityModel);

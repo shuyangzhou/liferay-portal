@@ -114,7 +114,8 @@ public class EditAnalyticsMVCActionCommand
 			else {
 				String analyticsScript = ParamUtil.getString(
 					actionRequest, Sites.ANALYTICS_PREFIX + analyticsType,
-					typeSettingsUnicodeProperties.getProperty(analyticsType));
+					typeSettingsUnicodeProperties.getProperty(
+						Sites.ANALYTICS_PREFIX + analyticsType));
 
 				typeSettingsUnicodeProperties.setProperty(
 					Sites.ANALYTICS_PREFIX + analyticsType, analyticsScript);
