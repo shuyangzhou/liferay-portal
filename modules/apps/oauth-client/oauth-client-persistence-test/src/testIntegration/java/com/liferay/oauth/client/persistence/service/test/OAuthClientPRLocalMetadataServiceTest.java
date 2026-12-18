@@ -10,6 +10,7 @@ import com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata;
 import com.liferay.oauth.client.persistence.service.OAuthClientPRLocalMetadataLocalService;
 import com.liferay.oauth.client.persistence.service.OAuthClientPRLocalMetadataService;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
@@ -110,13 +111,13 @@ public class OAuthClientPRLocalMetadataServiceTest {
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
 			Assert.assertThrows(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				() ->
 					_oAuthClientPRLocalMetadataService.
 						getUserOAuthClientPRLocalMetadata(
 							TestPropsValues.getUserId()));
 			Assert.assertThrows(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				() ->
 					_oAuthClientPRLocalMetadataService.
 						getUserOAuthClientPRLocalMetadata(

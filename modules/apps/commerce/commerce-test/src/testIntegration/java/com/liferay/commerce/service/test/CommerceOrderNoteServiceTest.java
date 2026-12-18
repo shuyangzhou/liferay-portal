@@ -18,6 +18,7 @@ import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderNoteLocalService;
 import com.liferay.commerce.service.CommerceOrderNoteService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -79,7 +80,7 @@ public class CommerceOrderNoteServiceTest {
 		UserTestUtil.setUser(UserTestUtil.addCompanyAdminUser(_company));
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() -> _commerceOrderNoteService.addCommerceOrderNote(
 				_commerceOrder.getCommerceOrderId(),
 				RandomTestUtil.randomString(), false,
@@ -108,7 +109,7 @@ public class CommerceOrderNoteServiceTest {
 		UserTestUtil.setUser(UserTestUtil.addCompanyAdminUser(_company));
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() -> _commerceOrderNoteService.deleteCommerceOrderNote(
 				commerceOrderNote.getCommerceOrderNoteId()));
 
@@ -129,7 +130,7 @@ public class CommerceOrderNoteServiceTest {
 		UserTestUtil.setUser(UserTestUtil.addCompanyAdminUser(_company));
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() -> _commerceOrderNoteService.getCommerceOrderNotes(
 				_commerceOrder.getCommerceOrderId(), false));
 
@@ -151,7 +152,7 @@ public class CommerceOrderNoteServiceTest {
 		UserTestUtil.setUser(UserTestUtil.addCompanyAdminUser(_company));
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() -> _commerceOrderNoteService.updateCommerceOrderNote(
 				commerceOrderNote1.getCommerceOrderNoteId(),
 				RandomTestUtil.randomString(), false));

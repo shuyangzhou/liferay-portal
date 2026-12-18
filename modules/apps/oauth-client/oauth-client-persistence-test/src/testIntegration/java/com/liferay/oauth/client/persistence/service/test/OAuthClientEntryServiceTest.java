@@ -13,6 +13,7 @@ import com.liferay.oauth.client.persistence.service.OAuthClientEntryService;
 import com.liferay.oauth.client.test.util.OpenIdConnectProviderHttpServer;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
@@ -83,7 +84,7 @@ public class OAuthClientEntryServiceTest {
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
 			Assert.assertThrows(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				() -> _addOAuthClientEntry(TestPropsValues.getUserId()));
 
 			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
@@ -134,11 +135,11 @@ public class OAuthClientEntryServiceTest {
 			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
 
 			Assert.assertThrows(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				() -> _oAuthClientEntryService.getUserOAuthClientEntries(
 					TestPropsValues.getUserId()));
 			Assert.assertThrows(
-				PrincipalException.class,
+				NoSuchModelException.class,
 				() -> _oAuthClientEntryService.getUserOAuthClientEntries(
 					TestPropsValues.getUserId(), 0, 1));
 
