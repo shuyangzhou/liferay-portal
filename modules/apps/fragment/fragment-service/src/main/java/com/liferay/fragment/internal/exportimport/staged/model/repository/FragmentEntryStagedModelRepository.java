@@ -22,7 +22,7 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.service.LayoutService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -193,7 +193,7 @@ public class FragmentEntryStagedModelRepository
 				JSONUtil.toStringArray(
 					(JSONArray)extraDataJSONObject.get("layoutUUIDs"))) {
 
-			Layout layout = _layoutService.getLayoutByUuidAndGroupId(
+			Layout layout = _layoutLocalService.getLayoutByUuidAndGroupId(
 				layoutUUID, groupId, privateLayout);
 
 			plids = ArrayUtil.append(plids, layout.getPlid());
@@ -234,7 +234,7 @@ public class FragmentEntryStagedModelRepository
 	private JSONFactory _jsonFactory;
 
 	@Reference
-	private LayoutService _layoutService;
+	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private StagedModelRepositoryHelper _stagedModelRepositoryHelper;

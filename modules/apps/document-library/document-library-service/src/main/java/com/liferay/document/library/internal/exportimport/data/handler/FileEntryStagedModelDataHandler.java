@@ -21,7 +21,7 @@ import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryMetadataLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
-import com.liferay.document.library.kernel.service.DLTrashService;
+import com.liferay.document.library.kernel.service.DLTrashLocalService;
 import com.liferay.document.library.kernel.store.DLStoreUtil;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.document.library.util.DLFileEntryTypeUtil;
@@ -508,7 +508,8 @@ public class FileEntryStagedModelDataHandler
 
 					if (fileEntry.isInTrash()) {
 						importedFileEntry =
-							_dlTrashService.moveFileEntryToTrash(
+							_dlTrashLocalService.moveFileEntryToTrash(
+								userId, repositoryId,
 								importedFileEntry.getFileEntryId());
 					}
 				}
@@ -1316,7 +1317,7 @@ public class FileEntryStagedModelDataHandler
 	private DLFileVersionLocalService _dlFileVersionLocalService;
 
 	@Reference
-	private DLTrashService _dlTrashService;
+	private DLTrashLocalService _dlTrashLocalService;
 
 	@Reference
 	private FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
