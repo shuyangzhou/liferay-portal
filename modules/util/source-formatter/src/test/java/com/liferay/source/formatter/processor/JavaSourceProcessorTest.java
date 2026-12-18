@@ -968,6 +968,7 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 		test("logreference/LogReference3.testjava");
 		test("logreference/LogReference4.testjava");
 		test("logreference/LogReference5.testjava");
+		test("logreference/LogReference7.testjava");
 		test("logreference/workspaces/LogReference6.testjava");
 	}
 
