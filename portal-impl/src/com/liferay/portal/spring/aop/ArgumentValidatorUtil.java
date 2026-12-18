@@ -10,6 +10,7 @@ import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.aop.ModelLookup;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Company;
@@ -35,7 +36,7 @@ public class ArgumentValidatorUtil {
 
 	public static void checkCompanyId(
 			Class<?> model, long primaryKey, long companyId)
-		throws PrincipalException {
+		throws PortalException {
 
 		long currentCompanyId = _getCurrentCompanyId();
 
@@ -50,7 +51,7 @@ public class ArgumentValidatorUtil {
 					currentCompanyId));
 		}
 
-		throw new PrincipalException(
+		throw new NoSuchModelException(
 			StringBundler.concat(
 				"No ", model.getName(), " exists with the primary key ",
 				primaryKey, " in company ", currentCompanyId));

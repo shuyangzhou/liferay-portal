@@ -204,8 +204,8 @@ public class InCompanyArgumentValidatorTest {
 
 		inCompanyArgumentValidator.validate(new Object[] {null, primaryKey});
 
-		PrincipalException principalException = Assert.assertThrows(
-			PrincipalException.class,
+		NoSuchModelException noSuchModelException = Assert.assertThrows(
+			NoSuchModelException.class,
 			() -> inCompanyArgumentValidator.validate(
 				new Object[] {null, otherCompanyPrimaryKey}));
 
@@ -213,7 +213,7 @@ public class InCompanyArgumentValidatorTest {
 			StringBundler.concat(
 				"No ", TestModel.class.getName(), " exists with the primary ",
 				"key ", otherCompanyPrimaryKey, " in company ", _COMPANY_ID),
-			principalException.getMessage());
+			noSuchModelException.getMessage());
 	}
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();

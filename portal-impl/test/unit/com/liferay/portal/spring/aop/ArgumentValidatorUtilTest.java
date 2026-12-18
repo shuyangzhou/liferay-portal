@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.RepositoryEntry;
 import com.liferay.portal.kernel.model.ShardedModel;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
@@ -135,7 +134,7 @@ public class ArgumentValidatorUtilTest {
 				0, Repository.class, false, ModelLookup.GET);
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() -> inCompanyArgumentValidator.validate(new Object[] {groupId}));
 	}
 

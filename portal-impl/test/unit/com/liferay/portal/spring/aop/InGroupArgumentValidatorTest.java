@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.model.PersistedModel;
 import com.liferay.portal.kernel.model.ShardedModel;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
@@ -240,8 +239,8 @@ public class InGroupArgumentValidatorTest {
 
 		inGroupArgumentValidator.validate(new Object[] {groupId, primaryKey});
 
-		PrincipalException principalException = Assert.assertThrows(
-			PrincipalException.class,
+		NoSuchModelException noSuchModelException = Assert.assertThrows(
+			NoSuchModelException.class,
 			() -> inGroupArgumentValidator.validate(
 				new Object[] {groupId, otherCompanyPrimaryKey}));
 
@@ -249,7 +248,7 @@ public class InGroupArgumentValidatorTest {
 			StringBundler.concat(
 				"No ", TestModel.class.getName(), " exists with the primary ",
 				"key ", otherCompanyPrimaryKey, " in company ", _COMPANY_ID),
-			principalException.getMessage());
+			noSuchModelException.getMessage());
 	}
 
 	private void _testValidateGetGroupScopeZeroOrLess(long groupId)
@@ -271,7 +270,7 @@ public class InGroupArgumentValidatorTest {
 		long otherCompanyPrimaryKey = _addTestModel(_COMPANY_ID + 1, groupId);
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() -> inGroupArgumentValidator.validate(
 				new Object[] {groupId, otherCompanyPrimaryKey}));
 	}
