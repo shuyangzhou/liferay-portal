@@ -6134,6 +6134,8 @@ public class BundleSiteInitializer implements SiteInitializer {
 	}
 
 	private void _initialize(long groupId) throws Exception {
+		_dialectThemeDetected = false;
+
 		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
 
 		ServiceContext serviceContextThreadLocal =
@@ -6149,8 +6151,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 		Company company = _companyLocalService.getCompany(
 			serviceContext.getCompanyId());
 
-		serviceContext.setPortalURL(
-			company.getPortalURL(serviceContext.getScopeGroupId()));
+		serviceContext.setPortalURL(company.getPortalURL(groupId));
 
 		serviceContext.setScopeGroupId(groupId);
 		serviceContext.setTimeZone(user.getTimeZone());
