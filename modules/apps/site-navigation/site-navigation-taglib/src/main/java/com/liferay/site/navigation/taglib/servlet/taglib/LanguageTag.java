@@ -149,11 +149,6 @@ public class LanguageTag extends IncludeTag {
 	}
 
 	@Override
-	protected String getPage() {
-		return _PAGE;
-	}
-
-	@Override
 	protected int processStartTag() throws Exception {
 		String formAction = _getFormAction();
 		String namespace = _getNamespacedName();
@@ -318,27 +313,11 @@ public class LanguageTag extends IncludeTag {
 
 		List<LanguageEntry> languageEntries = new ArrayList<>();
 
-		Map<String, Integer> counts = new HashMap<>();
-
-		for (Locale locale : locales) {
-			Integer count = counts.get(locale.getLanguage());
-
-			if (count == null) {
-				count = Integer.valueOf(1);
-			}
-			else {
-				count = Integer.valueOf(count.intValue() + 1);
-			}
-
-			counts.put(locale.getLanguage(), count);
-		}
-
 		Set<String> duplicateLanguages = new HashSet<>();
+		Set<String> languages = new HashSet<>();
 
 		for (Locale locale : locales) {
-			Integer count = counts.get(locale.getLanguage());
-
-			if (count.intValue() == 1) {
+			if (languages.add(locale.getLanguage())) {
 				continue;
 			}
 
@@ -444,8 +423,6 @@ public class LanguageTag extends IncludeTag {
 
 		return false;
 	}
-
-	private static final String _PAGE = "/language/page.jsp";
 
 	private static final Log _log = LogFactoryUtil.getLog(LanguageTag.class);
 

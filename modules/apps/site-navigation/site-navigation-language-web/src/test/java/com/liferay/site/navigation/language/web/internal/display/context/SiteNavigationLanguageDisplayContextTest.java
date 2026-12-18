@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.model.impl.GroupImpl;
@@ -24,8 +25,10 @@ import com.liferay.site.navigation.language.web.internal.configuration.SiteNavig
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -59,6 +62,36 @@ public class SiteNavigationLanguageDisplayContextTest {
 	public void tearDown() {
 		_configurationProviderUtilMockedStatic.close();
 		_groupLocalServiceUtilMockedStatic.close();
+	}
+
+	@Test
+	public void testGetCurrentLanguageIdKVPs() throws Exception {
+		_setUpLanguage();
+		_setUpLanguageUtil();
+
+		Mockito.when(
+			_siteNavigationLanguagePortletInstanceConfiguration.languageIds()
+		).thenReturn(
+			"es_ES,en_US"
+		);
+
+		SiteNavigationLanguageDisplayContext
+			siteNavigationLanguageDisplayContext =
+				new SiteNavigationLanguageDisplayContext(
+					_mockHttpServletRequest());
+
+		siteNavigationLanguageDisplayContext.getAvailableLanguageIdKVPs();
+
+		List<String> languageIds = new ArrayList<>();
+
+		for (KeyValuePair keyValuePair :
+				siteNavigationLanguageDisplayContext.
+					getCurrentLanguageIdKVPs()) {
+
+			languageIds.add(keyValuePair.getKey());
+		}
+
+		Assert.assertEquals(Arrays.asList("es_ES", "en_US"), languageIds);
 	}
 
 	@Test
@@ -223,6 +256,12 @@ public class SiteNavigationLanguageDisplayContextTest {
 			themeDisplay.getCompanyId()
 		).thenReturn(
 			_COMPANY_ID
+		);
+
+		Mockito.when(
+			themeDisplay.getLocale()
+		).thenReturn(
+			LocaleUtil.US
 		);
 
 		Group group = _getGroup(GroupConstants.GUEST);

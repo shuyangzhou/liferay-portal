@@ -104,13 +104,19 @@ public class SiteNavigationMenuActionDropdownItemsProvider {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						() -> hasUpdatePermission,
-						_getPrimarySiteNavigationMenuActionUnsafeConsumer()
+						_getMarkAsActionUnsafeConsumer(
+							"markAsPrimary", "primary-navigation",
+							SiteNavigationConstants.TYPE_PRIMARY)
 					).add(
 						() -> hasUpdatePermission,
-						_getSecondarySiteNavigationMenuActionUnsafeConsumer()
+						_getMarkAsActionUnsafeConsumer(
+							"markAsSecondary", "secondary-navigation",
+							SiteNavigationConstants.TYPE_SECONDARY)
 					).add(
 						() -> hasUpdatePermission,
-						_getSocialNavigationMenuActionUnsafeConsumer()
+						_getMarkAsActionUnsafeConsumer(
+							"markAsSocial", "social-navigation",
+							SiteNavigationConstants.TYPE_SOCIAL)
 					).build());
 				dropdownGroupItem.setLabel(
 					LanguageUtil.get(_httpServletRequest, "mark-as"));
@@ -163,39 +169,18 @@ public class SiteNavigationMenuActionDropdownItemsProvider {
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>
-			_getPermissionsActionUnsafeConsumer()
-		throws Exception {
-
-		String permissionsURL = PermissionsURLTag.doTag(
-			StringPool.BLANK, SiteNavigationMenu.class.getName(),
-			HtmlUtil.escape(_siteNavigationMenu.getName()), null,
-			String.valueOf(_siteNavigationMenu.getSiteNavigationMenuId()),
-			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
+		_getMarkAsActionUnsafeConsumer(
+			String action, String labelKey, int type) {
 
 		return dropdownItem -> {
-			dropdownItem.putData("action", "permissionsSiteNavigationMenu");
-			dropdownItem.putData(
-				"permissionsSiteNavigationMenuURL", permissionsURL);
-			dropdownItem.setIcon("password-policies");
-			dropdownItem.setLabel(
-				LanguageUtil.get(_httpServletRequest, "permissions"));
-		};
-	}
-
-	private UnsafeConsumer<DropdownItem, Exception>
-		_getPrimarySiteNavigationMenuActionUnsafeConsumer() {
-
-		return dropdownItem -> {
-			if (_siteNavigationMenu.getType() ==
-					SiteNavigationConstants.TYPE_PRIMARY) {
-
+			if (_siteNavigationMenu.getType() == type) {
 				dropdownItem.put("symbolRight", "check");
 			}
 
-			dropdownItem.putData("action", "markAsPrimary");
+			dropdownItem.putData("action", action);
 
-			if ((_siteNavigationMenu.getType() !=
-					SiteNavigationConstants.TYPE_PRIMARY) &&
+			if ((type == SiteNavigationConstants.TYPE_PRIMARY) &&
+				(_siteNavigationMenu.getType() != type) &&
 				(_primarySiteNavigationMenu != null)) {
 
 				dropdownItem.putData(
@@ -212,7 +197,7 @@ public class SiteNavigationMenuActionDropdownItemsProvider {
 			}
 
 			dropdownItem.putData(
-				"markAsPrimaryURL",
+				action + "URL",
 				PortletURLBuilder.createActionURL(
 					_liferayPortletResponse
 				).setActionName(
@@ -225,10 +210,30 @@ public class SiteNavigationMenuActionDropdownItemsProvider {
 					"siteNavigationMenuId",
 					_siteNavigationMenu.getSiteNavigationMenuId()
 				).setParameter(
-					"type", SiteNavigationConstants.TYPE_PRIMARY
+					"type", type
 				).buildString());
 			dropdownItem.setLabel(
-				LanguageUtil.get(_httpServletRequest, "primary-navigation"));
+				LanguageUtil.get(_httpServletRequest, labelKey));
+		};
+	}
+
+	private UnsafeConsumer<DropdownItem, Exception>
+			_getPermissionsActionUnsafeConsumer()
+		throws Exception {
+
+		String permissionsURL = PermissionsURLTag.doTag(
+			StringPool.BLANK, SiteNavigationMenu.class.getName(),
+			HtmlUtil.escape(_siteNavigationMenu.getName()), null,
+			String.valueOf(_siteNavigationMenu.getSiteNavigationMenuId()),
+			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
+
+		return dropdownItem -> {
+			dropdownItem.putData("action", "permissionsSiteNavigationMenu");
+			dropdownItem.putData(
+				"permissionsSiteNavigationMenuURL", permissionsURL);
+			dropdownItem.setIcon("password-policies");
+			dropdownItem.setLabel(
+				LanguageUtil.get(_httpServletRequest, "permissions"));
 		};
 	}
 
@@ -254,70 +259,6 @@ public class SiteNavigationMenuActionDropdownItemsProvider {
 				).buildString());
 			dropdownItem.setLabel(
 				LanguageUtil.get(_httpServletRequest, "rename"));
-		};
-	}
-
-	private UnsafeConsumer<DropdownItem, Exception>
-		_getSecondarySiteNavigationMenuActionUnsafeConsumer() {
-
-		return dropdownItem -> {
-			if (_siteNavigationMenu.getType() ==
-					SiteNavigationConstants.TYPE_SECONDARY) {
-
-				dropdownItem.put("symbolRight", "check");
-			}
-
-			dropdownItem.putData("action", "markAsSecondary");
-			dropdownItem.putData(
-				"markAsSecondaryURL",
-				PortletURLBuilder.createActionURL(
-					_liferayPortletResponse
-				).setActionName(
-					"/site_navigation_admin/edit_site_navigation_menu_settings"
-				).setRedirect(
-					_themeDisplay.getURLCurrent()
-				).setParameter(
-					"auto", _siteNavigationMenu.isAuto()
-				).setParameter(
-					"siteNavigationMenuId",
-					_siteNavigationMenu.getSiteNavigationMenuId()
-				).setParameter(
-					"type", SiteNavigationConstants.TYPE_SECONDARY
-				).buildString());
-			dropdownItem.setLabel(
-				LanguageUtil.get(_httpServletRequest, "secondary-navigation"));
-		};
-	}
-
-	private UnsafeConsumer<DropdownItem, Exception>
-		_getSocialNavigationMenuActionUnsafeConsumer() {
-
-		return dropdownItem -> {
-			if (_siteNavigationMenu.getType() ==
-					SiteNavigationConstants.TYPE_SOCIAL) {
-
-				dropdownItem.put("symbolRight", "check");
-			}
-
-			dropdownItem.putData("action", "markAsSocial");
-			dropdownItem.putData(
-				"markAsSocialURL",
-				PortletURLBuilder.createActionURL(
-					_liferayPortletResponse
-				).setActionName(
-					"/site_navigation_admin/edit_site_navigation_menu_settings"
-				).setRedirect(
-					_themeDisplay.getURLCurrent()
-				).setParameter(
-					"auto", _siteNavigationMenu.isAuto()
-				).setParameter(
-					"siteNavigationMenuId",
-					_siteNavigationMenu.getSiteNavigationMenuId()
-				).setParameter(
-					"type", SiteNavigationConstants.TYPE_SOCIAL
-				).buildString());
-			dropdownItem.setLabel(
-				LanguageUtil.get(_httpServletRequest, "social-navigation"));
 		};
 	}
 

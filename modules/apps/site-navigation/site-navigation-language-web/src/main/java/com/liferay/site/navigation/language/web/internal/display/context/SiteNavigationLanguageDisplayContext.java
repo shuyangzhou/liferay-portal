@@ -27,7 +27,6 @@ import com.liferay.site.navigation.language.web.internal.configuration.SiteNavig
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -57,15 +56,12 @@ public class SiteNavigationLanguageDisplayContext {
 	public List<KeyValuePair> getAvailableLanguageIdKVPs() {
 		List<KeyValuePair> availableLanguageIdKVPs = new ArrayList<>();
 
-		String[] languageIds = getLanguageIds();
-
-		Arrays.sort(languageIds);
-
 		Set<String> availableLanguageIdsSet = SetUtil.fromArray(
 			getAvailableLanguageIds());
+		Set<String> languageIds = SetUtil.fromArray(getLanguageIds());
 
 		for (String languageId : availableLanguageIdsSet) {
-			if (Arrays.binarySearch(languageIds, languageId) >= 0) {
+			if (languageIds.contains(languageId)) {
 				continue;
 			}
 

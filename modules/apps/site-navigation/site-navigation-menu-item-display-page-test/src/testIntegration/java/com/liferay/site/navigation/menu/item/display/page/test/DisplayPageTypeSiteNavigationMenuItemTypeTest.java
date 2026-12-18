@@ -550,8 +550,7 @@ public class DisplayPageTypeSiteNavigationMenuItemTypeTest {
 				objectDefinition.getClassName());
 
 		SiteNavigationMenuItemTypeContext siteNavigationMenuItemTypeContext =
-			new DefaultSiteNavigationMenuItemTypeContext(
-				_companyLocalService.getCompany(_group.getCompanyId()));
+			new DefaultSiteNavigationMenuItemTypeContext(_group);
 
 		Assert.assertTrue(
 			siteNavigationMenuItemType.isAvailable(

@@ -277,10 +277,10 @@ public class LayoutSiteNavigationMenuItemType
 					siteNavigationMenuItem.getTypeSettings()
 				).build();
 
-			String privateLayout = typeSettingsUnicodeProperties.getProperty(
-				"privateLayout");
+			if (GetterUtil.getBoolean(
+					typeSettingsUnicodeProperties.getProperty(
+						"privateLayout"))) {
 
-			if (privateLayout.equals("true")) {
 				return _language.get(locale, "private-page");
 			}
 
@@ -512,7 +512,7 @@ public class LayoutSiteNavigationMenuItemType
 					StringBundler.concat(
 						"%externalReferenceCode=",
 						curLayout.getExternalReferenceCode(),
-						StringPool.PERCENT));
+						StringPool.NEW_LINE, StringPool.PERCENT));
 
 		for (Long parentSiteNavigationMenuItemId :
 				parentSiteNavigationMenuItemIds) {
