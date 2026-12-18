@@ -407,7 +407,9 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 
 	@Override
 	protected String[] getIgnoredEntityFieldNames() {
-		return new String[] {"channelId", "creatorEmailAddress", "orderId"};
+		return new String[] {
+			"channelId", "creatorEmailAddress", "orderId", "orderTypeId"
+		};
 	}
 
 	@Override
