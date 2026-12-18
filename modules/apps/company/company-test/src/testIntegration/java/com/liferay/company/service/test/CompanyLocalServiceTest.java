@@ -35,6 +35,7 @@ import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
+import com.liferay.portal.kernel.exception.CompanyHomeURLException;
 import com.liferay.portal.kernel.exception.CompanyMaxUsersException;
 import com.liferay.portal.kernel.exception.CompanyMxException;
 import com.liferay.portal.kernel.exception.CompanyNameException;
@@ -85,6 +86,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.VirtualHostLocalService;
 import com.liferay.portal.kernel.service.persistence.PortletUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.randomizerbumpers.NumericStringRandomizerBumper;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
@@ -312,9 +314,13 @@ public class CompanyLocalServiceTest {
 
 			companyGroup = company.getGroup();
 
-			_stagingLocalService.enableLocalStaging(
-				_userLocalService.getGuestUserId(company.getCompanyId()),
-				companyGroup, false, false, new ServiceContext());
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					UserTestUtil.getAdminUser(company.getCompanyId()))) {
+
+				_stagingLocalService.enableLocalStaging(
+					_userLocalService.getGuestUserId(company.getCompanyId()),
+					companyGroup, false, false, new ServiceContext());
+			}
 
 			companyStagingGroup = companyGroup.getStagingGroup();
 		}
@@ -422,14 +428,18 @@ public class CompanyLocalServiceTest {
 			long layoutSetPrototypeId =
 				layoutSetPrototype.getLayoutSetPrototypeId();
 
-			TransactionInvokerUtil.invoke(
-				_transactionConfig,
-				() -> {
-					_sites.updateLayoutSetPrototypesLinks(
-						group, layoutSetPrototypeId, 0, true, false);
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					UserTestUtil.getAdminUser(company.getCompanyId()))) {
 
-					return null;
-				});
+				TransactionInvokerUtil.invoke(
+					_transactionConfig,
+					() -> {
+						_sites.updateLayoutSetPrototypesLinks(
+							group, layoutSetPrototypeId, 0, true, false);
+
+						return null;
+					});
+			}
 		}
 		finally {
 			_companyLocalService.deleteCompany(company.getCompanyId());
@@ -471,16 +481,20 @@ public class CompanyLocalServiceTest {
 
 			userGroupId = userGroup.getUserGroupId();
 
-			TransactionInvokerUtil.invoke(
-				_transactionConfig,
-				() -> {
-					_sites.updateLayoutSetPrototypesLinks(
-						userGroup.getGroup(),
-						layoutSetPrototype.getLayoutSetPrototypeId(), 0, true,
-						false);
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					UserTestUtil.getAdminUser(company.getCompanyId()))) {
 
-					return null;
-				});
+				TransactionInvokerUtil.invoke(
+					_transactionConfig,
+					() -> {
+						_sites.updateLayoutSetPrototypesLinks(
+							userGroup.getGroup(),
+							layoutSetPrototype.getLayoutSetPrototypeId(), 0,
+							true, false);
+
+						return null;
+					});
+			}
 		}
 		finally {
 			_companyLocalService.deleteCompany(company.getCompanyId());
@@ -618,8 +632,12 @@ public class CompanyLocalServiceTest {
 
 			companyOrganizationGroup = companyOrganization.getGroup();
 
-			GroupTestUtil.enableLocalStaging(
-				companyOrganizationGroup, companyAdminUser.getUserId());
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					companyAdminUser)) {
+
+				GroupTestUtil.enableLocalStaging(
+					companyOrganizationGroup, companyAdminUser.getUserId());
+			}
 		}
 		finally {
 			_companyLocalService.deleteCompany(company);
@@ -1125,6 +1143,8 @@ public class CompanyLocalServiceTest {
 
 	@Test
 	public void testUpdateCompany() throws Exception {
+		_testUpdateCompanyHomeURL("/WEB-INF/web.xml", false);
+		_testUpdateCompanyHomeURL("/web/guest/home", true);
 		_testUpdateCompanyMaxUsers(-1);
 		_testUpdateCompanyMaxUsers(-100);
 		_testUpdateCompanyMaxUsers(0);
@@ -1589,6 +1609,32 @@ public class CompanyLocalServiceTest {
 		portalPreferences.resetValues(null);
 
 		LanguageUtil.resetAvailableLocales(companyId);
+	}
+
+	private void _testUpdateCompanyHomeURL(String homeURL, boolean valid)
+		throws Exception {
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_company.getCompanyId())) {
+
+			_company = _companyLocalService.updateCompany(
+				_company.getCompanyId(), _company.getVirtualHostname(),
+				_company.getMx(), homeURL, true, null, _company.getName(),
+				_company.getLegalName(), _company.getLegalId(),
+				_company.getLegalType(), _company.getSicCode(),
+				_company.getTickerSymbol(), _company.getIndustry(),
+				_company.getType(), _company.getSize());
+
+			Assert.assertTrue(valid);
+
+			_company = _companyLocalService.getCompany(_company.getCompanyId());
+
+			Assert.assertEquals(homeURL, _company.getHomeURL());
+		}
+		catch (CompanyHomeURLException companyHomeURLException) {
+			Assert.assertFalse(valid);
+		}
 	}
 
 	private void _testUpdateCompanyMaxUsers(int maxUsers) throws Exception {

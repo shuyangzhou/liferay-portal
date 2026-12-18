@@ -5,6 +5,7 @@
 
 package com.liferay.social.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -51,8 +52,9 @@ public interface SocialRequestService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public SocialRequest updateRequest(
-			long requestId, int status, ThemeDisplay themeDisplay)
+			@InCompany(model = SocialRequest.class) long requestId, int status,
+			ThemeDisplay themeDisplay)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-201857535
+// LIFERAY-SERVICE-BUILDER-HASH:342619835

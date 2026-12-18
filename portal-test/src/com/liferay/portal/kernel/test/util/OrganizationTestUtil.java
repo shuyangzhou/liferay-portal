@@ -39,15 +39,18 @@ public class OrganizationTestUtil {
 	public static Address addAddress(Organization organization)
 		throws Exception {
 
+		Country country = CountryLocalServiceUtil.getCountryByA2(
+			organization.getCompanyId(), "US");
+
 		return AddressLocalServiceUtil.addAddress(
 			null, organization.getUserId(), organization.getModelClassName(),
-			organization.getOrganizationId(), RandomTestUtil.nextLong(),
+			organization.getOrganizationId(), country.getCountryId(),
 			_getListTypeId(
 				organization.getCompanyId(),
 				ListTypeConstants.ORGANIZATION_ADDRESS),
-			RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), false, RandomTestUtil.randomString(),
-			false, RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			0, RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			false, RandomTestUtil.randomString(), false,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
 			null, new ServiceContext());
 	}

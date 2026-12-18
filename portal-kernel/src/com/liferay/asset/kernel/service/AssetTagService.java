@@ -7,11 +7,16 @@ package com.liferay.asset.kernel.service;
 
 import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.model.AssetTagDisplay;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -49,43 +54,51 @@ public interface AssetTagService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.asset.service.impl.AssetTagServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the asset tag remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AssetTagServiceUtil} if injection and service tracking are not available.
 	 */
 	public AssetTag addTag(
-			String externalReferenceCode, long groupId, String name,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String name,
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteTag(long tagId) throws PortalException;
+	public void deleteTag(@InCompany(model = AssetTag.class) long tagId)
+		throws PortalException;
 
 	public void deleteTags(long[] tagIds) throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetTag fetchAssetTagByExternalReferenceCode(
-		String externalReferenceCode, long groupId);
+		String externalReferenceCode,
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetTag fetchTag(long groupId, String name) throws PortalException;
+	public AssetTag fetchTag(
+			@InCompany(model = Group.class) long groupId, String name)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetTag getAssetTagByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetTag> getGroupsTags(long[] groupIds);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<AssetTag> getGroupTags(long groupId);
+	public List<AssetTag> getGroupTags(
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetTag> getGroupTags(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<AssetTag> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupTagsCount(long groupId);
+	public int getGroupTagsCount(@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetTagDisplay getGroupTagsDisplay(
-		long groupId, String name, int start, int end);
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -95,27 +108,34 @@ public interface AssetTagService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetTag getTag(long tagId) throws PortalException;
+	public AssetTag getTag(@InCompany(model = AssetTag.class) long tagId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetTag getTag(long groupId, String name) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<AssetTag> getTags(long groupId, long classNameId, String name);
+	public AssetTag getTag(
+			@InCompany(model = Group.class) long groupId, String name)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetTag> getTags(
-		long groupId, long classNameId, String name, int start, int end,
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		String name);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<AssetTag> getTags(
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		String name, int start, int end,
 		OrderByComparator<AssetTag> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetTag> getTags(
-		long groupId, String name, int start, int end);
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetTag> getTags(
-		long groupId, String name, int start, int end,
-		OrderByComparator<AssetTag> orderByComparator);
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end, OrderByComparator<AssetTag> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetTag> getTags(
@@ -130,14 +150,16 @@ public interface AssetTagService extends BaseService {
 	public List<AssetTag> getTags(String className, long classPK);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getTagsCount(long groupId, String name);
+	public int getTagsCount(
+		@InCompany(model = Group.class) long groupId, String name);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getTagsCount(long[] groupIds, String name);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getVisibleAssetsTagsCount(
-		long groupId, long classNameId, String name);
+		@InCompany(model = Group.class) long groupId, long classNameId,
+		String name);
 
 	public void mergeTags(long fromTagId, long toTagId) throws PortalException;
 
@@ -145,21 +167,30 @@ public interface AssetTagService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public JSONArray search(long groupId, String name, int start, int end);
+	public JSONArray search(
+		@InCompany(model = Group.class) long groupId, String name, int start,
+		int end);
 
 	@AccessControlled(guestAccessEnabled = true)
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public JSONArray search(long[] groupIds, String name, int start, int end);
 
-	public void subscribeTag(long userId, long groupId, long tagId)
+	public void subscribeTag(
+			@InCompany(model = User.class) long userId,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = AssetTag.class) long tagId)
 		throws PortalException;
 
-	public void unsubscribeTag(long userId, long tagId) throws PortalException;
+	public void unsubscribeTag(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = AssetTag.class) long tagId)
+		throws PortalException;
 
 	public AssetTag updateTag(
-			String externalReferenceCode, long tagId, String name,
+			String externalReferenceCode,
+			@InCompany(model = AssetTag.class) long tagId, String name,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1688304549
+// LIFERAY-SERVICE-BUILDER-HASH:-802478379

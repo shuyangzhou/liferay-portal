@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -47,9 +48,9 @@ public interface PluginSettingService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public PluginSetting updatePluginSetting(
-			long companyId, String pluginId, String pluginType, String roles,
-			boolean active)
+			@InCompany long companyId, String pluginId, String pluginType,
+			String roles, boolean active)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:412753776
+// LIFERAY-SERVICE-BUILDER-HASH:1275553411

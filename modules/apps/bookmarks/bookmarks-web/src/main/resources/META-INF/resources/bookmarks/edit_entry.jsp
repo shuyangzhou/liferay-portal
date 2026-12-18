@@ -65,6 +65,7 @@ renderResponse.setTitle(headerTitle);
 		<div class="lfr-form-content">
 			<liferay-ui:error exception="<%= EntryURLException.class %>" message="please-enter-a-valid-url" />
 			<liferay-ui:error exception="<%= NoSuchFolderException.class %>" message="please-enter-a-valid-folder" />
+			<liferay-ui:error exception="<%= NoSuchModelException.class %>" message="please-enter-a-valid-folder" />
 
 			<liferay-asset:asset-categories-error />
 

@@ -7,9 +7,12 @@ package com.liferay.change.tracking.service;
 
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTEntry;
+import com.liferay.change.tracking.model.CTRemote;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -45,7 +48,8 @@ public interface CTCollectionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.change.tracking.service.impl.CTCollectionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ct collection remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CTCollectionServiceUtil} if injection and service tracking are not available.
 	 */
 	public CTCollection addCTCollection(
-			String externalReferenceCode, long ctRemoteId, String name,
+			String externalReferenceCode,
+			@InCompany(model = CTRemote.class) long ctRemoteId, String name,
 			String description)
 		throws PortalException;
 
@@ -55,11 +59,14 @@ public interface CTCollectionService extends BaseService {
 	public CTCollection deleteCTCollection(CTCollection ctCollection)
 		throws PortalException;
 
-	public void discardCTEntry(long ctCollectionId, List<CTEntry> ctEntries)
+	public void discardCTEntry(
+			@InCompany(model = CTCollection.class) long ctCollectionId,
+			List<CTEntry> ctEntries)
 		throws PortalException;
 
 	public void discardCTEntry(
-			long ctCollectionId, long modelClassNameId, long modelClassPK)
+			@InCompany(model = CTCollection.class) long ctCollectionId,
+			long modelClassNameId, long modelClassPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -95,16 +102,22 @@ public interface CTCollectionService extends BaseService {
 			long modelClassNameId, long modelClassPK)
 		throws PortalException;
 
-	public void publishCTCollection(long userId, long ctCollectionId)
+	public void publishCTCollection(
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = CTCollection.class) long ctCollectionId)
 		throws PortalException;
 
 	public CTCollection undoCTCollection(
-			long ctCollectionId, long userId, String name, String description)
+			@InCompany(model = CTCollection.class) long ctCollectionId,
+			@InCompany(model = User.class) long userId, String name,
+			String description)
 		throws PortalException;
 
 	public CTCollection updateCTCollection(
-			long userId, long ctCollectionId, String name, String description)
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = CTCollection.class) long ctCollectionId,
+			String name, String description)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1706102840
+// LIFERAY-SERVICE-BUILDER-HASH:29742869

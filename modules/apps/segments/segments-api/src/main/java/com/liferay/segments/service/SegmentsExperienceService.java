@@ -5,10 +5,16 @@
 
 package com.liferay.segments.service;
 
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -50,50 +56,63 @@ public interface SegmentsExperienceService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.segments.service.impl.SegmentsExperienceServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the segments experience remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link SegmentsExperienceServiceUtil} if injection and service tracking are not available.
 	 */
 	public SegmentsExperience addSegmentsExperience(
-			String externalReferenceCode, long groupId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, long plid,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			@InGroup(model = Layout.class) long plid,
 			Map<Locale, String> nameMap, boolean active,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SegmentsExperience addSegmentsExperience(
-			String externalReferenceCode, long groupId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, String segmentsExperienceKey,
-			long plid, Map<Locale, String> nameMap, int priority,
-			boolean active, UnicodeProperties typeSettingsUnicodeProperties,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			String segmentsExperienceKey,
+			@InGroup(model = Layout.class) long plid,
+			Map<Locale, String> nameMap, int priority, boolean active,
+			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SegmentsExperience appendSegmentsExperience(
-			long groupId, String segmentsEntryERC, String segmentsEntryScopeERC,
-			long plid, Map<Locale, String> nameMap, boolean active,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			@InGroup(model = Layout.class) long plid,
+			Map<Locale, String> nameMap, boolean active,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SegmentsExperience appendSegmentsExperience(
-			long groupId, String segmentsEntryERC, String segmentsEntryScopeERC,
-			long plid, Map<Locale, String> nameMap, boolean active,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			@InGroup(model = Layout.class) long plid,
+			Map<Locale, String> nameMap, boolean active,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public SegmentsExperience deleteSegmentsExperience(
-			long segmentsExperienceId)
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId)
 		throws PortalException;
 
 	public SegmentsExperience deleteSegmentsExperience(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsExperience fetchSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
+			@InCompany(model = Group.class) long groupId,
+			String segmentsExperienceKey, @CheckedByMethod long plid)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsExperience fetchSegmentsExperienceByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -104,50 +123,62 @@ public interface SegmentsExperienceService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SegmentsExperience getSegmentsExperience(long segmentsExperienceId)
+	public SegmentsExperience getSegmentsExperience(
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsExperience getSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
+			@InCompany(model = Group.class) long groupId,
+			String segmentsExperienceKey, @CheckedByMethod long plid)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsExperience getSegmentsExperienceByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsExperience> getSegmentsExperiences(
-			long groupId, long plid, boolean active)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, boolean active)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsExperience> getSegmentsExperiences(
-			long groupId, long plid, boolean active, int start, int end,
-			OrderByComparator<SegmentsExperience> orderByComparator)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, boolean active, int start,
+			int end, OrderByComparator<SegmentsExperience> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getSegmentsExperiencesCount(
-			long groupId, long plid, boolean active)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = Layout.class) long plid, boolean active)
 		throws PortalException;
 
 	public SegmentsExperience updateSegmentsExperience(
-			long segmentsExperienceId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, Map<Locale, String> nameMap,
-			boolean active)
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			Map<Locale, String> nameMap, boolean active)
 		throws PortalException;
 
 	public SegmentsExperience updateSegmentsExperience(
-			long segmentsExperienceId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, Map<Locale, String> nameMap,
-			boolean active, UnicodeProperties typeSettingsUnicodeProperties)
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			Map<Locale, String> nameMap, boolean active,
+			UnicodeProperties typeSettingsUnicodeProperties)
 		throws PortalException;
 
 	public SegmentsExperience updateSegmentsExperiencePriority(
-			long segmentsExperienceId, int newPriority)
+			@InCompany(model = SegmentsExperience.class) long
+				segmentsExperienceId,
+			int newPriority)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1675346305
+// LIFERAY-SERVICE-BUILDER-HASH:611143663

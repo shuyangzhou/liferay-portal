@@ -6,10 +6,12 @@
 package com.liferay.asset.display.page.service;
 
 import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,23 +49,26 @@ public interface AssetDisplayPageEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.asset.display.page.service.impl.AssetDisplayPageEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the asset display page entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AssetDisplayPageEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public AssetDisplayPageEntry addAssetDisplayPageEntry(
-			long groupId, long classNameId, long classPK,
-			long layoutPageTemplateEntryId, int type,
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK, long layoutPageTemplateEntryId, int type,
 			ServiceContext serviceContext)
 		throws Exception;
 
 	public AssetDisplayPageEntry addAssetDisplayPageEntry(
-			long groupId, long classNameId, long classPK,
-			long layoutPageTemplateEntryId, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK, long layoutPageTemplateEntryId,
+			ServiceContext serviceContext)
 		throws Exception;
 
 	public void deleteAssetDisplayPageEntry(
-			long groupId, long classNameId, long classPK)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK)
 		throws Exception;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetDisplayPageEntry fetchAssetDisplayPageEntry(
-			long groupId, long classNameId, long classPK)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK)
 		throws Exception;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -100,9 +105,10 @@ public interface AssetDisplayPageEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public AssetDisplayPageEntry updateAssetDisplayPageEntry(
-			long assetDisplayPageEntryId, long layoutPageTemplateEntryId,
-			int type)
+			@InCompany(model = AssetDisplayPageEntry.class) long
+				assetDisplayPageEntryId,
+			long layoutPageTemplateEntryId, int type)
 		throws Exception;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1663140293
+// LIFERAY-SERVICE-BUILDER-HASH:223703170

@@ -11,14 +11,19 @@ import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.exception.NoSuchShippingMethodException;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.service.CommerceShippingMethodLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -66,11 +71,11 @@ public class CommerceShippingMethodServiceTest {
 		_commerceShippingMethod1 = CommerceTestUtil.addCommerceShippingMethod(
 			TestPropsValues.getUserId(), _commerceChannel1.getGroupId());
 
-		CommerceChannel commerceChannel2 = CommerceTestUtil.addCommerceChannel(
+		_commerceChannel2 = CommerceTestUtil.addCommerceChannel(
 			group.getGroupId(), commerceCurrency.getCode());
 
 		_commerceShippingMethod2 = CommerceTestUtil.addCommerceShippingMethod(
-			TestPropsValues.getUserId(), commerceChannel2.getGroupId());
+			TestPropsValues.getUserId(), _commerceChannel2.getGroupId());
 
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -88,6 +93,9 @@ public class CommerceShippingMethodServiceTest {
 	@Test
 	@TestInfo("LPD-119801")
 	public void testAddCommerceAddressRestriction() throws Exception {
+		Country country = _countryLocalService.getCountryByA2(
+			TestPropsValues.getCompanyId(), "US");
+
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
@@ -95,17 +103,17 @@ public class CommerceShippingMethodServiceTest {
 				_commerceShippingMethodService.addCommerceAddressRestriction(
 					_commerceChannel1.getGroupId(),
 					_commerceShippingMethod1.getCommerceShippingMethodId(),
-					RandomTestUtil.randomLong()));
+					country.getCountryId()));
 
 			Assert.assertThrows(
-				NoSuchShippingMethodException.class,
+				NoSuchModelException.class,
 				() ->
 					_commerceShippingMethodService.
 						addCommerceAddressRestriction(
 							_commerceChannel1.getGroupId(),
 							_commerceShippingMethod2.
 								getCommerceShippingMethodId(),
-							RandomTestUtil.randomLong()));
+							country.getCountryId()));
 		}
 
 		Assert.assertEquals(
@@ -114,12 +122,92 @@ public class CommerceShippingMethodServiceTest {
 				_commerceShippingMethod2.getCommerceShippingMethodId()));
 	}
 
+	@Test
+	@TestInfo("LPD-117032")
+	public void testUpdateCommerceShippingMethod() throws Exception {
+		CommerceShippingMethod commerceShippingMethod1 =
+			_createCommerceShippingMethod(
+				_commerceShippingMethod1.getCommerceShippingMethodId(),
+				_commerceShippingMethod1.getEngineKey(),
+				_commerceChannel1.getGroupId());
+		CommerceShippingMethod commerceShippingMethod2 =
+			_createCommerceShippingMethod(
+				_commerceShippingMethod2.getCommerceShippingMethodId(),
+				RandomTestUtil.randomString(), _commerceChannel1.getGroupId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			CommerceShippingMethod updatedCommerceShippingMethod =
+				_commerceShippingMethodService.updateCommerceShippingMethod(
+					commerceShippingMethod1);
+
+			Assert.assertEquals(
+				commerceShippingMethod1.getName(),
+				updatedCommerceShippingMethod.getName());
+
+			commerceShippingMethod1.setGroupId(_commerceChannel2.getGroupId());
+
+			Assert.assertThrows(
+				NoSuchShippingMethodException.class,
+				() ->
+					_commerceShippingMethodService.updateCommerceShippingMethod(
+						commerceShippingMethod1));
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() ->
+						_commerceShippingMethodService.
+							updateCommerceShippingMethod(
+								commerceShippingMethod2));
+
+			Assert.assertEquals(
+				_commerceChannel2.getCommerceChannelId(),
+				principalException.resourceId);
+		}
+
+		CommerceShippingMethod commerceShippingMethod3 =
+			_commerceShippingMethodLocalService.getCommerceShippingMethod(
+				_commerceShippingMethod2.getCommerceShippingMethodId());
+
+		Assert.assertEquals(
+			_commerceShippingMethod2.getName(),
+			commerceShippingMethod3.getName());
+	}
+
+	private CommerceShippingMethod _createCommerceShippingMethod(
+		long commerceShippingMethodId, String engineKey, long groupId) {
+
+		CommerceShippingMethod commerceShippingMethod =
+			_commerceShippingMethodLocalService.createCommerceShippingMethod(
+				commerceShippingMethodId);
+
+		commerceShippingMethod.setGroupId(groupId);
+		commerceShippingMethod.setNameMap(
+			RandomTestUtil.randomLocaleStringMap());
+		commerceShippingMethod.setEngineKey(engineKey);
+		commerceShippingMethod.setNew(false);
+
+		commerceShippingMethod.resetOriginalValues();
+
+		return commerceShippingMethod;
+	}
+
 	private CommerceChannel _commerceChannel1;
+	private CommerceChannel _commerceChannel2;
 	private CommerceShippingMethod _commerceShippingMethod1;
 	private CommerceShippingMethod _commerceShippingMethod2;
 
 	@Inject
+	private CommerceShippingMethodLocalService
+		_commerceShippingMethodLocalService;
+
+	@Inject
 	private CommerceShippingMethodService _commerceShippingMethodService;
+
+	@Inject
+	private CountryLocalService _countryLocalService;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;

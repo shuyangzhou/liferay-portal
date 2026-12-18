@@ -13,6 +13,7 @@ import com.liferay.object.model.ObjectFieldSetting;
 import com.liferay.object.service.base.ObjectFieldServiceBaseImpl;
 import com.liferay.object.service.persistence.ObjectDefinitionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -40,7 +41,8 @@ public class ObjectFieldServiceImpl extends ObjectFieldServiceBaseImpl {
 	@Override
 	public ObjectField addCustomObjectField(
 			String externalReferenceCode, long listTypeDefinitionId,
-			long objectDefinitionId, String businessType, String dbType,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
+			String businessType, String dbType,
 			Map<Locale, String> descriptionMap, boolean indexed,
 			boolean indexedAsKeyword, String indexedLanguageId,
 			Map<Locale, String> labelMap, boolean localized, String name,
@@ -72,7 +74,10 @@ public class ObjectFieldServiceImpl extends ObjectFieldServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectField deleteObjectField(long objectFieldId) throws Exception {
+	public ObjectField deleteObjectField(
+			@InCompany(model = ObjectField.class) long objectFieldId)
+		throws Exception {
+
 		ObjectField objectField = objectFieldPersistence.findByPrimaryKey(
 			objectFieldId);
 
@@ -84,7 +89,8 @@ public class ObjectFieldServiceImpl extends ObjectFieldServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectField getObjectField(long objectFieldId)
+	public ObjectField getObjectField(
+			@InCompany(model = ObjectField.class) long objectFieldId)
 		throws PortalException {
 
 		ObjectField objectField = objectFieldPersistence.findByPrimaryKey(
@@ -94,12 +100,13 @@ public class ObjectFieldServiceImpl extends ObjectFieldServiceBaseImpl {
 			getPermissionChecker(), objectField.getObjectDefinitionId(),
 			ActionKeys.VIEW);
 
-		return objectFieldPersistence.findByPrimaryKey(objectFieldId);
+		return objectField;
 	}
 
 	@Override
 	public ObjectField updateObjectField(
-			String externalReferenceCode, long objectFieldId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectField.class) long objectFieldId,
 			long listTypeDefinitionId, String businessType, String dbType,
 			Map<Locale, String> descriptionMap, boolean indexed,
 			boolean indexedAsKeyword, String indexedLanguageId,

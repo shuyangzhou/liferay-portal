@@ -5,6 +5,7 @@
 
 package com.liferay.portal.security.service.access.policy.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -52,25 +53,27 @@ public interface SAPEntryService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public SAPEntry deleteSAPEntry(long sapEntryId) throws PortalException;
+	public SAPEntry deleteSAPEntry(
+			@InCompany(model = SAPEntry.class) long sapEntryId)
+		throws PortalException;
 
 	public SAPEntry deleteSAPEntry(SAPEntry sapEntry) throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SAPEntry fetchSAPEntry(long companyId, String name)
+	public SAPEntry fetchSAPEntry(@InCompany long companyId, String name)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SAPEntry> getCompanySAPEntries(
-		long companyId, int start, int end);
+		@InCompany long companyId, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SAPEntry> getCompanySAPEntries(
-		long companyId, int start, int end,
+		@InCompany long companyId, int start, int end,
 		OrderByComparator<SAPEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCompanySAPEntriesCount(long companyId);
+	public int getCompanySAPEntriesCount(@InCompany long companyId);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -80,17 +83,20 @@ public interface SAPEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SAPEntry getSAPEntry(long sapEntryId) throws PortalException;
+	public SAPEntry getSAPEntry(
+			@InCompany(model = SAPEntry.class) long sapEntryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SAPEntry getSAPEntry(long companyId, String name)
+	public SAPEntry getSAPEntry(@InCompany long companyId, String name)
 		throws PortalException;
 
 	public SAPEntry updateSAPEntry(
-			long sapEntryId, String allowedServiceSignatures,
-			boolean defaultSAPEntry, boolean enabled, String name,
-			Map<Locale, String> titleMap, ServiceContext serviceContext)
+			@InCompany(model = SAPEntry.class) long sapEntryId,
+			String allowedServiceSignatures, boolean defaultSAPEntry,
+			boolean enabled, String name, Map<Locale, String> titleMap,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:473815285
+// LIFERAY-SERVICE-BUILDER-HASH:22243626

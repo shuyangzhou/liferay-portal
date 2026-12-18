@@ -5,6 +5,7 @@
 
 package com.liferay.portal.workflow.kaleo.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -53,11 +54,13 @@ public interface KaleoInstanceService extends BaseService {
 			ServiceContext serviceContext, boolean waitForCompletion)
 		throws PortalException;
 
-	public KaleoInstance deleteKaleoInstance(long kaleoInstanceId)
+	public KaleoInstance deleteKaleoInstance(
+			@InCompany(model = KaleoInstance.class) long kaleoInstanceId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KaleoInstance getKaleoInstance(long kaleoInstanceId)
+	public KaleoInstance getKaleoInstance(
+			@InCompany(model = KaleoInstance.class) long kaleoInstanceId)
 		throws PortalException;
 
 	/**
@@ -68,8 +71,9 @@ public interface KaleoInstanceService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public KaleoInstance updateKaleoInstance(
-			long kaleoInstanceId, Map<String, Serializable> workflowContext)
+			@InCompany(model = KaleoInstance.class) long kaleoInstanceId,
+			Map<String, Serializable> workflowContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-434375270
+// LIFERAY-SERVICE-BUILDER-HASH:-1818341361

@@ -6,6 +6,7 @@
 package com.liferay.portal.workflow.kaleo.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -38,10 +39,11 @@ public class KaleoDefinitionVersionServiceImpl
 	extends KaleoDefinitionVersionServiceBaseImpl {
 
 	@Override
-	public void deleteKaleoDefinitionVersions(long companyId, String name)
+	public void deleteKaleoDefinitionVersions(
+			@InCompany(omniadmin = true) long companyId, String name)
 		throws PortalException {
 
-		_checkPermissions(ActionKeys.DELETE, companyId);
+		_checkPermissions(ActionKeys.DELETE);
 
 		_kaleoDefinitionVersionLocalService.deleteKaleoDefinitionVersions(
 			companyId, name);
@@ -49,7 +51,7 @@ public class KaleoDefinitionVersionServiceImpl
 
 	@Override
 	public KaleoDefinitionVersion getKaleoDefinitionVersion(
-			long companyId, String name, String version)
+			@InCompany long companyId, String name, String version)
 		throws PortalException {
 
 		_kaleoDefinitionModelResourcePermission.check(
@@ -61,7 +63,7 @@ public class KaleoDefinitionVersionServiceImpl
 
 	@Override
 	public List<KaleoDefinitionVersion> getKaleoDefinitionVersions(
-			long companyId, String name)
+			@InCompany long companyId, String name)
 		throws PortalException {
 
 		_kaleoDefinitionModelResourcePermission.check(
@@ -71,21 +73,12 @@ public class KaleoDefinitionVersionServiceImpl
 			companyId, name);
 	}
 
-	private void _checkPermissions(String actionId, long companyId)
-		throws PrincipalException {
-
+	private void _checkPermissions(String actionId) throws PrincipalException {
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
 		if (permissionChecker == null) {
 			return;
-		}
-
-		if (!permissionChecker.isOmniadmin() &&
-			(permissionChecker.getCompanyId() != companyId)) {
-
-			throw new PrincipalException(
-				"User is not an omniadmin and does not belong to the company");
 		}
 
 		_portletResourcePermission.check(

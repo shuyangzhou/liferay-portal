@@ -9,8 +9,10 @@ import com.liferay.oauth.client.persistence.constants.OAuthClientPersistenceActi
 import com.liferay.oauth.client.persistence.model.OAuthClientEntry;
 import com.liferay.oauth.client.persistence.service.base.OAuthClientEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
@@ -35,7 +37,8 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry addOAuthClientEntry(
-			String externalReferenceCode, long userId,
+			String externalReferenceCode,
+			@InCompany(model = User.class) long userId,
 			String authRequestParametersJSON, String authServerWellKnownURI,
 			String customClaimsJSON, String infoJSON, String matcherField,
 			long metadataCacheTime, String oidcUserInfoMapperJSON,
@@ -55,7 +58,8 @@ public class OAuthClientEntryServiceImpl
 	}
 
 	@Override
-	public OAuthClientEntry deleteOAuthClientEntry(long oAuthClientEntryId)
+	public OAuthClientEntry deleteOAuthClientEntry(
+			@InCompany(model = OAuthClientEntry.class) long oAuthClientEntryId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -70,7 +74,8 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry deleteOAuthClientEntry(
-			long companyId, String authServerWellKnownURI, String clientId)
+			@InCompany long companyId, String authServerWellKnownURI,
+			String clientId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -86,7 +91,7 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry fetchOAuthClientEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -104,7 +109,7 @@ public class OAuthClientEntryServiceImpl
 	@Override
 	public List<OAuthClientEntry>
 			getAuthServerWellKnownURISuffixOAuthClientEntries(
-				long companyId, String authServerWellKnownURISuffix)
+				@InCompany long companyId, String authServerWellKnownURISuffix)
 		throws PortalException {
 
 		List<OAuthClientEntry> oAuthClientEntries =
@@ -121,13 +126,17 @@ public class OAuthClientEntryServiceImpl
 	}
 
 	@Override
-	public List<OAuthClientEntry> getCompanyOAuthClientEntries(long companyId) {
+	public List<OAuthClientEntry> getCompanyOAuthClientEntries(
+			@InCompany long companyId)
+		throws PortalException {
+
 		return oAuthClientEntryPersistence.filterFindByCompanyId(companyId);
 	}
 
 	@Override
 	public List<OAuthClientEntry> getCompanyOAuthClientEntries(
-		long companyId, int start, int end) {
+			@InCompany long companyId, int start, int end)
+		throws PortalException {
 
 		return oAuthClientEntryPersistence.filterFindByCompanyId(
 			companyId, start, end);
@@ -135,7 +144,8 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry getOAuthClientEntry(
-			long companyId, String authServerWellKnownURI, String clientId)
+			@InCompany long companyId, String authServerWellKnownURI,
+			String clientId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -150,7 +160,7 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry getOAuthClientEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		OAuthClientEntry oAuthClientEntry =
@@ -164,13 +174,17 @@ public class OAuthClientEntryServiceImpl
 	}
 
 	@Override
-	public List<OAuthClientEntry> getUserOAuthClientEntries(long userId) {
+	public List<OAuthClientEntry> getUserOAuthClientEntries(
+			@InCompany(model = User.class) long userId)
+		throws PortalException {
+
 		return oAuthClientEntryPersistence.filterFindByUserId(userId);
 	}
 
 	@Override
 	public List<OAuthClientEntry> getUserOAuthClientEntries(
-		long userId, int start, int end) {
+			@InCompany(model = User.class) long userId, int start, int end)
+		throws PortalException {
 
 		return oAuthClientEntryPersistence.filterFindByUserId(
 			userId, start, end);
@@ -178,11 +192,11 @@ public class OAuthClientEntryServiceImpl
 
 	@Override
 	public OAuthClientEntry updateOAuthClientEntry(
-			long oAuthClientEntryId, String authRequestParametersJSON,
-			String authServerWellKnownURI, String customClaimsJSON,
-			String infoJSON, String matcherField, long metadataCacheTime,
-			String oidcUserInfoMapperJSON, int tokenConnectionTimeout,
-			String tokenRequestParametersJSON)
+			@InCompany(model = OAuthClientEntry.class) long oAuthClientEntryId,
+			String authRequestParametersJSON, String authServerWellKnownURI,
+			String customClaimsJSON, String infoJSON, String matcherField,
+			long metadataCacheTime, String oidcUserInfoMapperJSON,
+			int tokenConnectionTimeout, String tokenRequestParametersJSON)
 		throws PortalException {
 
 		_oAuthClientEntryModelResourcePermission.check(

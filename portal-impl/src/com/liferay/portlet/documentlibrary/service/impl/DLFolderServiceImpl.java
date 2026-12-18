@@ -11,12 +11,17 @@ import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.model.DLFolderTable;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lock.Lock;
 import com.liferay.portal.kernel.lock.LockManagerUtil;
 import com.liferay.portal.kernel.lock.NoSuchLockException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.InlineSQLHelperUtil;
@@ -48,7 +53,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public DLFolder addFolder(
-			String externalReferenceCode, long groupId, long repositoryId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long repositoryId,
 			boolean mountPoint, long parentFolderId, String name,
 			String description, ServiceContext serviceContext)
 		throws PortalException {
@@ -66,12 +72,16 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFolder(long folderId) throws PortalException {
+	public void deleteFolder(@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		deleteFolder(folderId, true);
 	}
 
 	@Override
-	public void deleteFolder(long folderId, boolean includeTrashedEntries)
+	public void deleteFolder(
+			@InCompany(model = DLFolder.class) long folderId,
+			boolean includeTrashedEntries)
 		throws PortalException {
 
 		ModelResourcePermission<DLFolder> dlFolderModelResourcePermission =
@@ -88,7 +98,9 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFolder(long groupId, long parentFolderId, String name)
+	public void deleteFolder(
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
+			String name)
 		throws PortalException {
 
 		DLFolder dlFolder = getFolder(groupId, parentFolderId, name);
@@ -98,7 +110,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public DLFolder getDLFolderByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		ModelResourcePermission<DLFolder> dlFolderModelResourcePermission =
@@ -116,7 +129,9 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFileEntriesAndFileShortcuts(
-			long groupId, long folderId, int status, int start, int end)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, int status,
+			int start, int end)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -137,7 +152,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, int status)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, int status)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -157,7 +173,9 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, String[] mimeTypes, int status)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, String[] mimeTypes,
+			int status)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -176,7 +194,9 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public DLFolder getFolder(long folderId) throws PortalException {
+	public DLFolder getFolder(@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		ModelResourcePermission<DLFolder> dlFolderModelResourcePermission =
 			ModelResourcePermissionRegistryUtil.getModelResourcePermission(
 				DLFolder.class.getName());
@@ -190,7 +210,9 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public DLFolder getFolder(long groupId, long parentFolderId, String name)
+	public DLFolder getFolder(
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
+			String name)
 		throws PortalException {
 
 		ModelResourcePermission<DLFolder> dlFolderModelResourcePermission =
@@ -207,7 +229,9 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public List<Long> getFolderIds(long groupId, long folderId)
+	public List<Long> getFolderIds(
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -228,7 +252,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<DLFolder> getFolders(
-			long groupId, double score, int start, int end)
+			@InCompany(model = Group.class) long groupId, double score,
+			int start, int end)
 		throws PortalException {
 
 		return dlFolderPersistence.dslQuery(
@@ -265,8 +290,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<DLFolder> getFolders(
-			long groupId, long parentFolderId, boolean includeMountfolders,
-			int status, int start, int end,
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
+			boolean includeMountfolders, int status, int start, int end,
 			OrderByComparator<DLFolder> orderByComparator)
 		throws PortalException {
 
@@ -293,8 +318,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<DLFolder> getFolders(
-			long groupId, long parentFolderId, int start, int end,
-			OrderByComparator<DLFolder> orderByComparator)
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
+			int start, int end, OrderByComparator<DLFolder> orderByComparator)
 		throws PortalException {
 
 		return getFolders(
@@ -304,7 +329,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long groupId, long folderId, boolean includeMountFolders,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, boolean includeMountFolders,
 			int status, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException {
@@ -327,7 +353,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long groupId, long folderId, String[] mimeTypes,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, String[] mimeTypes,
 			boolean includeMountFolders, int status, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException {
@@ -350,7 +377,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long groupId, long folderId, String[] mimeTypes,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, String[] mimeTypes,
 			boolean includeMountFolders, QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
@@ -375,9 +403,11 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Object> getFoldersAndFileEntriesAndFileShortcuts(
-			long groupId, long folderId, String[] mimeTypes,
-			long fileEntryTypeId, boolean includeMountFolders, int status,
-			int start, int end, OrderByComparator<?> orderByComparator)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, String[] mimeTypes,
+			@CheckedByMethod long fileEntryTypeId, boolean includeMountFolders,
+			int status, int start, int end,
+			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -399,7 +429,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, int status,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, int status,
 			boolean includeMountFolders)
 		throws PortalException {
 
@@ -426,7 +457,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	@Deprecated
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, int status, String[] mimeTypes,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, int status, String[] mimeTypes,
 			boolean includeMountFolders)
 		throws PortalException {
 
@@ -436,7 +468,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, String[] mimeTypes,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, String[] mimeTypes,
 			boolean includeMountFolders, int status)
 		throws PortalException {
 
@@ -457,7 +490,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, String[] mimeTypes,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, String[] mimeTypes,
 			boolean includeMountFolders, QueryDefinition<?> queryDefinition)
 		throws PortalException {
 
@@ -482,8 +516,10 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersAndFileEntriesAndFileShortcutsCount(
-			long groupId, long folderId, String[] mimeTypes,
-			long fileEntryTypeId, boolean includeMountFolders, int status)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long folderId, String[] mimeTypes,
+			@CheckedByMethod long fileEntryTypeId, boolean includeMountFolders,
+			int status)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -503,7 +539,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public int getFoldersCount(long groupId, double score)
+	public int getFoldersCount(
+			@InCompany(model = Group.class) long groupId, double score)
 		throws PortalException {
 
 		return dlFolderPersistence.dslQueryCount(
@@ -535,7 +572,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public int getFoldersCount(long groupId, long parentFolderId)
+	public int getFoldersCount(
+			@InCompany(model = Group.class) long groupId, long parentFolderId)
 		throws PortalException {
 
 		return getFoldersCount(
@@ -544,8 +582,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public int getFoldersCount(
-			long groupId, long parentFolderId, boolean includeMountfolders,
-			int status)
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
+			boolean includeMountfolders, int status)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -574,8 +612,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	@Deprecated
 	@Override
 	public int getFoldersCount(
-			long groupId, long parentFolderId, int status,
-			boolean includeMountfolders)
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
+			int status, boolean includeMountfolders)
 		throws PortalException {
 
 		return getFoldersCount(
@@ -584,8 +622,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<DLFolder> getMountFolders(
-			long groupId, long parentFolderId, int start, int end,
-			OrderByComparator<DLFolder> orderByComparator)
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
+			int start, int end, OrderByComparator<DLFolder> orderByComparator)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -612,7 +650,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public int getMountFoldersCount(long groupId, long parentFolderId)
+	public int getMountFoldersCount(
+			@InCompany(model = Group.class) long groupId, long parentFolderId)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -631,7 +670,9 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public void getSubfolderIds(
-			List<Long> folderIds, long groupId, long folderId, boolean recurse)
+			List<Long> folderIds,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, boolean recurse)
 		throws PortalException {
 
 		if (!ModelResourcePermissionUtil.contains(
@@ -665,7 +706,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public List<Long> getSubfolderIds(
-			long groupId, long folderId, boolean recurse)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DLFolder.class) long folderId, boolean recurse)
 		throws PortalException {
 
 		List<Long> folderIds = new ArrayList<>();
@@ -676,31 +718,41 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public boolean hasFolderLock(long folderId) throws PortalException {
+	public boolean hasFolderLock(
+			@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		return LockManagerUtil.hasLock(
 			getUserId(), DLFolder.class.getName(), folderId);
 	}
 
 	@Override
-	public boolean hasInheritableLock(long folderId) throws PortalException {
+	public boolean hasInheritableLock(
+			@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		return dlFolderLocalService.hasInheritableLock(folderId);
 	}
 
 	@Override
-	public boolean isFolderLocked(long folderId) {
+	public boolean isFolderLocked(
+		@InCompany(model = DLFolder.class) long folderId) {
+
 		return LockManagerUtil.isLocked(DLFolder.class.getName(), folderId);
 	}
 
 	@Override
-	public Lock lockFolder(long folderId) throws PortalException {
+	public Lock lockFolder(@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		return lockFolder(
 			folderId, null, false, DLFolderImpl.LOCK_EXPIRATION_TIME);
 	}
 
 	@Override
 	public Lock lockFolder(
-			long folderId, String owner, boolean inheritable,
-			long expirationTime)
+			@InCompany(model = DLFolder.class) long folderId, String owner,
+			boolean inheritable, long expirationTime)
 		throws PortalException {
 
 		ModelResourcePermission<DLFolder> dlFolderModelResourcePermission =
@@ -718,7 +770,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public DLFolder moveFolder(
-			long folderId, long parentFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFolder.class) long folderId,
+			long parentFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermission<DLFolder> dlFolderModelResourcePermission =
@@ -742,7 +795,7 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public Lock refreshFolderLock(
-			String lockUuid, long companyId, long expirationTime)
+			String lockUuid, @InCompany long companyId, long expirationTime)
 		throws PortalException {
 
 		Lock lock = LockManagerUtil.getLockByUuidAndCompanyId(
@@ -774,7 +827,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public void unlockFolder(
-			long groupId, long parentFolderId, String name, String lockUuid)
+			@InCompany(model = Group.class) long groupId, long parentFolderId,
+			String name, String lockUuid)
 		throws PortalException {
 
 		DLFolder dlFolder = getFolder(groupId, parentFolderId, name);
@@ -783,7 +837,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public void unlockFolder(long folderId, String lockUuid)
+	public void unlockFolder(
+			@InCompany(model = DLFolder.class) long folderId, String lockUuid)
 		throws PortalException {
 
 		DLFolder dlFolder = dlFolderPersistence.fetchByPrimaryKey(folderId);
@@ -802,7 +857,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public DLFolder updateFolder(
-			long folderId, long parentFolderId, String name, String description,
+			@InCompany(model = DLFolder.class) long folderId,
+			long parentFolderId, String name, String description,
 			long defaultFileEntryTypeId, List<Long> fileEntryTypeIds,
 			int restrictionType, ServiceContext serviceContext)
 		throws PortalException {
@@ -870,9 +926,10 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 
 	@Override
 	public DLFolder updateFolder(
-			long folderId, String name, String description,
-			long defaultFileEntryTypeId, List<Long> fileEntryTypeIds,
-			int restrictionType, ServiceContext serviceContext)
+			@InCompany(model = DLFolder.class) long folderId, String name,
+			String description, long defaultFileEntryTypeId,
+			List<Long> fileEntryTypeIds, int restrictionType,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		long parentFolderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
@@ -889,7 +946,8 @@ public class DLFolderServiceImpl extends DLFolderServiceBaseImpl {
 	}
 
 	@Override
-	public boolean verifyInheritableLock(long folderId, String lockUuid)
+	public boolean verifyInheritableLock(
+			@InCompany(model = DLFolder.class) long folderId, String lockUuid)
 		throws PortalException {
 
 		return dlFolderLocalService.verifyInheritableLock(folderId, lockUuid);

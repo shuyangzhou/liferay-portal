@@ -7,6 +7,7 @@ package com.liferay.exportimport.kernel.service;
 
 import com.liferay.exportimport.kernel.lar.MissingReferences;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -56,7 +57,8 @@ public interface ExportImportService extends BaseService {
 
 	@CTAware
 	public long exportLayoutsAsFileInBackground(
-			long exportImportConfigurationId)
+			@InCompany(model = ExportImportConfiguration.class) long
+				exportImportConfigurationId)
 		throws PortalException;
 
 	@CTAware
@@ -143,4 +145,4 @@ public interface ExportImportService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1773703982
+// LIFERAY-SERVICE-BUILDER-HASH:-519955416

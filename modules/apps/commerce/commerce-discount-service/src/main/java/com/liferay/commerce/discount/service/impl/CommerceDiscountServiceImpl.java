@@ -14,6 +14,8 @@ import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -147,17 +149,21 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public CommerceDiscount addOrUpdateCommerceDiscount(
-			String externalReferenceCode, long commerceDiscountId, String title,
-			String target, boolean useCouponCode, String couponCode,
-			boolean usePercentage, BigDecimal maximumDiscountAmount,
-			BigDecimal level1, BigDecimal level2, BigDecimal level3,
-			BigDecimal level4, String limitationType, int limitationTimes,
-			boolean active, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			int expirationDateMonth, int expirationDateDay,
-			int expirationDateYear, int expirationDateHour,
-			int expirationDateMinute, boolean neverExpire,
-			ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
+			BigDecimal maximumDiscountAmount, BigDecimal level1,
+			BigDecimal level2, BigDecimal level3, BigDecimal level4,
+			String limitationType, int limitationTimes, boolean active,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			int expirationDateDay, int expirationDateYear,
+			int expirationDateHour, int expirationDateMinute,
+			boolean neverExpire, ServiceContext serviceContext)
 		throws PortalException {
 
 		return addOrUpdateCommerceDiscount(
@@ -173,14 +179,19 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public CommerceDiscount addOrUpdateCommerceDiscount(
-			String externalReferenceCode, long commerceDiscountId, String title,
-			String target, boolean useCouponCode, String couponCode,
-			boolean usePercentage, BigDecimal maximumDiscountAmount,
-			String level, BigDecimal level1, BigDecimal level2,
-			BigDecimal level3, BigDecimal level4, String limitationType,
-			int limitationTimes, boolean rulesConjunction, boolean active,
-			int displayDateMonth, int displayDateDay, int displayDateYear,
-			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
+			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
+			BigDecimal level2, BigDecimal level3, BigDecimal level4,
+			String limitationType, int limitationTimes,
+			boolean rulesConjunction, boolean active, int displayDateMonth,
+			int displayDateDay, int displayDateYear, int displayDateHour,
+			int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, ServiceContext serviceContext)
@@ -199,18 +210,23 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public CommerceDiscount addOrUpdateCommerceDiscount(
-			String externalReferenceCode, long commerceDiscountId, String title,
-			String target, boolean useCouponCode, String couponCode,
-			boolean usePercentage, BigDecimal maximumDiscountAmount,
-			String level, BigDecimal level1, BigDecimal level2,
-			BigDecimal level3, BigDecimal level4, String limitationType,
-			int limitationTimes, int limitationTimesPerAccount,
-			boolean rulesConjunction, boolean active, int displayDateMonth,
-			int displayDateDay, int displayDateYear, int displayDateHour,
-			int displayDateMinute, int expirationDateMonth,
-			int expirationDateDay, int expirationDateYear,
-			int expirationDateHour, int expirationDateMinute,
-			boolean neverExpire, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceDiscount.class
+			)
+			long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
+			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
+			BigDecimal level2, BigDecimal level3, BigDecimal level4,
+			String limitationType, int limitationTimes,
+			int limitationTimesPerAccount, boolean rulesConjunction,
+			boolean active, int displayDateMonth, int displayDateDay,
+			int displayDateYear, int displayDateHour, int displayDateMinute,
+			int expirationDateMonth, int expirationDateDay,
+			int expirationDateYear, int expirationDateHour,
+			int expirationDateMinute, boolean neverExpire,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		// Update
@@ -271,7 +287,8 @@ public class CommerceDiscountServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceDiscount(long commerceDiscountId)
+	public void deleteCommerceDiscount(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -281,7 +298,8 @@ public class CommerceDiscountServiceImpl
 	}
 
 	@Override
-	public CommerceDiscount fetchCommerceDiscount(long commerceDiscountId)
+	public CommerceDiscount fetchCommerceDiscount(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException {
 
 		CommerceDiscount commerceDiscount =
@@ -297,7 +315,7 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public CommerceDiscount fetchCommerceDiscountByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceDiscount commerceDiscount =
@@ -313,7 +331,8 @@ public class CommerceDiscountServiceImpl
 	}
 
 	@Override
-	public CommerceDiscount getCommerceDiscount(long commerceDiscountId)
+	public CommerceDiscount getCommerceDiscount(
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(
@@ -328,7 +347,7 @@ public class CommerceDiscountServiceImpl
 	@Deprecated
 	@Override
 	public List<CommerceDiscount> getCommerceDiscounts(
-			long companyId, String couponCode)
+			@InCompany long companyId, String couponCode)
 		throws PortalException {
 
 		return commerceDiscountPersistence.filterFindByC_C(
@@ -337,7 +356,7 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public List<CommerceDiscount> getCommerceDiscounts(
-			long companyId, String level, boolean active, int status)
+			@InCompany long companyId, String level, boolean active, int status)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -356,7 +375,8 @@ public class CommerceDiscountServiceImpl
 	 */
 	@Deprecated
 	@Override
-	public int getCommerceDiscountsCount(long companyId, String couponCode)
+	public int getCommerceDiscountsCount(
+			@InCompany long companyId, String couponCode)
 		throws PortalException {
 
 		return commerceDiscountPersistence.filterCountByC_C(
@@ -411,8 +431,8 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public BaseModelSearchResult<CommerceDiscount> searchCommerceDiscounts(
-			long companyId, String keywords, int status, int start, int end,
-			Sort sort)
+			@InCompany long companyId, String keywords, int status, int start,
+			int end, Sort sort)
 		throws PortalException {
 
 		return commerceDiscountLocalService.searchCommerceDiscounts(
@@ -425,8 +445,9 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public CommerceDiscount updateCommerceDiscount(
-			long commerceDiscountId, String title, String target,
-			boolean useCouponCode, String couponCode, boolean usePercentage,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, BigDecimal level1,
 			BigDecimal level2, BigDecimal level3, BigDecimal level4,
 			String limitationType, int limitationTimes, boolean active,
@@ -452,8 +473,9 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public CommerceDiscount updateCommerceDiscount(
-			long commerceDiscountId, String title, String target,
-			boolean useCouponCode, String couponCode, boolean usePercentage,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
 			BigDecimal level2, BigDecimal level3, BigDecimal level4,
 			String limitationType, int limitationTimes,
@@ -480,8 +502,9 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public CommerceDiscount updateCommerceDiscount(
-			long commerceDiscountId, String title, String target,
-			boolean useCouponCode, String couponCode, boolean usePercentage,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String title, String target, boolean useCouponCode,
+			String couponCode, boolean usePercentage,
 			BigDecimal maximumDiscountAmount, String level, BigDecimal level1,
 			BigDecimal level2, BigDecimal level3, BigDecimal level4,
 			String limitationType, int limitationTimes,
@@ -515,7 +538,8 @@ public class CommerceDiscountServiceImpl
 	@Deprecated
 	@Override
 	public CommerceDiscount updateCommerceDiscountExternalReferenceCode(
-			long commerceDiscountId, String externalReferenceCode)
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		return updateCommerceDiscountExternalReferenceCode(
@@ -524,7 +548,8 @@ public class CommerceDiscountServiceImpl
 
 	@Override
 	public CommerceDiscount updateCommerceDiscountExternalReferenceCode(
-			String externalReferenceCode, long commerceDiscountId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceDiscount.class) long commerceDiscountId)
 		throws PortalException {
 
 		_commerceDiscountResourcePermission.check(

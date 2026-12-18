@@ -23,6 +23,7 @@ import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.test.util.ObjectEntryFolderTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
@@ -90,6 +91,7 @@ public class PermissionsComponentSectionFragmentRendererTest {
 	@Before
 	public void setUp() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,
@@ -134,6 +136,9 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			actions.keySet());
 
 		Assert.assertEquals(redirect, props.get("backURL"));
+		Assert.assertEquals(
+			objectEntryFolder.getExternalReferenceCode(),
+			props.get("classExternalReferenceCode"));
 		Assert.assertEquals(
 			ObjectEntryFolder.class.getName(), props.get("className"));
 		Assert.assertEquals(
@@ -183,6 +188,8 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			RandomTestUtil.randomString());
 
 		Assert.assertEquals(Collections.emptyMap(), props.get("actions"));
+		Assert.assertEquals(
+			StringPool.BLANK, props.get("classExternalReferenceCode"));
 		Assert.assertEquals(
 			Collections.emptyList(), props.get("defaultSections"));
 		Assert.assertArrayEquals(

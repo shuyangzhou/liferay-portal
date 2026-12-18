@@ -15,7 +15,9 @@ import com.liferay.commerce.product.service.base.CPDefinitionOptionRelServiceBas
 import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
 import com.liferay.commerce.product.service.persistence.CPInstancePersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -140,7 +142,7 @@ public class CPDefinitionOptionRelServiceImpl
 	@Override
 	public CPDefinitionOptionRel
 			fetchCPDefinitionOptionRelByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPDefinitionOptionRel cpDefinitionOptionRel =
@@ -173,7 +175,7 @@ public class CPDefinitionOptionRelServiceImpl
 	@Override
 	public CPDefinitionOptionRel
 			getCPDefinitionOptionRelByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPDefinitionOptionRel cpDefinitionOptionRel =
@@ -290,8 +292,10 @@ public class CPDefinitionOptionRelServiceImpl
 	@Override
 	public BaseModelSearchResult<CPDefinitionOptionRel>
 			searchCPDefinitionOptionRels(
-				long companyId, long groupId, long cpDefinitionId,
-				String keywords, int start, int end, Sort[] sorts)
+				@InCompany long companyId,
+				@InCompany(model = Group.class) long groupId,
+				long cpDefinitionId, String keywords, int start, int end,
+				Sort[] sorts)
 		throws PortalException {
 
 		_checkCommerceCatalog(cpDefinitionId, ActionKeys.VIEW);
@@ -302,7 +306,9 @@ public class CPDefinitionOptionRelServiceImpl
 
 	@Override
 	public int searchCPDefinitionOptionRelsCount(
-			long companyId, long groupId, long cpDefinitionId, String keywords)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, long cpDefinitionId,
+			String keywords)
 		throws PortalException {
 
 		_checkCommerceCatalog(cpDefinitionId, ActionKeys.VIEW);

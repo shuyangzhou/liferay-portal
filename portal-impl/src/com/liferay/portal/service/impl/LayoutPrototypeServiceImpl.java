@@ -6,6 +6,7 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.LayoutPrototype;
@@ -44,7 +45,8 @@ public class LayoutPrototypeServiceImpl extends LayoutPrototypeServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteLayoutPrototype(long layoutPrototypeId)
+	public void deleteLayoutPrototype(
+			@InCompany(model = LayoutPrototype.class) long layoutPrototypeId)
 		throws PortalException {
 
 		LayoutPrototypePermissionUtil.check(
@@ -54,7 +56,8 @@ public class LayoutPrototypeServiceImpl extends LayoutPrototypeServiceBaseImpl {
 	}
 
 	@Override
-	public LayoutPrototype fetchLayoutPrototype(long layoutPrototypeId)
+	public LayoutPrototype fetchLayoutPrototype(
+			@InCompany(model = LayoutPrototype.class) long layoutPrototypeId)
 		throws PortalException {
 
 		LayoutPrototype layoutPrototype =
@@ -69,7 +72,8 @@ public class LayoutPrototypeServiceImpl extends LayoutPrototypeServiceBaseImpl {
 	}
 
 	@Override
-	public LayoutPrototype getLayoutPrototype(long layoutPrototypeId)
+	public LayoutPrototype getLayoutPrototype(
+			@InCompany(model = LayoutPrototype.class) long layoutPrototypeId)
 		throws PortalException {
 
 		LayoutPrototype layoutPrototype =
@@ -83,7 +87,7 @@ public class LayoutPrototypeServiceImpl extends LayoutPrototypeServiceBaseImpl {
 
 	@Override
 	public List<LayoutPrototype> search(
-			long companyId, Boolean active,
+			@InCompany long companyId, Boolean active,
 			OrderByComparator<LayoutPrototype> orderByComparator)
 		throws PortalException {
 
@@ -106,9 +110,9 @@ public class LayoutPrototypeServiceImpl extends LayoutPrototypeServiceBaseImpl {
 
 	@Override
 	public LayoutPrototype updateLayoutPrototype(
-			long layoutPrototypeId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active,
-			ServiceContext serviceContext)
+			@InCompany(model = LayoutPrototype.class) long layoutPrototypeId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutPrototypePermissionUtil.check(

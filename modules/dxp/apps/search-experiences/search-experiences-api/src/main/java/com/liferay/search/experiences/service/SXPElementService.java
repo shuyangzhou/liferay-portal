@@ -5,6 +5,7 @@
 
 package com.liferay.search.experiences.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -52,15 +53,18 @@ public interface SXPElementService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public SXPElement deleteSXPElement(long sxpElementId)
+	public SXPElement deleteSXPElement(
+			@InCompany(model = SXPElement.class) long sxpElementId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SXPElement fetchSXPElement(long sxpElementId) throws PortalException;
+	public SXPElement fetchSXPElement(
+			@InCompany(model = SXPElement.class) long sxpElementId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SXPElement fetchSXPElementByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -71,19 +75,22 @@ public interface SXPElementService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SXPElement getSXPElement(long sxpElementId) throws PortalException;
+	public SXPElement getSXPElement(
+			@InCompany(model = SXPElement.class) long sxpElementId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SXPElement getSXPElementByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	public SXPElement updateSXPElement(
-			String externalReferenceCode, long sxpElementId,
+			String externalReferenceCode,
+			@InCompany(model = SXPElement.class) long sxpElementId,
 			Map<Locale, String> descriptionMap, String elementDefinitionJSON,
 			String schemaVersion, boolean hidden, Map<Locale, String> titleMap,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:149076732
+// LIFERAY-SERVICE-BUILDER-HASH:420245602

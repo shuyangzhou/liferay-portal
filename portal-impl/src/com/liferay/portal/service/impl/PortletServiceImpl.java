@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -53,13 +54,14 @@ public class PortletServiceImpl extends PortletServiceBaseImpl {
 
 	@JSONWebService
 	@Override
-	public boolean hasPortlet(long companyId, String portletId) {
+	public boolean hasPortlet(@InCompany long companyId, String portletId) {
 		return portletLocalService.hasPortlet(companyId, portletId);
 	}
 
 	@Override
 	public Portlet updatePortlet(
-			long companyId, String portletId, String roles, boolean active)
+			@InCompany long companyId, String portletId, String roles,
+			boolean active)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(

@@ -10,7 +10,9 @@ import com.liferay.commerce.notification.model.CommerceNotificationTemplate;
 import com.liferay.commerce.notification.service.base.CommerceNotificationTemplateServiceBaseImpl;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -41,10 +43,11 @@ public class CommerceNotificationTemplateServiceImpl
 
 	@Override
 	public CommerceNotificationTemplate addCommerceNotificationTemplate(
-			long groupId, String name, String description, String from,
-			Map<Locale, String> fromNameMap, String to, String cc, String bcc,
-			String type, boolean enabled, Map<Locale, String> subjectMap,
-			Map<Locale, String> bodyMap, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, String name,
+			String description, String from, Map<Locale, String> fromNameMap,
+			String to, String cc, String bcc, String type, boolean enabled,
+			Map<Locale, String> subjectMap, Map<Locale, String> bodyMap,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -78,7 +81,8 @@ public class CommerceNotificationTemplateServiceImpl
 
 	@Override
 	public void deleteCommerceNotificationTemplate(
-			long commerceNotificationTemplateId)
+			@InCompany(model = CommerceNotificationTemplate.class) long
+				commerceNotificationTemplateId)
 		throws PortalException {
 
 		_commerceNotificationTemplateResourcePermission.check(
@@ -91,7 +95,8 @@ public class CommerceNotificationTemplateServiceImpl
 
 	@Override
 	public CommerceNotificationTemplate getCommerceNotificationTemplate(
-			long commerceNotificationTemplateId)
+			@InCompany(model = CommerceNotificationTemplate.class) long
+				commerceNotificationTemplateId)
 		throws PortalException {
 
 		_commerceNotificationTemplateResourcePermission.check(
@@ -104,7 +109,8 @@ public class CommerceNotificationTemplateServiceImpl
 
 	@Override
 	public List<CommerceNotificationTemplate> getCommerceNotificationTemplates(
-			long groupId, boolean enabled, int start, int end,
+			@InCompany(model = Group.class) long groupId, boolean enabled,
+			int start, int end,
 			OrderByComparator<CommerceNotificationTemplate> orderByComparator)
 		throws PortalException {
 
@@ -114,7 +120,7 @@ public class CommerceNotificationTemplateServiceImpl
 
 	@Override
 	public List<CommerceNotificationTemplate> getCommerceNotificationTemplates(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<CommerceNotificationTemplate> orderByComparator)
 		throws PortalException {
 
@@ -123,7 +129,8 @@ public class CommerceNotificationTemplateServiceImpl
 	}
 
 	@Override
-	public int getCommerceNotificationTemplatesCount(long groupId)
+	public int getCommerceNotificationTemplatesCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		return commerceNotificationTemplatePersistence.filterCountByGroupId(
@@ -132,7 +139,7 @@ public class CommerceNotificationTemplateServiceImpl
 
 	@Override
 	public int getCommerceNotificationTemplatesCount(
-			long groupId, boolean enabled)
+			@InCompany(model = Group.class) long groupId, boolean enabled)
 		throws PortalException {
 
 		return commerceNotificationTemplatePersistence.filterCountByG_E(
@@ -141,11 +148,12 @@ public class CommerceNotificationTemplateServiceImpl
 
 	@Override
 	public CommerceNotificationTemplate updateCommerceNotificationTemplate(
-			long commerceNotificationTemplateId, String name,
-			String description, String from, Map<Locale, String> fromNameMap,
-			String to, String cc, String bcc, String type, boolean enabled,
-			Map<Locale, String> subjectMap, Map<Locale, String> bodyMap,
-			ServiceContext serviceContext)
+			@InCompany(model = CommerceNotificationTemplate.class) long
+				commerceNotificationTemplateId,
+			String name, String description, String from,
+			Map<Locale, String> fromNameMap, String to, String cc, String bcc,
+			String type, boolean enabled, Map<Locale, String> subjectMap,
+			Map<Locale, String> bodyMap, ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceNotificationTemplateResourcePermission.check(

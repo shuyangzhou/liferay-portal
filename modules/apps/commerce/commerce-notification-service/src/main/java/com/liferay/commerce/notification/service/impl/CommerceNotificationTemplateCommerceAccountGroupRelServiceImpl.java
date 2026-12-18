@@ -10,6 +10,8 @@ import com.liferay.commerce.notification.model.CommerceNotificationTemplateComme
 import com.liferay.commerce.notification.service.base.CommerceNotificationTemplateCommerceAccountGroupRelServiceBaseImpl;
 import com.liferay.commerce.notification.service.persistence.CommerceNotificationTemplatePersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -39,7 +41,8 @@ public class CommerceNotificationTemplateCommerceAccountGroupRelServiceImpl
 	@Override
 	public CommerceNotificationTemplateCommerceAccountGroupRel
 			addCommerceNotificationTemplateCommerceAccountGroupRel(
-				long commerceNotificationTemplateId,
+				@InCompany(model = CommerceNotificationTemplate.class) long
+					commerceNotificationTemplateId,
 				long commerceAccountGroupId, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -55,6 +58,9 @@ public class CommerceNotificationTemplateCommerceAccountGroupRelServiceImpl
 
 	@Override
 	public void deleteCommerceNotificationTemplateCommerceAccountGroupRel(
+			@InCompany(
+				model = CommerceNotificationTemplateCommerceAccountGroupRel.class
+			)
 			long commerceNotificationTemplateCommerceAccountGroupRelId)
 		throws PortalException {
 
@@ -78,7 +84,8 @@ public class CommerceNotificationTemplateCommerceAccountGroupRelServiceImpl
 	@Override
 	public CommerceNotificationTemplateCommerceAccountGroupRel
 			fetchCommerceNotificationTemplateCommerceAccountGroupRel(
-				long commerceNotificationTemplateId,
+				@InCompany(model = CommerceNotificationTemplate.class) long
+					commerceNotificationTemplateId,
 				long commerceAccountGroupId)
 		throws PortalException {
 
@@ -93,7 +100,12 @@ public class CommerceNotificationTemplateCommerceAccountGroupRelServiceImpl
 	@Override
 	public List<CommerceNotificationTemplateCommerceAccountGroupRel>
 			getCommerceNotificationTemplateCommerceAccountGroupRels(
-				long commerceNotificationTemplateId, int start, int end,
+				@InCompany(
+					lookup = ModelLookup.FETCH,
+					model = CommerceNotificationTemplate.class
+				)
+				long commerceNotificationTemplateId,
+				int start, int end,
 				OrderByComparator
 					<CommerceNotificationTemplateCommerceAccountGroupRel>
 						orderByComparator)

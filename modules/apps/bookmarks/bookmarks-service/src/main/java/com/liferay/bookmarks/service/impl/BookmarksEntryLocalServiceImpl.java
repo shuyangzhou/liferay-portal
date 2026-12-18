@@ -22,6 +22,8 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
@@ -100,8 +102,9 @@ public class BookmarksEntryLocalServiceImpl
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public BookmarksEntry addEntry(
-			long userId, long groupId, long folderId, String name, String url,
-			String description, ServiceContext serviceContext)
+			long userId, @GroupScope long groupId,
+			@InGroup(model = BookmarksFolder.class) long folderId, String name,
+			String url, String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		// Entry
@@ -270,7 +273,9 @@ public class BookmarksEntryLocalServiceImpl
 
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
-	public BookmarksEntry moveEntry(long entryId, long parentFolderId)
+	public BookmarksEntry moveEntry(
+			@GroupScope(model = BookmarksEntry.class) long entryId,
+			@InGroup(model = BookmarksFolder.class) long parentFolderId)
 		throws PortalException {
 
 		BookmarksEntry entry = getBookmarksEntry(entryId);
@@ -520,8 +525,10 @@ public class BookmarksEntryLocalServiceImpl
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public BookmarksEntry updateEntry(
-			long userId, long entryId, long groupId, long folderId, String name,
-			String url, String description, ServiceContext serviceContext)
+			long userId, @GroupScope(model = BookmarksEntry.class) long entryId,
+			long groupId, @InGroup(model = BookmarksFolder.class) long folderId,
+			String name, String url, String description,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		// Entry

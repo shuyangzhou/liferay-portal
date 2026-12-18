@@ -6,6 +6,7 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CPSpecificationOption;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -60,13 +61,13 @@ public interface CPSpecificationOptionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPSpecificationOption fetchCPSpecificationOption(
-			long companyId, String key)
+			@InCompany long companyId, String key)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPSpecificationOption
 			fetchCPSpecificationOptionByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -76,7 +77,7 @@ public interface CPSpecificationOptionService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPSpecificationOption getCPSpecificationOption(
-			long companyId, String key)
+			@InCompany long companyId, String key)
 		throws PortalException;
 
 	/**
@@ -89,7 +90,7 @@ public interface CPSpecificationOptionService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPSpecificationOption>
 			searchCPSpecificationOptions(
-				long companyId, Boolean facetable, Boolean visible,
+				@InCompany long companyId, Boolean facetable, Boolean visible,
 				String keywords, int start, int end, Sort sort)
 		throws PortalException;
 
@@ -102,4 +103,4 @@ public interface CPSpecificationOptionService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:248152198
+// LIFERAY-SERVICE-BUILDER-HASH:1080300766

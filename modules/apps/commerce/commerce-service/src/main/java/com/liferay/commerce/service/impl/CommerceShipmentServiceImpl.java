@@ -6,16 +6,22 @@
 package com.liferay.commerce.service.impl;
 
 import com.liferay.commerce.constants.CommerceActionKeys;
-import com.liferay.commerce.exception.NoSuchShipmentException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceShipment;
+import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.commerce.service.base.CommerceShipmentServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -44,7 +50,8 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment addCommerceShipment(
-			long commerceOrderId, ServiceContext serviceContext)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -59,8 +66,12 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment addCommerceShipment(
-			String externalReferenceCode, long groupId, long commerceAccountId,
-			long commerceAddressId, long commerceShippingMethodId,
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long commerceAccountId,
+			@InCompany(model = Address.class) long commerceAddressId,
+			@InGroup(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String commerceShippingOptionName, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -75,7 +86,8 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public void deleteCommerceShipment(
-			long commerceShipmentId, boolean restoreStockQuantity)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			boolean restoreStockQuantity)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(
@@ -88,7 +100,7 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment fetchCommerceShipmentByExternalReferenceCode(
-			long companyId, String externalReferenceCode)
+			@InCompany long companyId, String externalReferenceCode)
 		throws PortalException {
 
 		CommerceShipment commerceShipment =
@@ -105,7 +117,8 @@ public class CommerceShipmentServiceImpl
 	}
 
 	@Override
-	public CommerceShipment getCommerceShipment(long commerceShipmentId)
+	public CommerceShipment getCommerceShipment(
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(
@@ -116,25 +129,16 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment getCommerceShipment(
-			long groupId, long commerceShipmentId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceShipment.class) long commerceShipmentId)
 		throws PortalException {
 
-		CommerceShipment commerceShipment = getCommerceShipment(
-			commerceShipmentId);
-
-		if (commerceShipment.getGroupId() != groupId) {
-			throw new NoSuchShipmentException(
-				StringBundler.concat(
-					"No commerce shipment exists with the primary key ",
-					commerceShipmentId, " and group ID ", groupId));
-		}
-
-		return commerceShipment;
+		return getCommerceShipment(commerceShipmentId);
 	}
 
 	@Override
 	public List<CommerceShipment> getCommerceShipments(
-			long companyId, int status, int start, int end,
+			@InCompany long companyId, int status, int start, int end,
 			OrderByComparator<CommerceShipment> orderByComparator)
 		throws PortalException {
 
@@ -156,7 +160,7 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public List<CommerceShipment> getCommerceShipments(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommerceShipment> orderByComparator)
 		throws PortalException {
 
@@ -178,8 +182,9 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public List<CommerceShipment> getCommerceShipments(
-			long companyId, long commerceAddressId, int start, int end,
-			OrderByComparator<CommerceShipment> orderByComparator)
+			@InCompany long companyId,
+			@InCompany(model = Address.class) long commerceAddressId, int start,
+			int end, OrderByComparator<CommerceShipment> orderByComparator)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -200,8 +205,8 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public List<CommerceShipment> getCommerceShipments(
-			long companyId, long[] groupIds, long[] commerceAccountIds,
-			String keywords, int[] shipmentStatuses,
+			@InCompany long companyId, long[] groupIds,
+			long[] commerceAccountIds, String keywords, int[] shipmentStatuses,
 			boolean excludeShipmentStatus, int start, int end)
 		throws PortalException {
 
@@ -221,7 +226,8 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public List<CommerceShipment> getCommerceShipmentsByOrderId(
-			long commerceOrderId, int start, int end)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int start, int end)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -235,7 +241,7 @@ public class CommerceShipmentServiceImpl
 	}
 
 	@Override
-	public int getCommerceShipmentsCount(long companyId)
+	public int getCommerceShipmentsCount(@InCompany long companyId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -254,7 +260,7 @@ public class CommerceShipmentServiceImpl
 	}
 
 	@Override
-	public int getCommerceShipmentsCount(long companyId, int status)
+	public int getCommerceShipmentsCount(@InCompany long companyId, int status)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -274,7 +280,9 @@ public class CommerceShipmentServiceImpl
 	}
 
 	@Override
-	public int getCommerceShipmentsCount(long companyId, long commerceAddressId)
+	public int getCommerceShipmentsCount(
+			@InCompany long companyId,
+			@InCompany(model = Address.class) long commerceAddressId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -295,8 +303,8 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public int getCommerceShipmentsCount(
-			long companyId, long[] groupIds, long[] commerceAccountIds,
-			String keywords, int[] shipmentStatuses,
+			@InCompany long companyId, long[] groupIds,
+			long[] commerceAccountIds, String keywords, int[] shipmentStatuses,
 			boolean excludeShipmentStatus)
 		throws PortalException {
 
@@ -315,7 +323,8 @@ public class CommerceShipmentServiceImpl
 	}
 
 	@Override
-	public int getCommerceShipmentsCountByOrderId(long commerceOrderId)
+	public int getCommerceShipmentsCountByOrderId(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -329,7 +338,8 @@ public class CommerceShipmentServiceImpl
 	}
 
 	@Override
-	public CommerceShipment reprocessCommerceShipment(long commerceShipmentId)
+	public CommerceShipment reprocessCommerceShipment(
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(
@@ -341,9 +351,12 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment updateAddress(
-			String externalReferenceCode, long commerceShipmentId, String name,
-			String description, String street1, String street2, String street3,
-			String city, String zip, long regionId, long countryId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			String name, String description, String street1, String street2,
+			String street3, String city, String zip,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
 			String phoneNumber, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -358,7 +371,9 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment updateCarrierDetails(
-			long commerceShipmentId, long commerceShippingMethodId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String carrier, String trackingNumber, String trackingURL)
 		throws PortalException {
 
@@ -385,7 +400,9 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment updateCommerceShipment(
-			long commerceShipmentId, long commerceShippingMethodId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String carrier, int expectedDateMonth, int expectedDateDay,
 			int expectedDateYear, int expectedDateHour, int expectedDateMinute,
 			int shippingDateMonth, int shippingDateDay, int shippingDateYear,
@@ -407,15 +424,18 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment updateCommerceShipment(
-			long commerceShipmentId, long commerceShippingMethodId,
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
 			String carrier, int expectedDateMonth, int expectedDateDay,
 			int expectedDateYear, int expectedDateHour, int expectedDateMinute,
 			int shippingDateMonth, int shippingDateDay, int shippingDateYear,
 			int shippingDateHour, int shippingDateMinute, String trackingNumber,
 			String trackingURL, int status, String name, String description,
 			String street1, String street2, String street3, String city,
-			String zip, long regionId, long countryId, String phoneNumber,
-			ServiceContext serviceContext)
+			String zip, @InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
+			String phoneNumber, ServiceContext serviceContext)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(
@@ -433,8 +453,9 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment updateExpectedDate(
-			long commerceShipmentId, int expectedDateMonth, int expectedDateDay,
-			int expectedDateYear, int expectedDateHour, int expectedDateMinute)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			int expectedDateMonth, int expectedDateDay, int expectedDateYear,
+			int expectedDateHour, int expectedDateMinute)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(
@@ -447,7 +468,8 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment updateExternalReferenceCode(
-			long commerceShipmentId, String externalReferenceCode)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(
@@ -459,8 +481,9 @@ public class CommerceShipmentServiceImpl
 
 	@Override
 	public CommerceShipment updateShippingDate(
-			long commerceShipmentId, int shippingDateMonth, int shippingDateDay,
-			int shippingDateYear, int shippingDateHour, int shippingDateMinute)
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			int shippingDateMonth, int shippingDateDay, int shippingDateYear,
+			int shippingDateHour, int shippingDateMinute)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(
@@ -472,7 +495,9 @@ public class CommerceShipmentServiceImpl
 	}
 
 	@Override
-	public CommerceShipment updateStatus(long commerceShipmentId, int status)
+	public CommerceShipment updateStatus(
+			@InCompany(model = CommerceShipment.class) long commerceShipmentId,
+			int status)
 		throws PortalException {
 
 		_commerceShipmentModelResourcePermission.check(

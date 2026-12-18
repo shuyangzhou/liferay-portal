@@ -6,6 +6,8 @@
 package com.liferay.commerce.tax.engine.fixed.service;
 
 import com.liferay.commerce.tax.engine.fixed.model.CommerceTaxFixedRate;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -55,16 +57,19 @@ public interface CommerceTaxFixedRateService extends BaseService {
 		throws PortalException;
 
 	public CommerceTaxFixedRate addCommerceTaxFixedRate(
-			long groupId, long commerceTaxMethodId, long cpTaxCategoryId,
-			double rate)
+			@CheckedByMethod long groupId, long commerceTaxMethodId,
+			long cpTaxCategoryId, double rate)
 		throws PortalException;
 
-	public void deleteCommerceTaxFixedRate(long commerceTaxFixedRateId)
+	public void deleteCommerceTaxFixedRate(
+			@InCompany(model = CommerceTaxFixedRate.class) long
+				commerceTaxFixedRateId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceTaxFixedRate fetchCommerceTaxFixedRate(
-			long commerceTaxFixedRateId)
+			@InCompany(model = CommerceTaxFixedRate.class) long
+				commerceTaxFixedRateId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -74,13 +79,13 @@ public interface CommerceTaxFixedRateService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceTaxFixedRate> getCommerceTaxFixedRates(
-			long groupId, long commerceTaxMethodId, int start, int end,
-			OrderByComparator<CommerceTaxFixedRate> orderByComparator)
+			@CheckedByMethod long groupId, long commerceTaxMethodId, int start,
+			int end, OrderByComparator<CommerceTaxFixedRate> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceTaxFixedRatesCount(
-			long groupId, long commerceTaxMethodId)
+			@CheckedByMethod long groupId, long commerceTaxMethodId)
 		throws PortalException;
 
 	/**
@@ -91,8 +96,10 @@ public interface CommerceTaxFixedRateService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceTaxFixedRate updateCommerceTaxFixedRate(
-			long commerceTaxFixedRateId, double rate)
+			@InCompany(model = CommerceTaxFixedRate.class) long
+				commerceTaxFixedRateId,
+			double rate)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-525554718
+// LIFERAY-SERVICE-BUILDER-HASH:1960760365

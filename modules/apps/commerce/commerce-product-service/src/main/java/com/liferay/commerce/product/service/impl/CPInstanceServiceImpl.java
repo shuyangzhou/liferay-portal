@@ -17,8 +17,10 @@ import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
 import com.liferay.commerce.product.service.persistence.CProductPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -52,9 +54,9 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public CPInstance addCPInstance(
-			String externalReferenceCode, long cpDefinitionId, long groupId,
-			String sku, String gtin, String manufacturerPartNumber,
-			boolean purchasable,
+			String externalReferenceCode, long cpDefinitionId,
+			@InCompany(model = Group.class) long groupId, String sku,
+			String gtin, String manufacturerPartNumber, boolean purchasable,
 			Map<Long, List<Long>>
 				cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds,
 			double width, double height, double depth, double weight,
@@ -101,13 +103,14 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public CPInstance addOrUpdateCPInstance(
-			String externalReferenceCode, long cpDefinitionId, long groupId,
-			String sku, String gtin, String manufacturerPartNumber,
-			boolean purchasable, String json, double width, double height,
-			double depth, double weight, BigDecimal price,
-			BigDecimal promoPrice, BigDecimal cost, boolean published,
-			int displayDateMonth, int displayDateDay, int displayDateYear,
-			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			String externalReferenceCode, long cpDefinitionId,
+			@InCompany(model = Group.class) long groupId, String sku,
+			String gtin, String manufacturerPartNumber, boolean purchasable,
+			String json, double width, double height, double depth,
+			double weight, BigDecimal price, BigDecimal promoPrice,
+			BigDecimal cost, boolean published, int displayDateMonth,
+			int displayDateDay, int displayDateYear, int displayDateHour,
+			int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, boolean overrideSubscriptionInfo,
@@ -183,7 +186,7 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public CPInstance fetchCPInstanceByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPInstance cpInstance = cpInstancePersistence.fetchByERC_C(
@@ -250,8 +253,8 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public List<CPInstance> getCPInstances(
-			long groupId, int status, int start, int end,
-			OrderByComparator<CPInstance> orderByComparator)
+			@InCompany(model = Group.class) long groupId, int status, int start,
+			int end, OrderByComparator<CPInstance> orderByComparator)
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.VIEW);
@@ -261,7 +264,8 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 	}
 
 	@Override
-	public int getCPInstancesCount(long groupId, int status)
+	public int getCPInstancesCount(
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.VIEW);
@@ -285,7 +289,8 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public CPInstance getOrAddEmptyCPInstance(
-			String externalReferenceCode, long cpDefinitionId, long groupId)
+			String externalReferenceCode, long cpDefinitionId,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -308,8 +313,8 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPInstance> searchCPDefinitionInstances(
-			long companyId, long cpDefinitionId, String keywords, int status,
-			int start, int end, Sort sort)
+			@InCompany long companyId, long cpDefinitionId, String keywords,
+			int status, int start, int end, Sort sort)
 		throws PortalException {
 
 		if (cpDefinitionId > 0) {
@@ -323,8 +328,8 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPInstance> searchCPDefinitionInstances(
-			long companyId, long cpDefinitionId, String keywords, int status,
-			Sort sort)
+			@InCompany long companyId, long cpDefinitionId, String keywords,
+			int status, Sort sort)
 		throws PortalException {
 
 		if (cpDefinitionId > 0) {
@@ -338,8 +343,9 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPInstance> searchCPInstances(
-			long companyId, long groupId, String keywords, int status,
-			int start, int end, Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = Group.class) long groupId, String keywords,
+			int status, int start, int end, Sort sort)
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.VIEW);
@@ -351,8 +357,8 @@ public class CPInstanceServiceImpl extends CPInstanceServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPInstance> searchCPInstances(
-			long companyId, String keywords, int status, int start, int end,
-			Sort sort)
+			@InCompany long companyId, String keywords, int status, int start,
+			int end, Sort sort)
 		throws PortalException {
 
 		return cpInstanceLocalService.searchCPInstances(

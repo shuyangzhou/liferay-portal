@@ -6,10 +6,12 @@
 package com.liferay.asset.category.property.service;
 
 import com.liferay.asset.category.property.model.AssetCategoryProperty;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -48,7 +50,9 @@ public interface AssetCategoryPropertyService extends BaseService {
 			long entryId, String key, String value)
 		throws PortalException;
 
-	public void deleteCategoryProperty(long categoryPropertyId)
+	public void deleteCategoryProperty(
+			@InCompany(model = AssetCategoryProperty.class) long
+				categoryPropertyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -56,7 +60,7 @@ public interface AssetCategoryPropertyService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetCategoryProperty> getCategoryPropertyValues(
-		long companyId, String key);
+		@InCompany long companyId, String key);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -66,12 +70,17 @@ public interface AssetCategoryPropertyService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public AssetCategoryProperty updateCategoryProperty(
-			long userId, long categoryPropertyId, String key, String value)
+			@InCompany(model = User.class) long userId,
+			@InCompany(model = AssetCategoryProperty.class) long
+				categoryPropertyId,
+			String key, String value)
 		throws PortalException;
 
 	public AssetCategoryProperty updateCategoryProperty(
-			long categoryPropertyId, String key, String value)
+			@InCompany(model = AssetCategoryProperty.class) long
+				categoryPropertyId,
+			String key, String value)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-839319420
+// LIFERAY-SERVICE-BUILDER-HASH:-1192339343

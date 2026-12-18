@@ -52,8 +52,8 @@ public class LayoutBranchServiceTest {
 			"Feature flag LPD-105778 is disabled for company " +
 				TestPropsValues.getCompanyId(),
 			() -> _layoutBranchService.addLayoutBranch(
-				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), false,
+				0, RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				false,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId())));
 	}
 

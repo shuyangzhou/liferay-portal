@@ -16,6 +16,7 @@ import com.liferay.commerce.service.CommerceSubscriptionEntryService;
 import com.liferay.commerce.subscription.CommerceSubscriptionEntryHelper;
 import com.liferay.commerce.subscription.test.util.CommerceSubscriptionEntryTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -70,7 +71,7 @@ public class CommerceSubscriptionEntryServiceTest {
 		UserTestUtil.setUser(UserTestUtil.addCompanyAdminUser(_company));
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() ->
 				_commerceSubscriptionEntryService.
 					deleteCommerceSubscriptionEntry(
@@ -90,7 +91,7 @@ public class CommerceSubscriptionEntryServiceTest {
 		UserTestUtil.setUser(UserTestUtil.addCompanyAdminUser(_company));
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() ->
 				_commerceSubscriptionEntryService.
 					fetchCommerceSubscriptionEntry(
@@ -168,7 +169,7 @@ public class CommerceSubscriptionEntryServiceTest {
 		UserTestUtil.setUser(UserTestUtil.addCompanyAdminUser(_company));
 
 		Assert.assertThrows(
-			PrincipalException.class,
+			NoSuchModelException.class,
 			() ->
 				_commerceSubscriptionEntryService.
 					updateCommerceSubscriptionEntry(

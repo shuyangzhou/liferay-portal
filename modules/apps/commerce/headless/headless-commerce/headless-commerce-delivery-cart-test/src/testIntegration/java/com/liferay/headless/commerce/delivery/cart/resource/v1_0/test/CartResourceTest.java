@@ -475,7 +475,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 				currencyId = _commerceCurrency.getCommerceCurrencyId();
 				externalReferenceCode = RandomTestUtil.randomString();
 				name = RandomTestUtil.randomString();
-				orderTypeId = RandomTestUtil.randomLong();
+				orderTypeId = null;
 				orderUUID = RandomTestUtil.randomString();
 				paymentStatus = RandomTestUtil.randomInt();
 				shippingAddressId = 0L;
@@ -1170,7 +1170,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 				RandomTestUtil.randomString(),
 				Collections.singletonMap(
 					LocaleUtil.US, RandomTestUtil.randomString()),
-				listTypeDefinition.isSystem());
+				0, listTypeDefinition.isSystem());
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =

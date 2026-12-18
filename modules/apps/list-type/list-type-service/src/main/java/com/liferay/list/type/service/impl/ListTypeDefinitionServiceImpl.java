@@ -11,6 +11,7 @@ import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.base.ListTypeDefinitionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -69,7 +70,8 @@ public class ListTypeDefinitionServiceImpl
 
 	@Override
 	public ListTypeDefinition deleteListTypeDefinition(
-			long listTypeDefinitionId)
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId)
 		throws PortalException {
 
 		_listTypeDefinitionModelResourcePermission.check(
@@ -81,7 +83,7 @@ public class ListTypeDefinitionServiceImpl
 
 	@Override
 	public ListTypeDefinition fetchListTypeDefinitionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		ListTypeDefinition listTypeDefinition =
@@ -98,7 +100,9 @@ public class ListTypeDefinitionServiceImpl
 	}
 
 	@Override
-	public ListTypeDefinition getListTypeDefinition(long listTypeDefinitionId)
+	public ListTypeDefinition getListTypeDefinition(
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId)
 		throws PortalException {
 
 		_listTypeDefinitionModelResourcePermission.check(
@@ -110,7 +114,7 @@ public class ListTypeDefinitionServiceImpl
 
 	@Override
 	public ListTypeDefinition getListTypeDefinitionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		ListTypeDefinition listTypeDefinition =
@@ -169,7 +173,9 @@ public class ListTypeDefinitionServiceImpl
 
 	@Override
 	public ListTypeDefinition updateListTypeDefinition(
-			String externalReferenceCode, long listTypeDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId,
 			Map<Locale, String> nameMap, List<ListTypeEntry> listTypeEntries,
 			ServiceContext serviceContext)
 		throws PortalException {

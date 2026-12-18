@@ -78,6 +78,7 @@ public class UpdateStyleBookEntryPreviewMVCActionCommandTest {
 
 		ServiceContext serviceContext = new ServiceContext();
 
+		serviceContext.setCompanyId(TestPropsValues.getCompanyId());
 		serviceContext.setScopeGroupId(_group.getGroupId());
 		serviceContext.setUserId(TestPropsValues.getUserId());
 

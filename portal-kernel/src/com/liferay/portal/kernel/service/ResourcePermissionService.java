@@ -5,10 +5,13 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Transactional;
@@ -79,8 +82,9 @@ public interface ResourcePermissionService extends BaseService {
 	 * @param actionId the action ID
 	 */
 	public void addResourcePermission(
-			long groupId, long companyId, String name, int scope,
-			String primKey, long roleId, String actionId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, int scope, String primKey,
+			@InCompany(model = Role.class) long roleId, String actionId)
 		throws PortalException;
 
 	/**
@@ -111,8 +115,9 @@ public interface ResourcePermissionService extends BaseService {
 	 * @param actionId the action ID
 	 */
 	public void removeResourcePermission(
-			long groupId, long companyId, String name, int scope,
-			String primKey, long roleId, String actionId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, int scope, String primKey,
+			@InCompany(model = Role.class) long roleId, String actionId)
 		throws PortalException;
 
 	/**
@@ -130,8 +135,9 @@ public interface ResourcePermissionService extends BaseService {
 	 * @param actionId the action ID
 	 */
 	public void removeResourcePermissions(
-			long groupId, long companyId, String name, int scope, long roleId,
-			String actionId)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, int scope,
+			@InCompany(model = Role.class) long roleId, String actionId)
 		throws PortalException;
 
 	/**
@@ -159,8 +165,9 @@ public interface ResourcePermissionService extends BaseService {
 	 * @param actionIds the action IDs of the actions
 	 */
 	public void setIndividualResourcePermissions(
-			long groupId, long companyId, String name, String primKey,
-			long roleId, String[] actionIds)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, String primKey,
+			@InCompany(model = Role.class) long roleId, String[] actionIds)
 		throws PortalException;
 
 	/**
@@ -187,9 +194,10 @@ public interface ResourcePermissionService extends BaseService {
 	 * @param roleIdsToActionIds a map of role IDs to action IDs of the actions
 	 */
 	public void setIndividualResourcePermissions(
-			long groupId, long companyId, String name, String primKey,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String name, String primKey,
 			Map<Long, String[]> roleIdsToActionIds)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:728193349
+// LIFERAY-SERVICE-BUILDER-HASH:187701646

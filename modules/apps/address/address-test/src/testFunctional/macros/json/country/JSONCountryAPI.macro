@@ -30,6 +30,7 @@ definition {
 	macro _getCountryAbbreviation() {
 		Variables.assertDefined(parameterList = ${countryName});
 
+		var companyId = JSONCompany.getCompanyId();
 		var countryName = StringUtil.replace(${countryName}, " ", "-");
 		var portalURL = PropsUtil.get("portal.url");
 		var userLoginInfo = JSONUtil2.formatJSONUser();
@@ -37,6 +38,7 @@ definition {
 		var curl = '''
 			${portalURL}/api/jsonws/country/get-country-by-name \
 				-u ${userLoginInfo} \
+				-d companyId=${companyId} \
 				-d name=${countryName} \
 		''';
 
@@ -51,12 +53,14 @@ definition {
 	macro _getCountryByName(countryName = null) {
 		Variables.assertDefined(parameterList = ${countryName});
 
+		var companyId = JSONCompany.getCompanyId();
 		var portalURL = PropsUtil.get("portal.url");
 		var userLoginInfo = JSONUtil2.formatJSONUser();
 
 		var curl = '''
 			${portalURL}/api/jsonws/country/get-country-by-name \
 				-u ${userLoginInfo} \
+				-d companyId=${companyId} \
 				-d name=${countryName}
 		''';
 
