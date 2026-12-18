@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -19,6 +20,7 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -27,13 +29,17 @@ import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.site.navigation.item.selector.SiteNavigationMenuItemSelectorCriterion;
+import com.liferay.site.navigation.model.SiteNavigationMenu;
+import com.liferay.site.navigation.test.util.SiteNavigationMenuTestUtil;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -115,6 +121,30 @@ public class SelectSiteNavigationMenuDisplayContextTest {
 			TransformUtil.transform(layouts, Layout::getPlid));
 	}
 
+	@Test
+	public void testGetSiteNavigationMenuSearchContainer() throws Exception {
+		for (int i = 0; i < 3; i++) {
+			SiteNavigationMenuTestUtil.addSiteNavigationMenu(_group);
+		}
+
+		List<String> actualNames = new ArrayList<>();
+		List<String> expectedNames = _getSiteNavigationMenuNames(1, 100);
+
+		for (int cur = 1; actualNames.size() < expectedNames.size(); cur++) {
+			List<String> siteNavigationMenuNames = _getSiteNavigationMenuNames(
+				cur, 2);
+
+			Assert.assertEquals(
+				siteNavigationMenuNames.toString(),
+				Math.min(2, expectedNames.size() - actualNames.size()),
+				siteNavigationMenuNames.size());
+
+			actualNames.addAll(siteNavigationMenuNames);
+		}
+
+		Assert.assertEquals(expectedNames, actualNames);
+	}
+
 	private Object _getSelectSiteNavigationMenuDisplayContext(
 			long parentSiteNavigationMenuItemId, long siteNavigationMenuId)
 		throws Exception {
@@ -138,6 +168,32 @@ public class SelectSiteNavigationMenuDisplayContextTest {
 
 		return mockHttpServletRequest.getAttribute(
 			"SELECT_SITE_NAVIGATION_ITEM_SELECTOR_DISPLAY_CONTEXT");
+	}
+
+	private List<String> _getSiteNavigationMenuNames(int cur, int delta)
+		throws Exception {
+
+		Object selectSiteNavigationMenuDisplayContext =
+			_getSelectSiteNavigationMenuDisplayContext(0, 0);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			ReflectionTestUtil.getFieldValue(
+				selectSiteNavigationMenuDisplayContext, "_httpServletRequest");
+
+		mockHttpServletRequest.setAttribute(
+			JavaConstants.JAKARTA_PORTLET_REQUEST,
+			new MockLiferayPortletRenderRequest(mockHttpServletRequest));
+		mockHttpServletRequest.setParameter("cur", String.valueOf(cur));
+		mockHttpServletRequest.setParameter("delta", String.valueOf(delta));
+
+		SearchContainer<SiteNavigationMenu> siteNavigationMenuSearchContainer =
+			ReflectionTestUtil.invoke(
+				selectSiteNavigationMenuDisplayContext,
+				"getSiteNavigationMenuSearchContainer", new Class<?>[0]);
+
+		return TransformUtil.transform(
+			siteNavigationMenuSearchContainer.getResults(),
+			SiteNavigationMenu::getName);
 	}
 
 	private ThemeDisplay _getThemeDisplay() throws Exception {

@@ -315,7 +315,7 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
 			scopeExternalReferenceCode, siteNavigationMenuItem.getCompanyId());
 
-		if (group != null) {
+		if ((scopeExternalReferenceCode == null) || (group != null)) {
 			layoutDisplayPageObjectProvider =
 				_displayPageTypeContext.getLayoutDisplayPageObjectProvider(
 					typeSettingsUnicodeProperties.get("externalReferenceCode"),

@@ -273,23 +273,24 @@ public class SelectSiteNavigationMenuDisplayContext {
 
 		searchContainer.setResultsAndTotal(
 			() -> {
+				int end = searchContainer.getEnd();
 				int start = searchContainer.getStart();
-
-				if (start != 0) {
-					start -= staticSiteNavigationMenusCount;
-				}
 
 				List<SiteNavigationMenu> siteNavigationMenus =
 					SiteNavigationMenuServiceUtil.getSiteNavigationMenus(
-						siteNavigationMenusGroupIds, start,
-						searchContainer.getEnd(), null);
+						siteNavigationMenusGroupIds,
+						Math.max(start - staticSiteNavigationMenusCount, 0),
+						Math.max(end - staticSiteNavigationMenusCount, 0),
+						null);
 
-				if (start == 0) {
-					siteNavigationMenus = ListUtil.concat(
-						staticSiteNavigationMenus, siteNavigationMenus);
+				if (start >= staticSiteNavigationMenusCount) {
+					return siteNavigationMenus;
 				}
 
-				return siteNavigationMenus;
+				return ListUtil.concat(
+					staticSiteNavigationMenus.subList(
+						start, Math.min(end, staticSiteNavigationMenusCount)),
+					siteNavigationMenus);
 			},
 			siteNavigationMenusCount + staticSiteNavigationMenusCount);
 
