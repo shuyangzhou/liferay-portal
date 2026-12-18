@@ -34,7 +34,7 @@ public class BlogsEntryModelVisibilityContributor
 		catch (PortalException portalException) {
 			if (_log.isWarnEnabled()) {
 				_log.warn(
-					"Unable to check visibility for blogs entry ",
+					"Unable to check visibility for blogs entry " + classPK,
 					portalException);
 			}
 

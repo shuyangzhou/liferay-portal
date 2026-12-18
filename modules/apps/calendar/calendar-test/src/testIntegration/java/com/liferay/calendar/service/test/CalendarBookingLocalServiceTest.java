@@ -513,6 +513,28 @@ public class CalendarBookingLocalServiceTest {
 		Assert.assertTrue(secondChildCalendarBooking.isDenied());
 	}
 
+	@Test
+	public void testAddCalendarBookingUserCalendarRequested() throws Exception {
+		Calendar calendar = CalendarTestUtil.addCalendar(
+			UserTestUtil.addUser());
+
+		Calendar invitedCalendar = CalendarTestUtil.addCalendar(_user);
+
+		CalendarBooking firstChildCalendarBooking =
+			CalendarBookingTestUtil.addChildCalendarBooking(
+				calendar, invitedCalendar);
+
+		Assert.assertTrue(firstChildCalendarBooking.isPending());
+
+		CalendarBooking secondChildCalendarBooking =
+			CalendarBookingTestUtil.addChildCalendarBooking(
+				calendar, invitedCalendar,
+				firstChildCalendarBooking.getStartTime(),
+				firstChildCalendarBooking.getEndTime());
+
+		Assert.assertTrue(secondChildCalendarBooking.isPending());
+	}
+
 	@FeatureFlags(
 		featureFlags = {
 			@FeatureFlag(value = "LPD-11235"), @FeatureFlag(value = "LPD-31212")

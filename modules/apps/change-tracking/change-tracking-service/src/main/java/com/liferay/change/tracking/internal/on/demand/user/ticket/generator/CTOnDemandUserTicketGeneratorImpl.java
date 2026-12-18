@@ -141,8 +141,9 @@ public class CTOnDemandUserTicketGeneratorImpl
 			StringBundler.concat(screenName, StringPool.AT, company.getMx()),
 			company.getLocale(), ctCollection.getName(), null,
 			"Publication Reviewer", 0, 0, true, date.getMonth(), date.getDate(),
-			date.getYear(), null, UserConstants.TYPE_ON_DEMAND_USER, null, null,
-			new long[] {role.getRoleId()}, null, false, new ServiceContext());
+			date.getYear() + 1900, null, UserConstants.TYPE_ON_DEMAND_USER,
+			null, null, new long[] {role.getRoleId()}, null, false,
+			new ServiceContext());
 
 		user.setPasswordReset(false);
 		user.setAgreedToTermsOfUse(true);

@@ -56,7 +56,7 @@ public class CalendarBookingLayoutDisplayPageObjectProvider
 
 	@Override
 	public String getDescription(Locale locale) {
-		return _calendarBooking.getDescription();
+		return _calendarBooking.getDescription(locale);
 	}
 
 	@Override

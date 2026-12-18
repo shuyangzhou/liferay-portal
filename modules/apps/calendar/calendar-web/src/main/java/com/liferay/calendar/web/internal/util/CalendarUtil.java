@@ -252,7 +252,7 @@ public class CalendarUtil {
 		).put(
 			"secondReminder", calendarBooking.getSecondReminder()
 		).put(
-			"secondReminderType", calendarBooking.getSecondReminder()
+			"secondReminderType", calendarBooking.getSecondReminderType()
 		);
 
 		_addTimeProperties(jsonObject, "startTime", startTimeJCalendar);
