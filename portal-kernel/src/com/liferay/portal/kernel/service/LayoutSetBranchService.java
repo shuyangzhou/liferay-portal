@@ -5,9 +5,13 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.AnyGroup;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSetBranch;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -44,21 +48,23 @@ public interface LayoutSetBranchService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.LayoutSetBranchServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the layout set branch remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link LayoutSetBranchServiceUtil} if injection and service tracking are not available.
 	 */
 	public LayoutSetBranch addLayoutSetBranch(
-			long groupId, boolean privateLayout, String name,
-			String description, boolean master, long copyLayoutSetBranchId,
-			ServiceContext serviceContext)
-		throws PortalException;
-
-	public void deleteLayoutSetBranch(long layoutSetBranchId)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			String name, String description, boolean master,
+			long copyLayoutSetBranchId, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteLayoutSetBranch(
-			long currentLayoutPlid, long layoutSetBranchId)
+			@InCompany(model = LayoutSetBranch.class) long layoutSetBranchId)
+		throws PortalException;
+
+	public void deleteLayoutSetBranch(
+			long currentLayoutPlid,
+			@InCompany(model = LayoutSetBranch.class) long layoutSetBranchId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutSetBranch> getLayoutSetBranches(
-		long groupId, boolean privateLayout);
+		@InCompany(model = Group.class) long groupId, boolean privateLayout);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -68,14 +74,16 @@ public interface LayoutSetBranchService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public LayoutSetBranch mergeLayoutSetBranch(
-			long layoutSetBranchId, long mergeLayoutSetBranchId,
-			ServiceContext serviceContext)
+			@InCompany(model = LayoutSetBranch.class) long layoutSetBranchId,
+			long mergeLayoutSetBranchId, ServiceContext serviceContext)
 		throws PortalException;
 
 	public LayoutSetBranch updateLayoutSetBranch(
-			long groupId, long layoutSetBranchId, String name,
-			String description, ServiceContext serviceContext)
+			@CheckedByMethod long groupId,
+			@AnyGroup @InCompany(model = LayoutSetBranch.class) long
+				layoutSetBranchId,
+			String name, String description, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1754162115
+// LIFERAY-SERVICE-BUILDER-HASH:-162038943

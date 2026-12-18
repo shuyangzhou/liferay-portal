@@ -5,11 +5,15 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
@@ -45,21 +49,25 @@ public interface AddressService extends BaseService {
 	 */
 	public Address addAddress(
 			String externalReferenceCode, String className, long classPK,
-			long countryId, long listTypeId, long regionId, String city,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = ListType.class) long listTypeId,
+			@InCompany(model = Region.class) long regionId, String city,
 			String description, boolean mailing, String name, boolean primary,
 			String street1, String street2, String street3, String subtype,
 			String zip, String phoneNumber, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteAddress(long addressId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Address fetchAddressByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+	public void deleteAddress(@InCompany(model = Address.class) long addressId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Address getAddress(long addressId) throws PortalException;
+	public Address fetchAddressByExternalReferenceCode(
+			String externalReferenceCode, @InCompany long companyId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public Address getAddress(@InCompany(model = Address.class) long addressId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Address> getAddresses(String className, long classPK)
@@ -83,11 +91,14 @@ public interface AddressService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public Address updateAddress(
-			String externalReferenceCode, long addressId, long countryId,
-			long listTypeId, long regionId, String city, String description,
-			boolean mailing, String name, boolean primary, String street1,
-			String street2, String street3, String subtype, String zip,
-			String phoneNumber)
+			String externalReferenceCode,
+			@InCompany(model = Address.class) long addressId,
+			@InCompany(model = Country.class) long countryId,
+			@InCompany(model = ListType.class) long listTypeId,
+			@InCompany(model = Region.class) long regionId, String city,
+			String description, boolean mailing, String name, boolean primary,
+			String street1, String street2, String street3, String subtype,
+			String zip, String phoneNumber)
 		throws PortalException;
 
 	public Address updateExternalReferenceCode(
@@ -95,8 +106,9 @@ public interface AddressService extends BaseService {
 		throws PortalException;
 
 	public Address updateExternalReferenceCode(
-			long addressId, String externalReferenceCode)
+			@InCompany(model = Address.class) long addressId,
+			String externalReferenceCode)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2028494213
+// LIFERAY-SERVICE-BUILDER-HASH:77408895

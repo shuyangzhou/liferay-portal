@@ -6,6 +6,7 @@
 package com.liferay.portal.kernel.service;
 
 import com.liferay.petra.function.UnsafeConsumer;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -66,8 +67,8 @@ public interface CompanyService extends BaseService {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public Company addCompany(
-			long companyId, String webId, String virtualHost, String mx,
-			int maxUsers, boolean active)
+			@InCompany(omniadmin = true) long companyId, String webId,
+			String virtualHost, String mx, int maxUsers, boolean active)
 		throws PortalException;
 
 	/**
@@ -102,17 +103,19 @@ public interface CompanyService extends BaseService {
 		throws PortalException;
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
-	public Company deleteCompany(long companyId) throws PortalException;
+	public Company deleteCompany(@InCompany(omniadmin = true) long companyId)
+		throws PortalException;
 
 	/**
 	 * Deletes the company's logo.
 	 *
 	 * @param companyId the primary key of the company
 	 */
-	public void deleteLogo(long companyId) throws PortalException;
+	public void deleteLogo(@InCompany long companyId) throws PortalException;
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
-	public Company exportCompany(long companyId) throws PortalException;
+	public Company exportCompany(@InCompany(omniadmin = true) long companyId)
+		throws PortalException;
 
 	public void forEachCompany(
 			UnsafeConsumer<Company, Exception> unsafeConsumer)
@@ -133,7 +136,8 @@ public interface CompanyService extends BaseService {
 	 * @return Returns the company with the primary key
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Company getCompanyById(long companyId) throws PortalException;
+	public Company getCompanyById(@InCompany(omniadmin = true) long companyId)
+		throws PortalException;
 
 	/**
 	 * Returns the company with the virtual host name.
@@ -171,7 +175,7 @@ public interface CompanyService extends BaseService {
 	 * @param companyId the primary key of the company
 	 * @param keys the company's preferences keys to be remove
 	 */
-	public void removePreferences(long companyId, String[] keys)
+	public void removePreferences(@InCompany long companyId, String[] keys)
 		throws PortalException;
 
 	/**
@@ -186,8 +190,8 @@ public interface CompanyService extends BaseService {
 	 * @return the company with the primary key
 	 */
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, int maxUsers,
-			boolean active)
+			@InCompany(omniadmin = true) long companyId, String virtualHost,
+			String mx, int maxUsers, boolean active)
 		throws PortalException;
 
 	/**
@@ -217,9 +221,9 @@ public interface CompanyService extends BaseService {
 	 * @return the the company with the primary key
 	 */
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, String homeURL,
-			boolean hasLogo, byte[] logoBytes, String name, String legalName,
-			String legalId, String legalType, String sicCode,
+			@InCompany long companyId, String virtualHost, String mx,
+			String homeURL, boolean hasLogo, byte[] logoBytes, String name,
+			String legalName, String legalId, String legalType, String sicCode,
 			String tickerSymbol, String industry, String type, String size)
 		throws PortalException;
 
@@ -258,9 +262,9 @@ public interface CompanyService extends BaseService {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, String homeURL,
-			boolean hasLogo, byte[] logoBytes, String name, String legalName,
-			String legalId, String legalType, String sicCode,
+			@InCompany long companyId, String virtualHost, String mx,
+			String homeURL, boolean hasLogo, byte[] logoBytes, String name,
+			String legalName, String legalId, String legalType, String sicCode,
 			String tickerSymbol, String industry, String type, String size,
 			String languageId, String timeZoneId, List<Address> addresses,
 			List<EmailAddress> emailAddresses, List<Phone> phones,
@@ -275,7 +279,7 @@ public interface CompanyService extends BaseService {
 	 * @param timeZoneId the ID of the company's default user's time zone
 	 */
 	public void updateDisplay(
-			long companyId, String languageId, String timeZoneId)
+			@InCompany long companyId, String languageId, String timeZoneId)
 		throws PortalException;
 
 	/**
@@ -285,7 +289,7 @@ public interface CompanyService extends BaseService {
 	 * @param bytes the bytes of the company's logo image
 	 * @return the company with the primary key
 	 */
-	public Company updateLogo(long companyId, byte[] bytes)
+	public Company updateLogo(@InCompany long companyId, byte[] bytes)
 		throws PortalException;
 
 	/**
@@ -296,7 +300,8 @@ public interface CompanyService extends BaseService {
 	 * @return the company with the primary key
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
-	public Company updateLogo(long companyId, InputStream inputStream)
+	public Company updateLogo(
+			@InCompany long companyId, InputStream inputStream)
 		throws PortalException;
 
 	/**
@@ -308,7 +313,7 @@ public interface CompanyService extends BaseService {
 	 UnicodeProperties}
 	 */
 	public void updatePreferences(
-			long companyId, UnicodeProperties unicodeProperties)
+			@InCompany long companyId, UnicodeProperties unicodeProperties)
 		throws PortalException;
 
 	/**
@@ -331,10 +336,10 @@ public interface CompanyService extends BaseService {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public void updateSecurity(
-			long companyId, String authType, boolean autoLogin,
+			@InCompany long companyId, String authType, boolean autoLogin,
 			boolean sendPassword, boolean strangers, boolean strangersWithMx,
 			boolean strangersVerify, boolean siteLogo)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1707876381
+// LIFERAY-SERVICE-BUILDER-HASH:196459873

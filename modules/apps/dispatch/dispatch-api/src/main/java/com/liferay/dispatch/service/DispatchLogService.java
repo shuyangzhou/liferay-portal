@@ -6,6 +6,8 @@
 package com.liferay.dispatch.service;
 
 import com.liferay.dispatch.model.DispatchLog;
+import com.liferay.dispatch.model.DispatchTrigger;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -43,25 +45,31 @@ public interface DispatchLogService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.dispatch.service.impl.DispatchLogServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the dispatch log remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DispatchLogServiceUtil} if injection and service tracking are not available.
 	 */
-	public void deleteDispatchLog(long dispatchLogId) throws PortalException;
+	public void deleteDispatchLog(
+			@InCompany(model = DispatchLog.class) long dispatchLogId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DispatchLog getDispatchLog(long dispatchLogId)
+	public DispatchLog getDispatchLog(
+			@InCompany(model = DispatchLog.class) long dispatchLogId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DispatchLog> getDispatchLogs(
-			long dispatchTriggerId, int start, int end)
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId,
+			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DispatchLog> getDispatchLogs(
-			long dispatchTriggerId, int start, int end,
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId,
+			int start, int end,
 			OrderByComparator<DispatchLog> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getDispatchLogsCount(long dispatchTriggerId)
+	public int getDispatchLogsCount(
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId)
 		throws PortalException;
 
 	/**
@@ -72,4 +80,4 @@ public interface DispatchLogService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1498767508
+// LIFERAY-SERVICE-BUILDER-HASH:1414626534

@@ -8,10 +8,12 @@ package com.liferay.dynamic.data.mapping.service;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -51,26 +53,26 @@ public interface DDMStructureService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.dynamic.data.mapping.service.impl.DDMStructureServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ddm structure remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DDMStructureServiceUtil} if injection and service tracking are not available.
 	 */
 	public DDMStructure addStructure(
-			long groupId, long parentStructureId, long classNameId,
-			String structureKey, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, String storageType, int type,
+			@InCompany(model = Group.class) long groupId,
+			long parentStructureId, long classNameId, String structureKey,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMForm ddmForm, DDMFormLayout ddmFormLayout, String storageType,
+			int type, ServiceContext serviceContext)
+		throws PortalException;
+
+	public DDMStructure addStructure(
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMForm ddmForm, DDMFormLayout ddmFormLayout, String storageType,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public DDMStructure addStructure(
-			long groupId, long classNameId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, String storageType,
-			ServiceContext serviceContext)
-		throws PortalException;
-
-	public DDMStructure addStructure(
-			long groupId, String parentStructureKey, long classNameId,
-			String structureKey, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, String storageType, int type,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId,
+			String parentStructureKey, long classNameId, String structureKey,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			DDMForm ddmForm, DDMFormLayout ddmFormLayout, String storageType,
+			int type, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -106,7 +108,9 @@ public interface DDMStructureService extends BaseService {
 	 *
 	 * @param structureId the primary key of the structure to be deleted
 	 */
-	public void deleteStructure(long structureId) throws PortalException;
+	public void deleteStructure(
+			@InCompany(model = DDMStructure.class) long structureId)
+		throws PortalException;
 
 	/**
 	 * Returns the structure matching the class name ID, structure key, and
@@ -121,18 +125,20 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMStructure fetchStructure(
-			long groupId, long classNameId, String structureKey)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String structureKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMStructure fetchStructure(
-			long groupId, long classNameId, String structureKey,
-			boolean includeAncestorStructures)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String structureKey, boolean includeAncestorStructures)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMStructure fetchStructureByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long classNameId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId)
 		throws PortalException;
 
 	/**
@@ -149,7 +155,9 @@ public interface DDMStructureService extends BaseService {
 	 * @return the structure with the ID
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDMStructure getStructure(long structureId) throws PortalException;
+	public DDMStructure getStructure(
+			@InCompany(model = DDMStructure.class) long structureId)
+		throws PortalException;
 
 	/**
 	 * Returns the structure matching the class name ID, structure key, and
@@ -163,7 +171,8 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMStructure getStructure(
-			long groupId, long classNameId, String structureKey)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String structureKey)
 		throws PortalException;
 
 	/**
@@ -189,52 +198,56 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMStructure getStructure(
-			long groupId, long classNameId, String structureKey,
-			boolean includeAncestorStructures)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			String structureKey, boolean includeAncestorStructures)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DDMStructure getStructureByExternalReferenceCode(
-			String externalReferenceCode, long groupId, long classNameId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, long classNameId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMStructure> getStructures(
-		long companyId, long[] groupIds, long classNameId, int status);
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMStructure> getStructures(
-		long companyId, long[] groupIds, long classNameId, int status,
-		int start, int end, OrderByComparator<DDMStructure> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<DDMStructure> getStructures(
-		long companyId, long[] groupIds, long classNameId, int start, int end,
-		OrderByComparator<DDMStructure> orderByComparator);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<DDMStructure> getStructures(
-		long companyId, long[] groupIds, long classNameId, String keywords,
+		@InCompany long companyId, long[] groupIds, long classNameId,
 		int status, int start, int end,
 		OrderByComparator<DDMStructure> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getStructuresCount(
-		long companyId, long[] groupIds, long classNameId);
+	public List<DDMStructure> getStructures(
+		@InCompany long companyId, long[] groupIds, long classNameId, int start,
+		int end, OrderByComparator<DDMStructure> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<DDMStructure> getStructures(
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int status, int start, int end,
+		OrderByComparator<DDMStructure> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getStructuresCount(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int status);
+		@InCompany long companyId, long[] groupIds, long classNameId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getStructuresCount(
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int status);
 
 	public void revertStructure(
-			long structureId, String version, ServiceContext serviceContext)
+			@InCompany(model = DDMStructure.class) long structureId,
+			String version, ServiceContext serviceContext)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMStructure> search(
-			long companyId, long[] groupIds, long classNameId, long classPK,
-			String keywords, int status, int start, int end,
+			@InCompany long companyId, long[] groupIds, long classNameId,
+			long classPK, String keywords, int status, int start, int end,
 			OrderByComparator<DDMStructure> orderByComparator)
 		throws PortalException;
 
@@ -270,8 +283,8 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMStructure> search(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int type, int status, int start, int end,
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int type, int status, int start, int end,
 		OrderByComparator<DDMStructure> orderByComparator);
 
 	/**
@@ -304,8 +317,8 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMStructure> search(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int status, int start, int end,
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int status, int start, int end,
 		OrderByComparator<DDMStructure> orderByComparator);
 
 	/**
@@ -344,15 +357,15 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDMStructure> search(
-		long companyId, long[] groupIds, long classNameId, String name,
-		String description, String storageType, int type, int status,
-		boolean andOperator, int start, int end,
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String name, String description, String storageType, int type,
+		int status, boolean andOperator, int start, int end,
 		OrderByComparator<DDMStructure> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-			long companyId, long[] groupIds, long classNameId, long classPK,
-			String keywords, int status)
+			@InCompany long companyId, long[] groupIds, long classNameId,
+			long classPK, String keywords, int status)
 		throws PortalException;
 
 	/**
@@ -370,8 +383,8 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int status);
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int status);
 
 	/**
 	 * Returns the number of structures matching the groups and class name IDs,
@@ -390,8 +403,8 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] groupIds, long classNameId, String keywords,
-		int type, int status);
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String keywords, int type, int status);
 
 	/**
 	 * Returns the number of structures matching the groups, class name IDs,
@@ -414,23 +427,24 @@ public interface DDMStructureService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-		long companyId, long[] groupIds, long classNameId, String name,
-		String description, String storageType, int type, int status,
-		boolean andOperator);
+		@InCompany long companyId, long[] groupIds, long classNameId,
+		String name, String description, String storageType, int type,
+		int status, boolean andOperator);
 
 	public DDMStructure updateStructure(
-			long groupId, long parentStructureId, long classNameId,
-			String structureKey, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, DDMForm ddmForm,
-			DDMFormLayout ddmFormLayout, ServiceContext serviceContext)
-		throws PortalException;
-
-	public DDMStructure updateStructure(
-			long structureId, long parentStructureId,
+			@InCompany(model = Group.class) long groupId,
+			long parentStructureId, long classNameId, String structureKey,
 			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			DDMForm ddmForm, DDMFormLayout ddmFormLayout,
 			ServiceContext serviceContext)
 		throws PortalException;
 
+	public DDMStructure updateStructure(
+			@InCompany(model = DDMStructure.class) long structureId,
+			long parentStructureId, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, DDMForm ddmForm,
+			DDMFormLayout ddmFormLayout, ServiceContext serviceContext)
+		throws PortalException;
+
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1860355225
+// LIFERAY-SERVICE-BUILDER-HASH:-1107333957

@@ -5,10 +5,14 @@
 
 package com.liferay.account.service;
 
+import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountRole;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -47,23 +51,30 @@ public interface AccountRoleService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.account.service.impl.AccountRoleServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the account role remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AccountRoleServiceUtil} if injection and service tracking are not available.
 	 */
 	public AccountRole addAccountRole(
-			String externalReferenceCode, long accountEntryId, String name,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap)
+			String externalReferenceCode,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String name, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap)
 		throws PortalException;
 
 	public void associateUser(
-			long accountEntryId, long accountRoleId, long userId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			@InCompany(model = AccountRole.class) long accountRoleId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	public void associateUser(
-			long accountEntryId, long[] accountRoleIds, long userId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountRoleIds, @InCompany(model = User.class) long userId)
 		throws PortalException;
 
-	public AccountRole deleteAccountRole(long accountRoleId)
+	public AccountRole deleteAccountRole(
+			@InCompany(model = AccountRole.class) long accountRoleId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AccountRole getAccountRoleByRoleId(long roleId)
+	public AccountRole getAccountRoleByRoleId(
+			@InCompany(model = Role.class) long roleId)
 		throws PortalException;
 
 	/**
@@ -75,23 +86,27 @@ public interface AccountRoleService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<AccountRole> searchAccountRoles(
-			long companyId, long[] accountEntryIds, String keywords,
+			@InCompany long companyId, long[] accountEntryIds, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException;
 
 	public void setUserAccountRoles(
-			long accountEntryId, long[] accountRoleIds, long userId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountRoleIds, @InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	public void unassociateUser(
-			long accountEntryId, long accountRoleId, long userId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			@InCompany(model = AccountRole.class) long accountRoleId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	public AccountRole updateAccountRole(
-			long accountRoleId, String name, Map<Locale, String> titleMap,
+			@InCompany(model = AccountRole.class) long accountRoleId,
+			String name, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1664911125
+// LIFERAY-SERVICE-BUILDER-HASH:626612908

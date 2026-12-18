@@ -5,13 +5,18 @@
 
 package com.liferay.message.boards.service;
 
+import com.liferay.message.boards.model.MBCategory;
+import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBThread;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.lock.Lock;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -49,56 +54,68 @@ public interface MBThreadService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.message.boards.service.impl.MBThreadServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the message boards thread remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link MBThreadServiceUtil} if injection and service tracking are not available.
 	 */
-	public void deleteThread(long threadId) throws PortalException;
+	public void deleteThread(@InCompany(model = MBThread.class) long threadId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBThread> getGroupThreads(
-			long groupId, long userId, Date modifiedDate,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, Date modifiedDate,
 			boolean includeAnonymous, int status, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBThread> getGroupThreads(
-			long groupId, long userId, Date modifiedDate, int status, int start,
-			int end)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<MBThread> getGroupThreads(
-			long groupId, long userId, int status, boolean subscribed,
-			boolean includeAnonymous, int start, int end)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<MBThread> getGroupThreads(
-			long groupId, long userId, int status, boolean subscribed,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, Date modifiedDate, int status,
 			int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBThread> getGroupThreads(
-			long groupId, long userId, int status, int start, int end)
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, int status, boolean subscribed,
+			boolean includeAnonymous, int start, int end)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<MBThread> getGroupThreads(
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, int status, boolean subscribed,
+			int start, int end)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<MBThread> getGroupThreads(
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long userId, int status, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupThreadsCount(
-		long groupId, long userId, Date modifiedDate, boolean includeAnonymous,
-		int status);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, Date modifiedDate,
+		boolean includeAnonymous, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupThreadsCount(
-		long groupId, long userId, Date modifiedDate, int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupThreadsCount(long groupId, long userId, int status);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupThreadsCount(
-		long groupId, long userId, int status, boolean subscribed);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, Date modifiedDate, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getGroupThreadsCount(
-		long groupId, long userId, int status, boolean subscribed,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getGroupThreadsCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int status, boolean subscribed);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getGroupThreadsCount(
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long userId, int status, boolean subscribed,
 		boolean includeAnonymous);
 
 	/**
@@ -110,51 +127,68 @@ public interface MBThreadService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBThread> getThreads(
-		long groupId, long categoryId, int status, int start, int end);
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBThread> getThreads(
-			long groupId, long categoryId,
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<MBThread> queryDefinition)
 		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getThreadsCount(long groupId, long categoryId, int status);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getThreadsCount(
-			long groupId, long categoryId,
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long categoryId, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getThreadsCount(
+			@InCompany(model = Group.class) long groupId,
+			@CheckedByMethod long categoryId,
 			QueryDefinition<MBThread> queryDefinition)
 		throws PortalException;
 
-	public Lock lockThread(long threadId) throws PortalException;
-
-	public MBThread moveThread(long categoryId, long threadId)
+	public Lock lockThread(@InCompany(model = MBThread.class) long threadId)
 		throws PortalException;
 
-	public MBThread moveThreadFromTrash(long categoryId, long threadId)
+	public MBThread moveThread(
+			@InCompany(model = MBCategory.class) long categoryId,
+			@InCompany(model = MBThread.class) long threadId)
 		throws PortalException;
 
-	public MBThread moveThreadToTrash(long threadId) throws PortalException;
+	public MBThread moveThreadFromTrash(
+			@InCompany(model = MBCategory.class) long categoryId,
+			@InCompany(model = MBThread.class) long threadId)
+		throws PortalException;
 
-	public void restoreThreadFromTrash(long threadId) throws PortalException;
+	public MBThread moveThreadToTrash(
+			@InCompany(model = MBThread.class) long threadId)
+		throws PortalException;
+
+	public void restoreThreadFromTrash(
+			@InCompany(model = MBThread.class) long threadId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Hits search(
-			long groupId, long creatorUserId, int status, int start, int end)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Hits search(
-			long groupId, long creatorUserId, long startDate, long endDate,
+			@InCompany(model = Group.class) long groupId, long creatorUserId,
 			int status, int start, int end)
 		throws PortalException;
 
-	public MBThread splitThread(
-			long messageId, String subject, ServiceContext serviceContext)
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public Hits search(
+			@InCompany(model = Group.class) long groupId, long creatorUserId,
+			long startDate, long endDate, int status, int start, int end)
 		throws PortalException;
 
-	public void unlockThread(long threadId) throws PortalException;
+	public MBThread splitThread(
+			@InCompany(model = MBMessage.class) long messageId, String subject,
+			ServiceContext serviceContext)
+		throws PortalException;
+
+	public void unlockThread(@InCompany(model = MBThread.class) long threadId)
+		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1055525313
+// LIFERAY-SERVICE-BUILDER-HASH:743768765

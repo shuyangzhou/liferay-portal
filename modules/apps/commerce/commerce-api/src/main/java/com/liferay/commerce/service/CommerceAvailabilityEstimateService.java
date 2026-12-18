@@ -6,6 +6,7 @@
 package com.liferay.commerce.service;
 
 import com.liferay.commerce.model.CommerceAvailabilityEstimate;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -52,28 +53,30 @@ public interface CommerceAvailabilityEstimateService extends BaseService {
 		throws PortalException;
 
 	public void deleteCommerceAvailabilityEstimate(
-			long commerceAvailabilityEstimateId)
+			@InCompany(model = CommerceAvailabilityEstimate.class) long
+				commerceAvailabilityEstimateId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceAvailabilityEstimate
 			fetchCommerceAvailabilityEstimateByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceAvailabilityEstimate getCommerceAvailabilityEstimate(
-			long commerceAvailabilityEstimateId)
+			@InCompany(model = CommerceAvailabilityEstimate.class) long
+				commerceAvailabilityEstimateId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAvailabilityEstimate> getCommerceAvailabilityEstimates(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommerceAvailabilityEstimate> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceAvailabilityEstimatesCount(long companyId)
+	public int getCommerceAvailabilityEstimatesCount(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -90,10 +93,12 @@ public interface CommerceAvailabilityEstimateService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceAvailabilityEstimate updateCommerceAvailabilityEstimate(
-			String externalReferenceCode, long commerceAvailabilityEstimateId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceAvailabilityEstimate.class) long
+				commerceAvailabilityEstimateId,
 			Map<Locale, String> titleMap, double priority,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1473574186
+// LIFERAY-SERVICE-BUILDER-HASH:-803649527

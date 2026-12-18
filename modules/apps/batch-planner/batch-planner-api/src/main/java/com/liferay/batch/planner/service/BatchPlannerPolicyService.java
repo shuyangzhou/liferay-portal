@@ -5,7 +5,9 @@
 
 package com.liferay.batch.planner.service;
 
+import com.liferay.batch.planner.model.BatchPlannerPlan;
 import com.liferay.batch.planner.model.BatchPlannerPolicy;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -43,21 +45,24 @@ public interface BatchPlannerPolicyService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.batch.planner.service.impl.BatchPlannerPolicyServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the batch planner policy remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link BatchPlannerPolicyServiceUtil} if injection and service tracking are not available.
 	 */
 	public BatchPlannerPolicy addBatchPlannerPolicy(
-			long batchPlannerPlanId, String name, String value)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name, String value)
 		throws PortalException;
 
 	public BatchPlannerPolicy deleteBatchPlannerPolicy(
-			long batchPlannerPlanId, String name)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<BatchPlannerPolicy> getBatchPlannerPolicies(
-			long batchPlannerPlanId)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BatchPlannerPolicy getBatchPlannerPolicy(
-			long batchPlannerPlanId, String name)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name)
 		throws PortalException;
 
 	/**
@@ -68,12 +73,15 @@ public interface BatchPlannerPolicyService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public boolean hasBatchPlannerPolicy(long batchPlannerPlanId, String name)
+	public boolean hasBatchPlannerPolicy(
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name)
 		throws PortalException;
 
 	public BatchPlannerPolicy updateBatchPlannerPolicy(
-			long batchPlannerPlanId, String name, String value)
+			@InCompany(model = BatchPlannerPlan.class) long batchPlannerPlanId,
+			String name, String value)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1705139252
+// LIFERAY-SERVICE-BUILDER-HASH:1002554833

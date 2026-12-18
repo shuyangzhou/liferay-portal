@@ -6,6 +6,7 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CPOptionValue;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -69,7 +70,7 @@ public interface CPOptionValueService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CPOptionValue fetchCPOptionValueByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -93,13 +94,13 @@ public interface CPOptionValueService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPOptionValue> searchCPOptionValues(
-			long companyId, long cpOptionId, String keywords, int start,
-			int end, Sort[] sorts)
+			@InCompany long companyId, long cpOptionId, String keywords,
+			int start, int end, Sort[] sorts)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCPOptionValuesCount(
-			long companyId, long cpOptionId, String keywords)
+			@InCompany long companyId, long cpOptionId, String keywords)
 		throws PortalException;
 
 	public CPOptionValue updateCPOptionValue(
@@ -108,4 +109,4 @@ public interface CPOptionValueService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:213417763
+// LIFERAY-SERVICE-BUILDER-HASH:757317326

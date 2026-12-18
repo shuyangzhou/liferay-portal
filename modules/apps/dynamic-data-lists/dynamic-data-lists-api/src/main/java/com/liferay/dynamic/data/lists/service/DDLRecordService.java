@@ -6,11 +6,16 @@
 package com.liferay.dynamic.data.lists.service;
 
 import com.liferay.dynamic.data.lists.model.DDLRecord;
+import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -66,8 +71,10 @@ public interface DDLRecordService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecord addRecord(
-			long groupId, long recordSetId, int displayIndex,
-			DDMFormValues ddmFormValues, ServiceContext serviceContext)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DDLRecordSet.class) long recordSetId,
+			int displayIndex, DDMFormValues ddmFormValues,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -86,8 +93,10 @@ public interface DDLRecordService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecord addRecord(
-			long groupId, long recordSetId, int displayIndex,
-			Map<String, Serializable> fieldsMap, ServiceContext serviceContext)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = DDLRecordSet.class) long recordSetId,
+			int displayIndex, Map<String, Serializable> fieldsMap,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -96,7 +105,8 @@ public interface DDLRecordService extends BaseService {
 	 * @param recordId the primary key of the record to be deleted
 	 * @throws PortalException
 	 */
-	public void deleteRecord(long recordId) throws PortalException;
+	public void deleteRecord(@InCompany(model = DDLRecord.class) long recordId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -113,7 +123,9 @@ public interface DDLRecordService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDLRecord getRecord(long recordId) throws PortalException;
+	public DDLRecord getRecord(
+			@InCompany(model = DDLRecord.class) long recordId)
+		throws PortalException;
 
 	/**
 	 * Returns all the records matching the record set ID
@@ -123,7 +135,9 @@ public interface DDLRecordService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<DDLRecord> getRecords(long recordSetId) throws PortalException;
+	public List<DDLRecord> getRecords(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
+		throws PortalException;
 
 	/**
 	 * Reverts the record to a given version.
@@ -135,7 +149,8 @@ public interface DDLRecordService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public void revertRecord(
-			long recordId, String version, ServiceContext serviceContext)
+			@InCompany(model = DDLRecord.class) long recordId, String version,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -154,8 +169,9 @@ public interface DDLRecordService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecord updateRecord(
-			long recordId, boolean majorVersion, int displayIndex,
-			DDMFormValues ddmFormValues, ServiceContext serviceContext)
+			@InCompany(model = DDLRecord.class) long recordId,
+			boolean majorVersion, int displayIndex, DDMFormValues ddmFormValues,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -174,10 +190,10 @@ public interface DDLRecordService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public DDLRecord updateRecord(
-			long recordId, int displayIndex,
+			@InCompany(model = DDLRecord.class) long recordId, int displayIndex,
 			Map<String, Serializable> fieldsMap, boolean mergeFields,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:862716228
+// LIFERAY-SERVICE-BUILDER-HASH:-1257139112

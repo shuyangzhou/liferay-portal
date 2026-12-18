@@ -6,9 +6,11 @@
 package com.liferay.change.tracking.service;
 
 import com.liferay.change.tracking.model.CTProcess;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -43,17 +45,22 @@ public interface CTProcessService extends BaseService {
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.change.tracking.service.impl.CTProcessServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the ct process remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CTProcessServiceUtil} if injection and service tracking are not available.
 	 */
-	public CTProcess deleteCTProcess(long ctProcessId) throws PortalException;
+	public CTProcess deleteCTProcess(
+			@InCompany(model = CTProcess.class) long ctProcessId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CTProcess> getCTProcesses(
-			long companyId, long userId, String keywords, int status, int start,
-			int end, OrderByComparator<CTProcess> orderByComparator)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, String keywords,
+			int status, int start, int end,
+			OrderByComparator<CTProcess> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCTProcessesCount(
-		long companyId, long userId, String keywords, int status);
+		@InCompany long companyId, @InCompany(model = User.class) long userId,
+		String keywords, int status);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -63,4 +70,4 @@ public interface CTProcessService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1043950773
+// LIFERAY-SERVICE-BUILDER-HASH:1570902353

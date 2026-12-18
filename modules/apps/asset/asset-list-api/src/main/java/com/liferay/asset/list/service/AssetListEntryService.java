@@ -6,11 +6,13 @@
 package com.liferay.asset.list.service;
 
 import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -48,73 +50,85 @@ public interface AssetListEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.asset.list.service.impl.AssetListEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the asset list entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AssetListEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public void addAssetEntrySelection(
-			long assetListEntryId, long assetEntryId, long segmentsEntryId,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long assetEntryId, long segmentsEntryId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public void addAssetEntrySelections(
-			long assetListEntryId, long[] assetEntryIds, long segmentsEntryId,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long[] assetEntryIds, long segmentsEntryId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public void addAssetEntrySelections(
-			long assetListEntryId, long[] assetEntryIds,
-			String audienceEntryERC, ServiceContext serviceContext)
-		throws PortalException;
-
-	public AssetListEntry addAssetListEntry(
-			String externalReferenceCode, long groupId, String title, int type,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long[] assetEntryIds, String audienceEntryERC,
 			ServiceContext serviceContext)
 		throws PortalException;
 
+	public AssetListEntry addAssetListEntry(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String title,
+			int type, ServiceContext serviceContext)
+		throws PortalException;
+
 	public AssetListEntry addDynamicAssetListEntry(
-			String externalReferenceCode, long groupId, String title,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String title,
 			String typeSettings, ServiceContext serviceContext)
 		throws PortalException;
 
 	public AssetListEntry addManualAssetListEntry(
-			String externalReferenceCode, long groupId, String title,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId, String title,
 			long[] assetEntryIds, ServiceContext serviceContext)
 		throws PortalException;
 
 	public void deleteAssetEntrySelection(
-			long assetListEntryId, long segmentsEntryId, int position)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId, int position)
 		throws PortalException;
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public void deleteAssetEntrySelection(
-			long assetListEntryId, String audienceEntryERC, int position)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, int position)
 		throws PortalException;
 
 	public void deleteAssetListEntries(long[] assetListEntriesIds)
 		throws PortalException;
 
-	public AssetListEntry deleteAssetListEntry(long assetListEntryId)
+	public AssetListEntry deleteAssetListEntry(
+			@InCompany(model = AssetListEntry.class) long assetListEntryId)
 		throws PortalException;
 
 	public void deleteAssetListEntry(
-			long assetListEntryId, long segmentsEntryId)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetListEntry fetchAssetListEntry(long assetListEntryId)
+	public AssetListEntry fetchAssetListEntry(
+			@InCompany(model = AssetListEntry.class) long assetListEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetListEntry fetchAssetListEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetListEntry> getAssetListEntries(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<AssetListEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetListEntry> getAssetListEntries(
-		long groupId, String title, int start, int end,
-		OrderByComparator<AssetListEntry> orderByComparator);
+		@InCompany(model = Group.class) long groupId, String title, int start,
+		int end, OrderByComparator<AssetListEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetListEntry> getAssetListEntries(
@@ -149,10 +163,12 @@ public interface AssetListEntryService extends BaseService {
 		OrderByComparator<AssetListEntry> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getAssetListEntriesCount(long groupId);
+	public int getAssetListEntriesCount(
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getAssetListEntriesCount(long groupId, String title);
+	public int getAssetListEntriesCount(
+		@InCompany(model = Group.class) long groupId, String title);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getAssetListEntriesCount(long[] groupIds);
@@ -178,22 +194,25 @@ public interface AssetListEntryService extends BaseService {
 		long[] groupIds, String[] assetEntryTypes);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetListEntry getAssetListEntry(long assetListEntryId)
+	public AssetListEntry getAssetListEntry(
+			@InCompany(model = AssetListEntry.class) long assetListEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetListEntry getAssetListEntry(
-			long groupId, String assetListEntryKey)
+			@InCompany(model = Group.class) long groupId,
+			String assetListEntryKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetListEntry getAssetListEntryByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetListEntry getAssetListEntryByUuidAndGroupId(
-			String uuid, long groupId)
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -204,39 +223,44 @@ public interface AssetListEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public void moveAssetEntrySelection(
-			long assetListEntryId, long segmentsEntryId, int position,
-			int newPosition)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId, int position, int newPosition)
 		throws PortalException;
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public void moveAssetEntrySelection(
-			long assetListEntryId, String audienceEntryERC, int position,
-			int newPosition)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, int position, int newPosition)
 		throws PortalException;
 
 	public void updateAssetListEntry(
-			long assetListEntryId, long segmentsEntryId, String typeSettings,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId, String typeSettings,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public AssetListEntry updateAssetListEntry(
-			long assetListEntryId, String title)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String title)
 		throws PortalException;
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public void updateAssetListEntry(
-			long assetListEntryId, String audienceEntryERC, String typeSettings,
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, String typeSettings,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public void updateAssetListEntryTypeSettings(
-			long assetListEntryId, long segmentsEntryId, String typeSettings)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			long segmentsEntryId, String typeSettings)
 		throws PortalException;
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	public void updateAssetListEntryTypeSettings(
-			long assetListEntryId, String audienceEntryERC, String typeSettings)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, String typeSettings)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1044680817
+// LIFERAY-SERVICE-BUILDER-HASH:-2072086032

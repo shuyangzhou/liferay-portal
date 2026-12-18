@@ -5,7 +5,10 @@
 
 package com.liferay.account.service;
 
+import com.liferay.account.model.AccountGroup;
 import com.liferay.account.model.AccountGroupRel;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -41,27 +44,36 @@ public interface AccountGroupRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.account.service.impl.AccountGroupRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the account group rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AccountGroupRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public AccountGroupRel addAccountGroupRel(
-			long accountGroupId, String className, long classPK)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String className, long classPK)
 		throws PortalException;
 
 	public void addAccountGroupRels(
-			long accountGroupId, String className, long[] classPKs)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String className, long[] classPKs)
 		throws PortalException;
 
-	public AccountGroupRel deleteAccountGroupRel(long accountGroupRelId)
+	public AccountGroupRel deleteAccountGroupRel(
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = AccountGroupRel.class
+			)
+			long accountGroupRelId)
 		throws PortalException;
 
 	public void deleteAccountGroupRels(
-			long accountGroupId, String className, long[] classPKs)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String className, long[] classPKs)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AccountGroupRel fetchAccountGroupRel(
-			long accountGroupId, String className, long classPK)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String className, long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AccountGroupRel getAccountGroupRel(long accountGroupRelId)
+	public AccountGroupRel getAccountGroupRel(
+			@InCompany(model = AccountGroupRel.class) long accountGroupRelId)
 		throws PortalException;
 
 	/**
@@ -72,4 +84,4 @@ public interface AccountGroupRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1841387539
+// LIFERAY-SERVICE-BUILDER-HASH:-216840224

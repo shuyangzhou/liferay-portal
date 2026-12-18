@@ -6,9 +6,11 @@
 package com.liferay.microblogs.service;
 
 import com.liferay.microblogs.model.MicroblogsEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -44,11 +46,13 @@ public interface MicroblogsEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.microblogs.service.impl.MicroblogsEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the microblogs entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link MicroblogsEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public MicroblogsEntry addMicroblogsEntry(
-			long userId, String content, int type, long parentMicroblogsEntryId,
-			int socialRelationType, ServiceContext serviceContext)
+			@InCompany(model = User.class) long userId, String content,
+			int type, long parentMicroblogsEntryId, int socialRelationType,
+			ServiceContext serviceContext)
 		throws PortalException;
 
-	public MicroblogsEntry deleteMicroblogsEntry(long microblogsEntryId)
+	public MicroblogsEntry deleteMicroblogsEntry(
+			@InCompany(model = MicroblogsEntry.class) long microblogsEntryId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -68,7 +72,8 @@ public interface MicroblogsEntryService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public MicroblogsEntry getMicroblogsEntry(long microblogsEntryId)
+	public MicroblogsEntry getMicroblogsEntry(
+			@InCompany(model = MicroblogsEntry.class) long microblogsEntryId)
 		throws PortalException;
 
 	/**
@@ -98,9 +103,10 @@ public interface MicroblogsEntryService extends BaseService {
 		throws PortalException;
 
 	public MicroblogsEntry updateMicroblogsEntry(
-			long microblogsEntryId, String content, int socialRelationType,
+			@InCompany(model = MicroblogsEntry.class) long microblogsEntryId,
+			String content, int socialRelationType,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:768866661
+// LIFERAY-SERVICE-BUILDER-HASH:449638963

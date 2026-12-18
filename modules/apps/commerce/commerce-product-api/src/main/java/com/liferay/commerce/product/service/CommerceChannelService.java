@@ -6,10 +6,12 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
@@ -61,28 +63,32 @@ public interface CommerceChannelService extends BaseService {
 			String commerceCurrencyCode, ServiceContext serviceContext)
 		throws PortalException;
 
-	public CommerceChannel deleteCommerceChannel(long commerceChannelId)
+	public CommerceChannel deleteCommerceChannel(
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceChannel fetchCommerceChannel(long commerceChannelId)
+	public CommerceChannel fetchCommerceChannel(
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceChannel fetchCommerceChannelByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceChannel getCommerceChannel(long commerceChannelId)
+	public CommerceChannel getCommerceChannel(
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CommerceChannel getCommerceChannelByOrderGroupId(long groupId)
+	public CommerceChannel getCommerceChannelByOrderGroupId(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceChannel> getCommerceChannels(long companyId)
+	public List<CommerceChannel> getCommerceChannels(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -103,28 +109,32 @@ public interface CommerceChannelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceChannel> search(long companyId) throws PortalException;
+	public List<CommerceChannel> search(@InCompany long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceChannel> search(
-			long companyId, String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int searchCommerceChannelsCount(long companyId, String keywords)
+	public int searchCommerceChannelsCount(
+			@InCompany long companyId, String keywords)
 		throws PortalException;
 
 	public CommerceChannel updateCommerceChannel(
-			long commerceChannelId, long accountEntryId, long siteGroupId,
-			String name, String type,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId,
+			long accountEntryId, long siteGroupId, String name, String type,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			String commerceCurrencyCode, String priceDisplayType,
 			boolean discountsTargetNetPrice)
 		throws PortalException;
 
 	public CommerceChannel updateCommerceChannelExternalReferenceCode(
-			String externalReferenceCode, long commerceChannelId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceChannel.class) long commerceChannelId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:412680286
+// LIFERAY-SERVICE-BUILDER-HASH:790764522

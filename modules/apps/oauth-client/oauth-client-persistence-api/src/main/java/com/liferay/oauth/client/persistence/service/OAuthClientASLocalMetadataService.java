@@ -6,9 +6,11 @@
 package com.liferay.oauth.client.persistence.service;
 
 import com.liferay.oauth.client.persistence.model.OAuthClientASLocalMetadata;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -56,61 +58,63 @@ public interface OAuthClientASLocalMetadataService extends BaseService {
 		throws PortalException;
 
 	public OAuthClientASLocalMetadata deleteOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId)
 		throws PortalException;
 
 	public OAuthClientASLocalMetadata deleteOAuthClientASLocalMetadata(
-			long companyId, String localWellKnownURI)
+			@InCompany long companyId, String localWellKnownURI)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientASLocalMetadata fetchOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientASLocalMetadata fetchOAuthClientASLocalMetadata(
-			long companyId, String issuer)
+			@InCompany long companyId, String issuer)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientASLocalMetadata
 			fetchOAuthClientASLocalMetadataByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientASLocalMetadata>
-			getCompanyOAuthClientASLocalMetadata(long companyId)
+			getCompanyOAuthClientASLocalMetadata(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientASLocalMetadata>
 			getCompanyOAuthClientASLocalMetadata(
-				long companyId, int start, int end)
+				@InCompany long companyId, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
-			long companyId, boolean localWellKnownEnabled,
+			@InCompany long companyId, boolean localWellKnownEnabled,
 			OrderByComparator<OAuthClientASLocalMetadata> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
-			long companyId, String issuer)
+			@InCompany long companyId, String issuer)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientASLocalMetadata
 			getOAuthClientASLocalMetadataByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientASLocalMetadata
 			getOAuthClientASLocalMetadataByLocalWellKnownURI(
-				long companyId, String localWellKnownURI)
+				@InCompany long companyId, String localWellKnownURI)
 		throws PortalException;
 
 	/**
@@ -122,26 +126,29 @@ public interface OAuthClientASLocalMetadataService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-			long userId)
+			@InCompany(model = User.class) long userId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException;
 
 	public OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId, String metadataJSON,
-			String wellKnownURISuffix)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId,
+			String metadataJSON, String wellKnownURISuffix)
 		throws PortalException;
 
 	public OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
-			long oAuthClientASLocalMetadataId, String authorizationEndpoint,
-			String issuer, String jwksURI, boolean localWellKnownEnabled,
-			String registrationEndpoint, String[] supportedGrantTypes,
-			String[] supportedScopes, String[] supportedSubjectTypes,
-			String tokenEndpoint, String userInfoEndpoint)
+			@InCompany(model = OAuthClientASLocalMetadata.class) long
+				oAuthClientASLocalMetadataId,
+			String authorizationEndpoint, String issuer, String jwksURI,
+			boolean localWellKnownEnabled, String registrationEndpoint,
+			String[] supportedGrantTypes, String[] supportedScopes,
+			String[] supportedSubjectTypes, String tokenEndpoint,
+			String userInfoEndpoint)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-508847207
+// LIFERAY-SERVICE-BUILDER-HASH:523721368

@@ -5,7 +5,10 @@
 
 package com.liferay.message.boards.service;
 
+import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBSuspiciousActivity;
+import com.liferay.message.boards.model.MBThread;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -45,20 +48,21 @@ public interface MBSuspiciousActivityService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.message.boards.service.impl.MBSuspiciousActivityServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the message boards suspicious activity remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link MBSuspiciousActivityServiceUtil} if injection and service tracking are not available.
 	 */
 	public MBSuspiciousActivity addOrUpdateMessageSuspiciousActivity(
-			long messageId, String reason)
+			@InCompany(model = MBMessage.class) long messageId, String reason)
 		throws PortalException;
 
 	public MBSuspiciousActivity addOrUpdateThreadSuspiciousActivity(
-			long threadId, String reason)
+			@InCompany(model = MBThread.class) long threadId, String reason)
 		throws PortalException;
 
 	public MBSuspiciousActivity deleteSuspiciousActivity(
-			long suspiciousActivityId)
+			@InCompany(model = MBSuspiciousActivity.class) long
+				suspiciousActivityId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBSuspiciousActivity> getMessageSuspiciousActivities(
-			long messageId)
+			@InCompany(model = MBMessage.class) long messageId)
 		throws PortalException;
 
 	/**
@@ -69,16 +73,20 @@ public interface MBSuspiciousActivityService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public MBSuspiciousActivity getSuspiciousActivity(long suspiciousActivityId)
+	public MBSuspiciousActivity getSuspiciousActivity(
+			@InCompany(model = MBSuspiciousActivity.class) long
+				suspiciousActivityId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<MBSuspiciousActivity> getThreadSuspiciousActivities(
-			long threadId)
+			@InCompany(model = MBThread.class) long threadId)
 		throws PortalException;
 
-	public MBSuspiciousActivity updateValidated(long suspiciousActivityId)
+	public MBSuspiciousActivity updateValidated(
+			@InCompany(model = MBSuspiciousActivity.class) long
+				suspiciousActivityId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:793172911
+// LIFERAY-SERVICE-BUILDER-HASH:2036534944

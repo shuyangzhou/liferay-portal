@@ -5,7 +5,9 @@
 
 package com.liferay.dynamic.data.lists.service;
 
+import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -63,7 +65,8 @@ public interface DDLRecordVersionService extends BaseService {
 	 record set
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDLRecordVersion getRecordVersion(long recordVersionId)
+	public DDLRecordVersion getRecordVersion(
+			@InCompany(model = DDLRecordVersion.class) long recordVersionId)
 		throws PortalException;
 
 	/**
@@ -76,7 +79,8 @@ public interface DDLRecordVersionService extends BaseService {
 	 user do not have the required permission to access the record set
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DDLRecordVersion getRecordVersion(long recordId, String version)
+	public DDLRecordVersion getRecordVersion(
+			@InCompany(model = DDLRecord.class) long recordId, String version)
 		throws PortalException;
 
 	/**
@@ -87,7 +91,8 @@ public interface DDLRecordVersionService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<DDLRecordVersion> getRecordVersions(long recordId)
+	public List<DDLRecordVersion> getRecordVersions(
+			@InCompany(model = DDLRecord.class) long recordId)
 		throws PortalException;
 
 	/**
@@ -113,8 +118,8 @@ public interface DDLRecordVersionService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DDLRecordVersion> getRecordVersions(
-			long recordId, int start, int end,
-			OrderByComparator<DDLRecordVersion> orderByComparator)
+			@InCompany(model = DDLRecord.class) long recordId, int start,
+			int end, OrderByComparator<DDLRecordVersion> orderByComparator)
 		throws PortalException;
 
 	/**
@@ -125,7 +130,9 @@ public interface DDLRecordVersionService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getRecordVersionsCount(long recordId) throws PortalException;
+	public int getRecordVersionsCount(
+			@InCompany(model = DDLRecord.class) long recordId)
+		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1703913094
+// LIFERAY-SERVICE-BUILDER-HASH:1380531855

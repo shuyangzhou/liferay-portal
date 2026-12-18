@@ -5,10 +5,12 @@
 
 package com.liferay.wiki.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -64,38 +66,47 @@ public interface WikiNodeService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteNode(long nodeId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public WikiNode getNode(long nodeId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public WikiNode getNode(long groupId, String name) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<WikiNode> getNodes(long groupId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<WikiNode> getNodes(long groupId, int status)
+	public void deleteNode(@InCompany(model = WikiNode.class) long nodeId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<WikiNode> getNodes(long groupId, int start, int end);
+	public WikiNode getNode(@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public WikiNode getNode(
+			@InCompany(model = Group.class) long groupId, String name)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<WikiNode> getNodes(@InCompany(model = Group.class) long groupId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<WikiNode> getNodes(
-		long groupId, int status, int start, int end);
+			@InCompany(model = Group.class) long groupId, int status)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<WikiNode> getNodes(
-		long groupId, int status, int start, int end,
-		OrderByComparator<WikiNode> orderByComparator);
+		@InCompany(model = Group.class) long groupId, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getNodesCount(long groupId);
+	public List<WikiNode> getNodes(
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getNodesCount(long groupId, int status);
+	public List<WikiNode> getNodes(
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end, OrderByComparator<WikiNode> orderByComparator);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getNodesCount(@InCompany(model = Group.class) long groupId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getNodesCount(
+		@InCompany(model = Group.class) long groupId, int status);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -106,26 +117,33 @@ public interface WikiNodeService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public WikiNode getWikiNodeByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException;
 
 	public void importPages(
-			long nodeId, InputStream[] inputStreams,
-			Map<String, String[]> options)
+			@InCompany(model = WikiNode.class) long nodeId,
+			InputStream[] inputStreams, Map<String, String[]> options)
 		throws PortalException;
 
-	public WikiNode moveNodeToTrash(long nodeId) throws PortalException;
+	public WikiNode moveNodeToTrash(
+			@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException;
 
-	public void restoreNodeFromTrash(long nodeId) throws PortalException;
+	public void restoreNodeFromTrash(
+			@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException;
 
-	public void subscribeNode(long nodeId) throws PortalException;
+	public void subscribeNode(@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException;
 
-	public void unsubscribeNode(long nodeId) throws PortalException;
+	public void unsubscribeNode(@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException;
 
 	public WikiNode updateNode(
-			long nodeId, String name, String description,
-			ServiceContext serviceContext)
+			@InCompany(model = WikiNode.class) long nodeId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:588679841
+// LIFERAY-SERVICE-BUILDER-HASH:1405078300
