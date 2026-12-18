@@ -16,7 +16,6 @@ import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
-import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectLayoutLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
@@ -41,9 +40,8 @@ public class ObjectEntryDisplayContextFactoryImpl
 			_ddmExpressionFactory, _ddmFormRenderer, httpServletRequest,
 			_itemSelector, _objectDefinitionLocalService,
 			_objectEntryManagerRegistry, _objectEntryLocalService,
-			_objectEntryService, _objectFieldBusinessTypeRegistry,
-			_objectFieldLocalService, _objectLayoutLocalService,
-			_objectRelatedModelsProviderRegistry,
+			_objectFieldBusinessTypeRegistry, _objectFieldLocalService,
+			_objectLayoutLocalService, _objectRelatedModelsProviderRegistry,
 			_objectRelationshipLocalService, _objectScopeProviderRegistry);
 	}
 
@@ -64,9 +62,6 @@ public class ObjectEntryDisplayContextFactoryImpl
 
 	@Reference
 	private ObjectEntryManagerRegistry _objectEntryManagerRegistry;
-
-	@Reference
-	private ObjectEntryService _objectEntryService;
 
 	@Reference
 	private ObjectFieldBusinessTypeRegistry _objectFieldBusinessTypeRegistry;
