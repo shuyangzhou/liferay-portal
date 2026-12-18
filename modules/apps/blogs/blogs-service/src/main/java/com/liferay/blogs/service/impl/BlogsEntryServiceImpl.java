@@ -16,6 +16,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -517,8 +518,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getGroupUserEntries(
-		long groupId, long userId, int status, int start, int end,
-		OrderByComparator<BlogsEntry> orderByComparator) {
+		long groupId, @CheckedByMethod long userId, int status, int start,
+		int end, OrderByComparator<BlogsEntry> orderByComparator) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -546,8 +547,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getGroupUserEntries(
-		long groupId, long userId, int[] statuses, int start, int end,
-		OrderByComparator<BlogsEntry> orderByComparator) {
+		long groupId, @CheckedByMethod long userId, int[] statuses, int start,
+		int end, OrderByComparator<BlogsEntry> orderByComparator) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -568,7 +569,9 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getGroupUserEntriesCount(long groupId, long userId, int status) {
+	public int getGroupUserEntriesCount(
+		long groupId, @CheckedByMethod long userId, int status) {
+
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
 
@@ -593,7 +596,7 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public int getGroupUserEntriesCount(
-		long groupId, long userId, int[] statuses) {
+		long groupId, @CheckedByMethod long userId, int[] statuses) {
 
 		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
 			groupId);
@@ -614,7 +617,8 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public List<BlogsEntry> getGroupsEntries(
-			long companyId, long groupId, Date displayDate, int status, int max)
+			long companyId, @CheckedByMethod long groupId, Date displayDate,
+			int status, int max)
 		throws PortalException {
 
 		List<BlogsEntry> blogsEntries1 = new ArrayList<>();

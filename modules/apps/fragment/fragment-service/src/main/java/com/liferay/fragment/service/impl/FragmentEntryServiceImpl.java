@@ -15,6 +15,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -183,8 +184,9 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<Object> getFragmentCompositionsAndFragmentEntries(
-			long groupId, long fragmentCollectionId, int status, int start,
-			int end, OrderByComparator<?> orderByComparator)
+			long groupId, @CheckedByMethod long fragmentCollectionId,
+			int status, int start, int end,
+			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
 		return getFragmentCompositionsAndFragmentEntries(
@@ -194,8 +196,9 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<Object> getFragmentCompositionsAndFragmentEntries(
-			long groupId, long fragmentCollectionId, String name, int status,
-			int start, int end, OrderByComparator<?> orderByComparator)
+			long groupId, @CheckedByMethod long fragmentCollectionId,
+			String name, int status, int start, int end,
+			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -210,7 +213,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentCompositionsAndFragmentEntriesCount(
-			long groupId, long fragmentCollectionId, int status)
+			long groupId, @CheckedByMethod long fragmentCollectionId,
+			int status)
 		throws PortalException {
 
 		return getFragmentCompositionsAndFragmentEntriesCount(
@@ -219,7 +223,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public int getFragmentCompositionsAndFragmentEntriesCount(
-			long groupId, long fragmentCollectionId, String name, int status)
+			long groupId, @CheckedByMethod long fragmentCollectionId,
+			String name, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -316,7 +321,8 @@ public class FragmentEntryServiceImpl extends FragmentEntryServiceBaseImpl {
 
 	@Override
 	public List<FragmentEntry> getFragmentEntriesByStatus(
-			long groupId, long fragmentCollectionId, int status)
+			long groupId, @CheckedByMethod long fragmentCollectionId,
+			int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(

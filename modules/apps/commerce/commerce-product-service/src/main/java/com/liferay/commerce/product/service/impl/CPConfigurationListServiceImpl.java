@@ -10,6 +10,7 @@ import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPConfigurationListServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
@@ -149,7 +150,7 @@ public class CPConfigurationListServiceImpl
 
 	@Override
 	public List<CPConfigurationList> getCPConfigurationLists(
-			long groupId, long companyId)
+			@CheckedByMethod long groupId, long companyId)
 		throws PortalException {
 
 		List<CPConfigurationList> cpConfigurationLists =

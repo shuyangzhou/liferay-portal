@@ -17,6 +17,7 @@ import com.liferay.document.library.kernel.service.DLFolderService;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
@@ -207,7 +208,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFileEntry(long groupId, long folderId, String title)
+	public void deleteFileEntry(
+			long groupId, @CheckedByMethod long folderId, String title)
 		throws PortalException {
 
 		DLFileEntry dlFileEntry = getFileEntry(groupId, folderId, title);
@@ -398,8 +400,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			long groupId, long folderId, int status, int start, int end,
-			OrderByComparator<DLFileEntry> orderByComparator)
+			long groupId, @CheckedByMethod long folderId, int status, int start,
+			int end, OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -420,7 +422,7 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			long groupId, long folderId, int start, int end,
+			long groupId, @CheckedByMethod long folderId, int start, int end,
 			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
@@ -431,8 +433,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			long groupId, long folderId, long fileEntryTypeId, int start,
-			int end, OrderByComparator<DLFileEntry> orderByComparator)
+			long groupId, @CheckedByMethod long folderId, long fileEntryTypeId,
+			int start, int end,
+			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -446,8 +449,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			long groupId, long folderId, String[] mimeTypes, int status,
-			int start, int end,
+			long groupId, @CheckedByMethod long folderId, String[] mimeTypes,
+			int status, int start, int end,
 			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
@@ -469,7 +472,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 
 	@Override
 	public List<DLFileEntry> getFileEntries(
-			long groupId, long folderId, String[] mimeTypes, int start, int end,
+			long groupId, @CheckedByMethod long folderId, String[] mimeTypes,
+			int start, int end,
 			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
@@ -574,7 +578,8 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 	}
 
 	@Override
-	public DLFileEntry getFileEntry(long groupId, long folderId, String title)
+	public DLFileEntry getFileEntry(
+			long groupId, @CheckedByMethod long folderId, String title)
 		throws PortalException {
 
 		ModelResourcePermission<DLFileEntry>

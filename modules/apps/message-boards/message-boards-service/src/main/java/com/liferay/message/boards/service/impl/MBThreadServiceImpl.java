@@ -19,6 +19,7 @@ import com.liferay.message.boards.service.persistence.impl.constants.MBPersisten
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -123,8 +124,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public List<MBThread> getGroupThreads(
-			long groupId, long userId, Date modifiedDate, int status, int start,
-			int end)
+			long groupId, @CheckedByMethod long userId, Date modifiedDate,
+			int status, int start, int end)
 		throws PortalException {
 
 		return mbThreadService.getGroupThreads(
@@ -234,7 +235,8 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 	@Override
 	public int getGroupThreadsCount(
-		long groupId, long userId, Date modifiedDate, int status) {
+		long groupId, @CheckedByMethod long userId, Date modifiedDate,
+		int status) {
 
 		return mbThreadService.getGroupThreadsCount(
 			groupId, userId, modifiedDate, true, status);

@@ -7,6 +7,7 @@ package com.liferay.segments.service.impl;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
@@ -137,7 +138,8 @@ public class SegmentsExperienceServiceImpl
 
 	@Override
 	public SegmentsExperience fetchSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
+			long groupId, String segmentsExperienceKey,
+			@CheckedByMethod long plid)
 		throws PortalException {
 
 		SegmentsExperience segmentsExperience =

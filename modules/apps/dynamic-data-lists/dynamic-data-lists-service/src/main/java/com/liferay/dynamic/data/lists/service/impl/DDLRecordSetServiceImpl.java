@@ -11,6 +11,7 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.base.DDLRecordSetServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -184,8 +185,9 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public List<DDLRecordSet> search(
-		long companyId, long groupId, String keywords, int scope, int start,
-		int end, OrderByComparator<DDLRecordSet> orderByComparator) {
+		long companyId, @CheckedByMethod long groupId, String keywords,
+		int scope, int start, int end,
+		OrderByComparator<DDLRecordSet> orderByComparator) {
 
 		return ddlRecordSetFinder.filterFindByKeywords(
 			companyId, groupId, keywords, scope, start, end, orderByComparator);
