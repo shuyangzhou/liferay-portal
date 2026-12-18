@@ -6,6 +6,8 @@
 package com.liferay.commerce.product.type.virtual.order.service;
 
 import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrderItem;
+import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrderItemFileEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -44,7 +46,8 @@ public interface CommerceVirtualOrderItemService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceVirtualOrderItem fetchCommerceVirtualOrderItem(
-			long commerceVirtualOrderItemId)
+			@InCompany(model = CommerceVirtualOrderItem.class) long
+				commerceVirtualOrderItemId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -55,8 +58,10 @@ public interface CommerceVirtualOrderItemService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public File getFile(
-			long commerceVirtualOrderItemId,
-			long commerceVirtualOrderItemFileEntryId)
+			@InCompany(model = CommerceVirtualOrderItem.class) long
+				commerceVirtualOrderItemId,
+			@InCompany(model = CommerceVirtualOrderItemFileEntry.class) long
+				commerceVirtualOrderItemFileEntryId)
 		throws Exception;
 
 	/**
@@ -71,9 +76,10 @@ public interface CommerceVirtualOrderItemService extends BaseService {
 		throws PortalException;
 
 	public CommerceVirtualOrderItem updateCommerceVirtualOrderItem(
-			long commerceVirtualOrderItemId, int activationStatus,
-			long duration, int maxUsages, boolean active)
+			@InCompany(model = CommerceVirtualOrderItem.class) long
+				commerceVirtualOrderItemId,
+			int activationStatus, long duration, int maxUsages, boolean active)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-693669890
+// LIFERAY-SERVICE-BUILDER-HASH:1572861354

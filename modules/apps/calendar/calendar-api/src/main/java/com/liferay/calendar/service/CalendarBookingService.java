@@ -5,7 +5,9 @@
 
 package com.liferay.calendar.service;
 
+import com.liferay.calendar.model.Calendar;
 import com.liferay.calendar.model.CalendarBooking;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -51,12 +53,13 @@ public interface CalendarBookingService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.calendar.service.impl.CalendarBookingServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the calendar booking remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CalendarBookingServiceUtil} if injection and service tracking are not available.
 	 */
 	public CalendarBooking addCalendarBooking(
-			long calendarId, long[] childCalendarIds,
-			long parentCalendarBookingId, long recurringCalendarBookingId,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String location, int startTimeYear, int startTimeMonth,
-			int startTimeDay, int startTimeHour, int startTimeMinute,
-			int endTimeYear, int endTimeMonth, int endTimeDay, int endTimeHour,
+			@InCompany(model = Calendar.class) long calendarId,
+			long[] childCalendarIds, long parentCalendarBookingId,
+			long recurringCalendarBookingId, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String location,
+			int startTimeYear, int startTimeMonth, int startTimeDay,
+			int startTimeHour, int startTimeMinute, int endTimeYear,
+			int endTimeMonth, int endTimeDay, int endTimeHour,
 			int endTimeMinute, String timeZoneId, boolean allDay,
 			String recurrence, long firstReminder, String firstReminderType,
 			long secondReminder, String secondReminderType,
@@ -64,71 +67,84 @@ public interface CalendarBookingService extends BaseService {
 		throws PortalException;
 
 	public CalendarBooking addCalendarBooking(
-			long calendarId, long[] childCalendarIds,
-			long parentCalendarBookingId, long recurringCalendarBookingId,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String location, long startTime, long endTime, boolean allDay,
-			String recurrence, long firstReminder, String firstReminderType,
-			long secondReminder, String secondReminderType,
-			ServiceContext serviceContext)
+			@InCompany(model = Calendar.class) long calendarId,
+			long[] childCalendarIds, long parentCalendarBookingId,
+			long recurringCalendarBookingId, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String location, long startTime,
+			long endTime, boolean allDay, String recurrence, long firstReminder,
+			String firstReminderType, long secondReminder,
+			String secondReminderType, ServiceContext serviceContext)
 		throws PortalException;
 
-	public CalendarBooking deleteCalendarBooking(long calendarBookingId)
-		throws PortalException;
-
-	public void deleteCalendarBookingInstance(
-			long calendarBookingId, int instanceIndex, boolean allFollowing)
+	public CalendarBooking deleteCalendarBooking(
+			@InCompany(model = CalendarBooking.class) long calendarBookingId)
 		throws PortalException;
 
 	public void deleteCalendarBookingInstance(
-			long calendarBookingId, int instanceIndex, boolean allFollowing,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex, boolean allFollowing)
+		throws PortalException;
+
+	public void deleteCalendarBookingInstance(
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex, boolean allFollowing,
 			boolean deleteRecurringCalendarBookings)
 		throws PortalException;
 
 	public void deleteCalendarBookingInstance(
-			long calendarBookingId, long startTime, boolean allFollowing)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			long startTime, boolean allFollowing)
 		throws PortalException;
 
-	public String exportCalendarBooking(long calendarBookingId, String type)
+	public String exportCalendarBooking(
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			String type)
 		throws Exception;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CalendarBooking fetchCalendarBooking(long calendarBookingId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CalendarBooking getCalendarBooking(long calendarBookingId)
+	public CalendarBooking fetchCalendarBooking(
+			@InCompany(model = CalendarBooking.class) long calendarBookingId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CalendarBooking getCalendarBooking(
-			long calendarId, long parentCalendarBookingId)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CalendarBooking getCalendarBooking(
+			@InCompany(model = Calendar.class) long calendarId,
+			long parentCalendarBookingId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CalendarBooking getCalendarBookingInstance(
-			long calendarBookingId, int instanceIndex)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CalendarBooking> getCalendarBookings(
-			long calendarId, int[] statuses)
+			@InCompany(model = Calendar.class) long calendarId, int[] statuses)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CalendarBooking> getCalendarBookings(
-			long calendarId, long startTime, long endTime)
+			@InCompany(model = Calendar.class) long calendarId, long startTime,
+			long endTime)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CalendarBooking> getCalendarBookings(
-			long calendarId, long startTime, long endTime, int max)
+			@InCompany(model = Calendar.class) long calendarId, long startTime,
+			long endTime, int max)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public String getCalendarBookingsRSS(
-			long calendarId, long startTime, long endTime, int max, String type,
-			double version, String displayStyle, ThemeDisplay themeDisplay)
+			@InCompany(model = Calendar.class) long calendarId, long startTime,
+			long endTime, int max, String type, double version,
+			String displayStyle, ThemeDisplay themeDisplay)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -149,12 +165,13 @@ public interface CalendarBookingService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CalendarBooking getLastInstanceCalendarBooking(
-			long calendarBookingId)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CalendarBooking getNewStartTimeAndDurationCalendarBooking(
-			long calendarBookingId, long offset, long duration)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			long offset, long duration)
 		throws PortalException;
 
 	/**
@@ -168,28 +185,29 @@ public interface CalendarBookingService extends BaseService {
 	public boolean hasChildCalendarBookings(long parentCalendarBookingId);
 
 	public CalendarBooking invokeTransition(
-			long calendarBookingId, int instanceIndex, int status,
-			boolean updateInstance, boolean allFollowing,
-			ServiceContext serviceContext)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex, int status, boolean updateInstance,
+			boolean allFollowing, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CalendarBooking invokeTransition(
-			long calendarBookingId, long startTime, int status,
-			boolean updateInstance, boolean allFollowing,
-			ServiceContext serviceContext)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			long startTime, int status, boolean updateInstance,
+			boolean allFollowing, ServiceContext serviceContext)
 		throws PortalException;
 
-	public CalendarBooking moveCalendarBookingToTrash(long calendarBookingId)
+	public CalendarBooking moveCalendarBookingToTrash(
+			@InCompany(model = CalendarBooking.class) long calendarBookingId)
 		throws PortalException;
 
 	public CalendarBooking restoreCalendarBookingFromTrash(
-			long calendarBookingId)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId)
 		throws PortalException;
 
 	@AccessControlled(guestAccessEnabled = true)
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CalendarBooking> search(
-			long companyId, long[] groupIds, long[] calendarIds,
+			@InCompany long companyId, long[] groupIds, long[] calendarIds,
 			long[] calendarResourceIds, long parentCalendarBookingId,
 			String keywords, long startTime, long endTime,
 			TimeZone displayTimeZone, boolean recurring, int[] statuses,
@@ -199,7 +217,7 @@ public interface CalendarBookingService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CalendarBooking> search(
-			long companyId, long[] groupIds, long[] calendarIds,
+			@InCompany long companyId, long[] groupIds, long[] calendarIds,
 			long[] calendarResourceIds, long parentCalendarBookingId,
 			String title, String description, String location, long startTime,
 			long endTime, boolean recurring, int[] statuses,
@@ -210,7 +228,7 @@ public interface CalendarBookingService extends BaseService {
 	@AccessControlled(guestAccessEnabled = true)
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarIds,
+			@InCompany long companyId, long[] groupIds, long[] calendarIds,
 			long[] calendarResourceIds, long parentCalendarBookingId,
 			String keywords, long startTime, long endTime, boolean recurring,
 			int[] statuses)
@@ -218,7 +236,7 @@ public interface CalendarBookingService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int searchCount(
-			long companyId, long[] groupIds, long[] calendarIds,
+			@InCompany long companyId, long[] groupIds, long[] calendarIds,
 			long[] calendarResourceIds, long parentCalendarBookingId,
 			String title, String description, String location, long startTime,
 			long endTime, boolean recurring, int[] statuses,
@@ -226,16 +244,18 @@ public interface CalendarBookingService extends BaseService {
 		throws PortalException;
 
 	public CalendarBooking updateCalendarBooking(
-			long calendarBookingId, long calendarId, long[] childCalendarIds,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String location, long startTime, long endTime, boolean allDay,
-			String recurrence, long firstReminder, String firstReminderType,
-			long secondReminder, String secondReminderType,
-			ServiceContext serviceContext)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			@InCompany(model = Calendar.class) long calendarId,
+			long[] childCalendarIds, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String location, long startTime,
+			long endTime, boolean allDay, String recurrence, long firstReminder,
+			String firstReminderType, long secondReminder,
+			String secondReminderType, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CalendarBooking updateCalendarBooking(
-			long calendarBookingId, long calendarId,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			@InCompany(model = Calendar.class) long calendarId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String location, long startTime, long endTime, boolean allDay,
 			String recurrence, long firstReminder, String firstReminderType,
@@ -244,7 +264,9 @@ public interface CalendarBookingService extends BaseService {
 		throws PortalException;
 
 	public CalendarBooking updateCalendarBookingInstance(
-			long calendarBookingId, int instanceIndex, long calendarId,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex,
+			@InCompany(model = Calendar.class) long calendarId,
 			long[] childCalendarIds, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap, String location, long startTime,
 			long endTime, boolean allDay, boolean allFollowing,
@@ -253,7 +275,9 @@ public interface CalendarBookingService extends BaseService {
 		throws PortalException;
 
 	public CalendarBooking updateCalendarBookingInstance(
-			long calendarBookingId, int instanceIndex, long calendarId,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex,
+			@InCompany(model = Calendar.class) long calendarId,
 			long[] childCalendarIds, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap, String location, long startTime,
 			long endTime, boolean allDay, String recurrence,
@@ -263,7 +287,9 @@ public interface CalendarBookingService extends BaseService {
 		throws PortalException;
 
 	public CalendarBooking updateCalendarBookingInstance(
-			long calendarBookingId, int instanceIndex, long calendarId,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex,
+			@InCompany(model = Calendar.class) long calendarId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String location, int startTimeYear, int startTimeMonth,
 			int startTimeDay, int startTimeHour, int startTimeMinute,
@@ -275,7 +301,9 @@ public interface CalendarBookingService extends BaseService {
 		throws PortalException;
 
 	public CalendarBooking updateCalendarBookingInstance(
-			long calendarBookingId, int instanceIndex, long calendarId,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			int instanceIndex,
+			@InCompany(model = Calendar.class) long calendarId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String location, long startTime, long endTime, boolean allDay,
 			String recurrence, boolean allFollowing, long firstReminder,
@@ -284,20 +312,23 @@ public interface CalendarBookingService extends BaseService {
 		throws PortalException;
 
 	public void updateLastInstanceCalendarBookingRecurrence(
-			long calendarBookingId, String recurrence)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			String recurrence)
 		throws PortalException;
 
 	public CalendarBooking updateOffsetAndDuration(
-			long calendarBookingId, long calendarId, long[] childCalendarIds,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String location, long offset, long duration, boolean allDay,
-			String recurrence, long firstReminder, String firstReminderType,
-			long secondReminder, String secondReminderType,
-			ServiceContext serviceContext)
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			@InCompany(model = Calendar.class) long calendarId,
+			long[] childCalendarIds, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String location, long offset,
+			long duration, boolean allDay, String recurrence,
+			long firstReminder, String firstReminderType, long secondReminder,
+			String secondReminderType, ServiceContext serviceContext)
 		throws PortalException;
 
 	public CalendarBooking updateOffsetAndDuration(
-			long calendarBookingId, long calendarId,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			@InCompany(model = Calendar.class) long calendarId,
 			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 			String location, long offset, long duration, boolean allDay,
 			String recurrence, long firstReminder, String firstReminderType,
@@ -306,12 +337,14 @@ public interface CalendarBookingService extends BaseService {
 		throws PortalException;
 
 	public CalendarBooking updateRecurringCalendarBooking(
-			long calendarBookingId, long calendarId, long[] childCalendarIds,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
-			String location, long startTime, long endTime, boolean allDay,
-			long firstReminder, String firstReminderType, long secondReminder,
+			@InCompany(model = CalendarBooking.class) long calendarBookingId,
+			@InCompany(model = Calendar.class) long calendarId,
+			long[] childCalendarIds, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String location, long startTime,
+			long endTime, boolean allDay, long firstReminder,
+			String firstReminderType, long secondReminder,
 			String secondReminderType, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:947671381
+// LIFERAY-SERVICE-BUILDER-HASH:-2088098507

@@ -7,9 +7,15 @@ package com.liferay.commerce.service;
 
 import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.model.CommerceShippingMethod;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -50,7 +56,10 @@ public interface CommerceShippingMethodService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.service.impl.CommerceShippingMethodServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce shipping method remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceShippingMethodServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long groupId, long commerceShippingMethodId, long countryId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			@InCompany(model = Country.class) long countryId)
 		throws PortalException;
 
 	/**
@@ -58,77 +67,95 @@ public interface CommerceShippingMethodService extends BaseService {
 	 */
 	@Deprecated
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long commerceShippingMethodId, long countryId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			@InCompany(model = Country.class) long countryId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 	public CommerceShippingMethod addCommerceShippingMethod(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			boolean active, String engineKey, File imageFile, double priority,
 			String trackingURL)
 		throws PortalException;
 
 	public CommerceShippingMethod createCommerceShippingMethod(
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceShippingMethod.class
+			)
 			long commerceShippingMethodId)
 		throws PortalException;
 
 	public void deleteCommerceAddressRestriction(
-			long commerceAddressRestrictionId)
+			@InCompany(model = CommerceAddressRestriction.class) long
+				commerceAddressRestrictionId)
 		throws PortalException;
 
-	public void deleteCommerceAddressRestrictions(long commerceShippingMethodId)
+	public void deleteCommerceAddressRestrictions(
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId)
 		throws PortalException;
 
-	public void deleteCommerceShippingMethod(long commerceShippingMethodId)
+	public void deleteCommerceShippingMethod(
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShippingMethod fetchCommerceShippingMethod(
-			long groupId, String engineKey)
+			@InCompany(model = Group.class) long groupId, String engineKey)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShippingMethod
 			fetchCommerceShippingMethodByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddressRestriction> getCommerceAddressRestrictions(
-			long commerceShippingMethodId, int start, int end,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			int start, int end,
 			OrderByComparator<CommerceAddressRestriction> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceAddressRestrictionsCount(
-			long commerceShippingMethodId)
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceShippingMethod getCommerceShippingMethod(
-			long commerceShippingMethodId)
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingMethod> getCommerceShippingMethods(
-			long groupId, boolean active, int start, int end,
+			@InCompany(model = Group.class) long groupId, boolean active,
+			int start, int end,
 			OrderByComparator<CommerceShippingMethod> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingMethod> getCommerceShippingMethods(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<CommerceShippingMethod> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShippingMethod> getCommerceShippingMethods(
-			long groupId, long countryId, boolean active)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = Country.class) long countryId, boolean active)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceShippingMethodsCount(long groupId)
+	public int getCommerceShippingMethodsCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException;
 
 	/**
@@ -139,7 +166,9 @@ public interface CommerceShippingMethodService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceShippingMethod setActive(
-			long commerceShippingMethodId, boolean active)
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			boolean active)
 		throws PortalException;
 
 	public CommerceShippingMethod updateCommerceShippingMethod(
@@ -147,10 +176,11 @@ public interface CommerceShippingMethodService extends BaseService {
 		throws PortalException;
 
 	public CommerceShippingMethod updateCommerceShippingMethod(
-			long commerceShippingMethodId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active, File imageFile,
-			double priority, String trackingURL)
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, File imageFile, double priority, String trackingURL)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2034054348
+// LIFERAY-SERVICE-BUILDER-HASH:-67090714

@@ -14,10 +14,15 @@ import com.liferay.commerce.machine.learning.forecast.alert.model.CommerceMLFore
 import com.liferay.commerce.machine.learning.forecast.alert.service.base.CommerceMLForecastAlertEntryServiceBaseImpl;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.List;
@@ -41,13 +46,16 @@ public class CommerceMLForecastAlertEntryServiceImpl
 	@Override
 	public List<CommerceMLForecastAlertEntry>
 			getAboveThresholdCommerceMLForecastAlertEntries(
-				long companyId, long userId, int status, double relativeChange,
-				int start, int end)
+				@InCompany long companyId,
+				@InCompany(model = User.class) long userId, int status,
+				double relativeChange, int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -57,12 +65,16 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public int getAboveThresholdCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status, double relativeChange)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status,
+			double relativeChange)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -73,13 +85,16 @@ public class CommerceMLForecastAlertEntryServiceImpl
 	@Override
 	public List<CommerceMLForecastAlertEntry>
 			getBelowThresholdCommerceMLForecastAlertEntries(
-				long companyId, long userId, int status, double relativeChange,
-				int start, int end)
+				@InCompany long companyId,
+				@InCompany(model = User.class) long userId, int status,
+				double relativeChange, int start, int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -89,12 +104,16 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public int getBelowThresholdCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status, double relativeChange)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status,
+			double relativeChange)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -104,12 +123,16 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public List<CommerceMLForecastAlertEntry> getCommerceMLForecastAlertEntries(
-			long companyId, long userId, int status, int start, int end)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status, int start,
+			int end)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -119,12 +142,15 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public int getCommerceMLForecastAlertEntriesCount(
-			long companyId, long userId, int status)
+			@InCompany long companyId,
+			@InCompany(model = User.class) long userId, int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -134,15 +160,44 @@ public class CommerceMLForecastAlertEntryServiceImpl
 
 	@Override
 	public CommerceMLForecastAlertEntry updateStatus(
-			long commerceMLForecastAlertEntryId, int status)
+			@InCompany(model = CommerceMLForecastAlertEntry.class) long
+				commerceMLForecastAlertEntryId,
+			int status)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.MANAGE_ALERT_STATUS);
 
+		CommerceMLForecastAlertEntry commerceMLForecastAlertEntry =
+			commerceMLForecastAlertEntryPersistence.findByPrimaryKey(
+				commerceMLForecastAlertEntryId);
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if ((commerceMLForecastAlertEntry.getCompanyId() !=
+				permissionChecker.getCompanyId()) ||
+			!ArrayUtil.contains(
+				_getUserAccountEntryIds(getUserId()),
+				commerceMLForecastAlertEntry.getCommerceAccountId())) {
+
+			throw new PrincipalException();
+		}
+
 		return commerceMLForecastAlertEntryLocalService.updateStatus(
 			getUserId(), commerceMLForecastAlertEntryId, status);
+	}
+
+	private void _checkUser(long companyId, long userId)
+		throws PortalException {
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if ((companyId != permissionChecker.getCompanyId()) ||
+			(userId != permissionChecker.getUserId())) {
+
+			throw new PrincipalException();
+		}
 	}
 
 	private long[] _getUserAccountEntryIds(long userId) throws PortalException {

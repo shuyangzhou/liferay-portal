@@ -5,7 +5,9 @@
 
 package com.liferay.oauth2.provider.service;
 
+import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.model.OAuth2Authorization;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -43,12 +45,16 @@ public interface OAuth2AuthorizationService extends BaseService {
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuth2Authorization> getApplicationOAuth2Authorizations(
-			long oAuth2ApplicationId, int start, int end,
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId,
+			int start, int end,
 			OrderByComparator<OAuth2Authorization> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getApplicationOAuth2AuthorizationsCount(long oAuth2ApplicationId)
+	public int getApplicationOAuth2AuthorizationsCount(
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId)
 		throws PortalException;
 
 	/**
@@ -67,11 +73,15 @@ public interface OAuth2AuthorizationService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getUserOAuth2AuthorizationsCount() throws PortalException;
 
-	public void revokeAllOAuth2Authorizations(long oAuth2ApplicationId)
+	public void revokeAllOAuth2Authorizations(
+			@InCompany(model = OAuth2Application.class) long
+				oAuth2ApplicationId)
 		throws PortalException;
 
-	public void revokeOAuth2Authorization(long oAuth2AuthorizationId)
+	public void revokeOAuth2Authorization(
+			@InCompany(model = OAuth2Authorization.class) long
+				oAuth2AuthorizationId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1448441766
+// LIFERAY-SERVICE-BUILDER-HASH:-111973632

@@ -14,7 +14,6 @@ import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
-import com.liferay.commerce.exception.NoSuchShipmentException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -33,6 +32,7 @@ import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -299,31 +299,31 @@ public class CommerceShipmentServiceTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
-			Assert.assertEquals(
-				Collections.emptyList(),
-				_commerceShipmentService.getCommerceShipments(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipments(
 					_company.getCompanyId(),
 					CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING,
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
-			Assert.assertEquals(
-				Collections.emptyList(),
-				_commerceShipmentService.getCommerceShipments(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipments(
 					_company.getCompanyId(), QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS, null));
-			Assert.assertEquals(
-				Collections.emptyList(),
-				_commerceShipmentService.getCommerceShipments(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipments(
 					_company.getCompanyId(),
 					commerceShipment.getCommerceAddressId(), QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS, null));
-			Assert.assertEquals(
-				Collections.emptyList(),
-				_commerceShipmentService.getCommerceShipments(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipments(
 					_company.getCompanyId(), groupIds, null, null, null, false,
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
-			Assert.assertEquals(
-				Collections.emptyList(),
-				_commerceShipmentService.getCommerceShipments(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipments(
 					_company.getCompanyId(), null, null, null, null, false,
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
 		}
@@ -370,28 +370,28 @@ public class CommerceShipmentServiceTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
-			Assert.assertEquals(
-				0,
-				_commerceShipmentService.getCommerceShipmentsCount(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipmentsCount(
 					_company.getCompanyId()));
-			Assert.assertEquals(
-				0,
-				_commerceShipmentService.getCommerceShipmentsCount(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipmentsCount(
 					_company.getCompanyId(),
 					CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING));
-			Assert.assertEquals(
-				0,
-				_commerceShipmentService.getCommerceShipmentsCount(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipmentsCount(
 					_company.getCompanyId(),
 					commerceShipment.getCommerceAddressId()));
-			Assert.assertEquals(
-				0,
-				_commerceShipmentService.getCommerceShipmentsCount(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipmentsCount(
 					_company.getCompanyId(), groupIds, null, null, null,
 					false));
-			Assert.assertEquals(
-				0,
-				_commerceShipmentService.getCommerceShipmentsCount(
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _commerceShipmentService.getCommerceShipmentsCount(
 					_company.getCompanyId(), null, null, null, null, false));
 		}
 	}
@@ -627,8 +627,8 @@ public class CommerceShipmentServiceTest {
 
 			Assert.fail();
 		}
-		catch (NoSuchShipmentException noSuchShipmentException) {
-			Assert.assertNotNull(noSuchShipmentException);
+		catch (NoSuchModelException noSuchModelException) {
+			Assert.assertNotNull(noSuchModelException);
 		}
 	}
 

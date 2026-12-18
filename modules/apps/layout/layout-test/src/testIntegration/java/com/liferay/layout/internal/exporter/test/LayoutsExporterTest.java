@@ -19,6 +19,7 @@ import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
@@ -88,9 +89,9 @@ public class LayoutsExporterTest {
 		_user = UserTestUtil.addCompanyAdminUser(_company);
 
 		_layoutPageTemplateCollectionMessage = StringBundler.concat(
-			"User ", _user.getUserId(), " must have VIEW permission for ",
-			LayoutPageTemplateCollection.class.getName(), " ",
-			_layoutPageTemplateCollectionId);
+			"No ", LayoutPageTemplateCollection.class.getName(),
+			" exists with the primary key ", _layoutPageTemplateCollectionId,
+			" in company ", _company.getCompanyId());
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
@@ -104,9 +105,9 @@ public class LayoutsExporterTest {
 			layoutPageTemplateEntry.getLayoutPageTemplateEntryId();
 
 		_layoutPageTemplateEntryMessage = StringBundler.concat(
-			"User ", _user.getUserId(), " must have VIEW permission for ",
-			LayoutPageTemplateEntry.class.getName(), " ",
-			_layoutPageTemplateEntryId);
+			"No ", LayoutPageTemplateEntry.class.getName(),
+			" exists with the primary key ", _layoutPageTemplateEntryId,
+			" in company ", _company.getCompanyId());
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
@@ -184,10 +185,10 @@ public class LayoutsExporterTest {
 
 			Assert.fail();
 		}
-		catch (PrincipalException principalException) {
+		catch (NoSuchModelException noSuchModelException) {
 			Assert.assertEquals(
 				_layoutPageTemplateEntryMessage,
-				principalException.getMessage());
+				noSuchModelException.getMessage());
 		}
 		finally {
 			PermissionThreadLocal.setPermissionChecker(
@@ -236,10 +237,10 @@ public class LayoutsExporterTest {
 
 			Assert.fail();
 		}
-		catch (PrincipalException principalException) {
+		catch (NoSuchModelException noSuchModelException) {
 			Assert.assertEquals(
 				_layoutPageTemplateEntryMessage,
-				principalException.getMessage());
+				noSuchModelException.getMessage());
 		}
 		finally {
 			PermissionThreadLocal.setPermissionChecker(

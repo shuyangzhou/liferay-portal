@@ -5,6 +5,10 @@
 
 package com.liferay.document.library.kernel.service;
 
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFileShortcut;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -61,7 +65,8 @@ public interface DLTrashService extends BaseService {
 	 * @return the file entry
 	 */
 	public FileEntry moveFileEntryFromTrash(
-			long fileEntryId, long newFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -70,7 +75,8 @@ public interface DLTrashService extends BaseService {
 	 * @param fileEntryId the primary key of the file entry
 	 * @return the file entry
 	 */
-	public FileEntry moveFileEntryToTrash(long fileEntryId)
+	public FileEntry moveFileEntryToTrash(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException;
 
 	/**
@@ -82,8 +88,8 @@ public interface DLTrashService extends BaseService {
 	 * @return the file shortcut
 	 */
 	public FileShortcut moveFileShortcutFromTrash(
-			long fileShortcutId, long newFolderId,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -92,7 +98,8 @@ public interface DLTrashService extends BaseService {
 	 * @param fileShortcutId the primary key of the file shortcut
 	 * @return the file shortcut
 	 */
-	public FileShortcut moveFileShortcutToTrash(long fileShortcutId)
+	public FileShortcut moveFileShortcutToTrash(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
 		throws PortalException;
 
 	/**
@@ -105,7 +112,8 @@ public interface DLTrashService extends BaseService {
 	 * @return the file entry
 	 */
 	public Folder moveFolderFromTrash(
-			long folderId, long parentFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFolder.class) long folderId,
+			long parentFolderId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -114,14 +122,17 @@ public interface DLTrashService extends BaseService {
 	 * @param folderId the primary key of the folder
 	 * @return the file entry
 	 */
-	public Folder moveFolderToTrash(long folderId) throws PortalException;
+	public Folder moveFolderToTrash(
+			@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException;
 
 	/**
 	 * Restores the file entry with the primary key from the trash portlet.
 	 *
 	 * @param fileEntryId the primary key of the file entry
 	 */
-	public void restoreFileEntryFromTrash(long fileEntryId)
+	public void restoreFileEntryFromTrash(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException;
 
 	/**
@@ -129,7 +140,8 @@ public interface DLTrashService extends BaseService {
 	 *
 	 * @param fileShortcutId the primary key of the file shortcut
 	 */
-	public void restoreFileShortcutFromTrash(long fileShortcutId)
+	public void restoreFileShortcutFromTrash(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
 		throws PortalException;
 
 	/**
@@ -137,7 +149,9 @@ public interface DLTrashService extends BaseService {
 	 *
 	 * @param folderId the primary key of the folder
 	 */
-	public void restoreFolderFromTrash(long folderId) throws PortalException;
+	public void restoreFolderFromTrash(
+			@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1846336521
+// LIFERAY-SERVICE-BUILDER-HASH:296060848

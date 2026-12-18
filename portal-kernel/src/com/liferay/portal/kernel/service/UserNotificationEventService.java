@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -49,12 +50,13 @@ public interface UserNotificationEventService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public UserNotificationEvent getUserNotificationEvent(
-			long userNotificationEventId)
+			@InCompany(model = UserNotificationEvent.class) long
+				userNotificationEventId)
 		throws PortalException;
 
 	public UserNotificationEvent updateUserNotificationEvent(
-			String uuid, long companyId, boolean archive)
+			String uuid, @InCompany long companyId, boolean archive)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:553098774
+// LIFERAY-SERVICE-BUILDER-HASH:419310113

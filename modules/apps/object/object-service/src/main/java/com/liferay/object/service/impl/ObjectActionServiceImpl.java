@@ -11,6 +11,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.base.ObjectActionServiceBaseImpl;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -41,7 +42,8 @@ public class ObjectActionServiceImpl extends ObjectActionServiceBaseImpl {
 
 	@Override
 	public ObjectAction addObjectAction(
-			String externalReferenceCode, long objectDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ObjectDefinition.class) long objectDefinitionId,
 			boolean active, String conditionExpression,
 			Map<Locale, String> descriptionMap,
 			Map<Locale, String> errorMessageMap, Map<Locale, String> labelMap,
@@ -65,7 +67,8 @@ public class ObjectActionServiceImpl extends ObjectActionServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectAction deleteObjectAction(long objectActionId)
+	public ObjectAction deleteObjectAction(
+			@InCompany(model = ObjectAction.class) long objectActionId)
 		throws PortalException {
 
 		ObjectAction objectAction = objectActionPersistence.findByPrimaryKey(
@@ -79,7 +82,8 @@ public class ObjectActionServiceImpl extends ObjectActionServiceBaseImpl {
 	}
 
 	@Override
-	public ObjectAction getObjectAction(long objectActionId)
+	public ObjectAction getObjectAction(
+			@InCompany(model = ObjectAction.class) long objectActionId)
 		throws PortalException {
 
 		ObjectAction objectAction = objectActionPersistence.findByPrimaryKey(
@@ -89,13 +93,15 @@ public class ObjectActionServiceImpl extends ObjectActionServiceBaseImpl {
 			getPermissionChecker(), objectAction.getObjectDefinitionId(),
 			ActionKeys.VIEW);
 
-		return objectActionPersistence.findByPrimaryKey(objectActionId);
+		return objectAction;
 	}
 
 	@Override
 	public ObjectAction updateObjectAction(
-			String externalReferenceCode, long objectActionId, boolean active,
-			String conditionExpression, Map<Locale, String> descriptionMap,
+			String externalReferenceCode,
+			@InCompany(model = ObjectAction.class) long objectActionId,
+			boolean active, String conditionExpression,
+			Map<Locale, String> descriptionMap,
 			Map<Locale, String> errorMessageMap, Map<Locale, String> labelMap,
 			String name, String objectActionExecutorKey,
 			String objectActionTriggerKey,

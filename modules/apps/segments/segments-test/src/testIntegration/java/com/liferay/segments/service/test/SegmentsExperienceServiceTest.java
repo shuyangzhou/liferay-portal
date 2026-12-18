@@ -9,7 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.NoSuchLayoutException;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -375,7 +375,7 @@ public class SegmentsExperienceServiceTest {
 					_otherGroup, _otherGroupUser.getUserId());
 
 			Assert.assertThrows(
-				NoSuchLayoutException.class,
+				NoSuchModelException.class,
 				() -> _segmentsExperienceService.addSegmentsExperience(
 					null, _otherGroup.getGroupId(),
 					otherGroupSegmentsEntry.getExternalReferenceCode(), null,
@@ -505,7 +505,7 @@ public class SegmentsExperienceServiceTest {
 					_otherGroup, _otherGroupUser.getUserId());
 
 			Assert.assertThrows(
-				NoSuchLayoutException.class,
+				NoSuchModelException.class,
 				() -> _segmentsExperienceService.appendSegmentsExperience(
 					_otherGroup.getGroupId(),
 					otherGroupSegmentsEntry.getExternalReferenceCode(), null,

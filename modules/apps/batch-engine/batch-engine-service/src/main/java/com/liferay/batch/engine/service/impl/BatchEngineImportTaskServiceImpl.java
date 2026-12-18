@@ -10,6 +10,8 @@ import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.base.BatchEngineImportTaskServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -41,15 +43,16 @@ public class BatchEngineImportTaskServiceImpl
 
 	@Override
 	public BatchEngineImportTask addBatchEngineImportTask(
-			String externalReferenceCode, long companyId, long userId,
-			long batchSize, String callbackURL, String className,
-			byte[] content, String contentType, String executeStatus,
-			Map<String, String> fieldNameMappingMap, int importStrategy,
-			String operation, Map<String, Serializable> parameters,
-			String taskItemDelegateName)
+			String externalReferenceCode,
+			@InCompany(omniadmin = true) long companyId,
+			@CheckedByMethod long userId, long batchSize, String callbackURL,
+			String className, byte[] content, String contentType,
+			String executeStatus, Map<String, String> fieldNameMappingMap,
+			int importStrategy, String operation,
+			Map<String, Serializable> parameters, String taskItemDelegateName)
 		throws PortalException {
 
-		_checkPermission(companyId, userId);
+		_checkUserId(userId);
 
 		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
 			externalReferenceCode, companyId, userId, batchSize, callbackURL,
@@ -59,16 +62,17 @@ public class BatchEngineImportTaskServiceImpl
 
 	@Override
 	public BatchEngineImportTask addBatchEngineImportTask(
-			String externalReferenceCode, long companyId, long userId,
-			long batchSize, String callbackURL, String className,
-			byte[] content, String contentType, String executeStatus,
-			Map<String, String> fieldNameMappingMap, int importStrategy,
-			String operation, Map<String, Serializable> parameters,
-			String taskItemDelegateName,
+			String externalReferenceCode,
+			@InCompany(omniadmin = true) long companyId,
+			@CheckedByMethod long userId, long batchSize, String callbackURL,
+			String className, byte[] content, String contentType,
+			String executeStatus, Map<String, String> fieldNameMappingMap,
+			int importStrategy, String operation,
+			Map<String, Serializable> parameters, String taskItemDelegateName,
 			BatchEngineTaskItemDelegate<?> batchEngineTaskItemDelegate)
 		throws PortalException {
 
-		_checkPermission(companyId, userId);
+		_checkUserId(userId);
 
 		return batchEngineImportTaskLocalService.addBatchEngineImportTask(
 			externalReferenceCode, companyId, userId, batchSize, callbackURL,
@@ -79,7 +83,7 @@ public class BatchEngineImportTaskServiceImpl
 
 	@Override
 	public BatchEngineImportTask getBatchEngineImportTask(
-			long batchEngineImportTaskId)
+			@CheckedByMethod long batchEngineImportTaskId)
 		throws PortalException {
 
 		BatchEngineImportTask batchEngineImportTask =
@@ -94,10 +98,9 @@ public class BatchEngineImportTaskServiceImpl
 	@Override
 	public BatchEngineImportTask
 			getBatchEngineImportTaskByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode,
+				@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
-
-		_checkPermission(companyId);
 
 		BatchEngineImportTask batchEngineImportTask =
 			batchEngineImportTaskPersistence.findByERC_C(
@@ -110,10 +113,8 @@ public class BatchEngineImportTaskServiceImpl
 
 	@Override
 	public List<BatchEngineImportTask> getBatchEngineImportTasks(
-			long companyId, int start, int end)
+			@InCompany(omniadmin = true) long companyId, int start, int end)
 		throws PortalException {
-
-		_checkPermission(companyId);
 
 		return _filterBatchEngineImportTasks(
 			batchEngineImportTaskPersistence.findByCompanyId(
@@ -122,11 +123,9 @@ public class BatchEngineImportTaskServiceImpl
 
 	@Override
 	public List<BatchEngineImportTask> getBatchEngineImportTasks(
-			long companyId, int start, int end,
+			@InCompany(omniadmin = true) long companyId, int start, int end,
 			OrderByComparator<BatchEngineImportTask> orderByComparator)
 		throws PortalException {
-
-		_checkPermission(companyId);
 
 		return _filterBatchEngineImportTasks(
 			batchEngineImportTaskPersistence.findByCompanyId(
@@ -134,10 +133,9 @@ public class BatchEngineImportTaskServiceImpl
 	}
 
 	@Override
-	public int getBatchEngineImportTasksCount(long companyId)
+	public int getBatchEngineImportTasksCount(
+			@InCompany(omniadmin = true) long companyId)
 		throws PortalException {
-
-		_checkPermission(companyId);
 
 		List<BatchEngineImportTask> filteredBatchEngineImportTasks =
 			_filterBatchEngineImportTasks(
@@ -148,7 +146,8 @@ public class BatchEngineImportTaskServiceImpl
 	}
 
 	@Override
-	public InputStream openContentInputStream(long batchEngineImportTaskId)
+	public InputStream openContentInputStream(
+			@CheckedByMethod long batchEngineImportTaskId)
 		throws PortalException {
 
 		_checkPermission(
@@ -167,21 +166,7 @@ public class BatchEngineImportTaskServiceImpl
 		}
 	}
 
-	private void _checkPermission(long companyId) throws PrincipalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if ((companyId != permissionChecker.getCompanyId()) &&
-			!permissionChecker.isOmniadmin()) {
-
-			throw new PrincipalException();
-		}
-	}
-
-	private void _checkPermission(long companyId, long userId)
-		throws PrincipalException {
-
-		_checkPermission(companyId);
-
+	private void _checkUserId(long userId) throws PrincipalException {
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (userId != permissionChecker.getUserId()) {

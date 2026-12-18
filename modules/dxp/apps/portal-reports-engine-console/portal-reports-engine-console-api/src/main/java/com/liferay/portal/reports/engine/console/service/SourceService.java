@@ -5,9 +5,11 @@
 
 package com.liferay.portal.reports.engine.console.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,12 +49,14 @@ public interface SourceService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.reports.engine.console.service.impl.SourceServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the source remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link SourceServiceUtil} if injection and service tracking are not available.
 	 */
 	public Source addSource(
-			long groupId, Map<Locale, String> nameMap, String driverClassName,
+			@InCompany(model = Group.class) long groupId,
+			Map<Locale, String> nameMap, String driverClassName,
 			String driverUrl, String driverUserName, String driverPassword,
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public Source deleteSource(long sourceId) throws PortalException;
+	public Source deleteSource(@InCompany(model = Source.class) long sourceId)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -62,23 +66,27 @@ public interface SourceService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Source getSource(long sourceId) throws PortalException;
+	public Source getSource(@InCompany(model = Source.class) long sourceId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Source> getSources(
-			long groupId, String name, String driverUrl, boolean andSearch,
-			int start, int end, OrderByComparator<Source> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String name,
+			String driverUrl, boolean andSearch, int start, int end,
+			OrderByComparator<Source> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getSourcesCount(
-		long groupId, String name, String driverUrl, boolean andSearch);
+		@InCompany(model = Group.class) long groupId, String name,
+		String driverUrl, boolean andSearch);
 
 	public Source updateSource(
-			long sourceId, Map<Locale, String> nameMap, String driverClassName,
+			@InCompany(model = Source.class) long sourceId,
+			Map<Locale, String> nameMap, String driverClassName,
 			String driverUrl, String driverUserName, String driverPassword,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1268781163
+// LIFERAY-SERVICE-BUILDER-HASH:1982170363

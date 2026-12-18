@@ -29,6 +29,7 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectDefinitionSettingLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -36,7 +37,10 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
@@ -44,10 +48,13 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -56,6 +63,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -97,6 +105,8 @@ public class AddStructuredContentItemStrutsActionTest {
 	public static void setUpClass() throws Exception {
 		_company = CompanyTestUtil.addCompany();
 
+		_user = UserTestUtil.addCompanyAdminUser(_company);
+
 		_groupLocalService.checkSystemGroups(_company.getCompanyId());
 	}
 
@@ -108,6 +118,7 @@ public class AddStructuredContentItemStrutsActionTest {
 	@Before
 	public void setUp() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			_user.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -115,7 +126,9 @@ public class AddStructuredContentItemStrutsActionTest {
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
-			ServiceContextTestUtil.getServiceContext());
+			ServiceContextTestUtil.getServiceContext(
+				_company.getCompanyId(), _company.getGroupId(),
+				_user.getUserId()));
 
 		_group = GroupLocalServiceUtil.getGroup(
 			_company.getCompanyId(), GroupConstants.CMS);
@@ -128,7 +141,7 @@ public class AddStructuredContentItemStrutsActionTest {
 					ObjectFieldConstants.BUSINESS_TYPE_TEXT,
 					ObjectFieldConstants.DB_TYPE_STRING,
 					RandomTestUtil.randomString(), "title")),
-			ObjectDefinitionConstants.SCOPE_DEPOT);
+			ObjectDefinitionConstants.SCOPE_DEPOT, _user.getUserId());
 
 		_objectDefinitionSettingLocalService.addObjectDefinitionSetting(
 			_objectDefinition.getUserId(),
@@ -216,6 +229,15 @@ public class AddStructuredContentItemStrutsActionTest {
 				_companyLocalService.getCompany(_company.getCompanyId()),
 				_group, _layout);
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		themeDisplay.setPermissionChecker(
+			PermissionCheckerFactoryUtil.create(_user));
+		themeDisplay.setRealUser(_user);
+		themeDisplay.setUser(_user);
+
 		mockHttpServletRequest.setParameter(
 			"groupId", String.valueOf(_depotEntry.getGroupId()));
 		mockHttpServletRequest.setParameter(
@@ -251,8 +273,15 @@ public class AddStructuredContentItemStrutsActionTest {
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
 
-		_addStructuredContentItemStrutsAction.execute(
-			httpServletRequest, mockHttpServletResponse);
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_company.getCompanyId());
+			ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			_addStructuredContentItemStrutsAction.execute(
+				httpServletRequest, mockHttpServletResponse);
+		}
 
 		String urlSeparator =
 			FriendlyURLResolverConstants.URL_SEPARATOR_CUSTOM_ASSET;
@@ -334,6 +363,8 @@ public class AddStructuredContentItemStrutsActionTest {
 
 	@Inject
 	private static GroupLocalService _groupLocalService;
+
+	private static User _user;
 
 	@Inject(filter = "path=/cms/add_structured_content_item")
 	private StrutsAction _addStructuredContentItemStrutsAction;

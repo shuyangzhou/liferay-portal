@@ -7,6 +7,7 @@ package com.liferay.portal.service.impl;
 
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -59,7 +60,9 @@ public class PermissionServiceImpl extends PermissionServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	@Transactional(readOnly = true)
-	public void checkPermission(long groupId, String name, long primKey)
+	public void checkPermission(
+			@InCompany(model = Group.class) long groupId, String name,
+			long primKey)
 		throws PortalException {
 
 		checkPermission(
@@ -75,7 +78,9 @@ public class PermissionServiceImpl extends PermissionServiceBaseImpl {
 	 */
 	@Override
 	@Transactional(readOnly = true)
-	public void checkPermission(long groupId, String name, String primKey)
+	public void checkPermission(
+			@InCompany(model = Group.class) long groupId, String name,
+			String primKey)
 		throws PortalException {
 
 		checkPermission(getPermissionChecker(), groupId, name, primKey);

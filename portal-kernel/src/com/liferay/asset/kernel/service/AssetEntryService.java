@@ -7,10 +7,12 @@ package com.liferay.asset.kernel.service;
 
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.transaction.Isolation;
@@ -47,14 +49,16 @@ public interface AssetEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.asset.service.impl.AssetEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the asset entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link AssetEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetEntry fetchEntry(long entryId) throws PortalException;
+	public AssetEntry fetchEntry(
+			@InCompany(model = AssetEntry.class) long entryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetEntry> getCompanyEntries(
-		long companyId, int start, int end);
+		@InCompany long companyId, int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCompanyEntriesCount(long companyId);
+	public int getCompanyEntriesCount(@InCompany long companyId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetEntry> getEntries(AssetEntryQuery entryQuery)
@@ -65,7 +69,9 @@ public interface AssetEntryService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public AssetEntry getEntry(long entryId) throws PortalException;
+	public AssetEntry getEntry(
+			@InCompany(model = AssetEntry.class) long entryId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public AssetEntry getEntry(String className, long classPK)
@@ -83,18 +89,18 @@ public interface AssetEntryService extends BaseService {
 
 	@AccessControlled(guestAccessEnabled = true)
 	public AssetEntry incrementViewCounter(
-			long companyId, String className, long classPK)
+			@InCompany long companyId, String className, long classPK)
 		throws PortalException;
 
 	public AssetEntry updateEntry(
-			long groupId, Date createDate, Date modifiedDate, String className,
-			long classPK, String classUuid, long classTypeId,
-			long[] categoryIds, String[] tagNames, boolean listable,
-			boolean visible, Date startDate, Date endDate, Date publishDate,
-			Date expirationDate, String mimeType, String title,
-			String description, String summary, String url, String layoutUuid,
-			int height, int width, Double priority)
+			@InCompany(model = Group.class) long groupId, Date createDate,
+			Date modifiedDate, String className, long classPK, String classUuid,
+			long classTypeId, long[] categoryIds, String[] tagNames,
+			boolean listable, boolean visible, Date startDate, Date endDate,
+			Date publishDate, Date expirationDate, String mimeType,
+			String title, String description, String summary, String url,
+			String layoutUuid, int height, int width, Double priority)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1924091283
+// LIFERAY-SERVICE-BUILDER-HASH:-682065635

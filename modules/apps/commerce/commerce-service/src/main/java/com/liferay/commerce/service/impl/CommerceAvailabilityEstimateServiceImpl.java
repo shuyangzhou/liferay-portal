@@ -9,6 +9,7 @@ import com.liferay.commerce.constants.CommerceActionKeys;
 import com.liferay.commerce.model.CommerceAvailabilityEstimate;
 import com.liferay.commerce.service.base.CommerceAvailabilityEstimateServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -53,7 +54,8 @@ public class CommerceAvailabilityEstimateServiceImpl
 
 	@Override
 	public void deleteCommerceAvailabilityEstimate(
-			long commerceAvailabilityEstimateId)
+			@InCompany(model = CommerceAvailabilityEstimate.class) long
+				commerceAvailabilityEstimateId)
 		throws PortalException {
 
 		_commerceAvailabilityEstimateModelResourcePermission.check(
@@ -67,7 +69,7 @@ public class CommerceAvailabilityEstimateServiceImpl
 	@Override
 	public CommerceAvailabilityEstimate
 			fetchCommerceAvailabilityEstimateByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceAvailabilityEstimate commerceAvailabilityEstimate =
@@ -85,7 +87,8 @@ public class CommerceAvailabilityEstimateServiceImpl
 
 	@Override
 	public CommerceAvailabilityEstimate getCommerceAvailabilityEstimate(
-			long commerceAvailabilityEstimateId)
+			@InCompany(model = CommerceAvailabilityEstimate.class) long
+				commerceAvailabilityEstimateId)
 		throws PortalException {
 
 		_commerceAvailabilityEstimateModelResourcePermission.check(
@@ -98,7 +101,7 @@ public class CommerceAvailabilityEstimateServiceImpl
 
 	@Override
 	public List<CommerceAvailabilityEstimate> getCommerceAvailabilityEstimates(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CommerceAvailabilityEstimate> orderByComparator)
 		throws PortalException {
 
@@ -110,7 +113,7 @@ public class CommerceAvailabilityEstimateServiceImpl
 	}
 
 	@Override
-	public int getCommerceAvailabilityEstimatesCount(long companyId)
+	public int getCommerceAvailabilityEstimatesCount(@InCompany long companyId)
 		throws PortalException {
 
 		_checkPortletResourcePermission(
@@ -148,7 +151,9 @@ public class CommerceAvailabilityEstimateServiceImpl
 
 	@Override
 	public CommerceAvailabilityEstimate updateCommerceAvailabilityEstimate(
-			String externalReferenceCode, long commerceAvailabilityEstimateId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceAvailabilityEstimate.class) long
+				commerceAvailabilityEstimateId,
 			Map<Locale, String> titleMap, double priority,
 			ServiceContext serviceContext)
 		throws PortalException {

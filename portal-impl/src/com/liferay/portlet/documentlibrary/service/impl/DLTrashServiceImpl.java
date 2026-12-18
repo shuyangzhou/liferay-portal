@@ -5,7 +5,11 @@
 
 package com.liferay.portlet.documentlibrary.service.impl;
 
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFileShortcut;
+import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.Repository;
 import com.liferay.portal.kernel.repository.RepositoryProviderUtil;
@@ -35,7 +39,8 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry moveFileEntryFromTrash(
-			long fileEntryId, long newFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -76,7 +81,8 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 * @return the file entry
 	 */
 	@Override
-	public FileEntry moveFileEntryToTrash(long fileEntryId)
+	public FileEntry moveFileEntryToTrash(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -107,8 +113,8 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 */
 	@Override
 	public FileShortcut moveFileShortcutFromTrash(
-			long fileShortcutId, long newFolderId,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId,
+			long newFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermission<FileShortcut>
@@ -150,7 +156,8 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 * @return the file shortcut
 	 */
 	@Override
-	public FileShortcut moveFileShortcutToTrash(long fileShortcutId)
+	public FileShortcut moveFileShortcutToTrash(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
 		throws PortalException {
 
 		ModelResourcePermission<FileShortcut>
@@ -184,7 +191,8 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 */
 	@Override
 	public Folder moveFolderFromTrash(
-			long folderId, long parentFolderId, ServiceContext serviceContext)
+			@InCompany(model = DLFolder.class) long folderId,
+			long parentFolderId, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermission<Folder> folderModelResourcePermission =
@@ -223,7 +231,10 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 * @return the file entry
 	 */
 	@Override
-	public Folder moveFolderToTrash(long folderId) throws PortalException {
+	public Folder moveFolderToTrash(
+			@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		ModelResourcePermission<Folder> folderModelResourcePermission =
 			ModelResourcePermissionRegistryUtil.getModelResourcePermission(
 				Folder.class.getName());
@@ -248,7 +259,8 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 * @param fileEntryId the primary key of the file entry
 	 */
 	@Override
-	public void restoreFileEntryFromTrash(long fileEntryId)
+	public void restoreFileEntryFromTrash(
+			@InCompany(model = DLFileEntry.class) long fileEntryId)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -275,7 +287,8 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 * @param fileShortcutId the primary key of the file shortcut
 	 */
 	@Override
-	public void restoreFileShortcutFromTrash(long fileShortcutId)
+	public void restoreFileShortcutFromTrash(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
 		throws PortalException {
 
 		ModelResourcePermission<FileShortcut>
@@ -303,7 +316,10 @@ public class DLTrashServiceImpl extends DLTrashServiceBaseImpl {
 	 * @param folderId the primary key of the folder
 	 */
 	@Override
-	public void restoreFolderFromTrash(long folderId) throws PortalException {
+	public void restoreFolderFromTrash(
+			@InCompany(model = DLFolder.class) long folderId)
+		throws PortalException {
+
 		ModelResourcePermission<Folder> folderModelResourcePermission =
 			ModelResourcePermissionRegistryUtil.getModelResourcePermission(
 				Folder.class.getName());

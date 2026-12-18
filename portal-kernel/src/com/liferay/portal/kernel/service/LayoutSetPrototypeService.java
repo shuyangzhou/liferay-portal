@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.service;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -57,22 +58,29 @@ public interface LayoutSetPrototypeService extends BaseService {
 			boolean layoutsUpdateable, ServiceContext serviceContext)
 		throws PortalException;
 
-	public void deleteLayoutSetPrototype(long layoutSetPrototypeId)
+	public void deleteLayoutSetPrototype(
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId)
 		throws PortalException;
 
-	public void deleteNondefaultLayoutSetPrototypes(long companyId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public LayoutSetPrototype fetchLayoutSetPrototype(long layoutSetPrototypeId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public LayoutSetPrototype getLayoutSetPrototype(long layoutSetPrototypeId)
+	public void deleteNondefaultLayoutSetPrototypes(@InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<LayoutSetPrototype> getLayoutSetPrototypes(long companyId)
+	public LayoutSetPrototype fetchLayoutSetPrototype(
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public LayoutSetPrototype getLayoutSetPrototype(
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<LayoutSetPrototype> getLayoutSetPrototypes(
+			@InCompany long companyId)
 		throws PortalException;
 
 	/**
@@ -84,27 +92,31 @@ public interface LayoutSetPrototypeService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutSetPrototype> search(
-		long companyId, Boolean active, int start, int end,
+		@InCompany long companyId, Boolean active, int start, int end,
 		OrderByComparator<LayoutSetPrototype> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<LayoutSetPrototype> search(
-			long companyId, Boolean active,
+			@InCompany long companyId, Boolean active,
 			OrderByComparator<LayoutSetPrototype> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int searchCount(long companyId, Boolean active);
+	public int searchCount(@InCompany long companyId, Boolean active);
 
 	public LayoutSetPrototype updateLayoutSetPrototype(
-			long layoutSetPrototypeId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active,
-			boolean layoutsUpdateable, ServiceContext serviceContext)
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, boolean layoutsUpdateable,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public LayoutSetPrototype updateLayoutSetPrototype(
-			long layoutSetPrototypeId, String settings)
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId,
+			String settings)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1672441712
+// LIFERAY-SERVICE-BUILDER-HASH:1628494205

@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.inventory.service;
 
+import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseRel;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -44,65 +46,84 @@ public interface CommerceInventoryWarehouseRelService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.commerce.inventory.service.impl.CommerceInventoryWarehouseRelServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the commerce inventory warehouse rel remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link CommerceInventoryWarehouseRelServiceUtil} if injection and service tracking are not available.
 	 */
 	public CommerceInventoryWarehouseRel addCommerceInventoryWarehouseRel(
-			String className, long classPK, long commerceInventoryWarehouseId)
+			String className, long classPK,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	public void deleteCommerceInventoryWarehouseRel(
-			long commerceInventoryWarehouseRelId)
+			@InCompany(model = CommerceInventoryWarehouseRel.class) long
+				commerceInventoryWarehouseRelId)
 		throws PortalException;
 
 	public void deleteCommerceInventoryWarehouseRels(
-			String className, long commerceInventoryWarehouseId)
+			String className,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	public void
 			deleteCommerceInventoryWarehouseRelsByCommerceInventoryWarehouseId(
-				long commerceInventoryWarehouseId)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouseRel fetchCommerceInventoryWarehouseRel(
-			String className, long classPK, long commerceInventoryWarehouseId)
+			String className, long classPK,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseRel>
 			getAccountEntryCommerceInventoryWarehouseRels(
-				long commerceInventoryWarehouseId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getAccountEntryCommerceInventoryWarehouseRelsCount(
-			long commerceInventoryWarehouseId, String keywords)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String keywords)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseRel>
 			getAccountGroupCommerceInventoryWarehouseRels(
-				long commerceInventoryWarehouseId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getAccountGroupCommerceInventoryWarehouseRelsCount(
-			long commerceInventoryWarehouseId, String keywords)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String keywords)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceInventoryWarehouseRel getCommerceInventoryWarehouseRel(
-			long commerceInventoryWarehouseRelId)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceInventoryWarehouseRel>
-			getCommerceInventoryWarehouseRels(long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceInventoryWarehouseRel.class) long
+				commerceInventoryWarehouseRelId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseRel>
 			getCommerceInventoryWarehouseRels(
-				long commerceInventoryWarehouseId, int start, int end,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<CommerceInventoryWarehouseRel>
+			getCommerceInventoryWarehouseRels(
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				int start, int end,
 				OrderByComparator<CommerceInventoryWarehouseRel>
 					orderByComparator)
 		throws PortalException;
@@ -110,38 +131,48 @@ public interface CommerceInventoryWarehouseRelService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseRel>
 			getCommerceInventoryWarehouseRels(
-				String className, long commerceInventoryWarehouseId)
+				String className,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseRel>
 			getCommerceInventoryWarehouseRels(
-				String className, long commerceInventoryWarehouseId, int start,
-				int end,
+				String className,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				int start, int end,
 				OrderByComparator<CommerceInventoryWarehouseRel>
 					orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceInventoryWarehouseRelsCount(
-			long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceInventoryWarehouseRelsCount(
-			String className, long commerceInventoryWarehouseId)
+			String className,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceInventoryWarehouseRel>
 			getCommerceOrderTypeCommerceInventoryWarehouseRels(
-				long commerceInventoryWarehouseId, String keywords, int start,
-				int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceOrderTypeCommerceInventoryWarehouseRelsCount(
-			long commerceInventoryWarehouseId, String keywords)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String keywords)
 		throws PortalException;
 
 	/**
@@ -152,4 +183,4 @@ public interface CommerceInventoryWarehouseRelService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-43328836
+// LIFERAY-SERVICE-BUILDER-HASH:446960590

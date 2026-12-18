@@ -5,10 +5,12 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
@@ -28,7 +30,8 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 
 	@Override
 	public Region addRegion(
-			String externalReferenceCode, long countryId, boolean active,
+			String externalReferenceCode,
+			@InCompany(model = Country.class) long countryId, boolean active,
 			String name, double position, String regionCode,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -42,7 +45,9 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteRegion(long regionId) throws PortalException {
+	public void deleteRegion(@InCompany(model = Region.class) long regionId)
+		throws PortalException {
+
 		Region region = regionPersistence.findByPrimaryKey(regionId);
 
 		CountryPermissionUtil.check(
@@ -52,18 +57,20 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 	}
 
 	@Override
-	public Region fetchRegion(long regionId) {
+	public Region fetchRegion(@InCompany(model = Region.class) long regionId) {
 		return regionPersistence.fetchByPrimaryKey(regionId);
 	}
 
 	@Override
-	public Region fetchRegion(long countryId, String regionCode) {
+	public Region fetchRegion(
+		@InCompany(model = Country.class) long countryId, String regionCode) {
+
 		return regionPersistence.fetchByC_R(countryId, regionCode);
 	}
 
 	@Override
 	public Region fetchRegionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Region region = regionPersistence.fetchByERC_C(
@@ -78,12 +85,15 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 	}
 
 	@Override
-	public Region getRegion(long regionId) throws PortalException {
+	public Region getRegion(@InCompany(model = Region.class) long regionId)
+		throws PortalException {
+
 		return regionPersistence.findByPrimaryKey(regionId);
 	}
 
 	@Override
-	public Region getRegion(long countryId, String regionCode)
+	public Region getRegion(
+			@InCompany(model = Country.class) long countryId, String regionCode)
 		throws PortalException {
 
 		return regionPersistence.findByC_R(countryId, regionCode);
@@ -91,7 +101,7 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 
 	@Override
 	public Region getRegionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Region region = regionPersistence.findByERC_C(
@@ -114,22 +124,26 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 	}
 
 	@Override
-	public List<Region> getRegions(long countryId) {
+	public List<Region> getRegions(
+		@InCompany(model = Country.class) long countryId) {
+
 		return regionPersistence.findByCountryId(
 			countryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 	}
 
 	@AccessControlled(guestAccessEnabled = true)
 	@Override
-	public List<Region> getRegions(long countryId, boolean active) {
+	public List<Region> getRegions(
+		@InCompany(model = Country.class) long countryId, boolean active) {
+
 		return regionPersistence.findByC_A(
 			countryId, active, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 	}
 
 	@Override
 	public List<Region> getRegions(
-		long countryId, boolean active, int start, int end,
-		OrderByComparator<Region> orderByComparator) {
+		@InCompany(model = Country.class) long countryId, boolean active,
+		int start, int end, OrderByComparator<Region> orderByComparator) {
 
 		return regionPersistence.findByC_A(
 			countryId, active, start, end, orderByComparator);
@@ -137,7 +151,7 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 
 	@Override
 	public List<Region> getRegions(
-		long countryId, int start, int end,
+		@InCompany(model = Country.class) long countryId, int start, int end,
 		OrderByComparator<Region> orderByComparator) {
 
 		return regionPersistence.findByCountryId(
@@ -145,26 +159,31 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 	}
 
 	@Override
-	public List<Region> getRegions(long companyId, String a2, boolean active)
+	public List<Region> getRegions(
+			@InCompany long companyId, String a2, boolean active)
 		throws PortalException {
 
 		return regionLocalService.getRegions(companyId, a2, active);
 	}
 
 	@Override
-	public int getRegionsCount(long countryId) {
+	public int getRegionsCount(
+		@InCompany(model = Country.class) long countryId) {
+
 		return regionPersistence.countByCountryId(countryId);
 	}
 
 	@Override
-	public int getRegionsCount(long countryId, boolean active) {
+	public int getRegionsCount(
+		@InCompany(model = Country.class) long countryId, boolean active) {
+
 		return regionPersistence.countByC_A(countryId, active);
 	}
 
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public BaseModelSearchResult<Region> searchRegions(
-			long companyId, Boolean active, String keywords,
+			@InCompany long companyId, Boolean active, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end,
 			OrderByComparator<Region> orderByComparator)
 		throws PortalException {
@@ -174,7 +193,8 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 	}
 
 	@Override
-	public Region updateActive(long regionId, boolean active)
+	public Region updateActive(
+			@InCompany(model = Region.class) long regionId, boolean active)
 		throws PortalException {
 
 		Region region = regionPersistence.findByPrimaryKey(regionId);
@@ -187,7 +207,8 @@ public class RegionServiceImpl extends RegionServiceBaseImpl {
 
 	@Override
 	public Region updateRegion(
-			String externalReferenceCode, long regionId, boolean active,
+			String externalReferenceCode,
+			@InCompany(model = Region.class) long regionId, boolean active,
 			String name, double position, String regionCode)
 		throws PortalException {
 

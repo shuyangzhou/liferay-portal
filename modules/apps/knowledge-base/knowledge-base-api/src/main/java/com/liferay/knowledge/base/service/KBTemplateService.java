@@ -7,10 +7,12 @@ package com.liferay.knowledge.base.service;
 
 import com.liferay.knowledge.base.model.KBTemplate;
 import com.liferay.knowledge.base.model.KBTemplateSearchDisplay;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.service.BaseService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -53,28 +55,34 @@ public interface KBTemplateService extends BaseService {
 			ServiceContext serviceContext)
 		throws PortalException;
 
-	public KBTemplate deleteKBTemplate(long kbTemplateId)
+	public KBTemplate deleteKBTemplate(
+			@InCompany(model = KBTemplate.class) long kbTemplateId)
 		throws PortalException;
 
-	public void deleteKBTemplates(long groupId, long[] kbTemplateIds)
+	public void deleteKBTemplates(
+			@InCompany(model = Group.class) long groupId, long[] kbTemplateIds)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBTemplate> getGroupKBTemplates(
-		long groupId, int start, int end,
+		@InCompany(model = Group.class) long groupId, int start, int end,
 		OrderByComparator<KBTemplate> orderByComparator);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getGroupKBTemplatesCount(long groupId);
+	public int getGroupKBTemplatesCount(
+		@InCompany(model = Group.class) long groupId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public KBTemplate getKBTemplate(long kbTemplateId) throws PortalException;
+	public KBTemplate getKBTemplate(
+			@InCompany(model = KBTemplate.class) long kbTemplateId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public KBTemplateSearchDisplay getKBTemplateSearchDisplay(
-			long groupId, String title, String content, Date startDate,
-			Date endDate, boolean andOperator, int[] curStartValues, int cur,
-			int delta, OrderByComparator<KBTemplate> orderByComparator)
+			@InCompany(model = Group.class) long groupId, String title,
+			String content, Date startDate, Date endDate, boolean andOperator,
+			int[] curStartValues, int cur, int delta,
+			OrderByComparator<KBTemplate> orderByComparator)
 		throws PortalException;
 
 	/**
@@ -85,9 +93,9 @@ public interface KBTemplateService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public KBTemplate updateKBTemplate(
-			long kbTemplateId, String title, String content,
-			ServiceContext serviceContext)
+			@InCompany(model = KBTemplate.class) long kbTemplateId,
+			String title, String content, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-519540096
+// LIFERAY-SERVICE-BUILDER-HASH:395305709

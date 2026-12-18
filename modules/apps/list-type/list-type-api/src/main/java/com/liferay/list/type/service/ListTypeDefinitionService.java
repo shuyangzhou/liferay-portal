@@ -7,6 +7,7 @@ package com.liferay.list.type.service;
 
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.model.ListTypeEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -57,21 +58,24 @@ public interface ListTypeDefinitionService extends BaseService {
 		throws PortalException;
 
 	public ListTypeDefinition deleteListTypeDefinition(
-			long listTypeDefinitionId)
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ListTypeDefinition fetchListTypeDefinitionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ListTypeDefinition getListTypeDefinition(long listTypeDefinitionId)
+	public ListTypeDefinition getListTypeDefinition(
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ListTypeDefinition getListTypeDefinitionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -94,10 +98,12 @@ public interface ListTypeDefinitionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public ListTypeDefinition updateListTypeDefinition(
-			String externalReferenceCode, long listTypeDefinitionId,
+			String externalReferenceCode,
+			@InCompany(model = ListTypeDefinition.class) long
+				listTypeDefinitionId,
 			Map<Locale, String> nameMap, List<ListTypeEntry> listTypeEntries,
 			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1143466881
+// LIFERAY-SERVICE-BUILDER-HASH:-1510917834

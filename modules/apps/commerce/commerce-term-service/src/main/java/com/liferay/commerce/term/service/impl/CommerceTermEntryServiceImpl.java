@@ -10,7 +10,9 @@ import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.service.base.CommerceTermEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -68,7 +70,9 @@ public class CommerceTermEntryServiceImpl
 	}
 
 	@Override
-	public CommerceTermEntry deleteCommerceTermEntry(long commerceTermEntryId)
+	public CommerceTermEntry deleteCommerceTermEntry(
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -79,7 +83,9 @@ public class CommerceTermEntryServiceImpl
 	}
 
 	@Override
-	public CommerceTermEntry fetchCommerceTermEntry(long commerceTermEntryId)
+	public CommerceTermEntry fetchCommerceTermEntry(
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		CommerceTermEntry commerceTermEntry =
@@ -95,7 +101,7 @@ public class CommerceTermEntryServiceImpl
 
 	@Override
 	public CommerceTermEntry fetchCommerceTermEntryByExternalReferenceCode(
-			long companyId, String externalReferenceCode)
+			@InCompany long companyId, String externalReferenceCode)
 		throws PortalException {
 
 		CommerceTermEntry commerceTermEntry =
@@ -112,7 +118,8 @@ public class CommerceTermEntryServiceImpl
 
 	@Override
 	public List<CommerceTermEntry> getCommerceTermEntries(
-			long groupId, long companyId, String type)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, String type)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -124,7 +131,9 @@ public class CommerceTermEntryServiceImpl
 	}
 
 	@Override
-	public CommerceTermEntry getCommerceTermEntry(long commerceTermEntryId)
+	public CommerceTermEntry getCommerceTermEntry(
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(
@@ -136,7 +145,8 @@ public class CommerceTermEntryServiceImpl
 
 	@Override
 	public List<CommerceTermEntry> getPaymentCommerceTermEntries(
-			long groupId, long companyId, long commerceOrderTypeId,
+			@InCompany(model = Group.class) long groupId,
+			@InCompany long companyId, long commerceOrderTypeId,
 			long commercePaymentMethodGroupRelId)
 		throws PortalException {
 
@@ -150,10 +160,11 @@ public class CommerceTermEntryServiceImpl
 
 	@Override
 	public CommerceTermEntry updateCommerceTermEntry(
-			long commerceTermEntryId, boolean active,
-			Map<Locale, String> descriptionMap, int displayDateMonth,
-			int displayDateDay, int displayDateYear, int displayDateHour,
-			int displayDateMinute, int expirationDateMonth,
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId,
+			boolean active, Map<Locale, String> descriptionMap,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, Map<Locale, String> labelMap, String name,
@@ -174,7 +185,9 @@ public class CommerceTermEntryServiceImpl
 
 	@Override
 	public CommerceTermEntry updateCommerceTermEntryExternalReferenceCode(
-			String externalReferenceCode, long commerceTermEntryId)
+			String externalReferenceCode,
+			@InCompany(model = CommerceTermEntry.class) long
+				commerceTermEntryId)
 		throws PortalException {
 
 		_commerceTermEntryModelResourcePermission.check(

@@ -10,6 +10,7 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderAttachment;
 import com.liferay.commerce.service.base.CommerceOrderAttachmentServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -37,8 +38,9 @@ public class CommerceOrderAttachmentServiceImpl
 
 	@Override
 	public CommerceOrderAttachment addCommerceOrderAttachment(
-			long commerceOrderId, double priority, boolean restricted,
-			String title, String type, String fileName, InputStream inputStream)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			double priority, boolean restricted, String title, String type,
+			String fileName, InputStream inputStream)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -53,7 +55,9 @@ public class CommerceOrderAttachmentServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceOrderAttachment(long commerceOrderAttachmentId)
+	public void deleteCommerceOrderAttachment(
+			@InCompany(model = CommerceOrderAttachment.class) long
+				commerceOrderAttachmentId)
 		throws PortalException {
 
 		_commerceOrderAttachmentModelResourcePermission.check(
@@ -66,7 +70,8 @@ public class CommerceOrderAttachmentServiceImpl
 
 	@Override
 	public CommerceOrderAttachment fetchCommerceOrderAttachment(
-			long commerceOrderAttachmentId)
+			@InCompany(model = CommerceOrderAttachment.class) long
+				commerceOrderAttachmentId)
 		throws PortalException {
 
 		CommerceOrderAttachment commerceOrderAttachment =
@@ -86,7 +91,7 @@ public class CommerceOrderAttachmentServiceImpl
 	@Override
 	public CommerceOrderAttachment
 			fetchCommerceOrderAttachmentByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceOrderAttachment commerceOrderAttachment =
@@ -105,7 +110,8 @@ public class CommerceOrderAttachmentServiceImpl
 
 	@Override
 	public CommerceOrderAttachment getCommerceOrderAttachment(
-			long commerceOrderAttachmentId)
+			@InCompany(model = CommerceOrderAttachment.class) long
+				commerceOrderAttachmentId)
 		throws PortalException {
 
 		_commerceOrderAttachmentModelResourcePermission.check(
@@ -117,7 +123,8 @@ public class CommerceOrderAttachmentServiceImpl
 
 	@Override
 	public List<CommerceOrderAttachment> getCommerceOrderAttachments(
-			long commerceOrderId, boolean restricted, int start, int end,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted, int start, int end,
 			OrderByComparator<CommerceOrderAttachment> orderByComparator)
 		throws PortalException {
 
@@ -137,7 +144,8 @@ public class CommerceOrderAttachmentServiceImpl
 
 	@Override
 	public List<CommerceOrderAttachment> getCommerceOrderAttachments(
-			long commerceOrderId, int start, int end,
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			int start, int end,
 			OrderByComparator<CommerceOrderAttachment> orderByComparator)
 		throws PortalException {
 
@@ -158,7 +166,8 @@ public class CommerceOrderAttachmentServiceImpl
 	}
 
 	@Override
-	public int getCommerceOrderAttachmentsCount(long commerceOrderId)
+	public int getCommerceOrderAttachmentsCount(
+			@InCompany(model = CommerceOrder.class) long commerceOrderId)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -179,7 +188,8 @@ public class CommerceOrderAttachmentServiceImpl
 
 	@Override
 	public int getCommerceOrderAttachmentsCount(
-			long commerceOrderId, boolean restricted)
+			@InCompany(model = CommerceOrder.class) long commerceOrderId,
+			boolean restricted)
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
@@ -198,8 +208,9 @@ public class CommerceOrderAttachmentServiceImpl
 
 	@Override
 	public CommerceOrderAttachment updateCommerceOrderAttachment(
-			long commerceOrderAttachmentId, double priority, boolean restricted,
-			String title, String type)
+			@InCompany(model = CommerceOrderAttachment.class) long
+				commerceOrderAttachmentId,
+			double priority, boolean restricted, String title, String type)
 		throws PortalException {
 
 		_commerceOrderAttachmentModelResourcePermission.check(

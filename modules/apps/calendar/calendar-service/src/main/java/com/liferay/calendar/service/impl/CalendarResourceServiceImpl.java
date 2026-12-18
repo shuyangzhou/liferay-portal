@@ -9,7 +9,9 @@ import com.liferay.calendar.constants.CalendarActionKeys;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.service.base.CalendarResourceServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -40,10 +42,10 @@ public class CalendarResourceServiceImpl
 
 	@Override
 	public CalendarResource addCalendarResource(
-			long groupId, long classNameId, long classPK, String classUuid,
-			String code, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active,
-			ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK, String classUuid, String code,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -55,7 +57,8 @@ public class CalendarResourceServiceImpl
 	}
 
 	@Override
-	public CalendarResource deleteCalendarResource(long calendarResourceId)
+	public CalendarResource deleteCalendarResource(
+			@InCompany(model = CalendarResource.class) long calendarResourceId)
 		throws PortalException {
 
 		_calendarResourceModelResourcePermission.check(
@@ -84,7 +87,8 @@ public class CalendarResourceServiceImpl
 	}
 
 	@Override
-	public CalendarResource getCalendarResource(long calendarResourceId)
+	public CalendarResource getCalendarResource(
+			@InCompany(model = CalendarResource.class) long calendarResourceId)
 		throws PortalException {
 
 		_calendarResourceModelResourcePermission.check(
@@ -95,9 +99,9 @@ public class CalendarResourceServiceImpl
 
 	@Override
 	public List<CalendarResource> search(
-		long companyId, long[] groupIds, long[] classNameIds, String keywords,
-		boolean active, boolean andOperator, int start, int end,
-		OrderByComparator<CalendarResource> orderByComparator) {
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		String keywords, boolean active, boolean andOperator, int start,
+		int end, OrderByComparator<CalendarResource> orderByComparator) {
 
 		return calendarResourceFinder.filterFindByKeywords(
 			companyId, groupIds, classNameIds, keywords, active, start, end,
@@ -106,9 +110,9 @@ public class CalendarResourceServiceImpl
 
 	@Override
 	public List<CalendarResource> search(
-		long companyId, long[] groupIds, long[] classNameIds, String code,
-		String name, String description, boolean active, boolean andOperator,
-		int start, int end,
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		String code, String name, String description, boolean active,
+		boolean andOperator, int start, int end,
 		OrderByComparator<CalendarResource> orderByComparator) {
 
 		return calendarResourceFinder.filterFindByC_G_C_C_N_D_A(
@@ -118,8 +122,8 @@ public class CalendarResourceServiceImpl
 
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, long[] classNameIds, String keywords,
-		boolean active) {
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		String keywords, boolean active) {
 
 		return calendarResourceFinder.filterCountByKeywords(
 			companyId, groupIds, classNameIds, keywords, active);
@@ -127,8 +131,9 @@ public class CalendarResourceServiceImpl
 
 	@Override
 	public int searchCount(
-		long companyId, long[] groupIds, long[] classNameIds, String code,
-		String name, String description, boolean active, boolean andOperator) {
+		@InCompany long companyId, long[] groupIds, long[] classNameIds,
+		String code, String name, String description, boolean active,
+		boolean andOperator) {
 
 		return calendarResourceFinder.filterCountByC_G_C_C_N_D_A(
 			companyId, groupIds, classNameIds, code, name, description, active,
@@ -137,9 +142,9 @@ public class CalendarResourceServiceImpl
 
 	@Override
 	public CalendarResource updateCalendarResource(
-			long calendarResourceId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active,
-			ServiceContext serviceContext)
+			@InCompany(model = CalendarResource.class) long calendarResourceId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, ServiceContext serviceContext)
 		throws PortalException {
 
 		_calendarResourceModelResourcePermission.check(

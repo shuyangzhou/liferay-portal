@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.service.impl;
 
+import com.liferay.commerce.exception.NoSuchShippingMethodException;
 import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.product.model.CommerceChannel;
@@ -13,7 +14,13 @@ import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
 import com.liferay.commerce.service.base.CommerceShippingMethodServiceBaseImpl;
 import com.liferay.commerce.service.persistence.CommerceAddressRestrictionPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
+import com.liferay.portal.kernel.aop.ModelLookup;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -45,7 +52,10 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long groupId, long commerceShippingMethodId, long countryId)
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			@InGroup(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			@InCompany(model = Country.class) long countryId)
 		throws PortalException {
 
 		_checkCommerceChannel(ActionKeys.UPDATE, groupId);
@@ -60,7 +70,9 @@ public class CommerceShippingMethodServiceImpl
 	@Deprecated
 	@Override
 	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long commerceShippingMethodId, long countryId,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			@InCompany(model = Country.class) long countryId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -71,7 +83,8 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceShippingMethod addCommerceShippingMethod(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
 			boolean active, String engineKey, File imageFile, double priority,
 			String trackingURL)
@@ -87,6 +100,9 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceShippingMethod createCommerceShippingMethod(
+			@InCompany(
+				lookup = ModelLookup.FETCH, model = CommerceShippingMethod.class
+			)
 			long commerceShippingMethodId)
 		throws PortalException {
 
@@ -105,7 +121,8 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public void deleteCommerceAddressRestriction(
-			long commerceAddressRestrictionId)
+			@InCompany(model = CommerceAddressRestriction.class) long
+				commerceAddressRestrictionId)
 		throws PortalException {
 
 		CommerceAddressRestriction commerceAddressRestriction =
@@ -120,7 +137,9 @@ public class CommerceShippingMethodServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceAddressRestrictions(long commerceShippingMethodId)
+	public void deleteCommerceAddressRestrictions(
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =
@@ -137,7 +156,9 @@ public class CommerceShippingMethodServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceShippingMethod(long commerceShippingMethodId)
+	public void deleteCommerceShippingMethod(
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =
@@ -153,7 +174,7 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceShippingMethod fetchCommerceShippingMethod(
-			long groupId, String engineKey)
+			@InCompany(model = Group.class) long groupId, String engineKey)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =
@@ -170,7 +191,7 @@ public class CommerceShippingMethodServiceImpl
 	@Override
 	public CommerceShippingMethod
 			fetchCommerceShippingMethodByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =
@@ -187,7 +208,9 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public List<CommerceAddressRestriction> getCommerceAddressRestrictions(
-			long commerceShippingMethodId, int start, int end,
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			int start, int end,
 			OrderByComparator<CommerceAddressRestriction> orderByComparator)
 		throws PortalException {
 
@@ -206,7 +229,8 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public int getCommerceAddressRestrictionsCount(
-			long commerceShippingMethodId)
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =
@@ -224,7 +248,8 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceShippingMethod getCommerceShippingMethod(
-			long commerceShippingMethodId)
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =
@@ -239,7 +264,8 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public List<CommerceShippingMethod> getCommerceShippingMethods(
-			long groupId, boolean active, int start, int end,
+			@InCompany(model = Group.class) long groupId, boolean active,
+			int start, int end,
 			OrderByComparator<CommerceShippingMethod> orderByComparator)
 		throws PortalException {
 
@@ -251,7 +277,7 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public List<CommerceShippingMethod> getCommerceShippingMethods(
-			long groupId, int start, int end,
+			@InCompany(model = Group.class) long groupId, int start, int end,
 			OrderByComparator<CommerceShippingMethod> orderByComparator)
 		throws PortalException {
 
@@ -263,7 +289,8 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public List<CommerceShippingMethod> getCommerceShippingMethods(
-			long groupId, long countryId, boolean active)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = Country.class) long countryId, boolean active)
 		throws PortalException {
 
 		_checkCommerceChannel(ActionKeys.VIEW, groupId);
@@ -273,7 +300,8 @@ public class CommerceShippingMethodServiceImpl
 	}
 
 	@Override
-	public int getCommerceShippingMethodsCount(long groupId)
+	public int getCommerceShippingMethodsCount(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_checkCommerceChannel(ActionKeys.VIEW, groupId);
@@ -283,7 +311,9 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceShippingMethod setActive(
-			long commerceShippingMethodId, boolean active)
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			boolean active)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =
@@ -304,8 +334,18 @@ public class CommerceShippingMethodServiceImpl
 			CommerceShippingMethod commerceShippingMethod)
 		throws PortalException {
 
+		CommerceShippingMethod persistedCommerceShippingMethod =
+			commerceShippingMethodPersistence.findByPrimaryKey(
+				commerceShippingMethod.getCommerceShippingMethodId());
+
 		_checkCommerceChannel(
-			ActionKeys.UPDATE, commerceShippingMethod.getGroupId());
+			ActionKeys.UPDATE, persistedCommerceShippingMethod.getGroupId());
+
+		if (commerceShippingMethod.getGroupId() !=
+				persistedCommerceShippingMethod.getGroupId()) {
+
+			throw new NoSuchShippingMethodException();
+		}
 
 		return commerceShippingMethodLocalService.updateCommerceShippingMethod(
 			commerceShippingMethod);
@@ -313,9 +353,10 @@ public class CommerceShippingMethodServiceImpl
 
 	@Override
 	public CommerceShippingMethod updateCommerceShippingMethod(
-			long commerceShippingMethodId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active, File imageFile,
-			double priority, String trackingURL)
+			@InCompany(model = CommerceShippingMethod.class) long
+				commerceShippingMethodId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, File imageFile, double priority, String trackingURL)
 		throws PortalException {
 
 		CommerceShippingMethod commerceShippingMethod =

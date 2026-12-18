@@ -18,8 +18,6 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.AssertUtils;
-import com.liferay.portal.kernel.test.randomizerbumpers.NumericStringRandomizerBumper;
-import com.liferay.portal.kernel.test.randomizerbumpers.UniqueStringRandomizerBumper;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
@@ -28,7 +26,6 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
@@ -103,7 +100,9 @@ public class KaleoDefinitionVersionServiceImplTest {
 
 			AssertUtils.assertFailure(
 				PrincipalException.class,
-				"User is not an omniadmin and does not belong to the company",
+				StringBundler.concat(
+					"Company ", kaleoDefinition.getCompanyId(),
+					" is not the current company ", company.getCompanyId()),
 				() ->
 					_kaleoDefinitionVersionService.
 						deleteKaleoDefinitionVersions(
@@ -127,10 +126,6 @@ public class KaleoDefinitionVersionServiceImplTest {
 
 	@Test
 	public void testGetKaleoDefinitionVersion() throws Exception {
-		Company company = CompanyTestUtil.addCompany();
-
-		PortalInstances.initCompany(company);
-
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext();
 
@@ -143,13 +138,7 @@ public class KaleoDefinitionVersionServiceImplTest {
 		_kaleoDefinitionLocalService.activateKaleoDefinition(
 			kaleoDefinition.getKaleoDefinitionId(), serviceContext);
 
-		User user = UserTestUtil.addUser(
-			company.getCompanyId(), TestPropsValues.getUserId(),
-			RandomTestUtil.randomString(
-				NumericStringRandomizerBumper.INSTANCE,
-				UniqueStringRandomizerBumper.INSTANCE),
-			LocaleUtil.getDefault(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), new long[0], serviceContext);
+		User user = UserTestUtil.addUser();
 
 		_setUpPermissionThreadLocal(user);
 
@@ -162,9 +151,7 @@ public class KaleoDefinitionVersionServiceImplTest {
 				kaleoDefinition.getCompanyId(), kaleoDefinition.getName(),
 				_getVersion(kaleoDefinition.getVersion())));
 
-		User companyAdminUser = UserTestUtil.addCompanyAdminUser(company);
-
-		_setUpPermissionThreadLocal(companyAdminUser);
+		_setUpPermissionThreadLocal(TestPropsValues.getUser());
 
 		Assert.assertNotNull(
 			_kaleoDefinitionVersionService.getKaleoDefinitionVersion(

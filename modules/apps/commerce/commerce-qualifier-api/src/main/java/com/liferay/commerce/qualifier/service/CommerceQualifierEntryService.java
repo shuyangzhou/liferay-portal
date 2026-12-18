@@ -6,6 +6,7 @@
 package com.liferay.commerce.qualifier.service;
 
 import com.liferay.commerce.qualifier.model.CommerceQualifierEntry;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -49,7 +50,8 @@ public interface CommerceQualifierEntryService extends BaseService {
 		throws PortalException;
 
 	public CommerceQualifierEntry deleteCommerceQualifierEntry(
-			long commerceQualifierEntryId)
+			@InCompany(model = CommerceQualifierEntry.class) long
+				commerceQualifierEntryId)
 		throws PortalException;
 
 	public void deleteSourceCommerceQualifierEntries(
@@ -68,7 +70,8 @@ public interface CommerceQualifierEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceQualifierEntry getCommerceQualifierEntry(
-			long commerceQualifierEntryId)
+			@InCompany(model = CommerceQualifierEntry.class) long
+				commerceQualifierEntryId)
 		throws PortalException;
 
 	/**
@@ -80,29 +83,31 @@ public interface CommerceQualifierEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceQualifierEntry> getSourceCommerceQualifierEntries(
-			long companyId, String sourceClassName, long sourceClassPK,
-			String targetCommerceQualifierMetadataKey, String keywords,
-			int start, int end)
+			@InCompany long companyId, String sourceClassName,
+			long sourceClassPK, String targetCommerceQualifierMetadataKey,
+			String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getSourceCommerceQualifierEntriesCount(
-			long companyId, String sourceClassName, long sourceClassPK,
-			String targetCommerceQualifierMetadataKey, String keywords)
+			@InCompany long companyId, String sourceClassName,
+			long sourceClassPK, String targetCommerceQualifierMetadataKey,
+			String keywords)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceQualifierEntry> getTargetCommerceQualifierEntries(
-			long companyId, String sourceCommerceQualifierMetadataKey,
-			String targetClassName, long targetClassPK, String keywords,
-			int start, int end)
+			@InCompany long companyId,
+			String sourceCommerceQualifierMetadataKey, String targetClassName,
+			long targetClassPK, String keywords, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getTargetCommerceQualifierEntriesCount(
-			long companyId, String sourceCommerceQualifierMetadataKey,
-			String targetClassName, long targetClassPK, String keywords)
+			@InCompany long companyId,
+			String sourceCommerceQualifierMetadataKey, String targetClassName,
+			long targetClassPK, String keywords)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1043571798
+// LIFERAY-SERVICE-BUILDER-HASH:1552887644

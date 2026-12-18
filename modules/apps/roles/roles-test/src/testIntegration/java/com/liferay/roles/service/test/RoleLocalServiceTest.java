@@ -55,6 +55,7 @@ import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ResourcePermissionTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -191,7 +192,7 @@ public class RoleLocalServiceTest {
 
 		Role targetRole = _roleLocalService.copyRole(
 			TestPropsValues.getUserId(), name, sourceRole.getRoleId(),
-			new ServiceContext());
+			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertNotEquals(sourceRole.getRoleId(), targetRole.getRoleId());
 		Assert.assertEquals(name, targetRole.getName());

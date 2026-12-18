@@ -7,8 +7,13 @@ package com.liferay.portlet.documentlibrary.service.impl;
 
 import com.liferay.document.library.kernel.exception.FileShortcutPermissionException;
 import com.liferay.document.library.kernel.model.DLFileShortcut;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.portal.kernel.aop.GroupScope;
+import com.liferay.portal.kernel.aop.InCompany;
+import com.liferay.portal.kernel.aop.InGroup;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
 import com.liferay.portal.kernel.repository.model.Folder;
@@ -29,8 +34,10 @@ public class DLFileShortcutServiceImpl extends DLFileShortcutServiceBaseImpl {
 
 	@Override
 	public DLFileShortcut addFileShortcut(
-			String externalReferenceCode, long groupId, long repositoryId,
-			long folderId, long toFileEntryId, ServiceContext serviceContext)
+			String externalReferenceCode,
+			@GroupScope @InCompany(model = Group.class) long groupId,
+			long repositoryId, @InGroup(model = DLFolder.class) long folderId,
+			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -57,7 +64,10 @@ public class DLFileShortcutServiceImpl extends DLFileShortcutServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFileShortcut(long fileShortcutId) throws PortalException {
+	public void deleteFileShortcut(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
+		throws PortalException {
+
 		ModelResourcePermission<FileShortcut>
 			fileShortcutModelResourcePermission =
 				ModelResourcePermissionRegistryUtil.getModelResourcePermission(
@@ -70,7 +80,9 @@ public class DLFileShortcutServiceImpl extends DLFileShortcutServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteFileShortcut(String externalReferenceCode, long groupId)
+	public void deleteFileShortcut(
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		DLFileShortcut fileShortcut = dlFileShortcutPersistence.findByERC_G(
@@ -90,7 +102,8 @@ public class DLFileShortcutServiceImpl extends DLFileShortcutServiceBaseImpl {
 
 	@Override
 	public DLFileShortcut getDLFileShortcutByExternalReferenceCode(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		DLFileShortcut fileShortcut = dlFileShortcutPersistence.findByERC_G(
@@ -109,7 +122,8 @@ public class DLFileShortcutServiceImpl extends DLFileShortcutServiceBaseImpl {
 	}
 
 	@Override
-	public DLFileShortcut getFileShortcut(long fileShortcutId)
+	public DLFileShortcut getFileShortcut(
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId)
 		throws PortalException {
 
 		ModelResourcePermission<FileShortcut>
@@ -124,27 +138,32 @@ public class DLFileShortcutServiceImpl extends DLFileShortcutServiceBaseImpl {
 	}
 
 	@Override
-	public List<DLFileShortcut> getGroupFileShortcuts(long groupId) {
+	public List<DLFileShortcut> getGroupFileShortcuts(
+		@InCompany(model = Group.class) long groupId) {
+
 		return dlFileShortcutPersistence.filterFindByGroupId(
 			groupId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}
 
 	@Override
 	public List<DLFileShortcut> getGroupFileShortcuts(
-		long groupId, int start, int end) {
+		@InCompany(model = Group.class) long groupId, int start, int end) {
 
 		return dlFileShortcutPersistence.filterFindByGroupId(
 			groupId, start, end, null);
 	}
 
 	@Override
-	public long getGroupFileShortcutsCount(long groupId) {
+	public long getGroupFileShortcutsCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		return dlFileShortcutPersistence.filterCountByGroupId(groupId);
 	}
 
 	@Override
 	public DLFileShortcut updateFileShortcut(
-			long fileShortcutId, long repositoryId, long folderId,
+			@InCompany(model = DLFileShortcut.class) long fileShortcutId,
+			long repositoryId, @InCompany(model = DLFolder.class) long folderId,
 			long toFileEntryId, ServiceContext serviceContext)
 		throws PortalException {
 
