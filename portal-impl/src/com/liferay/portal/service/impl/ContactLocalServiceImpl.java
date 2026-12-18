@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.service.PhoneLocalService;
 import com.liferay.portal.kernel.service.WebsiteLocalService;
 import com.liferay.portal.kernel.service.persistence.UserPersistence;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
+import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.service.base.ContactLocalServiceBaseImpl;
@@ -28,6 +29,7 @@ import com.liferay.portal.service.base.ContactLocalServiceBaseImpl;
 import java.io.Serializable;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -149,6 +151,15 @@ public class ContactLocalServiceImpl extends ContactLocalServiceBaseImpl {
 		Set<Serializable> primaryKeys) {
 
 		return contactPersistence.fetchByPrimaryKeys(primaryKeys);
+	}
+
+	@Override
+	public List<Contact> getContacts(
+		long classNameId, long classPK, int start, int end,
+		OrderByComparator<Contact> orderByComparator) {
+
+		return contactPersistence.findByC_C(
+			classNameId, classPK, start, end, orderByComparator);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)

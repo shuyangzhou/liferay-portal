@@ -17,8 +17,7 @@ import com.liferay.portal.kernel.messaging.BaseMessageListener;
 import com.liferay.portal.kernel.messaging.DestinationNames;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageListener;
-import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.UserService;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import org.osgi.service.component.annotations.Component;
@@ -69,11 +68,9 @@ public class CommerceOrderStatusMessageListener extends BaseMessageListener {
 				continue;
 			}
 
-			User currentUser = _userService.getCurrentUser();
-
 			_commerceInventoryBookedQuantityLocalService.
 				restockCommerceInventoryBookedQuantity(
-					currentUser.getUserId(),
+					PrincipalThreadLocal.getUserId(),
 					commerceOrderItem.getCommerceInventoryBookedQuantityId(),
 					HashMapBuilder.put(
 						CommerceInventoryAuditTypeConstants.ORDER_ID,
@@ -92,8 +89,5 @@ public class CommerceOrderStatusMessageListener extends BaseMessageListener {
 
 	@Reference
 	private CommerceOrderLocalService _commerceOrderLocalService;
-
-	@Reference
-	private UserService _userService;
 
 }
