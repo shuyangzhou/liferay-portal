@@ -11,6 +11,8 @@ import com.liferay.account.model.AccountGroup;
 import com.liferay.account.service.base.AccountGroupServiceBaseImpl;
 import com.liferay.account.service.persistence.AccountGroupRelPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -43,8 +45,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 
 	@Override
 	public AccountGroup addAccountGroup(
-			String externalReferenceCode, long userId, String description,
-			String name, ServiceContext serviceContext)
+			String externalReferenceCode, @CheckedByMethod long userId,
+			String description, String name, ServiceContext serviceContext)
 		throws PortalException {
 
 		PortalPermissionUtil.check(
@@ -56,7 +58,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 	}
 
 	@Override
-	public AccountGroup deleteAccountGroup(long accountGroupId)
+	public AccountGroup deleteAccountGroup(
+			@InCompany(model = AccountGroup.class) long accountGroupId)
 		throws PortalException {
 
 		_accountGroupModelResourcePermission.check(
@@ -75,7 +78,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 	}
 
 	@Override
-	public AccountGroup fetchAccountGroup(long accountGroupId)
+	public AccountGroup fetchAccountGroup(
+			@InCompany(model = AccountGroup.class) long accountGroupId)
 		throws PortalException {
 
 		AccountGroup accountGroup = accountGroupPersistence.fetchByPrimaryKey(
@@ -91,7 +95,7 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 
 	@Override
 	public AccountGroup fetchAccountGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		AccountGroup accountGroup = accountGroupPersistence.fetchByERC_C(
@@ -106,7 +110,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 	}
 
 	@Override
-	public AccountGroup getAccountGroup(long accountGroupId)
+	public AccountGroup getAccountGroup(
+			@InCompany(model = AccountGroup.class) long accountGroupId)
 		throws PortalException {
 
 		AccountGroup accountGroup = accountGroupPersistence.findByPrimaryKey(
@@ -120,7 +125,7 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 
 	@Override
 	public AccountGroup getAccountGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		AccountGroup accountGroup = accountGroupPersistence.findByERC_C(
@@ -134,7 +139,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 
 	@Override
 	public List<AccountGroup> getAccountGroupsByAccountEntryId(
-			long accountEntryId, int start, int end)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			int start, int end)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -146,7 +152,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 	}
 
 	@Override
-	public int getAccountGroupsCountByAccountEntryId(long accountEntryId)
+	public int getAccountGroupsCountByAccountEntryId(
+			@InCompany(model = AccountEntry.class) long accountEntryId)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission.check(
@@ -181,7 +188,7 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<AccountGroup> searchAccountGroups(
-			long companyId, String keywords, int start, int end,
+			@InCompany long companyId, String keywords, int start, int end,
 			OrderByComparator<AccountGroup> orderByComparator)
 		throws PortalException {
 
@@ -197,7 +204,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 
 	@Override
 	public AccountGroup updateAccountGroup(
-			String externalReferenceCode, long accountGroupId,
+			String externalReferenceCode,
+			@InCompany(model = AccountGroup.class) long accountGroupId,
 			String description, String name, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -211,7 +219,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 
 	@Override
 	public AccountGroup updateExternalReferenceCode(
-			long accountGroupId, String externalReferenceCode)
+			@InCompany(model = AccountGroup.class) long accountGroupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		_accountGroupModelResourcePermission.check(

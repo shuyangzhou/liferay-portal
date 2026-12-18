@@ -17,7 +17,9 @@ import com.liferay.commerce.product.type.virtual.service.base.CPDVirtualSettingF
 import com.liferay.commerce.product.type.virtual.service.persistence.CPDefinitionVirtualSettingPersistence;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -68,8 +70,9 @@ public class CPDVirtualSettingFileEntryServiceImpl
 
 	@Override
 	public FileEntry addFileEntry(
-			long groupId, long folderId, InputStream inputStream,
-			String fileName, String mimeType, String serviceName)
+			@InCompany(model = Group.class) long groupId, long folderId,
+			InputStream inputStream, String fileName, String mimeType,
+			String serviceName)
 		throws PortalException {
 
 		CommerceCatalog commerceCatalog =

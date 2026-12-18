@@ -10,6 +10,7 @@ import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadataRegistry
 import com.liferay.commerce.qualifier.model.CommerceQualifierEntry;
 import com.liferay.commerce.qualifier.service.base.CommerceQualifierEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -51,7 +52,8 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public CommerceQualifierEntry deleteCommerceQualifierEntry(
-			long commerceQualifierEntryId)
+			@InCompany(model = CommerceQualifierEntry.class) long
+				commerceQualifierEntryId)
 		throws PortalException {
 
 		CommerceQualifierEntry commerceQualifierEntry =
@@ -109,7 +111,8 @@ public class CommerceQualifierEntryServiceImpl
 
 	@Override
 	public CommerceQualifierEntry getCommerceQualifierEntry(
-			long commerceQualifierEntryId)
+			@InCompany(model = CommerceQualifierEntry.class) long
+				commerceQualifierEntryId)
 		throws PortalException {
 
 		CommerceQualifierEntry commerceQualifierEntry =

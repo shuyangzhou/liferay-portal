@@ -15,6 +15,7 @@ import com.liferay.change.tracking.service.base.CTPreferencesServiceBaseImpl;
 import com.liferay.change.tracking.service.persistence.CTCollectionPersistence;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -43,7 +44,8 @@ public class CTPreferencesServiceImpl extends CTPreferencesServiceBaseImpl {
 
 	@Override
 	public CTPreferences checkoutCTCollection(
-			long companyId, long userId, long ctCollectionId)
+			@InCompany long companyId, long userId,
+			@InCompany(model = CTCollection.class) long ctCollectionId)
 		throws PortalException {
 
 		if (userId == 0) {
@@ -85,7 +87,8 @@ public class CTPreferencesServiceImpl extends CTPreferencesServiceBaseImpl {
 	}
 
 	@Override
-	public CTPreferences enablePublications(long companyId, boolean enable)
+	public CTPreferences enablePublications(
+			@InCompany long companyId, boolean enable)
 		throws PortalException {
 
 		PortletPermissionUtil.check(

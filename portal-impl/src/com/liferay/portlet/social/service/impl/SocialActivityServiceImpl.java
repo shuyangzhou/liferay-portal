@@ -6,11 +6,15 @@
 package com.liferay.portlet.social.service.impl;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -26,6 +30,7 @@ import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portlet.social.service.base.SocialActivityServiceBaseImpl;
 import com.liferay.social.kernel.model.SocialActivity;
 import com.liferay.social.kernel.model.SocialActivityInterpreter;
+import com.liferay.social.kernel.model.SocialActivitySet;
 import com.liferay.social.kernel.model.impl.SocialActivityInterpreterImpl;
 import com.liferay.social.kernel.service.SocialActivityInterpreterLocalService;
 
@@ -241,7 +246,10 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return Returns the activity
 	 */
 	@Override
-	public SocialActivity getActivity(long activityId) throws PortalException {
+	public SocialActivity getActivity(
+			@InCompany(model = SocialActivity.class) long activityId)
+		throws PortalException {
+
 		SocialActivity activity = socialActivityPersistence.findByPrimaryKey(
 			activityId);
 
@@ -259,7 +267,8 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 	@Override
 	public List<SocialActivity> getActivitySetActivities(
-			long activitySetId, int start, int end)
+			@InCompany(model = SocialActivitySet.class) long activitySetId,
+			int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -292,7 +301,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getGroupActivities(
-			long groupId, int start, int end)
+			@InCompany(model = Group.class) long groupId, int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -314,7 +323,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getGroupActivitiesCount(long groupId) {
+	public int getGroupActivitiesCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		if (!_hasGroupPermission(groupId)) {
 			return 0;
 		}
@@ -346,7 +357,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getGroupUsersActivities(
-			long groupId, int start, int end)
+			@InCompany(model = Group.class) long groupId, int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -369,7 +380,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getGroupUsersActivitiesCount(long groupId) {
+	public int getGroupUsersActivitiesCount(
+		@InCompany(model = Group.class) long groupId) {
+
 		if (!_hasGroupPermission(groupId)) {
 			return 0;
 		}
@@ -422,7 +435,8 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getOrganizationActivities(
-			long organizationId, int start, int end)
+			@InCompany(model = Organization.class) long organizationId,
+			int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -441,7 +455,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getOrganizationActivitiesCount(long organizationId) {
+	public int getOrganizationActivitiesCount(
+		@InCompany(model = Organization.class) long organizationId) {
+
 		if (!_hasOrganizationPermission(organizationId)) {
 			return 0;
 		}
@@ -470,7 +486,8 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getOrganizationUsersActivities(
-			long organizationId, int start, int end)
+			@InCompany(model = Organization.class) long organizationId,
+			int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -489,7 +506,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getOrganizationUsersActivitiesCount(long organizationId) {
+	public int getOrganizationUsersActivitiesCount(
+		@InCompany(model = Organization.class) long organizationId) {
+
 		if (!_hasOrganizationPermission(organizationId)) {
 			return 0;
 		}
@@ -518,7 +537,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getRelationActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -551,7 +570,8 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getRelationActivities(
-			long userId, int type, int start, int end)
+			@InCompany(model = User.class) long userId, int type, int start,
+			int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -570,7 +590,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getRelationActivitiesCount(long userId) {
+	public int getRelationActivitiesCount(
+		@InCompany(model = User.class) long userId) {
+
 		if (!_hasUserPermission(userId)) {
 			return 0;
 		}
@@ -588,7 +610,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getRelationActivitiesCount(long userId, int type) {
+	public int getRelationActivitiesCount(
+		@InCompany(model = User.class) long userId, int type) {
+
 		if (!_hasUserPermission(userId)) {
 			return 0;
 		}
@@ -616,7 +640,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 */
 	@Override
 	public List<SocialActivity> getUserActivities(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		List<SocialActivity> activities =
@@ -634,7 +658,9 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 	 * @return the number of matching activities
 	 */
 	@Override
-	public int getUserActivitiesCount(long userId) {
+	public int getUserActivitiesCount(
+		@InCompany(model = User.class) long userId) {
+
 		if (!_hasUserPermission(userId)) {
 			return 0;
 		}

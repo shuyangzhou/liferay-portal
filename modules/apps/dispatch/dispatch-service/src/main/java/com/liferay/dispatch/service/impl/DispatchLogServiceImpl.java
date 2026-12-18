@@ -9,6 +9,7 @@ import com.liferay.dispatch.model.DispatchLog;
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.service.base.DispatchLogServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -32,7 +33,10 @@ import org.osgi.service.component.annotations.Reference;
 public class DispatchLogServiceImpl extends DispatchLogServiceBaseImpl {
 
 	@Override
-	public void deleteDispatchLog(long dispatchLogId) throws PortalException {
+	public void deleteDispatchLog(
+			@InCompany(model = DispatchLog.class) long dispatchLogId)
+		throws PortalException {
+
 		DispatchLog dispatchLog = dispatchLogPersistence.findByPrimaryKey(
 			dispatchLogId);
 
@@ -44,7 +48,8 @@ public class DispatchLogServiceImpl extends DispatchLogServiceBaseImpl {
 	}
 
 	@Override
-	public DispatchLog getDispatchLog(long dispatchLogId)
+	public DispatchLog getDispatchLog(
+			@InCompany(model = DispatchLog.class) long dispatchLogId)
 		throws PortalException {
 
 		DispatchLog dispatchLog = dispatchLogPersistence.findByPrimaryKey(
@@ -59,7 +64,8 @@ public class DispatchLogServiceImpl extends DispatchLogServiceBaseImpl {
 
 	@Override
 	public List<DispatchLog> getDispatchLogs(
-			long dispatchTriggerId, int start, int end)
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId,
+			int start, int end)
 		throws PortalException {
 
 		_dispatchTriggerModelResourcePermission.check(
@@ -71,7 +77,8 @@ public class DispatchLogServiceImpl extends DispatchLogServiceBaseImpl {
 
 	@Override
 	public List<DispatchLog> getDispatchLogs(
-			long dispatchTriggerId, int start, int end,
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId,
+			int start, int end,
 			OrderByComparator<DispatchLog> orderByComparator)
 		throws PortalException {
 
@@ -83,7 +90,8 @@ public class DispatchLogServiceImpl extends DispatchLogServiceBaseImpl {
 	}
 
 	@Override
-	public int getDispatchLogsCount(long dispatchTriggerId)
+	public int getDispatchLogsCount(
+			@InCompany(model = DispatchTrigger.class) long dispatchTriggerId)
 		throws PortalException {
 
 		_dispatchTriggerModelResourcePermission.check(

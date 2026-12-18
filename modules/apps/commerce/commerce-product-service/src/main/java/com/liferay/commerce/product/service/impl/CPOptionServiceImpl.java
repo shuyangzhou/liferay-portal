@@ -9,6 +9,7 @@ import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.service.base.CPOptionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -108,7 +109,7 @@ public class CPOptionServiceImpl extends CPOptionServiceBaseImpl {
 	}
 
 	@Override
-	public CPOption fetchCPOption(long companyId, String key)
+	public CPOption fetchCPOption(@InCompany long companyId, String key)
 		throws PortalException {
 
 		CPOption cpOption = cpOptionPersistence.fetchByC_K(companyId, key);
@@ -123,7 +124,7 @@ public class CPOptionServiceImpl extends CPOptionServiceBaseImpl {
 
 	@Override
 	public CPOption fetchCPOptionByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPOption cpOption = cpOptionPersistence.fetchByERC_C(
@@ -139,7 +140,7 @@ public class CPOptionServiceImpl extends CPOptionServiceBaseImpl {
 
 	@Override
 	public List<CPOption> findCPOptionByCompanyId(
-			long companyId, int start, int end,
+			@InCompany long companyId, int start, int end,
 			OrderByComparator<CPOption> orderByComparator)
 		throws PortalException {
 
@@ -185,7 +186,8 @@ public class CPOptionServiceImpl extends CPOptionServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<CPOption> searchCPOptions(
-			long companyId, String keywords, int start, int end, Sort sort)
+			@InCompany long companyId, String keywords, int start, int end,
+			Sort sort)
 		throws PortalException {
 
 		return cpOptionLocalService.searchCPOptions(

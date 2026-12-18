@@ -6,6 +6,7 @@
 package com.liferay.portal.security.service.access.policy.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -52,7 +53,10 @@ public class SAPEntryServiceImpl extends SAPEntryServiceBaseImpl {
 	}
 
 	@Override
-	public SAPEntry deleteSAPEntry(long sapEntryId) throws PortalException {
+	public SAPEntry deleteSAPEntry(
+			@InCompany(model = SAPEntry.class) long sapEntryId)
+		throws PortalException {
+
 		_sapEntryFolderModelResourcePermission.check(
 			getPermissionChecker(), sapEntryId, ActionKeys.DELETE);
 
@@ -68,7 +72,7 @@ public class SAPEntryServiceImpl extends SAPEntryServiceBaseImpl {
 	}
 
 	@Override
-	public SAPEntry fetchSAPEntry(long companyId, String name)
+	public SAPEntry fetchSAPEntry(@InCompany long companyId, String name)
 		throws PortalException {
 
 		SAPEntry sapEntry = sapEntryPersistence.fetchByC_N(companyId, name);
@@ -83,14 +87,14 @@ public class SAPEntryServiceImpl extends SAPEntryServiceBaseImpl {
 
 	@Override
 	public List<SAPEntry> getCompanySAPEntries(
-		long companyId, int start, int end) {
+		@InCompany long companyId, int start, int end) {
 
 		return sapEntryPersistence.filterFindByCompanyId(companyId, start, end);
 	}
 
 	@Override
 	public List<SAPEntry> getCompanySAPEntries(
-		long companyId, int start, int end,
+		@InCompany long companyId, int start, int end,
 		OrderByComparator<SAPEntry> orderByComparator) {
 
 		return sapEntryPersistence.filterFindByCompanyId(
@@ -98,12 +102,15 @@ public class SAPEntryServiceImpl extends SAPEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getCompanySAPEntriesCount(long companyId) {
+	public int getCompanySAPEntriesCount(@InCompany long companyId) {
 		return sapEntryPersistence.filterCountByCompanyId(companyId);
 	}
 
 	@Override
-	public SAPEntry getSAPEntry(long sapEntryId) throws PortalException {
+	public SAPEntry getSAPEntry(
+			@InCompany(model = SAPEntry.class) long sapEntryId)
+		throws PortalException {
+
 		_sapEntryFolderModelResourcePermission.check(
 			getPermissionChecker(), sapEntryId, ActionKeys.VIEW);
 
@@ -111,7 +118,7 @@ public class SAPEntryServiceImpl extends SAPEntryServiceBaseImpl {
 	}
 
 	@Override
-	public SAPEntry getSAPEntry(long companyId, String name)
+	public SAPEntry getSAPEntry(@InCompany long companyId, String name)
 		throws PortalException {
 
 		SAPEntry sapEntry = sapEntryPersistence.findByC_N(companyId, name);
@@ -124,9 +131,10 @@ public class SAPEntryServiceImpl extends SAPEntryServiceBaseImpl {
 
 	@Override
 	public SAPEntry updateSAPEntry(
-			long sapEntryId, String allowedServiceSignatures,
-			boolean defaultSAPEntry, boolean enabled, String name,
-			Map<Locale, String> titleMap, ServiceContext serviceContext)
+			@InCompany(model = SAPEntry.class) long sapEntryId,
+			String allowedServiceSignatures, boolean defaultSAPEntry,
+			boolean enabled, String name, Map<Locale, String> titleMap,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_sapEntryFolderModelResourcePermission.check(

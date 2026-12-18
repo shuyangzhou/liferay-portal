@@ -6,6 +6,7 @@
 package com.liferay.portlet.exportimport.service.impl;
 
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
@@ -20,7 +21,8 @@ public class ExportImportConfigurationServiceImpl
 
 	@Override
 	public void deleteExportImportConfiguration(
-			long exportImportConfigurationId)
+			@InCompany(model = ExportImportConfiguration.class) long
+				exportImportConfigurationId)
 		throws PortalException {
 
 		ExportImportConfiguration exportImportConfiguration =
@@ -37,7 +39,8 @@ public class ExportImportConfigurationServiceImpl
 
 	@Override
 	public ExportImportConfiguration moveExportImportConfigurationToTrash(
-			long exportImportConfigurationId)
+			@InCompany(model = ExportImportConfiguration.class) long
+				exportImportConfigurationId)
 		throws PortalException {
 
 		ExportImportConfiguration exportImportConfiguration =
@@ -55,7 +58,8 @@ public class ExportImportConfigurationServiceImpl
 
 	@Override
 	public ExportImportConfiguration restoreExportImportConfigurationFromTrash(
-			long exportImportConfigurationId)
+			@InCompany(model = ExportImportConfiguration.class) long
+				exportImportConfigurationId)
 		throws PortalException {
 
 		ExportImportConfiguration exportImportConfiguration =

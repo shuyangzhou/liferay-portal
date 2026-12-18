@@ -414,7 +414,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 * @param keys the company's preferences keys to be remove
 	 */
 	@Override
-	public void removePreferences(long companyId, String[] keys)
+	public void removePreferences(@InCompany long companyId, String[] keys)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -481,9 +481,9 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@Override
 	public Company updateCompany(
-			long companyId, String virtualHost, String mx, String homeURL,
-			boolean hasLogo, byte[] logoBytes, String name, String legalName,
-			String legalId, String legalType, String sicCode,
+			@InCompany long companyId, String virtualHost, String mx,
+			String homeURL, boolean hasLogo, byte[] logoBytes, String name,
+			String legalName, String legalId, String legalType, String sicCode,
 			String tickerSymbol, String industry, String type, String size)
 		throws PortalException {
 
@@ -604,7 +604,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 * @return the company with the primary key
 	 */
 	@Override
-	public Company updateLogo(long companyId, byte[] bytes)
+	public Company updateLogo(@InCompany long companyId, byte[] bytes)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -625,7 +625,8 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
-	public Company updateLogo(long companyId, InputStream inputStream)
+	public Company updateLogo(
+			@InCompany long companyId, InputStream inputStream)
 		throws PortalException {
 
 		if (!_roleLocalService.hasUserRole(
@@ -691,7 +692,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public void updateSecurity(
-			long companyId, String authType, boolean autoLogin,
+			@InCompany long companyId, String authType, boolean autoLogin,
 			boolean sendPassword, boolean strangers, boolean strangersWithMx,
 			boolean strangersVerify, boolean siteLogo)
 		throws PortalException {

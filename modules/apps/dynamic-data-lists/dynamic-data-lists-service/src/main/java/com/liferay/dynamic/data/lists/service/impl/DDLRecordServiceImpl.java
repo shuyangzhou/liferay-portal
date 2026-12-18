@@ -11,6 +11,7 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.base.DDLRecordServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -105,7 +106,9 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 * @throws PortalException
 	 */
 	@Override
-	public void deleteRecord(long recordId) throws PortalException {
+	public void deleteRecord(@InCompany(model = DDLRecord.class) long recordId)
+		throws PortalException {
+
 		DDLRecord record = ddlRecordPersistence.findByPrimaryKey(recordId);
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -122,7 +125,10 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public DDLRecord getRecord(long recordId) throws PortalException {
+	public DDLRecord getRecord(
+			@InCompany(model = DDLRecord.class) long recordId)
+		throws PortalException {
+
 		DDLRecord record = ddlRecordPersistence.findByPrimaryKey(recordId);
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -157,7 +163,8 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public void revertRecord(
-			long recordId, String version, ServiceContext serviceContext)
+			@InCompany(model = DDLRecord.class) long recordId, String version,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		DDLRecord record = ddlRecordPersistence.findByPrimaryKey(recordId);
@@ -217,7 +224,7 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecord updateRecord(
-			long recordId, int displayIndex,
+			@InCompany(model = DDLRecord.class) long recordId, int displayIndex,
 			Map<String, Serializable> fieldsMap, boolean mergeFields,
 			ServiceContext serviceContext)
 		throws PortalException {

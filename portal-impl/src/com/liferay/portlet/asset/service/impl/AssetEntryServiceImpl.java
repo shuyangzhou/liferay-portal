@@ -13,6 +13,7 @@ import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCache;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
@@ -21,6 +22,7 @@ import com.liferay.portal.kernel.dao.search.SearchPaginationUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -46,7 +48,10 @@ import java.util.List;
 public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 
 	@Override
-	public AssetEntry fetchEntry(long entryId) throws PortalException {
+	public AssetEntry fetchEntry(
+			@InCompany(model = AssetEntry.class) long entryId)
+		throws PortalException {
+
 		AssetEntry entry = assetEntryPersistence.fetchByPrimaryKey(entryId);
 
 		if (entry != null) {
@@ -59,7 +64,7 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 
 	@Override
 	public List<AssetEntry> getCompanyEntries(
-		long companyId, int start, int end) {
+		@InCompany long companyId, int start, int end) {
 
 		return TransformUtil.transform(
 			assetEntryPersistence.findByCompanyId(companyId, start, end),
@@ -82,7 +87,7 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 	}
 
 	@Override
-	public int getCompanyEntriesCount(long companyId) {
+	public int getCompanyEntriesCount(@InCompany long companyId) {
 		return assetEntryPersistence.countByCompanyId(companyId);
 	}
 
@@ -119,7 +124,10 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 	}
 
 	@Override
-	public AssetEntry getEntry(long entryId) throws PortalException {
+	public AssetEntry getEntry(
+			@InCompany(model = AssetEntry.class) long entryId)
+		throws PortalException {
+
 		AssetEntry entry = assetEntryPersistence.findByPrimaryKey(entryId);
 
 		AssetEntryPermission.check(
@@ -166,13 +174,13 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 
 	@Override
 	public AssetEntry updateEntry(
-			long groupId, Date createDate, Date modifiedDate, String className,
-			long classPK, String classUuid, long classTypeId,
-			long[] categoryIds, String[] tagNames, boolean listable,
-			boolean visible, Date startDate, Date endDate, Date publishDate,
-			Date expirationDate, String mimeType, String title,
-			String description, String summary, String url, String layoutUuid,
-			int height, int width, Double priority)
+			@InCompany(model = Group.class) long groupId, Date createDate,
+			Date modifiedDate, String className, long classPK, String classUuid,
+			long classTypeId, long[] categoryIds, String[] tagNames,
+			boolean listable, boolean visible, Date startDate, Date endDate,
+			Date publishDate, Date expirationDate, String mimeType,
+			String title, String description, String summary, String url,
+			String layoutUuid, int height, int width, Double priority)
 		throws PortalException {
 
 		AssetEntryPermission.check(

@@ -17,6 +17,8 @@ import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -44,8 +46,9 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 
 	@Override
 	public CommerceTaxFixedRateAddressRel addCommerceTaxFixedRateAddressRel(
-			long groupId, long commerceTaxMethodId, long cpTaxCategoryId,
-			long countryId, long regionId, String zip, double rate)
+			@CheckedByMethod long groupId, long commerceTaxMethodId,
+			long cpTaxCategoryId, long countryId, long regionId, String zip,
+			double rate)
 		throws PortalException {
 
 		CommerceTaxMethod commerceTaxMethod =
@@ -89,7 +92,8 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 
 	@Override
 	public void deleteCommerceTaxFixedRateAddressRel(
-			long commerceTaxFixedRateAddressRelId)
+			@InCompany(model = CommerceTaxFixedRateAddressRel.class) long
+				commerceTaxFixedRateAddressRelId)
 		throws PortalException {
 
 		CommerceTaxFixedRateAddressRel commerceTaxFixedRateAddressRel =
@@ -108,7 +112,8 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 
 	@Override
 	public CommerceTaxFixedRateAddressRel fetchCommerceTaxFixedRateAddressRel(
-			long commerceTaxFixedRateAddressRelId)
+			@InCompany(model = CommerceTaxFixedRateAddressRel.class) long
+				commerceTaxFixedRateAddressRelId)
 		throws PortalException {
 
 		CommerceTaxFixedRateAddressRel commerceTaxFixedRateAddressRel =
@@ -128,7 +133,8 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 	@Override
 	public List<CommerceTaxFixedRateAddressRel>
 			getCommerceTaxMethodFixedRateAddressRels(
-				long groupId, long commerceTaxMethodId, int start, int end,
+				@CheckedByMethod long groupId, long commerceTaxMethodId,
+				int start, int end,
 				OrderByComparator<CommerceTaxFixedRateAddressRel>
 					orderByComparator)
 		throws PortalException {
@@ -145,7 +151,7 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 
 	@Override
 	public int getCommerceTaxMethodFixedRateAddressRelsCount(
-			long groupId, long commerceTaxMethodId)
+			@CheckedByMethod long groupId, long commerceTaxMethodId)
 		throws PortalException {
 
 		_checkPermission(
@@ -159,8 +165,9 @@ public class CommerceTaxFixedRateAddressRelServiceImpl
 
 	@Override
 	public CommerceTaxFixedRateAddressRel updateCommerceTaxFixedRateAddressRel(
-			long commerceTaxFixedRateAddressRelId, long countryId,
-			long regionId, String zip, double rate)
+			@InCompany(model = CommerceTaxFixedRateAddressRel.class) long
+				commerceTaxFixedRateAddressRelId,
+			long countryId, long regionId, String zip, double rate)
 		throws PortalException {
 
 		CommerceTaxFixedRateAddressRel commerceTaxFixedRateAddressRel =

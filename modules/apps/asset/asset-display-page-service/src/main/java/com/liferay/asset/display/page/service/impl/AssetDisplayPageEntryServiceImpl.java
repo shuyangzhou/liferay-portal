@@ -14,8 +14,10 @@ import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemPermissionProvider;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -45,8 +47,8 @@ public class AssetDisplayPageEntryServiceImpl
 
 	@Override
 	public AssetDisplayPageEntry addAssetDisplayPageEntry(
-			long groupId, long classNameId, long classPK,
-			long layoutPageTemplateEntryId, int type,
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK, long layoutPageTemplateEntryId, int type,
 			ServiceContext serviceContext)
 		throws Exception {
 
@@ -60,8 +62,9 @@ public class AssetDisplayPageEntryServiceImpl
 
 	@Override
 	public AssetDisplayPageEntry addAssetDisplayPageEntry(
-			long groupId, long classNameId, long classPK,
-			long layoutPageTemplateEntryId, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK, long layoutPageTemplateEntryId,
+			ServiceContext serviceContext)
 		throws Exception {
 
 		_checkPermissions(
@@ -74,7 +77,8 @@ public class AssetDisplayPageEntryServiceImpl
 
 	@Override
 	public void deleteAssetDisplayPageEntry(
-			long groupId, long classNameId, long classPK)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK)
 		throws Exception {
 
 		_checkPermissions(
@@ -86,7 +90,8 @@ public class AssetDisplayPageEntryServiceImpl
 
 	@Override
 	public AssetDisplayPageEntry fetchAssetDisplayPageEntry(
-			long groupId, long classNameId, long classPK)
+			@InCompany(model = Group.class) long groupId, long classNameId,
+			long classPK)
 		throws Exception {
 
 		_checkPermissions(
@@ -183,8 +188,9 @@ public class AssetDisplayPageEntryServiceImpl
 
 	@Override
 	public AssetDisplayPageEntry updateAssetDisplayPageEntry(
-			long assetDisplayPageEntryId, long layoutPageTemplateEntryId,
-			int type)
+			@InCompany(model = AssetDisplayPageEntry.class) long
+				assetDisplayPageEntryId,
+			long layoutPageTemplateEntryId, int type)
 		throws Exception {
 
 		AssetDisplayPageEntry assetDisplayPageEntry =

@@ -11,8 +11,11 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.service.base.LayoutPageTemplateCollectionServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -40,7 +43,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection addLayoutPageTemplateCollection(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long parentLayoutPageTemplateCollectionId,
 			String layoutPageTemplateCollectionKey, String name,
 			String description, int type, ServiceContext serviceContext)
@@ -60,7 +64,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection copyLayoutPageTemplateCollection(
-			long groupId, long sourceLayoutPageTemplateCollectionId,
+			@InCompany(model = Group.class) long groupId,
+			long sourceLayoutPageTemplateCollectionId,
 			long layoutParentPageTemplateCollectionId, boolean copyPermissions,
 			ServiceContext serviceContext)
 		throws Exception {
@@ -82,7 +87,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection deleteLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId)
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId)
 		throws PortalException {
 
 		_layoutPageTemplateCollectionModelResourcePermission.check(
@@ -95,7 +101,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection deleteLayoutPageTemplateCollection(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		LayoutPageTemplateCollection layoutPageTemplateCollection =
@@ -149,7 +156,7 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection fetchLayoutPageTemplateCollection(
-			long groupId, String name,
+			@InCompany(model = Group.class) long groupId, String name,
 			long parentLayoutPageTemplateCollectionId, int type)
 		throws PortalException {
 
@@ -168,7 +175,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection fetchLayoutPageTemplateCollection(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		LayoutPageTemplateCollection layoutPageTemplateCollection =
@@ -186,7 +194,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection getLayoutPageTemplateCollection(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		LayoutPageTemplateCollection layoutPageTemplateCollection =
@@ -202,7 +211,7 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, int type) {
+		@InCompany(model = Group.class) long groupId, int type) {
 
 		return layoutPageTemplateCollectionPersistence.filterFindByG_T(
 			groupId, type);
@@ -210,7 +219,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, int type, int start, int end) {
+		@InCompany(model = Group.class) long groupId, int type, int start,
+		int end) {
 
 		return layoutPageTemplateCollectionPersistence.filterFindByG_T(
 			groupId, type, start, end);
@@ -218,7 +228,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, int type, int start, int end,
+		@InCompany(model = Group.class) long groupId, int type, int start,
+		int end,
 		OrderByComparator<LayoutPageTemplateCollection> orderByComparator) {
 
 		return layoutPageTemplateCollectionPersistence.filterFindByG_T(
@@ -227,7 +238,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, long layoutPageTemplateCollectionId) {
+		@InCompany(model = Group.class) long groupId,
+		@CheckedByMethod long layoutPageTemplateCollectionId) {
 
 		return layoutPageTemplateCollectionPersistence.filterFindByG_P(
 			groupId, layoutPageTemplateCollectionId);
@@ -235,7 +247,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public List<LayoutPageTemplateCollection> getLayoutPageTemplateCollections(
-		long groupId, String name, int type, int start, int end,
+		@InCompany(model = Group.class) long groupId, String name, int type,
+		int start, int end,
 		OrderByComparator<LayoutPageTemplateCollection> orderByComparator) {
 
 		if (Validator.isNull(name)) {
@@ -249,14 +262,16 @@ public class LayoutPageTemplateCollectionServiceImpl
 	}
 
 	@Override
-	public int getLayoutPageTemplateCollectionsCount(long groupId, int type) {
+	public int getLayoutPageTemplateCollectionsCount(
+		@InCompany(model = Group.class) long groupId, int type) {
+
 		return layoutPageTemplateCollectionPersistence.filterCountByG_T(
 			groupId, type);
 	}
 
 	@Override
 	public int getLayoutPageTemplateCollectionsCount(
-		long groupId, String name, int type) {
+		@InCompany(model = Group.class) long groupId, String name, int type) {
 
 		if (Validator.isNull(name)) {
 			return layoutPageTemplateCollectionPersistence.filterCountByG_T(
@@ -270,7 +285,8 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection moveLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId,
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
 			long targetLayoutPageTemplateCollectionId)
 		throws PortalException {
 
@@ -286,7 +302,9 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection updateLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId, String name)
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
+			String name)
 		throws PortalException {
 
 		_layoutPageTemplateCollectionModelResourcePermission.check(
@@ -300,8 +318,9 @@ public class LayoutPageTemplateCollectionServiceImpl
 
 	@Override
 	public LayoutPageTemplateCollection updateLayoutPageTemplateCollection(
-			long layoutPageTemplateCollectionId, String name,
-			String description)
+			@InCompany(model = LayoutPageTemplateCollection.class) long
+				layoutPageTemplateCollectionId,
+			String name, String description)
 		throws PortalException {
 
 		_layoutPageTemplateCollectionModelResourcePermission.check(

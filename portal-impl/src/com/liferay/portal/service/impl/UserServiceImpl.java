@@ -7,6 +7,7 @@ package com.liferay.portal.service.impl;
 
 import com.liferay.announcements.kernel.model.AnnouncementsDelivery;
 import com.liferay.announcements.kernel.service.AnnouncementsDeliveryService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -28,8 +29,10 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.PasswordPolicy;
 import com.liferay.portal.kernel.model.Phone;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.Team;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.model.UserGroup;
@@ -111,7 +114,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public void addGroupUsers(
-			long groupId, long[] userIds, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long[] userIds,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -161,15 +165,15 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 
 	@Override
 	public User addOrUpdateUser(
-			String externalReferenceCode, long creatorUserId, long companyId,
-			boolean autoPassword, String password1, String password2,
-			boolean autoScreenName, String screenName, String emailAddress,
-			Locale locale, String firstName, String middleName, String lastName,
-			long prefixListTypeId, long suffixListTypeId, boolean male,
-			int birthdayMonth, int birthdayDay, int birthdayYear,
-			String jobTitle, List<Address> addresses,
-			List<EmailAddress> emailAddresses, List<Phone> phones,
-			List<Website> websites, boolean sendEmail,
+			String externalReferenceCode, long creatorUserId,
+			@InCompany long companyId, boolean autoPassword, String password1,
+			String password2, boolean autoScreenName, String screenName,
+			String emailAddress, Locale locale, String firstName,
+			String middleName, String lastName, long prefixListTypeId,
+			long suffixListTypeId, boolean male, int birthdayMonth,
+			int birthdayDay, int birthdayYear, String jobTitle,
+			List<Address> addresses, List<EmailAddress> emailAddresses,
+			List<Phone> phones, List<Website> websites, boolean sendEmail,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -255,7 +259,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void addOrganizationUsers(long organizationId, long[] userIds)
+	public void addOrganizationUsers(
+			@InCompany(model = Organization.class) long organizationId,
+			long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -286,7 +292,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void addPasswordPolicyUsers(long passwordPolicyId, long[] userIds)
+	public void addPasswordPolicyUsers(
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId,
+			long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -307,7 +315,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void addRoleUsers(long roleId, long[] userIds)
+	public void addRoleUsers(
+			@InCompany(model = Role.class) long roleId, long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -332,7 +341,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void addTeamUsers(long teamId, long[] userIds)
+	public void addTeamUsers(
+			@InCompany(model = Team.class) long teamId, long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -390,7 +400,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User addUser(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, Locale locale, String firstName,
 			String middleName, String lastName, long prefixListTypeId,
@@ -468,7 +478,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User addUser(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, Locale locale, String firstName,
 			String middleName, String lastName, long prefixListTypeId,
@@ -553,7 +563,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	@Deprecated
 	@Override
 	public User addUser(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, long facebookId, String openId, Locale locale,
 			String firstName, String middleName, String lastName,
@@ -640,7 +650,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	@Deprecated
 	@Override
 	public User addUser(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, long facebookId, String openId, Locale locale,
 			String firstName, String middleName, String lastName,
@@ -680,7 +690,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void addUserGroupUsers(long userGroupId, long[] userIds)
+	public void addUserGroupUsers(
+			@InCompany(model = UserGroup.class) long userGroupId,
+			long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -744,7 +756,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User addUserWithWorkflow(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, Locale locale, String firstName,
 			String middleName, String lastName, long prefixListTypeId,
@@ -840,7 +852,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User addUserWithWorkflow(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, Locale locale, String firstName,
 			String middleName, String lastName, long prefixListTypeId,
@@ -955,7 +967,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	@Deprecated
 	@Override
 	public User addUserWithWorkflow(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, long facebookId, String openId, Locale locale,
 			String firstName, String middleName, String lastName,
@@ -1061,7 +1073,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	@Deprecated
 	@Override
 	public User addUserWithWorkflow(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, long facebookId, String openId, Locale locale,
 			String firstName, String middleName, String lastName,
@@ -1144,7 +1156,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userId the primary key of the user
 	 */
 	@Override
-	public void deleteRoleUser(long roleId, long userId)
+	public void deleteRoleUser(
+			@InCompany(model = Role.class) long roleId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		RolePermissionUtil.check(
@@ -1159,7 +1173,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userId the primary key of the user
 	 */
 	@Override
-	public void deleteUser(long userId) throws PortalException {
+	public void deleteUser(@InCompany(model = User.class) long userId)
+		throws PortalException {
+
 		if (getUserId() == userId) {
 			throw new RequiredUserException();
 		}
@@ -1172,7 +1188,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 
 	@Override
 	public User fetchUserByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		User user = userPersistence.fetchByERC_C(
@@ -1187,7 +1203,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	}
 
 	@Override
-	public List<User> getCompanyUsers(long companyId, int start, int end)
+	public List<User> getCompanyUsers(
+			@InCompany long companyId, int start, int end)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -1203,7 +1220,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	}
 
 	@Override
-	public int getCompanyUsersCount(long companyId) throws PortalException {
+	public int getCompanyUsersCount(@InCompany long companyId)
+		throws PortalException {
+
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.hasPermission(
@@ -1228,7 +1247,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the primary keys of the users belonging to the group
 	 */
 	@Override
-	public long[] getGroupUserIds(long groupId) throws PortalException {
+	public long[] getGroupUserIds(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		GroupPermissionUtil.check(
 			getPermissionChecker(), groupId, ActionKeys.VIEW_MEMBERS);
 
@@ -1242,7 +1263,10 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the users belonging to the group
 	 */
 	@Override
-	public List<User> getGroupUsers(long groupId) throws PortalException {
+	public List<User> getGroupUsers(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		GroupPermissionUtil.check(
 			getPermissionChecker(), groupId, ActionKeys.VIEW_MEMBERS);
 
@@ -1262,8 +1286,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public List<User> getGroupUsers(
-			long groupId, int status, int start, int end,
-			OrderByComparator<User> orderByComparator)
+			@InCompany(model = Group.class) long groupId, int status, int start,
+			int end, OrderByComparator<User> orderByComparator)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -1284,7 +1308,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public List<User> getGroupUsers(
-			long groupId, int status, OrderByComparator<User> orderByComparator)
+			@InCompany(model = Group.class) long groupId, int status,
+			OrderByComparator<User> orderByComparator)
 		throws PortalException {
 
 		return getGroupUsers(
@@ -1300,7 +1325,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the number of users with the status belonging to the group
 	 */
 	@Override
-	public int getGroupUsersCount(long groupId, int status)
+	public int getGroupUsersCount(
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -1310,7 +1336,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	}
 
 	@Override
-	public List<User> getGtCompanyUsers(long gtUserId, long companyId, int size)
+	public List<User> getGtCompanyUsers(
+			long gtUserId, @InCompany long companyId, int size)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -1328,7 +1355,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 
 	@Override
 	public List<User> getGtOrganizationUsers(
-			long gtUserId, long organizationId, int size)
+			long gtUserId,
+			@InCompany(model = Organization.class) long organizationId,
+			int size)
 		throws PortalException {
 
 		Organization organization = organizationPersistence.findByPrimaryKey(
@@ -1351,7 +1380,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 
 	@Override
 	public List<User> getGtUserGroupUsers(
-			long gtUserId, long userGroupId, int size)
+			long gtUserId, @InCompany(model = UserGroup.class) long userGroupId,
+			int size)
 		throws PortalException {
 
 		UserGroup userGroup = userGroupPersistence.findByPrimaryKey(
@@ -1379,7 +1409,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the primary keys of the users belonging to the organization
 	 */
 	@Override
-	public long[] getOrganizationUserIds(long organizationId)
+	public long[] getOrganizationUserIds(
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(
@@ -1395,7 +1426,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return users belonging to the organization
 	 */
 	@Override
-	public List<User> getOrganizationUsers(long organizationId)
+	public List<User> getOrganizationUsers(
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(
@@ -1417,7 +1449,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public List<User> getOrganizationUsers(
-			long organizationId, int status, int start, int end,
+			@InCompany(model = Organization.class) long organizationId,
+			int status, int start, int end,
 			OrderByComparator<User> orderByComparator)
 		throws PortalException {
 
@@ -1439,8 +1472,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public List<User> getOrganizationUsers(
-			long organizationId, int status,
-			OrderByComparator<User> orderByComparator)
+			@InCompany(model = Organization.class) long organizationId,
+			int status, OrderByComparator<User> orderByComparator)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(
@@ -1459,7 +1492,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the number of users with the status belonging to the organization
 	 */
 	@Override
-	public int getOrganizationUsersCount(long organizationId, int status)
+	public int getOrganizationUsersCount(
+			@InCompany(model = Organization.class) long organizationId,
+			int status)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(
@@ -1505,7 +1540,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the primary keys of the users belonging to the role
 	 */
 	@Override
-	public long[] getRoleUserIds(long roleId) throws PortalException {
+	public long[] getRoleUserIds(@InCompany(model = Role.class) long roleId)
+		throws PortalException {
+
 		RolePermissionUtil.check(
 			getPermissionChecker(), roleId, ActionKeys.ASSIGN_MEMBERS);
 
@@ -1520,7 +1557,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the user with the email address
 	 */
 	@Override
-	public User getUserByEmailAddress(long companyId, String emailAddress)
+	public User getUserByEmailAddress(
+			@InCompany long companyId, String emailAddress)
 		throws PortalException {
 
 		User user = userLocalService.getUserByEmailAddress(
@@ -1534,7 +1572,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 
 	@Override
 	public User getUserByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		User user = userPersistence.findByERC_C(
@@ -1553,7 +1591,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the user with the primary key
 	 */
 	@Override
-	public User getUserById(long userId) throws PortalException {
+	public User getUserById(@InCompany(model = User.class) long userId)
+		throws PortalException {
+
 		User user = userPersistence.findByPrimaryKey(userId);
 
 		UserPermissionUtil.check(
@@ -1570,7 +1610,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the user with the screen name
 	 */
 	@Override
-	public User getUserByScreenName(long companyId, String screenName)
+	public User getUserByScreenName(
+			@InCompany long companyId, String screenName)
 		throws PortalException {
 
 		User user = userLocalService.getUserByScreenName(companyId, screenName);
@@ -1582,7 +1623,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	}
 
 	@Override
-	public List<User> getUserGroupUsers(long userGroupId)
+	public List<User> getUserGroupUsers(
+			@InCompany(model = UserGroup.class) long userGroupId)
 		throws PortalException {
 
 		UserGroupPermissionUtil.check(
@@ -1592,7 +1634,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	}
 
 	@Override
-	public List<User> getUserGroupUsers(long userGroupId, int start, int end)
+	public List<User> getUserGroupUsers(
+			@InCompany(model = UserGroup.class) long userGroupId, int start,
+			int end)
 		throws PortalException {
 
 		UserGroupPermissionUtil.check(
@@ -1609,7 +1653,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the primary key of the user with the email address
 	 */
 	@Override
-	public long getUserIdByEmailAddress(long companyId, String emailAddress)
+	public long getUserIdByEmailAddress(
+			@InCompany long companyId, String emailAddress)
 		throws PortalException {
 
 		User user = getUserByEmailAddress(companyId, emailAddress);
@@ -1628,7 +1673,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the primary key of the user with the screen name
 	 */
 	@Override
-	public long getUserIdByScreenName(long companyId, String screenName)
+	public long getUserIdByScreenName(
+			@InCompany long companyId, String screenName)
 		throws PortalException {
 
 		User user = getUserByScreenName(companyId, screenName);
@@ -1648,7 +1694,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 *         <code>false</code> otherwise
 	 */
 	@Override
-	public boolean hasGroupUser(long groupId, long userId)
+	public boolean hasGroupUser(
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		if (!UserPermissionUtil.contains(
@@ -1670,7 +1718,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 *         <code>false</code> otherwise
 	 */
 	@Override
-	public boolean hasRoleUser(long roleId, long userId)
+	public boolean hasRoleUser(
+			@InCompany(model = Role.class) long roleId,
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		if (!UserPermissionUtil.contains(
@@ -1737,7 +1787,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
 	public boolean sendPasswordByEmailAddress(
-			long companyId, String emailAddress)
+			@InCompany long companyId, String emailAddress)
 		throws PortalException {
 
 		User user = userLocalService.getUserByEmailAddress(
@@ -1771,7 +1821,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@JSONWebService(mode = JSONWebServiceMode.IGNORE)
 	@Override
-	public boolean sendPasswordByScreenName(long companyId, String screenName)
+	public boolean sendPasswordByScreenName(
+			@InCompany long companyId, String screenName)
 		throws PortalException {
 
 		User user = userLocalService.getUserByScreenName(companyId, screenName);
@@ -1817,7 +1868,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void setRoleUsers(long roleId, long[] userIds)
+	public void setRoleUsers(
+			@InCompany(model = Role.class) long roleId, long[] userIds)
 		throws PortalException {
 
 		RolePermissionUtil.check(
@@ -1859,7 +1911,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void setUserGroupUsers(long userGroupId, long[] userIds)
+	public void setUserGroupUsers(
+			@InCompany(model = UserGroup.class) long userGroupId,
+			long[] userIds)
 		throws PortalException {
 
 		UserGroupPermissionUtil.check(
@@ -1902,7 +1956,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void unsetGroupTeamsUsers(long groupId, long[] userIds)
+	public void unsetGroupTeamsUsers(
+			@InCompany(model = Group.class) long groupId, long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -1925,7 +1980,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public void unsetGroupUsers(
-			long groupId, long[] userIds, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long[] userIds,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		userIds = UsersAdminUtil.filterUnsetGroupUserIds(
@@ -1985,7 +2041,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void unsetOrganizationUsers(long organizationId, long[] userIds)
+	public void unsetOrganizationUsers(
+			@InCompany(model = Organization.class) long organizationId,
+			long[] userIds)
 		throws PortalException {
 
 		userIds = UsersAdminUtil.filterUnsetOrganizationUserIds(
@@ -2014,7 +2072,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void unsetPasswordPolicyUsers(long passwordPolicyId, long[] userIds)
+	public void unsetPasswordPolicyUsers(
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId,
+			long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -2035,7 +2095,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void unsetRoleUsers(long roleId, long[] userIds)
+	public void unsetRoleUsers(
+			@InCompany(model = Role.class) long roleId, long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -2060,7 +2121,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void unsetTeamUsers(long teamId, long[] userIds)
+	public void unsetTeamUsers(
+			@InCompany(model = Team.class) long teamId, long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -2080,7 +2142,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @param userIds the primary keys of the users
 	 */
 	@Override
-	public void unsetUserGroupUsers(long userGroupId, long[] userIds)
+	public void unsetUserGroupUsers(
+			@InCompany(model = UserGroup.class) long userGroupId,
+			long[] userIds)
 		throws PortalException {
 
 		if (userIds.length == 0) {
@@ -2133,8 +2197,9 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User updateEmailAddress(
-			long userId, String password, String emailAddress1,
-			String emailAddress2, ServiceContext serviceContext)
+			@InCompany(model = User.class) long userId, String password,
+			String emailAddress1, String emailAddress2,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2152,7 +2217,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 
 	@Override
 	public User updateExternalReferenceCode(
-			long userId, String externalReferenceCode)
+			@InCompany(model = User.class) long userId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2210,7 +2276,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User updateIncompleteUser(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, Locale locale, String firstName,
 			String middleName, String lastName, long prefixListTypeId,
@@ -2290,7 +2356,7 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	@Deprecated
 	@Override
 	public User updateIncompleteUser(
-			long companyId, boolean autoPassword, String password1,
+			@InCompany long companyId, boolean autoPassword, String password1,
 			String password2, boolean autoScreenName, String screenName,
 			String emailAddress, long facebookId, String openId, Locale locale,
 			String firstName, String middleName, String lastName,
@@ -2326,7 +2392,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	}
 
 	@Override
-	public User updateLanguageId(long userId, String languageId)
+	public User updateLanguageId(
+			@InCompany(model = User.class) long userId, String languageId)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2343,7 +2410,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the user
 	 */
 	@Override
-	public User updateLockoutById(long userId, boolean lockout)
+	public User updateLockoutById(
+			@InCompany(model = User.class) long userId, boolean lockout)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2363,7 +2431,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public void updateOrganizations(
-			long userId, long[] organizationIds, ServiceContext serviceContext)
+			@InCompany(model = User.class) long userId, long[] organizationIds,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2443,7 +2512,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 * @return the user
 	 */
 	@Override
-	public User updateScreenName(long userId, String screenName)
+	public User updateScreenName(
+			@InCompany(model = User.class) long userId, String screenName)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -2464,7 +2534,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User updateStatus(
-			long userId, int status, ServiceContext serviceContext)
+			@InCompany(model = User.class) long userId, int status,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return updateStatus(
@@ -2571,8 +2642,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User updateUser(
-			long userId, String oldPassword, String newPassword1,
-			String newPassword2, boolean passwordReset,
+			@InCompany(model = User.class) long userId, String oldPassword,
+			String newPassword1, String newPassword2, boolean passwordReset,
 			String reminderQueryQuestion, String reminderQueryAnswer,
 			String screenName, String emailAddress, boolean hasPortrait,
 			byte[] portraitBytes, String languageId, String timeZoneId,
@@ -2927,8 +2998,8 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 	 */
 	@Override
 	public User updateUser(
-			long userId, String oldPassword, String newPassword1,
-			String newPassword2, boolean passwordReset,
+			@InCompany(model = User.class) long userId, String oldPassword,
+			String newPassword1, String newPassword2, boolean passwordReset,
 			String reminderQueryQuestion, String reminderQueryAnswer,
 			String screenName, String emailAddress, String languageId,
 			String timeZoneId, String greeting, String comments,

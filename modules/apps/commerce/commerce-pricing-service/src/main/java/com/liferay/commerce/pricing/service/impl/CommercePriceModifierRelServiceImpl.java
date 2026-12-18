@@ -11,6 +11,7 @@ import com.liferay.commerce.pricing.model.CommercePriceModifierRel;
 import com.liferay.commerce.pricing.service.base.CommercePriceModifierRelServiceBaseImpl;
 import com.liferay.commerce.pricing.service.persistence.CommercePriceModifierPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -38,8 +39,9 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public CommercePriceModifierRel addCommercePriceModifierRel(
-			long commercePriceModifierId, String className, long classPK,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className, long classPK, ServiceContext serviceContext)
 		throws PortalException {
 
 		CommercePriceModifier commercePriceModifier =
@@ -55,7 +57,9 @@ public class CommercePriceModifierRelServiceImpl
 	}
 
 	@Override
-	public void deleteCommercePriceModifierRel(long commercePriceModifierRelId)
+	public void deleteCommercePriceModifierRel(
+			@InCompany(model = CommercePriceModifierRel.class) long
+				commercePriceModifierRelId)
 		throws PortalException {
 
 		CommercePriceModifierRel commercePriceModifierRel =
@@ -137,7 +141,10 @@ public class CommercePriceModifierRelServiceImpl
 	}
 
 	@Override
-	public long[] getClassPKs(long commercePriceModifierId, String className)
+	public long[] getClassPKs(
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className)
 		throws PortalException {
 
 		CommercePriceModifier commercePriceModifier =
@@ -154,7 +161,8 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public CommercePriceModifierRel getCommercePriceModifierRel(
-			long commercePriceModifierRelId)
+			@InCompany(model = CommercePriceModifierRel.class) long
+				commercePriceModifierRelId)
 		throws PortalException {
 
 		CommercePriceModifierRel commercePriceModifierRel =
@@ -173,7 +181,9 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public List<CommercePriceModifierRel> getCommercePriceModifierRels(
-			long commercePriceModifierId, String className)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className)
 		throws PortalException {
 
 		CommercePriceModifier commercePriceModifier =
@@ -190,7 +200,9 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public List<CommercePriceModifierRel> getCommercePriceModifierRels(
-			long commercePriceModifierId, String className, int start, int end,
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className, int start, int end,
 			OrderByComparator<CommercePriceModifierRel> orderByComparator)
 		throws PortalException {
 
@@ -210,7 +222,9 @@ public class CommercePriceModifierRelServiceImpl
 
 	@Override
 	public int getCommercePriceModifierRelsCount(
-			long commercePriceModifierId, String className)
+			@InCompany(model = CommercePriceModifier.class) long
+				commercePriceModifierId,
+			String className)
 		throws PortalException {
 
 		CommercePriceModifier commercePriceModifier =

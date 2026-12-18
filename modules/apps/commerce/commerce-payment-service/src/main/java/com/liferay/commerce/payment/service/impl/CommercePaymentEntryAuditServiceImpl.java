@@ -8,6 +8,7 @@ package com.liferay.commerce.payment.service.impl;
 import com.liferay.commerce.payment.model.CommercePaymentEntryAudit;
 import com.liferay.commerce.payment.service.base.CommercePaymentEntryAuditServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -59,7 +60,8 @@ public class CommercePaymentEntryAuditServiceImpl
 
 	@Override
 	public CommercePaymentEntryAudit getCommercePaymentEntryAudit(
-			long commercePaymentEntryAuditId)
+			@InCompany(model = CommercePaymentEntryAudit.class) long
+				commercePaymentEntryAuditId)
 		throws PortalException {
 
 		_commercePaymentEntryAuditModelResourcePermission.check(

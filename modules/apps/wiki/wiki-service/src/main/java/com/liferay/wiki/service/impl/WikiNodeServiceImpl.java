@@ -6,7 +6,9 @@
 package com.liferay.wiki.service.impl;
 
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -77,7 +79,9 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public void deleteNode(long nodeId) throws PortalException {
+	public void deleteNode(@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException {
+
 		WikiNode node = wikiNodePersistence.findByPrimaryKey(nodeId);
 
 		_wikiNodeModelResourcePermission.check(
@@ -87,7 +91,9 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public WikiNode getNode(long nodeId) throws PortalException {
+	public WikiNode getNode(@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException {
+
 		WikiNode node = wikiNodePersistence.findByPrimaryKey(nodeId);
 
 		_wikiNodeModelResourcePermission.check(
@@ -97,7 +103,10 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public WikiNode getNode(long groupId, String name) throws PortalException {
+	public WikiNode getNode(
+			@InCompany(model = Group.class) long groupId, String name)
+		throws PortalException {
+
 		WikiNode node = wikiNodePersistence.findByG_N(groupId, name);
 
 		_wikiNodeModelResourcePermission.check(
@@ -107,12 +116,15 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public List<WikiNode> getNodes(long groupId) throws PortalException {
+	public List<WikiNode> getNodes(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		return getNodes(groupId, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override
-	public List<WikiNode> getNodes(long groupId, int status)
+	public List<WikiNode> getNodes(
+			@InCompany(model = Group.class) long groupId, int status)
 		throws PortalException {
 
 		List<WikiNode> nodes = wikiNodePersistence.filterFindByG_S(
@@ -139,39 +151,45 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public List<WikiNode> getNodes(long groupId, int start, int end) {
+	public List<WikiNode> getNodes(
+		@InCompany(model = Group.class) long groupId, int start, int end) {
+
 		return getNodes(groupId, WorkflowConstants.STATUS_APPROVED, start, end);
 	}
 
 	@Override
 	public List<WikiNode> getNodes(
-		long groupId, int status, int start, int end) {
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end) {
 
 		return wikiNodePersistence.filterFindByG_S(groupId, status, start, end);
 	}
 
 	@Override
 	public List<WikiNode> getNodes(
-		long groupId, int status, int start, int end,
-		OrderByComparator<WikiNode> orderByComparator) {
+		@InCompany(model = Group.class) long groupId, int status, int start,
+		int end, OrderByComparator<WikiNode> orderByComparator) {
 
 		return wikiNodePersistence.filterFindByG_S(
 			groupId, status, start, end, orderByComparator);
 	}
 
 	@Override
-	public int getNodesCount(long groupId) {
+	public int getNodesCount(@InCompany(model = Group.class) long groupId) {
 		return getNodesCount(groupId, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override
-	public int getNodesCount(long groupId, int status) {
+	public int getNodesCount(
+		@InCompany(model = Group.class) long groupId, int status) {
+
 		return wikiNodePersistence.filterCountByG_S(groupId, status);
 	}
 
 	@Override
 	public WikiNode getWikiNodeByExternalReferenceCode(
-			long groupId, String externalReferenceCode)
+			@InCompany(model = Group.class) long groupId,
+			String externalReferenceCode)
 		throws PortalException {
 
 		WikiNode node = wikiNodePersistence.findByERC_G(
@@ -185,8 +203,8 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 
 	@Override
 	public void importPages(
-			long nodeId, InputStream[] inputStreams,
-			Map<String, String[]> options)
+			@InCompany(model = WikiNode.class) long nodeId,
+			InputStream[] inputStreams, Map<String, String[]> options)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(
@@ -197,7 +215,10 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public WikiNode moveNodeToTrash(long nodeId) throws PortalException {
+	public WikiNode moveNodeToTrash(
+			@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException {
+
 		_wikiNodeModelResourcePermission.check(
 			getPermissionChecker(), nodeId, ActionKeys.DELETE);
 
@@ -205,7 +226,10 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public void restoreNodeFromTrash(long nodeId) throws PortalException {
+	public void restoreNodeFromTrash(
+			@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException {
+
 		WikiNode node = wikiNodePersistence.findByPrimaryKey(nodeId);
 
 		_wikiNodeModelResourcePermission.check(
@@ -215,7 +239,9 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeNode(long nodeId) throws PortalException {
+	public void subscribeNode(@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException {
+
 		_wikiNodeModelResourcePermission.check(
 			getPermissionChecker(), nodeId, ActionKeys.SUBSCRIBE);
 
@@ -223,7 +249,9 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeNode(long nodeId) throws PortalException {
+	public void unsubscribeNode(@InCompany(model = WikiNode.class) long nodeId)
+		throws PortalException {
+
 		_wikiNodeModelResourcePermission.check(
 			getPermissionChecker(), nodeId, ActionKeys.SUBSCRIBE);
 
@@ -232,8 +260,8 @@ public class WikiNodeServiceImpl extends WikiNodeServiceBaseImpl {
 
 	@Override
 	public WikiNode updateNode(
-			long nodeId, String name, String description,
-			ServiceContext serviceContext)
+			@InCompany(model = WikiNode.class) long nodeId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		_wikiNodeModelResourcePermission.check(

@@ -13,6 +13,7 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.service.CPInstanceService;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -52,8 +53,9 @@ public class CommercePriceEntryServiceImpl
 	@Override
 	public CommercePriceEntry addCommercePriceEntry(
 			String externalReferenceCode, long cpInstanceId,
-			long commercePriceListId, BigDecimal price,
-			boolean priceOnApplication, BigDecimal promoPrice,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			BigDecimal price, boolean priceOnApplication, BigDecimal promoPrice,
 			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -73,15 +75,18 @@ public class CommercePriceEntryServiceImpl
 	@Override
 	public CommercePriceEntry addCommercePriceEntry(
 			String externalReferenceCode, long cProductId,
-			String cpInstanceUuid, long commercePriceListId, BigDecimal price,
-			boolean discountDiscovery, BigDecimal discountLevel1,
-			BigDecimal discountLevel2, BigDecimal discountLevel3,
-			BigDecimal discountLevel4, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			int expirationDateMonth, int expirationDateDay,
-			int expirationDateYear, int expirationDateHour,
-			int expirationDateMinute, boolean neverExpire,
-			String unitOfMeasureKey, ServiceContext serviceContext)
+			String cpInstanceUuid,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			BigDecimal price, boolean discountDiscovery,
+			BigDecimal discountLevel1, BigDecimal discountLevel2,
+			BigDecimal discountLevel3, BigDecimal discountLevel4,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			int expirationDateDay, int expirationDateYear,
+			int expirationDateHour, int expirationDateMinute,
+			boolean neverExpire, String unitOfMeasureKey,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -99,8 +104,12 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public CommercePriceEntry addOrUpdateCommercePriceEntry(
-			String externalReferenceCode, long commercePriceEntryId,
-			long cProductId, String cpInstanceUuid, long commercePriceListId,
+			String externalReferenceCode,
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId,
+			long cProductId, String cpInstanceUuid,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
 			BigDecimal price, BigDecimal promoPrice,
 			String skuExternalReferenceCode, String unitOfMeasureKey,
 			ServiceContext serviceContext)
@@ -124,8 +133,12 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public CommercePriceEntry addOrUpdateCommercePriceEntry(
-			String externalReferenceCode, long commercePriceEntryId,
-			long cProductId, String cpInstanceUuid, long commercePriceListId,
+			String externalReferenceCode,
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId,
+			long cProductId, String cpInstanceUuid,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
 			boolean discountDiscovery, BigDecimal discountLevel1,
 			BigDecimal discountLevel2, BigDecimal discountLevel3,
 			BigDecimal discountLevel4, int displayDateMonth, int displayDateDay,
@@ -153,7 +166,9 @@ public class CommercePriceEntryServiceImpl
 	}
 
 	@Override
-	public void deleteCommercePriceEntry(long commercePriceEntryId)
+	public void deleteCommercePriceEntry(
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId)
 		throws PortalException {
 
 		CommercePriceEntry commercePriceEntry =
@@ -169,7 +184,9 @@ public class CommercePriceEntryServiceImpl
 	}
 
 	@Override
-	public CommercePriceEntry fetchCommercePriceEntry(long commercePriceEntryId)
+	public CommercePriceEntry fetchCommercePriceEntry(
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId)
 		throws PortalException {
 
 		CommercePriceEntry commercePriceEntry =
@@ -187,7 +204,7 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public CommercePriceEntry fetchCommercePriceEntryByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommercePriceEntry commercePriceEntry =
@@ -205,7 +222,9 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public List<CommercePriceEntry> getCommercePriceEntries(
-			long commercePriceListId, int start, int end)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -217,7 +236,9 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public List<CommercePriceEntry> getCommercePriceEntries(
-			long commercePriceListId, int start, int end,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end,
 			OrderByComparator<CommercePriceEntry> orderByComparator)
 		throws PortalException {
 
@@ -229,7 +250,9 @@ public class CommercePriceEntryServiceImpl
 	}
 
 	@Override
-	public int getCommercePriceEntriesCount(long commercePriceListId)
+	public int getCommercePriceEntriesCount(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -240,7 +263,9 @@ public class CommercePriceEntryServiceImpl
 	}
 
 	@Override
-	public CommercePriceEntry getCommercePriceEntry(long commercePriceEntryId)
+	public CommercePriceEntry getCommercePriceEntry(
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId)
 		throws PortalException {
 
 		CommercePriceEntry commercePriceEntry =
@@ -334,8 +359,10 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public BaseModelSearchResult<CommercePriceEntry> searchCommercePriceEntries(
-			long companyId, long commercePriceListId, String keywords,
-			int start, int end, Sort sort)
+			@InCompany long companyId,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			String keywords, int start, int end, Sort sort)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -347,7 +374,10 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public int searchCommercePriceEntriesCount(
-			long companyId, long commercePriceListId, String keywords)
+			@InCompany long companyId,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			String keywords)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -359,16 +389,17 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public CommercePriceEntry updateCommercePriceEntry(
-			long commercePriceEntryId, boolean bulkPricing,
-			boolean discountDiscovery, BigDecimal discountLevel1,
-			BigDecimal discountLevel2, BigDecimal discountLevel3,
-			BigDecimal discountLevel4, int displayDateMonth, int displayDateDay,
-			int displayDateYear, int displayDateHour, int displayDateMinute,
-			int expirationDateMonth, int expirationDateDay,
-			int expirationDateYear, int expirationDateHour,
-			int expirationDateMinute, boolean neverExpire, BigDecimal price,
-			boolean priceOnApplication, String unitOfMeasureKey,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId,
+			boolean bulkPricing, boolean discountDiscovery,
+			BigDecimal discountLevel1, BigDecimal discountLevel2,
+			BigDecimal discountLevel3, BigDecimal discountLevel4,
+			int displayDateMonth, int displayDateDay, int displayDateYear,
+			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			int expirationDateDay, int expirationDateYear,
+			int expirationDateHour, int expirationDateMinute,
+			boolean neverExpire, BigDecimal price, boolean priceOnApplication,
+			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException {
 
 		CommercePriceEntry commercePriceEntry =
@@ -404,9 +435,11 @@ public class CommercePriceEntryServiceImpl
 
 	@Override
 	public CommercePriceEntry updatePricingInfo(
-			long commercePriceEntryId, boolean bulkPricing, BigDecimal price,
-			boolean priceOnApplication, BigDecimal promoPrice,
-			String unitOfMeasureKey, ServiceContext serviceContext)
+			@InCompany(model = CommercePriceEntry.class) long
+				commercePriceEntryId,
+			boolean bulkPricing, BigDecimal price, boolean priceOnApplication,
+			BigDecimal promoPrice, String unitOfMeasureKey,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		CommercePriceEntry commercePriceEntry =

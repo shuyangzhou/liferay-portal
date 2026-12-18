@@ -12,7 +12,9 @@ import com.liferay.dynamic.data.lists.service.base.DDLRecordSetServiceBaseImpl;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -87,7 +89,10 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void deleteRecordSet(long recordSetId) throws PortalException {
+	public void deleteRecordSet(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
+		throws PortalException {
+
 		DDLRecordSet recordSet = ddlRecordSetPersistence.findByPrimaryKey(
 			recordSetId);
 
@@ -106,7 +111,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public DDLRecordSet fetchRecordSet(long recordSetId)
+	public DDLRecordSet fetchRecordSet(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
 		throws PortalException {
 
 		DDLRecordSet recordSet = ddlRecordSetPersistence.fetchByPrimaryKey(
@@ -132,7 +138,10 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 *         record set
 	 */
 	@Override
-	public DDLRecordSet getRecordSet(long recordSetId) throws PortalException {
+	public DDLRecordSet getRecordSet(
+			@InCompany(model = DDLRecordSet.class) long recordSetId)
+		throws PortalException {
+
 		_ddlRecordSetModelResourcePermission.check(
 			getPermissionChecker(), recordSetId, ActionKeys.VIEW);
 
@@ -232,8 +241,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public List<DDLRecordSet> search(
-		long companyId, long groupId, String name, String description,
-		int scope, boolean andOperator, int start, int end,
+		@InCompany long companyId, @CheckedByMethod long groupId, String name,
+		String description, int scope, boolean andOperator, int start, int end,
 		OrderByComparator<DDLRecordSet> orderByComparator) {
 
 		return ddlRecordSetFinder.filterFindByC_G_N_D_S(
@@ -262,7 +271,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long groupId, String keywords, int scope) {
+		@InCompany long companyId, @CheckedByMethod long groupId,
+		String keywords, int scope) {
 
 		return ddlRecordSetFinder.filterCountByKeywords(
 			companyId, groupId, keywords, scope);
@@ -294,8 +304,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public int searchCount(
-		long companyId, long groupId, String name, String description,
-		int scope, boolean andOperator) {
+		@InCompany long companyId, @CheckedByMethod long groupId, String name,
+		String description, int scope, boolean andOperator) {
 
 		return ddlRecordSetFinder.filterCountByC_G_N_D_S(
 			companyId, groupId, name, description, scope, andOperator);
@@ -337,7 +347,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecordSet updateRecordSet(
-			long recordSetId, DDMFormValues settingsDDMFormValues)
+			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			DDMFormValues settingsDDMFormValues)
 		throws PortalException {
 
 		_ddlRecordSetModelResourcePermission.check(
@@ -365,7 +376,8 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecordSet updateRecordSet(
-			long recordSetId, long ddmStructureId, Map<Locale, String> nameMap,
+			@InCompany(model = DDLRecordSet.class) long recordSetId,
+			long ddmStructureId, Map<Locale, String> nameMap,
 			Map<Locale, String> descriptionMap, int minDisplayRows,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -397,9 +409,10 @@ public class DDLRecordSetServiceImpl extends DDLRecordSetServiceBaseImpl {
 	 */
 	@Override
 	public DDLRecordSet updateRecordSet(
-			long groupId, long ddmStructureId, String recordSetKey,
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			int minDisplayRows, ServiceContext serviceContext)
+			@InCompany(model = Group.class) long groupId, long ddmStructureId,
+			String recordSetKey, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, int minDisplayRows,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		DDLRecordSet recordSet = ddlRecordSetPersistence.findByG_R(

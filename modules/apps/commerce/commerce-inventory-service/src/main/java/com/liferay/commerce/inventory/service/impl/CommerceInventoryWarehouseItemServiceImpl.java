@@ -10,6 +10,7 @@ import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.base.CommerceInventoryWarehouseItemServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -39,7 +40,9 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public CommerceInventoryWarehouseItem addCommerceInventoryWarehouseItem(
-			String externalReferenceCode, long commerceInventoryWarehouseId,
+			String externalReferenceCode,
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
 			BigDecimal quantity, BigDecimal reservedQuantity, String sku,
 			String unitOfMeasureKey)
 		throws PortalException {
@@ -59,8 +62,9 @@ public class CommerceInventoryWarehouseItemServiceImpl
 	public CommerceInventoryWarehouseItem
 			addOrUpdateCommerceInventoryWarehouseItem(
 				String externalReferenceCode, long companyId,
-				long commerceInventoryWarehouseId, BigDecimal quantity,
-				BigDecimal reservedQuantity, String sku,
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				BigDecimal quantity, BigDecimal reservedQuantity, String sku,
 				String unitOfMeasureKey)
 		throws PortalException {
 
@@ -77,7 +81,8 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public void deleteCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseItemId)
+			@InCompany(model = CommerceInventoryWarehouseItem.class) long
+				commerceInventoryWarehouseItemId)
 		throws PortalException {
 
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
@@ -131,8 +136,9 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public CommerceInventoryWarehouseItem fetchCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseId, String sku,
-			String unitOfMeasureKey)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -146,7 +152,7 @@ public class CommerceInventoryWarehouseItemServiceImpl
 	@Override
 	public CommerceInventoryWarehouseItem
 			fetchCommerceInventoryWarehouseItemByExternalReferenceCode(
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
@@ -166,7 +172,8 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public CommerceInventoryWarehouseItem getCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseItemId)
+			@InCompany(model = CommerceInventoryWarehouseItem.class) long
+				commerceInventoryWarehouseItemId)
 		throws PortalException {
 
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
@@ -183,8 +190,9 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public CommerceInventoryWarehouseItem getCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseId, String sku,
-			String unitOfMeasureKey)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId,
+			String sku, String unitOfMeasureKey)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -198,7 +206,9 @@ public class CommerceInventoryWarehouseItemServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseItem>
 			getCommerceInventoryWarehouseItems(
-				long commerceInventoryWarehouseId, int start, int end)
+				@InCompany(model = CommerceInventoryWarehouse.class) long
+					commerceInventoryWarehouseId,
+				int start, int end)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -213,7 +223,7 @@ public class CommerceInventoryWarehouseItemServiceImpl
 	@Override
 	public List<CommerceInventoryWarehouseItem>
 			getCommerceInventoryWarehouseItemsByCompanyId(
-				long companyId, int start, int end)
+				@InCompany long companyId, int start, int end)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -241,7 +251,8 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public int getCommerceInventoryWarehouseItemsCount(
-			long commerceInventoryWarehouseId)
+			@InCompany(model = CommerceInventoryWarehouse.class) long
+				commerceInventoryWarehouseId)
 		throws PortalException {
 
 		_commerceInventoryWarehouseModelResourcePermission.check(
@@ -283,7 +294,7 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public int getCommerceInventoryWarehouseItemsCountByCompanyId(
-			long companyId)
+			@InCompany long companyId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -338,8 +349,8 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public BigDecimal getStockQuantity(
-		long companyId, long accountEntryId, long groupId, String sku,
-		String unitOfMeasureKey) {
+		@InCompany long companyId, long accountEntryId, long groupId,
+		String sku, String unitOfMeasureKey) {
 
 		return commerceInventoryWarehouseItemLocalService.getStockQuantity(
 			companyId, accountEntryId, groupId, sku, unitOfMeasureKey);
@@ -347,7 +358,7 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public BigDecimal getStockQuantity(
-		long companyId, String sku, String unitOfMeasureKey) {
+		@InCompany long companyId, String sku, String unitOfMeasureKey) {
 
 		return commerceInventoryWarehouseItemLocalService.getStockQuantity(
 			companyId, sku, unitOfMeasureKey);
@@ -356,7 +367,9 @@ public class CommerceInventoryWarehouseItemServiceImpl
 	@Override
 	public CommerceInventoryWarehouseItem
 			increaseCommerceInventoryWarehouseItemQuantity(
-				long commerceInventoryWarehouseItemId, BigDecimal quantity)
+				@InCompany(model = CommerceInventoryWarehouseItem.class) long
+					commerceInventoryWarehouseItemId,
+				BigDecimal quantity)
 		throws PortalException {
 
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
@@ -400,9 +413,10 @@ public class CommerceInventoryWarehouseItemServiceImpl
 
 	@Override
 	public CommerceInventoryWarehouseItem updateCommerceInventoryWarehouseItem(
-			long commerceInventoryWarehouseItemId, BigDecimal quantity,
-			BigDecimal reservedQuantity, String unitOfMeasureKey,
-			long mvccVersion)
+			@InCompany(model = CommerceInventoryWarehouseItem.class) long
+				commerceInventoryWarehouseItemId,
+			BigDecimal quantity, BigDecimal reservedQuantity,
+			String unitOfMeasureKey, long mvccVersion)
 		throws PortalException {
 
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =

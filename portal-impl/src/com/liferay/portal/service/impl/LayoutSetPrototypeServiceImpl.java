@@ -6,6 +6,7 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
@@ -73,7 +74,9 @@ public class LayoutSetPrototypeServiceImpl
 	}
 
 	@Override
-	public void deleteLayoutSetPrototype(long layoutSetPrototypeId)
+	public void deleteLayoutSetPrototype(
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId)
 		throws PortalException {
 
 		LayoutSetPrototypePermissionUtil.check(
@@ -84,7 +87,7 @@ public class LayoutSetPrototypeServiceImpl
 	}
 
 	@Override
-	public void deleteNondefaultLayoutSetPrototypes(long companyId)
+	public void deleteNondefaultLayoutSetPrototypes(@InCompany long companyId)
 		throws PortalException {
 
 		LayoutSetPrototypePermissionUtil.check(
@@ -95,7 +98,9 @@ public class LayoutSetPrototypeServiceImpl
 	}
 
 	@Override
-	public LayoutSetPrototype fetchLayoutSetPrototype(long layoutSetPrototypeId)
+	public LayoutSetPrototype fetchLayoutSetPrototype(
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId)
 		throws PortalException {
 
 		LayoutSetPrototypePermissionUtil.check(
@@ -106,7 +111,9 @@ public class LayoutSetPrototypeServiceImpl
 	}
 
 	@Override
-	public LayoutSetPrototype getLayoutSetPrototype(long layoutSetPrototypeId)
+	public LayoutSetPrototype getLayoutSetPrototype(
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId)
 		throws PortalException {
 
 		LayoutSetPrototypePermissionUtil.check(
@@ -117,7 +124,8 @@ public class LayoutSetPrototypeServiceImpl
 	}
 
 	@Override
-	public List<LayoutSetPrototype> getLayoutSetPrototypes(long companyId)
+	public List<LayoutSetPrototype> getLayoutSetPrototypes(
+			@InCompany long companyId)
 		throws PortalException {
 
 		List<LayoutSetPrototype> layoutSetPrototypes =
@@ -128,7 +136,7 @@ public class LayoutSetPrototypeServiceImpl
 
 	@Override
 	public List<LayoutSetPrototype> search(
-		long companyId, Boolean active, int start, int end,
+		@InCompany long companyId, Boolean active, int start, int end,
 		OrderByComparator<LayoutSetPrototype> orderByComparator) {
 
 		if (active != null) {
@@ -142,7 +150,7 @@ public class LayoutSetPrototypeServiceImpl
 
 	@Override
 	public List<LayoutSetPrototype> search(
-			long companyId, Boolean active,
+			@InCompany long companyId, Boolean active,
 			OrderByComparator<LayoutSetPrototype> orderByComparator)
 		throws PortalException {
 
@@ -155,7 +163,7 @@ public class LayoutSetPrototypeServiceImpl
 	}
 
 	@Override
-	public int searchCount(long companyId, Boolean active) {
+	public int searchCount(@InCompany long companyId, Boolean active) {
 		if (active != null) {
 			return layoutSetPrototypePersistence.filterCountByC_A(
 				companyId, active);
@@ -166,9 +174,11 @@ public class LayoutSetPrototypeServiceImpl
 
 	@Override
 	public LayoutSetPrototype updateLayoutSetPrototype(
-			long layoutSetPrototypeId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active,
-			boolean layoutsUpdateable, ServiceContext serviceContext)
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, boolean layoutsUpdateable,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutSetPrototypePermissionUtil.check(
@@ -181,7 +191,9 @@ public class LayoutSetPrototypeServiceImpl
 
 	@Override
 	public LayoutSetPrototype updateLayoutSetPrototype(
-			long layoutSetPrototypeId, String settings)
+			@InCompany(model = LayoutSetPrototype.class) long
+				layoutSetPrototypeId,
+			String settings)
 		throws PortalException {
 
 		LayoutSetPrototypePermissionUtil.check(

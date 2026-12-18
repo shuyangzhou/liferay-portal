@@ -13,7 +13,10 @@ import com.liferay.account.role.AccountRolePermissionThreadLocal;
 import com.liferay.account.service.base.AccountRoleServiceBaseImpl;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -45,8 +48,10 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public AccountRole addAccountRole(
-			String externalReferenceCode, long accountEntryId, String name,
-			Map<Locale, String> titleMap, Map<Locale, String> descriptionMap)
+			String externalReferenceCode,
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			String name, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -67,7 +72,9 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public void associateUser(
-			long accountEntryId, long accountRoleId, long userId)
+			long accountEntryId,
+			@InCompany(model = AccountRole.class) long accountRoleId,
+			long userId)
 		throws PortalException {
 
 		try (SafeCloseable safeCloseable =
@@ -94,7 +101,8 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 	}
 
 	@Override
-	public AccountRole deleteAccountRole(long accountRoleId)
+	public AccountRole deleteAccountRole(
+			@InCompany(model = AccountRole.class) long accountRoleId)
 		throws PortalException {
 
 		_accountRoleModelResourcePermission.check(
@@ -104,7 +112,8 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 	}
 
 	@Override
-	public AccountRole getAccountRoleByRoleId(long roleId)
+	public AccountRole getAccountRoleByRoleId(
+			@InCompany(model = Role.class) long roleId)
 		throws PortalException {
 
 		AccountRole accountRole = accountRolePersistence.findByRoleId(roleId);
@@ -117,7 +126,7 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public BaseModelSearchResult<AccountRole> searchAccountRoles(
-			long companyId, long[] accountEntryIds, String keywords,
+			@InCompany long companyId, long[] accountEntryIds, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end,
 			OrderByComparator<?> orderByComparator)
 		throws PortalException {
@@ -137,7 +146,8 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public void setUserAccountRoles(
-			long accountEntryId, long[] accountRoleIds, long userId)
+			@InCompany(model = AccountEntry.class) long accountEntryId,
+			long[] accountRoleIds, @InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		try (SafeCloseable safeCloseable =
@@ -161,7 +171,9 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public void unassociateUser(
-			long accountEntryId, long accountRoleId, long userId)
+			long accountEntryId,
+			@InCompany(model = AccountRole.class) long accountRoleId,
+			long userId)
 		throws PortalException {
 
 		try (SafeCloseable safeCloseable =
@@ -179,7 +191,8 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 
 	@Override
 	public AccountRole updateAccountRole(
-			long accountRoleId, String name, Map<Locale, String> titleMap,
+			@InCompany(model = AccountRole.class) long accountRoleId,
+			String name, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap)
 		throws PortalException {
 

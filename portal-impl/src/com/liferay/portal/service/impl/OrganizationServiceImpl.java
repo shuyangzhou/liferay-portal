@@ -10,15 +10,20 @@ import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.expando.kernel.model.ExpandoBridge;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.EmailAddress;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.OrgLabor;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
+import com.liferay.portal.kernel.model.PasswordPolicy;
 import com.liferay.portal.kernel.model.Phone;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.Website;
 import com.liferay.portal.kernel.search.Indexer;
@@ -65,7 +70,9 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 * @param organizationIds the primary keys of the organizations
 	 */
 	@Override
-	public void addGroupOrganizations(long groupId, long[] organizationIds)
+	public void addGroupOrganizations(
+			@InCompany(model = Group.class) long groupId,
+			long[] organizationIds)
 		throws PortalException {
 
 		_checkGroupOrganizationsPermission(groupId, organizationIds);
@@ -77,7 +84,9 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	@Override
 	public Organization addOrUpdateOrganization(
 			String externalReferenceCode, long parentOrganizationId,
-			String name, String type, long regionId, long countryId,
+			String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
 			long statusListTypeId, String comments, boolean hasLogo,
 			byte[] logoBytes, boolean site, List<Address> addresses,
 			List<EmailAddress> emailAddresses, List<OrgLabor> orgLabors,
@@ -274,7 +283,9 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	@Override
 	public Organization addOrganization(
 			String externalReferenceCode, long parentOrganizationId,
-			String name, String type, long regionId, long countryId,
+			String name, String type,
+			@InCompany(model = Region.class) long regionId,
+			@InCompany(model = Country.class) long countryId,
 			long statusListTypeId, String comments, boolean site,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -303,7 +314,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public User addOrganizationUserByEmailAddress(
-			String emailAddress, long organizationId,
+			String emailAddress,
+			@InCompany(model = Organization.class) long organizationId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -338,7 +350,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 */
 	@Override
 	public void addPasswordPolicyOrganizations(
-			long passwordPolicyId, long[] organizationIds)
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId,
+			long[] organizationIds)
 		throws PortalException {
 
 		PasswordPolicyPermissionUtil.check(
@@ -350,7 +363,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public void addUserOrganizationByEmailAddress(
-			String emailAddress, long organizationId)
+			String emailAddress,
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(
@@ -395,7 +409,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public void deleteUserOrganizationByEmailAddress(
-			String emailAddress, long organizationId)
+			String emailAddress,
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(
@@ -420,7 +435,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 *         user did not have permission to view the organization
 	 */
 	@Override
-	public Organization fetchOrganization(long organizationId)
+	public Organization fetchOrganization(
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		Organization organization = organizationPersistence.fetchByPrimaryKey(
@@ -436,7 +452,7 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public Organization fetchOrganizationByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Organization organization = organizationPersistence.fetchByERC_C(
@@ -452,8 +468,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public List<Organization> getGtOrganizations(
-		long gtOrganizationId, long companyId, long parentOrganizationId,
-		int size) {
+		long gtOrganizationId, @InCompany long companyId,
+		long parentOrganizationId, int size) {
 
 		return organizationPersistence.filterFindByGtO_C_P(
 			gtOrganizationId, companyId, parentOrganizationId, 0, size,
@@ -488,7 +504,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 * @return the organization with the primary key
 	 */
 	@Override
-	public Organization getOrganization(long organizationId)
+	public Organization getOrganization(
+			@InCompany(model = Organization.class) long organizationId)
 		throws PortalException {
 
 		Organization organization = organizationPersistence.findByPrimaryKey(
@@ -502,7 +519,7 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public Organization getOrganizationByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Organization organization = organizationPersistence.findByERC_C(
@@ -523,7 +540,7 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 *         <code>0</code> if the organization could not be found
 	 */
 	@Override
-	public long getOrganizationId(long companyId, String name)
+	public long getOrganizationId(@InCompany long companyId, String name)
 		throws PortalException {
 
 		long organizationId = organizationLocalService.getOrganizationId(
@@ -545,7 +562,7 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 */
 	@Override
 	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId) {
+		@InCompany long companyId, long parentOrganizationId) {
 
 		if (parentOrganizationId ==
 				OrganizationConstants.ANY_PARENT_ORGANIZATION_ID) {
@@ -581,7 +598,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 */
 	@Override
 	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId, int start, int end) {
+		@InCompany long companyId, long parentOrganizationId, int start,
+		int end) {
 
 		if (parentOrganizationId ==
 				OrganizationConstants.ANY_PARENT_ORGANIZATION_ID) {
@@ -596,8 +614,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId, int start, int end,
-		OrderByComparator<Organization> orderByComparator) {
+		@InCompany long companyId, long parentOrganizationId, int start,
+		int end, OrderByComparator<Organization> orderByComparator) {
 
 		if (parentOrganizationId ==
 				OrganizationConstants.ANY_PARENT_ORGANIZATION_ID) {
@@ -612,8 +630,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId, String name, int start,
-		int end) {
+		@InCompany long companyId, long parentOrganizationId, String name,
+		int start, int end) {
 
 		if (Validator.isNull(name)) {
 			return getOrganizations(
@@ -633,8 +651,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public List<Organization> getOrganizations(
-		long companyId, long parentOrganizationId, String name, int start,
-		int end, OrderByComparator<Organization> orderByComparator) {
+		@InCompany long companyId, long parentOrganizationId, String name,
+		int start, int end, OrderByComparator<Organization> orderByComparator) {
 
 		if (Validator.isNull(name)) {
 			return getOrganizations(
@@ -663,7 +681,7 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 */
 	@Override
 	public int getOrganizationsCount(
-		long companyId, long parentOrganizationId) {
+		@InCompany long companyId, long parentOrganizationId) {
 
 		if (parentOrganizationId ==
 				OrganizationConstants.ANY_PARENT_ORGANIZATION_ID) {
@@ -677,7 +695,7 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 
 	@Override
 	public int getOrganizationsCount(
-			long companyId, long parentOrganizationId, String name)
+			@InCompany long companyId, long parentOrganizationId, String name)
 		throws PortalException {
 
 		if (Validator.isNull(name)) {
@@ -709,7 +727,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 * @return the organizations with which the user is explicitly associated
 	 */
 	@Override
-	public List<Organization> getUserOrganizations(long userId)
+	public List<Organization> getUserOrganizations(
+			@InCompany(model = User.class) long userId)
 		throws PortalException {
 
 		UserPermissionUtil.check(
@@ -726,7 +745,9 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 * @param organizationIds the primary keys of the organizations
 	 */
 	@Override
-	public void setGroupOrganizations(long groupId, long[] organizationIds)
+	public void setGroupOrganizations(
+			@InCompany(model = Group.class) long groupId,
+			long[] organizationIds)
 		throws PortalException {
 
 		_checkGroupOrganizationsPermission(groupId, organizationIds);
@@ -742,7 +763,9 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 * @param organizationIds the primary keys of the organizations
 	 */
 	@Override
-	public void unsetGroupOrganizations(long groupId, long[] organizationIds)
+	public void unsetGroupOrganizations(
+			@InCompany(model = Group.class) long groupId,
+			long[] organizationIds)
 		throws PortalException {
 
 		_checkGroupOrganizationsPermission(groupId, organizationIds);
@@ -759,7 +782,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	 */
 	@Override
 	public void unsetPasswordPolicyOrganizations(
-			long passwordPolicyId, long[] organizationIds)
+			@InCompany(model = PasswordPolicy.class) long passwordPolicyId,
+			long[] organizationIds)
 		throws PortalException {
 
 		PasswordPolicyPermissionUtil.check(
@@ -770,7 +794,9 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 	}
 
 	@Override
-	public Organization updateLogo(long organizationId, byte[] logoBytes)
+	public Organization updateLogo(
+			@InCompany(model = Organization.class) long organizationId,
+			byte[] logoBytes)
 		throws PortalException {
 
 		OrganizationPermissionUtil.check(

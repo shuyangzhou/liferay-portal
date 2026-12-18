@@ -9,6 +9,7 @@ import com.liferay.marketplace.internal.service.permission.MarketplacePermission
 import com.liferay.marketplace.model.App;
 import com.liferay.marketplace.service.base.AppServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import java.io.File;
@@ -28,7 +29,9 @@ import org.osgi.service.component.annotations.Component;
 public class AppServiceImpl extends AppServiceBaseImpl {
 
 	@Override
-	public App deleteApp(long appId) throws PortalException {
+	public App deleteApp(@InCompany(model = App.class) long appId)
+		throws PortalException {
+
 		MarketplacePermission.check(getPermissionChecker());
 
 		return appLocalService.deleteApp(appId);

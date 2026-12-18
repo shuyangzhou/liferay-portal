@@ -11,7 +11,9 @@ import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPConfigurationListServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -41,7 +43,8 @@ public class CPConfigurationListServiceImpl
 
 	@Override
 	public CPConfigurationList addCPConfigurationList(
-			String externalReferenceCode, long groupId,
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId,
 			long parentCPConfigurationListId, boolean masterCPConfigurationList,
 			String name, double priority, int displayDateMonth,
 			int displayDateDay, int displayDateYear, int displayDateHour,
@@ -64,7 +67,8 @@ public class CPConfigurationListServiceImpl
 
 	@Override
 	public CPConfigurationList addOrUpdateCPConfigurationList(
-			String externalReferenceCode, long companyId, long groupId,
+			String externalReferenceCode, @InCompany long companyId,
+			@InCompany(model = Group.class) long groupId,
 			long parentCPConfigurationListId, boolean masterCPConfigurationList,
 			String name, double priority, int displayDateMonth,
 			int displayDateDay, int displayDateYear, int displayDateHour,
@@ -104,7 +108,7 @@ public class CPConfigurationListServiceImpl
 
 	@Override
 	public CPConfigurationList fetchCPConfigurationListByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPConfigurationList cpConfigurationList =
@@ -135,7 +139,7 @@ public class CPConfigurationListServiceImpl
 
 	@Override
 	public CPConfigurationList getCPConfigurationListByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		CPConfigurationList cpConfigurationList =
@@ -150,7 +154,7 @@ public class CPConfigurationListServiceImpl
 
 	@Override
 	public List<CPConfigurationList> getCPConfigurationLists(
-			@CheckedByMethod long groupId, long companyId)
+			@CheckedByMethod long groupId, @InCompany long companyId)
 		throws PortalException {
 
 		List<CPConfigurationList> cpConfigurationLists =
@@ -176,7 +180,8 @@ public class CPConfigurationListServiceImpl
 	}
 
 	@Override
-	public CPConfigurationList getMasterCPConfigurationList(long groupId)
+	public CPConfigurationList getMasterCPConfigurationList(
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.VIEW);
@@ -187,7 +192,8 @@ public class CPConfigurationListServiceImpl
 
 	@Override
 	public CPConfigurationList getOrAddEmptyCPConfigurationList(
-			String externalReferenceCode, long groupId)
+			String externalReferenceCode,
+			@InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -211,10 +217,11 @@ public class CPConfigurationListServiceImpl
 	@Indexable(type = IndexableType.REINDEX)
 	public CPConfigurationList updateCPConfigurationList(
 			String externalReferenceCode, long cpConfigurationListId,
-			long groupId, long parentCPConfigurationListId,
-			boolean masterCPConfigurationList, String name, double priority,
-			int displayDateMonth, int displayDateDay, int displayDateYear,
-			int displayDateHour, int displayDateMinute, int expirationDateMonth,
+			@InCompany(model = Group.class) long groupId,
+			long parentCPConfigurationListId, boolean masterCPConfigurationList,
+			String name, double priority, int displayDateMonth,
+			int displayDateDay, int displayDateYear, int displayDateHour,
+			int displayDateMinute, int expirationDateMonth,
 			int expirationDateDay, int expirationDateYear,
 			int expirationDateHour, int expirationDateMinute,
 			boolean neverExpire, ServiceContext serviceContext)

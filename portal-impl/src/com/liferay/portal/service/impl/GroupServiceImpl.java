@@ -13,6 +13,8 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.aop.CheckedByMethod;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.NoSuchGroupException;
@@ -25,6 +27,7 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Portlet;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.portlet.PortletProvider;
@@ -169,7 +172,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void addRoleGroups(long roleId, long[] groupIds)
+	public void addRoleGroups(
+			@InCompany(model = Role.class) long roleId, long[] groupIds)
 		throws PortalException {
 
 		RolePermissionUtil.check(
@@ -186,7 +190,10 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void checkRemoteStagingGroup(long groupId) throws PortalException {
+	public void checkRemoteStagingGroup(
+			@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		Group group = getGroup(groupId);
 
 		PermissionChecker permissionChecker = getPermissionChecker();
@@ -213,7 +220,9 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void deleteGroup(long groupId) throws PortalException {
+	public void deleteGroup(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		GroupPermissionUtil.check(
 			getPermissionChecker(), groupId, ActionKeys.DELETE);
 
@@ -221,7 +230,9 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	}
 
 	@Override
-	public void disableStaging(long groupId) throws PortalException {
+	public void disableStaging(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		GroupPermissionUtil.check(
 			getPermissionChecker(), groupLocalService.getGroup(groupId),
 			ActionKeys.UPDATE);
@@ -230,7 +241,9 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	}
 
 	@Override
-	public void enableStaging(long groupId) throws PortalException {
+	public void enableStaging(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		GroupPermissionUtil.check(
 			getPermissionChecker(), groupLocalService.getGroup(groupId),
 			ActionKeys.UPDATE);
@@ -240,7 +253,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public Group fetchGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Group group = groupPersistence.fetchByERC_C(
@@ -262,7 +275,9 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Group getCompanyGroup(long companyId) throws PortalException {
+	public Group getCompanyGroup(@InCompany long companyId)
+		throws PortalException {
+
 		Group group = groupPersistence.findByC_C_C(
 			companyId, _classNameLocalService.getClassNameId(Company.class),
 			companyId);
@@ -281,7 +296,9 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Group getGroup(long groupId) throws PortalException {
+	public Group getGroup(@InCompany(model = Group.class) long groupId)
+		throws PortalException {
+
 		Group group = groupLocalService.getGroup(groupId);
 
 		GroupPermissionUtil.check(
@@ -299,7 +316,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Group getGroup(long companyId, String groupKey)
+	public Group getGroup(@InCompany long companyId, String groupKey)
 		throws PortalException {
 
 		Group group = groupLocalService.getGroup(companyId, groupKey);
@@ -312,7 +329,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public Group getGroupByExternalReferenceCode(
-			String externalReferenceCode, long companyId)
+			String externalReferenceCode, @InCompany long companyId)
 		throws PortalException {
 
 		Group group = groupPersistence.findByERC_C(
@@ -337,7 +354,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public String getGroupDisplayURL(
-			long groupId, boolean privateLayout, boolean secureConnection)
+			@InCompany(model = Group.class) long groupId, boolean privateLayout,
+			boolean secureConnection)
 		throws PortalException {
 
 		Group group = groupLocalService.getGroup(groupId);
@@ -376,7 +394,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public List<Group> getGroups(
-			long companyId, long parentGroupId, boolean site)
+			@InCompany long companyId, long parentGroupId, boolean site)
 		throws PortalException {
 
 		return filterGroups(
@@ -397,8 +415,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public List<Group> getGroups(
-			long companyId, long parentGroupId, boolean site, int start,
-			int end)
+			@InCompany long companyId, long parentGroupId, boolean site,
+			int start, int end)
 		throws PortalException {
 
 		return filterGroups(
@@ -408,8 +426,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public List<Group> getGroups(
-			long companyId, long parentGroupId, String name, boolean site,
-			int start, int end)
+			@InCompany long companyId, long parentGroupId, String name,
+			boolean site, int start, int end)
 		throws PortalException {
 
 		return filterGroups(
@@ -427,7 +445,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @return the number of matching groups
 	 */
 	@Override
-	public int getGroupsCount(long companyId, long parentGroupId, boolean site)
+	public int getGroupsCount(
+			@InCompany long companyId, long parentGroupId, boolean site)
 		throws PortalException {
 
 		if (parentGroupId > 0) {
@@ -443,7 +462,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public int getGroupsCount(
-			long companyId, long parentGroupId, String name, boolean site)
+			@InCompany long companyId, long parentGroupId, String name,
+			boolean site)
 		throws PortalException {
 
 		if (parentGroupId > 0) {
@@ -469,7 +489,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public int getGroupsCount(
-			long companyId, String className, long parentGroupId)
+			@InCompany long companyId, String className, long parentGroupId)
 		throws PortalException {
 
 		if (parentGroupId > 0) {
@@ -486,8 +506,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public List<Group> getGtGroups(
-			long gtGroupId, long companyId, long parentGroupId, boolean site,
-			int size)
+			long gtGroupId, @InCompany long companyId, long parentGroupId,
+			boolean site, int size)
 		throws PortalException {
 
 		GroupPermissionUtil.check(getPermissionChecker(), ActionKeys.VIEW);
@@ -573,7 +593,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Group getUserGroup(long companyId, long userId)
+	public Group getUserGroup(
+			@InCompany long companyId, @CheckedByMethod long userId)
 		throws PortalException {
 
 		Group group = groupPersistence.findByC_C_C(
@@ -626,7 +647,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public List<Group> getUserOrganizationsGroups(
-			long userId, int start, int end)
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		List<Group> groups = groupLocalService.getUserOrganizationsGroups(
@@ -641,7 +662,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	}
 
 	@Override
-	public List<Group> getUserSitesGroups(long userId, int start, int end)
+	public List<Group> getUserSitesGroups(
+			@InCompany(model = User.class) long userId, int start, int end)
 		throws PortalException {
 
 		List<Group> groups = groupLocalService.getUserSitesGroups(
@@ -685,7 +707,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 */
 	@Override
 	public List<Group> getUserSitesGroups(
-			long userId, String[] classNames, int max)
+			@InCompany(model = User.class) long userId, String[] classNames,
+			int max)
 		throws PortalException {
 
 		User user = userPersistence.findByPrimaryKey(userId);
@@ -888,7 +911,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public List<Group> search(
-			long companyId, long[] classNameIds, String keywords,
+			@InCompany long companyId, long[] classNameIds, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end,
 			OrderByComparator<Group> orderByComparator)
 		throws PortalException {
@@ -902,7 +925,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public List<Group> search(
-			long companyId, long[] classNameIds, String name,
+			@InCompany long companyId, long[] classNameIds, String name,
 			String description, LinkedHashMap<String, Object> params,
 			boolean andOperator, int start, int end,
 			OrderByComparator<Group> orderByComparator)
@@ -964,7 +987,7 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public int searchCount(
-		long companyId, long[] classNameIds, String keywords,
+		@InCompany long companyId, long[] classNameIds, String keywords,
 		LinkedHashMap<String, Object> params) {
 
 		return groupLocalService.searchCount(
@@ -1010,7 +1033,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void setRoleGroups(long roleId, long[] groupIds)
+	public void setRoleGroups(
+			@InCompany(model = Role.class) long roleId, long[] groupIds)
 		throws PortalException {
 
 		RolePermissionUtil.check(
@@ -1027,7 +1051,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void unsetRoleGroups(long roleId, long[] groupIds)
+	public void unsetRoleGroups(
+			@InCompany(model = Role.class) long roleId, long[] groupIds)
 		throws PortalException {
 
 		RolePermissionUtil.check(
@@ -1046,7 +1071,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Group updateFriendlyURL(long groupId, String friendlyURL)
+	public Group updateFriendlyURL(
+			@InCompany(model = Group.class) long groupId, String friendlyURL)
 		throws PortalException {
 
 		GroupPermissionUtil.check(
@@ -1057,10 +1083,11 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public Group updateGroup(
-			long groupId, long parentGroupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, int type, String typeSettings,
-			boolean manualMembership, int membershipRestriction,
-			String friendlyURL, boolean inheritContent, boolean active,
+			@InCompany(model = Group.class) long groupId, long parentGroupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			int type, String typeSettings, boolean manualMembership,
+			int membershipRestriction, String friendlyURL,
+			boolean inheritContent, boolean active,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -1126,7 +1153,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public Group updateGroup(long groupId, String typeSettings)
+	public Group updateGroup(
+			@InCompany(model = Group.class) long groupId, String typeSettings)
 		throws PortalException {
 
 		Group group = groupPersistence.findByPrimaryKey(groupId);
@@ -1160,7 +1188,8 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 	@Override
 	public void updateStagedPortlets(
-			long groupId, Map<String, String> stagedPortletIds)
+			@InCompany(model = Group.class) long groupId,
+			Map<String, String> stagedPortletIds)
 		throws PortalException {
 
 		Group group = groupPersistence.findByPrimaryKey(groupId);

@@ -17,6 +17,7 @@ import com.liferay.document.library.kernel.exception.InvalidFolderException;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
+import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFileShortcut;
 import com.liferay.document.library.kernel.model.DLFolder;
@@ -34,6 +35,7 @@ import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.change.tracking.CTAware;
@@ -46,6 +48,7 @@ import com.liferay.portal.kernel.lock.Lock;
 import com.liferay.portal.kernel.lock.LockManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.repository.InvalidRepositoryIdException;
 import com.liferay.portal.kernel.repository.Repository;
@@ -484,8 +487,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry addTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName,
-			File file, String mimeType)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String folderName,
+			String fileName, File file, String mimeType)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -520,8 +524,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry addTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName,
-			InputStream inputStream, String mimeType)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String folderName,
+			String fileName, InputStream inputStream, String mimeType)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -689,7 +694,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public void checkOutFileEntry(
-			long fileEntryId, ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
@@ -737,8 +743,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public FileEntry checkOutFileEntry(
-			long fileEntryId, String owner, long expirationTime,
-			ServiceContext serviceContext)
+			@InCompany(model = DLFileEntry.class) long fileEntryId,
+			String owner, long expirationTime, ServiceContext serviceContext)
 		throws PortalException {
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
@@ -763,8 +769,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	@Override
 	public FileEntry copyFileEntry(
 			long fileEntryId, long destinationFolderId,
-			long destinationRepositoryId, long fileEntryTypeId, long[] groupIds,
-			ServiceContext serviceContext)
+			long destinationRepositoryId,
+			@InCompany(model = DLFileEntryType.class) long fileEntryTypeId,
+			long[] groupIds, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
@@ -1040,7 +1047,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 */
 	@Override
 	public void deleteTempFileEntry(
-			long groupId, long folderId, String folderName, String fileName)
+			@InCompany(model = Group.class) long groupId,
+			@InCompany(model = DLFolder.class) long folderId, String folderName,
+			String fileName)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -1118,7 +1127,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public FileEntry fetchFileEntryByUuidAndGroupId(String uuid, long groupId)
+	public FileEntry fetchFileEntryByUuidAndGroupId(
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		try {
@@ -1527,7 +1537,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public FileEntry getFileEntryByUuidAndGroupId(String uuid, long groupId)
+	public FileEntry getFileEntryByUuidAndGroupId(
+			String uuid, @InCompany(model = Group.class) long groupId)
 		throws PortalException {
 
 		FileEntry fileEntry = fetchFileEntryByUuidAndRepositoryId(
@@ -2788,7 +2799,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public void subscribeFileEntry(long groupId, long fileEntryId)
+	public void subscribeFileEntry(
+			@InCompany(model = Group.class) long groupId, long fileEntryId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =
@@ -2880,7 +2892,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribeFileEntry(long groupId, long fileEntryId)
+	public void unsubscribeFileEntry(
+			@InCompany(model = Group.class) long groupId, long fileEntryId)
 		throws PortalException {
 
 		PortletResourcePermission portletResourcePermission =

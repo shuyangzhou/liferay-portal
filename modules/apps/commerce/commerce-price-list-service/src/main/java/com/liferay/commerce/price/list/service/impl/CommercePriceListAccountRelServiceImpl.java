@@ -9,6 +9,7 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListAccountRel;
 import com.liferay.commerce.price.list.service.base.CommercePriceListAccountRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -36,8 +37,9 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public CommercePriceListAccountRel addCommercePriceListAccountRel(
-			long commercePriceListId, long commerceAccountId, int order,
-			ServiceContext serviceContext)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceAccountId, int order, ServiceContext serviceContext)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -51,7 +53,8 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public void deleteCommercePriceListAccountRel(
-			long commercePriceListAccountRelId)
+			@InCompany(model = CommercePriceListAccountRel.class) long
+				commercePriceListAccountRelId)
 		throws PortalException {
 
 		CommercePriceListAccountRel commercePriceListAccountRel =
@@ -69,7 +72,8 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public void deleteCommercePriceListAccountRelsByCommercePriceListId(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -82,7 +86,9 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public CommercePriceListAccountRel fetchCommercePriceListAccountRel(
-			long commercePriceListId, long commerceAccountId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			long commerceAccountId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -94,7 +100,8 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public CommercePriceListAccountRel getCommercePriceListAccountRel(
-			long commercePriceListAccountRelId)
+			@InCompany(model = CommercePriceListAccountRel.class) long
+				commercePriceListAccountRelId)
 		throws PortalException {
 
 		CommercePriceListAccountRel commercePriceListAccountRel =
@@ -111,7 +118,8 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public List<CommercePriceListAccountRel> getCommercePriceListAccountRels(
-			long commercePriceListId)
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -123,7 +131,9 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public List<CommercePriceListAccountRel> getCommercePriceListAccountRels(
-			long commercePriceListId, int start, int end,
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId,
+			int start, int end,
 			OrderByComparator<CommercePriceListAccountRel> orderByComparator)
 		throws PortalException {
 
@@ -137,14 +147,17 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public List<CommercePriceListAccountRel> getCommercePriceListAccountRels(
-		long commercePriceListId, String name, int start, int end) {
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name, int start, int end) {
 
 		return commercePriceListAccountRelFinder.findByCommercePriceListId(
 			commercePriceListId, name, start, end, true);
 	}
 
 	@Override
-	public int getCommercePriceListAccountRelsCount(long commercePriceListId)
+	public int getCommercePriceListAccountRelsCount(
+			@InCompany(model = CommercePriceList.class) long
+				commercePriceListId)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(
@@ -156,7 +169,8 @@ public class CommercePriceListAccountRelServiceImpl
 
 	@Override
 	public int getCommercePriceListAccountRelsCount(
-		long commercePriceListId, String name) {
+		@InCompany(model = CommercePriceList.class) long commercePriceListId,
+		String name) {
 
 		return commercePriceListAccountRelFinder.countByCommercePriceListId(
 			commercePriceListId, name, true);

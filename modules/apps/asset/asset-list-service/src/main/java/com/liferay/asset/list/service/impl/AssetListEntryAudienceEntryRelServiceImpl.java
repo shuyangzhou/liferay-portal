@@ -9,6 +9,7 @@ import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
 import com.liferay.asset.list.service.base.AssetListEntryAudienceEntryRelServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
@@ -28,7 +29,8 @@ public class AssetListEntryAudienceEntryRelServiceImpl
 
 	@Override
 	public void deleteAssetListEntryAudienceEntryRel(
-			long assetListEntryId, String audienceEntryERC)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(
@@ -41,7 +43,8 @@ public class AssetListEntryAudienceEntryRelServiceImpl
 
 	@Override
 	public AssetListEntryAudienceEntryRel updateAssetListEntryAudienceEntryRel(
-			long assetListEntryId, String audienceEntryERC, boolean active)
+			@InCompany(model = AssetListEntry.class) long assetListEntryId,
+			String audienceEntryERC, boolean active)
 		throws PortalException {
 
 		_assetListEntryModelResourcePermission.check(

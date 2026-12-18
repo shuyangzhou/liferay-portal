@@ -20,6 +20,7 @@ import com.liferay.petra.sql.dsl.query.LimitStep;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.background.task.model.BackgroundTaskTable;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.aop.InCompany;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -46,7 +47,10 @@ import org.osgi.service.component.annotations.Reference;
 public class CTProcessServiceImpl extends CTProcessServiceBaseImpl {
 
 	@Override
-	public CTProcess deleteCTProcess(long ctProcessId) throws PortalException {
+	public CTProcess deleteCTProcess(
+			@InCompany(model = CTProcess.class) long ctProcessId)
+		throws PortalException {
+
 		_ctProcessModelResourcePermission.check(
 			getPermissionChecker(), ctProcessId, ActionKeys.DELETE);
 
