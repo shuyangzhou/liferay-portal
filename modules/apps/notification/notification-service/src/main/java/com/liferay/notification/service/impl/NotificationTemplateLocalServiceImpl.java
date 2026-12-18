@@ -48,7 +48,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.PermissionService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
@@ -548,9 +547,6 @@ public class NotificationTemplateLocalServiceImpl
 		String primKey = String.valueOf(
 			notificationTemplate.getNotificationTemplateId());
 
-		_permissionService.checkPermission(
-			GroupConstants.DEFAULT_PARENT_GROUP_ID, permissionName, primKey);
-
 		List<ResourceAction> resourceActions =
 			_resourceActionLocalService.getResourceActions(permissionName);
 		Collection<String> roleNames = modelPermissions.getRoleNames();
@@ -661,9 +657,6 @@ public class NotificationTemplateLocalServiceImpl
 
 	@Reference
 	private NotificationTypeServiceTracker _notificationTypeServiceTracker;
-
-	@Reference
-	private PermissionService _permissionService;
 
 	@Reference
 	private Portal _portal;

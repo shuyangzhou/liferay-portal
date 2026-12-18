@@ -177,6 +177,14 @@ public class ListTypeDefinitionServiceImpl
 		_listTypeDefinitionModelResourcePermission.check(
 			getPermissionChecker(), listTypeDefinitionId, ActionKeys.UPDATE);
 
+		if ((serviceContext != null) &&
+			(serviceContext.getModelPermissions() != null)) {
+
+			_listTypeDefinitionModelResourcePermission.check(
+				getPermissionChecker(), listTypeDefinitionId,
+				ActionKeys.PERMISSIONS);
+		}
+
 		return listTypeDefinitionLocalService.updateListTypeDefinition(
 			externalReferenceCode, listTypeDefinitionId, getUserId(), nameMap,
 			listTypeEntries, serviceContext);

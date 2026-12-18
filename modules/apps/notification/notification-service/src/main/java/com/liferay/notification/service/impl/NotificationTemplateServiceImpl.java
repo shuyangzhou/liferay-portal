@@ -13,6 +13,7 @@ import com.liferay.notification.exception.NotificationTemplateObjectDefinitionId
 import com.liferay.notification.model.NotificationTemplate;
 import com.liferay.notification.service.base.NotificationTemplateServiceBaseImpl;
 import com.liferay.object.constants.ObjectFieldConstants;
+import com.liferay.object.definition.util.ObjectDefinitionUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectDefinitionLocalService;
@@ -141,6 +142,20 @@ public class NotificationTemplateServiceImpl
 			getPermissionChecker(),
 			notificationTemplate.getNotificationTemplateId(),
 			ActionKeys.UPDATE);
+
+		if (notificationContext.getModelPermissions() != null) {
+			notificationTemplate =
+				notificationTemplatePersistence.findByPrimaryKey(
+					notificationTemplate.getNotificationTemplateId());
+
+			if (!notificationTemplate.isSystem() ||
+				ObjectDefinitionUtil.isInvokerBundleAllowed()) {
+
+				_notificationTemplateModelResourcePermission.check(
+					getPermissionChecker(), notificationTemplate,
+					ActionKeys.PERMISSIONS);
+			}
+		}
 
 		_validateAttachmentObjectFields(notificationContext);
 		_validateObjectDefinition(notificationContext);

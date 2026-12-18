@@ -23,6 +23,8 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.permission.ModelPermissions;
+import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -314,6 +316,29 @@ public class ListTypeDefinitionServiceTest {
 
 		_testUpdateListTypeDefinition(listTypeDefinition1, _user);
 
+		// Cannot update list type definition permissions without PERMISSIONS
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", _user.getUserId(), " must have ",
+				ActionKeys.PERMISSIONS, " permission for ",
+				ListTypeDefinition.class.getName(), StringPool.SPACE,
+				listTypeDefinition1.getListTypeDefinitionId()),
+			() -> _testUpdateListTypeDefinitionPermissions(
+				listTypeDefinition1, _user));
+
+		// Can update list type definition permissions with PERMISSIONS
+
+		_setResourcePermissions(
+			ListTypeDefinition.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(listTypeDefinition1.getListTypeDefinitionId()),
+			RoleConstants.USER,
+			new String[] {ActionKeys.PERMISSIONS, ActionKeys.UPDATE});
+
+		_testUpdateListTypeDefinitionPermissions(listTypeDefinition1, _user);
+
 		// Can update list type definition with model permission
 
 		_setResourcePermissions(
@@ -467,6 +492,31 @@ public class ListTypeDefinitionServiceTest {
 				listTypeDefinition.getListTypeDefinitionId(),
 				RandomTestUtil.randomLocaleStringMap(), Collections.emptyList(),
 				new ServiceContext());
+		}
+	}
+
+	private void _testUpdateListTypeDefinitionPermissions(
+			ListTypeDefinition listTypeDefinition, User user)
+		throws Exception {
+
+		ModelPermissions modelPermissions = ModelPermissionsFactory.create(
+			ListTypeDefinition.class.getName());
+
+		modelPermissions.addRolePermissions(
+			RoleConstants.USER, ActionKeys.PERMISSIONS, ActionKeys.UPDATE);
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setModelPermissions(modelPermissions);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			_listTypeDefinitionService.updateListTypeDefinition(
+				listTypeDefinition.getExternalReferenceCode(),
+				listTypeDefinition.getListTypeDefinitionId(),
+				RandomTestUtil.randomLocaleStringMap(), Collections.emptyList(),
+				serviceContext);
 		}
 	}
 
