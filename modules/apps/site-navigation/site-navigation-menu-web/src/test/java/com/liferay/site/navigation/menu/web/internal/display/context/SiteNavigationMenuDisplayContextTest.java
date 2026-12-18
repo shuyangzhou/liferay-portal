@@ -298,6 +298,7 @@ public class SiteNavigationMenuDisplayContextTest {
 		_setUpHttpServletRequestParameter(
 			"siteNavigationMenuExternalReferenceCode",
 			RandomTestUtil.randomString());
+		_setUpHttpServletRequestParameter("siteNavigationMenuType", "-1");
 
 		Group group = _getGroup();
 
@@ -317,7 +318,7 @@ public class SiteNavigationMenuDisplayContextTest {
 		_setUpSiteNavigationMenuPortletInstanceConfigurationSiteNavigationMenu(
 			RandomTestUtil.randomString(), null);
 		_setUpSiteNavigationMenuPortletInstanceConfigurationSiteNavigationMenuType(
-			-1);
+			SiteNavigationConstants.TYPE_PUBLIC_PAGES_HIERARCHY);
 
 		SiteNavigationMenuDisplayContext siteNavigationMenuDisplayContext =
 			new SiteNavigationMenuDisplayContext(_httpServletRequest);

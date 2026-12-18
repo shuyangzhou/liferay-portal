@@ -163,6 +163,10 @@ public class MenuItem implements Serializable {
 		Matcher matcher = _pattern.matcher(wikiPage.getContent());
 
 		while (matcher.find()) {
+			if (matcher.start() == matcher.end()) {
+				continue;
+			}
+
 			String title = GetterUtil.getString(matcher.group(1));
 
 			MenuItem menuItem = new MenuItem();

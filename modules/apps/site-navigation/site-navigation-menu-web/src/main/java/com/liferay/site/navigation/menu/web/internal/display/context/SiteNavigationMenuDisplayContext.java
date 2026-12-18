@@ -505,13 +505,10 @@ public class SiteNavigationMenuDisplayContext {
 		String siteNavigationMenuName =
 			_siteNavigationMenuPortletInstanceConfiguration.
 				siteNavigationMenuName();
-		int siteNavigationMenuType =
-			_siteNavigationMenuPortletInstanceConfiguration.
-				siteNavigationMenuType();
 
 		if (((siteNavigationMenuId > 0) ||
 			 Validator.isNotNull(siteNavigationMenuName)) &&
-			(siteNavigationMenuType == -1)) {
+			(getSiteNavigationMenuType() == -1)) {
 
 			return true;
 		}

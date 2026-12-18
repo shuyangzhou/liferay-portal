@@ -458,8 +458,6 @@ public class MediaWikiImporter {
 
 		int count = 0;
 
-		int percentage = 10;
-
 		int maxPercentage = 50;
 
 		if (imagesInputStream == null) {
@@ -479,11 +477,8 @@ public class MediaWikiImporter {
 
 			title = WikiPageTitleValidatorUtil.normalize(title);
 
-			percentage = Math.min(
-				10 + ((i * (maxPercentage - percentage)) / pageElements.size()),
-				maxPercentage);
-
-			progressTracker.setPercent(percentage);
+			progressTracker.setPercent(
+				10 + ((i * (maxPercentage - 10)) / pageElements.size()));
 
 			List<Element> revisionElements = pageElement.elements("revision");
 
