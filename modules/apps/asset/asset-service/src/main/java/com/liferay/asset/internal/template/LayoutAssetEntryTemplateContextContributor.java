@@ -32,6 +32,10 @@ public class LayoutAssetEntryTemplateContextContributor
 		Map<String, Object> contextObjects,
 		HttpServletRequest httpServletRequest) {
 
+		if (httpServletRequest == null) {
+			return;
+		}
+
 		contextObjects.put(
 			"layoutAssetEntry",
 			httpServletRequest.getAttribute(WebKeys.LAYOUT_ASSET_ENTRY));
