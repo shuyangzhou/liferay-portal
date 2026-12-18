@@ -14,6 +14,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -21,7 +22,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.security.service.access.policy.model.SAPEntry;
-import com.liferay.portal.security.service.access.policy.service.SAPEntryService;
+import com.liferay.portal.security.service.access.policy.service.SAPEntryLocalService;
 import com.liferay.questions.web.internal.asset.model.MBCategoryAssetRendererFactory;
 import com.liferay.questions.web.internal.asset.model.MBMessageAssetRendererFactory;
 import com.liferay.questions.web.internal.constants.QuestionsPortletKeys;
@@ -131,17 +132,18 @@ public class QuestionsConfigurationModelListener
 
 		String name = "QUESTIONS";
 
-		SAPEntry sapEntry = _sapEntryService.fetchSAPEntry(
+		SAPEntry sapEntry = _sapEntryLocalService.fetchSAPEntry(
 			CompanyThreadLocal.getCompanyId(), name);
 
 		if (!enableAnonymousRead && (sapEntry != null)) {
-			_sapEntryService.deleteSAPEntry(sapEntry);
+			_sapEntryLocalService.deleteSAPEntry(sapEntry);
 		}
 		else if (enableAnonymousRead && (sapEntry == null)) {
 			String headlessDeliveryPackage =
 				"com.liferay.headless.delivery.internal.resource.v1_0.";
 
-			_sapEntryService.addSAPEntry(
+			_sapEntryLocalService.addSAPEntry(
+				PrincipalThreadLocal.getUserId(),
 				StringBundler.concat(
 					"com.liferay.headless.admin.taxonomy.internal.resource.",
 					"v1_0.KeywordResourceImpl#getKeywordsRankedPage\n",
@@ -224,7 +226,7 @@ public class QuestionsConfigurationModelListener
 		_mbMessageModelResourcePermission;
 
 	@Reference
-	private SAPEntryService _sapEntryService;
+	private SAPEntryLocalService _sapEntryLocalService;
 
 	private List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();

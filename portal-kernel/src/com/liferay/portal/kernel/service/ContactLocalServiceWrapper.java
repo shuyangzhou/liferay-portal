@@ -284,6 +284,16 @@ public class ContactLocalServiceWrapper
 		return _contactLocalService.getContacts(start, end);
 	}
 
+	@Override
+	public java.util.List<com.liferay.portal.kernel.model.Contact> getContacts(
+		long classNameId, long classPK, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator
+			<com.liferay.portal.kernel.model.Contact> orderByComparator) {
+
+		return _contactLocalService.getContacts(
+			classNameId, classPK, start, end, orderByComparator);
+	}
+
 	/**
 	 * Returns the number of contacts.
 	 *
@@ -373,4 +383,4 @@ public class ContactLocalServiceWrapper
 	private ContactLocalService _contactLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1007604418
+// LIFERAY-SERVICE-BUILDER-HASH:-1656260127

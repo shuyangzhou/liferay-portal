@@ -10,7 +10,7 @@ import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CPConfigurationListRel;
 import com.liferay.commerce.product.model.CommerceChannelRel;
 import com.liferay.commerce.product.service.CPConfigurationListRelLocalService;
-import com.liferay.commerce.product.service.CommerceChannelRelService;
+import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -73,7 +73,7 @@ public class CPConfigurationListModelDocumentContributor
 			document.addNumber(
 				"commerceChannelId",
 				TransformUtil.transformToLongArray(
-					_commerceChannelRelService.getCommerceChannelRels(
+					_commerceChannelRelLocalService.getCommerceChannelRels(
 						CPConfigurationList.class.getName(),
 						cpConfigurationList.getCPConfigurationListId(), null,
 						QueryUtil.ALL_POS, QueryUtil.ALL_POS),
@@ -107,7 +107,7 @@ public class CPConfigurationListModelDocumentContributor
 		CPConfigurationListModelDocumentContributor.class);
 
 	@Reference
-	private CommerceChannelRelService _commerceChannelRelService;
+	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
 
 	@Reference
 	private CPConfigurationListRelLocalService

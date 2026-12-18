@@ -238,6 +238,11 @@ public interface ContactLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Contact> getContacts(int start, int end);
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<Contact> getContacts(
+		long classNameId, long classPK, int start, int end,
+		OrderByComparator<Contact> orderByComparator);
+
 	/**
 	 * Returns the number of contacts.
 	 *
@@ -287,4 +292,4 @@ public interface ContactLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1188475989
+// LIFERAY-SERVICE-BUILDER-HASH:258376056

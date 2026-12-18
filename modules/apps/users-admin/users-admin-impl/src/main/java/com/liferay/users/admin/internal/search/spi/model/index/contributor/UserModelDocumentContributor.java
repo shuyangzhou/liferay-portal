@@ -43,10 +43,8 @@ import com.liferay.portal.kernel.search.ReindexCacheThreadLocal;
 import com.liferay.portal.kernel.service.AddressLocalService;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ContactLocalService;
-import com.liferay.portal.kernel.service.CountryService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
-import com.liferay.portal.kernel.service.RegionService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
@@ -181,9 +179,6 @@ public class UserModelDocumentContributor
 	}
 
 	@Reference
-	protected CountryService countryService;
-
-	@Reference
 	protected GroupLocalService groupLocalService;
 
 	@Reference
@@ -191,9 +186,6 @@ public class UserModelDocumentContributor
 
 	@Reference
 	protected OrganizationLocalService organizationLocalService;
-
-	@Reference
-	protected RegionService regionService;
 
 	@Reference
 	protected UserGroupRoleLocalService userGroupRoleLocalService;
