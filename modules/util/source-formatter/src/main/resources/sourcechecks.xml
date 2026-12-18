@@ -916,6 +916,12 @@
 			<category name="Bug Prevention" />
 			<description name="Checks that the correct log messages are printed." />
 		</check>
+		<check name="JavaLogReferenceCheck">
+			<category name="Miscellaneous" />
+			<description name="Removes `getLog` overrides and `Log` fields of the class itself from subclasses of base classes that find that log by class." />
+			<property name="baseClassNames" value="com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude" />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaMissingOverrideCheck">
 			<category name="Bug Prevention" />
 			<description name="Finds missing @Override annotations." />
