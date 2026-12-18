@@ -1464,7 +1464,9 @@
 		<exception>CPAttachmentFileEntryProtocol</exception>
 		<exception>CPAttachmentFileEntrySize</exception>
 		<exception>CPConfigurationEntryAllowedOrderQuantities</exception>
+		<exception>CPConfigurationEntryClassPK</exception>
 		<exception>CPConfigurationEntryQuantity</exception>
+		<exception>CPConfigurationListGroupId</exception>
 		<exception>CPConfigurationListMaster</exception>
 		<exception>CPConfigurationListParentCPConfigurationListGroupId</exception>
 		<exception>CPDefinitionDeliveryMaxSubscriptionCycles</exception>

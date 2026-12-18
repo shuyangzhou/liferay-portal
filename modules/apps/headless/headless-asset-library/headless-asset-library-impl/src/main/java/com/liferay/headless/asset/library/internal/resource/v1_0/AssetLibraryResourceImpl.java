@@ -241,6 +241,11 @@ public class AssetLibraryResourceImpl
 				return true;
 			}
 
+			@Override
+			public boolean isStagingSupported() {
+				return true;
+			}
+
 		};
 	}
 
@@ -577,7 +582,7 @@ public class AssetLibraryResourceImpl
 			_store(group, "googleMapsAPIKey", unicodeProperties);
 
 			group = _groupLocalService.updateGroup(
-				group.getGroupId(),
+				group,
 				UnicodePropertiesBuilder.create(
 					group.getTypeSettingsProperties(), true
 				).putAll(

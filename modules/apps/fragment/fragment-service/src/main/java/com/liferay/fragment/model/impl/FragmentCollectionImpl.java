@@ -5,7 +5,7 @@
 
 package com.liferay.fragment.model.impl;
 
-import com.liferay.document.library.kernel.service.DLAppServiceUtil;
+import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.fragment.constants.FragmentExportImportConstants;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.fragment.model.FragmentComposition;
@@ -23,8 +23,11 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
+import com.liferay.portal.kernel.repository.LocalRepository;
+import com.liferay.portal.kernel.repository.RepositoryProviderUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.repository.model.RepositoryEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -65,9 +68,7 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 
 	@Override
 	public List<FileEntry> getResources() throws PortalException {
-		Map<String, FileEntry> resourcesMap = _getResourcesMap(
-			PortletFileRepositoryUtil.getPortletFolder(getResourcesFolderId()),
-			null);
+		Map<String, FileEntry> resourcesMap = getResourcesMap();
 
 		return new ArrayList<>(resourcesMap.values());
 	}
@@ -129,32 +130,6 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 		return _getResourcesMap(
 			PortletFileRepositoryUtil.getPortletFolder(getResourcesFolderId()),
 			null);
-	}
-
-	@Override
-	public boolean hasResources() throws PortalException {
-		long resourcesFolderId = getResourcesFolderId(false);
-
-		if (resourcesFolderId <= 0) {
-			return false;
-		}
-
-		Repository repository = _getRepository(false);
-
-		if (repository == null) {
-			return false;
-		}
-
-		int fileEntriesCount =
-			DLAppServiceUtil.getFoldersAndFileEntriesAndFileShortcutsCount(
-				repository.getRepositoryId(), resourcesFolderId,
-				WorkflowConstants.STATUS_APPROVED, false);
-
-		if (fileEntriesCount <= 0) {
-			return false;
-		}
-
-		return true;
 	}
 
 	@Override
@@ -221,7 +196,7 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 			fragmentEntry.populateZipWriter(zipWriter, path + "/fragments");
 		}
 
-		if (!hasResources()) {
+		if (!_hasResources()) {
 			return;
 		}
 
@@ -306,7 +281,7 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 		}
 
 		try {
-			Folder folder = DLAppServiceUtil.getFolder(
+			Folder folder = DLAppLocalServiceUtil.getFolder(
 				repositoryId, folderId, pathArray[0]);
 
 			return _getResourcesFolderId(
@@ -332,14 +307,16 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 
 		Repository repository = _getRepository(true);
 
-		List<Object> foldersAndFileEntriesAndFileShortcuts =
-			DLAppServiceUtil.getFoldersAndFileEntriesAndFileShortcuts(
-				repository.getRepositoryId(), folder.getFolderId(),
-				WorkflowConstants.STATUS_APPROVED, false, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS);
+		LocalRepository localRepository =
+			RepositoryProviderUtil.getLocalRepository(
+				repository.getRepositoryId());
 
-		for (Object object : foldersAndFileEntriesAndFileShortcuts) {
-			if (object instanceof Folder childFolder) {
+		for (RepositoryEntry repositoryEntry :
+				localRepository.getFoldersAndFileEntriesAndFileShortcuts(
+					folder.getFolderId(), WorkflowConstants.STATUS_APPROVED,
+					false, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+			if (repositoryEntry instanceof Folder childFolder) {
 				String childFolderPath = childFolder.getName();
 
 				if (!Validator.isBlank(parentPath)) {
@@ -350,7 +327,7 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 				resourcesMap.putAll(
 					_getResourcesMap(childFolder, childFolderPath));
 			}
-			else if (object instanceof FileEntry fileEntry) {
+			else if (repositoryEntry instanceof FileEntry fileEntry) {
 				String fileEntryPath = fileEntry.getFileName();
 
 				if (!Validator.isBlank(parentPath)) {
@@ -363,6 +340,34 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 		}
 
 		return resourcesMap;
+	}
+
+	private boolean _hasResources() throws Exception {
+		long resourcesFolderId = getResourcesFolderId(false);
+
+		if (resourcesFolderId <= 0) {
+			return false;
+		}
+
+		Repository repository = _getRepository(false);
+
+		if (repository == null) {
+			return false;
+		}
+
+		LocalRepository localRepository =
+			RepositoryProviderUtil.getLocalRepository(
+				repository.getRepositoryId());
+
+		int count =
+			localRepository.getFoldersAndFileEntriesAndFileShortcutsCount(
+				resourcesFolderId, WorkflowConstants.STATUS_APPROVED, false);
+
+		if (count <= 0) {
+			return false;
+		}
+
+		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

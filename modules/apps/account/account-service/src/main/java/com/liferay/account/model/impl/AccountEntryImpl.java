@@ -24,7 +24,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.Website;
 import com.liferay.portal.kernel.service.AddressLocalServiceUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
-import com.liferay.portal.kernel.service.ContactServiceUtil;
+import com.liferay.portal.kernel.service.ContactLocalServiceUtil;
 import com.liferay.portal.kernel.service.EmailAddressLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.PhoneLocalServiceUtil;
@@ -40,7 +40,7 @@ public class AccountEntryImpl extends AccountEntryBaseImpl {
 
 	@Override
 	public Contact fetchContact() throws PortalException {
-		List<Contact> contacts = ContactServiceUtil.getContacts(
+		List<Contact> contacts = ContactLocalServiceUtil.getContacts(
 			ClassNameLocalServiceUtil.getClassNameId(
 				AccountEntry.class.getName()),
 			getAccountEntryId(), 0, 1, null);

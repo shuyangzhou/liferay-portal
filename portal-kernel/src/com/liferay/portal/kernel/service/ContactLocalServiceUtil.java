@@ -254,6 +254,14 @@ public class ContactLocalServiceUtil {
 		return getService().getContacts(start, end);
 	}
 
+	public static List<Contact> getContacts(
+		long classNameId, long classPK, int start, int end,
+		OrderByComparator<Contact> orderByComparator) {
+
+		return getService().getContacts(
+			classNameId, classPK, start, end, orderByComparator);
+	}
+
 	/**
 	 * Returns the number of contacts.
 	 *
@@ -328,4 +336,4 @@ public class ContactLocalServiceUtil {
 	private static volatile ContactLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1497992730
+// LIFERAY-SERVICE-BUILDER-HASH:87310461
