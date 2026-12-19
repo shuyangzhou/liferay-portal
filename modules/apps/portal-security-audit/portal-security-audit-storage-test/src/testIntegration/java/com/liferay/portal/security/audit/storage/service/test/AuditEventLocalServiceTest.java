@@ -54,7 +54,7 @@ public class AuditEventLocalServiceTest {
 	@Test
 	public void testAddAuditEvent() throws Exception {
 		AuditMessage auditMessage = AuditMessageBuilder.buildAuditMessage(
-			RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
+			0, RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), new ArrayList<>());
 
@@ -371,7 +371,7 @@ public class AuditEventLocalServiceTest {
 
 	private void _testAddAuditEvent(String contextName) throws Exception {
 		AuditMessage auditMessage = AuditMessageBuilder.buildAuditMessage(
-			RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
+			0, RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomLong(), contextName,
 			RandomTestUtil.randomString(), new ArrayList<>());
 

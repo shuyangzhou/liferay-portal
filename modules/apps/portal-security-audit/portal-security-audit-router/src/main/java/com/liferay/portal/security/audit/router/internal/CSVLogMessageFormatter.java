@@ -5,11 +5,13 @@
 
 package com.liferay.portal.security.audit.router.internal;
 
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.security.audit.formatter.LogMessageFormatter;
 import com.liferay.portal.security.audit.router.configuration.CSVLogMessageFormatterConfiguration;
 
@@ -38,7 +40,10 @@ public class CSVLogMessageFormatter implements LogMessageFormatter {
 
 		for (int i = 0; i < _columns.length; i++) {
 			sb.append(StringPool.QUOTE);
-			sb.append(jsonObject.getString(_columns[i]));
+			sb.append(
+				StringUtil.replace(
+					jsonObject.getString(_columns[i]), CharPool.QUOTE,
+					StringPool.DOUBLE_QUOTE));
 			sb.append(StringPool.QUOTE);
 
 			if ((i + 1) >= _columns.length) {

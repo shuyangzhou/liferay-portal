@@ -10,14 +10,17 @@ import com.liferay.portal.kernel.audit.AuditRouter;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.BaseModelListener;
+import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.ContactLocalService;
 import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
 import com.liferay.portal.security.audit.event.generators.util.Attribute;
 import com.liferay.portal.security.audit.event.generators.util.AttributesBuilder;
 import com.liferay.portal.security.audit.event.generators.util.AuditMessageBuilder;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -35,7 +38,16 @@ public class AddressModelListener extends BaseModelListener<Address> {
 		try {
 			String className = address.getClassName();
 
-			if (!className.equals(User.class.getName())) {
+			if (!className.equals(Contact.class.getName())) {
+				return;
+			}
+
+			Contact contact = _contactLocalService.fetchContact(
+				address.getClassPK());
+
+			if ((contact == null) ||
+				!Objects.equals(contact.getClassName(), User.class.getName())) {
+
 				return;
 			}
 
@@ -45,7 +57,7 @@ public class AddressModelListener extends BaseModelListener<Address> {
 			if (!attributes.isEmpty()) {
 				AuditMessage auditMessage =
 					AuditMessageBuilder.buildAuditMessage(
-						User.class.getName(), address.getClassPK(),
+						User.class.getName(), contact.getClassPK(),
 						EventTypes.UPDATE, attributes);
 
 				auditMessage.setCompanyId(address.getCompanyId());
@@ -80,5 +92,8 @@ public class AddressModelListener extends BaseModelListener<Address> {
 
 	@Reference
 	private AuditRouter _auditRouter;
+
+	@Reference
+	private ContactLocalService _contactLocalService;
 
 }
