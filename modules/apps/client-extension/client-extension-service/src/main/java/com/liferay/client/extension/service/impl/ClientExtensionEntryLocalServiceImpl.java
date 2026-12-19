@@ -369,6 +369,8 @@ public class ClientExtensionEntryLocalServiceImpl
 			clientExtensionEntryPersistence.findByPrimaryKey(
 				clientExtensionEntryId);
 
+		_validateName(nameMap);
+
 		_validateTypeSettings(
 			clientExtensionEntry.getCompanyId(), typeSettings,
 			clientExtensionEntry.getTypeSettings(),
