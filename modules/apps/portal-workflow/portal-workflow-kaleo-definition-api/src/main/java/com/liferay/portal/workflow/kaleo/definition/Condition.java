@@ -19,15 +19,9 @@ public class Condition extends Node {
 
 		super(NodeType.CONDITION, name, description);
 
-		_description = description;
 		_script = script;
 		_scriptLanguage = ScriptLanguage.parse(scriptLanguage);
 		_scriptRequiredContexts = scriptRequiredContexts;
-	}
-
-	@Override
-	public String getDescription() {
-		return _description;
 	}
 
 	public String getScript() {
@@ -42,7 +36,6 @@ public class Condition extends Node {
 		return _scriptRequiredContexts;
 	}
 
-	private final String _description;
 	private final String _script;
 	private final ScriptLanguage _scriptLanguage;
 	private final String _scriptRequiredContexts;

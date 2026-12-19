@@ -14,18 +14,7 @@ import java.util.Objects;
  */
 public enum NotificationType {
 
-	EMAIL("email"),
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	IM("im"),
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	PRIVATE_MESSAGE("private-message"),
-	PUSH_NOTIFICATION("push-notification"),
+	EMAIL("email"), PUSH_NOTIFICATION("push-notification"),
 	USER_NOTIFICATION("user-notification");
 
 	public static NotificationType parse(String value)

@@ -20,17 +20,10 @@ public enum ExecutionType {
 	public static ExecutionType parse(String value)
 		throws KaleoDefinitionValidationException {
 
-		if (Objects.equals(ON_ASSIGNMENT.getValue(), value)) {
-			return ON_ASSIGNMENT;
-		}
-		else if (Objects.equals(ON_ENTRY.getValue(), value)) {
-			return ON_ENTRY;
-		}
-		else if (Objects.equals(ON_EXIT.getValue(), value)) {
-			return ON_EXIT;
-		}
-		else if (Objects.equals(ON_TIMER.getValue(), value)) {
-			return ON_TIMER;
+		for (ExecutionType executionType : values()) {
+			if (Objects.equals(executionType.getValue(), value)) {
+				return executionType;
+			}
 		}
 
 		throw new KaleoDefinitionValidationException.InvalidExecutionType(

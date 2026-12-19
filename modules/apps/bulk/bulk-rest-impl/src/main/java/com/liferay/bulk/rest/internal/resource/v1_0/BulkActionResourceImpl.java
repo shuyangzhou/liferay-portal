@@ -432,8 +432,10 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 		}
 
 		return Page.of(
-			_sortBulkActionItems(bulkActionItems2, sort), pagination,
-			bulkActionItems2.size());
+			ListUtil.subList(
+				_sortBulkActionItems(bulkActionItems2, sort),
+				pagination.getStartPosition(), pagination.getEndPosition()),
+			pagination, bulkActionItems2.size());
 	}
 
 	private BulkSelectionAction<Object> _getBulkSelectionAction(

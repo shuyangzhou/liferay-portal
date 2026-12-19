@@ -21,29 +21,10 @@ public enum DurationScale {
 	public static DurationScale parse(String value)
 		throws KaleoDefinitionValidationException {
 
-		if (Objects.equals(DAY.getValue(), value)) {
-			return DAY;
-		}
-		else if (Objects.equals(HOUR.getValue(), value)) {
-			return HOUR;
-		}
-		else if (Objects.equals(MILLISECOND.getValue(), value)) {
-			return MILLISECOND;
-		}
-		else if (Objects.equals(MINUTE.getValue(), value)) {
-			return MINUTE;
-		}
-		else if (Objects.equals(MONTH.getValue(), value)) {
-			return MONTH;
-		}
-		else if (Objects.equals(SECOND.getValue(), value)) {
-			return SECOND;
-		}
-		else if (Objects.equals(WEEK.getValue(), value)) {
-			return WEEK;
-		}
-		else if (Objects.equals(YEAR.getValue(), value)) {
-			return YEAR;
+		for (DurationScale durationScale : values()) {
+			if (Objects.equals(durationScale.getValue(), value)) {
+				return durationScale;
+			}
 		}
 
 		throw new KaleoDefinitionValidationException.InvalidDurationScale(

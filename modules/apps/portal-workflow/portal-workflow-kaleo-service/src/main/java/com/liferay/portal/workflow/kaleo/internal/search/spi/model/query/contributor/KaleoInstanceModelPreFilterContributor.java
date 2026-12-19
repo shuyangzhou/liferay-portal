@@ -14,22 +14,14 @@ import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.QueryFilter;
 import com.liferay.portal.kernel.search.filter.TermsFilter;
-import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PropsKeys;
-import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
-import com.liferay.portal.search.filter.DateRangeFilter;
 import com.liferay.portal.search.spi.model.query.contributor.ModelPreFilterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchSettings;
 import com.liferay.portal.workflow.kaleo.service.persistence.KaleoInstanceQuery;
-
-import java.text.Format;
-
-import java.util.Date;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -75,11 +67,7 @@ public class KaleoInstanceModelPreFilterContributor
 		appendClassNameIdsTerm(booleanFilter, kaleoInstanceQuery);
 		_appendClassPKTerm(booleanFilter, kaleoInstanceQuery);
 		appendCompletedTerm(booleanFilter, kaleoInstanceQuery);
-		appendCompletionDateRangeTerm(booleanFilter, kaleoInstanceQuery);
-		_appendKaleoDefinitionVersionIdTerm(booleanFilter, kaleoInstanceQuery);
 		_appendKaleoDefinitionVersionTerm(booleanFilter, kaleoInstanceQuery);
-		appendKaleoInstanceIdTerm(booleanFilter, kaleoInstanceQuery);
-		_appendRootKaleoInstanceTokenIdTerm(booleanFilter, kaleoInstanceQuery);
 		appendUserIdTerm(booleanFilter, kaleoInstanceQuery);
 	}
 
@@ -165,36 +153,6 @@ public class KaleoInstanceModelPreFilterContributor
 		booleanFilter.addRequiredTerm("completed", completed);
 	}
 
-	protected void appendCompletionDateRangeTerm(
-		BooleanFilter booleanFilter, KaleoInstanceQuery kaleoInstanceQuery) {
-
-		Date completionDateGT = kaleoInstanceQuery.getCompletionDateGT();
-		Date completionDateLT = kaleoInstanceQuery.getCompletionDateLT();
-
-		if ((completionDateGT == null) && (completionDateLT == null)) {
-			return;
-		}
-
-		String formatPattern = PropsUtil.get(
-			PropsKeys.INDEX_DATE_FORMAT_PATTERN);
-
-		Format dateFormat = FastDateFormatFactoryUtil.getSimpleDateFormat(
-			formatPattern);
-
-		DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
-			"completionDate");
-
-		if (completionDateGT != null) {
-			builder.from(dateFormat.format(completionDateGT));
-		}
-
-		if (completionDateLT != null) {
-			builder.to(dateFormat.format(completionDateLT));
-		}
-
-		booleanFilter.add(builder.build(), BooleanClauseOccur.MUST);
-	}
-
 	protected void appendCurrentKaleoNodeNameTerm(
 		BooleanFilter booleanFilter, KaleoInstanceQuery kaleoInstanceQuery) {
 
@@ -237,18 +195,6 @@ public class KaleoInstanceModelPreFilterContributor
 		}
 
 		booleanFilter.add(new QueryFilter(booleanQuery));
-	}
-
-	protected void appendKaleoInstanceIdTerm(
-		BooleanFilter booleanFilter, KaleoInstanceQuery kaleoInstanceQuery) {
-
-		Long kaleoInstanceId = kaleoInstanceQuery.getKaleoInstanceId();
-
-		if (kaleoInstanceId == null) {
-			return;
-		}
-
-		booleanFilter.addRequiredTerm("kaleoInstanceId", kaleoInstanceId);
 	}
 
 	protected void appendUserIdTerm(
@@ -313,20 +259,6 @@ public class KaleoInstanceModelPreFilterContributor
 		booleanFilter.addRequiredTerm("classPK", classPK);
 	}
 
-	private void _appendKaleoDefinitionVersionIdTerm(
-		BooleanFilter booleanFilter, KaleoInstanceQuery kaleoInstanceQuery) {
-
-		Long kaleoDefinitionVersionId =
-			kaleoInstanceQuery.getKaleoDefinitionVersionId();
-
-		if (kaleoDefinitionVersionId == null) {
-			return;
-		}
-
-		booleanFilter.addRequiredTerm(
-			"kaleoDefinitionVersionId", kaleoDefinitionVersionId);
-	}
-
 	private void _appendKaleoDefinitionVersionTerm(
 		BooleanFilter booleanFilter, KaleoInstanceQuery kaleoInstanceQuery) {
 
@@ -339,20 +271,6 @@ public class KaleoInstanceModelPreFilterContributor
 
 		booleanFilter.addRequiredTerm(
 			"kaleoDefinitionVersion", kaleoDefinitionVersion);
-	}
-
-	private void _appendRootKaleoInstanceTokenIdTerm(
-		BooleanFilter booleanFilter, KaleoInstanceQuery kaleoInstanceQuery) {
-
-		Long rootKaleoInstanceTokenId =
-			kaleoInstanceQuery.getRootKaleoInstanceTokenId();
-
-		if (rootKaleoInstanceTokenId == null) {
-			return;
-		}
-
-		booleanFilter.addRequiredTerm(
-			"rootKaleoInstanceTokenId", rootKaleoInstanceTokenId);
 	}
 
 	@Reference

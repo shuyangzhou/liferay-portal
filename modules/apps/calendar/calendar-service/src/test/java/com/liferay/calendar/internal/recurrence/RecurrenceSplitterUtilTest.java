@@ -71,6 +71,32 @@ public class RecurrenceSplitterUtilTest {
 	}
 
 	@Test
+	public void testSplitRecurrenceWithCountAndExDate() {
+		Recurrence recurrence = _getRecurrence(
+			"RRULE:FREQ=DAILY;INTERVAL=1;COUNT=20\n" +
+				"EXDATE;TZID=\"UTC\";VALUE=DATE:20170105,20170112");
+
+		Calendar startTimeJCalendar = _getJCalendar(1);
+
+		Calendar splitTimeJCalendar = _getJCalendar(10);
+
+		RecurrenceSplit recurrenceSplit = RecurrenceSplitterUtil.split(
+			recurrence, startTimeJCalendar, splitTimeJCalendar);
+
+		_assertSplit(recurrenceSplit);
+
+		_assertFirstRecurrenceEquals(
+			recurrenceSplit,
+			"RRULE:FREQ=DAILY;COUNT=9;INTERVAL=1\n" +
+				"EXDATE;TZID=\"UTC\";VALUE=DATE:20170105");
+
+		_assertSecondRecurrenceEquals(
+			recurrenceSplit,
+			"RRULE:FREQ=DAILY;COUNT=11;INTERVAL=1\n" +
+				"EXDATE;TZID=\"UTC\";VALUE=DATE:20170112");
+	}
+
+	@Test
 	public void testSplitRecurrenceWithCountAndSplitDateBeforeStartDate() {
 		Recurrence recurrence = _getRecurrence(
 			"RRULE:FREQ=DAILY;COUNT=5;INTERVAL=1");

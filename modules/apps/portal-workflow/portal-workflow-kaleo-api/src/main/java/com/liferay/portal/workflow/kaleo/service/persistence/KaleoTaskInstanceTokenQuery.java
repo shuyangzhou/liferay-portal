@@ -135,10 +135,6 @@ public class KaleoTaskInstanceTokenQuery implements Serializable {
 		_assigneeClassPKs = assigneeClassPKs;
 	}
 
-	public void setCompanyId(long companyId) {
-		_companyId = companyId;
-	}
-
 	public void setCompleted(Boolean completed) {
 		_completed = completed;
 	}
@@ -183,10 +179,6 @@ public class KaleoTaskInstanceTokenQuery implements Serializable {
 		_searchByUserRoles = searchByUserRoles;
 	}
 
-	public void setServiceContext(ServiceContext serviceContext) {
-		_serviceContext = serviceContext;
-	}
-
 	public void setStart(int start) {
 		_start = start;
 	}
@@ -195,17 +187,13 @@ public class KaleoTaskInstanceTokenQuery implements Serializable {
 		_taskNames = taskNames;
 	}
 
-	public void setUserId(long userId) {
-		_userId = userId;
-	}
-
 	private boolean _andOperator = true;
 	private Long[] _assetPrimaryKeys;
 	private String _assetTitle;
 	private String[] _assetTypes;
 	private String _assigneeClassName;
 	private Long[] _assigneeClassPKs;
-	private long _companyId;
+	private final long _companyId;
 	private Boolean _completed;
 	private Date _dueDateGT;
 	private Date _dueDateLT;
@@ -216,9 +204,9 @@ public class KaleoTaskInstanceTokenQuery implements Serializable {
 	private List<Long> _roleIds;
 	private boolean _searchByActiveWorkflowHandlers;
 	private Boolean _searchByUserRoles;
-	private ServiceContext _serviceContext;
+	private final ServiceContext _serviceContext;
 	private int _start = QueryUtil.ALL_POS;
 	private String[] _taskNames;
-	private long _userId;
+	private final long _userId;
 
 }
