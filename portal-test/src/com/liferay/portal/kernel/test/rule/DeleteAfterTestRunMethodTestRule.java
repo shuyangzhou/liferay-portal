@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.test.rule;
 
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -15,6 +16,7 @@ import com.liferay.portal.kernel.model.PersistedModel;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -130,8 +132,8 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 			return;
 		}
 
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				TestPropsValues.getUser())) {
+		try (ContextUserReplace contextUserReplace =
+				_createContextUserReplace()) {
 
 			Set<Map.Entry<Class<?>, FieldBag>> set =
 				deleteAfterTestRunFieldBags.entrySet();
@@ -294,6 +296,15 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 	}
 
 	private DeleteAfterTestRunMethodTestRule() {
+	}
+
+	private ContextUserReplace _createContextUserReplace() throws Exception {
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					TestPropsValues.getCompanyId())) {
+
+			return new ContextUserReplace(TestPropsValues.getUser());
+		}
 	}
 
 	private static final Set<Class<?>> _orderedClasses = new LinkedHashSet<>(
