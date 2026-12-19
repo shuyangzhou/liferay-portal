@@ -50,12 +50,10 @@ import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
-import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.store.s3.configuration.S3StoreConfiguration;
 
@@ -425,10 +423,6 @@ public class IBMS3Store implements Store {
 					_s3StoreConfiguration.accessKey(),
 					_secretResolver.resolve(
 						CompanyConstants.SYSTEM,
-						SecretContextFactory.fromSettings(
-							"secretKey",
-							new SystemSettingsLocator(
-								S3StoreConfiguration.class.getName())),
 						_s3StoreConfiguration.secretKey())));
 		}
 		else {
@@ -563,10 +557,6 @@ public class IBMS3Store implements Store {
 			clientConfiguration.setProxyPassword(
 				_secretResolver.resolve(
 					CompanyConstants.SYSTEM,
-					SecretContextFactory.fromSettings(
-						"proxyPassword",
-						new SystemSettingsLocator(
-							S3StoreConfiguration.class.getName())),
 					_s3StoreConfiguration.proxyPassword()));
 			clientConfiguration.setProxyUsername(
 				_s3StoreConfiguration.proxyUsername());
@@ -636,27 +626,28 @@ public class IBMS3Store implements Store {
 		List<S3ObjectSummary> s3ObjectSummaries = _getS3ObjectSummaries(
 			S3KeyTransformerUtil.getFileKey(companyId, repositoryId, fileName));
 
-		Iterator<S3ObjectSummary> iterator = s3ObjectSummaries.iterator();
-
-		String[] keys = new String[s3ObjectSummaries.size()];
-
-		for (int i = 0; i < keys.length; i++) {
-			S3ObjectSummary s3ObjectSummary = iterator.next();
-
-			keys[i] = s3ObjectSummary.getKey();
+		if (s3ObjectSummaries.isEmpty()) {
+			throw new NoSuchFileException(companyId, repositoryId, fileName);
 		}
 
-		if (keys.length > 0) {
-			Arrays.sort(keys);
+		String headVersionLabel = null;
 
-			String headVersionKey = keys[keys.length - 1];
+		for (S3ObjectSummary s3ObjectSummary : s3ObjectSummaries) {
+			String key = s3ObjectSummary.getKey();
 
-			int x = headVersionKey.lastIndexOf(CharPool.SLASH);
+			String versionLabel = key.substring(
+				key.lastIndexOf(CharPool.SLASH) + 1);
 
-			return headVersionKey.substring(x + 1);
+			if ((headVersionLabel != null) &&
+				(DLUtil.compareVersions(versionLabel, headVersionLabel) <= 0)) {
+
+				continue;
+			}
+
+			headVersionLabel = versionLabel;
 		}
 
-		throw new NoSuchFileException(companyId, repositoryId, fileName);
+		return headVersionLabel;
 	}
 
 	private List<S3ObjectSummary> _getS3ObjectSummaries(String prefix) {

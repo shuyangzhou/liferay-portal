@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.servlet.JSPSupportServlet;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.template.TemplateException;
@@ -51,8 +50,6 @@ import freemarker.debug.impl.DebuggerService;
 
 import freemarker.ext.beans.BeansWrapper;
 import freemarker.ext.jakarta.jsp.TaglibFactory;
-import freemarker.ext.jakarta.servlet.HttpRequestHashModel;
-import freemarker.ext.jakarta.servlet.ServletContextHashModel;
 import freemarker.ext.jsp.internal.WriterFactoryUtil;
 
 import freemarker.template.Configuration;
@@ -62,10 +59,7 @@ import freemarker.template.TemplateHashModel;
 import freemarker.template.TemplateModel;
 import freemarker.template.TemplateModelException;
 
-import jakarta.servlet.GenericServlet;
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -78,11 +72,9 @@ import java.lang.reflect.Method;
 
 import java.net.URL;
 
-import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -163,10 +155,6 @@ public class FreeMarkerManager extends BaseTemplateManager {
 				templateResourceCache);
 		}
 
-		public void destroy() {
-			super.destroy();
-		}
-
 	}
 
 	@Activate
@@ -203,32 +191,6 @@ public class FreeMarkerManager extends BaseTemplateManager {
 		_initAsyncRender(bundleContext);
 
 		_init();
-	}
-
-	protected void addTaglibSupport(
-		Map<String, Object> contextObjects,
-		HttpServletRequest httpServletRequest,
-		HttpServletResponse httpServletResponse, ObjectWrapper objectWrapper) {
-
-		ServletContext servletContext = httpServletRequest.getServletContext();
-
-		contextObjects.put(
-			"Application",
-			_getServletContextHashModel(servletContext, objectWrapper));
-
-		contextObjects.put(
-			"Request",
-			new HttpRequestHashModel(
-				httpServletRequest, httpServletResponse, objectWrapper));
-
-		// Legacy
-
-		TaglibFactoryWrapper taglibFactoryWrapper = new TaglibFactoryWrapper(
-			_getTemplateModelsEntry(), objectWrapper, servletContext);
-
-		contextObjects.put("PortalJspTagLibs", taglibFactoryWrapper);
-		contextObjects.put("PortletJspTagLibs", taglibFactoryWrapper);
-		contextObjects.put("taglibLiferayHash", taglibFactoryWrapper);
 	}
 
 	@Deactivate
@@ -452,10 +414,6 @@ public class FreeMarkerManager extends BaseTemplateManager {
 		_templateModelsEntryDCLSingleton.destroy(null);
 
 		_contributedTemplateModelsEntry = null;
-
-		if (_isEnableDebuggerService()) {
-			//DebuggerService.shutdown();
-		}
 	}
 
 	private String _getMacroLibrary() {
@@ -490,14 +448,6 @@ public class FreeMarkerManager extends BaseTemplateManager {
 		}
 
 		return sb.toString();
-	}
-
-	private ServletContextHashModel _getServletContextHashModel(
-		ServletContext servletContext, ObjectWrapper objectWrapper) {
-
-		GenericServlet genericServlet = new JSPSupportServlet(servletContext);
-
-		return new ServletContextHashModel(genericServlet, objectWrapper);
 	}
 
 	private Map.Entry<FreeMarkerBundleClassloader, Map<String, TemplateModel>>
@@ -794,9 +744,13 @@ public class FreeMarkerManager extends BaseTemplateManager {
 				return null;
 			}
 
-			List<URL> urls = Collections.list(enumeration);
+			URL url = null;
 
-			return urls.getLast();
+			while (enumeration.hasMoreElements()) {
+				url = enumeration.nextElement();
+			}
+
+			return url;
 		}
 
 		private URL _getResource(String path) {
