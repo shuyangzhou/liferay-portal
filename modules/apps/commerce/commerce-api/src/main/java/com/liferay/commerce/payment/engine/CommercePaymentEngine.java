@@ -41,8 +41,6 @@ public interface CommercePaymentEngine {
 			Locale locale)
 		throws PortalException;
 
-	public int getCommercePaymentMethodGroupRelsCount(long groupId);
-
 	public int getCommercePaymentMethodType(long commerceOrderId)
 		throws Exception;
 

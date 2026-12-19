@@ -5,17 +5,191 @@
 
 package com.liferay.portal.search.summary;
 
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.search.highlight.HighlightUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
  * @author André de Oliveira
  */
-public interface Summary {
+public class Summary {
 
-	public String getContent();
+	public String getContent() {
+		return _content;
+	}
 
-	public Locale getLocale();
+	public Locale getLocale() {
+		return _locale;
+	}
 
-	public String getTitle();
+	public String getTitle() {
+		return _title;
+	}
+
+	public static class Builder {
+
+		public Summary build() {
+			return new Summary(this);
+		}
+
+		public Builder content(String content) {
+			_content = content;
+
+			return this;
+		}
+
+		public Builder escape(boolean escape) {
+			_escape = escape;
+
+			return this;
+		}
+
+		public Builder highlight(boolean highlight) {
+			_highlight = highlight;
+
+			return this;
+		}
+
+		public Builder locale(Locale locale) {
+			_locale = locale;
+
+			return this;
+		}
+
+		public Builder maxContentLength(int maxContentLength) {
+			_maxContentLength = maxContentLength;
+
+			return this;
+		}
+
+		public Builder title(String title) {
+			_title = title;
+
+			return this;
+		}
+
+		private String _buildText(boolean checkMaxLength, String text) {
+			if (Validator.isNull(text)) {
+				return StringPool.BLANK;
+			}
+
+			if (checkMaxLength && (_maxContentLength > 0)) {
+				text = _shorten(_maxContentLength, text);
+			}
+
+			if (_escape) {
+				text = _escape(text);
+			}
+
+			if (_highlight) {
+				text = StringUtil.replace(
+					text, _HIGHLIGHT_TAGS, HighlightUtil.HIGHLIGHTS);
+			}
+
+			return text;
+		}
+
+		private String _escape(String text) {
+			text = StringUtil.replace(
+				text, _HIGHLIGHT_TAGS, _ESCAPE_SAFE_HIGHLIGHTS);
+
+			text = HtmlUtil.escape(text);
+
+			return StringUtil.replace(
+				text, _ESCAPE_SAFE_HIGHLIGHTS, _HIGHLIGHT_TAGS);
+		}
+
+		private String _shorten(int maxLength, String text) {
+			String originalText = text;
+
+			List<Integer> closeTagIndexes = new ArrayList<>();
+			List<Integer> openTagIndexes = new ArrayList<>();
+
+			while (text.lastIndexOf(HighlightUtil.HIGHLIGHT_TAG_CLOSE) != -1) {
+				closeTagIndexes.add(
+					text.lastIndexOf(HighlightUtil.HIGHLIGHT_TAG_CLOSE));
+
+				text = StringUtil.removeLast(
+					text, HighlightUtil.HIGHLIGHT_TAG_CLOSE);
+
+				openTagIndexes.add(
+					text.lastIndexOf(HighlightUtil.HIGHLIGHT_TAG_OPEN));
+
+				text = StringUtil.removeLast(
+					text, HighlightUtil.HIGHLIGHT_TAG_OPEN);
+			}
+
+			if (text.length() > maxLength) {
+				text = StringUtil.shorten(text, maxLength);
+			}
+			else {
+				return originalText;
+			}
+
+			ListUtil.sort(closeTagIndexes);
+			ListUtil.sort(openTagIndexes);
+
+			for (int i = 0; i < openTagIndexes.size(); i++) {
+				int textEndIndex = text.length();
+
+				if (text.endsWith("...")) {
+					textEndIndex = textEndIndex - 3;
+				}
+
+				int openTagIndex = openTagIndexes.get(i);
+
+				if (openTagIndex >= textEndIndex) {
+					break;
+				}
+
+				text = StringUtil.insert(
+					text, HighlightUtil.HIGHLIGHT_TAG_OPEN, openTagIndex);
+
+				textEndIndex =
+					textEndIndex + HighlightUtil.HIGHLIGHT_TAG_OPEN.length();
+
+				int closeTagIndex = closeTagIndexes.get(i);
+
+				text = StringUtil.insert(
+					text, HighlightUtil.HIGHLIGHT_TAG_CLOSE,
+					Math.min(closeTagIndex, textEndIndex));
+			}
+
+			return text;
+		}
+
+		private static final String[] _ESCAPE_SAFE_HIGHLIGHTS = {
+			"[@HIGHLIGHT1@]", "[@HIGHLIGHT2@]"
+		};
+
+		private static final String[] _HIGHLIGHT_TAGS = {
+			HighlightUtil.HIGHLIGHT_TAG_OPEN, HighlightUtil.HIGHLIGHT_TAG_CLOSE
+		};
+
+		private String _content;
+		private boolean _escape = true;
+		private boolean _highlight;
+		private Locale _locale;
+		private int _maxContentLength;
+		private String _title;
+
+	}
+
+	private Summary(Builder builder) {
+		_content = builder._buildText(true, builder._content);
+		_locale = builder._locale;
+		_title = builder._buildText(false, builder._title);
+	}
+
+	private final String _content;
+	private final Locale _locale;
+	private final String _title;
 
 }

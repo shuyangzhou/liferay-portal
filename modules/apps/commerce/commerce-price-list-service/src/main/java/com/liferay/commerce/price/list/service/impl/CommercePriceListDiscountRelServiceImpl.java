@@ -76,7 +76,7 @@ public class CommercePriceListDiscountRelServiceImpl
 			getPermissionChecker(), commercePriceListId, ActionKeys.VIEW);
 
 		return commercePriceListDiscountRelPersistence.fetchByCDI_CPI(
-			commercePriceListId, commerceDiscountId);
+			commerceDiscountId, commercePriceListId);
 	}
 
 	@Override

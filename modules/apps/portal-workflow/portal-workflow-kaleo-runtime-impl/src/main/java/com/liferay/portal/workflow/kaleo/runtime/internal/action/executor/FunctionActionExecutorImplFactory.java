@@ -46,9 +46,7 @@ public class FunctionActionExecutorImplFactory {
 
 	@Deactivate
 	protected void deactivate() {
-		if (_componentInstance != null) {
-			_componentInstance.dispose();
-		}
+		_componentInstance.dispose();
 	}
 
 	@Reference(

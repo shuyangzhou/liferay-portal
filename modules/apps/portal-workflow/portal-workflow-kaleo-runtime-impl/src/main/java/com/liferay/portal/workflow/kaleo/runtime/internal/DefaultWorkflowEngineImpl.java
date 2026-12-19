@@ -67,8 +67,6 @@ import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionService;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionService;
 import com.liferay.portal.workflow.kaleo.service.KaleoInstanceService;
-import com.liferay.portal.workflow.kaleo.service.KaleoLogLocalService;
-import com.liferay.portal.workflow.kaleo.service.KaleoTaskInstanceTokenLocalService;
 
 import java.io.InputStream;
 import java.io.Serializable;
@@ -173,9 +171,7 @@ public class DefaultWorkflowEngineImpl
 			Definition definition = _workflowModelParser.parse(
 				serviceContext.getCompanyId(), inputStream);
 
-			if (_workflowValidator != null) {
-				_workflowValidator.validate(definition);
-			}
+			_workflowValidator.validate(definition);
 
 			String definitionName = _getDefinitionName(definition, name);
 
@@ -463,8 +459,9 @@ public class DefaultWorkflowEngineImpl
 		throws WorkflowException {
 
 		try {
-			KaleoInstance kaleoInstance = _updateContext(
-				workflowInstanceId, workflowContext);
+			KaleoInstance kaleoInstance =
+				kaleoInstanceLocalService.updateKaleoInstance(
+					workflowInstanceId, workflowContext);
 
 			return _kaleoWorkflowModelConverter.toWorkflowInstance(
 				kaleoInstance);
@@ -508,11 +505,9 @@ public class DefaultWorkflowEngineImpl
 		throws WorkflowException {
 
 		try {
-			if (_workflowValidator != null) {
-				Definition definition = _workflowModelParser.parse(inputStream);
+			Definition definition = _workflowModelParser.parse(inputStream);
 
-				_workflowValidator.validate(definition);
-			}
+			_workflowValidator.validate(definition);
 		}
 		catch (WorkflowException workflowException) {
 			throw workflowException;
@@ -785,14 +780,14 @@ public class DefaultWorkflowEngineImpl
 			kaleoTaskInstanceToken.getKaleoTaskAssignmentInstances();
 
 		kaleoTaskInstanceToken =
-			_kaleoTaskInstanceTokenLocalService.assignKaleoTaskInstanceToken(
+			kaleoTaskInstanceTokenLocalService.assignKaleoTaskInstanceToken(
 				kaleoTaskInstanceToken.getKaleoTaskInstanceTokenId(),
 				_aggregateKaleoTaskAssignmentSelector.getKaleoTaskAssignments(
 					kaleoTaskAssignments, executionContext),
 				executionContext.getWorkflowContext(),
 				executionContext.getServiceContext());
 
-		_kaleoLogLocalService.addTaskAssignmentKaleoLogs(
+		kaleoLogLocalService.addTaskAssignmentKaleoLogs(
 			previousTaskAssignmentInstances, kaleoTaskInstanceToken, null,
 			executionContext.getWorkflowContext(),
 			executionContext.getServiceContext());
@@ -810,14 +805,6 @@ public class DefaultWorkflowEngineImpl
 
 		return _kaleoWorkflowModelConverter.toWorkflowDefinition(
 			kaleoDefinition);
-	}
-
-	private KaleoInstance _updateContext(
-			long workflowInstanceId, Map<String, Serializable> workflowContext)
-		throws Exception {
-
-		return kaleoInstanceLocalService.updateKaleoInstance(
-			workflowInstanceId, workflowContext);
 	}
 
 	private void _updateWorkflowDefinitionLinks(
@@ -867,17 +854,10 @@ public class DefaultWorkflowEngineImpl
 	private KaleoInstanceService _kaleoInstanceService;
 
 	@Reference
-	private KaleoLogLocalService _kaleoLogLocalService;
-
-	@Reference
 	private KaleoNotificationSender _kaleoNotificationSender;
 
 	@Reference
 	private KaleoSignaler _kaleoSignaler;
-
-	@Reference
-	private KaleoTaskInstanceTokenLocalService
-		_kaleoTaskInstanceTokenLocalService;
 
 	@Reference
 	private KaleoWorkflowModelConverter _kaleoWorkflowModelConverter;

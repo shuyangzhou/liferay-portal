@@ -6,26 +6,20 @@
 package com.liferay.portal.workflow.kaleo.runtime.internal.manager;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
-import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.settings.LocalizedValuesMap;
 import com.liferay.portal.kernel.util.FileUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowDefinition;
@@ -37,11 +31,8 @@ import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 
 import java.io.InputStream;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -67,22 +58,7 @@ public class DefaultPortalKaleoManager
 		companyLocalService.forEachCompanyId(
 			companyId -> {
 				try {
-					User guestUser = userLocalService.getGuestUser(companyId);
-
-					Group companyGroup = groupLocalService.getCompanyGroup(
-						companyId);
-
-					String definitionName = _definitionAssets.getOrDefault(
-						assetClassName,
-						WorkflowDefinitionConstants.NAME_SINGLE_APPROVER);
-
-					ServiceContext serviceContext = new ServiceContext();
-
-					serviceContext.setCompanyId(companyId);
-
-					deployDefaultDefinitionLink(
-						guestUser, companyId, companyGroup, assetClassName,
-						definitionName);
+					_deployDefaultDefinitionLink(assetClassName, companyId);
 				}
 				catch (PortalException portalException) {
 					throw new SystemException(portalException);
@@ -91,162 +67,64 @@ public class DefaultPortalKaleoManager
 	}
 
 	@Override
-	public void deployDefaultDefinitionLinks() throws Exception {
-		companyLocalService.forEachCompanyId(
-			companyId -> {
-				try {
-					deployDefaultDefinitionLinks(companyId);
-				}
-				catch (Exception exception) {
-					throw new SystemException(exception);
-				}
-			});
-	}
-
-	@Override
-	public void deployDefaultDefinitionLinks(long companyId) throws Exception {
-		User guestUser = userLocalService.getGuestUser(companyId);
-
-		Group companyGroup = groupLocalService.getCompanyGroup(companyId);
-
+	public void deployKaleoDefaults(long companyId) throws Exception {
 		ServiceContext serviceContext = new ServiceContext();
 
 		serviceContext.setCompanyId(companyId);
 
-		for (Map.Entry<String, String> entry : _definitionAssets.entrySet()) {
-			String assetClassName = entry.getKey();
-			String definitionName = entry.getValue();
+		int kaleoDefinitionsCount =
+			kaleoDefinitionLocalService.getKaleoDefinitionsCount(
+				WorkflowDefinitionConstants.NAME_SINGLE_APPROVER,
+				serviceContext);
 
-			deployDefaultDefinitionLink(
-				guestUser, companyId, companyGroup, assetClassName,
-				definitionName);
+		if (kaleoDefinitionsCount > 0) {
+			return;
 		}
-	}
 
-	@Override
-	public void deployDefaultDefinitions() throws Exception {
-		companyLocalService.forEachCompanyId(
-			companyId -> {
-				try {
-					deployDefaultDefinitions(companyId);
-				}
-				catch (Exception exception) {
-					throw new SystemException(exception);
-				}
-			});
-	}
+		Class<?> clazz = getClass();
 
-	@Override
-	public void deployDefaultDefinitions(long companyId) throws Exception {
-		for (Map.Entry<String, String> entry : _definitionFiles.entrySet()) {
-			String definitionName = entry.getKey();
+		ClassLoader classLoader = clazz.getClassLoader();
 
-			ServiceContext serviceContext = new ServiceContext();
+		String fileName =
+			"META-INF/definitions/single-approver-workflow-definition.xml";
 
-			serviceContext.setCompanyId(companyId);
+		InputStream inputStream = classLoader.getResourceAsStream(fileName);
 
-			int kaleoDefinitionsCount =
-				kaleoDefinitionLocalService.getKaleoDefinitionsCount(
-					definitionName, serviceContext);
-
-			if (kaleoDefinitionsCount > 0) {
-				return;
+		if (inputStream == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to find definition file for ",
+						WorkflowDefinitionConstants.NAME_SINGLE_APPROVER,
+						" with file name ", fileName));
 			}
 
-			Class<?> clazz = getClass();
-
-			ClassLoader classLoader = clazz.getClassLoader();
-
-			String fileName = entry.getValue();
-
-			InputStream inputStream = classLoader.getResourceAsStream(fileName);
-
-			if (inputStream == null) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						StringBundler.concat(
-							"Unable to find definition file for ",
-							definitionName, " with file name ", fileName));
-				}
-
-				return;
-			}
-
-			User guestUser = userLocalService.getGuestUser(companyId);
-
-			_workflowDefinitionManager.deployWorkflowDefinition(
-				FileUtil.getBytes(inputStream), serviceContext.getCompanyId(),
-				WorkflowDefinitionConstants.
-					EXTERNAL_REFERENCE_CODE_SINGLE_APPROVER,
-				definitionName, _getLocalizedTitle(companyId, definitionName),
-				guestUser.getUserId());
+			return;
 		}
-	}
 
-	@Override
-	public void deployDefaultRoles() throws Exception {
-		companyLocalService.forEachCompanyId(
-			companyId -> {
-				try {
-					deployDefaultRoles(companyId);
-				}
-				catch (Exception exception) {
-					throw new SystemException(exception);
-				}
-			});
-	}
-
-	@Override
-	public void deployDefaultRoles(long companyId) throws Exception {
 		User guestUser = userLocalService.getGuestUser(companyId);
 
-		for (Map.Entry<String, String> entry : _defaultRoles.entrySet()) {
-			String name = entry.getKey();
-
-			Role role = roleLocalService.fetchRole(companyId, name);
-
-			if (role != null) {
-				continue;
-			}
-
-			roleLocalService.addRole(
-				null, guestUser.getUserId(), null, 0, name, null,
-				HashMapBuilder.put(
-					LocaleUtil.getDefault(), entry.getValue()
-				).build(),
-				RoleConstants.TYPE_REGULAR, null, null);
-		}
+		_workflowDefinitionManager.deployWorkflowDefinition(
+			FileUtil.getBytes(inputStream), companyId,
+			WorkflowDefinitionConstants.EXTERNAL_REFERENCE_CODE_SINGLE_APPROVER,
+			WorkflowDefinitionConstants.NAME_SINGLE_APPROVER,
+			_getLocalizedTitle(companyId), guestUser.getUserId());
 	}
 
-	@Override
-	public void deployKaleoDefaults() throws Exception {
-		deployDefaultRoles();
-		deployDefaultDefinitions();
-		deployDefaultDefinitionLinks();
-	}
+	@Reference
+	protected CompanyLocalService companyLocalService;
 
-	@Override
-	public void deployKaleoDefaults(long companyId) throws Exception {
-		deployDefaultRoles(companyId);
-		deployDefaultDefinitions(companyId);
-		deployDefaultDefinitionLinks(companyId);
-	}
+	@Reference
+	protected GroupLocalService groupLocalService;
 
-	public void setDefaultRoles(Map<String, String> defaultRoles) {
-		_defaultRoles.putAll(defaultRoles);
-	}
+	@Reference
+	protected UserLocalService userLocalService;
 
-	public void setDefinitionAssets(Map<String, String> definitionAssets) {
-		_definitionAssets.putAll(definitionAssets);
-	}
+	@Reference
+	protected WorkflowComparatorFactory workflowComparatorFactory;
 
-	public void setDefinitionFiles(Map<String, String> definitionFiles) {
-		_definitionFiles.putAll(definitionFiles);
-	}
-
-	protected void deployDefaultDefinitionLink(
-			User guestUser, long companyId, Group companyGroup,
-			String assetClassName, String workflowDefinitionName)
+	private void _deployDefaultDefinitionLink(
+			String assetClassName, long companyId)
 		throws PortalException {
 
 		WorkflowDefinitionLink workflowDefinitionLink =
@@ -259,7 +137,7 @@ public class DefaultPortalKaleoManager
 
 		List<WorkflowDefinition> workflowDefinitions =
 			_workflowDefinitionManager.getActiveWorkflowDefinitions(
-				companyId, 20, workflowDefinitionName,
+				companyId, 20, WorkflowDefinitionConstants.NAME_SINGLE_APPROVER,
 				workflowComparatorFactory.getDefinitionNameComparator(false),
 				0);
 
@@ -267,12 +145,14 @@ public class DefaultPortalKaleoManager
 			if (_log.isWarnEnabled()) {
 				_log.warn(
 					"No workflow definitions found for " +
-						workflowDefinitionName);
+						WorkflowDefinitionConstants.NAME_SINGLE_APPROVER);
 			}
 
 			return;
 		}
 
+		Group companyGroup = groupLocalService.getCompanyGroup(companyId);
+		User guestUser = userLocalService.getGuestUser(companyId);
 		WorkflowDefinition workflowDefinition = workflowDefinitions.get(0);
 
 		workflowDefinitionLinkLocalService.addWorkflowDefinitionLink(
@@ -281,33 +161,7 @@ public class DefaultPortalKaleoManager
 			workflowDefinition.getVersion());
 	}
 
-	@Reference
-	protected CompanyLocalService companyLocalService;
-
-	@Reference
-	protected GroupLocalService groupLocalService;
-
-	@Reference
-	protected RoleLocalService roleLocalService;
-
-	@Reference
-	protected UserLocalService userLocalService;
-
-	@Reference
-	protected WorkflowComparatorFactory workflowComparatorFactory;
-
-	private String _getLocalizedTitle(long companyId, String definitionName)
-		throws Exception {
-
-		if (!Objects.equals(
-				WorkflowDefinitionConstants.NAME_SINGLE_APPROVER,
-				definitionName)) {
-
-			return _localization.updateLocalization(
-				StringPool.BLANK, "title", definitionName,
-				LocaleUtil.toLanguageId(LocaleUtil.getDefault()));
-		}
-
+	private String _getLocalizedTitle(long companyId) throws Exception {
 		LocalizedValuesMap localizedValuesMap = new LocalizedValuesMap();
 
 		Group companyGroup = groupLocalService.getCompanyGroup(companyId);
@@ -328,13 +182,6 @@ public class DefaultPortalKaleoManager
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultPortalKaleoManager.class);
-
-	private final Map<String, String> _defaultRoles = new HashMap<>();
-	private final Map<String, String> _definitionAssets = new HashMap<>();
-	private final Map<String, String> _definitionFiles = HashMapBuilder.put(
-		WorkflowDefinitionConstants.NAME_SINGLE_APPROVER,
-		"META-INF/definitions/single-approver-workflow-definition.xml"
-	).build();
 
 	@Reference
 	private Language _language;

@@ -225,12 +225,6 @@ public class CommercePaymentEngineImpl implements CommercePaymentEngine {
 	}
 
 	@Override
-	public int getCommercePaymentMethodGroupRelsCount(long groupId) {
-		return _commercePaymentMethodGroupRelLocalService.
-			getCommercePaymentMethodGroupRelsCount(groupId, true);
-	}
-
-	@Override
 	public int getCommercePaymentMethodType(long commerceOrderId)
 		throws PortalException {
 
