@@ -675,17 +675,24 @@ public class S3Store implements Store {
 			throw new NoSuchFileException(companyId, repositoryId, fileName);
 		}
 
-		String key = null;
+		String headVersionLabel = null;
 
 		for (S3Object s3Object : s3Objects) {
-			if ((key != null) && (key.compareTo(s3Object.key()) >= 0)) {
+			String key = s3Object.key();
+
+			String versionLabel = key.substring(
+				key.lastIndexOf(CharPool.SLASH) + 1);
+
+			if ((headVersionLabel != null) &&
+				(DLUtil.compareVersions(versionLabel, headVersionLabel) <= 0)) {
+
 				continue;
 			}
 
-			key = s3Object.key();
+			headVersionLabel = versionLabel;
 		}
 
-		return key.substring(key.lastIndexOf(CharPool.SLASH) + 1);
+		return headVersionLabel;
 	}
 
 	private List<S3Object> _getS3Objects(String prefix) {

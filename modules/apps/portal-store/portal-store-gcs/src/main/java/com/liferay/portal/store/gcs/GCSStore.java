@@ -105,7 +105,7 @@ public class GCSStore implements Store {
 			companyId, repositoryId, fileName, versionLabel);
 
 		BlobInfo blobInfo = BlobInfo.newBuilder(
-			_getBucketInfo(), path
+			_bucketInfo, path
 		).build();
 
 		try (WriteChannel writeChannel = _getWriteChannel(blobInfo)) {
@@ -311,6 +311,10 @@ public class GCSStore implements Store {
 			_gcsStoreConfiguration = ConfigurableUtil.createConfigurable(
 				GCSStoreConfiguration.class, properties);
 
+			_bucketInfo = BucketInfo.newBuilder(
+				_gcsStoreConfiguration.bucketName()
+			).build();
+
 			_initEncryption();
 
 			_initGCSStore();
@@ -370,16 +374,6 @@ public class GCSStore implements Store {
 		catch (StorageException storageException) {
 			_log.error("Unable to delete " + path, storageException);
 		}
-	}
-
-	private BucketInfo _getBucketInfo() {
-		if (_bucketInfo == null) {
-			_bucketInfo = BucketInfo.newBuilder(
-				_gcsStoreConfiguration.bucketName()
-			).build();
-		}
-
-		return _bucketInfo;
 	}
 
 	private String _getDirectoryKey(
@@ -632,7 +626,7 @@ public class GCSStore implements Store {
 
 	private static final Log _log = LogFactoryUtil.getLog(GCSStore.class);
 
-	private BucketInfo _bucketInfo;
+	private volatile BucketInfo _bucketInfo;
 	private Blob.BlobSourceOption _decryptBlobBlobSourceOption;
 	private Storage.BlobSourceOption _decryptStorageBlobSourceOption;
 	private Storage.BlobWriteOption _encryptStorageBlobWriteOption;

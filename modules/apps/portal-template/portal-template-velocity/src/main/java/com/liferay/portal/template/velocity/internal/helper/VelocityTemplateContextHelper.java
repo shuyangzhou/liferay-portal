@@ -160,13 +160,8 @@ public class VelocityTemplateContextHelper extends TemplateContextHelper {
 
 		// Permissions
 
-		try {
-			velocityContext.put(
-				"rolePermission", RolePermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		velocityContext.put(
+			"rolePermission", RolePermissionUtil_IW.getInstance());
 	}
 
 	@Override

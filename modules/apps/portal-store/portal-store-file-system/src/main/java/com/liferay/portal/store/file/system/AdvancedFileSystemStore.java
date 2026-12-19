@@ -15,8 +15,7 @@ import com.liferay.portal.store.file.system.configuration.AdvancedFileSystemStor
 
 import java.io.File;
 
-import java.util.List;
-import java.util.ListIterator;
+import java.util.Arrays;
 
 /**
  * <p>
@@ -35,6 +34,28 @@ public class AdvancedFileSystemStore extends FileSystemStore {
 			advancedFileSystemStoreConfiguration) {
 
 		super(advancedFileSystemStoreConfiguration);
+	}
+
+	@Override
+	public String[] getFileNames(
+		long companyId, long repositoryId, String dirName) {
+
+		String[] fileNames = super.getFileNames(
+			companyId, repositoryId, dirName);
+
+		for (int index = 0; index < fileNames.length; index++) {
+			String fileName = fileNames[index];
+
+			if (fileName.endsWith(_HOOK_EXTENSION)) {
+				fileName = FileUtil.stripExtension(fileName);
+			}
+
+			fileNames[index] = unbuildPath(fileName);
+		}
+
+		Arrays.sort(fileNames);
+
+		return fileNames;
 	}
 
 	@Override
@@ -177,25 +198,6 @@ public class AdvancedFileSystemStore extends FileSystemStore {
 			StringBundler.concat(
 				fileNameDir, StringPool.SLASH, fileNameFragment,
 				StringPool.UNDERLINE, version, ext));
-	}
-
-	@Override
-	protected void getFileNames(
-		List<String> fileNames, String dirName, String path) {
-
-		super.getFileNames(fileNames, dirName, path);
-
-		ListIterator<String> iterator = fileNames.listIterator();
-
-		while (iterator.hasNext()) {
-			String shortFileName = iterator.next();
-
-			if (path.endsWith(_HOOK_EXTENSION)) {
-				shortFileName = FileUtil.stripExtension(shortFileName);
-			}
-
-			iterator.set(unbuildPath(shortFileName));
-		}
 	}
 
 	@Override

@@ -91,10 +91,6 @@ public class VelocityManager extends BaseTemplateManager {
 				templateResourceCache);
 		}
 
-		public void destroy() {
-			super.destroy();
-		}
-
 	}
 
 	@Activate

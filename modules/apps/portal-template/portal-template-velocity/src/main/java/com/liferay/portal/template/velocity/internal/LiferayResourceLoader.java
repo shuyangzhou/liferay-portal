@@ -91,11 +91,6 @@ public class LiferayResourceLoader extends ResourceLoader {
 				_log.debug(ioException);
 			}
 		}
-		catch (ResourceNotFoundException resourceNotFoundException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(resourceNotFoundException);
-			}
-		}
 
 		if (inputStream != null) {
 			return true;
@@ -104,9 +99,7 @@ public class LiferayResourceLoader extends ResourceLoader {
 		return false;
 	}
 
-	private InputStream _getResourceInputStream(String source)
-		throws ResourceNotFoundException {
-
+	private InputStream _getResourceInputStream(String source) {
 		if (_log.isDebugEnabled()) {
 			_log.debug("Get resource for " + source);
 		}
