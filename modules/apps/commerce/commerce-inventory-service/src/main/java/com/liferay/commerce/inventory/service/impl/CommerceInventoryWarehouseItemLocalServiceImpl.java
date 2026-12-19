@@ -385,6 +385,8 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				CommerceInventoryWarehouseItemTable.INSTANCE.sku.ascending(),
 				CommerceInventoryWarehouseItemTable.INSTANCE.unitOfMeasureKey.
 					ascending()
+			).limit(
+				start, end
 			));
 	}
 
