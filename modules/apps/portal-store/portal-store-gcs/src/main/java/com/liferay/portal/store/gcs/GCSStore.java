@@ -311,6 +311,8 @@ public class GCSStore implements Store {
 			_gcsStoreConfiguration = ConfigurableUtil.createConfigurable(
 				GCSStoreConfiguration.class, properties);
 
+			_bucketInfo = null;
+
 			_initEncryption();
 
 			_initGCSStore();
@@ -632,7 +634,7 @@ public class GCSStore implements Store {
 
 	private static final Log _log = LogFactoryUtil.getLog(GCSStore.class);
 
-	private BucketInfo _bucketInfo;
+	private volatile BucketInfo _bucketInfo;
 	private Blob.BlobSourceOption _decryptBlobBlobSourceOption;
 	private Storage.BlobSourceOption _decryptStorageBlobSourceOption;
 	private Storage.BlobWriteOption _encryptStorageBlobWriteOption;

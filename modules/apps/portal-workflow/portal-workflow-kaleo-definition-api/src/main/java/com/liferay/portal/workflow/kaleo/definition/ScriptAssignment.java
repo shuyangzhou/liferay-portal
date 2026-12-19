@@ -35,16 +35,8 @@ public class ScriptAssignment extends Assignment {
 		return _scriptRequiredContexts;
 	}
 
-	public void setScript(String script) {
-		_script = script;
-	}
-
-	public void setScriptLanguage(ScriptLanguage scriptLanguage) {
-		_scriptLanguage = scriptLanguage;
-	}
-
-	private String _script;
-	private ScriptLanguage _scriptLanguage;
+	private final String _script;
+	private final ScriptLanguage _scriptLanguage;
 	private final String _scriptRequiredContexts;
 
 }

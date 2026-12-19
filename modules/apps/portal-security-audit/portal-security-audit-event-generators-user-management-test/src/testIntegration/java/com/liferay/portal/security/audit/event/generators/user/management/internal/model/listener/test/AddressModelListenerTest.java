@@ -10,9 +10,12 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Contact;
+import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.AddressLocalService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -38,8 +41,12 @@ public class AddressModelListenerTest extends BaseModelListenerTestCase {
 		_user = UserTestUtil.addUser();
 
 		_address = _addressLocalService.addAddress(
-			null, _user.getUserId(), User.class.getName(), _user.getUserId(), 0,
-			0, 0, RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			null, _user.getUserId(), Contact.class.getName(),
+			_user.getContactId(), 0,
+			_listTypeLocalService.getListTypeId(
+				_user.getCompanyId(), "personal",
+				ListTypeConstants.CONTACT_ADDRESS),
+			0, RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			false, RandomTestUtil.randomString(), false,
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
@@ -70,6 +77,9 @@ public class AddressModelListenerTest extends BaseModelListenerTestCase {
 
 	@DeleteAfterTestRun
 	private Company _company;
+
+	@Inject
+	private ListTypeLocalService _listTypeLocalService;
 
 	@DeleteAfterTestRun
 	private User _user;

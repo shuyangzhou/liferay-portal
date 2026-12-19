@@ -207,7 +207,7 @@ public class CommerceShipmentGenerator {
 			_commerceOrderService.getCommerceOrders(
 				commerceChannelGroupId,
 				CommerceShipmentConstants.ALLOWED_ORDER_STATUSES, 0,
-				shipmentsCount - 1);
+				shipmentsCount);
 
 		if (commerceOrders.isEmpty()) {
 			_log.error("There are no commerceOrders ready to be shipped");
@@ -304,7 +304,7 @@ public class CommerceShipmentGenerator {
 			return value;
 		}
 
-		return (value % range) + min;
+		return Math.floorMod(value, range) + min;
 	}
 
 	private BigDecimal _randomQuantity(

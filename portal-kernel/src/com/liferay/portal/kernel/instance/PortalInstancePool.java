@@ -51,7 +51,7 @@ public class PortalInstancePool {
 			}
 
 			throw new IllegalArgumentException(
-				"Unable to get company ID with web ID" + webId);
+				"Unable to get company ID with web ID " + webId);
 		}
 
 		try {
@@ -181,7 +181,7 @@ public class PortalInstancePool {
 			}
 		}
 
-		throw new IllegalArgumentException("Invalid web ID" + webId);
+		throw new IllegalArgumentException("Invalid web ID " + webId);
 	}
 
 	private static long _getCompanyIdBySQL(String webId) throws SQLException {
@@ -260,7 +260,7 @@ public class PortalInstancePool {
 			}
 		}
 
-		throw new IllegalArgumentException("Invalid company ID" + companyId);
+		throw new IllegalArgumentException("Invalid company ID " + companyId);
 	}
 
 	private static String _getWebIdBySQL(long companyId) throws SQLException {

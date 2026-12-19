@@ -56,7 +56,7 @@ public class UserRecipient extends Recipient {
 			return true;
 		}
 
-		return true;
+		return false;
 	}
 
 	public String getEmailAddress() {
