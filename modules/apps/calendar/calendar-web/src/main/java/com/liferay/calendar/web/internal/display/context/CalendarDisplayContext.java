@@ -289,7 +289,7 @@ public class CalendarDisplayContext {
 				_groupSearchContainer.getEnd(),
 				_groupSearchContainer.getOrderByComparator()),
 			GroupServiceUtil.searchCount(
-				_themeDisplay.getCompanyId(), getKeywords(), getKeywords(),
+				_themeDisplay.getCompanyId(), _getClassNameIds(), getKeywords(),
 				params));
 
 		return _groupSearchContainer;

@@ -1094,8 +1094,7 @@ public class CTConflictChecker<T extends CTModel<T>> {
 		Connection connection, String primaryKeyName, String tableName,
 		List<Long> unresolvedPrimaryKeys) {
 
-		StringBundler sb = new StringBundler(
-			(2 * unresolvedPrimaryKeys.size()) + 18);
+		StringBundler sb = new StringBundler(15);
 
 		sb.append("select publication.");
 		sb.append(primaryKeyName);
@@ -1109,22 +1108,12 @@ public class CTConflictChecker<T extends CTModel<T>> {
 		sb.append(_sourceCTCollectionId);
 		sb.append(" and CTEntry.modelClassNameId = ");
 		sb.append(_modelClassNameId);
-		sb.append(" and publication.mvccVersion != CTEntry.modelMvccVersion");
-		sb.append(" where publication.ctCollectionId = ");
+		sb.append(" and publication.mvccVersion != CTEntry.modelMvccVersion ");
+		sb.append("where publication.ctCollectionId = ");
 		sb.append(_targetCTCollectionId);
 
-		if (!unresolvedPrimaryKeys.isEmpty()) {
-			sb.append(" and publication.");
-			sb.append(primaryKeyName);
-			sb.append(" not in (");
-
-			for (Long unresolvedPrimaryKey : unresolvedPrimaryKeys) {
-				sb.append(unresolvedPrimaryKey);
-				sb.append(", ");
-			}
-
-			sb.setStringAt(")", sb.index() - 1);
-		}
+		Set<Long> unresolvedPrimaryKeysSet = new HashSet<>(
+			unresolvedPrimaryKeys);
 
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
 				sb.toString());
@@ -1133,6 +1122,10 @@ public class CTConflictChecker<T extends CTModel<T>> {
 
 			while (resultSet.next()) {
 				long pk = resultSet.getLong(1);
+
+				if (unresolvedPrimaryKeysSet.contains(pk)) {
+					continue;
+				}
 
 				CTEntry ctEntry = _modificationCTEntries.get(pk);
 
