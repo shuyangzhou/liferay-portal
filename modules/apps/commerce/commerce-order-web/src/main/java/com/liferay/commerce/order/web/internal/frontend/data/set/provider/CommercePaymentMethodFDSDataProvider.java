@@ -11,7 +11,6 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.order.web.internal.constants.CommerceOrderFDSNames;
 import com.liferay.commerce.order.web.internal.model.PaymentMethod;
-import com.liferay.commerce.payment.engine.CommercePaymentEngine;
 import com.liferay.commerce.payment.integration.CommercePaymentIntegration;
 import com.liferay.commerce.payment.integration.CommercePaymentIntegrationRegistry;
 import com.liferay.commerce.payment.method.CommercePaymentMethod;
@@ -66,40 +65,8 @@ public class CommercePaymentMethodFDSDataProvider
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		long commerceOrderId = ParamUtil.getLong(
-			httpServletRequest, "commerceOrderId");
-
-		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
-			commerceOrderId);
-
-		List<CommercePaymentMethodGroupRel> commercePaymentMethodGroupRels =
-			new ArrayList<>();
-
-		CommerceAddress commerceAddress = commerceOrder.getBillingAddress();
-
-		if (commerceAddress == null) {
-			commerceAddress = commerceOrder.getShippingAddress();
-		}
-
-		if (commerceAddress != null) {
-			commercePaymentMethodGroupRels.addAll(
-				_commercePaymentMethodGroupRelLocalService.
-					getCommercePaymentMethodGroupRels(
-						commerceOrder.getGroupId(),
-						commerceAddress.getCountryId(), true));
-		}
-		else {
-			commercePaymentMethodGroupRels.addAll(
-				_commercePaymentMethodGroupRelLocalService.
-					getCommercePaymentMethodGroupRels(
-						commerceOrder.getGroupId(), true));
-		}
-
 		return TransformUtil.transform(
-			_filterCommercePaymentMethodGroupRels(
-				commercePaymentMethodGroupRels,
-				commerceOrder.getCommerceOrderTypeId(),
-				commerceOrder.isSubscriptionOrder()),
+			_getCommercePaymentMethodGroupRels(httpServletRequest),
 			commercePaymentMethodGroupRel -> new PaymentMethod(
 				commercePaymentMethodGroupRel.getDescription(
 					themeDisplay.getLocale()),
@@ -114,14 +81,10 @@ public class CommercePaymentMethodFDSDataProvider
 			FDSKeywords fdsKeywords, HttpServletRequest httpServletRequest)
 		throws PortalException {
 
-		long commerceOrderId = ParamUtil.getLong(
-			httpServletRequest, "commerceOrderId");
+		List<CommercePaymentMethodGroupRel> commercePaymentMethodGroupRels =
+			_getCommercePaymentMethodGroupRels(httpServletRequest);
 
-		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
-			commerceOrderId);
-
-		return _commercePaymentEngine.getCommercePaymentMethodGroupRelsCount(
-			commerceOrder.getGroupId());
+		return commercePaymentMethodGroupRels.size();
 	}
 
 	private List<CommercePaymentMethodGroupRel>
@@ -198,6 +161,46 @@ public class CommercePaymentMethodFDSDataProvider
 		return filteredCommercePaymentMethodGroupRels;
 	}
 
+	private List<CommercePaymentMethodGroupRel>
+			_getCommercePaymentMethodGroupRels(
+				HttpServletRequest httpServletRequest)
+		throws PortalException {
+
+		long commerceOrderId = ParamUtil.getLong(
+			httpServletRequest, "commerceOrderId");
+
+		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
+			commerceOrderId);
+
+		CommerceAddress commerceAddress = commerceOrder.getBillingAddress();
+
+		if (commerceAddress == null) {
+			commerceAddress = commerceOrder.getShippingAddress();
+		}
+
+		List<CommercePaymentMethodGroupRel> commercePaymentMethodGroupRels =
+			new ArrayList<>();
+
+		if (commerceAddress != null) {
+			commercePaymentMethodGroupRels.addAll(
+				_commercePaymentMethodGroupRelLocalService.
+					getCommercePaymentMethodGroupRels(
+						commerceOrder.getGroupId(),
+						commerceAddress.getCountryId(), true));
+		}
+		else {
+			commercePaymentMethodGroupRels.addAll(
+				_commercePaymentMethodGroupRelLocalService.
+					getCommercePaymentMethodGroupRels(
+						commerceOrder.getGroupId(), true));
+		}
+
+		return _filterCommercePaymentMethodGroupRels(
+			commercePaymentMethodGroupRels,
+			commerceOrder.getCommerceOrderTypeId(),
+			commerceOrder.isSubscriptionOrder());
+	}
+
 	private ImageField _getThumbnail(
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel,
 		ThemeDisplay themeDisplay) {
@@ -216,9 +219,6 @@ public class CommercePaymentMethodFDSDataProvider
 
 	@Reference
 	private CommerceOrderService _commerceOrderService;
-
-	@Reference
-	private CommercePaymentEngine _commercePaymentEngine;
 
 	@Reference
 	private CommercePaymentIntegrationRegistry

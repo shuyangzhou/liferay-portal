@@ -8,10 +8,10 @@ package com.liferay.commerce.price.list.service.impl;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommerceTierPriceEntry;
-import com.liferay.commerce.price.list.service.CommercePriceEntryLocalService;
 import com.liferay.commerce.price.list.service.base.CommerceTierPriceEntryServiceBaseImpl;
 import com.liferay.commerce.price.list.service.persistence.CommercePriceEntryPersistence;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
@@ -337,8 +337,12 @@ public class CommerceTierPriceEntryServiceImpl
 				commercePriceEntry.getCommercePriceListId(), ActionKeys.UPDATE);
 		}
 
-		return _commercePriceEntryLocalService.searchCommercePriceEntriesCount(
-			companyId, commercePriceEntryId, keywords);
+		BaseModelSearchResult<CommerceTierPriceEntry> baseModelSearchResult =
+			commerceTierPriceEntryLocalService.searchCommerceTierPriceEntries(
+				companyId, commercePriceEntryId, keywords, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
+
+		return baseModelSearchResult.getLength();
 	}
 
 	@Override
@@ -464,9 +468,6 @@ public class CommerceTierPriceEntryServiceImpl
 				commercePriceEntry.getCommercePriceListId(), ActionKeys.UPDATE);
 		}
 	}
-
-	@Reference
-	private CommercePriceEntryLocalService _commercePriceEntryLocalService;
 
 	@Reference
 	private CommercePriceEntryPersistence _commercePriceEntryPersistence;

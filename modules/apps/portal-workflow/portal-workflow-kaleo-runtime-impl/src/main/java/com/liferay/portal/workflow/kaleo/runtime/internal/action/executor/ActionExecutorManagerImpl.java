@@ -9,7 +9,6 @@ import com.liferay.object.scope.CompanyScoped;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.ClassUtil;
@@ -84,7 +83,8 @@ public class ActionExecutorManagerImpl implements ActionExecutorManager {
 		List<String> actionExecutorKeys = new ArrayList<>();
 
 		for (String actionExecutorKey : _serviceTrackerMap.keySet()) {
-			if (ListUtil.isEmpty(
+			if (!actionExecutorKey.startsWith("function") ||
+				ListUtil.isEmpty(
 					_getActionExecutors(
 						actionExecutorKey,
 						CompanyThreadLocal.getCompanyId()))) {
@@ -95,16 +95,7 @@ public class ActionExecutorManagerImpl implements ActionExecutorManager {
 			actionExecutorKeys.add(actionExecutorKey);
 		}
 
-		return TransformUtil.transformToArray(
-			actionExecutorKeys,
-			actionExecutorKey -> {
-				if (actionExecutorKey.startsWith("function")) {
-					return actionExecutorKey;
-				}
-
-				return null;
-			},
-			String.class);
+		return actionExecutorKeys.toArray(new String[0]);
 	}
 
 	@Activate

@@ -1048,11 +1048,12 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 		agreement.setDescription(
 			_getResource(locale, "base-agreement-description"));
 
-		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(_DATE_FORMAT);
-
 		Calendar calendar = Calendar.getInstance(_timeZone);
 
 		calendar.add(Calendar.DAY_OF_MONTH, 1);
+
+		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(
+			"yyyy-MM-dd'T'HH:mm:ss'Z'");
 
 		String date = simpleDateFormat.format(calendar.getTime());
 
@@ -1341,8 +1342,6 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 
 		return plan;
 	}
-
-	private static final String _DATE_FORMAT = "yyyy-MM-dd'T'hh:mm:ss'Z'";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		PayPalCommercePaymentMethod.class);

@@ -102,7 +102,7 @@ public class CommerceTierPriceEntryIndexer
 
 		deleteDocument(
 			commerceTierPriceEntry.getCompanyId(),
-			commerceTierPriceEntry.getCommercePriceEntryId());
+			commerceTierPriceEntry.getCommerceTierPriceEntryId());
 	}
 
 	@Override

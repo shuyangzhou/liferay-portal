@@ -26,7 +26,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.encryptor.Encryptor;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Company;
@@ -217,8 +216,6 @@ public class CommercePaymentHelperImpl implements CommercePaymentHelper {
 					_encryptor.encrypt(
 						key,
 						String.valueOf(commerceOrder.getCommerceOrderId()))));
-
-			sb.append(StringPool.AMPERSAND);
 		}
 
 		if (Validator.isNotNull(redirect)) {
