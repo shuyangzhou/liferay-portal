@@ -87,12 +87,6 @@ public class ExecutionContext implements Serializable {
 		_kaleoTaskInstanceToken = kaleoTaskInstanceToken;
 	}
 
-	public void setKaleoTimerInstanceToken(
-		KaleoTimerInstanceToken kaleoTimerInstanceToken) {
-
-		_kaleoTimerInstanceToken = kaleoTimerInstanceToken;
-	}
-
 	public void setTransitionName(String transitionName) {
 		_transitionName = transitionName;
 	}
