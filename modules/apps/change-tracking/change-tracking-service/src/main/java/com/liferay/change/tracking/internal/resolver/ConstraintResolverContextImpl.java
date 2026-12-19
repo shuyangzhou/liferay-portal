@@ -97,12 +97,13 @@ public class ConstraintResolverContextImpl<T extends CTModel<T>>
 				Set<String> ctColumnNames = ctPersistence.getCTColumnNames(
 					CTColumnResolutionType.MERGE);
 
-				ctColumnNames.add("classPK");
-
 				for (String ctColumnName : ctColumnNames) {
 					targetModelAttributes.put(
 						ctColumnName, sourceModelAttributes.get(ctColumnName));
 				}
+
+				targetModelAttributes.put(
+					"classPK", sourceModelAttributes.get("classPK"));
 
 				targetCTModel.setModelAttributes(targetModelAttributes);
 

@@ -30,11 +30,7 @@ public class AddressRecipient extends Recipient {
 
 		AddressRecipient addressRecipient = (AddressRecipient)object;
 
-		if (Objects.equals(_address, addressRecipient._address)) {
-			return true;
-		}
-
-		return true;
+		return Objects.equals(_address, addressRecipient._address);
 	}
 
 	public String getAddress() {

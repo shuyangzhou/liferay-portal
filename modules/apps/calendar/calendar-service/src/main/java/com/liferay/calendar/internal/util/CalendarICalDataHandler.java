@@ -168,7 +168,8 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 	private void _addHourMinuteFromTimeInMillis(
 		long sourceTimeInMillis, java.util.Calendar targetJCalendar) {
 
-		java.util.Calendar jCalendar = java.util.Calendar.getInstance();
+		java.util.Calendar jCalendar = java.util.Calendar.getInstance(
+			targetJCalendar.getTimeZone());
 
 		jCalendar.setTimeInMillis(sourceTimeInMillis);
 

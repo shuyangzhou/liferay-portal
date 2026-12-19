@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.UserGroupRole;
 import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
-import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
 import com.liferay.portal.kernel.notifications.UserNotificationManagerUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
@@ -79,7 +78,7 @@ public class CTUserNotificationSender {
 		for (long userId : userIds) {
 			if (!UserNotificationManagerUtil.isDeliver(
 					userId, CTPortletKeys.PUBLICATIONS, 0,
-					UserNotificationDefinition.NOTIFICATION_TYPE_REVIEW_ENTRY,
+					notificationEventJSONObject.getInt("notificationType"),
 					UserNotificationDeliveryConstants.TYPE_WEBSITE)) {
 
 				continue;

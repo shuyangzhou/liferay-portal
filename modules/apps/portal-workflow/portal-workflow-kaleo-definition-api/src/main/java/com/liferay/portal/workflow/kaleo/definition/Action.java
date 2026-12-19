@@ -46,11 +46,7 @@ public abstract class Action {
 
 		Action action = (Action)object;
 
-		if (Objects.equals(_name, action._name)) {
-			return true;
-		}
-
-		return true;
+		return Objects.equals(_name, action._name);
 	}
 
 	public ActionType getActionType() {

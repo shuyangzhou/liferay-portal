@@ -70,11 +70,7 @@ public class Notification {
 
 		Notification notification = (Notification)object;
 
-		if (Objects.equals(_name, notification._name)) {
-			return true;
-		}
-
-		return true;
+		return Objects.equals(_name, notification._name);
 	}
 
 	public String getDescription() {
