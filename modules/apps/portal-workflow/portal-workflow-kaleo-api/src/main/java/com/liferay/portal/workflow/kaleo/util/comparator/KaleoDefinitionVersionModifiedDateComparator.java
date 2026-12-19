@@ -17,12 +17,6 @@ import java.util.Date;
 public class KaleoDefinitionVersionModifiedDateComparator
 	extends OrderByComparator<KaleoDefinitionVersion> {
 
-	public static final String ORDER_BY_ASC = "modifiedDate ASC";
-
-	public static final String ORDER_BY_DESC = "modifiedDate DESC";
-
-	public static final String[] ORDER_BY_FIELDS = {"modifiedDate"};
-
 	public static KaleoDefinitionVersionModifiedDateComparator getInstance(
 		boolean ascending) {
 
@@ -53,15 +47,15 @@ public class KaleoDefinitionVersionModifiedDateComparator
 	@Override
 	public String getOrderBy() {
 		if (_ascending) {
-			return ORDER_BY_ASC;
+			return _ORDER_BY_ASC;
 		}
 
-		return ORDER_BY_DESC;
+		return _ORDER_BY_DESC;
 	}
 
 	@Override
 	public String[] getOrderByFields() {
-		return ORDER_BY_FIELDS;
+		return _ORDER_BY_FIELDS;
 	}
 
 	@Override
@@ -80,6 +74,12 @@ public class KaleoDefinitionVersionModifiedDateComparator
 	private static final KaleoDefinitionVersionModifiedDateComparator
 		_INSTANCE_DESCENDING = new KaleoDefinitionVersionModifiedDateComparator(
 			false);
+
+	private static final String _ORDER_BY_ASC = "modifiedDate ASC";
+
+	private static final String _ORDER_BY_DESC = "modifiedDate DESC";
+
+	private static final String[] _ORDER_BY_FIELDS = {"modifiedDate"};
 
 	private final boolean _ascending;
 

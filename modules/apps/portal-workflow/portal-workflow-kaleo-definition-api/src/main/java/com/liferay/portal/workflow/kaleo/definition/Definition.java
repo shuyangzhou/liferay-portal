@@ -44,10 +44,10 @@ public class Definition {
 			}
 		}
 		else if (node instanceof Fork) {
-			_forks.add((Fork)node);
+			_forksCount++;
 		}
 		else if (node instanceof Join) {
-			_joins.add((Join)node);
+			_joinsCount++;
 		}
 	}
 
@@ -59,24 +59,16 @@ public class Definition {
 		return _description;
 	}
 
-	public List<Fork> getForks() {
-		return Collections.unmodifiableList(_forks);
-	}
-
 	public int getForksCount() {
-		return _forks.size();
+		return _forksCount;
 	}
 
 	public State getInitialState() {
 		return _initialState;
 	}
 
-	public List<Join> getJoins() {
-		return Collections.unmodifiableList(_joins);
-	}
-
 	public int getJoinsCount() {
-		return _joins.size();
+		return _joinsCount;
 	}
 
 	public String getName() {
@@ -117,15 +109,11 @@ public class Definition {
 		return _version;
 	}
 
-	public boolean hasNode(String name) {
-		return _nodesMap.containsKey(name);
-	}
-
 	private final String _content;
 	private final String _description;
-	private final List<Fork> _forks = new ArrayList<>();
+	private int _forksCount;
 	private State _initialState;
-	private final List<Join> _joins = new ArrayList<>();
+	private int _joinsCount;
 	private final String _name;
 	private final Map<String, Node> _nodesMap = new HashMap<>();
 	private List<State> _terminalStates;

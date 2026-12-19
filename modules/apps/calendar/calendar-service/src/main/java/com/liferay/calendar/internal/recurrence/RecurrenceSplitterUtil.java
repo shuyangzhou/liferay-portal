@@ -119,8 +119,12 @@ public class RecurrenceSplitterUtil {
 
 		DateValue splitTimeDateValue = _toDateValue(splitTimeJCalendar);
 
+		Recurrence rRuleRecurrence = recurrence.clone();
+
+		rRuleRecurrence.setExceptionJCalendars(new ArrayList<Calendar>());
+
 		RecurrenceIterator recurrenceIterator = _getRecurrenceIterator(
-			recurrence, startTimeDateValue);
+			rRuleRecurrence, startTimeDateValue);
 
 		DateValue dateValue = recurrenceIterator.next();
 
