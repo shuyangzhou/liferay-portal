@@ -439,10 +439,10 @@ public class EditCommerceChannelMVCActionCommand
 		if (existingFileEntry == null) {
 			String fileName = newFileEntry.getFileName();
 
-			int extensionIndex = fileName.indexOf(newFileEntry.getExtension());
+			int index = fileName.lastIndexOf(newFileEntry.getExtension());
 
 			String formattedFileName = StringBundler.concat(
-				fileName.substring(0, extensionIndex - 1), StringPool.UNDERLINE,
+				fileName.substring(0, index - 1), StringPool.UNDERLINE,
 				System.currentTimeMillis(), StringPool.PERIOD,
 				newFileEntry.getExtension());
 
