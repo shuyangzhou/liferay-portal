@@ -81,12 +81,4 @@ public class S3KeyTransformerUtil {
 			companyId, StringPool.SLASH, repositoryId, StringPool.SLASH);
 	}
 
-	public static String moveKey(
-		String key, String oldPrefix, String newPrefix) {
-
-		String name = key.substring(oldPrefix.length());
-
-		return newPrefix.concat(name);
-	}
-
 }

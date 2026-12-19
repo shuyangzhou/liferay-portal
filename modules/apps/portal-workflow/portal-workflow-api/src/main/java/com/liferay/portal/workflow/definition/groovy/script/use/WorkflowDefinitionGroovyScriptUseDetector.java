@@ -32,28 +32,23 @@ public class WorkflowDefinitionGroovyScriptUseDetector {
 		while (!queue.isEmpty()) {
 			Map<String, Object> map = queue.poll();
 
+			if ((map.size() == 2) &&
+				Objects.equals(map.get("#tag-name"), "script-language") &&
+				(Objects.equals(map.get("#value"), "drl") ||
+				 Objects.equals(map.get("#value"), "groovy") ||
+				 Objects.equals(map.get("#value"), "java"))) {
+
+				return true;
+			}
+
 			for (Map.Entry<String, Object> entry : map.entrySet()) {
-				if (entry.getValue() instanceof List) {
-					if (Objects.equals(entry.getKey(), "#cdata-value")) {
-						continue;
-					}
+				if (!(entry.getValue() instanceof List) ||
+					Objects.equals(entry.getKey(), "#cdata-value")) {
 
-					queue.addAll((List<Map<String, Object>>)entry.getValue());
+					continue;
 				}
-				else if (map.size() == 2) {
-					if (!Objects.equals(
-							map.get("#tag-name"), "script-language")) {
 
-						continue;
-					}
-
-					if (Objects.equals(map.get("#value"), "drl") ||
-						Objects.equals(map.get("#value"), "groovy") ||
-						Objects.equals(map.get("#value"), "java")) {
-
-						return true;
-					}
-				}
+				queue.addAll((List<Map<String, Object>>)entry.getValue());
 			}
 		}
 

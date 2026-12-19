@@ -19,8 +19,7 @@ import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
-import java.util.HashMap;
-import java.util.Map;
+import jakarta.servlet.ServletContext;
 
 /**
  * @author Adam Brandizzi
@@ -51,6 +50,11 @@ public abstract class BaseWorkflowPortletTab
 	}
 
 	@Override
+	public ServletContext getServletContext() {
+		return super.getServletContext();
+	}
+
+	@Override
 	public void prepareDispatch(
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
@@ -70,12 +74,7 @@ public abstract class BaseWorkflowPortletTab
 
 	@Override
 	protected Log getLog() {
-		Class<? extends BaseWorkflowPortletTab> clazz = getClass();
-
-		return _logs.computeIfAbsent(clazz, LogFactoryUtil::getLog);
+		return LogFactoryUtil.getLog(getClass());
 	}
-
-	private static final Map<Class<? extends BaseWorkflowPortletTab>, Log>
-		_logs = new HashMap<>();
 
 }
