@@ -157,6 +157,10 @@ public class CETConfigurationFactory {
 			_companyLocalService, properties,
 			companyId -> {
 				try {
+					if (_isControlPanelScopedThemeCSSCET()) {
+						_deleteClientExtensionEntryRels(companyId);
+					}
+
 					_deleteCET(companyId);
 
 					if (_log.isInfoEnabled()) {
@@ -173,8 +177,6 @@ public class CETConfigurationFactory {
 						companyId, externalReferenceCode);
 
 					if (_isControlPanelScopedThemeCSSCET()) {
-						_deleteClientExtensionEntryRels(companyId);
-
 						_addControlPanelThemeCSSClientExtensionEntryRel(
 							companyId);
 					}

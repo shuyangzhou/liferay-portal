@@ -5,15 +5,10 @@
 
 package com.liferay.commerce.cart.content.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marco Leo
@@ -25,26 +20,8 @@ import org.osgi.service.component.annotations.Reference;
 public class AddToCartButtonJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	protected String getJspPath() {
 		return "/dynamic_include/add_to_cart_button.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		AddToCartButtonJSPDynamicInclude.class);
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.cart.content.web)"
-	)
-	private ServletContext _servletContext;
 
 }

@@ -199,7 +199,7 @@ public class CommerceAccountHelperImpl implements CommerceAccountHelper {
 
 		String[] siteRoles = commerceAccountServiceConfiguration.siteRoles();
 
-		if ((siteRoles == null) && ArrayUtil.isEmpty(siteRoles)) {
+		if (ArrayUtil.isEmpty(siteRoles)) {
 			return;
 		}
 

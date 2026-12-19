@@ -5,6 +5,8 @@
 
 package com.liferay.comment.demo.data.creator.internal;
 
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.comment.demo.data.creator.CommentDemoDataCreator;
 import com.liferay.comment.demo.data.creator.MultipleCommentDemoDataCreator;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -14,6 +16,7 @@ import com.liferay.portal.kernel.model.ClassedModel;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.RandomUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.Arrays;
 import java.util.List;
@@ -30,10 +33,15 @@ public class MultipleCommentDemoDataCreatorImpl
 
 	@Override
 	public void create(ClassedModel classedModel) throws PortalException {
+		AssetEntry assetEntry = _assetEntryLocalService.getEntry(
+			classedModel.getModelClassName(),
+			(long)classedModel.getPrimaryKeyObj());
+
 		_addComments(
 			TransformUtil.transform(
 				_userLocalService.getUsers(
-					0, Math.min(_userLocalService.getUsersCount(), _MAX_USERS)),
+					assetEntry.getCompanyId(),
+					WorkflowConstants.STATUS_APPROVED, 0, _MAX_USERS, null),
 				user -> {
 					if (_isRegularUser(user)) {
 						return user.getUserId();
@@ -106,6 +114,9 @@ public class MultipleCommentDemoDataCreatorImpl
 
 	private static final List<String> _excludedUsers = Arrays.asList(
 		"test@liferay.com", "default@liferay.com");
+
+	@Reference
+	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
 	private CommentDemoDataCreator _commentDemoDataCreator;
