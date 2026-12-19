@@ -779,7 +779,7 @@ public class CPDefinitionsImporter {
 				_accountGroupRelLocalService.addAccountGroupRel(
 					accountGroup.getAccountGroupId(),
 					CPDefinition.class.getName(),
-					accountGroup.getAccountGroupId());
+					cpDefinition.getCPDefinitionId());
 			}
 		}
 

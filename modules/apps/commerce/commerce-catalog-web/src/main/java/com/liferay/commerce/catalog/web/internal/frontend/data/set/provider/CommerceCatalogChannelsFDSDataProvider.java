@@ -47,8 +47,8 @@ public class CommerceCatalogChannelsFDSDataProvider
 
 		List<CommerceChannelRel> commerceChannels =
 			_commerceChannelRelService.getCommerceChannelRels(
-				CommerceCatalog.class.getName(), commerceCatalogId, null,
-				fdsPagination.getStartPosition(),
+				CommerceCatalog.class.getName(), commerceCatalogId,
+				fdsKeywords.getKeywords(), fdsPagination.getStartPosition(),
 				fdsPagination.getEndPosition());
 
 		return TransformUtil.transform(
@@ -72,7 +72,8 @@ public class CommerceCatalogChannelsFDSDataProvider
 			httpServletRequest, "commerceCatalogId");
 
 		return _commerceChannelRelService.getCommerceChannelRelsCount(
-			CommerceCatalog.class.getName(), commerceCatalogId);
+			CommerceCatalog.class.getName(), commerceCatalogId,
+			fdsKeywords.getKeywords());
 	}
 
 	@Reference

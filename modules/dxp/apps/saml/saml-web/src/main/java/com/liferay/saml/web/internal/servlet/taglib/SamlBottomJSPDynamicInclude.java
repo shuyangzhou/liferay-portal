@@ -9,8 +9,6 @@ import com.liferay.portal.kernel.exception.ContactNameException;
 import com.liferay.portal.kernel.exception.UserEmailAddressException;
 import com.liferay.portal.kernel.exception.UserEmailAddressException.MustNotUseCompanyMx;
 import com.liferay.portal.kernel.exception.UserScreenNameException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
@@ -24,7 +22,6 @@ import com.liferay.saml.runtime.configuration.SamlProviderConfigurationHelper;
 import com.liferay.saml.runtime.exception.AuthnAgeException;
 import com.liferay.saml.runtime.exception.SubjectException;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -42,11 +39,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = DynamicInclude.class
 )
 public class SamlBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -106,11 +98,6 @@ public class SamlBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/com.liferay.portal/saml_error.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final String[] _ERRORS = {
 		AuthnAgeException.class.getSimpleName(),
 		ContactNameException.class.getSimpleName(),
@@ -121,16 +108,10 @@ public class SamlBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 		UserScreenNameException.class.getSimpleName()
 	};
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		SamlBottomJSPDynamicInclude.class);
-
 	@Reference
 	private Portal _portal;
 
 	@Reference
 	private SamlProviderConfigurationHelper _samlProviderConfigurationHelper;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.saml.web)")
-	private ServletContext _servletContext;
 
 }

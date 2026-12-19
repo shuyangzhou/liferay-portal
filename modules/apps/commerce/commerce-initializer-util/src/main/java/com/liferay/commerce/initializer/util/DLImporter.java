@@ -138,17 +138,27 @@ public class DLImporter {
 			Repository repository = _repositoryLocalService.fetchRepository(
 				dlFolder.getRepositoryId());
 
-			InputStream inputStream = classLoader.getResourceAsStream(
-				documentsDependencyPath + fileName);
+			File file = null;
 
-			File file = _file.createTempFile(inputStream);
+			try (InputStream inputStream = classLoader.getResourceAsStream(
+					documentsDependencyPath + fileName)) {
 
-			FileEntry fileEntry = _dlAppLocalService.addFileEntry(
-				null, userId, repository.getRepositoryId(),
-				dlFolder.getFolderId(), fileName,
-				MimeTypesUtil.getContentType(file), title, StringPool.BLANK,
-				description, StringPool.BLANK, file, null, null, null,
-				serviceContext);
+				file = _file.createTempFile(inputStream);
+			}
+
+			FileEntry fileEntry = null;
+
+			try {
+				fileEntry = _dlAppLocalService.addFileEntry(
+					null, userId, repository.getRepositoryId(),
+					dlFolder.getFolderId(), fileName,
+					MimeTypesUtil.getContentType(file), title, StringPool.BLANK,
+					description, StringPool.BLANK, file, null, null, null,
+					serviceContext);
+			}
+			finally {
+				_file.delete(file);
+			}
 
 			dlFileEntry = _dlFileEntryLocalService.getDLFileEntry(
 				fileEntry.getFileEntryId());

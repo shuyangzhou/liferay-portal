@@ -39,8 +39,10 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -269,7 +271,7 @@ public class CommerceShipmentGenerator {
 
 		return _randomQuantity(
 			BigDecimal.ONE, commerceInventoryWarehouseItemQuantity,
-			(cpInstanceUnitOfMeasures == null) ? null :
+			ListUtil.isEmpty(cpInstanceUnitOfMeasures) ? null :
 				cpInstanceUnitOfMeasures.get(0));
 	}
 
@@ -328,8 +330,20 @@ public class CommerceShipmentGenerator {
 		BigDecimal incrementalOrderQuantity =
 			cpInstanceUnitOfMeasure.getIncrementalOrderQuantity();
 
-		return max.min(
-			incrementalOrderQuantity.multiply(BigDecimal.valueOf(randomInt)));
+		BigDecimal maxMultiple = max.divide(
+			incrementalOrderQuantity, 0, RoundingMode.FLOOR);
+		BigDecimal minMultiple = min.divide(
+			incrementalOrderQuantity, 0, RoundingMode.CEILING);
+
+		int range = maxMultiple.intValue() + 1 - minMultiple.intValue();
+
+		if (range <= 0) {
+			return BigDecimal.ZERO;
+		}
+
+		return incrementalOrderQuantity.multiply(
+			BigDecimal.valueOf(
+				Math.floorMod(randomInt, range) + minMultiple.intValue()));
 	}
 
 	private void _setPermissionChecker(long groupId) throws Exception {
