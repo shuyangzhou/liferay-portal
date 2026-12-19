@@ -572,7 +572,7 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
 				"yyyy-MM-dd", locale);
 
-			return dateFormat.format(commerceOrder.getOrderDate());
+			return dateFormat.format(commerceOrder.getRequestedDeliveryDate());
 		}
 		else if (field.equals("shippingAddress")) {
 			return _getAddress(commerceOrder.getShippingAddress(), locale);
