@@ -908,9 +908,8 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			commerceInventoryWarehouseItemPersistence.findByPrimaryKey(
 				commerceInventoryWarehouseItemId);
 
-		quantity = quantity.add(commerceInventoryWarehouseItem.getQuantity());
-
-		commerceInventoryWarehouseItem.setQuantity(quantity);
+		commerceInventoryWarehouseItem.setQuantity(
+			quantity.add(commerceInventoryWarehouseItem.getQuantity()));
 
 		commerceInventoryWarehouseItem =
 			commerceInventoryWarehouseItemPersistence.update(

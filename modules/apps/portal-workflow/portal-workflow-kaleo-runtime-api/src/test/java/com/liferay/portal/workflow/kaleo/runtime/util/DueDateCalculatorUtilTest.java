@@ -41,9 +41,11 @@ public class DueDateCalculatorUtilTest {
 			new Object[][] {
 				{Calendar.DAY_OF_YEAR, 1.5, DurationScale.DAY, 2},
 				{Calendar.HOUR, 1.5, DurationScale.HOUR, 2},
+				{Calendar.MILLISECOND, 1.5, DurationScale.MILLISECOND, 2},
 				{Calendar.MINUTE, 1.5, DurationScale.MINUTE, 2},
 				{Calendar.MONTH, 1.5, DurationScale.MONTH, 2},
 				{Calendar.SECOND, 1.5, DurationScale.SECOND, 2},
+				{Calendar.WEEK_OF_YEAR, 1.5, DurationScale.WEEK, 2},
 				{Calendar.YEAR, 1.5, DurationScale.YEAR, 2}
 			});
 	}

@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.util.List;
 import java.util.Locale;
@@ -131,7 +132,8 @@ public class MinimumAmountCOREntryTypeImpl implements COREntryType {
 			commerceCurrency.getRate());
 
 		BigDecimal orderCurrencyAmount = baseCurrencyAmount.divide(
-			orderCommerceCurrency.getRate());
+			orderCommerceCurrency.getRate(),
+			RoundingMode.valueOf(orderCommerceCurrency.getRoundingMode()));
 
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			"content.Language", locale, getClass());

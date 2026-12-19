@@ -26,7 +26,10 @@ public final class DueDateCalculatorUtil {
 
 		int duration = (int)Math.round(delayDuration.getDuration());
 
-		if (durationScale.equals(DurationScale.SECOND)) {
+		if (durationScale.equals(DurationScale.MILLISECOND)) {
+			cal.add(Calendar.MILLISECOND, duration);
+		}
+		else if (durationScale.equals(DurationScale.SECOND)) {
 			cal.add(Calendar.SECOND, duration);
 		}
 		else if (durationScale.equals(DurationScale.MINUTE)) {
@@ -37,6 +40,9 @@ public final class DueDateCalculatorUtil {
 		}
 		else if (durationScale.equals(DurationScale.DAY)) {
 			cal.add(Calendar.DAY_OF_YEAR, duration);
+		}
+		else if (durationScale.equals(DurationScale.WEEK)) {
+			cal.add(Calendar.WEEK_OF_YEAR, duration);
 		}
 		else if (durationScale.equals(DurationScale.MONTH)) {
 			cal.add(Calendar.MONTH, duration);
