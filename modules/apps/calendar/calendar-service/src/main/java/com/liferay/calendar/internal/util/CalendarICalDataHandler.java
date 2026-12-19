@@ -404,13 +404,13 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 				}
 			}
 			else {
-				Duration duration = Duration.from(temporalAmount);
+				Duration duration = _toDuration(temporalAmount);
 
 				if (!duration.isNegative()) {
 					continue;
 				}
 
-				time += duration.toMillis();
+				time = -duration.toMillis();
 			}
 
 			reminders[i] = time;
@@ -545,6 +545,14 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 		}
 
 		return Objects.equals(valueParameter.getValue(), "DATE");
+	}
+
+	private Duration _toDuration(TemporalAmount temporalAmount) {
+		if (temporalAmount instanceof Period period) {
+			return Duration.ofDays(period.getDays());
+		}
+
+		return Duration.from(temporalAmount);
 	}
 
 	private VAlarm _toICalAlarm(
@@ -899,37 +907,15 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 	}
 
 	private TemporalAmount _toTemporalAmount(long reminder) {
-		int weeks = (int)(reminder / Time.WEEK);
-
-		if (weeks > 0) {
-			return Period.ofWeeks(weeks);
+		if ((reminder % Time.WEEK) == 0) {
+			return Period.ofWeeks((int)(-reminder / Time.WEEK));
 		}
 
-		int days = (int)(reminder / Time.DAY);
-
-		if (days > 0) {
-			return Period.ofDays(days);
+		if ((reminder % Time.DAY) == 0) {
+			return Period.ofDays((int)(-reminder / Time.DAY));
 		}
 
-		int hours = (int)(reminder / Time.HOUR);
-
-		if (hours > 0) {
-			return Duration.ofHours(hours);
-		}
-
-		int minutes = (int)(reminder / Time.MINUTE);
-
-		if (minutes > 0) {
-			return Duration.ofMinutes(minutes);
-		}
-
-		int seconds = (int)(reminder / Time.SECOND);
-
-		if (seconds > 0) {
-			return Duration.ofSeconds(seconds);
-		}
-
-		return null;
+		return Duration.ofSeconds(-reminder / Time.SECOND);
 	}
 
 	private static final String _EXDATE =

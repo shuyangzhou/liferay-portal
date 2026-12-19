@@ -43,21 +43,31 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.LiferayPortletConfig;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.PortletConfigFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.settings.LocalizedValuesMap;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
@@ -72,9 +82,11 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.JavaConstants;
+import com.liferay.portal.kernel.util.ListMergeable;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -84,6 +96,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portlet.PortletPreferencesImpl;
+import com.liferay.portlet.asset.service.permission.AssetCategoryPermission;
 import com.liferay.portlet.test.MockLiferayPortletContext;
 import com.liferay.segments.constants.SegmentsEntryConstants;
 
@@ -314,6 +327,7 @@ public class AssetPublisherDisplayContextTest {
 		_setStagedPortlet(JournalPortletKeys.JOURNAL, false);
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -466,6 +480,91 @@ public class AssetPublisherDisplayContextTest {
 				"isEnableSetAsDefaultAssetPublisher", new Class<?>[0]));
 	}
 
+	@Test
+	@TestInfo("LPD-120963")
+	public void testSetPageKeywords() throws Exception {
+		Group otherGroup = GroupTestUtil.addGroup();
+
+		otherGroup.setType(GroupConstants.TYPE_SITE_PRIVATE);
+
+		otherGroup = _groupLocalService.updateGroup(otherGroup);
+
+		AssetCategory assetCategory = _addAssetCategory(_group.getGroupId());
+		AssetCategory companyAssetCategory = _addAssetCategory(
+			_company.getGroupId());
+		AssetCategory otherGroupAssetCategory = _addAssetCategory(
+			otherGroup.getGroupId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_userLocalService.getGuestUser(_group.getCompanyId()))) {
+
+			Assert.assertTrue(
+				AssetCategoryPermission.contains(
+					PermissionThreadLocal.getPermissionChecker(),
+					otherGroupAssetCategory, ActionKeys.VIEW));
+
+			_testSetPageKeywords(
+				assetCategory, _getPageKeywords(assetCategory));
+			_testSetPageKeywords(
+				companyAssetCategory, _getPageKeywords(companyAssetCategory));
+			_testSetPageKeywords(otherGroupAssetCategory, null);
+
+			_depotEntry = _addDepotEntry(DepotConstants.TYPE_ASSET_LIBRARY);
+
+			AssetCategory depotAssetCategory = _addAssetCategory(
+				_depotEntry.getGroupId());
+
+			_testSetPageKeywords(depotAssetCategory, null);
+
+			_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+				_depotEntry.getDepotEntryId(), _group.getGroupId());
+
+			_testSetPageKeywords(
+				depotAssetCategory, _getPageKeywords(depotAssetCategory));
+
+			Group cmsGroup = _groupLocalService.getGroup(
+				_group.getCompanyId(), GroupConstants.CMS);
+
+			AssetCategory cmsAssetCategory = _addAssetCategory(
+				cmsGroup.getGroupId());
+
+			_testSetPageKeywords(cmsAssetCategory, null);
+
+			DepotEntry depotEntry = _addDepotEntry(DepotConstants.TYPE_SPACE);
+
+			_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+				depotEntry.getDepotEntryId(), _group.getGroupId());
+
+			_testSetPageKeywords(
+				cmsAssetCategory, _getPageKeywords(cmsAssetCategory));
+
+			Role role = _roleLocalService.getRole(
+				_group.getCompanyId(), RoleConstants.GUEST);
+
+			_resourcePermissionLocalService.setResourcePermissions(
+				_group.getCompanyId(), AssetCategory.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(assetCategory.getCategoryId()), role.getRoleId(),
+				new String[0]);
+
+			_testSetPageKeywords(assetCategory, null);
+		}
+	}
+
+	private AssetCategory _addAssetCategory(long groupId) throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		AssetVocabulary assetVocabulary =
+			_assetVocabularyLocalService.addVocabulary(
+				TestPropsValues.getUserId(), groupId,
+				RandomTestUtil.randomString(), serviceContext);
+
+		return _assetCategoryLocalService.addCategory(
+			TestPropsValues.getUserId(), groupId, RandomTestUtil.randomString(),
+			assetVocabulary.getVocabularyId(), serviceContext);
+	}
+
 	private AssetEntry _addAssetEntry() throws Exception {
 		BlogsEntry blogsEntry = _blogsEntryLocalService.addEntry(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
@@ -503,6 +602,15 @@ public class AssetPublisherDisplayContextTest {
 			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
 			"{\"conjunction\": \"AND\", \"rules\": []}",
 			RandomTestUtil.randomString(), null);
+	}
+
+	private DepotEntry _addDepotEntry(int type) throws Exception {
+		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
+			).build(),
+			null, type, ServiceContextTestUtil.getServiceContext());
 	}
 
 	private JournalArticle _addJournalArticle(
@@ -631,6 +739,11 @@ public class AssetPublisherDisplayContextTest {
 		}
 
 		return null;
+	}
+
+	private String _getPageKeywords(AssetCategory assetCategory) {
+		return StringUtil.toLowerCase(
+			assetCategory.getTitle(LocaleUtil.getSiteDefault()));
 	}
 
 	private PortletPreferences _getPortletPreferences(
@@ -807,6 +920,39 @@ public class AssetPublisherDisplayContextTest {
 			currentURL, mockLiferayPortletURL.getParameter("redirect"));
 	}
 
+	private void _testSetPageKeywords(
+			AssetCategory assetCategory, String expectedPageKeywords)
+		throws Exception {
+
+		Object assetPublisherDisplayContext = _getAssetPublisherDisplayContext(
+			LayoutTestUtil.addTypePortletLayout(_group),
+			new PortletPreferencesImpl());
+
+		MockHttpServletRequest mockHttpServletRequest =
+			(MockHttpServletRequest)_portal.getHttpServletRequest(
+				_mockLiferayPortletRenderRequest);
+
+		mockHttpServletRequest.setParameter(
+			"categoryId", String.valueOf(assetCategory.getCategoryId()));
+
+		ReflectionTestUtil.invoke(
+			assetPublisherDisplayContext, "setPageKeywords", new Class<?>[0]);
+
+		ListMergeable<String> pageKeywordsListMergeable =
+			(ListMergeable<String>)mockHttpServletRequest.getAttribute(
+				WebKeys.PAGE_KEYWORDS);
+
+		if (expectedPageKeywords == null) {
+			Assert.assertNull(pageKeywordsListMergeable);
+
+			return;
+		}
+
+		Assert.assertEquals(
+			expectedPageKeywords,
+			pageKeywordsListMergeable.mergeToString(StringPool.COMMA));
+	}
+
 	private static Configuration _assetPublisherWebConfiguration;
 
 	@Inject
@@ -873,7 +1019,16 @@ public class AssetPublisherDisplayContextTest {
 	@Inject
 	private PortletLocalService _portletLocalService;
 
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
+
 	private ThemeDisplay _themeDisplay;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 	private static class TestMockLiferayPortletRenderRequest
 		extends MockLiferayPortletRenderRequest {
