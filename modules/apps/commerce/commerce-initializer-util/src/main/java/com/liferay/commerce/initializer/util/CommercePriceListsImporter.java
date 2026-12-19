@@ -84,7 +84,7 @@ public class CommercePriceListsImporter {
 					fetchCommercePriceListByExternalReferenceCode(
 						externalReferenceCode, serviceContext.getCompanyId());
 
-			parentPriceListId = parentPriceList.getParentCommercePriceListId();
+			parentPriceListId = parentPriceList.getCommercePriceListId();
 		}
 
 		String name = jsonObject.getString("name");

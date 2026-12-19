@@ -5,14 +5,20 @@
 
 package com.liferay.paypal;
 
+import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import org.apache.tomcat.util.codec.binary.Base64;
 
 import org.json.JSONObject;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -23,7 +29,18 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class BaseRestController
 	extends com.liferay.client.extension.util.spring.boot3.BaseRestController {
 
+	protected String getAuthorization() {
+		return _liferayOAuth2AccessTokenManager.getAuthorization(
+			"liferay-paypal-commerce-payment-integration-oahs");
+	}
+
 	protected String getAuthorization(JSONObject jsonObject) {
+		UriComponents uriComponents = UriComponentsBuilder.fromUriString(
+			getPayPalURL(jsonObject.getString("mode"))
+		).path(
+			"/v1/oauth2/token"
+		).build();
+
 		JSONObject authorizationRequestJSONObject = new JSONObject(
 			post(
 				"grant_type=client_credentials",
@@ -41,12 +58,7 @@ public class BaseRestController
 					HttpHeaders.CONTENT_TYPE,
 					MediaType.APPLICATION_FORM_URLENCODED_VALUE
 				).build(),
-				UriComponentsBuilder.fromUriString(
-					getPayPalURL(jsonObject.getString("mode"))
-				).path(
-					"/v1/oauth2/token"
-				).build(
-				).toUri()));
+				uriComponents.toUri()));
 
 		return authorizationRequestJSONObject.getString("access_token");
 	}
@@ -58,5 +70,14 @@ public class BaseRestController
 
 		return "https://api-m.sandbox.paypal.com";
 	}
+
+	protected String getPayPalValue(BigDecimal value) {
+		BigDecimal payPalValue = value.setScale(2, RoundingMode.HALF_EVEN);
+
+		return payPalValue.toPlainString();
+	}
+
+	@Autowired
+	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;
 
 }

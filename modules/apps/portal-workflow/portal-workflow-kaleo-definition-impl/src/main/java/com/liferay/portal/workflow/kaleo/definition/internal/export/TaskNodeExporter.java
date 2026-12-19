@@ -12,14 +12,13 @@ import com.liferay.portal.workflow.kaleo.definition.Node;
 import com.liferay.portal.workflow.kaleo.definition.Task;
 import com.liferay.portal.workflow.kaleo.definition.TaskForm;
 import com.liferay.portal.workflow.kaleo.definition.TaskFormReference;
-import com.liferay.portal.workflow.kaleo.definition.export.NodeExporter;
 
 import java.util.Set;
 
 /**
  * @author Michael C. Han
  */
-public class TaskNodeExporter extends BaseNodeExporter implements NodeExporter {
+public class TaskNodeExporter extends BaseNodeExporter {
 
 	@Override
 	protected Element createNodeElement(Element element, String namespace) {

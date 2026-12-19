@@ -20,10 +20,6 @@ public class ResourceActionAssignment extends Assignment {
 		return _actionId;
 	}
 
-	public void setActionId(String actionId) {
-		_actionId = actionId;
-	}
-
-	private String _actionId;
+	private final String _actionId;
 
 }

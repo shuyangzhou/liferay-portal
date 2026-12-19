@@ -12,6 +12,10 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.capabilities.TemporaryFileEntriesCapability;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.servlet.taglib.ui.ImageSelector;
 import com.liferay.portal.kernel.util.FileUtil;
 
@@ -37,8 +41,18 @@ public class BlogsEntryImageSelectorHelper {
 			(_imageFileEntryId != _oldImageFileEntryId)) {
 
 			if (_imageFileEntryId != 0) {
+				ModelResourcePermission<FileEntry>
+					fileEntryModelResourcePermission =
+						ModelResourcePermissionRegistryUtil.
+							getModelResourcePermission(
+								FileEntry.class.getName());
+
 				FileEntry fileEntry = DLAppServiceUtil.getFileEntry(
 					_imageFileEntryId);
+
+				fileEntryModelResourcePermission.check(
+					PermissionThreadLocal.getPermissionChecker(), fileEntry,
+					ActionKeys.DOWNLOAD);
 
 				_fileEntryTempFile = fileEntry.isRepositoryCapabilityProvided(
 					TemporaryFileEntriesCapability.class);

@@ -6,9 +6,7 @@
 package com.liferay.cdn.internal.cache.tag;
 
 import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
-import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
+import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -20,6 +18,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * @author Gianmarco Brunialti Masera
@@ -27,12 +26,12 @@ import java.util.Set;
 public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 
 	public CDNCacheTagBuilderImpl(
-		InfoItemServiceRegistry infoItemServiceRegistry,
-		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
+		Function<String, ClassedModelCDNCacheTagProvider>
+			classedModelCDNCacheTagProviderFunction,
 		String namespace) {
 
-		_infoItemServiceRegistry = infoItemServiceRegistry;
-		_infoSearchClassMapperRegistry = infoSearchClassMapperRegistry;
+		_classedModelCDNCacheTagProviderFunction =
+			classedModelCDNCacheTagProviderFunction;
 		_namespace = namespace;
 	}
 
@@ -70,16 +69,14 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 			return StringBundler.concat(_namespace, fixedPrefix, classPK);
 		}
 
-		InfoItemCDNCacheTagProvider<?> infoItemCDNCacheTagProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemCDNCacheTagProvider.class,
-				_infoSearchClassMapperRegistry.getClassName(className));
+		ClassedModelCDNCacheTagProvider classedModelCDNCacheTagProvider =
+			_classedModelCDNCacheTagProviderFunction.apply(className);
 
-		if (infoItemCDNCacheTagProvider == null) {
+		if (classedModelCDNCacheTagProvider == null) {
 			return null;
 		}
 
-		return infoItemCDNCacheTagProvider.get(classPK, _namespace);
+		return classedModelCDNCacheTagProvider.get(classPK, _namespace);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -93,8 +90,8 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 		).build();
 
 	private final Set<String> _cacheTags = new LinkedHashSet<>();
-	private final InfoItemServiceRegistry _infoItemServiceRegistry;
-	private final InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
+	private final Function<String, ClassedModelCDNCacheTagProvider>
+		_classedModelCDNCacheTagProviderFunction;
 	private final String _namespace;
 
 }
