@@ -114,9 +114,12 @@ public class SpringBeanPortletFilter
 		LocaleContextHolder.setLocaleContext(
 			new SimpleLocaleContext(portletRequest.getLocale()), false);
 
-		filterChainRunnable.doFilter();
-
-		LocaleContextHolder.setLocaleContext(localeContext, false);
+		try {
+			filterChainRunnable.doFilter();
+		}
+		finally {
+			LocaleContextHolder.setLocaleContext(localeContext, false);
+		}
 	}
 
 	@FunctionalInterface

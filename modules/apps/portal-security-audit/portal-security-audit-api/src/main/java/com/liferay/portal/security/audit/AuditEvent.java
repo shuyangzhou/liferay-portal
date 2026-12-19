@@ -32,8 +32,6 @@ public interface AuditEvent {
 
 	public long getCompanyId();
 
-	public String getContextName();
-
 	public Date getCreateDate();
 
 	public String getEventType();
@@ -41,8 +39,6 @@ public interface AuditEvent {
 	public long getGroupId();
 
 	public String getMessage();
-
-	public long getPrimaryKey();
 
 	public String getServerName();
 
@@ -53,46 +49,6 @@ public interface AuditEvent {
 	public long getUserId();
 
 	public String getUserName();
-
-	public String getUserUuid();
-
-	public void setAccountEntryId(long accountEntryId);
-
-	public void setAdditionalInfo(String additionalInfo);
-
-	public void setAuditEventId(long auditEventId);
-
-	public void setClassName(String className);
-
-	public void setClassPK(String classPK);
-
-	public void setClientHost(String clientHost);
-
-	public void setClientIP(String clientIP);
-
-	public void setCompanyId(long companyId);
-
-	public void setContextName(String contextName);
-
-	public void setCreateDate(Date createDate);
-
-	public void setEventType(String eventType);
-
-	public void setMessage(String message);
-
-	public void setPrimaryKey(long primaryKey);
-
-	public void setServerName(String serverName);
-
-	public void setServerPort(int serverPort);
-
-	public void setSessionID(String sessionID);
-
-	public void setUserId(long userId);
-
-	public void setUserName(String userName);
-
-	public void setUserUuid(String userUuid);
 
 	public AuditEvent toEscapedModel();
 

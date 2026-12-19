@@ -123,7 +123,9 @@ public class AuditFilter extends BaseFilter implements TryFilter {
 		String xRequestId = httpServletRequest.getHeader(
 			HttpHeaders.X_REQUEST_ID);
 
-		if (_isValidXRequestId(xRequestId)) {
+		boolean validXRequestId = _isValidXRequestId(xRequestId);
+
+		if (validXRequestId) {
 			auditRequestContext.setRequestId(xRequestId);
 			auditRequestContext.setRequestIdGenerated(false);
 		}
@@ -139,7 +141,7 @@ public class AuditFilter extends BaseFilter implements TryFilter {
 		}
 
 		if (!_auditLogContextConfiguration.useIncomingXRequestId() ||
-			!_isValidXRequestId(xRequestId)) {
+			!validXRequestId) {
 
 			xRequestId = requestId;
 		}
@@ -172,11 +174,6 @@ public class AuditFilter extends BaseFilter implements TryFilter {
 		if (_serviceRegistration != null) {
 			_serviceRegistration.unregister();
 		}
-	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
 	}
 
 	private String _getUserLogin(User user) {

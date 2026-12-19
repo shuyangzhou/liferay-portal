@@ -20,17 +20,9 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface AuditEventManager {
 
-	public AuditEvent addAuditEvent(AuditMessage auditMessage);
-
 	public void addAuditEvents(List<AuditMessage> auditMessages);
 
 	public AuditEvent fetchAuditEvent(long auditEventId);
-
-	public List<AuditEvent> getAuditEvents(
-		long companyId, int start, int end,
-		OrderByComparator
-			<com.liferay.portal.security.audit.storage.model.AuditEvent>
-				orderByComparator);
 
 	public List<AuditEvent> getAuditEvents(
 		long companyId, long groupId, long userId, String userName,
@@ -41,8 +33,6 @@ public interface AuditEventManager {
 		OrderByComparator
 			<com.liferay.portal.security.audit.storage.model.AuditEvent>
 				orderByComparator);
-
-	public int getAuditEventsCount(long companyId);
 
 	public int getAuditEventsCount(
 		long companyId, long groupId, long userId, String userName,

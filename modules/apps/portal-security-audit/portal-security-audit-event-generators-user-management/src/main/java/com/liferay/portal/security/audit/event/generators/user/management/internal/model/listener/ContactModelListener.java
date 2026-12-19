@@ -58,11 +58,6 @@ public class ContactModelListener extends BaseModelListener<Contact> {
 		AttributesBuilder attributesBuilder = new AttributesBuilder(
 			contact, originalContact);
 
-		//attributesBuilder.add("aimSn");
-		//attributesBuilder.add("icqSn");
-		//attributesBuilder.add("msnSn");
-		//attributesBuilder.add("mySpaceSn");
-		//attributesBuilder.add("ymSn");
 		attributesBuilder.add("birthday");
 		attributesBuilder.add("employeeNumber");
 		attributesBuilder.add("employeeStatusId");

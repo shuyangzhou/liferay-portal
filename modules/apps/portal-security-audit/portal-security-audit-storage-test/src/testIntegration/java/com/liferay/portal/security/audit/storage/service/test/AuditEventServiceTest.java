@@ -85,32 +85,32 @@ public class AuditEventServiceTest {
 		_auditEvents.add(
 			_auditEventLocalService.addAuditEvent(
 				AuditMessageBuilder.buildAuditMessage(
-					0, className, RandomTestUtil.randomLong(), contextName,
+					0, 0, className, RandomTestUtil.randomLong(), contextName,
 					RandomTestUtil.randomString(), new ArrayList<>())));
 		_auditEvents.add(
 			_auditEventLocalService.addAuditEvent(
 				AuditMessageBuilder.buildAuditMessage(
-					RandomTestUtil.randomLong(), className,
+					0, RandomTestUtil.randomLong(), className,
 					RandomTestUtil.randomLong(), contextName,
 					RandomTestUtil.randomString(), new ArrayList<>())));
 		_auditEvents.add(
 			_auditEventLocalService.addAuditEvent(
 				AuditMessageBuilder.buildAuditMessage(
-					_accountEntry.getAccountEntryId(),
+					0, _accountEntry.getAccountEntryId(),
 					RandomTestUtil.randomString(), RandomTestUtil.randomLong(),
 					contextName, RandomTestUtil.randomString(),
 					new ArrayList<>())));
 		_auditEvents.add(
 			_auditEventLocalService.addAuditEvent(
 				AuditMessageBuilder.buildAuditMessage(
-					_accountEntry.getAccountEntryId(), className,
+					0, _accountEntry.getAccountEntryId(), className,
 					RandomTestUtil.randomLong(), contextName,
 					RandomTestUtil.randomString(), new ArrayList<>())));
 
 		_auditEvents.add(
 			_auditEventLocalService.addAuditEvent(
 				AuditMessageBuilder.buildAuditMessage(
-					_accountEntry.getAccountEntryId(),
+					0, _accountEntry.getAccountEntryId(),
 					RandomTestUtil.randomString(), RandomTestUtil.randomLong(),
 					null, RandomTestUtil.randomString(), new ArrayList<>())));
 
