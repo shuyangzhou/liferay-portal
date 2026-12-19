@@ -110,7 +110,8 @@ public class PreviewCommerceOrderItemFDSDataProvider
 						CommerceConstants.
 							SERVICE_NAME_COMMERCE_ORDER_IMPORTER_DATE_FORMAT));
 
-		IntegerWrapper integerWrapper = new IntegerWrapper();
+		IntegerWrapper integerWrapper = new IntegerWrapper(
+			fdsPagination.getStartPosition());
 		Locale locale = _portal.getLocale(httpServletRequest);
 
 		return TransformUtil.transform(

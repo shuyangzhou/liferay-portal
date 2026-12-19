@@ -40,11 +40,13 @@ public class ViewCommerceOrderImporterTypeMVCRenderCommand
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
 
+		String commerceOrderImporterTypeKey = ParamUtil.getString(
+			renderRequest, "commerceOrderImporterTypeKey");
+
 		try {
 			CommerceOrderImporterType commerceOrderImporterType =
 				_commerceOrderImporterTypeRegistry.getCommerceOrderImporterType(
-					ParamUtil.getString(
-						renderRequest, "commerceOrderImporterTypeKey"));
+					commerceOrderImporterTypeKey);
 
 			if (commerceOrderImporterType == null) {
 				throw new CommerceOrderImporterTypeException();
@@ -56,7 +58,9 @@ public class ViewCommerceOrderImporterTypeMVCRenderCommand
 					_portal.getHttpServletRequest(renderRequest)));
 		}
 		catch (Exception exception) {
-			SessionErrors.add(renderRequest, exception.getClass());
+			SessionErrors.add(
+				renderRequest, exception.getClass(),
+				commerceOrderImporterTypeKey);
 
 			return "/error.jsp";
 		}

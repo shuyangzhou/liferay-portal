@@ -48,7 +48,7 @@ public class ActionExecutorManagerImpl implements ActionExecutorManager {
 		List<ActionExecutor> actionExecutors = _getActionExecutors(
 			actionExecutorKey, CompanyThreadLocal.getCompanyId());
 
-		if (actionExecutors != null) {
+		if (!actionExecutors.isEmpty()) {
 			if (Objects.equals(
 					String.valueOf(ScriptLanguage.JAVA),
 					kaleoAction.getScriptLanguage())) {

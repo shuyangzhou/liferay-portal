@@ -379,7 +379,7 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 						gte(startDate)
 				).and(
 					CommerceInventoryWarehouseItemTable.INSTANCE.modifiedDate.
-						lt(endDate)
+						lte(endDate)
 				)
 			).orderBy(
 				CommerceInventoryWarehouseItemTable.INSTANCE.sku.ascending(),
@@ -565,7 +565,7 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 							startDate
 						).and(
 							CommerceInventoryWarehouseItemTable.INSTANCE.
-								modifiedDate.lt(endDate)
+								modifiedDate.lte(endDate)
 						)
 				)
 			));
@@ -908,9 +908,8 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			commerceInventoryWarehouseItemPersistence.findByPrimaryKey(
 				commerceInventoryWarehouseItemId);
 
-		quantity = quantity.add(commerceInventoryWarehouseItem.getQuantity());
-
-		commerceInventoryWarehouseItem.setQuantity(quantity);
+		commerceInventoryWarehouseItem.setQuantity(
+			quantity.add(commerceInventoryWarehouseItem.getQuantity()));
 
 		commerceInventoryWarehouseItem =
 			commerceInventoryWarehouseItemPersistence.update(

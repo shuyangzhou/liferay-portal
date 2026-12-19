@@ -38,7 +38,7 @@ public class ImportCommerceOrderTableFDSView extends BaseTableFDSView {
 		).add(
 			"externalReferenceCode", "external-reference-code"
 		).add(
-			"date", "order-date"
+			"orderDate", "order-date"
 		).add(
 			"accountName", "account"
 		).add(
