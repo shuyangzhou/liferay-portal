@@ -8,6 +8,7 @@ package com.liferay.portal.settings.web.internal.portlet.action;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.google.places.constants.GooglePlacesWebKeys;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.Disjunction;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
@@ -15,6 +16,7 @@ import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.AddressCityException;
 import com.liferay.portal.kernel.exception.AddressStreetException;
 import com.liferay.portal.kernel.exception.AddressZipException;
+import com.liferay.portal.kernel.exception.CompanyHomeURLException;
 import com.liferay.portal.kernel.exception.CompanyMxException;
 import com.liferay.portal.kernel.exception.CompanyNameException;
 import com.liferay.portal.kernel.exception.CompanyVirtualHostException;
@@ -66,7 +68,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.settings.web.internal.exception.RequiredLocaleException;
 import com.liferay.portlet.usersadmin.util.UsersAdminUtil;
@@ -107,14 +108,18 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 
 		try {
 			if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
-				_validateDefaultLanguage(actionRequest);
+				UnicodeProperties unicodeProperties =
+					PropertiesParamUtil.getProperties(
+						actionRequest, "settings--");
 
-				_validateAvailableLanguages(actionRequest);
+				_validateDefaultLanguage(actionRequest, unicodeProperties);
+
+				_validateAvailableLanguages(actionRequest, unicodeProperties);
 
 				String redirect = ParamUtil.getString(
 					actionRequest, "redirect");
 
-				_updateCompany(actionRequest);
+				_updateCompany(actionRequest, unicodeProperties);
 
 				sendRedirect(actionRequest, actionResponse, redirect);
 			}
@@ -130,6 +135,7 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 			else if (exception instanceof AddressCityException ||
 					 exception instanceof AddressStreetException ||
 					 exception instanceof AddressZipException ||
+					 exception instanceof CompanyHomeURLException ||
 					 exception instanceof CompanyMxException ||
 					 exception instanceof CompanyNameException ||
 					 exception instanceof CompanyVirtualHostException ||
@@ -153,10 +159,6 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 					SessionErrors.add(
 						actionRequest,
 						clazz.getName() + noSuchListTypeException.getType());
-				}
-				else {
-					SessionErrors.add(
-						actionRequest, exception.getClass(), exception);
 				}
 			}
 			else {
@@ -187,11 +189,15 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 			key,
 			_secretResolver.store(
 				companyId,
-				SecretContextFactory.fromPortalPreferences(companyId, key),
+				StringBundler.concat(
+					"preference/company/", companyId, StringPool.SLASH, key),
 				unicodeProperties.getProperty(key)));
 	}
 
-	private void _updateCompany(ActionRequest actionRequest) throws Exception {
+	private void _updateCompany(
+			ActionRequest actionRequest, UnicodeProperties unicodeProperties)
+		throws Exception {
+
 		long companyId = _portal.getCompanyId(actionRequest);
 
 		Company company = _companyService.getCompanyById(companyId);
@@ -236,9 +242,6 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 			websites = _websiteLocalService.getWebsites(
 				companyId, Company.class.getName(), company.getCompanyId());
 		}
-
-		UnicodeProperties unicodeProperties = PropertiesParamUtil.getProperties(
-			actionRequest, "settings--");
 
 		if (_log.isDebugEnabled()) {
 			_log.debug(
@@ -365,11 +368,9 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 		}
 	}
 
-	private void _validateAvailableLanguages(ActionRequest actionRequest)
+	private void _validateAvailableLanguages(
+			ActionRequest actionRequest, UnicodeProperties unicodeProperties)
 		throws PortalException {
-
-		UnicodeProperties unicodeProperties = PropertiesParamUtil.getProperties(
-			actionRequest, "settings--");
 
 		String newLanguageIds = unicodeProperties.getProperty(
 			PropsKeys.LOCALES);
@@ -414,7 +415,8 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 		}
 	}
 
-	private void _validateDefaultLanguage(ActionRequest actionRequest)
+	private void _validateDefaultLanguage(
+			ActionRequest actionRequest, UnicodeProperties unicodeProperties)
 		throws PortalException {
 
 		String languageId = ParamUtil.getString(
@@ -428,9 +430,6 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 			throw new RequiredLocaleException(
 				"you-must-choose-a-default-language");
 		}
-
-		UnicodeProperties unicodeProperties = PropertiesParamUtil.getProperties(
-			actionRequest, "settings--");
 
 		String newLanguageIds = unicodeProperties.getProperty(
 			PropsKeys.LOCALES);

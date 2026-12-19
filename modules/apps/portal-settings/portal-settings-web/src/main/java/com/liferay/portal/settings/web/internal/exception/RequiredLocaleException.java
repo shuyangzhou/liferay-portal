@@ -5,7 +5,6 @@
 
 package com.liferay.portal.settings.web.internal.exception;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 
@@ -16,9 +15,6 @@ import java.util.List;
  */
 public class RequiredLocaleException extends PortalException {
 
-	public RequiredLocaleException() {
-	}
-
 	public RequiredLocaleException(List<Group> groups) throws PortalException {
 		this(
 			_getRequiredLocaleMessageArguments(groups),
@@ -26,7 +22,7 @@ public class RequiredLocaleException extends PortalException {
 	}
 
 	public RequiredLocaleException(String messageKey) {
-		_messageKey = messageKey;
+		this(null, messageKey);
 	}
 
 	public RequiredLocaleException(
@@ -34,10 +30,6 @@ public class RequiredLocaleException extends PortalException {
 
 		_messageArguments = messageArguments;
 		_messageKey = messageKey;
-	}
-
-	public RequiredLocaleException(Throwable throwable) {
-		super(throwable);
 	}
 
 	public String[] getMessageArguments() {
@@ -48,22 +40,11 @@ public class RequiredLocaleException extends PortalException {
 		return _messageKey;
 	}
 
-	public void setMessageArguments(String[] messageArguments) {
-		_messageArguments = messageArguments;
-	}
-
-	public void setMessageKey(String messageKey) {
-		_messageKey = messageKey;
-	}
-
 	private static String[] _getRequiredLocaleMessageArguments(
 			List<Group> groups)
 		throws PortalException {
 
-		if (groups.isEmpty()) {
-			return new String[0];
-		}
-		else if (groups.size() == 1) {
+		if (groups.size() == 1) {
 			Group group = groups.get(0);
 
 			return new String[] {group.getDescriptiveName()};
@@ -87,10 +68,7 @@ public class RequiredLocaleException extends PortalException {
 	}
 
 	private static String _getRequiredLocaleMessageKey(List<Group> groups) {
-		if (groups.isEmpty()) {
-			return StringPool.BLANK;
-		}
-		else if (groups.size() == 1) {
+		if (groups.size() == 1) {
 			return "language-cannot-be-removed-because-it-is-in-use-by-the-" +
 				"following-site-x";
 		}
@@ -103,7 +81,7 @@ public class RequiredLocaleException extends PortalException {
 			"use-by-the-following-sites-x,-x-and-x-more";
 	}
 
-	private String[] _messageArguments;
-	private String _messageKey;
+	private final String[] _messageArguments;
+	private final String _messageKey;
 
 }

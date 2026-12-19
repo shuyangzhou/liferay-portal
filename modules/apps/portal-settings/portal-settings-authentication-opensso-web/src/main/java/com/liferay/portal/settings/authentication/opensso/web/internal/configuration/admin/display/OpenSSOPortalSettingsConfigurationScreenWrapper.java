@@ -8,7 +8,6 @@ package com.liferay.portal.settings.authentication.opensso.web.internal.configur
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 
@@ -39,9 +38,6 @@ public class OpenSSOPortalSettingsConfigurationScreenWrapper
 		return _portalSettingsConfigurationScreenFactory.create(
 			new OpenSSOPortalSettingsConfigurationScreenContributor());
 	}
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private PortalSettingsConfigurationScreenFactory
@@ -78,7 +74,7 @@ public class OpenSSOPortalSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getName(Locale locale) {
-			return _language.get(locale, "opensso-configuration-name");
+			return "opensso-configuration-name";
 		}
 
 		@Override

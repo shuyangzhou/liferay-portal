@@ -2156,6 +2156,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			if (group == null) {
 				depotEntry = _depotEntryLocalService.addDepotEntry(
+					serviceContext.getUserId(),
 					SiteInitializerUtil.toMap(
 						jsonObject.getString("name_i18n")),
 					SiteInitializerUtil.toMap(
@@ -6133,6 +6134,8 @@ public class BundleSiteInitializer implements SiteInitializer {
 	}
 
 	private void _initialize(long groupId) throws Exception {
+		_dialectThemeDetected = false;
+
 		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
 
 		ServiceContext serviceContextThreadLocal =
@@ -6148,8 +6151,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 		Company company = _companyLocalService.getCompany(
 			serviceContext.getCompanyId());
 
-		serviceContext.setPortalURL(
-			company.getPortalURL(serviceContext.getScopeGroupId()));
+		serviceContext.setPortalURL(company.getPortalURL(groupId));
 
 		serviceContext.setScopeGroupId(groupId);
 		serviceContext.setTimeZone(user.getTimeZone());
@@ -6431,7 +6433,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 			"siteInitializerKey", getKey());
 
 		_groupLocalService.updateGroup(
-			group.getGroupId(), typeSettingsUnicodeProperties.toString());
+			group, typeSettingsUnicodeProperties.toString());
 	}
 
 	private void _updateLayoutSet(

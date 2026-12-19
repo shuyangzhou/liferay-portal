@@ -1537,6 +1537,11 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testScreenNavigationEntryKey() throws Exception {
+		test("ScreenNavigationEntryKey.testjava");
+	}
+
+	@Test
 	public void testSealedModifierUsage() throws Exception {
 		test(
 			"SealedModifierUsage.testjava",
@@ -1680,10 +1685,10 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
-	public void testTestClassGetterSetterCallOrder() throws Exception {
+	public void testTestClassGetterSetterCallsOrder() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
-				"TestClassGetterSetterCallOrderTest.testjava"
+				"TestClassGetterSetterCallsOrderTest.testjava"
 			).addExpectedMessage(
 				"Move the call to \"themeDisplay.getPortletDisplay\" at line " +
 					"\"29\" before the setter calls starting at line \"26\"",
@@ -1698,6 +1703,39 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"line \"84\" before the setter calls starting at line " +
 						"\"80\"",
 				84
+			));
+	}
+
+	@Test
+	public void testTestClassMockRequestAddSetCallsOrder() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"TestClassMockRequestAddSetCallsOrderTest.testjava"
+			).addExpectedMessage(
+				"Move the call to \"mockLiferayPortletActionRequest." +
+					"addParameter\" at line \"34\" after the definition of " +
+						"\"mockLiferayPortletActionRequest\" at line \"24\"",
+				34
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"46\" before the setter calls starting at line " +
+						"\"42\"",
+				46
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"91\" before the setter calls starting at line " +
+						"\"90\"",
+				91
+			).addExpectedMessage(
+				"Move the call to \"mockLiferayPortletActionRequest." +
+					"addParameter\" at line \"113\" before the setter calls " +
+						"starting at line \"110\"",
+				113
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"147\" before the setter calls starting at line " +
+						"\"146\"",
+				147
 			));
 	}
 

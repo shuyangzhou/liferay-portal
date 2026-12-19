@@ -70,6 +70,13 @@ public class WikiPageModelDocumentContributor
 
 		document.addKeyword(Field.UID, uidFactory.getUID(wikiPage));
 
+		String text = title;
+
+		if (content != null) {
+			text = StringBundler.concat(
+				title, StringPool.PERIOD, StringPool.SPACE, content);
+		}
+
 		for (Locale locale :
 				_language.getAvailableLocales(wikiPage.getGroupId())) {
 
@@ -82,10 +89,7 @@ public class WikiPageModelDocumentContributor
 				_localization.getLocalizedName(Field.TITLE, languageId), title);
 
 			_textEmbeddingDocumentContributor.contribute(
-				document, languageId, wikiPage,
-				StringBundler.concat(
-					wikiPage.getTitle(), StringPool.PERIOD, StringPool.SPACE,
-					content));
+				document, languageId, wikiPage, text);
 		}
 
 		document.addNumber(
