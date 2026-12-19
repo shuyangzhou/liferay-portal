@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.test.rule;
 
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -15,7 +16,10 @@ import com.liferay.portal.kernel.model.PersistedModel;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.service.PersistedModelLocalServiceRegistryUtil;
 
@@ -124,33 +128,41 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 			testClass = testClass.getSuperclass();
 		}
 
-		Set<Map.Entry<Class<?>, FieldBag>> set =
-			deleteAfterTestRunFieldBags.entrySet();
-
-		Iterator<Map.Entry<Class<?>, FieldBag>> iterator = set.iterator();
-
-		while (iterator.hasNext()) {
-			Map.Entry<Class<?>, FieldBag> entry = iterator.next();
-
-			Class<?> clazz = entry.getKey();
-
-			if (_orderedClasses.contains(clazz)) {
-				continue;
-			}
-
-			iterator.remove();
-
-			removeField(entry.getValue(), target);
+		if (deleteAfterTestRunFieldBags.isEmpty()) {
+			return;
 		}
 
-		for (Class<?> clazz : _orderedClasses) {
-			FieldBag fieldBag = deleteAfterTestRunFieldBags.remove(clazz);
+		try (ContextUserReplace contextUserReplace =
+				_createContextUserReplace()) {
 
-			if (fieldBag == null) {
-				continue;
+			Set<Map.Entry<Class<?>, FieldBag>> set =
+				deleteAfterTestRunFieldBags.entrySet();
+
+			Iterator<Map.Entry<Class<?>, FieldBag>> iterator = set.iterator();
+
+			while (iterator.hasNext()) {
+				Map.Entry<Class<?>, FieldBag> entry = iterator.next();
+
+				Class<?> clazz = entry.getKey();
+
+				if (_orderedClasses.contains(clazz)) {
+					continue;
+				}
+
+				iterator.remove();
+
+				removeField(entry.getValue(), target);
 			}
 
-			removeField(fieldBag, target);
+			for (Class<?> clazz : _orderedClasses) {
+				FieldBag fieldBag = deleteAfterTestRunFieldBags.remove(clazz);
+
+				if (fieldBag == null) {
+					continue;
+				}
+
+				removeField(fieldBag, target);
+			}
 		}
 	}
 
@@ -284,6 +296,15 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 	}
 
 	private DeleteAfterTestRunMethodTestRule() {
+	}
+
+	private ContextUserReplace _createContextUserReplace() throws Exception {
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					TestPropsValues.getCompanyId())) {
+
+			return new ContextUserReplace(TestPropsValues.getUser());
+		}
 	}
 
 	private static final Set<Class<?>> _orderedClasses = new LinkedHashSet<>(
