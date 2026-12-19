@@ -28,6 +28,12 @@ public abstract class BaseEnterpriseJSPSectionFragmentRenderer<T>
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
+		if (fragmentRendererContext.isDisablePortletRender() ||
+			fragmentRendererContext.isIndexMode()) {
+
+			return;
+		}
+
 		if (EntitlementManagerUtil.isFreeTier()) {
 			ComponentTagUtil.renderComponent(
 				"EnterpriseOnlyPlaceholder", httpServletRequest,

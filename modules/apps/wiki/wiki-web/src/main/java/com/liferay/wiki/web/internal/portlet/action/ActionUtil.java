@@ -445,10 +445,15 @@ public class ActionUtil {
 		}
 
 		long categoryId = ParamUtil.getLong(renderRequest, "categoryId");
+
+		if (categoryId > 0) {
+			return "/wiki/view_categorized_pages.jsp";
+		}
+
 		String tag = ParamUtil.getString(renderRequest, "tag");
 
-		if ((categoryId > 0) || Validator.isNotNull(tag)) {
-			return "/wiki/view_categorized_pages.jsp";
+		if (Validator.isNotNull(tag)) {
+			return "/wiki/view_tagged_pages.jsp";
 		}
 
 		return defaultForward;
