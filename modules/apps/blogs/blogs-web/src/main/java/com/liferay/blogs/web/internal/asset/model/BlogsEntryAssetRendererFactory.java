@@ -86,6 +86,8 @@ public class BlogsEntryAssetRendererFactory
 				_blogsEntryLocalService.getEntry(groupId, urlTitle),
 				ResourceBundleLoaderUtil.getPortalResourceBundleLoader());
 
+		blogsEntryAssetRenderer.setAssetDisplayPageFriendlyURLProvider(
+			_assetDisplayPageFriendlyURLProvider);
 		blogsEntryAssetRenderer.setServletContext(_servletContext);
 
 		return blogsEntryAssetRenderer;

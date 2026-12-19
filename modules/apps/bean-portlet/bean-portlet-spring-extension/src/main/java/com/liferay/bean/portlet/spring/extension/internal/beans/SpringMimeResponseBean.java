@@ -254,6 +254,13 @@ public class SpringMimeResponseBean extends MimeResponseWrapper {
 	}
 
 	@Override
+	public void setContentType(String contentType) {
+		MimeResponse mimeResponse = getResponse();
+
+		mimeResponse.setContentType(contentType);
+	}
+
+	@Override
 	public void setProperty(String key, String value) {
 		PortletResponse portletResponse = getResponse();
 

@@ -21,9 +21,6 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.ServletContext;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * @author Adam Brandizzi
  */
@@ -77,12 +74,7 @@ public abstract class BaseWorkflowPortletTab
 
 	@Override
 	protected Log getLog() {
-		Class<? extends BaseWorkflowPortletTab> clazz = getClass();
-
-		return _logs.computeIfAbsent(clazz, LogFactoryUtil::getLog);
+		return LogFactoryUtil.getLog(getClass());
 	}
-
-	private static final Map<Class<? extends BaseWorkflowPortletTab>, Log>
-		_logs = new HashMap<>();
 
 }
