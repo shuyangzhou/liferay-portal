@@ -50,8 +50,7 @@ public class CommerceSubscriptionStatusMessageListener
 				commerceSubscriptionEntry.getGroupId());
 
 		_commerceNotificationSender.sendNotifications(
-			commerceChannel.getSiteGroupId(),
-			commerceSubscriptionEntry.getUserId(),
+			commerceChannel.getGroupId(), commerceSubscriptionEntry.getUserId(),
 			CommerceSubscriptionNotificationConstants.getNotificationKey(
 				subscriptionStatus),
 			commerceSubscriptionEntry);

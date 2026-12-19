@@ -18,6 +18,7 @@ public class NotificationEntry {
 
 		_from = from;
 		_notificationEntryId = notificationEntryId;
+		_priority = priority;
 		_sent = sent;
 		_to = to;
 		_type = type;
@@ -29,6 +30,10 @@ public class NotificationEntry {
 
 	public long getNotificationEntryId() {
 		return _notificationEntryId;
+	}
+
+	public double getPriority() {
+		return _priority;
 	}
 
 	public LabelField getSent() {
@@ -45,6 +50,7 @@ public class NotificationEntry {
 
 	private final String _from;
 	private final long _notificationEntryId;
+	private final double _priority;
 	private final LabelField _sent;
 	private final String _to;
 	private final String _type;
