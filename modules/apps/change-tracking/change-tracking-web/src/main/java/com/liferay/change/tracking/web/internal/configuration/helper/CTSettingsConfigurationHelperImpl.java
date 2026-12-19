@@ -117,6 +117,13 @@ public class CTSettingsConfigurationHelperImpl
 			_getCTSettingsConfiguration(companyId);
 
 		properties.putIfAbsent(
+			"automaticFriendlyURLConflictResolutionEnabled",
+			ctSettingsConfiguration.
+				automaticFriendlyURLConflictResolutionEnabled());
+		properties.putIfAbsent(
+			"cleanUpCTSContentData",
+			ctSettingsConfiguration.cleanUpCTSContentData());
+		properties.putIfAbsent(
 			"defaultCTCollectionTemplateId",
 			ctSettingsConfiguration.defaultCTCollectionTemplateId());
 		properties.putIfAbsent(

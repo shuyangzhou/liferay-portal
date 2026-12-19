@@ -186,7 +186,7 @@ public class LocationMapFragmentRenderer implements FragmentRenderer {
 
 			Map<String, Object> locationMap = _getLocationMap(
 				configurationValuesJSONObject.getString("fieldName"),
-				objectEntry);
+				fragmentRendererContext.getLocale(), objectEntry);
 
 			if (locationMap == null) {
 				if (fragmentRendererContext.isEditMode()) {
@@ -212,8 +212,9 @@ public class LocationMapFragmentRenderer implements FragmentRenderer {
 
 			PrintWriter printWriter = httpServletResponse.getWriter();
 
-			printWriter.write("<div><span aria-hidden=\"true\" class=\"");
-			printWriter.write("loading-animation\"></span>");
+			printWriter.write(
+				"<div class=\"h-100\"><span aria-hidden=\"true\" ");
+			printWriter.write("class=\"loading-animation\"></span>");
 
 			ComponentTag componentTag = new ComponentTag();
 
@@ -288,11 +289,30 @@ public class LocationMapFragmentRenderer implements FragmentRenderer {
 	}
 
 	private Map<String, Object> _getLocationMap(
-		String fieldName, ObjectEntry objectEntry) {
+		String fieldName, Locale locale, ObjectEntry objectEntry) {
 
 		Map<String, Serializable> values = objectEntry.getValues();
 
-		Object value = values.get(_getObjectFieldName(fieldName, objectEntry));
+		String objectFieldName = _getObjectFieldName(fieldName, objectEntry);
+
+		Object value = values.get(objectFieldName);
+
+		Object i18nValue = values.get(objectFieldName + "_i18n");
+
+		if (i18nValue instanceof Map) {
+			Map<String, Object> i18nValueMap = (Map<String, Object>)i18nValue;
+
+			Object localizedValue = i18nValueMap.get(
+				LocaleUtil.toLanguageId(locale));
+
+			if ((localizedValue instanceof Map) &&
+				Validator.isNotNull(
+					MapUtil.getString(
+						(Map<String, Object>)localizedValue, "address"))) {
+
+				value = localizedValue;
+			}
+		}
 
 		if (!(value instanceof Map)) {
 			return null;

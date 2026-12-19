@@ -340,8 +340,13 @@ public class CalendarAdminPortletDataHandler extends BasePortletDataHandler {
 			return;
 		}
 
+		ActionableDynamicQuery.AddCriteriaMethod addCriteriaMethod =
+			actionableDynamicQuery.getAddCriteriaMethod();
+
 		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
+				addCriteriaMethod.addCriteria(dynamicQuery);
+
 				Property property = PropertyFactoryUtil.forName(
 					"calendarResourceId");
 
