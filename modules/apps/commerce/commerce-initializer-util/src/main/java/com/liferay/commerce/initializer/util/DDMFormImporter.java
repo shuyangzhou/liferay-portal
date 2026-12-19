@@ -135,15 +135,21 @@ public class DDMFormImporter {
 			locale, jsonObject.getString("description")
 		).build();
 
-		String jsonForm = jsonObject.getString("ddmStructure");
+		String languageId = LocaleUtil.toLanguageId(locale);
 
-		String jsonFormSettings = jsonObject.getString("ddmFormSettings");
+		String jsonForm = StringUtil.replace(
+			jsonObject.getString("ddmStructure"), "[$LOCALE$]", languageId);
+
+		String jsonFormSettings = StringUtil.replace(
+			jsonObject.getString("ddmFormSettings"), "[$LOCALE$]", languageId);
 
 		DDMStructure ddmStructure = _createDDMStructure(
 			nameMap, descriptionMap, jsonForm, jsonFormSettings,
 			serviceContext);
 
-		String jsonFormLayout = jsonObject.getString("ddmStructureLayout");
+		String jsonFormLayout = StringUtil.replace(
+			jsonObject.getString("ddmStructureLayout"), "[$LOCALE$]",
+			languageId);
 
 		_updateDDMStructureLayout(
 			ddmStructure, ddmStructure.getDDMForm(), jsonFormLayout,
@@ -218,10 +224,6 @@ public class DDMFormImporter {
 			String jsonForm, String jsonFormSettings,
 			ServiceContext serviceContext)
 		throws Exception {
-
-		jsonForm = StringUtil.replace(
-			jsonForm, "[$LOCALE$]",
-			LocaleUtil.toLanguageId(serviceContext.getLocale()));
 
 		DDMFormDeserializerDeserializeRequest
 			ddmFormDeserializerDeserializeRequest =

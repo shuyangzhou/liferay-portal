@@ -79,6 +79,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import java.io.Serializable;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.util.List;
 import java.util.Random;
@@ -295,6 +296,10 @@ public class CommerceOrderGenerator {
 					minOrderQuantity, maxOrderQuantity,
 					ListUtil.isEmpty(cpInstanceUnitOfMeasures) ? null :
 						cpInstanceUnitOfMeasures.get(0));
+
+				if (BigDecimalUtil.lte(quantity, BigDecimal.ZERO)) {
+					continue;
+				}
 
 				_commerceOrderItemLocalService.addCommerceOrderItem(
 					commerceOrder.getUserId(),
@@ -537,8 +542,20 @@ public class CommerceOrderGenerator {
 		BigDecimal incrementalOrderQuantity =
 			cpInstanceUnitOfMeasure.getIncrementalOrderQuantity();
 
-		return max.min(
-			incrementalOrderQuantity.multiply(BigDecimal.valueOf(randomInt)));
+		BigDecimal maxMultiple = max.divide(
+			incrementalOrderQuantity, 0, RoundingMode.FLOOR);
+		BigDecimal minMultiple = min.divide(
+			incrementalOrderQuantity, 0, RoundingMode.CEILING);
+
+		int range = maxMultiple.intValue() + 1 - minMultiple.intValue();
+
+		if (range <= 0) {
+			return BigDecimal.ZERO;
+		}
+
+		return incrementalOrderQuantity.multiply(
+			BigDecimal.valueOf(
+				Math.floorMod(randomInt, range) + minMultiple.intValue()));
 	}
 
 	private void _setPermissionChecker(Group group) throws Exception {
