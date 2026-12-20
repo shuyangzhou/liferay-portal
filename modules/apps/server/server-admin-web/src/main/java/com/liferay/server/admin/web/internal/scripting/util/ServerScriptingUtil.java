@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.scripting.ScriptingException;
 import com.liferay.portal.kernel.scripting.UnsupportedLanguageException;
 import com.liferay.portal.kernel.util.AggregateClassLoader;
-import com.liferay.portal.kernel.util.SetUtil;
 
 import groovy.lang.Binding;
 import groovy.lang.GroovyShell;
@@ -24,6 +23,7 @@ import groovy.lang.Script;
 import java.io.IOException;
 import java.io.LineNumberReader;
 
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,9 +38,7 @@ public class ServerScriptingUtil {
 			Map<String, Object> inputObjects, String language, String script)
 		throws ScriptingException {
 
-		Set<String> supportedLanguages = getSupportedLanguages();
-
-		if (!supportedLanguages.contains(language)) {
+		if (!_supportedLanguages.contains(language)) {
 			throw new UnsupportedLanguageException(language);
 		}
 
@@ -49,9 +47,7 @@ public class ServerScriptingUtil {
 		stopWatch.start();
 
 		try {
-			if (language.equals("groovy")) {
-				_executeGroovyScript(inputObjects, script);
-			}
+			_executeGroovyScript(inputObjects, script);
 		}
 		catch (Exception exception) {
 			throw new ScriptingException(
@@ -66,7 +62,7 @@ public class ServerScriptingUtil {
 	}
 
 	public static Set<String> getSupportedLanguages() {
-		return SetUtil.fromArray(new String[] {"groovy"});
+		return _supportedLanguages;
 	}
 
 	private static void _executeGroovyScript(
@@ -124,5 +120,8 @@ public class ServerScriptingUtil {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ServerScriptingUtil.class);
+
+	private static final Set<String> _supportedLanguages =
+		Collections.singleton("groovy");
 
 }

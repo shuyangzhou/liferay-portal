@@ -109,7 +109,7 @@ public class UpgradePortletPreferences
 				}
 
 				assetAddonEntryKeys = ArrayUtil.append(
-					assetAddonEntryKeys, preferenceKey);
+					assetAddonEntryKeys, newPreferenceValue);
 			}
 		}
 

@@ -86,10 +86,14 @@ public class Changeset implements Serializable {
 			Supplier<T> supplier,
 			Function<T, Collection<?>> hierarchyFunction) {
 
+			StagedModel stagedModel = supplier.get();
+
+			if (stagedModel == null) {
+				return this;
+			}
+
 			Function<StagedModel, Collection<?>> function =
 				(Function<StagedModel, Collection<?>>)hierarchyFunction;
-
-			StagedModel stagedModel = supplier.get();
 
 			_collectChildrenStagedModels(
 				_changeset._stagedModels, stagedModel, function);

@@ -81,6 +81,8 @@ public class AccountChannelShippingOptionDTOConverter
 						commerceShippingOptionAccountEntryRel.
 							getAccountEntryId());
 				setActions(dtoConverterContext::getActions);
+				setChannelExternalReferenceCode(
+					commerceChannel::getExternalReferenceCode);
 				setChannelId(
 					() ->
 						commerceShippingOptionAccountEntryRel.

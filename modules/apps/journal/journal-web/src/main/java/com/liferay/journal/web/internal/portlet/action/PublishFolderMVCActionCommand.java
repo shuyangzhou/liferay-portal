@@ -28,7 +28,6 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -68,10 +67,6 @@ public class PublishFolderMVCActionCommand extends BaseMVCActionCommand {
 
 	private List<StagedModel> _getFoldersAndArticles(
 		JournalFolder journalFolder) {
-
-		if (journalFolder == null) {
-			return Collections.emptyList();
-		}
 
 		List<StagedModel> stagedModels = new ArrayList<>();
 
