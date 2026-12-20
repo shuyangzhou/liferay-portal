@@ -7,6 +7,7 @@ package com.liferay.commerce.shipment.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.constants.CommerceShipmentConstants;
+import com.liferay.commerce.exception.CommerceShipmentExpectedDateException;
 import com.liferay.commerce.exception.CommerceShipmentItemQuantityException;
 import com.liferay.commerce.exception.CommerceShipmentShippingDateException;
 import com.liferay.commerce.exception.CommerceShipmentStatusException;
@@ -89,7 +90,8 @@ public class EditCommerceShipmentMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 		catch (Exception exception) {
-			if (exception instanceof CommerceShipmentItemQuantityException ||
+			if (exception instanceof CommerceShipmentExpectedDateException ||
+				exception instanceof CommerceShipmentItemQuantityException ||
 				exception instanceof CommerceShipmentShippingDateException ||
 				exception instanceof CommerceShipmentStatusException ||
 				exception instanceof NoSuchShipmentException ||

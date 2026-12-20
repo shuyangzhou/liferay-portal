@@ -153,6 +153,8 @@ public class CommerceCheckoutPortlet extends MVCPortlet {
 
 					httpServletResponse.sendRedirect(
 						_getOrderDetailsURL(renderRequest, commerceOrder));
+
+					return;
 				}
 				else if ((commerceOrder.getCommerceAccountId() ==
 							AccountConstants.ACCOUNT_ENTRY_ID_GUEST) &&
@@ -160,6 +162,8 @@ public class CommerceCheckoutPortlet extends MVCPortlet {
 
 					httpServletResponse.sendRedirect(
 						_getCheckoutURL(renderRequest));
+
+					return;
 				}
 				else if ((commerceOrder.isOpen() &&
 						  !_isOrderApproved(commerceOrder)) ||
@@ -168,6 +172,8 @@ public class CommerceCheckoutPortlet extends MVCPortlet {
 
 					httpServletResponse.sendRedirect(
 						_getOrderDetailsURL(renderRequest, commerceOrder));
+
+					return;
 				}
 				else if (!commerceOrder.isOpen() &&
 						 (continueAsGuest || commerceOrder.isGuestOrder())) {

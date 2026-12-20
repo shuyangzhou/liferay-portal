@@ -27,16 +27,12 @@ public class PercentageFormatterImpl implements PercentageFormatter {
 		Locale locale, int maxFractionDigits, int minFractionDigits,
 		BigDecimal percentage) {
 
-		if (percentage.compareTo(BigDecimal.ONE) > 0) {
-			percentage = percentage.multiply(new BigDecimal(.01));
-		}
-
 		NumberFormat decimalFormat = DecimalFormat.getPercentInstance(locale);
 
 		decimalFormat.setMaximumFractionDigits(maxFractionDigits);
 		decimalFormat.setMinimumFractionDigits(minFractionDigits);
 
-		return decimalFormat.format(percentage);
+		return decimalFormat.format(percentage.movePointLeft(2));
 	}
 
 }

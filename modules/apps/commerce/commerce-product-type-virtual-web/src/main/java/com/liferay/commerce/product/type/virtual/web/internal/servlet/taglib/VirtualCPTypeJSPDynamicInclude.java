@@ -7,12 +7,9 @@ package com.liferay.commerce.product.type.virtual.web.internal.servlet.taglib;
 
 import com.liferay.commerce.product.type.virtual.constants.VirtualCPTypeWebKeys;
 import com.liferay.commerce.product.type.virtual.helper.VirtualCPTypeHelper;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -31,11 +28,6 @@ import org.osgi.service.component.annotations.Reference;
 public class VirtualCPTypeJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	public void include(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, String key)
@@ -51,19 +43,6 @@ public class VirtualCPTypeJSPDynamicInclude extends BaseJSPDynamicInclude {
 	protected String getJspPath() {
 		return "/dynamic_include/virtual_product_type.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		VirtualCPTypeJSPDynamicInclude.class);
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.product.type.virtual.web)"
-	)
-	private ServletContext _servletContext;
 
 	@Reference
 	private VirtualCPTypeHelper _virtualCPTypeHelper;
