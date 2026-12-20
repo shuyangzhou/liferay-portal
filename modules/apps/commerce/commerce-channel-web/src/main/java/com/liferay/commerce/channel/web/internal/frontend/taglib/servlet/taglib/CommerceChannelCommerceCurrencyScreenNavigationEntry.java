@@ -26,7 +26,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Fabio Monaco
  */
 @Component(
-	property = "screen.navigation.category.order:Integer=10",
+	property = "screen.navigation.entry.order:Integer=10",
 	service = ScreenNavigationEntry.class
 )
 public class CommerceChannelCommerceCurrencyScreenNavigationEntry

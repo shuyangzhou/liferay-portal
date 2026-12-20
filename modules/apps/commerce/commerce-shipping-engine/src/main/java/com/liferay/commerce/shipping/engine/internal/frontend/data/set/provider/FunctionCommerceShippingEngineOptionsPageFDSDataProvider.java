@@ -7,9 +7,10 @@ package com.liferay.commerce.shipping.engine.internal.frontend.data.set.provider
 
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
-import com.liferay.commerce.exception.CommerceShippingEngineException;
 import com.liferay.commerce.model.CommerceShippingEngine;
 import com.liferay.commerce.model.CommerceShippingOption;
+import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.shipping.engine.internal.constants.FunctionCommerceShippingEngineFDSNames;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
@@ -60,7 +61,7 @@ public class FunctionCommerceShippingEngineOptionsPageFDSDataProvider
 
 	private List<CommerceShippingOption> _getCommerceShippingOptions(
 			HttpServletRequest httpServletRequest)
-		throws CommerceShippingEngineException {
+		throws PortalException {
 
 		String commerceShippingMethodEngineKey = ParamUtil.getString(
 			httpServletRequest, "commerceShippingMethodEngineKey");
@@ -73,15 +74,20 @@ public class FunctionCommerceShippingEngineOptionsPageFDSDataProvider
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		long commerceChannelId = ParamUtil.getLong(
-			httpServletRequest, "commerceChannelId");
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.getCommerceChannel(
+				ParamUtil.getLong(httpServletRequest, "commerceChannelId"));
 
 		CommerceContext commerceContext = _commerceContextFactory.create(
-			0, commerceChannelId, null, 0, themeDisplay.getCompanyId());
+			0, commerceChannel.getGroupId(), null, 0,
+			themeDisplay.getCompanyId());
 
 		return commerceShippingEngine.getCommerceShippingOptions(
 			commerceContext, null, themeDisplay.getLocale());
 	}
+
+	@Reference
+	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CommerceContextFactory _commerceContextFactory;

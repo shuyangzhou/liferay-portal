@@ -633,7 +633,7 @@ public class CommerceShipmentLocalServiceImpl
 			_getDate(
 				expectedDateMonth, expectedDateDay, expectedDateYear,
 				expectedDateHour, expectedDateMinute, user.getTimeZone(),
-				CommerceShipmentShippingDateException.class));
+				CommerceShipmentExpectedDateException.class));
 
 		return commerceShipmentPersistence.update(commerceShipment);
 	}

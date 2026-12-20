@@ -418,6 +418,10 @@ public class CommerceCurrencyLocalServiceImpl
 			commerceCurrency.getCode(), commerceCurrency.getNameMap(),
 			commerceCurrency.getRate(), primary);
 
+		if (primary) {
+			commerceCurrency.setRate(BigDecimal.ONE);
+		}
+
 		commerceCurrency.setPrimary(primary);
 
 		return commerceCurrencyPersistence.update(commerceCurrency);
