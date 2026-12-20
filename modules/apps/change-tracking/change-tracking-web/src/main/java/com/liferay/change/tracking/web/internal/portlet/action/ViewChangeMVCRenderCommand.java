@@ -98,7 +98,7 @@ public class ViewChangeMVCRenderCommand implements MVCRenderCommand {
 				_log.warn(portalException);
 			}
 
-			return "/publications/view_changes.jsp";
+			return "/publications/view_publications.jsp";
 		}
 
 		long ctEntryId = ParamUtil.getLong(renderRequest, "ctEntryId");
@@ -115,7 +115,7 @@ public class ViewChangeMVCRenderCommand implements MVCRenderCommand {
 			CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(ctEntryId);
 
 			if (ctEntry == null) {
-				return "/publications/view_changes.jsp";
+				return "/publications/view_publications.jsp";
 			}
 
 			modelClassNameId = ctEntry.getModelClassNameId();

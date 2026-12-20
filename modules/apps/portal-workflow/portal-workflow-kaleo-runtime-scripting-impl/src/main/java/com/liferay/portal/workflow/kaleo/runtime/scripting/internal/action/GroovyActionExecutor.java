@@ -12,7 +12,7 @@ import com.liferay.portal.workflow.kaleo.runtime.action.executor.ActionExecutorE
 import com.liferay.portal.workflow.kaleo.runtime.scripting.internal.evaluator.BaseKaleoScriptingEvaluator;
 import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
@@ -23,10 +23,6 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = ActionExecutor.class)
 public class GroovyActionExecutor
 	extends BaseKaleoScriptingEvaluator implements ActionExecutor {
-
-	public GroovyActionExecutor() {
-		_outputObjects.add(WorkflowContextUtil.WORKFLOW_CONTEXT_NAME);
-	}
 
 	@Override
 	public void execute(
@@ -46,10 +42,6 @@ public class GroovyActionExecutor
 		return "groovy";
 	}
 
-	public void setOutputObjects(Set<String> outputObjects) {
-		_outputObjects.addAll(outputObjects);
-	}
-
 	protected void doExecute(
 			KaleoAction kaleoAction, ExecutionContext executionContext)
 		throws Exception {
@@ -59,6 +51,7 @@ public class GroovyActionExecutor
 			kaleoAction.getScript());
 	}
 
-	private final Set<String> _outputObjects = new HashSet<>();
+	private static final Set<String> _outputObjects = Collections.singleton(
+		WorkflowContextUtil.WORKFLOW_CONTEXT_NAME);
 
 }

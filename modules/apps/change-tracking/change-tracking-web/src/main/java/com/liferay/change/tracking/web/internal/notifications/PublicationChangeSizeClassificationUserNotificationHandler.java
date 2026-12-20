@@ -55,6 +55,10 @@ public class PublicationChangeSizeClassificationUserNotificationHandler
 		CTCollection ctCollection = _ctCollectionLocalService.fetchCTCollection(
 			ctCollectionId);
 
+		if (ctCollection == null) {
+			return null;
+		}
+
 		Locale locale = serviceContext.getLocale();
 
 		return _language.format(
