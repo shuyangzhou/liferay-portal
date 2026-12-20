@@ -22,7 +22,7 @@ public class AccountGroupModelListener extends BaseModelListener<AccountGroup> {
 	@Override
 	public void onBeforeRemove(AccountGroup accountGroup) {
 		_commerceNotificationTemplateCommerceAccountGroupRelLocalService.
-			deleteCNTemplateCommerceAccountGroupRelsByCommerceNotificationTemplateId(
+			deleteCNTemplateCommerceAccountGroupRelsByCommerceAccountGroupId(
 				accountGroup.getAccountGroupId());
 	}
 

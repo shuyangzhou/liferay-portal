@@ -35,7 +35,7 @@ portletDisplay.setURLBack(String.valueOf(renderResponse.createRenderURL()));
 	<aui:form cssClass="pt-4" method="post" name="fm">
 		<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= (commerceReturn == null) ? Constants.ADD : Constants.UPDATE %>" />
 		<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
-		<aui:input name="commerceReturnId" type="hidden" value="<%= commerceReturnContentDisplayContext.getCommerceReturnItemId() %>" />
+		<aui:input name="commerceReturnId" type="hidden" value="<%= commerceReturnContentDisplayContext.getCommerceReturnId() %>" />
 
 		<c:choose>
 			<c:when test="<%= (commerceReturn != null) && (commerceReturn.getRequestedItems() <= 0) %>">

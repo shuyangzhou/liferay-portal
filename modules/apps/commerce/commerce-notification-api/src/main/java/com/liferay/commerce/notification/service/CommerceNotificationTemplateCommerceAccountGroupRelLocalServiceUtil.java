@@ -99,6 +99,15 @@ public class
 	}
 
 	public static void
+		deleteCNTemplateCommerceAccountGroupRelsByCommerceAccountGroupId(
+			long commerceAccountGroupId) {
+
+		getService().
+			deleteCNTemplateCommerceAccountGroupRelsByCommerceAccountGroupId(
+				commerceAccountGroupId);
+	}
+
+	public static void
 		deleteCNTemplateCommerceAccountGroupRelsByCommerceNotificationTemplateId(
 			long commerceNotificationTemplateId) {
 
@@ -366,4 +375,4 @@ public class
 					class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1198733372
+// LIFERAY-SERVICE-BUILDER-HASH:2024472123
