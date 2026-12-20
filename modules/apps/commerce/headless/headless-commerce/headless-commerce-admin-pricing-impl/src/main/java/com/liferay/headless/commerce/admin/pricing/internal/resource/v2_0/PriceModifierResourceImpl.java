@@ -372,7 +372,8 @@ public class PriceModifierResourceImpl extends BasePriceModifierResourceImpl {
 				expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
-				GetterUtil.getBoolean(priceModifier, true), serviceContext);
+				GetterUtil.getBoolean(priceModifier.getNeverExpire(), true),
+				serviceContext);
 
 		// Update nested resources
 

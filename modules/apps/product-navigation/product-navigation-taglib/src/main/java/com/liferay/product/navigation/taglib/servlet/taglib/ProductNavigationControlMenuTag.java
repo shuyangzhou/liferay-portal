@@ -44,11 +44,6 @@ public class ProductNavigationControlMenuTag extends IncludeTag {
 	}
 
 	@Override
-	protected void cleanUp() {
-		super.cleanUp();
-	}
-
-	@Override
 	protected String getPage() {
 		return _PAGE;
 	}

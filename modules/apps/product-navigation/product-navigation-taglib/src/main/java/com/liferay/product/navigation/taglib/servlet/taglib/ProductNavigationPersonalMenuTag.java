@@ -25,7 +25,7 @@ public class ProductNavigationPersonalMenuTag extends IncludeTag {
 		return _size;
 	}
 
-	public User getUSer() {
+	public User getUser() {
 		return _user;
 	}
 

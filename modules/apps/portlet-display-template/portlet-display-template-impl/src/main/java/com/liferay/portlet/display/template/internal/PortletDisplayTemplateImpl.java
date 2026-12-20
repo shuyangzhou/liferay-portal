@@ -55,7 +55,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.lang.reflect.InvocationHandler;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -72,40 +71,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = PortletDisplayTemplate.class)
 public class PortletDisplayTemplateImpl implements PortletDisplayTemplate {
-
-	@Override
-	public DDMTemplate fetchDDMTemplate(long groupId, String displayStyle) {
-		try {
-			String uuid = getDDMTemplateKey(displayStyle);
-
-			if (Validator.isNull(uuid)) {
-				return null;
-			}
-
-			DDMTemplate ddmTemplate =
-				_ddmTemplateLocalService.fetchDDMTemplateByUuidAndGroupId(
-					uuid, groupId);
-
-			if (ddmTemplate != null) {
-				return ddmTemplate;
-			}
-
-			Group group = _groupLocalService.getGroup(groupId);
-
-			Group companyGroup = _groupLocalService.getCompanyGroup(
-				group.getCompanyId());
-
-			return _ddmTemplateLocalService.fetchDDMTemplateByUuidAndGroupId(
-				uuid, companyGroup.getGroupId());
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-		}
-
-		return null;
-	}
 
 	@Override
 	public long getDDMTemplateGroupId(long groupId) {
@@ -315,20 +280,6 @@ public class PortletDisplayTemplateImpl implements PortletDisplayTemplate {
 		).build();
 	}
 
-	@Override
-	public String renderDDMTemplate(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, DDMTemplate ddmTemplate,
-			List<?> entries)
-		throws Exception {
-
-		Map<String, Object> contextObjects = new HashMap<>();
-
-		return renderDDMTemplate(
-			httpServletRequest, httpServletResponse, ddmTemplate, entries,
-			contextObjects);
-	}
-
 	/**
 	 * Returns the DDM template's content.
 	 *
@@ -450,20 +401,6 @@ public class PortletDisplayTemplateImpl implements PortletDisplayTemplate {
 			ddmTemplate.getLanguage(), unsyncStringWriter,
 			_getHttpServletRequest(httpServletRequest, themeDisplay),
 			new PipingServletResponse(httpServletResponse, unsyncStringWriter));
-	}
-
-	@Override
-	public String renderDDMTemplate(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, long ddmTemplateId,
-			List<?> entries)
-		throws Exception {
-
-		Map<String, Object> contextObjects = new HashMap<>();
-
-		return renderDDMTemplate(
-			httpServletRequest, httpServletResponse, ddmTemplateId, entries,
-			contextObjects);
 	}
 
 	@Override

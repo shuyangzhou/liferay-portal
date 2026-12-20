@@ -62,13 +62,14 @@ public class CommercePricingClassCPDefinitionRelFDSDataProvider
 			long commercePricingClassId = ParamUtil.getLong(
 				httpServletRequest, "commercePricingClassId");
 
+			String languageId = _language.getLanguageId(locale);
+
 			List<CommercePricingClassCPDefinitionRel>
 				commercePricingClassCPDefinitionRels =
 					_commercePricingClassCPDefinitionRelService.
 						searchByCommercePricingClassId(
 							commercePricingClassId, fdsKeywords.getKeywords(),
-							_language.getLanguageId(locale),
-							fdsPagination.getStartPosition(),
+							languageId, fdsPagination.getStartPosition(),
 							fdsPagination.getEndPosition());
 
 			for (CommercePricingClassCPDefinitionRel
@@ -80,19 +81,18 @@ public class CommercePricingClassCPDefinitionRelFDSDataProvider
 						commercePricingClassCPDefinitionRel.
 							getCPDefinitionId());
 
+				String name = cpDefinition.getName(languageId);
+
 				pricingClasseCPDefinitionRels.add(
 					new PricingClassCPDefinitionRel(
 						commercePricingClassCPDefinitionRel.
 							getCommercePricingClassCPDefinitionRelId(),
-						cpDefinition.getCPDefinitionId(),
-						cpDefinition.getName(),
+						cpDefinition.getCPDefinitionId(), name,
 						_getSku(
 							cpDefinition,
 							_portal.getLocale(httpServletRequest)),
 						new ImageField(
-							cpDefinition.getName(
-								_language.getLanguageId(locale)),
-							"rounded", "lg",
+							name, "rounded", "lg",
 							cpDefinition.getDefaultImageThumbnailSrc(
 								AccountConstants.ACCOUNT_ENTRY_ID_ADMIN))));
 			}

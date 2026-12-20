@@ -40,7 +40,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.product.navigation.product.menu.constants.ProductNavigationProductMenuPortletKeys;
 import com.liferay.product.navigation.product.menu.display.context.ProductMenuDisplayContext;
-import com.liferay.product.navigation.site.administration.internal.application.list.SiteAdministrationPanelCategory;
 import com.liferay.product.navigation.site.administration.internal.constants.SiteAdministrationWebKeys;
 import com.liferay.site.manager.RecentGroupManager;
 import com.liferay.site.provider.GroupURLProvider;
@@ -61,13 +60,9 @@ import java.util.Objects;
 public class SiteAdministrationPanelCategoryDisplayContext {
 
 	public SiteAdministrationPanelCategoryDisplayContext(
-		PortletRequest portletRequest, Group group) {
+		PortletRequest portletRequest) {
 
 		_portletRequest = portletRequest;
-
-		if (group != null) {
-			_group = group;
-		}
 
 		_groupProvider = (GroupProvider)portletRequest.getAttribute(
 			ApplicationListWebKeys.GROUP_PROVIDER);
@@ -133,12 +128,6 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 	}
 
 	public String getGroupURL() {
-		if (_groupURL != null) {
-			return _groupURL;
-		}
-
-		_groupURL = StringPool.BLANK;
-
 		return _groupURLProvider.getGroupURL(getGroup(), _portletRequest);
 	}
 
@@ -275,14 +264,9 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 			return _notificationsCount;
 		}
 
-		SiteAdministrationPanelCategory siteAdministrationPanelCategory =
-			(SiteAdministrationPanelCategory)_portletRequest.getAttribute(
-				ApplicationListWebKeys.PANEL_CATEGORY);
-
 		_notificationsCount = _panelCategoryHelper.getNotificationsCount(
-			siteAdministrationPanelCategory.getKey(),
-			_themeDisplay.getPermissionChecker(), getGroup(),
-			_themeDisplay.getUser());
+			_panelCategory.getKey(), _themeDisplay.getPermissionChecker(),
+			group, _themeDisplay.getUser());
 
 		return _notificationsCount;
 	}
@@ -368,7 +352,7 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 		}
 
 		ProductMenuDisplayContext productMenuDisplayContext =
-			new ProductMenuDisplayContext(_portletRequest);
+			_getProductMenuDisplayContext();
 
 		_collapsedPanel = Objects.equals(
 			_panelCategory.getKey(),
@@ -405,16 +389,22 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 
 	public boolean isLayoutsTreeDisabled() throws PortalException {
 		ProductMenuDisplayContext productMenuDisplayContext =
-			new ProductMenuDisplayContext(_portletRequest);
+			_getProductMenuDisplayContext();
 
 		return productMenuDisplayContext.isLayoutsTreeDisabled();
 	}
 
 	public boolean isShowLayoutsTree() throws Exception {
-		ProductMenuDisplayContext productMenuDisplayContext =
-			new ProductMenuDisplayContext(_portletRequest);
+		if (_showLayoutsTree != null) {
+			return _showLayoutsTree;
+		}
 
-		return productMenuDisplayContext.isShowLayoutsTree();
+		ProductMenuDisplayContext productMenuDisplayContext =
+			_getProductMenuDisplayContext();
+
+		_showLayoutsTree = productMenuDisplayContext.isShowLayoutsTree();
+
+		return _showLayoutsTree;
 	}
 
 	public boolean isShowSiteAdministration() throws PortalException {
@@ -484,6 +474,17 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 		return null;
 	}
 
+	private ProductMenuDisplayContext _getProductMenuDisplayContext() {
+		if (_productMenuDisplayContext != null) {
+			return _productMenuDisplayContext;
+		}
+
+		_productMenuDisplayContext = new ProductMenuDisplayContext(
+			_portletRequest);
+
+		return _productMenuDisplayContext;
+	}
+
 	private boolean _hasStagingPermission() throws PortalException {
 		if (GroupPermissionUtil.contains(
 				_themeDisplay.getPermissionChecker(), getGroup(),
@@ -521,7 +522,6 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 	private Group _group;
 	private String _groupName;
 	private final GroupProvider _groupProvider;
-	private String _groupURL;
 	private final GroupURLProvider _groupURLProvider;
 	private String _liveGroupURL;
 	private String _logoURL;
@@ -530,7 +530,9 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 	private final PanelCategory _panelCategory;
 	private final PanelCategoryHelper _panelCategoryHelper;
 	private final PortletRequest _portletRequest;
+	private ProductMenuDisplayContext _productMenuDisplayContext;
 	private final RecentGroupManager _recentGroupManager;
+	private Boolean _showLayoutsTree;
 	private Boolean _showStagingInfo;
 	private String _stagingGroupURL;
 	private String _stagingLabel;
