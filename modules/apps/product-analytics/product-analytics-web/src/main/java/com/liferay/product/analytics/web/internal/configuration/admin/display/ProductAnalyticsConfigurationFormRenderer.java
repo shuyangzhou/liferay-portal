@@ -20,7 +20,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-import java.util.Date;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -53,12 +52,8 @@ public class ProductAnalyticsConfigurationFormRenderer
 			"enabled", true
 		).put(
 			"lastModified",
-			() -> {
-				Date now = new Date();
-
-				return ParamUtil.getLong(
-					httpServletRequest, "lastModified", now.getTime());
-			}
+			ParamUtil.getLong(
+				httpServletRequest, "lastModified", System.currentTimeMillis())
 		).build();
 	}
 

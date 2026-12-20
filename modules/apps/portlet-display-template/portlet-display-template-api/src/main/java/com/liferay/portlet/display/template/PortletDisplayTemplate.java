@@ -22,8 +22,6 @@ public interface PortletDisplayTemplate {
 
 	public static final String DISPLAY_STYLE_PREFIX = "ddmTemplate_";
 
-	public DDMTemplate fetchDDMTemplate(long groupId, String displayStyle);
-
 	public long getDDMTemplateGroupId(long groupId);
 
 	public String getDDMTemplateKey(String displayStyle);
@@ -48,19 +46,7 @@ public interface PortletDisplayTemplate {
 	public String renderDDMTemplate(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, DDMTemplate ddmTemplate,
-			List<?> entries)
-		throws Exception;
-
-	public String renderDDMTemplate(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, DDMTemplate ddmTemplate,
 			List<?> entries, Map<String, Object> contextObjects)
-		throws Exception;
-
-	public String renderDDMTemplate(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, long ddmTemplateId,
-			List<?> entries)
 		throws Exception;
 
 	public String renderDDMTemplate(

@@ -24,10 +24,7 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
-import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
-import com.liferay.portal.kernel.portlet.PortletProvider;
-import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -42,7 +39,6 @@ import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -59,7 +55,6 @@ import com.liferay.roles.admin.role.type.contributor.provider.RoleTypeContributo
 import com.liferay.roles.admin.search.RoleSearch;
 import com.liferay.roles.admin.search.RoleSearchTerms;
 
-import jakarta.portlet.PortletMode;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
@@ -206,23 +201,6 @@ public class PortletConfigurationPermissionsDisplayContext {
 		).setKeywords(
 			StringPool.BLANK
 		).buildString();
-	}
-
-	public PortletURL getDefinePermissionsURL() throws Exception {
-		LiferayPortletURL liferayPortletURL =
-			(LiferayPortletURL)PortletProviderUtil.getPortletURL(
-				_httpServletRequest, Role.class.getName(),
-				PortletProvider.Action.MANAGE);
-
-		liferayPortletURL.setParameter(Constants.CMD, Constants.VIEW);
-		liferayPortletURL.setParameter(
-			"backURL", _themeDisplay.getURLCurrent());
-		liferayPortletURL.setPortletMode(PortletMode.VIEW);
-		liferayPortletURL.setRefererPlid(_themeDisplay.getPlid());
-
-		liferayPortletURL.setWindowState(LiferayWindowState.POP_UP);
-
-		return liferayPortletURL;
 	}
 
 	public String getGroupDescriptiveName() throws PortalException {

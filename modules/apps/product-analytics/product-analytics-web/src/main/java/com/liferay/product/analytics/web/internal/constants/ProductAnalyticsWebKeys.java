@@ -10,9 +10,6 @@ package com.liferay.product.analytics.web.internal.constants;
  */
 public class ProductAnalyticsWebKeys {
 
-	public static final String PRODUCT_ANALYTICS_BANNER_DISPLAY_CONTEXT =
-		"PRODUCT_ANALYTICS_BANNER_DISPLAY_CONTEXT";
-
 	public static final String PRODUCT_ANALYTICS_CONFIGURATION_DISPLAY_CONTEXT =
 		"PRODUCT_ANALYTICS_CONFIGURATION_DISPLAY_CONTEXT";
 

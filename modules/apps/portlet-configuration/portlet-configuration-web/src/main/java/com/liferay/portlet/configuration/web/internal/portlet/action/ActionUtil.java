@@ -29,7 +29,6 @@ import com.liferay.portlet.configuration.kernel.util.PortletConfigurationUtil;
 import com.liferay.portlet.portletconfiguration.util.ConfigurationActionRequest;
 import com.liferay.portlet.portletconfiguration.util.ConfigurationPortletRequest;
 import com.liferay.portlet.portletconfiguration.util.ConfigurationRenderRequest;
-import com.liferay.portlet.portletconfiguration.util.ConfigurationResourceRequest;
 import com.liferay.portlet.portletconfiguration.util.PublicRenderParameterConfiguration;
 import com.liferay.portlet.portletconfiguration.util.PublicRenderParameterIdentifierComparator;
 import com.liferay.portlet.portletconfiguration.util.PublicRenderParameterIdentifierConfigurationComparator;
@@ -38,7 +37,6 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderRequest;
-import jakarta.portlet.ResourceRequest;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -263,19 +261,6 @@ public class ActionUtil {
 			JavaConstants.JAKARTA_PORTLET_REQUEST, renderRequest);
 
 		return renderRequest;
-	}
-
-	public static ResourceRequest getWrappedResourceRequest(
-			ResourceRequest resourceRequest,
-			PortletPreferences portletPreferences)
-		throws PortalException {
-
-		portletPreferences = getPortletPreferences(
-			PortalUtil.getHttpServletRequest(resourceRequest),
-			resourceRequest.getPreferences(), portletPreferences);
-
-		return new ConfigurationResourceRequest(
-			resourceRequest, portletPreferences);
 	}
 
 	protected static PortletPreferences getPortletPreferences(
