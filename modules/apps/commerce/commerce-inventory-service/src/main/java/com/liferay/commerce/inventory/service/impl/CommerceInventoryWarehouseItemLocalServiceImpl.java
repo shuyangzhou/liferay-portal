@@ -10,6 +10,7 @@ import com.liferay.account.model.AccountGroup;
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemCommerceInventoryWarehouseIdException;
+import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemQuantityException;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemSkuException;
 import com.liferay.commerce.inventory.exception.DuplicateCommerceInventoryWarehouseItemException;
 import com.liferay.commerce.inventory.exception.MVCCException;
@@ -379,7 +380,7 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 						gte(startDate)
 				).and(
 					CommerceInventoryWarehouseItemTable.INSTANCE.modifiedDate.
-						lt(endDate)
+						lte(endDate)
 				)
 			).orderBy(
 				CommerceInventoryWarehouseItemTable.INSTANCE.sku.ascending(),
@@ -565,7 +566,7 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 							startDate
 						).and(
 							CommerceInventoryWarehouseItemTable.INSTANCE.
-								modifiedDate.lt(endDate)
+								modifiedDate.lte(endDate)
 						)
 				)
 			));
@@ -947,7 +948,8 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 		BigDecimal fromWarehouseItemQuantity = fromWarehouseItem.getQuantity();
 
 		if (quantity.compareTo(fromWarehouseItemQuantity) == 1) {
-			throw new PortalException("Quantity to transfer unavailable");
+			throw new CommerceInventoryWarehouseItemQuantityException(
+				"Quantity to transfer is unavailable");
 		}
 
 		commerceInventoryWarehouseItemLocalService.

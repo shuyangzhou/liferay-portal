@@ -339,17 +339,19 @@ public class CommerceInventoryBookedQuantityLocalServiceImpl
 			commerceInventoryBookedQuantity.setSku(sku);
 			commerceInventoryBookedQuantity.setUnitOfMeasureKey(
 				unitOfMeasureKey);
+
+			commerceInventoryBookedQuantity.setQuantity(quantity);
 		}
 		else {
-			quantity = quantity.add(
+			BigDecimal bookedQuantity = quantity.add(
 				commerceInventoryBookedQuantity.getQuantity());
 
-			if (BigDecimalUtil.lt(quantity, BigDecimal.ZERO)) {
-				quantity = BigDecimal.ZERO;
+			if (BigDecimalUtil.lt(bookedQuantity, BigDecimal.ZERO)) {
+				bookedQuantity = BigDecimal.ZERO;
 			}
-		}
 
-		commerceInventoryBookedQuantity.setQuantity(quantity);
+			commerceInventoryBookedQuantity.setQuantity(bookedQuantity);
+		}
 
 		CommerceInventoryAuditType commerceInventoryAuditType =
 			_commerceInventoryAuditTypeRegistry.getCommerceInventoryAuditType(
