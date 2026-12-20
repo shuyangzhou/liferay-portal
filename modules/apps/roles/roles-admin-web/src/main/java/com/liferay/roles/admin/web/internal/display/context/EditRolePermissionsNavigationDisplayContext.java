@@ -67,7 +67,6 @@ import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -730,7 +729,7 @@ public class EditRolePermissionsNavigationDisplayContext {
 		}
 
 		public void addNavigationItems(NavigationItem... navigationItems) {
-			addNavigationItems(Arrays.asList(navigationItems));
+			Collections.addAll(this.navigationItems, navigationItems);
 		}
 
 		public void put(String key, Object value) {

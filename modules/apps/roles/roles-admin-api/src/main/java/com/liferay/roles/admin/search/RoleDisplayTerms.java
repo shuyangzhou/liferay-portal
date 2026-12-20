@@ -5,7 +5,6 @@
 
 package com.liferay.roles.admin.search;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -48,17 +47,6 @@ public class RoleDisplayTerms extends DisplayTerms {
 		}
 
 		return 0;
-	}
-
-	public String getTypeString() {
-		if ((type == RoleConstants.TYPE_ORGANIZATION) ||
-			(type == RoleConstants.TYPE_REGULAR) ||
-			(type == RoleConstants.TYPE_SITE)) {
-
-			return String.valueOf(type);
-		}
-
-		return StringPool.BLANK;
 	}
 
 	public void setType(int type) {

@@ -107,14 +107,7 @@ public class EditRolePermissionsResourceDisplayContext {
 	}
 
 	private Portlet _getCurrentPortlet() {
-		if ((_currentPortletId != null) || (_currentPortlet != null)) {
-			return _currentPortlet;
-		}
-
-		if (Validator.isNotNull(_getCurrentPortletResource())) {
-			_currentPortlet = PortletLocalServiceUtil.getPortletById(
-				_themeDisplay.getCompanyId(), _getCurrentPortletResource());
-		}
+		_getCurrentPortletId();
 
 		return _currentPortlet;
 	}
@@ -227,6 +220,37 @@ public class EditRolePermissionsResourceDisplayContext {
 		return portletIds.contains(portlet.getPortletId());
 	}
 
+	private boolean _isSupportsFilterByGroup(String currentResource) {
+		if (!_roleDisplayContext.isAllowGroupScope()) {
+			return false;
+		}
+
+		if (Validator.isNotNull(_getPortletResource())) {
+			Portlet portlet = PortletLocalServiceUtil.getPortletById(
+				_themeDisplay.getCompanyId(), _getPortletResource());
+
+			PanelCategoryHelper panelCategoryHelper =
+				(PanelCategoryHelper)_httpServletRequest.getAttribute(
+					ApplicationListWebKeys.PANEL_CATEGORY_HELPER);
+
+			if ((portlet != null) &&
+				panelCategoryHelper.containsPortlet(
+					portlet.getPortletId(),
+					PanelCategoryKeys.SITE_ADMINISTRATION)) {
+
+				return true;
+			}
+		}
+
+		if (!ResourceActionsUtil.isPortalModelResource(currentResource) &&
+			!Objects.equals(_getPortletResource(), PortletKeys.PORTAL)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private void _updateSearchContainerResultRows() throws PortalException {
 		List<String> guestUnsupportedActions = _getGuestUnsupportedActions();
 		List<com.liferay.portal.kernel.dao.search.ResultRow> resultRows =
@@ -238,6 +262,20 @@ public class EditRolePermissionsResourceDisplayContext {
 
 		List<String> results = _getSortedResourceActions();
 
+		String currentResource = null;
+
+		if (Validator.isNull(_getCurrentModelResource())) {
+			currentResource = _getCurrentPortletResource();
+		}
+		else {
+			currentResource = _getCurrentModelResource();
+		}
+
+		boolean showScope = _roleDisplayContext.isShowScope(
+			role, _getCurrentModelResource(), _getCurrentPortletId());
+		boolean supportsFilterByGroup = _isSupportsFilterByGroup(
+			currentResource);
+
 		for (int i = 0; i < results.size(); i++) {
 			String actionId = results.get(i);
 
@@ -245,11 +283,10 @@ public class EditRolePermissionsResourceDisplayContext {
 				continue;
 			}
 
-			PanelCategoryHelper panelCategoryHelper =
-				(PanelCategoryHelper)_httpServletRequest.getAttribute(
-					ApplicationListWebKeys.PANEL_CATEGORY_HELPER);
-
 			if (Validator.isNotNull(_getCurrentPortletResource())) {
+				PanelCategoryHelper panelCategoryHelper =
+					(PanelCategoryHelper)_httpServletRequest.getAttribute(
+						ApplicationListWebKeys.PANEL_CATEGORY_HELPER);
 				PersonalMenuEntryHelper personalMenuEntryHelper =
 					(PersonalMenuEntryHelper)_httpServletRequest.getAttribute(
 						ApplicationListWebKeys.PERSONAL_MENU_ENTRY_HELPER);
@@ -269,15 +306,6 @@ public class EditRolePermissionsResourceDisplayContext {
 				}
 			}
 
-			String currentResource = null;
-
-			if (Validator.isNull(_getCurrentModelResource())) {
-				currentResource = _getCurrentPortletResource();
-			}
-			else {
-				currentResource = _getCurrentModelResource();
-			}
-
 			String target = currentResource + actionId;
 
 			long[] groupIdsArray = StringUtil.split(
@@ -285,35 +313,12 @@ public class EditRolePermissionsResourceDisplayContext {
 					_httpServletRequest, "groupIds" + target, null),
 				0L);
 
-			int scope = ResourceConstants.SCOPE_COMPANY;
-			boolean supportsFilterByGroup = false;
 			List<Group> groups = Collections.emptyList();
+			int scope = ResourceConstants.SCOPE_COMPANY;
 
 			List<String> groupNames = new ArrayList<>();
 
 			if (_roleDisplayContext.isAllowGroupScope()) {
-				if (Validator.isNotNull(_getPortletResource())) {
-					Portlet portlet = PortletLocalServiceUtil.getPortletById(
-						_themeDisplay.getCompanyId(), _getPortletResource());
-
-					if ((portlet != null) &&
-						panelCategoryHelper.containsPortlet(
-							portlet.getPortletId(),
-							PanelCategoryKeys.SITE_ADMINISTRATION)) {
-
-						supportsFilterByGroup = true;
-					}
-				}
-
-				if (!supportsFilterByGroup &&
-					!ResourceActionsUtil.isPortalModelResource(
-						currentResource) &&
-					!Objects.equals(
-						_getPortletResource(), PortletKeys.PORTAL)) {
-
-					supportsFilterByGroup = true;
-				}
-
 				groups = GroupLocalServiceUtil.search(
 					_themeDisplay.getCompanyId(),
 					GroupTypeUtil.getClassNameIds(), null, null,
@@ -357,10 +362,7 @@ public class EditRolePermissionsResourceDisplayContext {
 			row.addText(
 				_roleDisplayContext.getActionLabel(currentResource, actionId));
 
-			if (_roleDisplayContext.isShowScope(
-					_getRole(), _getCurrentModelResource(),
-					_getCurrentPortletId())) {
-
+			if (showScope) {
 				row.addJSP(
 					"/edit_role_permissions_resource_scope.jsp",
 					_servletContext, _httpServletRequest, _httpServletResponse);
