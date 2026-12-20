@@ -785,7 +785,18 @@ public class CommercePriceEntryLocalServiceImpl
 		commercePriceEntry.setUnitOfMeasureKey(unitOfMeasureKey);
 		commercePriceEntry.setExpandoBridgeAttributes(serviceContext);
 
-		return commercePriceEntryPersistence.update(commercePriceEntry);
+		commercePriceEntry = commercePriceEntryPersistence.update(
+			commercePriceEntry);
+
+		CPInstance cpInstance = _cpInstanceLocalService.fetchCPInstance(
+			commercePriceEntry.getCProductId(),
+			commercePriceEntry.getCPInstanceUuid());
+
+		if (cpInstance != null) {
+			_reindexCPDefinition(cpInstance.getCPDefinitionId());
+		}
+
+		return commercePriceEntry;
 	}
 
 	@Indexable(type = IndexableType.REINDEX)

@@ -101,8 +101,11 @@ public class CommercePriceEntryDisplayContext
 			return StringPool.DASH;
 		}
 
+		CommercePriceList instanceBaseCommercePriceList =
+			instanceBaseCommercePriceEntry.getCommercePriceList();
+
 		CommerceCurrency commerceCurrency =
-			commercePriceList.getCommerceCurrency();
+			instanceBaseCommercePriceList.getCommerceCurrency();
 
 		CommerceMoney priceCommerceMoney =
 			instanceBaseCommercePriceEntry.getPriceCommerceMoney(
