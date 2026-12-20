@@ -22,9 +22,10 @@ public class OmniSearchResult {
 
 		this(
 			null, icon,
-			ListUtil.subList(
-				omniSearchResults, 0,
-				OmniSearchConstants.MAX_ENTRIES_PER_SECTION),
+			List.copyOf(
+				ListUtil.subList(
+					omniSearchResults, 0,
+					OmniSearchConstants.MAX_ENTRIES_PER_SECTION)),
 			title, Type.SECTION, null);
 	}
 
@@ -44,7 +45,7 @@ public class OmniSearchResult {
 	}
 
 	public List<OmniSearchResult> getOmniSearchResults() {
-		return List.copyOf(_omniSearchResults);
+		return _omniSearchResults;
 	}
 
 	public String getTitle() {
@@ -61,22 +62,7 @@ public class OmniSearchResult {
 
 	public enum Type {
 
-		ENTRY("ENTRY"), SECTION("SECTION");
-
-		public String getValue() {
-			return _value;
-		}
-
-		@Override
-		public String toString() {
-			return _value;
-		}
-
-		private Type(String value) {
-			_value = value;
-		}
-
-		private final String _value;
+		ENTRY, SECTION
 
 	}
 

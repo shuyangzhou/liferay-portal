@@ -5,8 +5,6 @@
 
 package com.liferay.commerce.price.list.service.impl;
 
-import com.liferay.commerce.price.list.exception.CommercePriceEntryDisplayDateException;
-import com.liferay.commerce.price.list.exception.CommercePriceEntryExpirationDateException;
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryDisplayDateException;
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryExpirationDateException;
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryMinQuantityException;
@@ -566,13 +564,13 @@ public class CommerceTierPriceEntryLocalServiceImpl
 		Date displayDate = _portal.getDate(
 			displayDateMonth, displayDateDay, displayDateYear, displayDateHour,
 			displayDateMinute, user.getTimeZone(),
-			CommercePriceEntryDisplayDateException.class);
+			CommerceTierPriceEntryDisplayDateException.class);
 
 		if (!neverExpire) {
 			expirationDate = _portal.getDate(
 				expirationDateMonth, expirationDateDay, expirationDateYear,
 				expirationDateHour, expirationDateMinute, user.getTimeZone(),
-				CommercePriceEntryExpirationDateException.class);
+				CommerceTierPriceEntryExpirationDateException.class);
 		}
 
 		commerceTierPriceEntry.setPrice(price);

@@ -21,8 +21,6 @@ import jakarta.servlet.jsp.PageContext;
 
 import java.io.IOException;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -68,13 +66,6 @@ public class ProductMenuBodyTopDynamicInclude extends BaseDynamicInclude {
 			ReflectionUtil.throwException(exception);
 		}
 	}
-
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-	}
-
-	private BundleContext _bundleContext;
 
 	@Reference
 	private ProductNavigationProductMenuHelper

@@ -9,7 +9,6 @@ import com.liferay.commerce.configuration.CommerceOrderImporterTypeConfiguration
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.exception.CommerceOrderImporterTypeException;
 import com.liferay.commerce.order.content.web.internal.importer.type.util.CommerceOrderImporterTypeUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -106,33 +105,20 @@ public class ImportCSVMVCActionCommand extends BaseMVCActionCommand {
 					actionRequest, fileEntry.getFileEntryId()));
 		}
 		catch (Exception exception) {
-			if (exception instanceof CommerceOrderImporterTypeException) {
-				hideDefaultErrorMessage(actionRequest);
-
-				SessionErrors.add(
-					actionRequest, CommerceOrderImporterTypeException.class,
-					ParamUtil.getString(
-						actionRequest, "commerceOrderImporterTypeKey"));
-
-				sendRedirect(
-					actionRequest, actionResponse,
-					ParamUtil.getString(actionRequest, "redirect"));
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
 			}
-			else {
-				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
-				}
 
-				hideDefaultErrorMessage(actionRequest);
+			hideDefaultErrorMessage(actionRequest);
 
-				SessionErrors.add(
-					actionRequest, "commerceOrderImporterTypeKey",
-					StringPool.BLANK);
+			SessionErrors.add(
+				actionRequest, CommerceOrderImporterTypeException.class,
+				ParamUtil.getString(
+					actionRequest, "commerceOrderImporterTypeKey"));
 
-				sendRedirect(
-					actionRequest, actionResponse,
-					ParamUtil.getString(actionRequest, "redirect"));
-			}
+			sendRedirect(
+				actionRequest, actionResponse,
+				ParamUtil.getString(actionRequest, "redirect"));
 		}
 	}
 

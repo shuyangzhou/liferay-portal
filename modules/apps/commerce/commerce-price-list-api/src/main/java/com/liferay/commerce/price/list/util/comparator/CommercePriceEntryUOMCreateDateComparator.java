@@ -21,7 +21,9 @@ public class CommercePriceEntryUOMCreateDateComparator
 	public static final String ORDER_BY_DESC =
 		"unitOfMeasureKey DESC, createDate DESC";
 
-	public static final String[] ORDER_BY_FIELDS = {"createDate"};
+	public static final String[] ORDER_BY_FIELDS = {
+		"unitOfMeasureKey", "createDate"
+	};
 
 	public static CommercePriceEntryUOMCreateDateComparator getInstance(
 		boolean ascending) {

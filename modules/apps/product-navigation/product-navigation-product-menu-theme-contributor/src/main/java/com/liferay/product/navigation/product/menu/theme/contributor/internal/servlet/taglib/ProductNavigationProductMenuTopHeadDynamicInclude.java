@@ -21,9 +21,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -79,15 +76,8 @@ public class ProductNavigationProductMenuTopHeadDynamicInclude
 		printWriter.println(sb.toString());
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_bundle = bundleContext.getBundle();
-	}
-
 	@Reference
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
-
-	private Bundle _bundle;
 
 	@Reference
 	private ProductNavigationProductMenuHelper
