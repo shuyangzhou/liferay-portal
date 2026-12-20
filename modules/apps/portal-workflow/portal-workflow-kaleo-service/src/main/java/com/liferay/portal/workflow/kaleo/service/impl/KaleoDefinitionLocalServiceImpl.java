@@ -256,7 +256,7 @@ public class KaleoDefinitionLocalServiceImpl
 	public List<KaleoDefinition> getKaleoDefinitions(
 		boolean active, int start, int end) {
 
-		return kaleoDefinitionPersistence.findByActive(true, start, end);
+		return kaleoDefinitionPersistence.findByActive(active, start, end);
 	}
 
 	@Override

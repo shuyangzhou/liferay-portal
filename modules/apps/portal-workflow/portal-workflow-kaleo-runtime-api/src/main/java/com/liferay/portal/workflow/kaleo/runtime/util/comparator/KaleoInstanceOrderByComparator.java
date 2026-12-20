@@ -6,7 +6,6 @@
 package com.liferay.portal.workflow.kaleo.runtime.util.comparator;
 
 import com.liferay.portal.kernel.exception.SystemException;
-import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.OrderByComparatorAdapter;
 import com.liferay.portal.kernel.workflow.WorkflowInstance;
@@ -21,15 +20,14 @@ public class KaleoInstanceOrderByComparator
 
 	public static OrderByComparator<KaleoInstance> getOrderByComparator(
 		OrderByComparator<WorkflowInstance> orderByComparator,
-		KaleoWorkflowModelConverter kaleoWorkflowModelConverter,
-		ServiceContext serviceContext) {
+		KaleoWorkflowModelConverter kaleoWorkflowModelConverter) {
 
 		if (orderByComparator == null) {
 			return null;
 		}
 
 		return new KaleoInstanceOrderByComparator(
-			orderByComparator, kaleoWorkflowModelConverter, serviceContext);
+			orderByComparator, kaleoWorkflowModelConverter);
 	}
 
 	@Override
@@ -45,16 +43,13 @@ public class KaleoInstanceOrderByComparator
 
 	private KaleoInstanceOrderByComparator(
 		OrderByComparator<WorkflowInstance> orderByComparator,
-		KaleoWorkflowModelConverter kaleoWorkflowModelConverter,
-		ServiceContext serviceContext) {
+		KaleoWorkflowModelConverter kaleoWorkflowModelConverter) {
 
 		super(orderByComparator);
 
 		_kaleoWorkflowModelConverter = kaleoWorkflowModelConverter;
-		_serviceContext = serviceContext;
 	}
 
 	private final KaleoWorkflowModelConverter _kaleoWorkflowModelConverter;
-	private final ServiceContext _serviceContext;
 
 }

@@ -124,7 +124,7 @@ public class CTPreviewIndicatorDynamicInclude extends BaseDynamicInclude {
 					_language.get(httpServletRequest, "control-menu"),
 					"\" class=\"cadmin control-menu-container\"><div class=\"",
 					"change-tracking-indicator\"><div><button class=\"",
-					"change-tracking-indicator-button\"><span className=\"",
+					"change-tracking-indicator-button\"><span class=\"",
 					"change-tracking-indicator-title\">"));
 
 			CTCollection previewCTCollection =

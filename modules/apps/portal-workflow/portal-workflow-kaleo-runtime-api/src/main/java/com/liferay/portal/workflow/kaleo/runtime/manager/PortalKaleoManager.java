@@ -15,20 +15,6 @@ public interface PortalKaleoManager {
 	public void deployDefaultDefinitionLink(String assetClassName)
 		throws Exception;
 
-	public void deployDefaultDefinitionLinks() throws Exception;
-
-	public void deployDefaultDefinitionLinks(long companyId) throws Exception;
-
-	public void deployDefaultDefinitions() throws Exception;
-
-	public void deployDefaultDefinitions(long companyId) throws Exception;
-
-	public void deployDefaultRoles() throws Exception;
-
-	public void deployDefaultRoles(long companyId) throws Exception;
-
-	public void deployKaleoDefaults() throws Exception;
-
 	public void deployKaleoDefaults(long companyId) throws Exception;
 
 }

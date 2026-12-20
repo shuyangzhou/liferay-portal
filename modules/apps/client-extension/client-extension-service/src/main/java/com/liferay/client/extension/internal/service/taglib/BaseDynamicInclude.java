@@ -180,7 +180,7 @@ public abstract class BaseDynamicInclude implements DynamicInclude {
 					stringBuilder.append(StringPool.EQUAL);
 					stringBuilder.append(StringPool.QUOTE);
 					stringBuilder.append(
-						HtmlUtil.escapeAttribute((String)value));
+						HtmlUtil.escapeAttribute(String.valueOf(value)));
 					stringBuilder.append(StringPool.QUOTE);
 				}
 

@@ -38,17 +38,19 @@ public class RoleUtil {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		if (Validator.isNull(roleType) ||
-			(getRoleType(roleType) == RoleConstants.TYPE_ACCOUNT)) {
+		if (Validator.isNotNull(roleType)) {
+			int type = getRoleType(roleType);
 
-			return RoleLocalServiceUtil.getRoleByExternalReferenceCode(
-				externalReferenceCode, serviceContext.getCompanyId());
+			if (type != RoleConstants.TYPE_ACCOUNT) {
+				return RoleLocalServiceUtil.getOrAddEmptyRole(
+					externalReferenceCode, serviceContext.getCompanyId(),
+					serviceContext.getUserId(), Role.class.getName(), 0,
+					externalReferenceCode, type);
+			}
 		}
 
-		return RoleLocalServiceUtil.getOrAddEmptyRole(
-			externalReferenceCode, serviceContext.getCompanyId(),
-			serviceContext.getUserId(), Role.class.getName(), 0,
-			externalReferenceCode, getRoleType(roleType));
+		return RoleLocalServiceUtil.getRoleByExternalReferenceCode(
+			externalReferenceCode, serviceContext.getCompanyId());
 	}
 
 	public static Role getRole(

@@ -173,7 +173,7 @@ public class ChangeTrackingIndicatorDynamicInclude extends BaseDynamicInclude {
 			writer.write(
 				"<div class=\"change-tracking-indicator\"><div><button " +
 					"class=\"change-tracking-indicator-button\"><span " +
-						"className=\"change-tracking-indicator-title\">");
+						"class=\"change-tracking-indicator-title\">");
 
 			CTPreferences ctPreferences =
 				_ctPreferencesLocalService.fetchCTPreferences(

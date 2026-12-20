@@ -31,10 +31,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class KaleoAssetDeploymentMessageListener extends BaseMessageListener {
 
-	public void setPortalKaleoManager(PortalKaleoManager portalKaleoManager) {
-		_portalKaleoManager = portalKaleoManager;
-	}
-
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		Destination destination = _destinationFactory.createDestination(
