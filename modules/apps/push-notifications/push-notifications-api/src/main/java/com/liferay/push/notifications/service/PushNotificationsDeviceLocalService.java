@@ -124,9 +124,6 @@ public interface PushNotificationsDeviceLocalService
 	public PushNotificationsDevice deletePushNotificationsDevice(
 		PushNotificationsDevice pushNotificationsDevice);
 
-	public PushNotificationsDevice deletePushNotificationsDevice(String token)
-		throws PortalException;
-
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public <T> T dslQuery(DSLQuery dslQuery);
 
@@ -287,4 +284,4 @@ public interface PushNotificationsDeviceLocalService
 		PushNotificationsDevice pushNotificationsDevice);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-37953410
+// LIFERAY-SERVICE-BUILDER-HASH:-1517972281

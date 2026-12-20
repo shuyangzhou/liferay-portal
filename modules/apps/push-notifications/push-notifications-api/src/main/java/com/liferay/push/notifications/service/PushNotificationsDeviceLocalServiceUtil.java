@@ -128,13 +128,6 @@ public class PushNotificationsDeviceLocalServiceUtil {
 			pushNotificationsDevice);
 	}
 
-	public static PushNotificationsDevice deletePushNotificationsDevice(
-			String token)
-		throws PortalException {
-
-		return getService().deletePushNotificationsDevice(token);
-	}
-
 	public static <T> T dslQuery(DSLQuery dslQuery) {
 		return getService().dslQuery(dslQuery);
 	}
@@ -350,4 +343,4 @@ public class PushNotificationsDeviceLocalServiceUtil {
 			PushNotificationsDeviceLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:367389541
+// LIFERAY-SERVICE-BUILDER-HASH:-1583200114

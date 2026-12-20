@@ -75,7 +75,11 @@ public class ProductNavigationUserPersonalBarPortlet extends MVCPortlet {
 
 			renderRequest.setAttribute(
 				ProductNavigationUserPersonalBarWebKeys.NOTIFICATIONS_COUNT,
-				_getNotificationsCount(themeDisplay));
+				_userNotificationEventLocalService.
+					getUserNotificationEventsCount(
+						themeDisplay.getUserId(),
+						UserNotificationDeliveryConstants.TYPE_WEBSITE, true,
+						false));
 		}
 
 		_recentGroupManager.addRecentGroup(
@@ -83,17 +87,6 @@ public class ProductNavigationUserPersonalBarPortlet extends MVCPortlet {
 			themeDisplay.getScopeGroupId());
 
 		super.doDispatch(renderRequest, renderResponse);
-	}
-
-	private int _getNotificationsCount(ThemeDisplay themeDisplay) {
-		if (_userNotificationEventLocalService == null) {
-			return 0;
-		}
-
-		return _userNotificationEventLocalService.
-			getUserNotificationEventsCount(
-				themeDisplay.getUserId(),
-				UserNotificationDeliveryConstants.TYPE_WEBSITE, true, false);
 	}
 
 	@Reference

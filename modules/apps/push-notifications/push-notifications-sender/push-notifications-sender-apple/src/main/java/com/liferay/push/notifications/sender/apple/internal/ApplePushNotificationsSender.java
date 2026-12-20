@@ -303,7 +303,7 @@ public class ApplePushNotificationsSender implements PushNotificationsSender {
 				if (!simpleApnsPushNotification.isAccepted() &&
 					_log.isWarnEnabled()) {
 
-					String timestamp = String.valueOf(Instant.parse(""));
+					String timestamp = "unknown";
 
 					Optional<Instant> optional =
 						simpleApnsPushNotification.

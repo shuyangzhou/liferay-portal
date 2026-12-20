@@ -48,16 +48,10 @@ pushNotificationsDeviceSearchContainer.setResultsAndTotal(() -> PushNotification
 				property="token"
 			/>
 
-			<%
-			ResourceBundleLoader platformResourceBundleLoader = ResourceBundleLoaderProviderUtil.getResourceBundleLoader(pushNotificationsDevice.getPlatform());
-
-			ResourceBundle platformResourceBundle = platformResourceBundleLoader.loadResourceBundle(PortalUtil.getLocale(request));
-			%>
-
 			<liferay-ui:search-container-column-text
 				cssClass="table-cell-expand"
 				name="platform"
-				value="<%= LanguageUtil.get(platformResourceBundle, pushNotificationsDevice.getPlatform()) %>"
+				value="<%= LanguageUtil.get(request, pushNotificationsDevice.getPlatform()) %>"
 			/>
 
 			<liferay-ui:search-container-column-jsp

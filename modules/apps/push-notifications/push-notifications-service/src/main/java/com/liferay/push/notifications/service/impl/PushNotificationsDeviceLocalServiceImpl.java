@@ -67,18 +67,6 @@ public class PushNotificationsDeviceLocalServiceImpl
 	}
 
 	@Override
-	public PushNotificationsDevice deletePushNotificationsDevice(String token)
-		throws PortalException {
-
-		PushNotificationsDevice pushNotificationsDevice =
-			pushNotificationsDevicePersistence.findByToken(token);
-
-		pushNotificationsDevicePersistence.remove(pushNotificationsDevice);
-
-		return pushNotificationsDevice;
-	}
-
-	@Override
 	public List<PushNotificationsDevice> getPushNotificationsDevices(
 		int start, int end,
 		OrderByComparator<PushNotificationsDevice> orderByComparator) {
@@ -125,32 +113,18 @@ public class PushNotificationsDeviceLocalServiceImpl
 			return;
 		}
 
-		Exception exception1 = null;
-
 		try {
 			pushNotificationsSender.send(tokens, payloadJSONObject);
 		}
 		catch (PortalException portalException) {
-			exception1 = portalException;
+			_sendFailureResponse(portalException, platform);
 
 			throw portalException;
 		}
-		catch (Exception exception2) {
-			exception1 = exception2;
+		catch (Exception exception) {
+			_sendFailureResponse(exception, platform);
 
-			throw new PortalException(exception2);
-		}
-		finally {
-			if (exception1 != null) {
-				Message message = new Message();
-
-				message.setPayload(new BaseResponse(platform, exception1));
-
-				_messageBus.sendMessage(
-					PushNotificationsDestinationNames.
-						PUSH_NOTIFICATION_RESPONSE,
-					message);
-			}
+			throw new PortalException(exception);
 		}
 	}
 
@@ -166,6 +140,16 @@ public class PushNotificationsDeviceLocalServiceImpl
 		super.deactivate();
 
 		_serviceTrackerMap.close();
+	}
+
+	private void _sendFailureResponse(Exception exception, String platform) {
+		Message message = new Message();
+
+		message.setPayload(new BaseResponse(platform, exception));
+
+		_messageBus.sendMessage(
+			PushNotificationsDestinationNames.PUSH_NOTIFICATION_RESPONSE,
+			message);
 	}
 
 	@Reference

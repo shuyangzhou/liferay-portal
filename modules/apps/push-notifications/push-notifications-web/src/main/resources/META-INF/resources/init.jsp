@@ -23,23 +23,18 @@ page import="com.liferay.portal.kernel.dao.search.SearchContainer" %><%@
 page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
 page import="com.liferay.portal.kernel.model.User" %><%@
 page import="com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder" %><%@
-page import="com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader" %><%@
 page import="com.liferay.portal.kernel.service.UserLocalServiceUtil" %><%@
 page import="com.liferay.portal.kernel.util.HtmlUtil" %><%@
 page import="com.liferay.portal.kernel.util.ParamUtil" %><%@
-page import="com.liferay.portal.kernel.util.PortalUtil" %><%@
 page import="com.liferay.portal.kernel.util.WebKeys" %><%@
 page import="com.liferay.push.notifications.constants.PushNotificationsActionKeys" %><%@
 page import="com.liferay.push.notifications.model.PushNotificationsDevice" %><%@
 page import="com.liferay.push.notifications.service.PushNotificationsDeviceLocalServiceUtil" %><%@
 page import="com.liferay.push.notifications.web.internal.display.context.PushNotificationsManagementToolbarDisplayContext" %><%@
 page import="com.liferay.push.notifications.web.internal.security.permission.resource.PushNotificationsPermission" %><%@
-page import="com.liferay.push.notifications.web.internal.util.PushNotificationsUtil" %><%@
-page import="com.liferay.push.notifications.web.internal.util.ResourceBundleLoaderProviderUtil" %>
+page import="com.liferay.push.notifications.web.internal.util.PushNotificationsUtil" %>
 
 <%@ page import="jakarta.portlet.PortletURL" %>
-
-<%@ page import="java.util.ResourceBundle" %>
 
 <liferay-frontend:defineObjects />
 

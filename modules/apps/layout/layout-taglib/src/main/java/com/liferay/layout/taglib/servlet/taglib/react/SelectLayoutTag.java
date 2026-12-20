@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -167,9 +166,7 @@ public class SelectLayoutTag extends IncludeTag {
 					"includeDraftLayouts", _includeDraftLayouts, "selPlid",
 					selPlid)
 			).put(
-				"maxPageSize",
-				GetterUtil.getInteger(
-					PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN)
+				"maxPageSize", PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN
 			).build()
 		).put(
 			"groupId", themeDisplay.getScopeGroupId()
