@@ -101,18 +101,19 @@ public class CommercePriceListsImporter {
 		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
 			user.getTimeZone());
 
-		int displayDateMonth = displayCalendar.get(
-			jsonObject.getInt("displayDateMonth", Calendar.MONTH));
-		int displayDateDay = displayCalendar.get(
-			jsonObject.getInt("displayDateDayOfMonth", Calendar.DAY_OF_MONTH));
-		int displayDateYear = displayCalendar.get(
-			jsonObject.getInt("displayDateYear", Calendar.YEAR));
-		int displayDateHour = displayCalendar.get(
-			jsonObject.getInt("displayDateHour", Calendar.HOUR));
-		int displayDateMinute = displayCalendar.get(
-			jsonObject.getInt("displayDateMinute", Calendar.MINUTE));
-		int displayDateAmPm = displayCalendar.get(
-			jsonObject.getInt("displayDateAmPm", Calendar.AM_PM));
+		int displayDateMonth = jsonObject.getInt(
+			"displayDateMonth", displayCalendar.get(Calendar.MONTH));
+		int displayDateDay = jsonObject.getInt(
+			"displayDateDayOfMonth",
+			displayCalendar.get(Calendar.DAY_OF_MONTH));
+		int displayDateYear = jsonObject.getInt(
+			"displayDateYear", displayCalendar.get(Calendar.YEAR));
+		int displayDateHour = jsonObject.getInt(
+			"displayDateHour", displayCalendar.get(Calendar.HOUR));
+		int displayDateMinute = jsonObject.getInt(
+			"displayDateMinute", displayCalendar.get(Calendar.MINUTE));
+		int displayDateAmPm = jsonObject.getInt(
+			"displayDateAmPm", displayCalendar.get(Calendar.AM_PM));
 
 		if (displayDateAmPm == Calendar.PM) {
 			displayDateHour += 12;
@@ -123,19 +124,19 @@ public class CommercePriceListsImporter {
 
 		expirationCalendar.add(Calendar.MONTH, 1);
 
-		int expirationDateMonth = expirationCalendar.get(
-			jsonObject.getInt("expirationDateMonth", Calendar.MONTH));
-		int expirationDateDay = expirationCalendar.get(
-			jsonObject.getInt(
-				"expirationDateDayOfMonth", Calendar.DAY_OF_MONTH));
-		int expirationDateYear = expirationCalendar.get(
-			jsonObject.getInt("expirationDateYear", Calendar.YEAR));
-		int expirationDateHour = expirationCalendar.get(
-			jsonObject.getInt("expirationDateHour", Calendar.HOUR));
-		int expirationDateMinute = expirationCalendar.get(
-			jsonObject.getInt("expirationDateMinute", Calendar.MINUTE));
-		int expirationDateAmPm = expirationCalendar.get(
-			jsonObject.getInt("expirationDateAmPm", Calendar.AM_PM));
+		int expirationDateMonth = jsonObject.getInt(
+			"expirationDateMonth", expirationCalendar.get(Calendar.MONTH));
+		int expirationDateDay = jsonObject.getInt(
+			"expirationDateDayOfMonth",
+			expirationCalendar.get(Calendar.DAY_OF_MONTH));
+		int expirationDateYear = jsonObject.getInt(
+			"expirationDateYear", expirationCalendar.get(Calendar.YEAR));
+		int expirationDateHour = jsonObject.getInt(
+			"expirationDateHour", expirationCalendar.get(Calendar.HOUR));
+		int expirationDateMinute = jsonObject.getInt(
+			"expirationDateMinute", expirationCalendar.get(Calendar.MINUTE));
+		int expirationDateAmPm = jsonObject.getInt(
+			"expirationDateAmPm", expirationCalendar.get(Calendar.AM_PM));
 
 		if (expirationDateAmPm == Calendar.PM) {
 			expirationDateHour += 12;

@@ -266,7 +266,8 @@ public class OrderSubscriptionInfoTag extends IncludeTag {
 				StringUtil.toLowerCase(period + CharPool.LOWER_CASE_S));
 		}
 
-		return LanguageUtil.get(httpServletRequest, period);
+		return LanguageUtil.get(
+			httpServletRequest, StringUtil.toLowerCase(period));
 	}
 
 	private static final String _PAGE = "/subscription_info/page.jsp";
