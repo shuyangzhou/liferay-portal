@@ -103,8 +103,6 @@ public class CommerceAccountDisplayContext {
 			_commerceShippingOptionAccountEntryRelService.
 				fetchCommerceShippingOptionAccountEntryRel(
 					accountEntryId, commerceChannelId);
-
-		_type = ParamUtil.getInteger(httpServletRequest, "type");
 	}
 
 	public CommerceChannelAccountEntryRel fetchCommerceChannelAccountEntryRel()
@@ -264,8 +262,9 @@ public class CommerceAccountDisplayContext {
 		List<Long> commerceChannelIds = TransformUtil.transform(
 			_commerceChannelAccountEntryRelService.
 				getCommerceChannelAccountEntryRels(
-					_accountEntry.getAccountEntryId(), _type, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS, null),
+					_accountEntry.getAccountEntryId(),
+					CommerceChannelAccountEntryRelConstants.TYPE_USER,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
 			commerceChannel -> {
 				if ((commerceChannelAccountEntryRel == null) ||
 					(commerceChannel.getCommerceChannelId() !=
@@ -377,7 +376,6 @@ public class CommerceAccountDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
 	private final Portal _portal;
-	private final int _type;
 	private final UserService _userService;
 
 }

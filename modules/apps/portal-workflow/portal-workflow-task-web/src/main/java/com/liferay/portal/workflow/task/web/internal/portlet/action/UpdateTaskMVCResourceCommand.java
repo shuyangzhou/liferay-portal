@@ -91,6 +91,11 @@ public class UpdateTaskMVCResourceCommand extends BaseMVCResourceCommand {
 				themeDisplay.getCompanyId(), themeDisplay.getUserId(),
 				workflowTaskId, comment, dueDate);
 		}
+		catch (WorkflowTaskDueDateException workflowTaskDueDateException) {
+			SessionErrors.add(
+				resourceRequest, workflowTaskDueDateException.getClass(),
+				workflowTaskDueDateException);
+		}
 		catch (WorkflowException workflowException) {
 			_log.error(workflowException);
 

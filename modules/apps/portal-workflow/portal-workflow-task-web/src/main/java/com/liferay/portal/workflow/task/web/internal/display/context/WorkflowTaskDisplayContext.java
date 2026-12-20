@@ -15,9 +15,7 @@ import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalServiceUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemBuilder;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemList;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.ViewTypeItemList;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -36,7 +34,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
-import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
@@ -303,14 +300,6 @@ public class WorkflowTaskDisplayContext {
 		};
 	}
 
-	public String getClearResultsURL() {
-		return PortletURLBuilder.create(
-			_getPortletURL()
-		).setKeywords(
-			StringPool.BLANK
-		).buildString();
-	}
-
 	public String getCreateDateString(WorkflowLog workflowLog) {
 		return _dateTimeFormat.format(workflowLog.getCreateDate());
 	}
@@ -352,36 +341,6 @@ public class WorkflowTaskDisplayContext {
 		return _dateTimeFormat.format(workflowTask.getDueDate());
 	}
 
-	public DropdownItemList getFilterOptions() {
-		return DropdownItemListBuilder.addGroup(
-			dropdownGroupItem -> {
-				dropdownGroupItem.setDropdownItems(
-					DropdownItemListBuilder.add(
-						_getFilterNavigationDropdownItem("all")
-					).add(
-						_getFilterNavigationDropdownItem("pending")
-					).add(
-						_getFilterNavigationDropdownItem("completed")
-					).build());
-				dropdownGroupItem.setLabel(
-					LanguageUtil.get(
-						_workflowTaskRequestHelper.getRequest(), "filter"));
-			}
-		).addGroup(
-			dropdownGroupItem -> {
-				dropdownGroupItem.setDropdownItems(
-					DropdownItemListBuilder.add(
-						_getOrderByDropdownItem("last-activity-date")
-					).add(
-						_getOrderByDropdownItem("due-date")
-					).build());
-				dropdownGroupItem.setLabel(
-					LanguageUtil.get(
-						_workflowTaskRequestHelper.getRequest(), "order-by"));
-			}
-		).build();
-	}
-
 	public String getHeaderTitle(WorkflowTask workflowTask)
 		throws PortalException {
 
@@ -399,17 +358,6 @@ public class WorkflowTaskDisplayContext {
 		}
 
 		return null;
-	}
-
-	public String getOrderByType() {
-		if (Validator.isNotNull(_orderByType)) {
-			return _orderByType;
-		}
-
-		_orderByType = SearchOrderByUtil.getOrderByType(
-			_httpServletRequest, PortletKeys.MY_WORKFLOW_TASK, "asc");
-
-		return _orderByType;
 	}
 
 	public String getPortletResource() {
@@ -451,35 +399,6 @@ public class WorkflowTaskDisplayContext {
 			PortalUtil.getUserName(
 				workflowLog.getPreviousUserId(),
 				String.valueOf(workflowLog.getPreviousUserId())));
-	}
-
-	public String getSearchURL() {
-		return PortletURLBuilder.create(
-			_getPortletURL()
-		).setParameter(
-			"groupId",
-			() -> {
-				ThemeDisplay themeDisplay =
-					_workflowTaskRequestHelper.getThemeDisplay();
-
-				return themeDisplay.getScopeGroupId();
-			}
-		).buildString();
-	}
-
-	public String getSortingURL() {
-		return PortletURLBuilder.createRenderURL(
-			_workflowTaskRequestHelper.getLiferayPortletResponse()
-		).setNavigation(
-			_getNavigation()
-		).setTabs1(
-			_getTabs1()
-		).setParameter(
-			"orderByCol", _getOrderByCol()
-		).setParameter(
-			"orderByType",
-			Objects.equals(getOrderByType(), "asc") ? "desc" : "asc"
-		).buildString();
 	}
 
 	public String getTaglibEditURL(WorkflowTask workflowTask)
@@ -588,12 +507,6 @@ public class WorkflowTaskDisplayContext {
 				String.valueOf(workflowLog.getAuditUserId())));
 	}
 
-	public int getTotalItems() throws PortalException {
-		WorkflowTaskSearch workflowTaskSearch = getWorkflowTaskSearch();
-
-		return workflowTaskSearch.getTotal();
-	}
-
 	public Object getTransitionMessageArguments(WorkflowLog workflowLog) {
 		return new Object[] {
 			HtmlUtil.escape(
@@ -620,15 +533,6 @@ public class WorkflowTaskDisplayContext {
 		User user = _getUser(workflowLog.getUserId());
 
 		return HtmlUtil.escape(user.getFullName());
-	}
-
-	public ViewTypeItemList getViewTypes() {
-		return new ViewTypeItemList(_getPortletURL(), getDisplayStyle()) {
-			{
-				addListViewTypeItem();
-				addTableViewTypeItem();
-			}
-		};
 	}
 
 	public AssetEntry getWorkflowAssetEntry(
@@ -700,10 +604,6 @@ public class WorkflowTaskDisplayContext {
 
 		return (WorkflowTask)_liferayPortletRequest.getAttribute(
 			WebKeys.WORKFLOW_TASK);
-	}
-
-	public Map<String, Object> getWorkflowTaskActionLinkData() {
-		return new HashMap<>();
 	}
 
 	public String getWorkflowTaskAssigneeUserName(WorkflowTask workflowTask) {
@@ -1036,21 +936,6 @@ public class WorkflowTaskDisplayContext {
 		return dropdownItems;
 	}
 
-	private UnsafeConsumer<DropdownItem, Exception>
-		_getFilterNavigationDropdownItem(String navigation) {
-
-		return dropdownItem -> {
-			dropdownItem.setActive(
-				Objects.equals(_getNavigation(), navigation));
-			dropdownItem.setHref(
-				_getPortletURL(), "navigation", navigation, "mvcPath",
-				"/view.jsp", "tabs1", _getTabs1());
-			dropdownItem.setLabel(
-				LanguageUtil.get(
-					_workflowTaskRequestHelper.getRequest(), navigation));
-		};
-	}
-
 	private String _getNavigation() {
 		if (_navigation != null) {
 			return _navigation;
@@ -1060,31 +945,6 @@ public class WorkflowTaskDisplayContext {
 			_httpServletRequest, "navigation", "all");
 
 		return _navigation;
-	}
-
-	private String _getOrderByCol() {
-		if (Validator.isNotNull(_orderByCol)) {
-			return _orderByCol;
-		}
-
-		_orderByCol = SearchOrderByUtil.getOrderByCol(
-			_httpServletRequest, PortletKeys.MY_WORKFLOW_TASK,
-			"last-activity-date");
-
-		return _orderByCol;
-	}
-
-	private UnsafeConsumer<DropdownItem, Exception> _getOrderByDropdownItem(
-		String orderByCol) {
-
-		return dropdownItem -> {
-			dropdownItem.setActive(
-				Objects.equals(_getOrderByCol(), orderByCol));
-			dropdownItem.setHref(_getPortletURL(), "orderByCol", orderByCol);
-			dropdownItem.setLabel(
-				LanguageUtil.get(
-					_workflowTaskRequestHelper.getRequest(), orderByCol));
-		};
 	}
 
 	private PortletURL _getPortletURL() {
@@ -1288,8 +1148,6 @@ public class WorkflowTaskDisplayContext {
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private String _navigation;
-	private String _orderByCol;
-	private String _orderByType;
 	private String _portletResource;
 	private final Map<Long, Role> _roles = new HashMap<>();
 	private Boolean _showExtraInfo;

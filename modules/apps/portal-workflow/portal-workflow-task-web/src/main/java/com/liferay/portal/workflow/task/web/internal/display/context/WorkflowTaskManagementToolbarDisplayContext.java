@@ -48,7 +48,7 @@ public class WorkflowTaskManagementToolbarDisplayContext
 	public String getDisplayStyle() {
 		if (_displayStyle == null) {
 			_displayStyle = WorkflowTaskPortletUtil.getWorkflowTaskDisplayStyle(
-				liferayPortletRequest, new String[] {"descriptive", "list"});
+				liferayPortletRequest, getDisplayViews());
 		}
 
 		return _displayStyle;
@@ -77,11 +77,6 @@ public class WorkflowTaskManagementToolbarDisplayContext
 			httpServletRequest, PortletKeys.MY_WORKFLOW_TASK, "asc");
 
 		return _orderByType;
-	}
-
-	@Override
-	public String getSearchActionURL() {
-		return String.valueOf(getPortletURL());
 	}
 
 	@Override

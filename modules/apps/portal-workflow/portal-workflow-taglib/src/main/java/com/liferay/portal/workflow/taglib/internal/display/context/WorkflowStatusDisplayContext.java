@@ -95,12 +95,11 @@ public class WorkflowStatusDisplayContext {
 	}
 
 	protected String getStatusMessage(HttpServletRequest httpServletRequest) {
-		if (Validator.isNotNull(
-				GetterUtil.getString(
-					_getAttribute("statusMessage", httpServletRequest)))) {
+		String statusMessage = GetterUtil.getString(
+			_getAttribute("statusMessage", httpServletRequest));
 
-			return GetterUtil.getString(
-				_getAttribute("statusMessage", httpServletRequest));
+		if (Validator.isNotNull(statusMessage)) {
+			return statusMessage;
 		}
 
 		return WorkflowConstants.getStatusLabel(getStatus(httpServletRequest));
