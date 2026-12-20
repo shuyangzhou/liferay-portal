@@ -118,17 +118,6 @@ public class RedirectNotFoundEntryLocalServiceImpl
 	}
 
 	@Override
-	public List<RedirectNotFoundEntry> getRedirectNotFoundEntries(
-		long groupId, Date minModifiedDate, int start, int end,
-		OrderByComparator<RedirectNotFoundEntry> orderByComparator) {
-
-		return redirectNotFoundEntryPersistence.findWithDynamicQuery(
-			_getRedirectNotFoundEntriesDynamicQuery(
-				groupId, null, minModifiedDate, orderByComparator),
-			start, end);
-	}
-
-	@Override
 	public int getRedirectNotFoundEntriesCount(
 		long groupId, Boolean ignored, Date minModifiedDate) {
 

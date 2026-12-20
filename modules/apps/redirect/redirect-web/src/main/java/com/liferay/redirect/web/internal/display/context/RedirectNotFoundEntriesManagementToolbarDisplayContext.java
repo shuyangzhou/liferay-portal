@@ -7,7 +7,6 @@ package com.liferay.redirect.web.internal.display.context;
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.display.context.SearchContainerManagementToolbarDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemList;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder;
@@ -112,7 +111,7 @@ public class RedirectNotFoundEntriesManagementToolbarDisplayContext
 		List<DropdownItem> filterNavigationDropdownItems =
 			getFilterNavigationDropdownItems();
 
-		DropdownItemList filterDropdownItems = DropdownItemListBuilder.addGroup(
+		return DropdownItemListBuilder.addGroup(
 			() -> filterNavigationDropdownItems != null,
 			dropdownGroupItem -> {
 				dropdownGroupItem.setDropdownItems(
@@ -128,12 +127,6 @@ public class RedirectNotFoundEntriesManagementToolbarDisplayContext
 					LanguageUtil.get(httpServletRequest, "filter-by-date"));
 			}
 		).build();
-
-		if (filterDropdownItems.isEmpty()) {
-			return null;
-		}
-
-		return filterDropdownItems;
 	}
 
 	@Override

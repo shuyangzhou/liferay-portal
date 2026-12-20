@@ -148,11 +148,6 @@ public class RedirectNotFoundEntryWrapper
 		return model.getGroupId();
 	}
 
-	@Override
-	public long getHits() {
-		return model.getHits();
-	}
-
 	/**
 	 * Returns the ignored of this redirect not found entry.
 	 *
@@ -396,4 +391,4 @@ public class RedirectNotFoundEntryWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1721591859
+// LIFERAY-SERVICE-BUILDER-HASH:1152881562

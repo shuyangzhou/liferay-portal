@@ -190,8 +190,8 @@ public class RedirectNotFoundEntryLocalServiceTest {
 
 		List<RedirectNotFoundEntry> redirectNotFoundEntries =
 			_redirectNotFoundEntryLocalService.getRedirectNotFoundEntries(
-				_group.getGroupId(), null, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				null);
+				_group.getGroupId(), null, null, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
 
 		Assert.assertEquals(
 			redirectNotFoundEntries.toString(), 3,
@@ -278,7 +278,7 @@ public class RedirectNotFoundEntryLocalServiceTest {
 
 		List<RedirectNotFoundEntry> redirectNotFoundEntries =
 			_redirectNotFoundEntryLocalService.getRedirectNotFoundEntries(
-				_group.getGroupId(), minModifiedDate, QueryUtil.ALL_POS,
+				_group.getGroupId(), null, minModifiedDate, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
 		Assert.assertEquals(
