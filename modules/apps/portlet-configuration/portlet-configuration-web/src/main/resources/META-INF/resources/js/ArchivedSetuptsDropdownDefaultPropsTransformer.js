@@ -28,22 +28,25 @@ const ACTIONS = {
 	},
 };
 
-export default function propsTransformer({items, ...props}) {
+export default function propsTransformer({actions, items, ...props}) {
+	const updateItem = (item) => {
+		return {
+			...item,
+			onClick(event) {
+				const action = item.data?.action;
+
+				if (action) {
+					event.preventDefault();
+
+					ACTIONS[action](item.data);
+				}
+			},
+		};
+	};
+
 	return {
 		...props,
-		items: items.map((item) => {
-			return {
-				...item,
-				onClick(event) {
-					const action = item.data?.action;
-
-					if (action) {
-						event.preventDefault();
-
-						ACTIONS[action](item.data);
-					}
-				},
-			};
-		}),
+		actions: actions?.map(updateItem),
+		items: items?.map(updateItem),
 	};
 }

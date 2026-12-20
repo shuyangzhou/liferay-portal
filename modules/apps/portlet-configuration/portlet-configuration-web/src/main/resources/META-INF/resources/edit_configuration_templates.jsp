@@ -84,6 +84,7 @@ PortletConfigurationTemplatesDisplayContext portletConfigurationTemplatesDisplay
 							<c:when test='<%= Objects.equals(portletConfigurationTemplatesDisplayContext.getDisplayStyle(), "icon") %>'>
 								<liferay-ui:search-container-column-text>
 									<clay:vertical-card
+										propsTransformer="{ArchivedSetuptsDropdownDefaultPropsTransformer} from portlet-configuration-web"
 										verticalCard="<%= new ArchivedSettingsVerticalCard(portletItem, renderRequest, renderResponse) %>"
 									/>
 								</liferay-ui:search-container-column-text>

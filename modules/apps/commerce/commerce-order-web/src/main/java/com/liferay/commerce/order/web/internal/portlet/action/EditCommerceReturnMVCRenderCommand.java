@@ -8,13 +8,13 @@ package com.liferay.commerce.order.web.internal.portlet.action;
 import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
-import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.order.web.internal.display.context.CommerceReturnEditDisplayContext;
 import com.liferay.commerce.payment.service.CommercePaymentEntryService;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.list.type.service.ListTypeDefinitionService;
 import com.liferay.list.type.service.ListTypeEntryService;
+import com.liferay.object.exception.NoSuchObjectEntryException;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
@@ -65,7 +65,7 @@ public class EditCommerceReturnMVCRenderCommand implements MVCRenderCommand {
 				commerceReturnEditDisplayContext);
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchOrderException ||
+			if (exception instanceof NoSuchObjectEntryException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(renderRequest, exception.getClass());
