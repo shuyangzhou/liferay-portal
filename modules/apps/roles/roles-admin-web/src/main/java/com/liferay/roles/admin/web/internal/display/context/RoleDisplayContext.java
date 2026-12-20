@@ -35,9 +35,7 @@ import com.liferay.portal.kernel.service.RoleServiceUtil;
 import com.liferay.portal.kernel.service.permission.PortalPermissionUtil;
 import com.liferay.portal.kernel.service.permission.RolePermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -331,7 +329,10 @@ public class RoleDisplayContext {
 		return new NavigationItemList() {
 			{
 				for (String assigneeTypeName :
-						_getAssigneeTypeNamesByRoleId(portletURL)) {
+						new String[] {
+							"users", "sites", "organizations", "user-groups",
+							"segments"
+						}) {
 
 					if (!_isAssigneeTypeVisible(role, assigneeTypeName)) {
 						continue;
@@ -494,31 +495,6 @@ public class RoleDisplayContext {
 		return false;
 	}
 
-	private String[] _getAssigneeTypeNamesByRoleId(PortletURL portletURL)
-		throws Exception {
-
-		String[] assigneeTypeNames = _ASSIGNEE_TYPE_NAMES;
-
-		Map<String, String[]> parameterMap = portletURL.getParameterMap();
-
-		String[] roleIds = parameterMap.get("roleId");
-
-		if (roleIds.length > 0) {
-			long roleId = GetterUtil.getLong(roleIds[0]);
-
-			Role role = RoleServiceUtil.fetchRole(roleId);
-
-			if ((role != null) &&
-				Objects.equals(RoleConstants.ADMINISTRATOR, role.getName())) {
-
-				assigneeTypeNames = ArrayUtil.filter(
-					assigneeTypeNames, name -> !name.equals("segments"));
-			}
-		}
-
-		return assigneeTypeNames;
-	}
-
 	private Role _getSelectedRole() throws Exception {
 		if (_role != null) {
 			return _role;
@@ -657,10 +633,6 @@ public class RoleDisplayContext {
 
 		return true;
 	}
-
-	private static final String[] _ASSIGNEE_TYPE_NAMES = {
-		"users", "sites", "organizations", "user-groups", "segments"
-	};
 
 	private Boolean _accountRoleGroupScope;
 	private Boolean _allowGroupScope;

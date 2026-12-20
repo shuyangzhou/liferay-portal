@@ -367,17 +367,19 @@ public class EditRoleAssignmentsManagementToolbarDisplayContext {
 			return _searchContainer;
 		}
 
-		if (Objects.equals(getTabs2(), "organizations")) {
+		String tabs2 = getTabs2();
+
+		if (Objects.equals(tabs2, "organizations")) {
 			_searchContainer = getOrganizationSearchContainer();
 		}
-		else if (Objects.equals(getTabs2(), "segments")) {
+		else if (Objects.equals(tabs2, "segments")) {
 			_searchContainer = SegmentsEntrySearchContainerFactory.create(
 				_renderRequest, _renderResponse);
 		}
-		else if (Objects.equals(getTabs2(), "sites")) {
+		else if (Objects.equals(tabs2, "sites")) {
 			_searchContainer = getGroupSearchContainer();
 		}
-		else if (Objects.equals(getTabs2(), "user-groups")) {
+		else if (Objects.equals(tabs2, "user-groups")) {
 			_searchContainer = getUserGroupSearchContainer();
 		}
 		else {
@@ -396,16 +398,15 @@ public class EditRoleAssignmentsManagementToolbarDisplayContext {
 		).buildString();
 	}
 
-	public String getTabs2() throws PortalException {
-		if (Validator.isNull(_tabs2)) {
-			_tabs2 = ParamUtil.getString(_httpServletRequest, "tabs2", "users");
+	public String getTabs2() {
+		if (Validator.isNotNull(_tabs2)) {
+			return _tabs2;
 		}
 
-		Role role = RoleServiceUtil.fetchRole(
-			ParamUtil.getLong(_httpServletRequest, "roleId"));
+		_tabs2 = ParamUtil.getString(_httpServletRequest, "tabs2", "users");
 
 		if (StringUtil.equals(_tabs2, "segments") &&
-			Objects.equals(RoleConstants.ADMINISTRATOR, role.getName())) {
+			Objects.equals(RoleConstants.ADMINISTRATOR, _role.getName())) {
 
 			_tabs2 = "users";
 		}

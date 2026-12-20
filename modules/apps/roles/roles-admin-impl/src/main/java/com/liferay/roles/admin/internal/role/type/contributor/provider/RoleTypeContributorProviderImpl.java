@@ -37,15 +37,18 @@ public class RoleTypeContributorProviderImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			_bundleContext, RoleTypeContributor.class, null,
+			bundleContext, RoleTypeContributor.class, null,
 			(serviceReference, emitter) -> {
-				RoleTypeContributor roleTypeContributor =
-					_bundleContext.getService(serviceReference);
+				try {
+					RoleTypeContributor roleTypeContributor =
+						bundleContext.getService(serviceReference);
 
-				emitter.emit(roleTypeContributor.getType());
+					emitter.emit(roleTypeContributor.getType());
+				}
+				finally {
+					bundleContext.ungetService(serviceReference);
+				}
 			});
 	}
 
@@ -54,7 +57,6 @@ public class RoleTypeContributorProviderImpl
 		_serviceTrackerMap.close();
 	}
 
-	private BundleContext _bundleContext;
 	private ServiceTrackerMap<Integer, RoleTypeContributor> _serviceTrackerMap;
 
 }

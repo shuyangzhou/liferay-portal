@@ -121,25 +121,10 @@ public class ResourcePermissionCTDisplayRenderer
 			}
 		}
 
-		if (arguments.size() == 1) {
-			return _language.format(
-				locale, "x-permissions", arguments.toArray(new String[0]),
-				false);
-		}
-		else if (arguments.size() == 2) {
-			return _language.format(
-				locale, "x-permissions-for-x", arguments.toArray(new String[0]),
-				false);
-		}
-		else if (arguments.size() == 3) {
-			return _language.format(
-				locale, "x-permissions-for-x-x",
-				arguments.toArray(new String[0]), false);
-		}
-
 		return _language.format(
-			locale, "x-permissions-for-x-x-x", arguments.toArray(new String[0]),
-			false);
+			locale,
+			_TITLE_KEYS[Math.min(arguments.size(), _TITLE_KEYS.length) - 1],
+			arguments.toArray(new String[0]), false);
 	}
 
 	@Override
@@ -183,6 +168,11 @@ public class ResourcePermissionCTDisplayRenderer
 				});
 		}
 	}
+
+	private static final String[] _TITLE_KEYS = {
+		"x-permissions", "x-permissions-for-x", "x-permissions-for-x-x",
+		"x-permissions-for-x-x-x"
+	};
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ResourcePermissionCTDisplayRenderer.class);

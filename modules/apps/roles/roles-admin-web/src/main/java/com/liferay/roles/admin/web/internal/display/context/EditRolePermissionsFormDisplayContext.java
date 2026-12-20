@@ -78,7 +78,17 @@ public class EditRolePermissionsFormDisplayContext {
 		return _relatedPortletResources;
 	}
 
-	public Role getRole() throws PortalException {
+	public SearchContainer<?> getSearchContainer() throws PortalException {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
+		_initSearchContainer();
+
+		return _searchContainer;
+	}
+
+	private Role _getRole() throws PortalException {
 		if (_role != null) {
 			return _role;
 		}
@@ -88,16 +98,6 @@ public class EditRolePermissionsFormDisplayContext {
 		_role = RoleServiceUtil.fetchRole(roleId);
 
 		return _role;
-	}
-
-	public SearchContainer<?> getSearchContainer() throws PortalException {
-		if (_searchContainer != null) {
-			return _searchContainer;
-		}
-
-		_initSearchContainer();
-
-		return _searchContainer;
 	}
 
 	private void _initSearchContainer() throws PortalException {
@@ -113,14 +113,6 @@ public class EditRolePermissionsFormDisplayContext {
 
 		_searchContainer.setRowChecker(
 			new ResourceActionRowChecker(_liferayPortletResponse));
-
-		_updateSearchContainerResultRows();
-	}
-
-	private void _updateSearchContainerResultRows() throws PortalException {
-		if (_relatedPortletResources != null) {
-			return;
-		}
 
 		List<com.liferay.portal.kernel.dao.search.ResultRow> resultRows =
 			_searchContainer.getResultRows();
@@ -154,7 +146,7 @@ public class EditRolePermissionsFormDisplayContext {
 				0L);
 
 			List<String> groupNames = new ArrayList<>();
-			Role role = getRole();
+			Role role = _getRole();
 			int scope = ResourceConstants.SCOPE_COMPANY;
 
 			if (_roleDisplayContext.isAllowGroupScope()) {

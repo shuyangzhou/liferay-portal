@@ -7,7 +7,6 @@ package com.liferay.roles.admin.search;
 
 import com.liferay.portal.kernel.dao.search.DAOParamUtil;
 import com.liferay.portal.kernel.model.role.RoleConstants;
-import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.PortletRequest;
 
@@ -21,7 +20,6 @@ public class RoleSearchTerms extends RoleDisplayTerms {
 
 		description = DAOParamUtil.getString(portletRequest, DESCRIPTION);
 		name = DAOParamUtil.getString(portletRequest, NAME);
-		type = ParamUtil.getInteger(portletRequest, TYPE);
 	}
 
 	public Integer[] getTypesObj() {
