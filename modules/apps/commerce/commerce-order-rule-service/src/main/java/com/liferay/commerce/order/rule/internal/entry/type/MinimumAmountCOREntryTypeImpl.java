@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 
 import java.util.List;
 import java.util.Locale;
@@ -52,21 +53,6 @@ public class MinimumAmountCOREntryTypeImpl implements COREntryType {
 				corEntry.getTypeSettings()
 			).build();
 
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
-				commerceOrder.getCompanyId(),
-				typeSettingsUnicodeProperties.getProperty(
-					COREntryConstants.
-						TYPE_MINIMUM_ORDER_AMOUNT_FIELD_CURRENCY_CODE));
-
-		CommerceCurrency orderCommerceCurrency =
-			commerceOrder.getCommerceCurrency();
-
-		BigDecimal minimumAmount = BigDecimal.valueOf(
-			GetterUtil.getDouble(
-				typeSettingsUnicodeProperties.getProperty(
-					COREntryConstants.TYPE_MINIMUM_ORDER_AMOUNT_FIELD_AMOUNT)));
-
 		String applyTo = typeSettingsUnicodeProperties.getProperty(
 			COREntryConstants.TYPE_MINIMUM_ORDER_AMOUNT_FIELD_APPLY_TO);
 
@@ -80,13 +66,8 @@ public class MinimumAmountCOREntryTypeImpl implements COREntryType {
 			applyToAmount = commerceOrder.getSubtotal();
 		}
 
-		if (!Objects.equals(
-				commerceCurrency.getCode(), orderCommerceCurrency.getCode())) {
-
-			minimumAmount = minimumAmount.multiply(commerceCurrency.getRate());
-			applyToAmount = applyToAmount.multiply(
-				orderCommerceCurrency.getRate());
-		}
+		BigDecimal minimumAmount = _getMinimumAmount(
+			commerceOrder, typeSettingsUnicodeProperties);
 
 		if (minimumAmount.compareTo(applyToAmount) > 0) {
 			return false;
@@ -112,26 +93,8 @@ public class MinimumAmountCOREntryTypeImpl implements COREntryType {
 				corEntry.getTypeSettings()
 			).build();
 
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
-				corEntry.getCompanyId(),
-				typeSettingsUnicodeProperties.getProperty(
-					COREntryConstants.
-						TYPE_MINIMUM_ORDER_AMOUNT_FIELD_CURRENCY_CODE));
-
 		CommerceCurrency orderCommerceCurrency =
 			commerceOrder.getCommerceCurrency();
-
-		BigDecimal minimumAmount = BigDecimal.valueOf(
-			GetterUtil.getDouble(
-				typeSettingsUnicodeProperties.getProperty(
-					COREntryConstants.TYPE_MINIMUM_ORDER_AMOUNT_FIELD_AMOUNT)));
-
-		BigDecimal baseCurrencyAmount = minimumAmount.multiply(
-			commerceCurrency.getRate());
-
-		BigDecimal orderCurrencyAmount = baseCurrencyAmount.divide(
-			orderCommerceCurrency.getRate());
 
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			"content.Language", locale, getClass());
@@ -149,12 +112,15 @@ public class MinimumAmountCOREntryTypeImpl implements COREntryType {
 			applyToAmount = commerceOrder.getSubtotal();
 		}
 
+		BigDecimal minimumAmount = _getMinimumAmount(
+			commerceOrder, typeSettingsUnicodeProperties);
+
 		String[] arguments = {
 			_commercePriceFormatter.format(
-				orderCommerceCurrency, true, locale, orderCurrencyAmount),
+				orderCommerceCurrency, true, locale, minimumAmount),
 			_commercePriceFormatter.format(
 				orderCommerceCurrency, true, locale,
-				orderCurrencyAmount.subtract(applyToAmount))
+				minimumAmount.subtract(applyToAmount))
 		};
 
 		return _language.format(
@@ -180,6 +146,38 @@ public class MinimumAmountCOREntryTypeImpl implements COREntryType {
 	@Override
 	public boolean isActive() {
 		return true;
+	}
+
+	private BigDecimal _getMinimumAmount(
+			CommerceOrder commerceOrder,
+			UnicodeProperties typeSettingsUnicodeProperties)
+		throws PortalException {
+
+		CommerceCurrency commerceCurrency =
+			_commerceCurrencyLocalService.getCommerceCurrency(
+				commerceOrder.getCompanyId(),
+				typeSettingsUnicodeProperties.getProperty(
+					COREntryConstants.
+						TYPE_MINIMUM_ORDER_AMOUNT_FIELD_CURRENCY_CODE));
+		CommerceCurrency orderCommerceCurrency =
+			commerceOrder.getCommerceCurrency();
+
+		BigDecimal minimumAmount = BigDecimal.valueOf(
+			GetterUtil.getDouble(
+				typeSettingsUnicodeProperties.getProperty(
+					COREntryConstants.TYPE_MINIMUM_ORDER_AMOUNT_FIELD_AMOUNT)));
+
+		if (Objects.equals(
+				commerceCurrency.getCode(), orderCommerceCurrency.getCode())) {
+
+			return minimumAmount;
+		}
+
+		minimumAmount = minimumAmount.divide(
+			commerceCurrency.getRate(), MathContext.DECIMAL128);
+
+		return orderCommerceCurrency.round(
+			minimumAmount.multiply(orderCommerceCurrency.getRate()));
 	}
 
 	@Reference

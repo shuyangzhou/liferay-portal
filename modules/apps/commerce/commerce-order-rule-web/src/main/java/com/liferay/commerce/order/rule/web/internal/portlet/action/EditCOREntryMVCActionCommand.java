@@ -7,7 +7,6 @@ package com.liferay.commerce.order.rule.web.internal.portlet.action;
 
 import com.liferay.commerce.order.rule.constants.COREntryConstants;
 import com.liferay.commerce.order.rule.constants.COREntryPortletKeys;
-import com.liferay.commerce.order.rule.exception.NoSuchCOREntryException;
 import com.liferay.commerce.order.rule.model.COREntry;
 import com.liferay.commerce.order.rule.service.COREntryService;
 import com.liferay.petra.string.StringPool;
@@ -138,20 +137,9 @@ public class EditCOREntryMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 		catch (Throwable throwable) {
-			if (throwable instanceof NoSuchCOREntryException) {
-				SessionErrors.add(
-					actionRequest, throwable.getClass(), throwable);
+			SessionErrors.add(actionRequest, throwable.getClass());
 
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
-			}
-			else {
-				SessionErrors.add(actionRequest, throwable.getClass());
-
-				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
-			}
+			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 		}
 	}
 
