@@ -5,7 +5,9 @@
 
 package com.liferay.portal.workflow.kaleo.runtime.integration.internal;
 
+import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -94,12 +96,10 @@ public class WorkflowDefinitionManagerImpl
 		throws WorkflowException {
 
 		try {
-			List<KaleoDefinition> kaleoDefinitions =
-				_kaleoDefinitionLocalService.getKaleoDefinitions(
-					true, start, end);
-
 			return _toWorkflowDefinitions(
-				kaleoDefinitions.toArray(new KaleoDefinition[0]), null);
+				_kaleoDefinitionLocalService.getKaleoDefinitions(
+					true, start, end),
+				null, _kaleoWorkflowModelConverter::toWorkflowDefinition);
 		}
 		catch (Exception exception) {
 			throw new WorkflowException(exception);
@@ -127,11 +127,9 @@ public class WorkflowDefinitionManagerImpl
 				kaleoDefinitions.add(kaleoDefinition);
 			}
 
-			int size = kaleoDefinitions.size();
-
 			return _toWorkflowDefinitions(
-				kaleoDefinitions.toArray(new KaleoDefinition[size]),
-				orderByComparator);
+				kaleoDefinitions, orderByComparator,
+				_kaleoWorkflowModelConverter::toWorkflowDefinition);
 		}
 		catch (WorkflowException workflowException) {
 			throw workflowException;
@@ -270,7 +268,7 @@ public class WorkflowDefinitionManagerImpl
 		throws WorkflowException {
 
 		return _getActiveWorkflowDefinitions(
-			companyId, end, true, orderByComparator, start);
+			companyId, end, orderByComparator, start);
 	}
 
 	@Override
@@ -450,7 +448,7 @@ public class WorkflowDefinitionManagerImpl
 	}
 
 	private List<WorkflowDefinition> _getActiveWorkflowDefinitions(
-			long companyId, int end, boolean liberal,
+			long companyId, int end,
 			OrderByComparator<WorkflowDefinition> orderByComparator, int start)
 		throws WorkflowException {
 
@@ -465,27 +463,16 @@ public class WorkflowDefinitionManagerImpl
 
 			serviceContext.setCompanyId(companyId);
 
-			OrderByComparator<WorkflowDefinition> finalOrderByComparator =
-				orderByComparator;
-
-			List<KaleoDefinition> kaleoDefinitions = _get(
-				liberal,
-				() -> _kaleoDefinitionLocalService.getScopeKaleoDefinitions(
+			List<KaleoDefinition> kaleoDefinitions =
+				_kaleoDefinitionLocalService.getScopeKaleoDefinitions(
 					WorkflowDefinitionConstants.SCOPE_ALL, true, start, end,
 					KaleoDefinitionOrderByComparator.getOrderByComparator(
-						finalOrderByComparator, _kaleoWorkflowModelConverter),
-					serviceContext),
-				() -> _kaleoDefinitionService.getScopeKaleoDefinitions(
-					WorkflowDefinitionConstants.SCOPE_ALL, true, start, end,
-					KaleoDefinitionOrderByComparator.getOrderByComparator(
-						finalOrderByComparator, _kaleoWorkflowModelConverter),
-					serviceContext));
-
-			int size = kaleoDefinitions.size();
+						orderByComparator, _kaleoWorkflowModelConverter),
+					serviceContext);
 
 			return _toWorkflowDefinitions(
-				kaleoDefinitions.toArray(new KaleoDefinition[size]),
-				orderByComparator);
+				kaleoDefinitions, orderByComparator,
+				_kaleoWorkflowModelConverter::toWorkflowDefinition);
 		}
 		catch (Exception exception) {
 			throw new WorkflowException(exception);
@@ -564,11 +551,9 @@ public class WorkflowDefinitionManagerImpl
 						serviceContext));
 			}
 
-			int size = kaleoDefinitions.size();
-
 			return _toWorkflowDefinitions(
-				kaleoDefinitions.toArray(new KaleoDefinition[size]),
-				orderByComparator);
+				kaleoDefinitions, orderByComparator,
+				_kaleoWorkflowModelConverter::toWorkflowDefinition);
 		}
 		catch (Exception exception) {
 			throw new WorkflowException(exception);
@@ -631,12 +616,9 @@ public class WorkflowDefinitionManagerImpl
 				() -> _kaleoDefinitionVersionService.getKaleoDefinitionVersions(
 					companyId, name));
 
-			int size = kaleoDefinitionVersions.size();
-
 			return _toWorkflowDefinitions(
-				kaleoDefinitionVersions.toArray(
-					new KaleoDefinitionVersion[size]),
-				orderByComparator);
+				kaleoDefinitionVersions, orderByComparator,
+				_kaleoWorkflowModelConverter::toWorkflowDefinition);
 		}
 		catch (WorkflowException workflowException) {
 			throw workflowException;
@@ -646,45 +628,13 @@ public class WorkflowDefinitionManagerImpl
 		}
 	}
 
-	private List<WorkflowDefinition> _toWorkflowDefinitions(
-		KaleoDefinition[] kaleoDefinitions,
-		OrderByComparator<WorkflowDefinition> orderByComparator) {
+	private <T> List<WorkflowDefinition> _toWorkflowDefinitions(
+		List<T> models, OrderByComparator<WorkflowDefinition> orderByComparator,
+		UnsafeFunction<T, WorkflowDefinition, RuntimeException>
+			unsafeFunction) {
 
-		List<WorkflowDefinition> workflowDefinitions = new ArrayList<>(
-			kaleoDefinitions.length);
-
-		for (KaleoDefinition kaleoDefinition : kaleoDefinitions) {
-			WorkflowDefinition workflowDefinition =
-				_kaleoWorkflowModelConverter.toWorkflowDefinition(
-					kaleoDefinition);
-
-			workflowDefinitions.add(workflowDefinition);
-		}
-
-		if (orderByComparator != null) {
-			Collections.sort(workflowDefinitions, orderByComparator);
-		}
-
-		return workflowDefinitions;
-	}
-
-	private List<WorkflowDefinition> _toWorkflowDefinitions(
-			KaleoDefinitionVersion[] kaleoDefinitionVersions,
-			OrderByComparator<WorkflowDefinition> orderByComparator)
-		throws PortalException {
-
-		List<WorkflowDefinition> workflowDefinitions = new ArrayList<>(
-			kaleoDefinitionVersions.length);
-
-		for (KaleoDefinitionVersion kaleoDefinitionVersion :
-				kaleoDefinitionVersions) {
-
-			WorkflowDefinition workflowDefinition =
-				_kaleoWorkflowModelConverter.toWorkflowDefinition(
-					kaleoDefinitionVersion);
-
-			workflowDefinitions.add(workflowDefinition);
-		}
+		List<WorkflowDefinition> workflowDefinitions =
+			TransformUtil.unsafeTransform(models, unsafeFunction);
 
 		if (orderByComparator != null) {
 			Collections.sort(workflowDefinitions, orderByComparator);

@@ -60,7 +60,10 @@ public class UserModelListener extends BaseModelListener<User> {
 		throws ModelListenerException {
 
 		try {
-			if (user.getStatus() == WorkflowConstants.STATUS_INACTIVE) {
+			if ((originalUser.getStatus() !=
+					WorkflowConstants.STATUS_INACTIVE) &&
+				(user.getStatus() == WorkflowConstants.STATUS_INACTIVE)) {
+
 				_reassignKaleoTaskInstance(user.getUserId());
 			}
 		}

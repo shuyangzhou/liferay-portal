@@ -10,8 +10,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
-import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 import com.liferay.portal.workflow.kaleo.internal.search.KaleoTaskInstanceTokenField;
@@ -141,21 +139,6 @@ public class KaleoTaskInstanceTokenModelDocumentContributor
 			kaleoTaskInstanceToken.getGroupId());
 	}
 
-	protected String[] getLanguageIds(
-		String defaultLanguageId, String content) {
-
-		String[] languageIds = _localization.getAvailableLanguageIds(content);
-
-		if (languageIds.length == 0) {
-			languageIds = new String[] {defaultLanguageId};
-		}
-
-		return languageIds;
-	}
-
-	@Reference
-	protected ClassNameLocalService classNameLocalService;
-
 	@Reference
 	protected KaleoDefinitionVersionLocalService
 		kaleoDefinitionVersionLocalService;
@@ -165,8 +148,5 @@ public class KaleoTaskInstanceTokenModelDocumentContributor
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		KaleoTaskInstanceTokenModelDocumentContributor.class);
-
-	@Reference
-	private Localization _localization;
 
 }

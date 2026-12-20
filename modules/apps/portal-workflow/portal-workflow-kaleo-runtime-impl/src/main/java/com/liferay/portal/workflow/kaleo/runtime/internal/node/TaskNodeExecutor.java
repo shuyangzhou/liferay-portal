@@ -36,7 +36,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -67,7 +66,10 @@ public class TaskNodeExecutor extends BaseNodeExecutor {
 		KaleoTask kaleoTask = _kaleoTaskLocalService.getKaleoNodeKaleoTask(
 			currentKaleoNode.getKaleoNodeId());
 
-		Date dueDate = _calculateDueDate(kaleoTask);
+		List<KaleoTimer> kaleoTimers = kaleoTimerLocalService.getKaleoTimers(
+			KaleoNode.class.getName(), currentKaleoNode.getKaleoNodeId());
+
+		Date dueDate = _calculateDueDate(kaleoTimers);
 
 		KaleoTaskInstanceToken kaleoTaskInstanceToken =
 			_createTaskInstanceToken(
@@ -86,9 +88,7 @@ public class TaskNodeExecutor extends BaseNodeExecutor {
 
 		kaleoTimerInstanceTokenLocalService.addKaleoTimerInstanceTokens(
 			executionContext.getKaleoInstanceToken(),
-			executionContext.getKaleoTaskInstanceToken(),
-			kaleoTimerLocalService.getKaleoTimers(
-				KaleoNode.class.getName(), currentKaleoNode.getKaleoNodeId()),
+			executionContext.getKaleoTaskInstanceToken(), kaleoTimers,
 			executionContext.getWorkflowContext(),
 			executionContext.getServiceContext());
 
@@ -135,28 +135,27 @@ public class TaskNodeExecutor extends BaseNodeExecutor {
 		remainingPathElements.add(pathElement);
 	}
 
-	private Date _calculateDueDate(KaleoTask kaleoTask)
+	private Date _calculateDueDate(List<KaleoTimer> kaleoTimers)
 		throws KaleoDefinitionValidationException {
 
-		List<KaleoTimer> kaleoTimers = kaleoTimerLocalService.getKaleoTimers(
-			KaleoNode.class.getName(), kaleoTask.getKaleoNodeId());
-
-		if (kaleoTimers.isEmpty()) {
-			return null;
-		}
-
-		TreeSet<Date> sortedDueDates = new TreeSet<>();
+		Date dueDate = null;
 
 		for (KaleoTimer kaleoTimer : kaleoTimers) {
 			DelayDuration delayDuration = new DelayDuration(
 				kaleoTimer.getDuration(),
 				DurationScale.parse(kaleoTimer.getScale()));
 
-			sortedDueDates.add(
-				DueDateCalculatorUtil.getDueDate(new Date(), delayDuration));
+			Date date = DueDateCalculatorUtil.getDueDate(
+				new Date(), delayDuration);
+
+			if ((dueDate != null) && !date.before(dueDate)) {
+				continue;
+			}
+
+			dueDate = date;
 		}
 
-		return sortedDueDates.first();
+		return dueDate;
 	}
 
 	private KaleoTaskInstanceToken _createTaskInstanceToken(

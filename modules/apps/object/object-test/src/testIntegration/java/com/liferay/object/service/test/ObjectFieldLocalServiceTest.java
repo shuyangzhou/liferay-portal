@@ -74,6 +74,7 @@ import com.liferay.object.service.ObjectFilterLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.test.util.EncryptedObjectFieldTestUtil;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
+import com.liferay.object.test.util.ObjectRelationshipTestUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -935,6 +936,7 @@ public class ObjectFieldLocalServiceTest {
 
 		_testAddCustomObjectFieldReadOnly();
 		_testAddCustomObjectFieldWithDescription();
+		_testAddCustomObjectFieldWithPriority();
 	}
 
 	@Test
@@ -2152,6 +2154,7 @@ public class ObjectFieldLocalServiceTest {
 			).build());
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
 			DepotConstants.TYPE_SPACE,
@@ -3684,6 +3687,14 @@ public class ObjectFieldLocalServiceTest {
 		long objectDefinitionId, String readOnly,
 		String readOnlyConditionExpression) {
 
+		return _getReadOnlyTextObjectField(
+			objectDefinitionId, readOnly, readOnlyConditionExpression, false);
+	}
+
+	private ObjectField _getReadOnlyTextObjectField(
+		long objectDefinitionId, String readOnly,
+		String readOnlyConditionExpression, boolean required) {
+
 		return new TextObjectFieldBuilder(
 		).labelMap(
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
@@ -3695,6 +3706,8 @@ public class ObjectFieldLocalServiceTest {
 			readOnly
 		).readOnlyConditionExpression(
 			readOnlyConditionExpression
+		).required(
+			required
 		).build();
 	}
 
@@ -3741,6 +3754,15 @@ public class ObjectFieldLocalServiceTest {
 					_getReadOnlyTextObjectField(
 						0, ObjectFieldConstants.READ_ONLY_CONDITIONAL,
 						invalidDDMScript))));
+
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Required object field cannot be conditionally read only",
+			() -> ObjectDefinitionTestUtil.addCustomObjectDefinition(
+				Arrays.asList(
+					_getReadOnlyTextObjectField(
+						0, ObjectFieldConstants.READ_ONLY_CONDITIONAL,
+						"isEmpty(able)", true))));
 
 		String invalidReadOnly = RandomTestUtil.randomString();
 
@@ -3799,6 +3821,15 @@ public class ObjectFieldLocalServiceTest {
 				_getReadOnlyTextObjectField(
 					objectDefinition1.getObjectDefinitionId(),
 					ObjectFieldConstants.READ_ONLY_TRUE, null)));
+
+		objectField = _addCustomObjectField(
+			_getReadOnlyTextObjectField(
+				objectDefinition1.getObjectDefinitionId(),
+				ObjectFieldConstants.READ_ONLY_TRUE, null, true));
+
+		_assertReadOnlyTrue(objectField);
+		Assert.assertTrue(objectField.isRequired());
+
 		_assertReadOnlyTrue(
 			_addReadOnlyFormulaObjectField(
 				objectDefinition1.getObjectDefinitionId(),
@@ -3909,6 +3940,56 @@ public class ObjectFieldLocalServiceTest {
 		Assert.assertEquals(
 			"This is the description of an object field.",
 			objectField.getDescription(LocaleUtil.US));
+	}
+
+	private void _testAddCustomObjectFieldWithPriority() throws Exception {
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.addCustomObjectDefinition();
+
+		ObjectField objectField1 = _addCustomObjectField(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
+			).build());
+		ObjectField objectField2 = _addCustomObjectField(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
+			).build());
+
+		Assert.assertEquals(
+			objectField1.getPriority() + 1000, objectField2.getPriority());
+
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, objectDefinition,
+				ObjectDefinitionTestUtil.addCustomObjectDefinition());
+
+		Assert.assertEquals(
+			objectField2.getPriority() + 1000,
+			objectRelationship.getPriority());
+
+		ObjectField objectField3 = _addCustomObjectField(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
+			).build());
+
+		Assert.assertEquals(
+			objectRelationship.getPriority() + 1000,
+			objectField3.getPriority());
 	}
 
 	private void _testAddOrUpdateCustomObjectField(

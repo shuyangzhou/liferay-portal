@@ -1711,6 +1711,51 @@ public class WorkflowTaskManagerImplTest extends BaseWorkflowManagerTestCase {
 		_deactivateWorkflow(BlogsEntry.class.getName(), 0, 0);
 	}
 
+	@Test
+	public void testUpdateInactiveUserWithWorkflowTaskAssigned()
+		throws Exception {
+
+		_activateWorkflow(
+			0, BlogsEntry.class.getName(), 0, 0, _SCRIPTED_SINGLE_APPROVER_2,
+			1);
+
+		User user = UserTestUtil.addUser(
+			_company.getCompanyId(), _companyAdminUser.getUserId(),
+			StringPool.BLANK, "user1@liferay.com",
+			RandomTestUtil.randomString(
+				NumericStringRandomizerBumper.INSTANCE,
+				UniqueStringRandomizerBumper.INSTANCE),
+			LocaleUtil.getDefault(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), null,
+			ServiceContextTestUtil.getServiceContext());
+
+		BlogsEntry blogsEntry = _addBlogsEntry(user);
+
+		user = _userLocalService.updateStatus(
+			user.getUserId(), WorkflowConstants.STATUS_INACTIVE,
+			new ServiceContext());
+
+		WorkflowTask workflowTask = _getWorkflowTask(
+			user, null, false, null, 0);
+
+		user.setJobTitle(RandomTestUtil.randomString());
+
+		user = _userLocalService.updateUser(user);
+
+		WorkflowTask updatedWorkflowTask = _getWorkflowTask(
+			user, null, false, null, 0);
+
+		Assert.assertEquals(
+			workflowTask.getWorkflowTaskId(),
+			updatedWorkflowTask.getWorkflowTaskId());
+
+		_blogsEntryLocalService.deleteEntry(blogsEntry);
+
+		_deactivateWorkflow(0, BlogsEntry.class.getName(), 0, 0);
+
+		_userLocalService.deleteUser(user);
+	}
+
 	@Rule
 	public SearchTestRule searchTestRule = new SearchTestRule();
 
