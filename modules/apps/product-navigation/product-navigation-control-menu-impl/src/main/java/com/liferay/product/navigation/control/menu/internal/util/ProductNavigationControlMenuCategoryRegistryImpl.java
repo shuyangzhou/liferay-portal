@@ -20,7 +20,6 @@ import com.liferay.product.navigation.control.menu.util.ProductNavigationControl
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -51,7 +50,7 @@ public class ProductNavigationControlMenuCategoryRegistryImpl
 			return Collections.emptyList();
 		}
 
-		return new ArrayList<>(productNavigationControlMenuCategories);
+		return productNavigationControlMenuCategories;
 	}
 
 	@Override

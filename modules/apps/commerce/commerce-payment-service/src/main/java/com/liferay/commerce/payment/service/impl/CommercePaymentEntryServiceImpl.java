@@ -257,13 +257,13 @@ public class CommercePaymentEntryServiceImpl
 				).put(
 					"currencyCodes", currencyCodes
 				).put(
-					"paymentMethodNames", paymentMethodNames
+					"excludePaymentStatuses", excludeStatuses
 				).put(
-					"permissionUserId", getPermissionChecker().getUserId()
+					"paymentMethodNames", paymentMethodNames
 				).put(
 					"paymentStatuses", paymentStatuses
 				).put(
-					"excludeStatuses", excludeStatuses
+					"permissionUserId", getPermissionChecker().getUserId()
 				).build(),
 				start, end, sort);
 

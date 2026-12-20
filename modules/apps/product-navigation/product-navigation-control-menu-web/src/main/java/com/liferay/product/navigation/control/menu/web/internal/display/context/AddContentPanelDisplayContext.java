@@ -18,7 +18,6 @@ import com.liferay.layout.portlet.category.PortletCategoryManager;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -38,7 +37,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SessionClicks;
@@ -51,9 +49,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -83,7 +79,7 @@ public class AddContentPanelDisplayContext {
 		return HashMapBuilder.<String, Object>put(
 			"addContentsURLs",
 			() -> {
-				if (hasAddContentPermission()) {
+				if (_hasAddContentPermission()) {
 					return _getAddContentsURLs();
 				}
 
@@ -92,7 +88,7 @@ public class AddContentPanelDisplayContext {
 		).put(
 			"contents",
 			() -> {
-				if (hasAddContentPermission()) {
+				if (_hasAddContentPermission()) {
 					return getContents();
 				}
 
@@ -112,19 +108,17 @@ public class AddContentPanelDisplayContext {
 				return resourceURL.toString();
 			}
 		).put(
-			"hasAddContentPermission", hasAddContentPermission()
-		).put(
-			"languageDirection", _getLanguageDirection()
-		).put(
-			"languageId", _themeDisplay.getLanguageId()
+			"hasAddContentPermission", _hasAddContentPermission()
 		).put(
 			"namespace", _liferayPortletResponse.getNamespace()
 		).put(
 			"plid", _themeDisplay.getPlid()
 		).put(
+			"rtl", PortalUtil.isRightToLeft(_httpServletRequest)
+		).put(
 			"widgets",
 			() -> {
-				if (hasAddApplicationsPermission()) {
+				if (_hasAddApplicationsPermission()) {
 					return _getWidgetsJSONArray();
 				}
 
@@ -200,88 +194,6 @@ public class AddContentPanelDisplayContext {
 		return contents;
 	}
 
-	public boolean hasAddApplicationsPermission() throws Exception {
-		if (_hasAddApplicationsPermission != null) {
-			return _hasAddApplicationsPermission;
-		}
-
-		_hasAddApplicationsPermission = false;
-
-		boolean stateMaximized = ParamUtil.getBoolean(
-			_httpServletRequest, "stateMaximized");
-
-		LayoutTypePortlet layoutTypePortlet =
-			_themeDisplay.getLayoutTypePortlet();
-
-		LayoutTypeController layoutTypeController =
-			layoutTypePortlet.getLayoutTypeController();
-
-		Layout layout = _themeDisplay.getLayout();
-
-		if (!stateMaximized && layout.isTypePortlet() &&
-			!layout.isPortletLayoutPageTemplateEntryLinkActive() &&
-			!layoutTypeController.isFullPageDisplayable() &&
-			(hasLayoutUpdatePermission() ||
-			 (layoutTypePortlet.isCustomizable() &&
-			  layoutTypePortlet.isCustomizedView() &&
-			  hasLayoutCustomizePermission()))) {
-
-			_hasAddApplicationsPermission = true;
-		}
-
-		return _hasAddApplicationsPermission;
-	}
-
-	public boolean hasAddContentPermission() throws Exception {
-		if (_hasAddContentPermission != null) {
-			return _hasAddContentPermission;
-		}
-
-		_hasAddContentPermission = false;
-
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (hasAddApplicationsPermission() && !group.isLayoutPrototype()) {
-			_hasAddContentPermission = true;
-		}
-
-		return _hasAddContentPermission;
-	}
-
-	public boolean hasLayoutCustomizePermission() throws Exception {
-		if (_hasLayoutCustomizePermission != null) {
-			return _hasLayoutCustomizePermission;
-		}
-
-		_hasLayoutCustomizePermission = false;
-
-		if (LayoutPermissionUtil.contains(
-				_themeDisplay.getPermissionChecker(), _themeDisplay.getLayout(),
-				ActionKeys.CUSTOMIZE)) {
-
-			_hasLayoutCustomizePermission = true;
-		}
-
-		return _hasLayoutCustomizePermission;
-	}
-
-	public boolean hasLayoutUpdatePermission() throws Exception {
-		if (_hasLayoutUpdatePermission != null) {
-			return _hasLayoutUpdatePermission;
-		}
-
-		_hasLayoutUpdatePermission = false;
-
-		if (LayoutPermissionUtil.contains(
-				_themeDisplay.getPermissionChecker(), _themeDisplay.getLayout(),
-				ActionKeys.UPDATE)) {
-
-			_hasLayoutUpdatePermission = true;
-		}
-
-		return _hasLayoutUpdatePermission;
-	}
-
 	public boolean showAddPanel() throws Exception {
 		Group group = _themeDisplay.getScopeGroup();
 
@@ -289,10 +201,10 @@ public class AddContentPanelDisplayContext {
 			_themeDisplay.getLayoutTypePortlet();
 
 		if (!group.isControlPanel() &&
-			(hasLayoutUpdatePermission() ||
+			(_hasLayoutUpdatePermission() ||
 			 (layoutTypePortlet.isCustomizable() &&
 			  layoutTypePortlet.isCustomizedView() &&
-			  hasLayoutCustomizePermission()))) {
+			  _hasLayoutCustomizePermission()))) {
 
 			return true;
 		}
@@ -350,13 +262,9 @@ public class AddContentPanelDisplayContext {
 		ClassTypeReader classTypeReader =
 			assetRendererFactory.getClassTypeReader();
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		try {
 			ClassType classType = classTypeReader.getClassType(
-				classTypeId, themeDisplay.getLocale());
+				classTypeId, _themeDisplay.getLocale());
 
 			return classType.getName();
 		}
@@ -408,21 +316,6 @@ public class AddContentPanelDisplayContext {
 		return _keywords;
 	}
 
-	private Map<String, String> _getLanguageDirection() {
-		Map<String, String> map = new HashMap<>();
-
-		for (Locale locale :
-				LanguageUtil.getAvailableLocales(
-					_themeDisplay.getScopeGroupId())) {
-
-			map.put(
-				LocaleUtil.toLanguageId(locale),
-				LanguageUtil.get(locale, "lang.dir"));
-		}
-
-		return map;
-	}
-
 	private String _getRedirectURL() throws Exception {
 		return PortalUtil.getLayoutFullURL(
 			_themeDisplay.getLayout(), _themeDisplay);
@@ -431,6 +324,88 @@ public class AddContentPanelDisplayContext {
 	private JSONArray _getWidgetsJSONArray() throws Exception {
 		return _portletCategoryManager.getPortletsJSONArray(
 			_httpServletRequest, _themeDisplay);
+	}
+
+	private boolean _hasAddApplicationsPermission() throws Exception {
+		if (_hasAddApplicationsPermission != null) {
+			return _hasAddApplicationsPermission;
+		}
+
+		_hasAddApplicationsPermission = false;
+
+		boolean stateMaximized = ParamUtil.getBoolean(
+			_httpServletRequest, "stateMaximized");
+
+		LayoutTypePortlet layoutTypePortlet =
+			_themeDisplay.getLayoutTypePortlet();
+
+		LayoutTypeController layoutTypeController =
+			layoutTypePortlet.getLayoutTypeController();
+
+		Layout layout = _themeDisplay.getLayout();
+
+		if (!stateMaximized && layout.isTypePortlet() &&
+			!layout.isPortletLayoutPageTemplateEntryLinkActive() &&
+			!layoutTypeController.isFullPageDisplayable() &&
+			(_hasLayoutUpdatePermission() ||
+			 (layoutTypePortlet.isCustomizable() &&
+			  layoutTypePortlet.isCustomizedView() &&
+			  _hasLayoutCustomizePermission()))) {
+
+			_hasAddApplicationsPermission = true;
+		}
+
+		return _hasAddApplicationsPermission;
+	}
+
+	private boolean _hasAddContentPermission() throws Exception {
+		if (_hasAddContentPermission != null) {
+			return _hasAddContentPermission;
+		}
+
+		_hasAddContentPermission = false;
+
+		Group group = _themeDisplay.getScopeGroup();
+
+		if (_hasAddApplicationsPermission() && !group.isLayoutPrototype()) {
+			_hasAddContentPermission = true;
+		}
+
+		return _hasAddContentPermission;
+	}
+
+	private boolean _hasLayoutCustomizePermission() throws Exception {
+		if (_hasLayoutCustomizePermission != null) {
+			return _hasLayoutCustomizePermission;
+		}
+
+		_hasLayoutCustomizePermission = false;
+
+		if (LayoutPermissionUtil.contains(
+				_themeDisplay.getPermissionChecker(), _themeDisplay.getLayout(),
+				ActionKeys.CUSTOMIZE)) {
+
+			_hasLayoutCustomizePermission = true;
+		}
+
+		return _hasLayoutCustomizePermission;
+	}
+
+	private boolean _hasLayoutUpdatePermission() throws Exception {
+		if (_hasLayoutUpdatePermission != null) {
+			return _hasLayoutUpdatePermission;
+		}
+
+		_hasLayoutUpdatePermission = false;
+
+		if (LayoutPermissionUtil.contains(
+				_themeDisplay.getPermissionChecker(), _themeDisplay.getLayout(),
+				ActionKeys.UPDATE)) {
+
+			_hasLayoutUpdatePermission = true;
+		}
+
+		return _hasLayoutUpdatePermission;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

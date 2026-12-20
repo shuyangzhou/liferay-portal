@@ -133,17 +133,14 @@ const AddPanel = ({
 	contents,
 	getContentsURL,
 	hasAddContentPermission,
-	languageDirection,
-	languageId,
 	namespace,
 	plid,
 	portletNamespace,
+	rtl,
 	widgets: widgetsItems,
 }) => {
 	const [displayGrid, setDisplayGrid] = useState(false);
 	const [widgets, setWidgets] = useState(widgetsItems);
-
-	const rtl = languageDirection[languageId] === 'rtl';
 
 	useEffect(() => {
 		const removePortlet = (item) => {
@@ -230,11 +227,10 @@ AddPanel.propTypes = {
 	contents: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
 	getContentsURL: PropTypes.string.isRequired,
 	hasAddContentPermission: PropTypes.bool.isRequired,
-	languageDirection: PropTypes.shape({}),
-	languageId: PropTypes.string.isRequired,
 	namespace: PropTypes.string.isRequired,
 	plid: PropTypes.string.isRequired,
 	portletNamespace: PropTypes.string.isRequired,
+	rtl: PropTypes.bool.isRequired,
 	widgets: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
 };
 

@@ -97,8 +97,6 @@ public class ApplicationsMenuDefaultLogoMVCResourceCommand
 				_log.debug(
 					"Unable to configure the default applications menu logo: " +
 						exception.getMessage());
-
-				return;
 			}
 		}
 

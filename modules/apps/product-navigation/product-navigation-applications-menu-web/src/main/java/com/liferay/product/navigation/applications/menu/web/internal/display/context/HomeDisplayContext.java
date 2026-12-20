@@ -61,8 +61,6 @@ public class HomeDisplayContext {
 		).put(
 			"items", _getPropsItems()
 		).put(
-			"portletId", _portletId
-		).put(
 			"title", _panelCategory.getLabel(_themeDisplay.getLocale())
 		).build();
 	}

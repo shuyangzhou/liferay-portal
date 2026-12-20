@@ -59,9 +59,6 @@ public class ProductNavigationControlMenuManagerImpl
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		boolean hasRelevantProductNavigationControlMenuEntries =
-			_hasRelevantProductNavigationControlMenuEntries(httpServletRequest);
-
 		Group group = themeDisplay.getScopeGroup();
 		Layout layout = themeDisplay.getLayout();
 
@@ -69,7 +66,8 @@ public class ProductNavigationControlMenuManagerImpl
 			 !Objects.equals(GroupConstants.DSR, group.getGroupKey())) ||
 			layout.isDraftLayout() || layout.isTypeControlPanel()) {
 
-			return hasRelevantProductNavigationControlMenuEntries;
+			return _hasRelevantProductNavigationControlMenuEntries(
+				httpServletRequest);
 		}
 
 		try {
@@ -92,7 +90,8 @@ public class ProductNavigationControlMenuManagerImpl
 							accessToControlMenuRoleExternalReferenceCodes,
 							role.getExternalReferenceCode())) {
 
-						return hasRelevantProductNavigationControlMenuEntries;
+						return _hasRelevantProductNavigationControlMenuEntries(
+							httpServletRequest);
 					}
 				}
 
@@ -103,7 +102,8 @@ public class ProductNavigationControlMenuManagerImpl
 			_log.error(exception);
 		}
 
-		return hasRelevantProductNavigationControlMenuEntries;
+		return _hasRelevantProductNavigationControlMenuEntries(
+			httpServletRequest);
 	}
 
 	private boolean _hasRelevantProductNavigationControlMenuEntries(
@@ -125,10 +125,6 @@ public class ProductNavigationControlMenuManagerImpl
 						getProductNavigationControlMenuEntries(
 							productNavigationControlMenuCategory,
 							httpServletRequest);
-
-			if (productNavigationControlMenuEntries.isEmpty()) {
-				continue;
-			}
 
 			for (ProductNavigationControlMenuEntry
 					productNavigationControlMenuEntry :

@@ -22,7 +22,6 @@ export type HomeProps = {
 	icon: string;
 	items: Array<CategoryItemGrouped>;
 	locale: string;
-	portletId: string;
 	portletNamespace: string;
 	title: string;
 };
