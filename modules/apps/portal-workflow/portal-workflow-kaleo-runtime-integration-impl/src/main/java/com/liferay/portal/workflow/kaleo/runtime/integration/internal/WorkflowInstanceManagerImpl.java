@@ -218,8 +218,7 @@ public class WorkflowInstanceManagerImpl implements WorkflowInstanceManager {
 				_kaleoInstanceLocalService.getKaleoInstances(
 					userId, assetClassName, assetClassPK, completed, start, end,
 					KaleoInstanceOrderByComparator.getOrderByComparator(
-						orderByComparator, _kaleoWorkflowModelConverter,
-						serviceContext),
+						orderByComparator, _kaleoWorkflowModelConverter),
 					serviceContext));
 		}
 		catch (WorkflowException workflowException) {
@@ -246,8 +245,7 @@ public class WorkflowInstanceManagerImpl implements WorkflowInstanceManager {
 				_kaleoInstanceLocalService.getKaleoInstances(
 					userId, assetClassNames, completed, start, end,
 					KaleoInstanceOrderByComparator.getOrderByComparator(
-						orderByComparator, _kaleoWorkflowModelConverter,
-						serviceContext),
+						orderByComparator, _kaleoWorkflowModelConverter),
 					serviceContext));
 		}
 		catch (WorkflowException workflowException) {
@@ -275,8 +273,7 @@ public class WorkflowInstanceManagerImpl implements WorkflowInstanceManager {
 					workflowDefinitionName, workflowDefinitionVersion,
 					completed, start, end,
 					KaleoInstanceOrderByComparator.getOrderByComparator(
-						orderByComparator, _kaleoWorkflowModelConverter,
-						serviceContext),
+						orderByComparator, _kaleoWorkflowModelConverter),
 					serviceContext));
 		}
 		catch (WorkflowException workflowException) {
@@ -565,8 +562,7 @@ public class WorkflowInstanceManagerImpl implements WorkflowInstanceManager {
 					assetDescription, nodeName, kaleoDefinitionName, completed,
 					searchByActiveWorkflowHandlers, start, end,
 					KaleoInstanceOrderByComparator.getOrderByComparator(
-						orderByComparator, _kaleoWorkflowModelConverter,
-						serviceContext),
+						orderByComparator, _kaleoWorkflowModelConverter),
 					serviceContext);
 
 			return new WorkflowModelSearchResult<>(

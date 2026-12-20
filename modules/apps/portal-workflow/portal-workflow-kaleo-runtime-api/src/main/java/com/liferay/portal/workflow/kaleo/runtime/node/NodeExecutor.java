@@ -27,15 +27,6 @@ public interface NodeExecutor {
 			List<PathElement> remainingPathElements)
 		throws PortalException;
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public default void executeTimer(
-			KaleoNode currentKaleoNode, ExecutionContext executionContext)
-		throws PortalException {
-	}
-
 	public void exit(
 			KaleoNode currentKaleoNode, ExecutionContext executionContext,
 			List<PathElement> remainingPathElements)

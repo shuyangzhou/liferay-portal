@@ -19,10 +19,6 @@ public interface ExecutionContextHelper {
 	public void completeKaleoTimerInstances(ExecutionContext executionContext)
 		throws PortalException;
 
-	public String convert(ExecutionContext executionContext);
-
-	public ExecutionContext convert(String json) throws Exception;
-
 	public boolean isKaleoInstanceBlocked(ExecutionContext executionContext);
 
 }

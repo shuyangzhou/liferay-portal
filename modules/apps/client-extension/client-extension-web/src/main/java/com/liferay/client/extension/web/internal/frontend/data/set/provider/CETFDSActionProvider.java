@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.portlet.url.builder.ResourceURLBuilder;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -81,7 +80,7 @@ public class CETFDSActionProvider implements FDSActionProvider {
 				_language.format(
 					httpServletRequest,
 					"are-you-sure-you-want-to-delete-x-client-extension",
-					HtmlUtil.escape(cetFDSEntry.getName()))
+					cetFDSEntry.getName())
 			).put(
 				"status", "warning"
 			).put(

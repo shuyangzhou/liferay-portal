@@ -29,4 +29,5 @@
 
 			<pre class="bg-light border p-2"><%= HtmlUtil.escape(GetterUtil.getString(errorStackTrace)) %></pre>
 		</div>
+	</div>
 </div>
