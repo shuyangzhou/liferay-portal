@@ -64,15 +64,26 @@ public class RedirectProviderImpl implements RedirectProvider {
 		List<RedirectPatternEntry> redirectPatternEntries =
 			_configurationTrackerMap.getService(groupId);
 
-		if (redirectPatternEntries == null) {
-			return null;
-		}
+		Boolean crawlerUserAgent = null;
 
 		for (RedirectPatternEntry redirectPatternEntry :
 				redirectPatternEntries) {
 
-			if (!_isUserAgentMatch(redirectPatternEntry, userAgent)) {
-				continue;
+			String patternUserAgent = redirectPatternEntry.getUserAgent();
+
+			if (Validator.isNotNull(patternUserAgent) &&
+				Validator.isNotNull(userAgent) &&
+				!Objects.equals(
+					RedirectConstants.USER_AGENT_ALL, patternUserAgent)) {
+
+				if (crawlerUserAgent == null) {
+					crawlerUserAgent = _userAgentMatcher.isCrawlerUserAgent(
+						userAgent);
+				}
+
+				if (!_isUserAgentMatch(crawlerUserAgent, patternUserAgent)) {
+					continue;
+				}
 			}
 
 			Pattern pattern = redirectPatternEntry.getPattern();
@@ -117,18 +128,6 @@ public class RedirectProviderImpl implements RedirectProvider {
 		_configurationTrackerMap.close();
 	}
 
-	protected void setCrawlerUserAgentsMatcher(
-		UserAgentMatcher userAgentMatcher) {
-
-		_userAgentMatcher = userAgentMatcher;
-	}
-
-	protected void setRedirectEntryLocalService(
-		RedirectEntryLocalService redirectEntryLocalService) {
-
-		_redirectEntryLocalService = redirectEntryLocalService;
-	}
-
 	private List<RedirectPatternEntry> _getRedirectPatternEntries(
 		Dictionary<String, ?> dictionary) {
 
@@ -140,37 +139,15 @@ public class RedirectProviderImpl implements RedirectProvider {
 	}
 
 	private boolean _isUserAgentMatch(
-		RedirectPatternEntry redirectPatternEntry, String userAgent) {
+		boolean crawlerUserAgent, String patternUserAgent) {
 
-		if (Validator.isNull(redirectPatternEntry.getUserAgent()) ||
-			Validator.isNull(userAgent) ||
-			Objects.equals(
-				RedirectConstants.USER_AGENT_ALL,
-				redirectPatternEntry.getUserAgent())) {
-
-			return true;
+		if (crawlerUserAgent) {
+			return Objects.equals(
+				RedirectConstants.USER_AGENT_BOT, patternUserAgent);
 		}
 
-		boolean crawlerUserAgent = _userAgentMatcher.isCrawlerUserAgent(
-			userAgent);
-
-		if (crawlerUserAgent &&
-			Objects.equals(
-				RedirectConstants.USER_AGENT_BOT,
-				redirectPatternEntry.getUserAgent())) {
-
-			return true;
-		}
-
-		if (!crawlerUserAgent &&
-			Objects.equals(
-				RedirectConstants.USER_AGENT_HUMAN,
-				redirectPatternEntry.getUserAgent())) {
-
-			return true;
-		}
-
-		return false;
+		return Objects.equals(
+			RedirectConstants.USER_AGENT_HUMAN, patternUserAgent);
 	}
 
 	private ConfigurationTrackerMap<Long, List<RedirectPatternEntry>>

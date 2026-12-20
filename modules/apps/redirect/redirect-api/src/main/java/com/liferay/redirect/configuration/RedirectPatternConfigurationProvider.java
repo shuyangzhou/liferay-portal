@@ -5,7 +5,6 @@
 
 package com.liferay.redirect.configuration;
 
-import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.redirect.model.RedirectPatternEntry;
 
 import java.util.List;
@@ -18,8 +17,7 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface RedirectPatternConfigurationProvider {
 
-	public List<RedirectPatternEntry> getRedirectPatternEntries(long groupId)
-		throws ConfigurationException;
+	public List<RedirectPatternEntry> getRedirectPatternEntries(long groupId);
 
 	public void updatePatternStrings(
 			long groupId, List<RedirectPatternEntry> redirectPatternEntries)

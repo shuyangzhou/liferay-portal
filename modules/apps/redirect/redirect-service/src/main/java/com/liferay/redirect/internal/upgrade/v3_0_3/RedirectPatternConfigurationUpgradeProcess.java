@@ -56,25 +56,21 @@ public class RedirectPatternConfigurationUpgradeProcess extends UpgradeProcess {
 				continue;
 			}
 
-			String[] patternStringsArray = new String[patternStrings.length];
+			for (int index = 0; index < patternStrings.length; index++) {
+				String patternString = StringUtil.trim(patternStrings[index]);
 
-			int i = 0;
+				String[] parts = patternString.split("\\s+", 3);
 
-			for (String patternString : patternStrings) {
-				String[] values = StringUtil.split(
-					patternString, StringPool.SPACE);
-
-				if (values.length > 2) {
-					patternStringsArray[i++] = patternString;
+				if (parts.length != 2) {
+					continue;
 				}
-				else {
-					patternStringsArray[i++] = StringBundler.concat(
-						values[0], StringPool.SPACE, values[1],
-						StringPool.SPACE, RedirectConstants.USER_AGENT_ALL);
-				}
+
+				patternStrings[index] = StringBundler.concat(
+					parts[0], StringPool.SPACE, parts[1], StringPool.SPACE,
+					RedirectConstants.USER_AGENT_ALL);
 			}
 
-			properties.put("patternStrings", patternStringsArray);
+			properties.put("patternStrings", patternStrings);
 
 			configuration.update(properties);
 		}
