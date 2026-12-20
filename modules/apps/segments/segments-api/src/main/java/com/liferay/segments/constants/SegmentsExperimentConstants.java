@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.segments.exception.SegmentsExperimentStatusException;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.Set;
@@ -76,9 +75,7 @@ public class SegmentsExperimentConstants {
 
 	public enum Status {
 
-		COMPLETED(
-			STATUS_COMPLETED, "COMPLETED", "completed", true, true, false, true,
-			false),
+		COMPLETED(STATUS_COMPLETED, "COMPLETED", "completed", true, true, true),
 		DELETED_ON_DXP_ONLY(
 			STATUS_DELETED_ON_DXP_ONLY, "DELETED_ON_DXP_ONLY",
 			"deleted-on-dxp-only", true, true),
@@ -86,14 +83,13 @@ public class SegmentsExperimentConstants {
 
 			@Override
 			public Set<Status> validTransitions() {
-				return SetUtil.fromCollection(
-					Arrays.asList(Status.RUNNING, Status.SCHEDULED));
+				return SetUtil.fromArray(Status.RUNNING, Status.SCHEDULED);
 			}
 
 		},
 		FINISHED_NO_WINNER(
 			STATUS_FINISHED_NO_WINNER, "FINISHED_NO_WINNER", "no-winner", true,
-			false, true, false, true) {
+			false) {
 
 			@Override
 			public Set<Status> validTransitions() {
@@ -103,7 +99,7 @@ public class SegmentsExperimentConstants {
 		},
 		FINISHED_WINNER_DECLARED(
 			STATUS_FINISHED_WINNER, "FINISHED_WINNER", "winner", true, false,
-			true, true, true) {
+			true) {
 
 			@Override
 			public Set<Status> validTransitions() {
@@ -119,17 +115,13 @@ public class SegmentsExperimentConstants {
 			}
 
 		},
-		RUNNING(
-			STATUS_RUNNING, "RUNNING", "running", false, false, true, false,
-			true) {
+		RUNNING(STATUS_RUNNING, "RUNNING", "running", false, false) {
 
 			@Override
 			public Set<Status> validTransitions() {
-				return SetUtil.fromCollection(
-					Arrays.asList(
-						Status.FINISHED_NO_WINNER,
-						Status.FINISHED_WINNER_DECLARED, Status.PAUSED,
-						Status.TERMINATED));
+				return SetUtil.fromArray(
+					Status.FINISHED_NO_WINNER, Status.FINISHED_WINNER_DECLARED,
+					Status.PAUSED, Status.TERMINATED);
 			}
 
 		},
@@ -141,22 +133,7 @@ public class SegmentsExperimentConstants {
 			}
 
 		},
-		TERMINATED(
-			STATUS_TERMINATED, "TERMINATED", "terminated", true, false, false,
-			false, false);
-
-		public static int[] getExclusiveStatusValues() {
-			return ArrayUtil.toIntArray(
-				TransformUtil.transformToList(
-					Status.values(),
-					status -> {
-						if (status.isExclusive()) {
-							return status.getValue();
-						}
-
-						return null;
-					}));
-		}
+		TERMINATED(STATUS_TERMINATED, "TERMINATED", "terminated", true, false);
 
 		public static int[] getLockedStatusValues() {
 			return ArrayUtil.toIntArray(
@@ -164,32 +141,6 @@ public class SegmentsExperimentConstants {
 					Status.values(),
 					status -> {
 						if (!status.isEditable()) {
-							return status.getValue();
-						}
-
-						return null;
-					}));
-		}
-
-		public static int[] getNonexclusiveStatusValues() {
-			return ArrayUtil.toIntArray(
-				TransformUtil.transformToList(
-					Status.values(),
-					status -> {
-						if (!status.isExclusive()) {
-							return status.getValue();
-						}
-
-						return null;
-					}));
-		}
-
-		public static int[] getSplitStatusValues() {
-			return ArrayUtil.toIntArray(
-				TransformUtil.transformToList(
-					Status.values(),
-					status -> {
-						if (status.isSplit()) {
 							return status.getValue();
 						}
 
@@ -254,13 +205,14 @@ public class SegmentsExperimentConstants {
 		}
 
 		public static Status valueOf(int value) {
-			for (Status status : values()) {
-				if (status.getValue() == value) {
-					return status;
-				}
+			Status status = parse(value);
+
+			if (status == null) {
+				throw new IllegalArgumentException(
+					"Invalid status value " + value);
 			}
 
-			throw new IllegalArgumentException("Invalid status value " + value);
+			return status;
 		}
 
 		public String getLabel() {
@@ -277,14 +229,6 @@ public class SegmentsExperimentConstants {
 
 		public boolean isEditable() {
 			return _editable;
-		}
-
-		public boolean isExclusive() {
-			return _exclusive;
-		}
-
-		public boolean isSplit() {
-			return _split;
 		}
 
 		public boolean requiresWinnerExperience() {
@@ -310,32 +254,25 @@ public class SegmentsExperimentConstants {
 			_deletable = deletable;
 			_editable = editable;
 
-			_exclusive = true;
 			_requiresWinnerExperience = false;
-			_split = false;
 		}
 
 		private Status(
 			int value, String stringValue, String label, boolean deletable,
-			boolean editable, boolean exclusive,
-			boolean requiresWinnerExperience, boolean split) {
+			boolean editable, boolean requiresWinnerExperience) {
 
 			_value = value;
 			_stringValue = stringValue;
 			_label = label;
 			_deletable = deletable;
 			_editable = editable;
-			_exclusive = exclusive;
 			_requiresWinnerExperience = requiresWinnerExperience;
-			_split = split;
 		}
 
 		private final boolean _deletable;
 		private final boolean _editable;
-		private final boolean _exclusive;
 		private final String _label;
 		private final boolean _requiresWinnerExperience;
-		private final boolean _split;
 		private final String _stringValue;
 		private final int _value;
 

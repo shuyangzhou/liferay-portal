@@ -247,7 +247,9 @@ public class ExportImportReportEntryLocalServiceImpl
 						exportImportReportEntry.setStatus(
 							ExportImportReportEntryConstants.STATUS_RESOLVED);
 
-						updateExportImportReportEntry(exportImportReportEntry);
+						exportImportReportEntryLocalService.
+							updateExportImportReportEntry(
+								exportImportReportEntry);
 					}
 				}
 				catch (Exception exception) {

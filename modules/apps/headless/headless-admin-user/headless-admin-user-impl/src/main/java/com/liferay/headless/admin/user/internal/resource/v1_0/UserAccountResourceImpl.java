@@ -1147,6 +1147,8 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 			externalReferenceCode, contextCompany.getCompanyId());
 
 		if (user == null) {
+			userAccount.setExternalReferenceCode(() -> externalReferenceCode);
+
 			return postUserAccount(null, null, userAccount);
 		}
 
