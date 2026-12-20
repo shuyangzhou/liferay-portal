@@ -10,7 +10,6 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
-import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectFieldLocalServiceUtil;
 import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -18,7 +17,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -64,12 +62,9 @@ public class ObjectCodeEditorUtil {
 
 		List<Map<String, Object>> codeEditorElements = new ArrayList<>();
 
-		ObjectFieldLocalService objectFieldLocalService =
-			_objectFieldLocalServiceSnapshot.get();
-
 		List<Map<String, String>> objectFieldsItems = TransformUtil.transform(
 			ListUtil.filter(
-				objectFieldLocalService.getObjectFields(objectDefinitionId),
+				ObjectFieldLocalServiceUtil.getObjectFields(objectDefinitionId),
 				objectFieldPredicate),
 			objectField -> HashMapBuilder.put(
 				"content", objectField.getName()
@@ -115,7 +110,7 @@ public class ObjectCodeEditorUtil {
 		}
 
 		List<Map<String, String>> ddmExpressionOperators =
-			DDMExpressionOperator.getItems(
+			DDMExpressionOperator._getItems(
 				ddmExpressionOperatorPredicate, locale);
 
 		if (ListUtil.isNotEmpty(ddmExpressionOperators)) {
@@ -125,7 +120,7 @@ public class ObjectCodeEditorUtil {
 		}
 
 		List<Map<String, String>> ddmExpressionFunctions =
-			DDMExpressionFunction.getItems(
+			DDMExpressionFunction._getItems(
 				ddmExpressionFunctionPredicate, locale);
 
 		if (ListUtil.isNotEmpty(ddmExpressionFunctions)) {
@@ -268,7 +263,7 @@ public class ObjectCodeEditorUtil {
 				"that-can-be-used-with-other-validation-functions",
 			"sum");
 
-		public static List<Map<String, String>> getItems(
+		private static List<Map<String, String>> _getItems(
 			Predicate<DDMExpressionFunction> ddmExpressionFunctionPredicate,
 			Locale locale) {
 
@@ -276,9 +271,8 @@ public class ObjectCodeEditorUtil {
 
 			for (DDMExpressionFunction ddmExpressionFunction : values()) {
 				if (StringUtil.equals(ddmExpressionFunction._key, "power") ||
-					((ddmExpressionFunctionPredicate != null) &&
-					 !ddmExpressionFunctionPredicate.test(
-						 ddmExpressionFunction))) {
+					!ddmExpressionFunctionPredicate.test(
+						ddmExpressionFunction)) {
 
 					continue;
 				}
@@ -340,15 +334,14 @@ public class ObjectCodeEditorUtil {
 			"field_name1 * field_name2",
 			"multiply-numeric-fields-to-create-an-expression", "times");
 
-		public static List<Map<String, String>> getItems(
+		private static List<Map<String, String>> _getItems(
 			Predicate<DDMExpressionOperator> ddmExpressionOperatorPredicate,
 			Locale locale) {
 
 			List<Map<String, String>> values = new ArrayList<>();
 
 			for (DDMExpressionOperator ddmExpressionOperator : values()) {
-				if ((ddmExpressionOperatorPredicate != null) &&
-					!ddmExpressionOperatorPredicate.test(
+				if (!ddmExpressionOperatorPredicate.test(
 						ddmExpressionOperator)) {
 
 					continue;
@@ -458,9 +451,5 @@ public class ObjectCodeEditorUtil {
 				).build());
 		}
 	}
-
-	private static final Snapshot<ObjectFieldLocalService>
-		_objectFieldLocalServiceSnapshot = new Snapshot<>(
-			ObjectCodeEditorUtil.class, ObjectFieldLocalService.class);
 
 }

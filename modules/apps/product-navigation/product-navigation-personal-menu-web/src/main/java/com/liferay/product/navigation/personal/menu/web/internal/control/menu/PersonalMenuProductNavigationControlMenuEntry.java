@@ -65,8 +65,7 @@ public class PersonalMenuProductNavigationControlMenuEntry
 					themeDisplay.getCompanyId());
 
 		if (personalMenuConfiguration.showNotificationBadgeInPersonalMenu() &&
-			!user.isGuestUser() &&
-			(_userNotificationEventLocalService != null)) {
+			!user.isGuestUser()) {
 
 			httpServletRequest.setAttribute(
 				PersonalMenuWebKeys.NOTIFICATIONS_COUNT,

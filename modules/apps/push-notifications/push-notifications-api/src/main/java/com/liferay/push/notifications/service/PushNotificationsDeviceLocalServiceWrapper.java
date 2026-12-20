@@ -140,15 +140,6 @@ public class PushNotificationsDeviceLocalServiceWrapper
 	}
 
 	@Override
-	public com.liferay.push.notifications.model.PushNotificationsDevice
-			deletePushNotificationsDevice(String token)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _pushNotificationsDeviceLocalService.
-			deletePushNotificationsDevice(token);
-	}
-
-	@Override
 	public <T> T dslQuery(com.liferay.petra.sql.dsl.query.DSLQuery dslQuery) {
 		return _pushNotificationsDeviceLocalService.dslQuery(dslQuery);
 	}
@@ -420,4 +411,4 @@ public class PushNotificationsDeviceLocalServiceWrapper
 		_pushNotificationsDeviceLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1241995209
+// LIFERAY-SERVICE-BUILDER-HASH:-1946612872

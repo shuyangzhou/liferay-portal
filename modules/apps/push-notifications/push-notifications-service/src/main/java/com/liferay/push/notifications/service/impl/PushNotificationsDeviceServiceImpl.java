@@ -103,7 +103,7 @@ public class PushNotificationsDeviceServiceImpl
 			if (pushNotificationsDevice.getUserId() == userId) {
 				pushNotificationsDevice =
 					pushNotificationsDeviceLocalService.
-						deletePushNotificationsDevice(token);
+						deletePushNotificationsDevice(pushNotificationsDevice);
 			}
 			else if (_log.isInfoEnabled()) {
 				_log.info(

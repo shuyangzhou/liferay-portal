@@ -21,13 +21,11 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.push.notifications.constants.PushNotificationsConstants;
 import com.liferay.push.notifications.exception.PushNotificationsException;
@@ -92,23 +90,24 @@ public class FirebasePushNotificationsSender
 	protected void activate(Map<String, Object> properties)
 		throws PortalException {
 
-		_firebasePushNotificationsSenderConfiguration =
-			ConfigurableUtil.createConfigurable(
-				FirebasePushNotificationsSenderConfiguration.class, properties);
+		FirebasePushNotificationsSenderConfiguration
+			firebasePushNotificationsSenderConfiguration =
+				ConfigurableUtil.createConfigurable(
+					FirebasePushNotificationsSenderConfiguration.class,
+					properties);
 
 		if (Validator.isNull(
-				_firebasePushNotificationsSenderConfiguration.
+				firebasePushNotificationsSenderConfiguration.
 					firebaseCloudMessagingURL()) ||
 			Validator.isNull(
-				_firebasePushNotificationsSenderConfiguration.
-					projectNumber())) {
+				firebasePushNotificationsSenderConfiguration.projectNumber())) {
 
 			_googleCredentials = null;
 
 			return;
 		}
 
-		_initGoogleCloudServices();
+		_initGoogleCloudServices(firebasePushNotificationsSenderConfiguration);
 	}
 
 	@Deactivate
@@ -263,7 +262,7 @@ public class FirebasePushNotificationsSender
 
 	private String _getAccessToken() throws Exception {
 		try {
-			_googleCredentials.refresh();
+			_googleCredentials.refreshIfExpired();
 
 			AccessToken accessToken = _googleCredentials.getAccessToken();
 
@@ -275,22 +274,21 @@ public class FirebasePushNotificationsSender
 		}
 	}
 
-	private void _initGoogleCloudServices() throws PortalException {
+	private void _initGoogleCloudServices(
+			FirebasePushNotificationsSenderConfiguration
+				firebasePushNotificationsSenderConfiguration)
+		throws PortalException {
+
 		_firebaseCloudMessagingURL =
-			_firebasePushNotificationsSenderConfiguration.
+			firebasePushNotificationsSenderConfiguration.
 				firebaseCloudMessagingURL();
 
 		_projectNumber =
-			_firebasePushNotificationsSenderConfiguration.projectNumber();
+			firebasePushNotificationsSenderConfiguration.projectNumber();
 
 		String serviceAccountKey = _secretResolver.resolve(
 			CompanyConstants.SYSTEM,
-			SecretContextFactory.fromSettings(
-				"serviceAccountKey",
-				new SystemSettingsLocator(
-					FirebasePushNotificationsSenderConfiguration.class.
-						getName())),
-			_firebasePushNotificationsSenderConfiguration.serviceAccountKey());
+			firebasePushNotificationsSenderConfiguration.serviceAccountKey());
 
 		try {
 			if (Validator.isBlank(serviceAccountKey)) {
@@ -418,8 +416,6 @@ public class FirebasePushNotificationsSender
 		PushNotificationsConstants.KEY_SILENT);
 
 	private String _firebaseCloudMessagingURL;
-	private volatile FirebasePushNotificationsSenderConfiguration
-		_firebasePushNotificationsSenderConfiguration;
 	private volatile GoogleCredentials _googleCredentials;
 
 	@Reference

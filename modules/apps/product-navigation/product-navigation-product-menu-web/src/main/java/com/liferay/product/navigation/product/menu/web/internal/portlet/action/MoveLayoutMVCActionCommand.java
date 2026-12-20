@@ -7,14 +7,11 @@ package com.liferay.product.navigation.product.menu.web.internal.portlet.action;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.LayoutTypeException;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -47,11 +44,10 @@ public class MoveLayoutMVCActionCommand extends BaseMVCActionCommand {
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		long plid = ParamUtil.getLong(actionRequest, "plid");
-
 		try {
 			_layoutService.updateParentLayoutIdAndPriority(
-				plid, ParamUtil.getLong(actionRequest, "parentPlid"),
+				ParamUtil.getLong(actionRequest, "plid"),
+				ParamUtil.getLong(actionRequest, "parentPlid"),
 				ParamUtil.getInteger(actionRequest, "priority"));
 
 			JSONPortletResponseUtil.writeJSON(
@@ -59,37 +55,13 @@ public class MoveLayoutMVCActionCommand extends BaseMVCActionCommand {
 				JSONUtil.put("status", HttpServletResponse.SC_OK));
 		}
 		catch (LayoutTypeException layoutTypeException) {
-			JSONObject jsonObject = JSONUtil.put(
-				"message",
-				_getLayoutTypeExceptionMessage(
-					_portal.getHttpServletRequest(actionRequest),
-					layoutTypeException));
-
-			if ((layoutTypeException.getType() ==
-					LayoutTypeException.FIRST_LAYOUT) &&
-				(plid > 0)) {
-
-				Layout layout = _layoutLocalService.getLayout(plid);
-
-				jsonObject.put(
-					"groupId", layout.getGroupId()
-				).put(
-					"layoutId", layout.getLayoutId()
-				).put(
-					"originalParentLayoutId", layout.getParentLayoutId()
-				).put(
-					"originalParentPlid", layout.getParentPlid()
-				).put(
-					"originalPriority", layout.getPriority()
-				).put(
-					"plid", plid
-				).put(
-					"status", HttpServletResponse.SC_BAD_REQUEST
-				);
-			}
-
 			JSONPortletResponseUtil.writeJSON(
-				actionRequest, actionResponse, jsonObject);
+				actionRequest, actionResponse,
+				JSONUtil.put(
+					"message",
+					_getLayoutTypeExceptionMessage(
+						_portal.getHttpServletRequest(actionRequest),
+						layoutTypeException)));
 		}
 
 		hideDefaultSuccessMessage(actionRequest);
@@ -129,9 +101,6 @@ public class MoveLayoutMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private Language _language;
-
-	@Reference
-	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private LayoutService _layoutService;

@@ -292,9 +292,7 @@ public class LayoutsTreeDisplayContext {
 					return liferayPortletURL.toString();
 				}
 			).put(
-				"maxPageSize",
-				GetterUtil.getInteger(
-					PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN)
+				"maxPageSize", PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN
 			).put(
 				"moveItemURL",
 				() -> PortletURLBuilder.createActionURL(

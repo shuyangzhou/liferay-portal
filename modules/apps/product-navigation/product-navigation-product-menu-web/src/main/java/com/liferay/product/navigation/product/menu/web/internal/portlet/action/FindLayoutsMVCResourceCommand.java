@@ -87,16 +87,18 @@ public class FindLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
 
+		int[] statuses = {WorkflowConstants.STATUS_ANY};
+		String[] types = {
+			LayoutConstants.TYPE_CONTENT, LayoutConstants.TYPE_EMBEDDED,
+			LayoutConstants.TYPE_LINK_TO_LAYOUT,
+			LayoutConstants.TYPE_FULL_PAGE_APPLICATION,
+			LayoutConstants.TYPE_PANEL, LayoutConstants.TYPE_PORTLET,
+			LayoutConstants.TYPE_URL
+		};
+
 		List<Layout> layouts = _layoutLocalService.getLayouts(
-			themeDisplay.getSiteGroupId(), keywords,
-			new String[] {
-				LayoutConstants.TYPE_CONTENT, LayoutConstants.TYPE_EMBEDDED,
-				LayoutConstants.TYPE_LINK_TO_LAYOUT,
-				LayoutConstants.TYPE_FULL_PAGE_APPLICATION,
-				LayoutConstants.TYPE_PANEL, LayoutConstants.TYPE_PORTLET,
-				LayoutConstants.TYPE_URL
-			},
-			new int[] {WorkflowConstants.STATUS_ANY}, 0, 10, null);
+			themeDisplay.getSiteGroupId(), keywords, types, statuses, 0, 10,
+			null);
 
 		for (Layout layout : layouts) {
 			JSONArray layoutPathJSONArray = _getLayoutPathJSONArray(
@@ -118,15 +120,7 @@ public class FindLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 		jsonObject.put("layouts", jsonArray);
 
 		int totalCount = _layoutLocalService.getLayoutsCount(
-			themeDisplay.getSiteGroupId(), keywords,
-			new String[] {
-				LayoutConstants.TYPE_CONTENT, LayoutConstants.TYPE_EMBEDDED,
-				LayoutConstants.TYPE_LINK_TO_LAYOUT,
-				LayoutConstants.TYPE_FULL_PAGE_APPLICATION,
-				LayoutConstants.TYPE_PANEL, LayoutConstants.TYPE_PORTLET,
-				LayoutConstants.TYPE_URL
-			},
-			new int[] {WorkflowConstants.STATUS_ANY});
+			themeDisplay.getSiteGroupId(), keywords, types, statuses);
 
 		jsonObject.put("totalCount", totalCount);
 

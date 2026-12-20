@@ -45,7 +45,6 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
 import com.liferay.portal.kernel.util.Portal;
@@ -243,8 +242,8 @@ public class GetLayoutsStrutsActionTest {
 				ListUtil.isNotEmpty(childrenLayoutIds),
 				layoutJSONObject.getBoolean("hasChildren"));
 			Assert.assertEquals(
-				childrenLayoutIds.size() > GetterUtil.getInteger(
-					PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN),
+				childrenLayoutIds.size() >
+					PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN,
 				layoutJSONObject.getBoolean("paginated"));
 		}
 

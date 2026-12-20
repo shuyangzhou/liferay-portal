@@ -160,9 +160,7 @@ public class LayoutsTreeDisplayContext {
 				"loadMoreItemsURL",
 				_themeDisplay.getPathMain() + "/portal/get_layouts_tree"
 			).put(
-				"maxPageSize",
-				GetterUtil.getInteger(
-					PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN)
+				"maxPageSize", PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN
 			).put(
 				"namespace", _renderResponse.getNamespace()
 			).build()

@@ -14,11 +14,6 @@ import com.liferay.push.notifications.service.PushNotificationsDeviceService;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.Portlet;
-import jakarta.portlet.PortletException;
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
-
-import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -54,14 +49,6 @@ public class PushNotificationsPortlet extends MVCPortlet {
 
 		_pushNotificationsDeviceService.deletePushNotificationsDevice(
 			pushNotificationsDeviceId);
-	}
-
-	@Override
-	public void render(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		super.render(renderRequest, renderResponse);
 	}
 
 	@Reference

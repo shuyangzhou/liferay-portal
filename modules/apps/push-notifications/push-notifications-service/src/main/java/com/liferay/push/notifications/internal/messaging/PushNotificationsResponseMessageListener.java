@@ -26,13 +26,11 @@ public class PushNotificationsResponseMessageListener
 	protected void doReceive(Message message) throws Exception {
 		Response response = (Response)message.getPayload();
 
-		String json = _jsonFactory.serialize(response);
-
 		if (!response.isSucceeded()) {
-			_log.error(json);
+			_log.error(_jsonFactory.serialize(response));
 		}
 		else if (_log.isDebugEnabled()) {
-			_log.debug(json);
+			_log.debug(_jsonFactory.serialize(response));
 		}
 	}
 

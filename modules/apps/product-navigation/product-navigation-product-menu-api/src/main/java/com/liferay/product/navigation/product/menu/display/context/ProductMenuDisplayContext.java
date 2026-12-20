@@ -108,6 +108,11 @@ public class ProductMenuDisplayContext {
 		String ppid = ParamUtil.getString(
 			_httpServletRequest, "selPpid",
 			ParamUtil.getString(originalHttpServletRequest, "p_p_id"));
+
+		if (!ppid.equals(LayoutAdminPortletKeys.GROUP_PAGES)) {
+			return false;
+		}
+
 		String mvcRenderCommandName = ParamUtil.getString(
 			originalHttpServletRequest,
 			PortalUtil.getPortletNamespace(LayoutAdminPortletKeys.GROUP_PAGES) +
@@ -115,16 +120,13 @@ public class ProductMenuDisplayContext {
 		String mvcPath = ParamUtil.getString(
 			originalHttpServletRequest, "mvcPath");
 
-		if (!ppid.equals(LayoutAdminPortletKeys.GROUP_PAGES) ||
-			(ppid.equals(LayoutAdminPortletKeys.GROUP_PAGES) &&
-			 Validator.isNotNull(mvcRenderCommandName)) ||
-			(ppid.equals(LayoutAdminPortletKeys.GROUP_PAGES) &&
-			 Validator.isNotNull(mvcPath))) {
+		if (Validator.isNull(mvcRenderCommandName) &&
+			Validator.isNull(mvcPath)) {
 
-			return false;
+			return true;
 		}
 
-		return true;
+		return false;
 	}
 
 	public boolean isShowLayoutsTree() throws Exception {
