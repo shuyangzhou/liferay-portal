@@ -51,7 +51,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlParser;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -294,10 +293,7 @@ public class CommerceSearchResource {
 		List<Order> orders = _getOrders(
 			companyId, groupId, keywords, page, pageSize, httpServletRequest);
 
-		return new OrderList(
-			orders,
-			(int)_commerceOrderService.getUserPendingCommerceOrdersCount(
-				companyId, groupId, keywords));
+		return new OrderList(orders, orders.size());
 	}
 
 	private List<Order> _getOrders(
@@ -401,7 +397,7 @@ public class CommerceSearchResource {
 		throws PortalException {
 
 		SearchItemModel searchItemModel = new SearchItemModel(
-			"item", HtmlUtil.escape(cpCatalogEntry.getName()));
+			"item", cpCatalogEntry.getName());
 
 		searchItemModel.setImage(
 			_cpDefinitionHelper.getDefaultImageFileURL(

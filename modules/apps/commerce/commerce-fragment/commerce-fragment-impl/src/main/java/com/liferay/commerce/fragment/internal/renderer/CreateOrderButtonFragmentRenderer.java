@@ -16,9 +16,10 @@ import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.fragment.internal.constants.CommerceFragmentCollectionKeys;
 import com.liferay.commerce.order.CommerceOrderHttpHelper;
-import com.liferay.commerce.service.CommerceOrderService;
+import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -131,9 +132,11 @@ public class CreateOrderButtonFragmentRenderer
 					CommerceConstants.SERVICE_NAME_COMMERCE_ORDER_FIELDS));
 
 		int commerceOrdersCount =
-			(int)_commerceOrderService.getPendingCommerceOrdersCount(
+			(int)_commerceOrderLocalService.getCommerceOrdersCount(
 				accountEntry.getCompanyId(),
-				commerceContext.getCommerceChannelGroupId());
+				commerceContext.getCommerceChannelGroupId(),
+				new long[] {accountEntry.getAccountEntryId()}, StringPool.BLANK,
+				new int[] {CommerceOrderConstants.ORDER_STATUS_OPEN}, false);
 
 		if ((commerceOrderFieldsConfiguration.accountCartMaxAllowed() > 0) &&
 			(commerceOrdersCount >=
@@ -164,13 +167,13 @@ public class CreateOrderButtonFragmentRenderer
 	@Reference
 	private CommerceOrderHttpHelper _commerceOrderHttpHelper;
 
+	@Reference
+	private CommerceOrderLocalService _commerceOrderLocalService;
+
 	@Reference(
 		target = "(resource.name=" + CommerceOrderConstants.RESOURCE_NAME + ")"
 	)
 	private PortletResourcePermission _commerceOrderPortletResourcePermission;
-
-	@Reference
-	private CommerceOrderService _commerceOrderService;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

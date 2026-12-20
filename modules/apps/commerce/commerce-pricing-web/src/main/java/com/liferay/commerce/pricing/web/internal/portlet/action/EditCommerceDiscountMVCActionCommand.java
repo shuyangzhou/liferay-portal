@@ -9,9 +9,11 @@ import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.discount.constants.CommerceDiscountConstants;
 import com.liferay.commerce.discount.exception.CommerceDiscountAmountException;
 import com.liferay.commerce.discount.exception.CommerceDiscountCouponCodeException;
+import com.liferay.commerce.discount.exception.CommerceDiscountExpirationDateException;
 import com.liferay.commerce.discount.exception.CommerceDiscountMaxPriceValueException;
 import com.liferay.commerce.discount.exception.CommerceDiscountMinPriceValueException;
 import com.liferay.commerce.discount.exception.CommerceDiscountRuleTypeSettingsException;
+import com.liferay.commerce.discount.exception.DuplicateCommerceDiscountException;
 import com.liferay.commerce.discount.exception.NoSuchDiscountException;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.service.CommerceDiscountService;
@@ -60,8 +62,10 @@ public class EditCommerceDiscountMVCActionCommand extends BaseMVCActionCommand {
 		}
 		catch (Throwable throwable) {
 			if (throwable instanceof CommerceDiscountCouponCodeException ||
+				throwable instanceof CommerceDiscountExpirationDateException ||
 				throwable instanceof
 					CommerceDiscountRuleTypeSettingsException ||
+				throwable instanceof DuplicateCommerceDiscountException ||
 				throwable instanceof NoSuchDiscountException) {
 
 				SessionErrors.add(
