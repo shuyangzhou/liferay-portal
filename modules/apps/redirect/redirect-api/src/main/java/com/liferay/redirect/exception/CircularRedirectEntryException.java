@@ -22,8 +22,8 @@ public class CircularRedirectEntryException extends PortalException {
 			super(
 				StringBundler.concat(
 					"Redirect loop, this redirection cannot be created. ",
-					"Please change the Source URL", sourceURL,
-					" or Destination URL", destinationURL));
+					"Please change the Source URL ", sourceURL,
+					" or Destination URL ", destinationURL));
 		}
 
 	}

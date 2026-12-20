@@ -46,9 +46,12 @@ public class RedirectProviderImplTest {
 
 	@Before
 	public void setUp() {
-		_redirectProviderImpl.setCrawlerUserAgentsMatcher(_userAgentMatcher);
-		_redirectProviderImpl.setRedirectEntryLocalService(
+		ReflectionTestUtil.setFieldValue(
+			_redirectProviderImpl, "_redirectEntryLocalService",
 			_redirectEntryLocalService);
+
+		ReflectionTestUtil.setFieldValue(
+			_redirectProviderImpl, "_userAgentMatcher", _userAgentMatcher);
 
 		Mockito.when(
 			_redirectEntryLocalService.fetchRedirectEntry(

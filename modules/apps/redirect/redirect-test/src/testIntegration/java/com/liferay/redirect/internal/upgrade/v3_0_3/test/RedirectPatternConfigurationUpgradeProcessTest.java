@@ -70,7 +70,11 @@ public class RedirectPatternConfigurationUpgradeProcessTest {
 			"com.liferay.redirect.internal.configuration." +
 				"RedirectPatternConfiguration",
 			HashMapDictionaryBuilder.<String, Object>put(
-				"patternStrings", new String[] {"test*test liferay.com"}
+				"patternStrings",
+				new String[] {
+					"^/a", "b c bot", "test*test  liferay.com",
+					"test*test liferay.com"
+				}
 			).build());
 
 		_upgradeProcess.upgrade();
@@ -83,12 +87,12 @@ public class RedirectPatternConfigurationUpgradeProcessTest {
 
 		Assert.assertNotNull(properties);
 
-		String[] patternStrings = (String[])properties.get("patternStrings");
-
-		Assert.assertEquals("test*test liferay.com all", patternStrings[0]);
-
-		Assert.assertEquals(
-			Arrays.toString(patternStrings), 1, patternStrings.length);
+		Assert.assertArrayEquals(
+			new String[] {
+				"^/a", "b c bot", "test*test liferay.com all",
+				"test*test liferay.com all"
+			},
+			(String[])properties.get("patternStrings"));
 
 		Assert.assertEquals(
 			Arrays.toString(configurations), 1, configurations.length);

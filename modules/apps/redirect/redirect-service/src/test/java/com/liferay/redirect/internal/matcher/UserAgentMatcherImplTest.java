@@ -5,10 +5,8 @@
 
 package com.liferay.redirect.internal.matcher;
 
-import com.liferay.portal.kernel.util.SetUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
-
-import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -27,7 +25,11 @@ public class UserAgentMatcherImplTest {
 
 	@Test
 	public void testIsCrawlerUserAgent() {
-		_userAgentMatcherImpl.setCrawlerUserAgents(_crawlerUserAgents);
+		_userAgentMatcherImpl.activate(
+			HashMapBuilder.<String, Object>put(
+				"crawlerUserAgents",
+				new String[] {"CrawlerBot", "w3c_validator"}
+			).build());
 
 		Assert.assertFalse(_userAgentMatcherImpl.isCrawlerUserAgent("another"));
 		Assert.assertTrue(
@@ -43,9 +45,6 @@ public class UserAgentMatcherImplTest {
 		Assert.assertFalse(
 			_userAgentMatcherImpl.isCrawlerUserAgent("W3C Validator 1.3"));
 	}
-
-	private static final Set<String> _crawlerUserAgents = SetUtil.fromArray(
-		"crawlerbot", "w3c_validator");
 
 	private final UserAgentMatcherImpl _userAgentMatcherImpl =
 		new UserAgentMatcherImpl();
