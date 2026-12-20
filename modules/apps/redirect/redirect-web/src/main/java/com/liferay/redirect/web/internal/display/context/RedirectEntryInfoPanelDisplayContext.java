@@ -76,10 +76,6 @@ public class RedirectEntryInfoPanelDisplayContext {
 		).build();
 	}
 
-	public List<RedirectEntry> getRedirectEntries() {
-		return _redirectEntries;
-	}
-
 	public int getRedirectEntriesCount() {
 		if (isEmptyRedirectEntries()) {
 			ThemeDisplay themeDisplay =

@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.permission.ModelPermissions;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -51,29 +50,6 @@ import org.osgi.service.component.annotations.Reference;
 public class RedirectEntryLocalServiceImpl
 	extends RedirectEntryLocalServiceBaseImpl {
 
-	@Override
-	public void addEntryResources(
-			RedirectEntry entry, boolean addGroupPermissions,
-			boolean addGuestPermissions)
-		throws PortalException {
-
-		_resourceLocalService.addResources(
-			entry.getCompanyId(), entry.getGroupId(), entry.getUserId(),
-			RedirectEntry.class.getName(), entry.getRedirectEntryId(), false,
-			addGroupPermissions, addGuestPermissions);
-	}
-
-	@Override
-	public void addEntryResources(
-			RedirectEntry entry, ModelPermissions modelPermissions)
-		throws PortalException {
-
-		_resourceLocalService.addModelResources(
-			entry.getCompanyId(), entry.getGroupId(), entry.getUserId(),
-			RedirectEntry.class.getName(), entry.getRedirectEntryId(),
-			modelPermissions);
-	}
-
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public RedirectEntry addRedirectEntry(
@@ -106,13 +82,19 @@ public class RedirectEntryLocalServiceImpl
 		if (serviceContext.isAddGroupPermissions() ||
 			serviceContext.isAddGuestPermissions()) {
 
-			addEntryResources(
-				redirectEntry, serviceContext.isAddGroupPermissions(),
+			_resourceLocalService.addResources(
+				redirectEntry.getCompanyId(), redirectEntry.getGroupId(),
+				redirectEntry.getUserId(), RedirectEntry.class.getName(),
+				redirectEntry.getRedirectEntryId(), false,
+				serviceContext.isAddGroupPermissions(),
 				serviceContext.isAddGuestPermissions());
 		}
 		else {
-			addEntryResources(
-				redirectEntry, serviceContext.getModelPermissions());
+			_resourceLocalService.addModelResources(
+				redirectEntry.getCompanyId(), redirectEntry.getGroupId(),
+				redirectEntry.getUserId(), RedirectEntry.class.getName(),
+				redirectEntry.getRedirectEntryId(),
+				serviceContext.getModelPermissions());
 		}
 
 		RedirectNotFoundEntry redirectNotFoundEntry =

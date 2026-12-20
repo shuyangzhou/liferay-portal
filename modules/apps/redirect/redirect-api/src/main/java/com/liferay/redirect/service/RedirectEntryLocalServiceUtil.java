@@ -36,24 +36,6 @@ public class RedirectEntryLocalServiceUtil {
 	 *
 	 * Never modify this class directly. Add custom service methods to <code>com.liferay.redirect.service.impl.RedirectEntryLocalServiceImpl</code> and rerun ServiceBuilder to regenerate this class.
 	 */
-	public static void addEntryResources(
-			RedirectEntry entry, boolean addGroupPermissions,
-			boolean addGuestPermissions)
-		throws PortalException {
-
-		getService().addEntryResources(
-			entry, addGroupPermissions, addGuestPermissions);
-	}
-
-	public static void addEntryResources(
-			RedirectEntry entry,
-			com.liferay.portal.kernel.service.permission.ModelPermissions
-				modelPermissions)
-		throws PortalException {
-
-		getService().addEntryResources(entry, modelPermissions);
-	}
-
 	public static RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, java.util.Date expirationDate,
 			boolean permanent, String sourceURL,
@@ -457,4 +439,4 @@ public class RedirectEntryLocalServiceUtil {
 			RedirectEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1647597098
+// LIFERAY-SERVICE-BUILDER-HASH:-326753651

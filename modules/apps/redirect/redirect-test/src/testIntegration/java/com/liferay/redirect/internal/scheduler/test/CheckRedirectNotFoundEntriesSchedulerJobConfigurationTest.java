@@ -68,8 +68,8 @@ public class CheckRedirectNotFoundEntriesSchedulerJobConfigurationTest {
 
 		List<RedirectNotFoundEntry> redirectNotFoundEntries =
 			_redirectNotFoundEntryLocalService.getRedirectNotFoundEntries(
-				_group.getGroupId(), null, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				null);
+				_group.getGroupId(), null, null, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
 
 		Assert.assertEquals(
 			redirectNotFoundEntries.toString(), 2,
@@ -84,8 +84,8 @@ public class CheckRedirectNotFoundEntriesSchedulerJobConfigurationTest {
 
 		redirectNotFoundEntries =
 			_redirectNotFoundEntryLocalService.getRedirectNotFoundEntries(
-				_group.getGroupId(), null, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				null);
+				_group.getGroupId(), null, null, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
 
 		Assert.assertEquals(
 			redirectNotFoundEntry, redirectNotFoundEntries.get(0));

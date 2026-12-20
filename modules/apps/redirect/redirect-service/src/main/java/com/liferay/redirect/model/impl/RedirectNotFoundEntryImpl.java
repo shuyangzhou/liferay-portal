@@ -15,11 +15,6 @@ import com.liferay.redirect.model.RedirectNotFoundEntry;
 public class RedirectNotFoundEntryImpl extends RedirectNotFoundEntryBaseImpl {
 
 	@Override
-	public long getHits() {
-		return getRequestCount();
-	}
-
-	@Override
 	public long getRequestCount() {
 		return ViewCountManagerUtil.getViewCount(
 			getCompanyId(),
