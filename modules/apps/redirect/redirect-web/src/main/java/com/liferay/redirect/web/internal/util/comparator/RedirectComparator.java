@@ -50,17 +50,7 @@ public class RedirectComparator<T extends BaseModel, V extends Comparable<V>>
 	public String getOrderBy() {
 		return StringBundler.concat(
 			_modelName, StringPool.PERIOD, _fieldName, StringPool.SPACE,
-			_ascending ? "DESC" : "ASC");
-	}
-
-	@Override
-	public String[] getOrderByFields() {
-		return new String[] {_fieldName};
-	}
-
-	@Override
-	public boolean isAscending() {
-		return _ascending;
+			_ascending ? "ASC" : "DESC");
 	}
 
 	private final boolean _ascending;

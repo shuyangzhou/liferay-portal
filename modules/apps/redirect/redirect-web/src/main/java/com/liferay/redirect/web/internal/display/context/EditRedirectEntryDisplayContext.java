@@ -152,16 +152,6 @@ public class EditRedirectEntryDisplayContext {
 		return false;
 	}
 
-	public boolean isAutoFocusSourceURL() {
-		if (Validator.isNull(getSourceURL()) ||
-			Validator.isNotNull(getDestinationURL())) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	public boolean isRedirectEntryPermanent() {
 		if (_redirectEntry == null) {
 			return false;

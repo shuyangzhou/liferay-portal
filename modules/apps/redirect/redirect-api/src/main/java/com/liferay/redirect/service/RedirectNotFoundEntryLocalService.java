@@ -259,11 +259,6 @@ public interface RedirectNotFoundEntryLocalService
 		long groupId, Boolean ignored, Date minModifiedDate, int start, int end,
 		OrderByComparator<RedirectNotFoundEntry> orderByComparator);
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<RedirectNotFoundEntry> getRedirectNotFoundEntries(
-		long groupId, Date minModifiedDate, int start, int end,
-		OrderByComparator<RedirectNotFoundEntry> orderByComparator);
-
 	/**
 	 * Returns the number of redirect not found entries.
 	 *
@@ -308,4 +303,4 @@ public interface RedirectNotFoundEntryLocalService
 		RedirectNotFoundEntry redirectNotFoundEntry);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1583300307
+// LIFERAY-SERVICE-BUILDER-HASH:870397958

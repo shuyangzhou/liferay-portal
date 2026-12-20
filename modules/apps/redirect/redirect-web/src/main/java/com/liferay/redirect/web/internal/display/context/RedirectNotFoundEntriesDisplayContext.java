@@ -213,8 +213,7 @@ public class RedirectNotFoundEntriesDisplayContext {
 	}
 
 	private Date _getMinModifiedDate() {
-		int days = Integer.valueOf(
-			ParamUtil.getString(_httpServletRequest, "filterDate", "0"));
+		int days = ParamUtil.getInteger(_httpServletRequest, "filterDate");
 
 		if (days == 0) {
 			return null;

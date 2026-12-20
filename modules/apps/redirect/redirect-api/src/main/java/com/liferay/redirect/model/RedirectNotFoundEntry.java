@@ -51,9 +51,7 @@ public interface RedirectNotFoundEntry
 
 			};
 
-	public long getHits();
-
 	public long getRequestCount();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-937008268
+// LIFERAY-SERVICE-BUILDER-HASH:1227296417

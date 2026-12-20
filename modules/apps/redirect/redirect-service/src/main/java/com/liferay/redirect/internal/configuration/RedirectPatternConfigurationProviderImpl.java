@@ -10,13 +10,11 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.util.HashMapDictionary;
-import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.redirect.configuration.RedirectPatternConfigurationProvider;
 import com.liferay.redirect.model.RedirectPatternEntry;
 import com.liferay.redirect.provider.RedirectProvider;
 
-import java.util.Dictionary;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -39,36 +37,27 @@ public class RedirectPatternConfigurationProviderImpl
 			long groupId, List<RedirectPatternEntry> redirectPatternEntries)
 		throws Exception {
 
-		Dictionary<String, Object> properties = new HashMapDictionary<>();
+		int index = 0;
+		String[] patternStrings = new String[redirectPatternEntries.size()];
 
-		if (ListUtil.isEmpty(redirectPatternEntries)) {
-			properties.put("patternStrings", new String[0]);
-		}
-		else {
-			int i = 0;
+		for (RedirectPatternEntry redirectPatternEntry :
+				redirectPatternEntries) {
 
-			String[] patternStringsArray =
-				new String[redirectPatternEntries.size()];
+			patternStrings[index] = StringBundler.concat(
+				redirectPatternEntry.getPattern(), StringPool.SPACE,
+				redirectPatternEntry.getDestinationURL(), StringPool.SPACE,
+				redirectPatternEntry.getUserAgent());
 
-			for (RedirectPatternEntry redirectPatternEntry :
-					redirectPatternEntries) {
-
-				patternStringsArray[i] = StringBundler.concat(
-					redirectPatternEntry.getPattern(), StringPool.SPACE,
-					redirectPatternEntry.getDestinationURL(), StringPool.SPACE,
-					redirectPatternEntry.getUserAgent());
-
-				i++;
-			}
-
-			properties.put("patternStrings", patternStringsArray);
+			index++;
 		}
 
 		Group group = _groupLocalService.fetchGroup(groupId);
 
 		_configurationProvider.saveGroupConfiguration(
 			group.getCompanyId(), groupId,
-			RedirectPatternConfiguration.class.getName(), properties);
+			RedirectPatternConfiguration.class.getName(),
+			MapUtil.<String, Object>singletonDictionary(
+				"patternStrings", patternStrings));
 	}
 
 	@Reference

@@ -282,14 +282,6 @@ public class RedirectNotFoundEntryLocalServiceUtil {
 			groupId, ignored, minModifiedDate, start, end, orderByComparator);
 	}
 
-	public static List<RedirectNotFoundEntry> getRedirectNotFoundEntries(
-		long groupId, java.util.Date minModifiedDate, int start, int end,
-		OrderByComparator<RedirectNotFoundEntry> orderByComparator) {
-
-		return getService().getRedirectNotFoundEntries(
-			groupId, minModifiedDate, start, end, orderByComparator);
-	}
-
 	/**
 	 * Returns the number of redirect not found entries.
 	 *
@@ -354,4 +346,4 @@ public class RedirectNotFoundEntryLocalServiceUtil {
 			RedirectNotFoundEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1927051731
+// LIFERAY-SERVICE-BUILDER-HASH:-1317857330

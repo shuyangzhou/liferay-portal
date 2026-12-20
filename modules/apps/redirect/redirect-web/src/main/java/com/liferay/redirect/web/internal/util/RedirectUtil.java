@@ -26,12 +26,7 @@ public class RedirectUtil {
 
 		LayoutSet layoutSet = group.getPublicLayoutSet();
 
-		NavigableMap<String, String> virtualHostnames =
-			layoutSet.getVirtualHostnames();
-
-		if (virtualHostnames.isEmpty() ||
-			!_matchesHostname(groupBaseURL, virtualHostnames)) {
-
+		if (!_matchesHostname(groupBaseURL, layoutSet.getVirtualHostnames())) {
 			groupBaseURL.append(group.getPathFriendlyURL(false, themeDisplay));
 			groupBaseURL.append(
 				HttpComponentsUtil.decodeURL(group.getFriendlyURL()));
