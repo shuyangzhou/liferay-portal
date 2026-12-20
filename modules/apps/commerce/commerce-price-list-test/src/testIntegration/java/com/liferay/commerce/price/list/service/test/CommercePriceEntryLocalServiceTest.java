@@ -1180,13 +1180,13 @@ public class CommercePriceEntryLocalServiceTest {
 			null, 0, cpInstance.getCPInstanceId(),
 			commercePriceList.getCommercePriceListId(), null,
 			RandomTestUtil.randomDouble(), RandomTestUtil.randomDouble(),
-			unitOfMeasureKey1);
+			unitOfMeasureKey2);
 
 		CommercePriceEntryTestUtil.addOrUpdateCommercePriceEntry(
 			null, 0, cpInstance.getCPInstanceId(),
 			commercePriceList.getCommercePriceListId(), null,
 			RandomTestUtil.randomDouble(), RandomTestUtil.randomDouble(),
-			unitOfMeasureKey2);
+			unitOfMeasureKey1);
 
 		List<CommercePriceEntry> commercePriceEntries =
 			TransactionTestUtil.invoke(

@@ -6,16 +6,25 @@
 package com.liferay.commerce.order.content.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.exception.CommerceOrderImporterTypeException;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.LayoutConstants;
+import com.liferay.portal.kernel.portlet.PortletConfigFactoryUtil;
+import com.liferay.portal.kernel.portlet.PortletURLFactory;
+import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
+import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
 import com.liferay.portal.kernel.test.portlet.MockPortletSession;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -23,6 +32,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.SystemProperties;
@@ -76,8 +86,20 @@ public class ImportCSVMVCActionCommandTest {
 
 		themeDisplay.setCompany(company);
 
+		Layout layout = _layoutLocalService.createLayout(0);
+
+		layout.setType(LayoutConstants.TYPE_CONTROL_PANEL);
+
+		themeDisplay.setLayout(layout);
+
 		themeDisplay.setUser(TestPropsValues.getUser());
 
+		mockLiferayPortletActionRequest.setAttribute(
+			JavaConstants.JAKARTA_PORTLET_CONFIG,
+			PortletConfigFactoryUtil.create(
+				_portletLocalService.getPortletById(
+					CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT),
+				null));
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
@@ -120,12 +142,31 @@ public class ImportCSVMVCActionCommandTest {
 						});
 				}));
 
+		PortletURLFactory portletURLFactory =
+			PortletURLFactoryUtil.getPortletURLFactory();
+		PortletURLFactoryUtil portletURLFactoryUtil =
+			new PortletURLFactoryUtil();
+
+		portletURLFactoryUtil.setPortletURLFactory(
+			(PortletURLFactory)ProxyUtil.newProxyInstance(
+				ImportCSVMVCActionCommandTest.class.getClassLoader(),
+				new Class<?>[] {PortletURLFactory.class},
+				(proxy, method, args) -> {
+					if (!Objects.equals(method.getName(), "create")) {
+						return method.invoke(portletURLFactory, args);
+					}
+
+					return new MockLiferayPortletURL();
+				}));
+
 		try {
 			_mvcActionCommand.processAction(
 				mockLiferayPortletActionRequest,
 				new MockLiferayPortletActionResponse());
 		}
 		finally {
+			portletURLFactoryUtil.setPortletURLFactory(portletURLFactory);
+
 			ReflectionTestUtil.setFieldValue(
 				_mvcActionCommand, "_portal", _portal);
 		}
@@ -163,6 +204,9 @@ public class ImportCSVMVCActionCommandTest {
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
+	@Inject
+	private LayoutLocalService _layoutLocalService;
+
 	@Inject(
 		filter = "mvc.command.name=/commerce_open_order_content/import_csv",
 		type = MVCActionCommand.class
@@ -171,5 +215,8 @@ public class ImportCSVMVCActionCommandTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private PortletLocalService _portletLocalService;
 
 }
