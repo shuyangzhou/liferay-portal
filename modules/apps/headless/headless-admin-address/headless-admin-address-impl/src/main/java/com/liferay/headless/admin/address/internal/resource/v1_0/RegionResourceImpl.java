@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -355,7 +356,9 @@ public class RegionResourceImpl
 		}
 		else {
 			for (Sort sort : sorts) {
-				objects.add(sort.getFieldName());
+				objects.add(
+					StringUtil.removeSubstring(
+						sort.getFieldName(), "_sortable"));
 				objects.add(!sort.isReverse());
 			}
 		}

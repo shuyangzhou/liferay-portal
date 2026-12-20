@@ -6,10 +6,8 @@
 package com.liferay.segments.constants;
 
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 /**
  * @author Eduardo García
@@ -24,7 +22,7 @@ public class SegmentsEntryConstants {
 
 	public static final String SOURCE_ASAH_FARO_BACKEND = "ASAH_FARO_BACKEND";
 
-	public static final String SOURCE_AUDIENCE = "AUDIENCE";
+	public static final String SOURCE_AUDIENCES_ENTRY = "AUDIENCES_ENTRY";
 
 	public static final String SOURCE_DEFAULT = "DEFAULT";
 
@@ -37,10 +35,7 @@ public class SegmentsEntryConstants {
 	public static final int TYPE_REAL_TIME = 2;
 
 	public static String getDefaultSegmentsEntryName(Locale locale) {
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, SegmentsEntryConstants.class);
-
-		return LanguageUtil.get(resourceBundle, "anyone");
+		return LanguageUtil.get(locale, "anyone");
 	}
 
 }
