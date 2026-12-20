@@ -443,8 +443,34 @@ describe('openCMSFileSelectorModal', () => {
 								items: [
 									{
 										descriptiveName: 'Site A',
-										id: 456,
+										id: 123,
 										name: 'Site A',
+									},
+									{
+										descriptiveName: 'Site B',
+										id: 456,
+										name: 'Site B',
+									},
+								],
+							}),
+						ok: true,
+					});
+				}
+
+				if (url.toString().includes('/headless-asset-library/')) {
+					return Promise.resolve({
+						json: () =>
+							Promise.resolve({
+								items: [
+									{
+										connectedSites: [{siteId: 123}],
+										name: 'Asset Library A',
+										siteId: 789,
+									},
+									{
+										connectedSites: [{siteId: 456}],
+										name: 'Asset Library B',
+										siteId: 790,
 									},
 								],
 							}),
@@ -467,6 +493,7 @@ describe('openCMSFileSelectorModal', () => {
 				allowedExtensions: 'mp4',
 				groupId: 123,
 				onSelect: jest.fn(),
+				siteScoped: true,
 			});
 
 			await screen.findByRole('dialog');
@@ -477,7 +504,7 @@ describe('openCMSFileSelectorModal', () => {
 				expect(
 					getDecodedSearchURLs().some(
 						(url) =>
-							url.includes('scopeGroupId eq 456') &&
+							url.includes('scopeGroupId eq 123') &&
 							url.includes('folderId eq 0') &&
 							url.includes(
 								'com.liferay.document.library.kernel.model.DLFolder'
@@ -495,6 +522,7 @@ describe('openCMSFileSelectorModal', () => {
 				filters: ['(videoURL ne null)'],
 				groupId: 123,
 				onSelect: jest.fn(),
+				siteScoped: true,
 			});
 
 			await screen.findByRole('dialog');
@@ -505,7 +533,7 @@ describe('openCMSFileSelectorModal', () => {
 				expect(
 					getDecodedSearchURLs().some(
 						(url) =>
-							url.includes('scopeGroupId eq 456') &&
+							url.includes('scopeGroupId eq 123') &&
 							url.includes("extension in ('mp4')")
 					)
 				).toBe(true);
@@ -519,6 +547,7 @@ describe('openCMSFileSelectorModal', () => {
 				folderMemoryKey: 'dm-remember-test',
 				groupId: 123,
 				onSelect: jest.fn(),
+				siteScoped: true,
 			}) as {unmount?: () => void};
 
 			await user.click(await screen.findByText('Site A'));
@@ -532,6 +561,7 @@ describe('openCMSFileSelectorModal', () => {
 			openModal({
 				folderMemoryKey: 'dm-remember-test',
 				onSelect: jest.fn(),
+				siteScoped: true,
 			});
 
 			await waitFor(() => {
@@ -544,10 +574,52 @@ describe('openCMSFileSelectorModal', () => {
 			});
 		});
 
-		describe('URL source', () => {
-			it('hides URL source when only non-image extensions are allowed', async () => {
+		describe('asset libraries', () => {
+			it('shows asset libraries connected to the groupId in the sidebar', async () => {
 				openModal({
-					allowedExtensions: 'mp4',
+					groupId: 123,
+					onSelect: jest.fn(),
+					siteScoped: true,
+				});
+
+				await screen.findByRole('dialog');
+
+				expect(
+					await screen.findByText('Asset Library A')
+				).toBeInTheDocument();
+				expect(
+					screen.queryByText('Asset Library B')
+				).not.toBeInTheDocument();
+			});
+
+			it('switches to DL search API when clicking an asset library', async () => {
+				const user = userEvent.setup();
+
+				openModal({
+					groupId: 123,
+					onSelect: jest.fn(),
+					siteScoped: true,
+				});
+
+				await screen.findByRole('dialog');
+
+				await user.click(await screen.findByText('Asset Library A'));
+
+				await waitFor(() => {
+					expect(
+						getDecodedSearchURLs().some(
+							(url) =>
+								url.includes('scopeGroupId eq 789') &&
+								url.includes('folderId eq 0')
+						)
+					).toBe(true);
+				});
+			});
+		});
+
+		describe('URL source', () => {
+			it('hides URL source when allowURLSource is not set', async () => {
+				openModal({
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
@@ -559,8 +631,9 @@ describe('openCMSFileSelectorModal', () => {
 				expect(screen.queryByText('url')).not.toBeInTheDocument();
 			});
 
-			it('shows URL source when no extension filter is set', async () => {
+			it('shows URL source when allowURLSource is true', async () => {
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
@@ -570,8 +643,9 @@ describe('openCMSFileSelectorModal', () => {
 				expect(await screen.findByText('url')).toBeInTheDocument();
 			});
 
-			it('shows URL source when image extensions are allowed', async () => {
+			it('shows URL source when allowURLSource is true and extension filter is set', async () => {
 				openModal({
+					allowURLSource: true,
 					allowedExtensions: 'jpg,png',
 					groupId: 123,
 					onSelect: jest.fn(),
@@ -586,6 +660,7 @@ describe('openCMSFileSelectorModal', () => {
 				const user = userEvent.setup();
 
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
@@ -604,6 +679,7 @@ describe('openCMSFileSelectorModal', () => {
 				const onSelect = jest.fn();
 
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect,
 				});
@@ -647,6 +723,7 @@ describe('openCMSFileSelectorModal', () => {
 				const user = userEvent.setup();
 
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
@@ -668,6 +745,7 @@ describe('openCMSFileSelectorModal', () => {
 				const user = userEvent.setup();
 
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect: jest.fn(),
 				});

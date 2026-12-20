@@ -9,13 +9,14 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConnectionConfiguration;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -34,6 +35,8 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 				ConfigurableUtil.createConfigurable(
 					ElasticsearchConnectionConfiguration.class, properties);
 
+		_connectionId = elasticsearchConnectionConfiguration.connectionId();
+
 		ElasticsearchConnection.Builder builder =
 			new ElasticsearchConnection.Builder(
 				elasticsearchConnectionConfiguration::networkHostAddresses);
@@ -45,7 +48,7 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 		).compressionEnabled(
 			elasticsearchConnectionConfiguration.compressionEnabled()
 		).connectionId(
-			elasticsearchConnectionConfiguration.connectionId()
+			_connectionId
 		).httpSSLEnabled(
 			elasticsearchConnectionConfiguration.httpSSLEnabled()
 		).maxConnections(
@@ -55,14 +58,14 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 		).password(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromConfiguration("password", properties),
+				SecretContext.fromConfiguration("password", properties),
 				elasticsearchConnectionConfiguration.password())
 		).proxyConfig(
 			createProxyConfig(elasticsearchConnectionConfiguration, properties)
 		).truststorePassword(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromConfiguration(
+				SecretContext.fromConfiguration(
 					"truststorePassword", properties),
 				elasticsearchConnectionConfiguration.truststorePassword())
 		).truststorePath(
@@ -91,8 +94,7 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 		).password(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromConfiguration(
-					"proxyPassword", properties),
+				SecretContext.fromConfiguration("proxyPassword", properties),
 				elasticsearchConnectionConfiguration.proxyPassword())
 		).port(
 			elasticsearchConnectionConfiguration.proxyPort()
@@ -101,11 +103,19 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 		).build();
 	}
 
+	@Deactivate
+	protected void deactivate() {
+		elasticsearchConnectionManager.removeElasticsearchConnection(
+			_connectionId);
+	}
+
 	@Reference
 	protected ElasticsearchConnectionManager elasticsearchConnectionManager;
 
 	@Reference
 	protected Http http;
+
+	private String _connectionId;
 
 	@Reference
 	private SecretResolver _secretResolver;

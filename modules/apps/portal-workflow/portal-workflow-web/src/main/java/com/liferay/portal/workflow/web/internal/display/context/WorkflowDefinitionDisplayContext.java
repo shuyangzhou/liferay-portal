@@ -252,7 +252,7 @@ public class WorkflowDefinitionDisplayContext {
 		_orderByType = SearchOrderByUtil.getOrderByType(
 			_workflowDefinitionRequestHelper.getRequest(),
 			WorkflowPortletKeys.CONTROL_PANEL_WORKFLOW,
-			"definition-link-order-by-type", "asc");
+			"definition-order-by-type", "asc");
 
 		return _orderByType;
 	}
@@ -500,10 +500,8 @@ public class WorkflowDefinitionDisplayContext {
 
 		return WorkflowDefinitionPortletUtil.
 			getWorkflowDefitionOrderByComparator(
-				ParamUtil.getString(
-					_workflowDefinitionRequestHelper.getRequest(), "orderByCol",
-					"name"),
-				getOrderByType(), _workflowDefinitionRequestHelper.getLocale());
+				getOrderByCol(), getOrderByType(),
+				_workflowDefinitionRequestHelper.getLocale());
 	}
 
 	private PortletURL _getWorkflowInstancesPortletURL() {
