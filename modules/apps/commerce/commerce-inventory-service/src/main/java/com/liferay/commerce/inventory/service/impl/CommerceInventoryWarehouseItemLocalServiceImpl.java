@@ -503,32 +503,15 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			CommerceInventoryWarehouseItemTable.INSTANCE.companyId.eq(
 				companyId
 			).and(
-				() -> {
-					if (Validator.isNull(sku)) {
-						return null;
-					}
-
-					return DSLFunctionFactoryUtil.lower(
-						CommerceInventoryWarehouseItemTable.INSTANCE.sku
-					).like(
-						StringPool.PERCENT + StringUtil.toLowerCase(sku) +
-							StringPool.PERCENT
-					);
-				}
+				CommerceInventoryWarehouseItemTable.INSTANCE.sku.eq(sku)
 			).and(
 				() -> {
 					if (Validator.isNull(unitOfMeasureKey)) {
 						return null;
 					}
 
-					return DSLFunctionFactoryUtil.lower(
-						CommerceInventoryWarehouseItemTable.INSTANCE.
-							unitOfMeasureKey
-					).like(
-						StringPool.PERCENT +
-							StringUtil.toLowerCase(unitOfMeasureKey) +
-								StringPool.PERCENT
-					);
+					return CommerceInventoryWarehouseItemTable.INSTANCE.
+						unitOfMeasureKey.eq(unitOfMeasureKey);
 				}
 			)
 		);

@@ -106,7 +106,7 @@ public class CommerceOrderLayoutDisplayPageProvider
 				(ClassPKInfoItemIdentifier)
 					infoItemReference.getInfoItemIdentifier();
 
-			return new CommerceOrderLayoutDisplayPageObjectProvider(
+			return _getCommerceOrderLayoutDisplayPageObjectProvider(
 				_commerceOrderLocalService.fetchCommerceOrder(
 					classPKInfoItemIdentifier.getClassPK()),
 				groupId);
@@ -121,12 +121,24 @@ public class CommerceOrderLayoutDisplayPageProvider
 		ERCInfoItemIdentifier ercInfoItemIdentifier =
 			(ERCInfoItemIdentifier)infoItemIdentifier;
 
-		return new CommerceOrderLayoutDisplayPageObjectProvider(
+		return _getCommerceOrderLayoutDisplayPageObjectProvider(
 			_commerceOrderLocalService.
 				fetchCommerceOrderByExternalReferenceCode(
 					ercInfoItemIdentifier.getExternalReferenceCode(),
 					companyId),
 			groupId);
+	}
+
+	private CommerceOrderLayoutDisplayPageObjectProvider
+		_getCommerceOrderLayoutDisplayPageObjectProvider(
+			CommerceOrder commerceOrder, long groupId) {
+
+		if (commerceOrder == null) {
+			return null;
+		}
+
+		return new CommerceOrderLayoutDisplayPageObjectProvider(
+			commerceOrder, groupId);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

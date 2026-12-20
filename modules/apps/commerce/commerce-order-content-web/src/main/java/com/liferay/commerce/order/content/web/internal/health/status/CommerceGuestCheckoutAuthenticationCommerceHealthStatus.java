@@ -29,12 +29,10 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
-import com.liferay.portal.kernel.model.Theme;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
-import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
@@ -114,12 +112,6 @@ public class CommerceGuestCheckoutAuthenticationCommerceHealthStatus
 			"lfr-theme:regular:show-mini-cart", "false");
 
 		layout.setTypeSettingsProperties(typeSettingsUnicodeProperties);
-
-		Theme theme = layout.getTheme();
-
-		_layoutSetLocalService.updateLookAndFeel(
-			serviceContext.getScopeGroupId(), privateLayout, theme.getThemeId(),
-			StringPool.BLANK, StringPool.BLANK);
 
 		LayoutTypePortlet layoutTypePortlet =
 			(LayoutTypePortlet)layout.getLayoutType();
@@ -310,9 +302,6 @@ public class CommerceGuestCheckoutAuthenticationCommerceHealthStatus
 
 	@Reference
 	private LayoutService _layoutService;
-
-	@Reference
-	private LayoutSetLocalService _layoutSetLocalService;
 
 	@Reference
 	private Portal _portal;

@@ -115,23 +115,27 @@ public class SimpleSiteItemSelectorViewDisplayContext
 		searchContainer.setOrderByComparator(
 			new GroupNameComparator(orderByAsc));
 		searchContainer.setOrderByType(getOrderByType());
+
+		long[] classNameIds = {
+			ClassNameLocalServiceUtil.getClassNameId(Group.class),
+			ClassNameLocalServiceUtil.getClassNameId(Organization.class)
+		};
+		LinkedHashMap<String, Object> params =
+			LinkedHashMapBuilder.<String, Object>put(
+				"active", true
+			).put(
+				"site", true
+			).build();
+
 		searchContainer.setResultsAndTotal(
 			() -> _groupService.search(
-				cpRequestHelper.getCompanyId(),
-				new long[] {
-					ClassNameLocalServiceUtil.getClassNameId(Group.class),
-					ClassNameLocalServiceUtil.getClassNameId(Organization.class)
-				},
-				null,
-				LinkedHashMapBuilder.<String, Object>put(
-					"active", true
-				).put(
-					"site", true
-				).build(),
-				searchContainer.getStart(), searchContainer.getEnd(), null),
+				cpRequestHelper.getCompanyId(), classNameIds, getKeywords(),
+				params, searchContainer.getStart(), searchContainer.getEnd(),
+				searchContainer.getOrderByComparator()),
 			_groupService.searchCount(
-				cpRequestHelper.getCompanyId(), (String)null, null,
-				new LinkedHashMap<>()));
+				cpRequestHelper.getCompanyId(), classNameIds, getKeywords(),
+				params));
+
 		searchContainer.setSearch(_search);
 
 		return searchContainer;

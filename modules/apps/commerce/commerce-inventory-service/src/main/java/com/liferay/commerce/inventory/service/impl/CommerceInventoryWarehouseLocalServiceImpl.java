@@ -234,7 +234,7 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 		long companyId, long accountEntryId, long groupId, boolean active) {
 
 		return dslQuery(
-			DSLQueryFactoryUtil.select(
+			DSLQueryFactoryUtil.selectDistinct(
 				CommerceInventoryWarehouseTable.INSTANCE
 			).from(
 				CommerceInventoryWarehouseTable.INSTANCE
@@ -305,7 +305,7 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 		long accountEntryId, long groupId, String sku) {
 
 		return dslQuery(
-			DSLQueryFactoryUtil.select(
+			DSLQueryFactoryUtil.selectDistinct(
 				CommerceInventoryWarehouseTable.INSTANCE
 			).from(
 				CommerceInventoryWarehouseTable.INSTANCE
