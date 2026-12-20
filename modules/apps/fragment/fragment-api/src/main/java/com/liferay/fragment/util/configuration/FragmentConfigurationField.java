@@ -184,6 +184,10 @@ public class FragmentConfigurationField {
 							getLayoutDisplayPageObjectProvider(
 								infoItemReference);
 
+				if (layoutDisplayPageObjectProvider == null) {
+					return _defaultValue;
+				}
+
 				defaultValueJSONObject.put(
 					"title",
 					layoutDisplayPageObjectProvider.getTitle(

@@ -84,7 +84,7 @@ public class FragmentEntryLinkUpgradeProcess extends UpgradeProcess {
 		).put(
 			"BASIC_SECTION-footer-nav-dark", "FOOTERS-footer-nav-dark"
 		).put(
-			"BASIC_SECTION-footer-nav-light", "FOOTERS-footer-nav-dark"
+			"BASIC_SECTION-footer-nav-light", "FOOTERS-footer-nav-light"
 		).put(
 			"BASIC_SECTION-header-dark", "NAVIGATION_BARS-header-dark"
 		).put(

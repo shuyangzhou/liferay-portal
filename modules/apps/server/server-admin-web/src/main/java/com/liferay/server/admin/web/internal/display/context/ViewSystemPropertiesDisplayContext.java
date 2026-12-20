@@ -78,30 +78,13 @@ public class ViewSystemPropertiesDisplayContext {
 			return _searchContainer;
 		}
 
-		String emptyResultsMessage = null;
-
-		if (_isPortalPropertiesTab()) {
-			emptyResultsMessage =
-				"no-portal-properties-were-found-that-matched-the-keywords";
-		}
-		else {
-			emptyResultsMessage =
-				"no-system-properties-were-found-that-matched-the-keywords";
-		}
-
-		_searchContainer = new SearchContainer(
-			_liferayPortletRequest, getPortletURL(), null, emptyResultsMessage);
+		_searchContainer = new SearchContainer<>(
+			_liferayPortletRequest, getPortletURL(), null,
+			"no-system-properties-were-found-that-matched-the-keywords");
 
 		_searchContainer.setResultsAndTotal(_loadFilteredProperties());
 
 		return _searchContainer;
-	}
-
-	public int getSearchContainerTotal() {
-		SearchContainer<Map.Entry<String, String>> searchContainer =
-			getSearchContainer();
-
-		return searchContainer.getTotal();
 	}
 
 	private String _getKeywords() {
@@ -112,18 +95,6 @@ public class ViewSystemPropertiesDisplayContext {
 		_keywords = ParamUtil.getString(_httpServletRequest, "keywords");
 
 		return _keywords;
-	}
-
-	private boolean _isPortalPropertiesTab() {
-		if (_portalPropertiesTab != null) {
-			return _portalPropertiesTab;
-		}
-
-		String tab = ParamUtil.getString(_httpServletRequest, "tabs2");
-
-		_portalPropertiesTab = tab.equals("portal-properties");
-
-		return _portalPropertiesTab;
 	}
 
 	private List<Map.Entry<String, String>> _loadFilteredProperties() {
@@ -169,7 +140,6 @@ public class ViewSystemPropertiesDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private String _keywords;
 	private final LiferayPortletRequest _liferayPortletRequest;
-	private Boolean _portalPropertiesTab;
 	private PortletURL _portletURL;
 	private final RenderResponse _renderResponse;
 	private SearchContainer<Map.Entry<String, String>> _searchContainer;

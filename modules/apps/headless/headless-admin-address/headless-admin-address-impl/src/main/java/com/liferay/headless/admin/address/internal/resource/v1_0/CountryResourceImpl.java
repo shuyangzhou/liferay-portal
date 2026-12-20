@@ -11,6 +11,7 @@ import com.liferay.headless.admin.address.dto.v1_0.Country;
 import com.liferay.headless.admin.address.dto.v1_0.Region;
 import com.liferay.headless.admin.address.internal.odata.entity.v1_0.CountryEntityModel;
 import com.liferay.headless.admin.address.resource.v1_0.CountryResource;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
@@ -281,8 +282,9 @@ public class CountryResourceImpl
 				country.getA2(), country.getA3(),
 				GetterUtil.getBoolean(country.getActive(), true),
 				GetterUtil.getBoolean(country.getBillingAllowed(), true),
-				String.valueOf(country.getIdd()), country.getName(),
-				String.valueOf(country.getNumber()),
+				(country.getIdd() == null) ? StringPool.BLANK :
+					String.valueOf(country.getIdd()),
+				country.getName(), String.valueOf(country.getNumber()),
 				GetterUtil.getDouble(country.getPosition()),
 				GetterUtil.getBoolean(country.getShippingAllowed(), true),
 				GetterUtil.getBoolean(country.getSubjectToVAT()),
@@ -312,8 +314,9 @@ public class CountryResourceImpl
 				countryId, country.getA2(), country.getA3(),
 				GetterUtil.getBoolean(country.getActive(), true),
 				GetterUtil.getBoolean(country.getBillingAllowed(), true),
-				String.valueOf(country.getIdd()), country.getName(),
-				String.valueOf(country.getNumber()),
+				(country.getIdd() == null) ? StringPool.BLANK :
+					String.valueOf(country.getIdd()),
+				country.getName(), String.valueOf(country.getNumber()),
 				GetterUtil.getDouble(country.getPosition()),
 				GetterUtil.getBoolean(country.getShippingAllowed(), true),
 				GetterUtil.getBoolean(country.getSubjectToVAT()));

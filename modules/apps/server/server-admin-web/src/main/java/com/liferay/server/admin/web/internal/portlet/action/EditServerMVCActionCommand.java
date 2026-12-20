@@ -539,10 +539,13 @@ public class EditServerMVCActionCommand extends BaseMVCActionCommand {
 		LayoutTypePortlet layoutTypePortlet =
 			(LayoutTypePortlet)layout.getLayoutType();
 
-		List<String> portletIds = ListUtil.toList(
-			layoutTypePortlet.getAllPortlets(), Portlet.PORTLET_ID_ACCESSOR);
+		for (Portlet portlet : layoutTypePortlet.getAllPortlets()) {
+			if (portletId.equals(portlet.getPortletId())) {
+				return true;
+			}
+		}
 
-		return portletIds.contains(portletId);
+		return false;
 	}
 
 	private String _convertProcess(

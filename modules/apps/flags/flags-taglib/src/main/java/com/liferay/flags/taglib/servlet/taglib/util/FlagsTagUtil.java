@@ -24,7 +24,7 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -67,7 +67,7 @@ public class FlagsTagUtil {
 			long companyId, HttpServletRequest httpServletRequest)
 		throws PortalException {
 
-		Map<String, String> reasons = new HashMap<>();
+		Map<String, String> reasons = new LinkedHashMap<>();
 
 		FlagsGroupServiceConfiguration flagsGroupServiceConfiguration =
 			ConfigurationProviderUtil.getCompanyConfiguration(
