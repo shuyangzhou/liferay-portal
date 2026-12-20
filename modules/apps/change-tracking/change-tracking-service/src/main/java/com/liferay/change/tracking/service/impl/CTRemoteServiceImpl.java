@@ -7,7 +7,6 @@ package com.liferay.change.tracking.service.impl;
 
 import com.liferay.change.tracking.constants.CTActionKeys;
 import com.liferay.change.tracking.constants.CTConstants;
-import com.liferay.change.tracking.model.CTCollectionTable;
 import com.liferay.change.tracking.model.CTRemote;
 import com.liferay.change.tracking.model.CTRemoteTable;
 import com.liferay.change.tracking.service.base.CTRemoteServiceBaseImpl;
@@ -97,11 +96,11 @@ public class CTRemoteServiceImpl extends CTRemoteServiceBaseImpl {
 				Predicate.or(
 					_customSQL.getKeywordsPredicate(
 						DSLFunctionFactoryUtil.lower(
-							CTCollectionTable.INSTANCE.name),
+							CTRemoteTable.INSTANCE.name),
 						keywordsArray),
 					_customSQL.getKeywordsPredicate(
 						DSLFunctionFactoryUtil.lower(
-							CTCollectionTable.INSTANCE.description),
+							CTRemoteTable.INSTANCE.description),
 						keywordsArray))
 			)
 		).orderBy(
@@ -131,11 +130,11 @@ public class CTRemoteServiceImpl extends CTRemoteServiceBaseImpl {
 				Predicate.or(
 					_customSQL.getKeywordsPredicate(
 						DSLFunctionFactoryUtil.lower(
-							CTCollectionTable.INSTANCE.name),
+							CTRemoteTable.INSTANCE.name),
 						keywordsArray),
 					_customSQL.getKeywordsPredicate(
 						DSLFunctionFactoryUtil.lower(
-							CTCollectionTable.INSTANCE.description),
+							CTRemoteTable.INSTANCE.description),
 						keywordsArray))
 			)
 		);

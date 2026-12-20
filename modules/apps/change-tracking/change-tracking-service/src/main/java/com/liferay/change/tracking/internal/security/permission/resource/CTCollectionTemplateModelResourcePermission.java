@@ -6,7 +6,6 @@
 package com.liferay.change.tracking.internal.security.permission.resource;
 
 import com.liferay.change.tracking.constants.CTConstants;
-import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTCollectionTemplate;
 import com.liferay.change.tracking.service.CTCollectionTemplateLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -96,7 +95,7 @@ public class CTCollectionTemplateModelResourcePermission
 
 	@Override
 	public String getModelName() {
-		return CTCollection.class.getName();
+		return CTCollectionTemplate.class.getName();
 	}
 
 	@Override

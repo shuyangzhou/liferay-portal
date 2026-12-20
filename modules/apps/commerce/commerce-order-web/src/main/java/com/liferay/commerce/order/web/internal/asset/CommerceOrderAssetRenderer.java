@@ -132,7 +132,8 @@ public class CommerceOrderAssetRenderer
 				liferayPortletRequest, group, CommerceOrder.class.getName(),
 				PortletProvider.Action.EDIT);
 
-			orderRenderCommand = "/commerce_order/edit_commerce_order";
+			orderRenderCommand =
+				"/commerce_open_order_content/edit_commerce_order";
 		}
 
 		portletURL.setParameter("mvcRenderCommandName", orderRenderCommand);

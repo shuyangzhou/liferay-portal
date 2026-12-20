@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -64,6 +65,11 @@ public class CTCollectionHistoryProviderRegistryImpl
 					bundleContext.ungetService(serviceReference);
 				}
 			});
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTrackerMap.close();
 	}
 
 	private CTCollectionHistoryProvider<?>
