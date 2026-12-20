@@ -70,7 +70,7 @@ public class CalculateReadingTimeMVCResourceCommand
 	@Reference
 	private ReadingTimeCalculator _readingTimeCalculator;
 
-	@Reference
+	@Reference(target = "(display.style=descriptive)")
 	private ReadingTimeMessageProvider _readingTimeMessageProvider;
 
 }

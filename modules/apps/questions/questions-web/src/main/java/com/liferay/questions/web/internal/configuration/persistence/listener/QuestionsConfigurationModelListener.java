@@ -26,12 +26,9 @@ import com.liferay.questions.web.internal.asset.model.MBCategoryAssetRendererFac
 import com.liferay.questions.web.internal.asset.model.MBMessageAssetRendererFactory;
 import com.liferay.questions.web.internal.constants.QuestionsPortletKeys;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Dictionary;
-import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -57,17 +54,10 @@ public class QuestionsConfigurationModelListener
 	@Override
 	public void onAfterSave(String pid, Dictionary<String, Object> properties) {
 		try {
-			Map<String, Object> propertiesMap = new HashMap<>();
-
-			Enumeration<String> enumeration = properties.keys();
-
-			while (enumeration.hasMoreElements()) {
-				String key = enumeration.nextElement();
-
-				propertiesMap.put(key, properties.get(key));
-			}
-
-			_enableAssetRenderer(propertiesMap);
+			_enableAssetRenderer(
+				GetterUtil.getBoolean(
+					properties.get("enableCustomAssetRenderer")),
+				GetterUtil.getString(properties.get("historyRouterBasePath")));
 
 			_enableServiceAccessPolicy(
 				GetterUtil.getBoolean(properties.get("enableAnonymousRead")));
@@ -84,7 +74,9 @@ public class QuestionsConfigurationModelListener
 
 		_bundleContext = bundleContext;
 
-		_enableAssetRenderer(properties);
+		_enableAssetRenderer(
+			GetterUtil.getBoolean(properties.get("enableCustomAssetRenderer")),
+			GetterUtil.getString(properties.get("historyRouterBasePath")));
 	}
 
 	@Deactivate
@@ -92,38 +84,37 @@ public class QuestionsConfigurationModelListener
 		_unregister();
 	}
 
-	private void _enableAssetRenderer(Map<String, Object> properties) {
-		if (GetterUtil.getBoolean(
-				properties.get("enableCustomAssetRenderer"))) {
+	private void _enableAssetRenderer(
+		boolean enableCustomAssetRenderer, String historyRouterBasePath) {
 
-			String historyRouterBasePath = GetterUtil.getString(
-				properties.get("historyRouterBasePath"));
-			Dictionary<String, Object> assetRendererFactoryProperties =
-				HashMapDictionaryBuilder.<String, Object>put(
-					Constants.SERVICE_RANKING, 100
-				).put(
-					"jakarta.portlet.name", QuestionsPortletKeys.QUESTIONS
-				).build();
+		_unregister();
 
-			_serviceRegistrations = Arrays.asList(
-				_bundleContext.registerService(
-					AssetRendererFactory.class,
-					new MBCategoryAssetRendererFactory(
-						_companyLocalService, historyRouterBasePath,
-						_mbCategoryLocalService,
-						_mbCategoryModelResourcePermission),
-					assetRendererFactoryProperties),
-				_bundleContext.registerService(
-					AssetRendererFactory.class,
-					new MBMessageAssetRendererFactory(
-						_companyLocalService, _discussionPermission,
-						historyRouterBasePath, _mbMessageLocalService,
-						_mbMessageModelResourcePermission),
-					assetRendererFactoryProperties));
+		if (!enableCustomAssetRenderer) {
+			return;
 		}
-		else {
-			_unregister();
-		}
+
+		Dictionary<String, Object> assetRendererFactoryProperties =
+			HashMapDictionaryBuilder.<String, Object>put(
+				Constants.SERVICE_RANKING, 100
+			).put(
+				"jakarta.portlet.name", QuestionsPortletKeys.QUESTIONS
+			).build();
+
+		_serviceRegistrations = Arrays.asList(
+			_bundleContext.registerService(
+				AssetRendererFactory.class,
+				new MBCategoryAssetRendererFactory(
+					_companyLocalService, historyRouterBasePath,
+					_mbCategoryLocalService,
+					_mbCategoryModelResourcePermission),
+				assetRendererFactoryProperties),
+			_bundleContext.registerService(
+				AssetRendererFactory.class,
+				new MBMessageAssetRendererFactory(
+					_companyLocalService, _discussionPermission,
+					historyRouterBasePath, _mbMessageLocalService,
+					_mbMessageModelResourcePermission),
+				assetRendererFactoryProperties));
 	}
 
 	private void _enableServiceAccessPolicy(boolean enableAnonymousRead)
@@ -195,6 +186,8 @@ public class QuestionsConfigurationModelListener
 
 			serviceRegistration.unregister();
 		}
+
+		_serviceRegistrations = Collections.emptyList();
 	}
 
 	private volatile BundleContext _bundleContext;
@@ -227,6 +220,6 @@ public class QuestionsConfigurationModelListener
 	private SAPEntryService _sapEntryService;
 
 	private List<ServiceRegistration<?>> _serviceRegistrations =
-		new ArrayList<>();
+		Collections.emptyList();
 
 }

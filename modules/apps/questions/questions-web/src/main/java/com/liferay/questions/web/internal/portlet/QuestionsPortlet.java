@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -109,12 +110,13 @@ public class QuestionsPortlet extends MVCPortlet {
 
 		String min = Collections.min(
 			StringUtil.split(ranks),
-			Comparator.comparing(
+			Comparator.comparingInt(
 				rank -> {
 					List<String> rankParts = StringUtil.split(
 						rank, CharPool.EQUAL);
 
-					return rankParts.get(1);
+					return GetterUtil.getInteger(
+						rankParts.get(1), Integer.MAX_VALUE);
 				}));
 
 		List<String> minParts = StringUtil.split(min, CharPool.EQUAL);
