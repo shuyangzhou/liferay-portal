@@ -73,26 +73,17 @@ public class DeleteWorkflowInstanceMVCActionCommand
 
 			_deleteWorkflowInstance(workflowContext);
 		}
-		catch (Exception exception) {
-			if (exception instanceof PrincipalException ||
-				exception instanceof WorkflowException) {
+		catch (PrincipalException | WorkflowException exception) {
+			SessionErrors.add(actionRequest, exception.getClass());
 
-				SessionErrors.add(actionRequest, exception.getClass());
+			PortletSession portletSession = actionRequest.getPortletSession();
 
-				PortletSession portletSession =
-					actionRequest.getPortletSession();
+			PortletContext portletContext = portletSession.getPortletContext();
 
-				PortletContext portletContext =
-					portletSession.getPortletContext();
+			PortletRequestDispatcher portletRequestDispatcher =
+				portletContext.getRequestDispatcher("/instance/error.jsp");
 
-				PortletRequestDispatcher portletRequestDispatcher =
-					portletContext.getRequestDispatcher("/instance/error.jsp");
-
-				portletRequestDispatcher.include(actionRequest, actionResponse);
-			}
-			else {
-				throw exception;
-			}
+			portletRequestDispatcher.include(actionRequest, actionResponse);
 		}
 	}
 

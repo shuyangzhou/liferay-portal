@@ -88,8 +88,6 @@ public class DeployWorkflowDefinitionMVCActionCommand
 				getTitle(titleMap), themeDisplay.getUserId());
 
 		setRedirectAttribute(actionRequest, workflowDefinition);
-
-		sendRedirect(actionRequest, actionResponse);
 	}
 
 	protected WorkflowDefinition getLatestWorkflowDefinition(

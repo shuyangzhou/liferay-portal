@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
-import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -28,7 +27,6 @@ import com.liferay.portal.kernel.workflow.WorkflowInstanceManagerUtil;
 import com.liferay.portal.kernel.workflow.WorkflowLog;
 import com.liferay.portal.kernel.workflow.search.WorkflowModelSearchResult;
 import com.liferay.portal.workflow.comparator.WorkflowComparatorFactory;
-import com.liferay.portal.workflow.constants.WorkflowPortletKeys;
 import com.liferay.portal.workflow.manager.WorkflowLogManager;
 import com.liferay.portal.workflow.util.WorkflowDefinitionManagerUtil;
 import com.liferay.portal.workflow.web.internal.search.WorkflowInstanceSearch;
@@ -122,10 +120,6 @@ public class WorkflowInstanceViewDisplayContext
 		return workflowInstance.getEndDate();
 	}
 
-	public String getHeaderTitle() {
-		return "workflow-submissions";
-	}
-
 	public String getKeywords() {
 		if (_keywords != null) {
 			return _keywords;
@@ -157,30 +151,6 @@ public class WorkflowInstanceViewDisplayContext
 			httpServletRequest, "navigation", "all");
 
 		return _navigation;
-	}
-
-	public String getOrderByCol() {
-		if (Validator.isNotNull(_orderByCol)) {
-			return _orderByCol;
-		}
-
-		_orderByCol = SearchOrderByUtil.getOrderByCol(
-			httpServletRequest, WorkflowPortletKeys.USER_WORKFLOW,
-			"instance-order-by-col", "last-activity-date");
-
-		return _orderByCol;
-	}
-
-	public String getOrderByType() {
-		if (Validator.isNotNull(_orderByType)) {
-			return _orderByType;
-		}
-
-		_orderByType = SearchOrderByUtil.getOrderByType(
-			httpServletRequest, WorkflowPortletKeys.USER_WORKFLOW,
-			"instance-order-by-type", "asc");
-
-		return _orderByType;
 	}
 
 	public WorkflowInstanceSearch getSearchContainer() throws PortalException {
@@ -251,10 +221,6 @@ public class WorkflowInstanceViewDisplayContext
 
 	public boolean isNavigationPending() {
 		return Objects.equals(getNavigation(), "pending");
-	}
-
-	public boolean isSearch() {
-		return Validator.isNotNull(getKeywords());
 	}
 
 	public boolean isShowExtraInfo() {
@@ -378,8 +344,6 @@ public class WorkflowInstanceViewDisplayContext
 	private String _keywords;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private String _navigation;
-	private String _orderByCol;
-	private String _orderByType;
 	private WorkflowInstanceSearch _searchContainer;
 	private Boolean _showExtraInfo;
 	private final WorkflowComparatorFactory _workflowComparatorFactory;

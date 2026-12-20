@@ -85,10 +85,6 @@ public class WorkflowInstanceEditDisplayContext
 		return String.valueOf(classPK);
 	}
 
-	public String getAssetName() throws PortalException {
-		return _getWorkflowDefinitionName();
-	}
-
 	public AssetRenderer<?> getAssetRenderer() throws PortalException {
 		WorkflowHandler<?> workflowHandler = getWorkflowHandler();
 

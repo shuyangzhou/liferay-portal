@@ -59,6 +59,8 @@ public class EditAccountEntryDefaultCommercePaymentMethodMVCActionCommand
 				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+
+				return;
 			}
 			else if (exception instanceof
 						NoSuchPaymentMethodGroupRelException) {

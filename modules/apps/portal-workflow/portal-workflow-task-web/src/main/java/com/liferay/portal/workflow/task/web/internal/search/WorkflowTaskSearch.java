@@ -43,15 +43,6 @@ public class WorkflowTaskSearch extends SearchContainer<WorkflowTask> {
 	).build();
 
 	public WorkflowTaskSearch(
-		PortletRequest portletRequest, PortletURL iteratorURL,
-		WorkflowComparatorFactory workflowComparatorFactory) {
-
-		this(
-			portletRequest, DEFAULT_CUR_PARAM, iteratorURL,
-			workflowComparatorFactory);
-	}
-
-	public WorkflowTaskSearch(
 		PortletRequest portletRequest, String curParam, PortletURL iteratorURL,
 		WorkflowComparatorFactory workflowComparatorFactory) {
 

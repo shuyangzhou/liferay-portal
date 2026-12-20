@@ -66,6 +66,8 @@ public class EditAccountEntryDefaultCommerceTermEntryMVCActionCommand
 
 				actionResponse.setRenderParameter(
 					"mvcPath", "/account_entries_admin/error.jsp");
+
+				return;
 			}
 			else if (exception instanceof
 						DuplicateCommerceChannelAccountEntryRelException) {
