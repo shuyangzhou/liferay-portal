@@ -6,6 +6,7 @@
 package com.liferay.portal.workflow.kaleo.runtime.scripting.internal.assignment;
 
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskAssignment;
 import com.liferay.portal.workflow.kaleo.runtime.ExecutionContext;
 import com.liferay.portal.workflow.kaleo.runtime.assignment.ScriptingAssigneeSelector;
@@ -13,8 +14,6 @@ import com.liferay.portal.workflow.kaleo.runtime.constants.AssigneeConstants;
 import com.liferay.portal.workflow.kaleo.runtime.scripting.internal.evaluator.BaseKaleoScriptingEvaluator;
 import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -42,10 +41,8 @@ public class GroovyScriptingAssigneeSelector
 			kaleoTaskAssignment.getAssigneeScript());
 	}
 
-	private static final Set<String> _outputNames = new HashSet<>(
-		Arrays.asList(
-			AssigneeConstants.ROLES, AssigneeConstants.USER,
-			AssigneeConstants.USERS,
-			WorkflowContextUtil.WORKFLOW_CONTEXT_NAME));
+	private static final Set<String> _outputNames = SetUtil.fromArray(
+		AssigneeConstants.ROLES, AssigneeConstants.USER,
+		AssigneeConstants.USERS, WorkflowContextUtil.WORKFLOW_CONTEXT_NAME);
 
 }

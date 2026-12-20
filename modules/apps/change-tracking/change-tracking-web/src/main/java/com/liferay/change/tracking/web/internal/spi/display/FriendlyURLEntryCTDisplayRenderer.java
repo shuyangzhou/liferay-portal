@@ -9,6 +9,7 @@ import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.util.LocaleUtil;
 
 import java.util.Locale;
 
@@ -43,7 +44,7 @@ public class FriendlyURLEntryCTDisplayRenderer
 			locale, "x-for-x",
 			new String[] {
 				"model.resource." + FriendlyURLEntry.class.getName(),
-				friendlyURLEntry.getUrlTitle(locale.getLanguage())
+				friendlyURLEntry.getUrlTitle(LocaleUtil.toLanguageId(locale))
 			});
 	}
 

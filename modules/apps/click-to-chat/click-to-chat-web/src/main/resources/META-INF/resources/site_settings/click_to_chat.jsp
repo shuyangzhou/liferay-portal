@@ -85,11 +85,11 @@ ClickToChatConfiguration clickToChatConfiguration = (ClickToChatConfiguration)re
 
 <div class="form-group hide row" id="<portlet:namespace />zendeskWebWidgetFields">
 	<div class="col-md-6">
-		<aui:input disabled="<%= disabled %>" id="chatProviderKeyId" label="chat-provider-key-id" name="chatProviderKeyId" type="text" value="<%= clickToChatConfiguration.chatProviderKeyId() %>" />
+		<aui:input disabled="<%= disabled %>" id="chatProviderKeyId" label="chat-provider-key-id" name="chatProviderKeyId" type="text" value="<%= GetterUtil.getString(request.getAttribute(ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_KEY_ID)) %>" />
 	</div>
 
 	<div class="col-md-6">
-		<aui:input disabled="<%= disabled %>" id="chatProviderSecretKey" label="secret-key" name="chatProviderSecretKey" type="text" value="<%= clickToChatConfiguration.chatProviderSecretKey() %>" />
+		<aui:input disabled="<%= disabled %>" id="chatProviderSecretKey" label="secret-key" name="chatProviderSecretKey" type="text" value="<%= GetterUtil.getString(request.getAttribute(ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_SECRET_KEY)) %>" />
 	</div>
 </div>
 

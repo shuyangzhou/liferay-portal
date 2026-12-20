@@ -97,22 +97,22 @@ public class PublishCTCollectionMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 
-		String name = ParamUtil.getString(actionRequest, "name");
-
 		try {
 			_ctCollectionService.publishCTCollection(
 				themeDisplay.getUserId(), ctCollectionId);
+
+			String name = ParamUtil.getString(actionRequest, "name");
+
+			SessionMessages.add(
+				actionRequest, "requestProcessed",
+				_language.format(
+					_portal.getHttpServletRequest(actionRequest),
+					"publishing-x-has-started-successfully",
+					new Object[] {name}, false));
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(actionRequest, portalException.getClass());
 		}
-
-		SessionMessages.add(
-			actionRequest, "requestProcessed",
-			_language.format(
-				_portal.getHttpServletRequest(actionRequest),
-				"publishing-x-has-started-successfully", new Object[] {name},
-				false));
 
 		sendRedirect(
 			actionRequest, actionResponse,

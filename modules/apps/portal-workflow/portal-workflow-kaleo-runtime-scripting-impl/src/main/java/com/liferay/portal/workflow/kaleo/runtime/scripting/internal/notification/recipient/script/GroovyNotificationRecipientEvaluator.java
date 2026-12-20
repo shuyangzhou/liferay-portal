@@ -6,6 +6,7 @@
 package com.liferay.portal.workflow.kaleo.runtime.scripting.internal.notification.recipient.script;
 
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.workflow.kaleo.model.KaleoNotificationRecipient;
 import com.liferay.portal.workflow.kaleo.runtime.ExecutionContext;
 import com.liferay.portal.workflow.kaleo.runtime.notification.recipient.script.NotificationRecipientEvaluator;
@@ -13,8 +14,6 @@ import com.liferay.portal.workflow.kaleo.runtime.notification.recipient.script.c
 import com.liferay.portal.workflow.kaleo.runtime.scripting.internal.evaluator.BaseKaleoScriptingEvaluator;
 import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -43,10 +42,9 @@ public class GroovyNotificationRecipientEvaluator
 			kaleoNotificationRecipient.getRecipientScript());
 	}
 
-	private static final Set<String> _outputNames = new HashSet<>(
-		Arrays.asList(
-			ScriptingNotificationRecipientConstants.ROLES_RECIPIENT,
-			ScriptingNotificationRecipientConstants.USER_RECIPIENT,
-			WorkflowContextUtil.WORKFLOW_CONTEXT_NAME));
+	private static final Set<String> _outputNames = SetUtil.fromArray(
+		ScriptingNotificationRecipientConstants.ROLES_RECIPIENT,
+		ScriptingNotificationRecipientConstants.USER_RECIPIENT,
+		WorkflowContextUtil.WORKFLOW_CONTEXT_NAME);
 
 }
