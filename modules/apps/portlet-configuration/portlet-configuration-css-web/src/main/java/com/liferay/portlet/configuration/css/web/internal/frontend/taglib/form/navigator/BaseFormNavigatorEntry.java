@@ -6,7 +6,6 @@
 package com.liferay.portlet.configuration.css.web.internal.frontend.taglib.form.navigator;
 
 import com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portlet.configuration.css.web.internal.constants.PortletConfigurationCSSConstants;
@@ -18,11 +17,6 @@ import java.util.Locale;
  */
 public abstract class BaseFormNavigatorEntry
 	extends BaseJSPFormNavigatorEntry<Layout> {
-
-	@Override
-	public String getCategoryKey() {
-		return StringPool.BLANK;
-	}
 
 	@Override
 	public String getFormNavigatorId() {

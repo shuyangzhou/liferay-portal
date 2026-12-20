@@ -26,7 +26,7 @@ public class LPD_28287 {
 		CommerceShipmentItemCreateDateComparator.getInstance(false);
 		CommerceShipmentShippingDateComparator.getInstance(false);
 		CommerceShippingMethodPriorityComparator.getInstance(false);
-		CommerceSubscriptionEntryCreateDateComparatorOrganizationIdComparator.getInstance(false);
+		CommerceSubscriptionEntryCreateDateComparator.getInstance(false);
 		OrganizationNameComparator.getInstance(false);
 		OrganizationTypeComparator.getInstance(false);
 		PasswordPolicyDescriptionComparator.getInstance(false);
@@ -65,7 +65,7 @@ public class LPD_28287 {
 		CommerceShipmentItemCreateDateComparator.getInstance(showHiddenPages);
 		CommerceShipmentShippingDateComparator.getInstance(showHiddenPages);
 		CommerceShippingMethodPriorityComparator.getInstance(showHiddenPages);
-		CommerceSubscriptionEntryCreateDateComparatorOrganizationIdComparator.getInstance(showHiddenPages);
+		CommerceSubscriptionEntryCreateDateComparator.getInstance(showHiddenPages);
 		OrganizationNameComparator.getInstance(showHiddenPages);
 		OrganizationTypeComparator.getInstance(showHiddenPages);
 		PasswordPolicyDescriptionComparator.getInstance(showHiddenPages);

@@ -2845,16 +2845,16 @@
 		"to": "CommerceShippingMethodPriorityComparator.getInstance(param#0#)"
 	},
 	{
-		"from": "new CommerceSubscriptionEntryCreateDateComparatorOrganizationIdComparator()",
+		"from": "new CommerceSubscriptionEntryCreateDateComparator()",
 		"issueKey": "LPD-28287",
 		"skipParametersValidation": true,
-		"to": "CommerceSubscriptionEntryCreateDateComparatorOrganizationIdComparator.getInstance(false)"
+		"to": "CommerceSubscriptionEntryCreateDateComparator.getInstance(false)"
 	},
 	{
-		"from": "new CommerceSubscriptionEntryCreateDateComparatorOrganizationIdComparator(boolean paramName)",
+		"from": "new CommerceSubscriptionEntryCreateDateComparator(boolean paramName)",
 		"issueKey": "LPD-28287",
 		"skipParametersValidation": true,
-		"to": "CommerceSubscriptionEntryCreateDateComparatorOrganizationIdComparator.getInstance(param#0#)"
+		"to": "CommerceSubscriptionEntryCreateDateComparator.getInstance(param#0#)"
 	},
 	{
 		"from": "new OrganizationNameComparator()",
