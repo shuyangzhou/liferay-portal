@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.OrderByComparator;
-import com.liferay.saved.content.exception.NoSuchSavedContentEntryException;
 import com.liferay.saved.content.model.SavedContentEntry;
 
 import java.io.Serializable;
@@ -312,11 +311,6 @@ public interface SavedContentEntryLocalService
 	public SavedContentEntry getSavedContentEntry(long savedContentEntryId)
 		throws PortalException;
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SavedContentEntry getSavedContentEntry(
-			long userId, long groupId, String className, long classPK)
-		throws NoSuchSavedContentEntryException;
-
 	/**
 	 * Returns the saved content entry matching the UUID and group.
 	 *
@@ -360,4 +354,4 @@ public interface SavedContentEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:113193004
+// LIFERAY-SERVICE-BUILDER-HASH:1401820124

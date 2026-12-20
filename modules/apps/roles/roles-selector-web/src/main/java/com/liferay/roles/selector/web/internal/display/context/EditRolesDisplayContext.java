@@ -42,7 +42,8 @@ public class EditRolesDisplayContext {
 			return _groupId;
 		}
 
-		Group group = _getGroup();
+		Group group = (Group)_httpServletRequest.getAttribute(
+			"edit_roles.jsp-group");
 
 		_groupId = group.getGroupId();
 
@@ -77,18 +78,6 @@ public class EditRolesDisplayContext {
 		return _roleSearch;
 	}
 
-	private Group _getGroup() {
-		if (_group != null) {
-			return _group;
-		}
-
-		_group = (Group)_httpServletRequest.getAttribute(
-			"edit_roles.jsp-group");
-
-		return _group;
-	}
-
-	private Group _group;
 	private Long _groupId;
 	private final HttpServletRequest _httpServletRequest;
 	private final RenderRequest _renderRequest;

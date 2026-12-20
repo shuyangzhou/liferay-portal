@@ -406,16 +406,6 @@ public class SavedContentEntryLocalServiceWrapper
 			savedContentEntryId);
 	}
 
-	@Override
-	public SavedContentEntry getSavedContentEntry(
-			long userId, long groupId, String className, long classPK)
-		throws com.liferay.saved.content.exception.
-			NoSuchSavedContentEntryException {
-
-		return _savedContentEntryLocalService.getSavedContentEntry(
-			userId, groupId, className, classPK);
-	}
-
 	/**
 	 * Returns the saved content entry matching the UUID and group.
 	 *
@@ -491,4 +481,4 @@ public class SavedContentEntryLocalServiceWrapper
 	private SavedContentEntryLocalService _savedContentEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2074317108
+// LIFERAY-SERVICE-BUILDER-HASH:361082514

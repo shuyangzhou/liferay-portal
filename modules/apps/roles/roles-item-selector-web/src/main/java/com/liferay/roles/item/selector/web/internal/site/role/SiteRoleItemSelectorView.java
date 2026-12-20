@@ -41,18 +41,4 @@ public class SiteRoleItemSelectorView
 		return RoleConstants.TYPE_SITE;
 	}
 
-	@Override
-	protected long[] getCheckedRoleIds(
-		SiteRoleItemSelectorCriterion siteRoleItemSelectorCriterion) {
-
-		return siteRoleItemSelectorCriterion.getCheckedRoleIds();
-	}
-
-	@Override
-	protected String[] getExcludedRoleNames(
-		SiteRoleItemSelectorCriterion siteRoleItemSelectorCriterion) {
-
-		return siteRoleItemSelectorCriterion.getExcludedRoleNames();
-	}
-
 }

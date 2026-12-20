@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.webcache.WebCacheItem;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
 import com.liferay.rss.web.internal.configuration.RSSWebCacheConfiguration;
 
@@ -31,10 +30,13 @@ public class RSSFeed {
 		RSSWebCacheConfiguration rssWebCacheConfiguration, String url,
 		String title) {
 
-		_rssWebCacheConfiguration = rssWebCacheConfiguration;
 		_url = url;
 
-		SyndFeed syndFeed = getSyndFeed();
+		SyndFeed syndFeed = (SyndFeed)WebCachePoolUtil.get(
+			RSSFeed.class.getName() + StringPool.POUND + url,
+			new RSSWebCacheItem(rssWebCacheConfiguration, url));
+
+		_syndFeed = syndFeed;
 
 		if (syndFeed == null) {
 			_title = title;
@@ -129,16 +131,6 @@ public class RSSFeed {
 	}
 
 	public SyndFeed getSyndFeed() {
-		if (_syndFeed != null) {
-			return _syndFeed;
-		}
-
-		WebCacheItem webCacheItem = new RSSWebCacheItem(
-			_rssWebCacheConfiguration, _url);
-
-		_syndFeed = (SyndFeed)WebCachePoolUtil.get(
-			RSSFeed.class.getName() + StringPool.POUND + _url, webCacheItem);
-
 		return _syndFeed;
 	}
 
@@ -164,8 +156,7 @@ public class RSSFeed {
 
 	private final String _baseURL;
 	private List<RSSFeedEntry> _rssFeedEntries;
-	private final RSSWebCacheConfiguration _rssWebCacheConfiguration;
-	private SyndFeed _syndFeed;
+	private final SyndFeed _syndFeed;
 	private final String _syndFeedImageLink;
 	private final String _syndFeedImageURL;
 	private final String _syndFeedLink;

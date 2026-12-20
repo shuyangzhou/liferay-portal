@@ -41,18 +41,4 @@ public class RegularRoleItemSelectorView
 		return RoleConstants.TYPE_REGULAR;
 	}
 
-	@Override
-	protected long[] getCheckedRoleIds(
-		RegularRoleItemSelectorCriterion regularRoleItemSelectorCriterion) {
-
-		return regularRoleItemSelectorCriterion.getCheckedRoleIds();
-	}
-
-	@Override
-	protected String[] getExcludedRoleNames(
-		RegularRoleItemSelectorCriterion regularRoleItemSelectorCriterion) {
-
-		return regularRoleItemSelectorCriterion.getExcludedRoleNames();
-	}
-
 }

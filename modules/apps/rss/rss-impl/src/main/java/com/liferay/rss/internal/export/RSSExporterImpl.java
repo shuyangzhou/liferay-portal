@@ -11,6 +11,7 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.rss.export.RSSExporter;
 import com.liferay.rss.model.SyndContent;
 import com.liferay.rss.model.SyndEnclosure;
@@ -75,9 +76,11 @@ public class RSSExporterImpl implements RSSExporter {
 		char[] array = text.toCharArray();
 
 		for (int i = 0; i < array.length; i++) {
-			String s = String.valueOf(array[i]);
+			char c = array[i];
 
-			if (s.matches(_REGEXP_STRIP)) {
+			if (Validator.isChar(c) || Validator.isDigit(c) ||
+				(c == CharPool.UNDERLINE)) {
+
 				continue;
 			}
 
@@ -204,8 +207,6 @@ public class RSSExporterImpl implements RSSExporter {
 				return realSyndLink;
 			});
 	}
-
-	private static final String _REGEXP_STRIP = "[\\d\\w]";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		RSSExporterImpl.class);

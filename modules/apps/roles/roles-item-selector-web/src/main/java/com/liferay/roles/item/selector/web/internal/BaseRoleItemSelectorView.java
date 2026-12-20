@@ -5,7 +5,6 @@
 
 package com.liferay.roles.item.selector.web.internal;
 
-import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.item.selector.criteria.UUIDItemSelectorReturnType;
@@ -20,6 +19,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portlet.usersadmin.util.UsersAdminUtil;
 import com.liferay.roles.admin.search.RoleSearch;
 import com.liferay.roles.admin.search.RoleSearchTerms;
+import com.liferay.roles.item.selector.BaseRoleItemSelectorCriterion;
 import com.liferay.roles.item.selector.web.internal.constants.RoleItemSelectorViewConstants;
 import com.liferay.roles.item.selector.web.internal.display.context.RoleItemSelectorViewDisplayContext;
 import com.liferay.roles.item.selector.web.internal.search.RoleItemSelectorChecker;
@@ -47,8 +47,9 @@ import org.osgi.service.component.annotations.Reference;
  * @author Alessio Antonio Rendina
  * @author Roberto Díaz
  */
-public abstract class BaseRoleItemSelectorView<T extends ItemSelectorCriterion>
-	implements ItemSelectorView<T> {
+public abstract class BaseRoleItemSelectorView
+	<T extends BaseRoleItemSelectorCriterion>
+		implements ItemSelectorView<T> {
 
 	public ServletContext getServletContext() {
 		return servletContext;
@@ -86,8 +87,8 @@ public abstract class BaseRoleItemSelectorView<T extends ItemSelectorCriterion>
 			new RoleItemSelectorViewDisplayContext(
 				httpServletRequest, t, itemSelectedEventName,
 				_getSearchContainer(
-					renderRequest, renderResponse, getCheckedRoleIds(t),
-					getExcludedRoleNames(t), getType()),
+					renderRequest, renderResponse, t.getCheckedRoleIds(),
+					t.getExcludedRoleNames(), getType()),
 				portal.getLiferayPortletRequest(renderRequest),
 				portal.getLiferayPortletResponse(renderResponse));
 
@@ -98,10 +99,6 @@ public abstract class BaseRoleItemSelectorView<T extends ItemSelectorCriterion>
 
 		requestDispatcher.include(servletRequest, servletResponse);
 	}
-
-	protected abstract long[] getCheckedRoleIds(T t);
-
-	protected abstract String[] getExcludedRoleNames(T t);
 
 	@Reference
 	protected Language language;

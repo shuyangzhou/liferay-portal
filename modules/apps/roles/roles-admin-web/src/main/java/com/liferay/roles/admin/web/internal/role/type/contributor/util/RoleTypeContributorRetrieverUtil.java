@@ -40,11 +40,4 @@ public class RoleTypeContributorRetrieverUtil {
 			RolesAdminWebKeys.ROLE_TYPES);
 	}
 
-	public static List<RoleTypeContributor> getRoleTypeContributors(
-		PortletRequest portletRequest) {
-
-		return (List<RoleTypeContributor>)portletRequest.getAttribute(
-			RolesAdminWebKeys.ROLE_TYPES);
-	}
-
 }

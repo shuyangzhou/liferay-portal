@@ -176,19 +176,7 @@ public class RolesAdminPortlet extends MVCPortlet {
 
 		long roleId = ParamUtil.getLong(actionRequest, "roleId");
 
-		Role role = _roleLocalService.getRole(roleId);
-
-		String roleName = role.getName();
-
-		if (roleName.equals(RoleConstants.ADMINISTRATOR) ||
-			roleName.equals(RoleConstants.ORGANIZATION_ADMINISTRATOR) ||
-			roleName.equals(RoleConstants.ORGANIZATION_OWNER) ||
-			roleName.equals(RoleConstants.OWNER) ||
-			roleName.equals(RoleConstants.SITE_ADMINISTRATOR) ||
-			roleName.equals(RoleConstants.SITE_OWNER)) {
-
-			throw new RolePermissionsException(roleName);
-		}
+		_validateRole(_roleLocalService.getRole(roleId));
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -409,17 +397,7 @@ public class RolesAdminPortlet extends MVCPortlet {
 
 		Role role = _roleLocalService.getRole(roleId);
 
-		String roleName = role.getName();
-
-		if (roleName.equals(RoleConstants.ADMINISTRATOR) ||
-			roleName.equals(RoleConstants.ORGANIZATION_ADMINISTRATOR) ||
-			roleName.equals(RoleConstants.ORGANIZATION_OWNER) ||
-			roleName.equals(RoleConstants.OWNER) ||
-			roleName.equals(RoleConstants.SITE_ADMINISTRATOR) ||
-			roleName.equals(RoleConstants.SITE_OWNER)) {
-
-			throw new RolePermissionsException(roleName);
-		}
+		_validateRole(role);
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -920,6 +898,20 @@ public class RolesAdminPortlet extends MVCPortlet {
 					role, scopeGroupId, modelResource, ActionKeys.VIEW, true,
 					scope, groupIds);
 			}
+		}
+	}
+
+	private void _validateRole(Role role) throws Exception {
+		String roleName = role.getName();
+
+		if (roleName.equals(RoleConstants.ADMINISTRATOR) ||
+			roleName.equals(RoleConstants.ORGANIZATION_ADMINISTRATOR) ||
+			roleName.equals(RoleConstants.ORGANIZATION_OWNER) ||
+			roleName.equals(RoleConstants.OWNER) ||
+			roleName.equals(RoleConstants.SITE_ADMINISTRATOR) ||
+			roleName.equals(RoleConstants.SITE_OWNER)) {
+
+			throw new RolePermissionsException(roleName);
 		}
 	}
 
