@@ -39,11 +39,6 @@ public class MyWorkflowInstanceViewDisplayContext
 	}
 
 	@Override
-	public String getHeaderTitle() {
-		return "my-submissions";
-	}
-
-	@Override
 	protected WorkflowModelSearchResult<WorkflowInstance>
 			getWorkflowModelSearchResult(
 				int start, int end,

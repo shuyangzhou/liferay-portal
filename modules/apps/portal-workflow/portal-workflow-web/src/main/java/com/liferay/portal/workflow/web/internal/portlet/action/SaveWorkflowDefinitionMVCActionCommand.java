@@ -52,8 +52,6 @@ public class SaveWorkflowDefinitionMVCActionCommand
 				getTitle(titleMap), themeDisplay.getUserId());
 
 		setRedirectAttribute(actionRequest, workflowDefinition);
-
-		sendRedirect(actionRequest, actionResponse);
 	}
 
 	@Override

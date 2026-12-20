@@ -227,10 +227,6 @@ public class WorkflowDefinitionDisplayContext {
 		return "workflow-is-in-use.-remove-its-assignment-to-x-x-and-x-more";
 	}
 
-	public String getName(WorkflowDefinition workflowDefinition) {
-		return HtmlUtil.escape(workflowDefinition.getName());
-	}
-
 	public String getOrderByCol() {
 		if (Validator.isNotNull(_orderByCol)) {
 			return _orderByCol;

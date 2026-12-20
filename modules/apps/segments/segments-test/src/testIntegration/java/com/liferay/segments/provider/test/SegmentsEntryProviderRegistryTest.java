@@ -12,6 +12,7 @@ import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.service.ExpandoTableLocalService;
 import com.liferay.expando.kernel.service.ExpandoValueLocalService;
 import com.liferay.expando.test.util.ExpandoTestUtil;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.cache.test.util.TestPortalCacheListener;
@@ -28,6 +29,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -39,6 +41,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.odata.normalizer.Normalizer;
 import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -146,7 +149,12 @@ public class SegmentsEntryProviderRegistryTest {
 		testPortalCacheListener.assertActionsCount(0);
 	}
 
-	@FeatureFlag(enable = false, value = "LPD-78863")
+	@FeatureFlags(
+		featureFlags = {
+			@FeatureFlag(enable = false, value = "LPD-78863"),
+			@FeatureFlag("LPD-85746"), @FeatureFlag("LPD-86903")
+		}
+	)
 	@Test
 	public void testGetSegmentsEntryIdsWithAudiencesEntryERCs()
 		throws Exception {
@@ -154,12 +162,12 @@ public class SegmentsEntryProviderRegistryTest {
 		String audiencesEntryERC1 = StringUtil.toLowerCase(
 			RandomTestUtil.randomString());
 
-		SegmentsEntry segmentsEntry1 = _addAudienceSegmentsEntry(
+		SegmentsEntry segmentsEntry1 = _addAudiencesEntrySegmentsEntry(
 			audiencesEntryERC1);
 
 		String audiencesEntryERC2 = RandomTestUtil.randomString();
 
-		SegmentsEntry segmentsEntry2 = _addAudienceSegmentsEntry(
+		SegmentsEntry segmentsEntry2 = _addAudiencesEntrySegmentsEntry(
 			audiencesEntryERC1 + StringPool.COMMA + audiencesEntryERC2);
 
 		long[] segmentsEntryIds = _getSegmentsEntryIds(
@@ -181,6 +189,27 @@ public class SegmentsEntryProviderRegistryTest {
 				_getSegmentsEntryIds(
 					StringUtil.toUpperCase(audiencesEntryERC1)),
 				segmentsEntry1.getSegmentsEntryId()));
+
+		String audiencesEntryERC3 = RandomTestUtil.randomString();
+
+		SegmentsEntry segmentsEntry3 = _addAudiencesEntrySegmentsEntry(
+			audiencesEntryERC3);
+
+		Assert.assertTrue(
+			ArrayUtil.contains(
+				_getSegmentsEntryIds(
+					audiencesEntryERC3, RandomTestUtil.randomString()),
+				segmentsEntry3.getSegmentsEntryId()));
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-86903")) {
+
+			Assert.assertFalse(
+				ArrayUtil.contains(
+					_getSegmentsEntryIds(audiencesEntryERC3),
+					segmentsEntry3.getSegmentsEntryId()));
+		}
 	}
 
 	@FeatureFlag("LPD-78863")
@@ -190,7 +219,7 @@ public class SegmentsEntryProviderRegistryTest {
 
 		String audiencesEntryERC = RandomTestUtil.randomString();
 
-		SegmentsEntry segmentsEntry = _addAudienceSegmentsEntry(
+		SegmentsEntry segmentsEntry = _addAudiencesEntrySegmentsEntry(
 			audiencesEntryERC);
 
 		Assert.assertFalse(
@@ -255,7 +284,8 @@ public class SegmentsEntryProviderRegistryTest {
 					new Context())));
 	}
 
-	private SegmentsEntry _addAudienceSegmentsEntry(String audiencesEntryERC)
+	private SegmentsEntry _addAudiencesEntrySegmentsEntry(
+			String audiencesEntryERC)
 		throws Exception {
 
 		Group companyGroup = _groupLocalService.getCompanyGroup(
@@ -265,7 +295,7 @@ public class SegmentsEntryProviderRegistryTest {
 			audiencesEntryERC, RandomTestUtil.randomString(),
 			RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), true, null,
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			SegmentsEntryConstants.TYPE_DEFAULT,
 			ServiceContextTestUtil.getServiceContext(
 				companyGroup.getGroupId()));

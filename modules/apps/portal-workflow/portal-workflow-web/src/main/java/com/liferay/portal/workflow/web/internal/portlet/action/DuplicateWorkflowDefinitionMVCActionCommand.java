@@ -74,8 +74,6 @@ public class DuplicateWorkflowDefinitionMVCActionCommand
 		}
 
 		setRedirectAttribute(actionRequest, workflowDefinition);
-
-		sendRedirect(actionRequest, actionResponse);
 	}
 
 	@Override

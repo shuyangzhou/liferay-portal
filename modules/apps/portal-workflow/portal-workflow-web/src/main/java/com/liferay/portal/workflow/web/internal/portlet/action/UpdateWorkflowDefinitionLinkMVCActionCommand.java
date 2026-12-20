@@ -100,8 +100,6 @@ public class UpdateWorkflowDefinitionLinkMVCActionCommand
 			actionRequest.setAttribute(
 				WorkflowWebKeys.WORKFLOW_DEFINITION_NAME, workflowDefinition);
 		}
-
-		sendRedirect(actionRequest, actionResponse);
 	}
 
 	private String[] _getClassNameAndWorkflowDefinition(
