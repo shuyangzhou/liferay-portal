@@ -175,9 +175,11 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 			sourceTemplateId);
 
 		_ddmPermissionSupport.checkAddTemplatePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
+			getPermissionChecker(), sourceTemplate.getGroupId(),
 			sourceTemplate.getClassNameId(),
 			sourceTemplate.getResourceClassName());
+		_ddmTemplateModelResourcePermission.check(
+			getPermissionChecker(), sourceTemplate, ActionKeys.VIEW);
 
 		return ddmTemplateLocalService.copyTemplate(
 			getUserId(), sourceTemplateId, nameMap, descriptionMap,
@@ -193,9 +195,11 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 			sourceTemplateId);
 
 		_ddmPermissionSupport.checkAddTemplatePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
+			getPermissionChecker(), sourceTemplate.getGroupId(),
 			sourceTemplate.getClassNameId(),
 			sourceTemplate.getResourceClassName());
+		_ddmTemplateModelResourcePermission.check(
+			getPermissionChecker(), sourceTemplate, ActionKeys.VIEW);
 
 		return ddmTemplateLocalService.copyTemplate(
 			getUserId(), sourceTemplateId, serviceContext);
@@ -226,9 +230,17 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 			long targetClassPK, String type, ServiceContext serviceContext)
 		throws PortalException {
 
-		_ddmPermissionSupport.checkAddTemplatePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
-			classNameId, resourceClassNameId);
+		for (DDMTemplate sourceTemplate :
+				ddmTemplatePersistence.findByC_C_T(
+					classNameId, sourceClassPK, type)) {
+
+			_ddmPermissionSupport.checkAddTemplatePermission(
+				getPermissionChecker(), sourceTemplate.getGroupId(),
+				sourceTemplate.getClassNameId(),
+				sourceTemplate.getResourceClassName());
+			_ddmTemplateModelResourcePermission.check(
+				getPermissionChecker(), sourceTemplate, ActionKeys.VIEW);
+		}
 
 		return ddmTemplateLocalService.copyTemplates(
 			getUserId(), classNameId, sourceClassPK, targetClassPK, type,
@@ -921,8 +933,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 				DDMSearchUtil.buildTemplateSearchContext(
 					_ddmPermissionSupport, companyId, groupId, getUserId(),
 					classNameId, classPK, resourceClassNameId, name,
-					description, type, mode, null, status, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS, null);
+					description, type, mode, language, status,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 			return DDMSearchUtil.doSearchCount(
 				searchContext, DDMTemplate.class);

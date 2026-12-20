@@ -292,8 +292,9 @@ public class PortletExportControllerImpl implements PortletExportController {
 		if ((portlet == null) || portlet.isUndeployedPortlet()) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
-					"Do not export portlet " + portlet.getPortletId() +
-						" because the portlet is not deployed");
+					"Do not export portlet " +
+						portletDataContext.getPortletId() +
+							" because the portlet is not deployed");
 			}
 
 			return;

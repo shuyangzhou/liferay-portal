@@ -169,7 +169,7 @@ public class LayoutRemoteStagingBackgroundTaskExecutor
 					PROCESS_FLAG_LAYOUT_STAGING_IN_PROCESS,
 				String.valueOf(
 					exportImportConfiguration.getExportImportConfigurationId()),
-				exportImportConfiguration);
+				exportImportConfiguration, throwable);
 
 			deleteTempLarOnFailure(file);
 
