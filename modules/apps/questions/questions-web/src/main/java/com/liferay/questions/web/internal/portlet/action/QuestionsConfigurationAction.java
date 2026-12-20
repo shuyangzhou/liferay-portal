@@ -22,9 +22,6 @@ import jakarta.portlet.PortletConfig;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -71,16 +68,8 @@ public class QuestionsConfigurationAction
 				PropertiesParamUtil.getProperties(
 					actionRequest, "preferences--" + key + "_");
 
-			Map<String, String> properties = new HashMap<>();
-
-			for (Map.Entry<String, String> entry :
-					unicodeProperties.entrySet()) {
-
-				properties.put(entry.getKey(), entry.getValue());
-			}
-
 			String xml = _localization.getXml(
-				properties, StringPool.BLANK, key);
+				unicodeProperties, StringPool.BLANK, key);
 
 			modifiableSettings.setValue(key, xml);
 		}

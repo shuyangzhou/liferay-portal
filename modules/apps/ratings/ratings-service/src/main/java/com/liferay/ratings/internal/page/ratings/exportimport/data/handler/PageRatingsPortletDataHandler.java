@@ -209,13 +209,15 @@ public class PageRatingsPortletDataHandler extends BasePortletDataHandler {
 
 				@Override
 				public long performCount() throws PortalException {
-					exportActionableDynamicQuery.performActions();
-
 					ManifestSummary manifestSummary =
 						portletDataContext.getManifestSummary();
 
 					StagedModelType stagedModelType =
 						exportActionableDynamicQuery.getStagedModelType();
+
+					manifestSummary.addModelAdditionCount(stagedModelType, 0);
+
+					exportActionableDynamicQuery.performActions();
 
 					long modelDeletionCount =
 						_exportImportHelper.getModelDeletionCount(
@@ -223,8 +225,6 @@ public class PageRatingsPortletDataHandler extends BasePortletDataHandler {
 
 					manifestSummary.addModelDeletionCount(
 						stagedModelType, modelDeletionCount);
-
-					manifestSummary.addModelAdditionCount(stagedModelType, 0);
 
 					return manifestSummary.getModelAdditionCount(
 						stagedModelType);

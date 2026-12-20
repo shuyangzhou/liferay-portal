@@ -6,14 +6,21 @@
 package com.liferay.ratings.internal.exportimport.data.handler.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.blogs.model.BlogsEntry;
+import com.liferay.blogs.test.util.BlogsTestUtil;
 import com.liferay.exportimport.kernel.lar.DataLevel;
 import com.liferay.exportimport.kernel.lar.ManifestSummary;
 import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.exportimport.test.util.lar.BasePortletDataHandlerTestCase;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.ratings.kernel.model.RatingsEntry;
 import com.liferay.ratings.page.ratings.constants.PageRatingsPortletKeys;
+import com.liferay.ratings.test.util.RatingsTestUtil;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -41,6 +48,14 @@ public class PageRatingsPortletDataHandlerTest
 
 	@Override
 	protected void addStagedModels() throws Exception {
+		BlogsEntry blogsEntry = BlogsTestUtil.addEntry(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId()));
+
+		RatingsTestUtil.addEntry(
+			BlogsEntry.class.getName(), blogsEntry.getEntryId());
 	}
 
 	@Override
@@ -53,7 +68,8 @@ public class PageRatingsPortletDataHandlerTest
 			Assert.assertTrue(
 				manifestSummaryKey.endsWith(
 					StagedModelType.REFERRER_CLASS_NAME_ALL) ||
-				manifestSummaryKey.endsWith(Role.class.getName()));
+				manifestSummaryKey.endsWith(Role.class.getName()) ||
+				manifestSummaryKey.equals(RatingsEntry.class.getName()));
 		}
 	}
 

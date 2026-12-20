@@ -63,18 +63,17 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
+		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
+		Layout layout = themeDisplay.getLayout();
 		Locale locale = themeDisplay.getLocale();
 
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			locale, getClass());
-
-		if (!_hasViewPermission(
-				themeDisplay.getLayout(),
-				themeDisplay.getPermissionChecker())) {
+		if ((groupId != layout.getGroupId()) ||
+			!_hasViewPermission(layout, themeDisplay.getPermissionChecker())) {
 
 			_log.error("You do not have permissions to access this app");
 
@@ -88,9 +87,10 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 			return null;
 		}
 
-		try {
-			long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
+			locale, getClass());
 
+		try {
 			Group group = _groupLocalService.fetchGroup(groupId);
 
 			if (group == null) {
