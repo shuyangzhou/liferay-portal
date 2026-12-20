@@ -1059,7 +1059,7 @@ public class DDMIndexerImpl implements DDMIndexer {
 						StringBundler.concat(
 							"Unable to index ", ddmFormField.getName(),
 							" because it was deleted from the dynamic data ",
-							"mapping structure ID",
+							"mapping structure ID ",
 							ddmStructure.getStructureId()));
 				}
 			}

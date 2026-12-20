@@ -933,8 +933,8 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 				DDMSearchUtil.buildTemplateSearchContext(
 					_ddmPermissionSupport, companyId, groupId, getUserId(),
 					classNameId, classPK, resourceClassNameId, name,
-					description, type, mode, null, status, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS, null);
+					description, type, mode, language, status,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 			return DDMSearchUtil.doSearchCount(
 				searchContext, DDMTemplate.class);

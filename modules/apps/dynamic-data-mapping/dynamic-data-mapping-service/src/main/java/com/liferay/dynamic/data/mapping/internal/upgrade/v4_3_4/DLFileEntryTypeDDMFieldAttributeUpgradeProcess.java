@@ -50,20 +50,18 @@ public class DLFileEntryTypeDDMFieldAttributeUpgradeProcess
 					"DDMStructureVersion.structureId = DDMStructureLink.",
 					"structureId inner join DDMField on DDMStructureVersion.",
 					"structureVersionId = DDMField.structureVersionId and ",
-					"DDMField.companyId = ? and DDMField.fieldType like ?"))) {
-
+					"DDMField.companyId = ? and DDMField.fieldType like ?"));
 			PreparedStatement preparedStatement2 = connection.prepareStatement(
 				StringBundler.concat(
 					"select ctCollectionId, fieldAttributeId, languageId, ",
 					"smallAttributeValue from DDMFieldAttribute where ",
 					"storageId = ? and fieldId = ? and (attributeName is null ",
 					"or attributeName = '') "));
-
 			PreparedStatement preparedStatement3 =
 				AutoBatchPreparedStatementUtil.autoBatch(
 					connection,
 					"update DDMFieldAttribute set smallAttributeValue = ? " +
-						"where ctCollectionId = ? and fieldAttributeId = ? ");
+						"where ctCollectionId = ? and fieldAttributeId = ? ")) {
 
 			preparedStatement1.setLong(
 				1, PortalUtil.getClassNameId(DLFileEntryType.class));
@@ -88,6 +86,8 @@ public class DLFileEntryTypeDDMFieldAttributeUpgradeProcess
 								NumberFormat.getNumberInstance(locale);
 
 							numberFormat.setGroupingUsed(true);
+							numberFormat.setMaximumFractionDigits(
+								Integer.MAX_VALUE);
 
 							String valueString = resultSet2.getString(
 								"smallAttributeValue");

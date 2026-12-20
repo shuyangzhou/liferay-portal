@@ -59,6 +59,10 @@ public class DDMFormInstanceRecordCSVWriter
 	protected String writeRecords(
 		List<Map<String, String>> ddmFormFieldValues) {
 
+		if (ddmFormFieldValues.isEmpty()) {
+			return StringPool.BLANK;
+		}
+
 		StringBundler sb = new StringBundler(ddmFormFieldValues.size() * 2);
 
 		for (Map<String, String> ddmFormFieldValue : ddmFormFieldValues) {
