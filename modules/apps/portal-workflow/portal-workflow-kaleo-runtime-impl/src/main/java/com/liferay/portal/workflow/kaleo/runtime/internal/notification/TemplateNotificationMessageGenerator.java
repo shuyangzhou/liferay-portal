@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.template.TemplateManagerUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.workflow.kaleo.KaleoWorkflowModelConverter;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstance;
@@ -31,10 +32,8 @@ import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 import java.io.Serializable;
 import java.io.StringWriter;
 
-import java.util.HashMap;
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -83,13 +82,6 @@ public class TemplateNotificationMessageGenerator
 	@Override
 	public String[] getTemplateLanguages() {
 		return new String[] {"freemarker", "soy"};
-	}
-
-	@Activate
-	protected void activate() {
-		_templateManagerNames.put(
-			"freemarker", TemplateConstants.LANG_TYPE_FTL);
-		_templateManagerNames.put("soy", TemplateConstants.LANG_TYPE_SOY);
 	}
 
 	private Template _getTemplate(
@@ -181,10 +173,15 @@ public class TemplateNotificationMessageGenerator
 	private static final Log _log = LogFactoryUtil.getLog(
 		TemplateNotificationMessageGenerator.class);
 
+	private static final Map<String, String> _templateManagerNames =
+		HashMapBuilder.put(
+			"freemarker", TemplateConstants.LANG_TYPE_FTL
+		).put(
+			"soy", TemplateConstants.LANG_TYPE_SOY
+		).build();
+
 	@Reference
 	private KaleoWorkflowModelConverter _kaleoWorkflowModelConverter;
-
-	private final Map<String, String> _templateManagerNames = new HashMap<>();
 
 	@Reference
 	private UserLocalService _userLocalService;

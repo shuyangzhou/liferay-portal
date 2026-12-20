@@ -5,8 +5,6 @@
 
 package com.liferay.portal.workflow.kaleo.runtime.internal.notification;
 
-import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.messaging.Message;
@@ -21,10 +19,8 @@ import com.liferay.portal.workflow.kaleo.runtime.notification.NotificationSender
 import com.liferay.push.notifications.constants.PushNotificationsConstants;
 import com.liferay.push.notifications.constants.PushNotificationsDestinationNames;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -67,32 +63,27 @@ public class PushNotificationMessageSender
 		Iterator<Set<NotificationRecipient>> iterator =
 			notificationRecipientsCollection.iterator();
 
-		List<NotificationRecipient> notificationRecipients = new ArrayList<>(
+		Message message = _createMessage(
+			executionContext, notificationMessage,
 			getDeliverableNotificationRecipients(
 				iterator.next(), UserNotificationDeliveryConstants.TYPE_PUSH));
-
-		Message message = _createMessage(
-			notificationRecipients, notificationMessage, executionContext);
 
 		messageBus.sendMessage(
 			PushNotificationsDestinationNames.PUSH_NOTIFICATION, message);
 	}
 
 	@Reference
-	protected JSONFactory jsonFactory;
-
-	@Reference
 	protected MessageBus messageBus;
 
 	private Message _createMessage(
-			List<NotificationRecipient> notificationRecipients,
-			String notificationMessage, ExecutionContext executionContext)
+			ExecutionContext executionContext, String notificationMessage,
+			Set<NotificationRecipient> notificationRecipients)
 		throws Exception {
 
 		Message message = new Message();
 
 		JSONObject payloadJSONObject = _createPayloadJSONObject(
-			notificationRecipients, notificationMessage, executionContext);
+			executionContext, notificationMessage, notificationRecipients);
 
 		message.setPayload(payloadJSONObject);
 
@@ -100,8 +91,8 @@ public class PushNotificationMessageSender
 	}
 
 	private JSONObject _createPayloadJSONObject(
-			List<NotificationRecipient> notificationRecipients,
-			String notificationMessage, ExecutionContext executionContext)
+			ExecutionContext executionContext, String notificationMessage,
+			Set<NotificationRecipient> notificationRecipients)
 		throws Exception {
 
 		JSONObject jsonObject = NotificationMessageUtil.createMessageJSONObject(
@@ -113,27 +104,11 @@ public class PushNotificationMessageSender
 			PushNotificationsConstants.KEY_FROM, _fromName
 		).put(
 			PushNotificationsConstants.KEY_TO_USER_IDS,
-			_createUserIdsRecipientsJSONArray(notificationRecipients)
+			JSONUtil.toJSONArray(
+				notificationRecipients, NotificationRecipient::getUserId)
 		);
 
 		return jsonObject;
-	}
-
-	private JSONArray _createUserIdsRecipientsJSONArray(
-			List<NotificationRecipient> notificationRecipients)
-		throws Exception {
-
-		return JSONUtil.toJSONArray(
-			notificationRecipients,
-			notificationRecipient -> {
-				long userId = notificationRecipient.getUserId();
-
-				if (userId > 0) {
-					return userId;
-				}
-
-				return null;
-			});
 	}
 
 	private String _fromName;

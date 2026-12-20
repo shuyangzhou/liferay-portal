@@ -7,6 +7,7 @@ package com.liferay.portal.workflow.kaleo.runtime.internal.notification;
 
 import com.liferay.mail.kernel.model.MailMessage;
 import com.liferay.mail.kernel.service.MailService;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -22,8 +23,6 @@ import jakarta.mail.internet.InternetAddress;
 
 import java.io.Serializable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -127,20 +126,9 @@ public class EmailNotificationSender
 			Set<NotificationRecipient> notificationRecipients)
 		throws Exception {
 
-		if (notificationRecipients == null) {
-			return new InternetAddress[0];
-		}
-
-		List<InternetAddress> internetAddresses = new ArrayList<>(
-			notificationRecipients.size());
-
-		for (NotificationRecipient notificationRecipient :
-				notificationRecipients) {
-
-			internetAddresses.add(notificationRecipient.getInternetAddress());
-		}
-
-		return internetAddresses.toArray(new InternetAddress[0]);
+		return TransformUtil.unsafeTransformToArray(
+			notificationRecipients, NotificationRecipient::getInternetAddress,
+			InternetAddress.class);
 	}
 
 	private String _fromAddress;

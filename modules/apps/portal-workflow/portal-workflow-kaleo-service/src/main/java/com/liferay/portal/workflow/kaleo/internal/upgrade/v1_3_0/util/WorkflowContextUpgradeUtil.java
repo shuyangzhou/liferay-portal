@@ -72,8 +72,7 @@ public class WorkflowContextUpgradeUtil {
 			String oldPortalJavaClassName = matcher.group(1);
 
 			if (oldPortalJavaClassName.contains(".impl") ||
-				oldPortalJavaClassName.contains(".kernel") ||
-				oldSubs.contains(oldPortalJavaClassName)) {
+				oldPortalJavaClassName.contains(".kernel")) {
 
 				continue;
 			}

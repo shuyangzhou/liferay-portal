@@ -16,9 +16,7 @@ import com.liferay.portal.workflow.kaleo.runtime.node.BaseNodeExecutor;
 import com.liferay.portal.workflow.kaleo.runtime.node.NodeExecutor;
 import com.liferay.portal.workflow.kaleo.service.KaleoInstanceTokenLocalService;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -50,9 +48,6 @@ public class ForkNodeExecutor extends BaseNodeExecutor {
 		List<KaleoTransition> kaleoTransitions =
 			currentKaleoNode.getKaleoTransitions();
 
-		Map<String, KaleoInstanceToken> childKaleoInstanceTokens =
-			new HashMap<>();
-
 		for (KaleoTransition kaleoTransition : kaleoTransitions) {
 			KaleoInstanceToken parentKaleoInstanceToken =
 				executionContext.getKaleoInstanceToken();
@@ -62,14 +57,6 @@ public class ForkNodeExecutor extends BaseNodeExecutor {
 					parentKaleoInstanceToken.getKaleoInstanceTokenId(),
 					executionContext.getWorkflowContext(),
 					executionContext.getServiceContext());
-
-			childKaleoInstanceTokens.put(
-				kaleoTransition.getName(), childKaleoInstanceToken);
-		}
-
-		for (KaleoTransition kaleoTransition : kaleoTransitions) {
-			KaleoInstanceToken childKaleoInstanceToken =
-				childKaleoInstanceTokens.get(kaleoTransition.getName());
 
 			ExecutionContext forkedExecutionContext = new ExecutionContext(
 				childKaleoInstanceToken, executionContext.getWorkflowContext(),
