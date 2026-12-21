@@ -98,10 +98,6 @@ public class ViewSharedAssetsDisplayContext {
 			WebKeys.THEME_DISPLAY);
 	}
 
-	public String getClassName() {
-		return ParamUtil.getString(_httpServletRequest, "className");
-	}
-
 	public ManagementToolbarDisplayContext
 		getManagementToolbarDisplayContext() {
 
@@ -137,18 +133,6 @@ public class ViewSharedAssetsDisplayContext {
 					LanguageUtil.get(_httpServletRequest, "shared-by-me"));
 			}
 		).build();
-	}
-
-	public String getOrderByCol() {
-		if (Validator.isNotNull(_orderByCol)) {
-			return _orderByCol;
-		}
-
-		_orderByCol = SearchOrderByUtil.getOrderByCol(
-			_httpServletRequest, SharingPortletKeys.SHARED_ASSETS,
-			"modified-date");
-
-		return _orderByCol;
 	}
 
 	public SearchContainer<SharingEntry> getSearchContainer() {
@@ -402,7 +386,6 @@ public class ViewSharedAssetsDisplayContext {
 	private final ItemSelector _itemSelector;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private String _orderByCol;
 	private String _orderByType;
 	private SearchContainer<SharingEntry> _searchContainer;
 	private final SharedAssetsFilterItemRegistry

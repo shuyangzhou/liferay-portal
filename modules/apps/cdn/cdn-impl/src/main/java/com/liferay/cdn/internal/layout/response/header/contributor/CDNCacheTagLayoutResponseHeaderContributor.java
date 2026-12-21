@@ -7,6 +7,7 @@ package com.liferay.cdn.internal.layout.response.header.contributor;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
+import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.info.constants.InfoDisplayWebKeys;
@@ -16,7 +17,6 @@ import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemDetailsProvider;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
@@ -88,7 +88,8 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
-				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				_classedModelCDNCacheTagProviderRegistry::
+					getClassedModelCDNCacheTagProvider,
 				cdnConfiguration.namespace());
 
 		cdnCacheTagBuilderImpl.add(
@@ -202,13 +203,14 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 	private CDNProviderRegistry _cdnProviderRegistry;
 
 	@Reference
+	private ClassedModelCDNCacheTagProviderRegistry
+		_classedModelCDNCacheTagProviderRegistry;
+
+	@Reference
 	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Reference
-	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
 
 	@Reference
 	private LayoutClassedModelUsageLocalService

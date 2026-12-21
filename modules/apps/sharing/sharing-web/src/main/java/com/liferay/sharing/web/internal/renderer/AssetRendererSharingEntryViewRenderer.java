@@ -6,8 +6,6 @@
 package com.liferay.sharing.web.internal.renderer;
 
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.sharing.model.SharingEntry;
@@ -66,19 +64,14 @@ public class AssetRendererSharingEntryViewRenderer
 
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}
-		catch (IOException | ServletException exception) {
-			_log.error("Unable to include JSP " + _JSP_PATH, exception);
-
+		catch (ServletException servletException) {
 			throw new IOException(
-				"Unable to include JSP " + _JSP_PATH, exception);
+				"Unable to include JSP " + _JSP_PATH, servletException);
 		}
 	}
 
 	private static final String _JSP_PATH =
 		"/shared_assets/view_asset_entry_sharing_entry.jsp";
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		AssetRendererSharingEntryViewRenderer.class);
 
 	private final ServletContext _servletContext;
 

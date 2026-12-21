@@ -21,7 +21,7 @@ import com.liferay.sharing.web.internal.renderer.AssetRendererSharingEntryEditRe
 import com.liferay.sharing.web.internal.renderer.AssetRendererSharingEntryViewRenderer;
 import com.liferay.sharing.web.internal.util.AssetRendererSharingUtil;
 
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 
@@ -88,7 +88,7 @@ public class AssetRendererSharingEntryInterpreter
 		AssetEntry assetEntry = _getAssetEntry(sharingEntry);
 
 		if (assetEntry == null) {
-			return new HashMap<>();
+			return Collections.emptyMap();
 		}
 
 		return assetEntry.getTitleMap();

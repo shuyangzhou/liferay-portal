@@ -53,10 +53,6 @@ public class ViewMVCRenderCommand implements MVCRenderCommand {
 			).put(
 				"classPK", ParamUtil.getLong(renderRequest, "classPK")
 			).put(
-				"dialogId",
-				ParamUtil.getString(
-					renderRequest, SharingWebKeys.SHARING_DIALOG_ID)
-			).put(
 				"portletNamespace", renderResponse.getNamespace()
 			).put(
 				"shareActionURL", _getShareActionURL(renderResponse)

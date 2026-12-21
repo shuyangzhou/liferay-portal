@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.sharing.model.SharingEntry;
@@ -171,19 +172,6 @@ public class EditCollaboratorsMVCActionCommand extends BaseMVCActionCommand {
 		return expirationDates;
 	}
 
-	private Set<Long> _getSharingEntryIdsToDelete(ActionRequest actionRequest) {
-		Set<Long> sharingEntryIdsToDelete = new HashSet<>();
-
-		long[] deleteSharingEntryIds = ParamUtil.getLongValues(
-			actionRequest, "deleteSharingEntryIds");
-
-		for (Long sharingEntryId : deleteSharingEntryIds) {
-			sharingEntryIdsToDelete.add(sharingEntryId);
-		}
-
-		return sharingEntryIdsToDelete;
-	}
-
 	private Map<Long, Boolean> _getSharingEntryShareables(
 		ActionRequest actionRequest) {
 
@@ -232,8 +220,8 @@ public class EditCollaboratorsMVCActionCommand extends BaseMVCActionCommand {
 
 		toEditSharingEntryIds.addAll(sharingEntryShareables.keySet());
 
-		Set<Long> sharingEntryIdsToDelete = _getSharingEntryIdsToDelete(
-			actionRequest);
+		Set<Long> sharingEntryIdsToDelete = SetUtil.fromArray(
+			ParamUtil.getLongValues(actionRequest, "deleteSharingEntryIds"));
 
 		toEditSharingEntryIds.removeAll(sharingEntryIdsToDelete);
 

@@ -25,47 +25,20 @@ public class SharingEntryPermissionDisplay {
 		List<SharingEntryPermissionDisplay> sharingEntryPermissionDisplays =
 			new ArrayList<>();
 
-		if (sharingEntryActions.contains(SharingEntryAction.ADD_DISCUSSION) &&
-			sharingEntryActions.contains(SharingEntryAction.UPDATE) &&
-			sharingEntryActions.contains(SharingEntryAction.VIEW)) {
+		for (SharingEntryPermissionDisplayAction
+				sharingEntryPermissionDisplayAction :
+					new SharingEntryPermissionDisplayAction[] {
+						SharingEntryPermissionDisplayAction.UPDATE,
+						SharingEntryPermissionDisplayAction.COMMENTS,
+						SharingEntryPermissionDisplayAction.VIEW
+					}) {
 
 			sharingEntryPermissionDisplays.add(
 				new SharingEntryPermissionDisplay(
-					className, SharingEntryPermissionDisplayAction.UPDATE, true,
-					resourceBundle));
-		}
-		else {
-			sharingEntryPermissionDisplays.add(
-				new SharingEntryPermissionDisplay(
-					className, SharingEntryPermissionDisplayAction.UPDATE,
-					false, resourceBundle));
-		}
-
-		if (sharingEntryActions.contains(SharingEntryAction.ADD_DISCUSSION) &&
-			sharingEntryActions.contains(SharingEntryAction.VIEW)) {
-
-			sharingEntryPermissionDisplays.add(
-				new SharingEntryPermissionDisplay(
-					className, SharingEntryPermissionDisplayAction.COMMENTS,
-					true, resourceBundle));
-		}
-		else {
-			sharingEntryPermissionDisplays.add(
-				new SharingEntryPermissionDisplay(
-					className, SharingEntryPermissionDisplayAction.COMMENTS,
-					false, resourceBundle));
-		}
-
-		if (sharingEntryActions.contains(SharingEntryAction.VIEW)) {
-			sharingEntryPermissionDisplays.add(
-				new SharingEntryPermissionDisplay(
-					className, SharingEntryPermissionDisplayAction.VIEW, true,
-					resourceBundle));
-		}
-		else {
-			sharingEntryPermissionDisplays.add(
-				new SharingEntryPermissionDisplay(
-					className, SharingEntryPermissionDisplayAction.VIEW, false,
+					className, sharingEntryPermissionDisplayAction,
+					sharingEntryActions.containsAll(
+						sharingEntryPermissionDisplayAction.
+							getSharingEntryActions()),
 					resourceBundle));
 		}
 
