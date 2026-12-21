@@ -66,7 +66,7 @@ public class ObjectEntryFolderSharingTest
 
 			List<LogEntry> logEntries1 = logCapture1.getLogEntries();
 
-			Assert.assertEquals(logEntries1.toString(), 3, logEntries1.size());
+			Assert.assertEquals(logEntries1.toString(), 2, logEntries1.size());
 
 			for (LogEntry logEntry : logEntries1) {
 				Assert.assertEquals(

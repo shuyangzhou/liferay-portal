@@ -14,7 +14,6 @@ long deletions = GetterUtil.getLong(request.getAttribute("liferay-staging:checkb
 String descriptionKey = GetterUtil.getString(request.getAttribute("liferay-staging:checkbox:description"));
 boolean disabled = GetterUtil.getBoolean(request.getAttribute("liferay-staging:checkbox:disabled"));
 String id = GetterUtil.getString(request.getAttribute("liferay-staging:checkbox:id"));
-boolean ignoreRequestValue = GetterUtil.getBoolean(request.getAttribute("liferay-staging:checkbox:ignoreRequestValue"));
 long items = GetterUtil.getLong(request.getAttribute("liferay-staging:checkbox:items"));
 String labelKey = GetterUtil.getString(request.getAttribute("liferay-staging:checkbox:label"));
 String name = GetterUtil.getString(request.getAttribute("liferay-staging:checkbox:name"));
@@ -27,15 +26,11 @@ if (Validator.isNull(id)) {
 	id = name;
 }
 
-if (!ignoreRequestValue && Validator.isNotNull(ParamUtil.getString(request, "checkboxNames"))) {
+if (Validator.isNotNull(ParamUtil.getString(request, "checkboxNames"))) {
 	checked = ParamUtil.getBoolean(request, name);
 }
 
-String checkedString = checked ? "checked" : "";
 String description = LanguageUtil.get(request, descriptionKey);
-String disabledString = disabled ? "disabled" : "";
-String domId = liferayPortletResponse.getNamespace() + id;
-String domName = liferayPortletResponse.getNamespace() + name;
 String label = LanguageUtil.get(request, labelKey);
 String popoverName = name + "_popover";
 String popoverText = Validator.isNull(popoverTextKey) ? " " : LanguageUtil.get(request, popoverTextKey);

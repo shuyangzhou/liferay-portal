@@ -12,6 +12,7 @@ import com.liferay.exportimport.util.comparator.ExportImportConfigurationNameCom
 import com.liferay.frontend.taglib.clay.servlet.taglib.display.context.BaseManagementToolbarDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -24,8 +25,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.staging.processes.web.internal.search.PublishConfigurationDisplayTerms;
-import com.liferay.staging.processes.web.internal.search.PublishConfigurationSearchTerms;
 
 import jakarta.portlet.PortletURL;
 
@@ -128,9 +127,8 @@ public class StagingProcessesWebPublishTemplatesToolbarDisplayContext
 
 		SearchContainer<ExportImportConfiguration> searchContainer =
 			new SearchContainer(
-				liferayPortletRequest,
-				new PublishConfigurationDisplayTerms(liferayPortletRequest),
-				new PublishConfigurationSearchTerms(liferayPortletRequest),
+				liferayPortletRequest, new DisplayTerms(liferayPortletRequest),
+				new DisplayTerms(liferayPortletRequest),
 				SearchContainer.DEFAULT_CUR_PARAM,
 				SearchContainer.DEFAULT_DELTA, iteratorURL, null,
 				"there-are-no-saved-publish-templates");
@@ -151,20 +149,19 @@ public class StagingProcessesWebPublishTemplatesToolbarDisplayContext
 
 		int exportImportConfigurationTypeFilter = exportImportConfigurationType;
 
-		PublishConfigurationSearchTerms searchTerms =
-			(PublishConfigurationSearchTerms)searchContainer.getSearchTerms();
+		DisplayTerms displayTerms = searchContainer.getSearchTerms();
 
 		searchContainer.setResultsAndTotal(
 			() ->
 				ExportImportConfigurationLocalServiceUtil.
 					getExportImportConfigurations(
-						companyId, groupId, searchTerms.getKeywords(),
+						companyId, groupId, displayTerms.getKeywords(),
 						exportImportConfigurationTypeFilter,
 						searchContainer.getStart(), searchContainer.getEnd(),
 						searchContainer.getOrderByComparator()),
 			ExportImportConfigurationLocalServiceUtil.
 				getExportImportConfigurationsCount(
-					companyId, groupId, searchTerms.getKeywords(),
+					companyId, groupId, displayTerms.getKeywords(),
 					exportImportConfigurationTypeFilter));
 
 		return searchContainer;
