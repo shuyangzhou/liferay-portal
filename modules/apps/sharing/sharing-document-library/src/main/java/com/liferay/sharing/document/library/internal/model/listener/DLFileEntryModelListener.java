@@ -22,16 +22,9 @@ public class DLFileEntryModelListener extends BaseModelListener<DLFileEntry> {
 
 	@Override
 	public void onBeforeRemove(DLFileEntry dlFileEntry) {
-		long classNameId = _classNameLocalService.getClassNameId(
-			DLFileEntry.class.getName());
-
-		int count = _sharingEntryLocalService.getSharingEntriesCount(
-			classNameId, dlFileEntry.getFileEntryId());
-
-		if (count > 0) {
-			_sharingEntryLocalService.deleteSharingEntries(
-				classNameId, dlFileEntry.getFileEntryId());
-		}
+		_sharingEntryLocalService.deleteSharingEntries(
+			_classNameLocalService.getClassNameId(DLFileEntry.class.getName()),
+			dlFileEntry.getFileEntryId());
 	}
 
 	@Reference

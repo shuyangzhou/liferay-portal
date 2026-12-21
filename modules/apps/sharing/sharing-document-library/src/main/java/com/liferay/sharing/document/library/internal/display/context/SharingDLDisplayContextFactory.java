@@ -86,15 +86,9 @@ public class SharingDLDisplayContextFactory implements DLDisplayContextFactory {
 			SharingConfiguration sharingConfiguration =
 				_getSharingConfiguration(httpServletRequest);
 
-			FileEntry fileEntry = null;
-
-			if (fileVersion != null) {
-				fileEntry = fileVersion.getFileEntry();
-			}
-
 			return new SharingDLViewFileVersionDisplayContext(
 				parentDLViewFileVersionDisplayContext, httpServletRequest,
-				httpServletResponse, fileEntry, fileVersion,
+				httpServletResponse, fileVersion.getFileEntry(), fileVersion,
 				_sharingEntryLocalService, sharingDropdownItemFactory,
 				sharingJavaScriptFactory, _sharingPermission,
 				sharingConfiguration);

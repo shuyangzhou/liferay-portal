@@ -26,10 +26,19 @@ public class HashCodeHexStringCacheKeyGenerator extends BaseCacheKeyGenerator {
 
 	@Override
 	public String getCacheKey(String[] keys) {
+		return _getCacheKey(keys, keys.length);
+	}
+
+	@Override
+	public String getCacheKey(StringBundler sb) {
+		return _getCacheKey(sb.getStrings(), sb.index());
+	}
+
+	private String _getCacheKey(String[] keys, int length) {
 		int hashCode = 0;
 		int weight = 1;
 
-		for (int i = keys.length - 1; i >= 0; i--) {
+		for (int i = length - 1; i >= 0; i--) {
 			String s = keys[i];
 
 			hashCode = (s.hashCode() * weight) + hashCode;
@@ -40,11 +49,6 @@ public class HashCodeHexStringCacheKeyGenerator extends BaseCacheKeyGenerator {
 		}
 
 		return StringUtil.toHexString(hashCode);
-	}
-
-	@Override
-	public String getCacheKey(StringBundler sb) {
-		return getCacheKey(sb.getStrings());
 	}
 
 }

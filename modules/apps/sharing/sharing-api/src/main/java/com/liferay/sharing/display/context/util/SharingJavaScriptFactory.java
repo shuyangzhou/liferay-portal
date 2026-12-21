@@ -5,7 +5,6 @@
 
 package com.liferay.sharing.display.context.util;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,32 +19,10 @@ public interface SharingJavaScriptFactory {
 			HttpServletRequest httpServletRequest)
 		throws PortalException;
 
-	/**
-	 * @deprecated As of Mueller (7.2.x), with no direct replacement
-	 */
-	@Deprecated
-	public default String createManageCollaboratorsJavaScript(
-			HttpServletRequest httpServletRequest)
-		throws PortalException {
-
-		return StringPool.BLANK;
-	}
-
 	public String createManageCollaboratorsOnClickMethod(
 			String className, long classPK,
 			HttpServletRequest httpServletRequest)
 		throws PortalException;
-
-	/**
-	 * @deprecated As of Mueller (7.2.x), with no direct replacement
-	 */
-	@Deprecated
-	public default String createSharingJavaScript(
-			HttpServletRequest httpServletRequest)
-		throws PortalException {
-
-		return StringPool.BLANK;
-	}
 
 	public String createSharingOnClickMethod(
 			String className, long classPK,

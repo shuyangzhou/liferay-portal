@@ -39,70 +39,19 @@ public enum SharingEntryAction {
 	}
 
 	/**
-	 * Returns {@code true} if the sharing entry action's ID matches a valid
-	 * sharing entry action.
-	 *
-	 * @param  actionId the sharing entry action's ID
-	 * @return {@code true} if the sharing entry action's ID matches a valid
-	 *         sharing entry action; {@code false} otherwise
-	 */
-	public static boolean isSupportedActionId(String actionId) {
-		for (SharingEntryAction sharingEntryAction :
-				SharingEntryAction.values()) {
-
-			if (Objects.equals(sharingEntryAction.getActionId(), actionId)) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	/**
 	 * Returns the sharing entry action parsed from a sharing entry action's ID.
 	 *
 	 * @param  actionId the sharing entry action's ID
 	 * @return the sharing entry action
 	 */
 	public static SharingEntryAction parseFromActionId(String actionId) {
-		if (Objects.equals(ADD_DISCUSSION.getActionId(), actionId)) {
-			return ADD_DISCUSSION;
-		}
-		else if (Objects.equals(DOWNLOAD.getActionId(), actionId)) {
-			return DOWNLOAD;
-		}
-		else if (Objects.equals(UPDATE.getActionId(), actionId)) {
-			return UPDATE;
-		}
-		else if (Objects.equals(VIEW.getActionId(), actionId)) {
-			return VIEW;
+		for (SharingEntryAction sharingEntryAction : values()) {
+			if (Objects.equals(sharingEntryAction.getActionId(), actionId)) {
+				return sharingEntryAction;
+			}
 		}
 
 		throw new IllegalArgumentException("Invalid action ID " + actionId);
-	}
-
-	/**
-	 * Returns the sharing entry action parsed from the bitwise value.
-	 *
-	 * @param  bitwiseValue the bitwise value
-	 * @return the sharing entry action
-	 */
-	public static SharingEntryAction parseFromBitwiseValue(long bitwiseValue) {
-		if (Objects.equals(ADD_DISCUSSION.getBitwiseValue(), bitwiseValue)) {
-			return ADD_DISCUSSION;
-		}
-		else if (Objects.equals(DOWNLOAD.getBitwiseValue(), bitwiseValue)) {
-			return DOWNLOAD;
-		}
-		else if (Objects.equals(UPDATE.getBitwiseValue(), bitwiseValue)) {
-			return UPDATE;
-		}
-		else if (Objects.equals(VIEW.getBitwiseValue(), bitwiseValue)) {
-			return VIEW;
-		}
-
-		throw new IllegalArgumentException(
-			"Invalid bitwise value " + bitwiseValue);
 	}
 
 	/**

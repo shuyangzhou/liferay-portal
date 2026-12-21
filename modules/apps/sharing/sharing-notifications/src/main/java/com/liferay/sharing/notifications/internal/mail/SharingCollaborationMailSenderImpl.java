@@ -89,13 +89,14 @@ public class SharingCollaborationMailSenderImpl
 			Ticket ticket)
 		throws Exception {
 
+		Layout layout = _layoutLocalService.fetchDefaultLayout(
+			group.getGroupId(), false);
+
 		if (serviceContext.getRequest() != null) {
 			return PortletURLBuilder.create(
 				PortletURLFactoryUtil.create(
 					serviceContext.getRequest(),
-					AccountPortletKeys.ACCOUNT_USERS_REGISTRATION,
-					_layoutLocalService.fetchDefaultLayout(
-						group.getGroupId(), false),
+					AccountPortletKeys.ACCOUNT_USERS_REGISTRATION, layout,
 					PortletRequest.RENDER_PHASE)
 			).setMVCRenderCommandName(
 				"/account_admin/create_account_user"
@@ -107,9 +108,6 @@ public class SharingCollaborationMailSenderImpl
 				WindowState.MAXIMIZED
 			).buildString();
 		}
-
-		Layout layout = _layoutLocalService.fetchDefaultLayout(
-			group.getGroupId(), false);
 
 		String url =
 			company.getPortalURL(group.getGroupId()) +

@@ -162,7 +162,8 @@ public abstract class BaseDB implements DB {
 					_log.warn(
 						StringBundler.concat(
 							"Unable to drop temporary index ", indexName,
-							" on ", tableName, exception));
+							" on ", tableName),
+						exception);
 				}
 			}
 		};

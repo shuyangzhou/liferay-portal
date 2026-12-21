@@ -26,7 +26,28 @@ public class SerializableSessionAttributeListener
 	public void attributeAdded(
 		HttpSessionBindingEvent httpSessionBindingEvent) {
 
-		Object value = httpSessionBindingEvent.getValue();
+		_checkSerializable(
+			httpSessionBindingEvent, httpSessionBindingEvent.getValue());
+	}
+
+	@Override
+	public void attributeRemoved(
+		HttpSessionBindingEvent httpSessionBindingEvent) {
+	}
+
+	@Override
+	public void attributeReplaced(
+		HttpSessionBindingEvent httpSessionBindingEvent) {
+
+		HttpSession httpSession = httpSessionBindingEvent.getSession();
+
+		_checkSerializable(
+			httpSessionBindingEvent,
+			httpSession.getAttribute(httpSessionBindingEvent.getName()));
+	}
+
+	private void _checkSerializable(
+		HttpSessionBindingEvent httpSessionBindingEvent, Object value) {
 
 		if ((value instanceof Serializable) || (value == null)) {
 			return;
@@ -55,18 +76,6 @@ public class SerializableSessionAttributeListener
 
 			httpSession.removeAttribute(httpSessionBindingEvent.getName());
 		}
-	}
-
-	@Override
-	public void attributeRemoved(
-		HttpSessionBindingEvent httpSessionBindingEvent) {
-	}
-
-	@Override
-	public void attributeReplaced(
-		HttpSessionBindingEvent httpSessionBindingEvent) {
-
-		attributeAdded(httpSessionBindingEvent);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
