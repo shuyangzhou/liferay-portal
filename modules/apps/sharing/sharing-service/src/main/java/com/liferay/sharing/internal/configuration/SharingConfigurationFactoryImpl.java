@@ -128,19 +128,12 @@ public class SharingConfigurationFactoryImpl
 
 		@Override
 		public boolean isEnabled() {
-			if (!_sharingSystemConfiguration.enabled() ||
-				((_sharingCompanyConfiguration != null) &&
-				 !_sharingCompanyConfiguration.enabled())) {
-
+			if (!isAvailable()) {
 				return false;
 			}
 
 			if (_group == null) {
 				return true;
-			}
-
-			if (_group.isStagingGroup()) {
-				return false;
 			}
 
 			UnicodeProperties typeSettingsUnicodeProperties =

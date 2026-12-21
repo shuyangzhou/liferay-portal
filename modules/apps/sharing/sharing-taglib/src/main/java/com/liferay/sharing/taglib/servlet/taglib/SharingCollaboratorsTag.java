@@ -16,7 +16,6 @@ import com.liferay.sharing.constants.SharingPortletKeys;
 import com.liferay.sharing.display.context.util.SharingJavaScriptFactory;
 import com.liferay.sharing.security.permission.SharingPermission;
 import com.liferay.sharing.taglib.internal.permission.util.SharingPermissionUtil;
-import com.liferay.sharing.taglib.internal.servlet.ServletContextUtil;
 import com.liferay.sharing.taglib.internal.servlet.SharingJavaScriptFactoryUtil;
 import com.liferay.sharing.taglib.internal.util.CollaboratorsUtil;
 
@@ -24,7 +23,6 @@ import jakarta.portlet.PortletRequest;
 import jakarta.portlet.ResourceURL;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.jsp.PageContext;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,37 +31,6 @@ import java.util.Map;
  * @author Alejandro Tardín
  */
 public class SharingCollaboratorsTag extends BaseSharingTag {
-
-	public String getClassName() {
-		return _className;
-	}
-
-	public long getClassPK() {
-		return _classPK;
-	}
-
-	public void setClassName(String className) {
-		_className = className;
-	}
-
-	public void setClassPK(long classPK) {
-		_classPK = classPK;
-	}
-
-	@Override
-	public void setPageContext(PageContext pageContext) {
-		super.setPageContext(pageContext);
-
-		setServletContext(ServletContextUtil.getServletContext());
-	}
-
-	@Override
-	protected void cleanUp() {
-		super.cleanUp();
-
-		_className = null;
-		_classPK = 0;
-	}
 
 	@Override
 	protected String getPage() {
@@ -141,8 +108,5 @@ public class SharingCollaboratorsTag extends BaseSharingTag {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		SharingCollaboratorsTag.class);
-
-	private String _className;
-	private long _classPK;
 
 }

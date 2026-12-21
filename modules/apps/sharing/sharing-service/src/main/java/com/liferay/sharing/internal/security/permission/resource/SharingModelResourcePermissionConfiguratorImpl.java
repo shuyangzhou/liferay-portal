@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.security.permission.contributor.PermissionSQLContributor;
@@ -88,7 +87,7 @@ public class SharingModelResourcePermissionConfiguratorImpl
 				new SharingPermissionSQLContributor(
 					_classNameLocalService, _groupLocalService,
 					_sharingConfigurationFactory, _sharingEntryLocalService,
-					_userGroupLocalService, _userLocalService),
+					_userLocalService),
 				null);
 	}
 
@@ -140,9 +139,6 @@ public class SharingModelResourcePermissionConfiguratorImpl
 	private ServiceRegistration<PermissionSQLContributor>
 		_sharingPermissionSQLContributorServiceRegistration;
 	private volatile SharingSystemConfiguration _sharingSystemConfiguration;
-
-	@Reference
-	private UserGroupLocalService _userGroupLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

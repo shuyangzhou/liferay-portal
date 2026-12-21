@@ -65,6 +65,23 @@ public class DynamicServletRequestTest {
 			new String[] {"value3"}, parameterMap.get("_15_param3"));
 
 		Assert.assertEquals(parameterMap.toString(), 4, parameterMap.size());
+
+		_testAddQueryStringToParameterMapWithEmptyAndEqualSigns();
+	}
+
+	private void _testAddQueryStringToParameterMapWithEmptyAndEqualSigns() {
+		HttpServletRequest httpServletRequest =
+			DynamicServletRequest.addQueryString(
+				new MockHttpServletRequest(),
+				Collections.<String, String[]>emptyMap(), "&a=1&&b=x==", false);
+
+		Map<String, String[]> parameterMap =
+			httpServletRequest.getParameterMap();
+
+		Assert.assertArrayEquals(new String[] {"1"}, parameterMap.get("a"));
+		Assert.assertArrayEquals(new String[] {"x=="}, parameterMap.get("b"));
+
+		Assert.assertEquals(parameterMap.toString(), 2, parameterMap.size());
 	}
 
 }

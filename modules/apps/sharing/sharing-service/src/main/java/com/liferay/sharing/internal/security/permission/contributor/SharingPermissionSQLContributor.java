@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -33,7 +32,7 @@ import com.liferay.sharing.model.SharingEntryTable;
 import com.liferay.sharing.service.SharingEntryLocalService;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -52,14 +51,12 @@ public class SharingPermissionSQLContributor
 		GroupLocalService groupLocalService,
 		SharingConfigurationFactory sharingConfigurationFactory,
 		SharingEntryLocalService sharingEntryLocalService,
-		UserGroupLocalService userGroupLocalService,
 		UserLocalService userLocalService) {
 
 		_classNameLocalService = classNameLocalService;
 		_groupLocalService = groupLocalService;
 		_sharingConfigurationFactory = sharingConfigurationFactory;
 		_sharingEntryLocalService = sharingEntryLocalService;
-		_userGroupLocalService = userGroupLocalService;
 		_userLocalService = userLocalService;
 	}
 
@@ -83,22 +80,7 @@ public class SharingPermissionSQLContributor
 			return;
 		}
 
-		Set<Long> disabledGroupIds = new HashSet<>();
-
-		for (long groupId : groupIds) {
-			if (groupId == GroupConstants.DEFAULT_LIVE_GROUP_ID) {
-				continue;
-			}
-
-			SharingConfiguration groupSharingConfiguration =
-				_getSharingConfiguration(groupId);
-
-			if (groupSharingConfiguration.isEnabled()) {
-				continue;
-			}
-
-			disabledGroupIds.add(groupId);
-		}
+		List<Long> disabledGroupIds = _getDisabledGroupIds(groupIds);
 
 		Set<Long> userGroupIds = SetUtil.fromArray(
 			_userLocalService.getUserGroupPrimaryKeys(userId));
@@ -126,27 +108,12 @@ public class SharingPermissionSQLContributor
 			return null;
 		}
 
-		List<Long> disableGroupIds = new ArrayList<>();
+		List<Long> disabledGroupIds = _getDisabledGroupIds(groupIds);
 
-		if (groupIds != null) {
-			for (long groupId : groupIds) {
-				if (groupId == GroupConstants.DEFAULT_LIVE_GROUP_ID) {
-					continue;
-				}
+		if ((groupIds != null) &&
+			(disabledGroupIds.size() == groupIds.length)) {
 
-				SharingConfiguration groupSharingConfiguration =
-					_getSharingConfiguration(groupId);
-
-				if (groupSharingConfiguration.isEnabled()) {
-					continue;
-				}
-
-				disableGroupIds.add(groupId);
-			}
-
-			if (disableGroupIds.size() == groupIds.length) {
-				return null;
-			}
+			return null;
 		}
 
 		return classPKColumn.in(
@@ -163,13 +130,13 @@ public class SharingPermissionSQLContributor
 							_classNameLocalService.getClassNameId(className))
 					);
 
-					if (disableGroupIds.isEmpty()) {
+					if (disabledGroupIds.isEmpty()) {
 						return predicate;
 					}
 
 					return predicate.and(
 						SharingEntryTable.INSTANCE.groupId.notIn(
-							disableGroupIds.toArray(new Long[0])));
+							disabledGroupIds.toArray(new Long[0])));
 				}
 			));
 	}
@@ -196,18 +163,14 @@ public class SharingPermissionSQLContributor
 
 		_addDisabledGroupsSQL(sb, groupIds);
 
-		List<UserGroup> userGroups = _userGroupLocalService.getUserUserGroups(
-			permissionChecker.getUserId());
-
 		sb.append("(");
 
-		if (!userGroups.isEmpty()) {
+		long[] userGroupPrimaryKeys = _userLocalService.getUserGroupPrimaryKeys(
+			permissionChecker.getUserId());
+
+		if (userGroupPrimaryKeys.length > 0) {
 			sb.append("(SharingEntry.toUserGroupId IN ( ");
-			sb.append(
-				StringUtil.merge(
-					TransformUtil.transformToLongArray(
-						userGroups, UserGroup::getUserGroupId),
-					StringPool.COMMA));
+			sb.append(StringUtil.merge(userGroupPrimaryKeys, StringPool.COMMA));
 			sb.append(")) OR ");
 		}
 
@@ -221,11 +184,24 @@ public class SharingPermissionSQLContributor
 	}
 
 	private void _addDisabledGroupsSQL(StringBundler sb, long[] groupIds) {
-		if (ArrayUtil.isEmpty(groupIds)) {
+		List<Long> disabledGroupIds = _getDisabledGroupIds(groupIds);
+
+		if (disabledGroupIds.isEmpty()) {
 			return;
 		}
 
-		int groupCount = 0;
+		sb.append("(SharingEntry.groupId NOT IN (");
+		sb.append(
+			StringUtil.merge(disabledGroupIds, StringPool.COMMA_AND_SPACE));
+		sb.append(")) AND");
+	}
+
+	private List<Long> _getDisabledGroupIds(long[] groupIds) {
+		if (ArrayUtil.isEmpty(groupIds)) {
+			return Collections.emptyList();
+		}
+
+		List<Long> disabledGroupIds = new ArrayList<>();
 
 		for (long groupId : groupIds) {
 			if (groupId == GroupConstants.DEFAULT_LIVE_GROUP_ID) {
@@ -239,21 +215,10 @@ public class SharingPermissionSQLContributor
 				continue;
 			}
 
-			if (groupCount == 0) {
-				sb.append("(SharingEntry.groupId NOT IN (");
-			}
-			else {
-				sb.append(StringPool.COMMA_AND_SPACE);
-			}
-
-			sb.append(groupId);
-
-			groupCount++;
+			disabledGroupIds.add(groupId);
 		}
 
-		if (groupCount > 0) {
-			sb.append(")) AND");
-		}
+		return disabledGroupIds;
 	}
 
 	private SharingConfiguration _getSharingConfiguration(long groupId) {
@@ -292,7 +257,6 @@ public class SharingPermissionSQLContributor
 	private final GroupLocalService _groupLocalService;
 	private final SharingConfigurationFactory _sharingConfigurationFactory;
 	private final SharingEntryLocalService _sharingEntryLocalService;
-	private final UserGroupLocalService _userGroupLocalService;
 	private final UserLocalService _userLocalService;
 
 }
