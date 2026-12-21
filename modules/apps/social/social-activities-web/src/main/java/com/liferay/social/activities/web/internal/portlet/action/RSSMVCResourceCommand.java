@@ -96,8 +96,8 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			resourceRequest);
 
 		String rss = _exportToRSS(
-			resourceRequest, resourceResponse, feedTitle, null, format, version,
-			displayStyle, socialActivitySets, serviceContext);
+			displayStyle, format, resourceRequest, resourceResponse,
+			serviceContext, socialActivitySets, feedTitle, version);
 
 		return rss.getBytes(StandardCharsets.UTF_8);
 	}
@@ -116,10 +116,10 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 	}
 
 	private String _exportToRSS(
-			ResourceRequest resourceRequest, ResourceResponse resourceResponse,
-			String title, String description, String format, double version,
-			String displayStyle, List<SocialActivitySet> socialActivitySets,
-			ServiceContext serviceContext)
+			String displayStyle, String format, ResourceRequest resourceRequest,
+			ResourceResponse resourceResponse, ServiceContext serviceContext,
+			List<SocialActivitySet> socialActivitySets, String title,
+			double version)
 		throws Exception {
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
@@ -127,7 +127,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 
 		SyndFeed syndFeed = new SyndFeed();
 
-		syndFeed.setDescription(GetterUtil.getString(description, title));
+		syndFeed.setDescription(title);
 
 		List<SyndEntry> syndEntries = new ArrayList<>();
 
