@@ -153,7 +153,7 @@ public class AnalyticsReportsDataProvider {
 		}
 		catch (Exception exception) {
 			throw new PortalException(
-				"Unable to get historical views", exception);
+				"Unable to get historical reads", exception);
 		}
 	}
 

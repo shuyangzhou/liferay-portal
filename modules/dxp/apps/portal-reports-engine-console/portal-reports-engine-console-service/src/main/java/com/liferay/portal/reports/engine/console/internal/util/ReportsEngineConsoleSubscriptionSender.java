@@ -16,8 +16,12 @@ import com.liferay.portal.kernel.util.SubscriptionSender;
 public class ReportsEngineConsoleSubscriptionSender extends SubscriptionSender {
 
 	@Override
-	protected void sendNotification(User user) throws Exception {
-		sendEmailNotification(user);
+	protected void sendNotification(User user, boolean notifyImmediately)
+		throws Exception {
+
+		if (notifyImmediately) {
+			sendEmailNotification(user);
+		}
 
 		if (currentUserId == user.getUserId()) {
 			if (_log.isDebugEnabled()) {
@@ -27,7 +31,7 @@ public class ReportsEngineConsoleSubscriptionSender extends SubscriptionSender {
 			return;
 		}
 
-		sendUserNotification(user);
+		sendUserNotification(user, notifyImmediately);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

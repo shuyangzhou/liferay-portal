@@ -6,10 +6,15 @@
 package com.liferay.portal.reports.engine.console.service.impl;
 
 import com.liferay.document.library.kernel.store.Store;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.scheduler.SchedulerEngineHelper;
+import com.liferay.portal.kernel.scheduler.StorageType;
+import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.reports.engine.console.model.Entry;
+import com.liferay.portal.reports.engine.console.service.persistence.EntryPersistence;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.Assert;
@@ -47,6 +52,65 @@ public class EntryLocalServiceImplTest {
 			_store
 		).deleteFile(
 			companyId, CompanyConstants.SYSTEM, fileName, Store.VERSION_DEFAULT
+		);
+	}
+
+	@Test
+	public void testDeleteEntry() throws Exception {
+		ReflectionTestUtil.setFieldValue(
+			_entryLocalServiceImpl, "_resourceLocalService",
+			Mockito.mock(ResourceLocalService.class));
+
+		SchedulerEngineHelper schedulerEngineHelper = Mockito.mock(
+			SchedulerEngineHelper.class);
+
+		ReflectionTestUtil.setFieldValue(
+			_entryLocalServiceImpl, "_schedulerEngineHelper",
+			schedulerEngineHelper);
+
+		ReflectionTestUtil.setFieldValue(
+			_entryLocalServiceImpl, "entryPersistence",
+			Mockito.mock(EntryPersistence.class));
+
+		Entry entry = Mockito.mock(Entry.class);
+
+		long companyId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			entry.getCompanyId()
+		).thenReturn(
+			companyId
+		);
+
+		Mockito.when(
+			entry.isScheduleRequest()
+		).thenReturn(
+			true
+		);
+
+		String jobName = RandomTestUtil.randomString();
+
+		Mockito.when(
+			entry.getJobName()
+		).thenReturn(
+			jobName
+		);
+
+		String schedulerRequestName = RandomTestUtil.randomString();
+
+		Mockito.when(
+			entry.getSchedulerRequestName()
+		).thenReturn(
+			schedulerRequestName
+		);
+
+		_entryLocalServiceImpl.deleteEntry(entry);
+
+		Mockito.verify(
+			schedulerEngineHelper
+		).delete(
+			jobName + StringPool.AT + companyId, schedulerRequestName,
+			StorageType.PERSISTED
 		);
 	}
 

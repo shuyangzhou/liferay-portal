@@ -63,7 +63,7 @@ public class ReportRequestMessageListener extends BaseMessageListener {
 					if (_log.isWarnEnabled()) {
 						_log.warn(
 							"The current thread will handle the request " +
-								"because the graph walker's task queue is at " +
+								"because the report request task queue is at " +
 									"its maximum capacity");
 					}
 

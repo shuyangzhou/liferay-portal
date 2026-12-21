@@ -15,6 +15,7 @@ import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -102,7 +103,8 @@ public class
 
 	@Override
 	public String getLabel(Locale locale) {
-		return "you-may-also-like-product-recommendations";
+		return _language.get(
+			locale, "you-may-also-like-product-recommendations");
 	}
 
 	@Override
@@ -116,6 +118,9 @@ public class
 
 	@Reference(unbind = "-")
 	private CPDefinitionService _cpDefinitionService;
+
+	@Reference
+	private Language _language;
 
 	@Reference(unbind = "-")
 	private ProductInteractionCommerceMLRecommendationManager
