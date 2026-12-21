@@ -16,7 +16,6 @@ import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Encoder;
 import jakarta.websocket.Endpoint;
 import jakarta.websocket.server.ServerContainer;
-import jakarta.websocket.server.ServerEndpointConfig;
 
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -97,38 +96,9 @@ public class WebSocketEndpointTracker {
 
 						isNew = true;
 					}
-					else {
-						Class<?> endpointClass =
-							serverEndpointConfigWrapper.getEndpointClass();
-
-						ServerEndpointConfig.Configurator configurator =
-							serverEndpointConfigWrapper.getConfigurator();
-
-						try {
-							Object endpointInstance =
-								configurator.getEndpointInstance(endpointClass);
-
-							Class<?> endpointInstanceClass =
-								endpointInstance.getClass();
-
-							if (endpointInstanceClass.equals(
-									ServerEndpointConfigWrapper.NullEndpoint.
-										class)) {
-
-								serverEndpointConfigWrapper.override(
-									decoders, encoders, subprotocol);
-							}
-						}
-						catch (InstantiationException instantiationException) {
-							Endpoint endpoint = serviceObjects.getService();
-
-							_logService.log(
-								LogService.LOG_ERROR,
-								StringBundler.concat(
-									"Unable to register WebSocket endpoint ",
-									endpoint.getClass(), " for path ", path),
-								instantiationException);
-						}
+					else if (!serverEndpointConfigWrapper.hasEndpoints()) {
+						serverEndpointConfigWrapper.override(
+							decoders, encoders, subprotocol);
 					}
 
 					serverEndpointConfigWrapper.setConfigurator(
@@ -146,13 +116,11 @@ public class WebSocketEndpointTracker {
 								serverEndpointConfigWrapper);
 						}
 						catch (DeploymentException deploymentException) {
-							Endpoint endpoint = serviceObjects.getService();
-
 							_logService.log(
 								LogService.LOG_ERROR,
 								StringBundler.concat(
 									"Unable to register WebSocket endpoint ",
-									endpoint.getClass(), " for path ", path),
+									serviceReference, " for path ", path),
 								deploymentException);
 
 							return null;

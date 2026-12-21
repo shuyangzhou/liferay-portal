@@ -86,6 +86,10 @@ public class ServerEndpointConfigWrapper implements ServerEndpointConfig {
 		return _serverEndpointConfig.getUserProperties();
 	}
 
+	public boolean hasEndpoints() {
+		return !_endpoints.isEmpty();
+	}
+
 	public void override(
 		List<Class<? extends Decoder>> decoders,
 		List<Class<? extends Encoder>> encoders, List<String> subprotocols) {
@@ -105,25 +109,6 @@ public class ServerEndpointConfigWrapper implements ServerEndpointConfig {
 		ServiceObjectsConfigurator serviceObjectsConfigurator) {
 
 		_endpoints.put(serviceReference, serviceObjectsConfigurator);
-	}
-
-	public final class NullEndpoint extends Endpoint {
-
-		@Override
-		public void onOpen(Session session, EndpointConfig config) {
-			try {
-				session.close(
-					new CloseReason(
-						CloseReason.CloseCodes.GOING_AWAY,
-						"Service is gone away"));
-			}
-			catch (IOException ioException) {
-				_logService.log(
-					LogService.LOG_ERROR, "Unable to close session",
-					ioException);
-			}
-		}
-
 	}
 
 	private void _init(
@@ -156,5 +141,24 @@ public class ServerEndpointConfigWrapper implements ServerEndpointConfig {
 		<ServiceReference<Endpoint>, ServiceObjectsConfigurator> _endpoints;
 	private final LogService _logService;
 	private ServerEndpointConfig _serverEndpointConfig;
+
+	private final class NullEndpoint extends Endpoint {
+
+		@Override
+		public void onOpen(Session session, EndpointConfig config) {
+			try {
+				session.close(
+					new CloseReason(
+						CloseReason.CloseCodes.GOING_AWAY,
+						"Service is gone away"));
+			}
+			catch (IOException ioException) {
+				_logService.log(
+					LogService.LOG_ERROR, "Unable to close session",
+					ioException);
+			}
+		}
+
+	}
 
 }

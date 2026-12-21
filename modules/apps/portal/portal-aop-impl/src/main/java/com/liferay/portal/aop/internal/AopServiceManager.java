@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.FutureTask;
 import java.util.function.Supplier;
@@ -149,6 +150,8 @@ public class AopServiceManager {
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();
 	private ServiceTrackerMap<Long, TransactionExecutor> _serviceTrackerMap;
+	private final Map<AopServiceRegistrar, ServiceTracker<?, ?>>
+		_transactionExecutorServiceTrackers = new ConcurrentHashMap<>();
 
 	private static class TransactionExecutorServiceTracker
 		extends ServiceTracker<TransactionExecutor, TransactionExecutor> {
@@ -269,6 +272,9 @@ public class AopServiceManager {
 									_bundleContext, bundleId,
 									aopServiceRegistrar);
 
+							_transactionExecutorServiceTrackers.put(
+								aopServiceRegistrar, serviceTracker);
+
 							serviceTracker.open();
 						}
 						else {
@@ -321,6 +327,13 @@ public class AopServiceManager {
 
 			AopServiceRegistrar aopServiceRegistrar =
 				aopServiceRegistrarSupplier.get();
+
+			ServiceTracker<?, ?> serviceTracker =
+				_transactionExecutorServiceTrackers.remove(aopServiceRegistrar);
+
+			if (serviceTracker != null) {
+				serviceTracker.close();
+			}
 
 			aopServiceRegistrar.unregister();
 
