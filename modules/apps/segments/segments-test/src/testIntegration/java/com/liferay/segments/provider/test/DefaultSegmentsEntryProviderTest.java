@@ -135,11 +135,11 @@ public class DefaultSegmentsEntryProviderTest {
 		Assert.assertEquals(
 			1,
 			segmentsEntryProvider.getSegmentsEntryClassPKsCount(
-				segmentsEntry.getSegmentsEntryId()));
+				segmentsEntry.getSegmentsEntryId(), false));
 		Assert.assertArrayEquals(
 			new long[] {_user1.getUserId()},
 			segmentsEntryProvider.getSegmentsEntryClassPKs(
-				segmentsEntry.getSegmentsEntryId(), 0, 1));
+				segmentsEntry.getSegmentsEntryId(), false, 0, 1));
 	}
 
 	@Test
@@ -173,7 +173,7 @@ public class DefaultSegmentsEntryProviderTest {
 		Assert.assertEquals(
 			0,
 			segmentsEntryProvider.getSegmentsEntryClassPKsCount(
-				segmentsEntry.getSegmentsEntryId()));
+				segmentsEntry.getSegmentsEntryId(), false));
 	}
 
 	@Test
@@ -199,11 +199,11 @@ public class DefaultSegmentsEntryProviderTest {
 		Assert.assertEquals(
 			1,
 			segmentsEntryProvider.getSegmentsEntryClassPKsCount(
-				segmentsEntry.getSegmentsEntryId()));
+				segmentsEntry.getSegmentsEntryId(), false));
 		Assert.assertArrayEquals(
 			new long[] {_user1.getUserId()},
 			segmentsEntryProvider.getSegmentsEntryClassPKs(
-				segmentsEntry.getSegmentsEntryId(), 0, 1));
+				segmentsEntry.getSegmentsEntryId(), false, 0, 1));
 	}
 
 	@Test
@@ -225,11 +225,11 @@ public class DefaultSegmentsEntryProviderTest {
 		Assert.assertEquals(
 			1,
 			segmentsEntryProvider.getSegmentsEntryClassPKsCount(
-				segmentsEntry.getSegmentsEntryId()));
+				segmentsEntry.getSegmentsEntryId(), false));
 		Assert.assertArrayEquals(
 			new long[] {_user1.getUserId()},
 			segmentsEntryProvider.getSegmentsEntryClassPKs(
-				segmentsEntry.getSegmentsEntryId(), 0, 1));
+				segmentsEntry.getSegmentsEntryId(), false, 0, 1));
 	}
 
 	@Test
@@ -648,7 +648,8 @@ public class DefaultSegmentsEntryProviderTest {
 			_getSegmentsEntryProvider();
 
 		long[] segmentsEntryIds = segmentsEntryProvider.getSegmentsEntryIds(
-			_group.getGroupId(), User.class.getName(), _user1.getUserId());
+			_group.getGroupId(), User.class.getName(), _user1.getUserId(),
+			null);
 
 		Assert.assertEquals(
 			StringUtil.merge(segmentsEntryIds, StringPool.COMMA), 2,
@@ -1110,7 +1111,8 @@ public class DefaultSegmentsEntryProviderTest {
 			_getSegmentsEntryProvider();
 
 		long[] segmentsEntryIds = segmentsEntryProvider.getSegmentsEntryIds(
-			_group.getGroupId(), User.class.getName(), _user1.getUserId());
+			_group.getGroupId(), User.class.getName(), _user1.getUserId(),
+			null);
 
 		Assert.assertArrayEquals(
 			new long[] {segmentsEntry.getSegmentsEntryId()}, segmentsEntryIds);
@@ -1142,7 +1144,8 @@ public class DefaultSegmentsEntryProviderTest {
 			_getSegmentsEntryProvider();
 
 		long[] segmentsEntryIds = segmentsEntryProvider.getSegmentsEntryIds(
-			_group.getGroupId(), User.class.getName(), _user1.getUserId());
+			_group.getGroupId(), User.class.getName(), _user1.getUserId(),
+			null);
 
 		Assert.assertArrayEquals(
 			new long[] {segmentsEntry.getSegmentsEntryId()}, segmentsEntryIds);
@@ -1175,7 +1178,8 @@ public class DefaultSegmentsEntryProviderTest {
 			_getSegmentsEntryProvider();
 
 		long[] segmentsEntryIds = segmentsEntryProvider.getSegmentsEntryIds(
-			_group.getGroupId(), User.class.getName(), _user1.getUserId());
+			_group.getGroupId(), User.class.getName(), _user1.getUserId(),
+			null);
 
 		Assert.assertArrayEquals(
 			new long[] {segmentsEntry.getSegmentsEntryId()}, segmentsEntryIds);

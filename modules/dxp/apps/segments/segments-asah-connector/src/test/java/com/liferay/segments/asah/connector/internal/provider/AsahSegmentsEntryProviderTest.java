@@ -71,7 +71,7 @@ public class AsahSegmentsEntryProviderTest {
 		Assert.assertArrayEquals(
 			segmentsEntryRelIds,
 			_asahSegmentsEntryProvider.getSegmentsEntryClassPKs(
-				segmentsEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+				segmentsEntryId, false, QueryUtil.ALL_POS, QueryUtil.ALL_POS));
 	}
 
 	@Test
@@ -89,7 +89,7 @@ public class AsahSegmentsEntryProviderTest {
 		Assert.assertEquals(
 			segmentsEntryRelIdsLength,
 			_asahSegmentsEntryProvider.getSegmentsEntryClassPKsCount(
-				segmentsEntryId));
+				segmentsEntryId, false));
 	}
 
 	@Test

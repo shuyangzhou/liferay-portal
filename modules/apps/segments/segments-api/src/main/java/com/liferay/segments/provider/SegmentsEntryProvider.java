@@ -24,49 +24,9 @@ public interface SegmentsEntryProvider {
 			long segmentsEntryId, boolean memberLookup, int start, int end)
 		throws PortalException;
 
-	/**
-	 * Returns the primary keys of the entities related to the segment.
-	 *
-	 * @param  segmentsEntryId the segment's ID
-	 * @param  start the lower bound of the range of primary keys
-	 * @param  end the upper bound of the range of primary keys (not inclusive)
-	 * @return the primary keys of the entities related to the segment
-	 * @throws PortalException if a portal exception occurred
-	 */
-	public long[] getSegmentsEntryClassPKs(
-			long segmentsEntryId, int start, int end)
-		throws PortalException;
-
-	/**
-	 * Returns the number of entities related to the segment.
-	 *
-	 * @param  segmentsEntryId the segment's ID
-	 * @return the number of entities related to the segment
-	 * @throws PortalException if a portal exception occurred
-	 */
-	public int getSegmentsEntryClassPKsCount(long segmentsEntryId)
-		throws PortalException;
-
 	public int getSegmentsEntryClassPKsCount(
 			long segmentsEntryId, boolean memberLookup)
 		throws PortalException;
-
-	/**
-	 * Returns IDs of the group's active segments entries that are related to
-	 * the entity.
-	 *
-	 * @param  groupId the primary key of the group
-	 * @param  className the entity's class name
-	 * @param  classPK the primary key of the entity
-	 * @return the IDs of the active segments entries related to the entity
-	 * @throws PortalException if a portal exception occurred
-	 */
-	public default long[] getSegmentsEntryIds(
-			long groupId, String className, long classPK)
-		throws PortalException {
-
-		return getSegmentsEntryIds(groupId, className, classPK, null);
-	}
 
 	/**
 	 * Returns IDs of the group's active segments entries that are related to

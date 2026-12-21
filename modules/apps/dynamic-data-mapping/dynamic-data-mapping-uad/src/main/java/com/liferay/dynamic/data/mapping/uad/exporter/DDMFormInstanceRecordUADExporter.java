@@ -10,7 +10,6 @@ import com.liferay.dynamic.data.mapping.io.DDMFormValuesSerializerSerializeReque
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesSerializerSerializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
-import com.liferay.dynamic.data.mapping.uad.util.DDMUADUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -23,10 +22,6 @@ import com.liferay.user.associated.data.exporter.UADExporter;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
-
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
 /**
  * @author Brian Wing Shun Chan
@@ -105,16 +100,8 @@ public class DDMFormInstanceRecordUADExporter
 			DDMFormInstance ddmFormInstance =
 				ddmFormInstanceRecord.getFormInstance();
 
-			Document document = DDMUADUtil.toDocument(
-				ddmFormInstance.getName());
-
-			Node firstChildNode = document.getFirstChild();
-
-			NodeList nodeList = firstChildNode.getChildNodes();
-
-			Node formInstanceNameNode = nodeList.item(0);
-
-			return formInstanceNameNode.getTextContent();
+			return ddmFormInstance.getName(
+				ddmFormInstance.getDefaultLanguageId());
 		}
 		catch (PortalException portalException) {
 			_log.error(

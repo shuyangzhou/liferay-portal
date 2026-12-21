@@ -45,7 +45,7 @@ public class PreviousVisitedSiteRuleConverter implements RuleConverter {
 		catch (JSONException jsonException) {
 			_log.error(
 				"Unable to convert previous visited site rule with type " +
-					"settings" + typeSettings,
+					"settings " + typeSettings,
 				jsonException);
 		}
 	}

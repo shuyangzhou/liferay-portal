@@ -52,14 +52,6 @@ public class AsahSegmentsEntryProvider implements SegmentsEntryProvider {
 			long segmentsEntryId, boolean memberLookup, int start, int end)
 		throws PortalException {
 
-		return getSegmentsEntryClassPKs(segmentsEntryId, start, end);
-	}
-
-	@Override
-	public long[] getSegmentsEntryClassPKs(
-			long segmentsEntryId, int start, int end)
-		throws PortalException {
-
 		return ListUtil.toLongArray(
 			_segmentsEntryRelLocalService.getSegmentsEntryRels(
 				segmentsEntryId, start, end, null),
@@ -67,19 +59,12 @@ public class AsahSegmentsEntryProvider implements SegmentsEntryProvider {
 	}
 
 	@Override
-	public int getSegmentsEntryClassPKsCount(long segmentsEntryId)
-		throws PortalException {
-
-		return _segmentsEntryRelLocalService.getSegmentsEntryRelsCount(
-			segmentsEntryId);
-	}
-
-	@Override
 	public int getSegmentsEntryClassPKsCount(
 			long segmentsEntryId, boolean memberLookup)
 		throws PortalException {
 
-		return getSegmentsEntryClassPKsCount(segmentsEntryId);
+		return _segmentsEntryRelLocalService.getSegmentsEntryRelsCount(
+			segmentsEntryId);
 	}
 
 	@Override

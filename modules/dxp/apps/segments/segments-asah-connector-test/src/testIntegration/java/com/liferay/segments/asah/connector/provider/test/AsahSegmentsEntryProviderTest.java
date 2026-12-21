@@ -77,11 +77,11 @@ public class AsahSegmentsEntryProviderTest {
 		Assert.assertEquals(
 			1,
 			_segmentsEntryProvider.getSegmentsEntryClassPKsCount(
-				segmentsEntry.getSegmentsEntryId()));
+				segmentsEntry.getSegmentsEntryId(), false));
 		Assert.assertArrayEquals(
 			new long[] {_user1.getUserId()},
 			_segmentsEntryProvider.getSegmentsEntryClassPKs(
-				segmentsEntry.getSegmentsEntryId(), 0, 1));
+				segmentsEntry.getSegmentsEntryId(), false, 0, 1));
 	}
 
 	@Test

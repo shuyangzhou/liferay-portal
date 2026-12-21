@@ -41,7 +41,7 @@ DefaultFragmentEntriesDisplayContext defaultFragmentEntriesDisplayContext = new 
 
 					<liferay-ui:search-container-column-text>
 						<clay:horizontal-card
-							horizontalCard="<%= new FragmentCollectionContributorHorizontalCard(fragmentCollectionContributor, currentURLObj) %>"
+							horizontalCard="<%= new FragmentCollectionContributorHorizontalCard(fragmentCollectionContributor, locale, currentURLObj) %>"
 						/>
 					</liferay-ui:search-container-column-text>
 				</liferay-ui:search-container-row>

@@ -75,6 +75,16 @@ public class RegionResourceTest extends BaseRegionResourceTestCase {
 
 	@Override
 	@Test
+	public void testGetCountryRegionsPage() throws Exception {
+		super.testGetCountryRegionsPage();
+
+		_testGetCountryRegionsPageWithSortDateCreated();
+		_testGetCountryRegionsPageWithSortDateModified();
+		_testGetCountryRegionsPageWithSortPosition();
+	}
+
+	@Override
+	@Test
 	public void testGetRegion() throws Exception {
 		super.testGetRegion();
 
@@ -453,6 +463,101 @@ public class RegionResourceTest extends BaseRegionResourceTestCase {
 
 				Assert.assertEquals(
 					exceptionClass.getSimpleName(), jsonObject.get("type"));
+			}
+		}
+	}
+
+	private void _testGetCountryRegionsPageWithSort(
+			String fieldName, Region region1, Region region2)
+		throws Exception {
+
+		Page<Region> page = regionResource.getCountryRegionsPage(
+			_country.getCountryId(), null, null, Pagination.of(1, 2),
+			fieldName + ":asc");
+
+		assertEquals(
+			Arrays.asList(region1, region2), (List<Region>)page.getItems());
+
+		page = regionResource.getCountryRegionsPage(
+			_country.getCountryId(), null, null, Pagination.of(1, 2),
+			fieldName + ":desc");
+
+		assertEquals(
+			Arrays.asList(region2, region1), (List<Region>)page.getItems());
+	}
+
+	private void _testGetCountryRegionsPageWithSortDateCreated()
+		throws Exception {
+
+		Region region1 = _addRegion(randomRegion());
+		Region region2 = null;
+
+		try {
+			Thread.sleep(1000);
+
+			region2 = _addRegion(randomRegion());
+
+			_testGetCountryRegionsPageWithSort("dateCreated", region1, region2);
+		}
+		finally {
+			regionResource.deleteRegion(region1.getId());
+
+			if (region2 != null) {
+				regionResource.deleteRegion(region2.getId());
+			}
+		}
+	}
+
+	private void _testGetCountryRegionsPageWithSortDateModified()
+		throws Exception {
+
+		Region region1 = _addRegion(randomRegion());
+		Region region2 = null;
+
+		try {
+			region2 = _addRegion(randomRegion());
+
+			Thread.sleep(1000);
+
+			region1.setName(RandomTestUtil.randomString());
+
+			region1 = regionResource.patchRegion(region1.getId(), region1);
+
+			_testGetCountryRegionsPageWithSort(
+				"dateModified", region2, region1);
+		}
+		finally {
+			regionResource.deleteRegion(region1.getId());
+
+			if (region2 != null) {
+				regionResource.deleteRegion(region2.getId());
+			}
+		}
+	}
+
+	private void _testGetCountryRegionsPageWithSortPosition() throws Exception {
+		Region region1 = randomRegion();
+
+		region1.setPosition(0.5);
+
+		region1 = _addRegion(region1);
+
+		Region region2 = null;
+
+		try {
+			region2 = randomRegion();
+
+			region2.setPosition(0.1);
+
+			region2 = _addRegion(region2);
+
+			_testGetCountryRegionsPageWithSort("position", region2, region1);
+		}
+		finally {
+			regionResource.deleteRegion(region1.getId());
+
+			if (region2 != null) {
+				regionResource.deleteRegion(region2.getId());
 			}
 		}
 	}

@@ -128,7 +128,7 @@ public class DDMFormInstanceRecordUADDisplay
 			DDMFormInstance ddmFormInstance =
 				ddmFormInstanceRecord.getFormInstance();
 
-			sb.append(DDMUADUtil.getFormattedName(ddmFormInstance));
+			sb.append(ddmFormInstance.getName(locale));
 
 			sb.append(StringPool.SPACE);
 			sb.append(_language.get(locale, "record"));
