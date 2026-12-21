@@ -10,8 +10,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.List;
-
 import org.osgi.annotation.versioning.ProviderType;
 
 /**
@@ -30,8 +28,5 @@ public interface SegmentsExperienceRequestProcessorRegistry {
 			HttpServletResponse httpServletResponse, long groupId, long plid,
 			long[] segmentsEntryIds)
 		throws PortalException;
-
-	public List<SegmentsExperienceRequestProcessor>
-		getSegmentsExperienceRequestProcessors();
 
 }

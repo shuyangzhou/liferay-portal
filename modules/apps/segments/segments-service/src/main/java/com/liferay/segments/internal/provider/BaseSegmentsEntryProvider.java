@@ -98,21 +98,6 @@ public abstract class BaseSegmentsEntryProvider
 	}
 
 	@Override
-	public long[] getSegmentsEntryClassPKs(
-			long segmentsEntryId, int start, int end)
-		throws PortalException {
-
-		return getSegmentsEntryClassPKs(segmentsEntryId, false, start, end);
-	}
-
-	@Override
-	public int getSegmentsEntryClassPKsCount(long segmentsEntryId)
-		throws PortalException {
-
-		return getSegmentsEntryClassPKsCount(segmentsEntryId, false);
-	}
-
-	@Override
 	public int getSegmentsEntryClassPKsCount(
 			long segmentsEntryId, boolean memberLookup)
 		throws PortalException {

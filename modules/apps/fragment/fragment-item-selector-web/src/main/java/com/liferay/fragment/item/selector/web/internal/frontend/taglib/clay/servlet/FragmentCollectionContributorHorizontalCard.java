@@ -11,6 +11,8 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 
 import jakarta.portlet.PortletURL;
 
+import java.util.Locale;
+
 /**
  * @author Víctor Galán
  */
@@ -19,9 +21,10 @@ public class FragmentCollectionContributorHorizontalCard
 
 	public FragmentCollectionContributorHorizontalCard(
 		FragmentCollectionContributor fragmentCollectionContributor,
-		PortletURL portletURL) {
+		Locale locale, PortletURL portletURL) {
 
 		_fragmentCollectionContributor = fragmentCollectionContributor;
+		_locale = locale;
 		_portletURL = portletURL;
 	}
 
@@ -42,7 +45,7 @@ public class FragmentCollectionContributorHorizontalCard
 
 	@Override
 	public String getTitle() {
-		return _fragmentCollectionContributor.getName();
+		return _fragmentCollectionContributor.getName(_locale);
 	}
 
 	@Override
@@ -51,6 +54,7 @@ public class FragmentCollectionContributorHorizontalCard
 	}
 
 	private final FragmentCollectionContributor _fragmentCollectionContributor;
+	private final Locale _locale;
 	private final PortletURL _portletURL;
 
 }

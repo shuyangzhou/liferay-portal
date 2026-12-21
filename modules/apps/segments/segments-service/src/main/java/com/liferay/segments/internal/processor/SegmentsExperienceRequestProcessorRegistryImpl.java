@@ -16,7 +16,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collections;
-import java.util.List;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -39,8 +38,7 @@ public class SegmentsExperienceRequestProcessorRegistryImpl
 		long[] segmentsExperienceIds = new long[0];
 
 		for (SegmentsExperienceRequestProcessor
-				segmentsExperienceRequestProcessor :
-					getSegmentsExperienceRequestProcessors()) {
+				segmentsExperienceRequestProcessor : _serviceTrackerList) {
 
 			segmentsExperienceIds =
 				segmentsExperienceRequestProcessor.getSegmentsExperienceIds(
@@ -61,8 +59,7 @@ public class SegmentsExperienceRequestProcessorRegistryImpl
 		long[] segmentsExperienceIds = new long[0];
 
 		for (SegmentsExperienceRequestProcessor
-				segmentsExperienceRequestProcessor :
-					getSegmentsExperienceRequestProcessors()) {
+				segmentsExperienceRequestProcessor : _serviceTrackerList) {
 
 			segmentsExperienceIds =
 				segmentsExperienceRequestProcessor.getSegmentsExperienceIds(
@@ -71,13 +68,6 @@ public class SegmentsExperienceRequestProcessorRegistryImpl
 		}
 
 		return segmentsExperienceIds;
-	}
-
-	@Override
-	public List<SegmentsExperienceRequestProcessor>
-		getSegmentsExperienceRequestProcessors() {
-
-		return _serviceTrackerList.toList();
 	}
 
 	@Activate

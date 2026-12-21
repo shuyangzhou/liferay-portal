@@ -29,6 +29,7 @@ import com.liferay.exportimport.rest.internal.util.PermissionUtil;
 import com.liferay.exportimport.rest.internal.util.PortletDataHandlerUtil;
 import com.liferay.exportimport.rest.resource.v1_0.ExportProcessResource;
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
@@ -90,6 +91,11 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+
+		if (backgroundTask.isInProgress()) {
+			throw new BadRequestException(
+				"In progress processes cannot be deleted");
+		}
 
 		_backgroundTaskLocalService.deleteBackgroundTask(backgroundTask);
 	}
@@ -260,6 +266,11 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+
+		if (!backgroundTask.isCompleted()) {
+			throw new BadRequestException(
+				"Only finished processes can be relaunched");
+		}
 
 		ExportImportConfiguration exportImportConfiguration =
 			ExportImportConfigurationFactory.cloneExportImportConfiguration(
@@ -459,6 +470,27 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 		PermissionUtil.checkExportPermission(
 			contextCompany.getCompanyId(), groupId,
 			ActionKeys.EXPORT_IMPORT_LAYOUTS);
+
+		if (groupExternalReferenceCodes != null) {
+			for (String groupExternalReferenceCode :
+					groupExternalReferenceCodes) {
+
+				Group exportGroup =
+					groupLocalService.fetchGroupByExternalReferenceCode(
+						groupExternalReferenceCode,
+						contextCompany.getCompanyId());
+
+				if ((exportGroup == null) ||
+					!_exportImportHelper.isGroupSupported(exportGroup)) {
+
+					throw new BadRequestException(
+						StringBundler.concat(
+							"No exportable site or asset library exists with ",
+							"external reference code \"",
+							groupExternalReferenceCode, "\""));
+				}
+			}
+		}
 
 		Map<String, String[]> parameterMap =
 			ParameterMapUtil.putDateRangeParameters(

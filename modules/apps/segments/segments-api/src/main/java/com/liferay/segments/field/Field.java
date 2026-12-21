@@ -22,10 +22,6 @@ import java.util.List;
  */
 public final class Field implements Comparable<Field>, Serializable {
 
-	public Field() {
-		this(null, null, null, null, null, null, null);
-	}
-
 	public Field(String name, String label, String type) {
 		this(name, label, type, Collections.emptyList(), null);
 	}
@@ -77,10 +73,6 @@ public final class Field implements Comparable<Field>, Serializable {
 
 	public static final class Option implements Serializable {
 
-		public Option() {
-			this(null, null);
-		}
-
 		public Option(String label, String value) {
 			_label = label;
 			_value = value;
@@ -100,10 +92,6 @@ public final class Field implements Comparable<Field>, Serializable {
 	}
 
 	public static final class SelectEntity implements Serializable {
-
-		public SelectEntity() {
-			this(null, null, null, false);
-		}
 
 		public SelectEntity(
 			String id, String title, String uri, boolean multiple) {

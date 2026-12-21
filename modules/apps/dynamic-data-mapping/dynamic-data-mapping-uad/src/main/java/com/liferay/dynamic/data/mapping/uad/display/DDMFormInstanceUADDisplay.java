@@ -47,7 +47,7 @@ public class DDMFormInstanceUADDisplay extends BaseDDMFormInstanceUADDisplay {
 
 	@Override
 	public String getName(DDMFormInstance ddmFormInstance, Locale locale) {
-		return DDMUADUtil.getFormattedName(ddmFormInstance);
+		return ddmFormInstance.getName(locale);
 	}
 
 	@Override

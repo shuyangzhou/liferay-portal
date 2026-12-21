@@ -5,8 +5,6 @@
 
 package com.liferay.fragment.collection.filter.tags;
 
-import com.liferay.asset.kernel.model.AssetTag;
-import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.fragment.collection.filter.FragmentCollectionFilter;
 import com.liferay.fragment.collection.filter.tags.display.context.FragmentCollectionFilterTagsDisplayContext;
 import com.liferay.fragment.renderer.FragmentRendererContext;
@@ -17,7 +15,6 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -68,18 +65,6 @@ public class FragmentCollectionFilterTags implements FragmentCollectionFilter {
 	}
 
 	@Override
-	public String getFilterValueLabel(String filterValue, Locale locale) {
-		AssetTag assetTag = _assetTagLocalService.fetchAssetTag(
-			GetterUtil.getLong(filterValue));
-
-		if (assetTag == null) {
-			return filterValue;
-		}
-
-		return assetTag.getName();
-	}
-
-	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(locale, "tags");
 	}
@@ -111,9 +96,6 @@ public class FragmentCollectionFilterTags implements FragmentCollectionFilter {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FragmentCollectionFilterTags.class);
-
-	@Reference
-	private AssetTagLocalService _assetTagLocalService;
 
 	@Reference
 	private FragmentEntryConfigurationParser _fragmentEntryConfigurationParser;
