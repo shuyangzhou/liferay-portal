@@ -266,11 +266,16 @@ public class CompilerWrapper extends Compiler {
 		try {
 			File file = ClassPathUtil.getFile(url);
 
-			if ((file == null) && _log.isDebugEnabled()) {
-				_log.debug(
-					StringBundler.concat(
-						"Ignoring URL ", url, " because of unknown protocol ",
-						url.getProtocol()));
+			if (file == null) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(
+						StringBundler.concat(
+							"Ignoring URL ", url,
+							" because of unknown protocol ",
+							url.getProtocol()));
+				}
+
+				return;
 			}
 
 			if (file.exists() && file.canRead()) {
@@ -423,7 +428,7 @@ public class CompilerWrapper extends Compiler {
 		}
 
 		String classNamePath = StringUtil.replace(
-			className, CharPool.PERIOD, File.separatorChar);
+			className, CharPool.PERIOD, CharPool.SLASH);
 
 		classNamePath = classNamePath.concat(".class");
 

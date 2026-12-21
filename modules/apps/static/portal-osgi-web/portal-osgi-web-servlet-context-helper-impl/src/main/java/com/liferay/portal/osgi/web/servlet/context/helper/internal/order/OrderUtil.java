@@ -179,8 +179,12 @@ public class OrderUtil {
 
 		tempWebXMLDefinitions.addAll(webXMLDefinitions);
 
+		int index = -1;
+
 		for (String absoluteOrderingName : absoluteOrderingNames) {
 			if (Order.OTHERS.equals(absoluteOrderingName)) {
+				index = orderedWebXMLDefinitions.size();
+
 				continue;
 			}
 
@@ -201,8 +205,6 @@ public class OrderUtil {
 				}
 			}
 		}
-
-		int index = absoluteOrderingNames.indexOf(Order.OTHERS);
 
 		if (index != -1) {
 			for (WebXMLDefinition webXMLDefinition : tempWebXMLDefinitions) {

@@ -1011,8 +1011,10 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			_addURLPatterns(
 				filterDefinition, webFilter.value(), webFilter.urlPatterns());
 
-			webXMLDefinition.setFilterDefinition(
-				filterDefinition.getName(), filterDefinition);
+			if (filterDefinition.getFilter() != null) {
+				webXMLDefinition.setFilterDefinition(
+					filterDefinition.getName(), filterDefinition);
+			}
 		}
 
 		WebListener webListener = clazz.getAnnotation(WebListener.class);
@@ -1024,7 +1026,9 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 
 			_setEventListener(listenerDefinition, clazz.getCanonicalName());
 
-			webXMLDefinition.addListenerDefinition(listenerDefinition);
+			if (listenerDefinition.getEventListener() != null) {
+				webXMLDefinition.addListenerDefinition(listenerDefinition);
+			}
 		}
 
 		if (annotated) {

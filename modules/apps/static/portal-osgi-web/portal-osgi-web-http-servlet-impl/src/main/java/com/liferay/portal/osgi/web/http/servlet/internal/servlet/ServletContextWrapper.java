@@ -411,6 +411,10 @@ public class ServletContextWrapper implements ServletContext {
 
 		Object value = contextAttributes.remove(name);
 
+		if (value == null) {
+			return;
+		}
+
 		_fireServletContextAttributeEvent(
 			ServletContextAttributeListener::attributeRemoved, name, value);
 	}

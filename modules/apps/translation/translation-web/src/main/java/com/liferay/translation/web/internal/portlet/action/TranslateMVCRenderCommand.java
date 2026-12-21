@@ -88,19 +88,20 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
 
-			_translator = _translatorRegistry.getCompanyTranslator(
-				themeDisplay.getCompanyId());
-
 			Object object = _getInfoItem(
 				className, classPK,
 				ParamUtil.getString(
 					renderRequest, "version",
 					InfoItemIdentifier.VERSION_LATEST));
 
+			Translator companyTranslator =
+				_translatorRegistry.getCompanyTranslator(
+					themeDisplay.getCompanyId());
+
 			if (object == null) {
 				return _getErrorJSP(
-					renderRequest, renderResponse, segmentsExperienceId,
-					translationRequestHelper);
+					companyTranslator, renderRequest, renderResponse,
+					segmentsExperienceId, translationRequestHelper);
 			}
 
 			InfoItemLanguagesProvider<Object> infoItemLanguagesProvider =
@@ -109,8 +110,8 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 
 			if (infoItemLanguagesProvider == null) {
 				return _getErrorJSP(
-					renderRequest, renderResponse, segmentsExperienceId,
-					translationRequestHelper);
+					companyTranslator, renderRequest, renderResponse,
+					segmentsExperienceId, translationRequestHelper);
 			}
 
 			List<String> availableSourceLanguageIds = Arrays.asList(
@@ -130,8 +131,8 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 
 			if (infoItemFormProvider == null) {
 				return _getErrorJSP(
-					renderRequest, renderResponse, segmentsExperienceId,
-					translationRequestHelper);
+					companyTranslator, renderRequest, renderResponse,
+					segmentsExperienceId, translationRequestHelper);
 			}
 
 			InfoForm infoForm = infoItemFormProvider.getInfoForm(object);
@@ -141,8 +142,8 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 
 			if (sourceInfoItemFieldValues == null) {
 				return _getErrorJSP(
-					renderRequest, renderResponse, segmentsExperienceId,
-					translationRequestHelper);
+					companyTranslator, renderRequest, renderResponse,
+					segmentsExperienceId, translationRequestHelper);
 			}
 
 			String targetLanguageId = ParamUtil.getString(
@@ -153,7 +154,7 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 				TranslateDisplayContext.class.getName(),
 				new TranslateDisplayContext(
 					availableSourceLanguageIds, availableTargetLanguageIds,
-					() -> _translator != null,
+					() -> companyTranslator != null,
 					translationRequestHelper.getModelClassName(),
 					translationRequestHelper.getModelClassPK(), infoForm,
 					_portal.getLiferayPortletRequest(renderRequest),
@@ -215,8 +216,8 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 	}
 
 	private String _getErrorJSP(
-			RenderRequest renderRequest, RenderResponse renderResponse,
-			long segmentsExperienceId,
+			Translator companyTranslator, RenderRequest renderRequest,
+			RenderResponse renderResponse, long segmentsExperienceId,
 			TranslationRequestHelper translationRequestHelper)
 		throws PortalException {
 
@@ -224,7 +225,7 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 			TranslateDisplayContext.class.getName(),
 			new TranslateDisplayContext(
 				Collections.emptyList(), Collections.emptyList(),
-				() -> _translator != null,
+				() -> companyTranslator != null,
 				translationRequestHelper.getModelClassName(),
 				translationRequestHelper.getModelClassPK(), null,
 				_portal.getLiferayPortletRequest(renderRequest),
@@ -323,8 +324,6 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private TranslationEntryLocalService _translationEntryLocalService;
-
-	private Translator _translator;
 
 	@Reference
 	private TranslatorRegistry _translatorRegistry;

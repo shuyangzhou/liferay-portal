@@ -69,31 +69,10 @@ public class OrgLaborDisplay {
 
 		Calendar calendar = CalendarFactoryUtil.getCalendar();
 
+		calendar.set(Calendar.HOUR_OF_DAY, hourAndMinute / 100);
 		calendar.set(Calendar.MILLISECOND, 0);
+		calendar.set(Calendar.MINUTE, hourAndMinute % 100);
 		calendar.set(Calendar.SECOND, 0);
-
-		String hourAndMinuteString = String.valueOf(hourAndMinute);
-
-		if (hourAndMinuteString.length() == 4) {
-			calendar.set(
-				Calendar.HOUR_OF_DAY,
-				Integer.valueOf(hourAndMinuteString.substring(0, 2)));
-			calendar.set(
-				Calendar.MINUTE,
-				Integer.valueOf(hourAndMinuteString.substring(2)));
-		}
-		else if (hourAndMinuteString.length() == 3) {
-			calendar.set(
-				Calendar.HOUR_OF_DAY,
-				Integer.valueOf(hourAndMinuteString.charAt(0)));
-			calendar.set(
-				Calendar.MINUTE,
-				Integer.valueOf(hourAndMinuteString.substring(1)));
-		}
-		else {
-			calendar.set(Calendar.HOUR_OF_DAY, 0);
-			calendar.set(Calendar.MINUTE, 0);
-		}
 
 		Format format = FastDateFormatFactoryUtil.getSimpleDateFormat(
 			"HH:mm", locale);
