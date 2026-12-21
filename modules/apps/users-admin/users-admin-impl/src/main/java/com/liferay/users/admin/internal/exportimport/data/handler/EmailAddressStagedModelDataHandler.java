@@ -49,7 +49,9 @@ public class EmailAddressStagedModelDataHandler
 			_emailAddressLocalService.fetchEmailAddressByUuidAndCompanyId(
 				uuid, group.getCompanyId());
 
-		deleteStagedModel(emailAddress);
+		if (emailAddress != null) {
+			deleteStagedModel(emailAddress);
+		}
 	}
 
 	@Override

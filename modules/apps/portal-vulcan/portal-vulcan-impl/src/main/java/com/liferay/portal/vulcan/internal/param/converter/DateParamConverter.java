@@ -5,7 +5,7 @@
 
 package com.liferay.portal.vulcan.internal.param.converter;
 
-import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.ext.ParamConverter;
 
 import java.text.ParseException;
@@ -27,7 +27,7 @@ public class DateParamConverter implements ParamConverter<Date> {
 			return simpleDateFormat.parse(string);
 		}
 		catch (ParseException parseException) {
-			throw new WebApplicationException(parseException);
+			throw new BadRequestException(parseException);
 		}
 	}
 

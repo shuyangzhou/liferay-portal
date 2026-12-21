@@ -45,7 +45,7 @@ public class CountryStagedModelDataHandler
 
 		Group group = _groupLocalService.getGroup(groupId);
 
-		Country country = _countryLocalService.getCountryByUuidAndCompanyId(
+		Country country = _countryLocalService.fetchCountryByUuidAndCompanyId(
 			uuid, group.getCompanyId());
 
 		if (country != null) {
