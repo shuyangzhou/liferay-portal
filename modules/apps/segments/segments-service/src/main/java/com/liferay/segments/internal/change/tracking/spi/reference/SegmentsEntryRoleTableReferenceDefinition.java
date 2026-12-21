@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.model.CompanyTable;
 import com.liferay.portal.kernel.model.RoleTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 import com.liferay.segments.model.SegmentsEntryRoleTable;
+import com.liferay.segments.model.SegmentsEntryTable;
 import com.liferay.segments.service.persistence.SegmentsEntryRolePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -40,6 +41,9 @@ public class SegmentsEntryRoleTableReferenceDefinition
 			CompanyTable.INSTANCE.companyId
 		).singleColumnReference(
 			SegmentsEntryRoleTable.INSTANCE.roleId, RoleTable.INSTANCE.roleId
+		).singleColumnReference(
+			SegmentsEntryRoleTable.INSTANCE.segmentsEntryId,
+			SegmentsEntryTable.INSTANCE.segmentsEntryId
 		);
 	}
 
