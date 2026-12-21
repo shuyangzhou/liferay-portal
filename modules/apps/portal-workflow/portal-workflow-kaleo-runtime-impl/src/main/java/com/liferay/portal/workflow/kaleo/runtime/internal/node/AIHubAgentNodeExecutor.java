@@ -17,11 +17,13 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalInheritableThreadLocalCallable;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowNodeManager;
 import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstanceToken;
@@ -124,6 +126,20 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 					executionContext.getServiceContext())));
 	}
 
+	private String _getPortalURL(ExecutionContext executionContext) {
+		Map<String, Serializable> workflowContext =
+			executionContext.getWorkflowContext();
+
+		Serializable serializable = workflowContext.get(
+			WorkflowConstants.CONTEXT_SERVICE_CONTEXT);
+
+		if (!(serializable instanceof ServiceContext serviceContext)) {
+			return null;
+		}
+
+		return serviceContext.getPortalURL();
+	}
+
 	private JSONObject _getResponseBodyJSONObject(Http.Options options)
 		throws Exception {
 
@@ -157,8 +173,9 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 
 		JSONObject authorizationTokenJSONObject =
 			_aiHubCellAuthorizationTokenProvider.
-				getAuthorizationTokenJSONObject(
+				getMCPAuthorizationTokenJSONObject(
 					kaleoInstanceToken.getCompanyId(),
+					_getPortalURL(executionContext),
 					kaleoInstanceToken.getUserId());
 
 		options.addHeader(

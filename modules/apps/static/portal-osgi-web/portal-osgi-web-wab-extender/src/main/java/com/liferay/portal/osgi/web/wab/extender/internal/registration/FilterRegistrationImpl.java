@@ -183,7 +183,9 @@ public class FilterRegistrationImpl implements FilterRegistration.Dynamic {
 		}
 
 		public void setDispatcher(EnumSet<DispatcherType> dispatcher) {
-			_dispatchers = dispatcher;
+			if (dispatcher != null) {
+				_dispatchers = dispatcher;
+			}
 		}
 
 		private List<String> _getFilterMappingItems(boolean urlPattern) {

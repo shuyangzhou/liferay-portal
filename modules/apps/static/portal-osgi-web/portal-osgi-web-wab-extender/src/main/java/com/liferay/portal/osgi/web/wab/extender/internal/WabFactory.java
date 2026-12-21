@@ -117,7 +117,7 @@ public class WabFactory
 			catch (InterruptedException interruptedException) {
 				_log.error(
 					String.format(
-						"The wait for bundle {0}/{1} to start before " +
+						"The wait for bundle %s/%s to start before " +
 							"destroying was interrupted",
 						_bundle.getSymbolicName(), _bundle.getBundleId()),
 					interruptedException);

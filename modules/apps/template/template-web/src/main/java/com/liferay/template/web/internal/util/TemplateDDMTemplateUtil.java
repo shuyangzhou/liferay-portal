@@ -183,7 +183,7 @@ public class TemplateDDMTemplateUtil {
 
 		sb.append(clazz.getSimpleName());
 
-		if (Validator.isNull(javadocURL)) {
+		if (Validator.isNotNull(javadocURL)) {
 			sb.append("</a>");
 		}
 

@@ -693,7 +693,7 @@ public class CTSQLTransformerImpl implements CTSQLTransformer {
 			else {
 				ItemsList leftItemsList = inExpression.getLeftItemsList();
 
-				if (leftItemsList == null) {
+				if (leftItemsList != null) {
 					leftItemsList.accept(this);
 				}
 			}
