@@ -154,38 +154,7 @@ public class SharingDLViewFileVersionDisplayContext
 			i++;
 		}
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				_themeDisplay.getCompanyId(), "LPS-197477")) {
-
-			if (_isSharingEnabled()) {
-				dropdownItems.addAll(
-					Math.min(i, dropdownItems.size()),
-					DropdownItemListBuilder.addContext(
-						_sharingDropdownItemFactory.
-							createShareActionUnsafeConsumer(
-								DLFileEntryConstants.getClassName(),
-								_fileEntry.getFileEntryId(),
-								_httpServletRequest)
-					).build());
-			}
-			else {
-				dropdownItems.add(
-					Math.min(i, dropdownItems.size()),
-					_sharingDropdownItemFactory.createCopyLinkDropdownItem(
-						DLFileEntryConstants.getClassName(),
-						_fileEntry.getFileEntryId(), _httpServletRequest));
-			}
-
-			return dropdownItems;
-		}
-
-		if (_isSharingEnabled()) {
-			dropdownItems.add(
-				Math.min(i, dropdownItems.size()),
-				_sharingDropdownItemFactory.createShareDropdownItem(
-					DLFileEntryConstants.getClassName(),
-					_fileEntry.getFileEntryId(), _httpServletRequest));
-		}
+		_addSharingDropdownItems(dropdownItems, i);
 
 		return dropdownItems;
 	}
@@ -217,42 +186,47 @@ public class SharingDLViewFileVersionDisplayContext
 		}
 
 		if (i < dropdownItems.size()) {
-			if (FeatureFlagManagerUtil.isEnabled(
-					_themeDisplay.getCompanyId(), "LPS-197477")) {
-
-				if (_isSharingEnabled()) {
-					dropdownItems.addAll(
-						i,
-						DropdownItemListBuilder.addContext(
-							_sharingDropdownItemFactory.
-								createShareActionUnsafeConsumer(
-									DLFileEntryConstants.getClassName(),
-									_fileEntry.getFileEntryId(),
-									_httpServletRequest)
-						).build());
-				}
-				else {
-					dropdownItems.add(
-						i,
-						_sharingDropdownItemFactory.createCopyLinkDropdownItem(
-							DLFileEntryConstants.getClassName(),
-							_fileEntry.getFileEntryId(), _httpServletRequest));
-				}
-			}
-			else {
-				if (_isSharingEnabled()) {
-					dropdownItems.add(
-						i,
-						_sharingDropdownItemFactory.createShareDropdownItem(
-							DLFileEntryConstants.getClassName(),
-							_fileEntry.getFileEntryId(), _httpServletRequest));
-				}
-			}
+			_addSharingDropdownItems(dropdownItems, i);
 
 			return true;
 		}
 
 		return false;
+	}
+
+	private void _addSharingDropdownItems(
+			List<DropdownItem> dropdownItems, int index)
+		throws PortalException {
+
+		if (FeatureFlagManagerUtil.isEnabled(
+				_themeDisplay.getCompanyId(), "LPS-197477")) {
+
+			if (_isSharingEnabled()) {
+				dropdownItems.addAll(
+					index,
+					DropdownItemListBuilder.addContext(
+						_sharingDropdownItemFactory.
+							createShareActionUnsafeConsumer(
+								DLFileEntryConstants.getClassName(),
+								_fileEntry.getFileEntryId(),
+								_httpServletRequest)
+					).build());
+			}
+			else {
+				dropdownItems.add(
+					index,
+					_sharingDropdownItemFactory.createCopyLinkDropdownItem(
+						DLFileEntryConstants.getClassName(),
+						_fileEntry.getFileEntryId(), _httpServletRequest));
+			}
+		}
+		else if (_isSharingEnabled()) {
+			dropdownItems.add(
+				index,
+				_sharingDropdownItemFactory.createShareDropdownItem(
+					DLFileEntryConstants.getClassName(),
+					_fileEntry.getFileEntryId(), _httpServletRequest));
+		}
 	}
 
 	private boolean _isExternalRepository() {

@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.auth.AuthException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.service.ImageLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutRevisionLocalService;
 import com.liferay.portal.kernel.service.LayoutSetBranchLocalService;
@@ -489,6 +490,10 @@ public class StagingBarPortlet extends MVCPortlet {
 			layoutRevisionIconImageId = layout.getIconImageId();
 		}
 
+		if (layoutRevisionIconImageId <= 0) {
+			return;
+		}
+
 		DynamicQuery layoutRevisionDynamicQuery =
 			_layoutRevisionLocalService.dynamicQuery();
 
@@ -510,12 +515,8 @@ public class StagingBarPortlet extends MVCPortlet {
 		sameImageCount += _layoutLocalService.dynamicQueryCount(
 			layoutDynamicQuery);
 
-		if ((layoutRevisionIconImageId > 0) && (sameImageCount < 1)) {
-			layout.setIconImageId(layoutRevisionIconImageId);
-
-			_portal.updateImageId(
-				layout.getCompanyId(), layout.getIconImageId(),
-				layout::setIconImageId, false, null, 0, 0, 0);
+		if (sameImageCount < 1) {
+			_imageLocalService.deleteImage(layoutRevisionIconImageId);
 		}
 	}
 
@@ -603,6 +604,9 @@ public class StagingBarPortlet extends MVCPortlet {
 
 	@Reference
 	private AssetEntryLocalService _assetEntryLocalService;
+
+	@Reference
+	private ImageLocalService _imageLocalService;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

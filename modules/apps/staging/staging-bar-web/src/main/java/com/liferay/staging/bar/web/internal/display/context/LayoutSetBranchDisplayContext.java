@@ -37,12 +37,6 @@ public class LayoutSetBranchDisplayContext {
 	}
 
 	private boolean _shouldTranslateLayoutSetBranchName(
-		LayoutSetBranch layoutSetBranch) {
-
-		return _shouldTranslateLayoutSetBranchName(layoutSetBranch.getName());
-	}
-
-	private boolean _shouldTranslateLayoutSetBranchName(
 		String layoutSetBranchName) {
 
 		return LayoutSetBranchConstants.MASTER_BRANCH_NAME.equals(

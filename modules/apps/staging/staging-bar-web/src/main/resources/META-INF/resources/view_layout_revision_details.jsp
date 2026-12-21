@@ -187,7 +187,7 @@ else {
 				aria-label='<%= LanguageUtil.get(request, "show-staging-version-options") %>'
 				borderless="<%= true %>"
 				displayType="unstyled"
-				dropdownItems="<%= stagingBarDisplayContext.getDropdownItems(layout, layoutRevision, hasWorkflowTask, layoutSetBranch) %>"
+				dropdownItems="<%= stagingBarDisplayContext.getDropdownItems(hasWorkflowTask, layoutRevision, layoutSetBranch) %>"
 				icon="ellipsis-v"
 				monospaced="<%= true %>"
 				propsTransformer="{StagingVersionPropsTransformer} from staging-bar-web"

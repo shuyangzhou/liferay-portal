@@ -5,9 +5,6 @@
 
 package com.liferay.staging.bar.web.internal.servlet.taglib.ui;
 
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.staging.bar.web.internal.util.StagingBarControlMenuUtil;
@@ -35,15 +32,8 @@ public class StagingBarControlMenuJSPDynamicInclude
 			HttpServletResponse httpServletResponse, String key)
 		throws IOException {
 
-		try {
-			if (!StagingBarControlMenuUtil.isShow(httpServletRequest)) {
-				return;
-			}
-		}
-		catch (PortalException portalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
-			}
+		if (!StagingBarControlMenuUtil.isShow(httpServletRequest)) {
+			return;
 		}
 
 		super.include(httpServletRequest, httpServletResponse, key);
@@ -53,8 +43,5 @@ public class StagingBarControlMenuJSPDynamicInclude
 	protected String getJspPath() {
 		return "/dynamic_include/entry.jsp";
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		StagingBarControlMenuJSPDynamicInclude.class);
 
 }
