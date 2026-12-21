@@ -341,6 +341,10 @@
 				"publicKey": {
 					"type": "string"
 				},
+				"sdkVersion": {
+					"default": "latest",
+					"type": "string"
+				},
 				"siteReportingGrouping": {
 					"type": "string"
 				},
@@ -4516,6 +4520,12 @@
 					"description": "Set the JWKS URI for the OpenID Connect provider.",
 					"title": "JWKS URI",
 					"type": "string"
+				},
+				"matchUnverifiedEmailAddresses": {
+					"default": false,
+					"description": "When enabled, a user whose email address the OpenID Connect provider reports as not verified can sign in to the existing user account with that email address. Enable this only for a provider that you trust to manage its users' email addresses.",
+					"title": "Match Unverified Email Addresses",
+					"type": "boolean"
 				},
 				"matcherField": {
 					"default": "email",

@@ -16,6 +16,7 @@ import com.liferay.osb.faro.engine.client.model.Rels;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.lang.reflect.Type;
@@ -207,6 +208,25 @@ public class ContactsEngineClientImplTest {
 	}
 
 	@Test
+	public void testGetG2Products() {
+		String apiToken = RandomTestUtil.randomString();
+		String dataSourceId = RandomTestUtil.randomString();
+
+		_contactsEngineClientImpl.getG2Products(
+			_faroProject, apiToken, dataSourceId);
+
+		Assert.assertEquals(
+			HashMapBuilder.<String, Object>put(
+				"apiToken", apiToken
+			).put(
+				"dataSourceId", dataSourceId
+			).build(),
+			_object);
+
+		Assert.assertEquals(Rels.G2_PRODUCTS, _type);
+	}
+
+	@Test
 	public void testGetIndividualIndividualSegmentsWithChannelId() {
 		long channelId = RandomTestUtil.randomLong();
 
@@ -287,6 +307,19 @@ public class ContactsEngineClientImplTest {
 
 		Assert.assertEquals(Rels.ACCOUNT_LIFECYCLE, _type);
 		Assert.assertEquals(id, _uriVariables.get("id"));
+	}
+
+	@Test
+	public void testRetryDataSourceMarketoActivitiesImport() {
+		String id = RandomTestUtil.randomString();
+
+		_contactsEngineClientImpl.retryDataSourceMarketoActivitiesImport(
+			_faroProject, id);
+
+		Assert.assertEquals(id, _uriVariables.get("id"));
+
+		Assert.assertEquals(
+			Rels.DATA_SOURCE_MARKETO_ACTIVITIES_IMPORT_RETRY, _type);
 	}
 
 	@Test
@@ -389,6 +422,19 @@ public class ContactsEngineClientImplTest {
 				_uriVariables = uriVariables;
 
 				return (T)object;
+			}
+
+			@Override
+			protected <T> T post(
+				FaroProject faroProject, String type, Object object,
+				ParameterizedTypeReference<T> parameterizedTypeReference,
+				Map<String, Object> uriVariables) {
+
+				_object = object;
+				_type = type;
+				_uriVariables = uriVariables;
+
+				return null;
 			}
 
 			@Override

@@ -11,18 +11,35 @@ import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.PasswordTracker;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.model.UserTable;
+import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
+import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidationException;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidator;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptor;
+import com.liferay.portal.kernel.security.pwd.PasswordEncryptorUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.security.fips.internal.security.pwd.FIPSPasswordUtil;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.apache.felix.service.command.Descriptor;
 
@@ -33,7 +50,11 @@ import org.osgi.service.component.annotations.Reference;
  * @author Jorge García Jiménez
  */
 @Component(
-	property = {"osgi.command.function=check", "osgi.command.scope=fips"},
+	property = {
+		"osgi.command.function=check",
+		"osgi.command.function=hashPlaintextPasswords",
+		"osgi.command.scope=fips"
+	},
 	service = OSGiCommands.class
 )
 public class FIPSOSGiCommands implements OSGiCommands {
@@ -42,17 +63,111 @@ public class FIPSOSGiCommands implements OSGiCommands {
 	public String check() throws Exception {
 		StringBundler sb = new StringBundler();
 
+		sb.append(_getBootBlockers());
+
+		Map<String, Integer> passwordHashCounts = _getPasswordHashCounts();
+
+		if (!passwordHashCounts.isEmpty()) {
+			sb.append("The following stored hash formats were found:\n");
+
+			for (Map.Entry<String, Integer> entry :
+					passwordHashCounts.entrySet()) {
+
+				sb.append(StringPool.TAB);
+				sb.append(entry.getKey());
+				sb.append(": ");
+				sb.append(entry.getValue());
+				sb.append(StringPool.NEW_LINE);
+			}
+
+			sb.append("In FIPS mode, users whose hash is not PBKDF2 with an ");
+			sb.append("HMAC over SHA are refused at sign in and sent a reset ");
+			sb.append("link, and the others are rehashed at sign in when ");
+			sb.append("their algorithm differs from the configured one\n");
+		}
+
+		sb.append("The JVM's security providers, SecureRandom provider, and ");
+		sb.append("TLS and certificate revocation properties are checked ");
+		sb.append("only when FIPS mode boots");
+
+		return sb.toString();
+	}
+
+	@Descriptor("Hash plaintext passwords with the configured algorithm")
+	public String hashPlaintextPasswords() throws PortalException {
+		try {
+			FIPSModeValidator.validatePasswordsEncryptionAlgorithm(
+				PropsUtil.get(PropsKeys.PASSWORDS_ENCRYPTION_ALGORITHM));
+		}
+		catch (SecurityException securityException) {
+			return securityException.getMessage();
+		}
+
+		List<String> messages = new ArrayList<>();
+
+		_companyLocalService.forEachCompanyId(
+			companyId -> {
+				try {
+					_hashPlaintextPasswords(companyId);
+				}
+				catch (Exception exception) {
+					_log.error(exception);
+				}
+
+				messages.add(
+					StringBundler.concat(
+						"Company ", companyId, " has ",
+						FIPSPasswordUtil.getPlaintextPasswordsCount(companyId),
+						" plaintext passwords remaining"));
+			});
+
+		return StringUtil.merge(messages, StringPool.NEW_LINE);
+	}
+
+	private String _getBootBlockers() throws Exception {
+		StringBundler sb = new StringBundler();
+
 		try {
 			FIPSModeValidator.validatePortalConfiguration();
-
-			sb.append("No FIPS boot blockers were found");
 		}
 		catch (FIPSModeValidationException fipsModeValidationException) {
 			sb.append(fipsModeValidationException.getMessage());
+			sb.append(StringPool.NEW_LINE);
 		}
 
-		sb.append(StringPool.NEW_LINE);
+		_companyLocalService.forEachCompanyId(
+			companyId -> {
+				long plaintextPasswordsCount =
+					FIPSPasswordUtil.getPlaintextPasswordsCount(companyId);
 
+				if (plaintextPasswordsCount > 0) {
+					sb.append("Company ");
+					sb.append(companyId);
+					sb.append(" has ");
+					sb.append(plaintextPasswordsCount);
+					sb.append(" plaintext passwords remaining to hash with ");
+					sb.append("\"fips:hashPlaintextPasswords\"\n");
+				}
+			});
+
+		if (sb.index() == 0) {
+			return "No FIPS boot blockers were found\n";
+		}
+
+		return sb.toString();
+	}
+
+	private int _getCount(Predicate predicate) {
+		return _userLocalService.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				UserTable.INSTANCE
+			).where(
+				predicate
+			));
+	}
+
+	private Map<String, Integer> _getPasswordHashCounts() {
 		Map<String, Integer> passwordHashCounts = new LinkedHashMap<>();
 
 		_companyLocalService.forEachCompanyId(
@@ -109,40 +224,94 @@ public class FIPSOSGiCommands implements OSGiCommands {
 
 		values.removeIf(count -> count == 0);
 
-		if (!passwordHashCounts.isEmpty()) {
-			sb.append("The following stored hash formats were found:\n");
-
-			for (Map.Entry<String, Integer> entry :
-					passwordHashCounts.entrySet()) {
-
-				sb.append(StringPool.TAB);
-				sb.append(entry.getKey());
-				sb.append(": ");
-				sb.append(entry.getValue());
-				sb.append(StringPool.NEW_LINE);
-			}
-
-			sb.append("In FIPS mode, users whose hash is not PBKDF2 with an ");
-			sb.append("HMAC over SHA are refused at sign in and sent a reset ");
-			sb.append("link, and the others are rehashed at sign in when ");
-			sb.append("their algorithm differs from the configured one\n");
-		}
-
-		sb.append("The JVM's security providers, SecureRandom provider, and ");
-		sb.append("TLS and certificate revocation properties are checked ");
-		sb.append("only when FIPS mode boots");
-
-		return sb.toString();
+		return passwordHashCounts;
 	}
 
-	private int _getCount(Predicate predicate) {
-		return _userLocalService.dslQueryCount(
-			DSLQueryFactoryUtil.count(
-			).from(
-				UserTable.INSTANCE
-			).where(
-				predicate
-			));
+	private void _hashPlaintextPassword(
+			AtomicLong hashedPasswordsCount, long userId)
+		throws PortalException {
+
+		User user = _userLocalService.fetchUser(userId);
+
+		String plaintextPassword = FIPSPasswordUtil.getPlaintextPassword(user);
+
+		if (Validator.isBlank(plaintextPassword)) {
+			return;
+		}
+
+		user.setPassword(PasswordEncryptorUtil.encrypt(plaintextPassword));
+		user.setPasswordEncrypted(true);
+
+		_userLocalService.updateUser(user);
+
+		hashedPasswordsCount.incrementAndGet();
+	}
+
+	private void _hashPlaintextPasswords(long companyId)
+		throws PortalException {
+
+		ActionableDynamicQuery passwordTrackerActionableDynamicQuery =
+			_passwordTrackerLocalService.getActionableDynamicQuery();
+
+		FIPSPasswordUtil.addPasswordTrackerActionableDynamicQueryCriteria(
+			passwordTrackerActionableDynamicQuery);
+
+		passwordTrackerActionableDynamicQuery.setCompanyId(companyId);
+
+		AtomicLong deletedPasswordTrackersCount = new AtomicLong();
+
+		passwordTrackerActionableDynamicQuery.setPerformActionMethod(
+			(PasswordTracker passwordTracker) -> {
+				_passwordTrackerLocalService.deletePasswordTracker(
+					passwordTracker);
+
+				deletedPasswordTrackersCount.incrementAndGet();
+			});
+
+		ActionableDynamicQuery userActionableDynamicQuery =
+			_userLocalService.getActionableDynamicQuery();
+
+		FIPSPasswordUtil.addUserActionableDynamicQueryCriteria(
+			userActionableDynamicQuery);
+
+		userActionableDynamicQuery.setCompanyId(companyId);
+
+		AtomicLong hashedPasswordsCount = new AtomicLong();
+
+		userActionableDynamicQuery.setPerformActionMethod(
+			(User user) -> _hashPlaintextPassword(
+				hashedPasswordsCount, user.getUserId()));
+
+		try {
+			passwordTrackerActionableDynamicQuery.performActions();
+			userActionableDynamicQuery.performActions();
+		}
+		finally {
+			_writeFIPSAuditEvent(
+				companyId, deletedPasswordTrackersCount.get(),
+				hashedPasswordsCount.get());
+		}
+	}
+
+	private void _writeFIPSAuditEvent(
+		long companyId, long deletedPasswordTrackersCount,
+		long hashedPasswordsCount) {
+
+		if ((deletedPasswordTrackersCount == 0) &&
+			(hashedPasswordsCount == 0)) {
+
+			return;
+		}
+
+		FIPSAuditEvent fipsAuditEvent = new FIPSAuditEvent(
+			"plaintext-passwords-hashed", FIPSAuditEvent.Severity.INFO);
+
+		fipsAuditEvent.put("company-id", companyId);
+		fipsAuditEvent.put(
+			"deleted-password-trackers-count", deletedPasswordTrackersCount);
+		fipsAuditEvent.put("hashed-passwords-count", hashedPasswordsCount);
+
+		FIPSAuditUtil.write(fipsAuditEvent);
 	}
 
 	private static final String[] _ALGORITHMS = {
@@ -154,8 +323,14 @@ public class FIPSOSGiCommands implements OSGiCommands {
 		PasswordEncryptor.TYPE_SSHA, PasswordEncryptor.TYPE_UFC_CRYPT
 	};
 
+	private static final Log _log = LogFactoryUtil.getLog(
+		FIPSOSGiCommands.class);
+
 	@Reference
 	private CompanyLocalService _companyLocalService;
+
+	@Reference
+	private PasswordTrackerLocalService _passwordTrackerLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;
