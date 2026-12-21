@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.ratings.kernel.RatingsType;
 import com.liferay.ratings.kernel.definition.PortletRatingsDefinitionUtil;
 import com.liferay.ratings.kernel.definition.PortletRatingsDefinitionValues;
@@ -56,23 +57,19 @@ public class RatingsDataTransformerUtil {
 
 			String propertyKey = getPropertyKey(className);
 
-			RatingsType fromRatingsType = RatingsType.parse(
-				oldPortletPreferences.getValue(propertyKey, StringPool.BLANK));
+			String toValue = unicodeProperties.getProperty(propertyKey);
 
-			if (fromRatingsType == null) {
-				PortletRatingsDefinitionValues portletRatingsDefinitionValues =
-					entry.getValue();
-
-				fromRatingsType =
-					portletRatingsDefinitionValues.getDefaultRatingsType();
+			if (Validator.isNull(toValue)) {
+				continue;
 			}
 
-			RatingsType toRatingsType = RatingsType.parse(
-				unicodeProperties.getProperty(propertyKey));
-
 			_transformRatingsData(
-				"companyId", companyId, className, fromRatingsType,
-				toRatingsType, ratingsDataTransformer);
+				"companyId", companyId, className,
+				_getRatingsType(
+					entry.getValue(),
+					oldPortletPreferences.getValue(
+						propertyKey, StringPool.BLANK)),
+				RatingsType.parse(toValue), ratingsDataTransformer);
 		}
 	}
 
@@ -100,24 +97,30 @@ public class RatingsDataTransformerUtil {
 
 			String propertyKey = getPropertyKey(className);
 
-			RatingsType fromRatingsType = RatingsType.parse(
-				oldUnicodeProperties.getProperty(propertyKey));
+			String toValue = unicodeProperties.getProperty(propertyKey);
 
-			if (fromRatingsType == null) {
-				PortletRatingsDefinitionValues portletRatingsDefinitionValues =
-					entry.getValue();
-
-				fromRatingsType =
-					portletRatingsDefinitionValues.getDefaultRatingsType();
+			if (Validator.isNull(toValue)) {
+				continue;
 			}
 
-			RatingsType toRatingsType = RatingsType.parse(
-				unicodeProperties.getProperty(propertyKey));
-
 			_transformRatingsData(
-				"groupId", groupId, className, fromRatingsType, toRatingsType,
-				ratingsDataTransformer);
+				"groupId", groupId, className,
+				_getRatingsType(
+					entry.getValue(),
+					oldUnicodeProperties.getProperty(propertyKey)),
+				RatingsType.parse(toValue), ratingsDataTransformer);
 		}
+	}
+
+	private static RatingsType _getRatingsType(
+		PortletRatingsDefinitionValues portletRatingsDefinitionValues,
+		String value) {
+
+		if (Validator.isNull(value)) {
+			return portletRatingsDefinitionValues.getDefaultRatingsType();
+		}
+
+		return RatingsType.parse(value);
 	}
 
 	private static void _transformRatingsData(
@@ -126,7 +129,7 @@ public class RatingsDataTransformerUtil {
 			RatingsDataTransformer ratingsDataTransformer)
 		throws PortalException {
 
-		if ((toRatingsType == null) || fromRatingsType.equals(toRatingsType)) {
+		if (fromRatingsType.equals(toRatingsType)) {
 			return;
 		}
 

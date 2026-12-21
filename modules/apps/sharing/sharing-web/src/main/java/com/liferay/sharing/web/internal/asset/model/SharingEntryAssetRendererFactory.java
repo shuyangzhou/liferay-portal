@@ -27,8 +27,6 @@ import org.osgi.service.component.annotations.Reference;
 public class SharingEntryAssetRendererFactory
 	extends BaseAssetRendererFactory<SharingEntry> {
 
-	public static final String TYPE = "sharing_entry";
-
 	public SharingEntryAssetRendererFactory() {
 		setClassName(SharingEntry.class.getName());
 		setLinkable(true);
@@ -47,18 +45,13 @@ public class SharingEntryAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return SharingEntry.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "sharingEntry";
 	}
 
 	@Override
 	public String getType() {
-		return TYPE;
+		return "sharing_entry";
 	}
 
 	@Override

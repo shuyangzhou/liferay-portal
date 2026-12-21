@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.template.TemplateManagerUtil;
 import com.liferay.portal.kernel.template.URLTemplateResource;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -35,8 +34,6 @@ import com.liferay.sharing.notifications.internal.util.SharingNotificationSubcri
 import com.liferay.sharing.notifications.internal.util.SharingNotificationURLUtil;
 import com.liferay.sharing.security.permission.SharingEntryAction;
 import com.liferay.sharing.service.SharingEntryLocalServiceWrapper;
-
-import jakarta.portlet.PortletRequest;
 
 import java.text.Format;
 
@@ -117,7 +114,9 @@ public class NotificationsSharingEntryLocalServiceWrapper
 	}
 
 	private String _getNotificationEmailBody(
-			SharingEntry sharingEntry, PortletRequest portletRequest)
+			Locale locale, SharingEntry sharingEntry,
+			SharingEntryInterpreter sharingEntryInterpreter,
+			String sharingEntryURL)
 		throws Exception {
 
 		Class<?> clazz = getClass();
@@ -132,21 +131,10 @@ public class NotificationsSharingEntryLocalServiceWrapper
 		Template template = TemplateManagerUtil.getTemplate(
 			TemplateConstants.LANG_TYPE_FTL, templateResource, false);
 
-		User toUser = _userLocalService.fetchUser(sharingEntry.getToUserId());
-
-		Locale locale = LocaleUtil.getDefault();
-
-		if (toUser != null) {
-			locale = toUser.getLocale();
-		}
-
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			locale, getClass());
 
 		String emailActionTitle = StringPool.BLANK;
-
-		SharingEntryInterpreter sharingEntryInterpreter =
-			_getSharingEntryInterpreter(sharingEntry);
 
 		if (sharingEntryInterpreter != null) {
 			emailActionTitle = ResourceBundleUtil.getString(
@@ -164,10 +152,8 @@ public class NotificationsSharingEntryLocalServiceWrapper
 		template.put(
 			"content",
 			_getNotificationMessage(
-				sharingEntry, resourceBundle.getLocale(), portletRequest));
-
-		String sharingEntryURL = SharingNotificationURLUtil.getURL(
-			portletRequest, sharingEntry);
+				resourceBundle.getLocale(), sharingEntry,
+				sharingEntryInterpreter, sharingEntryURL));
 
 		if (sharingEntryURL != null) {
 			template.put("sharingEntryURL", sharingEntryURL);
@@ -181,9 +167,9 @@ public class NotificationsSharingEntryLocalServiceWrapper
 	}
 
 	private String _getNotificationMessage(
-			SharingEntry sharingEntry, Locale locale,
-			PortletRequest portletRequest)
-		throws Exception {
+		Locale locale, SharingEntry sharingEntry,
+		SharingEntryInterpreter sharingEntryInterpreter,
+		String sharingEntryURL) {
 
 		String languageKey = "x-has-shared-x-with-you-for-x";
 
@@ -218,24 +204,15 @@ public class NotificationsSharingEntryLocalServiceWrapper
 		return ResourceBundleUtil.getString(
 			resourceBundle, languageKey, fromUserName,
 			_getSharingEntryObjectTitle(
-				sharingEntry, resourceBundle, portletRequest),
+				resourceBundle, sharingEntry, sharingEntryInterpreter,
+				sharingEntryURL),
 			_getActionName(sharingEntry, resourceBundle), expirationDateString);
 	}
 
-	private SharingEntryInterpreter _getSharingEntryInterpreter(
-		SharingEntry sharingEntry) {
-
-		return _sharingEntryInterpreterProvider.getSharingEntryInterpreter(
-			sharingEntry);
-	}
-
 	private String _getSharingEntryObjectTitle(
-			SharingEntry sharingEntry, ResourceBundle resourceBundle,
-			PortletRequest portletRequest)
-		throws Exception {
-
-		SharingEntryInterpreter sharingEntryInterpreter =
-			_getSharingEntryInterpreter(sharingEntry);
+		ResourceBundle resourceBundle, SharingEntry sharingEntry,
+		SharingEntryInterpreter sharingEntryInterpreter,
+		String sharingEntryURL) {
 
 		String title = StringPool.BLANK;
 
@@ -246,9 +223,6 @@ public class NotificationsSharingEntryLocalServiceWrapper
 		else {
 			title = ResourceBundleUtil.getString(resourceBundle, "something");
 		}
-
-		String sharingEntryURL = SharingNotificationURLUtil.getURL(
-			portletRequest, sharingEntry);
 
 		if (sharingEntryURL == null) {
 			return title;
@@ -278,9 +252,16 @@ public class NotificationsSharingEntryLocalServiceWrapper
 		}
 
 		try {
+			SharingEntryInterpreter sharingEntryInterpreter =
+				_sharingEntryInterpreterProvider.getSharingEntryInterpreter(
+					sharingEntry);
+			String sharingEntryURL = SharingNotificationURLUtil.getURL(
+				serviceContext.getLiferayPortletRequest(), sharingEntry);
+
 			if (sharingEntry.getToUserId() > 0) {
-				_sendNotificationEvent(
-					sharingEntry, notificationType, serviceContext,
+				_sendUserNotificationEvent(
+					notificationType, serviceContext, sharingEntry,
+					sharingEntryInterpreter, sharingEntryURL,
 					_userLocalService.getUser(sharingEntry.getToUserId()));
 
 				return;
@@ -291,8 +272,9 @@ public class NotificationsSharingEntryLocalServiceWrapper
 					sharingEntry.getToUserGroupId());
 
 				for (User user : userGroupUsers) {
-					_sendNotificationEvent(
-						sharingEntry, notificationType, serviceContext, user);
+					_sendUserNotificationEvent(
+						notificationType, serviceContext, sharingEntry,
+						sharingEntryInterpreter, sharingEntryURL, user);
 				}
 			}
 		}
@@ -304,9 +286,11 @@ public class NotificationsSharingEntryLocalServiceWrapper
 		}
 	}
 
-	private void _sendNotificationEvent(
-			SharingEntry sharingEntry, int notificationType,
-			ServiceContext serviceContext, User user)
+	private void _sendUserNotificationEvent(
+			int notificationType, ServiceContext serviceContext,
+			SharingEntry sharingEntry,
+			SharingEntryInterpreter sharingEntryInterpreter,
+			String sharingEntryURL, User user)
 		throws Exception {
 
 		SharingNotificationSubcriptionSender
@@ -314,14 +298,12 @@ public class NotificationsSharingEntryLocalServiceWrapper
 				new SharingNotificationSubcriptionSender();
 
 		sharingNotificationSubcriptionSender.setSubject(
-			_getNotificationMessage(sharingEntry, user.getLocale(), null));
-
-		String entryURL = SharingNotificationURLUtil.getURL(
-			serviceContext.getLiferayPortletRequest(), sharingEntry);
-
+			_getNotificationMessage(
+				user.getLocale(), sharingEntry, sharingEntryInterpreter, null));
 		sharingNotificationSubcriptionSender.setBody(
 			_getNotificationEmailBody(
-				sharingEntry, serviceContext.getLiferayPortletRequest()));
+				user.getLocale(), sharingEntry, sharingEntryInterpreter,
+				sharingEntryURL));
 
 		sharingNotificationSubcriptionSender.setClassName(
 			sharingEntry.getModelClassName());
@@ -329,7 +311,7 @@ public class NotificationsSharingEntryLocalServiceWrapper
 			sharingEntry.getSharingEntryId());
 		sharingNotificationSubcriptionSender.setCurrentUserId(
 			serviceContext.getUserId());
-		sharingNotificationSubcriptionSender.setEntryURL(entryURL);
+		sharingNotificationSubcriptionSender.setEntryURL(sharingEntryURL);
 
 		String fromName = PrefsPropsUtil.getString(
 			user.getCompanyId(), PropsKeys.ADMIN_EMAIL_FROM_NAME);

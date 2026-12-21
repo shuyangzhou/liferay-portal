@@ -14,47 +14,14 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.sharing.display.context.util.SharingJavaScriptFactory;
 import com.liferay.sharing.security.permission.SharingPermission;
 import com.liferay.sharing.taglib.internal.permission.util.SharingPermissionUtil;
-import com.liferay.sharing.taglib.internal.servlet.ServletContextUtil;
 import com.liferay.sharing.taglib.internal.servlet.SharingJavaScriptFactoryUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.jsp.PageContext;
 
 /**
  * @author Alejandro Tardín
  */
 public class SharingButtonTag extends BaseSharingTag {
-
-	public String getClassName() {
-		return _className;
-	}
-
-	public long getClassPK() {
-		return _classPK;
-	}
-
-	public void setClassName(String className) {
-		_className = className;
-	}
-
-	public void setClassPK(long classPK) {
-		_classPK = classPK;
-	}
-
-	@Override
-	public void setPageContext(PageContext pageContext) {
-		super.setPageContext(pageContext);
-
-		setServletContext(ServletContextUtil.getServletContext());
-	}
-
-	@Override
-	protected void cleanUp() {
-		super.cleanUp();
-
-		_className = null;
-		_classPK = 0;
-	}
 
 	@Override
 	protected String getPage() {
@@ -80,7 +47,7 @@ public class SharingButtonTag extends BaseSharingTag {
 			httpServletRequest.setAttribute(
 				"liferay-sharing:button:onClick",
 				sharingJavaScriptFactory.createSharingOnClickMethod(
-					_className, _classPK, httpServletRequest));
+					getClassName(), getClassPK(), httpServletRequest));
 		}
 		catch (PortalException portalException) {
 			_log.error("Unable to set onclick method", portalException);
@@ -109,8 +76,5 @@ public class SharingButtonTag extends BaseSharingTag {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		SharingButtonTag.class);
-
-	private String _className;
-	private long _classPK;
 
 }

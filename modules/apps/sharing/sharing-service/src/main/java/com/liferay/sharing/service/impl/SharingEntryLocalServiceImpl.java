@@ -152,7 +152,7 @@ public class SharingEntryLocalServiceImpl
 		_validateSharingEntryActions(sharingEntryActions);
 
 		_validateTicket(toTicketId, toUserGroupId, toUserId);
-		_validateUserGroup(toTicketId, toUserGroupId, toUserId);
+		_validateUserGroup(toUserGroupId, toUserId);
 		_validateUser(userId, toTicketId, toUserGroupId, toUserId);
 
 		_validateExpirationDate(expirationDate);
@@ -842,40 +842,17 @@ public class SharingEntryLocalServiceImpl
 					"or a user group");
 		}
 
-		if (toUserId <= 0) {
-			return;
-		}
-
-		if (toTicketId > 0) {
-			throw new SharingEntryToUserIdException(
-				"A sharing entry cannot be associated with a user and a " +
-					"ticket at the same time");
-		}
-
-		if (toUserGroupId > 0) {
-			throw new SharingEntryToUserIdException(
-				"A sharing entry cannot be associated with a user and a user " +
-					"group at the same time");
-		}
-
-		if (fromUserId == toUserId) {
+		if ((toUserId > 0) && (fromUserId == toUserId)) {
 			throw new SharingEntryToUserIdException(
 				"From user cannot be the same as to user");
 		}
 	}
 
-	private void _validateUserGroup(
-			long toTicketId, long toUserGroupId, long toUserId)
+	private void _validateUserGroup(long toUserGroupId, long toUserId)
 		throws PortalException {
 
 		if (toUserGroupId <= 0) {
 			return;
-		}
-
-		if (toTicketId > 0) {
-			throw new SharingEntryToUserGroupIdException(
-				"A sharing entry cannot be associated with a user group and " +
-					"a ticket at the same time");
 		}
 
 		if (toUserId > 0) {

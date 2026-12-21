@@ -51,15 +51,19 @@ public class DynamicServletRequest extends HttpServletRequestWrapper {
 		parameterMap = new HashMap<>(parameterMap);
 
 		for (String parameter : parameters) {
-			String[] parameterParts = StringUtil.split(
-				parameter, CharPool.EQUAL);
+			parameter = parameter.trim();
 
-			String name = parameterParts[0];
+			if (parameter.isEmpty()) {
+				continue;
+			}
 
+			int index = parameter.indexOf(CharPool.EQUAL);
+			String name = parameter;
 			String value = StringPool.BLANK;
 
-			if (parameterParts.length == 2) {
-				value = parameterParts[1];
+			if (index != -1) {
+				name = parameter.substring(0, index);
+				value = parameter.substring(index + 1);
 			}
 
 			String[] values = parameterMap.get(name);

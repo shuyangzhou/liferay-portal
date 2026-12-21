@@ -41,87 +41,68 @@ public class SharingEntryModelDocumentContributor
 
 	@Override
 	public void contribute(Document document, SharingEntry sharingEntry) {
+		SharingEntryInterpreter sharingEntryInterpreter =
+			_sharingEntryInterpreterProvider.getSharingEntryInterpreter(
+				sharingEntry);
+
+		Map<Locale, String> titleMap = null;
+
+		if (sharingEntryInterpreter != null) {
+			titleMap = sharingEntryInterpreter.getTitleMap(sharingEntry);
+		}
+
+		Group group = _groupLocalService.fetchGroup(sharingEntry.getGroupId());
+
+		if ((group == null) && _log.isWarnEnabled()) {
+			_log.warn(
+				"Unable to get group " + sharingEntry.getGroupId() +
+					" while indexing document");
+		}
+
 		document.addKeyword(Field.CLASS_NAME_ID, sharingEntry.getClassNameId());
 		document.addKeyword(
 			Field.CLASS_PK, String.valueOf(sharingEntry.getClassPK()));
 		document.addDate(Field.CREATE_DATE, sharingEntry.getCreateDate());
 		document.addDate(Field.MODIFIED_DATE, sharingEntry.getModifiedDate());
-		document.addLocalizedText(Field.TITLE, _getTitleMap(sharingEntry));
+		document.addLocalizedText(Field.TITLE, titleMap);
 		document.addKeyword(Field.USER_ID, sharingEntry.getUserId());
-		document.addLocalizedText(
-			"localized_title", _getTitleMap(sharingEntry), true);
+		document.addLocalizedText("localized_title", titleMap, true);
 		document.addKeyword(
 			"sharingEntryId", String.valueOf(sharingEntry.getSharingEntryId()));
-		document.addKeyword(
-			"spaceDepotEntry", _isSpaceDepotEntry(sharingEntry.getGroupId()));
+		document.addKeyword("spaceDepotEntry", _isSpaceDepotEntry(group));
 		document.addKeyword(
 			"toUserGroupId", String.valueOf(sharingEntry.getToUserGroupId()));
 		document.addKeyword(
 			"toUserId", String.valueOf(sharingEntry.getToUserId()));
-		document.addKeyword("visible", _isVisible(sharingEntry));
+		document.addKeyword(
+			"visible",
+			_isVisible(group, sharingEntry, sharingEntryInterpreter));
 	}
 
-	private Map<Locale, String> _getTitleMap(SharingEntry sharingEntry) {
-		SharingEntryInterpreter sharingEntryInterpreter =
-			_sharingEntryInterpreterProvider.getSharingEntryInterpreter(
-				sharingEntry);
-
-		if (sharingEntryInterpreter == null) {
-			return null;
-		}
-
-		return sharingEntryInterpreter.getTitleMap(sharingEntry);
-	}
-
-	private boolean _isSpaceDepotEntry(long groupId) {
-		Group group = _groupLocalService.fetchGroup(groupId);
-
-		if (group == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to get group " + groupId +
-						" while indexing document");
-			}
-
+	private boolean _isSpaceDepotEntry(Group group) {
+		if ((group == null) || !group.isDepot()) {
 			return false;
 		}
 
-		if (group.isDepot()) {
-			DepotEntry depotEntry =
-				_depotEntryLocalService.fetchGroupDepotEntry(groupId);
+		DepotEntry depotEntry = _depotEntryLocalService.fetchGroupDepotEntry(
+			group.getGroupId());
 
-			if ((depotEntry != null) &&
-				Objects.equals(
-					depotEntry.getType(), DepotConstants.TYPE_SPACE)) {
+		if ((depotEntry != null) &&
+			Objects.equals(depotEntry.getType(), DepotConstants.TYPE_SPACE)) {
 
-				return true;
-			}
+			return true;
 		}
 
 		return false;
 	}
 
-	private boolean _isVisible(SharingEntry sharingEntry) {
-		SharingEntryInterpreter sharingEntryInterpreter =
-			_sharingEntryInterpreterProvider.getSharingEntryInterpreter(
-				sharingEntry);
+	private boolean _isVisible(
+		Group group, SharingEntry sharingEntry,
+		SharingEntryInterpreter sharingEntryInterpreter) {
 
 		try {
-			if ((sharingEntryInterpreter == null) ||
+			if ((group == null) || (sharingEntryInterpreter == null) ||
 				!sharingEntryInterpreter.isVisible(sharingEntry)) {
-
-				return false;
-			}
-
-			Group group = _groupLocalService.fetchGroup(
-				sharingEntry.getGroupId());
-
-			if (group == null) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						"Unable to get group " + sharingEntry.getGroupId() +
-							" while indexing document");
-				}
 
 				return false;
 			}
