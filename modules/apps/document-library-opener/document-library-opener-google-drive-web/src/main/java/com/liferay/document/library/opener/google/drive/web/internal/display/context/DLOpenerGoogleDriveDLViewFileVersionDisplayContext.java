@@ -155,7 +155,7 @@ public class DLOpenerGoogleDriveDLViewFileVersionDisplayContext
 			i++;
 		}
 
-		if (i < dropdownItems.size()) {
+		if (i <= dropdownItems.size()) {
 			dropdownItems.add(i, editInGoogleDocsDropdownItem);
 
 			return true;

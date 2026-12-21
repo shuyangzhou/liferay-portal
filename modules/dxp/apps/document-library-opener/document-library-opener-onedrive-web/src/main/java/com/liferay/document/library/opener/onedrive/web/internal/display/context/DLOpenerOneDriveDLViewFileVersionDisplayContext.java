@@ -152,7 +152,7 @@ public class DLOpenerOneDriveDLViewFileVersionDisplayContext
 			i++;
 		}
 
-		if (i < dropdownItems.size()) {
+		if (i <= dropdownItems.size()) {
 			dropdownItems.add(i, editInOffice365DropdownItem);
 
 			return true;

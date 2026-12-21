@@ -155,11 +155,8 @@ public class ViewProjectMembersSummarySectionDisplayContext {
 				tabsItem.setLabel(_language.get(_httpServletRequest, "users"));
 			}
 		).add(
-			tabsItem -> {
-				tabsItem.setActive(true);
-				tabsItem.setLabel(
-					_language.get(_httpServletRequest, "user-groups"));
-			}
+			tabsItem -> tabsItem.setLabel(
+				_language.get(_httpServletRequest, "user-groups"))
 		).build();
 	}
 
