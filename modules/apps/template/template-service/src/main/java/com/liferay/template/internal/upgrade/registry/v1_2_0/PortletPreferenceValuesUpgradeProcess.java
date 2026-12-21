@@ -14,8 +14,8 @@ import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Eudaldo Alonso
@@ -30,7 +30,7 @@ public class PortletPreferenceValuesUpgradeProcess extends UpgradeProcess {
 
 	@Override
 	protected void doUpgrade() throws Exception {
-		Map<Long, String> groupKeys = new HashMap<>();
+		Map<Long, String> groupKeys = new ConcurrentHashMap<>();
 
 		processConcurrently(
 			"select ctCollectionId, companyId, portletPreferencesId, index_, " +

@@ -26,8 +26,8 @@ import java.net.URL;
 
 import java.util.Dictionary;
 import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
@@ -96,7 +96,8 @@ public class JSPServletFactoryImpl implements JSPServletFactory {
 	}
 
 	private BundleTracker<Tracked> _bundleTracker;
-	private final Map<String, AtomicInteger> _fragmentCounts = new HashMap<>();
+	private final Map<String, AtomicInteger> _fragmentCounts =
+		new ConcurrentHashMap<>();
 
 	private static class Tracked {
 

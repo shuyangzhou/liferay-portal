@@ -105,14 +105,14 @@ public class LiferayHttpServletRequestWrapper
 
 		if (dispatcherType == DispatcherType.ERROR) {
 			if (dispatcherAttribute &&
-				!attributeName.startsWith("javax.servlet.error.")) {
+				!attributeName.startsWith("jakarta.servlet.error.")) {
 
 				return null;
 			}
 		}
 		else if (dispatcherType == DispatcherType.INCLUDE) {
 			if (hasServletName &&
-				attributeName.startsWith("javax.servlet.include")) {
+				attributeName.startsWith("jakarta.servlet.include")) {
 
 				return null;
 			}
@@ -160,7 +160,7 @@ public class LiferayHttpServletRequestWrapper
 		}
 		else if (dispatcherType == DispatcherType.FORWARD) {
 			if (hasServletName &&
-				attributeName.startsWith("javax.servlet.forward")) {
+				attributeName.startsWith("jakarta.servlet.forward")) {
 
 				return null;
 			}

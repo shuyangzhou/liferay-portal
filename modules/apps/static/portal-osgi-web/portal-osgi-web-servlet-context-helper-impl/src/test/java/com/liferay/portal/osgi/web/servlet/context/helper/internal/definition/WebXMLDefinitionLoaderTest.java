@@ -357,6 +357,39 @@ public class WebXMLDefinitionLoaderTest {
 	}
 
 	@Test
+	public void testOrderCustomWebFragments5() throws Exception {
+		List<WebXMLDefinition> webXMLDefinitions = new ArrayList<>();
+
+		webXMLDefinitions.add(
+			loadWebXMLDefinition("dependencies/custom-web-fragment-3.xml"));
+		webXMLDefinitions.add(
+			loadWebXMLDefinition("dependencies/custom-web-fragment-1.xml"));
+
+		WebXMLDefinition webXMLDefinition = loadWebXMLDefinition(
+			"dependencies/custom-web-absolute-ordering-1.xml");
+
+		List<WebXMLDefinition> orderedWebXMLDefinitions =
+			OrderUtil.getOrderedWebXMLDefinitions(
+				webXMLDefinitions, webXMLDefinition.getAbsoluteOrderingNames());
+
+		WebXMLDefinition firstWebXMLDefinition = orderedWebXMLDefinitions.get(
+			0);
+
+		Assert.assertEquals(
+			"fragment1", firstWebXMLDefinition.getFragmentName());
+
+		WebXMLDefinition secondWebXMLDefinition = orderedWebXMLDefinitions.get(
+			1);
+
+		Assert.assertEquals(
+			"fragment3", secondWebXMLDefinition.getFragmentName());
+
+		Assert.assertEquals(
+			orderedWebXMLDefinitions.toString(), 2,
+			orderedWebXMLDefinitions.size());
+	}
+
+	@Test
 	public void testUnorderedWebFragments() throws Exception {
 		List<WebXMLDefinition> webXMLDefinitions = new ArrayList<>();
 
