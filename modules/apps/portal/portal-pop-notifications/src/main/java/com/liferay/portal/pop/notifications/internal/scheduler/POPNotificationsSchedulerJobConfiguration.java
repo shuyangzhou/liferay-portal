@@ -59,7 +59,15 @@ public class POPNotificationsSchedulerJobConfiguration
 					return;
 				}
 
-				_popNotifications(companyId);
+				try {
+					_popNotifications(companyId);
+				}
+				catch (Exception exception) {
+					_log.error(
+						"Unable to get POP notifications for company " +
+							companyId,
+						exception);
+				}
 			});
 	}
 

@@ -28,12 +28,10 @@ import com.liferay.portal.kernel.exception.NestableRuntimeException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.time.format.DateTimeFormatter;
@@ -85,7 +83,7 @@ public class AnalyticsReportsDataProvider {
 						Map.class, typeFactory.constructType(String.class),
 						typeFactory.constructType(Long.class)));
 
-			Double total = 0.0;
+			double total = 0;
 
 			Collection<Long> values = acquisitionChannelValues.values();
 
@@ -100,7 +98,7 @@ public class AnalyticsReportsDataProvider {
 					entry.getKey(),
 					new AcquisitionChannel(
 						entry.getKey(), entry.getValue(),
-						(entry.getValue() / total) * 100));
+						(total > 0) ? (entry.getValue() / total) * 100 : 0));
 			}
 
 			return acquisitionChannels;
@@ -412,10 +410,6 @@ public class AnalyticsReportsDataProvider {
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			SecretResolverUtil.resolve(
 				companyId,
-				SecretContextFactory.fromSettings(
-					"liferayAnalyticsFaroBackendSecuritySignature",
-					new CompanyServiceSettingsLocator(
-						companyId, AnalyticsConfiguration.class.getName())),
 				analyticsConfiguration.
 					liferayAnalyticsFaroBackendSecuritySignature()));
 

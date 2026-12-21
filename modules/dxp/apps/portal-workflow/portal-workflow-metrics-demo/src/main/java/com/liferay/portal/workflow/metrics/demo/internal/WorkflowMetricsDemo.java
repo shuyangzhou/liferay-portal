@@ -123,7 +123,7 @@ public class WorkflowMetricsDemo extends BasePortalInstanceLifecycleListener {
 					workflowInstance.getWorkflowInstanceId());
 
 				if (RandomUtil.nextInt(10) > 8) {
-					return;
+					continue;
 				}
 
 				LocalDateTime plusHoursLocalDateTime =
@@ -149,7 +149,7 @@ public class WorkflowMetricsDemo extends BasePortalInstanceLifecycleListener {
 						workflowInstance.getWorkflowInstanceId());
 
 					if (RandomUtil.nextInt(10) > 8) {
-						return;
+						continue;
 					}
 
 					plusHoursLocalDateTime = createLocalDateTime.plusHours(
@@ -174,7 +174,7 @@ public class WorkflowMetricsDemo extends BasePortalInstanceLifecycleListener {
 						workflowInstance.getWorkflowInstanceId());
 
 					if (RandomUtil.nextInt(10) > 8) {
-						return;
+						continue;
 					}
 
 					plusHoursLocalDateTime = createLocalDateTime.plusHours(
@@ -201,7 +201,7 @@ public class WorkflowMetricsDemo extends BasePortalInstanceLifecycleListener {
 						workflowInstance.getWorkflowInstanceId());
 
 					if (RandomUtil.nextInt(10) > 8) {
-						return;
+						continue;
 					}
 
 					plusHoursLocalDateTime = createLocalDateTime.plusHours(
@@ -229,7 +229,7 @@ public class WorkflowMetricsDemo extends BasePortalInstanceLifecycleListener {
 							workflowInstance.getWorkflowInstanceId());
 
 						if (RandomUtil.nextInt(10) > 8) {
-							return;
+							continue;
 						}
 
 						plusHoursLocalDateTime = createLocalDateTime.plusHours(

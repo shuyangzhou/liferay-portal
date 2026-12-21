@@ -9,8 +9,8 @@ import com.liferay.portal.spring.extender.service.ServiceReference;
 
 import java.lang.reflect.Field;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.osgi.framework.BundleContext;
 
@@ -95,6 +95,19 @@ public class ServiceReferenceAnnotationBeanPostProcessor
 
 					if (serviceReferences != null) {
 						osgiServiceReference = serviceReferences[0];
+
+						for (org.osgi.framework.ServiceReference<?>
+								curOSGiServiceReference : serviceReferences) {
+
+							int value = curOSGiServiceReference.compareTo(
+								osgiServiceReference);
+
+							if (value <= 0) {
+								continue;
+							}
+
+							osgiServiceReference = curOSGiServiceReference;
+						}
 					}
 				}
 
@@ -117,7 +130,7 @@ public class ServiceReferenceAnnotationBeanPostProcessor
 	}
 
 	private final BundleContext _bundleContext;
-	private final Set<org.osgi.framework.ServiceReference<?>>
-		_serviceReferences = new HashSet<>();
+	private final List<org.osgi.framework.ServiceReference<?>>
+		_serviceReferences = new ArrayList<>();
 
 }

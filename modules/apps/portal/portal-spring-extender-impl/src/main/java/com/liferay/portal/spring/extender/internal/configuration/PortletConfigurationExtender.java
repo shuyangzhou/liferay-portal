@@ -82,8 +82,10 @@ public class PortletConfigurationExtender
 			String[] resourceActionsConfigurations = StringUtil.split(
 				portletConfiguration.get(PropsKeys.RESOURCE_ACTIONS_CONFIGS));
 
-			boolean checkResourceActions = !_isUpToDate(
+			Map<String, Long> urlTimestamps = _toURLTimestampsMap(
 				classLoader, resourceActionsConfigurations);
+
+			boolean checkResourceActions = !_isUpToDate(urlTimestamps);
 
 			_resourceActions.populateModelResources(
 				classLoader, resourceActionsConfigurations,
@@ -94,6 +96,8 @@ public class PortletConfigurationExtender
 					classLoader, resourceActionsConfigurations,
 					checkResourceActions);
 			}
+
+			_refreshedURLTimestamps.putAll(urlTimestamps);
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -156,32 +160,18 @@ public class PortletConfigurationExtender
 		}
 	}
 
-	private boolean _isUpToDate(
-			ClassLoader classLoader, String[] resourceActionsConfigurations)
-		throws Exception {
-
-		Map<URL, Long> urlTimestamps = _toURLTimestamps(
-			classLoader, resourceActionsConfigurations);
-
-		boolean upToDate = true;
-
-		for (Map.Entry<URL, Long> entry : urlTimestamps.entrySet()) {
-			URL url = entry.getKey();
-
-			String urlString = _trimFwkHash(url.toExternalForm());
-
-			Long cachedLastModifiedTime = _urlTimestamps.get(urlString);
+	private boolean _isUpToDate(Map<String, Long> urlTimestamps) {
+		for (Map.Entry<String, Long> entry : urlTimestamps.entrySet()) {
+			Long cachedLastModifiedTime = _urlTimestamps.get(entry.getKey());
 
 			if ((cachedLastModifiedTime == null) ||
 				!cachedLastModifiedTime.equals(entry.getValue())) {
 
-				upToDate = false;
+				return false;
 			}
-
-			_refreshedURLTimestamps.put(urlString, entry.getValue());
 		}
 
-		return upToDate;
+		return true;
 	}
 
 	private Map<String, Long> _loadURLTimestamps(BundleContext bundleContext) {
@@ -254,11 +244,11 @@ public class PortletConfigurationExtender
 		}
 	}
 
-	private Map<URL, Long> _toURLTimestamps(
+	private Map<String, Long> _toURLTimestampsMap(
 			ClassLoader classLoader, String[] resourceActionsConfigurations)
 		throws Exception {
 
-		Map<URL, Long> urlTimestamps = new HashMap<>();
+		Map<String, Long> urlTimestamps = new HashMap<>();
 
 		Queue<String> queue = new LinkedList<>();
 
@@ -279,7 +269,9 @@ public class PortletConfigurationExtender
 
 			URLConnection urlConnection = url.openConnection();
 
-			urlTimestamps.put(url, urlConnection.getLastModified());
+			urlTimestamps.put(
+				_trimFwkHash(url.toExternalForm()),
+				urlConnection.getLastModified());
 
 			try (InputStream inputStream = urlConnection.getInputStream()) {
 				String content = StreamUtil.toString(inputStream);

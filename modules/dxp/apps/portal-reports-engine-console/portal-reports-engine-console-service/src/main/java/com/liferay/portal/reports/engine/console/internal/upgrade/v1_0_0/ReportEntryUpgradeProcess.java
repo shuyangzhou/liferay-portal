@@ -78,12 +78,14 @@ public class ReportEntryUpgradeProcess extends UpgradeProcess {
 					String reportParameters = resultSet.getString(
 						"reportParameters");
 
+					if (Validator.isNull(reportParameters)) {
+						continue;
+					}
+
 					String updatedReportParameters = _updateEntryParameters(
 						reportParameters);
 
-					if (Validator.isNotNull(reportParameters) &&
-						reportParameters.equals(updatedReportParameters)) {
-
+					if (reportParameters.equals(updatedReportParameters)) {
 						continue;
 					}
 
