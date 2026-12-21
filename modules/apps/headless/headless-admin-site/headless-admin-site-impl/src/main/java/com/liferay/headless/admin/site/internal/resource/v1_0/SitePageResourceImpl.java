@@ -7,6 +7,7 @@ package com.liferay.headless.admin.site.internal.resource.v1_0;
 
 import com.liferay.client.extension.type.manager.CETManager;
 import com.liferay.exportimport.constants.ExportImportConstants;
+import com.liferay.exportimport.kernel.empty.model.EmptyModelManagerUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
@@ -751,25 +752,34 @@ public class SitePageResourceImpl
 			String sitePageExternalReferenceCode)
 		throws Exception {
 
-		Layout layout = _layoutService.fetchLayoutByExternalReferenceCode(
-			sitePageExternalReferenceCode, groupId);
+		Layout externalReferenceCodeLayout =
+			_layoutService.fetchLayoutByExternalReferenceCode(
+				sitePageExternalReferenceCode, groupId);
 
-		if ((layout != null) || !ExportImportThreadLocal.isImportInProcess() ||
+		if (((externalReferenceCodeLayout != null) &&
+			 ((externalReferenceCodeLayout.getStatus() !=
+				 WorkflowConstants.STATUS_EMPTY) ||
+			  !externalReferenceCodeLayout.isTypeEmpty())) ||
+			!ExportImportThreadLocal.isImportInProcess() ||
 			(sitePage.getUuid() == null)) {
 
-			return layout;
+			return externalReferenceCodeLayout;
 		}
 
-		layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
+		Layout uuidLayout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
 			sitePage.getUuid(), groupId, privateLayout);
 
-		if (layout == null) {
-			return null;
+		if (uuidLayout == null) {
+			return externalReferenceCodeLayout;
 		}
 
-		layout.setExternalReferenceCode(sitePageExternalReferenceCode);
+		if (externalReferenceCodeLayout != null) {
+			_replaceEmptyLayout(externalReferenceCodeLayout, uuidLayout);
+		}
 
-		return _layoutLocalService.updateLayout(layout);
+		uuidLayout.setExternalReferenceCode(sitePageExternalReferenceCode);
+
+		return _layoutLocalService.updateLayout(uuidLayout);
 	}
 
 	private CustomMetaTag[] _getCustomMetaTags(PageSettings pageSettings) {
@@ -1240,6 +1250,53 @@ public class SitePageResourceImpl
 		}
 
 		return false;
+	}
+
+	private void _replaceEmptyLayout(Layout emptyLayout, Layout layout)
+		throws Exception {
+
+		for (Layout childLayout :
+				_layoutLocalService.getLayouts(
+					emptyLayout.getGroupId(), emptyLayout.isPrivateLayout(),
+					emptyLayout.getLayoutId())) {
+
+			_layoutService.updateParentLayoutId(
+				childLayout.getPlid(), layout.getPlid());
+		}
+
+		for (Layout linkToPageLayout :
+				_layoutLocalService.getLayouts(
+					emptyLayout.getGroupId(), emptyLayout.isPrivateLayout(),
+					LayoutConstants.TYPE_LINK_TO_LAYOUT)) {
+
+			UnicodeProperties typeSettingsUnicodeProperties =
+				linkToPageLayout.getTypeSettingsProperties();
+
+			if (!Objects.equals(
+					typeSettingsUnicodeProperties.get("linkToLayoutId"),
+					String.valueOf(emptyLayout.getLayoutId()))) {
+
+				continue;
+			}
+
+			typeSettingsUnicodeProperties.put(
+				"linkToLayoutId", String.valueOf(layout.getLayoutId()));
+
+			_layoutService.updateTypeSettings(
+				linkToPageLayout.getGroupId(),
+				linkToPageLayout.isPrivateLayout(),
+				linkToPageLayout.getLayoutId(),
+				typeSettingsUnicodeProperties.toString());
+		}
+
+		EmptyModelManagerUtil.solveEmptyModel(
+			emptyLayout.getExternalReferenceCode(),
+			emptyLayout.getModelClassName(), emptyLayout.getCompanyId(),
+			emptyLayout.getGroupId(), emptyLayout.getStatus(),
+			() -> WorkflowConstants.STATUS_APPROVED);
+
+		_layoutService.deleteLayout(
+			emptyLayout.getExternalReferenceCode(), emptyLayout.getGroupId());
 	}
 
 	private SitePage _toSitePage(Layout layout) throws Exception {

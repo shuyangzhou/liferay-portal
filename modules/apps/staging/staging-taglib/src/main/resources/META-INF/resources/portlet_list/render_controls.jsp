@@ -75,7 +75,7 @@ for (int i = 0; i < portletDataHandlerControls.length; i++) {
 				</c:if>
 
 				<liferay-staging:checkbox
-					checked="<%= renderControlsDisplayContext.isControlCheckboxEnabled(portletDataHandlerBoolean, parameterMap) %>"
+					checked="<%= renderControlsDisplayContext.isControlCheckboxEnabled(portletDataHandlerBoolean, name, parameterMap) %>"
 					data="<%= data %>"
 					deletions="<%= modelDeletionCount %>"
 					disabled="<%= disabled %>"
