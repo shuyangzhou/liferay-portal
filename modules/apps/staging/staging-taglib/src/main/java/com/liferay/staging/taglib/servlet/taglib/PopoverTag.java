@@ -7,6 +7,7 @@ package com.liferay.staging.taglib.servlet.taglib;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.staging.taglib.internal.servlet.ServletContextUtil;
+import com.liferay.taglib.util.IncludeTag;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.jsp.PageContext;
@@ -14,15 +15,10 @@ import jakarta.servlet.jsp.PageContext;
 /**
  * @author Péter Borkuti
  */
-public class PopoverTag extends BaseCssTag {
+public class PopoverTag extends IncludeTag {
 
 	public String getId() {
 		return _id;
-	}
-
-	@Override
-	public String getTagNameForCssPath() {
-		return "popover";
 	}
 
 	public String getText() {

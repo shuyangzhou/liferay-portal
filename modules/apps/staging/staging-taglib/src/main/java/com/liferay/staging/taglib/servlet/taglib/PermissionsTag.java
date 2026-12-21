@@ -109,8 +109,6 @@ public class PermissionsTag extends IncludeTag {
 	@Override
 	protected void setAttributes(HttpServletRequest httpServletRequest) {
 		httpServletRequest.setAttribute(
-			"liferay-staging:deletions:global", _global);
-		httpServletRequest.setAttribute(
 			"liferay-staging:permissions:action", _action);
 		httpServletRequest.setAttribute(
 			"liferay-staging:permissions:descriptionCSSClass",
@@ -120,6 +118,8 @@ public class PermissionsTag extends IncludeTag {
 		httpServletRequest.setAttribute(
 			"liferay-staging:permissions:exportImportConfigurationId",
 			_exportImportConfigurationId);
+		httpServletRequest.setAttribute(
+			"liferay-staging:permissions:global", _global);
 		httpServletRequest.setAttribute(
 			"liferay-staging:permissions:labelCSSClass", _labelCSSClass);
 	}

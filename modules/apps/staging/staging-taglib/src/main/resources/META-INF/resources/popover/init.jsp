@@ -8,9 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-String id = GetterUtil.getString(request.getAttribute("liferay-staging:popover:id"));
 String textKey = GetterUtil.getString(request.getAttribute("liferay-staging:popover:text"));
 
-String domId = liferayPortletResponse.getNamespace() + id;
 String text = Validator.isNotNull(textKey) ? LanguageUtil.get(request, textKey) : "";
 %>

@@ -5,6 +5,7 @@
 
 package com.liferay.portal.configuration.metatype.util;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -38,7 +39,8 @@ public class ParameterMapUtilWhenSettingAParameterMapTest {
 			).put(
 				"testStringArray1",
 				ParameterMapUtilTestUtil.PARAMETER_MAP_STRING_ARRAY
-			).build());
+			).build(),
+			StringPool.BLANK, StringPool.BLANK);
 	}
 
 	@Test

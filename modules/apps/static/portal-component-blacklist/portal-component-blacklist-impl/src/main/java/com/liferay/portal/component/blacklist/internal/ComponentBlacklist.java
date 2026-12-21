@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 import org.osgi.framework.Bundle;
@@ -170,10 +171,11 @@ public class ComponentBlacklist {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ComponentBlacklist.class);
 
-	private Set<String> _blacklistComponentNames;
+	private volatile Set<String> _blacklistComponentNames;
 	private BundleContext _bundleContext;
 	private BundleListener _bundleListener;
-	private final Set<String> _disabledComponentNames = new HashSet<>();
+	private final Set<String> _disabledComponentNames =
+		ConcurrentHashMap.newKeySet();
 
 	private class ComponentDisablingBundleListener implements BundleListener {
 

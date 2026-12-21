@@ -64,18 +64,6 @@ public class SelectPagesTag extends IncludeTag {
 		_groupId = groupId;
 	}
 
-	public void setLayoutSetBranchId(long layoutSetBranchId) {
-		_layoutSetBranchId = layoutSetBranchId;
-	}
-
-	public void setLayoutSetSettings(boolean layoutSetSettings) {
-		_layoutSetSettings = layoutSetSettings;
-	}
-
-	public void setLogo(boolean logo) {
-		_logo = logo;
-	}
-
 	@Override
 	public void setPageContext(PageContext pageContext) {
 		super.setPageContext(pageContext);
@@ -85,18 +73,6 @@ public class SelectPagesTag extends IncludeTag {
 
 	public void setPrivateLayout(boolean privateLayout) {
 		_privateLayout = privateLayout;
-	}
-
-	public void setSelectedLayoutIds(String selectedLayoutIds) {
-		_selectedLayoutIds = selectedLayoutIds;
-	}
-
-	public void setShowDeleteMissingLayouts(boolean showDeleteMissingLayouts) {
-		_showDeleteMissingLayouts = showDeleteMissingLayouts;
-	}
-
-	public void setThemeReference(boolean themeReference) {
-		_themeReference = themeReference;
 	}
 
 	public void setTreeId(String treeId) {
@@ -111,13 +87,7 @@ public class SelectPagesTag extends IncludeTag {
 		_disableInputs = false;
 		_exportImportConfigurationId = 0;
 		_groupId = 0;
-		_layoutSetBranchId = 0;
-		_layoutSetSettings = true;
-		_logo = true;
 		_privateLayout = false;
-		_selectedLayoutIds = StringPool.BLANK;
-		_showDeleteMissingLayouts = false;
-		_themeReference = true;
 		_treeId = StringPool.BLANK;
 	}
 
@@ -138,23 +108,7 @@ public class SelectPagesTag extends IncludeTag {
 		httpServletRequest.setAttribute(
 			"liferay-staging:select-pages:groupId", _groupId);
 		httpServletRequest.setAttribute(
-			"liferay-staging:select-pages:layoutSetBranchId",
-			_layoutSetBranchId);
-		httpServletRequest.setAttribute(
-			"liferay-staging:select-pages:layoutSetSettings",
-			_layoutSetSettings);
-		httpServletRequest.setAttribute(
-			"liferay-staging:select-pages:logo", _logo);
-		httpServletRequest.setAttribute(
 			"liferay-staging:select-pages:privateLayout", _privateLayout);
-		httpServletRequest.setAttribute(
-			"liferay-staging:select-pages:selectedLayoutIds",
-			_selectedLayoutIds);
-		httpServletRequest.setAttribute(
-			"liferay-staging:select-pages:showDeleteMissingLayouts",
-			_showDeleteMissingLayouts);
-		httpServletRequest.setAttribute(
-			"liferay-staging:select-pages:themeReference", _themeReference);
 		httpServletRequest.setAttribute(
 			"liferay-staging:select-pages:treeId", _treeId);
 	}
@@ -165,13 +119,7 @@ public class SelectPagesTag extends IncludeTag {
 	private boolean _disableInputs;
 	private long _exportImportConfigurationId;
 	private long _groupId;
-	private long _layoutSetBranchId;
-	private boolean _layoutSetSettings = true;
-	private boolean _logo = true;
 	private boolean _privateLayout;
-	private String _selectedLayoutIds = StringPool.BLANK;
-	private boolean _showDeleteMissingLayouts;
-	private boolean _themeReference = true;
 	private String _treeId = StringPool.BLANK;
 
 }
