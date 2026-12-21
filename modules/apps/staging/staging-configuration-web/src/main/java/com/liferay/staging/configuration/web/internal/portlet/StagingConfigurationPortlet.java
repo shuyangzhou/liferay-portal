@@ -42,7 +42,6 @@ import jakarta.portlet.ActionResponse;
 import jakarta.portlet.Portlet;
 import jakarta.portlet.PortletException;
 import jakarta.portlet.PortletRequest;
-import jakarta.portlet.PortletURL;
 
 import java.io.IOException;
 
@@ -221,31 +220,25 @@ public class StagingConfigurationPortlet extends MVCPortlet {
 
 			// Staging was turned on
 
-			PortletURL portletURL = null;
-
 			if (stagingType == StagingConstants.TYPE_LOCAL_STAGING) {
-				portletURL = PortletURLBuilder.create(
+				redirect = PortletURLBuilder.create(
 					_portal.getControlPanelPortletURL(
 						actionRequest, liveGroup.getStagingGroup(),
 						StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0,
 						PortletRequest.RENDER_PHASE)
 				).setParameter(
 					"localStagingEnabled", true
-				).buildPortletURL();
+				).buildString();
 			}
 			else if (stagingType == StagingConstants.TYPE_REMOTE_STAGING) {
-				portletURL = PortletURLBuilder.create(
+				redirect = PortletURLBuilder.create(
 					_portal.getControlPanelPortletURL(
 						actionRequest, liveGroup,
 						StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0,
 						PortletRequest.RENDER_PHASE)
 				).setParameter(
 					"remoteStagingEnabled", true
-				).buildPortletURL();
-			}
-
-			if (portletURL != null) {
-				redirect = portletURL.toString();
+				).buildString();
 			}
 		}
 		else if ((stagingType == StagingConstants.TYPE_NOT_STAGED) ||
@@ -254,18 +247,14 @@ public class StagingConfigurationPortlet extends MVCPortlet {
 			// Staging was turned off or remote staging configuration was
 			// modified
 
-			PortletURL portletURL = PortletURLBuilder.create(
+			redirect = PortletURLBuilder.create(
 				_portal.getControlPanelPortletURL(
 					actionRequest, liveGroup,
 					StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0,
 					PortletRequest.RENDER_PHASE)
 			).setParameter(
 				"showStagingConfiguration", true
-			).buildPortletURL();
-
-			if (portletURL != null) {
-				redirect = portletURL.toString();
-			}
+			).buildString();
 
 			if (stagingType == StagingConstants.TYPE_NOT_STAGED) {
 				SessionMessages.add(actionRequest, "stagingDisabled");
@@ -278,18 +267,14 @@ public class StagingConfigurationPortlet extends MVCPortlet {
 
 			// Local staging configuration was modified
 
-			PortletURL portletURL = PortletURLBuilder.create(
+			redirect = PortletURLBuilder.create(
 				_portal.getControlPanelPortletURL(
 					actionRequest, liveGroup.getStagingGroup(),
 					StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0,
 					PortletRequest.RENDER_PHASE)
 			).setParameter(
 				"showStagingConfiguration", true
-			).buildPortletURL();
-
-			if (portletURL != null) {
-				redirect = portletURL.toString();
-			}
+			).buildString();
 
 			SessionMessages.add(actionRequest, "localStagingModified");
 		}

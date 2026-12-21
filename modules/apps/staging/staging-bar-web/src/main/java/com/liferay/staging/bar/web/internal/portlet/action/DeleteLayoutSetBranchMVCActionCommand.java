@@ -44,16 +44,6 @@ public class DeleteLayoutSetBranchMVCActionCommand
 		long layoutSetBranchId = ParamUtil.getLong(
 			actionRequest, "layoutSetBranchId");
 
-		long currentLayoutBranchId = ParamUtil.getLong(
-			actionRequest, "currentLayoutBranchId");
-
-		if (layoutSetBranchId == currentLayoutBranchId) {
-			SessionMessages.add(
-				actionRequest,
-				_portal.getPortletId(actionRequest) +
-					SessionMessages.KEY_SUFFIX_PORTLET_NOT_AJAXABLE);
-		}
-
 		try {
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
@@ -64,6 +54,16 @@ public class DeleteLayoutSetBranchMVCActionCommand
 				layout.getPlid(), layoutSetBranchId);
 
 			SessionMessages.add(actionRequest, "sitePageVariationDeleted");
+
+			long currentLayoutSetBranchId = ParamUtil.getLong(
+				actionRequest, "currentLayoutSetBranchId");
+
+			if (layoutSetBranchId == currentLayoutSetBranchId) {
+				SessionMessages.add(
+					actionRequest,
+					_portal.getPortletId(actionRequest) +
+						SessionMessages.KEY_SUFFIX_PORTLET_NOT_AJAXABLE);
+			}
 
 			ActionUtil.addLayoutBranchSessionMessages(
 				actionRequest, actionResponse);

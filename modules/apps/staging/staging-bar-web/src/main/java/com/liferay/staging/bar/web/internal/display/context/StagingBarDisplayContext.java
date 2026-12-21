@@ -45,7 +45,7 @@ public class StagingBarDisplayContext {
 	}
 
 	public List<DropdownItem> getDropdownItems(
-		Layout layout, LayoutRevision layoutRevision, boolean hasWorkflowTask,
+		boolean hasWorkflowTask, LayoutRevision layoutRevision,
 		LayoutSetBranch layoutSetBranch) {
 
 		UnsafeConsumer<DropdownItem, Exception>
@@ -55,14 +55,14 @@ public class StagingBarDisplayContext {
 		return DropdownItemListBuilder.add(
 			_viewLayoutSetBranchesDropdownItemUnsafeConsumer()
 		).add(
-			() -> !layoutRevision.isIncomplete() && !layout.isTypeContent(),
+			() -> !layoutRevision.isIncomplete() && !_layout.isTypeContent(),
 			_viewLayoutBranchesDropdownItemUnsafeConsumer(layoutSetBranch)
 		).add(
-			() -> !layoutRevision.isIncomplete() && !layout.isTypeContent(),
+			() -> !layoutRevision.isIncomplete() && !_layout.isTypeContent(),
 			_viewHistoryDropdownItemUnsafeConsumer(layoutRevision)
 		).add(
 			() ->
-				!hasWorkflowTask && !layout.isTypeContent() &&
+				!hasWorkflowTask && !_layout.isTypeContent() &&
 				(reviewHistoryDropdownItemUnsafeConsumer != null),
 			reviewHistoryDropdownItemUnsafeConsumer
 		).build();
@@ -115,10 +115,10 @@ public class StagingBarDisplayContext {
 			return _undoDropdownItemUnsafeConsumer(layoutRevision);
 		}
 
-		if (layoutRevision.hasChildren()) {
-			List<LayoutRevision> childLayoutRevisions =
-				layoutRevision.getChildren();
+		List<LayoutRevision> childLayoutRevisions =
+			layoutRevision.getChildren();
 
+		if (!childLayoutRevisions.isEmpty()) {
 			LayoutRevision firstChildLayoutRevision = childLayoutRevisions.get(
 				0);
 

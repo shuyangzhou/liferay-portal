@@ -5,7 +5,6 @@
 
 package com.liferay.staging.bar.web.internal.util;
 
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
@@ -19,9 +18,7 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class StagingBarControlMenuUtil {
 
-	public static boolean isShow(HttpServletRequest httpServletRequest)
-		throws PortalException {
-
+	public static boolean isShow(HttpServletRequest httpServletRequest) {
 		Boolean show = (Boolean)httpServletRequest.getAttribute(_SHOW);
 
 		if (show != null) {
@@ -35,9 +32,7 @@ public class StagingBarControlMenuUtil {
 		return show;
 	}
 
-	private static boolean _isShow(HttpServletRequest httpServletRequest)
-		throws PortalException {
-
+	private static boolean _isShow(HttpServletRequest httpServletRequest) {
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);

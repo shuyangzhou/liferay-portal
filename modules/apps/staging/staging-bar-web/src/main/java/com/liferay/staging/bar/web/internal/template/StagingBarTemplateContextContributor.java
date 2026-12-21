@@ -6,10 +6,7 @@
 package com.liferay.staging.bar.web.internal.template;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.template.TemplateContextContributor;
@@ -46,44 +43,34 @@ public class StagingBarTemplateContextContributor
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		try {
-			if (StagingBarControlMenuUtil.isShow(httpServletRequest)) {
-				StringBundler sb = new StringBundler(3);
+		if (StagingBarControlMenuUtil.isShow(httpServletRequest)) {
+			StringBundler sb = new StringBundler(3);
 
-				sb.append(
-					GetterUtil.getString(contextObjects.get("bodyCssClass")));
+			sb.append(GetterUtil.getString(contextObjects.get("bodyCssClass")));
 
-				Layout layout = themeDisplay.getLayout();
+			Layout layout = themeDisplay.getLayout();
 
-				if (!layout.isSystem() || layout.isTypeControlPanel() ||
-					!Objects.equals(
-						layout.getFriendlyURL(),
-						PropsValues.CONTROL_PANEL_LAYOUT_FRIENDLY_URL)) {
+			if (!layout.isSystem() ||
+				!Objects.equals(
+					layout.getFriendlyURL(),
+					PropsValues.CONTROL_PANEL_LAYOUT_FRIENDLY_URL)) {
 
-					sb.append(" has-staging-bar");
-				}
-
-				Group group = themeDisplay.getScopeGroup();
-
-				if (group.isStagingGroup()) {
-					sb.append(" staging local-staging");
-				}
-				else if (themeDisplay.isShowStagingIcon() &&
-						 group.hasStagingGroup()) {
-
-					sb.append(" live-view");
-				}
-				else if (themeDisplay.isShowStagingIcon() &&
-						 group.isStagedRemotely()) {
-
-					sb.append(" staging remote-staging");
-				}
-
-				contextObjects.put("bodyCssClass", sb.toString());
+				sb.append(" has-staging-bar");
 			}
-		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
+
+			Group group = themeDisplay.getScopeGroup();
+
+			if (group.isStagingGroup()) {
+				sb.append(" staging local-staging");
+			}
+			else if (group.hasStagingGroup()) {
+				sb.append(" live-view");
+			}
+			else if (group.isStagedRemotely()) {
+				sb.append(" staging remote-staging");
+			}
+
+			contextObjects.put("bodyCssClass", sb.toString());
 		}
 
 		contextObjects.put("show_staging", themeDisplay.isShowStagingIcon());
@@ -93,9 +80,6 @@ public class StagingBarTemplateContextContributor
 				"staging_text", _language.get(httpServletRequest, "staging"));
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		StagingBarTemplateContextContributor.class);
 
 	@Reference
 	private Language _language;

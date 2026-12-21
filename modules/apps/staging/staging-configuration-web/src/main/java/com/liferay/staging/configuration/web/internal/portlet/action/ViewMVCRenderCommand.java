@@ -52,8 +52,7 @@ public class ViewMVCRenderCommand implements MVCRenderCommand {
 			renderResponse.setTitle(
 				ActionUtil.getTitle(portlet, renderRequest));
 
-			renderRequest = ActionUtil.getWrappedRenderRequest(
-				renderRequest, null);
+			renderRequest = ActionUtil.getWrappedRenderRequest(renderRequest);
 
 			return "/view.jsp";
 		}
