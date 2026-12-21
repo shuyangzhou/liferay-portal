@@ -32,8 +32,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Locale;
-
 import org.jsoup.nodes.Element;
 
 import org.osgi.service.component.annotations.Component;
@@ -238,9 +236,8 @@ public class ActionEditableElementMapper implements EditableElementMapper {
 					fragmentEntryProcessorContext.getLocale()));
 
 			if (Validator.isNull(url)) {
-				Locale locale = LocaleUtil.getSiteDefault();
-
-				url = urlJSONObject.getString(locale.getLanguage());
+				url = urlJSONObject.getString(
+					LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()));
 			}
 
 			if (Validator.isNull(url)) {

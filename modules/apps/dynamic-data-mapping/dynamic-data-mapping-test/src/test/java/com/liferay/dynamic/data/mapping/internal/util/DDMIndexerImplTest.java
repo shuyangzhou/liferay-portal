@@ -245,6 +245,29 @@ public class DDMIndexerImplTest {
 	}
 
 	@Test
+	public void testFormWithEmptyFieldValue() {
+		DDMForm ddmForm = DDMFormTestUtil.createDDMForm(
+			SetUtil.fromArray(LocaleUtil.US), LocaleUtil.US);
+
+		DDMFormField ddmFormField = _createDDMFormField();
+
+		ddmForm.addDDMFormField(ddmFormField);
+
+		_ddmIndexer.addAttributes(
+			_createDocument(), _createDDMStructure(ddmForm),
+			_createDDMFormValues(
+				ddmForm,
+				DDMFormValuesTestUtil.createDDMFormFieldValue(
+					_FIELD_NAME, new LocalizedValue(LocaleUtil.US))));
+
+		LocalizedValue predefinedValue = ddmFormField.getPredefinedValue();
+
+		Map<Locale, String> values = predefinedValue.getValues();
+
+		Assert.assertEquals(values.toString(), 0, values.size());
+	}
+
+	@Test
 	public void testFormWithGeolocationField() {
 		_testFormWithGeolocationField(false);
 		_testFormWithGeolocationField(true);

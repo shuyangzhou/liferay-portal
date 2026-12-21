@@ -217,7 +217,9 @@ public class DDMFormInstanceReportUpgradeProcess extends UpgradeProcess {
 			Value value = null;
 
 			if (ddmFormField.isLocalizable()) {
-				value = new LocalizedValue();
+				value = new LocalizedValue(
+					LocaleUtil.fromLanguageId(
+						dataJSONObject.getString("defaultLanguageId")));
 
 				JSONObject valueJSONObject = jsonObject.getJSONObject("value");
 

@@ -1082,10 +1082,15 @@ public class DDMTemplateLocalServiceImpl
 
 		File smallImageFile = _getSmallImageFile(template);
 
-		return updateTemplate(
-			userId, templateId, classPK, nameMap, descriptionMap, type, mode,
-			language, script, cacheable, template.isSmallImage(),
-			template.getSmallImageURL(), smallImageFile, serviceContext);
+		try {
+			return updateTemplate(
+				userId, templateId, classPK, nameMap, descriptionMap, type,
+				mode, language, script, cacheable, template.isSmallImage(),
+				template.getSmallImageURL(), smallImageFile, serviceContext);
+		}
+		finally {
+			FileUtil.delete(smallImageFile);
+		}
 	}
 
 	@Activate
@@ -1200,6 +1205,9 @@ public class DDMTemplateLocalServiceImpl
 				if (_log.isDebugEnabled()) {
 					_log.debug(ioException);
 				}
+			}
+			finally {
+				FileUtil.delete(smallImageFile);
 			}
 
 			if ((smallImageBytes == null) &&

@@ -940,10 +940,11 @@ public class DDMIndexerImpl implements DDMIndexer {
 
 				localizedValue.addString(defaultLocale, StringPool.BLANK);
 
-				ddmFormField.setPredefinedValue(localizedValue);
+				value = localizedValue;
 			}
-
-			value = ddmFormField.getPredefinedValue();
+			else {
+				value = predefinedValue;
+			}
 
 			addValueLocales = true;
 		}
