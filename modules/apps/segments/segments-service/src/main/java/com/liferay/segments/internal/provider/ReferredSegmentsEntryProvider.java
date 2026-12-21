@@ -46,8 +46,8 @@ public class ReferredSegmentsEntryProvider
 	@Override
 	protected boolean isMember(
 		String className, long classPK, Context context,
-		SegmentsEntry segmentsEntry, long[] segmentsEntryIds,
-		Map<String, Object> userAttributes) {
+		Criteria contributedCriteria, SegmentsEntry segmentsEntry,
+		long[] segmentsEntryIds, Map<String, Object> userAttributes) {
 
 		Criteria criteria = segmentsEntry.getCriteriaObj();
 
@@ -57,12 +57,12 @@ public class ReferredSegmentsEntryProvider
 
 		Criteria.Conjunction referredConjunction = getConjunction(
 			segmentsEntry, Criteria.Type.REFERRED);
-		String referredFilterString = getFilterString(
-			segmentsEntry, Criteria.Type.REFERRED);
+		String referredFilterString = contributedCriteria.getFilterString(
+			Criteria.Type.REFERRED);
 
 		boolean member = super.isMember(
-			className, classPK, context, segmentsEntry, segmentsEntryIds,
-			userAttributes);
+			className, classPK, context, contributedCriteria, segmentsEntry,
+			segmentsEntryIds, userAttributes);
 
 		if (Validator.isNull(referredFilterString) ||
 			(member && referredConjunction.equals(Criteria.Conjunction.OR)) ||

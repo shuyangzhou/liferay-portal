@@ -59,8 +59,7 @@ public class SegmentsEntryModelPreFilterContributor
 		if (ArrayUtil.isNotEmpty(excludedSources)) {
 			TermsFilter sourceTermsFilter = new TermsFilter("source");
 
-			sourceTermsFilter.addValues(
-				ArrayUtil.toStringArray(excludedSources));
+			sourceTermsFilter.addValues(excludedSources);
 
 			booleanFilter.add(sourceTermsFilter, BooleanClauseOccur.MUST_NOT);
 		}

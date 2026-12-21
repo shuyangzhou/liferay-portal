@@ -87,9 +87,16 @@ public class EntityModelFieldMapperUtil {
 		Map<String, EntityField> entityFieldsMap =
 			entityModel.getEntityFieldsMap();
 
+		Locale locale = PortalUtil.getLocale(portletRequest);
+
+		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
+			locale, EntityModelFieldMapperUtil.class);
+
 		entityFieldsMap.forEach(
 			(entityFieldName, entityField) -> fields.addAll(
-				_getFields(entityModel, entityField, portletRequest)));
+				_getFields(
+					entityField, entityModel, locale, portletRequest,
+					resourceBundle)));
 
 		Collections.sort(fields);
 
@@ -238,13 +245,8 @@ public class EntityModelFieldMapperUtil {
 	}
 
 	private static List<Field> _getFields(
-		EntityModel entityModel, EntityField entityField,
-		PortletRequest portletRequest) {
-
-		Locale locale = PortalUtil.getLocale(portletRequest);
-
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			locale, EntityModelFieldMapperUtil.class);
+		EntityField entityField, EntityModel entityModel, Locale locale,
+		PortletRequest portletRequest, ResourceBundle resourceBundle) {
 
 		EntityField.Type entityFieldType = entityField.getType();
 
