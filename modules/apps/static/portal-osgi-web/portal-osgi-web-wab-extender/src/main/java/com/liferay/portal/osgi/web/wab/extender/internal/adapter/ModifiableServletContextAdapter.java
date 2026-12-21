@@ -304,7 +304,7 @@ public class ModifiableServletContextAdapter
 	@Override
 	public boolean equals(Object object) {
 		if (!(object instanceof ServletContext)) {
-			return true;
+			return false;
 		}
 
 		ServletContext servletContext = (ServletContext)object;

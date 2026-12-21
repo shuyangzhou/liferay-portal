@@ -128,7 +128,7 @@ public class UpdateStyleBookEntryPreviewMVCActionCommand
 	}
 
 	private static final Pattern _pattern = Pattern.compile(
-		"(bmp|jpeg|jpg|png|tiff)$");
+		"(bmp|jpeg|jpg|png|tiff)$", Pattern.CASE_INSENSITIVE);
 
 	@Reference
 	private DLAppService _dlAppService;

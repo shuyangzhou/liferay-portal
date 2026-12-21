@@ -101,11 +101,6 @@ public class JspServlet extends HttpServlet {
 	}
 
 	@Override
-	public boolean equals(Object object) {
-		return _jspServlet.equals(object);
-	}
-
-	@Override
 	public String getInitParameter(String name) {
 		return _jspServlet.getInitParameter(name);
 	}
@@ -133,11 +128,6 @@ public class JspServlet extends HttpServlet {
 	@Override
 	public String getServletName() {
 		return _jspServlet.getServletName();
-	}
-
-	@Override
-	public int hashCode() {
-		return _jspServlet.hashCode();
 	}
 
 	@Override

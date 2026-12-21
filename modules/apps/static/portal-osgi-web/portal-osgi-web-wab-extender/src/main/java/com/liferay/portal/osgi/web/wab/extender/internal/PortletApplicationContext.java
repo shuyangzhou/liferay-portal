@@ -79,7 +79,7 @@ public class PortletApplicationContext extends XmlWebApplicationContext {
 					}
 				}
 				else {
-					_log.error(throwable, throwable);
+					_log.error(exception);
 				}
 			}
 		}
