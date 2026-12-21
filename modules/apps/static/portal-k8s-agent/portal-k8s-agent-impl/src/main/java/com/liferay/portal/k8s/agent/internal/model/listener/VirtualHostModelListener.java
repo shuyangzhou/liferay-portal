@@ -34,60 +34,14 @@ public class VirtualHostModelListener extends BaseModelListener<VirtualHost> {
 
 	@Override
 	public void onAfterCreate(VirtualHost virtualHost) {
-		Company company = _companyLocalService.fetchCompanyById(
-			virtualHost.getCompanyId());
-
-		if (company == null) {
-			return;
-		}
-
-		if (_log.isDebugEnabled()) {
-			_log.debug(
-				StringBundler.concat(
-					"Created virtual host ", virtualHost.getHostname(),
-					" for company ", company.getWebId()));
-		}
-
-		PortalK8sConfigMapModifier portalK8sConfigMapModifier =
-			_portalK8sConfigMapModifierSnapshot.get();
-
-		try (SafeCloseable safeCloseable =
-				AgentPortalK8sThreadLocal.
-					executeOnCurrentNodeWithSafeCloseable()) {
-
-			CompanyConfigMapUtil.modifyConfigMap(
-				company, portalK8sConfigMapModifier, _virtualHostLocalService);
-		}
+		_modifyConfigMap("Created", virtualHost);
 	}
 
 	@Override
 	public void onAfterRemove(VirtualHost virtualHost)
 		throws ModelListenerException {
 
-		Company company = _companyLocalService.fetchCompanyById(
-			virtualHost.getCompanyId());
-
-		if (company == null) {
-			return;
-		}
-
-		if (_log.isDebugEnabled()) {
-			_log.debug(
-				StringBundler.concat(
-					"Removed virtual host ", virtualHost.getHostname(),
-					" for company ", company.getWebId()));
-		}
-
-		PortalK8sConfigMapModifier portalK8sConfigMapModifier =
-			_portalK8sConfigMapModifierSnapshot.get();
-
-		try (SafeCloseable safeCloseable =
-				AgentPortalK8sThreadLocal.
-					executeOnCurrentNodeWithSafeCloseable()) {
-
-			CompanyConfigMapUtil.modifyConfigMap(
-				company, portalK8sConfigMapModifier, _virtualHostLocalService);
-		}
+		_modifyConfigMap("Removed", virtualHost);
 	}
 
 	@Override
@@ -95,30 +49,7 @@ public class VirtualHostModelListener extends BaseModelListener<VirtualHost> {
 			VirtualHost originalVirtualHost, VirtualHost virtualHost)
 		throws ModelListenerException {
 
-		Company company = _companyLocalService.fetchCompanyById(
-			virtualHost.getCompanyId());
-
-		if (company == null) {
-			return;
-		}
-
-		if (_log.isDebugEnabled()) {
-			_log.debug(
-				StringBundler.concat(
-					"Updated virtual host ", virtualHost.getHostname(),
-					" for company ", company.getWebId()));
-		}
-
-		PortalK8sConfigMapModifier portalK8sConfigMapModifier =
-			_portalK8sConfigMapModifierSnapshot.get();
-
-		try (SafeCloseable safeCloseable =
-				AgentPortalK8sThreadLocal.
-					executeOnCurrentNodeWithSafeCloseable()) {
-
-			CompanyConfigMapUtil.modifyConfigMap(
-				company, portalK8sConfigMapModifier, _virtualHostLocalService);
-		}
+		_modifyConfigMap("Updated", virtualHost);
 	}
 
 	@Activate
@@ -129,6 +60,33 @@ public class VirtualHostModelListener extends BaseModelListener<VirtualHost> {
 		_companyLocalService.forEachCompany(
 			company -> CompanyConfigMapUtil.modifyConfigMap(
 				company, portalK8sConfigMapModifier, _virtualHostLocalService));
+	}
+
+	private void _modifyConfigMap(String action, VirtualHost virtualHost) {
+		Company company = _companyLocalService.fetchCompanyById(
+			virtualHost.getCompanyId());
+
+		if (company == null) {
+			return;
+		}
+
+		if (_log.isDebugEnabled()) {
+			_log.debug(
+				StringBundler.concat(
+					action, " virtual host ", virtualHost.getHostname(),
+					" for company ", company.getWebId()));
+		}
+
+		PortalK8sConfigMapModifier portalK8sConfigMapModifier =
+			_portalK8sConfigMapModifierSnapshot.get();
+
+		try (SafeCloseable safeCloseable =
+				AgentPortalK8sThreadLocal.
+					executeOnCurrentNodeWithSafeCloseable()) {
+
+			CompanyConfigMapUtil.modifyConfigMap(
+				company, portalK8sConfigMapModifier, _virtualHostLocalService);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

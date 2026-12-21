@@ -444,7 +444,7 @@ public class AgentPortalK8sConfigMapModifier
 
 				_validateLabels(configMapName, labels);
 
-				configMap.setData(binaryData);
+				configMap.setBinaryData(binaryData);
 				configMap.setData(data);
 
 				objectMeta.setAnnotations(annotations);

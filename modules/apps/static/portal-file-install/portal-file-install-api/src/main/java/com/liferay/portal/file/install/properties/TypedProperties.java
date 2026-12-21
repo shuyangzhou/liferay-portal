@@ -236,7 +236,7 @@ public class TypedProperties implements ConfigurationProperties {
 					return null;
 				}
 
-				if (line.isEmpty()) {
+				if (line.isBlank()) {
 					_values.add(line);
 
 					continue;

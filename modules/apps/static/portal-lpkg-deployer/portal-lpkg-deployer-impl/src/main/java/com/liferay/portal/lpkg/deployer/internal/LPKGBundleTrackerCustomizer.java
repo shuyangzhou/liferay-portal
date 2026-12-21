@@ -386,7 +386,7 @@ public class LPKGBundleTrackerCustomizer
 			propertyNames.remove(bundle.getSymbolicName());
 		}
 
-		if (!propertyNames.isEmpty()) {
+		if (propertyNames.isEmpty()) {
 			return;
 		}
 
@@ -456,7 +456,9 @@ public class LPKGBundleTrackerCustomizer
 
 			bundleLocations.sort(null);
 
-			if (!bundleLocations.equals(
+			String mergedBundleLocations = StringUtil.merge(bundleLocations);
+
+			if (!mergedBundleLocations.equals(
 					_properties.getProperty(bundle.getSymbolicName()))) {
 
 				_recordTrackedBundles(bundle, bundleLocations);

@@ -67,10 +67,6 @@ public class RoutesPortalK8sConfigMapModifier
 	public void clean(List<String> virtualInstanceIds) {
 		Path liferayRoutesPath = _getLiferayRoutesPath();
 
-		if (liferayRoutesPath == null) {
-			return;
-		}
-
 		File liferayRoutesFile = liferayRoutesPath.toFile();
 
 		for (String directoryName : FileUtil.listDirs(liferayRoutesFile)) {
@@ -196,11 +192,10 @@ public class RoutesPortalK8sConfigMapModifier
 	private void _deleteRoutes(String configMapName, Map<String, String> labels)
 		throws Exception {
 
-		Path liferayRoutesPath = _getLiferayRoutesPath();
 		String virtualInstanceId = labels.get(
 			"dxp.lxc.liferay.com/virtualInstanceId");
 
-		if ((liferayRoutesPath == null) || (virtualInstanceId == null)) {
+		if (virtualInstanceId == null) {
 			return;
 		}
 
@@ -209,6 +204,8 @@ public class RoutesPortalK8sConfigMapModifier
 
 			virtualInstanceId = "default";
 		}
+
+		Path liferayRoutesPath = _getLiferayRoutesPath();
 
 		Path virtualInstanceIdPath = liferayRoutesPath.resolve(
 			virtualInstanceId);
@@ -281,18 +278,7 @@ public class RoutesPortalK8sConfigMapModifier
 						_updatePortalLocalPort(
 							data, _portal.getPortalLocalPort(secure));
 
-						data.forEach(
-							(key, value) -> {
-								try {
-									Path keyPath = path.resolve(key);
-
-									_file.write(
-										keyPath.toFile(), value.getBytes());
-								}
-								catch (IOException ioException) {
-									ReflectionUtil.throwException(ioException);
-								}
-							});
+						_write(path, data);
 
 						return FileVisitResult.SKIP_SUBTREE;
 					}
@@ -367,12 +353,6 @@ public class RoutesPortalK8sConfigMapModifier
 			Map<String, String> data, Map<String, String> labels)
 		throws Exception {
 
-		Path liferayRoutesPath = _getLiferayRoutesPath();
-
-		if (liferayRoutesPath == null) {
-			return;
-		}
-
 		String metadataType = labels.get("lxc.liferay.com/metadataType");
 		String virtualInstanceId = labels.get(
 			"dxp.lxc.liferay.com/virtualInstanceId");
@@ -386,6 +366,8 @@ public class RoutesPortalK8sConfigMapModifier
 
 			virtualInstanceId = "default";
 		}
+
+		Path liferayRoutesPath = _getLiferayRoutesPath();
 
 		Path virtualInstanceIdPath = liferayRoutesPath.resolve(
 			virtualInstanceId);
@@ -407,6 +389,10 @@ public class RoutesPortalK8sConfigMapModifier
 		}
 		else if (Objects.equals(metadataType, "ext-init")) {
 			String projectName = labels.get("ext.lxc.liferay.com/projectName");
+
+			if (projectName == null) {
+				return;
+			}
 
 			Path projectPath = virtualInstanceIdPath.resolve(projectName);
 

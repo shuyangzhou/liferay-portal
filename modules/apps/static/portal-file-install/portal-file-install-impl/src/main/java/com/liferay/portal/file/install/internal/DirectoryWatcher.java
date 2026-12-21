@@ -167,8 +167,6 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 
 					_bundleContext.ungetService(serviceReference);
 
-					_bundleContext.ungetService(serviceReference);
-
 					for (Artifact artifact : _getArtifacts()) {
 						if (artifact.getFileInstaller() != fileInstaller) {
 							continue;
@@ -177,8 +175,8 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 						artifact.setFileInstaller(null);
 					}
 
-					synchronized (this) {
-						notifyAll();
+					synchronized (DirectoryWatcher.this) {
+						DirectoryWatcher.this.notifyAll();
 					}
 				}
 
@@ -288,11 +286,7 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 							MODULE_FRAMEWORK_FILE_INSTALL_ACTIVE_LEVEL) &&
 					(_systemBundle.getState() == Bundle.ACTIVE)) {
 
-					Set<File> files = _scanner.scan(false);
-
-					if (files != null) {
-						_process(files);
-					}
+					_process(_scanner.scan(false));
 				}
 
 				synchronized (this) {
@@ -330,29 +324,15 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 		if (PropsValues.MODULE_FRAMEWORK_FILE_INSTALL_NO_INITIAL_DELAY) {
 			_initializeCurrentManagedBundles();
 
-			Set<File> files = _scanner.scan(true);
-
-			if (files != null) {
-				try {
-					_process(files);
-				}
-				catch (InterruptedException interruptedException) {
-					throw new RuntimeException(interruptedException);
-				}
+			try {
+				_process(_scanner.scan(true));
+			}
+			catch (InterruptedException interruptedException) {
+				throw new RuntimeException(interruptedException);
 			}
 		}
 
 		super.start();
-	}
-
-	private boolean _contains(String path, List<String> dirPaths) {
-		for (String dirPath : dirPaths) {
-			if (path.contains(dirPath)) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	private void _findBundlesWithFragmentsToRefresh(Set<Bundle> bundles) {
@@ -472,46 +452,7 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 				uri = uri.normalize();
 			}
 
-			String locationPath = uri.getPath();
-
-			if (locationPath == null) {
-				continue;
-			}
-
-			String path = null;
-
-			if ((location != null) &&
-				_contains(locationPath, _watchedDirPaths)) {
-
-				String schemeSpecificPart = uri.getSchemeSpecificPart();
-
-				if (uri.isOpaque() && (schemeSpecificPart != null)) {
-					int lastIndexOfFileProtocol =
-						schemeSpecificPart.lastIndexOf("file:");
-
-					int offsetFileProtocol = 0;
-
-					if (lastIndexOfFileProtocol >= 0) {
-						offsetFileProtocol =
-							lastIndexOfFileProtocol + "file:".length();
-					}
-
-					int firstIndexOfDollar = schemeSpecificPart.indexOf(
-						StringPool.DOLLAR);
-
-					int endOfPath = schemeSpecificPart.length();
-
-					if (firstIndexOfDollar >= 0) {
-						endOfPath = firstIndexOfDollar;
-					}
-
-					path = schemeSpecificPart.substring(
-						offsetFileProtocol, endOfPath);
-				}
-				else {
-					path = uri.getPath();
-				}
-			}
+			String path = uri.getPath();
 
 			if (path == null) {
 				continue;
@@ -847,10 +788,6 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 				_delayedStart.removeAll(uninstalledBundles);
 
 				_startBundles(_delayedStart);
-
-				_consistentlyFailingBundles.clear();
-
-				_consistentlyFailingBundles.addAll(_delayedStart);
 
 				_setStateChanged(false);
 			}
@@ -1193,7 +1130,6 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 	private final Map<Long, Long> _bundleChecksums = new HashMap<>();
 	private final BundleContext _bundleContext;
 	private final RandomAccessFile _checksumRandomAccessFile;
-	private final Set<Bundle> _consistentlyFailingBundles = new HashSet<>();
 	private final Map<File, Artifact> _currentManagedArtifacts =
 		new HashMap<>();
 	private final Set<Bundle> _delayedStart = new HashSet<>();
