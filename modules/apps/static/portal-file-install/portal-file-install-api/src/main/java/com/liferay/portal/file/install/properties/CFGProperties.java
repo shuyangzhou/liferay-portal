@@ -88,8 +88,14 @@ public class CFGProperties implements ConfigurationProperties {
 			}
 		}
 
-		_storage.put(
-			key, new AbstractMap.SimpleImmutableEntry<>(sb.toString(), null));
+		Map.Entry<String, List<String>> entry = _storage.get(key);
+		String string = sb.toString();
+
+		if ((entry != null) && string.equals(entry.getKey())) {
+			return;
+		}
+
+		_storage.put(key, new AbstractMap.SimpleImmutableEntry<>(string, null));
 	}
 
 	@Override

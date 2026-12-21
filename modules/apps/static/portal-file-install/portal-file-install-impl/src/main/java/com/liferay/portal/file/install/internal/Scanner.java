@@ -23,16 +23,16 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.CRC32;
 
 /**
  * @author Matthew Tambara
  */
 public class Scanner {
-
-	public static final String SUBDIR_MODE_RECURSE = "recurse";
 
 	public Scanner(
 		List<File> dirs, FilenameFilter filenameFilter, String subdirMode) {
@@ -41,7 +41,7 @@ public class Scanner {
 
 		_watchedDirs = dirs;
 
-		_recurseSubdir = SUBDIR_MODE_RECURSE.equals(subdirMode);
+		_recurseSubdir = Objects.equals(subdirMode, "recurse");
 	}
 
 	public long getChecksum(File file) {
@@ -59,16 +59,15 @@ public class Scanner {
 	}
 
 	public Set<File> scan(boolean reportImmediately) {
-		Set<File> files = _processFiles(reportImmediately, _list());
+		Set<File> files = _processFiles(_listFiles(), reportImmediately);
 
 		return new TreeSet<>(files);
 	}
 
 	public void updateChecksum(File file) {
-		if ((file != null) && _storedChecksums.containsKey(file)) {
-			long newChecksum = _checksum(file);
-
-			_storedChecksums.put(file, newChecksum);
+		if (file != null) {
+			_storedChecksums.computeIfPresent(
+				file, (key, checksum) -> _checksum(key));
 		}
 	}
 
@@ -109,7 +108,7 @@ public class Scanner {
 		}
 	}
 
-	private File[] _list() {
+	private List<File> _listFiles() {
 		List<File> files = new ArrayList<>();
 
 		for (File dir : _watchedDirs) {
@@ -151,19 +150,17 @@ public class Scanner {
 			}
 		}
 
-		return files.toArray(new File[0]);
+		return files;
 	}
 
-	private Set<File> _processFiles(boolean reportImmediately, File[] list) {
-		if (list == null) {
-			return new HashSet<>();
-		}
+	private Set<File> _processFiles(
+		List<File> listedFiles, boolean reportImmediately) {
 
 		Set<File> files = new HashSet<>();
 
 		Set<File> removed = new HashSet<>(_storedChecksums.keySet());
 
-		for (File file : list) {
+		for (File file : listedFiles) {
 			if (file.isDirectory()) {
 				continue;
 			}
@@ -215,7 +212,7 @@ public class Scanner {
 	private final FilenameFilter _filenameFilter;
 	private final Map<File, Long> _lastChecksums = new HashMap<>();
 	private final boolean _recurseSubdir;
-	private final Map<File, Long> _storedChecksums = new HashMap<>();
+	private final Map<File, Long> _storedChecksums = new ConcurrentHashMap<>();
 	private final List<File> _watchedDirs;
 
 }

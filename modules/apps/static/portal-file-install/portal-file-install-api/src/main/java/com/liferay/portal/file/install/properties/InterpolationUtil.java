@@ -68,10 +68,9 @@ public class InterpolationUtil {
 
 		String substValue = null;
 
-		// Get the value of the deepest nested variable placeholder. Try the
-		// configuration properties first.
+		// Get the value of the deepest nested variable placeholder.
 
-		if ((substValue == null) && (variable.length() > 0)) {
+		if (variable.length() > 0) {
 			substValue = System.getProperty(variable);
 
 			if ((substValue == null) && variable.startsWith(_LIFERAY_PREFIX)) {

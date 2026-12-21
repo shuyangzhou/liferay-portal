@@ -156,7 +156,7 @@ public class SegmentResourceTest extends BaseSegmentResourceTestCase {
 	public void testGetSiteUserAccountSegmentsPage() throws Exception {
 		super.testGetSiteUserAccountSegmentsPage();
 
-		_testGetSiteUserAccountSegmentsPageWithAudienceSegmentsEntry();
+		_testGetSiteUserAccountSegmentsPageWithAudiencesEntrySegmentsEntry();
 	}
 
 	@Rule
@@ -222,12 +222,12 @@ public class SegmentResourceTest extends BaseSegmentResourceTestCase {
 					siteId, _adminUser.getUserId())));
 	}
 
-	private void _testGetSiteUserAccountSegmentsPageWithAudienceSegmentsEntry()
+	private void _testGetSiteUserAccountSegmentsPageWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
-			null, SegmentsEntryConstants.SOURCE_AUDIENCE,
+			null, SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(
 				testGroup.getGroupId(), _adminUser.getUserId()));
 
@@ -250,9 +250,12 @@ public class SegmentResourceTest extends BaseSegmentResourceTestCase {
 			LocaleUtil.getDefault()
 		).build();
 
-		try (SafeCloseable safeCloseable =
+		try (SafeCloseable safeCloseable1 =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-78863")) {
+					false, "LPD-78863");
+			SafeCloseable safeCloseable2 =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-85746", "LPD-86903")) {
 
 			Page<Segment> segmentsPage =
 				segmentResource.getSiteUserAccountSegmentsPage(

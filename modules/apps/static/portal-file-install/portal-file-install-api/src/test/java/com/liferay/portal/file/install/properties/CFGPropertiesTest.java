@@ -176,14 +176,17 @@ public class CFGPropertiesTest {
 	@Test
 	public void testLoadPutAndSave() throws IOException {
 		CFGProperties cfgProperties = _createCFGProperties(
-			"testKey1=testValue1");
+			"#comment\ntestKey1=testValue1");
 
+		cfgProperties.put("testKey1", "testValue1");
 		cfgProperties.put("testKey2", "testValue2");
 
 		Assert.assertEquals("testValue1", cfgProperties.get("testKey1"));
 		Assert.assertEquals("testValue2", cfgProperties.get("testKey2"));
 
-		_assertSave(cfgProperties, "testKey1=testValue1\ntestKey2=testValue2");
+		_assertSave(
+			cfgProperties,
+			"#comment\ntestKey1=testValue1\ntestKey2=testValue2");
 	}
 
 	@Test
