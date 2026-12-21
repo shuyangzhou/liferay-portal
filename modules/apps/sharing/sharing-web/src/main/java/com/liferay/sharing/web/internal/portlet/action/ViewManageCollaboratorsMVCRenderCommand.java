@@ -75,11 +75,6 @@ public class ViewManageCollaboratorsMVCRenderCommand
 					ParamUtil.getLong(renderRequest, "classNameId"),
 					ParamUtil.getLong(renderRequest, "classPK"), renderRequest)
 			).put(
-				"dialogId",
-				ParamUtil.getString(
-					renderRequest,
-					SharingWebKeys.MANAGE_COLLABORATORS_DIALOG_ID)
-			).put(
 				"portletNamespace", renderResponse.getNamespace()
 			).build());
 
@@ -99,22 +94,27 @@ public class ViewManageCollaboratorsMVCRenderCommand
 		throws PortletException {
 
 		try {
-			int sharingEntriesCount =
-				_sharingEntryLocalService.getSharingEntriesCount(
-					classNameId, classPK);
-
-			if (sharingEntriesCount == 0) {
-				return _jsonFactory.createJSONArray();
-			}
-
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
-
 			JSONArray collaboratorsJSONArray = _jsonFactory.createJSONArray();
 
 			List<SharingEntry> sharingEntries =
 				_sharingEntryLocalService.getSharingEntries(
 					classNameId, classPK);
+
+			if (sharingEntries.isEmpty()) {
+				return collaboratorsJSONArray;
+			}
+
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
+			DateFormat expirationDateFormat =
+				DateFormatFactoryUtil.getSimpleDateFormat(
+					"yyyy-MM-dd", themeDisplay.getLocale());
+			Format expirationDateTooltipDateFormat =
+				DateFormatFactoryUtil.getDate(themeDisplay.getLocale());
+			JSONArray sharingEntryPermissionDisplaySelectOptionsJSONArray =
+				_getSharingEntryPermissionDisplaySelectOptionsJSONArray(
+					classNameId, classPK, themeDisplay);
 
 			for (SharingEntry sharingEntry : sharingEntries) {
 				User sharingEntryToUser = _userLocalService.fetchUser(
@@ -133,16 +133,8 @@ public class ViewManageCollaboratorsMVCRenderCommand
 				Date expirationDate = sharingEntry.getExpirationDate();
 
 				if (expirationDate != null) {
-					DateFormat expirationDateFormat =
-						DateFormatFactoryUtil.getSimpleDateFormat(
-							"yyyy-MM-dd", themeDisplay.getLocale());
-
 					expirationDateAsText = expirationDateFormat.format(
 						expirationDate);
-
-					Format expirationDateTooltipDateFormat =
-						DateFormatFactoryUtil.getDate(themeDisplay.getLocale());
-
 					expirationDateTooltip = _language.format(
 						themeDisplay.getLocale(), "until-x",
 						expirationDateTooltipDateFormat.format(expirationDate));
@@ -170,8 +162,7 @@ public class ViewManageCollaboratorsMVCRenderCommand
 						userSharingEntryPermissionDisplayActionKey.getActionId()
 					).put(
 						"sharingEntryPermissionDisplaySelectOptions",
-						_getSharingEntryPermissionDisplaySelectOptionsJSONArray(
-							renderRequest)
+						sharingEntryPermissionDisplaySelectOptionsJSONArray
 					).put(
 						"sharingEntryShareable", sharingEntry.isShareable()
 					).put(
@@ -187,13 +178,7 @@ public class ViewManageCollaboratorsMVCRenderCommand
 	}
 
 	private JSONArray _getSharingEntryPermissionDisplaySelectOptionsJSONArray(
-		RenderRequest renderRequest) {
-
-		long classNameId = ParamUtil.getLong(renderRequest, "classNameId");
-		long classPK = ParamUtil.getLong(renderRequest, "classPK");
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
+		long classNameId, long classPK, ThemeDisplay themeDisplay) {
 
 		List<SharingEntryPermissionDisplay> sharingEntryPermissionDisplays =
 			SharingUtil.getSharingEntryPermissionDisplays(

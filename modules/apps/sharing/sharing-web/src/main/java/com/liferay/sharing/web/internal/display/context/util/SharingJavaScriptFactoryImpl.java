@@ -127,14 +127,7 @@ public class SharingJavaScriptFactoryImpl implements SharingJavaScriptFactory {
 			return null;
 		}
 
-		AssetRenderer<?> assetRenderer = assetRendererFactory.getAssetRenderer(
-			classPK);
-
-		if (assetRenderer == null) {
-			return null;
-		}
-
-		return assetRenderer;
+		return assetRendererFactory.getAssetRenderer(classPK);
 	}
 
 	private String _getAssetTitle(

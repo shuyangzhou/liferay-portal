@@ -572,7 +572,6 @@ ManageCollaborators.propTypes = {
 	classNameId: PropTypes.string,
 	classPK: PropTypes.string,
 	collaborators: PropTypes.array.isRequired,
-	dialogId: PropTypes.string.isRequired,
 	portletNamespace: PropTypes.string,
 };
 

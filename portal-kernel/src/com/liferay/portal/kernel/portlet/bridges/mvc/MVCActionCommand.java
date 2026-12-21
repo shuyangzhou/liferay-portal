@@ -92,8 +92,8 @@ public interface MVCActionCommand extends MVCCommand {
 	 *
 	 * @param  actionRequest the action request
 	 * @param  actionResponse the action response
-	 * @return <code>true</code> if an error occurs in processing the action
-	 *         request; <code>false</code> otherwise
+	 * @return <code>true</code> if the action request is processed without
+	 *         errors; <code>false</code> otherwise
 	 */
 	public boolean processAction(
 			ActionRequest actionRequest, ActionResponse actionResponse)
