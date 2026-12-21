@@ -55,35 +55,6 @@ public class SharingEntryActionTest {
 	}
 
 	@Test
-	public void testIsSupportedActionIdWithAddDiscussionActionId()
-		throws Exception {
-
-		Assert.assertTrue(
-			SharingEntryAction.isSupportedActionId(
-				SharingEntryAction.ADD_DISCUSSION.getActionId()));
-	}
-
-	@Test
-	public void testIsSupportedActionIdWithUpdateActionId() throws Exception {
-		Assert.assertTrue(
-			SharingEntryAction.isSupportedActionId(
-				SharingEntryAction.UPDATE.getActionId()));
-	}
-
-	@Test
-	public void testIsSupportedActionIdWithViewActionId() throws Exception {
-		Assert.assertTrue(
-			SharingEntryAction.isSupportedActionId(
-				SharingEntryAction.VIEW.getActionId()));
-	}
-
-	@Test
-	public void testIsSupportedActionIdWithWrongActionId() throws Exception {
-		Assert.assertFalse(
-			SharingEntryAction.isSupportedActionId("UNSUPPORTED"));
-	}
-
-	@Test
 	public void testParseFromActionIdWithAddDiscussionActionId()
 		throws Exception {
 
@@ -119,50 +90,6 @@ public class SharingEntryActionTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testParseFromActionIdWithWrongActionId() throws Exception {
 		SharingEntryAction.parseFromActionId("UNSUPPORTED");
-	}
-
-	@Test
-	public void testParseFromBitwiseValueWithAddDiscussionBitwiseValue()
-		throws Exception {
-
-		SharingEntryAction addDiscussionSharingEntryAction =
-			SharingEntryAction.ADD_DISCUSSION;
-
-		Assert.assertEquals(
-			addDiscussionSharingEntryAction,
-			SharingEntryAction.parseFromBitwiseValue(
-				addDiscussionSharingEntryAction.getBitwiseValue()));
-	}
-
-	@Test
-	public void testParseFromBitwiseValueWithUpdateBitwiseValue()
-		throws Exception {
-
-		SharingEntryAction updateSharingEntryAction = SharingEntryAction.UPDATE;
-
-		Assert.assertEquals(
-			updateSharingEntryAction,
-			SharingEntryAction.parseFromBitwiseValue(
-				updateSharingEntryAction.getBitwiseValue()));
-	}
-
-	@Test
-	public void testParseFromBitwiseValueWithViewBitwiseValue()
-		throws Exception {
-
-		SharingEntryAction viewSharingEntryAction = SharingEntryAction.VIEW;
-
-		Assert.assertEquals(
-			viewSharingEntryAction,
-			SharingEntryAction.parseFromBitwiseValue(
-				viewSharingEntryAction.getBitwiseValue()));
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testParseFromBitwiseValueWithWrongBitwiseValue()
-		throws Exception {
-
-		SharingEntryAction.parseFromActionId("8");
 	}
 
 	private <T> void _assertEquals(

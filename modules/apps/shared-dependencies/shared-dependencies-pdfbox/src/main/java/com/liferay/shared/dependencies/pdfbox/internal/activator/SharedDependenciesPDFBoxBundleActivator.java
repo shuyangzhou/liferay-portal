@@ -6,7 +6,6 @@
 package com.liferay.shared.dependencies.pdfbox.internal.activator;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
@@ -30,7 +29,7 @@ public class SharedDependenciesPDFBoxBundleActivator
 	public void start(BundleContext bundleContext) throws Exception {
 		IIORegistry iioRegistry = IIORegistry.getDefaultInstance();
 
-		for (Class<?> providerClass : _providerClasses) {
+		for (Class<?> providerClass : _PROVIDER_CLASSES) {
 			Iterator<?> iterator = ServiceRegistry.lookupProviders(
 				providerClass,
 				SharedDependenciesPDFBoxBundleActivator.class.getClassLoader());
@@ -54,9 +53,10 @@ public class SharedDependenciesPDFBoxBundleActivator
 		_providers.clear();
 	}
 
-	private static final List<Class<?>> _providerClasses = Arrays.asList(
+	private static final Class<?>[] _PROVIDER_CLASSES = {
 		ImageInputStreamSpi.class, ImageOutputStreamSpi.class,
-		ImageReaderSpi.class, ImageWriterSpi.class);
+		ImageReaderSpi.class, ImageWriterSpi.class
+	};
 
 	private final List<Object> _providers = new ArrayList<>();
 

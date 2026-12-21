@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	licensingv1alpha1 "github.com/liferay/liferay-portal/cloud/operator/api/licensing/v1alpha1"
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	meta "k8s.io/apimachinery/pkg/api/meta"
@@ -595,6 +596,35 @@ func TestReconcileOfflineLicensesFromBundle(t *testing.T) {
 	}
 }
 
+func TestReconcileOfflinePublishesRequestOnStatus(t *testing.T) {
+	liferayEnvironment := pendingEnvironment()
+
+	liferayEnvironment.Spec.Offline = true
+
+	setUpClient, _ := createEnvironment(startTestEnvironment(t), liferayEnvironment, t)
+
+	liferayEnvironmentReconciler := newReconciler(setUpClient, &stubProvisioning{}, t)
+
+	reconcile(liferayEnvironmentReconciler, t)
+
+	firstLiferayEnvironment := assertOfflineRequestStatus(liferayEnvironmentReconciler, t)
+
+	reconcile(liferayEnvironmentReconciler, t)
+
+	secondLiferayEnvironment := assertOfflineRequestStatus(liferayEnvironmentReconciler, t)
+
+	if secondLiferayEnvironment.Status.OfflineRequest != firstLiferayEnvironment.Status.OfflineRequest {
+		t.Error("Status.OfflineRequest changed on another reconcile, want it stable")
+	}
+
+	if !secondLiferayEnvironment.Status.OfflineRequestExpiresAt.Equal(firstLiferayEnvironment.Status.OfflineRequestExpiresAt) {
+		t.Errorf(
+			"Status.OfflineRequestExpiresAt = %v, want %v unchanged on another reconcile",
+			secondLiferayEnvironment.Status.OfflineRequestExpiresAt, firstLiferayEnvironment.Status.OfflineRequestExpiresAt,
+		)
+	}
+}
+
 func TestReconcileOfflineRejectsInvalidBundle(t *testing.T) {
 	marketplaceMountPath := t.TempDir()
 
@@ -641,6 +671,112 @@ func TestReconcileOfflineRejectsInvalidBundle(t *testing.T) {
 		condition.Reason != "OfflineActivationBundleInvalid" {
 
 		t.Errorf("Activated condition = %v, want False/OfflineActivationBundleInvalid", condition)
+	}
+}
+
+func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
+	licenseXML := virtualClusterLicenseXML(
+		"Friday, March 2, 2029 12:00:00 AM GMT", 3, "dev-namespace-uid",
+	)
+
+	testCases := map[string]struct {
+		bundleFiles                   map[string]string
+		expectedLastActivationRequest string
+		expectedPhase                 string
+		offlineActivationBundle       string
+	}{
+		"a bundle that does not exist": {
+			expectedLastActivationRequest: "offline-activation-abc12",
+			expectedPhase:                 "Pending",
+			offlineActivationBundle:       "bundle.zip",
+		},
+		"a valid bundle": {
+			bundleFiles: map[string]string{
+				"manifest.json": fmt.Sprintf(
+					`{
+						"add-ons": [],
+						"licenseXML": %q,
+						"maxClusterNodes": 3
+					}`,
+					base64.StdEncoding.EncodeToString([]byte(licenseXML)),
+				),
+			},
+			expectedLastActivationRequest: "offline-activation-abc12",
+			expectedPhase:                 "Ready",
+			offlineActivationBundle:       "bundle.zip",
+		},
+		"an invalid bundle": {
+			bundleFiles: map[string]string{
+				"add-ons/app.lpkg": "PK-fake-lpkg",
+			},
+			expectedLastActivationRequest: "offline-activation-abc12",
+			expectedPhase:                 "Degraded",
+			offlineActivationBundle:       "bundle.zip",
+		},
+		"no bundle": {
+			expectedLastActivationRequest: "",
+			expectedPhase:                 "Pending",
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			marketplaceMountPath := t.TempDir()
+
+			if testCase.bundleFiles != nil {
+				writeOfflineActivationBundle(
+					testCase.bundleFiles,
+					filepath.Join(
+						marketplaceMountPath, "liferay-dev", testCase.offlineActivationBundle,
+					),
+					t,
+				)
+			}
+
+			liferayEnvironment := pendingEnvironment()
+			liferayEnvironment.Annotations = map[string]string{
+				activationRequestedByAnnotation: "offline-activation-abc12",
+			}
+			liferayEnvironment.Spec.Offline = true
+			liferayEnvironment.Spec.OfflineActivationBundle = testCase.offlineActivationBundle
+
+			liferayEnvironmentReconciler, _ := reconcileOfflineActivationBundle(
+				marketplaceMountPath, t,
+				&corev1.Namespace{
+					ObjectMeta: metav1.ObjectMeta{
+						Name: "liferay-dev",
+						UID:  "dev-namespace-uid",
+					},
+				},
+				&appsv1.StatefulSet{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      "dev-liferay",
+						Namespace: "liferay-dev",
+					},
+					Spec: appsv1.StatefulSetSpec{
+						Replicas: pointerInt32(3),
+					},
+				},
+				liferayEnvironment,
+			)
+
+			liferayEnvironment = getEnvironment(liferayEnvironmentReconciler, t)
+
+			if liferayEnvironment.Status.LastActivationRequest != testCase.expectedLastActivationRequest {
+				t.Errorf(
+					"Status.LastActivationRequest = %q, want %q",
+					liferayEnvironment.Status.LastActivationRequest,
+					testCase.expectedLastActivationRequest,
+				)
+			}
+
+			if liferayEnvironment.Status.Phase != testCase.expectedPhase {
+				t.Errorf(
+					"Phase = %q, want %q",
+					liferayEnvironment.Status.Phase, testCase.expectedPhase,
+				)
+			}
+		})
 	}
 }
 
@@ -829,6 +965,40 @@ func TestReconcileOfflineRequestIsWriteOnce(t *testing.T) {
 	}
 }
 
+func TestReconcileOfflineRequestStatusFollowsReplacement(t *testing.T) {
+	liferayEnvironment := pendingEnvironment()
+
+	liferayEnvironment.Spec.Offline = true
+
+	setUpClient, _ := createEnvironment(startTestEnvironment(t), liferayEnvironment, t)
+
+	liferayEnvironmentReconciler := newReconciler(setUpClient, &stubProvisioning{}, t)
+
+	reconcile(liferayEnvironmentReconciler, t)
+
+	expiredOfflineRequest := base64.RawURLEncoding.EncodeToString(
+		[]byte(`{"alg": "RS256", "typ": "JWT"}`),
+	) + "." + base64.RawURLEncoding.EncodeToString(
+		[]byte(`{"exp": 1}`),
+	) + ".signature"
+
+	secret := getSecret("dev-identity", liferayEnvironmentReconciler, t)
+
+	secret.Data["offline-request"] = []byte(expiredOfflineRequest)
+
+	if error := setUpClient.Update(context.Background(), secret); error != nil {
+		t.Fatalf("Unable to expire the stored offline request: %v", error)
+	}
+
+	reconcile(liferayEnvironmentReconciler, t)
+
+	liferayEnvironment = assertOfflineRequestStatus(liferayEnvironmentReconciler, t)
+
+	if liferayEnvironment.Status.OfflineRequest == expiredOfflineRequest {
+		t.Error("Status.OfflineRequest = the expired request, want its replacement")
+	}
+}
+
 func TestReconcileOfflineRestoresCeilingAfterOwnerMatches(t *testing.T) {
 	marketplaceMountPath := t.TempDir()
 
@@ -982,6 +1152,94 @@ func TestReconcileOfflineStoresRequestInIdentitySecret(t *testing.T) {
 	if error := json.Unmarshal(claims, &claimsMap); error != nil {
 		t.Errorf("JWT payload segment is not valid JSON: %v", error)
 	}
+}
+
+func TestReconcileOnlineClearsOfflineRequest(t *testing.T) {
+	liferayEnvironment := pendingEnvironment()
+
+	setUpClient, _ := createEnvironment(startTestEnvironment(t), liferayEnvironment, t)
+
+	offlineRequestExpiresAt := metav1.NewTime(time.Now().Add(time.Hour).Truncate(time.Second))
+
+	liferayEnvironment.Status.OfflineRequest = "stale-offline-request"
+	liferayEnvironment.Status.OfflineRequestExpiresAt = &offlineRequestExpiresAt
+
+	if error := setUpClient.Status().Update(context.Background(), liferayEnvironment); error != nil {
+		t.Fatalf("Unable to write the stale offline request: %v", error)
+	}
+
+	liferayEnvironmentReconciler := newReconciler(setUpClient, &stubProvisioning{}, t)
+
+	reconcile(liferayEnvironmentReconciler, t)
+
+	liferayEnvironment = getEnvironment(liferayEnvironmentReconciler, t)
+
+	if liferayEnvironment.Status.OfflineRequest != "" {
+		t.Errorf(
+			"Status.OfflineRequest = %q, want it cleared for an online environment",
+			liferayEnvironment.Status.OfflineRequest,
+		)
+	}
+
+	if liferayEnvironment.Status.OfflineRequestExpiresAt != nil {
+		t.Errorf(
+			"Status.OfflineRequestExpiresAt = %v, want it cleared for an online environment",
+			liferayEnvironment.Status.OfflineRequestExpiresAt,
+		)
+	}
+}
+
+func assertOfflineRequestStatus(
+	liferayEnvironmentReconciler *LiferayEnvironmentReconciler,
+	t *testing.T,
+) *licensingv1alpha1.LiferayEnvironment {
+	t.Helper()
+
+	offlineRequest := string(getSecret(
+		"dev-identity", liferayEnvironmentReconciler, t,
+	).Data["offline-request"])
+
+	liferayEnvironment := getEnvironment(liferayEnvironmentReconciler, t)
+
+	if liferayEnvironment.Status.OfflineRequest != offlineRequest {
+		t.Errorf(
+			"Status.OfflineRequest = %q, want the offline-request of the identity secret %q",
+			liferayEnvironment.Status.OfflineRequest, offlineRequest,
+		)
+	}
+
+	segments := strings.Split(offlineRequest, ".")
+
+	if len(segments) != 3 {
+		t.Fatalf("offline-request is not a JWT: got %d segments, want 3", len(segments))
+	}
+
+	claimsJSON, error := base64.RawURLEncoding.DecodeString(segments[1])
+
+	if error != nil {
+		t.Fatalf("Unable to decode the JWT payload segment: %v", error)
+	}
+
+	var claims struct {
+		Exp int64 `json:"exp"`
+	}
+
+	if error := json.Unmarshal(claimsJSON, &claims); error != nil {
+		t.Fatalf("JWT payload segment is not valid JSON: %v", error)
+	}
+
+	expiresAt := time.Unix(claims.Exp, 0)
+
+	if liferayEnvironment.Status.OfflineRequestExpiresAt == nil ||
+		!liferayEnvironment.Status.OfflineRequestExpiresAt.Time.Equal(expiresAt) {
+
+		t.Errorf(
+			"Status.OfflineRequestExpiresAt = %v, want the exp claim %v",
+			liferayEnvironment.Status.OfflineRequestExpiresAt, expiresAt,
+		)
+	}
+
+	return liferayEnvironment
 }
 
 func writeOfflineActivationBundle(files map[string]string, path string, t *testing.T) {

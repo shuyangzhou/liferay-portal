@@ -25,11 +25,11 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Luis Ortiz
@@ -251,6 +251,6 @@ public class UserAllTablesOrphanReferencesDataCleanupPreupgradeProcess
 		}
 	};
 
-	private final Map<Long, Long> _adminUserIds = new HashMap<>();
+	private final Map<Long, Long> _adminUserIds = new ConcurrentHashMap<>();
 
 }

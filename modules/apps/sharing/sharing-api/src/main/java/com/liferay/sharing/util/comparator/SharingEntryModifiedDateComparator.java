@@ -45,16 +45,9 @@ public class SharingEntryModifiedDateComparator
 			sharingEntry1.getModifiedDate(), sharingEntry2.getModifiedDate());
 
 		if (value == 0) {
-			if (sharingEntry1.getSharingEntryId() <
-					sharingEntry2.getSharingEntryId()) {
-
-				value = -1;
-			}
-			else if (sharingEntry1.getSharingEntryId() >
-						sharingEntry2.getSharingEntryId()) {
-
-				value = 1;
-			}
+			value = Long.compare(
+				sharingEntry1.getSharingEntryId(),
+				sharingEntry2.getSharingEntryId());
 		}
 
 		if (_ascending) {

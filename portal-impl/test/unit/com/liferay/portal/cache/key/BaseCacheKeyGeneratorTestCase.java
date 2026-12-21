@@ -36,6 +36,14 @@ public abstract class BaseCacheKeyGeneratorTestCase extends TestCase {
 		Serializable hashCode3 = cacheKeyGenerator.getCacheKey(sb);
 
 		assertEquals(hashCode2, hashCode3);
+
+		sb = new StringBundler(_KEYS.length + 1);
+
+		sb.append(_KEYS);
+
+		Serializable hashCode4 = cacheKeyGenerator.getCacheKey(sb);
+
+		assertEquals(hashCode3, hashCode4);
 	}
 
 	@Test
