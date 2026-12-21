@@ -242,7 +242,9 @@ public class CompanyLogServlet extends HttpServlet {
 
 					File[] files = companyLogDirectory.listFiles();
 
-					Arrays.sort(files, Collections.reverseOrder());
+					if (files != null) {
+						Arrays.sort(files, Collections.reverseOrder());
+					}
 
 					return JSONUtil.toJSONArray(
 						files,
