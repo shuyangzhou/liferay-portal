@@ -41,8 +41,9 @@ public class UserGroupStagedModelDataHandler
 
 		Group group = _groupLocalService.getGroup(groupId);
 
-		UserGroup userGroup = fetchStagedModelByUuidAndGroupId(
-			uuid, group.getCompanyId());
+		UserGroup userGroup =
+			_userGroupLocalService.fetchUserGroupByUuidAndCompanyId(
+				uuid, group.getCompanyId());
 
 		if (userGroup != null) {
 			deleteStagedModel(userGroup);
@@ -117,8 +118,9 @@ public class UserGroupStagedModelDataHandler
 		ServiceContext serviceContext = portletDataContext.createServiceContext(
 			userGroup);
 
-		UserGroup existingUserGroup = fetchStagedModelByUuidAndGroupId(
-			userGroup.getUuid(), portletDataContext.getGroupId());
+		UserGroup existingUserGroup =
+			_userGroupLocalService.fetchUserGroupByUuidAndCompanyId(
+				userGroup.getUuid(), portletDataContext.getCompanyId());
 
 		if (existingUserGroup == null) {
 			existingUserGroup = _userGroupLocalService.fetchUserGroup(

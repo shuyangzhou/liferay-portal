@@ -7,18 +7,25 @@ package com.liferay.translation.web.internal.display.context;
 
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.portal.kernel.model.ClassName;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.redirect.RedirectURLSettingsUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.util.PortalImpl;
+import com.liferay.segments.model.SegmentsExperience;
+import com.liferay.segments.service.SegmentsExperienceServiceUtil;
 import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporterRegistry;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -46,6 +53,7 @@ public class ExportTranslationDisplayContextTest {
 	public static void tearDownClass() {
 		_classNameLocalServiceUtilMockedStatic.close();
 		_redirectURLSettingsUtilMockedStatic.close();
+		_segmentsExperienceServiceUtilMockedStatic.close();
 	}
 
 	@Before
@@ -53,6 +61,64 @@ public class ExportTranslationDisplayContextTest {
 		_setUpClassNameLocalServiceUtil();
 		_setUpPortalUtil();
 		_setUpRedirectURLSettingsUtil();
+	}
+
+	@Test
+	public void testGetExperiences() throws Exception {
+		ClassName className = Mockito.mock(ClassName.class);
+
+		Mockito.when(
+			className.getValue()
+		).thenReturn(
+			Layout.class.getName()
+		);
+
+		_classNameLocalServiceUtilMockedStatic.when(
+			() -> ClassNameLocalServiceUtil.getClassName(Mockito.anyLong())
+		).thenReturn(
+			className
+		);
+
+		long[] classPKs = {
+			RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
+			RandomTestUtil.randomLong()
+		};
+		long groupId = RandomTestUtil.randomLong();
+
+		for (long classPK : classPKs) {
+			_segmentsExperienceServiceUtilMockedStatic.when(
+				() -> SegmentsExperienceServiceUtil.getSegmentsExperiences(
+					groupId, classPK, true)
+			).thenReturn(
+				Collections.singletonList(
+					Mockito.mock(SegmentsExperience.class))
+			);
+		}
+
+		LiferayPortletRequest liferayPortletRequest = Mockito.mock(
+			LiferayPortletRequest.class);
+
+		Mockito.when(
+			liferayPortletRequest.getAttribute(WebKeys.THEME_DISPLAY)
+		).thenReturn(
+			Mockito.mock(ThemeDisplay.class)
+		);
+
+		ExportTranslationDisplayContext exportTranslationDisplayContext =
+			new ExportTranslationDisplayContext(
+				RandomTestUtil.randomLong(), classPKs, groupId,
+				new MockHttpServletRequest(),
+				Mockito.mock(InfoItemServiceRegistry.class),
+				liferayPortletRequest,
+				Mockito.mock(LiferayPortletResponse.class),
+				Collections.emptyList(), RandomTestUtil.randomString(),
+				Mockito.mock(
+					TranslationInfoItemFieldValuesExporterRegistry.class));
+
+		List<Map<String, String>> experiences =
+			exportTranslationDisplayContext.getExperiences();
+
+		Assert.assertEquals(experiences.toString(), 0, experiences.size());
 	}
 
 	@Test
@@ -114,5 +180,8 @@ public class ExportTranslationDisplayContextTest {
 	private static final MockedStatic<RedirectURLSettingsUtil>
 		_redirectURLSettingsUtilMockedStatic = Mockito.mockStatic(
 			RedirectURLSettingsUtil.class);
+	private static final MockedStatic<SegmentsExperienceServiceUtil>
+		_segmentsExperienceServiceUtilMockedStatic = Mockito.mockStatic(
+			SegmentsExperienceServiceUtil.class);
 
 }

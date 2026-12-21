@@ -191,7 +191,7 @@ public class DDMTemplateActionDropdownItemsProvider {
 
 		String permissionsDisplayPageURL = PermissionsURLTag.doTag(
 			StringPool.BLANK, DDMTemplate.class.getName(),
-			_ddmTemplate.getName(), null,
+			_ddmTemplate.getName(_themeDisplay.getLocale()), null,
 			String.valueOf(_ddmTemplate.getTemplateId()),
 			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
 

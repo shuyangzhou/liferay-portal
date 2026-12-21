@@ -105,6 +105,10 @@ public class CustomFieldsUtil {
 		for (CustomField customField : customFields) {
 			CustomValue customValue = customField.getCustomValue();
 
+			if (customValue == null) {
+				continue;
+			}
+
 			Object data = customValue.getData();
 
 			if ((data == null) && (customValue.getData_i18n() == null) &&

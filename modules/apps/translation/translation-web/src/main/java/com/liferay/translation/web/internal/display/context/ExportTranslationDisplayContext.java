@@ -176,13 +176,16 @@ public class ExportTranslationDisplayContext {
 			_infoItemServiceRegistry.getFirstInfoItemService(
 				InfoItemLanguagesProvider.class, _className);
 
+		boolean first = true;
 		List<String> languageIds = new ArrayList<>();
 
 		for (Object model : _models) {
 			_intersect(
-				languageIds,
+				first, languageIds,
 				Arrays.asList(
 					infoItemLanguagesProvider.getAvailableLanguageIds(model)));
+
+			first = false;
 		}
 
 		for (String languageId : languageIds) {
@@ -283,19 +286,22 @@ public class ExportTranslationDisplayContext {
 		throws PortalException {
 
 		List<SegmentsExperience> segmentsExperiences = new ArrayList<>();
+		boolean first = true;
 
 		for (long classPK : _classPKs) {
 			_intersect(
-				segmentsExperiences,
+				first, segmentsExperiences,
 				SegmentsExperienceServiceUtil.getSegmentsExperiences(
 					_groupId, classPK, true));
+
+			first = false;
 		}
 
 		return segmentsExperiences;
 	}
 
-	private <T> void _intersect(List<T> list1, List<T> list2) {
-		if (list1.isEmpty()) {
+	private <T> void _intersect(boolean first, List<T> list1, List<T> list2) {
+		if (first) {
 			list1.addAll(list2);
 		}
 		else {

@@ -45,8 +45,9 @@ public class ListTypeStagedModelDataHandler
 
 		Group group = _groupLocalService.getGroup(groupId);
 
-		ListType listType = _listTypeLocalService.getListTypeByUuidAndCompanyId(
-			uuid, group.getCompanyId());
+		ListType listType =
+			_listTypeLocalService.fetchListTypeByUuidAndCompanyId(
+				uuid, group.getCompanyId());
 
 		if (listType != null) {
 			deleteStagedModel(listType);

@@ -13,6 +13,8 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.util.PortalInstances;
 
+import java.util.Objects;
+
 import org.osgi.service.component.annotations.Component;
 
 /**
@@ -44,7 +46,8 @@ public class UserModelListener extends BaseModelListener<User> {
 
 		if ((originalUser.getType() ==
 				UserConstants.TYPE_DEFAULT_SERVICE_ACCOUNT) &&
-			(originalUser.getScreenName() != user.getScreenName())) {
+			!Objects.equals(
+				originalUser.getScreenName(), user.getScreenName())) {
 
 			throw new ModelListenerException(
 				new RequiredUserException(
