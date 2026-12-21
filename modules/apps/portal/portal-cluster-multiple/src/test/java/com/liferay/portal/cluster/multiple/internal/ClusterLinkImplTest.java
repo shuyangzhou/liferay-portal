@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.cluster.Priority;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.NewEnv;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
@@ -107,6 +108,8 @@ public class ClusterLinkImplTest extends BaseClusterTestCase {
 		Assert.assertTrue(
 			clusterChannels.toString(),
 			clusterChannels.contains(clusterChannel2));
+
+		_testGetChannelWithoutChannelName();
 	}
 
 	@Test
@@ -263,6 +266,49 @@ public class ClusterLinkImplTest extends BaseClusterTestCase {
 			Collections.emptyMap(), channelPropertiesLocations, channelNames);
 
 		return clusterLinkImpl;
+	}
+
+	private void _testGetChannelWithoutChannelName() {
+		ClusterLinkImpl clusterLinkImpl = new ClusterLinkImpl();
+
+		ReflectionTestUtil.setFieldValue(
+			clusterLinkImpl, "_clusterChannelFactory",
+			new TestClusterChannelFactory());
+		ReflectionTestUtil.setFieldValue(
+			clusterLinkImpl, "_portalExecutorManager",
+			new MockPortalExecutorManager());
+
+		clusterLinkImpl.initialize(
+			Collections.emptyMap(),
+			HashMapBuilder.put(
+				"0", "test-channel-properties-transport-0"
+			).put(
+				"1", "test-channel-properties-transport-1"
+			).put(
+				"2", "test-channel-properties-transport-2"
+			).build(),
+			HashMapBuilder.put(
+				"0", "test-channel-name-transport-0"
+			).put(
+				"1", "test-channel-name-transport-1"
+			).build());
+
+		ClusterChannel clusterChannel1 = clusterLinkImpl.getChannel(
+			Priority.LEVEL1);
+		ClusterChannel clusterChannel2 = clusterLinkImpl.getChannel(
+			Priority.LEVEL10);
+
+		Assert.assertNotEquals(clusterChannel1, clusterChannel2);
+
+		List<Address> localAddresses = clusterLinkImpl.getLocalAddresses();
+
+		Assert.assertTrue(
+			localAddresses.contains(clusterChannel1.getLocalAddress()));
+		Assert.assertTrue(
+			localAddresses.contains(clusterChannel2.getLocalAddress()));
+
+		Assert.assertEquals(
+			localAddresses.toString(), 2, localAddresses.size());
 	}
 
 }

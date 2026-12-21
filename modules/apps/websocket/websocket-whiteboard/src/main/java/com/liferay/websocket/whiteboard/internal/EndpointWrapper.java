@@ -25,10 +25,12 @@ import org.osgi.service.log.LogService;
 public class EndpointWrapper extends Endpoint {
 
 	public EndpointWrapper(
-		ServiceObjects<Endpoint> serviceObjects, LogService logService) {
+		Set<EndpointWrapper> endpointWrappers, LogService logService,
+		ServiceObjects<Endpoint> serviceObjects) {
 
-		_serviceObjects = serviceObjects;
+		_endpointWrappers = endpointWrappers;
 		_logService = logService;
+		_serviceObjects = serviceObjects;
 
 		_endpoint = serviceObjects.getService();
 	}
@@ -44,6 +46,8 @@ public class EndpointWrapper extends Endpoint {
 		_sessions.remove(session);
 
 		_serviceObjects.ungetService(_endpoint);
+
+		_endpointWrappers.remove(this);
 	}
 
 	@Override
@@ -96,6 +100,7 @@ public class EndpointWrapper extends Endpoint {
 
 	private volatile boolean _closed;
 	private final Endpoint _endpoint;
+	private final Set<EndpointWrapper> _endpointWrappers;
 	private final LogService _logService;
 	private final ServiceObjects<Endpoint> _serviceObjects;
 	private final Set<Session> _sessions = new HashSet<>();

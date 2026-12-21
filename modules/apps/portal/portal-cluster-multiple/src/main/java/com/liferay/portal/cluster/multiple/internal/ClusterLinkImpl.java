@@ -6,6 +6,7 @@
 package com.liferay.portal.cluster.multiple.internal;
 
 import com.liferay.petra.executor.PortalExecutorManager;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.cluster.multiple.configuration.ClusterExecutorConfiguration;
 import com.liferay.portal.cluster.multiple.internal.jgroups.JGroupsClusterChannelFactory;
@@ -198,7 +199,21 @@ public class ClusterLinkImpl implements ClusterLink {
 			Map<String, String> channelNames)
 		throws Exception {
 
-		_channelCount = channelPropertiesLocations.size();
+		List<String> keys = TransformUtil.transform(
+			channelPropertiesLocations.entrySet(),
+			entry -> {
+				String key = entry.getKey();
+
+				if (Validator.isNull(entry.getValue()) ||
+					Validator.isNull(channelNames.get(key))) {
+
+					return null;
+				}
+
+				return key;
+			});
+
+		_channelCount = keys.size();
 
 		if ((_channelCount <= 0) || (_channelCount > MAX_CHANNEL_COUNT)) {
 			throw new IllegalArgumentException(
@@ -209,29 +224,16 @@ public class ClusterLinkImpl implements ClusterLink {
 		_clusterChannels = new ArrayList<>(_channelCount);
 		_clusterReceivers = new ArrayList<>(_channelCount);
 
-		List<String> keys = new ArrayList<>(
-			channelPropertiesLocations.keySet());
-
 		Collections.sort(keys);
 
 		for (String key : keys) {
-			String channelPropertiesLocation = channelPropertiesLocations.get(
-				key);
-			String channelName = channelNames.get(key);
-
-			if (Validator.isNull(channelPropertiesLocation) ||
-				Validator.isNull(channelName)) {
-
-				continue;
-			}
-
-			String channelLogicName = channelLogicNames.get(key);
 			ClusterReceiver clusterReceiver = new ClusterForwardReceiver(this);
 
 			ClusterChannel clusterChannel =
 				_clusterChannelFactory.createClusterChannel(
-					_executorService, channelLogicName,
-					channelPropertiesLocation, channelName, clusterReceiver);
+					_executorService, channelLogicNames.get(key),
+					channelPropertiesLocations.get(key), channelNames.get(key),
+					clusterReceiver);
 
 			_clusterChannels.add(clusterChannel);
 

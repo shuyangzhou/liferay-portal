@@ -182,6 +182,8 @@ public class MBeanRegistryImpl implements MBeanRegistry {
 				}
 			}
 
+			_bundleContext.ungetService(serviceReference);
+
 			return null;
 		}
 

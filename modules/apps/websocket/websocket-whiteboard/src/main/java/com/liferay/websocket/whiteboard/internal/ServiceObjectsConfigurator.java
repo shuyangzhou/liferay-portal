@@ -8,9 +8,9 @@ package com.liferay.websocket.whiteboard.internal;
 import jakarta.websocket.Endpoint;
 import jakarta.websocket.server.ServerEndpointConfig;
 
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.ServiceObjects;
 import org.osgi.service.log.LogService;
@@ -47,14 +47,15 @@ public class ServiceObjectsConfigurator
 
 	private EndpointWrapper _wrapped() {
 		EndpointWrapper endpointWrapper = new EndpointWrapper(
-			_serviceObjects, _logService);
+			_endpointWrappers, _logService, _serviceObjects);
 
 		_endpointWrappers.add(endpointWrapper);
 
 		return endpointWrapper;
 	}
 
-	private final Set<EndpointWrapper> _endpointWrappers = new HashSet<>();
+	private final Set<EndpointWrapper> _endpointWrappers =
+		ConcurrentHashMap.newKeySet();
 	private final LogService _logService;
 	private final ServiceObjects<Endpoint> _serviceObjects;
 

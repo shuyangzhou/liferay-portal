@@ -284,13 +284,7 @@ public class CustomSQL {
 					keywordsList.add(insertWildcard(keyword, wildcardMode));
 				}
 			}
-			else {
-				while (Character.isWhitespace(c)) {
-					i++;
-
-					c = keywords.charAt(i);
-				}
-
+			else if (!Character.isWhitespace(c)) {
 				int pos = i;
 
 				while (!Character.isWhitespace(c)) {
