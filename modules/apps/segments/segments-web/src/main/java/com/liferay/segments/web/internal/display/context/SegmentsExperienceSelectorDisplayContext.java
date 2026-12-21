@@ -24,7 +24,6 @@ import com.liferay.segments.manager.SegmentsExperienceManager;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperiment;
 import com.liferay.segments.model.SegmentsExperimentRel;
-import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.service.SegmentsExperimentLocalService;
 import com.liferay.segments.service.SegmentsExperimentRelLocalService;
@@ -43,7 +42,6 @@ public class SegmentsExperienceSelectorDisplayContext {
 	public SegmentsExperienceSelectorDisplayContext(
 		HttpServletRequest httpServletRequest, JSONFactory jsonFactory,
 		Language language, Portal portal,
-		SegmentsEntryLocalService segmentsEntryLocalService,
 		SegmentsExperienceManager segmentsExperienceManager,
 		SegmentsExperienceLocalService segmentsExperienceLocalService,
 		SegmentsExperimentLocalService segmentsExperimentLocalService,
@@ -53,7 +51,6 @@ public class SegmentsExperienceSelectorDisplayContext {
 		_jsonFactory = jsonFactory;
 		_language = language;
 		_portal = portal;
-		_segmentsEntryLocalService = segmentsEntryLocalService;
 		_segmentsExperienceManager = segmentsExperienceManager;
 		_segmentsExperienceLocalService = segmentsExperienceLocalService;
 		_segmentsExperimentLocalService = segmentsExperimentLocalService;
@@ -259,7 +256,6 @@ public class SegmentsExperienceSelectorDisplayContext {
 	private final JSONFactory _jsonFactory;
 	private final Language _language;
 	private final Portal _portal;
-	private final SegmentsEntryLocalService _segmentsEntryLocalService;
 	private final SegmentsExperienceLocalService
 		_segmentsExperienceLocalService;
 	private final SegmentsExperienceManager _segmentsExperienceManager;

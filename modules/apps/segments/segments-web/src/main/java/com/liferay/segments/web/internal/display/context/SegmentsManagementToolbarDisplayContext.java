@@ -23,8 +23,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.segments.constants.SegmentsActionKeys;
 import com.liferay.segments.web.internal.security.permission.resource.SegmentsResourcePermission;
 
-import jakarta.portlet.RenderResponse;
-
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
@@ -39,14 +37,11 @@ public class SegmentsManagementToolbarDisplayContext
 		HttpServletRequest httpServletRequest,
 		LiferayPortletRequest liferayPortletRequest,
 		LiferayPortletResponse liferayPortletResponse,
-		RenderResponse renderResponse, SearchContainer<?> searchContainer) {
+		SearchContainer<?> searchContainer) {
 
 		super(
 			httpServletRequest, liferayPortletRequest, liferayPortletResponse,
 			searchContainer);
-
-		_httpServletRequest = httpServletRequest;
-		_renderResponse = renderResponse;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -59,7 +54,7 @@ public class SegmentsManagementToolbarDisplayContext
 				dropdownItem.putData("action", "deleteSegmentsEntries");
 				dropdownItem.setIcon("times-circle");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "delete"));
+					LanguageUtil.get(httpServletRequest, "delete"));
 				dropdownItem.setQuickAction(true);
 			}
 		).build();
@@ -67,20 +62,18 @@ public class SegmentsManagementToolbarDisplayContext
 
 	@Override
 	public String getClearResultsURL() {
-		return PortletURLBuilder.create(
-			PortletURLBuilder.createRenderURL(
-				_renderResponse
-			).setMVCPath(
-				"/view.jsp"
-			).setParameter(
-				"displayStyle", getDisplayStyle()
-			).setParameter(
-				"orderByCol", getOrderByCol()
-			).setParameter(
-				"orderByType", getOrderByType()
-			).buildPortletURL()
+		return PortletURLBuilder.createRenderURL(
+			liferayPortletResponse
+		).setMVCPath(
+			"/view.jsp"
 		).setKeywords(
 			StringPool.BLANK
+		).setParameter(
+			"displayStyle", getDisplayStyle()
+		).setParameter(
+			"orderByCol", getOrderByCol()
+		).setParameter(
+			"orderByType", getOrderByType()
 		).buildString();
 	}
 
@@ -89,11 +82,11 @@ public class SegmentsManagementToolbarDisplayContext
 		return CreationMenuBuilder.addPrimaryDropdownItem(
 			dropdownItem -> {
 				dropdownItem.setHref(
-					_renderResponse.createRenderURL(), "mvcRenderCommandName",
-					"/segments/edit_segments_entry");
+					liferayPortletResponse.createRenderURL(),
+					"mvcRenderCommandName", "/segments/edit_segments_entry");
 				dropdownItem.setLabel(
 					LanguageUtil.get(
-						_httpServletRequest, "add-new-user-segment"));
+						httpServletRequest, "add-new-user-segment"));
 			}
 		).build();
 	}
@@ -113,8 +106,6 @@ public class SegmentsManagementToolbarDisplayContext
 		return new String[] {"modified-date", "name"};
 	}
 
-	private final HttpServletRequest _httpServletRequest;
-	private final RenderResponse _renderResponse;
 	private final ThemeDisplay _themeDisplay;
 
 }

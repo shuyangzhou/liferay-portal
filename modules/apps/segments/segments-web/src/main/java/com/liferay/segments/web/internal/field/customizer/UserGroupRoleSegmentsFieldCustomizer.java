@@ -6,7 +6,6 @@
 package com.liferay.segments.web.internal.field.customizer;
 
 import com.liferay.item.selector.ItemSelector;
-import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.UUIDItemSelectorReturnType;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -14,7 +13,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ClassedModel;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -26,7 +24,6 @@ import com.liferay.segments.field.customizer.SegmentsFieldCustomizer;
 
 import jakarta.portlet.PortletRequest;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -95,18 +92,31 @@ public class UserGroupRoleSegmentsFieldCustomizer
 	@Override
 	public Field.SelectEntity getSelectEntity(PortletRequest portletRequest) {
 		try {
+			OrganizationRoleItemSelectorCriterion
+				organizationRoleItemSelectorCriterion =
+					new OrganizationRoleItemSelectorCriterion();
+
+			organizationRoleItemSelectorCriterion.
+				setDesiredItemSelectorReturnTypes(
+					Collections.singletonList(
+						new UUIDItemSelectorReturnType()));
+
+			SiteRoleItemSelectorCriterion siteRoleItemSelectorCriterion =
+				new SiteRoleItemSelectorCriterion();
+
+			siteRoleItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
+				Collections.singletonList(new UUIDItemSelectorReturnType()));
+
 			return new Field.SelectEntity(
 				"selectEntity",
 				getSelectEntityTitle(
 					_portal.getLocale(portletRequest), Role.class.getName()),
-				PortletURLBuilder.create(
+				String.valueOf(
 					_itemSelector.getItemSelectorURL(
 						RequestBackedPortletURLFactoryUtil.create(
 							portletRequest),
-						"selectEntity",
-						_getItemSelectorCriteria().toArray(
-							new ItemSelectorCriterion[0]))
-				).buildString(),
+						"selectEntity", siteRoleItemSelectorCriterion,
+						organizationRoleItemSelectorCriterion)),
 				true);
 		}
 		catch (Exception exception) {
@@ -116,29 +126,6 @@ public class UserGroupRoleSegmentsFieldCustomizer
 
 			return null;
 		}
-	}
-
-	private List<ItemSelectorCriterion> _getItemSelectorCriteria() {
-		List<ItemSelectorCriterion> itemSelectorCriteria = new ArrayList<>();
-
-		SiteRoleItemSelectorCriterion siteRoleItemSelectorCriterion =
-			new SiteRoleItemSelectorCriterion();
-
-		siteRoleItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
-			Collections.singletonList(new UUIDItemSelectorReturnType()));
-
-		itemSelectorCriteria.add(siteRoleItemSelectorCriterion);
-
-		OrganizationRoleItemSelectorCriterion
-			organizationRoleItemSelectorCriterion =
-				new OrganizationRoleItemSelectorCriterion();
-
-		organizationRoleItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
-			Collections.singletonList(new UUIDItemSelectorReturnType()));
-
-		itemSelectorCriteria.add(organizationRoleItemSelectorCriterion);
-
-		return itemSelectorCriteria;
 	}
 
 	private Role _getRole(String fieldValue) {

@@ -16,7 +16,7 @@ request.setAttribute("view.jsp-eventName", eventName);
 %>
 
 <clay:management-toolbar
-	managementToolbarDisplayContext="<%= new SegmentsManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, renderResponse, segmentsDisplayContext.getSearchContainer()) %>"
+	managementToolbarDisplayContext="<%= new SegmentsManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, segmentsDisplayContext.getSearchContainer()) %>"
 	propsTransformer="{SegmentsManagementToolbarPropsTransformer} from segments-web"
 	selectable='<%= FeatureFlagManagerUtil.isEnabled(CompanyConstants.SYSTEM, "LPD-78863") %>'
 />

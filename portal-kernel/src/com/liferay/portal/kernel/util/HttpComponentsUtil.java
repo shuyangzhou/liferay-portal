@@ -824,6 +824,12 @@ public class HttpComponentsUtil {
 
 		String anchor = array[1];
 
+		pos = url.indexOf(CharPool.QUESTION);
+
+		if (pos == -1) {
+			return url + anchor;
+		}
+
 		StringBundler sb = new StringBundler();
 
 		sb.append(url.substring(0, pos + 1));
@@ -1019,6 +1025,12 @@ public class HttpComponentsUtil {
 		url = array[0];
 
 		String anchor = array[1];
+
+		pos = url.indexOf(CharPool.QUESTION);
+
+		if (pos == -1) {
+			return url + anchor;
+		}
 
 		String queryString = url.substring(pos + 1);
 

@@ -626,7 +626,7 @@ public class DataSourceFactoryUtil {
 			}
 			catch (SQLException sqlException) {
 				if (_log.isDebugEnabled()) {
-					_log.error(
+					_log.debug(
 						"Unable to acquire JDBC connection", sqlException);
 				}
 			}
