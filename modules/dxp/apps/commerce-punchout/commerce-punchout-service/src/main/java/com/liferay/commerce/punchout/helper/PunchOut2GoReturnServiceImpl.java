@@ -36,6 +36,8 @@ import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
+import java.nio.charset.StandardCharsets;
+
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
@@ -216,12 +218,12 @@ public class PunchOut2GoReturnServiceImpl implements PunchOutReturnService {
 			httpURLConnection.setRequestProperty(
 				"Content-type", "application/json");
 
-			OutputStreamWriter outputStreamWriter = new OutputStreamWriter(
-				httpURLConnection.getOutputStream());
+			try (OutputStreamWriter outputStreamWriter = new OutputStreamWriter(
+					httpURLConnection.getOutputStream(),
+					StandardCharsets.UTF_8)) {
 
-			outputStreamWriter.write(cartJSON);
-
-			outputStreamWriter.flush();
+				outputStreamWriter.write(cartJSON);
+			}
 
 			int responseCode = httpURLConnection.getResponseCode();
 

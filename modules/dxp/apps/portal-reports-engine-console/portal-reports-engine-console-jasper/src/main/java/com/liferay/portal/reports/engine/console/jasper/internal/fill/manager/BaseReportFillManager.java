@@ -168,16 +168,7 @@ public abstract class BaseReportFillManager implements ReportFillManager {
 			Object value = stringValue;
 
 			if (clazz.equals(Date.class)) {
-				DateFormat dateFormat =
-					DateFormatFactoryUtil.getSimpleDateFormat("yyyy-MM-dd");
-
-				try {
-					value = dateFormat.parse(stringValue);
-				}
-				catch (ParseException parseException) {
-					_log.error(
-						stringValue + " is not yyyy-MM-dd", parseException);
-				}
+				value = _parseDate(stringValue);
 			}
 			else if (clazz.equals(List.class)) {
 				List<String> listValue = ListUtil.fromArray(
@@ -194,6 +185,24 @@ public abstract class BaseReportFillManager implements ReportFillManager {
 		}
 
 		return reportParameters;
+	}
+
+	private Date _parseDate(String stringValue) {
+		if (stringValue == null) {
+			return null;
+		}
+
+		DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
+			"yyyy-MM-dd");
+
+		try {
+			return dateFormat.parse(stringValue);
+		}
+		catch (ParseException parseException) {
+			_log.error(stringValue + " is not yyyy-MM-dd", parseException);
+		}
+
+		return null;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

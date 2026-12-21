@@ -186,7 +186,7 @@ public class KaleoProcessLocalServiceImpl
 		KaleoProcess kaleoProcess = kaleoProcessPersistence.findByPrimaryKey(
 			kaleoProcessId);
 
-		return deleteKaleoProcess(kaleoProcess);
+		return kaleoProcessLocalService.deleteKaleoProcess(kaleoProcess);
 	}
 
 	/**

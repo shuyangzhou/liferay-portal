@@ -36,23 +36,26 @@ public class BaseCommerceMLRecommendationCollectionProvider {
 				properties);
 	}
 
-	protected boolean isGuestBrowsingEnabled() throws PortalException {
+	protected CommerceContext getCommerceContext() {
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
 
 		if (serviceContext == null) {
-			return true;
+			return null;
 		}
 
 		HttpServletRequest httpServletRequest = serviceContext.getRequest();
 
 		if (httpServletRequest == null) {
-			return true;
+			return null;
 		}
 
-		CommerceContext commerceContext =
-			(CommerceContext)httpServletRequest.getAttribute(
-				CommerceWebKeys.COMMERCE_CONTEXT);
+		return (CommerceContext)httpServletRequest.getAttribute(
+			CommerceWebKeys.COMMERCE_CONTEXT);
+	}
+
+	protected boolean isGuestBrowsingEnabled() throws PortalException {
+		CommerceContext commerceContext = getCommerceContext();
 
 		if (commerceContext == null) {
 			return true;
