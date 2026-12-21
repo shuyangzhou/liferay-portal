@@ -222,44 +222,10 @@ public abstract class BaseSegmentsEntryProvider
 	protected String getFilterString(
 		boolean memberLookup, SegmentsEntry segmentsEntry, Criteria.Type type) {
 
-		Criteria existingCriteria = segmentsEntry.getCriteriaObj();
-
-		if (existingCriteria == null) {
-			return null;
-		}
-
-		Criteria criteria = new Criteria();
-
-		for (SegmentsCriteriaContributor segmentsCriteriaContributor :
-				segmentsCriteriaContributorRegistry.
-					getSegmentsCriteriaContributors()) {
-
-			Criteria.Criterion criterion =
-				segmentsCriteriaContributor.getCriterion(existingCriteria);
-
-			if (criterion == null) {
-				continue;
-			}
-
-			if (memberLookup) {
-				segmentsCriteriaContributor.contributeForMemberLookup(
-					criteria, criterion.getFilterString(),
-					Criteria.Conjunction.parse(criterion.getConjunction()));
-			}
-			else {
-				segmentsCriteriaContributor.contribute(
-					criteria, criterion.getFilterString(),
-					Criteria.Conjunction.parse(criterion.getConjunction()));
-			}
-		}
+		Criteria criteria = _getContributedCriteria(
+			memberLookup, segmentsEntry);
 
 		return criteria.getFilterString(type);
-	}
-
-	protected String getFilterString(
-		SegmentsEntry segmentsEntry, Criteria.Type type) {
-
-		return getFilterString(false, segmentsEntry, type);
 	}
 
 	protected abstract String getSource();
@@ -271,13 +237,13 @@ public abstract class BaseSegmentsEntryProvider
 
 	protected boolean isMember(
 		String className, long classPK, Context context,
-		SegmentsEntry segmentsEntry, long[] segmentsEntryIds,
-		Map<String, Object> userAttributes) {
+		Criteria contributedCriteria, SegmentsEntry segmentsEntry,
+		long[] segmentsEntryIds, Map<String, Object> userAttributes) {
 
-		String contextFilterString = getFilterString(
-			segmentsEntry, Criteria.Type.CONTEXT);
-		String modelFilterString = getFilterString(
-			segmentsEntry, Criteria.Type.MODEL);
+		String contextFilterString = contributedCriteria.getFilterString(
+			Criteria.Type.CONTEXT);
+		String modelFilterString = contributedCriteria.getFilterString(
+			Criteria.Type.MODEL);
 
 		if (ArrayUtil.contains(
 				(long[])userAttributes.get("segmentsEntryIds"),
@@ -378,6 +344,17 @@ public abstract class BaseSegmentsEntryProvider
 		return true;
 	}
 
+	protected boolean isMember(
+		String className, long classPK, Context context,
+		SegmentsEntry segmentsEntry, long[] segmentsEntryIds,
+		Map<String, Object> userAttributes) {
+
+		return isMember(
+			className, classPK, context,
+			_getContributedCriteria(false, segmentsEntry), segmentsEntry,
+			segmentsEntryIds, userAttributes);
+	}
+
 	@Reference
 	protected AssetCategoryLocalService assetCategoryLocalService;
 
@@ -427,6 +404,43 @@ public abstract class BaseSegmentsEntryProvider
 		target = "(model.class.name=com.liferay.portal.kernel.model.User)"
 	)
 	protected ODataRetriever<User> userODataRetriever;
+
+	private Criteria _getContributedCriteria(
+		boolean memberLookup, SegmentsEntry segmentsEntry) {
+
+		Criteria criteria = new Criteria();
+
+		Criteria existingCriteria = segmentsEntry.getCriteriaObj();
+
+		if (existingCriteria == null) {
+			return criteria;
+		}
+
+		for (SegmentsCriteriaContributor segmentsCriteriaContributor :
+				segmentsCriteriaContributorRegistry.
+					getSegmentsCriteriaContributors()) {
+
+			Criteria.Criterion criterion =
+				segmentsCriteriaContributor.getCriterion(existingCriteria);
+
+			if (criterion == null) {
+				continue;
+			}
+
+			if (memberLookup) {
+				segmentsCriteriaContributor.contributeForMemberLookup(
+					criteria, criterion.getFilterString(),
+					Criteria.Conjunction.parse(criterion.getConjunction()));
+			}
+			else {
+				segmentsCriteriaContributor.contribute(
+					criteria, criterion.getFilterString(),
+					Criteria.Conjunction.parse(criterion.getConjunction()));
+			}
+		}
+
+		return criteria;
+	}
 
 	private long[] _getSegmentsEntryIds(User user) throws Exception {
 		return TransformUtil.transformToLongArray(

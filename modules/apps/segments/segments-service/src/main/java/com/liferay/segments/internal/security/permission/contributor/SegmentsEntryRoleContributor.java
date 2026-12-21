@@ -25,12 +25,16 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.segments.SegmentsEntryRetriever;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsWebKeys;
 import com.liferay.segments.context.RequestContextMapper;
+import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsEntryRole;
 import com.liferay.segments.provider.SegmentsEntryProviderRegistry;
+import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsEntryRoleLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,6 +42,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -75,6 +80,18 @@ public class SegmentsEntryRoleContributor implements RoleContributor {
 			}
 
 			for (long segmentsEntryId : _getSegmentsEntryIds(roleCollection)) {
+				SegmentsEntry segmentsEntry =
+					_segmentsEntryLocalService.fetchSegmentsEntry(
+						segmentsEntryId);
+
+				if ((segmentsEntry == null) ||
+					Objects.equals(
+						segmentsEntry.getSource(),
+						SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
+
+					continue;
+				}
+
 				List<SegmentsEntryRole> segmentsEntryRoles =
 					_segmentsEntryRoleLocalService.getSegmentsEntryRoles(
 						segmentsEntryId);
@@ -140,8 +157,8 @@ public class SegmentsEntryRoleContributor implements RoleContributor {
 		if ((segmentsEntryIds.length > 0) && _log.isDebugEnabled()) {
 			_log.debug(
 				StringBundler.concat(
-					"Found segments ", segmentsEntryIds, " for user ",
-					user.getUserId(), " in group ",
+					"Found segments ", StringUtil.merge(segmentsEntryIds),
+					" for user ", user.getUserId(), " in group ",
 					roleCollection.getGroupId()));
 		}
 
@@ -162,6 +179,9 @@ public class SegmentsEntryRoleContributor implements RoleContributor {
 
 	@Reference
 	private SegmentsConfigurationProvider _segmentsConfigurationProvider;
+
+	@Reference
+	private SegmentsEntryLocalService _segmentsEntryLocalService;
 
 	@Reference
 	private SegmentsEntryProviderRegistry _segmentsEntryProviderRegistry;

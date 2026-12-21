@@ -177,9 +177,7 @@ public class ImportExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			newPrimaryKeysMap, GetterUtil.getLong(expandoColumnId),
 			GetterUtil.getLong(expandoColumnId));
 
-		_replace(
-			_filterStringSB, String.valueOf(expandoColumnId),
-			String.valueOf(newPrimaryKey));
+		_replace("/_" + newPrimaryKey + "_", "/_" + expandoColumnId + "_");
 	}
 
 	private void _importEntityFieldIDReferences(
@@ -211,17 +209,20 @@ public class ImportExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			newPrimaryKeysMap, GetterUtil.getLong(value),
 			GetterUtil.getLong(value));
 
-		_replace(_filterStringSB, (String)value, String.valueOf(newPrimaryKey));
+		_replace("'" + newPrimaryKey + "'", "'" + value + "'");
 	}
 
-	private void _replace(StringBuilder sb, String oldValue, String newValue) {
-		int pos = sb.indexOf(oldValue);
+	private void _replace(String newValue, String oldValue) {
+		int index = _filterStringSB.indexOf(oldValue, _filterStringIndex);
 
-		sb.replace(pos, pos + oldValue.length(), newValue);
+		_filterStringSB.replace(index, index + oldValue.length(), newValue);
+
+		_filterStringIndex = index + newValue.length();
 	}
 
 	private final Map<String, EntityField> _customFieldEntityFields;
 	private final EntityModel _entityModel;
+	private int _filterStringIndex;
 	private final StringBuilder _filterStringSB;
 	private final PortletDataContext _portletDataContext;
 	private final SegmentsFieldCustomizerRegistry

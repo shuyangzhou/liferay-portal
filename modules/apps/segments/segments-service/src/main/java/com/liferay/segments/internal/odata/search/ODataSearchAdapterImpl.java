@@ -57,13 +57,22 @@ public class ODataSearchAdapterImpl implements ODataSearchAdapter {
 		throws PortalException {
 
 		try {
-			SearchContext searchContext = _createSearchContext(companyId);
+			List<Document> documentsList = new ArrayList<>();
 
-			return search(
-				_indexerRegistry.getIndexer(className), searchContext,
+			_search(
 				_getBooleanQuery(
 					filterString, entityModel, filterParser, locale),
-				start, end);
+				documents -> Collections.addAll(documentsList, documents),
+				_indexerRegistry.getIndexer(className),
+				_createSearchContext(companyId), start, end);
+
+			Hits hits = new HitsImpl();
+
+			hits.setDocs(documentsList.toArray(new Document[0]));
+			hits.setLength(documentsList.size());
+			hits.setStart(0);
+
+			return hits;
 		}
 		catch (Exception exception) {
 			throw new PortalException(
@@ -126,27 +135,6 @@ public class ODataSearchAdapterImpl implements ODataSearchAdapter {
 			throw new PortalException(
 				"Unable to search with filter " + filterString, exception);
 		}
-	}
-
-	protected Hits search(
-			Indexer<?> indexer, SearchContext searchContext,
-			BooleanQuery booleanQuery, int start, int end)
-		throws PortalException {
-
-		List<Document> documentsList = new ArrayList<>();
-
-		_search(
-			booleanQuery,
-			documents -> Collections.addAll(documentsList, documents), indexer,
-			searchContext, start, end);
-
-		Hits hits = new HitsImpl();
-
-		hits.setDocs(documentsList.toArray(new Document[0]));
-		hits.setLength(documentsList.size());
-		hits.setStart(0);
-
-		return hits;
 	}
 
 	private SearchContext _createSearchContext(long companyId) {
