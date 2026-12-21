@@ -65,7 +65,7 @@ public class SchedulerResponsesDisplayContext {
 			"no-scheduled-publish-processes-were-found");
 
 		_searchContainer.setOrderByCol(_getOrderByCol());
-		_searchContainer.setOrderByCol(_getOrderByType());
+		_searchContainer.setOrderByType(_getOrderByType());
 		_searchContainer.setResultsAndTotal(
 			SchedulerEngineHelperUtil.getScheduledJobs(
 				StagingUtil.getSchedulerGroupName(

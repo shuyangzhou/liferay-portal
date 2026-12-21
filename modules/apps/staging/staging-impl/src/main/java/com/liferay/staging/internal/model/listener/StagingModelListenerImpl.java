@@ -76,20 +76,11 @@ public class StagingModelListenerImpl<T extends BaseModel<T>>
 			return false;
 		}
 
-		boolean checkedModel = false;
-
-		if (model instanceof VersionedModel) {
-			VersionedModel versionedModel = (VersionedModel)model;
-
-			if (versionedModel.isHead()) {
-				checkedModel = true;
-			}
-		}
-		else {
-			checkedModel = true;
+		if (model instanceof VersionedModel versionedModel) {
+			return versionedModel.isHead();
 		}
 
-		return checkedModel;
+		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -49,13 +49,13 @@ public class RenderControlsDisplayContext {
 	}
 
 	public boolean isControlCheckboxEnabled(
-			PortletDataHandlerBoolean control,
+			PortletDataHandlerBoolean control, String name,
 			Map<String, String[]> parameterMap)
 		throws ConfigurationException {
 
-		String name = control.getName();
+		String controlName = control.getName();
 
-		if (name.equals(_DOCUMENT_LIBRARY_PREVIEWS_AND_THUMBNAILS)) {
+		if (controlName.equals(_DOCUMENT_LIBRARY_PREVIEWS_AND_THUMBNAILS)) {
 			return includeThumbnailsAndPreviewsDuringStaging();
 		}
 
