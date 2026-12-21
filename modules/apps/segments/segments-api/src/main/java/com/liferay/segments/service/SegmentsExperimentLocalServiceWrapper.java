@@ -120,15 +120,6 @@ public class SegmentsExperimentLocalServiceWrapper
 			segmentsExperimentId);
 	}
 
-	@Override
-	public SegmentsExperiment deleteSegmentsExperiment(
-			long groupId, String segmentsExperienceKey, long plid)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _segmentsExperimentLocalService.deleteSegmentsExperiment(
-			groupId, segmentsExperienceKey, plid);
-	}
-
 	/**
 	 * Deletes the segments experiment from the database. Also notifies the appropriate model listeners.
 	 *
@@ -562,4 +553,4 @@ public class SegmentsExperimentLocalServiceWrapper
 	private SegmentsExperimentLocalService _segmentsExperimentLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1227256236
+// LIFERAY-SERVICE-BUILDER-HASH:590343639

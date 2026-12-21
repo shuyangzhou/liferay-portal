@@ -314,19 +314,6 @@ public class SegmentsExperienceLocalServiceImpl
 	}
 
 	@Override
-	public SegmentsExperience deleteSegmentsExperience(
-			String externalReferenceCode, long groupId)
-		throws PortalException {
-
-		SegmentsExperience segmentsExperience =
-			segmentsExperiencePersistence.findByERC_G(
-				externalReferenceCode, groupId);
-
-		return segmentsExperienceLocalService.deleteSegmentsExperience(
-			segmentsExperience);
-	}
-
-	@Override
 	public void deleteSegmentsExperiences(long groupId, long plid)
 		throws PortalException {
 
@@ -437,23 +424,6 @@ public class SegmentsExperienceLocalServiceImpl
 	}
 
 	@Override
-	public SegmentsExperience getSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
-		throws PortalException {
-
-		return segmentsExperiencePersistence.findByG_SEK_P(
-			groupId, segmentsExperienceKey, plid);
-	}
-
-	@Override
-	public List<SegmentsExperience> getSegmentsExperiences(
-			long groupId, boolean active)
-		throws PortalException {
-
-		return segmentsExperiencePersistence.findByG_A(groupId, active);
-	}
-
-	@Override
 	public List<SegmentsExperience> getSegmentsExperiences(
 		long groupId, long plid) {
 
@@ -510,23 +480,6 @@ public class SegmentsExperienceLocalServiceImpl
 	public SegmentsExperience updateSegmentsExperience(
 			long userId, long segmentsExperienceId, String segmentsEntryERC,
 			String segmentsEntryScopeERC, Map<Locale, String> nameMap,
-			boolean active)
-		throws PortalException {
-
-		SegmentsExperience segmentsExperience =
-			segmentsExperiencePersistence.findByPrimaryKey(
-				segmentsExperienceId);
-
-		return updateSegmentsExperience(
-			userId, segmentsExperienceId, segmentsEntryERC,
-			segmentsEntryScopeERC, nameMap, active,
-			segmentsExperience.getTypeSettingsUnicodeProperties());
-	}
-
-	@Override
-	public SegmentsExperience updateSegmentsExperience(
-			long userId, long segmentsExperienceId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, Map<Locale, String> nameMap,
 			boolean active, UnicodeProperties typeSettingsUnicodeProperties)
 		throws PortalException {
 
@@ -553,22 +506,6 @@ public class SegmentsExperienceLocalServiceImpl
 		segmentsExperience.setActive(_isActive(active, segmentsExperience));
 		segmentsExperience.setTypeSettingsUnicodeProperties(
 			typeSettingsUnicodeProperties);
-
-		return segmentsExperiencePersistence.update(segmentsExperience);
-	}
-
-	@Override
-	public SegmentsExperience updateSegmentsExperienceActive(
-			long userId, long segmentsExperienceId, boolean active)
-		throws PortalException {
-
-		SegmentsExperience segmentsExperience =
-			segmentsExperiencePersistence.findByPrimaryKey(
-				segmentsExperienceId);
-
-		_checkUnlockedLayout(segmentsExperience.getPlid(), userId);
-
-		segmentsExperience.setActive(_isActive(active, segmentsExperience));
 
 		return segmentsExperiencePersistence.update(segmentsExperience);
 	}

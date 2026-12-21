@@ -597,9 +597,7 @@ public class SegmentsEntryLocalServiceImpl
 			if (Validator.isNotNull(referredFilterString)) {
 				return SegmentsEntryConstants.SOURCE_REFERRED;
 			}
-			else if (SegmentsEntryConstants.SOURCE_REFERRED.equals(source) &&
-					 Validator.isNull(referredFilterString)) {
-
+			else if (SegmentsEntryConstants.SOURCE_REFERRED.equals(source)) {
 				return SegmentsEntryConstants.SOURCE_DEFAULT;
 			}
 		}
@@ -774,7 +772,7 @@ public class SegmentsEntryLocalServiceImpl
 
 		Locale defaultLocale = _portal.getSiteDefaultLocale(groupId);
 
-		if (nameMap.isEmpty() || Validator.isNull(nameMap.get(defaultLocale))) {
+		if (Validator.isNull(nameMap.get(defaultLocale))) {
 			throw new SegmentsEntryNameException(
 				"Name is null for locale " + defaultLocale.getDisplayName());
 		}

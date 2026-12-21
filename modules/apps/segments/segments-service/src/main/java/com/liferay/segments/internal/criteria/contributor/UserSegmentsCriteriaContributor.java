@@ -24,6 +24,7 @@ import com.liferay.segments.criteria.Criteria;
 import com.liferay.segments.criteria.contributor.SegmentsCriteriaContributor;
 import com.liferay.segments.criteria.mapper.SegmentsCriteriaJSONObjectMapper;
 import com.liferay.segments.field.Field;
+import com.liferay.segments.internal.criteria.contributor.util.DateModifiedFilterStringUtil;
 import com.liferay.segments.internal.odata.entity.EntityModelFieldMapperUtil;
 import com.liferay.segments.internal.odata.entity.UserEntityModel;
 
@@ -80,19 +81,11 @@ public class UserSegmentsCriteriaContributor
 					StringPool.CLOSE_PARENTHESIS));
 		}
 
-		matcher = _dateModifiedPattern.matcher(filterString);
-
-		while (matcher.find()) {
-			String date = matcher.group("date");
-
-			newFilterString = StringUtil.replace(
-				newFilterString, matcher.group(),
-				StringBundler.concat(
-					"dateModified ge ", date, "T00:00:00.000Z and ",
-					"dateModified le ", date, "T23:59:59.999Z"));
-		}
-
-		criteria.addFilter(getType(), newFilterString, conjunction);
+		criteria.addFilter(
+			getType(),
+			DateModifiedFilterStringUtil.getDayRangeFilterString(
+				newFilterString),
+			conjunction);
 	}
 
 	@Override
@@ -262,8 +255,6 @@ public class UserSegmentsCriteriaContributor
 		return String.join(" or ", conditions);
 	}
 
-	private static final Pattern _dateModifiedPattern = Pattern.compile(
-		"dateModified eq (?<date>\\d{4}-\\d{2}-\\d{2})T.*Z");
 	private static final Pattern _roleIdsPattern = Pattern.compile(
 		"roleIds eq '\\d+'");
 

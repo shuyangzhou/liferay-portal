@@ -102,10 +102,10 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 					preparedStatement2.setLong(8, resultSet.getLong("userId"));
 					preparedStatement2.setString(
 						9, resultSet.getString("userName"));
-					preparedStatement2.setDate(
-						10, resultSet.getDate("createDate"));
-					preparedStatement2.setDate(
-						11, resultSet.getDate("modifiedDate"));
+					preparedStatement2.setTimestamp(
+						10, resultSet.getTimestamp("createDate"));
+					preparedStatement2.setTimestamp(
+						11, resultSet.getTimestamp("modifiedDate"));
 					preparedStatement2.setLong(
 						12, resultSet.getLong("segmentsEntryId"));
 					preparedStatement2.setString(13, segmentsExperienceKey);
@@ -118,8 +118,8 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 						17, resultSet.getBoolean("active_"));
 					preparedStatement2.setString(
 						18, resultSet.getString("typeSettings"));
-					preparedStatement2.setDate(
-						19, resultSet.getDate("lastPublishDate"));
+					preparedStatement2.setTimestamp(
+						19, resultSet.getTimestamp("lastPublishDate"));
 
 					preparedStatement2.addBatch();
 				}

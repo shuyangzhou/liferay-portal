@@ -25,7 +25,6 @@ import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsPortletKeys;
 import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsExperience;
-import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsEntryServiceUtil;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.util.SegmentsExperienceUtil;
@@ -45,13 +44,11 @@ public class SegmentsSimulationDisplayContext {
 	public SegmentsSimulationDisplayContext(
 		HttpServletRequest httpServletRequest, Language language,
 		SegmentsConfigurationProvider segmentsConfigurationProvider,
-		SegmentsEntryLocalService segmentsEntryLocalService,
 		SegmentsExperienceLocalService segmentsExperienceLocalService) {
 
 		_httpServletRequest = httpServletRequest;
 		_language = language;
 		_segmentsConfigurationProvider = segmentsConfigurationProvider;
-		_segmentsEntryLocalService = segmentsEntryLocalService;
 		_segmentsExperienceLocalService = segmentsExperienceLocalService;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
@@ -91,14 +88,10 @@ public class SegmentsSimulationDisplayContext {
 	}
 
 	private List<SegmentsEntry> _getSegmentsEntries() {
-		if (_segmentsEntries != null) {
-			return _segmentsEntries;
-		}
-
 		if (FeatureFlagManagerUtil.isEnabled(
 				CompanyConstants.SYSTEM, "LPD-78863")) {
 
-			_segmentsEntries = SegmentsEntryServiceUtil.getSegmentsEntries(
+			return SegmentsEntryServiceUtil.getSegmentsEntries(
 				_getStagingAwareGroupId(),
 				new String[] {
 					SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND,
@@ -111,26 +104,19 @@ public class SegmentsSimulationDisplayContext {
 				},
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 		}
-		else {
-			_segmentsEntries = SegmentsEntryServiceUtil.getSegmentsEntries(
-				_getStagingAwareGroupId(),
-				new String[] {SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND},
-				new int[] {
-					SegmentsEntryConstants.TYPE_BATCH,
-					SegmentsEntryConstants.TYPE_DEFAULT
-				},
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-		}
 
-		return _segmentsEntries;
+		return SegmentsEntryServiceUtil.getSegmentsEntries(
+			_getStagingAwareGroupId(),
+			new String[] {SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND},
+			new int[] {
+				SegmentsEntryConstants.TYPE_BATCH,
+				SegmentsEntryConstants.TYPE_DEFAULT
+			},
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}
 
 	private JSONArray _getSegmentsEntriesJSONArray() {
-		if (_segmentsEntriesJSONArray != null) {
-			return _segmentsEntriesJSONArray;
-		}
-
-		_segmentsEntriesJSONArray = JSONUtil.put(
+		JSONArray segmentsEntriesJSONArray = JSONUtil.put(
 			JSONUtil.put(
 				"id", SegmentsEntryConstants.ID_DEFAULT
 			).put(
@@ -140,7 +126,7 @@ public class SegmentsSimulationDisplayContext {
 			));
 
 		for (SegmentsEntry segmentsEntry : _getSegmentsEntries()) {
-			_segmentsEntriesJSONArray.put(
+			segmentsEntriesJSONArray.put(
 				JSONUtil.put(
 					"id", segmentsEntry.getSegmentsEntryId()
 				).put(
@@ -148,19 +134,15 @@ public class SegmentsSimulationDisplayContext {
 				));
 		}
 
-		return _segmentsEntriesJSONArray;
+		return segmentsEntriesJSONArray;
 	}
 
 	private JSONArray _getSegmentsExperiencesJSONArray() throws Exception {
-		if (_segmentsExperiencesJSONArray != null) {
-			return _segmentsExperiencesJSONArray;
-		}
-
 		List<SegmentsExperience> segmentsExperiences =
 			_segmentsExperienceLocalService.getSegmentsExperiences(
 				_themeDisplay.getScopeGroupId(), _themeDisplay.getPlid(), true);
 
-		_segmentsExperiencesJSONArray = JSONUtil.toJSONArray(
+		return JSONUtil.toJSONArray(
 			segmentsExperiences,
 			segmentsExperience -> JSONUtil.put(
 				"active",
@@ -190,22 +172,14 @@ public class SegmentsSimulationDisplayContext {
 					return _language.get(_httpServletRequest, statusLabelKey);
 				}
 			));
-
-		return _segmentsExperiencesJSONArray;
 	}
 
 	private long _getStagingAwareGroupId() {
-		if (_groupId != null) {
-			return _groupId;
-		}
-
 		StagingGroupHelper stagingGroupHelper =
 			StagingGroupHelperUtil.getStagingGroupHelper();
 
-		_groupId = stagingGroupHelper.getStagedPortletGroupId(
+		return stagingGroupHelper.getStagedPortletGroupId(
 			_themeDisplay.getScopeGroupId(), SegmentsPortletKeys.SEGMENTS);
-
-		return _groupId;
 	}
 
 	private boolean _isSegmentationEnabled() {
@@ -223,16 +197,11 @@ public class SegmentsSimulationDisplayContext {
 	private static final Log _log = LogFactoryUtil.getLog(
 		SegmentsSimulationDisplayContext.class);
 
-	private Long _groupId;
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
 	private final SegmentsConfigurationProvider _segmentsConfigurationProvider;
-	private List<SegmentsEntry> _segmentsEntries;
-	private JSONArray _segmentsEntriesJSONArray;
-	private final SegmentsEntryLocalService _segmentsEntryLocalService;
 	private final SegmentsExperienceLocalService
 		_segmentsExperienceLocalService;
-	private JSONArray _segmentsExperiencesJSONArray;
 	private final ThemeDisplay _themeDisplay;
 
 }

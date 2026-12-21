@@ -10,7 +10,6 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.RoleAssignmentException;
 import com.liferay.portal.kernel.model.Role;
-import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.search.Indexer;
@@ -18,7 +17,6 @@ import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.roles.admin.role.type.contributor.RoleTypeContributor;
@@ -85,7 +83,6 @@ public class SegmentsEntryRoleLocalServiceImpl
 	}
 
 	@Override
-	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public SegmentsEntryRole deleteSegmentsEntryRole(
 			long segmentsEntryId, long roleId)
 		throws PortalException {
@@ -103,7 +100,6 @@ public class SegmentsEntryRoleLocalServiceImpl
 	}
 
 	@Override
-	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public void deleteSegmentsEntryRoles(long segmentsEntryId)
 		throws PortalException {
 
@@ -117,7 +113,6 @@ public class SegmentsEntryRoleLocalServiceImpl
 	}
 
 	@Override
-	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public void deleteSegmentsEntryRolesByRoleId(long roleId)
 		throws PortalException {
 

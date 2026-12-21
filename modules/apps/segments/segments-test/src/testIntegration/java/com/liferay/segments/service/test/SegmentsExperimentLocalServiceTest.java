@@ -597,11 +597,8 @@ public class SegmentsExperimentLocalServiceTest {
 
 		SegmentsExperience segmentsExperience = _addSegmentsExperience();
 
-		_addSegmentsExperiment(segmentsExperience);
-
 		_segmentsExperimentLocalService.deleteSegmentsExperiment(
-			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
-			segmentsExperience.getPlid());
+			_addSegmentsExperiment(segmentsExperience));
 
 		Assert.assertNull(
 			_segmentsExperimentLocalService.fetchSegmentsExperiment(
@@ -620,17 +617,16 @@ public class SegmentsExperimentLocalServiceTest {
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment(
 			segmentsExperience);
 
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_RUNNING);
+		SegmentsExperiment runningSegmentsExperiment =
+			_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+				segmentsExperiment.getSegmentsExperimentId(),
+				SegmentsExperimentConstants.STATUS_RUNNING);
 
 		AssertUtils.assertFailure(
 			LockedSegmentsExperimentException.class,
 			"Segments experiment is not deletable in status RUNNING",
 			() -> _segmentsExperimentLocalService.deleteSegmentsExperiment(
-				_group.getGroupId(),
-				segmentsExperience.getSegmentsExperienceKey(),
-				segmentsExperience.getPlid()));
+				runningSegmentsExperiment));
 	}
 
 	private void _testDeleteSegmentsExperimentWithVariantSegmentsExperience()
@@ -679,8 +675,7 @@ public class SegmentsExperimentLocalServiceTest {
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		_segmentsExperimentLocalService.deleteSegmentsExperiment(
-			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
-			segmentsExperience.getPlid());
+			segmentsExperiment);
 
 		Assert.assertNull(
 			_segmentsExperienceLocalService.fetchSegmentsExperience(

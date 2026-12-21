@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
 import com.liferay.segments.constants.SegmentsPortletKeys;
-import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.simulation.web.internal.display.context.SegmentsSimulationDisplayContext;
 
@@ -62,7 +61,7 @@ public class SegmentsSimulationPortlet extends MVCPortlet {
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			new SegmentsSimulationDisplayContext(
 				_portal.getHttpServletRequest(renderRequest), _language,
-				_segmentsConfigurationProvider, _segmentsEntryLocalService,
+				_segmentsConfigurationProvider,
 				_segmentsExperienceLocalService));
 
 		super.render(renderRequest, renderResponse);
@@ -76,9 +75,6 @@ public class SegmentsSimulationPortlet extends MVCPortlet {
 
 	@Reference
 	private SegmentsConfigurationProvider _segmentsConfigurationProvider;
-
-	@Reference
-	private SegmentsEntryLocalService _segmentsEntryLocalService;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
