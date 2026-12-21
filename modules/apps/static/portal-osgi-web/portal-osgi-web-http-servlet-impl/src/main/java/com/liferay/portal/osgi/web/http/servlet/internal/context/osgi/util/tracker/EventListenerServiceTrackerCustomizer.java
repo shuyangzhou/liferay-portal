@@ -40,6 +40,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
 import org.osgi.framework.ServiceReference;
+import org.osgi.service.http.context.ServletContextHelper;
 import org.osgi.service.http.runtime.dto.DTOConstants;
 import org.osgi.service.http.runtime.dto.ListenerDTO;
 import org.osgi.service.http.whiteboard.HttpWhiteboardConstants;
@@ -118,6 +119,7 @@ public class EventListenerServiceTrackerCustomizer<S extends EventListener>
 		EventListener eventListener = serviceHolder.get();
 
 		EventListenerRegistration listenerRegistration = null;
+		ServletContextHelper servletContextHelper = null;
 
 		try {
 			if (eventListener == null) {
@@ -145,35 +147,47 @@ public class EventListenerServiceTrackerCustomizer<S extends EventListener>
 				}
 			}
 
+			servletContextHelper =
+				liferayContextController.getServletContextHelper(
+					serviceHolder.getBundle());
+
 			ServletContext servletContext = new ServletContextWrapper(
 				serviceHolder.getBundle(), liferayContextController,
-				liferayContextController.getServletContextHelper(
-					serviceHolder.getBundle()),
-				servletContextHelperDataContext);
+				servletContextHelper, servletContextHelperDataContext);
 
-			listenerRegistration = new EventListenerRegistration(
-				eventListenerClasses, liferayContextController,
-				_createListenerDTO(eventListenerClasses, serviceReference),
-				(ServiceHolder<EventListener>)serviceHolder, servletContext);
+			EventListenerRegistration newListenerRegistration =
+				new EventListenerRegistration(
+					eventListenerClasses, liferayContextController,
+					_createListenerDTO(eventListenerClasses, serviceReference),
+					(ServiceHolder<EventListener>)serviceHolder,
+					servletContext);
 
 			if (eventListenerClasses.contains(ServletContextListener.class)) {
 				ServletContextListener servletContextListener =
-					(ServletContextListener)listenerRegistration.getService();
+					(ServletContextListener)
+						newListenerRegistration.getService();
 
 				servletContextListener.contextInitialized(
 					new ServletContextEvent(servletContext));
 			}
 
-			listenerRegistrations.add(listenerRegistration);
+			listenerRegistrations.add(newListenerRegistration);
 
 			EventListeners eventListeners =
 				liferayContextController.getEventListeners();
 
-			eventListeners.put(eventListenerClasses, listenerRegistration);
+			eventListeners.put(eventListenerClasses, newListenerRegistration);
+
+			listenerRegistration = newListenerRegistration;
 		}
 		finally {
 			if (listenerRegistration == null) {
 				serviceHolder.release();
+
+				if (servletContextHelper != null) {
+					liferayContextController.ungetServletContextHelper(
+						serviceHolder.getBundle());
+				}
 			}
 		}
 

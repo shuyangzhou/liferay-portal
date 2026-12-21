@@ -27,10 +27,10 @@ import java.time.format.FormatStyle;
 
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Lourdes Fernández Besada
@@ -120,42 +120,26 @@ public class DateInfoFieldTypeTemplateNodeTransformer
 	}
 
 	private String _getDefaultPattern(Locale locale) {
-		String defaultPattern = _defaultPatterns.get(locale);
-
-		if (defaultPattern != null) {
-			return defaultPattern;
-		}
-
-		defaultPattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
-			FormatStyle.SHORT, null, IsoChronology.INSTANCE, locale);
-
-		_defaultPatterns.put(locale, defaultPattern);
-
-		return defaultPattern;
+		return _defaultPatterns.computeIfAbsent(
+			locale,
+			key -> DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+				FormatStyle.SHORT, null, IsoChronology.INSTANCE, key));
 	}
 
 	private String _getShortTimeStylePattern(Locale locale) {
-		String shortTimeStylePattern = _shortTimeStylePatterns.get(locale);
-
-		if (shortTimeStylePattern != null) {
-			return shortTimeStylePattern;
-		}
-
-		shortTimeStylePattern =
-			DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+		return _shortTimeStylePatterns.computeIfAbsent(
+			locale,
+			key -> DateTimeFormatterBuilder.getLocalizedDateTimePattern(
 				FormatStyle.SHORT, FormatStyle.SHORT, IsoChronology.INSTANCE,
-				locale);
-
-		_shortTimeStylePatterns.put(locale, shortTimeStylePattern);
-
-		return shortTimeStylePattern;
+				key));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DateInfoFieldTypeTemplateNodeTransformer.class);
 
-	private static final Map<Locale, String> _defaultPatterns = new HashMap<>();
+	private static final Map<Locale, String> _defaultPatterns =
+		new ConcurrentHashMap<>();
 	private static final Map<Locale, String> _shortTimeStylePatterns =
-		new HashMap<>();
+		new ConcurrentHashMap<>();
 
 }

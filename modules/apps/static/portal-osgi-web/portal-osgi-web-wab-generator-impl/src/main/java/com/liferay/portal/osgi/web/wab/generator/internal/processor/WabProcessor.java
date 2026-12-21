@@ -537,6 +537,24 @@ public class WabProcessor {
 			return _pluginPackageProperties;
 		}
 
+		if (_file.isDirectory()) {
+			_pluginPackageProperties = new Properties();
+
+			File file = new File(
+				_file, "WEB-INF/liferay-plugin-package.properties");
+
+			if (!file.exists()) {
+				return _pluginPackageProperties;
+			}
+
+			try (InputStream inputStream = new FileInputStream(file)) {
+				_pluginPackageProperties = PropertiesUtil.load(
+					inputStream, StandardCharsets.UTF_8.name());
+			}
+
+			return _pluginPackageProperties;
+		}
+
 		try (ZipFile zipFile = new ZipFile(_file)) {
 			_pluginPackageProperties = new Properties();
 

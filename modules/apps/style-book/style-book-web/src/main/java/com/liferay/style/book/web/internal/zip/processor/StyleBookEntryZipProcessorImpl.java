@@ -82,7 +82,8 @@ public class StyleBookEntryZipProcessorImpl
 				long userId, long groupId, File file, boolean overwrite)
 		throws Exception {
 
-		_importResultEntries = new ArrayList<>();
+		List<StyleBookEntryZipProcessorImportResultEntry> importResultEntries =
+			new ArrayList<>();
 
 		try (ZipFile zipFile = new ZipFile(file)) {
 			Enumeration<? extends ZipEntry> enumeration = zipFile.entries();
@@ -101,17 +102,21 @@ public class StyleBookEntryZipProcessorImpl
 				}
 
 				_importStyleBookEntries(
-					userId, groupId, zipFile, fileName, overwrite);
+					fileName, groupId, importResultEntries, overwrite, userId,
+					zipFile);
 			}
 		}
 
-		return _importResultEntries;
+		return importResultEntries;
 	}
 
 	private StyleBookEntry _addStyleBookEntry(
-			long groupId, String frontendTokenDefinition,
-			String frontendTokensValues, String name, boolean overwrite,
-			String styleBookEntryKey, String themeId)
+			String frontendTokenDefinition, String frontendTokensValues,
+			long groupId,
+			List<StyleBookEntryZipProcessorImportResultEntry>
+				importResultEntries,
+			String name, boolean overwrite, String styleBookEntryKey,
+			String themeId)
 		throws Exception {
 
 		if (Validator.isBlank(themeId)) {
@@ -149,7 +154,7 @@ public class StyleBookEntryZipProcessorImpl
 						styleBookEntry.getThemeId(), new ServiceContext());
 			}
 
-			_importResultEntries.add(
+			importResultEntries.add(
 				new StyleBookEntryZipProcessorImportResultEntry(
 					name,
 					StyleBookEntryZipProcessorImportResultEntry.Status.IMPORTED,
@@ -158,7 +163,7 @@ public class StyleBookEntryZipProcessorImpl
 			return styleBookEntry;
 		}
 		catch (PortalException portalException) {
-			_importResultEntries.add(
+			importResultEntries.add(
 				new StyleBookEntryZipProcessorImportResultEntry(
 					name, portalException.getMessage()));
 		}
@@ -306,8 +311,10 @@ public class StyleBookEntryZipProcessorImpl
 	}
 
 	private void _importStyleBookEntries(
-			long userId, long groupId, ZipFile zipFile, String fileName,
-			boolean overwrite)
+			String fileName, long groupId,
+			List<StyleBookEntryZipProcessorImportResultEntry>
+				importResultEntries,
+			boolean overwrite, long userId, ZipFile zipFile)
 		throws Exception {
 
 		boolean defaultStyleBookEntry = false;
@@ -341,8 +348,8 @@ public class StyleBookEntryZipProcessorImpl
 		}
 
 		StyleBookEntry styleBookEntry = _addStyleBookEntry(
-			groupId, frontendTokenDefinition, frontendTokensValues, name,
-			overwrite, styleBookEntryKey, themeId);
+			frontendTokenDefinition, frontendTokensValues, groupId,
+			importResultEntries, name, overwrite, styleBookEntryKey, themeId);
 
 		if (styleBookEntry == null) {
 			return;
@@ -384,9 +391,6 @@ public class StyleBookEntryZipProcessorImpl
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
-
-	private List<StyleBookEntryZipProcessorImportResultEntry>
-		_importResultEntries;
 
 	@Reference
 	private JSONFactory _jsonFactory;

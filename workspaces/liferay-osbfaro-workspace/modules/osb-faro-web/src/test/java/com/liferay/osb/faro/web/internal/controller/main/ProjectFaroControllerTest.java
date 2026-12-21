@@ -70,9 +70,6 @@ public class ProjectFaroControllerTest {
 	@Before
 	public void setUp() {
 		ReflectionTestUtils.setField(
-			_projectFaroController, "_faroProjectLocalService",
-			_faroProjectLocalService);
-		ReflectionTestUtils.setField(
 			_projectFaroController, "_faroProjectUsageLocalService",
 			_faroProjectUsageLocalService);
 		ReflectionTestUtils.setField(
@@ -84,10 +81,19 @@ public class ProjectFaroControllerTest {
 		ReflectionTestUtils.setField(
 			_projectFaroController, "_provisioningClient",
 			new ProvisioningClientImpl());
+		ReflectionTestUtils.setField(
+			_projectFaroController, "cerebroEngineClient",
+			_cerebroEngineClient);
+		ReflectionTestUtils.setField(
+			_projectFaroController, "faroProjectLocalService",
+			_faroProjectLocalService);
 	}
 
 	@After
 	public void tearDown() {
+		ReflectionTestUtil.setFieldValue(
+			FaroPropsValues.class, "FARO_TEST_CORP_PROJECT_UUID_ENABLED",
+			false);
 		ReflectionTestUtil.setFieldValue(
 			FaroPropsValues.class, "OSB_FARO_SUBSCRIPTION_PUSH_ENABLED", false);
 	}
@@ -183,6 +189,9 @@ public class ProjectFaroControllerTest {
 
 	@Test
 	public void testCreateOSBAccountEntry2() throws Exception {
+		ReflectionTestUtil.setFieldValue(
+			FaroPropsValues.class, "FARO_TEST_CORP_PROJECT_UUID_ENABLED", true);
+
 		_assert("1-BusinessTest", ProductConstants.PRODUCT_ENTRY_ID_BUSINESS);
 		_assert(
 			"2-BusinessLXCTest",
@@ -230,16 +239,14 @@ public class ProjectFaroControllerTest {
 			ProductConstants.SALESFORCE_PRODUCT_ID_ENTERPRISE);
 		osbOfferingEntry.setQuantity(1);
 
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
 		Mockito.when(
-			faroProject.getSalesforceAccountId()
+			_faroProject.getSalesforceAccountId()
 		).thenReturn(
 			RandomTestUtil.randomString()
 		);
 
 		Mockito.when(
-			faroProject.getSubscription()
+			_faroProject.getSubscription()
 		).thenReturn(
 			JSONUtil.writeValueAsString(
 				FaroSubscriptionDisplay.create(
@@ -251,7 +258,7 @@ public class ProjectFaroControllerTest {
 		);
 
 		OSBAccountEntry osbAccountEntry =
-			_projectFaroController.getOSBAccountEntry(faroProject);
+			_projectFaroController.getOSBAccountEntry(_faroProject);
 
 		List<OSBOfferingEntry> osbOfferingEntries =
 			osbAccountEntry.getOfferingEntries();
@@ -343,16 +350,14 @@ public class ProjectFaroControllerTest {
 
 	@Test
 	public void testGetProjectUsageMetricDisplays() throws Exception {
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
 		Mockito.when(
-			faroProject.getLastAnniversaryDate()
+			_faroProject.getLastAnniversaryDate()
 		).thenReturn(
 			new Date()
 		);
 
 		Mockito.when(
-			faroProject.getState()
+			_faroProject.getState()
 		).thenReturn(
 			FaroProjectConstants.STATE_UNAVAILABLE
 		);
@@ -364,7 +369,7 @@ public class ProjectFaroControllerTest {
 		osbOfferingEntry.setQuantity(1);
 
 		Mockito.when(
-			faroProject.getSubscription()
+			_faroProject.getSubscription()
 		).thenReturn(
 			JSONUtil.writeValueAsString(
 				FaroSubscriptionDisplay.create(
@@ -376,7 +381,7 @@ public class ProjectFaroControllerTest {
 		);
 
 		Mockito.when(
-			faroProject.isDataPlatform()
+			_faroProject.isDataPlatform()
 		).thenReturn(
 			true
 		);
@@ -384,7 +389,7 @@ public class ProjectFaroControllerTest {
 		Mockito.when(
 			_faroProjectLocalService.getFaroProjects(0, 20)
 		).thenReturn(
-			Collections.singletonList(faroProject)
+			Collections.singletonList(_faroProject)
 		);
 
 		Mockito.when(
@@ -438,47 +443,10 @@ public class ProjectFaroControllerTest {
 	}
 
 	@Test
-	public void testPatchWithTimeZoneId() throws Exception {
-		CerebroEngineClient cerebroEngineClient = Mockito.mock(
-			CerebroEngineClient.class);
-
-		ReflectionTestUtils.setField(
-			_projectFaroController, "cerebroEngineClient", cerebroEngineClient);
-
-		FaroProjectLocalService faroProjectLocalService = Mockito.mock(
-			FaroProjectLocalService.class);
-
-		ReflectionTestUtils.setField(
-			_projectFaroController, "faroProjectLocalService",
-			faroProjectLocalService);
-
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
-		long groupId = RandomTestUtil.randomLong();
-
-		Mockito.when(
-			faroProjectLocalService.getFaroProjectByGroupId(groupId)
-		).thenReturn(
-			faroProject
-		);
-
-		_projectFaroController.patch(
-			StringPool.BLANK, StringPool.BLANK, groupId, StringPool.BLANK,
-			"Europe/Madrid");
-
-		InOrder inOrder = Mockito.inOrder(cerebroEngineClient, faroProject);
-
-		inOrder.verify(
-			faroProject
-		).setTimeZoneId(
-			"Europe/Madrid"
-		);
-
-		inOrder.verify(
-			cerebroEngineClient
-		).updateTimeZone(
-			faroProject
-		);
+	public void testPatch() throws Exception {
+		_testPatchWithCorpProjectNameWithOmniadmin();
+		_testPatchWithProvisioningFieldsWithoutOmniadmin();
+		_testPatchWithTimeZoneId();
 	}
 
 	@Test
@@ -738,6 +706,40 @@ public class ProjectFaroControllerTest {
 		}
 	}
 
+	private void _assertPatchFails(
+			String corpProjectName, String corpProjectUuid,
+			String salesforceAccountId)
+		throws Exception {
+
+		_setUpPermissionChecker(false);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		try {
+			_projectFaroController.patch(
+				corpProjectName, corpProjectUuid, groupId, salesforceAccountId,
+				StringPool.BLANK);
+
+			Assert.fail();
+		}
+		catch (FaroException faroException) {
+			Response response = faroException.getResponse();
+
+			Assert.assertEquals(
+				Response.Status.FORBIDDEN.getStatusCode(),
+				response.getStatus());
+		}
+		finally {
+			PermissionThreadLocal.setPermissionChecker(null);
+		}
+
+		Mockito.verify(
+			_faroProjectLocalService, Mockito.never()
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
 	private void _assertSalesforceAccountId(String salesforceAccountId)
 		throws Exception {
 
@@ -771,8 +773,6 @@ public class ProjectFaroControllerTest {
 			String osbAccountEntrySalesforceAccountId,
 			String salesforceAccountId)
 		throws Exception {
-
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
 
 		PermissionChecker permissionChecker = Mockito.mock(
 			PermissionChecker.class);
@@ -811,7 +811,7 @@ public class ProjectFaroControllerTest {
 				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())
 		).thenReturn(
-			faroProject
+			_faroProject
 		);
 
 		ReflectionTestUtils.setField(
@@ -834,29 +834,27 @@ public class ProjectFaroControllerTest {
 		Mockito.verify(
 			_faroProjectLocalService
 		).updateFaroProject(
-			faroProject
+			_faroProject
 		);
 	}
 
 	private long _setUpFaroProject(String salesforceAccountId) {
 		long groupId = RandomTestUtil.randomLong();
 
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
 		Mockito.when(
-			faroProject.getGroupId()
+			_faroProject.getGroupId()
 		).thenReturn(
 			groupId
 		);
 
 		Mockito.when(
-			faroProject.getSalesforceAccountId()
+			_faroProject.getSalesforceAccountId()
 		).thenReturn(
 			salesforceAccountId
 		);
 
 		Mockito.when(
-			faroProject.getTimeZoneId()
+			_faroProject.getTimeZoneId()
 		).thenReturn(
 			"UTC"
 		);
@@ -865,7 +863,7 @@ public class ProjectFaroControllerTest {
 			_faroProjectLocalService.fetchFaroProjectBySalesforceAccountId(
 				salesforceAccountId)
 		).thenReturn(
-			faroProject
+			_faroProject
 		);
 
 		return groupId;
@@ -904,6 +902,80 @@ public class ProjectFaroControllerTest {
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
 	}
 
+	private void _testPatchWithCorpProjectNameWithOmniadmin() throws Exception {
+		_setUpPermissionChecker(true);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_faroProjectLocalService.getFaroProjectByGroupId(groupId)
+		).thenReturn(
+			_faroProject
+		);
+
+		String corpProjectName = RandomTestUtil.randomString();
+
+		try {
+			_projectFaroController.patch(
+				corpProjectName, StringPool.BLANK, groupId, StringPool.BLANK,
+				StringPool.BLANK);
+		}
+		finally {
+			PermissionThreadLocal.setPermissionChecker(null);
+		}
+
+		Mockito.verify(
+			_faroProject
+		).setCorpProjectName(
+			corpProjectName
+		);
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).updateFaroProject(
+			_faroProject
+		);
+	}
+
+	private void _testPatchWithProvisioningFieldsWithoutOmniadmin()
+		throws Exception {
+
+		_assertPatchFails(
+			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK);
+		_assertPatchFails(
+			StringPool.BLANK, RandomTestUtil.randomString(), StringPool.BLANK);
+		_assertPatchFails(
+			StringPool.BLANK, StringPool.BLANK, RandomTestUtil.randomString());
+	}
+
+	private void _testPatchWithTimeZoneId() throws Exception {
+		long groupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_faroProjectLocalService.getFaroProjectByGroupId(groupId)
+		).thenReturn(
+			_faroProject
+		);
+
+		_projectFaroController.patch(
+			StringPool.BLANK, StringPool.BLANK, groupId, StringPool.BLANK,
+			"Europe/Madrid");
+
+		InOrder inOrder = Mockito.inOrder(_cerebroEngineClient, _faroProject);
+
+		inOrder.verify(
+			_faroProject
+		).setTimeZoneId(
+			"Europe/Madrid"
+		);
+
+		inOrder.verify(
+			_cerebroEngineClient
+		).updateTimeZone(
+			_faroProject
+		);
+	}
+
 	private void _validateOfferingEntries(String productEntryId) {
 		OSBOfferingEntry osbOfferingEntry = new OSBOfferingEntry();
 
@@ -920,6 +992,9 @@ public class ProjectFaroControllerTest {
 
 	private static final long _USER_ID = RandomTestUtil.randomLong();
 
+	private final CerebroEngineClient _cerebroEngineClient = Mockito.mock(
+		CerebroEngineClient.class);
+	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private final FaroProjectLocalService _faroProjectLocalService =
 		Mockito.mock(FaroProjectLocalService.class);
 	private final FaroProjectUsageLocalService _faroProjectUsageLocalService =

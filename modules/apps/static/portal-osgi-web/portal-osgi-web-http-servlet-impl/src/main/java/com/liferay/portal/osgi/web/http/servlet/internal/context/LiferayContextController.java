@@ -324,8 +324,7 @@ public class LiferayContextController {
 		for (FilterRegistration filterRegistration : _filterRegistrations) {
 			if (Objects.isNull(
 					filterRegistration.match(
-						extension, endpointRegistrationName, requestURI)) ||
-				matchingFilterRegistrations.contains(filterRegistration)) {
+						extension, endpointRegistrationName, requestURI))) {
 
 				continue;
 			}
