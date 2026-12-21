@@ -100,6 +100,8 @@ public class AnalyticsReportsDataProviderTest {
 
 		Assert.assertEquals(
 			acquisitionChannels.toString(), 5, acquisitionChannels.size());
+
+		_testGetAcquisitionChannelsWithoutTraffic();
 	}
 
 	@Test
@@ -574,6 +576,39 @@ public class AnalyticsReportsDataProviderTest {
 		);
 
 		return http;
+	}
+
+	private void _testGetAcquisitionChannelsWithoutTraffic() throws Exception {
+		AnalyticsReportsDataProvider analyticsReportsDataProvider =
+			new AnalyticsReportsDataProvider(
+				_getAnalyticsSettingsManager(),
+				_getHttp(
+					Collections.singletonMap(
+						"/acquisition-channels",
+						JSONUtil.put(
+							"direct", 0L
+						).put(
+							"organic", 0L
+						).toString())));
+
+		TimeSpan timeSpan = TimeSpan.of("last-7-days");
+
+		TimeRange timeRange = timeSpan.toTimeRange(0);
+
+		Map<String, AcquisitionChannel> acquisitionChannels =
+			analyticsReportsDataProvider.getAcquisitionChannels(
+				RandomTestUtil.randomLong(), null, timeRange,
+				RandomTestUtil.randomString());
+
+		Assert.assertEquals(
+			String.valueOf(new AcquisitionChannel("direct", 0, 0D)),
+			String.valueOf(acquisitionChannels.get("direct")));
+		Assert.assertEquals(
+			String.valueOf(new AcquisitionChannel("organic", 0, 0D)),
+			String.valueOf(acquisitionChannels.get("organic")));
+
+		Assert.assertEquals(
+			acquisitionChannels.toString(), 2, acquisitionChannels.size());
 	}
 
 }

@@ -83,7 +83,7 @@ public class AnalyticsReportsDataProvider {
 						Map.class, typeFactory.constructType(String.class),
 						typeFactory.constructType(Long.class)));
 
-			Double total = 0.0;
+			double total = 0;
 
 			Collection<Long> values = acquisitionChannelValues.values();
 
@@ -98,7 +98,7 @@ public class AnalyticsReportsDataProvider {
 					entry.getKey(),
 					new AcquisitionChannel(
 						entry.getKey(), entry.getValue(),
-						(entry.getValue() / total) * 100));
+						(total > 0) ? (entry.getValue() / total) * 100 : 0));
 			}
 
 			return acquisitionChannels;

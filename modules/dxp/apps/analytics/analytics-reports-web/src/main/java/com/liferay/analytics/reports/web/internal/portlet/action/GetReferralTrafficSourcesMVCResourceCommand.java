@@ -160,9 +160,9 @@ public class GetReferralTrafficSourcesMVCResourceCommand
 		}
 
 		return JSONUtil.toJSONArray(
-			ListUtil.sort(
-				ListUtil.subList(referringURLS, 0, 10),
-				_getReferringURLComparator()),
+			ListUtil.subList(
+				ListUtil.sort(referringURLS, _getReferringURLComparator()), 0,
+				10),
 			ReferringURL::toJSONObject, _log);
 	}
 

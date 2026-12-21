@@ -51,7 +51,10 @@ public class UpgradeLogAppender implements Appender {
 		if (formattedMessage.equals(StringPool.NULL)) {
 			Throwable throwable = logEvent.getThrown();
 
-			formattedMessage = throwable.getMessage();
+			if (throwable != null) {
+				formattedMessage = Objects.requireNonNullElse(
+					throwable.getMessage(), formattedMessage);
+			}
 		}
 
 		if (logEvent.getLevel() == Level.ERROR) {

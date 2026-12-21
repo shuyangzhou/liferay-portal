@@ -49,16 +49,18 @@ public class ReportDefinitionUpgradeProcess extends UpgradeProcess {
 					String reportParameters = resultSet.getString(
 						"reportParameters");
 
-					String updatedReportParameters = _updateReportParameters(
-						reportParameters);
-
-					if (Validator.isNotNull(reportParameters) &&
-						reportParameters.equals(updatedReportParameters)) {
-
+					if (Validator.isNull(reportParameters)) {
 						continue;
 					}
 
-					preparedStatement2.setString(1, reportParameters);
+					String updatedReportParameters = _updateReportParameters(
+						reportParameters);
+
+					if (reportParameters.equals(updatedReportParameters)) {
+						continue;
+					}
+
+					preparedStatement2.setString(1, updatedReportParameters);
 					preparedStatement2.setLong(
 						2, resultSet.getLong("companyId"));
 					preparedStatement2.setLong(
