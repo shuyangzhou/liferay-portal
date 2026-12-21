@@ -7,7 +7,6 @@ package com.liferay.portal.osgi.web.servlet.context.helper.order;
 
 import com.liferay.portal.kernel.util.ArrayUtil;
 
-import java.util.Arrays;
 import java.util.EnumMap;
 
 /**
@@ -30,18 +29,14 @@ public class Order {
 	}
 
 	public boolean isAfter(String name) {
-		if (Arrays.binarySearch(_routes.get(Path.AFTER), name) >= 0) {
-			return true;
-		}
-
-		return false;
+		return ArrayUtil.contains(_routes.get(Path.AFTER), name);
 	}
 
 	public boolean isAfterOthers() {
 		boolean value = false;
 
 		if ((_routes.get(Path.AFTER) != null) &&
-			(Arrays.binarySearch(_routes.get(Path.AFTER), Order.OTHERS) >= 0)) {
+			ArrayUtil.contains(_routes.get(Path.AFTER), Order.OTHERS)) {
 
 			value = true;
 		}
@@ -50,19 +45,14 @@ public class Order {
 	}
 
 	public boolean isBefore(String name) {
-		if (Arrays.binarySearch(_routes.get(Path.BEFORE), name) >= 0) {
-			return true;
-		}
-
-		return false;
+		return ArrayUtil.contains(_routes.get(Path.BEFORE), name);
 	}
 
 	public boolean isBeforeOthers() {
 		boolean value = false;
 
 		if ((_routes.get(Path.BEFORE) != null) &&
-			(Arrays.binarySearch(_routes.get(Path.BEFORE), Order.OTHERS) >=
-				0)) {
+			ArrayUtil.contains(_routes.get(Path.BEFORE), Order.OTHERS)) {
 
 			value = true;
 		}

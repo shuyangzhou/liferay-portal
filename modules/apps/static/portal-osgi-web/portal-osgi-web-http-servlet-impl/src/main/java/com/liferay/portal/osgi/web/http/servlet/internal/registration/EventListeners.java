@@ -8,6 +8,7 @@ package com.liferay.portal.osgi.web.http.servlet.internal.registration;
 import java.util.AbstractList;
 import java.util.Collections;
 import java.util.EventListener;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -97,6 +98,30 @@ public class EventListeners {
 				_eventListenerRegistrations.get(index);
 
 			return (R)eventListenerRegistration.getService();
+		}
+
+		@Override
+		@SuppressWarnings("unchecked")
+		public Iterator<R> iterator() {
+			Iterator<EventListenerRegistration> iterator =
+				_eventListenerRegistrations.iterator();
+
+			return new Iterator<R>() {
+
+				@Override
+				public boolean hasNext() {
+					return iterator.hasNext();
+				}
+
+				@Override
+				public R next() {
+					EventListenerRegistration eventListenerRegistration =
+						iterator.next();
+
+					return (R)eventListenerRegistration.getService();
+				}
+
+			};
 		}
 
 		public int size() {

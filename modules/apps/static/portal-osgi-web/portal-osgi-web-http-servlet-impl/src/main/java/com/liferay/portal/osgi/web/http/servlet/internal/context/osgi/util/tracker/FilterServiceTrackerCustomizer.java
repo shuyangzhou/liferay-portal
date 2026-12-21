@@ -30,6 +30,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
 import org.osgi.framework.ServiceReference;
+import org.osgi.service.http.context.ServletContextHelper;
 import org.osgi.service.http.runtime.dto.FilterDTO;
 import org.osgi.service.http.whiteboard.HttpWhiteboardConstants;
 
@@ -104,6 +105,7 @@ public class FilterServiceTrackerCustomizer
 		FilterRegistration filterRegistration = null;
 
 		boolean addedRegisteredObject = false;
+		ServletContextHelper servletContextHelper = null;
 
 		Set<Object> registeredObjects =
 			httpServletEndpointController.getRegisteredObjects();
@@ -133,23 +135,29 @@ public class FilterServiceTrackerCustomizer
 				FilterDTO filterDTO = _createFilterDTO(
 					filter, serviceReference);
 
-				filterRegistration = new FilterRegistration(
-					filterDTO, liferayContextController,
-					GetterUtil.getInteger(
-						serviceReference.getProperty(
-							Constants.SERVICE_RANKING)),
-					serviceHolder);
+				servletContextHelper =
+					liferayContextController.getServletContextHelper(
+						serviceHolder.getBundle());
 
-				filterRegistration.init(
+				FilterRegistration newFilterRegistration =
+					new FilterRegistration(
+						filterDTO, liferayContextController,
+						GetterUtil.getInteger(
+							serviceReference.getProperty(
+								Constants.SERVICE_RANKING)),
+						serviceHolder);
+
+				newFilterRegistration.init(
 					new FilterConfigImpl(
 						filterDTO.name, filterDTO.initParams,
 						new ServletContextWrapper(
 							serviceHolder.getBundle(), liferayContextController,
-							liferayContextController.getServletContextHelper(
-								serviceHolder.getBundle()),
+							servletContextHelper,
 							servletContextHelperDataContext)));
 
-				filterRegistrations.add(filterRegistration);
+				filterRegistrations.add(newFilterRegistration);
+
+				filterRegistration = newFilterRegistration;
 			}
 		}
 		finally {
@@ -158,6 +166,11 @@ public class FilterServiceTrackerCustomizer
 
 				if (addedRegisteredObject) {
 					registeredObjects.remove(filter);
+				}
+
+				if (servletContextHelper != null) {
+					liferayContextController.ungetServletContextHelper(
+						serviceHolder.getBundle());
 				}
 			}
 		}

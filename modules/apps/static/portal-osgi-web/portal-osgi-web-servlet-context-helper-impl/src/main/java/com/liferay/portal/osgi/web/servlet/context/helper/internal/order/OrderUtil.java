@@ -48,7 +48,7 @@ public class OrderUtil {
 		Map<String, Integer> map = new HashMap<>();
 
 		if ((namesArray[0] != null) &&
-			(Arrays.binarySearch(namesArray[0], Order.OTHERS) >= 0)) {
+			ArrayUtil.contains(namesArray[0], Order.OTHERS)) {
 
 			map.put(Order.OTHERS, 1);
 		}
@@ -342,7 +342,7 @@ public class OrderUtil {
 
 				String fragmentName = webXMLDefinition.getFragmentName();
 
-				if (Arrays.binarySearch(curPathNames, fragmentName) >= 0) {
+				if (ArrayUtil.contains(curPathNames, fragmentName)) {
 					throw new OrderCircularDependencyException(
 						path, webXMLDefinitions);
 				}
@@ -358,7 +358,7 @@ public class OrderUtil {
 
 				String[] oppositePathNames = curRoutes.get(oppositePath);
 
-				if (Arrays.binarySearch(oppositePathNames, fragmentName) < 0) {
+				if (!ArrayUtil.contains(oppositePathNames, fragmentName)) {
 					EnumMap<Order.Path, String[]> routes = new EnumMap<>(
 						Order.Path.class);
 

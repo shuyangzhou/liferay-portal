@@ -114,6 +114,7 @@ public class ServletServiceTrackerCustomizer
 		ServletRegistration servletRegistration = null;
 
 		boolean addedRegisteredObject = false;
+		ServletContextHelper servletContextHelper = null;
 
 		Set<Object> registeredObjects =
 			httpServletEndpointController.getRegisteredObjects();
@@ -131,15 +132,16 @@ public class ServletServiceTrackerCustomizer
 
 				ServletDTO servletDTO = objectValuePair.getKey();
 
-				ServletContextHelper servletContextHelper =
+				servletContextHelper =
 					liferayContextController.getServletContextHelper(
 						serviceHolder.getBundle());
 
-				servletRegistration = new ServletRegistration(
-					objectValuePair.getValue(), liferayContextController,
-					serviceHolder, servletContextHelper, servletDTO);
+				ServletRegistration newServletRegistration =
+					new ServletRegistration(
+						objectValuePair.getValue(), liferayContextController,
+						serviceHolder, servletContextHelper, servletDTO);
 
-				servletRegistration.init(
+				newServletRegistration.init(
 					new ServletConfigImpl(
 						servletDTO.initParams,
 						new ServletContextWrapper(
@@ -151,7 +153,9 @@ public class ServletServiceTrackerCustomizer
 				Set<EndpointRegistration<?>> endpointRegistrations =
 					liferayContextController.getEndpointRegistrations();
 
-				endpointRegistrations.add(servletRegistration);
+				endpointRegistrations.add(newServletRegistration);
+
+				servletRegistration = newServletRegistration;
 			}
 		}
 		finally {
@@ -160,6 +164,11 @@ public class ServletServiceTrackerCustomizer
 
 				if (addedRegisteredObject) {
 					registeredObjects.remove(servlet);
+				}
+
+				if (servletContextHelper != null) {
+					liferayContextController.ungetServletContextHelper(
+						serviceHolder.getBundle());
 				}
 			}
 		}

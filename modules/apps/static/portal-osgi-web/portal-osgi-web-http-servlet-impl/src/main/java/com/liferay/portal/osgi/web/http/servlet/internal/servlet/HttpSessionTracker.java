@@ -74,11 +74,12 @@ public class HttpSessionTracker {
 						}
 					}
 				}
+			}
 
-				List<HttpSessionAttributeListener>
-					httpSessionAttributeListeners = eventListeners.get(
-						HttpSessionAttributeListener.class);
+			List<HttpSessionAttributeListener> httpSessionAttributeListeners =
+				eventListeners.get(HttpSessionAttributeListener.class);
 
+			if (!httpSessionAttributeListeners.isEmpty()) {
 				Enumeration<String> enumeration =
 					httpSessionWrapper.getAttributeNames();
 

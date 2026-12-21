@@ -292,10 +292,6 @@ public class LiferayDispatchTargets {
 	}
 
 	private String[] _append(String[] params, String value) {
-		if (params.length == 0) {
-			return new String[] {value};
-		}
-
 		String[] newParams = new String[params.length + 1];
 
 		System.arraycopy(params, 0, newParams, 0, params.length);
@@ -346,9 +342,10 @@ public class LiferayDispatchTargets {
 			String name = parameter;
 
 			if (index > 0) {
-				name = URLDecoder.decode(
-					parameter.substring(0, index), StandardCharsets.UTF_8);
+				name = parameter.substring(0, index);
 			}
+
+			name = URLDecoder.decode(name, StandardCharsets.UTF_8);
 
 			String[] values = parameterMap.get(name);
 
