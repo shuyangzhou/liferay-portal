@@ -28,12 +28,10 @@ import com.liferay.portal.kernel.exception.NestableRuntimeException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.time.format.DateTimeFormatter;
@@ -155,7 +153,7 @@ public class AnalyticsReportsDataProvider {
 		}
 		catch (Exception exception) {
 			throw new PortalException(
-				"Unable to get historical views", exception);
+				"Unable to get historical reads", exception);
 		}
 	}
 
@@ -412,10 +410,6 @@ public class AnalyticsReportsDataProvider {
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			SecretResolverUtil.resolve(
 				companyId,
-				SecretContextFactory.fromSettings(
-					"liferayAnalyticsFaroBackendSecuritySignature",
-					new CompanyServiceSettingsLocator(
-						companyId, AnalyticsConfiguration.class.getName())),
 				analyticsConfiguration.
 					liferayAnalyticsFaroBackendSecuritySignature()));
 

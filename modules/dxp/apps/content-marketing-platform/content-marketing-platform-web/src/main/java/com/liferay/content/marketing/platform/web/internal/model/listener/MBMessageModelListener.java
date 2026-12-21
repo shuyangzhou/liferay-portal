@@ -32,6 +32,10 @@ public class MBMessageModelListener extends BaseModelListener<MBMessage> {
 	public void onAfterCreate(MBMessage mbMessage)
 		throws ModelListenerException {
 
+		if (mbMessage.isRoot()) {
+			return;
+		}
+
 		try {
 			ObjectDefinition objectDefinition =
 				_objectDefinitionLocalService.fetchObjectDefinitionByClassName(

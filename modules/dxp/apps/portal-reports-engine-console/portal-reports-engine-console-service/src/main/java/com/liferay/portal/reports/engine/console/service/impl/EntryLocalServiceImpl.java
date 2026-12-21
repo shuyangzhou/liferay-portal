@@ -173,7 +173,7 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 
 		// Scheduler
 
-		if (entry.isRepeating()) {
+		if (entry.isScheduleRequest()) {
 			_schedulerEngineHelper.delete(
 				_getSchedulerJobName(entry), entry.getSchedulerRequestName(),
 				StorageType.PERSISTED);

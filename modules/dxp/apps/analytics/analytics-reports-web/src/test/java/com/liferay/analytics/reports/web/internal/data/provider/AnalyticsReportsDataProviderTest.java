@@ -192,6 +192,28 @@ public class AnalyticsReportsDataProviderTest {
 	}
 
 	@Test
+	public void testGetHistoricalReadsHistoricalMetricWithAsahFaroBackendError()
+		throws Exception {
+
+		AnalyticsReportsDataProvider analyticsReportsDataProvider =
+			new AnalyticsReportsDataProvider(
+				_getAnalyticsSettingsManager(), _getHttp(new IOException()));
+
+		try {
+			analyticsReportsDataProvider.getHistoricalReadsHistoricalMetric(
+				RandomTestUtil.randomLong(), null,
+				TimeRange.of(TimeSpan.LAST_7_DAYS, 0),
+				RandomTestUtil.randomString());
+
+			Assert.fail();
+		}
+		catch (PortalException portalException) {
+			Assert.assertEquals(
+				"Unable to get historical reads", portalException.getMessage());
+		}
+	}
+
+	@Test
 	public void testGetPageExperiences() throws Exception {
 		String json = JSONUtil.putAll(
 			JSONUtil.put(

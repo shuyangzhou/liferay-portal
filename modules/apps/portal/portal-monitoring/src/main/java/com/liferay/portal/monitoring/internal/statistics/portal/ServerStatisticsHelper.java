@@ -12,7 +12,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -70,8 +70,14 @@ public class ServerStatisticsHelper {
 	}
 
 	public synchronized CompanyStatistics register(String webId) {
-		CompanyStatistics companyStatistics = new CompanyStatistics(
-			_companyLocalService, webId);
+		CompanyStatistics companyStatistics = _companyStatisticsByWebId.get(
+			webId);
+
+		if (companyStatistics != null) {
+			return companyStatistics;
+		}
+
+		companyStatistics = new CompanyStatistics(_companyLocalService, webId);
 
 		_companyStatisticsByCompanyId.put(
 			companyStatistics.getCompanyId(), companyStatistics);
@@ -132,8 +138,8 @@ public class ServerStatisticsHelper {
 	private CompanyLocalService _companyLocalService;
 
 	private final Map<Long, CompanyStatistics> _companyStatisticsByCompanyId =
-		new TreeMap<>();
+		new ConcurrentSkipListMap<>();
 	private final Map<String, CompanyStatistics> _companyStatisticsByWebId =
-		new TreeMap<>();
+		new ConcurrentSkipListMap<>();
 
 }
