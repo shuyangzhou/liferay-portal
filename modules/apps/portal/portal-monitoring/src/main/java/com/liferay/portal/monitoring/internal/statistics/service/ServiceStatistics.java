@@ -83,18 +83,11 @@ public class ServiceStatistics
 	public void processDataSample(
 		ServiceRequestDataSample serviceRequestDataSample) {
 
-		MethodSignature methodSignature =
-			serviceRequestDataSample.getMethodSignature();
-
-		RequestStatistics requestStatistics = _methodRequestStatistics.get(
-			methodSignature);
-
-		if (requestStatistics == null) {
-			requestStatistics = new RequestStatistics(
-				methodSignature.toString());
-
-			_methodRequestStatistics.put(methodSignature, requestStatistics);
-		}
+		RequestStatistics requestStatistics =
+			_methodRequestStatistics.computeIfAbsent(
+				serviceRequestDataSample.getMethodSignature(),
+				methodSignature -> new RequestStatistics(
+					methodSignature.toString()));
 
 		RequestStatus requestStatus =
 			serviceRequestDataSample.getRequestStatus();

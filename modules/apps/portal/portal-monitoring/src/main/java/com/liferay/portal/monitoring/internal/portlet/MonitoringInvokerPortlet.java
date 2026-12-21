@@ -246,9 +246,11 @@ public class MonitoringInvokerPortlet
 		throws IOException, PortletException {
 
 		_render(
-			renderRequest, renderResponse,
+			renderResponse,
+			_monitoringConfiguration.monitorPortletRenderRequest(),
+			PortletRequestType.RENDER,
 			() -> _invokerPortlet.render(renderRequest, renderResponse),
-			PortletRequestType.RENDER, _renderTimeout);
+			renderRequest, _renderTimeout);
 	}
 
 	@Override
@@ -257,9 +259,11 @@ public class MonitoringInvokerPortlet
 		throws IOException, PortletException {
 
 		_render(
-			headerRequest, headerResponse,
+			headerResponse,
+			_monitoringConfiguration.monitorPortletHeaderRequest(),
+			PortletRequestType.HEADER,
 			() -> _invokerPortlet.renderHeaders(headerRequest, headerResponse),
-			PortletRequestType.HEADER, _headerTimeout);
+			headerRequest, _headerTimeout);
 	}
 
 	@Override
@@ -329,17 +333,15 @@ public class MonitoringInvokerPortlet
 	}
 
 	private void _render(
-			RenderRequest renderRequest, MimeResponse mimeResponse,
-			Renderable renderable, PortletRequestType portletRequestType,
-			long timeout)
+			MimeResponse mimeResponse, boolean monitorPortletRequest,
+			PortletRequestType portletRequestType, Renderable renderable,
+			RenderRequest renderRequest, long timeout)
 		throws IOException, PortletException {
 
 		DataSample dataSample = null;
 
 		try {
-			if (_monitoringConfiguration.monitorPortletHeaderRequest() ||
-				_monitoringConfiguration.monitorPortletRenderRequest()) {
-
+			if (monitorPortletRequest) {
 				dataSample = _dataSampleFactory.createPortletRequestDataSample(
 					portletRequestType, renderRequest, mimeResponse);
 
@@ -352,18 +354,12 @@ public class MonitoringInvokerPortlet
 
 			renderable.render();
 
-			if ((_monitoringConfiguration.monitorPortletHeaderRequest() ||
-				 _monitoringConfiguration.monitorPortletRenderRequest()) &&
-				(dataSample != null)) {
-
+			if (monitorPortletRequest && (dataSample != null)) {
 				dataSample.capture(RequestStatus.SUCCESS);
 			}
 		}
 		catch (Exception exception) {
-			_processException(
-				_monitoringConfiguration.monitorPortletHeaderRequest() ||
-				_monitoringConfiguration.monitorPortletRenderRequest(),
-				dataSample, exception);
+			_processException(monitorPortletRequest, dataSample, exception);
 		}
 		finally {
 			if (dataSample != null) {

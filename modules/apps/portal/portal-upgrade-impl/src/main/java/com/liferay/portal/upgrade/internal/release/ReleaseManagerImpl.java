@@ -303,16 +303,11 @@ public class ReleaseManagerImpl implements ReleaseManager {
 							entry.getValue();
 						Version version = entry.getKey();
 
-						Class<?> upgradeProcessesClass =
-							upgradeProcesses.getClass();
-
 						sb.append(
 							_getPendingUpgradeProcessMessage(
-								upgradeProcessesClass.getName(),
+								_getClassNames(upgradeProcesses),
 								currentSchemaVersion.toString(),
 								version.toString()));
-
-						sb.append(StringPool.NEW_LINE);
 
 						currentSchemaVersion = version;
 					}
@@ -332,7 +327,7 @@ public class ReleaseManagerImpl implements ReleaseManager {
 		return StringPool.BLANK;
 	}
 
-	private String _getClassNames(List<UpgradeStep> upgradeSteps) {
+	private String _getClassNames(List<? extends UpgradeStep> upgradeSteps) {
 		return StringUtil.merge(
 			TransformUtil.transform(
 				upgradeSteps,

@@ -82,8 +82,14 @@ public class ServerStatisticsHelper {
 	}
 
 	public synchronized CompanyStatistics register(String webId) {
-		CompanyStatistics companyStatistics = new CompanyStatistics(
-			_companyLocalService, webId);
+		CompanyStatistics companyStatistics = _companyStatisticsByWebId.get(
+			webId);
+
+		if (companyStatistics != null) {
+			return companyStatistics;
+		}
+
+		companyStatistics = new CompanyStatistics(_companyLocalService, webId);
 
 		_companyStatisticsByCompanyId.put(
 			companyStatistics.getCompanyId(), companyStatistics);
