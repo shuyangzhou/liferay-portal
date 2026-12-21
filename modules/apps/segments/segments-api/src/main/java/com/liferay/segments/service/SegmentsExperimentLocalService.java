@@ -124,10 +124,6 @@ public interface SegmentsExperimentLocalService
 			long segmentsExperimentId)
 		throws PortalException;
 
-	public SegmentsExperiment deleteSegmentsExperiment(
-			long groupId, String segmentsExperienceKey, long plid)
-		throws PortalException;
-
 	/**
 	 * Deletes the segments experiment from the database. Also notifies the appropriate model listeners.
 	 *
@@ -400,4 +396,4 @@ public interface SegmentsExperimentLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-371217424
+// LIFERAY-SERVICE-BUILDER-HASH:-2101477130

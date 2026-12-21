@@ -64,6 +64,7 @@ import com.liferay.segments.service.persistence.SegmentsExperiencePersistence;
 import com.liferay.segments.service.persistence.SegmentsExperimentRelPersistence;
 import com.liferay.segments.util.comparator.SegmentsExperiencePriorityComparator;
 
+import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 import java.util.Collection;
@@ -163,19 +164,6 @@ public class SegmentsExperimentLocalServiceImpl
 			segmentsExperimentPersistence.findByPrimaryKey(
 				segmentsExperimentId),
 			false);
-	}
-
-	@Override
-	public SegmentsExperiment deleteSegmentsExperiment(
-			long groupId, String segmentsExperienceKey, long plid)
-		throws PortalException {
-
-		SegmentsExperiment segmentsExperiment =
-			segmentsExperimentLocalService.fetchSegmentsExperiment(
-				groupId, segmentsExperienceKey, plid);
-
-		return segmentsExperimentLocalService.deleteSegmentsExperiment(
-			segmentsExperiment);
 	}
 
 	@Override
@@ -739,7 +727,7 @@ public class SegmentsExperimentLocalServiceImpl
 		if ((segmentsEntry != null) &&
 			Objects.equals(
 				segmentsEntry.getSource(),
-				SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 			throw new SegmentsExperimentTypeException(
 				"Invalid segments entry type");
@@ -760,7 +748,7 @@ public class SegmentsExperimentLocalServiceImpl
 	private void _validateSplit(Map<Long, Double> segmentsExperienceIdSplitMap)
 		throws PortalException {
 
-		double segmentsExperienceIdSplitsSum = 0;
+		BigDecimal segmentsExperienceIdSplitsSum = BigDecimal.ZERO;
 
 		Collection<Double> segmentsExperienceIdSplitsValues =
 			segmentsExperienceIdSplitMap.values();
@@ -768,11 +756,14 @@ public class SegmentsExperimentLocalServiceImpl
 		for (Double segmentsExperienceIdSplitsValue :
 				segmentsExperienceIdSplitsValues) {
 
-			segmentsExperienceIdSplitsSum += BigDecimalUtil.scale(
-				segmentsExperienceIdSplitsValue, 2, RoundingMode.HALF_DOWN);
+			segmentsExperienceIdSplitsSum = segmentsExperienceIdSplitsSum.add(
+				BigDecimal.valueOf(
+					BigDecimalUtil.scale(
+						segmentsExperienceIdSplitsValue, 2,
+						RoundingMode.HALF_DOWN)));
 		}
 
-		if (segmentsExperienceIdSplitsSum != 1) {
+		if (segmentsExperienceIdSplitsSum.compareTo(BigDecimal.ONE) != 0) {
 			throw new SegmentsExperimentRelSplitException(
 				"Segments experiment rel splits must add up to 1");
 		}

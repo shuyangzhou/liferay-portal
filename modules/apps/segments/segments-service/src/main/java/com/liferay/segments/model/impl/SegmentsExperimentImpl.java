@@ -5,20 +5,13 @@
 
 package com.liferay.segments.model.impl;
 
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
-import com.liferay.segments.constants.SegmentsEntryConstants;
-import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperimentRel;
-import com.liferay.segments.service.SegmentsEntryLocalServiceUtil;
 import com.liferay.segments.service.SegmentsExperienceLocalServiceUtil;
 import com.liferay.segments.service.SegmentsExperimentRelLocalServiceUtil;
 
@@ -74,46 +67,7 @@ public class SegmentsExperimentImpl extends SegmentsExperimentBaseImpl {
 			SegmentsExperienceLocalServiceUtil.getSegmentsExperience(
 				getSegmentsExperienceId());
 
-		if (segmentsExperience.hasDefaultSegmentsEntry()) {
-			return SegmentsEntryConstants.getDefaultSegmentsEntryName(locale);
-		}
-
-		Long groupId = ScopeUtil.getItemGroupId(
-			segmentsExperience.getCompanyId(),
-			segmentsExperience.getSegmentsEntryScopeERC(),
-			segmentsExperience.getGroupId());
-
-		if (groupId == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					StringBundler.concat(
-						"Unable to resolve group ID for segments experience ",
-						segmentsExperience.getSegmentsExperienceId(),
-						" with segments entry scope external reference code ",
-						segmentsExperience.getSegmentsEntryScopeERC()));
-			}
-
-			return StringPool.BLANK;
-		}
-
-		SegmentsEntry segmentsEntry =
-			SegmentsEntryLocalServiceUtil.
-				fetchSegmentsEntryByExternalReferenceCode(
-					segmentsExperience.getSegmentsEntryERC(), groupId);
-
-		if (segmentsEntry == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					StringBundler.concat(
-						"Unable to get segments entry with external reference ",
-						"code ", segmentsExperience.getSegmentsEntryERC(),
-						" and group ID ", groupId));
-			}
-
-			return StringPool.BLANK;
-		}
-
-		return segmentsEntry.getName(locale);
+		return segmentsExperience.getSegmentsEntryName(locale);
 	}
 
 	@Override
@@ -189,9 +143,6 @@ public class SegmentsExperimentImpl extends SegmentsExperimentBaseImpl {
 
 		_typeSettingsUnicodeProperties = null;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		SegmentsExperimentImpl.class);
 
 	private UnicodeProperties _typeSettingsUnicodeProperties;
 

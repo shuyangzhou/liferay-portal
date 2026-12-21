@@ -194,9 +194,12 @@ public class SegmentsExperienceLocalServiceTest {
 		Assert.assertFalse(segmentsExperience.isActive());
 
 		segmentsExperience =
-			_segmentsExperienceLocalService.updateSegmentsExperienceActive(
+			_segmentsExperienceLocalService.updateSegmentsExperience(
 				TestPropsValues.getUserId(),
-				segmentsExperience.getSegmentsExperienceId(), true);
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsEntry.getExternalReferenceCode(), null,
+				segmentsExperience.getNameMap(), true,
+				segmentsExperience.getTypeSettingsUnicodeProperties());
 
 		Assert.assertFalse(segmentsExperience.isActive());
 	}
@@ -226,14 +229,14 @@ public class SegmentsExperienceLocalServiceTest {
 
 	@FeatureFlag(enable = false, value = "LPD-78863")
 	@Test
-	public void testAddSegmentsExperienceActiveWithFeatureFlagDisabledAudienceSource()
+	public void testAddSegmentsExperienceActiveWithFeatureFlagDisabledAudiencesEntrySource()
 		throws Exception {
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(),
 			CriteriaSerializer.serialize(new Criteria()),
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		SegmentsExperience segmentsExperience =
@@ -608,31 +611,6 @@ public class SegmentsExperienceLocalServiceTest {
 				segmentsExperience.getSegmentsExperienceId()));
 	}
 
-	@Test
-	public void testDeleteSegmentsExperienceByExternalReferenceCode()
-		throws Exception {
-
-		String externalReferenceCode = StringUtil.randomString();
-
-		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
-			_group.getGroupId());
-
-		_segmentsExperienceLocalService.addSegmentsExperience(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			_group.getGroupId(), segmentsEntry.getExternalReferenceCode(), null,
-			_plid, RandomTestUtil.randomLocaleStringMap(), false,
-			new UnicodeProperties(true),
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		_segmentsExperienceLocalService.deleteSegmentsExperience(
-			externalReferenceCode, _group.getGroupId());
-
-		Assert.assertNull(
-			_segmentsExperienceLocalService.
-				fetchSegmentsExperienceByExternalReferenceCode(
-					externalReferenceCode, _group.getGroupId()));
-	}
-
 	@Test(
 		expected = RequiredSegmentsExperienceException.MustNotDeleteSegmentsExperienceReferencedBySegmentsExperiments.class
 	)
@@ -657,7 +635,7 @@ public class SegmentsExperienceLocalServiceTest {
 	}
 
 	@Test
-	public void testDeleteSegmentsExperienceWithAudienceSegmentsEntry()
+	public void testDeleteSegmentsExperienceWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
 		Group companyGroup = _groupLocalService.getCompanyGroup(
@@ -666,7 +644,7 @@ public class SegmentsExperienceLocalServiceTest {
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), null,
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(
 				companyGroup.getGroupId()));
 
@@ -913,7 +891,8 @@ public class SegmentsExperienceLocalServiceTest {
 			TestPropsValues.getUserId(),
 			segmentsExperience.getSegmentsExperienceId(),
 			segmentsEntry.getExternalReferenceCode(), null,
-			segmentsExperience.getNameMap(), true);
+			segmentsExperience.getNameMap(), true,
+			segmentsExperience.getTypeSettingsUnicodeProperties());
 	}
 
 	@Test(expected = LockedSegmentsExperimentException.class)
@@ -1239,37 +1218,8 @@ public class SegmentsExperienceLocalServiceTest {
 			segmentsExperience.getSegmentsExperienceId(),
 			segmentsEntry.getExternalReferenceCode(), null,
 			RandomTestUtil.randomLocaleStringMap(),
-			RandomTestUtil.randomBoolean());
-	}
-
-	@Test
-	public void testUpdateSegmentsExperienceWithoutTypeSettings()
-		throws Exception {
-
-		SegmentsExperience segmentsExperience =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
-				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
-				_plid, RandomTestUtil.randomLocaleStringMap(), true,
-				UnicodePropertiesBuilder.create(
-					true
-				).put(
-					"property", "value"
-				).build(),
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		SegmentsExperience updatedSegmentsExperience =
-			_segmentsExperienceLocalService.updateSegmentsExperience(
-				TestPropsValues.getUserId(),
-				segmentsExperience.getSegmentsExperienceId(), null, null,
-				RandomTestUtil.randomLocaleStringMap(),
-				RandomTestUtil.randomBoolean());
-
-		UnicodeProperties actualTypeSettingsUnicodeProperties =
-			updatedSegmentsExperience.getTypeSettingsUnicodeProperties();
-
-		Assert.assertEquals(
-			"value",
-			actualTypeSettingsUnicodeProperties.getProperty("property"));
+			RandomTestUtil.randomBoolean(),
+			segmentsExperience.getTypeSettingsUnicodeProperties());
 	}
 
 	@DeleteAfterTestRun

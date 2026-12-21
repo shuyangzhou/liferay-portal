@@ -164,7 +164,7 @@ public class CKEditorConfigContributor extends BaseCKEditorConfigContributor {
 			toJSONArray("['Undo', 'Redo']"),
 			toJSONArray("['Styles', 'Bold', 'Italic', 'Underline']"),
 			toJSONArray("['NumberedList', 'BulletedList']"),
-			toJSONArray("['Link', Unlink]"),
+			toJSONArray("['Link', 'Unlink']"),
 			toJSONArray("['Table', 'ImageSelector', 'VideoSelector']")
 		).put(
 			() -> {
@@ -190,13 +190,15 @@ public class CKEditorConfigContributor extends BaseCKEditorConfigContributor {
 
 		return JSONUtil.putAll(
 			toJSONArray("['Undo', 'Redo']"), toJSONArray("['Styles']"),
-			toJSONArray("['FontColor', 'BGColor']"),
-			toJSONArray("['Bold', 'Italic', 'Underline', 'Strikethrough']"),
+			toJSONArray("['TextColor', 'BGColor']"),
+			toJSONArray("['Bold', 'Italic', 'Underline', 'Strike']"),
 			toJSONArray("['RemoveFormat']"),
 			toJSONArray("['NumberedList', 'BulletedList']"),
-			toJSONArray("['IncreaseIndent', 'DecreaseIndent']"),
-			toJSONArray("['IncreaseIndent', 'DecreaseIndent']"),
-			toJSONArray("['Link', Unlink]")
+			toJSONArray("['Outdent', 'Indent']"),
+			toJSONArray(
+				"['JustifyLeft', 'JustifyCenter', 'JustifyRight', " +
+					"'JustifyBlock']"),
+			toJSONArray("['Link', 'Unlink']")
 		).put(
 			() -> {
 				if (isShowSource(inputEditorTaglibAttributes)) {
@@ -215,7 +217,7 @@ public class CKEditorConfigContributor extends BaseCKEditorConfigContributor {
 			toJSONArray("['Undo', 'Redo']"),
 			toJSONArray("['Styles', 'Bold', 'Italic', 'Underline']"),
 			toJSONArray("['NumberedList', 'BulletedList']"),
-			toJSONArray("['Link', Unlink]")
+			toJSONArray("['Link', 'Unlink']")
 		).put(
 			() -> {
 				if (isShowSource(inputEditorTaglibAttributes)) {

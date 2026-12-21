@@ -114,14 +114,6 @@ public class SegmentsExperimentLocalServiceUtil {
 		return getService().deleteSegmentsExperiment(segmentsExperimentId);
 	}
 
-	public static SegmentsExperiment deleteSegmentsExperiment(
-			long groupId, String segmentsExperienceKey, long plid)
-		throws PortalException {
-
-		return getService().deleteSegmentsExperiment(
-			groupId, segmentsExperienceKey, plid);
-	}
-
 	/**
 	 * Deletes the segments experiment from the database. Also notifies the appropriate model listeners.
 	 *
@@ -470,4 +462,4 @@ public class SegmentsExperimentLocalServiceUtil {
 			SegmentsExperimentLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1968084595
+// LIFERAY-SERVICE-BUILDER-HASH:1438533073

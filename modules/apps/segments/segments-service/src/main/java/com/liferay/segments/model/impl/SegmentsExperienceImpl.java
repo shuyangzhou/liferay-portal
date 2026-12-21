@@ -20,10 +20,8 @@ import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsExperienceConstants;
 import com.liferay.segments.constants.SegmentsExperimentConstants;
 import com.liferay.segments.model.SegmentsEntry;
-import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperiment;
 import com.liferay.segments.service.SegmentsEntryLocalServiceUtil;
-import com.liferay.segments.service.SegmentsExperienceLocalServiceUtil;
 import com.liferay.segments.service.SegmentsExperimentLocalServiceUtil;
 
 import java.util.Locale;
@@ -83,13 +81,9 @@ public class SegmentsExperienceImpl extends SegmentsExperienceBaseImpl {
 
 	@Override
 	public boolean hasSegmentsExperiment() {
-		SegmentsExperience segmentsExperience =
-			SegmentsExperienceLocalServiceUtil.fetchSegmentsExperience(
-				getSegmentsExperienceId());
-
 		SegmentsExperiment segmentsExperiment =
 			SegmentsExperimentLocalServiceUtil.fetchSegmentsExperiment(
-				getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
+				getGroupId(), getSegmentsExperienceKey(),
 				_getPublishedLayoutPlid());
 
 		if ((segmentsExperiment == null) ||
