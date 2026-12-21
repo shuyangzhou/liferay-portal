@@ -15,7 +15,7 @@ import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.entity.StringEntityField;
 import com.liferay.segments.context.Context;
 
-import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -28,7 +28,7 @@ public class ContextEntityModel implements EntityModel {
 
 	public static final String NAME = "Context";
 
-	public ContextEntityModel(List<EntityField> customEntityFields) {
+	public ContextEntityModel() {
 		_entityFieldsMap = new ConcurrentHashMap<>(
 			EntityModel.toEntityFieldsMap(
 				new BooleanEntityField(
@@ -40,7 +40,8 @@ public class ContextEntityModel implements EntityModel {
 					new StringEntityField(
 						Context.REQUEST_PARAMETERS,
 						locale -> Context.REQUEST_PARAMETERS)),
-				new ComplexEntityField("customContext", customEntityFields),
+				new ComplexEntityField(
+					"customContext", Collections.emptyList()),
 				new DateEntityField(
 					Context.LOCAL_DATE, locale -> Context.LOCAL_DATE,
 					locale -> Context.LOCAL_DATE),

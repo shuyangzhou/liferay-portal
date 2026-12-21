@@ -262,11 +262,9 @@ public class SiteResourceImpl extends BaseSiteResourceImpl {
 			multipartBody.getBinaryFileAsBytes("file"));
 		File tempFolder = FileUtil.createTempFolder();
 
-		FileUtil.unzip(tempFile, tempFolder);
-
-		tempFile.delete();
-
 		try {
+			FileUtil.unzip(tempFile, tempFolder);
+
 			PermissionThreadLocal.setPermissionChecker(
 				PermissionCheckerFactoryUtil.create(contextUser));
 			PrincipalThreadLocal.setName(contextUser.getUserId());
@@ -298,7 +296,9 @@ public class SiteResourceImpl extends BaseSiteResourceImpl {
 			PermissionThreadLocal.setPermissionChecker(permissionChecker);
 			PrincipalThreadLocal.setName(name);
 
-			tempFolder.delete();
+			tempFile.delete();
+
+			FileUtil.deltree(tempFolder);
 		}
 
 		Group finalGroup = group;

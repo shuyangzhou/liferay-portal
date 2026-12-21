@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.segments.context.Context;
 import com.liferay.segments.internal.cache.SegmentsEntryCacheUtil;
@@ -28,7 +27,6 @@ import com.liferay.segments.service.SegmentsEntryLocalService;
 
 import java.util.Collections;
 import java.util.Objects;
-import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -141,10 +139,7 @@ public class SegmentsEntryProviderRegistryImpl
 		SegmentsEntryCacheUtil.putSegmentsEntryIds(
 			cacheKey, finalSegmentsEntryIds, classPK);
 
-		Set<Long> segmentsEntryIdsSet = SetUtil.fromArray(
-			finalSegmentsEntryIds);
-
-		return ArrayUtil.toLongArray(segmentsEntryIdsSet);
+		return finalSegmentsEntryIds;
 	}
 
 	@Override

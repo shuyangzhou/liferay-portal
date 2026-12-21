@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.segments.SegmentsEntryRetriever;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
 import com.liferay.segments.constants.SegmentsEntryConstants;
@@ -156,8 +157,8 @@ public class SegmentsEntryRoleContributor implements RoleContributor {
 		if ((segmentsEntryIds.length > 0) && _log.isDebugEnabled()) {
 			_log.debug(
 				StringBundler.concat(
-					"Found segments ", segmentsEntryIds, " for user ",
-					user.getUserId(), " in group ",
+					"Found segments ", StringUtil.merge(segmentsEntryIds),
+					" for user ", user.getUserId(), " in group ",
 					roleCollection.getGroupId()));
 		}
 

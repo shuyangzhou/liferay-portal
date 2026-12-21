@@ -7,6 +7,7 @@ package com.liferay.exportimport.internal.scheduler;
 
 import com.liferay.exportimport.constants.ExportImportBackgroundTaskExecutorNames;
 import com.liferay.exportimport.kernel.background.task.BackgroundTaskExecutorNames;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
@@ -34,6 +35,13 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = SchedulerJobConfiguration.class)
 public class DeleteObsoleteBackgroundTasksSchedulerJobConfiguration
 	implements SchedulerJobConfiguration {
+
+	@Override
+	public UnsafeConsumer<Long, Exception>
+		getCompanyJobExecutorUnsafeConsumer() {
+
+		return companyId -> _deleteObsoleteBackGroundTasks(companyId);
+	}
 
 	@Override
 	public UnsafeRunnable<Exception> getJobExecutorUnsafeRunnable() {

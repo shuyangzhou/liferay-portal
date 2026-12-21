@@ -42,7 +42,6 @@ import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -197,7 +196,7 @@ public class RequestContextMapperImpl implements RequestContextMapper {
 
 	private final ActivationScope _activationScope = new ActivationScope();
 	private final ContextEntityModel _contextEntityModel =
-		new ContextEntityModel(Collections.emptyList());
+		new ContextEntityModel();
 
 	@Reference
 	private Portal _portal;
