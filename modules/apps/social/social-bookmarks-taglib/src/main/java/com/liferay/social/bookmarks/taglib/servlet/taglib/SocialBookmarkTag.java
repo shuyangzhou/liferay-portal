@@ -30,7 +30,8 @@ public class SocialBookmarkTag extends AttributesTagSupport {
 	@Override
 	public int doEndTag() throws JspException {
 		try {
-			SocialBookmark socialBookmark = _getSocialBookmark();
+			SocialBookmark socialBookmark =
+				SocialBookmarksRegistryUtil.getSocialBookmark(_type);
 
 			if (socialBookmark != null) {
 				HttpServletRequest httpServletRequest = getRequest();
@@ -43,7 +44,7 @@ public class SocialBookmarkTag extends AttributesTagSupport {
 					_displayStyle);
 				httpServletRequest.setAttribute(
 					"liferay-social-bookmarks:bookmark:socialBookmark",
-					_getSocialBookmark());
+					socialBookmark);
 				httpServletRequest.setAttribute(
 					"liferay-social-bookmarks:bookmark:target", _target);
 				httpServletRequest.setAttribute(
@@ -95,10 +96,6 @@ public class SocialBookmarkTag extends AttributesTagSupport {
 
 	public void setUrl(String url) {
 		_url = url;
-	}
-
-	private SocialBookmark _getSocialBookmark() {
-		return SocialBookmarksRegistryUtil.getSocialBookmark(_type);
 	}
 
 	private Map<String, Object> _additionalProps;

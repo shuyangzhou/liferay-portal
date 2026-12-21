@@ -42,7 +42,7 @@ public class TwitterSocialBookmark implements SocialBookmark {
 	public String getPostURL(String title, String url) {
 		return String.format(
 			"https://twitter.com/intent/tweet?text=%s&tw_p=tweetbutton&url=%s",
-			URLCodec.encodeURL(title), url);
+			URLCodec.encodeURL(title), URLCodec.encodeURL(url));
 	}
 
 	@Override
