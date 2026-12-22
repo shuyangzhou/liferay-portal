@@ -33,7 +33,7 @@ public class ESImportUtil {
 
 		module = module.trim();
 
-		int fromIndex = module.indexOf("from");
+		int fromIndex = module.indexOf(" from ") + 1;
 
 		String parsedAlias = StringPool.BLANK;
 		String symbol = module.substring(0, fromIndex);

@@ -14,6 +14,7 @@ import java.util.Dictionary;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author João Victor Alves
@@ -42,20 +43,39 @@ public class PortalCORSRegistryUtil {
 		return _configurationPidsProperties.values();
 	}
 
-	public static Dictionary<String, ?> removeConfigurationPidsProperties(
-		String pid) {
+	public static synchronized Dictionary<String, ?>
+		removeConfigurationPidsProperties(String pid) {
 
-		return _configurationPidsProperties.remove(pid);
+		Map<String, Dictionary<String, ?>> configurationPidsProperties =
+			new LinkedHashMap<>(_configurationPidsProperties);
+
+		Dictionary<String, ?> properties = configurationPidsProperties.remove(
+			pid);
+
+		_configurationPidsProperties = Collections.unmodifiableMap(
+			configurationPidsProperties);
+
+		return properties;
 	}
 
 	public static void removeUrlPatternMappers(long companyId) {
 		_urlPatternMappers.remove(companyId);
 	}
 
-	public static Dictionary<String, ?> updateConfigurationPidsProperties(
-		String pid, Dictionary<String, ?> properties) {
+	public static synchronized Dictionary<String, ?>
+		updateConfigurationPidsProperties(
+			String pid, Dictionary<String, ?> properties) {
 
-		return _configurationPidsProperties.put(pid, properties);
+		Map<String, Dictionary<String, ?>> configurationPidsProperties =
+			new LinkedHashMap<>(_configurationPidsProperties);
+
+		Dictionary<String, ?> oldProperties = configurationPidsProperties.put(
+			pid, properties);
+
+		_configurationPidsProperties = Collections.unmodifiableMap(
+			configurationPidsProperties);
+
+		return oldProperties;
 	}
 
 	public static void updateUrlPattensMappers(
@@ -64,10 +84,9 @@ public class PortalCORSRegistryUtil {
 		_urlPatternMappers.put(companyId, values);
 	}
 
-	private static final Map<String, Dictionary<String, ?>>
-		_configurationPidsProperties = Collections.synchronizedMap(
-			new LinkedHashMap<>());
+	private static volatile Map<String, Dictionary<String, ?>>
+		_configurationPidsProperties = Collections.emptyMap();
 	private static final Map<Long, URLPatternMapper<CORSSupport>>
-		_urlPatternMappers = Collections.synchronizedMap(new LinkedHashMap<>());
+		_urlPatternMappers = new ConcurrentHashMap<>();
 
 }

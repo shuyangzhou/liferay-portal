@@ -86,7 +86,10 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 				{22, true, true, false, _VALID_URL},
 				{23, true, true, true, _VALID_BUNDLE_HASHED_URL},
 				{24, true, true, true, _VALID_HASHED_URL},
-				{25, true, true, true, _VALID_URL}
+				{25, true, true, true, _VALID_URL},
+				{26, true, false, false, _UNBALANCED_BUNDLE_HASHED_URL},
+				{27, true, false, false, _STALE_BUNDLE_HASHED_URL},
+				{28, true, false, false, _UNHASHED_BUNDLE_URL}
 			});
 	}
 
@@ -131,6 +134,12 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 		mockDeployedFile(
 			hashedFilesRegistry,
 			"/o/" + _SERVLET_CONTEXT_NAME + "/language.json", "{}");
+
+		Mockito.when(
+			hashedFilesRegistry.getResource(Mockito.isNull())
+		).thenThrow(
+			NullPointerException.class
+		);
 
 		JavaScriptFrontendResourceRequestHandler
 			javaScriptFrontendResourceRequestHandler =
@@ -302,13 +311,13 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 		ExpectedCacheKey.URL, ExpectedCacheKey.URL, ExpectedCacheKey.NULL,
 		ExpectedCacheKey.NULL, ExpectedCacheKey.NULL, ExpectedCacheKey.URL,
 		ExpectedCacheKey.URL, ExpectedCacheKey.URL, ExpectedCacheKey.URL,
-		ExpectedCacheKey.URL, ExpectedCacheKey.URL
+		ExpectedCacheKey.URL, ExpectedCacheKey.URL, null, null, null
 	};
 
 	private static final boolean[] _EXPECTED_CAN_HANDLE_REQUEST = {
 		false, false, false, false, true, false, false, true, false, false,
 		true, false, false, true, true, true, true, true, true, true, true,
-		true, true, true, true, true
+		true, true, true, true, true, false, false, false
 	};
 
 	private static final ExpectedContent[] _EXPECTED_CONTENT = {
@@ -318,7 +327,8 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 		ExpectedContent.JS, ExpectedContent.TRANSLATED_JS,
 		ExpectedContent.TRANSLATED_JS, ExpectedContent.TRANSLATED_JS,
 		ExpectedContent.JS, ExpectedContent.JS, ExpectedContent.JS,
-		ExpectedContent.JS, ExpectedContent.JS, ExpectedContent.JS
+		ExpectedContent.JS, ExpectedContent.JS, ExpectedContent.JS, null, null,
+		null
 	};
 
 	private static final ExpectedETag[] _EXPECTED_E_TAG = {
@@ -328,19 +338,19 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 		ExpectedETag.HASH, ExpectedETag.NULL, ExpectedETag.NULL,
 		ExpectedETag.NULL, ExpectedETag.HASH, ExpectedETag.HASH,
 		ExpectedETag.HASH, ExpectedETag.HASH, ExpectedETag.HASH,
-		ExpectedETag.HASH
+		ExpectedETag.HASH, null, null, null
 	};
 
 	private static final boolean[] _EXPECTED_FRONTEND_RESOURCE = {
 		false, false, false, false, true, false, false, true, false, false,
 		true, false, false, true, true, true, true, true, true, true, true,
-		true, true, true, true, true
+		true, true, true, true, true, false, false, false
 	};
 
 	private static final boolean[] _EXPECTED_IMMUTABLE = {
 		false, false, false, false, false, false, false, false, false, false,
 		false, false, false, false, true, true, false, false, false, false,
-		true, true, false, true, true, false
+		true, true, false, true, true, false, false, false, false
 	};
 
 	private static final ExpectedMaxAge[] _EXPECTED_MAX_AGE = {
@@ -352,13 +362,13 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 		ExpectedMaxAge.TRANSLATED_JS_FILES, ExpectedMaxAge.INFINITE,
 		ExpectedMaxAge.INFINITE, ExpectedMaxAge.JS_FILES,
 		ExpectedMaxAge.INFINITE, ExpectedMaxAge.INFINITE,
-		ExpectedMaxAge.JS_FILES
+		ExpectedMaxAge.JS_FILES, null, null, null
 	};
 
 	private static final boolean[] _EXPECTED_PRIVATE = {
 		false, false, false, false, false, false, false, true, false, false,
 		false, false, false, false, false, false, false, true, true, true,
-		false, false, false, false, false, false
+		false, false, false, false, false, false, false, false, false
 	};
 
 	private static final ExpectedSendNoCache[] _EXPECTED_SEND_NO_CACHE = {
@@ -371,7 +381,7 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 		ExpectedSendNoCache.TRANSLATED_JS_FILES, ExpectedSendNoCache.FALSE,
 		ExpectedSendNoCache.FALSE, ExpectedSendNoCache.JS_FILES,
 		ExpectedSendNoCache.FALSE, ExpectedSendNoCache.FALSE,
-		ExpectedSendNoCache.JS_FILES
+		ExpectedSendNoCache.JS_FILES, null, null, null
 	};
 
 	private static final String _HASH =
@@ -395,6 +405,10 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 
 	private static final String _SERVLET_CONTEXT_NAME = "frontend-js-web";
 
+	private static final String _STALE_BUNDLE_HASHED_URL = StringBundler.concat(
+		"/o/js/-/", _SERVLET_CONTEXT_NAME, StringPool.OPEN_PARENTHESIS,
+		FrontendJSWebTestUtil.randomHashedFileHash(), ")/__liferay__/index.js");
+
 	private static final String _TRANSLATABLE_JS_CONTENT =
 		"export default f() {return Liferay.Language.get('portlet');}";
 
@@ -402,6 +416,12 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 		"export default f() {return 'Portlet';}";
 
 	private static final long _TRANSLATED_JS_FILES_MAX_AGE = 2000;
+
+	private static final String _UNBALANCED_BUNDLE_HASHED_URL =
+		"/o/js/-/" + _SERVLET_CONTEXT_NAME + ")(/__liferay__/index.js";
+
+	private static final String _UNHASHED_BUNDLE_URL =
+		"/o/js/-/" + _SERVLET_CONTEXT_NAME + "/__liferay__/index.js";
 
 	private static final String _VALID_BUNDLE_HASHED_URL = StringBundler.concat(
 		"/o/js/-/", _SERVLET_CONTEXT_NAME, StringPool.OPEN_PARENTHESIS,

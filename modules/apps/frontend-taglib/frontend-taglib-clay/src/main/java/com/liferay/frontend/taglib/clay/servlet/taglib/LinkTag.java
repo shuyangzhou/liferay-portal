@@ -226,11 +226,15 @@ public class LinkTag extends BaseContainerTag {
 		props.put("weight", _weight);
 
 		if (Validator.isNotNull(_label)) {
-			props.put(
-				"label",
-				LanguageUtil.get(
+			String label = _label;
+
+			if (_translated) {
+				label = LanguageUtil.get(
 					TagResourceBundleUtil.getResourceBundle(pageContext),
-					_label));
+					_label);
+			}
+
+			props.put("label", label);
 		}
 
 		props.put("monospaced", _monospaced);

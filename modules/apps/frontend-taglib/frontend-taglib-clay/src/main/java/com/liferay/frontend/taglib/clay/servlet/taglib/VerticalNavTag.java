@@ -460,7 +460,7 @@ public class VerticalNavTag extends BaseContainerTag {
 
 			if ((items != null) && expanded) {
 				_renderVerticalNavItems(
-					jspWriter, items, depth++, _nestMargins, _stacked);
+					jspWriter, items, depth + 1, _nestMargins, _stacked);
 			}
 
 			jspWriter.write("</li>");

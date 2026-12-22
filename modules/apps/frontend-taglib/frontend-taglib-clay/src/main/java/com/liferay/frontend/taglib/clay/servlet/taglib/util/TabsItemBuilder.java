@@ -75,7 +75,7 @@ public class TabsItemBuilder {
 
 		TabsItemStep tabsItemStep = new TabsItemStep();
 
-		return tabsItemStep.setHref(parameters);
+		return tabsItemStep.setHref(portletURL, parameters);
 	}
 
 	public static AfterHrefStep setHref(

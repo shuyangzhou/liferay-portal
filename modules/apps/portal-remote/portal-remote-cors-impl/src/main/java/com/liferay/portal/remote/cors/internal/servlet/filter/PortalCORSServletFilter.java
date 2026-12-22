@@ -76,8 +76,7 @@ public class PortalCORSServletFilter extends BaseFilter {
 
 		_serviceRegistration = bundleContext.registerService(
 			ConfigurationModelListener.class,
-			new PortalCORSConfigurationModelListener(
-				PortalCORSRegistryUtil.getConfigurationPidsProperties()),
+			new PortalCORSConfigurationModelListener(),
 			new HashMapDictionary<>(
 				HashMapBuilder.putAll(
 					properties

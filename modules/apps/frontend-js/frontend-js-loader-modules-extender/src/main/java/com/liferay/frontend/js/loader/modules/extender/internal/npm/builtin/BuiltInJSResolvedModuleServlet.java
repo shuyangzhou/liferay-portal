@@ -12,10 +12,6 @@ import com.liferay.portal.kernel.util.MimeTypes;
 
 import jakarta.servlet.Servlet;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -41,7 +37,11 @@ public class BuiltInJSResolvedModuleServlet extends BaseBuiltInJSModuleServlet {
 	protected ResourceDescriptor getResourceDescriptor(String pathInfo) {
 		String identifier = pathInfo.substring(1);
 
-		JSPackage jsPackage = _getJSPackage(
+		if (identifier.isEmpty()) {
+			return null;
+		}
+
+		JSPackage jsPackage = _npmRegistry.getResolvedJSPackage(
 			ModuleNameUtil.getPackageName(identifier));
 
 		if (jsPackage == null) {
@@ -52,50 +52,7 @@ public class BuiltInJSResolvedModuleServlet extends BaseBuiltInJSModuleServlet {
 			jsPackage, ModuleNameUtil.getPackagePath(identifier));
 	}
 
-	private JSPackage _getJSPackage(String packageName) {
-		String jsPackageId = _jsPackageIdsCache.get(packageName);
-
-		if (jsPackageId != null) {
-			JSPackage jsPackage = _npmRegistry.getJSPackage(jsPackageId);
-
-			if (jsPackage != null) {
-				return jsPackage;
-			}
-
-			_jsPackageIdsCache.remove(packageName);
-		}
-
-		Collection<JSPackage> jsPackages = _npmRegistry.getResolvedJSPackages();
-
-		for (JSPackage jsPackage : jsPackages) {
-			if (packageName.equals(jsPackage.getResolvedId())) {
-				_jsPackageIdsCache.put(packageName, jsPackage.getId());
-
-				return jsPackage;
-			}
-		}
-
-		return null;
-	}
-
 	private static final long serialVersionUID = 2647715401054034600L;
-
-	private final LinkedHashMap<String, String> _jsPackageIdsCache =
-		new LinkedHashMap<String, String>() {
-
-			@Override
-			protected boolean removeEldestEntry(Map.Entry eldest) {
-				Collection<JSPackage> jsPackages =
-					_npmRegistry.getResolvedJSPackages();
-
-				if (size() > jsPackages.size()) {
-					return true;
-				}
-
-				return false;
-			}
-
-		};
 
 	@Reference
 	private MimeTypes _mimeTypes;

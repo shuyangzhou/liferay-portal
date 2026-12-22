@@ -522,6 +522,8 @@ public class FlatNPMBundleProcessor implements JSBundleProcessor {
 		Map<URL, JSONObject> jsonObjects,
 		Map<URL, Collection<String>> moduleDependenciesMap) {
 
+		String locationPrefix = location + StringPool.SLASH;
+
 		Set<String> processedFolderPaths = new HashSet<>();
 
 		for (Map.Entry<URL, JSONObject> entry : jsonObjects.entrySet()) {
@@ -529,7 +531,7 @@ public class FlatNPMBundleProcessor implements JSBundleProcessor {
 
 			String filePath = url.getPath();
 
-			if (!filePath.startsWith(location)) {
+			if (!filePath.startsWith(locationPrefix)) {
 				continue;
 			}
 
@@ -569,7 +571,7 @@ public class FlatNPMBundleProcessor implements JSBundleProcessor {
 		for (URL url : moduleDependenciesMap.keySet()) {
 			String folderPath = url.getPath();
 
-			if (!folderPath.startsWith(location) ||
+			if (!folderPath.startsWith(locationPrefix) ||
 				!folderPath.endsWith("/index.js")) {
 
 				continue;
@@ -606,7 +608,9 @@ public class FlatNPMBundleProcessor implements JSBundleProcessor {
 		FlatJSPackage flatJSPackage, Manifest manifest, String location,
 		Map<URL, Collection<String>> moduleDependenciesMap, boolean root) {
 
-		String nodeModulesPath = location + "/node_modules/";
+		String locationPrefix = location + StringPool.SLASH;
+
+		String nodeModulesPath = locationPrefix + "node_modules/";
 
 		for (Map.Entry<URL, Collection<String>> entry :
 				moduleDependenciesMap.entrySet()) {
@@ -615,7 +619,7 @@ public class FlatNPMBundleProcessor implements JSBundleProcessor {
 
 			String path = url.getPath();
 
-			if (!path.startsWith(location) ||
+			if (!path.startsWith(locationPrefix) ||
 				path.startsWith(nodeModulesPath)) {
 
 				continue;
@@ -627,7 +631,7 @@ public class FlatNPMBundleProcessor implements JSBundleProcessor {
 				continue;
 			}
 
-			String fileName = path.substring(location.length() + 1);
+			String fileName = path.substring(locationPrefix.length());
 
 			String name = ModuleNameUtil.toModuleName(fileName);
 
@@ -744,6 +748,10 @@ public class FlatNPMBundleProcessor implements JSBundleProcessor {
 	}
 
 	private JSONObject _removeByURL(Map<URL, JSONObject> jsonObjects, URL url) {
+		if (url == null) {
+			return null;
+		}
+
 		JSONObject jsonObject = jsonObjects.remove(url);
 
 		if (jsonObject != null) {

@@ -143,7 +143,7 @@ public class PanelTag extends BaseContainerTag {
 		JspWriter jspWriter = pageContext.getOut();
 
 		StringBundler panelContentCssClassesSB = new StringBundler(5);
-		StringBundler panelTitleAttributesSB = new StringBundler(5);
+		StringBundler panelTitleAttributesSB = new StringBundler(8);
 		StringBundler panelTitleCssClassesSB = new StringBundler(4);
 		boolean panelTitleIcon = false;
 		String panelTitleId = _getId();
@@ -174,8 +174,9 @@ public class PanelTag extends BaseContainerTag {
 				panelTitleCssClassesSB.append(" collapsed");
 			}
 
-			panelTitleAttributesSB.append(
-				" aria-controls=\"collapsePanel\" aria-expanded=\"");
+			panelTitleAttributesSB.append(" aria-controls=\"");
+			panelTitleAttributesSB.append(panelTitleId);
+			panelTitleAttributesSB.append("\" aria-expanded=\"");
 			panelTitleAttributesSB.append(_expanded);
 			panelTitleAttributesSB.append("\" data-target=\"#");
 			panelTitleAttributesSB.append(panelTitleId);

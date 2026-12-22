@@ -10,7 +10,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.MultiselectItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.MultiselectLocator;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.taglib.util.TagResourceBundleUtil;
@@ -31,10 +30,12 @@ public class MultiselectTag extends BaseContainerTag {
 	public int doStartTag() throws JspException {
 		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
 
-		setClearAllTitle(
-			LanguageUtil.get(
-				TagResourceBundleUtil.getResourceBundle(pageContext),
-				"clear-all"));
+		if (_clearAllTitle == null) {
+			setClearAllTitle(
+				LanguageUtil.get(
+					TagResourceBundleUtil.getResourceBundle(pageContext),
+					"clear-all"));
+		}
 
 		return super.doStartTag();
 	}
@@ -280,7 +281,7 @@ public class MultiselectTag extends BaseContainerTag {
 		jspWriter.write(" /></div>");
 
 		if (!_disabled && !_disabledClearAll &&
-			!selectedMultiselectItems.isEmpty()) {
+			ListUtil.isNotEmpty(selectedMultiselectItems)) {
 
 			jspWriter.write("<div class=\"input-group-item ");
 			jspWriter.write("input-group-item-shrink\">");
@@ -292,12 +293,8 @@ public class MultiselectTag extends BaseContainerTag {
 			buttonTag.setIcon("times-circle");
 
 			if (Validator.isNotNull(_clearAllTitle)) {
-				String clearAllTitle = LanguageUtil.get(
-					TagResourceBundleUtil.getResourceBundle(pageContext),
-					_clearAllTitle);
-
 				buttonTag.setDynamicAttribute(
-					StringPool.BLANK, "title", HtmlUtil.escape(clearAllTitle));
+					StringPool.BLANK, "title", _clearAllTitle);
 			}
 
 			buttonTag.doTag(pageContext);

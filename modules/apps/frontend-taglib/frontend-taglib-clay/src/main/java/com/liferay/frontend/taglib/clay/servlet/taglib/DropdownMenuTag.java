@@ -21,6 +21,8 @@ public class DropdownMenuTag extends ButtonTag {
 	@Override
 	public int doEndTag() throws JspException {
 		if (_empty) {
+			doClearTag();
+
 			return EVAL_PAGE;
 		}
 

@@ -411,7 +411,7 @@ public class VerticalCardTag extends BaseCardTag {
 	protected String processCssClasses(Set<String> cssClasses) {
 		cssClasses.add("card-type-asset");
 
-		if (Validator.isNotNull(_imageSrc)) {
+		if (Validator.isNotNull(getImageSrc())) {
 			cssClasses.add("image-card");
 		}
 		else {

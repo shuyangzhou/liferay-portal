@@ -31,8 +31,10 @@ public class TemplatesAspect {
 		className = "com.liferay.fragment.entry.processor.freemarker.FreeMarkerFragmentEntryProcessor",
 		methodName = "processFragmentEntryLinkHTML",
 		methodParameterTypes = {
-			"com.liferay.fragment.model.FragmentEntryLink", "java.lang.String",
-			"com.liferay.fragment.processor.FragmentEntryProcessorContext"
+			"com.liferay.portal.kernel.json.JSONObject",
+			"com.liferay.fragment.model.FragmentEntryLink",
+			"com.liferay.fragment.processor.FragmentEntryProcessorContext",
+			"java.lang.String"
 		},
 		timerName = "Fragment Entry Link FreeMarker Template"
 	)
@@ -41,10 +43,11 @@ public class TemplatesAspect {
 		@OnBefore
 		public static TraceEntry onBefore(
 			OptionalThreadContext optionalThreadContext,
+			@BindParameter Object editableValues,
 			@BindParameter FragmentEntryLinkShim fragmentEntryLinkShim,
-			@BindParameter String html,
 			@BindParameter FragmentEntryProcessorContextShim
-				fragmentEntryProcessorContextShim) {
+				fragmentEntryProcessorContextShim,
+			@BindParameter String html) {
 
 			TraceEntry traceEntry = null;
 
