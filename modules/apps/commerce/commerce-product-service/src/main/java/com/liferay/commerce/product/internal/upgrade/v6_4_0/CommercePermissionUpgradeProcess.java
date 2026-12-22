@@ -7,7 +7,6 @@ package com.liferay.commerce.product.internal.upgrade.v6_4_0;
 
 import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.model.CPTaxCategory;
-import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.model.ResourceAction;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.ResourcePermission;
@@ -110,35 +109,36 @@ public class CommercePermissionUpgradeProcess extends UpgradeProcess {
 				User user = company.getGuestUser();
 
 				try (PreparedStatement preparedStatement =
-						AutoBatchPreparedStatementUtil.concurrentAutoBatch(
-							connection,
+						connection.prepareStatement(
 							"select CPTaxCategoryId from CPTaxCategory where " +
 								"companyId = ?")) {
 
 					preparedStatement.setLong(1, company.getCompanyId());
 
-					ResultSet resultSet = preparedStatement.executeQuery();
+					try (ResultSet resultSet =
+							preparedStatement.executeQuery()) {
 
-					while (resultSet.next()) {
-						long cpTaxCategoryId = resultSet.getLong(
-							"CPTaxCategoryId");
+						while (resultSet.next()) {
+							long cpTaxCategoryId = resultSet.getLong(
+								"CPTaxCategoryId");
 
-						long count =
-							_resourcePermissionLocalService.
-								getResourcePermissionsCount(
-									company.getCompanyId(),
-									CPTaxCategory.class.getName(),
-									ResourceConstants.SCOPE_INDIVIDUAL,
-									String.valueOf(cpTaxCategoryId));
+							long count =
+								_resourcePermissionLocalService.
+									getResourcePermissionsCount(
+										company.getCompanyId(),
+										CPTaxCategory.class.getName(),
+										ResourceConstants.SCOPE_INDIVIDUAL,
+										String.valueOf(cpTaxCategoryId));
 
-						if (count > 0) {
-							continue;
+							if (count > 0) {
+								continue;
+							}
+
+							_resourceLocalService.addResources(
+								company.getCompanyId(), 0, user.getUserId(),
+								CPTaxCategory.class.getName(), cpTaxCategoryId,
+								false, false, false);
 						}
-
-						_resourceLocalService.addResources(
-							company.getCompanyId(), 0, user.getUserId(),
-							CPTaxCategory.class.getName(), cpTaxCategoryId,
-							false, false, false);
 					}
 				}
 			});

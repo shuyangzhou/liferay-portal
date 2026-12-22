@@ -55,39 +55,10 @@ public class CPInstanceOptionValueRelUpgradeProcess extends UpgradeProcess {
 		return new UpgradeStep[] {CPInstanceOptionValueRelTable.create()};
 	}
 
-	private PreparedStatement _cpDefinitionOptionRelIdPreparedStatement()
-		throws SQLException {
-
-		if (_cpDefinitionOptionRelIdPreparedStatement != null) {
-			return _cpDefinitionOptionRelIdPreparedStatement;
-		}
-
-		_cpDefinitionOptionRelIdPreparedStatement = connection.prepareStatement(
-			_SELECT_CP_DEFINITION_OPTION_REL_ID);
-
-		return _cpDefinitionOptionRelIdPreparedStatement;
-	}
-
-	private PreparedStatement _cpDefinitionOptionValueRelIdPreparedStatement()
-		throws SQLException {
-
-		if (_cpDefinitionOptionValueRelIdPreparedStatement != null) {
-			return _cpDefinitionOptionValueRelIdPreparedStatement;
-		}
-
-		_cpDefinitionOptionValueRelIdPreparedStatement =
-			connection.prepareStatement(
-				_SELECT_CP_DEFINITION_OPTION_VALUE_REL_ID);
-
-		return _cpDefinitionOptionValueRelIdPreparedStatement;
-	}
-
 	private long _getCPDefinitionOptionRelId(
-			long cpDefinitionId, String cpDefinitionOptionRelKey)
+			long cpDefinitionId, String cpDefinitionOptionRelKey,
+			PreparedStatement preparedStatement)
 		throws SQLException {
-
-		PreparedStatement preparedStatement =
-			_cpDefinitionOptionRelIdPreparedStatement();
 
 		preparedStatement.setLong(1, cpDefinitionId);
 		preparedStatement.setString(2, cpDefinitionOptionRelKey);
@@ -102,11 +73,9 @@ public class CPInstanceOptionValueRelUpgradeProcess extends UpgradeProcess {
 	}
 
 	private long _getCPDefinitionOptionValueRelId(
-			long cpDefinitionOptionRelId, String cpDefinitionOptionValueKey)
+			long cpDefinitionOptionRelId, String cpDefinitionOptionValueKey,
+			PreparedStatement preparedStatement)
 		throws SQLException {
-
-		PreparedStatement preparedStatement =
-			_cpDefinitionOptionValueRelIdPreparedStatement();
 
 		preparedStatement.setLong(1, cpDefinitionOptionRelId);
 		preparedStatement.setString(2, cpDefinitionOptionValueKey);
@@ -128,9 +97,16 @@ public class CPInstanceOptionValueRelUpgradeProcess extends UpgradeProcess {
 			"CPDefinitionOptionValueRelId, CPInstanceId) values (?, ?, ?, ?, ",
 			"?, ?, ?, ?, ?, ?, ?)");
 
-		try (PreparedStatement preparedStatement =
+		try (PreparedStatement preparedStatement1 =
 				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
 					connection, insertCPInstanceOptionValueRelSQL);
+			PreparedStatement preparedStatement2 = connection.prepareStatement(
+				"select CPDefinitionOptionRelId from CPDefinitionOptionRel " +
+					"where CPDefinitionId = ? and key_ = ?");
+			PreparedStatement preparedStatement3 = connection.prepareStatement(
+				"select CPDefinitionOptionValueRelId from " +
+					"CPDefinitionOptionValueRel where " +
+						"CPDefinitionOptionRelId = ? and key_ = ?");
 
 			Statement s = connection.createStatement(
 				ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
@@ -141,10 +117,11 @@ public class CPInstanceOptionValueRelUpgradeProcess extends UpgradeProcess {
 
 			while (resultSet.next()) {
 				_queueInsertCPInstanceOptionValueRelCommands(
-					preparedStatement, resultSet);
+					preparedStatement1, preparedStatement2, preparedStatement3,
+					resultSet);
 			}
 
-			preparedStatement.executeBatch();
+			preparedStatement1.executeBatch();
 		}
 	}
 
@@ -166,7 +143,9 @@ public class CPInstanceOptionValueRelUpgradeProcess extends UpgradeProcess {
 	}
 
 	private void _queueInsertCPInstanceOptionValueRelCommands(
-			PreparedStatement preparedStatement, ResultSet resultSet)
+			PreparedStatement preparedStatement1,
+			PreparedStatement preparedStatement2,
+			PreparedStatement preparedStatement3, ResultSet resultSet)
 		throws JSONException, SQLException {
 
 		long groupId = resultSet.getLong("groupId");
@@ -190,7 +169,7 @@ public class CPInstanceOptionValueRelUpgradeProcess extends UpgradeProcess {
 			String cpDefinitionOptionRelKey = jsonObject.getString("key");
 
 			long cpDefinitionOptionRelId = _getCPDefinitionOptionRelId(
-				cpDefinitionId, cpDefinitionOptionRelKey);
+				cpDefinitionId, cpDefinitionOptionRelKey, preparedStatement2);
 
 			JSONArray cpDefinitionOptionValueRelJSONArray =
 				jsonObject.getJSONArray("value");
@@ -213,42 +192,33 @@ public class CPInstanceOptionValueRelUpgradeProcess extends UpgradeProcess {
 
 				long cpDefinitionOptionValueRelId =
 					_getCPDefinitionOptionValueRelId(
-						cpDefinitionOptionRelId, cpDefinitionOptionValueRelKey);
+						cpDefinitionOptionRelId, cpDefinitionOptionValueRelKey,
+						preparedStatement3);
 
 				String uuid = PortalUUIDUtil.generate();
 				long cpInstanceOptionValueRelId = increment();
 
-				preparedStatement.setString(1, uuid);
-				preparedStatement.setLong(2, cpInstanceOptionValueRelId);
-				preparedStatement.setLong(3, groupId);
-				preparedStatement.setLong(4, companyId);
-				preparedStatement.setLong(5, userId);
-				preparedStatement.setString(6, userName);
+				preparedStatement1.setString(1, uuid);
+				preparedStatement1.setLong(2, cpInstanceOptionValueRelId);
+				preparedStatement1.setLong(3, groupId);
+				preparedStatement1.setLong(4, companyId);
+				preparedStatement1.setLong(5, userId);
+				preparedStatement1.setString(6, userName);
 
 				Date date = new Date(System.currentTimeMillis());
 
-				preparedStatement.setDate(7, date);
-				preparedStatement.setDate(8, date);
+				preparedStatement1.setDate(7, date);
+				preparedStatement1.setDate(8, date);
 
-				preparedStatement.setLong(9, cpDefinitionOptionRelId);
-				preparedStatement.setLong(10, cpDefinitionOptionValueRelId);
-				preparedStatement.setLong(11, cpInstanceId);
+				preparedStatement1.setLong(9, cpDefinitionOptionRelId);
+				preparedStatement1.setLong(10, cpDefinitionOptionValueRelId);
+				preparedStatement1.setLong(11, cpInstanceId);
 
-				preparedStatement.addBatch();
+				preparedStatement1.addBatch();
 			}
 		}
 	}
 
-	private static final String _SELECT_CP_DEFINITION_OPTION_REL_ID =
-		"select CPDefinitionOptionRelId from CPDefinitionOptionRel where " +
-			"CPDefinitionId = ? and key_ = ?";
-
-	private static final String _SELECT_CP_DEFINITION_OPTION_VALUE_REL_ID =
-		"select CPDefinitionOptionValueRelId from CPDefinitionOptionValueRel " +
-			"where CPDefinitionOptionRelId = ? and key_ = ?";
-
-	private PreparedStatement _cpDefinitionOptionRelIdPreparedStatement;
-	private PreparedStatement _cpDefinitionOptionValueRelIdPreparedStatement;
 	private final JSONFactory _jsonFactory;
 
 }

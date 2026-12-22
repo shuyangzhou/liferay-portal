@@ -6,6 +6,9 @@
 package com.liferay.segments.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.audiences.exception.NoSuchAudiencesEntryException;
+import com.liferay.audiences.model.AudiencesEntry;
+import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
@@ -194,9 +197,12 @@ public class SegmentsExperienceLocalServiceTest {
 		Assert.assertFalse(segmentsExperience.isActive());
 
 		segmentsExperience =
-			_segmentsExperienceLocalService.updateSegmentsExperienceActive(
+			_segmentsExperienceLocalService.updateSegmentsExperience(
 				TestPropsValues.getUserId(),
-				segmentsExperience.getSegmentsExperienceId(), true);
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsEntry.getExternalReferenceCode(), null,
+				segmentsExperience.getNameMap(), true,
+				segmentsExperience.getTypeSettingsUnicodeProperties());
 
 		Assert.assertFalse(segmentsExperience.isActive());
 	}
@@ -226,14 +232,14 @@ public class SegmentsExperienceLocalServiceTest {
 
 	@FeatureFlag(enable = false, value = "LPD-78863")
 	@Test
-	public void testAddSegmentsExperienceActiveWithFeatureFlagDisabledAudienceSource()
+	public void testAddSegmentsExperienceActiveWithFeatureFlagDisabledAudiencesEntrySource()
 		throws Exception {
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(),
 			CriteriaSerializer.serialize(new Criteria()),
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		SegmentsExperience segmentsExperience =
@@ -385,6 +391,41 @@ public class SegmentsExperienceLocalServiceTest {
 						" because it is not a content page",
 				illegalArgumentException.getMessage());
 		}
+	}
+
+	@Test
+	public void testAddSegmentsExperienceWithAudiencesEntrySegmentsEntry()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		AudiencesEntry audiencesEntry = _addAudiencesEntry(
+			group.getExternalReferenceCode());
+
+		Group companyGroup = _groupLocalService.getCompanyGroup(
+			_group.getCompanyId());
+
+		Assert.assertThrows(
+			NoSuchAudiencesEntryException.class,
+			() -> SegmentsTestUtil.addSegmentsExperience(
+				_group.getGroupId(), audiencesEntry.getExternalReferenceCode(),
+				companyGroup.getExternalReferenceCode(), _plid));
+
+		AudiencesEntry siteAudiencesEntry = _addAudiencesEntry(
+			_group.getExternalReferenceCode());
+
+		SegmentsExperience segmentsExperience =
+			SegmentsTestUtil.addSegmentsExperience(
+				_group.getGroupId(),
+				siteAudiencesEntry.getExternalReferenceCode(),
+				companyGroup.getExternalReferenceCode(), _plid);
+
+		Assert.assertEquals(
+			siteAudiencesEntry.getExternalReferenceCode(),
+			segmentsExperience.getSegmentsEntryERC());
+
+		_segmentsExperienceLocalService.deleteSegmentsExperience(
+			segmentsExperience);
 	}
 
 	@Test(
@@ -608,31 +649,6 @@ public class SegmentsExperienceLocalServiceTest {
 				segmentsExperience.getSegmentsExperienceId()));
 	}
 
-	@Test
-	public void testDeleteSegmentsExperienceByExternalReferenceCode()
-		throws Exception {
-
-		String externalReferenceCode = StringUtil.randomString();
-
-		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
-			_group.getGroupId());
-
-		_segmentsExperienceLocalService.addSegmentsExperience(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			_group.getGroupId(), segmentsEntry.getExternalReferenceCode(), null,
-			_plid, RandomTestUtil.randomLocaleStringMap(), false,
-			new UnicodeProperties(true),
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		_segmentsExperienceLocalService.deleteSegmentsExperience(
-			externalReferenceCode, _group.getGroupId());
-
-		Assert.assertNull(
-			_segmentsExperienceLocalService.
-				fetchSegmentsExperienceByExternalReferenceCode(
-					externalReferenceCode, _group.getGroupId()));
-	}
-
 	@Test(
 		expected = RequiredSegmentsExperienceException.MustNotDeleteSegmentsExperienceReferencedBySegmentsExperiments.class
 	)
@@ -657,7 +673,7 @@ public class SegmentsExperienceLocalServiceTest {
 	}
 
 	@Test
-	public void testDeleteSegmentsExperienceWithAudienceSegmentsEntry()
+	public void testDeleteSegmentsExperienceWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
 		Group companyGroup = _groupLocalService.getCompanyGroup(
@@ -666,7 +682,7 @@ public class SegmentsExperienceLocalServiceTest {
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), null,
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(
 				companyGroup.getGroupId()));
 
@@ -913,7 +929,8 @@ public class SegmentsExperienceLocalServiceTest {
 			TestPropsValues.getUserId(),
 			segmentsExperience.getSegmentsExperienceId(),
 			segmentsEntry.getExternalReferenceCode(), null,
-			segmentsExperience.getNameMap(), true);
+			segmentsExperience.getNameMap(), true,
+			segmentsExperience.getTypeSettingsUnicodeProperties());
 	}
 
 	@Test(expected = LockedSegmentsExperimentException.class)
@@ -1239,38 +1256,22 @@ public class SegmentsExperienceLocalServiceTest {
 			segmentsExperience.getSegmentsExperienceId(),
 			segmentsEntry.getExternalReferenceCode(), null,
 			RandomTestUtil.randomLocaleStringMap(),
-			RandomTestUtil.randomBoolean());
+			RandomTestUtil.randomBoolean(),
+			segmentsExperience.getTypeSettingsUnicodeProperties());
 	}
 
-	@Test
-	public void testUpdateSegmentsExperienceWithoutTypeSettings()
+	private AudiencesEntry _addAudiencesEntry(String groupExternalReferenceCode)
 		throws Exception {
 
-		SegmentsExperience segmentsExperience =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
-				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
-				_plid, RandomTestUtil.randomLocaleStringMap(), true,
-				UnicodePropertiesBuilder.create(
-					true
-				).put(
-					"property", "value"
-				).build(),
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		SegmentsExperience updatedSegmentsExperience =
-			_segmentsExperienceLocalService.updateSegmentsExperience(
-				TestPropsValues.getUserId(),
-				segmentsExperience.getSegmentsExperienceId(), null, null,
-				RandomTestUtil.randomLocaleStringMap(),
-				RandomTestUtil.randomBoolean());
-
-		UnicodeProperties actualTypeSettingsUnicodeProperties =
-			updatedSegmentsExperience.getTypeSettingsUnicodeProperties();
-
-		Assert.assertEquals(
-			"value",
-			actualTypeSettingsUnicodeProperties.getProperty("property"));
+		return _audiencesEntryLocalService.addAudiencesEntry(
+			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+			"{\"conjunction\": \"AND\", \"rules\": []}",
+			RandomTestUtil.randomString(),
+			new String[] {groupExternalReferenceCode});
 	}
+
+	@Inject
+	private AudiencesEntryLocalService _audiencesEntryLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;

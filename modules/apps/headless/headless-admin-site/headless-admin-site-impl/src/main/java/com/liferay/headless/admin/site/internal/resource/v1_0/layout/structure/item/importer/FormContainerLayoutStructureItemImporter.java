@@ -11,6 +11,7 @@ import com.liferay.headless.admin.site.dto.v1_0.FormContainerClassSubtypeReferen
 import com.liferay.headless.admin.site.dto.v1_0.FormContainerConfig;
 import com.liferay.headless.admin.site.dto.v1_0.FormContainerContextReference;
 import com.liferay.headless.admin.site.dto.v1_0.FormContainerPageElementDefinition;
+import com.liferay.headless.admin.site.dto.v1_0.FormStepPageElementDefinition;
 import com.liferay.headless.admin.site.dto.v1_0.FragmentInlineValue;
 import com.liferay.headless.admin.site.dto.v1_0.ItemExternalReference;
 import com.liferay.headless.admin.site.dto.v1_0.Layout;
@@ -234,7 +235,9 @@ public class FormContainerLayoutStructureItemImporter
 		}
 
 		formStyledLayoutStructureItem.setNumberOfSteps(
-			formContainerConfig.getNumberOfSteps());
+			GetterUtil.getInteger(
+				formContainerConfig.getNumberOfSteps(),
+				_getNumberOfSteps(pageElement)));
 
 		_setSuccessMessageJSONObject(
 			formStyledLayoutStructureItem, layoutStructureItemImporterContext,
@@ -249,6 +252,24 @@ public class FormContainerLayoutStructureItemImporter
 		}
 
 		return new LinkedHashSet<>(Arrays.asList(cssClasses));
+	}
+
+	private int _getNumberOfSteps(PageElement pageElement) {
+		if (pageElement.getPageElementDefinition() instanceof
+				FormStepPageElementDefinition) {
+
+			return 1;
+		}
+
+		int numberOfSteps = 0;
+
+		if (pageElement.getPageElements() != null) {
+			for (PageElement childPageElement : pageElement.getPageElements()) {
+				numberOfSteps += _getNumberOfSteps(childPageElement);
+			}
+		}
+
+		return numberOfSteps;
 	}
 
 	private void _setSuccessMessageJSONObject(

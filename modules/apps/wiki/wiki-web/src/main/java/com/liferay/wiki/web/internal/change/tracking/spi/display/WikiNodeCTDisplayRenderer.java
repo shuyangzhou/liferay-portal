@@ -7,10 +7,15 @@ package com.liferay.wiki.web.internal.change.tracking.spi.display;
 
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.wiki.constants.WikiPortletKeys;
 import com.liferay.wiki.model.WikiNode;
 
@@ -31,11 +36,22 @@ public class WikiNodeCTDisplayRenderer extends BaseCTDisplayRenderer<WikiNode> {
 
 	@Override
 	public String getEditURL(
-		HttpServletRequest httpServletRequest, WikiNode wikiNode) {
+			HttpServletRequest httpServletRequest, WikiNode wikiNode)
+		throws PortalException {
+
+		Group group = _groupLocalService.getGroup(wikiNode.getGroupId());
+
+		if (group.isCompany()) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			group = themeDisplay.getScopeGroup();
+		}
 
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
-				httpServletRequest, WikiPortletKeys.WIKI_ADMIN,
+				httpServletRequest, group, WikiPortletKeys.WIKI_ADMIN, 0, 0,
 				PortletRequest.RENDER_PHASE)
 		).setMVCRenderCommandName(
 			"/wiki/edit_node"
@@ -83,6 +99,9 @@ public class WikiNodeCTDisplayRenderer extends BaseCTDisplayRenderer<WikiNode> {
 			"last-modified", wikiNode.getModifiedDate()
 		);
 	}
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Portal _portal;

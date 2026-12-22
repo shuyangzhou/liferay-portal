@@ -126,6 +126,7 @@ public class LayoutLocalServiceStagingAdvice {
 			String styleBookEntryScopeERC, String faviconFileEntryERC,
 			String faviconFileEntryScopeERC,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -186,7 +187,7 @@ public class LayoutLocalServiceStagingAdvice {
 				friendlyURLMap, hasIconImage, iconBytes, styleBookEntryERC,
 				styleBookEntryScopeERC, faviconFileEntryERC,
 				faviconFileEntryScopeERC, masterLayoutPageTemplateEntryERC,
-				serviceContext);
+				masterLayoutPageTemplateEntryScopeERC, serviceContext);
 		}
 
 		layoutLocalService.updateAsset(
@@ -535,17 +536,6 @@ public class LayoutLocalServiceStagingAdvice {
 		return (Layout)proxiedLayout;
 	}
 
-	protected Layout unwrapLayout(Layout layout) {
-		LayoutStagingHandler layoutStagingHandler =
-			LayoutStagingUtil.getLayoutStagingHandler(layout);
-
-		if (layoutStagingHandler == null) {
-			return layout;
-		}
-
-		return layoutStagingHandler.getLayout();
-	}
-
 	protected Layout wrapLayout(Layout layout) {
 		LayoutStagingHandler layoutStagingHandler =
 			LayoutStagingUtil.getLayoutStagingHandler(layout);
@@ -674,12 +664,6 @@ public class LayoutLocalServiceStagingAdvice {
 		Long.TYPE, Boolean.TYPE, Long.TYPE
 	};
 
-	private static final Class<?>[] _UPDATE_LAYOUT_PARAMETER_TYPES = {
-		long.class, boolean.class, long.class, long.class, Map.class, Map.class,
-		Map.class, Map.class, Map.class, String.class, boolean.class,
-		String.class, Boolean.class, byte[].class, ServiceContext.class
-	};
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutLocalServiceStagingAdvice.class);
 
@@ -778,11 +762,6 @@ public class LayoutLocalServiceStagingAdvice {
 						(LayoutLocalService)_targetObject, (Layout)arguments[0],
 						(ServiceContext)arguments[1]);
 				}
-				else if (arguments.length == 3) {
-					deleteLayout(
-						(LayoutLocalService)_targetObject, (Layout)arguments[0],
-						(ServiceContext)arguments[2]);
-				}
 				else if (arguments.length == 4) {
 					deleteLayout(
 						(LayoutLocalService)_targetObject, (Long)arguments[0],
@@ -814,47 +793,7 @@ public class LayoutLocalServiceStagingAdvice {
 					_invoke(method, arguments), showIncomplete);
 			}
 			else if (methodName.equals("updateLayout") &&
-					 ((arguments.length == 15) || (arguments.length == 16) ||
-					  (arguments.length == 20))) {
-
-				Map<Locale, String> friendlyURLMap = null;
-
-				if (Arrays.equals(
-						parameterTypes, _UPDATE_LAYOUT_PARAMETER_TYPES)) {
-
-					friendlyURLMap = HashMapBuilder.put(
-						LocaleUtil.getSiteDefault(), (String)arguments[11]
-					).build();
-				}
-				else {
-					friendlyURLMap = (Map<Locale, String>)arguments[11];
-				}
-
-				String styleBookEntryERC = null;
-				String styleBookEntryScopeERC = null;
-				String faviconFileEntryERC = null;
-				String faviconFileEntryScopeERC = null;
-				String masterLayoutPageTemplateEntryERC = null;
-
-				ServiceContext serviceContext = null;
-
-				if (arguments.length == 15) {
-					serviceContext = (ServiceContext)arguments[14];
-				}
-				else if (arguments.length == 16) {
-					masterLayoutPageTemplateEntryERC = (String)arguments[14];
-
-					serviceContext = (ServiceContext)arguments[15];
-				}
-				else if (arguments.length == 20) {
-					styleBookEntryERC = (String)arguments[14];
-					styleBookEntryScopeERC = (String)arguments[15];
-					faviconFileEntryERC = (String)arguments[16];
-					faviconFileEntryScopeERC = (String)arguments[17];
-					masterLayoutPageTemplateEntryERC = (String)arguments[18];
-
-					serviceContext = (ServiceContext)arguments[19];
-				}
+					 (arguments.length == 21)) {
 
 				returnValue = updateLayout(
 					(LayoutLocalService)_targetObject, (Long)arguments[0],
@@ -864,23 +803,14 @@ public class LayoutLocalServiceStagingAdvice {
 					(Map<Locale, String>)arguments[6],
 					(Map<Locale, String>)arguments[7],
 					(Map<Locale, String>)arguments[8], (String)arguments[9],
-					(Boolean)arguments[10], friendlyURLMap,
+					(Boolean)arguments[10], (Map<Locale, String>)arguments[11],
 					(Boolean)arguments[12], (byte[])arguments[13],
-					styleBookEntryERC, styleBookEntryScopeERC,
-					faviconFileEntryERC, faviconFileEntryScopeERC,
-					masterLayoutPageTemplateEntryERC, serviceContext);
+					(String)arguments[14], (String)arguments[15],
+					(String)arguments[16], (String)arguments[17],
+					(String)arguments[18], (String)arguments[19],
+					(ServiceContext)arguments[20]);
 			}
 			else {
-				if (methodName.equals("updateLayout") &&
-					(arguments.length == 11)) {
-
-					updateLookAndFeel(
-						(LayoutLocalService)_targetObject, (Long)arguments[0],
-						(Boolean)arguments[1], (Long)arguments[2],
-						(String)arguments[5], (String)arguments[6],
-						(String)arguments[8]);
-				}
-
 				try {
 					Class<?> clazz = LayoutLocalServiceStagingAdvice.class;
 

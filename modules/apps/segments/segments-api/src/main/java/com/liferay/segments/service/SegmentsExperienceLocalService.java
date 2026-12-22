@@ -183,10 +183,6 @@ public interface SegmentsExperienceLocalService
 			SegmentsExperience segmentsExperience)
 		throws PortalException;
 
-	public SegmentsExperience deleteSegmentsExperience(
-			String externalReferenceCode, long groupId)
-		throws PortalException;
-
 	public void deleteSegmentsExperiences(long groupId, long plid)
 		throws PortalException;
 
@@ -339,11 +335,6 @@ public interface SegmentsExperienceLocalService
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SegmentsExperience getSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public SegmentsExperience getSegmentsExperienceByExternalReferenceCode(
 			String externalReferenceCode, long groupId)
 		throws PortalException;
@@ -374,11 +365,6 @@ public interface SegmentsExperienceLocalService
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsExperience> getSegmentsExperiences(int start, int end);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<SegmentsExperience> getSegmentsExperiences(
-			long groupId, boolean active)
-		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<SegmentsExperience> getSegmentsExperiences(
@@ -447,12 +433,6 @@ public interface SegmentsExperienceLocalService
 	public SegmentsExperience updateSegmentsExperience(
 			long userId, long segmentsExperienceId, String segmentsEntryERC,
 			String segmentsEntryScopeERC, Map<Locale, String> nameMap,
-			boolean active)
-		throws PortalException;
-
-	public SegmentsExperience updateSegmentsExperience(
-			long userId, long segmentsExperienceId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, Map<Locale, String> nameMap,
 			boolean active, UnicodeProperties typeSettingsUnicodeProperties)
 		throws PortalException;
 
@@ -469,10 +449,6 @@ public interface SegmentsExperienceLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public SegmentsExperience updateSegmentsExperience(
 		SegmentsExperience segmentsExperience);
-
-	public SegmentsExperience updateSegmentsExperienceActive(
-			long userId, long segmentsExperienceId, boolean active)
-		throws PortalException;
 
 	public SegmentsExperience updateSegmentsExperiencePriority(
 			long userId, long segmentsExperienceId, int newPriority)
@@ -494,4 +470,4 @@ public interface SegmentsExperienceLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1356389649
+// LIFERAY-SERVICE-BUILDER-HASH:388283709

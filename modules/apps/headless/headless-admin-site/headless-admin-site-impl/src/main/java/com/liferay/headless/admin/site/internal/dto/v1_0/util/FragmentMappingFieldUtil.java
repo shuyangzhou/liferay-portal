@@ -131,7 +131,7 @@ public class FragmentMappingFieldUtil {
 
 		InfoItemReference infoItemReference = null;
 
-		int classPK = GetterUtil.getInteger(jsonObject.getString("classPK"));
+		long classPK = GetterUtil.getLong(jsonObject.getString("classPK"));
 
 		if (classPK > 0) {
 			infoItemReference = new InfoItemReference(

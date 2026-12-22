@@ -207,14 +207,6 @@ public class SegmentsExperienceLocalServiceUtil {
 		return getService().deleteSegmentsExperience(segmentsExperience);
 	}
 
-	public static SegmentsExperience deleteSegmentsExperience(
-			String externalReferenceCode, long groupId)
-		throws PortalException {
-
-		return getService().deleteSegmentsExperience(
-			externalReferenceCode, groupId);
-	}
-
 	public static void deleteSegmentsExperiences(long groupId, long plid)
 		throws PortalException {
 
@@ -421,14 +413,6 @@ public class SegmentsExperienceLocalServiceUtil {
 		return getService().getSegmentsExperience(segmentsExperienceId);
 	}
 
-	public static SegmentsExperience getSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
-		throws PortalException {
-
-		return getService().getSegmentsExperience(
-			groupId, segmentsExperienceKey, plid);
-	}
-
 	public static SegmentsExperience
 			getSegmentsExperienceByExternalReferenceCode(
 				String externalReferenceCode, long groupId)
@@ -469,13 +453,6 @@ public class SegmentsExperienceLocalServiceUtil {
 		int start, int end) {
 
 		return getService().getSegmentsExperiences(start, end);
-	}
-
-	public static List<SegmentsExperience> getSegmentsExperiences(
-			long groupId, boolean active)
-		throws PortalException {
-
-		return getService().getSegmentsExperiences(groupId, active);
 	}
 
 	public static List<SegmentsExperience> getSegmentsExperiences(
@@ -568,17 +545,6 @@ public class SegmentsExperienceLocalServiceUtil {
 	public static SegmentsExperience updateSegmentsExperience(
 			long userId, long segmentsExperienceId, String segmentsEntryERC,
 			String segmentsEntryScopeERC, Map<java.util.Locale, String> nameMap,
-			boolean active)
-		throws PortalException {
-
-		return getService().updateSegmentsExperience(
-			userId, segmentsExperienceId, segmentsEntryERC,
-			segmentsEntryScopeERC, nameMap, active);
-	}
-
-	public static SegmentsExperience updateSegmentsExperience(
-			long userId, long segmentsExperienceId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, Map<java.util.Locale, String> nameMap,
 			boolean active,
 			com.liferay.portal.kernel.util.UnicodeProperties
 				typeSettingsUnicodeProperties)
@@ -606,14 +572,6 @@ public class SegmentsExperienceLocalServiceUtil {
 		return getService().updateSegmentsExperience(segmentsExperience);
 	}
 
-	public static SegmentsExperience updateSegmentsExperienceActive(
-			long userId, long segmentsExperienceId, boolean active)
-		throws PortalException {
-
-		return getService().updateSegmentsExperienceActive(
-			userId, segmentsExperienceId, active);
-	}
-
 	public static SegmentsExperience updateSegmentsExperiencePriority(
 			long userId, long segmentsExperienceId, int newPriority)
 		throws PortalException {
@@ -632,4 +590,4 @@ public class SegmentsExperienceLocalServiceUtil {
 			SegmentsExperienceLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:364350584
+// LIFERAY-SERVICE-BUILDER-HASH:-1984130459

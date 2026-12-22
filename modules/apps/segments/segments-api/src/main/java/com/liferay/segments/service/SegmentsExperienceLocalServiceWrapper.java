@@ -225,15 +225,6 @@ public class SegmentsExperienceLocalServiceWrapper
 	}
 
 	@Override
-	public SegmentsExperience deleteSegmentsExperience(
-			String externalReferenceCode, long groupId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _segmentsExperienceLocalService.deleteSegmentsExperience(
-			externalReferenceCode, groupId);
-	}
-
-	@Override
 	public void deleteSegmentsExperiences(long groupId, long plid)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -482,15 +473,6 @@ public class SegmentsExperienceLocalServiceWrapper
 	}
 
 	@Override
-	public SegmentsExperience getSegmentsExperience(
-			long groupId, String segmentsExperienceKey, long plid)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _segmentsExperienceLocalService.getSegmentsExperience(
-			groupId, segmentsExperienceKey, plid);
-	}
-
-	@Override
 	public SegmentsExperience getSegmentsExperienceByExternalReferenceCode(
 			String externalReferenceCode, long groupId)
 		throws com.liferay.portal.kernel.exception.PortalException {
@@ -534,15 +516,6 @@ public class SegmentsExperienceLocalServiceWrapper
 
 		return _segmentsExperienceLocalService.getSegmentsExperiences(
 			start, end);
-	}
-
-	@Override
-	public java.util.List<SegmentsExperience> getSegmentsExperiences(
-			long groupId, boolean active)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _segmentsExperienceLocalService.getSegmentsExperiences(
-			groupId, active);
 	}
 
 	@Override
@@ -654,18 +627,6 @@ public class SegmentsExperienceLocalServiceWrapper
 	public SegmentsExperience updateSegmentsExperience(
 			long userId, long segmentsExperienceId, String segmentsEntryERC,
 			String segmentsEntryScopeERC,
-			java.util.Map<java.util.Locale, String> nameMap, boolean active)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _segmentsExperienceLocalService.updateSegmentsExperience(
-			userId, segmentsExperienceId, segmentsEntryERC,
-			segmentsEntryScopeERC, nameMap, active);
-	}
-
-	@Override
-	public SegmentsExperience updateSegmentsExperience(
-			long userId, long segmentsExperienceId, String segmentsEntryERC,
-			String segmentsEntryScopeERC,
 			java.util.Map<java.util.Locale, String> nameMap, boolean active,
 			com.liferay.portal.kernel.util.UnicodeProperties
 				typeSettingsUnicodeProperties)
@@ -693,15 +654,6 @@ public class SegmentsExperienceLocalServiceWrapper
 
 		return _segmentsExperienceLocalService.updateSegmentsExperience(
 			segmentsExperience);
-	}
-
-	@Override
-	public SegmentsExperience updateSegmentsExperienceActive(
-			long userId, long segmentsExperienceId, boolean active)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _segmentsExperienceLocalService.updateSegmentsExperienceActive(
-			userId, segmentsExperienceId, active);
 	}
 
 	@Override
@@ -753,4 +705,4 @@ public class SegmentsExperienceLocalServiceWrapper
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:166130703
+// LIFERAY-SERVICE-BUILDER-HASH:-708839584

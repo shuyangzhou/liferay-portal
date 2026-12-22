@@ -7,16 +7,24 @@ package com.liferay.portal.util.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.petra.io.BigEndianCodec;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.encryptor.EncryptorUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
+import com.liferay.portal.kernel.model.Ticket;
+import com.liferay.portal.kernel.model.TicketConstants;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.ChecksumUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.TicketLocalService;
 import com.liferay.portal.kernel.service.VirtualHostLocalService;
 import com.liferay.portal.kernel.servlet.PortletServlet;
 import com.liferay.portal.kernel.test.portlet.MockPortletRequest;
@@ -25,7 +33,9 @@ import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.File;
@@ -33,6 +43,8 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.TreeMapBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.osgi.web.portlet.container.test.util.PortletContainerTestUtil;
@@ -42,16 +54,22 @@ import com.liferay.portal.upload.LiferayServletRequest;
 import com.liferay.portal.upload.UploadServletRequestImpl;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import java.io.InputStream;
 
+import java.util.Date;
+
+import org.junit.AfterClass;
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpSession;
 
 /**
  * @author Peter Fellwock
@@ -63,6 +81,19 @@ public class PortalImplTest {
 	@Rule
 	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
 		new LiferayIntegrationTestRule();
+
+	@BeforeClass
+	public static void setUpClass() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+
+		_companyAdminUser = UserTestUtil.addCompanyAdminUser(_company);
+		_companyUser = UserTestUtil.addUser(_company);
+	}
+
+	@AfterClass
+	public static void tearDownClass() throws Exception {
+		CompanyLocalServiceUtil.deleteCompany(_company);
+	}
 
 	@Test
 	public void testGetLayoutFriendlyURLWithPublicServletMappingDisabled()
@@ -216,6 +247,183 @@ public class PortalImplTest {
 		}
 	}
 
+	@Test
+	public void testGetUser() throws Exception {
+		_user = UserTestUtil.addUser();
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest();
+
+		mockHttpServletRequest.setAttribute(WebKeys.USER_ID, _user.getUserId());
+
+		Assert.assertEquals(_user, _portal.getUser(mockHttpServletRequest));
+
+		mockHttpServletRequest = _getMockHttpServletRequest();
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.USER_ID, _companyUser.getUserId());
+
+		Assert.assertNull(_portal.getUser(mockHttpServletRequest));
+
+		mockHttpServletRequest = _getMockHttpServletRequest();
+
+		HttpSession httpSession = mockHttpServletRequest.getSession();
+
+		httpSession.setAttribute(WebKeys.USER_ID, _companyUser.getUserId());
+
+		Assert.assertNull(_portal.getUser(mockHttpServletRequest));
+		Assert.assertEquals(0, _portal.getUserId(mockHttpServletRequest));
+	}
+
+	@Test
+	public void testGetUserId() throws Exception {
+		_user = UserTestUtil.addUser();
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(_user);
+
+		MockHttpSession mockHttpSession =
+			(MockHttpSession)mockHttpServletRequest.getSession();
+
+		Assert.assertEquals(
+			_user.getUserId(), _portal.getUserId(mockHttpServletRequest));
+
+		Assert.assertFalse(mockHttpSession.isInvalid());
+
+		mockHttpServletRequest = _getMockHttpServletRequest(_companyUser);
+
+		mockHttpSession = (MockHttpSession)mockHttpServletRequest.getSession();
+
+		Assert.assertEquals(0, _portal.getUserId(mockHttpServletRequest));
+
+		Assert.assertTrue(mockHttpSession.isInvalid());
+
+		MockHttpSession invalidMockHttpSession = mockHttpSession;
+
+		mockHttpServletRequest = new MockHttpServletRequest() {
+
+			@Override
+			public HttpSession getSession(boolean create) {
+				return invalidMockHttpSession;
+			}
+
+		};
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.COMPANY_ID, TestPropsValues.getCompanyId());
+
+		Assert.assertEquals(0, _portal.getUserId(mockHttpServletRequest));
+	}
+
+	@Test
+	public void testGetUserIdWithDoAsUserId() throws Exception {
+		_user = UserTestUtil.addUser();
+
+		User user = TestPropsValues.getUser();
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(user);
+
+		mockHttpServletRequest.setParameter(
+			"doAsUserId",
+			_getDoAsUserId(TestPropsValues.getCompanyId(), _user.getUserId()));
+
+		Assert.assertEquals(
+			_user.getUserId(), _portal.getUserId(mockHttpServletRequest));
+
+		mockHttpServletRequest = _getMockHttpServletRequest(user);
+
+		mockHttpServletRequest.setParameter(
+			"doAsUserId",
+			_getDoAsUserId(
+				TestPropsValues.getCompanyId(), _companyUser.getUserId()));
+
+		Assert.assertEquals(
+			user.getUserId(), _portal.getUserId(mockHttpServletRequest));
+
+		mockHttpServletRequest = _getMockHttpServletRequest(_companyAdminUser);
+
+		mockHttpServletRequest.setParameter(
+			"doAsUserId",
+			_getDoAsUserId(TestPropsValues.getCompanyId(), _user.getUserId()));
+
+		Assert.assertEquals(0, _portal.getUserId(mockHttpServletRequest));
+
+		_ticket = _addTicket(_user);
+
+		Assert.assertEquals(
+			_user.getUserId(),
+			_portal.getUserId(
+				_getMockHttpServletRequest(_user.getUserId(), _ticket)));
+
+		Assert.assertEquals(
+			0,
+			_portal.getUserId(
+				_getMockHttpServletRequest(
+					_companyUser.getUserId(), _addTicket(_companyUser))));
+	}
+
+	@Test
+	public void testGetUserWithRemoteUser() throws Exception {
+		_user = UserTestUtil.addUser();
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest();
+
+		HttpSession httpSession = mockHttpServletRequest.getSession();
+
+		httpSession.setAttribute(
+			"j_remoteuser", String.valueOf(_user.getUserId()));
+
+		Assert.assertEquals(_user, _portal.getUser(mockHttpServletRequest));
+
+		mockHttpServletRequest = _getMockHttpServletRequest();
+
+		MockHttpSession mockHttpSession =
+			(MockHttpSession)mockHttpServletRequest.getSession();
+
+		mockHttpSession.setAttribute(
+			"j_remoteuser", String.valueOf(_companyUser.getUserId()));
+
+		Assert.assertNull(_portal.getUser(mockHttpServletRequest));
+
+		Assert.assertTrue(mockHttpSession.isInvalid());
+
+		mockHttpServletRequest = _getMockHttpServletRequest();
+
+		mockHttpServletRequest.setRemoteUser(
+			String.valueOf(_companyUser.getUserId()));
+
+		mockHttpSession = (MockHttpSession)mockHttpServletRequest.getSession();
+
+		Assert.assertNull(_portal.getUser(mockHttpServletRequest));
+
+		Assert.assertTrue(mockHttpSession.isInvalid());
+	}
+
+	@Test
+	public void testInitUser() throws Exception {
+		_user = UserTestUtil.addUser();
+
+		Assert.assertEquals(
+			_user, _portal.initUser(_getMockHttpServletRequest(_user)));
+
+		Company company = _companyLocalService.getCompany(
+			TestPropsValues.getCompanyId());
+
+		Assert.assertEquals(
+			company.getGuestUser(),
+			_portal.initUser(_getMockHttpServletRequest(_companyUser)));
+	}
+
+	private Ticket _addTicket(User user) throws Exception {
+		return _ticketLocalService.addTicket(
+			user.getCompanyId(), User.class.getName(), user.getUserId(),
+			TicketConstants.TYPE_IMPERSONATE, null, null,
+			new Date(System.currentTimeMillis() + Time.HOUR),
+			ServiceContextTestUtil.getServiceContext());
+	}
+
 	private void _assertLayoutFriendlyURL(
 			Company company, Group group, Layout layout, String virtualHostname,
 			String expectedURL)
@@ -234,6 +442,63 @@ public class PortalImplTest {
 
 		Assert.assertEquals(
 			expectedURL, _portal.getLayoutFriendlyURL(themeDisplay));
+	}
+
+	private String _getDoAsUserId(long companyId, long userId)
+		throws Exception {
+
+		byte[] doAsUserIdBytes = new byte[Long.BYTES];
+
+		BigEndianCodec.putLong(doAsUserIdBytes, 0, userId);
+
+		Company company = _companyLocalService.getCompany(companyId);
+
+		return StringUtil.bytesToHexString(
+			ChecksumUtil.appendChecksum(
+				EncryptorUtil.encryptUnencoded(
+					company.getKeyObj(), doAsUserIdBytes)));
+	}
+
+	private MockHttpServletRequest _getMockHttpServletRequest()
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.COMPANY_ID, TestPropsValues.getCompanyId());
+
+		return mockHttpServletRequest;
+	}
+
+	private MockHttpServletRequest _getMockHttpServletRequest(
+			long doAsUserId, Ticket ticket)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter(
+			"doAsUserId",
+			_getDoAsUserId(TestPropsValues.getCompanyId(), doAsUserId));
+		mockHttpServletRequest.setParameter("ticketKey", ticket.getKey());
+		mockHttpServletRequest.setPathInfo("/portal/session_click");
+
+		return mockHttpServletRequest;
+	}
+
+	private MockHttpServletRequest _getMockHttpServletRequest(User user)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest();
+
+		HttpSession httpSession = mockHttpServletRequest.getSession();
+
+		httpSession.setAttribute(WebKeys.USER, user);
+		httpSession.setAttribute(WebKeys.USER_ID, user.getUserId());
+
+		return mockHttpServletRequest;
 	}
 
 	private ThemeDisplay _getThemeDisplay() throws Exception {
@@ -300,6 +565,10 @@ public class PortalImplTest {
 		return hostname;
 	}
 
+	private static Company _company;
+	private static User _companyAdminUser;
+	private static User _companyUser;
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
@@ -317,6 +586,15 @@ public class PortalImplTest {
 
 	@Inject
 	private Portal _portal;
+
+	@DeleteAfterTestRun
+	private Ticket _ticket;
+
+	@Inject
+	private TicketLocalService _ticketLocalService;
+
+	@DeleteAfterTestRun
+	private User _user;
 
 	@Inject
 	private VirtualHostLocalService _virtualHostLocalService;

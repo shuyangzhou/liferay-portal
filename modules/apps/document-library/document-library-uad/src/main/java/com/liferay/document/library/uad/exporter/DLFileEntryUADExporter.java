@@ -45,7 +45,7 @@ public class DLFileEntryUADExporter extends BaseDLFileEntryUADExporter {
 		ActionableDynamicQuery.AddCriteriaMethod emptyFileAddCriteriaMethod =
 			emptyFileActionableDynamicQuery.getAddCriteriaMethod();
 
-		nonemptyFileActionableDynamicQuery.setAddCriteriaMethod(
+		emptyFileActionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
 				emptyFileAddCriteriaMethod.addCriteria(dynamicQuery);
 

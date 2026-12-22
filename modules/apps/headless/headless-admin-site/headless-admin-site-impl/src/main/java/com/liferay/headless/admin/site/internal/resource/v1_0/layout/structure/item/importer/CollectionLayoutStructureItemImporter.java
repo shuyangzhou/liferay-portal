@@ -234,21 +234,28 @@ public class CollectionLayoutStructureItemImporter
 			else {
 				ListStyle listStyle = (ListStyle)collectionDisplayListStyle;
 
-				ListStyleDefinition listStyleDefinition =
-					listStyle.getListStyleDefinition();
-
-				collectionStyledLayoutStructureItem.setGutters(
-					listStyleDefinition.getGutters());
-
 				collectionStyledLayoutStructureItem.setListStyle(
 					CollectionDisplayListStyleUtil.toInternalValue(
 						listStyle.getListStyleTypeAsString()));
 
-				collectionStyledLayoutStructureItem.setVerticalAlignment(
-					VerticalAlignmentConverter.convertToInternalValue(
-						GetterUtil.getString(
-							listStyleDefinition.
-								getVerticalAlignmentAsString())));
+				ListStyleDefinition listStyleDefinition =
+					listStyle.getListStyleDefinition();
+
+				if (listStyleDefinition == null) {
+					collectionStyledLayoutStructureItem.setGutters(true);
+					collectionStyledLayoutStructureItem.setVerticalAlignment(
+						null);
+				}
+				else {
+					collectionStyledLayoutStructureItem.setGutters(
+						GetterUtil.getBoolean(
+							listStyleDefinition.getGutters(), true));
+					collectionStyledLayoutStructureItem.setVerticalAlignment(
+						VerticalAlignmentConverter.convertToInternalValue(
+							GetterUtil.getString(
+								listStyleDefinition.
+									getVerticalAlignmentAsString())));
+				}
 			}
 		}
 		else {

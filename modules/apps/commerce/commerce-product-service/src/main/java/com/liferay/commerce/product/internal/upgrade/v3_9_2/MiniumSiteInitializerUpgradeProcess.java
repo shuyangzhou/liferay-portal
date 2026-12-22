@@ -50,98 +50,97 @@ public class MiniumSiteInitializerUpgradeProcess extends UpgradeProcess {
 	}
 
 	private void _updateLayoutPriorities(long siteGroupId) throws SQLException {
-		PreparedStatement preparedStatement1 =
-			AutoBatchPreparedStatementUtil.autoBatch(
-				connection,
+		try (PreparedStatement preparedStatement1 = connection.prepareStatement(
 				"select plid from Layout where groupId = ? and parentPlid = " +
 					"0 and type_ = 'portlet' and friendlyURL != '/login' " +
 						"order by priority");
-		PreparedStatement preparedStatement2 =
-			AutoBatchPreparedStatementUtil.autoBatch(
-				connection,
-				"update Layout set priority = ? where plid = ? and groupId = " +
-					"?");
+			PreparedStatement preparedStatement2 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					"update Layout set priority = ? where plid = ? and " +
+						"groupId = ?")) {
 
-		preparedStatement1.setLong(1, siteGroupId);
+			preparedStatement1.setLong(1, siteGroupId);
 
-		try (ResultSet resultSet = preparedStatement1.executeQuery()) {
-			long priority = 0;
+			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
+				long priority = 0;
 
-			while (resultSet.next()) {
-				priority++;
+				while (resultSet.next()) {
+					priority++;
 
-				preparedStatement2.setLong(1, priority);
-				preparedStatement2.setLong(2, resultSet.getLong("plid"));
-				preparedStatement2.setLong(3, siteGroupId);
+					preparedStatement2.setLong(1, priority);
+					preparedStatement2.setLong(2, resultSet.getLong("plid"));
+					preparedStatement2.setLong(3, siteGroupId);
 
-				preparedStatement2.addBatch();
+					preparedStatement2.addBatch();
+				}
+
+				preparedStatement2.executeBatch();
 			}
-
-			preparedStatement2.executeBatch();
 		}
 	}
 
 	private void _updateLayouts(long siteGroupId) throws SQLException {
-		PreparedStatement preparedStatement1 =
-			AutoBatchPreparedStatementUtil.autoBatch(
-				connection,
+		try (PreparedStatement preparedStatement1 = connection.prepareStatement(
 				"select plid from Layout where groupId = ? and privateLayout " +
 					"= ? ORDER by layoutId");
-		PreparedStatement preparedStatement2 =
-			AutoBatchPreparedStatementUtil.autoBatch(
-				connection,
-				"update Layout set layoutId = ?, privateLayout = ? where " +
-					"plid = ? and groupId = ? and privateLayout = ?");
-		PreparedStatement preparedStatement3 =
-			AutoBatchPreparedStatementUtil.autoBatch(
-				connection,
-				"update Layout set parentLayoutId = ? where groupId = ? and " +
-					"parentPlid = ? and parentLayoutId > 0");
-		PreparedStatement preparedStatement4 =
-			AutoBatchPreparedStatementUtil.autoBatch(
-				connection,
-				"update LayoutFriendlyURL set privateLayout = ? where plid = " +
-					"? and groupId = ? and privateLayout = ?");
+			PreparedStatement preparedStatement2 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					"update Layout set layoutId = ?, privateLayout = ? where " +
+						"plid = ? and groupId = ? and privateLayout = ?");
+			PreparedStatement preparedStatement3 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					"update Layout set parentLayoutId = ? where groupId = ? " +
+						"and parentPlid = ? and parentLayoutId > 0");
+			PreparedStatement preparedStatement4 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					"update LayoutFriendlyURL set privateLayout = ? where " +
+						"plid = ? and groupId = ? and privateLayout = ?")) {
 
-		preparedStatement1.setLong(1, siteGroupId);
-		preparedStatement1.setBoolean(2, true);
+			preparedStatement1.setLong(1, siteGroupId);
+			preparedStatement1.setBoolean(2, true);
 
-		try (ResultSet resultSet = preparedStatement1.executeQuery()) {
-			while (resultSet.next()) {
-				long newLayoutId = _counterLocalService.increment(
-					StringBundler.concat(
-						Layout.class.getName(), StringPool.POUND, siteGroupId,
-						StringPool.POUND, false));
+			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
+				while (resultSet.next()) {
+					long newLayoutId = _counterLocalService.increment(
+						StringBundler.concat(
+							Layout.class.getName(), StringPool.POUND,
+							siteGroupId, StringPool.POUND, false));
 
-				long plid = resultSet.getLong("plid");
+					long plid = resultSet.getLong("plid");
 
-				preparedStatement2.setLong(1, newLayoutId);
-				preparedStatement2.setBoolean(2, false);
-				preparedStatement2.setLong(3, plid);
-				preparedStatement2.setLong(4, siteGroupId);
-				preparedStatement2.setBoolean(5, true);
+					preparedStatement2.setLong(1, newLayoutId);
+					preparedStatement2.setBoolean(2, false);
+					preparedStatement2.setLong(3, plid);
+					preparedStatement2.setLong(4, siteGroupId);
+					preparedStatement2.setBoolean(5, true);
 
-				preparedStatement2.addBatch();
+					preparedStatement2.addBatch();
 
-				preparedStatement3.setLong(1, newLayoutId);
-				preparedStatement3.setLong(2, siteGroupId);
-				preparedStatement3.setLong(3, plid);
-				preparedStatement3.addBatch();
+					preparedStatement3.setLong(1, newLayoutId);
+					preparedStatement3.setLong(2, siteGroupId);
+					preparedStatement3.setLong(3, plid);
 
-				preparedStatement4.setBoolean(1, false);
-				preparedStatement4.setLong(2, plid);
-				preparedStatement4.setLong(3, siteGroupId);
-				preparedStatement4.setBoolean(4, true);
+					preparedStatement3.addBatch();
 
-				preparedStatement4.addBatch();
+					preparedStatement4.setBoolean(1, false);
+					preparedStatement4.setLong(2, plid);
+					preparedStatement4.setLong(3, siteGroupId);
+					preparedStatement4.setBoolean(4, true);
+
+					preparedStatement4.addBatch();
+				}
 			}
+
+			preparedStatement2.executeBatch();
+
+			preparedStatement3.executeBatch();
+
+			preparedStatement4.executeBatch();
 		}
-
-		preparedStatement2.executeBatch();
-
-		preparedStatement3.executeBatch();
-
-		preparedStatement4.executeBatch();
 	}
 
 	private final CounterLocalService _counterLocalService;

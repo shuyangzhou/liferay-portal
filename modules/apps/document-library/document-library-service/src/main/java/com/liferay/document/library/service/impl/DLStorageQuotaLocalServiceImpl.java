@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.increment.BufferedIncrement;
 import com.liferay.portal.kernel.increment.NumberIncrement;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 
 import java.util.Iterator;
@@ -97,7 +98,7 @@ public class DLStorageQuotaLocalServiceImpl
 
 		Iterator<Long> iterator = iterable.iterator();
 
-		return iterator.next();
+		return GetterUtil.getLong(iterator.next());
 	}
 
 	private DLStorageQuota _getDLStorageQuota(long companyId) {

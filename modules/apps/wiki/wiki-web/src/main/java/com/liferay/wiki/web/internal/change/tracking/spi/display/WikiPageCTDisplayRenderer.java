@@ -10,9 +10,12 @@ import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.context.DisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.HorizontalCardTag;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -53,7 +56,8 @@ public class WikiPageCTDisplayRenderer extends BaseCTDisplayRenderer<WikiPage> {
 
 	@Override
 	public String getEditURL(
-		HttpServletRequest httpServletRequest, WikiPage wikiPage) {
+			HttpServletRequest httpServletRequest, WikiPage wikiPage)
+		throws PortalException {
 
 		return String.valueOf(_getEditURL(httpServletRequest, wikiPage));
 	}
@@ -167,11 +171,22 @@ public class WikiPageCTDisplayRenderer extends BaseCTDisplayRenderer<WikiPage> {
 	}
 
 	private PortletURL _getEditURL(
-		HttpServletRequest httpServletRequest, WikiPage wikiPage) {
+			HttpServletRequest httpServletRequest, WikiPage wikiPage)
+		throws PortalException {
+
+		Group group = _groupLocalService.getGroup(wikiPage.getGroupId());
+
+		if (group.isCompany()) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			group = themeDisplay.getScopeGroup();
+		}
 
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
-				httpServletRequest, WikiPortletKeys.WIKI_ADMIN,
+				httpServletRequest, group, WikiPortletKeys.WIKI_ADMIN, 0, 0,
 				PortletRequest.RENDER_PHASE)
 		).setMVCRenderCommandName(
 			"/wiki/edit_page"
@@ -185,6 +200,9 @@ public class WikiPageCTDisplayRenderer extends BaseCTDisplayRenderer<WikiPage> {
 			"title", wikiPage.getTitle()
 		).buildPortletURL();
 	}
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Language _language;

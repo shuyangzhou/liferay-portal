@@ -309,21 +309,6 @@ public class BatchEnginePortletDataHandlerTest {
 		}
 
 		_workflowDefinitions.clear();
-
-		for (ObjectDefinition objectDefinition : _objectDefinitions) {
-			ObjectDefinition existingObjectDefinition =
-				_objectDefinitionLocalService.fetchObjectDefinition(
-					objectDefinition.getObjectDefinitionId());
-
-			if (existingObjectDefinition == null) {
-				continue;
-			}
-
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				existingObjectDefinition);
-		}
-
-		_objectDefinitions.clear();
 	}
 
 	@Test
@@ -1793,6 +1778,8 @@ public class BatchEnginePortletDataHandlerTest {
 		).executeImport();
 
 		_assertListTypeDefinition(listTypeDefinition, 1, listTypeEntries[2]);
+
+		_testExportImportListTypeDefinitionsWithPriority();
 	}
 
 	@Test
@@ -5729,6 +5716,7 @@ public class BatchEnginePortletDataHandlerTest {
 
 	private DepotEntry _addDepotEntry() throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -5810,7 +5798,7 @@ public class BatchEnginePortletDataHandlerTest {
 				listTypeDefinition.getListTypeDefinitionId(),
 				RandomTestUtil.randomString(),
 				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-				listTypeDefinition.isSystem());
+				0, listTypeDefinition.isSystem());
 		}
 
 		return listTypeEntries;
@@ -6510,6 +6498,9 @@ public class BatchEnginePortletDataHandlerTest {
 
 			Assert.assertEquals(
 				listTypeEntry.getKey(), importedListTypeEntry.getKey());
+			Assert.assertEquals(
+				listTypeEntry.getPriority(),
+				importedListTypeEntry.getPriority());
 		}
 	}
 
@@ -7441,6 +7432,48 @@ public class BatchEnginePortletDataHandlerTest {
 			targetDepotEntry.getGroup());
 	}
 
+	private void _testExportImportListTypeDefinitionsWithPriority()
+		throws Exception {
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-106273")) {
+
+			ListTypeDefinition listTypeDefinition = _addListTypeDefinition();
+
+			ListTypeEntry[] listTypeEntries = _addListTypeEntries(
+				3, listTypeDefinition);
+
+			listTypeEntries[0] = _listTypeEntryLocalService.updateListTypeEntry(
+				listTypeEntries[0].getExternalReferenceCode(),
+				listTypeEntries[0].getListTypeEntryId(),
+				listTypeEntries[0].getNameMap(), 5000);
+
+			Group group = _stagingGroupHelper.fetchCompanyGroup(
+				TestPropsValues.getCompanyId());
+
+			File larFile = new ExportImportExecutor(
+			).withGroupId(
+				group.getGroupId()
+			).withIncludeListTypeDefinitions(
+			).executeExport();
+
+			_listTypeDefinitionLocalService.deleteListTypeDefinition(
+				listTypeDefinition);
+
+			new ExportImportExecutor(
+			).withGroupId(
+				group.getGroupId()
+			).withIncludeListTypeDefinitions(
+			).withLARFile(
+				larFile
+			).executeImport();
+
+			_assertListTypeDefinition(
+				listTypeDefinition, listTypeEntries.length, listTypeEntries);
+		}
+	}
+
 	private void _testExportImportObjectEntriesToSameGroup(
 			Group group, String scope)
 		throws Exception {
@@ -8339,6 +8372,7 @@ public class BatchEnginePortletDataHandlerTest {
 	private ObjectDefinitionSettingLocalService
 		_objectDefinitionSettingLocalService;
 
+	@DeleteAfterTestRun
 	private final List<ObjectDefinition> _objectDefinitions = new ArrayList<>();
 
 	@Inject

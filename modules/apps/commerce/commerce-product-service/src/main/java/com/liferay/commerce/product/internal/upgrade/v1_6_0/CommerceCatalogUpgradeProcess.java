@@ -145,29 +145,32 @@ public class CommerceCatalogUpgradeProcess extends UpgradeProcess {
 						updateTableGroupIdSQL, "CPDefinition",
 						catalogGroup.getGroupId(), siteGroup.getGroupId()));
 
-				Statement s2 = connection.createStatement(
-					ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
+				try (Statement s2 = connection.createStatement(
+						ResultSet.TYPE_FORWARD_ONLY,
+						ResultSet.CONCUR_READ_ONLY);
 
-				ResultSet cpDefinitionsResultSet = s2.executeQuery(
-					"select distinct CPDefinitionId from CPDefinition where " +
-						"groupId = " + catalogGroup.getGroupId());
+					ResultSet cpDefinitionsResultSet = s2.executeQuery(
+						"select distinct CPDefinitionId from CPDefinition " +
+							"where groupId = " + catalogGroup.getGroupId())) {
 
-				while (cpDefinitionsResultSet.next()) {
-					long commerceChannelRelId = increment();
+					while (cpDefinitionsResultSet.next()) {
+						long commerceChannelRelId = increment();
 
-					preparedStatement3.setLong(1, commerceChannelRelId);
+						preparedStatement3.setLong(1, commerceChannelRelId);
 
-					preparedStatement3.setLong(2, companyId);
-					preparedStatement3.setLong(3, userId);
-					preparedStatement3.setString(4, userName);
-					preparedStatement3.setDate(5, date);
-					preparedStatement3.setDate(6, date);
-					preparedStatement3.setLong(7, cpDefinitionClassNameId);
-					preparedStatement3.setLong(
-						8, cpDefinitionsResultSet.getLong("cpDefinitionId"));
-					preparedStatement3.setLong(9, commerceChannelId);
+						preparedStatement3.setLong(2, companyId);
+						preparedStatement3.setLong(3, userId);
+						preparedStatement3.setString(4, userName);
+						preparedStatement3.setDate(5, date);
+						preparedStatement3.setDate(6, date);
+						preparedStatement3.setLong(7, cpDefinitionClassNameId);
+						preparedStatement3.setLong(
+							8,
+							cpDefinitionsResultSet.getLong("cpDefinitionId"));
+						preparedStatement3.setLong(9, commerceChannelId);
 
-					preparedStatement3.addBatch();
+						preparedStatement3.addBatch();
+					}
 				}
 
 				runSQL(
