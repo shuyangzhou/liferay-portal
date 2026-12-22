@@ -62,14 +62,7 @@ public abstract class BaseAppManagerManagementToolbarDisplayContext
 		Map<String, String> categoriesMap = new LinkedHashMap<>();
 
 		for (String category : categories) {
-			String kebabCaseCategory = StringUtil.replace(
-				StringUtil.toLowerCase(category), CharPool.SPACE,
-				CharPool.DASH);
-
-			String translatedCategory = LanguageUtil.get(
-				httpServletRequest, kebabCaseCategory, category);
-
-			categoriesMap.put(translatedCategory, category);
+			categoriesMap.put(getCategoryLabel(category), category);
 		}
 
 		return getDropdownItems(
@@ -126,6 +119,15 @@ public abstract class BaseAppManagerManagementToolbarDisplayContext
 				"resetCur", true
 			).buildPortletURL(),
 			"state", getState());
+	}
+
+	protected String getCategoryLabel(String category) {
+		return LanguageUtil.get(
+			httpServletRequest,
+			StringUtil.replace(
+				StringUtil.toLowerCase(category), CharPool.SPACE,
+				CharPool.DASH),
+			category);
 	}
 
 	@Override

@@ -63,13 +63,10 @@ public class MoveThreadPortletConfigurationIcon
 		).buildPortletURL();
 
 		try {
-			portletURL.setParameter(
-				"mbCategoryId",
-				String.valueOf(
-					getCategoryId(ActionUtil.getCategory(portletRequest))));
-
 			MBMessage message = ActionUtil.getMessage(portletRequest);
 
+			portletURL.setParameter(
+				"mbCategoryId", String.valueOf(message.getCategoryId()));
 			portletURL.setParameter(
 				"threadId", String.valueOf(message.getThreadId()));
 		}

@@ -256,7 +256,8 @@ public class MBStatsUserLocalServiceImpl
 
 				try {
 					if (_isEntityRank(
-							companyId, user, entityType, entityValue)) {
+							companyId, entityType, entityValue, groupId,
+							userId)) {
 
 						rank[1] = kvp[0];
 
@@ -275,11 +276,9 @@ public class MBStatsUserLocalServiceImpl
 	}
 
 	private boolean _isEntityRank(
-			long companyId, User statsUser, String entityType,
-			String entityValue)
+			long companyId, String entityType, String entityValue, long groupId,
+			long userId)
 		throws Exception {
-
-		long userId = statsUser.getUserId();
 
 		if (entityType.equals("organization-role") ||
 			entityType.equals("site-role")) {
@@ -287,7 +286,7 @@ public class MBStatsUserLocalServiceImpl
 			Role role = _roleLocalService.getRole(companyId, entityValue);
 
 			if (_userGroupRoleLocalService.hasUserGroupRole(
-					userId, statsUser.getGroupId(), role.getRoleId(), true)) {
+					userId, groupId, role.getRoleId(), true)) {
 
 				return true;
 			}

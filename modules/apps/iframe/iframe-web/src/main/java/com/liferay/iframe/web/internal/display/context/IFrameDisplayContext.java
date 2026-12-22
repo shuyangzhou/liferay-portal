@@ -62,9 +62,7 @@ public class IFrameDisplayContext {
 			return _height;
 		}
 
-		String windowState = String.valueOf(_request.getWindowState());
-
-		if (windowState.equals(WindowState.MAXIMIZED)) {
+		if (WindowState.MAXIMIZED.equals(_request.getWindowState())) {
 			_height = _iFramePortletInstanceConfiguration.heightMaximized();
 		}
 		else {

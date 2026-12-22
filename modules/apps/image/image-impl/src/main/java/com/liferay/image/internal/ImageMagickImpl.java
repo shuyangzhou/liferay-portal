@@ -36,6 +36,7 @@ import org.im4java.process.ProcessExecutor;
 import org.im4java.process.ProcessTask;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -255,6 +256,11 @@ public class ImageMagickImpl implements ImageMagick {
 				scaledImageFile.delete();
 			}
 		}
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		destroy();
 	}
 
 	protected LinkedList<String> getResourceLimits() {

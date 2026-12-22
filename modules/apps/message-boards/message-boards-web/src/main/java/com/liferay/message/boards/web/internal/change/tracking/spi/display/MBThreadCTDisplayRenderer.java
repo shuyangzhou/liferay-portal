@@ -112,6 +112,10 @@ public class MBThreadCTDisplayRenderer extends BaseCTDisplayRenderer<MBThread> {
 			() -> {
 				MBCategory mbCategory = mbThread.getCategory();
 
+				if (mbCategory == null) {
+					return null;
+				}
+
 				return mbCategory.getName();
 			}
 		).display(

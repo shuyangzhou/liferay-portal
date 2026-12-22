@@ -107,6 +107,10 @@ public class VideoProcessorUtil {
 	public static boolean isAvailable() {
 		VideoProcessor videoProcessor = getVideoProcessor();
 
+		if (videoProcessor == null) {
+			return false;
+		}
+
 		return videoProcessor.isAvailable();
 	}
 

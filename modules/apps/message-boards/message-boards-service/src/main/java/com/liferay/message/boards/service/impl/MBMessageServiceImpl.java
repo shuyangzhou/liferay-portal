@@ -752,10 +752,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			}
 
 			if (!messages.isEmpty()) {
-				MBMessage message = messages.getLast();
+				MBMessage rootMessage = mbMessagePersistence.findByPrimaryKey(
+					thread.getRootMessageId());
 
-				name = message.getSubject();
-				description = message.getSubject();
+				name = rootMessage.getSubject();
+				description = rootMessage.getSubject();
 			}
 		}
 

@@ -7,7 +7,6 @@ package com.liferay.message.boards.web.internal.social;
 
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBThread;
-import com.liferay.message.boards.service.MBMessageLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -77,19 +76,13 @@ public class MBThreadSocialActivityManager
 			return;
 		}
 
-		MBMessage rootMessage = _mbMessageLocalService.getMessage(
-			thread.getRootMessageId());
-
 		_socialActivityLocalService.addActivity(
-			userId, rootMessage.getGroupId(), MBMessage.class.getName(),
-			rootMessage.getMessageId(), type, extraData, receiverUserId);
+			userId, thread.getGroupId(), MBMessage.class.getName(),
+			thread.getRootMessageId(), type, extraData, receiverUserId);
 	}
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private MBMessageLocalService _mbMessageLocalService;
 
 	@Reference
 	private SocialActivityLocalService _socialActivityLocalService;

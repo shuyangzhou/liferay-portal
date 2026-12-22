@@ -68,7 +68,7 @@ public class GroupUrlTitleInfoItemIdentifier extends BaseInfoItemIdentifier {
 	@Override
 	public String toString() {
 		return StringBundler.concat(
-			"{className=", GroupKeyInfoItemIdentifier.class.getName(),
+			"{className=", GroupUrlTitleInfoItemIdentifier.class.getName(),
 			", _groupId=", _groupId, ", _urlTitle=", _urlTitle, "}");
 	}
 

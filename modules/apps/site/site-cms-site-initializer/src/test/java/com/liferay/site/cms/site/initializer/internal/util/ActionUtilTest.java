@@ -78,12 +78,12 @@ public class ActionUtilTest {
 	public void testGetControlPanelPortletURL() {
 		ThemeDisplay themeDisplay = Mockito.mock(ThemeDisplay.class);
 
-		String cdnBaseURL = RandomTestUtil.randomString();
+		String portalURL = RandomTestUtil.randomString();
 
 		Mockito.when(
-			themeDisplay.getCDNBaseURL()
+			themeDisplay.getPortalURL()
 		).thenReturn(
-			cdnBaseURL
+			portalURL
 		);
 
 		String pathFriendlyURLPrivateGroup = RandomTestUtil.randomString();
@@ -98,7 +98,7 @@ public class ActionUtilTest {
 
 		Assert.assertEquals(
 			StringBundler.concat(
-				cdnBaseURL, pathFriendlyURLPrivateGroup,
+				portalURL, pathFriendlyURLPrivateGroup,
 				"{friendlyURL}/~/control_panel/manage?p_p_id=", portletId),
 			ActionUtil.getControlPanelPortletURL(themeDisplay, portletId));
 	}

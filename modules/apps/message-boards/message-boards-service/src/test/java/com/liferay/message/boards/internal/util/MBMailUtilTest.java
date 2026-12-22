@@ -59,6 +59,24 @@ public class MBMailUtilTest {
 	}
 
 	@Test
+	public void testGetParentMessageIdWithALessThanSignInTheSubject()
+		throws Exception {
+
+		Message message = Mockito.mock(Message.class);
+
+		Mockito.when(
+			message.getSubject()
+		).thenReturn(
+			"List<String> question"
+		);
+
+		Assert.assertEquals(-1, MBMailUtil.getParentMessageId(message));
+		Assert.assertEquals(
+			"List<String> question",
+			MBMailUtil.getSubjectWithoutMessageId(message));
+	}
+
+	@Test
 	public void testGetParentMessageIdWithTheInReplyToHeader()
 		throws Exception {
 
@@ -86,6 +104,21 @@ public class MBMailUtilTest {
 		);
 
 		Assert.assertEquals(20646, MBMailUtil.getParentMessageId(message));
+	}
+
+	@Test
+	public void testGetParentMessageIdWithTheSubject() throws Exception {
+		Message message = Mockito.mock(Message.class);
+
+		Mockito.when(
+			message.getSubject()
+		).thenReturn(
+			"Question <mb_message.10640.20646.1425017183884@gmail.com>"
+		);
+
+		Assert.assertEquals(20646, MBMailUtil.getParentMessageId(message));
+		Assert.assertEquals(
+			"Question ", MBMailUtil.getSubjectWithoutMessageId(message));
 	}
 
 	@Test

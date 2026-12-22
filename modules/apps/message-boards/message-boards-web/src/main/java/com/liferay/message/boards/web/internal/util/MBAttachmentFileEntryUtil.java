@@ -22,7 +22,9 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -62,6 +64,8 @@ public class MBAttachmentFileEntryUtil {
 
 		List<FileEntry> tempMBAttachmentFileEntries = new ArrayList<>();
 
+		Set<Long> fileEntryIds = new HashSet<>();
+
 		Pattern pattern = Pattern.compile(
 			EditorConstants.ATTRIBUTE_DATA_IMAGE_ID + "=.(\\d+)");
 
@@ -69,6 +73,10 @@ public class MBAttachmentFileEntryUtil {
 
 		while (matcher.find()) {
 			long fileEntryId = GetterUtil.getLong(matcher.group(1));
+
+			if (!fileEntryIds.add(fileEntryId)) {
+				continue;
+			}
 
 			FileEntry tempFileEntry =
 				PortletFileRepositoryUtil.getPortletFileEntry(fileEntryId);

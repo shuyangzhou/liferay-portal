@@ -864,7 +864,7 @@ public class ActionUtil {
 
 		StringBundler sb = new StringBundler(4);
 
-		sb.append(themeDisplay.getCDNBaseURL());
+		sb.append(themeDisplay.getPortalURL());
 		sb.append(themeDisplay.getPathFriendlyURLPrivateGroup());
 		sb.append("{friendlyURL}/~/control_panel/manage?p_p_id=");
 		sb.append(portletId);

@@ -31,8 +31,6 @@ import jakarta.mail.Part;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
 
-import java.io.InputStream;
-
 /**
  * @author Sergio González
  */
@@ -61,7 +59,7 @@ public class MBMailUtil {
 
 				bytes = s.getBytes();
 			}
-			else if (partContent instanceof InputStream) {
+			else {
 				bytes = StreamUtil.toByteArray(part.getInputStream());
 			}
 
@@ -264,7 +262,9 @@ public class MBMailUtil {
 
 		int pos = subject.lastIndexOf(CharPool.LESS_THAN);
 
-		if (pos != -1) {
+		if ((pos != -1) &&
+			subject.startsWith(MESSAGE_POP_PORTLET_PREFIX, pos + 1)) {
+
 			parentMessageId = subject.substring(pos);
 		}
 

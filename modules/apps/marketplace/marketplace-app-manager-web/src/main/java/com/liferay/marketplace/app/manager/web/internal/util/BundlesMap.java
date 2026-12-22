@@ -17,38 +17,22 @@ import org.osgi.framework.Bundle;
  */
 public class BundlesMap extends HashMap<String, Bundle> {
 
-	public static String getKey(Bundle bundle) {
-		return bundle.getSymbolicName();
-	}
-
-	public static String getKey(Module module) {
-		return module.getBundleSymbolicName();
-	}
-
 	public BundlesMap(int initialCapacity) {
 		super(initialCapacity);
 	}
 
-	public Bundle getBundle(Bundle bundle) {
-		return get(getKey(bundle));
-	}
-
 	public Bundle getBundle(Module module) {
-		return get(getKey(module));
+		return get(module.getBundleSymbolicName());
 	}
 
 	public void load(List<Bundle> bundles) {
 		for (Bundle bundle : bundles) {
-			put(getKey(bundle), bundle);
+			put(bundle.getSymbolicName(), bundle);
 		}
 	}
 
 	public Bundle removeBundle(Bundle bundle) {
-		return remove(getKey(bundle));
-	}
-
-	public Bundle removeBundle(Module module) {
-		return remove(getKey(module));
+		return remove(bundle.getSymbolicName());
 	}
 
 }

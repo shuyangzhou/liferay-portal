@@ -6,7 +6,7 @@
 package com.liferay.message.boards.demo.data.creator.internal;
 
 import com.liferay.message.boards.demo.data.creator.BaseMBCategoryDemoDataCreator;
-import com.liferay.message.boards.exception.NoSuchMessageException;
+import com.liferay.message.boards.exception.NoSuchCategoryException;
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.service.MBCategoryLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -52,9 +52,9 @@ public abstract class BaseMBCategoryDemoDataCreatorImpl
 			try {
 				mbCategoryLocalService.deleteCategory(categoryId);
 			}
-			catch (NoSuchMessageException noSuchMessageException) {
+			catch (NoSuchCategoryException noSuchCategoryException) {
 				if (_log.isWarnEnabled()) {
-					_log.warn(noSuchMessageException);
+					_log.warn(noSuchCategoryException);
 				}
 			}
 
