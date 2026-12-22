@@ -170,6 +170,26 @@ public class JSONLBatchEngineImportTaskItemReaderImplTest
 	}
 
 	@Test
+	public void testReadBlankLines() throws Exception {
+		String content = "\n{\"id\": 1}\n \n{\"id\": 2}\n\n";
+
+		try (JSONLBatchEngineImportTaskItemReaderImpl
+				jsonlBatchEngineImportTaskItemReaderImpl =
+					new JSONLBatchEngineImportTaskItemReaderImpl(
+						Collections.emptyList(),
+						new ByteArrayInputStream(content.getBytes()))) {
+
+			Assert.assertEquals(
+				Collections.singletonMap("id", 1),
+				jsonlBatchEngineImportTaskItemReaderImpl.read());
+			Assert.assertEquals(
+				Collections.singletonMap("id", 2),
+				jsonlBatchEngineImportTaskItemReaderImpl.read());
+			Assert.assertNull(jsonlBatchEngineImportTaskItemReaderImpl.read());
+		}
+	}
+
+	@Test
 	public void testReadInvalidRow() throws Exception {
 		try (JSONLBatchEngineImportTaskItemReaderImpl
 				jsonlBatchEngineImportTaskItemReaderImpl =

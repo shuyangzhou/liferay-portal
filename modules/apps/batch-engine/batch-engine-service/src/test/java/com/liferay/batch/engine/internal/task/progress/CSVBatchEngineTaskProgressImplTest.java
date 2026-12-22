@@ -10,7 +10,11 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.io.Serializable;
+
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -30,8 +34,13 @@ public class CSVBatchEngineTaskProgressImplTest
 
 	@Test
 	public void testGetTotalItems() throws Exception {
-		_testGetTotalItemsCount(PRODUCTS_COUNT);
+		_testGetTotalItemsCount(
+			"1,a\n2,b\n", 2,
+			Collections.singletonMap("containsHeaders", "false"));
+		_testGetTotalItemsCount(
+			"id,name\n1,\"a\nb\"\n\n2,c\n", 2, Collections.emptyMap());
 		_testGetTotalItemsCount(0);
+		_testGetTotalItemsCount(PRODUCTS_COUNT);
 	}
 
 	private void _testGetTotalItemsCount(int expectedTotalItemsCount)
@@ -60,17 +69,24 @@ public class CSVBatchEngineTaskProgressImplTest
 			}
 		}
 
-		String content = sb.toString();
+		_testGetTotalItemsCount(
+			sb.toString(), expectedTotalItemsCount, Collections.emptyMap());
+	}
+
+	private void _testGetTotalItemsCount(
+			String content, int expectedTotalItemsCount,
+			Map<String, Serializable> parameters)
+		throws Exception {
+
+		BatchEngineTaskProgress batchEngineTaskProgress =
+			new CSVBatchEngineTaskProgressImpl(StringPool.COMMA, parameters);
 
 		Assert.assertEquals(
 			expectedTotalItemsCount,
-			_batchEngineTaskProgress.getTotalItemsCount(
+			batchEngineTaskProgress.getTotalItemsCount(
 				compress(
 					content.getBytes(),
 					BatchEngineTaskContentType.CSV.toString())));
 	}
-
-	private static final BatchEngineTaskProgress _batchEngineTaskProgress =
-		new CSVBatchEngineTaskProgressImpl();
 
 }

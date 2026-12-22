@@ -181,8 +181,8 @@ public class ColumnValuesExtractor {
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						StringBundler.concat(
-							"Mapping collection of ",
-							fieldClass.getDeclaredClasses(),
+							"Mapping a collection of ", fieldClass.getName(),
+							" in field ", field.getName(),
 							" to a single column may not contain all data"));
 				}
 
@@ -198,7 +198,8 @@ public class ColumnValuesExtractor {
 				_getColumnDescriptors(
 					columnDescriptorProvider, companyId,
 					childFieldMethodPairsMap,
-					_sort(childFieldMethodPairsMap.keySet()), localIndex,
+					_sort(childFieldMethodPairsMap.keySet()),
+					columnDescriptors[localIndex].getIndex(),
 					columnDescriptors[localIndex], taskItemDelegateName);
 
 			columnDescriptors = _combine(
@@ -349,11 +350,13 @@ public class ColumnValuesExtractor {
 			public Object apply(Object object)
 				throws ReflectiveOperationException {
 
-				if (_getValue(object, objectValuePair) == null) {
+				Object value = _getValue(object, objectValuePair);
+
+				if (value == null) {
 					return StringPool.BLANK;
 				}
 
-				return CSVUtil.encode(object);
+				return CSVUtil.encode(value);
 			}
 
 		};

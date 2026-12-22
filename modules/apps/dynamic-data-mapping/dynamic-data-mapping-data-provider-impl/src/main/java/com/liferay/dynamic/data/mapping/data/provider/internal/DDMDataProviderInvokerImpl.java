@@ -89,6 +89,10 @@ public class DDMDataProviderInvokerImpl implements DDMDataProviderInvoker {
 				builder = builder.withStatus(
 					DDMDataProviderResponseStatus.TIMEOUT);
 			}
+			else {
+				builder = builder.withStatus(
+					DDMDataProviderResponseStatus.UNKNOWN_ERROR);
+			}
 		}
 		else if (exception instanceof PrincipalException) {
 			builder = builder.withStatus(

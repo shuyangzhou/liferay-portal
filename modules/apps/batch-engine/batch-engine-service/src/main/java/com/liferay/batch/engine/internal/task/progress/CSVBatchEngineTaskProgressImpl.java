@@ -5,59 +5,50 @@
 
 package com.liferay.batch.engine.internal.task.progress;
 
+import com.liferay.batch.engine.internal.reader.CSVBatchEngineImportTaskItemReaderImpl;
 import com.liferay.batch.engine.internal.util.ZipInputStreamUtil;
-import com.liferay.petra.io.unsync.UnsyncBufferedReader;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.Serializable;
+
+import java.util.Map;
 
 /**
  * @author Matija Petanjek
  */
 public class CSVBatchEngineTaskProgressImpl implements BatchEngineTaskProgress {
 
+	public CSVBatchEngineTaskProgressImpl(
+		String delimiter, Map<String, Serializable> parameters) {
+
+		_delimiter = delimiter;
+		_parameters = parameters;
+	}
+
 	@Override
 	public int getTotalItemsCount(InputStream inputStream) {
-		int totalItemsCount = 0;
+		try (CSVBatchEngineImportTaskItemReaderImpl
+				csvBatchEngineImportTaskItemReaderImpl =
+					new CSVBatchEngineImportTaskItemReaderImpl(
+						_delimiter,
+						ZipInputStreamUtil.asZipInputStream(inputStream),
+						_parameters)) {
 
-		UnsyncBufferedReader unsyncBufferedReader = null;
-
-		try {
-			unsyncBufferedReader = new UnsyncBufferedReader(
-				new InputStreamReader(
-					ZipInputStreamUtil.asZipInputStream(inputStream)));
-
-			if (unsyncBufferedReader.readLine() == null) {
-				return totalItemsCount;
-			}
-
-			while (unsyncBufferedReader.readLine() != null) {
-				totalItemsCount++;
-			}
+			return csvBatchEngineImportTaskItemReaderImpl.countRemainingItems();
 		}
-		catch (IOException ioException) {
-			_log.error("Unable to get total items count", ioException);
-
-			totalItemsCount = 0;
-		}
-		finally {
-			try {
-				if (unsyncBufferedReader != null) {
-					unsyncBufferedReader.close();
-				}
-			}
-			catch (IOException ioException) {
-				_log.error(ioException);
-			}
+		catch (Exception exception) {
+			_log.error("Unable to get total items count", exception);
 		}
 
-		return totalItemsCount;
+		return 0;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CSVBatchEngineTaskProgressImpl.class);
+
+	private final String _delimiter;
+	private final Map<String, Serializable> _parameters;
 
 }

@@ -81,14 +81,8 @@ public class JSONWebServiceNamingUtil {
 	}
 
 	public static boolean isIncludedMethod(Method method) {
-		if ((_excludedMethodNames != null) &&
-			_excludedMethodNames.contains(method.getName())) {
-
+		if (_excludedMethodNames.contains(method.getName())) {
 			return false;
-		}
-
-		if (_EXCLUDED_TYPES_NAMES == null) {
-			return true;
 		}
 
 		Class<?> returnType = method.getReturnType();

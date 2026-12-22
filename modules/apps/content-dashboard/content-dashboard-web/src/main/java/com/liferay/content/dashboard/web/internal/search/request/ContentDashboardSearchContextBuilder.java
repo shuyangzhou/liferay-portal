@@ -197,11 +197,8 @@ public class ContentDashboardSearchContextBuilder {
 			ParamUtil.getLongValues(_httpServletRequest, "assetCategoryId"),
 			_assetCategoryLocalService, _assetVocabularyLocalService);
 
-		if ((assetCategoryIds == null) ||
-			(ArrayUtil.isEmpty(
-				assetCategoryIds.getExternalAssetCategoryIds()) &&
-			 ArrayUtil.isEmpty(
-				 assetCategoryIds.getInternalAssetCategoryIds()))) {
+		if (ArrayUtil.isEmpty(assetCategoryIds.getExternalAssetCategoryIds()) &&
+			ArrayUtil.isEmpty(assetCategoryIds.getInternalAssetCategoryIds())) {
 
 			return null;
 		}
@@ -454,6 +451,10 @@ public class ContentDashboardSearchContextBuilder {
 				AssetCategory assetCategory =
 					assetCategoryLocalService.fetchAssetCategory(
 						assetCategoryId);
+
+				if (assetCategory == null) {
+					continue;
+				}
 
 				AssetVocabulary assetVocabulary =
 					assetVocabularyLocalService.fetchAssetVocabulary(

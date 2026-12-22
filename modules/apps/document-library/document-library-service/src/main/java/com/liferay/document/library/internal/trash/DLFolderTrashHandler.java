@@ -309,7 +309,7 @@ public class DLFolderTrashHandler extends BaseDLTrashHandler {
 		DLFolder dlFolder = getDLFolder(classPK);
 
 		if (containerModelId == TrashEntryConstants.DEFAULT_CONTAINER_ID) {
-			containerModelId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
+			containerModelId = dlFolder.getParentFolderId();
 		}
 
 		if (Validator.isNotNull(newName)) {

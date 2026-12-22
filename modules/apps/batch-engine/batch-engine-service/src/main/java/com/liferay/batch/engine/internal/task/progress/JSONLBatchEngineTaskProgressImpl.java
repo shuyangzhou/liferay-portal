@@ -31,7 +31,13 @@ public class JSONLBatchEngineTaskProgressImpl
 				new InputStreamReader(
 					ZipInputStreamUtil.asZipInputStream(inputStream)));
 
-			while (unsyncBufferedReader.readLine() != null) {
+			String line = null;
+
+			while ((line = unsyncBufferedReader.readLine()) != null) {
+				if (line.isBlank()) {
+					continue;
+				}
+
 				totalItemsCount++;
 			}
 		}

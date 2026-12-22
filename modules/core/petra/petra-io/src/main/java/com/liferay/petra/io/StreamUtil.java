@@ -63,15 +63,14 @@ public class StreamUtil {
 			return null;
 		}
 
-		int available = inputStream.available();
-
-		int b = -1;
-
-		if ((available == 0) && ((b = inputStream.read()) == -1)) {
-			return _EMPTY_BYTES;
-		}
-
 		try {
+			int available = inputStream.available();
+			int b = -1;
+
+			if ((available == 0) && ((b = inputStream.read()) == -1)) {
+				return _EMPTY_BYTES;
+			}
+
 			UnsyncByteArrayOutputStream unsyncByteArrayOutputStream =
 				new UnsyncByteArrayOutputStream(available);
 

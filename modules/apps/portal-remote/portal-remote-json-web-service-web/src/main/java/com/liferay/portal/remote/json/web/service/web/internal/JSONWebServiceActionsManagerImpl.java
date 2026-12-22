@@ -74,57 +74,6 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 public class JSONWebServiceActionsManagerImpl
 	implements JSONWebServiceActionsManager {
 
-	public static Class<?> getTargetClass(Object service) {
-		while (true) {
-			if (ProxyUtil.isProxyClass(service.getClass())) {
-				InvocationHandler invocationHandler =
-					ProxyUtil.getInvocationHandler(service);
-
-				if (invocationHandler instanceof AopInvocationHandler) {
-					AopInvocationHandler aopInvocationHandler =
-						(AopInvocationHandler)invocationHandler;
-
-					service = aopInvocationHandler.getTarget();
-				}
-				else if (invocationHandler instanceof ClassLoaderBeanHandler) {
-					ClassLoaderBeanHandler classLoaderBeanHandler =
-						(ClassLoaderBeanHandler)invocationHandler;
-
-					Object bean = classLoaderBeanHandler.getBean();
-
-					if (bean instanceof ServiceWrapper) {
-						ServiceWrapper<?> serviceWrapper =
-							(ServiceWrapper<?>)bean;
-
-						service = serviceWrapper.getWrappedService();
-					}
-					else {
-						service = bean;
-					}
-				}
-				else {
-					if (_log.isDebugEnabled()) {
-						_log.debug(
-							"Unable to handle proxy of type " +
-								invocationHandler);
-					}
-
-					return null;
-				}
-			}
-			else if (service instanceof ServiceWrapper) {
-				ServiceWrapper<?> serviceWrapper = (ServiceWrapper<?>)service;
-
-				service = serviceWrapper.getWrappedService();
-			}
-			else {
-				break;
-			}
-		}
-
-		return service.getClass();
-	}
-
 	@Override
 	public Set<String> getContextNames() {
 		_ensureOpen();
@@ -538,6 +487,57 @@ public class JSONWebServiceActionsManagerImpl
 		return index;
 	}
 
+	private Class<?> _getTargetClass(Object service) {
+		while (true) {
+			if (ProxyUtil.isProxyClass(service.getClass())) {
+				InvocationHandler invocationHandler =
+					ProxyUtil.getInvocationHandler(service);
+
+				if (invocationHandler instanceof AopInvocationHandler) {
+					AopInvocationHandler aopInvocationHandler =
+						(AopInvocationHandler)invocationHandler;
+
+					service = aopInvocationHandler.getTarget();
+				}
+				else if (invocationHandler instanceof ClassLoaderBeanHandler) {
+					ClassLoaderBeanHandler classLoaderBeanHandler =
+						(ClassLoaderBeanHandler)invocationHandler;
+
+					Object bean = classLoaderBeanHandler.getBean();
+
+					if (bean instanceof ServiceWrapper) {
+						ServiceWrapper<?> serviceWrapper =
+							(ServiceWrapper<?>)bean;
+
+						service = serviceWrapper.getWrappedService();
+					}
+					else {
+						service = bean;
+					}
+				}
+				else {
+					if (_log.isDebugEnabled()) {
+						_log.debug(
+							"Unable to handle proxy of type " +
+								invocationHandler);
+					}
+
+					return null;
+				}
+			}
+			else if (service instanceof ServiceWrapper) {
+				ServiceWrapper<?> serviceWrapper = (ServiceWrapper<?>)service;
+
+				service = serviceWrapper.getWrappedService();
+			}
+			else {
+				break;
+			}
+		}
+
+		return service.getClass();
+	}
+
 	private void _processBean(
 		String contextName, String contextPath, Object bean) {
 
@@ -545,8 +545,10 @@ public class JSONWebServiceActionsManagerImpl
 			return;
 		}
 
+		Class<?> targetClass = _getTargetClass(bean);
+
 		JSONWebService jsonWebService = AnnotationLocator.locate(
-			getTargetClass(bean), JSONWebService.class);
+			targetClass, JSONWebService.class);
 
 		if (jsonWebService == null) {
 			return;
@@ -555,9 +557,11 @@ public class JSONWebServiceActionsManagerImpl
 		try {
 			JSONWebServiceMode jsonWebServiceMode = jsonWebService.mode();
 
-			Method[] serviceMethods = JSONWebServiceScannerUtil.scan(bean);
+			for (Method method : targetClass.getMethods()) {
+				if (method.getDeclaringClass() != targetClass) {
+					continue;
+				}
 
-			for (Method method : serviceMethods) {
 				JSONWebService methodJSONWebService = method.getAnnotation(
 					JSONWebService.class);
 

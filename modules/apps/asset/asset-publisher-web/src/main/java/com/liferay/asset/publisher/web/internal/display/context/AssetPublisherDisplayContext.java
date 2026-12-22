@@ -2429,8 +2429,7 @@ public class AssetPublisherDisplayContext {
 
 		for (int start = 0;
 			 (filteredAssetEntries.size() < searchContainer.getDelta()) &&
-			 ((start + _INFO_COLLECTION_PROVIDER_DELTA) <= totalCount);
-			 start += _INFO_COLLECTION_PROVIDER_DELTA) {
+			 (start < totalCount); start += _INFO_COLLECTION_PROVIDER_DELTA) {
 
 			CollectionQuery collectionQuery = new CollectionQuery();
 

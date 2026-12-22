@@ -6,7 +6,7 @@
 package com.liferay.document.library.web.internal.info.list.renderer;
 
 import com.liferay.info.list.renderer.InfoListRenderer;
-import com.liferay.info.taglib.list.renderer.NumberedBasicInfoListRenderer;
+import com.liferay.info.taglib.list.renderer.UnstyledBasicInfoListRenderer;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 
 import org.osgi.service.component.annotations.Component;
@@ -17,5 +17,5 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = InfoListRenderer.class)
 public class UnstyledFileEntryBasicInfoListRenderer
 	extends BaseFileEntryBasicInfoListRenderer
-	implements NumberedBasicInfoListRenderer<FileEntry> {
+	implements UnstyledBasicInfoListRenderer<FileEntry> {
 }

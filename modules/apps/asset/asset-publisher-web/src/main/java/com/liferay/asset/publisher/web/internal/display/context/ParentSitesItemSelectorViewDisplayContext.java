@@ -54,7 +54,8 @@ public class ParentSitesItemSelectorViewDisplayContext
 			group.getAncestors(),
 			curGroup -> {
 				if (curGroup.isContentSharingWithChildrenEnabled() &&
-					!ArrayUtil.contains(excludedGroupIds, group.getGroupId())) {
+					!ArrayUtil.contains(
+						excludedGroupIds, curGroup.getGroupId())) {
 
 					return true;
 				}

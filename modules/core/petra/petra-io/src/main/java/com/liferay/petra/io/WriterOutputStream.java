@@ -74,7 +74,7 @@ public class WriterOutputStream extends OutputStream {
 			charsetName);
 
 		_inputByteBuffer = ByteBuffer.allocate(
-			(int)Math.ceil(charsetEncoder.maxBytesPerChar()));
+			2 * (int)Math.ceil(charsetEncoder.maxBytesPerChar()));
 
 		_inputByteBuffer.limit(0);
 
@@ -110,7 +110,7 @@ public class WriterOutputStream extends OutputStream {
 
 	@Override
 	public void write(byte[] bytes, int offset, int length) throws IOException {
-		while (_inputByteBuffer.hasRemaining()) {
+		while ((length > 0) && _inputByteBuffer.hasRemaining()) {
 			write(bytes[offset++]);
 
 			length--;
@@ -139,11 +139,9 @@ public class WriterOutputStream extends OutputStream {
 
 		_decode(_inputByteBuffer, false);
 
-		if (!_inputByteBuffer.hasRemaining()) {
-			_inputByteBuffer.position(0);
+		_inputByteBuffer.compact();
 
-			_inputByteBuffer.limit(0);
-		}
+		_inputByteBuffer.flip();
 	}
 
 	private void _decode(ByteBuffer inputByteBuffer, boolean endOfInput)

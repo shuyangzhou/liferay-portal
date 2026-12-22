@@ -425,6 +425,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 
 		Resource resource = getResource(webDAVRequest);
 
+		File file = null;
 		Lock lock = null;
 		int status = HttpServletResponse.SC_OK;
 
@@ -442,8 +443,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 				String contentType = _getContentType(
 					webDAVRequest.getHttpServletRequest(), null, fileName);
 
-				File file = FileUtil.createTempFile(
-					FileUtil.getExtension(fileName));
+				file = FileUtil.createTempFile(FileUtil.getExtension(fileName));
 
 				file.createNewFile();
 
@@ -503,6 +503,9 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 			}
 
 			status = WebDAVUtil.SC_LOCKED;
+		}
+		finally {
+			FileUtil.delete(file);
 		}
 
 		return new Status(lock, status);

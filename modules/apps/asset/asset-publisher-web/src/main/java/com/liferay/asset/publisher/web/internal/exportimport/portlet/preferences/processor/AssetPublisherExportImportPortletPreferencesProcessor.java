@@ -616,7 +616,7 @@ public class AssetPublisherExportImportPortletPreferencesProcessor
 			}
 
 			AssetEntryQuery assetEntryQuery = _getAssetEntryQuery(
-				layout, portletDataContext.getCompanyGroupId(),
+				layout, portletDataContext.getCompanyId(),
 				portletDataContext.getScopeGroupId(), portletPreferences);
 
 			long assetVocabularyId = GetterUtil.getLong(
@@ -719,19 +719,15 @@ public class AssetPublisherExportImportPortletPreferencesProcessor
 			}
 		}
 
+		int start = 0;
+
 		if (end == 0) {
 			end = QueryUtil.ALL_POS;
+			start = QueryUtil.ALL_POS;
 		}
 
 		assetEntryQuery.setEnd(end);
 		assetEntryQuery.setExcludeZeroViewCount(false);
-
-		int start = 0;
-
-		if (end == 0) {
-			start = QueryUtil.ALL_POS;
-		}
-
 		assetEntryQuery.setStart(start);
 
 		return assetEntryQuery;

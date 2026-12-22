@@ -61,9 +61,25 @@ public class AnalyticsDataControlTasksSchedulerJobConfiguration
 					continue;
 				}
 
-				_createDataControlTasks(
-					entry.getValue(), entry.getKey(), emailAddresses,
-					SetUtil.fromArray(new String[] {"DELETE", "SUPPRESS"}));
+				try {
+					_createDataControlTasks(
+						entry.getValue(), entry.getKey(), emailAddresses,
+						SetUtil.fromArray(new String[] {"DELETE", "SUPPRESS"}));
+				}
+				catch (Exception exception) {
+					_log.error(
+						"Unable to add data control tasks for company " +
+							entry.getKey(),
+						exception);
+
+					_emailAddresses.merge(
+						entry.getKey(), emailAddresses,
+						(newEmailAddresses, pendingEmailAddresses) -> {
+							newEmailAddresses.addAll(pendingEmailAddresses);
+
+							return newEmailAddresses;
+						});
+				}
 			}
 		};
 	}

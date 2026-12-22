@@ -33,7 +33,13 @@ public abstract class BaseMultipleEntryBulkSelection<T>
 		throws PortalException {
 
 		for (long entryId : _entryIds) {
-			unsafeConsumer.accept(fetchEntry(entryId));
+			T entry = fetchEntry(entryId);
+
+			if (entry == null) {
+				continue;
+			}
+
+			unsafeConsumer.accept(entry);
 		}
 	}
 

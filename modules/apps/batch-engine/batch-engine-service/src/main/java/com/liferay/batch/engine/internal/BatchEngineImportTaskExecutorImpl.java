@@ -150,9 +150,14 @@ public class BatchEngineImportTaskExecutorImpl
 					batchEngineImportTask,
 				throwable);
 
-			_updateBatchEngineImportTask(
-				BatchEngineTaskExecuteStatus.FAILED, batchEngineImportTask,
-				batchEngineTaskItemDelegate, throwable);
+			try {
+				_updateBatchEngineImportTask(
+					BatchEngineTaskExecuteStatus.FAILED, batchEngineImportTask,
+					batchEngineTaskItemDelegate, throwable);
+			}
+			finally {
+				safeCloseable1.close();
+			}
 
 			return;
 		}
@@ -168,7 +173,10 @@ public class BatchEngineImportTaskExecutorImpl
 			BatchEngineTaskProgress batchEngineTaskProgress =
 				_batchEngineTaskProgressFactory.create(
 					BatchEngineTaskContentType.valueOf(
-						batchEngineImportTask.getContentType()));
+						batchEngineImportTask.getContentType()),
+					_getCSVFileColumnDelimiter(
+						batchEngineImportTask.getCompanyId()),
+					_getParameters(batchEngineImportTask));
 
 			try (InputStream inputStream = new FileInputStream(file)) {
 				batchEngineImportTask.setTotalItemsCount(

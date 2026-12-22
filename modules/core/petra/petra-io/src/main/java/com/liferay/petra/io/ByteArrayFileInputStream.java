@@ -158,9 +158,7 @@ public class ByteArrayFileInputStream extends InputStream {
 		if (_fileSize < _threshold) {
 			_initData();
 
-			if ((skip + _index) > _data.length) {
-				skip = _data.length - _index;
-			}
+			skip = Math.min(skip, _data.length - _index);
 
 			_index += skip;
 

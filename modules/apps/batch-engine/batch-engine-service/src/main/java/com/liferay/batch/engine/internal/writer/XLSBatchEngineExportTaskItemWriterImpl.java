@@ -88,8 +88,8 @@ public class XLSBatchEngineExportTaskItemWriterImpl
 
 				cell.setCellValue(number.doubleValue());
 			}
-			else {
-				cell.setCellValue((String)value);
+			else if (value != null) {
+				cell.setCellValue(String.valueOf(value));
 			}
 		}
 	}
