@@ -94,7 +94,7 @@ public class OracleDB extends BaseDB {
 				connection, tableName);
 
 			boolean primaryKey = ArrayUtil.contains(
-				primaryKeyColumnNames, columnName);
+				primaryKeyColumnNames, dbInspector.normalizeName(columnName));
 
 			if (primaryKey) {
 				removePrimaryKey(connection, tableName);

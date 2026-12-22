@@ -138,7 +138,7 @@ public class CPOptionsSearchFacetDisplayContextBuilder implements Serializable {
 		if (_cpOptionFacetsPortletInstanceConfiguration.frequenciesVisible() &&
 			StringUtil.equals(
 				_cpOptionFacetsPortletInstanceConfiguration.displayStyle(),
-				"ddmTemplate_CP-SPECIFICATION-OPTION-FACET-CLOUD-FTL")) {
+				"ddmTemplate_CP-OPTION-FACET-CLOUD-FTL")) {
 
 			// The cloud style may not list tags in the order of frequency.
 			// Keep looking through the results until we reach the maximum

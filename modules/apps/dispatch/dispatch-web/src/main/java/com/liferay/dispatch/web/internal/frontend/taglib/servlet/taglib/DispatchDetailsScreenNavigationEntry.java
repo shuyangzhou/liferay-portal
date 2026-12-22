@@ -7,7 +7,7 @@ package com.liferay.dispatch.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,7 +15,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author João Victor Alves
@@ -29,21 +28,13 @@ public class DispatchDetailsScreenNavigationEntry
 	implements ScreenNavigationEntry<DispatchTrigger> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse, "/trigger/details.jsp");
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 }

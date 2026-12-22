@@ -8,17 +8,29 @@ package com.liferay.portal.dao.db;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DB;
+import com.liferay.portal.kernel.dao.db.IndexMetadata;
 import com.liferay.portal.kernel.dao.db.test.BaseDBTestCase;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.ProxyUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.lang.reflect.Method;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -37,6 +49,82 @@ public class OracleDBTest extends BaseDBTestCase {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testAlterColumnTypePrimaryKey() throws Exception {
+		List<String> calls = new ArrayList<>();
+
+		DB db = new OracleDB(0, 0) {
+
+			@Override
+			public void alterColumnName(
+				Connection connection, String tableName, String oldColumnName,
+				String newColumnName) {
+
+				calls.add(
+					StringBundler.concat(
+						"alterColumnName ", oldColumnName, " ", newColumnName));
+			}
+
+			@Override
+			public void alterTableAddColumn(
+				Connection connection, String tableName, String columnName,
+				String columnType) {
+			}
+
+			@Override
+			public void alterTableDropColumn(
+				Connection connection, String tableName, String columnName) {
+			}
+
+			@Override
+			public List<IndexMetadata> dropIndexes(
+				Connection connection, String tableName, String columnName) {
+
+				return Collections.emptyList();
+			}
+
+			@Override
+			public String[] getPrimaryKeyColumnNames(
+				Connection connection, String tableName) {
+
+				return new String[] {"USERID"};
+			}
+
+			@Override
+			public void removePrimaryKey(
+				Connection connection, String tableName) {
+
+				calls.add("removePrimaryKey");
+			}
+
+			@Override
+			public void runSQL(Connection connection, String sql)
+				throws SQLException {
+
+				if (sql.startsWith("alter_column_type ")) {
+					throw new SQLException();
+				}
+			}
+
+			@Override
+			protected void addPrimaryKey(
+				Connection connection, String tableName, String[] columnNames) {
+
+				calls.add("addPrimaryKey " + StringUtil.merge(columnNames));
+			}
+
+		};
+
+		db.alterColumnType(
+			_getConnection(), RandomTestUtil.randomString(), "userId", "LONG");
+
+		Assert.assertEquals(
+			Arrays.asList(
+				"removePrimaryKey", "alterColumnName userId tempuserId2",
+				"alterColumnName tempuserId userId", "addPrimaryKey USERID"),
+			calls);
+	}
 
 	@Test
 	public void testApplyMaxStringIndexLengthLimitation() throws Exception {
@@ -578,6 +666,54 @@ public class OracleDBTest extends BaseDBTestCase {
 			}
 
 		};
+	}
+
+	private Connection _getConnection() {
+		return (Connection)ProxyUtil.newProxyInstance(
+			Connection.class.getClassLoader(),
+			new Class<?>[] {Connection.class},
+			(proxy, method, args) -> {
+				if (Objects.equals(method.getName(), "getMetaData")) {
+					return _getDatabaseMetaData();
+				}
+
+				return null;
+			});
+	}
+
+	private DatabaseMetaData _getDatabaseMetaData() {
+		return (DatabaseMetaData)ProxyUtil.newProxyInstance(
+			DatabaseMetaData.class.getClassLoader(),
+			new Class<?>[] {DatabaseMetaData.class},
+			(proxy, method, args) -> {
+				String methodName = method.getName();
+
+				if (methodName.equals("getColumns")) {
+					return _getResultSet();
+				}
+
+				if (methodName.equals("storesLowerCaseIdentifiers")) {
+					return false;
+				}
+
+				if (methodName.equals("storesUpperCaseIdentifiers")) {
+					return true;
+				}
+
+				return null;
+			});
+	}
+
+	private ResultSet _getResultSet() {
+		return (ResultSet)ProxyUtil.newProxyInstance(
+			ResultSet.class.getClassLoader(), new Class<?>[] {ResultSet.class},
+			(proxy, method, args) -> {
+				if (Objects.equals(method.getName(), "next")) {
+					return true;
+				}
+
+				return null;
+			});
 	}
 
 	private static final int _ORA_100_NO_DATA_FOUND = 100;

@@ -130,9 +130,9 @@ public class CPDefinitionsDisplayContext
 				).setCMD(
 					Constants.DELETE
 				).buildString(),
-				"trash", "delete", "delete",
+				"trash", "delete",
 				LanguageUtil.get(httpServletRequest, "delete"), "delete",
-				null));
+				"delete", null));
 	}
 
 	public CreationMenu getCPDefinitionSpecificationOptionValueCreationMenu()

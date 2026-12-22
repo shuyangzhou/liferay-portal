@@ -64,9 +64,9 @@ public class CPInstanceUnitOfMeasureDisplayContext
 				).setRedirect(
 					cpRequestHelper.getCurrentURL()
 				).buildString(),
-				"trash", "delete", "delete",
+				"trash", "delete",
 				LanguageUtil.get(httpServletRequest, "delete"), "delete",
-				null));
+				"delete", null));
 	}
 
 	public CPInstance getCPInstance() throws PortalException {
