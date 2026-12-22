@@ -128,15 +128,15 @@ public final class GetSharepointVersionsOperation extends BaseOperation {
 			Node urlNode = namedNodeMap.getNamedItem("url");
 			Node sizeNode = namedNodeMap.getNamedItem("size");
 
+			String version = getVersion(versionNode.getNodeValue());
+
 			SharepointVersion sharepointVersion = new SharepointVersion(
 				commentsNode.getNodeValue(), createdByNode.getNodeValue(),
 				getDate(createdRawNode.getNodeValue()),
 				getSharepointVersionId(
-					sharepointObject.getSharepointObjectId(),
-					versionNode.getNodeValue()),
+					sharepointObject.getSharepointObjectId(), version),
 				GetterUtil.getLong(sizeNode.getNodeValue()),
-				URLUtil.toURL(urlNode.getNodeValue()),
-				getVersion(versionNode.getNodeValue()));
+				URLUtil.toURL(urlNode.getNodeValue()), version);
 
 			sharepointVersions.add(sharepointVersion);
 		}

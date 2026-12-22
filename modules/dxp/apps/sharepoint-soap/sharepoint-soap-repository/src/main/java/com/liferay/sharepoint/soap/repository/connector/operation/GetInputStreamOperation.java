@@ -24,13 +24,13 @@ import org.apache.http.HttpStatus;
 import org.apache.http.StatusLine;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.HttpClient;
 import org.apache.http.client.config.AuthSchemes;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.impl.auth.BasicScheme;
 import org.apache.http.impl.client.BasicAuthCache;
 import org.apache.http.impl.client.BasicCredentialsProvider;
+import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 
 /**
@@ -55,10 +55,10 @@ public final class GetInputStreamOperation extends BaseOperation {
 
 		HttpGet httpGet = new HttpGet(url.toString());
 
-		try {
-			HttpClient httpClient = HttpClients.createDefault();
+		try (CloseableHttpClient closeableHttpClient =
+				HttpClients.createDefault()) {
 
-			HttpResponse httpResponse = httpClient.execute(
+			HttpResponse httpResponse = closeableHttpClient.execute(
 				httpGet, _getHttpClientContext(url));
 
 			StatusLine statusLine = httpResponse.getStatusLine();

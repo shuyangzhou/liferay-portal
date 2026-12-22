@@ -242,7 +242,7 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 			if ((segmentsEntry != null) &&
 				Objects.equals(
 					segmentsEntry.getSource(),
-					SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+					SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 				return false;
 			}
@@ -400,6 +400,10 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 		SegmentsExperience segmentsExperience =
 			_segmentsExperienceLocalService.fetchSegmentsExperience(
 				selectedSegmentsExperienceId);
+
+		if (segmentsExperience == null) {
+			return -1;
+		}
 
 		SegmentsExperiment segmentsExperiment =
 			_segmentsExperimentService.fetchSegmentsExperiment(

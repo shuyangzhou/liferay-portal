@@ -1007,7 +1007,7 @@ public class SharepointExtRepository implements ExtRepository {
 	private String _strip(String s) {
 		int i = 0;
 
-		while (s.charAt(i) == CharPool.SLASH) {
+		while ((i < s.length()) && (s.charAt(i) == CharPool.SLASH)) {
 			i++;
 		}
 
@@ -1017,11 +1017,7 @@ public class SharepointExtRepository implements ExtRepository {
 			j--;
 		}
 
-		if (i < j) {
-			return s.substring(i, j + 1);
-		}
-
-		return s;
+		return s.substring(i, j + 1);
 	}
 
 	private void _validateExtension(String oldPath, String newPath)
