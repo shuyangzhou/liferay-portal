@@ -7,6 +7,8 @@ package com.liferay.portal.kernel.test.rule;
 
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutPrototype;
@@ -32,6 +34,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -136,6 +139,9 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 
 		try (ContextUserReplace contextUserReplace =
 				_createContextUserReplace()) {
+
+			_deletePersistedModels(
+				deleteAfterTestRunFieldBags.values(), target);
 
 			Set<Map.Entry<Class<?>, FieldBag>> set =
 				deleteAfterTestRunFieldBags.entrySet();
@@ -281,6 +287,58 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 		}
 	}
 
+	private boolean _delete(
+		Class<?> modelClass, PersistedModel persistedModel) {
+
+		try {
+			DataGuardTestRuleUtil.delete(
+				PersistedModelLocalServiceRegistryUtil.
+					getPersistedModelLocalService(modelClass.getName()),
+				modelClass, persistedModel);
+
+			return true;
+		}
+		catch (Throwable throwable) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(throwable);
+			}
+
+			return false;
+		}
+	}
+
+	private void _deletePersistedModels(
+			Collection<FieldBag> fieldBags, Object instance)
+		throws Exception {
+
+		Map<PersistedModel, Class<?>> modelClasses = new LinkedHashMap<>();
+
+		for (FieldBag fieldBag : fieldBags) {
+			Class<?> fieldClass = fieldBag.getFieldClass();
+
+			if (_orderedClasses.contains(fieldClass)) {
+				continue;
+			}
+
+			for (Field field : fieldBag.getFields()) {
+				for (PersistedModel persistedModel :
+						_getPersistedModels(field, instance)) {
+
+					modelClasses.put(persistedModel, fieldClass);
+				}
+			}
+		}
+
+		Set<Map.Entry<PersistedModel, Class<?>>> set = modelClasses.entrySet();
+
+		boolean deleted = true;
+
+		while (deleted) {
+			deleted = set.removeIf(
+				entry -> _delete(entry.getValue(), entry.getKey()));
+		}
+	}
+
 	private Collection<? extends PersistedModel> _getPersistedModels(
 			Field field, Object instance)
 		throws Exception {
@@ -302,6 +360,9 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 
 		return Collections.singletonList((PersistedModel)object);
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		DeleteAfterTestRunMethodTestRule.class);
 
 	private static final Set<Class<?>> _orderedClasses = new LinkedHashSet<>(
 		Arrays.<Class<?>>asList(
