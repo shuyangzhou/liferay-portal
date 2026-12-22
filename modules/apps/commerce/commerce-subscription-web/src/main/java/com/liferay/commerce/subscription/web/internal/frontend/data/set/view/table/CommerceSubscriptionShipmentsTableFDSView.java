@@ -34,7 +34,7 @@ public class CommerceSubscriptionShipmentsTableFDSView
 			_fdsTableSchemaBuilderFactory.create();
 
 		return fdsTableSchemaBuilder.add(
-			"createDate", "create-date"
+			"createDateString", "create-date"
 		).add(
 			"shipmentId", "shipment-id",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(

@@ -15,7 +15,6 @@ import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Bucket;
-import com.google.cloud.storage.BucketInfo;
 import com.google.cloud.storage.CopyWriter;
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageBatch;
@@ -105,7 +104,7 @@ public class GCSStore implements Store {
 			companyId, repositoryId, fileName, versionLabel);
 
 		BlobInfo blobInfo = BlobInfo.newBuilder(
-			_getBucketInfo(), path
+			_gcsStoreConfiguration.bucketName(), path
 		).build();
 
 		try (WriteChannel writeChannel = _getWriteChannel(blobInfo)) {
@@ -372,16 +371,6 @@ public class GCSStore implements Store {
 		}
 	}
 
-	private BucketInfo _getBucketInfo() {
-		if (_bucketInfo == null) {
-			_bucketInfo = BucketInfo.newBuilder(
-				_gcsStoreConfiguration.bucketName()
-			).build();
-		}
-
-		return _bucketInfo;
-	}
-
 	private String _getDirectoryKey(
 		long companyId, long repositoryId, String folderName) {
 
@@ -632,7 +621,6 @@ public class GCSStore implements Store {
 
 	private static final Log _log = LogFactoryUtil.getLog(GCSStore.class);
 
-	private BucketInfo _bucketInfo;
 	private Blob.BlobSourceOption _decryptBlobBlobSourceOption;
 	private Storage.BlobSourceOption _decryptStorageBlobSourceOption;
 	private Storage.BlobWriteOption _encryptStorageBlobWriteOption;

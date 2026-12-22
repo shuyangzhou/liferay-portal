@@ -441,7 +441,8 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			expirationDateDay = expirationDateCalendar.get(
 				Calendar.DAY_OF_MONTH);
 			expirationDateYear = expirationDateCalendar.get(Calendar.YEAR);
-			expirationDateHour = expirationDateCalendar.get(Calendar.HOUR);
+			expirationDateHour = expirationDateCalendar.get(
+				Calendar.HOUR_OF_DAY);
 			expirationDateMinute = expirationDateCalendar.get(Calendar.MINUTE);
 		}
 
@@ -481,7 +482,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 					displayDateCalendar.get(Calendar.MONTH),
 					displayDateCalendar.get(Calendar.DAY_OF_MONTH),
 					displayDateCalendar.get(Calendar.YEAR),
-					displayDateCalendar.get(Calendar.HOUR),
+					displayDateCalendar.get(Calendar.HOUR_OF_DAY),
 					displayDateCalendar.get(Calendar.MINUTE),
 					expirationDateMonth, expirationDateDay, expirationDateYear,
 					expirationDateHour, expirationDateMinute, neverExpire,

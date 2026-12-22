@@ -433,7 +433,8 @@ public class DocumentFolderResourceImpl extends BaseDocumentFolderResourceImpl {
 					if (GetterUtil.getBoolean(flatten)) {
 						booleanFilter.add(
 							new TermFilter(
-								field, String.valueOf(parentDocumentFolderId)),
+								Field.ENTRY_CLASS_PK,
+								String.valueOf(parentDocumentFolderId)),
 							BooleanClauseOccur.MUST_NOT);
 						field = Field.TREE_PATH;
 					}

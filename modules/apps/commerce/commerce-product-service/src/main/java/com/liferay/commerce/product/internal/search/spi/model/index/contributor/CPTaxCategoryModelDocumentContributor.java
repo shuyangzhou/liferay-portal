@@ -32,7 +32,14 @@ public class CPTaxCategoryModelDocumentContributor
 			cpTaxCategory.getExternalReferenceCode(), true);
 		document.addDateSortable(
 			Field.CREATE_DATE, cpTaxCategory.getCreateDate());
-		document.addText(Field.DESCRIPTION, cpTaxCategory.getDescription());
+
+		String cpTaxCategoryDefaultLanguageId =
+			_localization.getDefaultLanguageId(cpTaxCategory.getName());
+
+		document.addText(
+			Field.DESCRIPTION,
+			cpTaxCategory.getDescription(cpTaxCategoryDefaultLanguageId));
+
 		document.addText(Field.NAME, cpTaxCategory.getName());
 
 		String[] languageIds = _localization.getAvailableLanguageIds(
@@ -50,9 +57,6 @@ public class CPTaxCategoryModelDocumentContributor
 
 			document.addText(
 				_localization.getLocalizedName(Field.NAME, languageId), name);
-
-			String cpTaxCategoryDefaultLanguageId =
-				_localization.getDefaultLanguageId(cpTaxCategory.getName());
 
 			if (!languageId.equals(cpTaxCategoryDefaultLanguageId)) {
 				continue;

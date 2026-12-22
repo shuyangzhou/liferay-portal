@@ -21,8 +21,6 @@ CPCompareContentMiniDisplayContext cpCompareContentMiniDisplayContext = (CPCompa
 
 <aui:script>
 	function <portlet:namespace />chooseSelectionStyle() {
-		var form = window.document.querySelector(document.<portlet:namespace />fm);
-
-		submitForm(form);
+		submitForm(document.<portlet:namespace />fm);
 	}
 </aui:script>

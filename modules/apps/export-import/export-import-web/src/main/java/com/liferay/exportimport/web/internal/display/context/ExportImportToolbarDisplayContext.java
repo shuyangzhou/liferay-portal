@@ -292,10 +292,7 @@ public class ExportImportToolbarDisplayContext {
 		).setParameter(
 			"orderByType",
 			() -> {
-				String orderByType = ParamUtil.getString(
-					_httpServletRequest, "orderByType");
-
-				if (orderByType.equals("asc")) {
+				if (Objects.equals(getSortingOrder(), "asc")) {
 					return "desc";
 				}
 

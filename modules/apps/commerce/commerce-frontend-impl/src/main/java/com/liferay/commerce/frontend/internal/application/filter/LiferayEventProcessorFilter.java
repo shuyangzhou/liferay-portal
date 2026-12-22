@@ -44,7 +44,9 @@ public class LiferayEventProcessorFilter implements ContainerRequestFilter {
 		try {
 			HttpSession httpSession = _httpServletRequest.getSession(false);
 
-			httpSession.removeAttribute(WebKeys.LOCALE);
+			if (httpSession != null) {
+				httpSession.removeAttribute(WebKeys.LOCALE);
+			}
 
 			EventsProcessorUtil.process(
 				PropsKeys.SERVLET_SERVICE_EVENTS_PRE,

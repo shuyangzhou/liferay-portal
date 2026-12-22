@@ -26,8 +26,8 @@ public class CPTaxCategoryModelSummaryContributor
 		String prefix = Field.SNIPPET + StringPool.UNDERLINE;
 
 		Summary summary = new Summary(
-			document.get(prefix + Field.DESCRIPTION, Field.DESCRIPTION),
-			document.get(prefix + Field.NAME, Field.NAME));
+			document.get(prefix + Field.NAME, Field.NAME),
+			document.get(prefix + Field.DESCRIPTION, Field.DESCRIPTION));
 
 		summary.setMaxContentLength(200);
 

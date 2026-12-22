@@ -48,10 +48,7 @@ public class CPConfigurationEntryTableFDSView extends BaseTableFDSView {
 		).add(
 			"productShippingConfiguration.shippable", "shippable",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"cpConfigurationEntryDataRenderer"
-			).setSortable(
-				true
-			)
+				"cpConfigurationEntryDataRenderer")
 		).add(
 			"minOrderQuantity", "min-order-quantity",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(

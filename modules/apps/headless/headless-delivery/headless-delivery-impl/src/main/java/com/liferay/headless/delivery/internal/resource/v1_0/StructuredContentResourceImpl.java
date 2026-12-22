@@ -549,7 +549,7 @@ public class StructuredContentResourceImpl
 					_toPatchedFields(
 						structuredContent.getContentFields(), journalArticle),
 					journalArticle.getGroupId()),
-				_getDDMTemplateKey(ddmStructure),
+				journalArticle.getDDMTemplateKey(),
 				journalArticle.getLayoutUuid(),
 				localDateTime.getMonthValue() - 1,
 				localDateTime.getDayOfMonth(), localDateTime.getYear(),
@@ -1655,7 +1655,7 @@ public class StructuredContentResourceImpl
 						titleMap.keySet(), structuredContent.getContentFields(),
 						journalArticle),
 					journalArticle.getGroupId()),
-				_getDDMTemplateKey(ddmStructure),
+				journalArticle.getDDMTemplateKey(),
 				journalArticle.getLayoutUuid(),
 				localDateTime.getMonthValue() - 1,
 				localDateTime.getDayOfMonth(), localDateTime.getYear(),
