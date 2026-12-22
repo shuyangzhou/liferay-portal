@@ -15,7 +15,6 @@ import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Bucket;
-import com.google.cloud.storage.BucketInfo;
 import com.google.cloud.storage.CopyWriter;
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageBatch;
@@ -41,13 +40,11 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.store.gcs.configuration.GCSStoreConfiguration;
 
@@ -107,7 +104,7 @@ public class GCSStore implements Store {
 			companyId, repositoryId, fileName, versionLabel);
 
 		BlobInfo blobInfo = BlobInfo.newBuilder(
-			_getBucketInfo(), path
+			_gcsStoreConfiguration.bucketName(), path
 		).build();
 
 		try (WriteChannel writeChannel = _getWriteChannel(blobInfo)) {
@@ -374,16 +371,6 @@ public class GCSStore implements Store {
 		}
 	}
 
-	private BucketInfo _getBucketInfo() {
-		if (_bucketInfo == null) {
-			_bucketInfo = BucketInfo.newBuilder(
-				_gcsStoreConfiguration.bucketName()
-			).build();
-		}
-
-		return _bucketInfo;
-	}
-
 	private String _getDirectoryKey(
 		long companyId, long repositoryId, String folderName) {
 
@@ -479,12 +466,7 @@ public class GCSStore implements Store {
 
 	private void _initEncryption() {
 		String aes256Key = _secretResolver.resolve(
-			CompanyConstants.SYSTEM,
-			SecretContextFactory.fromSettings(
-				"aes256Key",
-				new SystemSettingsLocator(
-					GCSStoreConfiguration.class.getName())),
-			_gcsStoreConfiguration.aes256Key());
+			CompanyConstants.SYSTEM, _gcsStoreConfiguration.aes256Key());
 
 		if (Validator.isNull(aes256Key)) {
 			if (_log.isWarnEnabled()) {
@@ -510,10 +492,6 @@ public class GCSStore implements Store {
 	private void _initGCSStore() throws PortalException {
 		String serviceAccountKey = _secretResolver.resolve(
 			CompanyConstants.SYSTEM,
-			SecretContextFactory.fromSettings(
-				"serviceAccountKey",
-				new SystemSettingsLocator(
-					GCSStoreConfiguration.class.getName())),
 			_gcsStoreConfiguration.serviceAccountKey());
 
 		try {
@@ -643,7 +621,6 @@ public class GCSStore implements Store {
 
 	private static final Log _log = LogFactoryUtil.getLog(GCSStore.class);
 
-	private BucketInfo _bucketInfo;
 	private Blob.BlobSourceOption _decryptBlobBlobSourceOption;
 	private Storage.BlobSourceOption _decryptStorageBlobSourceOption;
 	private Storage.BlobWriteOption _encryptStorageBlobWriteOption;

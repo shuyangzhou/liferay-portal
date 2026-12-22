@@ -139,15 +139,9 @@ public class DocumentShortcutResourceImpl
 			Long siteId, DocumentShortcut documentShortcut)
 		throws Exception {
 
-		Long documentFolderId = documentShortcut.getFolderId();
-
-		if (documentFolderId == null) {
-			documentFolderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
-		}
-
 		return _toDocumentShortcut(
 			_dlAppService.addFileShortcut(
-				null, siteId, documentFolderId,
+				null, siteId, _getFolderId(documentShortcut),
 				documentShortcut.getTargetDocumentId(),
 				_createServiceContext(
 					siteId, documentShortcut.getViewableByAsString())));
@@ -164,7 +158,7 @@ public class DocumentShortcutResourceImpl
 		if (fileShortcut != null) {
 			return _toDocumentShortcut(
 				_dlAppService.updateFileShortcut(
-					documentShortcutId, documentShortcut.getFolderId(),
+					documentShortcutId, _getFolderId(documentShortcut),
 					documentShortcut.getTargetDocumentId(),
 					_createServiceContext(
 						fileShortcut.getGroupId(),
@@ -174,7 +168,7 @@ public class DocumentShortcutResourceImpl
 		return _toDocumentShortcut(
 			_dlAppService.addFileShortcut(
 				null, documentShortcut.getSiteId(),
-				documentShortcut.getFolderId(),
+				_getFolderId(documentShortcut),
 				documentShortcut.getTargetDocumentId(),
 				_createServiceContext(
 					fileShortcut.getGroupId(),
@@ -195,7 +189,7 @@ public class DocumentShortcutResourceImpl
 			return _toDocumentShortcut(
 				_dlAppService.updateFileShortcut(
 					fileShortcut.getFileShortcutId(),
-					documentShortcut.getFolderId(),
+					_getFolderId(documentShortcut),
 					documentShortcut.getTargetDocumentId(),
 					_createServiceContext(
 						fileShortcut.getGroupId(),
@@ -204,7 +198,7 @@ public class DocumentShortcutResourceImpl
 
 		return _toDocumentShortcut(
 			_dlAppService.addFileShortcut(
-				externalReferenceCode, siteId, documentShortcut.getFolderId(),
+				externalReferenceCode, siteId, _getFolderId(documentShortcut),
 				documentShortcut.getTargetDocumentId(),
 				_createServiceContext(
 					siteId, documentShortcut.getViewableByAsString())));
@@ -220,6 +214,16 @@ public class DocumentShortcutResourceImpl
 		serviceContext.setUserId(contextUser.getUserId());
 
 		return serviceContext;
+	}
+
+	private long _getFolderId(DocumentShortcut documentShortcut) {
+		Long folderId = documentShortcut.getFolderId();
+
+		if (folderId == null) {
+			return DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
+		}
+
+		return folderId;
 	}
 
 	private Page<DocumentShortcut> _getPage(

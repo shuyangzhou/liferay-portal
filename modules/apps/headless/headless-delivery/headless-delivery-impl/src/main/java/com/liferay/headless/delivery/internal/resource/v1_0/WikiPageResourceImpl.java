@@ -202,7 +202,7 @@ public class WikiPageResourceImpl extends BaseWikiPageResourceImpl {
 			_wikiPageService.addPage(
 				wikiPage.getExternalReferenceCode(), wikiNodeId,
 				wikiPage.getHeadline(), wikiPage.getContent(),
-				wikiPage.getHeadline(), true,
+				wikiPage.getDescription(), true,
 				_toFormat(wikiPage.getEncodingFormat()), null, null,
 				serviceContext));
 	}
@@ -222,7 +222,7 @@ public class WikiPageResourceImpl extends BaseWikiPageResourceImpl {
 			_wikiPageService.addPage(
 				wikiPage.getExternalReferenceCode(), parentWikiPage.getNodeId(),
 				wikiPage.getHeadline(), WikiPageConstants.VERSION_DEFAULT,
-				wikiPage.getContent(), wikiPage.getHeadline(), false,
+				wikiPage.getContent(), wikiPage.getDescription(), false,
 				_toFormat(wikiPage.getEncodingFormat()), false,
 				parentWikiPage.getTitle(), null, serviceContext));
 	}

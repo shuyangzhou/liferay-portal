@@ -9,6 +9,7 @@ import com.liferay.mail.kernel.model.Account;
 import com.liferay.mail.kernel.service.MailService;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
@@ -50,6 +51,17 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 @Component(service = SchedulerJobConfiguration.class)
 public class POPNotificationsSchedulerJobConfiguration
 	implements SchedulerJobConfiguration {
+
+	@Override
+	public UnsafeConsumer<Long, Exception>
+		getCompanyJobExecutorUnsafeConsumer() {
+
+		return companyId -> {
+			if (_mailService.isPOPServerNotificationsEnabled(companyId)) {
+				_popNotifications(companyId);
+			}
+		};
+	}
 
 	@Override
 	public UnsafeRunnable<Exception> getJobExecutorUnsafeRunnable() {

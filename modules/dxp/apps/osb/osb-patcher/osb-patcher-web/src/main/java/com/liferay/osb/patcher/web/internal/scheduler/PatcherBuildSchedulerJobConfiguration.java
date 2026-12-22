@@ -7,6 +7,7 @@ package com.liferay.osb.patcher.web.internal.scheduler;
 
 import com.liferay.osb.patcher.configuration.PatcherConfiguration;
 import com.liferay.osb.patcher.util.PatcherUtil;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.scheduler.SchedulerJobConfiguration;
@@ -30,20 +31,16 @@ public class PatcherBuildSchedulerJobConfiguration
 	implements SchedulerJobConfiguration {
 
 	@Override
+	public UnsafeConsumer<Long, Exception>
+		getCompanyJobExecutorUnsafeConsumer() {
+
+		return companyId -> _processOSBPatcherStatusFiles(companyId);
+	}
+
+	@Override
 	public UnsafeRunnable<Exception> getJobExecutorUnsafeRunnable() {
 		return () -> _companyLocalService.forEachCompanyId(
-			companyId -> {
-				PatcherUtil.processOSBPatcherStatusFiles(
-					companyId,
-					_patcherConfiguration.patcherStatusBuildJenkinsPath());
-
-				PatcherUtil.processOSBPatcherStatusFiles(
-					companyId,
-					_patcherConfiguration.patcherStatusBuildJenkinsTestPath());
-
-				PatcherUtil.processOSBPatcherStatusFiles(
-					companyId, _patcherConfiguration.patcherStatusBuildPath());
-			});
+			companyId -> _processOSBPatcherStatusFiles(companyId));
 	}
 
 	@Override
@@ -56,6 +53,18 @@ public class PatcherBuildSchedulerJobConfiguration
 	protected void activate(Map<String, Object> properties) {
 		_patcherConfiguration = ConfigurableUtil.createConfigurable(
 			PatcherConfiguration.class, properties);
+	}
+
+	private void _processOSBPatcherStatusFiles(long companyId)
+		throws Exception {
+
+		PatcherUtil.processOSBPatcherStatusFiles(
+			companyId, _patcherConfiguration.patcherStatusBuildJenkinsPath());
+		PatcherUtil.processOSBPatcherStatusFiles(
+			companyId,
+			_patcherConfiguration.patcherStatusBuildJenkinsTestPath());
+		PatcherUtil.processOSBPatcherStatusFiles(
+			companyId, _patcherConfiguration.patcherStatusBuildPath());
 	}
 
 	@Reference
