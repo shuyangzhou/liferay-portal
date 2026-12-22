@@ -348,7 +348,7 @@ public class SharepointQueryBuilder {
 	protected QueryClause joinWithNot(List<QueryClause> queryClauses)
 		throws SearchException {
 
-		QueryClause queryClause = joinWithAnd(queryClauses);
+		QueryClause queryClause = joinWithOr(queryClauses);
 
 		if (queryClause == null) {
 			return null;

@@ -54,7 +54,7 @@ public class PatcherAccountLocalServiceImpl
 		patcherAccount.setAccountEntryId(accountEntryId);
 		patcherAccount.setAccountEntryCode(accountEntryCode);
 
-		return patcherAccount;
+		return patcherAccountPersistence.update(patcherAccount);
 	}
 
 	@Override

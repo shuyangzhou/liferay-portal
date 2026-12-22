@@ -401,6 +401,10 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 			_segmentsExperienceLocalService.fetchSegmentsExperience(
 				selectedSegmentsExperienceId);
 
+		if (segmentsExperience == null) {
+			return -1;
+		}
+
 		SegmentsExperiment segmentsExperiment =
 			_segmentsExperimentService.fetchSegmentsExperiment(
 				themeDisplay.getScopeGroupId(),

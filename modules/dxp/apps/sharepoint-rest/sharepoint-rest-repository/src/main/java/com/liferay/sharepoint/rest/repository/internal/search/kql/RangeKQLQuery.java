@@ -10,16 +10,18 @@ package com.liferay.sharepoint.rest.repository.internal.search.kql;
  */
 public class RangeKQLQuery implements KQLQuery {
 
-	public RangeKQLQuery(String lowerTerm, String upperTerm) {
+	public RangeKQLQuery(String field, String lowerTerm, String upperTerm) {
+		_field = field;
 		_lowerTerm = lowerTerm;
 		_upperTerm = upperTerm;
 	}
 
 	@Override
 	public String toString() {
-		return String.format("(%s .. %s)", _lowerTerm, _upperTerm);
+		return String.format("%s:%s..%s", _field, _lowerTerm, _upperTerm);
 	}
 
+	private final String _field;
 	private final String _lowerTerm;
 	private final String _upperTerm;
 
