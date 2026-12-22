@@ -6,7 +6,7 @@
 package com.liferay.osb.patcher.web.internal.portlet.action;
 
 import com.liferay.osb.patcher.constants.PatcherPortletKeys;
-import com.liferay.osb.patcher.exception.NoSuchPatcherFixComponentException;
+import com.liferay.osb.patcher.exception.NoSuchPatcherAccountException;
 import com.liferay.osb.patcher.model.PatcherAccount;
 import com.liferay.osb.patcher.permission.resource.PatcherPermission;
 import com.liferay.osb.patcher.service.PatcherAccountLocalService;
@@ -60,7 +60,7 @@ public class ViewAccountsMVCRenderCommand implements MVCRenderCommand {
 			}
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchPatcherFixComponentException ||
+			if (exception instanceof NoSuchPatcherAccountException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(renderRequest, exception.getClass());

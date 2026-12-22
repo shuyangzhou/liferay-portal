@@ -335,13 +335,9 @@ public class PatcherFixPackValidator {
 			PatcherFixRelUtil.getParentPatcherFixIds(
 				allPatcherFixIds, copiedAllPatcherFixIds);
 
-		for (long parentPatcherFixId : parentPatcherFixIds) {
-			if (patcherFixPackPatcherFixIds.contains(parentPatcherFixId)) {
-				continue;
-			}
-
-			parentPatcherFixIds.remove(parentPatcherFixId);
-		}
+		parentPatcherFixIds.removeIf(
+			parentPatcherFixId -> !patcherFixPackPatcherFixIds.contains(
+				parentPatcherFixId));
 
 		removePatcherFixIds.addAll(parentPatcherFixIds);
 
