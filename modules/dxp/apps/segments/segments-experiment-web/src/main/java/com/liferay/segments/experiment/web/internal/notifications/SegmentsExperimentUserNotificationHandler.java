@@ -76,8 +76,7 @@ public class SegmentsExperimentUserNotificationHandler
 			getBodyTemplate(), new String[] {"[$BODY$]", "[$TITLE$]"},
 			new String[] {
 				HtmlUtil.escape(
-					StringUtil.shorten(
-						HtmlUtil.escape(segmentsExperiment.getName()))),
+					StringUtil.shorten(segmentsExperiment.getName())),
 				title
 			});
 	}

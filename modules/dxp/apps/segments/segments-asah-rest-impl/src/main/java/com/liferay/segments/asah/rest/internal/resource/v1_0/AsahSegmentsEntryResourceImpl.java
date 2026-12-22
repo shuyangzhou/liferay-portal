@@ -133,12 +133,12 @@ public class AsahSegmentsEntryResourceImpl
 	}
 
 	private void _putSegmentsEntryIdsCache(
-		String segmentsEntryId, String userId) {
+		long segmentsEntryId, String userId) {
 
 		Set<Long> segmentsEntryIds = SetUtil.fromArray(
 			_asahSegmentsEntryCache.getSegmentsEntryIds(userId));
 
-		segmentsEntryIds.add(Long.valueOf(segmentsEntryId));
+		segmentsEntryIds.add(segmentsEntryId);
 
 		_asahSegmentsEntryCache.putSegmentsEntryIds(
 			userId, ArrayUtil.toLongArray(segmentsEntryIds));
@@ -183,7 +183,7 @@ public class AsahSegmentsEntryResourceImpl
 		}
 		else {
 			_putSegmentsEntryIdsCache(
-				segmentsEntry.getSegmentsEntryKey(), individualPK);
+				segmentsEntry.getSegmentsEntryId(), individualPK);
 		}
 	}
 

@@ -13,7 +13,6 @@ import com.liferay.account.constants.AccountRoleConstants;
 import com.liferay.account.model.AccountRole;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -21,6 +20,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.servlet.DynamicServletRequest;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.AggregateResourceBundle;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -45,11 +45,6 @@ import org.osgi.service.component.annotations.Reference;
 public abstract class BaseAccountRoleDefinePermissionsScreenNavigationEntry
 	extends BaseAccountRoleDefinePermissionsScreenNavigationCategory
 	implements ScreenNavigationEntry<AccountRole> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, AccountRole accountRole) {
@@ -95,9 +90,9 @@ public abstract class BaseAccountRoleDefinePermissionsScreenNavigationEntry
 		dynamicServletRequest.appendParameter(
 			"roleId", String.valueOf(accountRole.getRoleId()));
 
-		jspRenderer.renderJSP(
-			servletContext, dynamicServletRequest, httpServletResponse,
-			"/edit_role_permissions.jsp");
+		RequestDispatcherUtil.include(
+			dynamicServletRequest, httpServletResponse,
+			"/edit_role_permissions.jsp", servletContext);
 	}
 
 	protected abstract String doGetTabs1();
@@ -118,9 +113,6 @@ public abstract class BaseAccountRoleDefinePermissionsScreenNavigationEntry
 
 	@Reference
 	protected AccountRoleRequestHelper accountRoleRequestHelper;
-
-	@Reference
-	protected JSPRenderer jspRenderer;
 
 	@Reference
 	protected RoleLocalService roleLocalService;

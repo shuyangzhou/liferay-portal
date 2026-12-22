@@ -244,8 +244,9 @@ public class TaskUtil {
 			Field field = entry.getValue();
 
 			map.put(
-				StringUtil.removeSubstring(
-					key, fieldName + StringPool.UNDERLINE),
+				_toLanguageTag(
+					StringUtil.removeSubstring(
+						key, fieldName + StringPool.UNDERLINE)),
 				String.valueOf(field.getValue()));
 		}
 

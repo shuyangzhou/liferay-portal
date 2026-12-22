@@ -7,6 +7,7 @@ package com.liferay.portal.workflow.metrics.internal.background.task;
 
 import com.liferay.petra.concurrent.NoticeableFuture;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutor;
@@ -74,6 +75,8 @@ public class WorkflowMetricsReindexBackgroundTaskExecutor
 		List<NoticeableFuture<?>> noticeableFutures = new ArrayList<>();
 
 		for (int i = 0; i < indexEntityNames.length; i++) {
+			long backgroundTaskId =
+				BackgroundTaskThreadLocal.getBackgroundTaskId();
 			int count = i + 1;
 			String indexEntityName = indexEntityNames[i];
 
@@ -81,18 +84,25 @@ public class WorkflowMetricsReindexBackgroundTaskExecutor
 				_workflowMetricsPortalExecutor.execute(
 					new CompanyInheritableThreadLocalCallable<>(
 						() -> {
-							WorkflowMetricsReindexer workflowMetricsReindexer =
-								_workflowMetricsReindexerRegistry.
-									getWorkflowMetricsReindexer(
-										indexEntityName);
+							try (SafeCloseable safeCloseable =
+									BackgroundTaskThreadLocal.
+										setBackgroundTaskIdWithSafeCloseable(
+											backgroundTaskId)) {
 
-							workflowMetricsReindexer.reindex(
-								backgroundTask.getCompanyId());
+								WorkflowMetricsReindexer
+									workflowMetricsReindexer =
+										_workflowMetricsReindexerRegistry.
+											getWorkflowMetricsReindexer(
+												indexEntityName);
 
-							_workflowMetricsReindexStatusMessageSender.
-								sendStatusMessage(
-									count, indexEntityNames.length,
-									StringPool.BLANK);
+								workflowMetricsReindexer.reindex(
+									backgroundTask.getCompanyId());
+
+								_workflowMetricsReindexStatusMessageSender.
+									sendStatusMessage(
+										count, indexEntityNames.length,
+										StringPool.BLANK);
+							}
 
 							return null;
 						})::call));

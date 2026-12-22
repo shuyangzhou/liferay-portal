@@ -28,6 +28,7 @@ import com.liferay.segments.model.SegmentsExperimentRel;
 
 import java.util.Collections;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * @author David Arques
@@ -113,15 +114,21 @@ public class SegmentsExperimentUtil {
 				experiment.getMetrics(),
 				MetricProcessedDateComparator.getInstance(true));
 
+			String segmentsExperienceKey =
+				segmentsExperimentRel.getSegmentsExperienceKey();
+
 			for (DXPVariantMetric dxpVariantMetric :
 					metric.getDXPVariantMetrics()) {
 
-				if (dxpVariantMetric.isControl()) {
-					continue;
-				}
+				if (Objects.equals(
+						dxpVariantMetric.getDXPVariantId(),
+						segmentsExperienceKey)) {
 
-				segmentsExperimentVariantImprovement = String.valueOf(
-					dxpVariantMetric.getImprovement());
+					segmentsExperimentVariantImprovement = String.valueOf(
+						dxpVariantMetric.getImprovement());
+
+					break;
+				}
 			}
 		}
 
