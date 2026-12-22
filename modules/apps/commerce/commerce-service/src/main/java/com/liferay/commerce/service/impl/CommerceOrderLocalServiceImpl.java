@@ -3412,7 +3412,8 @@ public class CommerceOrderLocalServiceImpl
 			}
 
 			commerceOrderLocalService.updateCommerceOrder(
-				null, commerceOrder.getCommerceOrderId(), billingAddressId,
+				commerceOrder.getExternalReferenceCode(),
+				commerceOrder.getCommerceOrderId(), billingAddressId,
 				commerceShippingMethodId, shippingAddressId,
 				commerceOrder.getAdvanceStatus(),
 				commerceOrder.getCommercePaymentMethodKey(), null,

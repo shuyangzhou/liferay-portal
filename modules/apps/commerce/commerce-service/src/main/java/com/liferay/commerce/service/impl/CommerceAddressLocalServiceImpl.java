@@ -280,8 +280,8 @@ public class CommerceAddressLocalServiceImpl
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 		return _filterByCommerceChannel(
-			addressBaseModelSearchResult.getBaseModels(), commerceChannelId, 0,
-			addressBaseModelSearchResult.getLength() - 1
+			addressBaseModelSearchResult.getBaseModels(), commerceChannelId,
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS
 		).size();
 	}
 
@@ -491,8 +491,8 @@ public class CommerceAddressLocalServiceImpl
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 		return _filterByCommerceChannel(
-			addressBaseModelSearchResult.getBaseModels(), commerceChannelId, 0,
-			addressBaseModelSearchResult.getLength() - 1
+			addressBaseModelSearchResult.getBaseModels(), commerceChannelId,
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS
 		).size();
 	}
 
