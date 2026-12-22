@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.exception.NoSuchOrganizationException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 /**
@@ -45,7 +46,7 @@ public class AccountOrganizationUtil {
 		}
 		else {
 			organization = organizationLocalService.getOrganization(
-				accountOrganization.getOrganizationId());
+				GetterUtil.getLong(accountOrganization.getOrganizationId()));
 		}
 
 		return organization.getOrganizationId();

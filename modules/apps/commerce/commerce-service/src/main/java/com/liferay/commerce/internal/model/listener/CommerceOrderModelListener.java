@@ -61,28 +61,28 @@ public class CommerceOrderModelListener
 						if (_updateShippingAmount(
 								customerCommerceOrder,
 								commerceOrder.getShippingAmount(),
-								originalCommerceOrder.getShippingAmount()) ||
+								originalCommerceOrder.getShippingAmount()) |
 							_updateShippingDiscountAmount(
 								customerCommerceOrder,
 								commerceOrder.getShippingDiscountAmount(),
 								originalCommerceOrder.
-									getShippingDiscountAmount()) ||
+									getShippingDiscountAmount()) |
 							_updateSubtotal(
 								customerCommerceOrder,
 								commerceOrder.getSubtotal(),
-								originalCommerceOrder.getSubtotal()) ||
+								originalCommerceOrder.getSubtotal()) |
 							_updateSubtotalDiscountAmount(
 								customerCommerceOrder,
 								commerceOrder.getSubtotalDiscountAmount(),
 								originalCommerceOrder.
-									getSubtotalDiscountAmount()) ||
+									getSubtotalDiscountAmount()) |
 							_updateTaxAmount(
 								customerCommerceOrder,
 								commerceOrder.getTaxAmount(),
-								originalCommerceOrder.getTaxAmount()) ||
+								originalCommerceOrder.getTaxAmount()) |
 							_updateTotal(
 								customerCommerceOrder, commerceOrder.getTotal(),
-								originalCommerceOrder.getTotal()) ||
+								originalCommerceOrder.getTotal()) |
 							_updateTotalDiscountAmount(
 								customerCommerceOrder,
 								commerceOrder.getTotalDiscountAmount(),
@@ -304,7 +304,7 @@ public class CommerceOrderModelListener
 		int compareTotalDiscountAmount = originalTotalDiscountAmount.compareTo(
 			newTotalDiscountAmount);
 
-		if (compareTotalDiscountAmount != 0) {
+		if (compareTotalDiscountAmount == 0) {
 			return false;
 		}
 

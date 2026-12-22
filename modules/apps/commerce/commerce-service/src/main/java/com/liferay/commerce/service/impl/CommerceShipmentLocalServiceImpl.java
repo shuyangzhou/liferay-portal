@@ -771,7 +771,7 @@ public class CommerceShipmentLocalServiceImpl
 
 		if (shipmentStatuses != null) {
 			searchContext.setAttribute("negateShipmentStatuses", negated);
-			searchContext.setAttribute("shipmentStatues", shipmentStatuses);
+			searchContext.setAttribute("shipmentStatuses", shipmentStatuses);
 		}
 
 		if (commerceAccountIds != null) {

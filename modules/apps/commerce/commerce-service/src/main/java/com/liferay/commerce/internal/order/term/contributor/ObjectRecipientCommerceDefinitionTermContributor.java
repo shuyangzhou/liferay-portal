@@ -85,8 +85,14 @@ public class ObjectRecipientCommerceDefinitionTermContributor
 					StringUtil.removeChars(termParts[2], '%', ']')));
 		}
 
+		Long objectFieldId = _objectFieldIds.get(term);
+
+		if (objectFieldId == null) {
+			return term;
+		}
+
 		ObjectField objectField = _objectFieldLocalService.fetchObjectField(
-			objectEntry.getObjectEntryId());
+			objectFieldId);
 
 		if (objectField == null) {
 			return term;
