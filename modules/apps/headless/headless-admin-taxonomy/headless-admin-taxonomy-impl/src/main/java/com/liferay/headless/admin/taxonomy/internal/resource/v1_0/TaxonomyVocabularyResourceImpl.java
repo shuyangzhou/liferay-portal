@@ -236,6 +236,13 @@ public class TaxonomyVocabularyResourceImpl
 				assetVocabulary.getGroupId());
 		}
 
+		int visibilityType = assetVocabulary.getVisibilityType();
+
+		if (taxonomyVocabulary.getVisibilityType() != null) {
+			visibilityType = _getVisibilityType(
+				taxonomyVocabulary.getVisibilityType());
+		}
+
 		assetVocabulary = _assetVocabularyService.updateVocabulary(
 			taxonomyVocabulary.getExternalReferenceCode(),
 			assetVocabulary.getVocabularyId(), null,
@@ -255,7 +262,7 @@ public class TaxonomyVocabularyResourceImpl
 					taxonomyVocabulary.getMultiValued(),
 					assetVocabulary.isMultiValued()),
 				assetVocabulary.isSystem()),
-			_getVisibilityType(taxonomyVocabulary.getVisibilityType()),
+			visibilityType,
 			ServiceContextBuilder.create(
 				assetVocabulary.getGroupId(), contextHttpServletRequest,
 				taxonomyVocabulary.getViewableByAsString()
@@ -816,6 +823,10 @@ public class TaxonomyVocabularyResourceImpl
 		AssetRendererFactory<?> assetRendererFactory =
 			AssetRendererFactoryRegistryUtil.
 				getAssetRendererFactoryByClassNameId(classNameId);
+
+		if (assetRendererFactory == null) {
+			return AssetCategoryConstants.ALL_CLASS_TYPE_PK;
+		}
 
 		ClassTypeReader classTypeReader =
 			assetRendererFactory.getClassTypeReader();

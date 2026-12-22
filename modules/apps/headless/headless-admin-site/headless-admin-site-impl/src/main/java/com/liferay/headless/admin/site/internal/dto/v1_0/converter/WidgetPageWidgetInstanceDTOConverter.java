@@ -14,9 +14,12 @@ import com.liferay.headless.admin.site.dto.v1_0.WidgetLookAndFeelConfig;
 import com.liferay.headless.admin.site.dto.v1_0.WidgetPageWidgetInstance;
 import com.liferay.headless.admin.site.dto.v1_0.WidgetPermission;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.LayoutUtil;
+import com.liferay.layout.admin.kernel.model.LayoutTypePortletConstants;
 import com.liferay.layout.exporter.PortletPermissionsExporter;
 import com.liferay.layout.exporter.PortletPreferencesPortletConfigurationExporter;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -251,8 +254,13 @@ public class WidgetPageWidgetInstanceDTOConverter
 		UnicodeProperties unicodeProperties =
 			layout.getTypeSettingsProperties();
 
+		String prefix = StringBundler.concat(
+			StringPool.UNDERLINE, portletId, StringPool.DOUBLE_UNDERLINE);
+
 		for (String key : unicodeProperties.keySet()) {
-			if (!key.startsWith("_" + portletId)) {
+			if (!key.startsWith(prefix) ||
+				key.endsWith(LayoutTypePortletConstants.CUSTOMIZABLE_SUFFIX)) {
+
 				continue;
 			}
 

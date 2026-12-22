@@ -148,7 +148,7 @@ public class KnowledgeBaseAttachmentResourceImpl
 		throws Exception {
 
 		KnowledgeBaseAttachment knowledgeBaseAttachment =
-			multipartBody.getValueAsInstance(
+			multipartBody.getValueAsNullableInstance(
 				"knowledgeBaseAttachment", KnowledgeBaseAttachment.class);
 
 		if (knowledgeBaseAttachment == null) {

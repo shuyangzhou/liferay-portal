@@ -74,7 +74,7 @@ public class ContentStructureUtil {
 				setName(() -> ddmStructure.getName(locale));
 				setName_i18n(
 					() -> LocalizedMapUtil.getI18nMap(
-						acceptAllLanguages, ddmStructure.getDescriptionMap()));
+						acceptAllLanguages, ddmStructure.getNameMap()));
 				setSiteId(() -> GroupUtil.getSiteId(group));
 			}
 		};

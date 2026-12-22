@@ -77,7 +77,7 @@ public class EndpointMatcher {
 
 		endpointPath = endpointPath + StringPool.FORWARD_SLASH;
 
-		return endpointPath + "[^\\/]+";
+		return Pattern.quote(endpointPath) + "[^\\/]+";
 	}
 
 	private final List<APIApplication.Endpoint> _endpoints;

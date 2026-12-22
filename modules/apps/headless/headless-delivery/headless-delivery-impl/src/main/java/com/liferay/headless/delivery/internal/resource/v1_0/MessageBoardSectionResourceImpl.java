@@ -18,7 +18,9 @@ import com.liferay.headless.delivery.search.aggregation.AggregationUtil;
 import com.liferay.headless.delivery.search.sort.SortUtil;
 import com.liferay.message.boards.constants.MBConstants;
 import com.liferay.message.boards.model.MBCategory;
+import com.liferay.message.boards.model.MBMailingList;
 import com.liferay.message.boards.service.MBCategoryService;
+import com.liferay.message.boards.service.MBMailingListLocalService;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
@@ -216,13 +218,36 @@ public class MessageBoardSectionResourceImpl
 		MBCategory mbCategory = _mbCategoryService.getCategory(
 			messageBoardSectionId);
 
+		MBMailingList mbMailingList =
+			_mbMailingListLocalService.fetchCategoryMailingList(
+				mbCategory.getGroupId(), mbCategory.getCategoryId());
+
+		if (mbMailingList == null) {
+			mbMailingList = _mbMailingListLocalService.createMBMailingList(0);
+		}
+
+		String inProtocol = mbMailingList.getInProtocol();
+
+		if (mbMailingList.isInUseSSL()) {
+			inProtocol = inProtocol.substring(0, inProtocol.length() - 1);
+		}
+
 		return _toMessageBoardSection(
 			_mbCategoryService.updateCategory(
 				messageBoardSectionId, mbCategory.getParentCategoryId(),
 				messageBoardSection.getTitle(),
 				messageBoardSection.getDescription(),
-				mbCategory.getDisplayStyle(), "", "", "", 0, false, "", "", 0,
-				"", false, "", 0, false, "", "", false, false, false,
+				mbCategory.getDisplayStyle(), mbMailingList.getEmailAddress(),
+				inProtocol, mbMailingList.getInServerName(),
+				mbMailingList.getInServerPort(), mbMailingList.isInUseSSL(),
+				mbMailingList.getInUserName(), mbMailingList.getInPassword(),
+				mbMailingList.getInReadInterval(),
+				mbMailingList.getOutEmailAddress(), mbMailingList.isOutCustom(),
+				mbMailingList.getOutServerName(),
+				mbMailingList.getOutServerPort(), mbMailingList.isOutUseSSL(),
+				mbMailingList.getOutUserName(), mbMailingList.getOutPassword(),
+				mbMailingList.isActive(), mbMailingList.isAllowAnonymous(),
+				false,
 				_createServiceContext(
 					mbCategory.getGroupId(), messageBoardSection, null)));
 	}
@@ -397,6 +422,9 @@ public class MessageBoardSectionResourceImpl
 
 	@Reference
 	private MBCategoryService _mbCategoryService;
+
+	@Reference
+	private MBMailingListLocalService _mbMailingListLocalService;
 
 	@Reference(
 		target = "(component.name=com.liferay.headless.delivery.internal.dto.v1_0.converter.MessageBoardSectionDTOConverter)"

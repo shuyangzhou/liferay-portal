@@ -12,6 +12,8 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.headless.admin.workflow.client.dto.v1_0.Node;
 import com.liferay.headless.admin.workflow.client.dto.v1_0.Transition;
 import com.liferay.headless.admin.workflow.client.dto.v1_0.WorkflowDefinition;
+import com.liferay.headless.admin.workflow.client.pagination.Page;
+import com.liferay.headless.admin.workflow.client.pagination.Pagination;
 import com.liferay.headless.admin.workflow.client.permission.Permission;
 import com.liferay.headless.admin.workflow.client.problem.Problem;
 import com.liferay.headless.admin.workflow.client.resource.v1_0.WorkflowDefinitionResource;
@@ -43,12 +45,14 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.security.script.management.test.rule.ScriptManagementConfigurationTestRule;
 import com.liferay.portal.test.rule.Inject;
@@ -245,6 +249,16 @@ public class WorkflowDefinitionResourceTest
 		Assert.assertEquals(
 			workflowDefinition.getDateCreated(),
 			latestWorkflowDefinition.getDateCreated());
+	}
+
+	@Override
+	@Test
+	public void testGetWorkflowDefinitionsPageWithSortString()
+		throws Exception {
+
+		super.testGetWorkflowDefinitionsPageWithSortString();
+
+		_testGetWorkflowDefinitionsPageWithSortStringName();
 	}
 
 	@Ignore
@@ -748,6 +762,49 @@ public class WorkflowDefinitionResourceTest
 			TestPropsValues.getUserId(), workflowDefinitionVersion);
 	}
 
+	private String _addWorkflowDefinition(String name) throws Exception {
+		WorkflowDefinition workflowDefinition = randomWorkflowDefinition();
+
+		workflowDefinition.setContent(
+			WorkflowDefinitionTestUtil.getContent(
+				workflowDefinition.getDescription(), "workflow-definition.xml",
+				name));
+		workflowDefinition.setName(name);
+
+		workflowDefinition =
+			testGetWorkflowDefinitionsPage_addWorkflowDefinition(
+				workflowDefinition);
+
+		return workflowDefinition.getName();
+	}
+
+	private void _assertWorkflowDefinitionNames(
+			String sortString, String... expectedNames)
+		throws Exception {
+
+		Page<WorkflowDefinition> page =
+			workflowDefinitionResource.getWorkflowDefinitionsPage(
+				null, null, null, null);
+
+		page = workflowDefinitionResource.getWorkflowDefinitionsPage(
+			null, null, Pagination.of(1, (int)page.getTotalCount() + 1),
+			sortString);
+
+		List<String> names = new ArrayList<>();
+
+		for (WorkflowDefinition workflowDefinition : page.getItems()) {
+			if (!ArrayUtil.contains(
+					expectedNames, workflowDefinition.getName())) {
+
+				continue;
+			}
+
+			names.add(workflowDefinition.getName());
+		}
+
+		Assert.assertEquals(Arrays.asList(expectedNames), names);
+	}
+
 	private String _getGroupExternalReferenceCode() throws Exception {
 		AccountEntry accountEntry = _accountEntryLocalService.addAccountEntry(
 			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
@@ -870,6 +927,18 @@ public class WorkflowDefinitionResourceTest
 				GetterUtil.getInteger(workflowDefinition.getVersion()));
 
 		Assert.assertFalse(workflowDefinition.getActive());
+	}
+
+	private void _testGetWorkflowDefinitionsPageWithSortStringName()
+		throws Exception {
+
+		String name2 = _addWorkflowDefinition(
+			"bbb" + StringUtil.toLowerCase(RandomTestUtil.randomString()));
+		String name1 = _addWorkflowDefinition(
+			"aaa" + StringUtil.toLowerCase(RandomTestUtil.randomString()));
+
+		_assertWorkflowDefinitionNames("name:asc", name1, name2);
+		_assertWorkflowDefinitionNames("name:desc", name2, name1);
 	}
 
 	private void _testPostWorkflowDefinitionDeployWithInvalidContent()

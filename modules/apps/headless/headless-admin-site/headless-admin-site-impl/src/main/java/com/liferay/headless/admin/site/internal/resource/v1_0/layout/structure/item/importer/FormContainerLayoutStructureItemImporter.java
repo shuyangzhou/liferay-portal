@@ -234,7 +234,7 @@ public class FormContainerLayoutStructureItemImporter
 		}
 
 		formStyledLayoutStructureItem.setNumberOfSteps(
-			formContainerConfig.getNumberOfSteps());
+			GetterUtil.getInteger(formContainerConfig.getNumberOfSteps()));
 
 		_setSuccessMessageJSONObject(
 			formStyledLayoutStructureItem, layoutStructureItemImporterContext,

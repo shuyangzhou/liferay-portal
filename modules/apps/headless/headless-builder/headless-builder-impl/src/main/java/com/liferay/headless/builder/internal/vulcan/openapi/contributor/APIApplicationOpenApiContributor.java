@@ -190,7 +190,9 @@ public class APIApplicationOpenApiContributor implements OpenAPIContributor {
 			}
 		}
 
-		components.setSchemas(_removedUnusedPageSchema(schemas, schemasSet));
+		components.setSchemas(
+			_removedUnusedPageSchema(
+				apiApplication.getSchemas(), schemas, schemasSet));
 
 		openAPI.setPaths(paths);
 	}
@@ -343,14 +345,25 @@ public class APIApplicationOpenApiContributor implements OpenAPIContributor {
 	}
 
 	private Map<String, Schema> _removedUnusedPageSchema(
+		List<APIApplication.Schema> apiApplicationSchemas,
 		Map<String, Schema> schemas, Set<String> schemasSet) {
 
 		Map<String, Schema> schemasMap = HashMapBuilder.putAll(
 			schemas
 		).build();
 
-		for (String pageSchemaName : schemas.keySet()) {
-			if (!pageSchemaName.startsWith("Page") ||
+		Set<String> apiApplicationSchemaNames = new HashSet<>();
+
+		for (APIApplication.Schema apiApplicationSchema :
+				apiApplicationSchemas) {
+
+			apiApplicationSchemaNames.add(apiApplicationSchema.getName());
+		}
+
+		for (String apiApplicationSchemaName : apiApplicationSchemaNames) {
+			String pageSchemaName = "Page" + apiApplicationSchemaName;
+
+			if (apiApplicationSchemaNames.contains(pageSchemaName) ||
 				schemasSet.contains(pageSchemaName)) {
 
 				continue;

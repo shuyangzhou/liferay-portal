@@ -561,7 +561,7 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 						Map<Locale, String> localizedNames =
 							_getLocalizedNamesFromProperties(unicodeProperties);
 
-						if ((!useCustomName || localizedNames.isEmpty()) &&
+						if ((!getUseCustomName() || localizedNames.isEmpty()) &&
 							(layout != null)) {
 
 							localizedNames = layout.getNameMap();
@@ -688,8 +688,9 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 						_siteNavigationMenuItemService.
 							updateSiteNavigationMenuItem(
 								navigationMenuItemId,
-								String.valueOf(
-									navigationMenuItem.getTypeSettings()),
+								UnicodePropertiesBuilder.putAll(
+									navigationMenuItem.getTypeSettings()
+								).buildString(),
 								ServiceContextBuilder.create(
 									siteId, contextHttpServletRequest, null
 								).expandoBridgeAttributes(

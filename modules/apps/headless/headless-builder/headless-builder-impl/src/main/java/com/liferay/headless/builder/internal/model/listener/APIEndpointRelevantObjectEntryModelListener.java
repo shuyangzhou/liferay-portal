@@ -75,7 +75,7 @@ public class APIEndpointRelevantObjectEntryModelListener
 				"pathParameterDescription", "retrieveType",
 				"r_apiApplicationToAPIEndpoints_l_apiApplicationId",
 				"r_requestAPISchemaToAPIEndpoints_l_apiSchemaId",
-				"r_responseAPISchemaToAPIEndpoints_l_apiSchemaId")) {
+				"r_responseAPISchemaToAPIEndpoints_l_apiSchemaId", "scope")) {
 
 			_validate(objectEntry);
 		}

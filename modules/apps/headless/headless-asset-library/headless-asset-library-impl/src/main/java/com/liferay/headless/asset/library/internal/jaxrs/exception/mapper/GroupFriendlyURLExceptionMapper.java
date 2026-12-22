@@ -101,6 +101,11 @@ public class GroupFriendlyURLExceptionMapper
 			return _language.get(locale, "please-enter-a-unique-friendly-url");
 		}
 
+		if (type == LayoutFriendlyURLException.TOO_DEEP) {
+			return _language.get(
+				locale, "the-friendly-url-has-too-many-slashes");
+		}
+
 		if (type == LayoutFriendlyURLException.TOO_LONG) {
 			return _language.format(
 				locale,

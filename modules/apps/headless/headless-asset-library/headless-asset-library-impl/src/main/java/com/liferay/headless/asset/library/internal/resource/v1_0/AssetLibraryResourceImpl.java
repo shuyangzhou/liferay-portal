@@ -553,7 +553,12 @@ public class AssetLibraryResourceImpl
 				serviceContext);
 
 			_updateDLSizeLimitConfiguration(
-				assetLibrary, group.getGroupId(), mimeTypeSizeLimits);
+				assetLibrary, group.getGroupId(),
+				_dlSizeLimitConfigurationProvider.getGroupFileMaxSize(
+					group.getGroupId()),
+				_dlSizeLimitConfigurationProvider.getGroupMaxSizeToCopy(
+					group.getGroupId()),
+				mimeTypeSizeLimits);
 
 			return updatedDepotEntry;
 		}
@@ -591,7 +596,7 @@ public class AssetLibraryResourceImpl
 		}
 
 		_updateDLSizeLimitConfiguration(
-			assetLibrary, group.getGroupId(), mimeTypeSizeLimits);
+			assetLibrary, group.getGroupId(), 0L, 0L, mimeTypeSizeLimits);
 
 		if (assetLibrary.getType() == AssetLibrary.Type.SPACE) {
 			Company company = _companyLocalService.getCompanyById(
@@ -1005,8 +1010,8 @@ public class AssetLibraryResourceImpl
 	}
 
 	private void _updateDLSizeLimitConfiguration(
-			AssetLibrary assetLibrary, long groupId,
-			Map<String, Long> mimeTypeSizeLimits)
+			AssetLibrary assetLibrary, long groupId, long fileMaxSize,
+			long maxSizeToCopy, Map<String, Long> mimeTypeSizeLimits)
 		throws Exception {
 
 		Settings settings = assetLibrary.getSettings();
@@ -1015,7 +1020,7 @@ public class AssetLibraryResourceImpl
 
 		if (mimeTypeLimits == null) {
 			_dlSizeLimitConfigurationProvider.updateGroupSizeLimit(
-				groupId, 0L, 0L, mimeTypeSizeLimits);
+				groupId, fileMaxSize, maxSizeToCopy, mimeTypeSizeLimits);
 
 			return;
 		}
@@ -1034,7 +1039,7 @@ public class AssetLibraryResourceImpl
 		}
 
 		_dlSizeLimitConfigurationProvider.updateGroupSizeLimit(
-			groupId, 0L, 0L, mimeTypeSizeLimits);
+			groupId, fileMaxSize, maxSizeToCopy, mimeTypeSizeLimits);
 	}
 
 	private static final AssetLibraryEntityModel _assetLibraryEntityModel =

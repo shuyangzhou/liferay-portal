@@ -187,7 +187,8 @@ public class HeadlessDiscoveryAPIApplication extends Application {
 		URL url = _getURL(parameter);
 
 		if (url == null) {
-			return Response.serverError(
+			return Response.status(
+				Response.Status.NOT_FOUND
 			).build();
 		}
 

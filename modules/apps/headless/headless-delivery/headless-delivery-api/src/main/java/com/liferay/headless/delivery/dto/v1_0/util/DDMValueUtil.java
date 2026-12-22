@@ -568,6 +568,21 @@ public class DDMValueUtil {
 		return localizedValue;
 	}
 
+	private static String _toSelectString(
+		ContentFieldValue contentFieldValue, DDMFormField ddmFormField,
+		Locale locale) {
+
+		String optionValues = contentFieldValue.getData();
+
+		String value = contentFieldValue.getValue();
+
+		if (Validator.isNotNull(value)) {
+			optionValues = value;
+		}
+
+		return _getOptionValues(ddmFormField, locale, optionValues);
+	}
+
 	private static Value _toSelectValue(
 			ContentFieldValue contentFieldValue, DDMFormField ddmFormField,
 			Map<String, ContentFieldValue> localizedContentFieldValues,
@@ -577,23 +592,13 @@ public class DDMValueUtil {
 		if (ddmFormField.isLocalizable()) {
 			return _toLocalizedValue(
 				contentFieldValue, localizedContentFieldValues,
-				(localizedContentFieldValue, locale) -> {
-					String optionValues = localizedContentFieldValue.getData();
-
-					String value = localizedContentFieldValue.getValue();
-
-					if (Validator.isNotNull(value)) {
-						optionValues = value;
-					}
-
-					return _getOptionValues(ddmFormField, locale, optionValues);
-				},
+				(localizedContentFieldValue, locale) -> _toSelectString(
+					localizedContentFieldValue, ddmFormField, locale),
 				preferredLocale);
 		}
 
 		return new UnlocalizedValue(
-			_getOptionValues(
-				ddmFormField, preferredLocale, contentFieldValue.getValue()));
+			_toSelectString(contentFieldValue, ddmFormField, preferredLocale));
 	}
 
 	private static List<String> _transformValuesToKeys(

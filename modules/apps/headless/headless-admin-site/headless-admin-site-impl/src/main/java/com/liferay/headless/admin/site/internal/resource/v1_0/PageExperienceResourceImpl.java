@@ -146,8 +146,7 @@ public class PageExperienceResourceImpl extends BasePageExperienceResourceImpl {
 			contextCompany.getCompanyId(), siteExternalReferenceCode);
 
 		Layout layout = _layoutService.getLayoutByExternalReferenceCode(
-			pageExperience.getPageSpecificationExternalReferenceCode(),
-			groupId);
+			pageSpecificationExternalReferenceCode, groupId);
 
 		if (!layout.isDraftLayout()) {
 			throw new IllegalArgumentException(

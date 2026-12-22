@@ -18,6 +18,7 @@ import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
@@ -77,7 +78,9 @@ public class DropZoneLayoutStructureItemImporter
 		}
 
 		dropZoneLayoutStructureItem.setAllowNewFragmentEntries(
-			dropZonePageElementDefinition.getAddNewFragmentEntries());
+			GetterUtil.getBoolean(
+				dropZonePageElementDefinition.getAddNewFragmentEntries(),
+				true));
 
 		List<FragmentEntryReference> fragmentEntryReferences =
 			_getFragmentEntryReference(

@@ -18,7 +18,9 @@ import com.liferay.headless.admin.workflow.resource.v1_0.test.util.WorkflowDefin
 import com.liferay.headless.admin.workflow.resource.v1_0.test.util.WorkflowInstanceTestUtil;
 import com.liferay.headless.admin.workflow.resource.v1_0.test.util.WorkflowTaskTestUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
 
@@ -58,9 +60,23 @@ public class WorkflowTaskAssignableUsersResourceTest
 		_assertPostWorkflowTaskAssignableUser(
 			AssigneeTestUtil.toAssignee(_user));
 
+		Assignee assignee1 = AssigneeTestUtil.addAssignee(testGroup);
+		Assignee assignee2 = AssigneeTestUtil.addAssignee(testGroup);
+
 		_assertPostWorkflowTaskAssignableUser(
-			AssigneeTestUtil.addAssignee(testGroup),
-			AssigneeTestUtil.addAssignee(testGroup),
+			assignee1, assignee2, AssigneeTestUtil.toAssignee(_user));
+
+		String firstName = RandomTestUtil.randomString();
+		String lastName = RandomTestUtil.randomString();
+
+		_assertPostWorkflowTaskAssignableUser(
+			assignee1, assignee2,
+			AssigneeTestUtil.addAssignee(
+				testGroup, RoleConstants.SITE_CONTENT_REVIEWER, firstName,
+				lastName),
+			AssigneeTestUtil.addAssignee(
+				testGroup, RoleConstants.SITE_CONTENT_REVIEWER, firstName,
+				lastName),
 			AssigneeTestUtil.toAssignee(_user));
 	}
 
@@ -79,13 +95,24 @@ public class WorkflowTaskAssignableUsersResourceTest
 		Assert.assertNotNull(
 			workflowTaskAssignableUsers.getWorkflowTaskAssignableUsers());
 
-		WorkflowTaskAssignableUser workflowTaskAssignableUser =
+		_assertWorkflowTaskAssignableUser(
 			(WorkflowTaskAssignableUser)ArrayUtil.getValue(
 				workflowTaskAssignableUsers.getWorkflowTaskAssignableUsers(),
-				0);
+				0),
+			_workflowTask.getId(), expectedAssignableUsers);
+		_assertWorkflowTaskAssignableUser(
+			(WorkflowTaskAssignableUser)ArrayUtil.getValue(
+				workflowTaskAssignableUsers.getWorkflowTaskAssignableUsers(),
+				1),
+			0L, expectedAssignableUsers);
+	}
+
+	private void _assertWorkflowTaskAssignableUser(
+		WorkflowTaskAssignableUser workflowTaskAssignableUser,
+		Long expectedWorkflowTaskId, Assignee... expectedAssignableUsers) {
 
 		Assert.assertEquals(
-			_workflowTask.getId(),
+			expectedWorkflowTaskId,
 			workflowTaskAssignableUser.getWorkflowTaskId());
 		Assert.assertEquals(
 			expectedAssignableUsers.length,

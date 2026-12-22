@@ -473,7 +473,8 @@ public class PageFragmentInstanceDefinitionMapper {
 			return null;
 		}
 
-		String interaction = jsonObject.getString("interaction", null);
+		String interaction = jsonObject.getString(
+			"interaction", ActionEditableElementConstants.INTERACTION_NONE);
 
 		if (interaction.equals(
 				ActionEditableElementConstants.INTERACTION_DISPLAY_PAGE)) {
