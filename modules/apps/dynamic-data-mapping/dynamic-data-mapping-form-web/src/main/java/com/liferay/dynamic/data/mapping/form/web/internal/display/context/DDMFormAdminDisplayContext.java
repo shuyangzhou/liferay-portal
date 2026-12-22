@@ -1155,8 +1155,7 @@ public class DDMFormAdminDisplayContext {
 		).setParameter(
 			"orderByType",
 			() -> {
-				String orderByType = ParamUtil.getString(
-					renderRequest, "orderByType");
+				String orderByType = getOrderByType();
 
 				if (orderByType.equals("asc")) {
 					return "desc";

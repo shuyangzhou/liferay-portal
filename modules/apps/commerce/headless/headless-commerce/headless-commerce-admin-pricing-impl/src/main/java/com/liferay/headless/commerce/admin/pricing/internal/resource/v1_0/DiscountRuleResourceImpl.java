@@ -107,12 +107,14 @@ public class DiscountRuleResourceImpl extends BaseDiscountRuleResourceImpl {
 		CommerceDiscountRule commerceDiscountRule =
 			_commerceDiscountRuleService.getCommerceDiscountRule(id);
 
+		String type = GetterUtil.get(
+			discountRule.getType(), commerceDiscountRule.getType());
+
 		_commerceDiscountRuleService.updateCommerceDiscountRule(
-			commerceDiscountRule.getCommerceDiscountRuleId(),
-			discountRule.getType(),
+			commerceDiscountRule.getCommerceDiscountRuleId(), type,
 			GetterUtil.get(
 				discountRule.getTypeSettings(),
-				commerceDiscountRule.getTypeSettings()));
+				commerceDiscountRule.getSettingsProperty(type)));
 
 		Response.ResponseBuilder responseBuilder = Response.ok();
 

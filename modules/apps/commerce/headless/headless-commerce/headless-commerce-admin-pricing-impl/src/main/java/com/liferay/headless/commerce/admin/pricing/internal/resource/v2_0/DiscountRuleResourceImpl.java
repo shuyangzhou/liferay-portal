@@ -112,17 +112,20 @@ public class DiscountRuleResourceImpl extends BaseDiscountRuleResourceImpl {
 		CommerceDiscountRule commerceDiscountRule =
 			_commerceDiscountRuleService.getCommerceDiscountRule(id);
 
+		String type = GetterUtil.get(
+			discountRule.getType(), commerceDiscountRule.getType());
+
 		return _toDiscountRule(
 			_commerceDiscountRuleService.updateCommerceDiscountRule(
 				commerceDiscountRule.getCommerceDiscountRuleId(),
 				GetterUtil.get(
 					discountRule.getName(), commerceDiscountRule.getName()),
-				discountRule.getType(),
+				type,
 				GetterUtil.get(
 					discountRule.getTypeSettingsValue(),
 					GetterUtil.get(
 						discountRule.getTypeSettings(),
-						commerceDiscountRule.getTypeSettings()))));
+						commerceDiscountRule.getSettingsProperty(type)))));
 	}
 
 	@Override

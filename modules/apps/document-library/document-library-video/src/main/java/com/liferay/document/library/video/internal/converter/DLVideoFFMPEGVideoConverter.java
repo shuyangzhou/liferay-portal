@@ -64,34 +64,41 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 
 		File destinationFile = FileUtil.createTempFile(containerType);
 
-		Properties videoProperties = PropsUtil.getProperties(
-			PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO, false);
+		try {
+			Properties videoProperties = PropsUtil.getProperties(
+				PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO, false);
 
-		_runFFMPEGCommand(
-			Arrays.asList(
-				"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:v",
-				String.valueOf(
-					_getVideoBitRate(videoProperties, containerType)),
-				"-vf",
-				String.format(
-					"scale=min(%d\\,iw):-2",
-					GetterUtil.getInteger(
-						PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH)),
-				"-r",
-				String.valueOf(
-					_getVideoFrameRate(videoProperties, containerType)),
-				destinationFile.getAbsolutePath()));
+			_runFFMPEGCommand(
+				Arrays.asList(
+					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:v",
+					String.valueOf(
+						_getVideoBitRate(videoProperties, containerType)),
+					"-vf",
+					String.format(
+						"scale=min(%d\\,iw):-2",
+						GetterUtil.getInteger(
+							PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH)),
+					"-r",
+					String.valueOf(
+						_getVideoFrameRate(videoProperties, containerType)),
+					destinationFile.getAbsolutePath()));
 
-		return new AutoDeleteFileInputStream(destinationFile);
+			return new AutoDeleteFileInputStream(destinationFile);
+		}
+		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
+			throw exception;
+		}
 	}
 
 	@Override
 	public InputStream generateVideoThumbnail(File file, String format)
 		throws Exception {
 
-		try {
-			File destinationFile = FileUtil.createTempFile(format);
+		File destinationFile = FileUtil.createTempFile(format);
 
+		try {
 			_runFFMPEGCommand(
 				Arrays.asList(
 					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-vf",
@@ -104,6 +111,8 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 			return new AutoDeleteFileInputStream(destinationFile);
 		}
 		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
 			String message = exception.getMessage();
 
 			if (message.contains("FFMPEG command")) {

@@ -25,16 +25,25 @@
 	</#if>
 </#macro>
 
+<#macro insertCPConfigurationEntry
+	_cpConfigurationEntryModel
+>
+	${dataFactory.toInsertSQL(_cpConfigurationEntryModel)}
+
+	${dataFactory.toInsertSQL(dataFactory.newCPConfigurationEntrySettingModel(_cpConfigurationEntryModel))}
+</#macro>
+
 <#macro insertContentLayout
 	_layoutModel
 	_fragmentEntryModel
 	_journalArticleModel
+	_segmentsExperienceModels
 >
 	${dataFactory.toInsertSQL(_layoutModel)}
 
 	${dataFactory.toInsertSQL(dataFactory.newLayoutFriendlyURLModel(_layoutModel))}
 
-	<#local fragmentEntryLinkModel = dataFactory.newFragmentEntryLinkModel(_layoutModel, _fragmentEntryModel)>
+	<#local fragmentEntryLinkModel = dataFactory.newFragmentEntryLinkModel(_fragmentEntryModel, _layoutModel, _segmentsExperienceModels)>
 
 	${dataFactory.toInsertSQL(fragmentEntryLinkModel)}
 

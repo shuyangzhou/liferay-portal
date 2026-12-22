@@ -5,8 +5,6 @@
 
 package com.liferay.portal.workflow.portlet.tab;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -20,9 +18,6 @@ import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.ServletContext;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * @author Adam Brandizzi
@@ -74,15 +69,5 @@ public abstract class BaseWorkflowPortletTab
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
 	}
-
-	@Override
-	protected Log getLog() {
-		Class<? extends BaseWorkflowPortletTab> clazz = getClass();
-
-		return _logs.computeIfAbsent(clazz, LogFactoryUtil::getLog);
-	}
-
-	private static final Map<Class<? extends BaseWorkflowPortletTab>, Log>
-		_logs = new HashMap<>();
 
 }

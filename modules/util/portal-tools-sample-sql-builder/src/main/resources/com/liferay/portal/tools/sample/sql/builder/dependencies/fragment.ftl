@@ -23,11 +23,22 @@
 
 		${dataFactory.toInsertSQL(fragmentEntryModel)}
 
-		<#list dataFactory.newContentLayoutModels(groupId) as contentLayoutModel>
+		<#assign
+			contentLayoutModels = dataFactory.newContentLayoutModels(groupId)
+
+			segmentsExperienceModels = dataFactory.newSegmentsExperienceModels(contentLayoutModels)
+		/>
+
+		<#list segmentsExperienceModels as segmentsExperienceModel>
+			${dataFactory.toInsertSQL(segmentsExperienceModel)}
+		</#list>
+
+		<#list contentLayoutModels as contentLayoutModel>
 			<@insertContentLayout
 				_fragmentEntryModel = fragmentEntryModel
 				_journalArticleModel = journalArticleModel
 				_layoutModel = contentLayoutModel
+				_segmentsExperienceModels = segmentsExperienceModels
 			/>
 
 			${csvFileWriter.write("fragment", virtualHostModel.hostname + "," + groupModel.friendlyURL + "," + contentLayoutModel.friendlyURL + "\n")}

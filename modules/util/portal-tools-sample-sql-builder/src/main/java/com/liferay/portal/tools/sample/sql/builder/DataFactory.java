@@ -33,6 +33,7 @@ import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.model.BlogsEntryModel;
 import com.liferay.blogs.model.impl.BlogsEntryModelImpl;
 import com.liferay.blogs.social.BlogsActivityKeys;
+import com.liferay.commerce.constants.CPDefinitionInventoryConstants;
 import com.liferay.commerce.constants.CommerceConstants;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.currency.model.CommerceCurrencyModel;
@@ -42,11 +43,13 @@ import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItemModel;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseModel;
 import com.liferay.commerce.inventory.model.impl.CommerceInventoryWarehouseItemModelImpl;
 import com.liferay.commerce.inventory.model.impl.CommerceInventoryWarehouseModelImpl;
+import com.liferay.commerce.model.CPDefinitionInventoryModel;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItemModel;
 import com.liferay.commerce.model.CommerceOrderModel;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.model.CommerceShippingMethodModel;
+import com.liferay.commerce.model.impl.CPDefinitionInventoryModelImpl;
 import com.liferay.commerce.model.impl.CommerceOrderItemModelImpl;
 import com.liferay.commerce.model.impl.CommerceOrderModelImpl;
 import com.liferay.commerce.model.impl.CommerceShippingMethodModelImpl;
@@ -55,8 +58,13 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListModel;
 import com.liferay.commerce.price.list.model.impl.CommercePriceEntryModelImpl;
 import com.liferay.commerce.price.list.model.impl.CommercePriceListModelImpl;
+import com.liferay.commerce.product.constants.CPConfigurationEntrySettingConstants;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.model.CPAttachmentFileEntryModel;
+import com.liferay.commerce.product.model.CPConfigurationEntryModel;
+import com.liferay.commerce.product.model.CPConfigurationEntrySettingModel;
+import com.liferay.commerce.product.model.CPConfigurationList;
+import com.liferay.commerce.product.model.CPConfigurationListModel;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionLocalizationModel;
 import com.liferay.commerce.product.model.CPDefinitionModel;
@@ -78,6 +86,9 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelModel;
 import com.liferay.commerce.product.model.CommerceChannelRelModel;
 import com.liferay.commerce.product.model.impl.CPAttachmentFileEntryModelImpl;
+import com.liferay.commerce.product.model.impl.CPConfigurationEntryModelImpl;
+import com.liferay.commerce.product.model.impl.CPConfigurationEntrySettingModelImpl;
+import com.liferay.commerce.product.model.impl.CPConfigurationListModelImpl;
 import com.liferay.commerce.product.model.impl.CPDefinitionLocalizationModelImpl;
 import com.liferay.commerce.product.model.impl.CPDefinitionModelImpl;
 import com.liferay.commerce.product.model.impl.CPDefinitionSpecificationOptionValueModelImpl;
@@ -285,6 +296,7 @@ import com.liferay.portal.kernel.model.PortletPreferenceValueModel;
 import com.liferay.portal.kernel.model.PortletPreferencesModel;
 import com.liferay.portal.kernel.model.ReleaseConstants;
 import com.liferay.portal.kernel.model.ReleaseModel;
+import com.liferay.portal.kernel.model.RepositoryModel;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.model.ResourcePermissionModel;
@@ -340,10 +352,12 @@ import com.liferay.portal.model.impl.PortletPreferenceValueImpl;
 import com.liferay.portal.model.impl.PortletPreferenceValueModelImpl;
 import com.liferay.portal.model.impl.PortletPreferencesModelImpl;
 import com.liferay.portal.model.impl.ReleaseModelImpl;
+import com.liferay.portal.model.impl.RepositoryModelImpl;
 import com.liferay.portal.model.impl.ResourcePermissionModelImpl;
 import com.liferay.portal.model.impl.RoleModelImpl;
 import com.liferay.portal.model.impl.UserModelImpl;
 import com.liferay.portal.model.impl.VirtualHostModelImpl;
+import com.liferay.portal.repository.portletrepository.PortletRepository;
 import com.liferay.portal.search.web.constants.SearchBarPortletKeys;
 import com.liferay.portal.search.web.constants.SearchResultsPortletKeys;
 import com.liferay.portal.search.web.internal.category.facet.constants.CategoryFacetPortletKeys;
@@ -456,6 +470,7 @@ public class DataFactory {
 		models.add(Layout.class.getName() + "-false");
 		models.add(NavItem.class.getName());
 		models.add(PortletDisplayTemplate.class.getName());
+		models.add(PortletRepository.class.getName());
 		models.add(UserPersonalSite.class.getName());
 
 		for (String model : models) {
@@ -1687,6 +1702,180 @@ public class DataFactory {
 		return cpAttachmentFileEntryModel;
 	}
 
+	public CPConfigurationEntryModel newCPConfigurationEntryModel(
+		CPConfigurationListModel cpConfigurationListModel) {
+
+		return _newCPConfigurationEntryModel(
+			getClassNameId(CPConfigurationList.class),
+			cpConfigurationListModel.getCPConfigurationListId(),
+			cpConfigurationListModel);
+	}
+
+	public CPConfigurationEntryModel newCPConfigurationEntryModel(
+		CPConfigurationListModel cpConfigurationListModel,
+		CPDefinitionModel cpDefinitionModel) {
+
+		CPConfigurationEntryModel cpConfigurationEntryModel =
+			_newCPConfigurationEntryModel(
+				getClassNameId(CPDefinition.class),
+				cpDefinitionModel.getCPDefinitionId(),
+				cpConfigurationListModel);
+
+		cpConfigurationEntryModel.setCPTaxCategoryId(
+			cpDefinitionModel.getCPTaxCategoryId());
+		cpConfigurationEntryModel.setDepth(cpDefinitionModel.getDepth());
+		cpConfigurationEntryModel.setFreeShipping(
+			cpDefinitionModel.isFreeShipping());
+		cpConfigurationEntryModel.setHeight(cpDefinitionModel.getHeight());
+		cpConfigurationEntryModel.setShippable(cpDefinitionModel.isShippable());
+		cpConfigurationEntryModel.setShippingExtraPrice(
+			cpDefinitionModel.getShippingExtraPrice());
+		cpConfigurationEntryModel.setShipSeparately(
+			cpDefinitionModel.isShipSeparately());
+		cpConfigurationEntryModel.setTaxExempt(cpDefinitionModel.isTaxExempt());
+		cpConfigurationEntryModel.setWeight(cpDefinitionModel.getWeight());
+		cpConfigurationEntryModel.setWidth(cpDefinitionModel.getWidth());
+
+		return cpConfigurationEntryModel;
+	}
+
+	public CPConfigurationEntrySettingModel newCPConfigurationEntrySettingModel(
+		CPConfigurationEntryModel cpConfigurationEntryModel) {
+
+		CPConfigurationEntrySettingModel cpConfigurationEntrySettingModel =
+			new CPConfigurationEntrySettingModelImpl();
+
+		// PK fields
+
+		cpConfigurationEntrySettingModel.setCPConfigurationEntrySettingId(
+			_counter.get());
+
+		// Group instance
+
+		cpConfigurationEntrySettingModel.setGroupId(
+			cpConfigurationEntryModel.getGroupId());
+
+		// Audit fields
+
+		cpConfigurationEntrySettingModel.setCompanyId(_companyId);
+		cpConfigurationEntrySettingModel.setUserId(_sampleUserId);
+		cpConfigurationEntrySettingModel.setUserName(_SAMPLE_USER_NAME);
+		cpConfigurationEntrySettingModel.setCreateDate(new Date());
+		cpConfigurationEntrySettingModel.setModifiedDate(new Date());
+
+		// Other fields
+
+		cpConfigurationEntrySettingModel.setCPConfigurationEntryId(
+			cpConfigurationEntryModel.getCPConfigurationEntryId());
+		cpConfigurationEntrySettingModel.setType(
+			CPConfigurationEntrySettingConstants.TYPE_INDEX_IDS);
+		cpConfigurationEntrySettingModel.setValue(StringPool.BLANK);
+
+		// Autogenerated fields
+
+		cpConfigurationEntrySettingModel.setUuid(SequentialUUID.generate());
+
+		return cpConfigurationEntrySettingModel;
+	}
+
+	public CPConfigurationListModel newCPConfigurationListModel(
+		CommerceCatalogModel commerceCatalogModel, long groupId) {
+
+		CPConfigurationListModel cpConfigurationListModel =
+			new CPConfigurationListModelImpl();
+
+		// PK fields
+
+		cpConfigurationListModel.setCPConfigurationListId(_counter.get());
+
+		// Group instance
+
+		cpConfigurationListModel.setGroupId(groupId);
+
+		// Audit fields
+
+		cpConfigurationListModel.setCompanyId(_companyId);
+		cpConfigurationListModel.setUserId(_sampleUserId);
+		cpConfigurationListModel.setUserName(_SAMPLE_USER_NAME);
+		cpConfigurationListModel.setCreateDate(new Date());
+		cpConfigurationListModel.setModifiedDate(new Date());
+
+		// Other fields
+
+		cpConfigurationListModel.setMaster(true);
+		cpConfigurationListModel.setName(
+			"Master Configuration " + commerceCatalogModel.getName());
+		cpConfigurationListModel.setDisplayDate(new Date());
+		cpConfigurationListModel.setStatus(WorkflowConstants.STATUS_APPROVED);
+		cpConfigurationListModel.setStatusByUserId(_sampleUserId);
+		cpConfigurationListModel.setStatusByUserName(_SAMPLE_USER_NAME);
+		cpConfigurationListModel.setStatusDate(new Date());
+
+		// Autogenerated fields
+
+		String uuid = SequentialUUID.generate();
+
+		cpConfigurationListModel.setUuid(uuid);
+		cpConfigurationListModel.setExternalReferenceCode(uuid);
+
+		return cpConfigurationListModel;
+	}
+
+	public CPDefinitionInventoryModel newCPDefinitionInventoryModel(
+		CPConfigurationEntryModel cpConfigurationEntryModel) {
+
+		CPDefinitionInventoryModel cpDefinitionInventoryModel =
+			new CPDefinitionInventoryModelImpl();
+
+		// PK fields
+
+		cpDefinitionInventoryModel.setCPDefinitionInventoryId(_counter.get());
+
+		// Group instance
+
+		cpDefinitionInventoryModel.setGroupId(
+			cpConfigurationEntryModel.getGroupId());
+
+		// Audit fields
+
+		cpDefinitionInventoryModel.setCompanyId(_companyId);
+		cpDefinitionInventoryModel.setUserId(_sampleUserId);
+		cpDefinitionInventoryModel.setUserName(_SAMPLE_USER_NAME);
+		cpDefinitionInventoryModel.setCreateDate(new Date());
+		cpDefinitionInventoryModel.setModifiedDate(new Date());
+
+		// Other fields
+
+		cpDefinitionInventoryModel.setCPDefinitionId(
+			cpConfigurationEntryModel.getClassPK());
+		cpDefinitionInventoryModel.setCPDefinitionInventoryEngine(
+			cpConfigurationEntryModel.getCPDefinitionInventoryEngine());
+		cpDefinitionInventoryModel.setLowStockActivity(
+			cpConfigurationEntryModel.getLowStockActivity());
+		cpDefinitionInventoryModel.setDisplayAvailability(
+			cpConfigurationEntryModel.isDisplayAvailability());
+		cpDefinitionInventoryModel.setDisplayStockQuantity(
+			cpConfigurationEntryModel.isDisplayStockQuantity());
+		cpDefinitionInventoryModel.setMinStockQuantity(
+			cpConfigurationEntryModel.getMinStockQuantity());
+		cpDefinitionInventoryModel.setBackOrders(
+			cpConfigurationEntryModel.isBackOrders());
+		cpDefinitionInventoryModel.setMinOrderQuantity(
+			cpConfigurationEntryModel.getMinOrderQuantity());
+		cpDefinitionInventoryModel.setMaxOrderQuantity(
+			cpConfigurationEntryModel.getMaxOrderQuantity());
+		cpDefinitionInventoryModel.setAllowedOrderQuantities(
+			cpConfigurationEntryModel.getAllowedOrderQuantities());
+		cpDefinitionInventoryModel.setMultipleOrderQuantity(
+			cpConfigurationEntryModel.getMultipleOrderQuantity());
+
+		// Autogenerated fields
+
+		cpDefinitionInventoryModel.setUuid(SequentialUUID.generate());
+
+		return cpDefinitionInventoryModel;
+	}
+
 	public CPDefinitionLocalizationModel newCPDefinitionLocalizationModel(
 		CPDefinitionModel cpDefinitionModel) {
 
@@ -1831,8 +2020,11 @@ public class DataFactory {
 
 		// PK fields
 
+		long cpDefinitionSpecificationOptionValueId = _counter.get();
+
 		cpDefinitionSpecificationOptionValueModel.
-			setCPDefinitionSpecificationOptionValueId(_counter.get());
+			setCPDefinitionSpecificationOptionValueId(
+				cpDefinitionSpecificationOptionValueId);
 
 		// Audit fields
 
@@ -1851,6 +2043,8 @@ public class DataFactory {
 			cpSpecificationOptionId);
 		cpDefinitionSpecificationOptionValueModel.setCPOptionCategoryId(
 			cpOptionCategoryId);
+		cpDefinitionSpecificationOptionValueModel.setKey(
+			String.valueOf(cpDefinitionSpecificationOptionValueId));
 		cpDefinitionSpecificationOptionValueModel.setValue(
 			StringBundler.concat(
 				"<?xml version=\"1.0\" encoding=\"UTF-8\"?><root ",
@@ -1862,8 +2056,11 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		cpDefinitionSpecificationOptionValueModel.setUuid(
-			SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		cpDefinitionSpecificationOptionValueModel.setUuid(uuid);
+		cpDefinitionSpecificationOptionValueModel.setExternalReferenceCode(
+			uuid);
 
 		return cpDefinitionSpecificationOptionValueModel;
 	}
@@ -2008,7 +2205,10 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		cpOptionCategoryModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		cpOptionCategoryModel.setUuid(uuid);
+		cpOptionCategoryModel.setExternalReferenceCode(uuid);
 
 		return cpOptionCategoryModel;
 	}
@@ -2143,7 +2343,10 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		cpSpecificationOptionModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		cpSpecificationOptionModel.setUuid(uuid);
+		cpSpecificationOptionModel.setExternalReferenceCode(uuid);
 
 		return cpSpecificationOptionModel;
 	}
@@ -2503,7 +2706,10 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		commerceCurrencyModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		commerceCurrencyModel.setUuid(uuid);
+		commerceCurrencyModel.setExternalReferenceCode(uuid);
 
 		return commerceCurrencyModel;
 	}
@@ -2951,6 +3157,43 @@ public class DataFactory {
 			"Standard Delivery");
 	}
 
+	public RepositoryModel newCommerceOrderRepositoryModel(long groupId) {
+		RepositoryModel repositoryModel = new RepositoryModelImpl();
+
+		// PK fields
+
+		repositoryModel.setRepositoryId(_counter.get());
+
+		// Group instance
+
+		repositoryModel.setGroupId(groupId);
+
+		// Audit fields
+
+		repositoryModel.setCompanyId(_companyId);
+		repositoryModel.setUserId(_sampleUserId);
+		repositoryModel.setUserName(_SAMPLE_USER_NAME);
+		repositoryModel.setCreateDate(new Date());
+		repositoryModel.setModifiedDate(new Date());
+
+		// Other fields
+
+		repositoryModel.setClassNameId(getClassNameId(PortletRepository.class));
+		repositoryModel.setName(CommerceConstants.SERVICE_NAME_COMMERCE_ORDER);
+		repositoryModel.setPortletId(
+			CommerceConstants.SERVICE_NAME_COMMERCE_ORDER);
+		repositoryModel.setDlFolderId(_counter.get());
+
+		// Autogenerated fields
+
+		String uuid = SequentialUUID.generate();
+
+		repositoryModel.setUuid(uuid);
+		repositoryModel.setExternalReferenceCode(uuid);
+
+		return repositoryModel;
+	}
+
 	public List<PortletPreferencesModel> newCommercePortletPreferencesModels(
 			LayoutModel layoutModel)
 		throws IOException {
@@ -3150,7 +3393,10 @@ public class DataFactory {
 
 		// PK fields
 
-		commerceShippingMethodModel.setCommerceShippingMethodId(_counter.get());
+		long commerceShippingMethodId = _counter.get();
+
+		commerceShippingMethodModel.setCommerceShippingMethodId(
+			commerceShippingMethodId);
 
 		// Group instance
 
@@ -3181,6 +3427,11 @@ public class DataFactory {
 		commerceShippingMethodModel.setEngineKey("fixed");
 		commerceShippingMethodModel.setPriority(0);
 		commerceShippingMethodModel.setActive(true);
+
+		// Autogenerated fields
+
+		commerceShippingMethodModel.setExternalReferenceCode(
+			String.valueOf(commerceShippingMethodId));
 
 		return commerceShippingMethodModel;
 	}
@@ -3499,7 +3750,10 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		countryModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		countryModel.setUuid(uuid);
+		countryModel.setExternalReferenceCode(uuid);
 
 		return countryModel;
 	}
@@ -4160,6 +4414,19 @@ public class DataFactory {
 			_counter.get(), groupId, parentFolderId, "", name);
 	}
 
+	public DLFolderModel newDLFolderModel(RepositoryModel repositoryModel) {
+		DLFolderModel dlFolderModel = newDLFolderModel(
+			repositoryModel.getDlFolderId(), repositoryModel.getGroupId(), 0,
+			"/" + repositoryModel.getDlFolderId() + "/",
+			repositoryModel.getName());
+
+		dlFolderModel.setRepositoryId(repositoryModel.getRepositoryId());
+		dlFolderModel.setMountPoint(true);
+		dlFolderModel.setHidden(true);
+
+		return dlFolderModel;
+	}
+
 	public DLFolderModel newDLFolderModel(String name) {
 		return newDLFolderModel(_counter.get(), _globalGroupId, 0, "", name);
 	}
@@ -4346,13 +4613,17 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		fragmentCollectionModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		fragmentCollectionModel.setUuid(uuid);
+		fragmentCollectionModel.setExternalReferenceCode(uuid);
 
 		return fragmentCollectionModel;
 	}
 
 	public FragmentEntryLinkModel newFragmentEntryLinkModel(
-			LayoutModel layoutModel, FragmentEntryModel fragmentEntryModel)
+			FragmentEntryModel fragmentEntryModel, LayoutModel layoutModel,
+			List<SegmentsExperienceModel> segmentsExperienceModels)
 		throws PortalException {
 
 		FragmentEntryLinkModel fragmentEntryLinkModel =
@@ -4381,8 +4652,11 @@ public class DataFactory {
 		fragmentEntryLinkModel.setFragmentEntryScopeERC(
 			ScopeUtil.getItemScopeExternalReferenceCode(
 				fragmentEntryModel.getGroupId(), layoutModel.getGroupId()));
+		fragmentEntryLinkModel.setSegmentsExperienceId(
+			_getSegmentsExperienceId(layoutModel, segmentsExperienceModels));
 		fragmentEntryLinkModel.setClassNameId(getClassNameId(Layout.class));
 		fragmentEntryLinkModel.setClassPK(layoutModel.getPlid());
+		fragmentEntryLinkModel.setPlid(layoutModel.getPlid());
 		fragmentEntryLinkModel.setCss(fragmentEntryModel.getCss());
 		fragmentEntryLinkModel.setHtml(fragmentEntryModel.getHtml());
 		fragmentEntryLinkModel.setJs(fragmentEntryModel.getJs());
@@ -4558,7 +4832,11 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		fragmentEntryModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		fragmentEntryModel.setUuid(uuid);
+		fragmentEntryModel.setExternalReferenceCode(uuid);
+
 		fragmentEntryModel.setHeadId(_counter.get());
 
 		return fragmentEntryModel;
@@ -5118,7 +5396,8 @@ public class DataFactory {
 		layoutPageTemplateStructureRelModel.setLayoutPageTemplateStructureId(
 			layoutPageTemplateStructureModel.
 				getLayoutPageTemplateStructureId());
-		layoutPageTemplateStructureRelModel.setSegmentsExperienceId(0L);
+		layoutPageTemplateStructureRelModel.setSegmentsExperienceId(
+			fragmentEntryLinkModel.getSegmentsExperienceId());
 		layoutPageTemplateStructureRelModel.setData(
 			StringUtil.replace(
 				_layoutPageTemplateStructureRelData, "${fragmentEntryLinkId}",
@@ -6936,7 +7215,10 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		segmentsEntryModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		segmentsEntryModel.setUuid(uuid);
+		segmentsEntryModel.setExternalReferenceCode(uuid);
 
 		return segmentsEntryModel;
 	}
@@ -7844,7 +8126,10 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		ddmStructureModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		ddmStructureModel.setUuid(uuid);
+		ddmStructureModel.setExternalReferenceCode(uuid);
 
 		return ddmStructureModel;
 	}
@@ -8362,7 +8647,10 @@ public class DataFactory {
 
 		// Autogenerated fields
 
-		mbCategoryModel.setUuid(SequentialUUID.generate());
+		String uuid = SequentialUUID.generate();
+
+		mbCategoryModel.setUuid(uuid);
+		mbCategoryModel.setExternalReferenceCode(uuid);
 
 		return mbCategoryModel;
 	}
@@ -9603,6 +9891,58 @@ public class DataFactory {
 		}
 
 		return segmentsExperienceId;
+	}
+
+	private CPConfigurationEntryModel _newCPConfigurationEntryModel(
+		long classNameId, long classPK,
+		CPConfigurationListModel cpConfigurationListModel) {
+
+		CPConfigurationEntryModel cpConfigurationEntryModel =
+			new CPConfigurationEntryModelImpl();
+
+		// PK fields
+
+		cpConfigurationEntryModel.setCPConfigurationEntryId(_counter.get());
+
+		// Group instance
+
+		cpConfigurationEntryModel.setGroupId(
+			cpConfigurationListModel.getGroupId());
+
+		// Audit fields
+
+		cpConfigurationEntryModel.setCompanyId(_companyId);
+		cpConfigurationEntryModel.setUserId(_sampleUserId);
+		cpConfigurationEntryModel.setUserName(_SAMPLE_USER_NAME);
+		cpConfigurationEntryModel.setCreateDate(new Date());
+		cpConfigurationEntryModel.setModifiedDate(new Date());
+
+		// Other fields
+
+		cpConfigurationEntryModel.setClassNameId(classNameId);
+		cpConfigurationEntryModel.setClassPK(classPK);
+		cpConfigurationEntryModel.setCPConfigurationListId(
+			cpConfigurationListModel.getCPConfigurationListId());
+		cpConfigurationEntryModel.setBackOrders(true);
+		cpConfigurationEntryModel.setCPDefinitionInventoryEngine("default");
+		cpConfigurationEntryModel.setMaxOrderQuantity(
+			CPDefinitionInventoryConstants.DEFAULT_MAX_ORDER_QUANTITY);
+		cpConfigurationEntryModel.setMinOrderQuantity(
+			CPDefinitionInventoryConstants.DEFAULT_MIN_ORDER_QUANTITY);
+		cpConfigurationEntryModel.setMinStockQuantity(BigDecimal.ZERO);
+		cpConfigurationEntryModel.setMultipleOrderQuantity(
+			CPDefinitionInventoryConstants.DEFAULT_MULTIPLE_ORDER_QUANTITY);
+		cpConfigurationEntryModel.setPurchasable(true);
+		cpConfigurationEntryModel.setShippable(true);
+
+		// Autogenerated fields
+
+		String uuid = SequentialUUID.generate();
+
+		cpConfigurationEntryModel.setUuid(uuid);
+		cpConfigurationEntryModel.setExternalReferenceCode(uuid);
+
+		return cpConfigurationEntryModel;
 	}
 
 	private CompanyModel _newCompanyModel(String webId) {

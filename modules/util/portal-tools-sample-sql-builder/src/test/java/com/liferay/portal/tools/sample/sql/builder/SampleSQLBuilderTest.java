@@ -112,7 +112,7 @@ public class SampleSQLBuilderTest {
 		properties.put(BenchmarksPropsKeys.MAX_BLOGS_ENTRY_COMMENT_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_BLOGS_ENTRY_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_COMMERCE_CATALOG_COUNT, "1");
-		properties.put(BenchmarksPropsKeys.MAX_COMMERCE_GROUP_COUNT, "1");
+		properties.put(BenchmarksPropsKeys.MAX_COMMERCE_GROUP_COUNT, "2");
 		properties.put(
 			BenchmarksPropsKeys.MAX_COMMERCE_INVENTORY_WAREHOUSE_COUNT, "1");
 		properties.put(
@@ -132,7 +132,7 @@ public class SampleSQLBuilderTest {
 			BenchmarksPropsKeys.MAX_COMMERCE_PRODUCT_INSTANCE_COUNT, "1");
 		properties.put(
 			BenchmarksPropsKeys.MAX_COMMERCE_PRODUCT_OPTION_CATEGORY_COUNT,
-			"1");
+			"2");
 		properties.put(BenchmarksPropsKeys.MAX_COMPANY_COUNT, "2");
 		properties.put(BenchmarksPropsKeys.MAX_COMPANY_USER_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_CONTENT_LAYOUT_COUNT, "6");
@@ -145,9 +145,9 @@ public class SampleSQLBuilderTest {
 		properties.put(
 			BenchmarksPropsKeys.
 				MAX_CP_DEFINITION_SPECIFICATION_OPTION_VALUE_COUNT,
-			"1");
+			"2");
 		properties.put(
-			BenchmarksPropsKeys.MAX_CP_SPECIFICATION_OPTION_COUNT, "1");
+			BenchmarksPropsKeys.MAX_CP_SPECIFICATION_OPTION_COUNT, "2");
 		properties.put(BenchmarksPropsKeys.MAX_DDL_CUSTOM_FIELD_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_DDL_RECORD_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_DDL_RECORD_SET_COUNT, "1");
@@ -164,13 +164,13 @@ public class SampleSQLBuilderTest {
 			BenchmarksPropsKeys.MAX_JOURNAL_ARTICLE_VERSION_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_LIST_TYPE_DEFINITION_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_LIST_TYPE_ENTRY_COUNT, "1");
-		properties.put(BenchmarksPropsKeys.MAX_MB_CATEGORY_COUNT, "1");
+		properties.put(BenchmarksPropsKeys.MAX_MB_CATEGORY_COUNT, "2");
 		properties.put(BenchmarksPropsKeys.MAX_MB_MESSAGE_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_MB_THREAD_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_OBJECT_ENTRY_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_OBJECT_ENTRY_PAGE_COUNT, "1");
 		properties.put(BenchmarksPropsKeys.MAX_RELATED_OBJECT_ENTRY_COUNT, "1");
-		properties.put(BenchmarksPropsKeys.MAX_SEGMENTS_ENTRY_COUNT, "1");
+		properties.put(BenchmarksPropsKeys.MAX_SEGMENTS_ENTRY_COUNT, "2");
 		properties.put(BenchmarksPropsKeys.MAX_USER_TO_GROUP_COUNT, "1");
 		properties.put(
 			BenchmarksPropsKeys.OBJECT_LAYOUT_DATA_ITEM_TYPES,

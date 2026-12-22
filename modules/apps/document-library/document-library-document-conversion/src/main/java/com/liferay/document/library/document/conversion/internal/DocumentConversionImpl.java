@@ -485,7 +485,7 @@ public class DocumentConversionImpl implements DocumentConversion {
 								if (_log.isWarnEnabled()) {
 									_log.warn(
 										"Invalid target extension " +
-											targetDocumentFormat);
+											targetExtension);
 								}
 
 								return null;

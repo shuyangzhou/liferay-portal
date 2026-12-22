@@ -23,7 +23,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Rafael Praxedes
  */
 @Component(
-	property = "model.class.name=model.class.name=com.liferay.dynamic.data.lists.model.DDLRecord",
+	property = "model.class.name=com.liferay.dynamic.data.lists.model.DDLRecord",
 	service = PortletPreferencesUpdater.class
 )
 public class DDLDisplayPortletPreferencesUpdater
