@@ -280,7 +280,7 @@ public class DefaultCommerceOrderValidatorImpl
 				quantity.remainder(multipleOrderQuantity), BigDecimal.ZERO)) {
 
 			return new CommerceOrderValidatorResult(
-				false,
+				commerceOrderItem.getCommerceOrderItemId(), false,
 				_getLocalizedMessage(
 					locale, "the-specified-quantity-is-not-a-multiple-of-x",
 					new Object[] {multipleOrderQuantity}));

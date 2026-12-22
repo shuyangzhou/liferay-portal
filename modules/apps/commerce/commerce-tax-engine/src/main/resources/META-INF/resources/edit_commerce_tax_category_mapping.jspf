@@ -42,6 +42,6 @@ if (commerceTaxCategoryMapping != null) {
 	</div>
 
 	<div class="col-md-6">
-		<aui:input label="mapping" name="externalReferenceCode" required="<%= true %>" />
+		<aui:input label="mapping" name="externalReferenceCode" required="<%= true %>" value="<%= (commerceTaxCategoryMapping == null) ? null : commerceTaxCategoryMapping.getExternalReferenceCode() %>" />
 	</div>
 </div>

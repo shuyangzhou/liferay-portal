@@ -70,6 +70,12 @@ public abstract class BaseCPDefinitionLinkBasicInfoListRenderer
 
 		infoListBasicListTag.setListStyleKey(getListStyle());
 
+		String templateKey = infoListRendererContext.getTemplateKey();
+
+		if (Validator.isNotNull(templateKey)) {
+			infoListBasicListTag.setTemplateKey(templateKey);
+		}
+
 		try {
 			infoListBasicListTag.doTag(
 				infoListRendererContext.getHttpServletRequest(),

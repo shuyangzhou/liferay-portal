@@ -239,6 +239,7 @@ public class CommerceShippingFixedOptionLocalServiceImpl
 			"Unable to fix the search index after 10 attempts");
 	}
 
+	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public CommerceShippingFixedOption updateCommerceShippingFixedOption(
 			long commerceShippingFixedOptionId, BigDecimal amount,

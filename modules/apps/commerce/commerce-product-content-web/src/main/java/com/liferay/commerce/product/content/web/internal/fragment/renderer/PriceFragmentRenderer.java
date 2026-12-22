@@ -58,7 +58,7 @@ public class PriceFragmentRenderer implements FragmentRenderer {
 		Object infoItem = httpServletRequest.getAttribute(
 			InfoDisplayWebKeys.INFO_ITEM);
 
-		if (infoItem == null) {
+		if (!(infoItem instanceof CPDefinition cpDefinition)) {
 			if (_isEditMode(httpServletRequest)) {
 				_printPortletMessageInfo(
 					httpServletRequest, httpServletResponse,
@@ -69,7 +69,7 @@ public class PriceFragmentRenderer implements FragmentRenderer {
 		}
 
 		_priceInfoItemRenderer.render(
-			(CPDefinition)infoItem, httpServletRequest, httpServletResponse);
+			cpDefinition, httpServletRequest, httpServletResponse);
 	}
 
 	private boolean _isEditMode(HttpServletRequest httpServletRequest) {
