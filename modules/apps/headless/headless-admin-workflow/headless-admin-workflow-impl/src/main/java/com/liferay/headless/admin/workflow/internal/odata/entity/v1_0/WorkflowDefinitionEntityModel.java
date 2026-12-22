@@ -24,8 +24,7 @@ public class WorkflowDefinitionEntityModel implements EntityModel {
 				"dateModified",
 				locale -> Field.getSortableFieldName(Field.MODIFIED_DATE),
 				locale -> Field.MODIFIED_DATE),
-			new StringEntityField(
-				"name", locale -> Field.getSortableFieldName(Field.NAME)));
+			new StringEntityField("name", locale -> "name"));
 	}
 
 	@Override

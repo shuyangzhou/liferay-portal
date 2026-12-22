@@ -118,7 +118,7 @@ public class ContentFieldUtil {
 									ddmFormField, dlAppService, dlURLHelper,
 									dtoConverterContext, journalArticleService,
 									layoutService, defaultLocale,
-									String.valueOf(
+									GetterUtil.getString(
 										value.getString(defaultLocale))));
 						}
 

@@ -23,9 +23,9 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	property = {
-		"osgi.jaxrs.application.select=(osgi.jaxrs.name=Liferay.Headless.Commerce.Admin.Catalog)",
+		"osgi.jaxrs.application.select=(osgi.jaxrs.name=Liferay.Headless.Admin.User)",
 		"osgi.jaxrs.extension=true",
-		"osgi.jaxrs.name=Liferay.Headless.Commerce.Admin.Catalog.DuplicateAccountEntryOrganizationRelExceptionMapper"
+		"osgi.jaxrs.name=Liferay.Headless.Admin.User.DuplicateAccountEntryOrganizationRelExceptionMapper"
 	},
 	service = ExceptionMapper.class
 )

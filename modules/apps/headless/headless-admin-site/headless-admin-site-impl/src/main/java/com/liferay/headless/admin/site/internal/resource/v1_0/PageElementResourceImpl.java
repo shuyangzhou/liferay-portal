@@ -88,7 +88,7 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 			layoutPageTemplateStructure.getData(
 				segmentsExperience.getSegmentsExperienceKey()));
 
-		_getLayoutStructureItem(
+		_getPageElementLayoutStructureItem(
 			layoutStructure, pageElementExternalReferenceCode);
 
 		layoutStructure.deleteLayoutStructureItem(
@@ -97,6 +97,7 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 		_layoutPageTemplateStructureLocalService.
 			updateLayoutPageTemplateStructureData(
 				contextUser.getUserId(), layout.getGroupId(), layout.getPlid(),
+				segmentsExperience.getSegmentsExperienceId(),
 				layoutStructure.toString());
 	}
 
@@ -341,7 +342,8 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 			_layoutPageTemplateStructureLocalService.
 				updateLayoutPageTemplateStructureData(
 					contextUser.getUserId(), layout.getGroupId(),
-					layout.getPlid(), layoutStructure.toString());
+					layout.getPlid(), segmentsExperienceId,
+					layoutStructure.toString());
 
 			return _pageElementDTOConverter.toDTO(
 				_getDTOConverterContext(

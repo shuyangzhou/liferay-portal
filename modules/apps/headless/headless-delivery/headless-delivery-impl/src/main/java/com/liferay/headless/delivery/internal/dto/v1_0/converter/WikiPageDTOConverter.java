@@ -10,7 +10,6 @@ import com.liferay.asset.kernel.service.AssetCategoryService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.link.service.AssetLinkLocalService;
-import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.headless.delivery.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.headless.delivery.dto.v1_0.WikiPage;
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
@@ -89,7 +88,8 @@ public class WikiPageDTOConverter
 				setKeywords(
 					() -> ListUtil.toArray(
 						_assetTagLocalService.getTags(
-							BlogsEntry.class.getName(), wikiPage.getPageId()),
+							com.liferay.wiki.model.WikiPage.class.getName(),
+							wikiPage.getResourcePrimKey()),
 						AssetTag.NAME_ACCESSOR));
 				setNumberOfAttachments(
 					wikiPage::getAttachmentsFileEntriesCount);

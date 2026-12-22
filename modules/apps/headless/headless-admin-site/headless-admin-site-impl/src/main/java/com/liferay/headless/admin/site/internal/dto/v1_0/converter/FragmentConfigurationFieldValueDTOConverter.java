@@ -545,17 +545,19 @@ public class FragmentConfigurationFieldValueDTOConverter
 			return null;
 		}
 
-		ERCInfoItemIdentifier ercInfoItemIdentifier =
-			InfoItemUtil.getERCInfoItemIdentifier(
-				className, classPK, _infoItemServiceRegistry, scopeGroupId);
+		if (classPK > 0) {
+			ERCInfoItemIdentifier ercInfoItemIdentifier =
+				InfoItemUtil.getERCInfoItemIdentifier(
+					className, classPK, _infoItemServiceRegistry, scopeGroupId);
 
-		if (ercInfoItemIdentifier != null) {
-			return _getItemExternalReference(
-				className, ercInfoItemIdentifier.getExternalReferenceCode(),
-				ItemScopeUtil.getItemScope(
-					companyId,
-					ercInfoItemIdentifier.getScopeExternalReferenceCode(),
-					scopeGroupId));
+			if (ercInfoItemIdentifier != null) {
+				return _getItemExternalReference(
+					className, ercInfoItemIdentifier.getExternalReferenceCode(),
+					ItemScopeUtil.getItemScope(
+						companyId,
+						ercInfoItemIdentifier.getScopeExternalReferenceCode(),
+						scopeGroupId));
+			}
 		}
 
 		return _getItemExternalReference(

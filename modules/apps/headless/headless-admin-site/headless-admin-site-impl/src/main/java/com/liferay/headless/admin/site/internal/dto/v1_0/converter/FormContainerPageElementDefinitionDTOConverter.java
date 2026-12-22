@@ -214,7 +214,7 @@ public class FormContainerPageElementDefinitionDTOConverter
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
-				GetterUtil.getInteger(
+				GetterUtil.getLong(
 					StringUtil.removeSubstring(
 						displayPage,
 						LayoutPageTemplateEntry.class.getSimpleName() +
@@ -311,7 +311,9 @@ public class FormContainerPageElementDefinitionDTOConverter
 			if (StringUtil.startsWith(
 					displayPage,
 					LayoutPageTemplateEntry.class.getSimpleName() +
-						StringPool.UNDERLINE)) {
+						StringPool.UNDERLINE) ||
+				jsonObject.has(
+					"layoutPageTemplateEntryExternalReferenceCode")) {
 
 				displayPageFormContainerSubmissionResult.
 					setItemExternalReference(

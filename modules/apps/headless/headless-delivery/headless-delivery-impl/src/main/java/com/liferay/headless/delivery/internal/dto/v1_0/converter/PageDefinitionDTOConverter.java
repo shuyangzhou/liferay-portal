@@ -12,7 +12,6 @@ import com.liferay.client.extension.type.CET;
 import com.liferay.client.extension.type.manager.CETManager;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
-import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.headless.delivery.dto.v1_0.ClientExtension;
 import com.liferay.headless.delivery.dto.v1_0.MasterPage;
 import com.liferay.headless.delivery.dto.v1_0.PageDefinition;
@@ -46,7 +45,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 import com.liferay.style.book.model.StyleBookEntry;
-import com.liferay.style.book.service.StyleBookEntryLocalService;
+import com.liferay.style.book.util.StyleBookEntryProviderUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -383,16 +382,13 @@ public class PageDefinitionDTOConverter
 					});
 				setStyleBook(
 					() -> {
-						if (Validator.isNull(layout.getStyleBookEntryERC())) {
+						StyleBookEntry styleBookEntry =
+							StyleBookEntryProviderUtil.getStyleBookEntry(
+								layout);
+
+						if (styleBookEntry == null) {
 							return null;
 						}
-
-						StyleBookEntry styleBookEntry =
-							_styleBookEntryLocalService.
-								fetchStyleBookEntryByExternalReferenceCode(
-									layout.getStyleBookEntryERC(),
-									_staging.getLiveGroupId(
-										layout.getGroupId()));
 
 						return new StyleBook() {
 							{
@@ -475,12 +471,6 @@ public class PageDefinitionDTOConverter
 
 	@Reference
 	private Portal _portal;
-
-	@Reference
-	private Staging _staging;
-
-	@Reference
-	private StyleBookEntryLocalService _styleBookEntryLocalService;
 
 	private static class AttributesDTOConverterContext
 		implements DTOConverterContext {

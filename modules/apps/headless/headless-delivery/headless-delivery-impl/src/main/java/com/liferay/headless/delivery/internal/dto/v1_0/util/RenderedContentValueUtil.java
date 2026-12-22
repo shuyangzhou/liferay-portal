@@ -61,10 +61,10 @@ public class RenderedContentValueUtil {
 			Group group = groupLocalService.getCompanyGroup(
 				CompanyThreadLocal.getCompanyId());
 
-			ddmTemplate = ddmTemplateLocalService.fetchTemplate(
+			ddmTemplate = ddmTemplateLocalService.getTemplate(
 				group.getGroupId(),
 				classNameLocalService.getClassNameId(DDMStructure.class),
-				templateId);
+				templateId, false);
 		}
 
 		JournalArticleDisplay journalArticleDisplay = journalContent.getDisplay(
@@ -82,7 +82,7 @@ public class RenderedContentValueUtil {
 
 		content = content.replaceAll(
 			" srcset=\"/o/", " srcset=\"" + uri + "o/");
-		content = content.replaceAll(" src=\"/", " src=\"" + uri);
+		content = content.replaceAll(" src=\"/(?!/)", " src=\"" + uri);
 
 		return content.replaceAll("[\\t\\n]", "");
 	}

@@ -27,13 +27,21 @@ public class AssigneeTestUtil {
 	public static Assignee addAssignee(Group group, String roleName)
 		throws Exception {
 
+		return addAssignee(
+			group, roleName, RandomTestUtil.randomString(),
+			RandomTestUtil.randomString());
+	}
+
+	public static Assignee addAssignee(
+			Group group, String roleName, String firstName, String lastName)
+		throws Exception {
+
 		User user = UserTestUtil.addUser(
 			TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
 			RandomTestUtil.randomString(),
 			RandomTestUtil.randomString() + "@liferay.com",
-			RandomTestUtil.randomString(), LocaleUtil.getDefault(),
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
-			ServiceContextTestUtil.getServiceContext());
+			RandomTestUtil.randomString(), LocaleUtil.getDefault(), firstName,
+			lastName, null, ServiceContextTestUtil.getServiceContext());
 
 		UserTestUtil.addUserGroupRole(
 			user.getUserId(), group.getGroupId(), roleName);

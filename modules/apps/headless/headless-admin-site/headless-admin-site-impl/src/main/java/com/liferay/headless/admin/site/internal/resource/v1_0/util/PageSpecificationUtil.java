@@ -466,22 +466,21 @@ public class PageSpecificationUtil {
 
 			pageExperience.setExternalReferenceCode(
 				() -> {
-					String externalReferenceCode =
-						draftContentPageSpecificationExternalReferenceCode +
-							LayoutConstants.
-								EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT;
-
-					if (!Objects.equals(
+					if (Objects.equals(
 							pageExperience.getKey(),
 							SegmentsExperienceConstants.KEY_DEFAULT)) {
 
-						externalReferenceCode =
-							pageExperienceExternalReferenceCode +
-								LayoutConstants.
-									EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT;
+						return draftContentPageSpecificationExternalReferenceCode +
+							LayoutConstants.
+								EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT;
 					}
 
-					return externalReferenceCode;
+					if (Validator.isNull(pageExperienceExternalReferenceCode)) {
+						return pageExperienceExternalReferenceCode;
+					}
+
+					return pageExperienceExternalReferenceCode +
+						LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT;
 				});
 
 			pageExperience.setPageSpecificationExternalReferenceCode(

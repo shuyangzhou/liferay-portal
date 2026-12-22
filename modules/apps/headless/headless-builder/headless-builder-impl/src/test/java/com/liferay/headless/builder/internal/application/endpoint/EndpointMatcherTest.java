@@ -60,6 +60,24 @@ public class EndpointMatcherTest {
 			endpointMatcher.getEndpoint(Http.Method.GET, "/path/1234", null));
 	}
 
+	@Test
+	public void testGetEndpointWithRegexCharactersInPath() {
+		List<APIApplication.Endpoint> endpoints = Arrays.asList(
+			_getEndpoint(Http.Method.GET, "/it?ems/{id}", true),
+			_getEndpoint(Http.Method.GET, "/items[/{id}", true));
+
+		EndpointMatcher endpointMatcher = new EndpointMatcher(endpoints);
+
+		Assert.assertNull(
+			endpointMatcher.getEndpoint(Http.Method.GET, "/iems/1234", null));
+		Assert.assertEquals(
+			endpoints.get(0),
+			endpointMatcher.getEndpoint(Http.Method.GET, "/it?ems/1234", null));
+		Assert.assertEquals(
+			endpoints.get(1),
+			endpointMatcher.getEndpoint(Http.Method.GET, "/items[/1234", null));
+	}
+
 	private APIApplication.Endpoint _getEndpoint(
 		Http.Method method, String path, boolean singleElement) {
 

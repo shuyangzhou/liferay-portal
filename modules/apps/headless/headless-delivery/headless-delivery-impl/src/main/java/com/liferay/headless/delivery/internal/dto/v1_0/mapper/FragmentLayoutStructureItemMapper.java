@@ -137,8 +137,7 @@ public class FragmentLayoutStructureItemMapper
 							toFragmentStyle(
 								itemConfigJSONObject.getJSONObject("styles"),
 								saveMappingConfiguration),
-							getFragmentViewPorts(
-								itemConfigJSONObject.getJSONObject("style")),
+							getFragmentViewPorts(itemConfigJSONObject),
 							PortletIdCodec.encode(portletId, instanceId));
 					});
 				setId(layoutStructureItem::getItemId);

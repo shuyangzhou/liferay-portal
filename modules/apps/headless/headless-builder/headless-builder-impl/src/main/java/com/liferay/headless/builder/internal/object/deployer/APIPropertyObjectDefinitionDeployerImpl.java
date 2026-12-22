@@ -37,6 +37,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -64,18 +65,27 @@ public class APIPropertyObjectDefinitionDeployerImpl
 			return Collections.emptyList();
 		}
 
-		_serviceTracker = ServiceTrackerFactory.open(
-			_bundleContext,
-			StringBundler.concat(
-				"(&(objectClass=", ObjectRelatedModelsProvider.class.getName(),
-				")(",
-				ObjectRelatedModelsProviderRegistryUtil.
-					KEY_OBJECT_DEFINITION_ERC,
-				"=L_API_PROPERTY)(",
-				ObjectRelatedModelsProviderRegistryUtil.KEY_RELATIONSHIP_TYPE,
-				"=", ObjectRelationshipConstants.TYPE_ONE_TO_MANY, "))"),
-			new ObjectRelatedModelsProviderServiceTrackerCustomizer(
-				objectDefinition.getCompanyId()));
+		ServiceTracker<ObjectRelatedModelsProvider, ServiceRegistration<?>>
+			serviceTracker = _serviceTrackers.put(
+				objectDefinition.getCompanyId(),
+				ServiceTrackerFactory.open(
+					_bundleContext,
+					StringBundler.concat(
+						"(&(objectClass=",
+						ObjectRelatedModelsProvider.class.getName(), ")(",
+						ObjectRelatedModelsProviderRegistryUtil.
+							KEY_OBJECT_DEFINITION_ERC,
+						"=L_API_PROPERTY)(",
+						ObjectRelatedModelsProviderRegistryUtil.
+							KEY_RELATIONSHIP_TYPE,
+						"=", ObjectRelationshipConstants.TYPE_ONE_TO_MANY,
+						"))"),
+					new ObjectRelatedModelsProviderServiceTrackerCustomizer(
+						objectDefinition.getCompanyId())));
+
+		if (serviceTracker != null) {
+			serviceTracker.close();
+		}
 
 		try {
 			_updateExistingAPIProperties(objectDefinition);
@@ -95,8 +105,12 @@ public class APIPropertyObjectDefinitionDeployerImpl
 			return;
 		}
 
-		if (_serviceTracker != null) {
-			_serviceTracker.close();
+		ServiceTracker<ObjectRelatedModelsProvider, ServiceRegistration<?>>
+			serviceTracker = _serviceTrackers.remove(
+				objectDefinition.getCompanyId());
+
+		if (serviceTracker != null) {
+			serviceTracker.close();
 		}
 	}
 
@@ -107,9 +121,13 @@ public class APIPropertyObjectDefinitionDeployerImpl
 
 	@Deactivate
 	protected void deactivate() {
-		if (_serviceTracker != null) {
-			_serviceTracker.close();
+		for (ServiceTracker<ObjectRelatedModelsProvider, ServiceRegistration<?>>
+				serviceTracker : _serviceTrackers.values()) {
+
+			serviceTracker.close();
 		}
+
+		_serviceTrackers.clear();
 	}
 
 	private boolean _isAPIPropertyObjectDefinition(
@@ -176,8 +194,10 @@ public class APIPropertyObjectDefinitionDeployerImpl
 	@Reference
 	private ObjectRelationshipLocalService _objectRelationshipLocalService;
 
-	private ServiceTracker<ObjectRelatedModelsProvider, ServiceRegistration<?>>
-		_serviceTracker;
+	private final Map
+		<Long,
+		 ServiceTracker<ObjectRelatedModelsProvider, ServiceRegistration<?>>>
+			_serviceTrackers = new ConcurrentHashMap<>();
 
 	private class ObjectRelatedModelsProviderServiceTrackerCustomizer
 		implements ServiceTrackerCustomizer

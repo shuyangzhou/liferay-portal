@@ -208,6 +208,20 @@ public class SharedAssetDTOConverter
 		};
 	}
 
+	private ObjectField _fetchFileObjectField(long objectDefinitionId) {
+		ObjectField objectField = _objectFieldLocalService.fetchObjectField(
+			objectDefinitionId, "file");
+
+		if ((objectField == null) ||
+			!objectField.compareBusinessType(
+				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
+
+			return null;
+		}
+
+		return objectField;
+	}
+
 	private FileEntry _getFileEntry(long classPK) {
 		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
 			classPK);
@@ -225,28 +239,21 @@ public class SharedAssetDTOConverter
 			return null;
 		}
 
-		for (ObjectField objectField :
-				_objectFieldLocalService.getObjectFields(
-					objectDefinition.getObjectDefinitionId())) {
+		ObjectField objectField = _fetchFileObjectField(
+			objectDefinition.getObjectDefinitionId());
 
-			if (!objectField.compareBusinessType(
-					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT) ||
-				!Objects.equals(objectField.getName(), "file")) {
-
-				continue;
-			}
-
-			Map<String, Serializable> values = objectEntry.getValues();
-
-			long fileEntryId = GetterUtil.getLong(values.get("file"));
-
-			if (fileEntryId != 0) {
-				return _getFileEntry(
-					fileEntryId, objectDefinition, objectEntry, objectField);
-			}
+		if (objectField == null) {
+			return null;
 		}
 
-		return null;
+		long fileEntryId = _getFileEntryId(objectEntry);
+
+		if (fileEntryId == 0) {
+			return null;
+		}
+
+		return _getFileEntry(
+			fileEntryId, objectDefinition, objectEntry, objectField);
 	}
 
 	private FileEntry _getFileEntry(
@@ -304,6 +311,12 @@ public class SharedAssetDTOConverter
 		return fileEntry;
 	}
 
+	private long _getFileEntryId(ObjectEntry objectEntry) {
+		Map<String, Serializable> values = objectEntry.getValues();
+
+		return GetterUtil.getLong(values.get("file"));
+	}
+
 	private String _getMimeType(SharingEntry sharingEntry)
 		throws PortalException {
 
@@ -340,8 +353,8 @@ public class SharedAssetDTOConverter
 			return null;
 		}
 
-		ObjectField objectField = _objectFieldLocalService.fetchObjectField(
-			objectDefinition.getObjectDefinitionId(), "file");
+		ObjectField objectField = _fetchFileObjectField(
+			objectDefinition.getObjectDefinitionId());
 
 		if (objectField == null) {
 			return null;
@@ -354,16 +367,14 @@ public class SharedAssetDTOConverter
 			return null;
 		}
 
-		Map<String, Serializable> objectEntryValues = objectEntry.getValues();
+		long fileEntryId = _getFileEntryId(objectEntry);
 
-		long file = (long)objectEntryValues.get("file");
-
-		if (file == 0) {
+		if (fileEntryId == 0) {
 			return null;
 		}
 
 		com.liferay.portal.kernel.repository.model.FileEntry fileEntry =
-			_dlAppLocalService.fetchFileEntry(file);
+			_dlAppLocalService.fetchFileEntry(fileEntryId);
 
 		if (fileEntry == null) {
 			return null;

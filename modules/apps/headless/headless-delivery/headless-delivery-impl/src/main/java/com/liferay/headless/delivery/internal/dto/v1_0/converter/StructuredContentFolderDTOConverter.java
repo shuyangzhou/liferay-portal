@@ -5,7 +5,6 @@
 
 package com.liferay.headless.delivery.internal.dto.v1_0.converter;
 
-import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.headless.delivery.dto.v1_0.StructuredContentFolder;
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.journal.model.JournalFolder;
@@ -36,7 +35,7 @@ import org.osgi.service.component.annotations.Reference;
 	service = DTOConverter.class
 )
 public class StructuredContentFolderDTOConverter
-	implements DTOConverter<DLFolder, StructuredContentFolder> {
+	implements DTOConverter<JournalFolder, StructuredContentFolder> {
 
 	@Override
 	public String getContentType() {

@@ -26,11 +26,11 @@ import com.liferay.headless.admin.taxonomy.dto.v1_0.AssetLibrary;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.AssetType;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.Project;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.TaxonomyVocabulary;
-import com.liferay.headless.admin.taxonomy.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.taxonomy.internal.odata.entity.v1_0.VocabularyEntityModel;
 import com.liferay.headless.admin.taxonomy.internal.util.TaxonomyGroupUtil;
 import com.liferay.headless.admin.taxonomy.resource.v1_0.TaxonomyVocabularyResource;
 import com.liferay.headless.common.spi.service.context.ServiceContextBuilder;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.StringBundler;
@@ -236,6 +236,13 @@ public class TaxonomyVocabularyResourceImpl
 				assetVocabulary.getGroupId());
 		}
 
+		int visibilityType = assetVocabulary.getVisibilityType();
+
+		if (taxonomyVocabulary.getVisibilityType() != null) {
+			visibilityType = _getVisibilityType(
+				taxonomyVocabulary.getVisibilityType());
+		}
+
 		assetVocabulary = _assetVocabularyService.updateVocabulary(
 			taxonomyVocabulary.getExternalReferenceCode(),
 			assetVocabulary.getVocabularyId(), null,
@@ -255,7 +262,7 @@ public class TaxonomyVocabularyResourceImpl
 					taxonomyVocabulary.getMultiValued(),
 					assetVocabulary.isMultiValued()),
 				assetVocabulary.isSystem()),
-			_getVisibilityType(taxonomyVocabulary.getVisibilityType()),
+			visibilityType,
 			ServiceContextBuilder.create(
 				assetVocabulary.getGroupId(), contextHttpServletRequest,
 				taxonomyVocabulary.getViewableByAsString()
@@ -816,6 +823,10 @@ public class TaxonomyVocabularyResourceImpl
 		AssetRendererFactory<?> assetRendererFactory =
 			AssetRendererFactoryRegistryUtil.
 				getAssetRendererFactoryByClassNameId(classNameId);
+
+		if (assetRendererFactory == null) {
+			return AssetCategoryConstants.ALL_CLASS_TYPE_PK;
+		}
 
 		ClassTypeReader classTypeReader =
 			assetRendererFactory.getClassTypeReader();

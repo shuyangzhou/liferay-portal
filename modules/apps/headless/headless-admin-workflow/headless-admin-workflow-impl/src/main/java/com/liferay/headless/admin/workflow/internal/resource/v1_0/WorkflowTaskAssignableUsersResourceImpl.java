@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.workflow.WorkflowTaskManager;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -50,7 +48,7 @@ public class WorkflowTaskAssignableUsersResourceImpl
 						List<WorkflowTaskAssignableUser>
 							workflowTaskAssignableUsers = new ArrayList<>();
 
-						Set<User> commonAssignableUsers = null;
+						List<User> commonAssignableUsers = null;
 
 						for (Long workflowTaskId :
 								workflowTaskIds.getWorkflowTaskIds()) {
@@ -60,10 +58,11 @@ public class WorkflowTaskAssignableUsersResourceImpl
 									workflowTaskId);
 
 							if (commonAssignableUsers == null) {
-								commonAssignableUsers = new TreeSet<>(
-									UserFirstNameComparator.getInstance(true));
+								commonAssignableUsers = new ArrayList<>(
+									assignableUsers);
 
-								commonAssignableUsers.addAll(assignableUsers);
+								commonAssignableUsers.sort(
+									UserFirstNameComparator.getInstance(true));
 							}
 							else {
 								commonAssignableUsers.retainAll(

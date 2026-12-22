@@ -5,6 +5,7 @@
 
 package com.liferay.headless.delivery.dynamic.data.mapping;
 
+import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
@@ -30,7 +31,9 @@ public class DDMFormFieldUtil {
 			return ddmFormField;
 		}
 
-		if (ddmStructure.getParentStructureId() == -1) {
+		if (ddmStructure.getParentStructureId() ==
+				DDMStructureConstants.DEFAULT_PARENT_STRUCTURE_ID) {
+
 			return null;
 		}
 
