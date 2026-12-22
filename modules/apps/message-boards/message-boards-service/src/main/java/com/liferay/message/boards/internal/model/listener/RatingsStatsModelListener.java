@@ -15,6 +15,8 @@ import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.ratings.kernel.model.RatingsStats;
 
+import java.util.Objects;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -40,6 +42,12 @@ public class RatingsStatsModelListener extends BaseModelListener<RatingsStats> {
 	}
 
 	private void _reindex(RatingsStats ratingsStats) {
+		if (!Objects.equals(
+				ratingsStats.getClassName(), MBMessage.class.getName())) {
+
+			return;
+		}
+
 		MBMessage mbMessage = _mbMessageLocalService.fetchMBMessage(
 			ratingsStats.getClassPK());
 

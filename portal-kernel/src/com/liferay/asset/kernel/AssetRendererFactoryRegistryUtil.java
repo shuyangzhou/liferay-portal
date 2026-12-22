@@ -16,8 +16,8 @@ import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.osgi.framework.BundleContext;
 
@@ -135,7 +135,7 @@ public class AssetRendererFactoryRegistryUtil {
 		long companyId, boolean filterSelectable) {
 
 		List<AssetRendererFactory<?>> filteredAssetRendererFactories =
-			new CopyOnWriteArrayList<>();
+			new ArrayList<>();
 
 		for (String key :
 				_classNameAssetRenderFactoriesServiceTrackerMap.keySet()) {

@@ -11,7 +11,7 @@ import com.liferay.item.selector.ItemSelectorReturnTypeResolver;
 import com.liferay.item.selector.ItemSelectorReturnTypeResolverHandler;
 import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.item.selector.ItemSelectorViewReturnTypeProviderHandler;
-import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
+import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
@@ -21,9 +21,9 @@ import com.liferay.portal.kernel.util.ListUtil;
 import java.util.List;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -72,8 +72,18 @@ public class ItemSelectorReturnTypeResolverHandlerImpl
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, ItemSelectorReturnTypeResolver.class, null,
-			new ItemSelectorReturnTypeResolverServiceReferenceMapper(
-				bundleContext));
+			ServiceReferenceMapperFactory.create(
+				bundleContext,
+				(itemSelectorReturnTypeResolver, emitter) -> emitter.emit(
+					_getKey(
+						itemSelectorReturnTypeResolver.
+							getItemSelectorReturnTypeClass(),
+						itemSelectorReturnTypeResolver.getModelClass()))));
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTrackerMap.close();
 	}
 
 	private ItemSelectorReturnType _getFirstAvailableItemSelectorReturnType(
@@ -123,41 +133,5 @@ public class ItemSelectorReturnTypeResolverHandlerImpl
 
 	private ServiceTrackerMap<String, ItemSelectorReturnTypeResolver<?, ?>>
 		_serviceTrackerMap;
-
-	private class ItemSelectorReturnTypeResolverServiceReferenceMapper
-		implements ServiceReferenceMapper
-			<String, ItemSelectorReturnTypeResolver<?, ?>> {
-
-		public ItemSelectorReturnTypeResolverServiceReferenceMapper(
-			BundleContext bundleContext) {
-
-			_bundleContext = bundleContext;
-		}
-
-		@Override
-		public void map(
-			ServiceReference<ItemSelectorReturnTypeResolver<?, ?>>
-				serviceReference,
-			Emitter<String> emitter) {
-
-			ItemSelectorReturnTypeResolver<?, ?>
-				itemSelectorReturnTypeResolver = _bundleContext.getService(
-					serviceReference);
-
-			try {
-				emitter.emit(
-					_getKey(
-						itemSelectorReturnTypeResolver.
-							getItemSelectorReturnTypeClass(),
-						itemSelectorReturnTypeResolver.getModelClass()));
-			}
-			finally {
-				_bundleContext.ungetService(serviceReference);
-			}
-		}
-
-		private final BundleContext _bundleContext;
-
-	}
 
 }

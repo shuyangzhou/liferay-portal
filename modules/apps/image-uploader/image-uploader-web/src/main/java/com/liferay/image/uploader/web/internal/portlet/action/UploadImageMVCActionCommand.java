@@ -13,6 +13,7 @@ import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.exception.NoSuchFileException;
 import com.liferay.image.uploader.web.internal.constants.ImageUploaderPortletKeys;
 import com.liferay.image.uploader.web.internal.util.UploadImageUtil;
+import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -42,7 +43,6 @@ import com.liferay.portal.kernel.upload.UploadRequestSizeException;
 import com.liferay.portal.kernel.upload.configuration.UploadServletRequestConfigurationProvider;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ContentTypes;
-import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -110,15 +110,6 @@ public class UploadImageMVCActionCommand extends BaseMVCActionCommand {
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
 					ctCollectionId)) {
 
-			UploadPortletRequest uploadPortletRequest =
-				_portal.getUploadPortletRequest(actionRequest);
-
-			File file = uploadPortletRequest.getFile("fileName");
-
-			if (file.length() > maxFileSize) {
-				throw new FileSizeException(maxFileSize);
-			}
-
 			UploadException uploadException =
 				(UploadException)actionRequest.getAttribute(
 					WebKeys.UPLOAD_EXCEPTION);
@@ -136,7 +127,17 @@ public class UploadImageMVCActionCommand extends BaseMVCActionCommand {
 
 				throw new PortalException(throwable);
 			}
-			else if (cmd.equals(Constants.ADD_TEMP)) {
+
+			UploadPortletRequest uploadPortletRequest =
+				_portal.getUploadPortletRequest(actionRequest);
+
+			File file = uploadPortletRequest.getFile("fileName");
+
+			if (file.length() > maxFileSize) {
+				throw new FileSizeException(maxFileSize);
+			}
+
+			if (cmd.equals(Constants.ADD_TEMP)) {
 				JSONPortletResponseUtil.writeJSON(
 					actionRequest, actionResponse,
 					JSONUtil.put(
@@ -360,8 +361,6 @@ public class UploadImageMVCActionCommand extends BaseMVCActionCommand {
 					(ThemeDisplay)actionRequest.getAttribute(
 						WebKeys.THEME_DISPLAY);
 
-				File file = FileUtil.createTempFile(bytes);
-
 				try {
 					TempFileEntryUtil.deleteTempFileEntry(
 						themeDisplay.getScopeGroupId(),
@@ -382,7 +381,8 @@ public class UploadImageMVCActionCommand extends BaseMVCActionCommand {
 					UploadImageUtil.TEMP_IMAGE_FOLDER_NAME,
 					ParamUtil.getString(
 						actionRequest, UploadImageUtil.TEMP_IMAGE_FILE_NAME),
-					file, tempFileEntry.getMimeType());
+					new UnsyncByteArrayInputStream(bytes),
+					tempFileEntry.getMimeType());
 			}
 		}
 		catch (NoSuchFileEntryException noSuchFileEntryException) {

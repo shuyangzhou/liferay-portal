@@ -139,11 +139,12 @@ public class AIHubAgentNodeExecutorTest {
 		List<Callable<?>> callables = new ArrayList<>();
 		Class<?> clazz = getClass();
 		List<Http.Options> optionsList = new ArrayList<>();
+		List<String> portalURLs = new ArrayList<>();
 
 		try (AutoCloseable autoCloseable1 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
 					_nodeExecutor, "_aiHubCellAuthorizationTokenProvider",
-					_getAIHubCellAuthorizationTokenProvider());
+					_getAIHubCellAuthorizationTokenProvider(portalURLs));
 			AutoCloseable autoCloseable2 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
 					_nodeExecutor, "_http", _getHttp(optionsList));
@@ -152,9 +153,13 @@ public class AIHubAgentNodeExecutorTest {
 					_nodeExecutor, "_noticeableExecutorService",
 					_getNoticeableExecutorService(callables))) {
 
+			ServiceContext serviceContext = new ServiceContext();
+
+			serviceContext.setPortalURL(RandomTestUtil.randomString());
+
 			WorkflowHandlerRegistryUtil.startWorkflowInstance(
 				TestPropsValues.getCompanyId(), 0, TestPropsValues.getUserId(),
-				clazz.getName(), 1, null, new ServiceContext());
+				clazz.getName(), 1, null, serviceContext);
 
 			WorkflowInstanceLink workflowInstanceLink =
 				_workflowInstanceLinkLocalService.getWorkflowInstanceLink(
@@ -184,6 +189,9 @@ public class AIHubAgentNodeExecutorTest {
 
 			Assert.assertEquals(_OUTPUT, workflowContext.get("output"));
 
+			Assert.assertEquals(
+				serviceContext.getPortalURL(), portalURLs.get(0));
+
 			Http.Options options = optionsList.get(0);
 
 			Assert.assertEquals(
@@ -208,14 +216,17 @@ public class AIHubAgentNodeExecutorTest {
 	}
 
 	private AIHubCellAuthorizationTokenProvider
-		_getAIHubCellAuthorizationTokenProvider() {
+		_getAIHubCellAuthorizationTokenProvider(List<String> portalURLs) {
 
 		return (AIHubCellAuthorizationTokenProvider)ProxyUtil.newProxyInstance(
 			AIHubCellAuthorizationTokenProvider.class.getClassLoader(),
 			new Class<?>[] {AIHubCellAuthorizationTokenProvider.class},
 			(proxy, method, args) -> {
 				if (Objects.equals(
-						method.getName(), "getAuthorizationTokenJSONObject")) {
+						method.getName(),
+						"getMCPAuthorizationTokenJSONObject")) {
+
+					portalURLs.add((String)args[1]);
 
 					return JSONUtil.put(
 						"accessToken", _ACCESS_TOKEN

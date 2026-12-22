@@ -201,49 +201,61 @@ public class UploadGoogleDriveDocumentBackgroundTaskExecutor
 
 		Drive.Files driveFiles = drive.files();
 
-		Drive.Files.Create driveFilesCreate = null;
+		File tempFile = null;
 
-		if (add) {
-			FileContent fileContent = new FileContent(
-				fileVersion.getMimeType(), _getFileEntryFile(fileVersion));
+		try {
+			Drive.Files.Create driveFilesCreate = null;
 
-			driveFilesCreate = driveFiles.create(file, fileContent);
+			if (add) {
+				tempFile = _getFileEntryFile(fileVersion);
 
-			MediaHttpUploader mediaHttpUploader =
-				driveFilesCreate.getMediaHttpUploader();
+				FileContent fileContent = new FileContent(
+					fileVersion.getMimeType(), tempFile);
 
-			long backgroundTaskId =
-				BackgroundTaskThreadLocal.getBackgroundTaskId();
+				driveFilesCreate = driveFiles.create(file, fileContent);
 
-			mediaHttpUploader.setProgressListener(
-				curMediaHttpUploader -> {
-					Message message = new Message();
+				MediaHttpUploader mediaHttpUploader =
+					driveFilesCreate.getMediaHttpUploader();
 
-					message.put(
-						BackgroundTaskConstants.MESSAGE_KEY_BACKGROUND_TASK_ID,
-						backgroundTaskId);
+				long backgroundTaskId =
+					BackgroundTaskThreadLocal.getBackgroundTaskId();
 
-					message.put(
-						"uploadState", curMediaHttpUploader.getUploadState());
-					message.put(
-						"status", BackgroundTaskConstants.STATUS_IN_PROGRESS);
+				mediaHttpUploader.setProgressListener(
+					curMediaHttpUploader -> {
+						Message message = new Message();
 
-					_backgroundTaskStatusMessageSender.
-						sendBackgroundTaskStatusMessage(message);
-				});
+						message.put(
+							BackgroundTaskConstants.
+								MESSAGE_KEY_BACKGROUND_TASK_ID,
+							backgroundTaskId);
+
+						message.put(
+							"uploadState",
+							curMediaHttpUploader.getUploadState());
+						message.put(
+							"status",
+							BackgroundTaskConstants.STATUS_IN_PROGRESS);
+
+						_backgroundTaskStatusMessageSender.
+							sendBackgroundTaskStatusMessage(message);
+					});
+			}
+			else {
+				driveFilesCreate = driveFiles.create(file);
+			}
+
+			com.google.api.services.drive.model.File uploadedFile =
+				driveFilesCreate.execute();
+
+			_dlOpenerFileEntryReferenceLocalService.
+				updateDLOpenerFileEntryReference(
+					uploadedFile.getId(),
+					DLOpenerGoogleDriveConstants.GOOGLE_DRIVE_REFERENCE_TYPE,
+					fileEntry);
 		}
-		else {
-			driveFilesCreate = driveFiles.create(file);
+		finally {
+			FileUtil.delete(tempFile);
 		}
-
-		com.google.api.services.drive.model.File uploadedFile =
-			driveFilesCreate.execute();
-
-		_dlOpenerFileEntryReferenceLocalService.
-			updateDLOpenerFileEntryReference(
-				uploadedFile.getId(),
-				DLOpenerGoogleDriveConstants.GOOGLE_DRIVE_REFERENCE_TYPE,
-				fileEntry);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

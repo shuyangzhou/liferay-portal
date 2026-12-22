@@ -127,7 +127,8 @@ public class DLFileEntryModelDocumentContributor
 			document.addNumber(
 				"versionCount", GetterUtil.getDouble(dlFileEntry.getVersion()));
 
-			_processDDMIndexer(document, dlFileVersion.getFileVersionId());
+			_processDDMIndexer(
+				document, dlFileVersion.getFileVersionId(), defaultLocale);
 
 			if (dlFileEntry.isInHiddenFolder()) {
 				List<RelatedEntryIndexer> relatedEntryIndexers =
@@ -262,6 +263,10 @@ public class DLFileEntryModelDocumentContributor
 									(Long)values[1],
 									ddmStructure.getDDMForm(false));
 
+							if (ddmFormValues == null) {
+								continue;
+							}
+
 							Map<DDMStructure, DDMFormValues>
 								localDDMFormValues =
 									localDDMFormValuesMaps.computeIfAbsent(
@@ -321,11 +326,11 @@ public class DLFileEntryModelDocumentContributor
 			dlFileVersionId, Collections.emptyMap());
 	}
 
-	private void _processDDMIndexer(Document document, long dlFileVersionId) {
+	private void _processDDMIndexer(
+		Document document, long dlFileVersionId, Locale locale) {
+
 		Map<DDMStructure, DDMFormValues> ddmFormValuesMap = _getDDMFormValues(
 			dlFileVersionId);
-
-		Locale locale = LocaleUtil.getSiteDefault();
 
 		StringBundler sb = new StringBundler(ddmFormValuesMap.size() * 2);
 

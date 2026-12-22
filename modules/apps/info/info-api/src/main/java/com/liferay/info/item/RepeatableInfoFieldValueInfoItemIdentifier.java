@@ -87,7 +87,7 @@ public class RepeatableInfoFieldValueInfoItemIdentifier
 		return StringBundler.concat(
 			"{className=",
 			RepeatableInfoFieldValueInfoItemIdentifier.class.getName(),
-			", _fieldName=", _fieldNames, ", _iterationNumber",
+			", _fieldName=", _fieldNames, ", _iterationNumber=",
 			_iterationNumber, ", _infoItemIdentifier=",
 			_objectInfoItemReference, "}");
 	}

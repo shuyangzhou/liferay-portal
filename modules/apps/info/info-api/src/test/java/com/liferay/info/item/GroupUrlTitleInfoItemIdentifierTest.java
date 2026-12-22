@@ -121,8 +121,8 @@ public class GroupUrlTitleInfoItemIdentifierTest {
 			new GroupUrlTitleInfoItemIdentifier(12345L, "urlTitle");
 
 		Assert.assertEquals(
-			"{className=com.liferay.info.item.GroupKeyInfoItemIdentifier, " +
-				"_groupId=12345, _urlTitle=urlTitle}",
+			"{className=com.liferay.info.item.GroupUrlTitleInfoItemIdentifier" +
+				", _groupId=12345, _urlTitle=urlTitle}",
 			groupUrlTitleInfoItemIdentifier.toString());
 	}
 

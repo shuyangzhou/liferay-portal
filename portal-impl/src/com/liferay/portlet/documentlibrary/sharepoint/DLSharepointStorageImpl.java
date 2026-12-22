@@ -18,6 +18,10 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
@@ -105,7 +109,15 @@ public class DLSharepointStorageImpl extends BaseSharepointStorageImpl {
 			SharepointRequest sharepointRequest)
 		throws Exception {
 
+		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
+			ModelResourcePermissionRegistryUtil.getModelResourcePermission(
+				FileEntry.class.getName());
+
 		FileEntry fileEntry = getFileEntry(sharepointRequest);
+
+		fileEntryModelResourcePermission.check(
+			PermissionThreadLocal.getPermissionChecker(), fileEntry,
+			ActionKeys.DOWNLOAD);
 
 		return fileEntry.getContentStream();
 	}

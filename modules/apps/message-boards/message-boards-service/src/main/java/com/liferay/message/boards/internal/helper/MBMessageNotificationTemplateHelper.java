@@ -94,6 +94,8 @@ public class MBMessageNotificationTemplateHelper {
 			return StringPool.BLANK;
 		}
 
+		long parentMessageId = parentMessage.getMessageId();
+
 		List<MBMessage> messages = new LinkedList<>();
 
 		int numberOfMessages = _maxNumberOfParentMessages;
@@ -110,7 +112,7 @@ public class MBMessageNotificationTemplateHelper {
 		}
 
 		_numberOfMessagesByParentMessageIds.put(
-			parentMessage.getMessageId(), messages.size());
+			parentMessageId, messages.size());
 
 		if (ListUtil.isEmpty(messages)) {
 			return StringPool.BLANK;

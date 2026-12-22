@@ -370,8 +370,10 @@ public class TemporaryFileEntriesCapabilityImpl
 					CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
 						ctCollection.getCtCollectionId())) {
 
-				int count = _documentRepository.getFileEntriesCount(
-					folderId, WorkflowConstants.STATUS_ANY);
+				int count =
+					_documentRepository.
+						getFoldersAndFileEntriesAndFileShortcutsCount(
+							folderId, WorkflowConstants.STATUS_ANY, true);
 
 				if (count != 0) {
 					return true;
@@ -441,8 +443,10 @@ public class TemporaryFileEntriesCapabilityImpl
 			while (folder.getFolderId() != mountFolder.getFolderId()) {
 				long folderId = folder.getFolderId();
 
-				int count = _documentRepository.getFileEntriesCount(
-					folderId, WorkflowConstants.STATUS_ANY);
+				int count =
+					_documentRepository.
+						getFoldersAndFileEntriesAndFileShortcutsCount(
+							folderId, WorkflowConstants.STATUS_ANY, true);
 
 				if (count != 0) {
 					break;

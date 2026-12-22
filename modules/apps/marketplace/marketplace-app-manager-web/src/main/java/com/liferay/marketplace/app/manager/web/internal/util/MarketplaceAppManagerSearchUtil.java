@@ -6,6 +6,7 @@
 package com.liferay.marketplace.app.manager.web.internal.util;
 
 import com.liferay.marketplace.app.manager.web.internal.constants.BundleStateConstants;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -29,7 +30,7 @@ public class MarketplaceAppManagerSearchUtil {
 
 		List<Object> results = new ArrayList<>();
 
-		String keywordsRegex = _getKeywordsRegex(keywords);
+		Pattern keywordsPattern = _getKeywordsPattern(keywords);
 
 		// App display
 
@@ -37,7 +38,7 @@ public class MarketplaceAppManagerSearchUtil {
 			bundles, StringPool.BLANK, BundleStateConstants.ANY, locale);
 
 		for (AppDisplay appDisplay : appDisplays) {
-			if (!_hasAppDisplayKeywordsMatch(appDisplay, keywordsRegex)) {
+			if (!_hasAppDisplayKeywordsMatch(appDisplay, keywordsPattern)) {
 				continue;
 			}
 
@@ -47,7 +48,7 @@ public class MarketplaceAppManagerSearchUtil {
 		// Bundle
 
 		for (Bundle bundle : bundles) {
-			if (!_hasBundleKeywordsMatch(bundle, keywordsRegex)) {
+			if (!_hasBundleKeywordsMatch(bundle, keywordsPattern)) {
 				continue;
 			}
 
@@ -57,35 +58,40 @@ public class MarketplaceAppManagerSearchUtil {
 		return results;
 	}
 
-	private static boolean _containsMatches(String regex, String string) {
+	private static boolean _containsMatches(Pattern pattern, String string) {
 		if (string == null) {
 			return false;
 		}
-
-		Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
 
 		Matcher matcher = pattern.matcher(string);
 
 		return matcher.find();
 	}
 
-	private static String _getKeywordsRegex(String keywords) {
-		keywords = StringUtil.replace(
-			keywords,
-			new String[] {
-				StringPool.SPACE, StringPool.APOSTROPHE, StringPool.QUOTE
-			},
-			new String[] {StringPool.PIPE, StringPool.BLANK, StringPool.BLANK});
+	private static Pattern _getKeywordsPattern(String keywords) {
+		keywords = StringUtil.removeChars(
+			keywords, CharPool.APOSTROPHE, CharPool.QUOTE);
 
-		return StringPool.OPEN_PARENTHESIS + keywords +
-			StringPool.CLOSE_PARENTHESIS;
+		List<String> quotedKeywords = new ArrayList<>();
+
+		for (String keyword : StringUtil.split(keywords, CharPool.SPACE)) {
+			if (keyword.isEmpty()) {
+				continue;
+			}
+
+			quotedKeywords.add(Pattern.quote(keyword));
+		}
+
+		return Pattern.compile(
+			StringUtil.merge(quotedKeywords, StringPool.PIPE),
+			Pattern.CASE_INSENSITIVE);
 	}
 
 	private static boolean _hasAppDisplayKeywordsMatch(
-		AppDisplay appDisplay, String keywordsRegex) {
+		AppDisplay appDisplay, Pattern keywordsPattern) {
 
-		if (_containsMatches(keywordsRegex, appDisplay.getDisplayTitle()) ||
-			_containsMatches(keywordsRegex, appDisplay.getDescription())) {
+		if (_containsMatches(keywordsPattern, appDisplay.getDisplayTitle()) ||
+			_containsMatches(keywordsPattern, appDisplay.getDescription())) {
 
 			return true;
 		}
@@ -94,9 +100,9 @@ public class MarketplaceAppManagerSearchUtil {
 	}
 
 	private static boolean _hasBundleKeywordsMatch(
-		Bundle bundle, String keywordsRegex) {
+		Bundle bundle, Pattern keywordsPattern) {
 
-		if (_containsMatches(keywordsRegex, bundle.getSymbolicName())) {
+		if (_containsMatches(keywordsPattern, bundle.getSymbolicName())) {
 			return true;
 		}
 
@@ -105,13 +111,13 @@ public class MarketplaceAppManagerSearchUtil {
 
 		String bundleDescription = headers.get(Constants.BUNDLE_DESCRIPTION);
 
-		if (_containsMatches(keywordsRegex, bundleDescription)) {
+		if (_containsMatches(keywordsPattern, bundleDescription)) {
 			return true;
 		}
 
 		String bundleName = headers.get(Constants.BUNDLE_NAME);
 
-		return _containsMatches(keywordsRegex, bundleName);
+		return _containsMatches(keywordsPattern, bundleName);
 	}
 
 }

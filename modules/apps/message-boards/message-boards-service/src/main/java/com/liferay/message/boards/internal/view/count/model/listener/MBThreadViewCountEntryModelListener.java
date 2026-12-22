@@ -35,6 +35,10 @@ public class MBThreadViewCountEntryModelListener
 		MBThread mbThread = _mbThreadLocalService.fetchMBThread(
 			viewCountEntry.getClassPK());
 
+		if (mbThread == null) {
+			return;
+		}
+
 		MBMessage mbMessage = _mbMessageLocalService.fetchMBMessage(
 			mbThread.getRootMessageId());
 
