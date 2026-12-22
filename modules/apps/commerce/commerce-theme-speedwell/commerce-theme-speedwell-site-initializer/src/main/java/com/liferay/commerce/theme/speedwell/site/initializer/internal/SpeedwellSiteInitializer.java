@@ -968,8 +968,13 @@ public class SpeedwellSiteInitializer implements SiteInitializer {
 
 		File file = _file.createTempFile(inputStream);
 
-		_cpFileImporter.updateLogo(file, false, true, serviceContext);
-		_cpFileImporter.updateLogo(file, true, true, serviceContext);
+		try {
+			_cpFileImporter.updateLogo(file, false, true, serviceContext);
+			_cpFileImporter.updateLogo(file, true, true, serviceContext);
+		}
+		finally {
+			_file.delete(file);
+		}
 	}
 
 	private void _updateThemeSetting(

@@ -280,8 +280,8 @@ public class CommerceAddressLocalServiceImpl
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 		return _filterByCommerceChannel(
-			addressBaseModelSearchResult.getBaseModels(), commerceChannelId, 0,
-			addressBaseModelSearchResult.getLength() - 1
+			addressBaseModelSearchResult.getBaseModels(), commerceChannelId,
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS
 		).size();
 	}
 
@@ -395,6 +395,17 @@ public class CommerceAddressLocalServiceImpl
 	}
 
 	@Override
+	public CommerceAddress getOrAddEmptyCommerceAddress(
+			String externalReferenceCode, long companyId, long userId,
+			String className, long classPK)
+		throws PortalException {
+
+		return CommerceAddressImpl.fromAddress(
+			_addressLocalService.getOrAddEmptyAddress(
+				externalReferenceCode, companyId, userId, className, classPK));
+	}
+
+	@Override
 	public List<CommerceAddress> getShippingCommerceAddresses(
 			long companyId, String className, long classPK)
 		throws PortalException {
@@ -480,8 +491,8 @@ public class CommerceAddressLocalServiceImpl
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 		return _filterByCommerceChannel(
-			addressBaseModelSearchResult.getBaseModels(), commerceChannelId, 0,
-			addressBaseModelSearchResult.getLength() - 1
+			addressBaseModelSearchResult.getBaseModels(), commerceChannelId,
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS
 		).size();
 	}
 

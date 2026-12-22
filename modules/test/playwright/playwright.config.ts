@@ -71,6 +71,7 @@ import {config as commerceShippingEngineWebConfig} from './tests/commerce/commer
 import {config as commerceSiteInitializerWebConfig} from './tests/commerce/commerce-site-initializer/main/config';
 import {config as commerceTaxEngineWebConfig} from './tests/commerce/commerce-tax-engine-web/main/config';
 import {config as commerceThemeMiniumWebConfig} from './tests/commerce/commerce-theme-minium/main/config';
+import {config as commerceThemeSpeedwellWebConfig} from './tests/commerce/commerce-theme-speedwell/main/config';
 import {config as commerceWishListWebConfig} from './tests/commerce/commerce-wish-list-web/main/config';
 import {config as configurationAdminWebConfig} from './tests/configuration-admin-web/main/config';
 import {config as systemSettingsOverrideConfig} from './tests/configuration-admin-web/override-properties-only/config';
@@ -289,9 +290,7 @@ import {config as usersAdminWebPermissionsConfig} from './tests/users-admin-web/
 import {config as usersAdminWebPropertiesConfig} from './tests/users-admin-web/properties/config';
 import {config as utilTaglibConfig} from './tests/util-taglib/main/config';
 import {config as wikiWebConfig} from './tests/wiki-web/main/config';
-import {config as customerConfig} from './tests/workspaces/liferay-customer-workspace/main/config';
 import {config as commerceWorkspaceConfig} from './tests/workspaces/liferay-workspace-commerce/main/config';
-import {config as marketplaceConfig} from './tests/workspaces/liferay-workspace-marketplace/main/config';
 
 const setupProjects = [
 	pageManagementSiteConfig,
@@ -372,6 +371,7 @@ export default defineConfig({
 		commerceSiteInitializerWebConfig,
 		commerceTaxEngineWebConfig,
 		commerceThemeMiniumWebConfig,
+		commerceThemeSpeedwellWebConfig,
 		commerceWishListWebConfig,
 		commerceWorkspaceConfig,
 		configurationAdminWebConfig,
@@ -384,7 +384,6 @@ export default defineConfig({
 		contentDashboardWebConfig,
 		contentMarketingPlatformWebConfig,
 		cookiesBannerWebConfig,
-		customerConfig,
 		depotWebConfig,
 		designLibraryWebConfig,
 		digitalSalesRoomWebConfig,
@@ -456,7 +455,6 @@ export default defineConfig({
 		loginWebSetupAdminConfig,
 		mapsConfig,
 		marketplaceAppManagerWebConfig,
-		marketplaceConfig,
 		mcpServerWebConfig,
 		messageBoardsWebConfig,
 		messageBoardsWebPaginationConfig,

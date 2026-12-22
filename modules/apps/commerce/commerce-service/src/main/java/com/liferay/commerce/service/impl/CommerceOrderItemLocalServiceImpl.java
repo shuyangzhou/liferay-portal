@@ -602,7 +602,7 @@ public class CommerceOrderItemLocalServiceImpl
 			_getCustomerCommerceOrdersGroupByStep(
 				commerceOrderId,
 				DSLQueryFactoryUtil.countDistinct(
-					CommerceOrderItemTable.INSTANCE.commerceOrderItemId)));
+					CommerceOrderItemTable.INSTANCE.commerceOrderId)));
 	}
 
 	@Override
@@ -627,7 +627,7 @@ public class CommerceOrderItemLocalServiceImpl
 			_getSupplierCommerceOrdersGroupByStep(
 				commerceOrderId,
 				DSLQueryFactoryUtil.countDistinct(
-					CommerceOrderItemTable.INSTANCE.commerceOrderItemId)));
+					CommerceOrderItemTable.INSTANCE.commerceOrderId)));
 	}
 
 	@Indexable(type = IndexableType.REINDEX)

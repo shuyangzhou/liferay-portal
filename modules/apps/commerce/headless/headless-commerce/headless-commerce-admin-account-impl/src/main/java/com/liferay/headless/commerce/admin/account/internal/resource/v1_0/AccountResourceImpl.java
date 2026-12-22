@@ -429,7 +429,11 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 		return WorkflowConstants.STATUS_INACTIVE;
 	}
 
-	private String _toAccountEntryType(int commerceAccountType) {
+	private String _toAccountEntryType(Integer commerceAccountType) {
+		if (commerceAccountType == null) {
+			return null;
+		}
+
 		if (commerceAccountType == _ACCOUNT_TYPE_BUSINESS) {
 			return AccountConstants.ACCOUNT_ENTRY_TYPE_BUSINESS;
 		}
