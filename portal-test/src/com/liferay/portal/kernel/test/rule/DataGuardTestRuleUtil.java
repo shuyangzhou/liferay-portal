@@ -13,6 +13,7 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.ClassLoaderBeanHandler;
+import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.dao.orm.Dialect;
 import com.liferay.portal.kernel.dao.orm.ORMException;
 import com.liferay.portal.kernel.dao.orm.Session;
@@ -27,8 +28,15 @@ import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.search.Document;
+import com.liferay.portal.kernel.search.Hits;
+import com.liferay.portal.kernel.search.IndexSearcherHelperUtil;
+import com.liferay.portal.kernel.search.IndexWriterHelperUtil;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
+import com.liferay.portal.kernel.search.SearchContext;
+import com.liferay.portal.kernel.search.TermQuery;
+import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
 import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceWrapper;
@@ -38,6 +46,7 @@ import com.liferay.portal.kernel.test.util.ResourcePermissionTestUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -51,11 +60,14 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -181,6 +193,12 @@ public class DataGuardTestRuleUtil {
 			}
 		}
 		catch (Throwable throwable1) {
+			_debugEvents.add(
+				"fallback for " + modelClass.getName() + " " +
+					persistedBaseModel.getPrimaryKeyObj() + ": " +
+						((throwable1.getCause() == null) ? throwable1 :
+							throwable1.getCause()));
+
 			ResourcePermissionTestUtil.deleteResourcePermissions(
 				persistedModel);
 
@@ -273,9 +291,17 @@ public class DataGuardTestRuleUtil {
 			PortletLocalServiceUtil.destroyPortlet(portlet);
 		}
 
+		_debugEvents.clear();
+
+		_recordStaleDocuments("before the cleanup of " + testClassName);
+
 		if (autoDelete) {
 			_autoDeleteLeftovers(previousDataMap);
 		}
+
+		_recordStaleDocuments("at the end of the cleanup");
+
+		_failOnStaleDocuments(testClassName);
 
 		StringBundler sb = new StringBundler();
 
@@ -336,6 +362,103 @@ public class DataGuardTestRuleUtil {
 		Assert.assertTrue(sb.toString(), sb.index() == 0);
 	}
 
+	private static final String _ACCOUNT_ENTRY =
+		"com.liferay.account.model.AccountEntry";
+
+	private static final List<String> _debugEvents = new ArrayList<>();
+	private static final Map<String, String> _staleDocuments =
+		new LinkedHashMap<>();
+
+	private static void _failOnStaleDocuments(String testClassName)
+		throws Exception {
+
+		if (_staleDocuments.isEmpty()) {
+			return;
+		}
+
+		StringBundler sb = new StringBundler();
+
+		sb.append("STALE ACCOUNT DOCUMENTS " + testClassName + "\n");
+
+		for (String debugEvent : _debugEvents) {
+			sb.append(debugEvent + "\n");
+		}
+
+		for (Map.Entry<String, String> entry : _staleDocuments.entrySet()) {
+			sb.append(entry.getValue() + "\n");
+
+			for (Company company : CompanyLocalServiceUtil.getCompanies()) {
+				IndexWriterHelperUtil.deleteDocument(
+					company.getCompanyId(), entry.getKey(), true);
+			}
+		}
+
+		_staleDocuments.clear();
+
+		throw new AssertionError(sb.toString());
+	}
+
+	private static void _recordStaleDocuments(String stage) throws Exception {
+		if (PersistedModelLocalServiceRegistryUtil.
+				getPersistedModelLocalService(_ACCOUNT_ENTRY) == null) {
+
+			return;
+		}
+
+		Set<Long> accountEntryIds = new HashSet<>();
+
+		try (Connection connection = DataAccess.getConnection();
+			PreparedStatement preparedStatement = connection.prepareStatement(
+				"select accountEntryId from AccountEntry");
+			ResultSet resultSet = preparedStatement.executeQuery()) {
+
+			while (resultSet.next()) {
+				accountEntryIds.add(resultSet.getLong(1));
+			}
+		}
+
+		Set<String> uids = new HashSet<>();
+
+		for (Company company : CompanyLocalServiceUtil.getCompanies()) {
+			SearchContext searchContext = new SearchContext();
+
+			searchContext.setCompanyId(company.getCompanyId());
+			searchContext.setEnd(500);
+			searchContext.setStart(0);
+
+			Hits hits = IndexSearcherHelperUtil.search(
+				searchContext,
+				new TermQuery("entryClassName", _ACCOUNT_ENTRY));
+
+			for (Document document : hits.getDocs()) {
+				if (accountEntryIds.contains(
+						GetterUtil.getLong(
+							document.get("entryClassPK")))) {
+
+					continue;
+				}
+
+				String uid = document.get("uid");
+
+				uids.add(uid);
+
+				if (_staleDocuments.putIfAbsent(uid, document.toString()) ==
+						null) {
+
+					_debugEvents.add("STALE " + uid + " appeared " + stage);
+				}
+			}
+		}
+
+		for (String uid : new ArrayList<>(_staleDocuments.keySet())) {
+			if (!uids.contains(uid)) {
+				_debugEvents.add("stale " + uid + " went away " + stage);
+
+				_staleDocuments.remove(uid);
+			}
+		}
+	}
+
 	private static void _autoDeleteLeftovers(
 			Map<String, List<BaseModel<?>>> previousDataMap)
 		throws Throwable {
@@ -394,6 +517,10 @@ public class DataGuardTestRuleUtil {
 					smartDelete(
 						persistedModelLocalService, modelClass,
 						(PersistedModel)leftoverBaseModel);
+
+					_recordStaleDocuments(
+						"after deleting " + className + " " +
+							leftoverBaseModel.getPrimaryKeyObj());
 
 					deleted = true;
 				}
