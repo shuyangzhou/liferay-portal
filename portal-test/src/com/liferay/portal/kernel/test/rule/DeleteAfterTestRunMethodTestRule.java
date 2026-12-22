@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.service.PersistedModelLocalService;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.service.PersistedModelLocalServiceRegistryUtil;
 
 import java.lang.reflect.Field;
@@ -35,6 +36,7 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 
@@ -233,39 +235,11 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 				getPersistedModelLocalService(fieldClass.getName());
 
 		for (Field field : fieldBag.getFields()) {
-			Object object = field.get(instance);
+			for (PersistedModel persistedModel :
+					_getPersistedModels(field, instance)) {
 
-			if (object == null) {
-				continue;
-			}
-
-			Class<?> objectClass = object.getClass();
-
-			if (objectClass.isArray()) {
-				for (PersistedModel persistedModel : (PersistedModel[])object) {
-					if (persistedModel == null) {
-						continue;
-					}
-
-					DataGuardTestRuleUtil.smartDelete(
-						persistedModelLocalService, fieldClass,
-						(PersistedModel)persistedModel);
-				}
-			}
-			else if (Collection.class.isAssignableFrom(objectClass)) {
-				Collection<? extends PersistedModel> collection =
-					(Collection<? extends PersistedModel>)object;
-
-				for (PersistedModel persistedModel : collection) {
-					DataGuardTestRuleUtil.smartDelete(
-						persistedModelLocalService, fieldClass,
-						(PersistedModel)persistedModel);
-				}
-			}
-			else {
 				DataGuardTestRuleUtil.smartDelete(
-					persistedModelLocalService, fieldClass,
-					(PersistedModel)object);
+					persistedModelLocalService, fieldClass, persistedModel);
 			}
 
 			field.set(instance, null);
@@ -305,6 +279,28 @@ public class DeleteAfterTestRunMethodTestRule extends MethodTestRule<Void> {
 
 			return new ContextUserReplace(TestPropsValues.getUser());
 		}
+	}
+
+	private Collection<? extends PersistedModel> _getPersistedModels(
+			Field field, Object instance)
+		throws Exception {
+
+		Object object = field.get(instance);
+
+		if (object == null) {
+			return Collections.emptyList();
+		}
+
+		if (object instanceof Collection<?> collection) {
+			return (Collection<? extends PersistedModel>)collection;
+		}
+
+		if (object instanceof PersistedModel[] persistedModels) {
+			return ListUtil.filter(
+				Arrays.asList(persistedModels), Objects::nonNull);
+		}
+
+		return Collections.singletonList((PersistedModel)object);
 	}
 
 	private static final Set<Class<?>> _orderedClasses = new LinkedHashSet<>(
