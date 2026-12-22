@@ -7,11 +7,9 @@ package com.liferay.notification.internal.term.evaluator;
 
 import com.liferay.notification.term.evaluator.NotificationTermEvaluator;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluatorTracker;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -32,54 +30,29 @@ public class NotificationTermEvaluatorTrackerImpl
 	public List<NotificationTermEvaluator> getNotificationTermEvaluators(
 		String className) {
 
-		return _getNotificationTermEvaluators(className, _serviceTrackerMap);
+		if (className == null) {
+			return Collections.singletonList(_defaultNotificationTermEvaluator);
+		}
+
+		List<NotificationTermEvaluator> notificationTermEvaluators =
+			_serviceTrackerMap.getService(className);
+
+		if (notificationTermEvaluators == null) {
+			return Collections.singletonList(_defaultNotificationTermEvaluator);
+		}
+
+		return notificationTermEvaluators;
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, NotificationTermEvaluator.class, "class.name",
-			ServiceTrackerCustomizerFactory.serviceWrapper(bundleContext));
+			bundleContext, NotificationTermEvaluator.class, "class.name");
 	}
 
 	@Deactivate
 	protected void deactivate() {
 		_serviceTrackerMap.close();
-	}
-
-	private List<NotificationTermEvaluator> _getNotificationTermEvaluators(
-		String key,
-		ServiceTrackerMap
-			<String,
-			 List
-				 <ServiceTrackerCustomizerFactory.ServiceWrapper
-					 <NotificationTermEvaluator>>> serviceTrackerMap) {
-
-		if (key == null) {
-			return Collections.singletonList(_defaultNotificationTermEvaluator);
-		}
-
-		List
-			<ServiceTrackerCustomizerFactory.ServiceWrapper
-				<NotificationTermEvaluator>> notificationTermEvaluatorWrappers =
-					serviceTrackerMap.getService(key);
-
-		if (notificationTermEvaluatorWrappers == null) {
-			return Collections.singletonList(_defaultNotificationTermEvaluator);
-		}
-
-		List<NotificationTermEvaluator> notificationTermEvaluators =
-			new ArrayList<>();
-
-		for (ServiceTrackerCustomizerFactory.ServiceWrapper
-				<NotificationTermEvaluator> tableActionProviderServiceWrapper :
-					notificationTermEvaluatorWrappers) {
-
-			notificationTermEvaluators.add(
-				tableActionProviderServiceWrapper.getService());
-		}
-
-		return notificationTermEvaluators;
 	}
 
 	private static final NotificationTermEvaluator
@@ -93,10 +66,7 @@ public class NotificationTermEvaluatorTrackerImpl
 			return termValues.get(termName);
 		};
 
-	private ServiceTrackerMap
-		<String,
-		 List
-			 <ServiceTrackerCustomizerFactory.ServiceWrapper
-				 <NotificationTermEvaluator>>> _serviceTrackerMap;
+	private ServiceTrackerMap<String, List<NotificationTermEvaluator>>
+		_serviceTrackerMap;
 
 }

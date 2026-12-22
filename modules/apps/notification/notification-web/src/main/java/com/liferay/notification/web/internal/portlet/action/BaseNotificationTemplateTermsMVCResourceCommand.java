@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -100,8 +99,5 @@ public abstract class BaseNotificationTemplateTermsMVCResourceCommand
 
 	@Reference
 	protected Language language;
-
-	@Reference
-	protected UserLocalService userLocalService;
 
 }

@@ -196,6 +196,10 @@ public class ContentDashboardItemSearchContainerFactory {
 			orderByAsc = true;
 		}
 
+		if (orderByCol.equals("review-date")) {
+			return new Sort("reviewDate", Sort.LONG_TYPE, !orderByAsc);
+		}
+
 		if (orderByCol.equals("title")) {
 			return new Sort(
 				Field.getSortableFieldName(

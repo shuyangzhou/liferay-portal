@@ -1941,7 +1941,11 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			_uniquifyDataDefinitionFields(dataDefinitionField);
 		}
 
-		_updateDataLayout(dataDefinition.getDefaultDataLayout());
+		DataLayout dataLayout = dataDefinition.getDefaultDataLayout();
+
+		if (dataLayout != null) {
+			_updateDataLayout(dataLayout);
+		}
 	}
 
 	private void _uniquifyDataDefinitionFields(

@@ -66,11 +66,9 @@ public class ObjectEntryFolderInfoItemObjectProviderTest {
 		AssertUtils.assertFailure(
 			NoSuchInfoItemException.class,
 			StringBundler.concat(
-				"com.liferay.object.exception.NoSuchObjectEntryFolder",
-				"Exception: No ObjectEntryFolder exists with the key {",
-				"externalReferenceCode=",
-				_objectEntryFolder.getExternalReferenceCode(), ", groupId=",
-				groupId, ", companyId=", TestPropsValues.getCompanyId(), "}"),
+				"No object entry folder found with external reference code ",
+				_objectEntryFolder.getExternalReferenceCode(), " and group ID ",
+				groupId),
 			() -> _objectEntryFolderInfoItemObjectProvider.getInfoItem(
 				groupId,
 				new ERCInfoItemIdentifier(

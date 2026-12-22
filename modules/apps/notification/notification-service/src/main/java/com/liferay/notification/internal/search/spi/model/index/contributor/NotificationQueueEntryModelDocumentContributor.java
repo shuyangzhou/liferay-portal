@@ -20,6 +20,7 @@ import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContri
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -97,8 +98,8 @@ public class NotificationQueueEntryModelDocumentContributor
 				NotificationRecipientSettingUtil.
 					getNotificationRecipientSettingsMap(notificationQueueEntry);
 
-			return String.valueOf(
-				notificationRecipientSettingsMap.get("fromName"));
+			return Objects.toString(
+				notificationRecipientSettingsMap.get("fromName"), null);
 		}
 
 		return fromNames.get(

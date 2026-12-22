@@ -5,15 +5,10 @@
 
 package com.liferay.dynamic.data.mapping.data.provider.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carolina Barbosa
@@ -25,27 +20,9 @@ import org.osgi.service.component.annotations.Reference;
 public class EditConfigurationJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	protected String getJspPath() {
 		return "/dynamic_include/com.liferay.configuration.admin.web" +
 			"/edit_configuration.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditConfigurationJSPDynamicInclude.class);
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.dynamic.data.mapping.data.provider.web)"
-	)
-	private ServletContext _servletContext;
 
 }

@@ -8,6 +8,7 @@ package com.liferay.multi.factor.authentication.web.internal.servlet.filter.test
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.multi.factor.authentication.spi.checker.headless.HeadlessMFAChecker;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -83,7 +84,8 @@ public class MFALoginFilterTest {
 		_testDoFilterDoesNotRedirectToVerifyWhenMFAIsSatisfied();
 		_testDoFilterDoesNotRedirectToVerifyWhenPasswordIsIncorrect();
 		_testDoFilterDoesNotRedirectToVerifyWithoutPostedCredentials();
-		_testDoFilterRedirectsToVerifyWhenMFAIsNotSatisfied();
+		_testDoFilterRedirectsToVerify(_getMockHttpServletRequest());
+		_testDoFilterRedirectsToVerifyWhenPasswordHasLeadingSpace();
 	}
 
 	private MockHttpServletRequest _getMockHttpServletRequest()
@@ -224,7 +226,8 @@ public class MFALoginFilterTest {
 		}
 	}
 
-	private void _testDoFilterRedirectsToVerifyWhenMFAIsNotSatisfied()
+	private void _testDoFilterRedirectsToVerify(
+			MockHttpServletRequest mockHttpServletRequest)
 		throws Exception {
 
 		try (CompanyConfigurationTemporarySwapper
@@ -242,8 +245,6 @@ public class MFALoginFilterTest {
 					(httpServletRequest, userId) -> false);
 
 			try {
-				MockHttpServletRequest mockHttpServletRequest =
-					_getMockHttpServletRequest();
 				MockHttpServletResponse mockHttpServletResponse =
 					new MockHttpServletResponse();
 				RecordingFilterChain recordingFilterChain =
@@ -277,6 +278,22 @@ public class MFALoginFilterTest {
 				serviceRegistration.unregister();
 			}
 		}
+	}
+
+	private void _testDoFilterRedirectsToVerifyWhenPasswordHasLeadingSpace()
+		throws Exception {
+
+		String password = StringPool.SPACE + _password;
+
+		_user = _userLocalService.updatePassword(
+			_user.getUserId(), password, password, false, true);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter("password", password);
+
+		_testDoFilterRedirectsToVerify(mockHttpServletRequest);
 	}
 
 	private Company _company;

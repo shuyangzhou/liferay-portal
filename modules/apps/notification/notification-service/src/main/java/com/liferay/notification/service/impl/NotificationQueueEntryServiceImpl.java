@@ -9,7 +9,6 @@ import com.liferay.notification.constants.NotificationActionKeys;
 import com.liferay.notification.constants.NotificationConstants;
 import com.liferay.notification.context.NotificationContext;
 import com.liferay.notification.model.NotificationQueueEntry;
-import com.liferay.notification.service.NotificationQueueEntryLocalService;
 import com.liferay.notification.service.base.NotificationQueueEntryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -42,7 +41,7 @@ public class NotificationQueueEntryServiceImpl
 			getPermissionChecker(), null,
 			NotificationActionKeys.ADD_NOTIFICATION_QUEUE_ENTRY);
 
-		return _notificationQueueEntryLocalService.addNotificationQueueEntry(
+		return notificationQueueEntryLocalService.addNotificationQueueEntry(
 			notificationContext);
 	}
 
@@ -55,7 +54,7 @@ public class NotificationQueueEntryServiceImpl
 			getPermissionChecker(), notificationQueueEntryId,
 			ActionKeys.DELETE);
 
-		return _notificationQueueEntryLocalService.deleteNotificationQueueEntry(
+		return notificationQueueEntryLocalService.deleteNotificationQueueEntry(
 			notificationQueueEntryId);
 	}
 
@@ -83,10 +82,6 @@ public class NotificationQueueEntryServiceImpl
 		return notificationQueueEntryLocalService.resendNotificationQueueEntry(
 			notificationQueueEntryId);
 	}
-
-	@Reference
-	private NotificationQueueEntryLocalService
-		_notificationQueueEntryLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.notification.model.NotificationQueueEntry)"

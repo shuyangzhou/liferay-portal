@@ -5,6 +5,7 @@
 
 package com.liferay.data.cleanup.internal.upgrade;
 
+import com.liferay.message.boards.model.MBThread;
 import com.liferay.message.boards.service.MBThreadLocalService;
 import com.liferay.portal.dao.orm.common.SQLTransformer;
 
@@ -45,13 +46,19 @@ public class SocialPrivateMessagingUpgradeProcess extends BaseUpgradeProcess {
 	private void _deleteMBThreads() throws Exception {
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
 				SQLTransformer.transform(
-					"select mbThreadId from PM_UserThread"));
+					"select distinct mbThreadId from PM_UserThread"));
 
 			ResultSet resultSet = preparedStatement.executeQuery()) {
 
 			while (resultSet.next()) {
-				_mbThreadLocalService.deleteMBThread(
+				MBThread mbThread = _mbThreadLocalService.fetchMBThread(
 					resultSet.getLong("mbThreadId"));
+
+				if (mbThread == null) {
+					continue;
+				}
+
+				_mbThreadLocalService.deleteMBThread(mbThread);
 			}
 		}
 	}
