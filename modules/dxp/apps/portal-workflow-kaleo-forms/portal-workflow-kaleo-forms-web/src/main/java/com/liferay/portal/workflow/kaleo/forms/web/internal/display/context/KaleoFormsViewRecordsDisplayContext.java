@@ -419,10 +419,7 @@ public class KaleoFormsViewRecordsDisplayContext {
 		).setParameter(
 			"orderByType",
 			() -> {
-				String orderByType = ParamUtil.getString(
-					_renderRequest, "orderByType");
-
-				if (orderByType.equals("asc")) {
+				if (Objects.equals(getOrderByType(), "asc")) {
 					return "desc";
 				}
 

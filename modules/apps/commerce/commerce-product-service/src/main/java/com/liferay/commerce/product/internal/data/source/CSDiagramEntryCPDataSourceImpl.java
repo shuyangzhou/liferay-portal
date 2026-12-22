@@ -18,6 +18,7 @@ import com.liferay.commerce.shop.by.diagram.service.CSDiagramEntryLocalService;
 import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -95,12 +96,9 @@ public class CSDiagramEntryCPDataSourceImpl implements CPDataSource {
 					_portal.getLocale(httpServletRequest), false));
 		}
 
-		if (cpCatalogEntries.size() > end) {
-			cpCatalogEntries = cpCatalogEntries.subList(start, end);
-		}
-
 		return new CPDataSourceResult(
-			cpCatalogEntries, cpCatalogEntries.size());
+			ListUtil.subList(cpCatalogEntries, start, end),
+			cpCatalogEntries.size());
 	}
 
 	@Reference

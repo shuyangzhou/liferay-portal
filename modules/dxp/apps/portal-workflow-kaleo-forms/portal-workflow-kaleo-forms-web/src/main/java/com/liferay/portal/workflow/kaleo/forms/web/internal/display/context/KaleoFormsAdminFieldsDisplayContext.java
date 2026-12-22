@@ -144,7 +144,7 @@ public class KaleoFormsAdminFieldsDisplayContext {
 				PortletURLUtil.getCurrent(
 					_liferayPortletRequest, _liferayPortletResponse),
 				_liferayPortletResponse)
-		).setMVCRenderCommandName(
+		).setMVCPath(
 			"/admin/edit_kaleo_process.jsp"
 		).setRedirect(
 			ParamUtil.getString(_httpServletRequest, "redirect")

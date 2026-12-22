@@ -46,7 +46,7 @@ public class CPDataSourceResult implements Serializable {
 		StringBundler sb = new StringBundler(
 			(2 * _cpCatalogEntries.size()) + 4);
 
-		sb.append("{data={");
+		sb.append("{data=[");
 
 		boolean first = true;
 
@@ -64,7 +64,7 @@ public class CPDataSourceResult implements Serializable {
 
 		sb.append(", length=");
 		sb.append(_length);
-		sb.append(CharPool.CLOSE_BRACKET);
+		sb.append(CharPool.CLOSE_CURLY_BRACE);
 
 		return sb.toString();
 	}

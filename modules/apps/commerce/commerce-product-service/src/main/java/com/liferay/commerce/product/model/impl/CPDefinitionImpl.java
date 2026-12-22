@@ -103,7 +103,7 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 		}
 
 		int maxLength = ModelHintsUtil.getMaxLength(
-			CPDefinitionLocalization.class.getName(), "metaKeyword");
+			CPDefinitionLocalization.class.getName(), "metaKeywords");
 
 		if (checkMaxLength && (value.length() > maxLength)) {
 			return new CPDefinitionMetaKeywordsException();

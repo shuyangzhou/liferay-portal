@@ -424,10 +424,7 @@ public class KaleoFormsAdminDisplayContext {
 		).setParameter(
 			"orderByType",
 			() -> {
-				String orderByType = ParamUtil.getString(
-					_renderRequest, "orderByType");
-
-				if (orderByType.equals("desc")) {
+				if (Objects.equals(getOrderByType(), "desc")) {
 					return "asc";
 				}
 
