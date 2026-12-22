@@ -11,8 +11,8 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.interval.IntervalActionProcessor;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.ArrayList;
@@ -56,25 +56,12 @@ public class DepotClassTypeReader implements ClassTypeReader {
 		List<Long> groupIds = new ArrayList<>(ListUtil.fromArray(siteGroupIds));
 
 		for (long siteGroupId : siteGroupIds) {
-			IntervalActionProcessor<Void> intervalActionProcessor =
-				new IntervalActionProcessor<>(
-					_depotEntryLocalService.getGroupConnectedDepotEntriesCount(
-						siteGroupId, DepotConstants.TYPE_ANY));
-
-			intervalActionProcessor.setPerformIntervalActionMethod(
-				(start, end) -> {
-					groupIds.addAll(
-						TransformUtil.transform(
-							_depotEntryLocalService.
-								getGroupConnectedDepotEntries(
-									siteGroupId, DepotConstants.TYPE_ANY, start,
-									end),
-							depotEntry -> depotEntry.getGroupId()));
-
-					return null;
-				});
-
-			intervalActionProcessor.performIntervalActions();
+			groupIds.addAll(
+				TransformUtil.transform(
+					_depotEntryLocalService.getGroupConnectedDepotEntries(
+						siteGroupId, DepotConstants.TYPE_ANY, QueryUtil.ALL_POS,
+						QueryUtil.ALL_POS),
+					depotEntry -> depotEntry.getGroupId()));
 		}
 
 		return ListUtil.toLongArray(groupIds, groupId -> groupId);

@@ -93,6 +93,12 @@
 
 	<#list commerceChannelGroupModels as commerceChannelGroupModel>
 		${dataFactory.toInsertSQL(commerceChannelGroupModel)}
+
+		<#assign repositoryModel = dataFactory.newCommerceOrderRepositoryModel(commerceChannelGroupModel.groupId) />
+
+		${dataFactory.toInsertSQL(repositoryModel)}
+
+		${dataFactory.toInsertSQL(dataFactory.newDLFolderModel(repositoryModel))}
 	</#list>
 
 	<#list dataFactory.newCommerceCatalogModels(commerceCurrencyModel) as commerceCatalogModel>
@@ -102,6 +108,8 @@
 
 		<#assign
 			commerceCatalogGroupModel = dataFactory.newCommerceCatalogGroupModel(commerceCatalogModel)
+
+			cpConfigurationListModel = dataFactory.newCPConfigurationListModel(commerceCatalogModel, commerceCatalogGroupModel.groupId)
 
 			commercePriceListModels = dataFactory.newCommercePriceListModels(commerceCatalogGroupModel.groupId, commerceCurrencyModel.code, true, true, "price-list")
 
@@ -115,6 +123,10 @@
 		/>
 
 		${dataFactory.toInsertSQL(commerceCatalogGroupModel)}
+
+		${dataFactory.toInsertSQL(cpConfigurationListModel)}
+
+		<@insertCPConfigurationEntry _cpConfigurationEntryModel = dataFactory.newCPConfigurationEntryModel(cpConfigurationListModel) />
 
 		<#list commercePriceListModels as commercePriceListModel>
 			${dataFactory.toInsertSQL(commercePriceListModel)}
@@ -139,6 +151,12 @@
 
 			<#list cpDefinitionModels as cpDefinitionModel>
 				${dataFactory.toInsertSQL(cpDefinitionModel)}
+
+				<#assign cpConfigurationEntryModel = dataFactory.newCPConfigurationEntryModel(cpConfigurationListModel, cpDefinitionModel) />
+
+				<@insertCPConfigurationEntry _cpConfigurationEntryModel = cpConfigurationEntryModel />
+
+				${dataFactory.toInsertSQL(dataFactory.newCPDefinitionInventoryModel(cpConfigurationEntryModel))}
 
 				<#list commerceChannelModels as commerceChannelModel>
 					${dataFactory.toInsertSQL(dataFactory.newCommerceChannelRelModel(dataFactory.CPDefinitionClassNameId, cpDefinitionModel.CPDefinitionId, commerceChannelModel.commerceChannelId))}

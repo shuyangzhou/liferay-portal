@@ -329,22 +329,10 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 			OrderByComparator<FileEntry> orderByComparator)
 		throws PortalException {
 
-		String extRepositoryFolderKey = getExtRepositoryObjectKey(folderId);
-
-		List<ExtRepositoryFileEntry> extRepositoryFileEntries =
-			_extRepository.getExtRepositoryObjects(
-				ExtRepositoryObjectType.FILE, extRepositoryFolderKey);
-
-		List<ExtRepositoryFileEntryAdapter> extRepositoryFileEntryAdapters =
-			_toExtRepositoryObjectAdapters(
-				ExtRepositoryObjectAdapterType.FILE, extRepositoryFileEntries);
-
-		extRepositoryFileEntryAdapters = _filterByMimeType(
-			extRepositoryFileEntryAdapters, mimeTypes);
-
 		return _checkAssetEntries(
 			_sublist(
-				extRepositoryFileEntryAdapters, start, end, orderByComparator));
+				_getExtRepositoryFileEntryAdapters(folderId, mimeTypes), start,
+				end, orderByComparator));
 	}
 
 	@Override
@@ -382,10 +370,14 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 	public int getFileEntriesCount(long folderId, String[] mimeTypes)
 		throws PortalException {
 
-		String extRepositoryFolderKey = getExtRepositoryObjectKey(folderId);
+		if (ArrayUtil.isEmpty(mimeTypes)) {
+			return getFileEntriesCount(folderId);
+		}
 
-		return _extRepository.getExtRepositoryObjectsCount(
-			ExtRepositoryObjectType.FILE, extRepositoryFolderKey);
+		List<ExtRepositoryFileEntryAdapter> extRepositoryFileEntryAdapters =
+			_getExtRepositoryFileEntryAdapters(folderId, mimeTypes);
+
+		return extRepositoryFileEntryAdapters.size();
 	}
 
 	@Override
@@ -1288,6 +1280,21 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 
 				return null;
 			});
+	}
+
+	private List<ExtRepositoryFileEntryAdapter>
+			_getExtRepositoryFileEntryAdapters(
+				long folderId, String[] mimeTypes)
+		throws PortalException {
+
+		List<ExtRepositoryFileEntryAdapter> extRepositoryFileEntryAdapters =
+			_toExtRepositoryObjectAdapters(
+				ExtRepositoryObjectAdapterType.FILE,
+				_extRepository.getExtRepositoryObjects(
+					ExtRepositoryObjectType.FILE,
+					getExtRepositoryObjectKey(folderId)));
+
+		return _filterByMimeType(extRepositoryFileEntryAdapters, mimeTypes);
 	}
 
 	@SuppressWarnings("unchecked")

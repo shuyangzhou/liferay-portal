@@ -253,9 +253,9 @@ public class TierPriceResourceImpl extends BaseTierPriceResourceImpl {
 		return _commerceTierPriceEntryService.updateCommerceTierPriceEntry(
 			commerceTierPriceEntry.getCommerceTierPriceEntryId(),
 			tierPrice.getPrice(), tierPrice.getPromoPrice(),
-			(BigDecimal)GetterUtil.get(
-				tierPrice.getMinimumQuantity(),
-				commerceTierPriceEntry.getMinQuantity()),
+			(tierPrice.getMinimumQuantity() == null) ?
+				commerceTierPriceEntry.getMinQuantity() :
+					BigDecimal.valueOf(tierPrice.getMinimumQuantity()),
 			_serviceContextHelper.getServiceContext());
 	}
 

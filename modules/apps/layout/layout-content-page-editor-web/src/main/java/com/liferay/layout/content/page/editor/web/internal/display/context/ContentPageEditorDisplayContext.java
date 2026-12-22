@@ -7,6 +7,7 @@ package com.liferay.layout.content.page.editor.web.internal.display.context;
 
 import com.liferay.asset.categories.item.selector.AssetCategoryTreeNodeItemSelectorCriterion;
 import com.liferay.asset.categories.item.selector.AssetCategoryTreeNodeItemSelectorReturnType;
+import com.liferay.audiences.service.AudiencesEntryLocalServiceUtil;
 import com.liferay.design.library.util.DesignLibraryUtil;
 import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.fragment.constants.FragmentActionKeys;
@@ -69,6 +70,7 @@ import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.marketplace.constants.MarketplaceActionKeys;
 import com.liferay.marketplace.constants.MarketplacePortletKeys;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -81,7 +83,7 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
@@ -430,7 +432,7 @@ public class ContentPageEditorDisplayContext {
 					"/fragment/import"
 				).buildString()
 			).put(
-				"freeTier", LicenseManagerUtil.isFreeTier()
+				"freeTier", EntitlementManagerUtil.isFreeTier()
 			).put(
 				"frontendTokens",
 				() -> {
@@ -1359,17 +1361,44 @@ public class ContentPageEditorDisplayContext {
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 		}
 		else if (FeatureFlagManagerUtil.isEnabled(
-					themeDisplay.getCompanyId(), "LPD-85746")) {
+					themeDisplay.getCompanyId(), "LPD-86903")) {
 
-			segmentsEntries = _segmentsEntryService.getSegmentsEntries(
-				stagingGroupHelper.getStagedPortletGroupId(
-					getGroupId(), SegmentsPortletKeys.SEGMENTS),
-				new String[] {SegmentsEntryConstants.SOURCE_AUDIENCE},
-				new int[] {
-					SegmentsEntryConstants.TYPE_BATCH,
-					SegmentsEntryConstants.TYPE_DEFAULT
-				},
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+			Group group = GroupLocalServiceUtil.getGroup(getGroupId());
+
+			if (group.isStagingGroup()) {
+				group = group.getLiveGroup();
+			}
+
+			String groupERC = group.getExternalReferenceCode();
+
+			List<String> audiencesEntryERCs = TransformUtil.transform(
+				AudiencesEntryLocalServiceUtil.getAudiencesEntries(
+					themeDisplay.getCompanyId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null),
+				audiencesEntry -> {
+					List<String> groupERCs = audiencesEntry.getGroupERCs();
+
+					if (!groupERCs.isEmpty() && !groupERCs.contains(groupERC)) {
+						return null;
+					}
+
+					return audiencesEntry.getExternalReferenceCode();
+				});
+
+			segmentsEntries = ListUtil.filter(
+				_segmentsEntryService.getSegmentsEntries(
+					stagingGroupHelper.getStagedPortletGroupId(
+						getGroupId(), SegmentsPortletKeys.SEGMENTS),
+					new String[] {
+						SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY
+					},
+					new int[] {
+						SegmentsEntryConstants.TYPE_BATCH,
+						SegmentsEntryConstants.TYPE_DEFAULT
+					},
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+				segmentsEntry -> audiencesEntryERCs.contains(
+					segmentsEntry.getExternalReferenceCode()));
 		}
 		else {
 			segmentsEntries = _segmentsEntryService.getSegmentsEntries(

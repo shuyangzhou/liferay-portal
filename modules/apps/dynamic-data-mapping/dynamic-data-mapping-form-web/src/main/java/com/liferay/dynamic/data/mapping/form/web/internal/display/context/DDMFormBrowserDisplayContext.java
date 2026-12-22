@@ -283,8 +283,7 @@ public class DDMFormBrowserDisplayContext {
 		).setParameter(
 			"orderByType",
 			() -> {
-				String orderByType = ParamUtil.getString(
-					_renderRequest, "orderByType");
+				String orderByType = getOrderByType();
 
 				if (orderByType.equals("asc")) {
 					return "desc";

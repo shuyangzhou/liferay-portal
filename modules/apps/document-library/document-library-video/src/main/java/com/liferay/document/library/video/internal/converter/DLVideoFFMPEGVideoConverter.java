@@ -25,8 +25,6 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import jakarta.servlet.ServletContext;
-
 import java.awt.image.BufferedImage;
 
 import java.io.BufferedReader;
@@ -49,7 +47,6 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alejandro Tardín
@@ -67,34 +64,41 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 
 		File destinationFile = FileUtil.createTempFile(containerType);
 
-		Properties videoProperties = PropsUtil.getProperties(
-			PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO, false);
+		try {
+			Properties videoProperties = PropsUtil.getProperties(
+				PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO, false);
 
-		_runFFMPEGCommand(
-			Arrays.asList(
-				"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:v",
-				String.valueOf(
-					_getVideoBitRate(videoProperties, containerType)),
-				"-vf",
-				String.format(
-					"scale=min(%d\\,iw):-2",
-					GetterUtil.getInteger(
-						PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH)),
-				"-r",
-				String.valueOf(
-					_getVideoFrameRate(videoProperties, containerType)),
-				destinationFile.getAbsolutePath()));
+			_runFFMPEGCommand(
+				Arrays.asList(
+					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:v",
+					String.valueOf(
+						_getVideoBitRate(videoProperties, containerType)),
+					"-vf",
+					String.format(
+						"scale=min(%d\\,iw):-2",
+						GetterUtil.getInteger(
+							PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH)),
+					"-r",
+					String.valueOf(
+						_getVideoFrameRate(videoProperties, containerType)),
+					destinationFile.getAbsolutePath()));
 
-		return new AutoDeleteFileInputStream(destinationFile);
+			return new AutoDeleteFileInputStream(destinationFile);
+		}
+		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
+			throw exception;
+		}
 	}
 
 	@Override
 	public InputStream generateVideoThumbnail(File file, String format)
 		throws Exception {
 
-		try {
-			File destinationFile = FileUtil.createTempFile(format);
+		File destinationFile = FileUtil.createTempFile(format);
 
+		try {
 			_runFFMPEGCommand(
 				Arrays.asList(
 					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-vf",
@@ -107,6 +111,8 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 			return new AutoDeleteFileInputStream(destinationFile);
 		}
 		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
 			String message = exception.getMessage();
 
 			if (message.contains("FFMPEG command")) {
@@ -143,8 +149,7 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 
 		_serviceRegistration = bundleContext.registerService(
 			DynamicInclude.class,
-			new DLVideoFFMPEGEditConfigurationJSPDynamicInclude(
-				this, _servletContext),
+			new DLVideoFFMPEGEditConfigurationJSPDynamicInclude(this),
 			MapUtil.singletonDictionary(
 				"dynamic.include.key",
 				"com.liferay.configuration.admin.web#/edit_configuration.jsp#" +
@@ -259,10 +264,5 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 	private volatile DLVideoFFMPEGVideoConverterConfiguration
 		_dlVideoFFMPEGVideoConverterConfiguration;
 	private ServiceRegistration<DynamicInclude> _serviceRegistration;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.document.library.video)"
-	)
-	private ServletContext _servletContext;
 
 }

@@ -250,7 +250,7 @@ public class DispatchTriggerLocalServiceImpl
 		throws PortalException {
 
 		DispatchTrigger dispatchTrigger =
-			dispatchTriggerPersistence.fetchByPrimaryKey(dispatchTriggerId);
+			dispatchTriggerPersistence.findByPrimaryKey(dispatchTriggerId);
 
 		if ((dispatchTaskClusterMode == DispatchTaskClusterMode.ALL_NODES) &&
 			_dispatchTaskExecutorRegistry.isClusterModeSingle(

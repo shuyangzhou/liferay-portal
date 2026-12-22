@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.permission.ModelPermissions;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -109,7 +110,7 @@ public class DDLRecordSetLocalServiceImpl
 			recordSetKey = String.valueOf(counterLocalService.increment());
 		}
 
-		_addDefaultName(nameMap);
+		nameMap = _getNameMap(nameMap);
 
 		_validate(groupId, ddmStructureId, recordSetKey);
 
@@ -525,14 +526,6 @@ public class DDLRecordSetLocalServiceImpl
 	@Reference
 	protected DDMStructureVersionLocalService ddmStructureVersionLocalService;
 
-	private void _addDefaultName(Map<Locale, String> nameMap) {
-		Locale locale = LocaleUtil.getSiteDefault();
-
-		if (Validator.isNull(nameMap.get(locale))) {
-			nameMap.put(locale, "Untitled Dynamic Data List");
-		}
-	}
-
 	private DDLRecordSetVersion _addRecordSetVersion(
 			long ddmStructureVersionId, User user, DDLRecordSet recordSet,
 			String version, ServiceContext serviceContext)
@@ -576,6 +569,20 @@ public class DDLRecordSetLocalServiceImpl
 		return ddmStructureVersion.getStructureVersionId();
 	}
 
+	private Map<Locale, String> _getNameMap(Map<Locale, String> nameMap) {
+		Locale locale = LocaleUtil.getSiteDefault();
+
+		if (Validator.isNotNull(nameMap.get(locale))) {
+			return nameMap;
+		}
+
+		return HashMapBuilder.putAll(
+			nameMap
+		).put(
+			locale, "Untitled Dynamic Data List"
+		).build();
+	}
+
 	private String _getNextVersion(String version, boolean majorVersion) {
 		int[] versionParts = StringUtil.split(version, StringPool.PERIOD, 0);
 
@@ -610,7 +617,7 @@ public class DDLRecordSetLocalServiceImpl
 
 		// Record set
 
-		_addDefaultName(nameMap);
+		nameMap = _getNameMap(nameMap);
 
 		_validateDDMStructureId(ddmStructureId);
 

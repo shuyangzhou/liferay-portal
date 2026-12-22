@@ -429,8 +429,7 @@ public class DDLViewRecordsDisplayContext {
 		).setParameter(
 			"orderByType",
 			() -> {
-				String orderByType = ParamUtil.getString(
-					_liferayPortletRequest, "orderByType");
+				String orderByType = getOrderByType();
 
 				if (orderByType.equals("asc")) {
 					return "desc";

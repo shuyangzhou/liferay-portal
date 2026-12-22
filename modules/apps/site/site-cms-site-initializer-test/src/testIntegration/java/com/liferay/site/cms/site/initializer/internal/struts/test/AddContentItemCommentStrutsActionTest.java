@@ -25,8 +25,10 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.CommentManager;
+import com.liferay.portal.kernel.exception.NoSuchClassNameException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
@@ -42,6 +44,7 @@ import com.liferay.portal.kernel.notifications.UserNotificationManagerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
@@ -51,6 +54,7 @@ import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.struts.StrutsAction;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -73,7 +77,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.mail.MailMessage;
 import com.liferay.portal.test.mail.MailServiceTestUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -98,7 +101,6 @@ import org.springframework.mock.web.MockHttpServletResponse;
  * @author Mikel Lorza
  * @author Jan Brychta
  */
-@FeatureFlag("LPD-104086")
 @RunWith(Arquillian.class)
 public class AddContentItemCommentStrutsActionTest {
 
@@ -111,6 +113,7 @@ public class AddContentItemCommentStrutsActionTest {
 			SynchronousMailTestRule.INSTANCE);
 
 	@Test
+	@TestInfo("LPD-119854")
 	public void testExecute() throws Exception {
 		_testExecuteDoesNotCreateAssetSubscription();
 		_testExecuteDoesNotDuplicateSubscription();
@@ -130,10 +133,12 @@ public class AddContentItemCommentStrutsActionTest {
 		_testExecuteWithMentionedUserOutsideSpace();
 		_testExecuteWithMentionedUserWithoutViewPermission();
 		_testExecuteWithMentionedUsers();
+		_testExecuteWithoutModelResource();
 	}
 
 	private DepotEntry _addDepotEntry() throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -236,26 +241,32 @@ public class AddContentItemCommentStrutsActionTest {
 			long parentCommentId)
 		throws Exception {
 
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.getObjectDefinition(
+				objectEntry.getObjectDefinitionId());
+
+		return _executeAction(
+			body, objectDefinition.getClassName(),
+			objectEntry.getObjectEntryId(), layout, user, parentCommentId);
+	}
+
+	private MockHttpServletResponse _executeAction(
+			String body, String className, long classPK, Layout layout,
+			User user, long parentCommentId)
+		throws Exception {
+
 		MockHttpServletRequest mockHttpServletRequest =
 			ContentLayoutTestUtil.getMockHttpServletRequest(
 				_companyLocalService.getCompany(TestPropsValues.getCompanyId()),
 				layout.getGroup(), layout);
 
-		mockHttpServletRequest.setParameter("body", body);
-
-		ObjectDefinition objectDefinition =
-			_objectDefinitionLocalService.getObjectDefinition(
-				objectEntry.getObjectDefinitionId());
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)mockHttpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		mockHttpServletRequest.setParameter(
-			"className", objectDefinition.getClassName());
-
-		mockHttpServletRequest.setParameter(
-			"classPK", String.valueOf(objectEntry.getObjectEntryId()));
+		mockHttpServletRequest.setParameter("body", body);
+		mockHttpServletRequest.setParameter("className", className);
+		mockHttpServletRequest.setParameter("classPK", String.valueOf(classPK));
 		mockHttpServletRequest.setParameter(
 			"parentCommentId", String.valueOf(parentCommentId));
 		mockHttpServletRequest.setRequestURI(layout.getFriendlyURL());
@@ -1283,8 +1294,46 @@ public class AddContentItemCommentStrutsActionTest {
 		_userLocalService.deleteUser(user2);
 	}
 
+	private void _testExecuteWithoutModelResource() throws Exception {
+		DepotEntry depotEntry = _addDepotEntry();
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			depotEntry, RandomTestUtil.randomString());
+
+		ClassName className = _classNameLocalService.addClassName(
+			RandomTestUtil.randomString());
+		Layout layout = LayoutTestUtil.addTypeContentLayout(
+			_groupLocalService.getGroup(
+				TestPropsValues.getCompanyId(), GroupConstants.CMS));
+
+		NoSuchClassNameException noSuchClassNameException = Assert.assertThrows(
+			NoSuchClassNameException.class,
+			() -> _executeAction(
+				RandomTestUtil.randomString(), className.getValue(),
+				objectEntry.getObjectEntryId(), layout,
+				TestPropsValues.getUser(), 0));
+
+		Assert.assertEquals(
+			"No model resource exists for class name " + className.getValue(),
+			noSuchClassNameException.getMessage());
+
+		Assert.assertEquals(
+			0,
+			_commentManager.getCommentsCount(
+				className.getValue(), objectEntry.getObjectEntryId()));
+
+		_classNameLocalService.deleteClassName(className);
+
+		_depotEntryLocalService.deleteDepotEntry(depotEntry);
+		_layoutLocalService.deleteLayout(layout);
+		_objectEntryLocalService.deleteObjectEntry(objectEntry);
+	}
+
 	@Inject(filter = "path=/cms/add_content_item_comment")
 	private StrutsAction _addContentItemCommentStrutsAction;
+
+	@Inject
+	private ClassNameLocalService _classNameLocalService;
 
 	@Inject
 	private CommentManager _commentManager;

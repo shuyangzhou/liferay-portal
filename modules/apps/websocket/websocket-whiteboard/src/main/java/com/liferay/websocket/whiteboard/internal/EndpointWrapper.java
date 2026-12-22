@@ -10,8 +10,6 @@ import jakarta.websocket.Endpoint;
 import jakarta.websocket.EndpointConfig;
 import jakarta.websocket.Session;
 
-import java.io.IOException;
-
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
@@ -25,10 +23,12 @@ import org.osgi.service.log.LogService;
 public class EndpointWrapper extends Endpoint {
 
 	public EndpointWrapper(
-		ServiceObjects<Endpoint> serviceObjects, LogService logService) {
+		Set<EndpointWrapper> endpointWrappers, LogService logService,
+		ServiceObjects<Endpoint> serviceObjects) {
 
-		_serviceObjects = serviceObjects;
+		_endpointWrappers = endpointWrappers;
 		_logService = logService;
+		_serviceObjects = serviceObjects;
 
 		_endpoint = serviceObjects.getService();
 	}
@@ -39,11 +39,16 @@ public class EndpointWrapper extends Endpoint {
 			return;
 		}
 
-		_endpoint.onClose(session, closeReason);
+		try {
+			_endpoint.onClose(session, closeReason);
+		}
+		finally {
+			_sessions.remove(session);
 
-		_sessions.remove(session);
+			_serviceObjects.ungetService(_endpoint);
 
-		_serviceObjects.ungetService(_endpoint);
+			_endpointWrappers.remove(this);
+		}
 	}
 
 	@Override
@@ -83,19 +88,20 @@ public class EndpointWrapper extends Endpoint {
 				session.close(closeReason);
 
 				_endpoint.onClose(session, closeReason);
-
-				_serviceObjects.ungetService(_endpoint);
 			}
-			catch (IOException ioException) {
+			catch (Exception exception) {
 				_logService.log(
-					LogService.LOG_ERROR, "Unable to close session",
-					ioException);
+					LogService.LOG_ERROR, "Unable to close session", exception);
+			}
+			finally {
+				_serviceObjects.ungetService(_endpoint);
 			}
 		}
 	}
 
 	private volatile boolean _closed;
 	private final Endpoint _endpoint;
+	private final Set<EndpointWrapper> _endpointWrappers;
 	private final LogService _logService;
 	private final ServiceObjects<Endpoint> _serviceObjects;
 	private final Set<Session> _sessions = new HashSet<>();

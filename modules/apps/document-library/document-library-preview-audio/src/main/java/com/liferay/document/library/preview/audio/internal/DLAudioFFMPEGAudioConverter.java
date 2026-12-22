@@ -22,8 +22,6 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import jakarta.servlet.ServletContext;
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -43,7 +41,6 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Adolfo Pérez
@@ -61,26 +58,33 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 
 		File destinationFile = FileUtil.createTempFile(format);
 
-		Properties audioProperties = PropsUtil.getProperties(
-			PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO, false);
+		try {
+			Properties audioProperties = PropsUtil.getProperties(
+				PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO, false);
 
-		_runFFMPEGCommand(
-			Arrays.asList(
-				"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:a",
-				String.valueOf(
-					_getProperty(
-						audioProperties,
-						PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_BIT_RATE, format,
-						_AUDIO_BIT_RATE_DEFAULT)),
-				"-ar",
-				String.valueOf(
-					_getProperty(
-						audioProperties,
-						PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_SAMPLE_RATE,
-						format, _AUDIO_SAMPLE_RATE_DEFAULT)),
-				destinationFile.getAbsolutePath()));
+			_runFFMPEGCommand(
+				Arrays.asList(
+					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:a",
+					String.valueOf(
+						_getProperty(
+							audioProperties,
+							PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_BIT_RATE,
+							format, _AUDIO_BIT_RATE_DEFAULT)),
+					"-ar",
+					String.valueOf(
+						_getProperty(
+							audioProperties,
+							PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_SAMPLE_RATE,
+							format, _AUDIO_SAMPLE_RATE_DEFAULT)),
+					destinationFile.getAbsolutePath()));
 
-		return new AutoDeleteFileInputStream(destinationFile);
+			return new AutoDeleteFileInputStream(destinationFile);
+		}
+		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
+			throw exception;
+		}
 	}
 
 	@Override
@@ -96,8 +100,7 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 
 		_serviceRegistration = bundleContext.registerService(
 			DynamicInclude.class,
-			new DLAudioFFMPEGEditConfigurationJSPDynamicInclude(
-				this, _servletContext),
+			new DLAudioFFMPEGEditConfigurationJSPDynamicInclude(this),
 			MapUtil.singletonDictionary(
 				"dynamic.include.key",
 				"com.liferay.configuration.admin.web#/edit_configuration.jsp#" +
@@ -187,10 +190,5 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 	private volatile DLAudioFFMPEGAudioConverterConfiguration
 		_dlAudioFFMPEGAudioConverterConfiguration;
 	private ServiceRegistration<DynamicInclude> _serviceRegistration;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.document.library.preview.audio)"
-	)
-	private ServletContext _servletContext;
 
 }

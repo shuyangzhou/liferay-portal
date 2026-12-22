@@ -57,8 +57,6 @@ public class DateParameterUtil {
 			return null;
 		}
 
-		String parseException = null;
-
 		for (String dateTimePattern : _dateTimePatterns) {
 			try {
 				return LocalDateTime.parse(
@@ -66,17 +64,21 @@ public class DateParameterUtil {
 					DateTimeFormatter.ofPattern(dateTimePattern));
 			}
 			catch (DateTimeParseException dateTimeParseException) {
-				parseException = String.valueOf(dateTimeParseException);
+				if (_log.isDebugEnabled()) {
+					_log.debug(dateTimeParseException);
+				}
 			}
 		}
 
-		if ((parseException != null) && _log.isWarnEnabled()) {
+		LocalDate localDate = getLocalDate(dateTimeString);
+
+		if (_log.isWarnEnabled() &&
+			!dateTimeString.equals(String.valueOf(localDate))) {
+
 			_log.warn(
 				dateTimeString + " could not be parsed by patterns: " +
 					_dateTimePatterns);
 		}
-
-		LocalDate localDate = getLocalDate(dateTimeString);
 
 		if (localDate == null) {
 			return null;
