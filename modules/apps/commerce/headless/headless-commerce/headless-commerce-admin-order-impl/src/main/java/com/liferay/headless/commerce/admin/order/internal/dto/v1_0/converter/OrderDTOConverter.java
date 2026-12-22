@@ -27,7 +27,7 @@ import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.Status;
-import com.liferay.headless.commerce.admin.order.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.User;
@@ -272,6 +272,17 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 
 						return _formatPrice(
 							shippingDiscountAmount, commerceCurrency, locale);
+					});
+				setShippingDiscountAmountValue(
+					() -> {
+						BigDecimal shippingDiscountAmount =
+							getShippingDiscountAmount();
+
+						if (shippingDiscountAmount == null) {
+							return null;
+						}
+
+						return shippingDiscountAmount.doubleValue();
 					});
 				setShippingDiscountPercentageLevel1(
 					() -> {
@@ -676,6 +687,17 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 						return _formatPrice(
 							totalDiscountAmount, commerceCurrency, locale);
 					});
+				setTotalDiscountAmountValue(
+					() -> {
+						BigDecimal totalDiscountAmount =
+							getTotalDiscountAmount();
+
+						if (totalDiscountAmount == null) {
+							return null;
+						}
+
+						return totalDiscountAmount.doubleValue();
+					});
 				setTotalDiscountPercentageLevel1(
 					() -> {
 						BigDecimal totalDiscountAmount =
@@ -782,6 +804,17 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 						return _formatPrice(
 							totalDiscountWithTaxAmount, commerceCurrency,
 							locale);
+					});
+				setTotalDiscountWithTaxAmountValue(
+					() -> {
+						BigDecimal totalDiscountWithTaxAmount =
+							getTotalDiscountWithTaxAmount();
+
+						if (totalDiscountWithTaxAmount == null) {
+							return null;
+						}
+
+						return totalDiscountWithTaxAmount.doubleValue();
 					});
 				setTotalFormatted(
 					() -> {

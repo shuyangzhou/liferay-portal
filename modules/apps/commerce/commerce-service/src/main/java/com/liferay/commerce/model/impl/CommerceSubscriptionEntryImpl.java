@@ -100,6 +100,16 @@ public class CommerceSubscriptionEntryImpl
 	}
 
 	@Override
+	public void setDeliverySubscriptionTypeSettings(
+		String deliverySubscriptionTypeSettings) {
+
+		super.setDeliverySubscriptionTypeSettings(
+			deliverySubscriptionTypeSettings);
+
+		_deliverySubscriptionTypeSettingsUnicodeProperties = null;
+	}
+
+	@Override
 	public void setDeliverySubscriptionTypeSettingsUnicodeProperties(
 		UnicodeProperties deliverySubscriptionTypeSettingsUnicodeProperties) {
 
@@ -111,7 +121,7 @@ public class CommerceSubscriptionEntryImpl
 				new UnicodeProperties();
 		}
 
-		super.setSubscriptionTypeSettings(
+		super.setDeliverySubscriptionTypeSettings(
 			_deliverySubscriptionTypeSettingsUnicodeProperties.toString());
 	}
 

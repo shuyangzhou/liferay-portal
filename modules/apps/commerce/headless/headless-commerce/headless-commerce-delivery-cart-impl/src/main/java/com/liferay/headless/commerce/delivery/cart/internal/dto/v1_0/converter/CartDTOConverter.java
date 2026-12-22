@@ -534,10 +534,18 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 				commerceChannel.getPriceDisplayType(),
 				CommercePricingConstants.TAX_INCLUDED_IN_PRICE)) {
 
+			commerceOrderPriceSubtotalCommerceMoney =
+				commerceOrder.getSubtotalWithTaxAmountMoney();
+			commerceOrderPriceTotalCommerceMoney =
+				commerceOrder.getTotalWithTaxAmountMoney();
 			orderPriceSubtotalPrice = commerceOrder.getSubtotalWithTaxAmount();
 			orderPriceTotalPrice = commerceOrder.getTotalWithTaxAmount();
 		}
 
+		CommerceMoney finalCommerceOrderPriceSubtotalCommerceMoney =
+			commerceOrderPriceSubtotalCommerceMoney;
+		CommerceMoney finalCommerceOrderPriceTotalCommerceMoney =
+			commerceOrderPriceTotalCommerceMoney;
 		BigDecimal finalOrderPriceShippingValueWithTaxAmountPrice =
 			commerceOrderPriceShippingValueWithTaxAmountPrice;
 		BigDecimal finalOrderPriceSubtotalPrice = orderPriceSubtotalPrice;
@@ -569,11 +577,12 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 							format(locale));
 				setSubtotal(finalOrderPriceSubtotalPrice::doubleValue);
 				setSubtotalFormatted(
-					() -> commerceOrderPriceSubtotalCommerceMoney.format(
+					() -> finalCommerceOrderPriceSubtotalCommerceMoney.format(
 						locale));
 				setTotal(finalOrderPriceTotalPrice::doubleValue);
 				setTotalFormatted(
-					() -> commerceOrderPriceTotalCommerceMoney.format(locale));
+					() -> finalCommerceOrderPriceTotalCommerceMoney.format(
+						locale));
 			}
 		};
 

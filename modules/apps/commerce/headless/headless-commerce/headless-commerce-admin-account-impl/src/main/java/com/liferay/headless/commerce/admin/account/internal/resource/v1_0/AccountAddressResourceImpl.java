@@ -137,19 +137,20 @@ public class AccountAddressResourceImpl extends BaseAccountAddressResourceImpl {
 		CommerceAddress commerceAddress =
 			_commerceAddressService.getCommerceAddress(id);
 
-		Country country = _countryService.getCountryByA2(
-			commerceAddress.getCompanyId(), accountAddress.getCountryISOCode());
+		Country country = commerceAddress.getCountry();
+
+		if (accountAddress.getCountryISOCode() != null) {
+			country = _countryService.getCountryByA2(
+				commerceAddress.getCompanyId(),
+				accountAddress.getCountryISOCode());
+		}
 
 		commerceAddress = _commerceAddressService.updateCommerceAddress(
 			GetterUtil.getString(
 				accountAddress.getExternalReferenceCode(),
 				commerceAddress.getExternalReferenceCode()),
-			commerceAddress.getCommerceAddressId(),
-			GetterUtil.getLong(
-				_getCountryId(country), commerceAddress.getCountryId()),
-			GetterUtil.getLong(
-				_getRegionId(country, accountAddress),
-				commerceAddress.getRegionId()),
+			commerceAddress.getCommerceAddressId(), _getCountryId(country),
+			_getRegionId(accountAddress, commerceAddress, country),
 			GetterUtil.getString(
 				accountAddress.getCity(), commerceAddress.getCity()),
 			GetterUtil.getString(
@@ -194,44 +195,8 @@ public class AccountAddressResourceImpl extends BaseAccountAddressResourceImpl {
 					externalReferenceCode);
 		}
 
-		Country country = _countryService.getCountryByA2(
-			commerceAddress.getCompanyId(), accountAddress.getCountryISOCode());
-
-		_commerceAddressService.updateCommerceAddress(
-			GetterUtil.getString(
-				accountAddress.getExternalReferenceCode(),
-				commerceAddress.getExternalReferenceCode()),
-			commerceAddress.getCommerceAddressId(),
-			GetterUtil.getLong(
-				_getCountryId(country), commerceAddress.getCountryId()),
-			GetterUtil.getLong(
-				_getRegionId(country, accountAddress),
-				commerceAddress.getRegionId()),
-			GetterUtil.getString(
-				accountAddress.getCity(), commerceAddress.getCity()),
-			GetterUtil.getString(
-				accountAddress.getDescription(),
-				commerceAddress.getDescription()),
-			GetterUtil.getString(
-				accountAddress.getName(), commerceAddress.getName()),
-			GetterUtil.getString(
-				accountAddress.getPhoneNumber(),
-				commerceAddress.getPhoneNumber()),
-			GetterUtil.getString(
-				accountAddress.getStreet1(), commerceAddress.getStreet1()),
-			GetterUtil.getString(
-				accountAddress.getStreet2(), commerceAddress.getStreet2()),
-			GetterUtil.getString(
-				accountAddress.getStreet3(), commerceAddress.getStreet3()),
-			commerceAddress.getSubtype(),
-			GetterUtil.getInteger(
-				accountAddress.getType(), commerceAddress.getType()),
-			GetterUtil.getString(
-				accountAddress.getZip(), commerceAddress.getZip()),
-			_serviceContextHelper.getServiceContext());
-
-		_updateDefaultBillingShippingAddressId(
-			commerceAddress.getClassPK(), accountAddress, commerceAddress);
+		patchAccountAddress(
+			commerceAddress.getCommerceAddressId(), accountAddress);
 
 		Response.ResponseBuilder responseBuilder = Response.noContent();
 
@@ -401,6 +366,20 @@ public class AccountAddressResourceImpl extends BaseAccountAddressResourceImpl {
 		}
 
 		return country.getCountryId();
+	}
+
+	private long _getRegionId(
+			AccountAddress accountAddress, CommerceAddress commerceAddress,
+			Country country)
+		throws Exception {
+
+		if ((accountAddress.getRegionISOCode() == null) &&
+			(_getCountryId(country) == commerceAddress.getCountryId())) {
+
+			return commerceAddress.getRegionId();
+		}
+
+		return _getRegionId(country, accountAddress);
 	}
 
 	private long _getRegionId(Country country, AccountAddress accountAddress)

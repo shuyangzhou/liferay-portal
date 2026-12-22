@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.service.RegionLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 /**
  * @author Alessio Antonio Rendina
@@ -32,6 +33,49 @@ public class BillingAddressUtil {
 			CommerceOrderService commerceOrderService,
 			CountryService countryService, ServiceContext serviceContext)
 		throws Exception {
+
+		if (Validator.isNotNull(billingAddress.getExternalReferenceCode())) {
+			CommerceAddress commerceAddress =
+				commerceAddressService.
+					fetchCommerceAddressByExternalReferenceCode(
+						billingAddress.getExternalReferenceCode(),
+						commerceOrder.getCompanyId());
+
+			if ((commerceAddress != null) &&
+				(commerceAddress.getCommerceAddressId() !=
+					commerceOrder.getBillingAddressId())) {
+
+				if (commerceAddress.getStatus() ==
+						WorkflowConstants.STATUS_EMPTY) {
+
+					Country country = CountryLocalServiceUtil.getCountryByA2(
+						commerceOrder.getCompanyId(),
+						billingAddress.getCountryISOCode());
+
+					commerceAddress =
+						commerceAddressService.updateCommerceAddress(
+							billingAddress.getExternalReferenceCode(),
+							commerceAddress.getCommerceAddressId(),
+							country.getCountryId(),
+							_getRegionId(billingAddress, null, country),
+							billingAddress.getCity(),
+							billingAddress.getDescription(),
+							billingAddress.getName(),
+							billingAddress.getPhoneNumber(),
+							billingAddress.getStreet1(),
+							billingAddress.getStreet2(),
+							billingAddress.getStreet3(),
+							billingAddress.getSubtype(),
+							CommerceAddressConstants.
+								ADDRESS_TYPE_BILLING_AND_SHIPPING,
+							billingAddress.getZip(), serviceContext);
+				}
+
+				return commerceOrderService.updateBillingAddress(
+					commerceOrder.getCommerceOrderId(),
+					commerceAddress.getCommerceAddressId());
+			}
+		}
 
 		if (commerceOrder.getBillingAddressId() > 0) {
 			return _updateCommerceOrderBillingAddress(
@@ -70,6 +114,14 @@ public class BillingAddressUtil {
 			billingAddress.getZip(), serviceContext);
 	}
 
+	private static String _getCity(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getCity();
+	}
+
 	private static long _getCountryId(
 		BillingAddress billingAddress, CommerceAddress commerceAddress,
 		Country country) {
@@ -93,6 +145,14 @@ public class BillingAddressUtil {
 		}
 
 		return commerceAddress.getDescription();
+	}
+
+	private static String _getName(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getName();
 	}
 
 	private static String _getPhoneNumber(CommerceAddress commerceAddress) {
@@ -124,6 +184,14 @@ public class BillingAddressUtil {
 			country.getCountryId(), billingAddress.getRegionISOCode());
 
 		return region.getRegionId();
+	}
+
+	private static String _getStreet1(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getStreet1();
 	}
 
 	private static String _getStreet2(CommerceAddress commerceAddress) {
@@ -176,11 +244,13 @@ public class BillingAddressUtil {
 			commerceOrder.getCommerceOrderId(),
 			_getCountryId(billingAddress, commerceAddress, country),
 			_getRegionId(billingAddress, commerceAddress, country),
-			billingAddress.getCity(),
+			GetterUtil.get(billingAddress.getCity(), _getCity(commerceAddress)),
 			GetterUtil.get(
 				billingAddress.getDescription(),
 				_getDescription(commerceAddress)),
-			billingAddress.getName(), billingAddress.getStreet1(),
+			GetterUtil.get(billingAddress.getName(), _getName(commerceAddress)),
+			GetterUtil.get(
+				billingAddress.getStreet1(), _getStreet1(commerceAddress)),
 			GetterUtil.get(
 				billingAddress.getStreet2(), _getStreet2(commerceAddress)),
 			GetterUtil.get(

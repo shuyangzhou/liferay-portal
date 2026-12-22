@@ -1,39 +1,26 @@
-import ConnectConnector from './ConnectConnector';
-import ConnectLiferayDXP from './ConnectLiferayDXP';
-import ConnectMarketoCampaign from './ConnectMarketoCampaign';
-import ConnectSalesforce from './ConnectSalesforce';
+import ConnectorOnboarding from 'settings/data-sources/connectors/ConnectorOnboarding';
 import React from 'react';
-import RouteNotFound from 'shared/components/RouteNotFound';
-import {DataSourceTypes} from 'shared/util/constants';
-import {getConnectorConfig} from 'settings/components/3rd-party-connector/registry';
+import {getDataSourceDescriptor} from 'settings/components/data-source/getDataSourceDescriptor';
 import {usePageConfig} from 'shared/context/pageConfig';
-
-const PAGE_MAP = {
-	[DataSourceTypes.Liferay]: ConnectLiferayDXP,
-	[DataSourceTypes.MarketoCampaign]: ConnectMarketoCampaign,
-	[DataSourceTypes.Salesforce]: ConnectSalesforce,
-};
 
 const DataSourceOnboarding = () => {
 	const {
+		groupId,
 		params: {id = ''},
 	} = usePageConfig();
 
-	const normalizedId = id.toUpperCase();
+	const OnboardingPage = getDataSourceDescriptor(id)?.OnboardingPage;
 
-	if (getConnectorConfig(normalizedId)) {
-		return <ConnectConnector />;
+	if (OnboardingPage) {
+		return <OnboardingPage />;
 	}
 
-	const Component = (PAGE_MAP as {[key: string]: React.ComponentType})[
-		normalizedId
-	];
-
-	if (Component) {
-		return <Component />;
-	}
-
-	return <RouteNotFound />;
+	return (
+		<ConnectorOnboarding
+			groupId={groupId}
+			providerType={id.toUpperCase()}
+		/>
+	);
 };
 
 export default DataSourceOnboarding;

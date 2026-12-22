@@ -117,7 +117,7 @@ public class CPConfigurationEntryModelDocumentContributor
 					TransformUtil.unsafeTransform(
 						_assetCategoryLocalService.getCategoryNames(
 							CPDefinition.class.getName(),
-							cpConfigurationEntry.getClassPK()),
+							cpDefinition.getCPDefinitionId()),
 						String::toLowerCase, String.class));
 				document.addKeyword(
 					CPField.PRODUCT_TYPE_NAME,

@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -150,14 +151,13 @@ public class AdminAccountGroupResourceImpl
 			Long id, AdminAccountGroup adminAccountGroup)
 		throws Exception {
 
-		_accountGroupService.updateAccountGroup(
-			adminAccountGroup.getExternalReferenceCode(), id,
-			adminAccountGroup.getDescription(), adminAccountGroup.getName(),
-			_serviceContextHelper.getServiceContext());
+		AccountGroup accountGroup = _accountGroupService.getAccountGroup(id);
 
-		Response.ResponseBuilder responseBuilder = Response.ok();
-
-		return responseBuilder.build();
+		return _patchAccountGroup(
+			accountGroup, adminAccountGroup,
+			GetterUtil.getString(
+				adminAccountGroup.getExternalReferenceCode(),
+				accountGroup.getExternalReferenceCode()));
 	}
 
 	@Override
@@ -165,28 +165,10 @@ public class AdminAccountGroupResourceImpl
 			String externalReferenceCode, AdminAccountGroup adminAccountGroup)
 		throws Exception {
 
-		AccountGroup accountGroup =
+		return _patchAccountGroup(
 			_accountGroupService.getAccountGroupByExternalReferenceCode(
-				externalReferenceCode, contextCompany.getCompanyId());
-
-		_accountGroupService.updateAccountGroup(
-			externalReferenceCode, accountGroup.getAccountGroupId(),
-			adminAccountGroup.getDescription(), adminAccountGroup.getName(),
-			_serviceContextHelper.getServiceContext());
-
-		// Expando
-
-		Map<String, ?> customFields = adminAccountGroup.getCustomFields();
-
-		if ((customFields != null) && !customFields.isEmpty()) {
-			ExpandoUtil.updateExpando(
-				contextCompany.getCompanyId(), AccountGroup.class,
-				accountGroup.getPrimaryKey(), customFields);
-		}
-
-		Response.ResponseBuilder responseBuilder = Response.ok();
-
-		return responseBuilder.build();
+				externalReferenceCode, contextCompany.getCompanyId()),
+			adminAccountGroup, externalReferenceCode);
 	}
 
 	@Override
@@ -247,6 +229,35 @@ public class AdminAccountGroupResourceImpl
 			pagination,
 			_accountGroupService.getAccountGroupsCountByAccountEntryId(
 				accountEntryId));
+	}
+
+	private Response _patchAccountGroup(
+			AccountGroup accountGroup, AdminAccountGroup adminAccountGroup,
+			String externalReferenceCode)
+		throws Exception {
+
+		_accountGroupService.updateAccountGroup(
+			externalReferenceCode, accountGroup.getAccountGroupId(),
+			GetterUtil.getString(
+				adminAccountGroup.getDescription(),
+				accountGroup.getDescription()),
+			GetterUtil.getString(
+				adminAccountGroup.getName(), accountGroup.getName()),
+			_serviceContextHelper.getServiceContext());
+
+		// Expando
+
+		Map<String, ?> customFields = adminAccountGroup.getCustomFields();
+
+		if (MapUtil.isNotEmpty(customFields)) {
+			ExpandoUtil.updateExpando(
+				contextCompany.getCompanyId(), AccountGroup.class,
+				accountGroup.getPrimaryKey(), customFields);
+		}
+
+		Response.ResponseBuilder responseBuilder = Response.ok();
+
+		return responseBuilder.build();
 	}
 
 	private AdminAccountGroup _toAccountGroup(AccountGroup accountGroup)

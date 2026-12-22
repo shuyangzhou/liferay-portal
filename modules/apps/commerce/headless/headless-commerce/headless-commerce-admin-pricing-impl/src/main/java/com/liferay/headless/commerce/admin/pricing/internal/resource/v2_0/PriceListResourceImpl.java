@@ -90,6 +90,7 @@ import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.math.BigDecimal;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -321,7 +322,9 @@ public class PriceListResourceImpl
 				expirationDateConfig.getMonth(), expirationDateConfig.getYear(),
 				priceList.getName(),
 				GetterUtil.get(priceList.getNetPrice(), true),
-				GetterUtil.getBoolean(priceList.getNeverExpire(), true),
+				GetterUtil.getBoolean(
+					priceList.getNeverExpire(),
+					priceList.getExpirationDate() == null),
 				GetterUtil.get(priceList.getPriority(), 0D),
 				GetterUtil.get(
 					priceList.getTypeAsString(),
@@ -628,7 +631,8 @@ public class PriceListResourceImpl
 							expirationDateConfig.getHour(),
 							expirationDateConfig.getMinute(),
 							GetterUtil.getBoolean(
-								priceModifier.getNeverExpire(), true),
+								priceModifier.getNeverExpire(),
+								priceModifier.getExpirationDate() == null),
 							serviceContext);
 
 				PriceModifierUtil.addOrUpdateCommercePriceModifierRels(
@@ -702,7 +706,8 @@ public class PriceListResourceImpl
 						expirationDateConfig.getHour(),
 						expirationDateConfig.getMinute(),
 						GetterUtil.getBoolean(
-							priceEntry.getNeverExpire(), true),
+							priceEntry.getNeverExpire(),
+							priceEntry.getExpirationDate() == null),
 						BigDecimal.valueOf(priceEntry.getPrice()),
 						GetterUtil.getBoolean(
 							priceEntry.getPriceOnApplication()),
@@ -749,9 +754,16 @@ public class PriceListResourceImpl
 			commercePriceList.getGroupId());
 
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			priceList.getDisplayDate(), serviceContext.getTimeZone());
+			GetterUtil.getObject(
+				priceList.getDisplayDate(), commercePriceList::getDisplayDate),
+			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			priceList.getExpirationDate(),
+			commercePriceList::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			priceList.getExpirationDate(), serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		commercePriceList = _commercePriceListService.updateCommercePriceList(
 			commercePriceList.getCommercePriceListId(),
@@ -767,7 +779,8 @@ public class PriceListResourceImpl
 			GetterUtil.get(priceList.getName(), commercePriceList.getName()),
 			GetterUtil.get(
 				priceList.getNetPrice(), commercePriceList.isNetPrice()),
-			GetterUtil.getBoolean(priceList.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				priceList.getNeverExpire(), expirationDate == null),
 			GetterUtil.get(
 				priceList.getPriority(), commercePriceList.getPriority()),
 			commercePriceList.getType(), serviceContext);

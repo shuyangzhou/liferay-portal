@@ -571,27 +571,28 @@ public class AttachmentUtil {
 			ServiceContext serviceContext)
 		throws Exception {
 
-		String uniqueFileName = uniqueFileNameProvider.provide(
-			file.getName(),
-			curFileName -> _exists(
-				serviceContext.getScopeGroupId(), serviceContext.getUserId(),
-				curFileName));
+		try {
+			String uniqueFileName = uniqueFileNameProvider.provide(
+				file.getName(),
+				curFileName -> _exists(
+					serviceContext.getScopeGroupId(),
+					serviceContext.getUserId(), curFileName));
 
-		if (Validator.isNull(contentType)) {
-			contentType = MimeTypesUtil.getContentType(file);
+			if (Validator.isNull(contentType)) {
+				contentType = MimeTypesUtil.getContentType(file);
+			}
+
+			uniqueFileName = _appendExtension(contentType, uniqueFileName);
+
+			return DLAppServiceUtil.addFileEntry(
+				null, serviceContext.getScopeGroupId(),
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, uniqueFileName,
+				contentType, uniqueFileName, StringPool.BLANK, null,
+				StringPool.BLANK, file, null, null, null, serviceContext);
 		}
-
-		uniqueFileName = _appendExtension(contentType, uniqueFileName);
-
-		FileEntry fileEntry = DLAppServiceUtil.addFileEntry(
-			null, serviceContext.getScopeGroupId(),
-			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, uniqueFileName,
-			contentType, uniqueFileName, StringPool.BLANK, null,
-			StringPool.BLANK, file, null, null, null, serviceContext);
-
-		FileUtil.delete(file);
-
-		return fileEntry;
+		finally {
+			FileUtil.delete(file);
+		}
 	}
 
 	private static String _appendExtension(
@@ -649,6 +650,10 @@ public class AttachmentUtil {
 		Http.Response response = options.getResponse();
 
 		if (response.getResponseCode() != HttpURLConnection.HTTP_OK) {
+			if (inputStream != null) {
+				inputStream.close();
+			}
+
 			throw new CPAttachmentFileEntryProtocolException(
 				StringBundler.concat(
 					"Unable to download ", location, " with response code ",

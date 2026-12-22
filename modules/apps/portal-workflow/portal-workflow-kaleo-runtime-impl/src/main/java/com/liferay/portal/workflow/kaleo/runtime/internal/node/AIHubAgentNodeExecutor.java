@@ -5,23 +5,20 @@
 
 package com.liferay.portal.workflow.kaleo.runtime.internal.node;
 
-import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.petra.concurrent.NoticeableExecutorService;
 import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalInheritableThreadLocalCallable;
-import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowNodeManager;
 import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstanceToken;
@@ -124,52 +121,23 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 					executionContext.getServiceContext())));
 	}
 
-	private JSONObject _getResponseBodyJSONObject(Http.Options options)
-		throws Exception {
+	private String _getPortalURL(ExecutionContext executionContext) {
+		Map<String, Serializable> workflowContext =
+			executionContext.getWorkflowContext();
 
-		String json = _http.URLtoString(options);
+		Serializable serializable = workflowContext.get(
+			WorkflowConstants.CONTEXT_SERVICE_CONTEXT);
 
-		Http.Response response = options.getResponse();
-
-		if ((response.getResponseCode() < 200) ||
-			(response.getResponseCode() >= 300)) {
-
-			throw new PortalException(
-				StringBundler.concat(
-					"Request to ", options.getLocation(),
-					" returned response code ", response.getResponseCode(),
-					" with body ", json));
+		if (!(serializable instanceof ServiceContext serviceContext)) {
+			return null;
 		}
 
-		return _jsonFactory.createJSONObject(json);
+		return serviceContext.getPortalURL();
 	}
 
 	private void _postAgentInstance(
 			KaleoNode currentKaleoNode, ExecutionContext executionContext)
 		throws Exception {
-
-		Http.Options options = new Http.Options();
-
-		options.addHeader(HttpHeaders.ACCEPT, ContentTypes.APPLICATION_JSON);
-
-		KaleoInstanceToken kaleoInstanceToken =
-			executionContext.getKaleoInstanceToken();
-
-		JSONObject authorizationTokenJSONObject =
-			_aiHubCellAuthorizationTokenProvider.
-				getAuthorizationTokenJSONObject(
-					kaleoInstanceToken.getCompanyId(),
-					kaleoInstanceToken.getUserId());
-
-		options.addHeader(
-			HttpHeaders.AUTHORIZATION,
-			"Bearer " + authorizationTokenJSONObject.getString("accessToken"));
-
-		options.addHeader(
-			HttpHeaders.CONTENT_TYPE, ContentTypes.APPLICATION_JSON);
-		options.addHeader(
-			"Liferay-AI-Hub-Cell-On-Behalf-Of",
-			authorizationTokenJSONObject.getString("userToken"));
 
 		Map<String, String> kaleoNodeSettingValues = new HashMap<>();
 
@@ -181,51 +149,37 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 				kaleoNodeSetting.getName(), kaleoNodeSetting.getValue());
 		}
 
+		KaleoInstanceToken kaleoInstanceToken =
+			executionContext.getKaleoInstanceToken();
+
+		JSONObject contextJSONObject = _jsonFactory.createJSONObject();
+
 		Map<String, Serializable> workflowContext =
 			executionContext.getWorkflowContext();
 
-		options.setBody(
-			JSONUtil.put(
-				"agentDefinitionExternalReferenceCode",
+		for (Map.Entry<String, Serializable> entry :
+				workflowContext.entrySet()) {
+
+			Serializable value = entry.getValue();
+
+			if (!(value instanceof Boolean) && !(value instanceof Number) &&
+				!(value instanceof String)) {
+
+				continue;
+			}
+
+			contextJSONObject.put(entry.getKey(), value);
+		}
+
+		JSONObject responseBodyJSONObject =
+			_aiHubClient.postAIHubAgentInstanceAsUser(
 				kaleoNodeSettingValues.get(
-					"agentDefinitionExternalReferenceCode")
-			).put(
-				"asynchronous", false
-			).put(
-				"context",
-				() -> {
-					JSONObject contextJSONObject =
-						_jsonFactory.createJSONObject();
-
-					for (Map.Entry<String, Serializable> entry :
-							workflowContext.entrySet()) {
-
-						Serializable value = entry.getValue();
-
-						if (!(value instanceof Boolean) &&
-							!(value instanceof Number) &&
-							!(value instanceof String)) {
-
-							continue;
-						}
-
-						contextJSONObject.put(entry.getKey(), value);
-					}
-
-					return contextJSONObject;
-				}
-			).toString(),
-			ContentTypes.APPLICATION_JSON, StringPool.UTF8);
-
-		options.setLocation(
-			authorizationTokenJSONObject.getString("serviceURL") +
-				"/o/ai-hub/v1.0/agent-instances");
-		options.setMethod(Http.Method.POST);
-		options.setTimeout(
-			GetterUtil.getInteger(
-				kaleoNodeSettingValues.get("timeout"), 120000));
-
-		JSONObject responseBodyJSONObject = _getResponseBodyJSONObject(options);
+					"agentDefinitionExternalReferenceCode"),
+				kaleoInstanceToken.getCompanyId(), contextJSONObject,
+				_getPortalURL(executionContext),
+				GetterUtil.getInteger(
+					kaleoNodeSettingValues.get("timeout"), 120000),
+				kaleoInstanceToken.getUserId());
 
 		Iterator<String> iterator = responseBodyJSONObject.keys();
 
@@ -249,11 +203,7 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 		AIHubAgentNodeExecutor.class);
 
 	@Reference
-	private AIHubCellAuthorizationTokenProvider
-		_aiHubCellAuthorizationTokenProvider;
-
-	@Reference
-	private Http _http;
+	private AIHubClient _aiHubClient;
 
 	@Reference
 	private JSONFactory _jsonFactory;
