@@ -76,7 +76,6 @@ import com.liferay.portal.model.impl.ThemeSettingImpl;
 
 import jakarta.portlet.PortletPreferences;
 
-import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
@@ -185,16 +184,11 @@ public class CPFileImporterImpl implements CPFileImporter {
 				serviceContext.getScopeGroupId(), classNameId, _getKey(name));
 		}
 
-		FileInputStream fileInputStream = new FileInputStream(file);
-
-		BufferedInputStream bufferedInputStream = new BufferedInputStream(
-			fileInputStream);
-
-		String script = StringUtil.read(bufferedInputStream);
-
-		return _fetchOrAddDDMTemplate(
-			classNameId, classPK, resourceClassNameId, name, type, mode,
-			language, script, true, serviceContext);
+		try (InputStream inputStream = new FileInputStream(file)) {
+			return _fetchOrAddDDMTemplate(
+				classNameId, classPK, resourceClassNameId, name, type, mode,
+				language, StringUtil.read(inputStream), true, serviceContext);
+		}
 	}
 
 	@Override
@@ -314,17 +308,18 @@ public class CPFileImporterImpl implements CPFileImporter {
 			ddmStructureKey, classLoader, dependenciesFilePath,
 			ddmStructureKey + ".json", serviceContext);
 
-		InputStream inputStream = classLoader.getResourceAsStream(
-			dependenciesFilePath + ddmTemplateKey + ".ftl");
+		try (InputStream inputStream = classLoader.getResourceAsStream(
+				dependenciesFilePath + ddmTemplateKey + ".ftl")) {
 
-		if (inputStream != null) {
-			_fetchOrAddDDMTemplate(
-				_portal.getClassNameId(DDMStructure.class),
-				ddmStructure.getStructureId(),
-				_portal.getClassNameId(JournalArticle.class), ddmTemplateKey,
-				DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, null, "ftl",
-				StringUtil.read(inputStream),
-				jsonObject.getBoolean("cacheable", true), serviceContext);
+			if (inputStream != null) {
+				_fetchOrAddDDMTemplate(
+					_portal.getClassNameId(DDMStructure.class),
+					ddmStructure.getStructureId(),
+					_portal.getClassNameId(JournalArticle.class),
+					ddmTemplateKey, DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY,
+					null, "ftl", StringUtil.read(inputStream),
+					jsonObject.getBoolean("cacheable", true), serviceContext);
+			}
 		}
 
 		Locale locale = serviceContext.getLocale();

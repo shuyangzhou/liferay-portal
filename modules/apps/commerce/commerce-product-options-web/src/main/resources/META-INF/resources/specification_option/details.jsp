@@ -23,8 +23,8 @@ List<CPOptionCategory> cpOptionCategories = cpSpecificationOptionDisplayContext.
 
 <aui:model-context bean="<%= cpSpecificationOption %>" model="<%= CPSpecificationOption.class %>" />
 
-<liferay-ui:error exception="<%= CPSpecificationOptionKeyException.MustNotBeDuplicate.class %>" message="that-key-is-already-being-used" />
 <liferay-ui:error exception="<%= CPSpecificationOptionKeyException.MustNotBeNull.class %>" message="please-enter-a-valid-key" />
+<liferay-ui:error exception="<%= DuplicateCPSpecificationOptionKeyException.class %>" message="that-key-is-already-being-used" />
 
 <commerce-ui:panel
 	elementClasses="mt-4"

@@ -78,11 +78,11 @@ public class CPOptionFacetPortletDisplayTemplateHandler
 			PortletDisplayTemplateConstants.ENTRY, "getFrequency()");
 		templateVariableGroup.addVariable(
 			"term-name", String.class, PortletDisplayTemplateConstants.ENTRY,
-			"getDisplayName()");
+			"getTerm()");
 		templateVariableGroup.addCollectionVariable(
 			"terms", List.class, PortletDisplayTemplateConstants.ENTRIES,
 			"term", CPOptionsSearchFacetTermDisplayContext.class,
-			PortletDisplayTemplateConstants.ENTRY, "getDisplayName()");
+			PortletDisplayTemplateConstants.ENTRY, "getTerm()");
 
 		TemplateVariableGroup cpOptionsServicesTemplateVariableGroup =
 			new TemplateVariableGroup(

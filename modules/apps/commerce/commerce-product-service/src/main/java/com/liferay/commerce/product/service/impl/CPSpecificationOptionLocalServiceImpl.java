@@ -92,7 +92,7 @@ public class CPSpecificationOptionLocalServiceImpl
 
 		key = _friendlyURLNormalizer.normalizeWithPeriodsAndSlashes(key);
 
-		_validate(0, user.getCompanyId(), titleMap, key);
+		_validate(user.getCompanyId(), null, key, titleMap);
 
 		long cpSpecificationOptionId = counterLocalService.increment();
 
@@ -270,8 +270,8 @@ public class CPSpecificationOptionLocalServiceImpl
 			StringUtil.replace(key, CharPool.UNDERLINE, CharPool.DASH));
 
 		_validate(
-			cpSpecificationOption.getCPSpecificationOptionId(),
-			cpSpecificationOption.getCompanyId(), titleMap, key);
+			cpSpecificationOption.getCompanyId(), cpSpecificationOption, key,
+			titleMap);
 
 		cpSpecificationOption.setExternalReferenceCode(externalReferenceCode);
 		cpSpecificationOption.setCPOptionCategoryId(cpOptionCategoryId);
@@ -483,18 +483,15 @@ public class CPSpecificationOptionLocalServiceImpl
 	}
 
 	private void _validate(
-			long cpSpecificationOptionId, long companyId,
-			Map<Locale, String> titleMap, String key)
+			long companyId, CPSpecificationOption cpSpecificationOption,
+			String key, Map<Locale, String> titleMap)
 		throws PortalException {
 
 		if (MapUtil.isEmpty(titleMap)) {
 			throw new CPSpecificationOptionTitleException();
 		}
 
-		CPSpecificationOption cpSpecificationOption =
-			cpSpecificationOptionPersistence.fetchByC_K(companyId, key);
-
-		if (cpSpecificationOptionId > 0) {
+		if (cpSpecificationOption != null) {
 			Locale locale = LocaleUtil.getSiteDefault();
 
 			if (Validator.isNull(titleMap.get(locale)) &&
@@ -511,9 +508,11 @@ public class CPSpecificationOptionLocalServiceImpl
 			throw new CPSpecificationOptionKeyException.MustNotBeNull();
 		}
 
-		if ((cpSpecificationOption != null) &&
-			(cpSpecificationOption.getCPSpecificationOptionId() !=
-				cpSpecificationOptionId)) {
+		CPSpecificationOption keyCPSpecificationOption =
+			cpSpecificationOptionPersistence.fetchByC_K(companyId, key);
+
+		if ((keyCPSpecificationOption != null) &&
+			!keyCPSpecificationOption.equals(cpSpecificationOption)) {
 
 			throw new DuplicateCPSpecificationOptionKeyException();
 		}

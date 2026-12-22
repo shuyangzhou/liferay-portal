@@ -7,8 +7,6 @@ package com.liferay.login.authentication.openid.connect.web.internal.servlet.tag
 
 import com.liferay.oauth.client.persistence.model.OAuthClientEntry;
 import com.liferay.oauth.client.persistence.service.OAuthClientEntryLocalService;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -18,7 +16,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.security.sso.openid.connect.OpenIdConnect;
 import com.liferay.portal.security.sso.openid.connect.constants.OpenIdConnectWebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -42,11 +39,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class OpenIdConnectNavigationPreJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -87,14 +79,6 @@ public class OpenIdConnectNavigationPreJSPDynamicInclude
 			"/openid_connect.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		OpenIdConnectNavigationPreJSPDynamicInclude.class);
-
 	@Reference
 	private OAuthClientEntryLocalService _oAuthClientEntryLocalService;
 
@@ -103,10 +87,5 @@ public class OpenIdConnectNavigationPreJSPDynamicInclude
 
 	@Reference
 	private Portal _portal;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.login.authentication.openid.connect.web)"
-	)
-	private ServletContext _servletContext;
 
 }
