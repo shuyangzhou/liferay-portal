@@ -5,7 +5,6 @@
 
 package com.liferay.notification.internal.type.users.provider;
 
-import com.liferay.notification.constants.NotificationRecipientConstants;
 import com.liferay.notification.context.NotificationContext;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluator;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluatorTracker;
@@ -45,11 +44,6 @@ public class TermUsersProvider implements UsersProvider {
 		_roleLocalService = roleLocalService;
 		_roleUsersProvider = roleUsersProvider;
 		_userLocalService = userLocalService;
-	}
-
-	@Override
-	public String getRecipientType() {
-		return NotificationRecipientConstants.TYPE_TERM;
 	}
 
 	@Override

@@ -209,17 +209,8 @@ public class KaleoTaskAssignmentInstanceLocalServiceImpl
 	public void deleteKaleoTaskAssignmentInstances(
 		KaleoTaskInstanceToken kaleoTaskInstanceToken) {
 
-		List<KaleoTaskAssignmentInstance> kaleoTaskAssignmentInstances =
-			kaleoTaskAssignmentInstancePersistence.
-				findByKaleoTaskInstanceTokenId(
-					kaleoTaskInstanceToken.getKaleoTaskInstanceTokenId());
-
-		for (KaleoTaskAssignmentInstance kaleoTaskAssignmentInstance :
-				kaleoTaskAssignmentInstances) {
-
-			kaleoTaskAssignmentInstancePersistence.remove(
-				kaleoTaskAssignmentInstance);
-		}
+		kaleoTaskAssignmentInstancePersistence.removeByKaleoTaskInstanceTokenId(
+			kaleoTaskInstanceToken.getKaleoTaskInstanceTokenId());
 	}
 
 	@Override

@@ -710,7 +710,9 @@ public class StyleBookEntryLocalServiceImpl
 		styleBookEntry = styleBookEntryPersistence.update(
 			styleBookEntry, serviceContext);
 
-		if ((previewFileEntryId == 0) && (previousPreviewFileEntryId > 0)) {
+		if ((previousPreviewFileEntryId > 0) &&
+			(previousPreviewFileEntryId != previewFileEntryId)) {
+
 			_deletePreviewFileEntry(
 				styleBookEntry.getGroupId(), previousPreviewFileEntryId);
 		}

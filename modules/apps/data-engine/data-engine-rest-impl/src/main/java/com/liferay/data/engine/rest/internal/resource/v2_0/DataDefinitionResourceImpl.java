@@ -646,6 +646,38 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			DDMStructure.class.getName());
 	}
 
+	@Override
+	protected void preparePatch(
+		DataDefinition dataDefinition, DataDefinition existingDataDefinition) {
+
+		if (dataDefinition.getDataDefinitionFields() != null) {
+			existingDataDefinition.setDataDefinitionFields(
+				dataDefinition::getDataDefinitionFields);
+		}
+
+		DataLayout existingDataLayout =
+			existingDataDefinition.getDefaultDataLayout();
+
+		if (dataDefinition.getDefaultDataLayout() != null) {
+			existingDataDefinition.setDefaultDataLayout(
+				dataDefinition::getDefaultDataLayout);
+		}
+		else if ((dataDefinition.getDataDefinitionFields() != null) &&
+				 (existingDataLayout != null)) {
+
+			existingDataDefinition.setDefaultDataLayout(
+				() -> {
+					_removeFieldsFromDataLayout(
+						existingDataLayout,
+						_getRemovedFieldNames(
+							existingDataDefinition,
+							existingDataDefinition.getId()));
+
+					return existingDataLayout;
+				});
+		}
+	}
+
 	private void _addDataDefinitionFieldLinks(
 			String contentType, long dataDefinitionId,
 			List<DDMFormField> ddmFormFields, long groupId)

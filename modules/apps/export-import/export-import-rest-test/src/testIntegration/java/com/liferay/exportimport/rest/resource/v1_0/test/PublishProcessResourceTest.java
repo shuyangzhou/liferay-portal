@@ -160,18 +160,41 @@ public class PublishProcessResourceTest
 	@After
 	@Override
 	public void tearDown() throws Exception {
-		_stagingLocalService.disableStaging(
-			irrelevantDepotEntryGroup,
-			ServiceContextTestUtil.getServiceContext(
-				irrelevantDepotEntryGroup.getGroupId()));
-		_stagingLocalService.disableStaging(
-			testDepotEntryGroup,
-			ServiceContextTestUtil.getServiceContext(
-				testDepotEntryGroup.getGroupId()));
+		_disableStaging(irrelevantDepotEntryGroup);
+		_disableStaging(irrelevantGroup);
+		_disableStaging(testDepotEntryGroup);
+		_disableStaging(testGroup);
 
 		super.tearDown();
 
 		_userLocalService.deleteUser(_user);
+	}
+
+	@Override
+	@Test
+	@TestInfo("LPD-118559")
+	public void testDeletePublishProcess() throws Exception {
+		super.testDeletePublishProcess();
+
+		PublishProcess publishProcess =
+			testDeletePublishProcess_addPublishProcess();
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			publishProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				publishProcessResource.deletePublishProcessHttpResponse(
+					publishProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(
+			publishProcess.getId());
 	}
 
 	@Override
@@ -248,6 +271,7 @@ public class PublishProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118554")
 	public void testPostPublishProcessRelaunch() throws Exception {
 		PublishProcess publishProcess = _addPublishProcess(
 			testGroup.getExternalReferenceCode(),
@@ -260,6 +284,7 @@ public class PublishProcessResourceTest
 		Assert.assertNotEquals(
 			publishProcess.getId(), relaunchedPublishProcess.getId());
 
+		_testPostPublishProcessRelaunchWhenStatusIsInProgress();
 		_testPostPublishProcessRelaunchWithPortlet();
 		_testPostPublishProcessRelaunchWithRemoteStaging();
 	}
@@ -521,6 +546,12 @@ public class PublishProcessResourceTest
 		}
 	}
 
+	private void _disableStaging(Group group) throws Exception {
+		_stagingLocalService.disableStaging(
+			group,
+			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+	}
+
 	private Group _getStagingGroup(String siteExternalReferenceCode) {
 		return _stagingGroupHelper.fetchLocalStagingGroup(
 			_groupLocalService.fetchGroupByExternalReferenceCode(
@@ -780,6 +811,31 @@ public class PublishProcessResourceTest
 		assertEquals(
 			Collections.singletonList(publishProcess),
 			(List<PublishProcess>)page.getItems());
+	}
+
+	private void _testPostPublishProcessRelaunchWhenStatusIsInProgress()
+		throws Exception {
+
+		PublishProcess publishProcess = _addPublishProcess(
+			testGroup.getExternalReferenceCode(),
+			RandomTestUtil.randomString());
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			publishProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				publishProcessResource.postPublishProcessRelaunchHttpResponse(
+					publishProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(
+			publishProcess.getId());
 	}
 
 	private void _testPostPublishProcessRelaunchWithPortlet() throws Exception {

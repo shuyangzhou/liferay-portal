@@ -64,6 +64,8 @@ public class AverageStatistics extends BaseStatistics {
 		super.reset();
 
 		_averageTime = 0;
+
+		_countStatistics.reset();
 	}
 
 	private long _averageTime;

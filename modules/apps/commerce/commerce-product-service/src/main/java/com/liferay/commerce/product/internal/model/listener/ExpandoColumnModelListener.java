@@ -52,7 +52,8 @@ public class ExpandoColumnModelListener
 
 		try {
 			if (_checkCPOptionValueExpandoColumn(expandoColumn.getTableId())) {
-				_copyToCPDefinitionOptionValueRelExpandoColumn(expandoColumn);
+				_copyToCPDefinitionOptionValueRelExpandoColumn(
+					expandoColumn, originalExpandoColumn.getName());
 			}
 		}
 		catch (PortalException portalException) {
@@ -75,7 +76,7 @@ public class ExpandoColumnModelListener
 	}
 
 	private void _copyToCPDefinitionOptionValueRelExpandoColumn(
-			ExpandoColumn cpOptionValueExpandoColumn)
+			ExpandoColumn cpOptionValueExpandoColumn, String originalName)
 		throws PortalException {
 
 		ExpandoTable cpDefinitionOptionValueRelExpandoTable =
@@ -85,11 +86,26 @@ public class ExpandoColumnModelListener
 					CPDefinitionOptionValueRel.class.getName()));
 
 		ExpandoColumn cpDefinitionOptionValueRelExpandoColumn =
-			_expandoColumnLocalService.addColumn(
+			_expandoColumnLocalService.fetchColumn(
 				cpDefinitionOptionValueRelExpandoTable.getTableId(),
-				cpOptionValueExpandoColumn.getName(),
-				cpOptionValueExpandoColumn.getType(),
-				cpOptionValueExpandoColumn.getDefaultValue());
+				originalName);
+
+		if (cpDefinitionOptionValueRelExpandoColumn == null) {
+			cpDefinitionOptionValueRelExpandoColumn =
+				_expandoColumnLocalService.addColumn(
+					cpDefinitionOptionValueRelExpandoTable.getTableId(),
+					cpOptionValueExpandoColumn.getName(),
+					cpOptionValueExpandoColumn.getType(),
+					cpOptionValueExpandoColumn.getDefaultValue());
+		}
+		else {
+			cpDefinitionOptionValueRelExpandoColumn =
+				_expandoColumnLocalService.updateColumn(
+					cpDefinitionOptionValueRelExpandoColumn.getColumnId(),
+					cpOptionValueExpandoColumn.getName(),
+					cpOptionValueExpandoColumn.getType(),
+					cpOptionValueExpandoColumn.getDefaultValue());
+		}
 
 		cpDefinitionOptionValueRelExpandoColumn.setTypeSettingsProperties(
 			cpOptionValueExpandoColumn.getTypeSettingsProperties());

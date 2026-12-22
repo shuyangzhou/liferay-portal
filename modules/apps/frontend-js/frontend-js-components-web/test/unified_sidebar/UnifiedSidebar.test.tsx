@@ -36,8 +36,16 @@ function renderWithToggler(
 }
 
 describe('UnifiedSidebar', () => {
+	let page: HTMLElement;
+
 	beforeEach(() => {
 		mockViewport(1440);
+
+		page = document.body.appendChild(document.createElement('div'));
+	});
+
+	afterEach(() => {
+		page.remove();
 	});
 
 	it('renders the label', () => {
@@ -72,7 +80,7 @@ describe('UnifiedSidebar', () => {
 
 			expect(panel).not.toHaveClass('c-slideout-show');
 
-			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
+			await userEvent.hover(screen.getByLabelText('pin-menu'));
 
 			expect(panel.closest('.c-slideout')).not.toHaveClass(
 				'c-slideout-push'
@@ -90,7 +98,7 @@ describe('UnifiedSidebar', () => {
 
 			const panel = screen.getByTestId('unified-sidebar');
 
-			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
+			await userEvent.hover(screen.getByLabelText('pin-menu'));
 
 			expect(panel).toHaveClass('c-slideout-show');
 
@@ -108,7 +116,7 @@ describe('UnifiedSidebar', () => {
 
 			renderWithToggler({onOpenChange});
 
-			const toggler = screen.getByLabelText('pin-product-menu');
+			const toggler = screen.getByLabelText('pin-menu');
 
 			await userEvent.hover(toggler);
 
@@ -130,7 +138,7 @@ describe('UnifiedSidebar', () => {
 
 			const panel = screen.getByTestId('unified-sidebar');
 
-			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
+			await userEvent.hover(screen.getByLabelText('pin-menu'));
 
 			expect(panel).toHaveClass('c-slideout-show');
 
@@ -149,7 +157,7 @@ describe('UnifiedSidebar', () => {
 			render(<UnifiedSidebar {...DEFAULT_PROPS} open />);
 
 			expect(
-				screen.queryByLabelText('unpin-product-menu')
+				screen.queryByLabelText('close-menu')
 			).not.toBeInTheDocument();
 		});
 
@@ -197,13 +205,30 @@ describe('UnifiedSidebar', () => {
 
 			renderWithToggler({onOpenChange, open: true});
 
-			const toggler = screen.getByLabelText('unpin-product-menu');
+			const toggler = screen.getByLabelText('close-menu');
 
 			expect(toggler).toHaveAttribute('aria-expanded', 'true');
 
 			await userEvent.click(toggler);
 
 			expect(onOpenChange).toHaveBeenCalledWith(false);
+		});
+	});
+
+	describe('with the page locked', () => {
+		const LOCKED_SELECTOR = '[aria-hidden="true"], [inert]';
+
+		it('keeps the toggle out of the page lock while the backdrop is shown', () => {
+			mockViewport(991);
+
+			renderWithToggler({backdrop: true, open: true});
+
+			expect(
+				document
+					.querySelector('[data-qa-id="sideNavigationToggler"]')!
+					.closest(LOCKED_SELECTOR)
+			).not.toBeInTheDocument();
+			expect(page.closest(LOCKED_SELECTOR)).toBeInTheDocument();
 		});
 	});
 

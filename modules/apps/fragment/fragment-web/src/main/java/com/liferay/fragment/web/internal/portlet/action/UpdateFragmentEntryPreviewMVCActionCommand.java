@@ -5,7 +5,9 @@
 
 package com.liferay.fragment.web.internal.portlet.action;
 
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentEntryService;
@@ -71,6 +73,15 @@ public class UpdateFragmentEntryPreviewMVCActionCommand
 				serviceContext);
 		}
 
+		long oldPreviewFileEntryId = 0;
+
+		FragmentEntry fragmentEntry = _fragmentEntryService.fetchFragmentEntry(
+			fragmentEntryId);
+
+		if (fragmentEntry != null) {
+			oldPreviewFileEntryId = fragmentEntry.getPreviewFileEntryId();
+		}
+
 		String fileName =
 			fragmentEntryId + "_preview." + fileEntry.getExtension();
 
@@ -94,6 +105,14 @@ public class UpdateFragmentEntryPreviewMVCActionCommand
 		_fragmentEntryService.updateFragmentEntry(
 			fragmentEntryId, fileEntry.getFileEntryId());
 
+		DLFileEntry oldDLFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
+			oldPreviewFileEntryId);
+
+		if (oldDLFileEntry != null) {
+			PortletFileRepositoryUtil.deletePortletFileEntry(
+				oldDLFileEntry.getFileEntryId());
+		}
+
 		TempFileEntryUtil.deleteTempFileEntry(tempFileEntry.getFileEntryId());
 
 		String redirect = ParamUtil.getString(actionRequest, "redirect");
@@ -103,6 +122,9 @@ public class UpdateFragmentEntryPreviewMVCActionCommand
 
 	@Reference
 	private DLAppService _dlAppService;
+
+	@Reference
+	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Reference
 	private FragmentEntryService _fragmentEntryService;

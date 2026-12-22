@@ -101,7 +101,9 @@ public class LayoutSetPrototypeStagedModelDataHandler
 		Group group = _groupLocalService.getGroup(groupId);
 
 		LayoutSetPrototype layoutSetPrototype =
-			fetchStagedModelByUuidAndGroupId(uuid, group.getCompanyId());
+			_layoutSetPrototypeLocalService.
+				fetchLayoutSetPrototypeByUuidAndCompanyId(
+					uuid, group.getCompanyId());
 
 		if (layoutSetPrototype != null) {
 			deleteStagedModel(layoutSetPrototype);
