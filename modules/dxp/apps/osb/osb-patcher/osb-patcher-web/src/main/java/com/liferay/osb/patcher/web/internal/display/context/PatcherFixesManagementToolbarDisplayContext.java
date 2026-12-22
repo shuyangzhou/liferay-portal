@@ -60,13 +60,13 @@ public class PatcherFixesManagementToolbarDisplayContext
 		).setKeywords(
 			StringPool.BLANK
 		).setParameter(
-			"patcherFixComponentId", (String)null
-		).setParameter(
 			"patcherProductVersionId", (String)null
 		).setParameter(
 			"patcherProjectVersionId", (String)null
 		).setParameter(
 			"status", (String)null
+		).setParameter(
+			"type", (String)null
 		).buildString();
 	}
 

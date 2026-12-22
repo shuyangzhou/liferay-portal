@@ -192,7 +192,7 @@ public class PatcherAccountsViewDisplayContext {
 			dropdownItem -> {
 				dropdownItem.putData("action", "submitForm");
 				dropdownItem.putData(
-					"utlr",
+					"url",
 					PortletURLBuilder.createActionURL(
 						_renderResponse
 					).setActionName(

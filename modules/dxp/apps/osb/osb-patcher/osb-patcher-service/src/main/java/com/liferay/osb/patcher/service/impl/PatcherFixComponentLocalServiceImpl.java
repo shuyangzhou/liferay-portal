@@ -106,11 +106,14 @@ public class PatcherFixComponentLocalServiceImpl
 		throws PortalException {
 
 		_validateName(patcherFixComponentId, name);
-		_validateFixPacks(patcherFixComponentId, name);
 
 		PatcherFixComponent patcherFixComponent =
 			patcherFixComponentPersistence.findByPrimaryKey(
 				patcherFixComponentId);
+
+		if (!name.equals(patcherFixComponent.getName())) {
+			_validateFixPacks(patcherFixComponent);
+		}
 
 		patcherFixComponent.setModifiedDate(new Date());
 		patcherFixComponent.setName(name);
@@ -118,12 +121,12 @@ public class PatcherFixComponentLocalServiceImpl
 		return patcherFixComponentPersistence.update(patcherFixComponent);
 	}
 
-	private void _validateFixPacks(long patcherFixComponentId, String name)
+	private void _validateFixPacks(PatcherFixComponent patcherFixComponent)
 		throws PortalException {
 
 		List<PatcherFixPack> patcherFixPacks =
 			_patcherFixPackPersistence.findByPatcherFixComponentId(
-				patcherFixComponentId);
+				patcherFixComponent.getPatcherFixComponentId());
 
 		if (!patcherFixPacks.isEmpty()) {
 			throw new PortalException(
@@ -140,7 +143,7 @@ public class PatcherFixComponentLocalServiceImpl
 			String[] componentNames = dependencies.split("(,|->)");
 
 			for (String componentName : componentNames) {
-				if (componentName.equals(name)) {
+				if (componentName.equals(patcherFixComponent.getName())) {
 					throw new PortalException(
 						"the-component's-name-cannot-be-changed-while-it-is-" +
 							"in-a-fix-dependency");

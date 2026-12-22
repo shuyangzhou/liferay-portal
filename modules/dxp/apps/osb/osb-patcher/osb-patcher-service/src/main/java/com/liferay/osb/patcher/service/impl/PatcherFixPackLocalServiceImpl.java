@@ -186,6 +186,7 @@ public class PatcherFixPackLocalServiceImpl
 		}
 
 		patcherFixPack.setRequirements(requirements);
+		patcherFixPack.setStatus(status);
 
 		return patcherFixPackPersistence.update(patcherFixPack);
 	}

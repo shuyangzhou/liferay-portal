@@ -5,6 +5,7 @@
 
 package com.liferay.osb.patcher.web.internal.portlet.action;
 
+import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.osb.patcher.constants.PatcherFixConstants;
 import com.liferay.osb.patcher.constants.PatcherPortletKeys;
 import com.liferay.osb.patcher.constants.WorkflowConstants;
@@ -97,8 +98,12 @@ public class UpdateFixesMVCActionCommand extends BaseMVCActionCommand {
 			PatcherFixUtil.updateObsolete(patcherFixId, true);
 
 			PatcherFix newPatcherFix = _patcherFixLocalService.createPatcherFix(
-				0);
+				_counterLocalService.increment());
 
+			newPatcherFix.setCompanyId(patcherFix.getCompanyId());
+			newPatcherFix.setUserId(patcherFix.getUserId());
+			newPatcherFix.setUserName(patcherFix.getUserName());
+			newPatcherFix.setCreateDate(new Date());
 			newPatcherFix.setKey(patcherFix.getKey());
 			newPatcherFix.setKeyVersion(
 				BigDecimalUtil.add(patcherFix.getKeyVersion(), 0.1));
@@ -199,6 +204,9 @@ public class UpdateFixesMVCActionCommand extends BaseMVCActionCommand {
 
 		JenkinsUtil.sendAgentJenkinsRequest(themeDisplay.getUser(), patcherFix);
 	}
+
+	@Reference
+	private CounterLocalService _counterLocalService;
 
 	@Reference
 	private PatcherBuildLocalService _patcherBuildLocalService;

@@ -102,6 +102,14 @@ public class PatcherBuildIndexer extends BaseIndexer<PatcherBuild> {
 				"accountEntryCode", accountEntryCode);
 		}
 
+		long patcherProjectVersionId = GetterUtil.getLong(
+			searchContext.getAttribute("patcherProjectVersionId"));
+
+		if (patcherProjectVersionId > 0) {
+			contextBooleanFilter.addRequiredTerm(
+				"patcherProjectVersionId", patcherProjectVersionId);
+		}
+
 		int qaStatus = GetterUtil.getInteger(
 			searchContext.getAttribute("qaStatus"));
 
@@ -154,7 +162,7 @@ public class PatcherBuildIndexer extends BaseIndexer<PatcherBuild> {
 	@Override
 	protected void doDelete(PatcherBuild patcherBuild) throws Exception {
 		deleteDocument(
-			patcherBuild.getCompanyId(), patcherBuild.getPatcherAccountId());
+			patcherBuild.getCompanyId(), patcherBuild.getPatcherBuildId());
 	}
 
 	@Override
