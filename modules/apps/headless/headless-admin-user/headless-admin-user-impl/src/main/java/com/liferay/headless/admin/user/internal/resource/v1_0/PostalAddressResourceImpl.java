@@ -88,7 +88,7 @@ public class PostalAddressResourceImpl extends BasePostalAddressResourceImpl {
 					externalReferenceCode);
 		}
 
-		_addressService.deleteAddress(address.getAddressId());
+		deletePostalAddress(address.getAddressId());
 	}
 
 	@Override
@@ -314,7 +314,8 @@ public class PostalAddressResourceImpl extends BasePostalAddressResourceImpl {
 			AccountEntry.class.getName(), accountId, country.getCountryId(),
 			_getListTypeId(null, postalAddress), regionId,
 			postalAddress.getAddressLocality(), null, false,
-			postalAddress.getName(), postalAddress.getPrimary(),
+			postalAddress.getName(),
+			GetterUtil.getBoolean(postalAddress.getPrimary()),
 			postalAddress.getStreetAddressLine1(),
 			postalAddress.getStreetAddressLine2(),
 			postalAddress.getStreetAddressLine3(),
@@ -344,7 +345,8 @@ public class PostalAddressResourceImpl extends BasePostalAddressResourceImpl {
 			_getListTypeId(address, postalAddress), regionId,
 			postalAddress.getAddressLocality(), address.getDescription(),
 			address.isMailing(), postalAddress.getName(),
-			postalAddress.getPrimary(), postalAddress.getStreetAddressLine1(),
+			GetterUtil.getBoolean(postalAddress.getPrimary()),
+			postalAddress.getStreetAddressLine1(),
 			postalAddress.getStreetAddressLine2(),
 			postalAddress.getStreetAddressLine3(),
 			postalAddress.getAddressSubtype(), postalAddress.getPostalCode(),

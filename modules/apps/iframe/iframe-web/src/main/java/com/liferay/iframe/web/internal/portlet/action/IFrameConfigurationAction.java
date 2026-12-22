@@ -65,7 +65,7 @@ public class IFrameConfigurationAction extends DefaultConfigurationAction {
 		}
 
 		String[] htmlAttributes = StringUtil.splitLines(
-			getParameter(actionRequest, "htmlAttributes"));
+			ParamUtil.getString(actionRequest, "htmlAttributes"));
 
 		for (String htmlAttribute : htmlAttributes) {
 			int pos = htmlAttribute.indexOf(CharPool.EQUAL);

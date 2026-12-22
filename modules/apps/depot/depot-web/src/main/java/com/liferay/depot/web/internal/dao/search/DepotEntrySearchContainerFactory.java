@@ -75,7 +75,9 @@ public class DepotEntrySearchContainerFactory {
 
 		depotEntrySearch.setEmptyResultsMessage(
 			language.get(
-				portletRequest.getLocale(), "no-asset-libraries-were-found"));
+				portletRequest.getLocale(),
+				(depotEntryType == DepotConstants.TYPE_SPACE) ?
+					"no-spaces-were-found" : "no-asset-libraries-were-found"));
 		depotEntrySearch.setResultsAndTotal(
 			() -> _getResults(
 				depotEntrySearch, depotEntryService, depotEntryType,

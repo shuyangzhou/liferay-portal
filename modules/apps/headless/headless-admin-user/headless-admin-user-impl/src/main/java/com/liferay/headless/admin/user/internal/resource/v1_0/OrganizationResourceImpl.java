@@ -886,6 +886,10 @@ public class OrganizationResourceImpl
 			organizationContactInformation.getPostalAddresses();
 
 		if (postalAddresses == null) {
+			if (serviceBuilderOrganization != null) {
+				return serviceBuilderOrganization.getAddresses();
+			}
+
 			return Collections.emptyList();
 		}
 
@@ -1024,6 +1028,12 @@ public class OrganizationResourceImpl
 			organizationContactInformation.getEmailAddresses();
 
 		if (emailAddresses == null) {
+			if (serviceBuilderOrganization != null) {
+				return _emailAddressService.getEmailAddresses(
+					serviceBuilderOrganization.getModelClassName(),
+					serviceBuilderOrganization.getOrganizationId());
+			}
+
 			return Collections.emptyList();
 		}
 
@@ -1122,11 +1132,12 @@ public class OrganizationResourceImpl
 							new QueryFilter(
 								new WildcardQuery(
 									"treePath",
-									"*" + parentOrganizationId + "*")));
+									"*/" + serviceBuilderOrganizationId +
+										"/*")));
 						booleanFilter.add(
 							new TermFilter(
 								"organizationId",
-								String.valueOf(parentOrganizationId)),
+								String.valueOf(serviceBuilderOrganizationId)),
 							BooleanClauseOccur.MUST_NOT);
 					}
 				}
@@ -1198,6 +1209,12 @@ public class OrganizationResourceImpl
 		Phone[] telephones = organizationContactInformation.getTelephones();
 
 		if (telephones == null) {
+			if (serviceBuilderOrganization != null) {
+				return _phoneService.getPhones(
+					serviceBuilderOrganization.getModelClassName(),
+					serviceBuilderOrganization.getOrganizationId());
+			}
+
 			return Collections.emptyList();
 		}
 
@@ -1261,6 +1278,12 @@ public class OrganizationResourceImpl
 		WebUrl[] webUrls = organizationContactInformation.getWebUrls();
 
 		if (webUrls == null) {
+			if (serviceBuilderOrganization != null) {
+				return _websiteService.getWebsites(
+					serviceBuilderOrganization.getModelClassName(),
+					serviceBuilderOrganization.getOrganizationId());
+			}
+
 			return Collections.emptyList();
 		}
 
@@ -1278,6 +1301,10 @@ public class OrganizationResourceImpl
 			com.liferay.portal.kernel.model.Organization
 				serviceBuilderOrganization)
 		throws Exception {
+
+		if (Validator.isNotNull(organization.getImageBase64())) {
+			return true;
+		}
 
 		long imageId = GetterUtil.getLong(organization.getImageId());
 

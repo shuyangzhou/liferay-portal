@@ -132,6 +132,8 @@ public class ContentDashboardAdminManagementToolbarDisplayContext
 			).setParameter(
 				"endDate", (String)null
 			).setParameter(
+				"reviewDate", (String)null
+			).setParameter(
 				"scopeId", (String)null
 			).setParameter(
 				"startDate", (String)null
@@ -463,6 +465,10 @@ public class ContentDashboardAdminManagementToolbarDisplayContext
 					String.class));
 		}
 
+		portletURL.setParameter(
+			"dateType", _contentDashboardAdminDisplayContext.getDateType());
+		portletURL.setParameter(
+			"endDate", _contentDashboardAdminDisplayContext.getEndDateString());
 		portletURL.setParameter("orderByCol", getOrderByCol());
 		portletURL.setParameter("orderByType", getOrderByType());
 		portletURL.setParameter(
@@ -472,8 +478,13 @@ public class ContentDashboardAdminManagementToolbarDisplayContext
 			"scopeId",
 			String.valueOf(_contentDashboardAdminDisplayContext.getScopeId()));
 		portletURL.setParameter(
+			"startDate",
+			_contentDashboardAdminDisplayContext.getStartDateString());
+		portletURL.setParameter(
 			"status",
 			String.valueOf(_contentDashboardAdminDisplayContext.getStatus()));
+
+		_setContentDashboardItemFilterParameters(portletURL);
 
 		return String.valueOf(portletURL);
 	}
@@ -1022,6 +1033,45 @@ public class ContentDashboardAdminManagementToolbarDisplayContext
 		}
 
 		return false;
+	}
+
+	private void _setContentDashboardItemFilterParameters(
+		PortletURL portletURL) {
+
+		HttpServletRequest httpServletRequest =
+			_liferayPortletRequest.getHttpServletRequest();
+
+		for (ContentDashboardItemFilterProvider
+				contentDashboardItemFilterProvider :
+					_contentDashboardItemFilterProviderRegistry.
+						getContentDashboardItemFilterProviders()) {
+
+			if (!contentDashboardItemFilterProvider.isShow(
+					httpServletRequest)) {
+
+				continue;
+			}
+
+			try {
+				ContentDashboardItemFilter contentDashboardItemFilter =
+					contentDashboardItemFilterProvider.
+						getContentDashboardItemFilter(httpServletRequest);
+
+				List<String> parameterValues =
+					contentDashboardItemFilter.getParameterValues();
+
+				if (ListUtil.isNotEmpty(parameterValues)) {
+					portletURL.setParameter(
+						contentDashboardItemFilter.getParameterName(),
+						parameterValues.toArray(new String[0]));
+				}
+			}
+			catch (ContentDashboardItemActionException
+						contentDashboardItemActionException) {
+
+				_log.error(contentDashboardItemActionException);
+			}
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

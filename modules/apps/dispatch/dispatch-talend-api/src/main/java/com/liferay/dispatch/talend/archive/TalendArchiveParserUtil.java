@@ -206,25 +206,6 @@ public class TalendArchiveParserUtil {
 		return jvmOptionsList;
 	}
 
-	private static File _getJobDirectory(InputStream jobArchiveInputStream)
-		throws IOException {
-
-		File tempFile = FileUtil.createTempFile(jobArchiveInputStream);
-
-		try {
-			File tempFolder = FileUtil.createTempFolder();
-
-			FileUtil.unzip(tempFile, tempFolder);
-
-			return tempFolder;
-		}
-		finally {
-			if (tempFile != null) {
-				FileUtil.delete(tempFile);
-			}
-		}
-	}
-
 	private static Path _getJobJarPath(
 		String jobName, Path jobDirectoryPath, String jobVersion) {
 
@@ -376,13 +357,9 @@ public class TalendArchiveParserUtil {
 		return pathStrings;
 	}
 
-	private static TalendArchive _parse(InputStream jobZIPInputStream)
-		throws IOException {
-
+	private static TalendArchive _parse(File jobDirectory) throws IOException {
 		TalendArchive.Builder talendArchiveBuilder =
 			new TalendArchive.Builder();
-
-		File jobDirectory = _getJobDirectory(jobZIPInputStream);
 
 		Path jobDirectoryPath = jobDirectory.toPath();
 
@@ -421,6 +398,36 @@ public class TalendArchiveParserUtil {
 			_getJVMOptionsList(jobDirectory, jobName));
 
 		return talendArchiveBuilder.build();
+	}
+
+	private static TalendArchive _parse(InputStream jobZIPInputStream)
+		throws IOException {
+
+		File jobDirectory = FileUtil.createTempFolder();
+
+		try {
+			_unzip(jobZIPInputStream, jobDirectory);
+
+			return _parse(jobDirectory);
+		}
+		catch (Exception exception) {
+			FileUtil.deltree(jobDirectory);
+
+			throw exception;
+		}
+	}
+
+	private static void _unzip(InputStream inputStream, File jobDirectory)
+		throws IOException {
+
+		File tempFile = FileUtil.createTempFile(inputStream);
+
+		try {
+			FileUtil.unzip(tempFile, jobDirectory);
+		}
+		finally {
+			FileUtil.delete(tempFile);
+		}
 	}
 
 }

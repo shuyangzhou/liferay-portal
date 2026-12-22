@@ -10,6 +10,7 @@ import com.liferay.petra.process.ProcessException;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringUtil;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -108,7 +109,11 @@ public class TalendProcessCallable
 	private class TalendProcessOutputWriter {
 
 		public String getOutput() {
-			if (_lines.size() == _totalLinesCount) {
+			if (_byteArrayOutputStream.size() > 0) {
+				_addLine();
+			}
+
+			if (_truncated) {
 				_lines.add(
 					_beginningLinesCount,
 					StringBundler.concat(
@@ -122,16 +127,10 @@ public class TalendProcessCallable
 
 		public void write(int integer) {
 			if (integer == '\n') {
-				if (_lines.size() == _totalLinesCount) {
-					_lines.remove(_beginningLinesCount);
-				}
-
-				_lines.add(_sb.toString());
-
-				_sb = new StringBundler();
+				_addLine();
 			}
 			else {
-				_sb.append((char)integer);
+				_byteArrayOutputStream.write(integer);
 			}
 		}
 
@@ -143,10 +142,24 @@ public class TalendProcessCallable
 			_totalLinesCount = beginningLinesCount + endingLinesCount;
 		}
 
+		private void _addLine() {
+			if (_lines.size() == _totalLinesCount) {
+				_lines.remove(_beginningLinesCount);
+
+				_truncated = true;
+			}
+
+			_lines.add(_byteArrayOutputStream.toString());
+
+			_byteArrayOutputStream.reset();
+		}
+
 		private final int _beginningLinesCount;
+		private final ByteArrayOutputStream _byteArrayOutputStream =
+			new ByteArrayOutputStream();
 		private final List<String> _lines = new LinkedList<>();
-		private StringBundler _sb = new StringBundler();
 		private final int _totalLinesCount;
+		private boolean _truncated;
 
 	}
 

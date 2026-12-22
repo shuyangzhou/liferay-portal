@@ -1269,6 +1269,10 @@ public class AccountResourceImpl
 	private boolean _isDeleteLogo(Account account, AccountEntry accountEntry)
 		throws Exception {
 
+		if (Validator.isNotNull(account.getLogoBase64())) {
+			return false;
+		}
+
 		Long logoId = GetterUtil.getLong(account.getLogoId());
 
 		if (logoId == 0) {

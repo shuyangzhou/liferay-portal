@@ -102,8 +102,7 @@ public class ViewNotificationTemplatesDisplayContext {
 				).put(
 					"liferay-ui:input-editor:name", "richTextLocalizedEditor"
 				).build(),
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY),
+				themeDisplay,
 				RequestBackedPortletURLFactoryUtil.create(httpServletRequest));
 
 		Map<String, Object> data = editorConfiguration.getData();

@@ -17,7 +17,7 @@ public class NoSuchInfoItemException extends PortalException {
 	}
 
 	public NoSuchInfoItemException(String msg, Throwable throwable) {
-		super(throwable);
+		super(msg, throwable);
 	}
 
 	public NoSuchInfoItemException(Throwable throwable) {

@@ -5,7 +5,6 @@
 
 package com.liferay.notification.internal.type.users.provider;
 
-import com.liferay.notification.constants.NotificationRecipientConstants;
 import com.liferay.notification.context.NotificationContext;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -41,11 +40,6 @@ public class RoleUsersProvider implements UsersProvider {
 		_roleLocalService = roleLocalService;
 		_userGroupRoleLocalService = userGroupRoleLocalService;
 		_userLocalService = userLocalService;
-	}
-
-	@Override
-	public String getRecipientType() {
-		return NotificationRecipientConstants.TYPE_ROLE;
 	}
 
 	@Override

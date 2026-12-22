@@ -5,7 +5,6 @@
 
 package com.liferay.notification.internal.type.users.provider;
 
-import com.liferay.notification.constants.NotificationRecipientConstants;
 import com.liferay.notification.context.NotificationContext;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -28,11 +27,6 @@ public class DefaultUsersProvider implements UsersProvider {
 
 		_permissionCheckerFactory = permissionCheckerFactory;
 		_userLocalService = userLocalService;
-	}
-
-	@Override
-	public String getRecipientType() {
-		return NotificationRecipientConstants.TYPE_USER;
 	}
 
 	@Override

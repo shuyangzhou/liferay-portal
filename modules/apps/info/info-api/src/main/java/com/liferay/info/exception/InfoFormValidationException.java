@@ -234,7 +234,9 @@ public class InfoFormValidationException extends InfoFormException {
 
 		@Override
 		public String getLocalizedMessage(Locale locale) {
-			return LanguageUtil.get(locale, "value-exceeds-maximum-value-of-x");
+			return LanguageUtil.format(
+				locale, "value-exceeds-maximum-value-of-x",
+				String.valueOf(_maxValue), false);
 		}
 
 		@Override
@@ -261,8 +263,9 @@ public class InfoFormValidationException extends InfoFormException {
 
 		@Override
 		public String getLocalizedMessage(Locale locale) {
-			return LanguageUtil.get(
-				locale, "value-falls-bellow-the-minimum-value-of-x");
+			return LanguageUtil.format(
+				locale, "value-falls-bellow-the-minimum-value-of-x",
+				String.valueOf(_minValue), false);
 		}
 
 		@Override

@@ -1009,8 +1009,6 @@ public class LayoutStructureRenderer {
 
 		jspWriter.write(itemId);
 
-		jspWriter.write("\"");
-
 		String style = _renderLayoutStructureDisplayContext.getStyle(
 			formRelationshipStyledLayoutStructureItem);
 
