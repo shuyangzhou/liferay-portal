@@ -295,7 +295,8 @@ public class EditCommerceShipmentItemMVCActionCommand
 						serviceContext);
 			}
 			else if ((commerceShipmentItem != null) &&
-					 (quantity != commerceShipmentItem.getQuantity())) {
+					 !BigDecimalUtil.eq(
+						 quantity, commerceShipmentItem.getQuantity())) {
 
 				commerceShipmentItem =
 					_commerceShipmentItemService.updateCommerceShipmentItem(

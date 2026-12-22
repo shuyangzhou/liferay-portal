@@ -13,9 +13,9 @@ import com.liferay.portal.kernel.upgrade.UpgradeProcessFactory;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Timestamp;
 
 /**
  * @author Andrea Sbarra
@@ -49,8 +49,8 @@ public class CPDVirtualSettingFileEntryUpgradeProcess extends UpgradeProcess {
 				long companyId = resultSet.getLong("companyId");
 				long userId = resultSet.getLong("userId");
 				String userName = resultSet.getString("userName");
-				Date createDate = resultSet.getDate("createDate");
-				Date modifiedDate = resultSet.getDate("modifiedDate");
+				Timestamp createDate = resultSet.getTimestamp("createDate");
+				Timestamp modifiedDate = resultSet.getTimestamp("modifiedDate");
 				long cpDefinitionVirtualSettingId = resultSet.getLong(
 					"CPDefinitionVirtualSettingId");
 				long fileEntryId = resultSet.getLong("fileEntryId");
@@ -62,8 +62,8 @@ public class CPDVirtualSettingFileEntryUpgradeProcess extends UpgradeProcess {
 				preparedStatement2.setLong(4, companyId);
 				preparedStatement2.setLong(5, userId);
 				preparedStatement2.setString(6, userName);
-				preparedStatement2.setDate(7, createDate);
-				preparedStatement2.setDate(8, modifiedDate);
+				preparedStatement2.setTimestamp(7, createDate);
+				preparedStatement2.setTimestamp(8, modifiedDate);
 				preparedStatement2.setLong(9, cpDefinitionVirtualSettingId);
 				preparedStatement2.setLong(10, fileEntryId);
 				preparedStatement2.setString(11, url);

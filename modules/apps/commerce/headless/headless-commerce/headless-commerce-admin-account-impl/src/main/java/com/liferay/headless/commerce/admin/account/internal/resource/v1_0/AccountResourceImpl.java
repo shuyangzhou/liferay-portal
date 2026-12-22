@@ -509,9 +509,9 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 						_log.warn(
 							StringBundler.concat(
 								"Unable to import account address with ",
-								"country ISO code ", account.getName(),
-								" and account name ",
-								accountAddress.getCountryISOCode()));
+								"country ISO code ",
+								accountAddress.getCountryISOCode(),
+								" and account name ", account.getName()));
 					}
 
 					continue;
