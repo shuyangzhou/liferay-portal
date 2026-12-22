@@ -32,7 +32,7 @@ long commercePriceModifierId = commercePriceListDisplayContext.getCommercePriceM
 					).put(
 						"priceModifierExternalReferenceCode", commercePriceModifier.getExternalReferenceCode()
 					).put(
-						"pricingFDSName", CommercePricingFDSNames.DISCOUNT_QUALIFIER_ACCOUNTS
+						"pricingFDSName", CommercePricingFDSNames.PRICE_MODIFIER_PRODUCT_DEFINITIONS
 					).put(
 						"spritemap", themeDisplay.getPathThemeSpritemap()
 					).build()

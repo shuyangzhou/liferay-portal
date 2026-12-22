@@ -49,6 +49,10 @@ public class EditCommerceChannelHealthStatusMVCActionCommand
 					getCommerceChannelHealthStatus(
 						commerceChannelHealthStatusKey);
 
+			if (commerceChannelHealthStatus == null) {
+				return;
+			}
+
 			long commerceChannelId = ParamUtil.getLong(
 				actionRequest, "commerceChannelId");
 

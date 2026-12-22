@@ -39,7 +39,7 @@ public class CommercePricingClassPriceListTableFDSView
 		).add(
 			"catalogName", "catalog"
 		).add(
-			"createDate", "create-date"
+			"createDateString", "create-date"
 		).add(
 			"status", "status",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(

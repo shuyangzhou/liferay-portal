@@ -386,9 +386,7 @@ public class ObjectValidationRuleLocalServiceImpl
 
 		objectValidationRule.setObjectValidationRuleSettings(
 			_updateObjectValidationRuleSettings(
-				objectValidationRuleSettings,
-				_objectDefinitionPersistence.fetchByPrimaryKey(
-					objectValidationRule.getObjectDefinitionId()),
+				objectValidationRuleSettings, objectDefinition,
 				objectValidationRule));
 
 		return objectValidationRule;
@@ -432,20 +430,21 @@ public class ObjectValidationRuleLocalServiceImpl
 				objectEntry.getObjectDefinitionId(), true);
 		}
 		else {
-			objectValidationRules = TransformUtil.transform(
-				externalReferenceCodes,
-				externalReferenceCode -> {
-					ObjectValidationRule objectValidationRule =
-						fetchObjectValidationRule(
-							externalReferenceCode,
-							objectEntry.getObjectDefinitionId());
+			objectValidationRules = _getObjectValidationRules(
+				TransformUtil.transform(
+					externalReferenceCodes,
+					externalReferenceCode -> {
+						ObjectValidationRule objectValidationRule =
+							fetchObjectValidationRule(
+								externalReferenceCode,
+								objectEntry.getObjectDefinitionId());
 
-					if (objectValidationRule.isActive()) {
-						return objectValidationRule;
-					}
+						if (objectValidationRule.isActive()) {
+							return objectValidationRule;
+						}
 
-					return null;
-				});
+						return null;
+					}));
 		}
 
 		_validate(

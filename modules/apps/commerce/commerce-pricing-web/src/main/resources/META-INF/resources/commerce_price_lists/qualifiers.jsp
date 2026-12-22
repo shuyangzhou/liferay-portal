@@ -29,6 +29,7 @@ boolean hasPermission = commercePriceListQualifiersDisplayContext.hasPermission(
 	<aui:input name="channelQualifiers" type="hidden" value="<%= channelQualifiers %>" />
 	<aui:input name="commercePriceListId" type="hidden" value="<%= commercePriceListId %>" />
 	<aui:input name="externalReferenceCode" type="hidden" value="<%= commercePriceList.getExternalReferenceCode() %>" />
+	<aui:input name="orderTypeQualifiers" type="hidden" value="<%= orderTypeQualifiers %>" />
 	<aui:input name="workflowAction" type="hidden" value="<%= String.valueOf(WorkflowConstants.ACTION_SAVE_DRAFT) %>" />
 
 	<aui:model-context bean="<%= commercePriceList %>" model="<%= CommercePriceList.class %>" />

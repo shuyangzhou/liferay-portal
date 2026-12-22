@@ -6,10 +6,13 @@
 package com.liferay.commerce.pricing.web.internal.portlet.action;
 
 import com.liferay.commerce.discount.model.CommerceDiscount;
+import com.liferay.commerce.discount.model.CommerceDiscountOrderTypeRel;
 import com.liferay.commerce.discount.service.CommerceDiscountAccountRelService;
 import com.liferay.commerce.discount.service.CommerceDiscountCommerceAccountGroupRelService;
+import com.liferay.commerce.discount.service.CommerceDiscountOrderTypeRelService;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -19,6 +22,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
+import java.util.List;
 import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
@@ -90,6 +94,25 @@ public class EditCommerceDiscountQualifiersMVCActionCommand
 				commerceDiscountId);
 	}
 
+	private void _deleteCommerceDiscountOrderTypeRels(long commerceDiscountId)
+		throws Exception {
+
+		List<CommerceDiscountOrderTypeRel> commerceDiscountOrderTypeRels =
+			_commerceDiscountOrderTypeRelService.
+				getCommerceDiscountOrderTypeRels(
+					commerceDiscountId, null, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null);
+
+		for (CommerceDiscountOrderTypeRel commerceDiscountOrderTypeRel :
+				commerceDiscountOrderTypeRels) {
+
+			_commerceDiscountOrderTypeRelService.
+				deleteCommerceDiscountOrderTypeRel(
+					commerceDiscountOrderTypeRel.
+						getCommerceDiscountOrderTypeRelId());
+		}
+	}
+
 	private void _updateCommerceDiscountQualifiers(ActionRequest actionRequest)
 		throws Exception {
 
@@ -117,6 +140,13 @@ public class EditCommerceDiscountQualifiersMVCActionCommand
 			_commerceChannelRelService.deleteCommerceChannelRels(
 				CommerceDiscount.class.getName(), commerceDiscountId);
 		}
+
+		String orderTypeQualifiers = ParamUtil.getString(
+			actionRequest, "orderTypeQualifiers");
+
+		if (Objects.equals(orderTypeQualifiers, "all")) {
+			_deleteCommerceDiscountOrderTypeRels(commerceDiscountId);
+		}
 	}
 
 	@Reference
@@ -129,5 +159,9 @@ public class EditCommerceDiscountQualifiersMVCActionCommand
 	@Reference
 	private CommerceDiscountCommerceAccountGroupRelService
 		_commerceDiscountCommerceAccountGroupRelService;
+
+	@Reference
+	private CommerceDiscountOrderTypeRelService
+		_commerceDiscountOrderTypeRelService;
 
 }
