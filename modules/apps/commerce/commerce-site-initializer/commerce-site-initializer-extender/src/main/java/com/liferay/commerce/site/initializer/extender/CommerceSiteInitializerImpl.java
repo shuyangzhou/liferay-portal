@@ -1011,10 +1011,10 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 		else if (StringUtil.equals(propertyType, "UPDATE_PRICE")) {
 			cpInstance.setPrice(
 				BigDecimal.valueOf(
-					cpInstancePropertiesJSONObject.getLong("skuPrice")));
+					cpInstancePropertiesJSONObject.getDouble("skuPrice")));
 			cpInstance.setPromoPrice(
 				BigDecimal.valueOf(
-					cpInstancePropertiesJSONObject.getLong("skuPromoPrice")));
+					cpInstancePropertiesJSONObject.getDouble("skuPromoPrice")));
 
 			cpInstance = _cpInstanceLocalService.updateCPInstance(cpInstance);
 		}

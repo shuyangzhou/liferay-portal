@@ -115,7 +115,7 @@ public class AIHubCellConfigurationModelListenerTest {
 				null, 0, null, RandomTestUtil.randomString(), null,
 				Arrays.asList(), false,
 				Arrays.asList(
-					"Liferay.Headless.Delivery.everything.read",
+					"Liferay.Headless.Admin.Workflow.everything.read",
 					"Liferay.Portal.Search.REST.everything.read"),
 				false, new ServiceContext());
 
@@ -158,13 +158,15 @@ public class AIHubCellConfigurationModelListenerTest {
 				"Liferay.Headless.Admin.Fragment.everything",
 				"Liferay.Headless.Admin.Taxonomy.everything.read",
 				"Liferay.Headless.Admin.User.everything.read",
+				"Liferay.Headless.Asset.Library.everything.read",
 				"Liferay.Headless.Batch.Engine.everything",
 				"Liferay.Headless.CMP.everything.read",
+				"Liferay.Headless.Delivery.everything.read",
 				"Liferay.Object.Admin.REST.everything.read",
 				"Liferay.Portal.Search.REST.everything.read",
 				"cmpprojectlink.everything"));
 
-		scopeAliasesList.add("Liferay.Headless.Delivery.everything.read");
+		scopeAliasesList.add("Liferay.Headless.Admin.Workflow.everything.read");
 
 		_assertScopeAliases(scopeAliasesList, oAuth2Application);
 
@@ -265,8 +267,10 @@ public class AIHubCellConfigurationModelListenerTest {
 				"Liferay.Headless.Admin.Fragment.everything",
 				"Liferay.Headless.Admin.Taxonomy.everything.read",
 				"Liferay.Headless.Admin.User.everything.read",
+				"Liferay.Headless.Asset.Library.everything.read",
 				"Liferay.Headless.Batch.Engine.everything",
 				"Liferay.Headless.CMP.everything.read",
+				"Liferay.Headless.Delivery.everything.read",
 				"Liferay.Object.Admin.REST.everything.read",
 				"Liferay.Portal.Search.REST.everything.read",
 				"cmpprojectlink.everything"));

@@ -164,6 +164,8 @@ public class CommerceOrderItemModelListener
 				if (compareDiscountAmount != 0) {
 					customerCommerceOrderItem.setDiscountAmount(
 						newDiscountAmount);
+
+					update = true;
 				}
 
 				BigDecimal newUnitPrice = commerceOrderItem.getUnitPrice();

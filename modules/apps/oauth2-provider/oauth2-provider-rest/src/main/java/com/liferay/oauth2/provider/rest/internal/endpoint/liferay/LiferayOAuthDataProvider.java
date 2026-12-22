@@ -49,7 +49,6 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
@@ -66,8 +65,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.configuration.URLFetchSecurityCompanyConfiguration;
-import com.liferay.portal.security.key.secret.SecretContext;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -1146,11 +1143,11 @@ public class LiferayOAuthDataProvider
 			}
 		}
 
-		List<String> audiences = (oldRefreshToken.getAudiences() != null) ?
+		List<String> audiencesList = (oldRefreshToken.getAudiences() != null) ?
 			new ArrayList<>(oldRefreshToken.getAudiences()) : null;
 
 		ServerAccessToken serverAccessToken = _createOpaqueServerAccessToken(
-			audiences, client, oldRefreshToken.getClientCodeVerifier(),
+			audiencesList, client, oldRefreshToken.getClientCodeVerifier(),
 			oldRefreshToken.getGrantCode(), oldRefreshToken.getGrantType(),
 			oldRefreshToken.getNonce(), oldRefreshToken.getExtraProperties(),
 			oAuthPermissions, oldRefreshToken.getResponseType(),
@@ -1243,13 +1240,8 @@ public class LiferayOAuthDataProvider
 	private OAuthJoseJwtProducer _createJwtAccessTokenProducer() {
 		OAuthJoseJwtProducer oAuthJoseJwtProducer = new OAuthJoseJwtProducer();
 
-		SecretContext secretContext = SecretContextFactory.fromSettings(
-			"oauth2.authorization.server.jwt.access.token.signing.json.web.key",
-			new SystemSettingsLocator(
-				OAuth2AuthorizationServerConfiguration.class.getName()));
-
 		String jwtAccessTokenSigningJSONWebKey = _secretResolver.resolve(
-			CompanyConstants.SYSTEM, secretContext,
+			CompanyConstants.SYSTEM,
 			_oAuth2AuthorizationServerConfiguration.
 				jwtAccessTokenSigningJSONWebKey());
 
@@ -1263,7 +1255,7 @@ public class LiferayOAuthDataProvider
 	}
 
 	private ServerAccessToken _createOpaqueServerAccessToken(
-		List<String> audiences, Client client, String clientCodeVerifier,
+		List<String> audiencesList, Client client, String clientCodeVerifier,
 		String grantCode, String grantType, String nonce,
 		Map<String, String> properties, List<OAuthPermission> oAuthPermissions,
 		String responseType, UserSubject userSubject) {
@@ -1276,7 +1268,7 @@ public class LiferayOAuthDataProvider
 
 		extraProperties.putAll(properties);
 
-		serverAccessToken.setAudiences(audiences);
+		serverAccessToken.setAudiences(audiencesList);
 		serverAccessToken.setClientCodeVerifier(clientCodeVerifier);
 		serverAccessToken.setGrantCode(grantCode);
 		serverAccessToken.setGrantType(grantType);

@@ -1292,18 +1292,13 @@ public class AccountChannelEntryResourceImpl
 			int type)
 		throws Exception {
 
-		Long channelId = accountChannelEntry.getChannelId();
+		long commerceChannelId =
+			commerceChannelAccountEntryRel.getCommerceChannelId();
 
-		accountChannelEntry.setChannelId(
-			() -> {
-				if (channelId != null) {
-					return _getCommerceChannelId(
-						accountChannelEntry,
-						commerceChannelAccountEntryRel.getType());
-				}
-
-				return commerceChannelAccountEntryRel.getCommerceChannelId();
-			});
+		if (accountChannelEntry.getChannelId() != null) {
+			commerceChannelId = _getCommerceChannelId(
+				accountChannelEntry, commerceChannelAccountEntryRel.getType());
+		}
 
 		long classPK = commerceChannelAccountEntryRel.getClassPK();
 
@@ -1318,7 +1313,7 @@ public class AccountChannelEntryResourceImpl
 				updateCommerceChannelAccountEntryRel(
 					commerceChannelAccountEntryRel.
 						getCommerceChannelAccountEntryRelId(),
-					accountChannelEntry.getChannelId(), classPK,
+					commerceChannelId, classPK,
 					GetterUtil.getBoolean(
 						accountChannelEntry.getOverrideEligibility(),
 						commerceChannelAccountEntryRel.isOverrideEligibility()),

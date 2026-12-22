@@ -75,10 +75,14 @@ public class ObjectCommerceDefinitionTermContributor
 			return String.valueOf(objectEntry.getObjectEntryId());
 		}
 
-		long objectEntryId = _objectFieldIds.get(term);
+		Long objectFieldId = _objectFieldIds.get(term);
+
+		if (objectFieldId == null) {
+			return term;
+		}
 
 		ObjectField objectField = _objectFieldLocalService.fetchObjectField(
-			objectEntryId);
+			objectFieldId);
 
 		if (objectField == null) {
 			return term;

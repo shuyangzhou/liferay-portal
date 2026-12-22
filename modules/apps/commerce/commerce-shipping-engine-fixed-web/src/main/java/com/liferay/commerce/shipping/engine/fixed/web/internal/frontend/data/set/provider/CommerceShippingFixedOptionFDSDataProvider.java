@@ -68,7 +68,7 @@ public class CommerceShippingFixedOptionFDSDataProvider
 						fdsPagination.getStartPosition(),
 						fdsPagination.getEndPosition()),
 				CommerceShippingFixedOptionPriorityComparator.getInstance(
-					sort.isReverse())),
+					!sort.isReverse())),
 			commerceShippingFixedOption -> new ShippingFixedOption(
 				commerceShippingFixedOption.getDescription(
 					themeDisplay.getLocale()),
