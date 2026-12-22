@@ -233,8 +233,7 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListener
 		).put(
 			"client_name", _generateClientName(properties)
 		).put(
-			"client_secret",
-			_getPropertyAsString("openIdConnectClientSecret", properties)
+			"client_secret", _getClientSecret(properties)
 		).put(
 			"grant_types",
 			JSONUtil.putAll("authorization_code", "refresh_token")
@@ -357,9 +356,26 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListener
 				"allow_upstream_token_forwarding", true);
 		}
 
+		if (GetterUtil.getBoolean(
+				properties.get("matchUnverifiedEmailAddresses"))) {
+
+			requestParametersJSONObject.put(
+				"match_unverified_email_addresses", true);
+		}
+
 		return requestParametersJSONObject.put(
 			"grant_type", "authorization_code"
 		).toString();
+	}
+
+	private String _getClientSecret(Dictionary<String, ?> properties) {
+		if (GetterUtil.getLong(properties.get("companyId")) ==
+				CompanyConstants.SYSTEM) {
+
+			return null;
+		}
+
+		return _getPropertyAsString("openIdConnectClientSecret", properties);
 	}
 
 	private JSONArray _getPropertyAsJSONArray(
