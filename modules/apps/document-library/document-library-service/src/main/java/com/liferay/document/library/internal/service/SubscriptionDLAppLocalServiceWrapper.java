@@ -156,7 +156,7 @@ public class SubscriptionDLAppLocalServiceWrapper
 			long userId, long groupId, long fileEntryId)
 		throws PortalException {
 
-		super.subscribeFileEntry(userId, groupId, fileEntryId);
+		super.unsubscribeFileEntry(userId, groupId, fileEntryId);
 
 		_subscriptionLocalService.deleteSubscription(
 			userId, DLFileEntry.class.getName(), fileEntryId);

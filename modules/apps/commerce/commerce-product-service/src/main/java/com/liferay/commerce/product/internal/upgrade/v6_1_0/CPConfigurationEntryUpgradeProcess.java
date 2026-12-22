@@ -42,7 +42,7 @@ public class CPConfigurationEntryUpgradeProcess extends UpgradeProcess {
 				ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
 
 			ResultSet resultSet = statement.executeQuery(
-				"select distinct ctCollectionId, CPConfigurationEntryId, " +
+				"select ctCollectionId, CPConfigurationEntryId, " +
 					"allowedOrderQuantities from CPConfigurationEntry")) {
 
 			while (resultSet.next()) {
@@ -83,7 +83,7 @@ public class CPConfigurationEntryUpgradeProcess extends UpgradeProcess {
 				preparedStatement.setLong(
 					3, resultSet.getLong("CPConfigurationEntryId"));
 
-				preparedStatement.execute();
+				preparedStatement.addBatch();
 			}
 
 			preparedStatement.executeBatch();

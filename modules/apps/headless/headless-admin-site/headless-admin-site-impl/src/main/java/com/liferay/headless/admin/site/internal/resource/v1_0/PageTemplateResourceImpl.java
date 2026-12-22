@@ -786,7 +786,7 @@ public class PageTemplateResourceImpl
 			if (!LazyReferencingThreadLocal.isEnabled()) {
 				throw new IllegalArgumentException(
 					"The provided external reference code does not point to " +
-						"a display page template folder");
+						"a page template set");
 			}
 
 			layoutPageTemplateCollection =
@@ -798,7 +798,7 @@ public class PageTemplateResourceImpl
 					layoutPageTemplateCollection.getType())) {
 
 			throw new IllegalArgumentException(
-				"The display page template folder must be of type basic");
+				"The page template set must be of type basic");
 		}
 
 		return layoutPageTemplateCollection;

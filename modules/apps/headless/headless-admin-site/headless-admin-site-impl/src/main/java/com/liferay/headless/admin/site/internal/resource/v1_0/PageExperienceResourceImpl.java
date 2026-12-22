@@ -225,6 +225,11 @@ public class PageExperienceResourceImpl extends BasePageExperienceResourceImpl {
 			existingPageExperience.setPageElements(
 				pageExperience::getPageElements);
 		}
+
+		if (pageExperience.getSegmentItemExternalReference() != null) {
+			existingPageExperience.setSegmentItemExternalReference(
+				pageExperience::getSegmentItemExternalReference);
+		}
 	}
 
 	private PageExperience _addPageExperience(

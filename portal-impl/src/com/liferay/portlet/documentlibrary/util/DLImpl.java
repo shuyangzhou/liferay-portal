@@ -97,8 +97,8 @@ public class DLImpl implements DL {
 
 	@Override
 	public int compareVersions(String version1, String version2) {
-		int[] splitVersion1 = StringUtil.split(version1, StringPool.PERIOD, 0);
-		int[] splitVersion2 = StringUtil.split(version2, StringPool.PERIOD, 0);
+		int[] splitVersion1 = _getVersionParts(version1);
+		int[] splitVersion2 = _getVersionParts(version2);
 
 		if ((splitVersion1.length != 2) && (splitVersion2.length != 2)) {
 			return 0;
@@ -952,6 +952,26 @@ public class DLImpl implements DL {
 		}
 
 		return true;
+	}
+
+	private int[] _getVersionParts(String version) {
+		String[] parts = StringUtil.split(version, StringPool.PERIOD);
+
+		int[] versionParts = new int[parts.length];
+
+		for (int i = 0; i < parts.length; i++) {
+			String part = parts[i];
+
+			int index = part.indexOf(CharPool.TILDE);
+
+			if (index != -1) {
+				part = part.substring(0, index);
+			}
+
+			versionParts[i] = GetterUtil.getInteger(part);
+		}
+
+		return versionParts;
 	}
 
 	private String _stripVersionSuffix(String version) {

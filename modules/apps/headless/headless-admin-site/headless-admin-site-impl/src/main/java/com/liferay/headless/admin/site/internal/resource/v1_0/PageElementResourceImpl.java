@@ -314,6 +314,20 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 			pageElement, segmentsExperience.getSegmentsExperienceId());
 	}
 
+	@Override
+	protected void preparePatch(
+		PageElement pageElement, PageElement existingPageElement) {
+
+		if (pageElement.getPageElementDefinition() != null) {
+			existingPageElement.setPageElementDefinition(
+				pageElement::getPageElementDefinition);
+		}
+
+		if (pageElement.getPageElements() != null) {
+			existingPageElement.setPageElements(pageElement::getPageElements);
+		}
+	}
+
 	private PageElement _addOrUpdatePageElement(
 			long groupId, Layout layout, LayoutStructure layoutStructure,
 			PageElement pageElement, long segmentsExperienceId)

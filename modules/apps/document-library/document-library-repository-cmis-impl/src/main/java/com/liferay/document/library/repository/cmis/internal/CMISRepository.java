@@ -1197,6 +1197,13 @@ public class CMISRepository extends BaseCmisRepository {
 				}
 			}
 
+			if (oldVersion == null) {
+				throw new NoSuchFileVersionException(
+					StringBundler.concat(
+						"No CMIS file version with {fileEntryId=", fileEntryId,
+						", version=", version, "}"));
+			}
+
 			String mimeType = oldVersion.getContentStreamMimeType();
 			String changeLog = LanguageUtil.format(
 				serviceContext.getLocale(), "reverted-to-x", version, false);

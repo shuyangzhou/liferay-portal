@@ -828,7 +828,7 @@ public class FragmentConfigurationFieldValuesUtil {
 
 			if (siteNavigationMenuItem != null) {
 				parentSiteNavigationMenuItemId =
-					siteNavigationMenuItem.getParentSiteNavigationMenuItemId();
+					siteNavigationMenuItem.getSiteNavigationMenuItemId();
 
 				SiteNavigationMenuItemType siteNavigationMenuItemType =
 					SiteNavigationMenuItemTypeRegistryUtil.

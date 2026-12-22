@@ -72,7 +72,8 @@ public class LocalizedValueUtil {
 					LanguageUtil.getAvailableLocales();
 
 				for (String key : jsonObject.keySet()) {
-					Locale locale = LocaleUtil.fromLanguageId(key, true, false);
+					Locale locale = LocaleUtil.fromLanguageId(
+						key, false, false);
 
 					if ((locale == null) ||
 						!availableLocales.contains(locale)) {

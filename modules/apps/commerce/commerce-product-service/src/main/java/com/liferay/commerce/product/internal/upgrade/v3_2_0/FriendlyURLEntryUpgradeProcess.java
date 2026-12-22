@@ -8,7 +8,6 @@ package com.liferay.commerce.product.internal.upgrade.v3_2_0;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -47,16 +46,12 @@ public class FriendlyURLEntryUpgradeProcess extends UpgradeProcess {
 				StringBundler.concat(
 					"select * from FriendlyURLEntry where classNameId in (",
 					assetCategoryClassNameId, ",", cProductClassNameId, ")"));
-			PreparedStatement preparedStatement2 =
-				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
-					connection,
-					"update FriendlyURLEntry set groupId = ? where " +
-						"ctCollectionId = ? and friendlyURLEntryId = ?");
-			PreparedStatement preparedStatement3 =
-				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
-					connection,
-					"update FriendlyURLEntryLocalization set groupId = ? " +
-						"where ctCollectionId = ? and friendlyURLEntryId = ?");
+			PreparedStatement preparedStatement2 = connection.prepareStatement(
+				"update FriendlyURLEntry set groupId = ? where " +
+					"ctCollectionId = ? and friendlyURLEntryId = ?");
+			PreparedStatement preparedStatement3 = connection.prepareStatement(
+				"update FriendlyURLEntryLocalization set groupId = ? where " +
+					"ctCollectionId = ? and friendlyURLEntryId = ?");
 			ResultSet resultSet = preparedStatement1.executeQuery()) {
 
 			while (resultSet.next()) {

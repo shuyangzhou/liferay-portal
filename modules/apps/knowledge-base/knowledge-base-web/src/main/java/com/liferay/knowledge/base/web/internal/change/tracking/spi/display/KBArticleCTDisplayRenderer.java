@@ -12,10 +12,14 @@ import com.liferay.change.tracking.spi.display.context.DisplayContext;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
 
@@ -35,12 +39,23 @@ public class KBArticleCTDisplayRenderer
 
 	@Override
 	public String getEditURL(
-		HttpServletRequest httpServletRequest, KBArticle kbArticle) {
+			HttpServletRequest httpServletRequest, KBArticle kbArticle)
+		throws PortalException {
+
+		Group group = _groupLocalService.getGroup(kbArticle.getGroupId());
+
+		if (group.isCompany()) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			group = themeDisplay.getScopeGroup();
+		}
 
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
-				httpServletRequest, KBPortletKeys.KNOWLEDGE_BASE_ADMIN,
-				PortletRequest.RENDER_PHASE)
+				httpServletRequest, group, KBPortletKeys.KNOWLEDGE_BASE_ADMIN,
+				0, 0, PortletRequest.RENDER_PHASE)
 		).setMVCRenderCommandName(
 			"/knowledge_base/view_kb_article"
 		).setRedirect(
@@ -103,6 +118,9 @@ public class KBArticleCTDisplayRenderer
 	@Reference
 	private AssetDisplayPageFriendlyURLProvider
 		_assetDisplayPageFriendlyURLProvider;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Portal _portal;

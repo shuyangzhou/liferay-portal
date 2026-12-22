@@ -11,7 +11,6 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.portlet.data.handler.util.ExportImportGroupedModelUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.comment.Discussion;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -116,6 +115,15 @@ public class RatingsEntryStagedModelDataHandler
 				PersistedModelLocalServiceRegistryUtil.
 					getPersistedModelLocalService(entry.getClassName());
 
+			if (persistedModelLocalService == null) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						"Unable to import ratings entry " + entry.getEntryId());
+				}
+
+				return;
+			}
+
 			if (persistedModelLocalService instanceof
 					PersistedResourcedModelLocalService) {
 
@@ -142,8 +150,6 @@ public class RatingsEntryStagedModelDataHandler
 				}
 				catch (NoSuchModelException noSuchModelException) {
 					if (Objects.equals(
-							entry.getClassName(), Discussion.class.getName()) ||
-						Objects.equals(
 							entry.getClassName(),
 							"com.liferay.message.boards.model.MBDiscussion")) {
 

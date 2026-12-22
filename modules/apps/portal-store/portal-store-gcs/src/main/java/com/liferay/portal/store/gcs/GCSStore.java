@@ -27,7 +27,7 @@ import com.liferay.document.library.kernel.exception.NoSuchFileException;
 import com.liferay.document.library.kernel.store.Store;
 import com.liferay.document.library.kernel.store.StoreArea;
 import com.liferay.document.library.kernel.store.StoreAreaProcessor;
-import com.liferay.document.library.kernel.util.comparator.VersionNumberComparator;
+import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.CharPool;
@@ -452,7 +452,7 @@ public class GCSStore implements Store {
 				companyId, repositoryId, fileName, VERSION_DEFAULT);
 		}
 
-		Arrays.sort(versionLabels, new VersionNumberComparator(true));
+		Arrays.sort(versionLabels, DLUtil::compareVersions);
 
 		return _getFileVersionKey(
 			companyId, repositoryId, fileName,

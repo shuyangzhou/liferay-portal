@@ -595,7 +595,11 @@ public class FragmentLayoutStructureItemImporter
 			_getEditableValues(
 				fragmentInstance, layoutStructureItemImporterContext,
 				pageElementDefinition));
-		fragmentEntryLink.setNamespace(fragmentInstance.getNamespace());
+
+		if (Validator.isNotNull(fragmentInstance.getNamespace())) {
+			fragmentEntryLink.setNamespace(fragmentInstance.getNamespace());
+		}
+
 		fragmentEntryLink.setRendererKey(
 			fragmentEntryReference.getRendererKey());
 		fragmentEntryLink.setType(_getType(pageElementDefinition.getType()));

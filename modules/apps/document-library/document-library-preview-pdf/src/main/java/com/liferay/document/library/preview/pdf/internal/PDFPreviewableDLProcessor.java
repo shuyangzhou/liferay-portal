@@ -719,7 +719,7 @@ public class PDFPreviewableDLProcessor
 		String tempFileId = DLUtil.getTempFileId(
 			fileVersion.getFileEntryId(), fileVersion.getVersion());
 
-		File[] previewFiles = null;
+		File[] previewFiles = new File[0];
 		File thumbnailFile = null;
 
 		long start = 0;
