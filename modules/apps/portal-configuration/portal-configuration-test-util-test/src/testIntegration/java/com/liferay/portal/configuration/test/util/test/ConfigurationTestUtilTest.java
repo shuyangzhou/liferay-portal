@@ -8,13 +8,21 @@ package com.liferay.portal.configuration.test.util.test;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.MapUtil;
 
 import java.util.Dictionary;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.Assert;
 import org.junit.Test;
 
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.Constants;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.cm.Configuration;
+import org.osgi.service.cm.ManagedService;
 
 /**
  * @author Drew Brokke
@@ -61,6 +69,40 @@ public class ConfigurationTestUtilTest
 		ConfigurationTestUtil.saveConfiguration(configuration, properties);
 
 		_assertConfigurationValue(value2);
+	}
+
+	@Test
+	public void testWaitForConfigurationDelivery() throws Exception {
+		Bundle bundle = FrameworkUtil.getBundle(
+			ConfigurationTestUtilTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		AtomicReference<Dictionary<String, ?>> atomicReference =
+			new AtomicReference<>();
+
+		ServiceRegistration<ManagedService> serviceRegistration =
+			bundleContext.registerService(
+				ManagedService.class, atomicReference::set,
+				MapUtil.singletonDictionary(
+					Constants.SERVICE_PID, configurationPid));
+
+		try {
+			String value = RandomTestUtil.randomString();
+
+			Configuration configuration = getConfiguration();
+
+			configuration.update(MapUtil.singletonDictionary(_TEST_KEY, value));
+
+			ConfigurationTestUtil.waitForConfigurationDelivery();
+
+			Dictionary<String, ?> properties = atomicReference.get();
+
+			Assert.assertEquals(value, properties.get(_TEST_KEY));
+		}
+		finally {
+			serviceRegistration.unregister();
+		}
 	}
 
 	private Configuration _assertConfigurationValue(String value)

@@ -481,6 +481,10 @@ public class DLURLHelperImpl implements DLURLHelper {
 		String queryString, boolean absoluteURL, boolean appendModifiedDate,
 		boolean appendVersion) {
 
+		if (queryString == null) {
+			queryString = StringPool.BLANK;
+		}
+
 		String previewURLPrefix = _getPreviewURLPrefix(
 			themeDisplay, absoluteURL);
 

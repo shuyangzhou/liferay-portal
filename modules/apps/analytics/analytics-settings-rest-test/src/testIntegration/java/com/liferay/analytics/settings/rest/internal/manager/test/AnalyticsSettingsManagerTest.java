@@ -11,10 +11,12 @@ import com.liferay.analytics.test.util.AnalyticsCompanyConfigurationTemporarySwa
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -71,10 +73,6 @@ public class AnalyticsSettingsManagerTest {
 	public void tearDown() throws Exception {
 		_analyticsSettingsManager.deleteCompanyConfiguration(
 			TestPropsValues.getCompanyId());
-		_groupLocalService.deleteGroup(_commerceChannelGroup1);
-		_groupLocalService.deleteGroup(_commerceChannelGroup2);
-		_groupLocalService.deleteGroup(_siteGroup1);
-		_groupLocalService.deleteGroup(_siteGroup2);
 	}
 
 	@Test
@@ -305,19 +303,15 @@ public class AnalyticsSettingsManagerTest {
 				new String[] {String.valueOf(_siteGroup1.getGroupId())}
 			).build());
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				AnalyticsConfiguration analyticsConfiguration =
-					_analyticsSettingsManager.getAnalyticsConfiguration(
-						TestPropsValues.getCompanyId());
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-				Assert.assertArrayEquals(
-					new String[] {String.valueOf(_siteGroup1.getGroupId())},
-					analyticsConfiguration.syncedGroupIds());
+		AnalyticsConfiguration analyticsConfiguration =
+			_analyticsSettingsManager.getAnalyticsConfiguration(
+				TestPropsValues.getCompanyId());
 
-				return null;
-			});
+		Assert.assertArrayEquals(
+			new String[] {String.valueOf(_siteGroup1.getGroupId())},
+			analyticsConfiguration.syncedGroupIds());
 
 		_analyticsSettingsManager.updateCompanyConfiguration(
 			TestPropsValues.getCompanyId(),
@@ -326,22 +320,18 @@ public class AnalyticsSettingsManagerTest {
 				new String[] {String.valueOf(_siteGroup2.getGroupId())}
 			).build());
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				AnalyticsConfiguration analyticsConfiguration =
-					_analyticsSettingsManager.getAnalyticsConfiguration(
-						TestPropsValues.getCompanyId());
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-				Assert.assertArrayEquals(
-					new String[] {String.valueOf(_siteGroup1.getGroupId())},
-					analyticsConfiguration.previousSyncedGroupIds());
-				Assert.assertArrayEquals(
-					new String[] {String.valueOf(_siteGroup2.getGroupId())},
-					analyticsConfiguration.syncedGroupIds());
+		analyticsConfiguration =
+			_analyticsSettingsManager.getAnalyticsConfiguration(
+				TestPropsValues.getCompanyId());
 
-				return null;
-			});
+		Assert.assertArrayEquals(
+			new String[] {String.valueOf(_siteGroup1.getGroupId())},
+			analyticsConfiguration.previousSyncedGroupIds());
+		Assert.assertArrayEquals(
+			new String[] {String.valueOf(_siteGroup2.getGroupId())},
+			analyticsConfiguration.syncedGroupIds());
 	}
 
 	@Test
@@ -363,17 +353,13 @@ public class AnalyticsSettingsManagerTest {
 				"token", token
 			).build());
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				AnalyticsConfiguration analyticsConfiguration2 =
-					_analyticsSettingsManager.getAnalyticsConfiguration(
-						TestPropsValues.getCompanyId());
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-				Assert.assertEquals(token, analyticsConfiguration2.token());
+		AnalyticsConfiguration analyticsConfiguration2 =
+			_analyticsSettingsManager.getAnalyticsConfiguration(
+				TestPropsValues.getCompanyId());
 
-				return null;
-			});
+		Assert.assertEquals(token, analyticsConfiguration2.token());
 
 		String liferayAnalyticsCredentialType = RandomTestUtil.randomString();
 
@@ -383,20 +369,16 @@ public class AnalyticsSettingsManagerTest {
 				"liferayAnalyticsCredentialType", liferayAnalyticsCredentialType
 			).build());
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				AnalyticsConfiguration analyticsConfiguration2 =
-					_analyticsSettingsManager.getAnalyticsConfiguration(
-						TestPropsValues.getCompanyId());
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-				Assert.assertEquals(
-					liferayAnalyticsCredentialType,
-					analyticsConfiguration2.liferayAnalyticsCredentialType());
-				Assert.assertEquals(token, analyticsConfiguration2.token());
+		AnalyticsConfiguration analyticsConfiguration3 =
+			_analyticsSettingsManager.getAnalyticsConfiguration(
+				TestPropsValues.getCompanyId());
 
-				return null;
-			});
+		Assert.assertEquals(
+			liferayAnalyticsCredentialType,
+			analyticsConfiguration3.liferayAnalyticsCredentialType());
+		Assert.assertEquals(token, analyticsConfiguration3.token());
 	}
 
 	private Group _addCommerceChannelGroup(long siteGroupId) throws Exception {
@@ -418,13 +400,19 @@ public class AnalyticsSettingsManagerTest {
 	@Inject
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
+	@DeleteAfterTestRun
 	private Group _commerceChannelGroup1;
+
+	@DeleteAfterTestRun
 	private Group _commerceChannelGroup2;
 
 	@Inject
 	private GroupLocalService _groupLocalService;
 
+	@DeleteAfterTestRun
 	private Group _siteGroup1;
+
+	@DeleteAfterTestRun
 	private Group _siteGroup2;
 
 }

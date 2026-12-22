@@ -43,6 +43,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.SystemProperties;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
@@ -387,7 +388,9 @@ public class DDMRESTDataProvider implements DDMDataProvider {
 		}
 
 		for (String queryParameter :
-				StringUtil.split(uri.getQuery(), StringPool.AMPERSAND)) {
+				StringUtil.split(
+					StringUtil.replace(uri.getRawQuery(), CharPool.PLUS, "%2B"),
+					StringPool.AMPERSAND)) {
 
 			String[] queryParameterParts = StringUtil.split(
 				queryParameter, StringPool.EQUAL);
@@ -395,20 +398,22 @@ public class DDMRESTDataProvider implements DDMDataProvider {
 			String queryParameterValue = StringPool.BLANK;
 
 			if (queryParameterParts.length > 1) {
-				queryParameterValue = queryParameterParts[1];
+				queryParameterValue = URLCodec.decodeURL(
+					queryParameterParts[1]);
 			}
 
 			List<String> queryParameterValues = parametersMap.computeIfAbsent(
-				queryParameterParts[0], key -> new ArrayList<>());
+				URLCodec.decodeURL(queryParameterParts[0]),
+				key -> new ArrayList<>());
 
 			queryParameterValues.add(queryParameterValue);
 		}
 
 		String absoluteURL = url;
 
-		if (uri.getQuery() != null) {
+		if (uri.getRawQuery() != null) {
 			absoluteURL = StringUtil.removeLast(
-				absoluteURL, StringPool.QUESTION + uri.getQuery());
+				absoluteURL, StringPool.QUESTION + uri.getRawQuery());
 		}
 
 		String portalCacheKey = String.format(

@@ -41,6 +41,12 @@ public class ExpandoColumnModelListener
 		if (!FeatureFlagManagerUtil.isEnabled(
 				expandoColumn.getCompanyId(), "LRAC-10757")) {
 
+			if (!_isCustomField(
+					User.class.getName(), expandoColumn.getTableId())) {
+
+				return;
+			}
+
 			try {
 				AnalyticsConfiguration analyticsConfiguration =
 					_analyticsSettingsManager.getAnalyticsConfiguration(

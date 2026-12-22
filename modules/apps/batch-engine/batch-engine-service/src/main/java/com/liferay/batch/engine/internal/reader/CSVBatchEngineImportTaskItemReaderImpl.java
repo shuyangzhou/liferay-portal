@@ -82,6 +82,18 @@ public class CSVBatchEngineImportTaskItemReaderImpl
 		_csvParser.close();
 	}
 
+	public int countRemainingItems() {
+		int remainingItemsCount = 0;
+
+		while (_iterator.hasNext()) {
+			_iterator.next();
+
+			remainingItemsCount++;
+		}
+
+		return remainingItemsCount;
+	}
+
 	@Override
 	public Map<String, Object> read() throws Exception {
 		if (!_iterator.hasNext()) {

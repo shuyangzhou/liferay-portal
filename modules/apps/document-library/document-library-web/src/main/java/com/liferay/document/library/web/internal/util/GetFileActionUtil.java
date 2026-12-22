@@ -235,6 +235,8 @@ public class GetFileActionUtil {
 				id, inputStream, sourceExtension, targetExtension);
 
 			if (convertedFile != null) {
+				inputStream.close();
+
 				fileName = StringBundler.concat(
 					FileUtil.stripExtension(fileName), StringPool.PERIOD,
 					targetExtension);

@@ -407,6 +407,8 @@ public class UnsyncBufferedReaderTest extends BaseReaderTestCase {
 		Assert.assertEquals('b', unsyncBufferedReader.read());
 
 		unsyncBufferedReader.mark(1);
+
+		_testReadLineWithLineBreakAcrossBuffers();
 	}
 
 	@Override
@@ -537,6 +539,25 @@ public class UnsyncBufferedReaderTest extends BaseReaderTestCase {
 	@Override
 	protected Reader getReader(String s) {
 		return new UnsyncBufferedReader(new StringReader(s));
+	}
+
+	private void _testReadLineWithLineBreakAcrossBuffers() throws Exception {
+		UnsyncBufferedReader unsyncBufferedReader = new UnsyncBufferedReader(
+			new StringReader("ab\r\nc\r\n\r\nd\r"), 3);
+
+		Assert.assertEquals("ab", unsyncBufferedReader.readLine());
+
+		unsyncBufferedReader.mark(10);
+
+		Assert.assertTrue(unsyncBufferedReader.ready());
+		Assert.assertEquals('c', unsyncBufferedReader.read());
+
+		unsyncBufferedReader.reset();
+
+		Assert.assertEquals("c", unsyncBufferedReader.readLine());
+		Assert.assertEquals("", unsyncBufferedReader.readLine());
+		Assert.assertEquals("d", unsyncBufferedReader.readLine());
+		Assert.assertNull(unsyncBufferedReader.readLine());
 	}
 
 	private static final char[] _BUFFER =

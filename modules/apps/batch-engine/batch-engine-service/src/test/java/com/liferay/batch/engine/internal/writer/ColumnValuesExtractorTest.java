@@ -41,6 +41,31 @@ public class ColumnValuesExtractorTest {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Test
+	public void testExtractValuesWithDeeplyNestedObjects() throws Exception {
+		ColumnValuesExtractor columnValuesExtractor = new ColumnValuesExtractor(
+			null, 0, ItemClassIndexUtil.index(OuterObject.class),
+			Arrays.asList("name", "middleObject", "names"), null);
+
+		_assertHeaders(
+			new String[] {
+				"name", "middleObject.innerObject.name1",
+				"middleObject.innerObject.name2", "middleObject.name", "names"
+			},
+			columnValuesExtractor.getHeaders());
+
+		List<Object[]> values = columnValuesExtractor.extractValues(
+			new OuterObject());
+
+		Assert.assertArrayEquals(
+			new Object[] {"outer", "", "", "", "\"[a, b]\""}, values.get(0));
+		Assert.assertArrayEquals(
+			new Object[] {"", "inner1", "inner2", "", ""}, values.get(1));
+		Assert.assertArrayEquals(
+			new Object[] {"", "", "", "middle", ""}, values.get(2));
+		Assert.assertEquals(values.toString(), 3, values.size());
+	}
+
+	@Test
 	public void testExtractValuesWithDoubleArray() throws Exception {
 		ArraysAggregator arraysAggregator = new ArraysAggregator(
 			new Double[] {43.2, 12.8, 33.17, 0.234, 5D},
@@ -196,6 +221,28 @@ public class ColumnValuesExtractorTest {
 		}
 
 		return csvRecords.get(0);
+	}
+
+	private static class InnerObject {
+
+		public String name1 = "inner1";
+		public String name2 = "inner2";
+
+	}
+
+	private static class MiddleObject {
+
+		public InnerObject innerObject = new InnerObject();
+		public String name = "middle";
+
+	}
+
+	private static class OuterObject {
+
+		public MiddleObject middleObject = new MiddleObject();
+		public String name = "outer";
+		public List<String> names = Arrays.asList("a", "b");
+
 	}
 
 	private class ArraysAggregator {

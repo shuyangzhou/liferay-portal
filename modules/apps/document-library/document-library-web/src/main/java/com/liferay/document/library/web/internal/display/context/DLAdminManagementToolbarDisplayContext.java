@@ -81,6 +81,7 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -615,7 +616,10 @@ public class DLAdminManagementToolbarDisplayContext
 	}
 
 	private String _getAssetVocabularyIds() {
-		Set<AssetVocabulary> assetVocabularies = new TreeSet<>();
+		Comparator<AssetVocabulary> comparator = Comparator.naturalOrder();
+
+		Set<AssetVocabulary> assetVocabularies = new TreeSet<>(
+			comparator.thenComparing(AssetVocabulary::getVocabularyId));
 
 		for (DLFileEntryType dlFileEntryType :
 				_dlFileEntryTypeService.getFileEntryTypes(_getGroupIds())) {

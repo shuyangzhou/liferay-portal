@@ -57,8 +57,11 @@ public class DepotEntryLayoutDisplayPageProvider
 	public LayoutDisplayPageObjectProvider<DepotEntry>
 		getLayoutDisplayPageObjectProvider(long groupId, String urlTitle) {
 
-		DepotEntry depotEntry = _depotEntryLocalService.fetchDepotEntry(
-			GetterUtil.getLong(urlTitle));
+		DepotEntry depotEntry = _fetchDepotEntry(GetterUtil.getLong(urlTitle));
+
+		if (depotEntry == null) {
+			return null;
+		}
 
 		return new DepotEntryLayoutDisplayPageObjectProvider(
 			depotEntry, _infoItemFriendlyURLProvider, _language);

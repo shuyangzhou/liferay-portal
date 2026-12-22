@@ -60,6 +60,8 @@ public class UnsyncBufferedReader extends Reader {
 
 		_markLimitIndex = markLimit;
 
+		_markSkipLineFeed = _skipLineFeed;
+
 		if (_index == 0) {
 			return;
 		}
@@ -94,6 +96,8 @@ public class UnsyncBufferedReader extends Reader {
 		if (_reader == null) {
 			throw new IOException("Reader is null");
 		}
+
+		_skipLineFeed();
 
 		if (_index >= _firstInvalidIndex) {
 			_fillInBuffer();
@@ -157,6 +161,8 @@ public class UnsyncBufferedReader extends Reader {
 			throw new IOException("Reader is null");
 		}
 
+		_skipLineFeed();
+
 		StringBundler sb = null;
 
 		while (true) {
@@ -200,11 +206,12 @@ public class UnsyncBufferedReader extends Reader {
 			if (hasLineBreak) {
 				_index++;
 
-				if ((lineEndChar == CharPool.RETURN) &&
-					(_index < _buffer.length) &&
-					(_buffer[_index] == CharPool.NEW_LINE)) {
+				if (lineEndChar == CharPool.RETURN) {
+					_skipLineFeed = true;
 
-					_index++;
+					if (_index < _firstInvalidIndex) {
+						_skipLineFeed();
+					}
 				}
 
 				if (sb == null) {
@@ -231,6 +238,10 @@ public class UnsyncBufferedReader extends Reader {
 		}
 
 		if ((_index < _firstInvalidIndex) || _reader.ready()) {
+			_skipLineFeed();
+		}
+
+		if ((_index < _firstInvalidIndex) || _reader.ready()) {
 			return true;
 		}
 
@@ -248,6 +259,7 @@ public class UnsyncBufferedReader extends Reader {
 		}
 
 		_index = 0;
+		_skipLineFeed = _markSkipLineFeed;
 	}
 
 	@Override
@@ -263,6 +275,8 @@ public class UnsyncBufferedReader extends Reader {
 		if (skip == 0) {
 			return 0;
 		}
+
+		_skipLineFeed();
 
 		long available = _firstInvalidIndex - _index;
 
@@ -354,6 +368,8 @@ public class UnsyncBufferedReader extends Reader {
 	private int _readOnce(char[] chars, int offset, int length)
 		throws IOException {
 
+		_skipLineFeed();
+
 		int available = _firstInvalidIndex - _index;
 
 		if (available <= 0) {
@@ -392,12 +408,32 @@ public class UnsyncBufferedReader extends Reader {
 		return length;
 	}
 
+	private void _skipLineFeed() throws IOException {
+		if (!_skipLineFeed) {
+			return;
+		}
+
+		if (_index >= _firstInvalidIndex) {
+			_fillInBuffer();
+		}
+
+		if (_index < _firstInvalidIndex) {
+			if (_buffer[_index] == CharPool.NEW_LINE) {
+				_index++;
+			}
+
+			_skipLineFeed = false;
+		}
+	}
+
 	private static final int _DEFAULT_BUFFER_SIZE = 8192;
 
 	private char[] _buffer;
 	private int _firstInvalidIndex;
 	private int _index;
 	private int _markLimitIndex = -1;
+	private boolean _markSkipLineFeed;
 	private Reader _reader;
+	private boolean _skipLineFeed;
 
 }

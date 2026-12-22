@@ -192,7 +192,7 @@ public class DLAdminPortletDataHandler extends BasePortletDataHandler {
 			return portletPreferences;
 		}
 
-		portletPreferences.setValue("enable-comment-ratings", StringPool.BLANK);
+		portletPreferences.setValue("enableCommentRatings", StringPool.BLANK);
 		portletPreferences.setValue("fileEntriesPerPage", StringPool.BLANK);
 		portletPreferences.setValue("fileEntryColumns", StringPool.BLANK);
 		portletPreferences.setValue("folderColumns", StringPool.BLANK);

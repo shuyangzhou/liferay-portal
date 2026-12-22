@@ -50,8 +50,6 @@ public class CheckAnalyticsConnectionsSchedulerJobConfiguration
 						"Unable to connect Analytics Cloud for company " +
 							analyticsConfigurationEntry.getKey(),
 						exception);
-
-					throw exception;
 				}
 			}
 		};

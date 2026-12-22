@@ -238,6 +238,24 @@ public class DataListViewResourceImpl extends BaseDataListViewResourceImpl {
 		return dataListView;
 	}
 
+	private void _addDEDataDefinitionFieldLinkIfMissing(
+			long dataListViewId, long ddmStructureId, String fieldName,
+			long groupId)
+		throws Exception {
+
+		DEDataDefinitionFieldLink deDataDefinitionFieldLink =
+			_deDataDefinitionFieldLinkLocalService.
+				fetchDEDataDefinitionFieldLinks(
+					_getClassNameId(), dataListViewId, ddmStructureId,
+					fieldName);
+
+		if (deDataDefinitionFieldLink == null) {
+			_deDataDefinitionFieldLinkLocalService.addDEDataDefinitionFieldLink(
+				groupId, _getClassNameId(), dataListViewId, ddmStructureId,
+				fieldName);
+		}
+	}
+
 	private void _addDataDefinitionFieldLinks(
 			long dataListViewId, DDMStructure ddmStructure, String[] fieldNames,
 			long groupId)
@@ -266,45 +284,23 @@ public class DataListViewResourceImpl extends BaseDataListViewResourceImpl {
 		}
 
 		for (String fieldName : fieldNames) {
-			_deDataDefinitionFieldLinkLocalService.addDEDataDefinitionFieldLink(
-				groupId, _getClassNameId(), dataListViewId,
-				ddmStructure.getStructureId(), fieldName);
-
-			if (!fieldNameDDMFormFieldMap.containsKey(fieldName)) {
-				continue;
-			}
+			_addDEDataDefinitionFieldLinkIfMissing(
+				dataListViewId, ddmStructure.getStructureId(), fieldName,
+				groupId);
 
 			DDMFormField ddmFormField = fieldNameDDMFormFieldMap.get(fieldName);
 
-			DEDataDefinitionFieldLink dataDefinitionDEDataDefinitionFieldLink =
-				_deDataDefinitionFieldLinkLocalService.
-					fetchDEDataDefinitionFieldLinks(
-						_getClassNameId(), dataListViewId,
-						ddmStructure.getStructureId(), ddmFormField.getName());
-
-			if (dataDefinitionDEDataDefinitionFieldLink == null) {
-				_deDataDefinitionFieldLinkLocalService.
-					addDEDataDefinitionFieldLink(
-						groupId, _getClassNameId(), dataListViewId,
-						ddmStructure.getStructureId(), ddmFormField.getName());
-			}
-
-			DEDataDefinitionFieldLink fieldSetDEDataDefinitionFieldLink =
-				_deDataDefinitionFieldLinkLocalService.
-					fetchDEDataDefinitionFieldLinks(
-						_getClassNameId(), dataListViewId,
-						MapUtil.getLong(
-							ddmFormField.getProperties(), "ddmStructureId"),
-						ddmFormField.getName());
-
-			if (fieldSetDEDataDefinitionFieldLink != null) {
+			if (ddmFormField == null) {
 				continue;
 			}
 
-			_deDataDefinitionFieldLinkLocalService.addDEDataDefinitionFieldLink(
-				groupId, _getClassNameId(), dataListViewId,
+			_addDEDataDefinitionFieldLinkIfMissing(
+				dataListViewId,
 				MapUtil.getLong(ddmFormField.getProperties(), "ddmStructureId"),
-				ddmFormField.getName());
+				ddmFormField.getName(), groupId);
+			_addDEDataDefinitionFieldLinkIfMissing(
+				dataListViewId, ddmStructure.getStructureId(),
+				ddmFormField.getName(), groupId);
 		}
 	}
 

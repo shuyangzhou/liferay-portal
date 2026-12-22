@@ -113,7 +113,7 @@ public class WriterOutputStreamTest {
 
 		Assert.assertSame(dummyWriter, _getWriter(writerOutputStream));
 		Assert.assertSame(encoding, writerOutputStream.getEncoding());
-		Assert.assertEquals(1, _getInputBufferSize(writerOutputStream));
+		Assert.assertEquals(2, _getInputBufferSize(writerOutputStream));
 		Assert.assertEquals(32, _getOutputBufferSize(writerOutputStream));
 		Assert.assertFalse(_isAutoFlush(writerOutputStream));
 
@@ -122,7 +122,7 @@ public class WriterOutputStreamTest {
 
 		Assert.assertSame(dummyWriter, _getWriter(writerOutputStream));
 		Assert.assertSame(encoding, writerOutputStream.getEncoding());
-		Assert.assertEquals(1, _getInputBufferSize(writerOutputStream));
+		Assert.assertEquals(2, _getInputBufferSize(writerOutputStream));
 		Assert.assertEquals(32, _getOutputBufferSize(writerOutputStream));
 		Assert.assertTrue(_isAutoFlush(writerOutputStream));
 
@@ -131,7 +131,7 @@ public class WriterOutputStreamTest {
 
 		Assert.assertSame(dummyWriter, _getWriter(writerOutputStream));
 		Assert.assertSame(encoding, writerOutputStream.getEncoding());
-		Assert.assertEquals(1, _getInputBufferSize(writerOutputStream));
+		Assert.assertEquals(2, _getInputBufferSize(writerOutputStream));
 		Assert.assertEquals(
 			_getDefaultOutputBufferSize(),
 			_getOutputBufferSize(writerOutputStream));
@@ -235,6 +235,14 @@ public class WriterOutputStreamTest {
 	public void testWriteBlock() throws IOException {
 		_testWriteBlock(false);
 		_testWriteBlock(true);
+
+		_testWriteBlockWithinCharacter(
+			"非对齐😀".getBytes(StandardCharsets.UTF_8));
+		_testWriteBlockWithinCharacter(
+			new byte[] {
+				(byte)0xF0, (byte)0x9F, (byte)0x98, (byte)0xF0, (byte)0x9F,
+				(byte)0x98
+			});
 	}
 
 	@Test
@@ -384,6 +392,24 @@ public class WriterOutputStreamTest {
 		}
 
 		Assert.assertEquals("abc", unsyncStringWriter.toString());
+	}
+
+	private void _testWriteBlockWithinCharacter(byte[] bytes)
+		throws IOException {
+
+		CharArrayWriter charArrayWriter = new CharArrayWriter();
+
+		try (WriterOutputStream writerOutputStream = new WriterOutputStream(
+				charArrayWriter, StringPool.UTF8, true)) {
+
+			for (byte b : bytes) {
+				writerOutputStream.write(new byte[] {b});
+			}
+		}
+
+		Assert.assertEquals(
+			new String(bytes, StandardCharsets.UTF_8),
+			charArrayWriter.toString());
 	}
 
 }

@@ -8,6 +8,7 @@ package com.liferay.oauth.client.admin.web.internal.portlet.action.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.oauth.client.persistence.configuration.OAuthClientCompanyConfiguration;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -28,13 +29,11 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -125,28 +124,24 @@ public class UpdateOAuthClientCompanyConfigurationMVCActionCommandTest {
 					).build()),
 				new MockLiferayPortletActionResponse()));
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				OAuthClientCompanyConfiguration
-					oAuthClientCompanyConfiguration =
-						_configurationProvider.getCompanyConfiguration(
-							OAuthClientCompanyConfiguration.class,
-							_company.getCompanyId());
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-				Assert.assertArrayEquals(
-					new String[] {host},
-					oAuthClientCompanyConfiguration.authServerHostsAllowed());
-				Assert.assertTrue(
-					oAuthClientCompanyConfiguration.
-						authServerLocalNetworkAccessEnabled());
+		OAuthClientCompanyConfiguration oAuthClientCompanyConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				OAuthClientCompanyConfiguration.class, _company.getCompanyId());
 
-				return null;
-			});
+		Assert.assertArrayEquals(
+			new String[] {host},
+			oAuthClientCompanyConfiguration.authServerHostsAllowed());
+		Assert.assertTrue(
+			oAuthClientCompanyConfiguration.
+				authServerLocalNetworkAccessEnabled());
 	}
 
 	private void _testProcessActionWithoutPermission() throws Exception {
 		_deleteCompanyConfiguration();
+
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
@@ -172,21 +167,13 @@ public class UpdateOAuthClientCompanyConfigurationMVCActionCommandTest {
 			SessionErrors.contains(
 				mockLiferayPortletActionRequest, PrincipalException.class));
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				OAuthClientCompanyConfiguration
-					oAuthClientCompanyConfiguration =
-						_configurationProvider.getCompanyConfiguration(
-							OAuthClientCompanyConfiguration.class,
-							_company.getCompanyId());
+		OAuthClientCompanyConfiguration oAuthClientCompanyConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				OAuthClientCompanyConfiguration.class, _company.getCompanyId());
 
-				Assert.assertFalse(
-					oAuthClientCompanyConfiguration.
-						authServerLocalNetworkAccessEnabled());
-
-				return null;
-			});
+		Assert.assertFalse(
+			oAuthClientCompanyConfiguration.
+				authServerLocalNetworkAccessEnabled());
 
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
 	}

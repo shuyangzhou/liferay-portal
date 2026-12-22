@@ -28,6 +28,7 @@ public class JSONLBatchEngineTaskProgressImplTest
 
 	@Test
 	public void testGetTotalItemsCount() throws Exception {
+		_testGetTotalItemsCount("{}\n\n{}\n \n", 2);
 		_testGetTotalItemsCount(0);
 		_testGetTotalItemsCount(PRODUCTS_COUNT);
 	}
@@ -47,7 +48,12 @@ public class JSONLBatchEngineTaskProgressImplTest
 			sb.append(StringPool.NEW_LINE);
 		}
 
-		String content = sb.toString();
+		_testGetTotalItemsCount(sb.toString(), expectedTotalItemsCount);
+	}
+
+	private void _testGetTotalItemsCount(
+			String content, int expectedTotalItemsCount)
+		throws Exception {
 
 		Assert.assertEquals(
 			expectedTotalItemsCount,

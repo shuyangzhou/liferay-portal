@@ -23,14 +23,11 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.io.IOException;
@@ -75,13 +72,9 @@ public class AkismetClientImpl implements AkismetClient {
 		throws PortalException {
 
 		String location = StringBundler.concat(
-			Http.HTTP_WITH_SLASH,
+			Http.HTTPS_WITH_SLASH,
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromSettings(
-					"akismetApiKey",
-					new SystemSettingsLocator(
-						AkismetServiceConfiguration.class.getName())),
 				_akismetServiceConfiguration.akismetApiKey()),
 			StringPool.PERIOD, AkismetConstants.URL_REST,
 			AkismetConstants.PATH_CHECK_SPAM);
@@ -126,13 +119,9 @@ public class AkismetClientImpl implements AkismetClient {
 		}
 
 		String location = StringBundler.concat(
-			Http.HTTP_WITH_SLASH,
+			Http.HTTPS_WITH_SLASH,
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromSettings(
-					"akismetApiKey",
-					new SystemSettingsLocator(
-						AkismetServiceConfiguration.class.getName())),
 				_akismetServiceConfiguration.akismetApiKey()),
 			StringPool.PERIOD, AkismetConstants.URL_REST,
 			AkismetConstants.PATH_SUBMIT_HAM);
@@ -181,15 +170,10 @@ public class AkismetClientImpl implements AkismetClient {
 			_log.debug("Submitting message as spam: " + permalink);
 		}
 
-		SecretContext secretContext = SecretContextFactory.fromSettings(
-			"akismetApiKey",
-			new SystemSettingsLocator(
-				AkismetServiceConfiguration.class.getName()));
-
 		String location = StringBundler.concat(
-			Http.HTTP_WITH_SLASH,
+			Http.HTTPS_WITH_SLASH,
 			_secretResolver.resolve(
-				CompanyConstants.SYSTEM, secretContext,
+				CompanyConstants.SYSTEM,
 				_akismetServiceConfiguration.akismetApiKey()),
 			StringPool.PERIOD, AkismetConstants.URL_REST,
 			AkismetConstants.PATH_SUBMIT_SPAM);
@@ -202,7 +186,7 @@ public class AkismetClientImpl implements AkismetClient {
 			!verifyApiKey(
 				companyId,
 				_secretResolver.resolve(
-					CompanyConstants.SYSTEM, secretContext,
+					CompanyConstants.SYSTEM,
 					_akismetServiceConfiguration.akismetApiKey()))) {
 
 			_log.error("There was an issue submitting message as spam");
@@ -234,7 +218,7 @@ public class AkismetClientImpl implements AkismetClient {
 		throws PortalException {
 
 		String location =
-			Http.HTTP_WITH_SLASH + AkismetConstants.URL_REST +
+			Http.HTTPS_WITH_SLASH + AkismetConstants.URL_REST +
 				AkismetConstants.PATH_VERIFY;
 
 		String response = _sendRequest(
@@ -296,6 +280,7 @@ public class AkismetClientImpl implements AkismetClient {
 		Http.Options options = new Http.Options();
 
 		options.addHeader(HttpHeaders.USER_AGENT, "Akismet/2.5.3");
+		options.setFollowRedirects(false);
 		options.setLocation(location);
 		options.setParts(parts);
 		options.setPost(true);

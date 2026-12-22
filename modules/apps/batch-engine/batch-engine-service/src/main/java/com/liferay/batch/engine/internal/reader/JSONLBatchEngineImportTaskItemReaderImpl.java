@@ -46,6 +46,10 @@ public class JSONLBatchEngineImportTaskItemReaderImpl
 	public Map<String, Object> read() throws Exception {
 		String line = _unsyncBufferedReader.readLine();
 
+		while ((line != null) && line.isBlank()) {
+			line = _unsyncBufferedReader.readLine();
+		}
+
 		if (line == null) {
 			return null;
 		}

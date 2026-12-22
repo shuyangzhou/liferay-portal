@@ -99,7 +99,9 @@ public class DLFileEntryTextProviderImpl implements DLFileEntryTextProvider {
 						dlFileEntry.getDataRepositoryId(),
 						dlFileEntry.getName(), indexVersionLabel));
 
-				if (string.length() <= dlFileIndexingMaxSize) {
+				if ((dlFileIndexingMaxSize < 0) ||
+					(string.length() <= dlFileIndexingMaxSize)) {
+
 					if (string.isEmpty()) {
 						return null;
 					}

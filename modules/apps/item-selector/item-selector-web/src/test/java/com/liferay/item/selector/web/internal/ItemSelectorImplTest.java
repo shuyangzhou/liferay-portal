@@ -5,6 +5,7 @@
 
 package com.liferay.item.selector.web.internal;
 
+import com.liferay.item.selector.BaseItemSelectorCriterion;
 import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.ItemSelectorCriterionHandler;
 import com.liferay.item.selector.ItemSelectorRendering;
@@ -165,6 +166,31 @@ public class ItemSelectorImplTest {
 		Assert.assertEquals(
 			desiredItemSelectorReturnTypes.toString(), 2,
 			desiredItemSelectorReturnTypes.size());
+
+		Assert.assertTrue(
+			itemSelectorCriteria.get(1) instanceof FlickrItemSelectorCriterion);
+
+		Assert.assertEquals(
+			itemSelectorCriteria.toString(), 2, itemSelectorCriteria.size());
+	}
+
+	@Test
+	public void testGetItemSelectorCriteriaFromItemSelectorURLWithUnhandledCriterion() {
+		String itemSelectorURL = getItemSelectorURL(
+			StringUtil.randomString(), new UnhandledItemSelectorCriterion(),
+			_mediaItemSelectorCriterion, _flickrItemSelectorCriterion);
+
+		_setUpItemSelectionCriterionHandlers();
+
+		List<ItemSelectorCriterion> itemSelectorCriteria =
+			_itemSelectorImpl.getItemSelectorCriteria(itemSelectorURL);
+
+		MediaItemSelectorCriterion mediaItemSelectorCriterion =
+			(MediaItemSelectorCriterion)itemSelectorCriteria.get(0);
+
+		Assert.assertEquals(
+			"jpg", mediaItemSelectorCriterion.getFileExtension());
+		Assert.assertEquals(2048, mediaItemSelectorCriterion.getMaxSize());
 
 		Assert.assertTrue(
 			itemSelectorCriteria.get(1) instanceof FlickrItemSelectorCriterion);
@@ -376,6 +402,10 @@ public class ItemSelectorImplTest {
 			super.activate(bundleContext);
 		}
 
+	}
+
+	private static class UnhandledItemSelectorCriterion
+		extends BaseItemSelectorCriterion {
 	}
 
 }

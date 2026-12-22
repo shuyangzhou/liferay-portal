@@ -26,10 +26,12 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
 
 import jakarta.portlet.PortletRequest;
@@ -128,9 +130,6 @@ public class DepotGroupItemSelectorView
 
 			_group = group;
 			_httpServletRequest = httpServletRequest;
-
-			_resourceBundle = ResourceBundleUtil.getBundle(
-				httpServletRequest.getLocale(), getClass());
 		}
 
 		@Override
@@ -150,6 +149,10 @@ public class DepotGroupItemSelectorView
 
 		@Override
 		public String getPayload() {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)_httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
 			return JSONUtil.put(
 				"className", Group.class.getName()
 			).put(
@@ -157,7 +160,7 @@ public class DepotGroupItemSelectorView
 			).put(
 				"classPK", _group.getGroupId()
 			).put(
-				"title", _getTitle(_resourceBundle.getLocale())
+				"title", _getTitle(themeDisplay.getLocale())
 			).toString();
 		}
 
@@ -208,7 +211,6 @@ public class DepotGroupItemSelectorView
 
 		private final Group _group;
 		private final HttpServletRequest _httpServletRequest;
-		private final ResourceBundle _resourceBundle;
 
 	}
 

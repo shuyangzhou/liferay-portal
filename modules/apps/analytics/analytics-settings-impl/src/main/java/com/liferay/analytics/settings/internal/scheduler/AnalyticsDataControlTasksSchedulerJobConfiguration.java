@@ -16,11 +16,9 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.scheduler.SchedulerJobConfiguration;
 import com.liferay.portal.kernel.scheduler.TimeUnit;
 import com.liferay.portal.kernel.scheduler.TriggerConfiguration;
-import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.SetUtil;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.net.HttpURLConnection;
@@ -63,9 +61,25 @@ public class AnalyticsDataControlTasksSchedulerJobConfiguration
 					continue;
 				}
 
-				_createDataControlTasks(
-					entry.getValue(), entry.getKey(), emailAddresses,
-					SetUtil.fromArray(new String[] {"DELETE", "SUPPRESS"}));
+				try {
+					_createDataControlTasks(
+						entry.getValue(), entry.getKey(), emailAddresses,
+						SetUtil.fromArray(new String[] {"DELETE", "SUPPRESS"}));
+				}
+				catch (Exception exception) {
+					_log.error(
+						"Unable to add data control tasks for company " +
+							entry.getKey(),
+						exception);
+
+					_emailAddresses.merge(
+						entry.getKey(), emailAddresses,
+						(newEmailAddresses, pendingEmailAddresses) -> {
+							newEmailAddresses.addAll(pendingEmailAddresses);
+
+							return newEmailAddresses;
+						});
+				}
 			}
 		};
 	}
@@ -121,10 +135,6 @@ public class AnalyticsDataControlTasksSchedulerJobConfiguration
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			SecretResolverUtil.resolve(
 				companyId,
-				SecretContextFactory.fromSettings(
-					"liferayAnalyticsFaroBackendSecuritySignature",
-					new CompanyServiceSettingsLocator(
-						companyId, AnalyticsConfiguration.class.getName())),
 				analyticsConfiguration.
 					liferayAnalyticsFaroBackendSecuritySignature()));
 		options.addHeader(

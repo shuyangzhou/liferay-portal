@@ -53,18 +53,13 @@ public class UnsyncCharArrayWriter extends Writer {
 
 	@Override
 	public Writer append(CharSequence charSequence, int start, int end) {
-		String string = null;
-
 		if (charSequence == null) {
-			string = StringPool.NULL;
-		}
-		else {
-			charSequence = charSequence.subSequence(start, end);
-
-			string = charSequence.toString();
+			charSequence = StringPool.NULL;
 		}
 
-		write(string, 0, string.length());
+		charSequence = charSequence.subSequence(start, end);
+
+		write(charSequence.toString());
 
 		return this;
 	}

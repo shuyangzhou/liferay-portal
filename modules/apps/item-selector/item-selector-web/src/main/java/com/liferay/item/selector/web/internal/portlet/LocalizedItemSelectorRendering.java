@@ -44,57 +44,8 @@ public class LocalizedItemSelectorRendering {
 		for (ItemSelectorViewRenderer itemSelectorViewRenderer :
 				itemSelectorRendering.getItemSelectorViewRenderers()) {
 
-			add(itemSelectorViewRenderer);
+			_add(itemSelectorViewRenderer);
 		}
-	}
-
-	public void add(ItemSelectorViewRenderer itemSelectorViewRenderer) {
-		ItemSelectorView<?> itemSelectorView =
-			itemSelectorViewRenderer.getItemSelectorView();
-
-		Class<?> clazz = itemSelectorView.getClass();
-		String title = itemSelectorView.getTitle(_locale);
-
-		String curSelectedTab = StringBundler.concat(
-			clazz.getName(), StringPool.UNDERLINE, title);
-
-		ItemSelectorViewRenderer previousItemSelectorViewRenderer =
-			_itemSelectorViewRenderers.put(
-				curSelectedTab, itemSelectorViewRenderer);
-
-		if (previousItemSelectorViewRenderer != null) {
-			_navigationItems.removeIf(
-				navigationItem -> {
-					Map<String, String> data =
-						(Map<String, String>)navigationItem.get("data");
-
-					if ((data != null) && data.containsKey("id")) {
-						return curSelectedTab.equals(data.get("id"));
-					}
-
-					return curSelectedTab.equals(title);
-				});
-		}
-
-		_navigationItems.add(
-			navigationItem -> {
-				String selectedTab = _itemSelectorRendering.getSelectedTab();
-
-				if (selectedTab.equals(curSelectedTab) ||
-					(Validator.isNull(selectedTab) &&
-					 _navigationItems.isEmpty())) {
-
-					navigationItem.setActive(true);
-
-					_activeNavigationItem = navigationItem;
-					_selectedNavigationItemLabel = curSelectedTab;
-				}
-
-				navigationItem.putData("id", curSelectedTab);
-				navigationItem.setHref(
-					itemSelectorViewRenderer.getPortletURL());
-				navigationItem.setLabel(title);
-			});
 	}
 
 	public NavigationItem getActiveNavigationItem() {
@@ -126,12 +77,7 @@ public class LocalizedItemSelectorRendering {
 					Map<String, String> data =
 						(Map<String, String>)navigationItem.get("data");
 
-					if ((data != null) && data.containsKey("id")) {
-						verticalNavItem.setId(data.get("id"));
-					}
-					else {
-						verticalNavItem.setId(name);
-					}
+					verticalNavItem.setId(data.get("id"));
 
 					verticalNavItem.setLabel(name);
 				});
@@ -143,6 +89,51 @@ public class LocalizedItemSelectorRendering {
 	public void store(PortletRequest portletRequest) {
 		portletRequest.setAttribute(
 			LocalizedItemSelectorRendering.class.getName(), this);
+	}
+
+	private void _add(ItemSelectorViewRenderer itemSelectorViewRenderer) {
+		ItemSelectorView<?> itemSelectorView =
+			itemSelectorViewRenderer.getItemSelectorView();
+
+		Class<?> clazz = itemSelectorView.getClass();
+		String title = itemSelectorView.getTitle(_locale);
+
+		String curSelectedTab = StringBundler.concat(
+			clazz.getName(), StringPool.UNDERLINE, title);
+
+		ItemSelectorViewRenderer previousItemSelectorViewRenderer =
+			_itemSelectorViewRenderers.put(
+				curSelectedTab, itemSelectorViewRenderer);
+
+		if (previousItemSelectorViewRenderer != null) {
+			_navigationItems.removeIf(
+				navigationItem -> {
+					Map<String, String> data =
+						(Map<String, String>)navigationItem.get("data");
+
+					return curSelectedTab.equals(data.get("id"));
+				});
+		}
+
+		_navigationItems.add(
+			navigationItem -> {
+				String selectedTab = _itemSelectorRendering.getSelectedTab();
+
+				if (selectedTab.equals(curSelectedTab) ||
+					(Validator.isNull(selectedTab) &&
+					 _navigationItems.isEmpty())) {
+
+					navigationItem.setActive(true);
+
+					_activeNavigationItem = navigationItem;
+					_selectedNavigationItemLabel = curSelectedTab;
+				}
+
+				navigationItem.putData("id", curSelectedTab);
+				navigationItem.setHref(
+					itemSelectorViewRenderer.getPortletURL());
+				navigationItem.setLabel(title);
+			});
 	}
 
 	private NavigationItem _activeNavigationItem;

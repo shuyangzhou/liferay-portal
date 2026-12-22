@@ -90,18 +90,15 @@ public class ContentDashboardAdminConfigurationDisplayContext {
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
 		for (long assetVocabularyId : _assetVocabularyIds) {
-			try {
-				AssetVocabulary assetVocabulary =
-					_assetVocabularyLocalService.getAssetVocabulary(
-						assetVocabularyId);
+			AssetVocabulary assetVocabulary =
+				_assetVocabularyLocalService.fetchAssetVocabulary(
+					assetVocabularyId);
 
-				if (assetVocabulary != null) {
-					jsonArray.put(_toJSONObject(assetVocabulary));
-				}
+			if (assetVocabulary == null) {
+				continue;
 			}
-			catch (PortalException portalException) {
-				_log.error(portalException);
-			}
+
+			jsonArray.put(_toJSONObject(assetVocabulary));
 		}
 
 		return jsonArray;

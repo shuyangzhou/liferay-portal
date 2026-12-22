@@ -11,6 +11,9 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Serializable;
+
+import java.util.Map;
 
 /**
  * @author Matija Petanjek
@@ -18,10 +21,12 @@ import java.io.InputStream;
 public class BatchEngineTaskProgressFactory {
 
 	public BatchEngineTaskProgress create(
-		BatchEngineTaskContentType batchEngineTaskContentType) {
+		BatchEngineTaskContentType batchEngineTaskContentType,
+		String csvFileColumnDelimiter, Map<String, Serializable> parameters) {
 
 		if (batchEngineTaskContentType == BatchEngineTaskContentType.CSV) {
-			return new CSVBatchEngineTaskProgressImpl();
+			return new CSVBatchEngineTaskProgressImpl(
+				csvFileColumnDelimiter, parameters);
 		}
 
 		if (batchEngineTaskContentType == BatchEngineTaskContentType.JSON) {
