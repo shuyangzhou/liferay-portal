@@ -51,7 +51,6 @@ if (cpDefinitionGroupedEntries == null) {
 				<dd class="sidebar-dd">
 					<%= HtmlUtil.escape(String.valueOf(cpDefinitionGroupedEntry.getCPDefinitionGroupedEntryId())) %>
 				</dd>
-				<dt class="sidebar-dt"><liferay-ui:message key="status" /></dt>
 			</dl>
 		</div>
 	</c:when>

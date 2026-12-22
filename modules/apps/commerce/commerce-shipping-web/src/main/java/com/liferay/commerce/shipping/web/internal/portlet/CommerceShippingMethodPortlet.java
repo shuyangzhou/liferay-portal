@@ -41,7 +41,7 @@ import org.osgi.service.component.annotations.Reference;
 		"com.liferay.portlet.private-session-attributes=false",
 		"com.liferay.portlet.render-weight=50",
 		"com.liferay.portlet.scopeable=true",
-		"jakarta.portlet.display-name=Payment Methods",
+		"jakarta.portlet.display-name=Shipping Methods",
 		"jakarta.portlet.expiration-cache=0",
 		"jakarta.portlet.init-param.view-template=/edit_commerce_shipping_method.jsp",
 		"jakarta.portlet.name=" + CommercePortletKeys.COMMERCE_SHIPPING_METHODS,

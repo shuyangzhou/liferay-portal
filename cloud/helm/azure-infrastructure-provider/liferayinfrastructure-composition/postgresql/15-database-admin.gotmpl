@@ -22,7 +22,7 @@ spec:
             matchLabels:
                 dataPlane: {{ $dataPlane }}
         tenantId: {{ $env.tenantId }}
-    managementPolicies: {{ (eq $dataPlane $demotedDataPlane) | ternary $demotedManagementPolicies $managementPolicies }}
+    managementPolicies: {{ (eq $dataPlane $demotedDataPlane) | ternary $keptManagementPolicies $dataManagementPolicies }}
 ---
 {{- end }}
 {{- end }}
@@ -41,7 +41,6 @@ spec:
             name: {{ $bootstrapIdentityName }}
         resourceGroupName: {{ $env.resourceGroupName }}
         subject: system:serviceaccount:{{ $namespace }}:database-bootstrap
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -57,7 +56,6 @@ spec:
         location: {{ $region }}
         name: {{ $bootstrapIdentityName }}
         resourceGroupName: {{ $env.resourceGroupName }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam

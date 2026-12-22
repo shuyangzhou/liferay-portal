@@ -17,7 +17,6 @@ import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Country;
-import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -162,7 +161,7 @@ public class EditCommerceInventoryWarehouseMVCActionCommand
 			commerceInventoryWarehouse.getStreet1(),
 			commerceInventoryWarehouse.getCity(),
 			commerceInventoryWarehouse.getZip(),
-			_getRegion(
+			_regionLocalService.fetchRegion(
 				country.getCountryId(),
 				commerceInventoryWarehouse.getCommerceRegionCode()),
 			country);
@@ -175,12 +174,6 @@ public class EditCommerceInventoryWarehouseMVCActionCommand
 		throws PortalException {
 
 		return _countryLocalService.getCountryByA2(companyId, countryCode);
-	}
-
-	private Region _getRegion(long countryId, String regionCode)
-		throws PortalException {
-
-		return _regionLocalService.getRegion(countryId, regionCode);
 	}
 
 	private void _setActive(ActionRequest actionRequest) throws Exception {

@@ -74,10 +74,10 @@ public class CommerceOrderListDisplayContext {
 				).setRedirect(
 					themeDisplay.getURLCurrent()
 				).buildString(),
-				"trash", "delete", "delete",
+				"trash", "delete",
 				LanguageUtil.get(
 					_commerceOrderRequestHelper.getRequest(), "delete"),
-				"delete", null));
+				"delete", "delete", null));
 	}
 
 	public int getCommerceOrderNotesCount(CommerceOrder commerceOrder)

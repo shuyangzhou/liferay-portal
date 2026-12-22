@@ -107,11 +107,11 @@ public class CommerceVirtualOrderItemEditDisplayContext {
 		return PortletURLBuilder.createRenderURL(
 			_cpDefinitionVirtualSettingRequestHelper.getLiferayPortletResponse()
 		).setMVCRenderCommandName(
-			"/commerce_open_order_content/edit_commerce_order"
+			"/commerce_order/edit_commerce_order"
 		).setParameter(
 			"commerceOrderId", getCommerceOrderId()
 		).setParameter(
-			"screenNavigationCategoryKey", "items"
+			"screenNavigationCategoryKey", "general"
 		).buildPortletURL();
 	}
 
