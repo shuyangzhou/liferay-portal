@@ -13,11 +13,16 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.servlet.Servlet;
 import jakarta.servlet.http.HttpSession;
+
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -59,32 +64,56 @@ public class GoogleDriveOAuth2ServletTest {
 		_testDoGetWithoutCode();
 	}
 
+	private void _assertRedirectToPortalURL(
+			String failureURL, MockHttpServletRequest mockHttpServletRequest)
+		throws Exception {
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.util.PortalImpl", LoggerTestUtil.WARN)) {
+
+			_servlet.service(mockHttpServletRequest, mockHttpServletResponse);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Redirect URL " + failureURL + " is not allowed",
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Assert.assertEquals(
+			_portal.getPortalURL(mockHttpServletRequest),
+			mockHttpServletResponse.getRedirectedUrl());
+	}
+
 	private void _testDoGetWithInvalidState() throws Exception {
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
 		HttpSession httpSession = mockHttpServletRequest.getSession();
 
+		String failureURL = "http://" + RandomTestUtil.randomString() + ".com";
+
 		httpSession.setAttribute(
 			"google-oauth2-state",
 			new OAuth2State(
 				RandomTestUtil.randomLong(),
-				"http://" + RandomTestUtil.randomString() + ".com",
-				"http://" + RandomTestUtil.randomString() + ".com",
+				"http://" + RandomTestUtil.randomString() + ".com", failureURL,
 				RandomTestUtil.randomString()));
 
 		mockHttpServletRequest.setMethod("GET");
 		mockHttpServletRequest.setParameter(
 			"state", RandomTestUtil.randomString());
 
-		MockHttpServletResponse mockHttpServletResponse =
-			new MockHttpServletResponse();
-
-		_servlet.service(mockHttpServletRequest, mockHttpServletResponse);
-
-		Assert.assertEquals(
-			_portal.getPortalURL(mockHttpServletRequest),
-			mockHttpServletResponse.getRedirectedUrl());
+		_assertRedirectToPortalURL(failureURL, mockHttpServletRequest);
 	}
 
 	private void _testDoGetWithoutCode() throws Exception {
@@ -99,21 +128,16 @@ public class GoogleDriveOAuth2ServletTest {
 
 		mockHttpServletRequest.setParameter("state", state);
 
+		String failureURL = "http://" + RandomTestUtil.randomString() + ".com";
+
 		httpSession.setAttribute(
 			"google-oauth2-state",
 			new OAuth2State(
 				RandomTestUtil.randomLong(),
-				"http://" + RandomTestUtil.randomString() + ".com",
-				"http://" + RandomTestUtil.randomString() + ".com", state));
+				"http://" + RandomTestUtil.randomString() + ".com", failureURL,
+				state));
 
-		MockHttpServletResponse mockHttpServletResponse =
-			new MockHttpServletResponse();
-
-		_servlet.service(mockHttpServletRequest, mockHttpServletResponse);
-
-		Assert.assertEquals(
-			_portal.getPortalURL(mockHttpServletRequest),
-			mockHttpServletResponse.getRedirectedUrl());
+		_assertRedirectToPortalURL(failureURL, mockHttpServletRequest);
 	}
 
 	@Inject

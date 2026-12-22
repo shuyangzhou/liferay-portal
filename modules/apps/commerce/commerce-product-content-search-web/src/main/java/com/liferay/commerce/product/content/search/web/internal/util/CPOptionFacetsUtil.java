@@ -7,7 +7,6 @@ package com.liferay.commerce.product.content.search.web.internal.util;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 /**
@@ -20,17 +19,22 @@ public class CPOptionFacetsUtil {
 			return StringPool.BLANK;
 		}
 
-		String[] fieldNameParts = StringUtil.split(
-			fieldName, StringPool.UNDERLINE);
+		int index = fieldName.indexOf(_KEY_PREFIX);
 
-		return fieldNameParts[3];
+		return fieldName.substring(
+			index + _KEY_PREFIX.length(),
+			fieldName.length() - _KEY_SUFFIX.length());
 	}
 
 	public static String getIndexFieldName(
 		String optionKey, String languageId) {
 
 		return StringBundler.concat(
-			languageId, "_ATTRIBUTE_", optionKey, "_VALUES_NAMES");
+			languageId, _KEY_PREFIX, optionKey, _KEY_SUFFIX);
 	}
+
+	private static final String _KEY_PREFIX = "_ATTRIBUTE_";
+
+	private static final String _KEY_SUFFIX = "_VALUES_NAMES";
 
 }

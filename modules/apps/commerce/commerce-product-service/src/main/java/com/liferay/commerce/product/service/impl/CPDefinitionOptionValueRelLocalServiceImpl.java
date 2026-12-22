@@ -1221,6 +1221,10 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 
 			String[] splits = key.split(StringPool.DASH);
 
+			if (splits.length < 8) {
+				throw new CPDefinitionOptionValueRelKeyException("Invalid key");
+			}
+
 			Integer month = 0;
 			Integer day = 0;
 			Integer year = 0;

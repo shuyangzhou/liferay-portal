@@ -31,7 +31,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * @author Andrea Sbarra
@@ -87,7 +86,7 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 		String name = StringPool.BLANK;
 
 		if (cpOption != null) {
-			name = cpOption.getName(_locale);
+			name = cpOption.getName(_cpRequestHelper.getLocale());
 		}
 
 		return name;
@@ -238,10 +237,6 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 		_facets = facets;
 	}
 
-	public void setLocale(Locale locale) {
-		_locale = locale;
-	}
-
 	public void setPaginationStartParameterName(
 		String paginationStartParameterName) {
 
@@ -274,7 +269,6 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 	private List<Facet> _facets;
 	private final GroupLocalService _groupLocalService;
 	private final HttpServletRequest _httpServletRequest;
-	private Locale _locale;
 	private String _paginationStartParameterName;
 	private PortletSharedSearchResponse _portletSharedSearchResponse;
 	private final RenderRequest _renderRequest;

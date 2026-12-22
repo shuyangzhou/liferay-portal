@@ -18,6 +18,8 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPDisplayLayoutService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -93,6 +95,11 @@ public class EditAssetCategoryCPDisplayLayoutMVCActionCommand
 				actionResponse.setRenderParameter(
 					"mvcRenderCommandName",
 					"/commerce_channels/edit_asset_category_cp_display_layout");
+			}
+			else {
+				_log.error(exception);
+
+				throw exception;
 			}
 		}
 	}
@@ -209,6 +216,9 @@ public class EditAssetCategoryCPDisplayLayoutMVCActionCommand
 			}
 		}
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		EditAssetCategoryCPDisplayLayoutMVCActionCommand.class);
 
 	@Reference
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
