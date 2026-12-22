@@ -7,6 +7,7 @@ package com.liferay.commerce.product.definitions.web.internal.portlet.action;
 
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountGroup;
+import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.service.CPConfigurationListRelService;
@@ -89,6 +90,14 @@ public class EditCPConfigurationListQualifiersMVCActionCommand
 		if (Objects.equals(channelQualifiers, "all")) {
 			_commerceChannelRelService.deleteCommerceChannelRels(
 				CPConfigurationList.class.getName(), cpConfigurationListId);
+		}
+
+		String orderTypeQualifiers = ParamUtil.getString(
+			actionRequest, "orderTypeQualifiers");
+
+		if (Objects.equals(orderTypeQualifiers, "all")) {
+			_cpConfigurationListRelService.deleteCPConfigurationListRels(
+				CommerceOrderType.class.getName(), cpConfigurationListId);
 		}
 	}
 

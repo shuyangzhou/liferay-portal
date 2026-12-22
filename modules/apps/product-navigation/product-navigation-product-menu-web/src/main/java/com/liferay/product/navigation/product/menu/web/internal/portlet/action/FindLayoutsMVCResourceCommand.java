@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -108,8 +107,7 @@ public class FindLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 				).put(
 					"path", layoutPathJSONArray
 				).put(
-					"target",
-					HtmlUtil.escape(layout.getTypeSettingsProperty("target"))
+					"target", layout.getTypeSettingsProperty("target")
 				).put(
 					"url", _portal.getLayoutFullURL(layout, themeDisplay)
 				));
@@ -141,7 +139,7 @@ public class FindLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 		List<Layout> ancestorLayouts = layout.getAncestors();
 
 		for (Layout ancestorLayout : ancestorLayouts.reversed()) {
-			jsonArray.put(HtmlUtil.escape(ancestorLayout.getName(locale)));
+			jsonArray.put(ancestorLayout.getName(locale));
 		}
 
 		return jsonArray;

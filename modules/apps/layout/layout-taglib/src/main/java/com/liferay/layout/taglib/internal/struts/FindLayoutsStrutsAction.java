@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
@@ -214,7 +213,7 @@ public class FindLayoutsStrutsAction implements StrutsAction {
 		List<Layout> ancestorLayouts = layout.getAncestors();
 
 		for (Layout ancestorLayout : ancestorLayouts.reversed()) {
-			jsonArray.put(HtmlUtil.escape(ancestorLayout.getName(locale)));
+			jsonArray.put(ancestorLayout.getName(locale));
 		}
 
 		return jsonArray;

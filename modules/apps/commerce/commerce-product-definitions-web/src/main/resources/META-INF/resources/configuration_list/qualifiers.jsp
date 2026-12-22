@@ -25,6 +25,7 @@ String orderTypeQualifiers = ParamUtil.getString(request, "orderTypeQualifiers",
 	<aui:input name="accountQualifiers" type="hidden" value="<%= accountQualifiers %>" />
 	<aui:input name="channelQualifiers" type="hidden" value="<%= channelQualifiers %>" />
 	<aui:input name="cpConfigurationListId" type="hidden" value="<%= cpConfigurationListQualifiersDisplayContext.getCPConfigurationListId() %>" />
+	<aui:input name="orderTypeQualifiers" type="hidden" value="<%= orderTypeQualifiers %>" />
 
 	<aui:model-context bean="<%= cpConfigurationList %>" model="<%= CPConfigurationList.class %>" />
 

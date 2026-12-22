@@ -187,11 +187,19 @@ public class EditCPInstanceUnitOfMeasureMVCActionCommand
 					pricingQuantity, primary, priority, rate, sku);
 		}
 
+		BigDecimal basePrice = _commercePriceFormatter.parse(
+			actionRequest, false, CommercePriceEntry.class.getName(),
+			"basePrice");
+		BigDecimal promoPrice = _commercePriceFormatter.parse(
+			actionRequest, false, CommercePriceEntry.class.getName(),
+			"promoPrice");
+
 		_cpInstanceUnitOfMeasureService.addCPInstanceUnitOfMeasure(
 			cpInstanceId, active, incrementalOrderQuantity, key, nameMap,
 			precision, pricingQuantity, primary, priority, rate, sku);
 
-		_updateCommercePriceEntries(actionRequest, cpInstanceId, key);
+		_updateCommercePriceEntries(
+			actionRequest, basePrice, cpInstanceId, key, promoPrice);
 
 		return null;
 	}
@@ -211,15 +219,12 @@ public class EditCPInstanceUnitOfMeasureMVCActionCommand
 	}
 
 	private void _updateCommercePriceEntries(
-			ActionRequest actionRequest, long cpInstanceId, String key)
+			ActionRequest actionRequest, BigDecimal basePrice,
+			long cpInstanceId, String key, BigDecimal promoPrice)
 		throws Exception {
 
 		CPInstance cpInstance = _cpInstanceService.fetchCPInstance(
 			cpInstanceId);
-
-		BigDecimal basePrice = _commercePriceFormatter.parse(
-			actionRequest, false, CommercePriceEntry.class.getName(),
-			"basePrice");
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CPInstanceUnitOfMeasure.class.getName(), actionRequest);
@@ -229,10 +234,6 @@ public class EditCPInstanceUnitOfMeasureMVCActionCommand
 				cpInstance.getCPInstanceUuid(), key, basePrice,
 				CommercePriceListConstants.TYPE_PRICE_LIST, serviceContext);
 		}
-
-		BigDecimal promoPrice = _commercePriceFormatter.parse(
-			actionRequest, false, CommercePriceEntry.class.getName(),
-			"promoPrice");
 
 		if (promoPrice != null) {
 			_updateCommercePriceEntry(

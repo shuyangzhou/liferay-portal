@@ -76,6 +76,13 @@ public class YearlyCPSubscriptionTypeImpl implements CPSubscriptionType {
 
 		calendar.add(Calendar.YEAR, subscriptionLength);
 
+		int yearlyMode = GetterUtil.getInteger(
+			subscriptionTypeSettingsUnicodeProperties.get("yearlyMode"));
+
+		if (yearlyMode != CPSubscriptionTypeConstants.MODE_EXACT_DAY_OF_YEAR) {
+			return calendar.getTime();
+		}
+
 		int month = GetterUtil.getInteger(
 			subscriptionTypeSettingsUnicodeProperties.get("month"));
 		int monthDay = GetterUtil.getInteger(
@@ -104,7 +111,7 @@ public class YearlyCPSubscriptionTypeImpl implements CPSubscriptionType {
 		int yearlyMode = GetterUtil.getInteger(
 			subscriptionTypeSettingsUnicodeProperties.get("yearlyMode"));
 
-		if (yearlyMode == CPSubscriptionTypeConstants.MODE_EXACT_DAY_OF_YEAR) {
+		if (yearlyMode != CPSubscriptionTypeConstants.MODE_EXACT_DAY_OF_YEAR) {
 			return date;
 		}
 
@@ -140,12 +147,8 @@ public class YearlyCPSubscriptionTypeImpl implements CPSubscriptionType {
 	}
 
 	private int _getDayOfYear(Calendar calendar, int month, int monthDay) {
-		if (month > 0) {
-			calendar.set(Calendar.MONTH, month);
-		}
-		else {
-			monthDay = 0;
-		}
+		calendar.set(Calendar.DAY_OF_MONTH, 1);
+		calendar.set(Calendar.MONTH, month);
 
 		int dayOfMonthActualMaximum = calendar.getActualMaximum(
 			Calendar.DAY_OF_MONTH);
