@@ -133,52 +133,8 @@ public class DataGuardTestRuleUtil {
 			Class<?> modelClass, PersistedModel persistedModel)
 		throws Exception {
 
-		Method deleteMethod = null;
-
-		Class<?> clazz = persistedModelLocalService.getClass();
-
-		Class<?>[] parameterTypes = new Class<?>[] {modelClass};
-
-		for (Method method : clazz.getMethods()) {
-			String methodName = method.getName();
-
-			if (!methodName.startsWith("delete") ||
-				!Arrays.equals(method.getParameterTypes(), parameterTypes)) {
-
-				continue;
-			}
-
-			if (deleteMethod == null) {
-				deleteMethod = method;
-			}
-			else {
-				String deleteMethodName = deleteMethod.getName();
-
-				if (deleteMethodName.length() > methodName.length()) {
-					deleteMethod = method;
-				}
-			}
-		}
-
-		BaseModel<?> persistedBaseModel = (BaseModel<?>)persistedModel;
-
-		PersistedModel refetchedPersistedModel =
-			persistedModelLocalService.fetchPersistedModel(
-				persistedBaseModel.getPrimaryKeyObj());
-
-		if (refetchedPersistedModel == null) {
-			return;
-		}
-
 		try {
-			if (deleteMethod == null) {
-				persistedModelLocalService.deletePersistedModel(
-					refetchedPersistedModel);
-			}
-			else {
-				deleteMethod.invoke(
-					persistedModelLocalService, refetchedPersistedModel);
-			}
+			delete(persistedModelLocalService, modelClass, persistedModel);
 		}
 		catch (Throwable throwable1) {
 			ResourcePermissionTestUtil.deleteResourcePermissions(
@@ -256,6 +212,58 @@ public class DataGuardTestRuleUtil {
 		private final List<Portlet> _portlets;
 		private final Map<String, Map<Serializable, String>> _records;
 
+	}
+
+	protected static void delete(
+			PersistedModelLocalService persistedModelLocalService,
+			Class<?> modelClass, PersistedModel persistedModel)
+		throws Exception {
+
+		Method deleteMethod = null;
+
+		Class<?> clazz = persistedModelLocalService.getClass();
+
+		Class<?>[] parameterTypes = new Class<?>[] {modelClass};
+
+		for (Method method : clazz.getMethods()) {
+			String methodName = method.getName();
+
+			if (!methodName.startsWith("delete") ||
+				!Arrays.equals(method.getParameterTypes(), parameterTypes)) {
+
+				continue;
+			}
+
+			if (deleteMethod == null) {
+				deleteMethod = method;
+			}
+			else {
+				String deleteMethodName = deleteMethod.getName();
+
+				if (deleteMethodName.length() > methodName.length()) {
+					deleteMethod = method;
+				}
+			}
+		}
+
+		BaseModel<?> persistedBaseModel = (BaseModel<?>)persistedModel;
+
+		PersistedModel refetchedPersistedModel =
+			persistedModelLocalService.fetchPersistedModel(
+				persistedBaseModel.getPrimaryKeyObj());
+
+		if (refetchedPersistedModel == null) {
+			return;
+		}
+
+		if (deleteMethod == null) {
+			persistedModelLocalService.deletePersistedModel(
+				refetchedPersistedModel);
+		}
+		else {
+			deleteMethod.invoke(
+				persistedModelLocalService, refetchedPersistedModel);
+		}
 	}
 
 	private static void _autoDeleteAndAssert(

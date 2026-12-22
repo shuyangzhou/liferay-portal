@@ -9,9 +9,9 @@ import com.liferay.account.admin.web.internal.display.AccountGroupDisplay;
 import com.liferay.account.admin.web.internal.security.permission.resource.AccountGroupPermission;
 import com.liferay.account.constants.AccountActionKeys;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,7 +19,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author João Victor Alves
@@ -31,11 +30,6 @@ import org.osgi.service.component.annotations.Reference;
 public class AccountGroupAccountEntriesScreenNavigationEntry
 	extends AccountGroupAccountEntriesScreenNavigationCategory
 	implements ScreenNavigationEntry<AccountGroupDisplay> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(
@@ -57,12 +51,9 @@ public class AccountGroupAccountEntriesScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/account_groups_admin/account_group/view_account_entries.jsp");
 	}
-
-	@Reference
-	protected JSPRenderer jspRenderer;
 
 }
