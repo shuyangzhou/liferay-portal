@@ -69,8 +69,6 @@ public class KaleoTaskAssignmentLocalServiceImpl
 		kaleoTaskAssignment.setKaleoDefinitionId(kaleoDefinitionId);
 		kaleoTaskAssignment.setKaleoDefinitionVersionId(
 			kaleoDefinitionVersionId);
-		kaleoTaskAssignment.setKaleoNodeId(
-			kaleoTaskAssignment.getKaleoNodeId());
 
 		_setAssignee(kaleoTaskAssignment, assignment, serviceContext);
 

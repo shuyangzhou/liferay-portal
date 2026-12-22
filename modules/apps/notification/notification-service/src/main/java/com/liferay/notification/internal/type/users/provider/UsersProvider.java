@@ -16,8 +16,6 @@ import java.util.List;
  */
 public interface UsersProvider {
 
-	public String getRecipientType();
-
 	public List<User> provide(
 			NotificationContext notificationContext, List<String> values)
 		throws PortalException;

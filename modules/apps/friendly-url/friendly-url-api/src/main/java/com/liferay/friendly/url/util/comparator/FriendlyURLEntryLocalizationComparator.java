@@ -44,10 +44,10 @@ public class FriendlyURLEntryLocalizationComparator
 			friendlyURLEntryLocalization2.getFriendlyURLEntryLocalizationId());
 
 		if (_ascending) {
-			return -value;
+			return value;
 		}
 
-		return value;
+		return -value;
 	}
 
 	@Override

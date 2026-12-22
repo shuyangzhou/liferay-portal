@@ -122,6 +122,7 @@ public class CPDefinitionOptionValueRelIndexer
 		document.addKeyword(
 			CPField.CP_DEFINITION_OPTION_REL_ID,
 			cpDefinitionOptionValueRel.getCPDefinitionOptionRelId());
+		document.addText(CPField.KEY, cpDefinitionOptionValueRel.getKey());
 		document.addNumber(
 			Field.PRIORITY, cpDefinitionOptionValueRel.getPriority());
 
@@ -132,6 +133,9 @@ public class CPDefinitionOptionValueRelIndexer
 		Locale locale = LocaleUtil.fromLanguageId(
 			cpDefinitionOptionValueRelDefaultLanguageId);
 
+		addLocalizedField(
+			document, Field.NAME, locale,
+			cpDefinitionOptionValueRel.getNameMap());
 		addLocalizedField(
 			document, Field.TITLE, locale,
 			cpDefinitionOptionValueRel.getNameMap());

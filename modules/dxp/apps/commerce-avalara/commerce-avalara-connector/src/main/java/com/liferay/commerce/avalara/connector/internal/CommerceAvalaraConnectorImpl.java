@@ -102,7 +102,7 @@ public class CommerceAvalaraConnectorImpl implements CommerceAvalaraConnector {
 			}
 		}
 		catch (Exception exception) {
-			throw new CommerceAvalaraConnectionException(exception.getCause());
+			throw new CommerceAvalaraConnectionException(exception);
 		}
 	}
 

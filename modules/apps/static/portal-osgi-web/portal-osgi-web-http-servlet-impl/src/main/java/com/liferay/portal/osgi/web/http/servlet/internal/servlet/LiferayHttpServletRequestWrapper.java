@@ -444,7 +444,13 @@ public class LiferayHttpServletRequestWrapper
 			specialOverrides.remove(name);
 		}
 
+		Object value = _httpServletRequest.getAttribute(name);
+
 		_httpServletRequest.removeAttribute(name);
+
+		if (value == null) {
+			return;
+		}
 
 		LiferayContextController liferayContextController =
 			liferayDispatchTargets.getContextController();
@@ -459,7 +465,7 @@ public class LiferayHttpServletRequestWrapper
 			ServletRequestAttributeEvent servletRequestAttributeEvent =
 				new ServletRequestAttributeEvent(
 					_getServletContext(liferayDispatchTargets), this, name,
-					null);
+					value);
 
 			for (ServletRequestAttributeListener
 					servletRequestAttributeListener :

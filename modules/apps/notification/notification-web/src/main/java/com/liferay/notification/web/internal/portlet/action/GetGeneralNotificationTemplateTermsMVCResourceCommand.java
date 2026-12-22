@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,40 +54,38 @@ public class GetGeneralNotificationTemplateTermsMVCResourceCommand
 		List<ObjectField> objectFields, String partialTermName,
 		ThemeDisplay themeDisplay) {
 
-		_termNames.putAll(
-			HashMapBuilder.put(
-				"email-recipient-address", "[%EMAIL_RECIPIENT_ADDRESS%]"
-			).put(
-				"email-recipient-name", "[%EMAIL_RECIPIENT_NAME%]"
-			).put(
-				"object-definition-name", "[%OBJECT_DEFINITION_NAME%]"
-			).put(
-				"object-entry-folder-name", "[%OBJECT_ENTRY_FOLDER_NAME%]"
-			).put(
-				"object-entry-title-field", "[%OBJECT_ENTRY_TITLE_FIELD%]"
-			).put(
-				"object-entry-version", "[%OBJECT_ENTRY_VERSION%]"
-			).build());
-
 		return _termNames.entrySet();
 	}
 
-	private final Map<String, String> _termNames = HashMapBuilder.put(
-		"current-date", "[%CURRENT_DATE%]"
-	).put(
-		"current-user-email-address", "[%CURRENT_USER_EMAIL_ADDRESS%]"
-	).put(
-		"current-user-first-name", "[%CURRENT_USER_FIRST_NAME%]"
-	).put(
-		"current-user-id", "[%CURRENT_USER_ID%]"
-	).put(
-		"current-user-last-name", "[%CURRENT_USER_LAST_NAME%]"
-	).put(
-		"current-user-middle-name", "[%CURRENT_USER_MIDDLE_NAME%]"
-	).put(
-		"current-user-prefix", "[%CURRENT_USER_PREFIX%]"
-	).put(
-		"current-user-suffix", "[%CURRENT_USER_SUFFIX%]"
-	).build();
+	private final Map<String, String> _termNames = Collections.unmodifiableMap(
+		HashMapBuilder.put(
+			"current-date", "[%CURRENT_DATE%]"
+		).put(
+			"current-user-email-address", "[%CURRENT_USER_EMAIL_ADDRESS%]"
+		).put(
+			"current-user-first-name", "[%CURRENT_USER_FIRST_NAME%]"
+		).put(
+			"current-user-id", "[%CURRENT_USER_ID%]"
+		).put(
+			"current-user-last-name", "[%CURRENT_USER_LAST_NAME%]"
+		).put(
+			"current-user-middle-name", "[%CURRENT_USER_MIDDLE_NAME%]"
+		).put(
+			"current-user-prefix", "[%CURRENT_USER_PREFIX%]"
+		).put(
+			"current-user-suffix", "[%CURRENT_USER_SUFFIX%]"
+		).put(
+			"email-recipient-address", "[%EMAIL_RECIPIENT_ADDRESS%]"
+		).put(
+			"email-recipient-name", "[%EMAIL_RECIPIENT_NAME%]"
+		).put(
+			"object-definition-name", "[%OBJECT_DEFINITION_NAME%]"
+		).put(
+			"object-entry-folder-name", "[%OBJECT_ENTRY_FOLDER_NAME%]"
+		).put(
+			"object-entry-title-field", "[%OBJECT_ENTRY_TITLE_FIELD%]"
+		).put(
+			"object-entry-version", "[%OBJECT_ENTRY_VERSION%]"
+		).build());
 
 }

@@ -604,7 +604,7 @@ public class EmailNotificationType extends BaseNotificationType {
 
 		StringWriter stringWriter = new StringWriter();
 
-		String body = notificationTemplate.getBody(userLocale);
+		String body = notificationTemplate.getBody(userLocale, false);
 
 		if (Validator.isNull(body)) {
 			body = notificationTemplate.getBody(siteDefaultLocale);

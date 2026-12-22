@@ -26,8 +26,8 @@ import java.net.URL;
 
 import java.util.Dictionary;
 import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
@@ -96,7 +96,8 @@ public class JSPServletFactoryImpl implements JSPServletFactory {
 	}
 
 	private BundleTracker<Tracked> _bundleTracker;
-	private final Map<String, AtomicInteger> _fragmentCounts = new HashMap<>();
+	private final Map<String, AtomicInteger> _fragmentCounts =
+		new ConcurrentHashMap<>();
 
 	private static class Tracked {
 
@@ -183,30 +184,30 @@ public class JSPServletFactoryImpl implements JSPServletFactory {
 		}
 
 		private void _deleteJSPServletClasses(Tracked tracked, boolean add) {
+			_fragmentCounts.compute(
+				tracked._symbolicName,
+				(symbolicName, count) -> {
+					if (add) {
+						if (count == null) {
+							return new AtomicInteger(1);
+						}
+
+						count.incrementAndGet();
+
+						return count;
+					}
+
+					if (count.decrementAndGet() == 0) {
+						return null;
+					}
+
+					return count;
+				});
+
 			for (Bundle bundle : _bundleContext.getBundles()) {
 				if (!tracked.match(bundle)) {
 					continue;
 				}
-
-				_fragmentCounts.compute(
-					tracked._symbolicName,
-					(symbolicName, count) -> {
-						if (add) {
-							if (count == null) {
-								return new AtomicInteger(1);
-							}
-
-							count.incrementAndGet();
-
-							return count;
-						}
-
-						if (count.decrementAndGet() == 0) {
-							return null;
-						}
-
-						return count;
-					});
 
 				String scratchDir = StringBundler.concat(
 					_WORK_DIR, bundle.getSymbolicName(), StringPool.DASH,

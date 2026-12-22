@@ -100,11 +100,9 @@ public class NotificationTemplateFTLElementsMVCResourceCommand
 		for (InfoFieldSetEntry infoFieldSetEntry :
 				infoForm.getInfoFieldSetEntries()) {
 
-			if (!(infoFieldSetEntry instanceof InfoFieldSet)) {
+			if (!(infoFieldSetEntry instanceof InfoFieldSet infoFieldSet)) {
 				continue;
 			}
-
-			InfoFieldSet infoFieldSet = (InfoFieldSet)infoFieldSetEntry;
 
 			TemplateVariableGroup templateVariableGroup =
 				new TemplateVariableGroup(infoFieldSet.getLabel(locale));
