@@ -186,6 +186,12 @@ public class BufferedIndexerInvocationHandler implements InvocationHandler {
 
 		ClassedModel classedModel = (ClassedModel)baseModel.clone();
 
+		com.liferay.portal.kernel.search.IndexWriterHelperUtil.debug(
+			"buffer " + methodKey,
+			classedModel.getModelClassName() + "_PORTLET_" +
+				classedModel.getPrimaryKeyObj(),
+			true);
+
 		IndexerRequest indexerRequest = new IndexerRequest(
 			methodKey.getMethod(), classedModel, _indexer);
 
@@ -206,6 +212,9 @@ public class BufferedIndexerInvocationHandler implements InvocationHandler {
 
 			return;
 		}
+
+		com.liferay.portal.kernel.search.IndexWriterHelperUtil.debug(
+			"buffer " + methodKey, className + "_PORTLET_" + classPK, true);
 
 		IndexerRequest indexerRequest = new IndexerRequest(
 			methodKey.getMethod(), _indexer, className, classPK);

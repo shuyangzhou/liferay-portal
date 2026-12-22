@@ -386,6 +386,8 @@ public class DataGuardTestRuleUtil {
 
 		for (Map.Entry<String, String> entry : _staleDocuments.entrySet()) {
 			sb.append(entry.getValue() + "\n");
+			sb.append(
+				IndexWriterHelperUtil.DEBUG_EVENTS.get(entry.getKey()) + "\n");
 
 			for (Company company : CompanyLocalServiceUtil.getCompanies()) {
 				IndexWriterHelperUtil.deleteDocument(

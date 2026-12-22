@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.IndexWriter;
 import com.liferay.portal.kernel.search.IndexWriterHelper;
+import com.liferay.portal.kernel.search.IndexWriterHelperUtil;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchEngine;
 import com.liferay.portal.kernel.search.SearchEngineHelper;
@@ -82,7 +83,11 @@ public class IndexWriterHelperImpl implements IndexWriterHelper {
 
 		_setCommitImmediately(searchContext, commitImmediately);
 
+		IndexWriterHelperUtil.debug("add starts", document.get("uid"), true);
+
 		indexWriter.addDocument(searchContext, document);
+
+		IndexWriterHelperUtil.debug("add done", document.get("uid"), false);
 	}
 
 	@Override
@@ -115,7 +120,17 @@ public class IndexWriterHelperImpl implements IndexWriterHelper {
 
 		_setCommitImmediately(searchContext, commitImmediately);
 
+		for (Document debugDocument : documents) {
+			IndexWriterHelperUtil.debug(
+				"add starts", debugDocument.get("uid"), true);
+		}
+
 		indexWriter.addDocuments(searchContext, documents);
+
+		for (Document debugDocument : documents) {
+			IndexWriterHelperUtil.debug(
+				"add done", debugDocument.get("uid"), false);
+		}
 	}
 
 	@Override
@@ -177,7 +192,11 @@ public class IndexWriterHelperImpl implements IndexWriterHelper {
 
 		_setCommitImmediately(searchContext, commitImmediately);
 
+		IndexWriterHelperUtil.debug("delete starts", uid, true);
+
 		indexWriter.deleteDocument(searchContext, uid);
+
+		IndexWriterHelperUtil.debug("delete done", uid, false);
 	}
 
 	@Override
@@ -201,7 +220,15 @@ public class IndexWriterHelperImpl implements IndexWriterHelper {
 
 		_setCommitImmediately(searchContext, commitImmediately);
 
+		for (String debugUID : uids) {
+			IndexWriterHelperUtil.debug("delete starts", debugUID, true);
+		}
+
 		indexWriter.deleteDocuments(searchContext, uids);
+
+		for (String debugUID : uids) {
+			IndexWriterHelperUtil.debug("delete done", debugUID, false);
+		}
 	}
 
 	@Override
@@ -374,7 +401,11 @@ public class IndexWriterHelperImpl implements IndexWriterHelper {
 
 		_setCommitImmediately(searchContext, commitImmediately);
 
+		IndexWriterHelperUtil.debug("partial update starts", document.get("uid"), true);
+
 		indexWriter.partiallyUpdateDocument(searchContext, document);
+
+		IndexWriterHelperUtil.debug("partial update done", document.get("uid"), false);
 	}
 
 	@Override
@@ -407,7 +438,17 @@ public class IndexWriterHelperImpl implements IndexWriterHelper {
 
 		_setCommitImmediately(searchContext, commitImmediately);
 
+		for (Document debugDocument : documents) {
+			IndexWriterHelperUtil.debug(
+				"partial update starts", debugDocument.get("uid"), true);
+		}
+
 		indexWriter.partiallyUpdateDocuments(searchContext, documents);
+
+		for (Document debugDocument : documents) {
+			IndexWriterHelperUtil.debug(
+				"partial update done", debugDocument.get("uid"), false);
+		}
 	}
 
 	@Override
@@ -514,7 +555,11 @@ public class IndexWriterHelperImpl implements IndexWriterHelper {
 
 		_setCommitImmediately(searchContext, _commitImmediately);
 
+		IndexWriterHelperUtil.debug("update starts", document.get("uid"), true);
+
 		indexWriter.updateDocument(searchContext, document);
+
+		IndexWriterHelperUtil.debug("update done", document.get("uid"), false);
 	}
 
 	@Override
@@ -547,7 +592,17 @@ public class IndexWriterHelperImpl implements IndexWriterHelper {
 
 		_setCommitImmediately(searchContext, commitImmediately);
 
+		for (Document debugDocument : documents) {
+			IndexWriterHelperUtil.debug(
+				"update starts", debugDocument.get("uid"), true);
+		}
+
 		indexWriter.updateDocuments(searchContext, documents);
+
+		for (Document debugDocument : documents) {
+			IndexWriterHelperUtil.debug(
+				"update done", debugDocument.get("uid"), false);
+		}
 	}
 
 	@Override

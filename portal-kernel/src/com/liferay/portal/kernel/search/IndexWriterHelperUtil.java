@@ -20,6 +20,50 @@ import java.util.Map;
  */
 public class IndexWriterHelperUtil {
 
+	public static final Map<String, String> DEBUG_EVENTS =
+		new java.util.concurrent.ConcurrentHashMap<>();
+
+	public static void debug(String action, String uid, boolean stack) {
+		if ((uid == null) ||
+			!uid.startsWith("com.liferay.account.model.AccountEntry_")) {
+
+			return;
+		}
+
+		Thread thread = Thread.currentThread();
+
+		StringBuilder sb = new StringBuilder();
+
+		sb.append(java.time.Instant.now());
+		sb.append(' ');
+		sb.append(action);
+		sb.append(" in ");
+		sb.append(thread.getName());
+
+		if (stack) {
+			int count = 0;
+
+			for (StackTraceElement stackTraceElement : thread.getStackTrace()) {
+				String s = stackTraceElement.toString();
+
+				if (!s.contains("com.liferay.") || s.contains(".aop.") ||
+					s.contains("IndexWriterHelperUtil.debug")) {
+
+					continue;
+				}
+
+				sb.append("\n\t");
+				sb.append(s);
+
+				if (++count == 60) {
+					break;
+				}
+			}
+		}
+
+		DEBUG_EVENTS.merge(uid, sb.toString(), (a, b) -> a + "\n" + b);
+	}
+
 	public static void addDocument(
 			long companyId, Document document, boolean commitImmediately)
 		throws SearchException {
