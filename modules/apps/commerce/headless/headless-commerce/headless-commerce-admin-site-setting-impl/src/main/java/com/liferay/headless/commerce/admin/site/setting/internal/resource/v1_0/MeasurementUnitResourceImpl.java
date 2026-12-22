@@ -215,7 +215,7 @@ public class MeasurementUnitResourceImpl
 						measurementUnit.getKey());
 			}
 
-			throw new Exception(exception.getMessage(), exception.getCause());
+			throw exception;
 		}
 	}
 

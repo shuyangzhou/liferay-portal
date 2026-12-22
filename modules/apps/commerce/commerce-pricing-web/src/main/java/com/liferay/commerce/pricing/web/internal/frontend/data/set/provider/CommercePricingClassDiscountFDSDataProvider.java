@@ -72,8 +72,11 @@ public class CommercePricingClassDiscountFDSDataProvider
 
 				return new PricingClassDiscount(
 					commerceDiscount.getCommerceDiscountId(),
-					commerceDiscount.getTitle(), "Product Group",
-					_getDiscountType(commerceDiscount.isUsePercentage()),
+					commerceDiscount.getTitle(),
+					_language.get(
+						httpServletRequest, commerceDiscount.getTarget()),
+					_getDiscountType(
+						httpServletRequest, commerceDiscount.isUsePercentage()),
 					new LabelField(
 						statusDisplayStyle,
 						_language.get(
@@ -96,12 +99,14 @@ public class CommercePricingClassDiscountFDSDataProvider
 				commercePricingClassId, fdsKeywords.getKeywords());
 	}
 
-	private String _getDiscountType(boolean usePercentage) {
+	private String _getDiscountType(
+		HttpServletRequest httpServletRequest, boolean usePercentage) {
+
 		if (usePercentage) {
-			return "Percentage";
+			return _language.get(httpServletRequest, "percentage");
 		}
 
-		return "Absolute";
+		return _language.get(httpServletRequest, "absolute");
 	}
 
 	@Reference

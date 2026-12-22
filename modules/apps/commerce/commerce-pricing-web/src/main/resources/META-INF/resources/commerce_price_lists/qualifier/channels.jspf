@@ -21,7 +21,7 @@
 					).put(
 						"priceListExternalReferenceCode", commercePriceList.getExternalReferenceCode()
 					).put(
-						"pricingFDSName", CommercePricingFDSNames.DISCOUNT_QUALIFIER_ACCOUNTS
+						"pricingFDSName", CommercePricingFDSNames.PRICE_LIST_QUALIFIER_CHANNELS
 					).put(
 						"spritemap", themeDisplay.getPathThemeSpritemap()
 					).build()

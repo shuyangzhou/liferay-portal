@@ -55,6 +55,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -171,14 +172,10 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 				return null;
 			}
 
-			int end = _searchContainer.getEnd();
-
-			if (end > catalogEntries.size()) {
-				end = catalogEntries.size();
-			}
-
 			cpDataSourceResult = new CPDataSourceResult(
-				catalogEntries.subList(_searchContainer.getStart(), end),
+				ListUtil.subList(
+					catalogEntries, _searchContainer.getStart(),
+					_searchContainer.getEnd()),
 				catalogEntries.size());
 		}
 

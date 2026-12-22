@@ -5,10 +5,13 @@
 
 package com.liferay.commerce.pricing.web.internal.portlet.action;
 
+import com.liferay.commerce.price.list.model.CommercePriceListOrderTypeRel;
 import com.liferay.commerce.price.list.service.CommercePriceListAccountRelService;
 import com.liferay.commerce.price.list.service.CommercePriceListChannelRelService;
 import com.liferay.commerce.price.list.service.CommercePriceListCommerceAccountGroupRelService;
+import com.liferay.commerce.price.list.service.CommercePriceListOrderTypeRelService;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -18,6 +21,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
+import java.util.List;
 import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
@@ -90,6 +94,25 @@ public class EditCommercePriceListQualifiersMVCActionCommand
 				commercePriceListId);
 	}
 
+	private void _deleteCommercePriceListOrderTypeRels(long commercePriceListId)
+		throws Exception {
+
+		List<CommercePriceListOrderTypeRel> commercePriceListOrderTypeRels =
+			_commercePriceListOrderTypeRelService.
+				getCommercePriceListOrderTypeRels(
+					commercePriceListId, null, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null);
+
+		for (CommercePriceListOrderTypeRel commercePriceListOrderTypeRel :
+				commercePriceListOrderTypeRels) {
+
+			_commercePriceListOrderTypeRelService.
+				deleteCommercePriceListOrderTypeRel(
+					commercePriceListOrderTypeRel.
+						getCommercePriceListOrderTypeRelId());
+		}
+	}
+
 	private void _updateCommercePriceListQualifiers(ActionRequest actionRequest)
 		throws Exception {
 
@@ -118,6 +141,13 @@ public class EditCommercePriceListQualifiersMVCActionCommand
 				deleteCommercePriceListChannelRelsByCommercePriceListId(
 					commercePriceListId);
 		}
+
+		String orderTypeQualifiers = ParamUtil.getString(
+			actionRequest, "orderTypeQualifiers");
+
+		if (Objects.equals(orderTypeQualifiers, "all")) {
+			_deleteCommercePriceListOrderTypeRels(commercePriceListId);
+		}
 	}
 
 	@Reference
@@ -131,5 +161,9 @@ public class EditCommercePriceListQualifiersMVCActionCommand
 	@Reference
 	private CommercePriceListCommerceAccountGroupRelService
 		_commercePriceListCommerceAccountGroupRelService;
+
+	@Reference
+	private CommercePriceListOrderTypeRelService
+		_commercePriceListOrderTypeRelService;
 
 }
