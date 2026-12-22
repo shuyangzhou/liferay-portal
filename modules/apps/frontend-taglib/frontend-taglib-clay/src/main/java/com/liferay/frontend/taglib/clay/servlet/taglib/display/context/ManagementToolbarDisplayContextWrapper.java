@@ -41,6 +41,11 @@ public class ManagementToolbarDisplayContextWrapper
 	}
 
 	@Override
+	public Map<String, Object> getAdditionalProps() {
+		return _managementToolbarDisplayContext.getAdditionalProps();
+	}
+
+	@Override
 	public String getClearResultsURL() {
 		return _managementToolbarDisplayContext.getClearResultsURL();
 	}
@@ -178,6 +183,11 @@ public class ManagementToolbarDisplayContextWrapper
 	@Override
 	public Boolean isDisabled() {
 		return _managementToolbarDisplayContext.isDisabled();
+	}
+
+	@Override
+	public Boolean isSearchInputAutoFocus() {
+		return _managementToolbarDisplayContext.isSearchInputAutoFocus();
 	}
 
 	@Override

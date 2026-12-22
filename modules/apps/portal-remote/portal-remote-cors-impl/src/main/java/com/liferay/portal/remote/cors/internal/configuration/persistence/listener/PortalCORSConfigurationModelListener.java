@@ -11,6 +11,7 @@ import com.liferay.portal.configuration.persistence.listener.ConfigurationModelL
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.remote.cors.configuration.PortalCORSConfiguration;
+import com.liferay.portal.remote.cors.internal.util.PortalCORSRegistryUtil;
 
 import java.util.Dictionary;
 import java.util.HashSet;
@@ -24,12 +25,6 @@ import java.util.Set;
  */
 public class PortalCORSConfigurationModelListener
 	implements ConfigurationModelListener {
-
-	public PortalCORSConfigurationModelListener(
-		Map<String, Dictionary<String, ?>> configurationPidsProperties) {
-
-		_configurationPidsProperties = configurationPidsProperties;
-	}
 
 	@Override
 	public void onBeforeSave(
@@ -57,8 +52,11 @@ public class PortalCORSConfigurationModelListener
 
 		Set<String> duplicateURLPatterns = new HashSet<>();
 
+		Map<String, Dictionary<String, ?>> configurationPidsProperties =
+			PortalCORSRegistryUtil.getConfigurationPidsProperties();
+
 		for (Map.Entry<String, Dictionary<String, ?>> entry :
-				_configurationPidsProperties.entrySet()) {
+				configurationPidsProperties.entrySet()) {
 
 			if (StringUtil.equals(pid, entry.getKey())) {
 				continue;
@@ -94,8 +92,5 @@ public class PortalCORSConfigurationModelListener
 				PortalCORSConfigurationModelListener.class, newProperties);
 		}
 	}
-
-	private final Map<String, Dictionary<String, ?>>
-		_configurationPidsProperties;
 
 }

@@ -75,7 +75,7 @@ public class NavigationItemBuilder {
 
 		NavigationItemStep navigationItemStep = new NavigationItemStep();
 
-		return navigationItemStep.setHref(parameters);
+		return navigationItemStep.setHref(portletURL, parameters);
 	}
 
 	public static AfterHrefStep setHref(

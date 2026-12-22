@@ -75,6 +75,10 @@ public class JavaScriptFrontendResourceRequestHandler
 
 		if (requestURI.startsWith(getBundleHashedFileURIPrefix(_portal))) {
 			resourceURI = _getBundleHashedFileResourceURI(requestURI);
+
+			if (resourceURI == null) {
+				return false;
+			}
 		}
 
 		if (_hashedFilesRegistry.getResource(resourceURI) != null) {
@@ -159,7 +163,7 @@ public class JavaScriptFrontendResourceRequestHandler
 		int closeParethensisIndex = requestURI.indexOf(
 			StringPool.CLOSE_PARENTHESIS);
 
-		if (closeParethensisIndex == -1) {
+		if (closeParethensisIndex < openParethensisIndex) {
 			return null;
 		}
 

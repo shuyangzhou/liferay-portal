@@ -75,7 +75,7 @@ public class ViewTypeItemBuilder {
 
 		ViewTypeItemStep viewTypeItemStep = new ViewTypeItemStep();
 
-		return viewTypeItemStep.setHref(parameters);
+		return viewTypeItemStep.setHref(portletURL, parameters);
 	}
 
 	public static AfterHrefStep setHref(

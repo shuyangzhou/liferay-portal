@@ -17,6 +17,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -800,7 +801,7 @@ public class ManagementToolbarTag extends BaseContainerTag {
 				resourceBundle, "x-of-x-x-selected",
 				new Object[] {selectedItems, itemsTotal, localizedItemsType});
 
-			if (itemsTotal == selectedItems) {
+			if (Objects.equals(itemsTotal, selectedItems)) {
 				jspWriter.write(
 					LanguageUtil.get(resourceBundle, "all-selected"));
 				jspWriter.write(" (");
@@ -1023,7 +1024,7 @@ public class ManagementToolbarTag extends BaseContainerTag {
 
 			icon.doTag(pageContext);
 
-			jspWriter.write("</div></li></ul>");
+			jspWriter.write("</button></div></li></ul>");
 		}
 
 		String searchValue = getSearchValue();
@@ -1055,7 +1056,7 @@ public class ManagementToolbarTag extends BaseContainerTag {
 
 			if (searchFormName != null) {
 				jspWriter.write(" name=\"");
-				jspWriter.write(namespace + searchFormName);
+				jspWriter.write(_namespace(namespace, searchFormName));
 				jspWriter.write("\"");
 			}
 
@@ -1068,7 +1069,7 @@ public class ManagementToolbarTag extends BaseContainerTag {
 
 			if (searchInputName != null) {
 				jspWriter.write(" name=\"");
-				jspWriter.write(namespace + searchInputName);
+				jspWriter.write(_namespace(namespace, searchInputName));
 				jspWriter.write("\"");
 			}
 
@@ -1134,7 +1135,7 @@ public class ManagementToolbarTag extends BaseContainerTag {
 				jspWriter.write(" btn btn-unstyled\" type=\"button\">");
 
 				for (ViewTypeItem viewTypeItem : getViewTypeItems()) {
-					if ((Boolean)viewTypeItem.get("active")) {
+					if (GetterUtil.getBoolean(viewTypeItem.get("active"))) {
 						iconTag = new IconTag();
 
 						iconTag.setSymbol((String)viewTypeItem.get("icon"));
@@ -1244,7 +1245,7 @@ public class ManagementToolbarTag extends BaseContainerTag {
 			LinkTag linkTag = new LinkTag();
 
 			linkTag.setCssClass("component-link tbar-link");
-			linkTag.setHref(HtmlUtil.escapeAttribute(getClearResultsURL()));
+			linkTag.setHref(getClearResultsURL());
 			linkTag.setLabel(LanguageUtil.get(resourceBundle, "clear"));
 
 			linkTag.doTag(pageContext);
@@ -1258,7 +1259,7 @@ public class ManagementToolbarTag extends BaseContainerTag {
 			jspWriter.write("<div class=\"c-mt-4 container-fluid ");
 			jspWriter.write("container-fluid-max-xl\"><h3>");
 			jspWriter.write(searchResultsTitle);
-			jspWriter.write("<h3></div>");
+			jspWriter.write("</h3></div>");
 		}
 
 		return SKIP_BODY;

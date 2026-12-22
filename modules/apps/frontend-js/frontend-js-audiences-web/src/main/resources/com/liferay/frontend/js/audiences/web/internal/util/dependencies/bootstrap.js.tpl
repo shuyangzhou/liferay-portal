@@ -1,4 +1,4 @@
-const BASE_URL = new URL(import.meta.url.replace(/\?.*/, '') + '/../../../..');
+const BASE_URL = new URL(import.meta.url.replace(/\?.*/, '') + '/../../..');
 
 const {audiences} = await import(`${BASE_URL}o/frontend-js-audiences-web/__liferay__/index.js`);
 

@@ -53,13 +53,25 @@ public class FrontendJSWebUtilTest {
 
 	@Test
 	public void testGetBaseURL() throws Exception {
-		FrontendJSWebUtil.clearCache();
+		Portal portal = _mockPortal(cdnHost, contextPath, proxyPath);
 
 		Assert.assertEquals(
 			_RESULTS_GET_BASE_URL[index],
 			FrontendJSWebUtil.getBaseURL(
-				Mockito.mock(HttpServletRequest.class),
-				_mockPortal(cdnHost, contextPath, proxyPath)));
+				Mockito.mock(HttpServletRequest.class), portal));
+
+		HttpServletRequest httpServletRequest = Mockito.mock(
+			HttpServletRequest.class);
+
+		Mockito.when(
+			portal.getCDNHost(httpServletRequest)
+		).thenReturn(
+			"https://cdn.org"
+		);
+
+		Assert.assertEquals(
+			"https://cdn.org" + proxyPath,
+			FrontendJSWebUtil.getBaseURL(httpServletRequest, portal));
 	}
 
 	@Test

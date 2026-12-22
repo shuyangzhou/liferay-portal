@@ -14,6 +14,7 @@ import com.helger.css.decl.CSSExpressionMemberTermSimple;
 import com.helger.css.decl.CSSExpressionMemberTermURI;
 import com.helger.css.decl.CSSMediaRule;
 import com.helger.css.decl.CSSStyleRule;
+import com.helger.css.decl.CSSSupportsRule;
 import com.helger.css.decl.CascadingStyleSheet;
 import com.helger.css.decl.ICSSExpressionMember;
 import com.helger.css.decl.ICSSTopLevelRule;
@@ -221,6 +222,22 @@ public class CSSRTLConverter {
 
 			cssExpression.addTermSimple(value);
 		}
+		else if ((cssExpressionMemberTermSimples.size() == 2) &&
+				 (cssExpression.getMemberCount() == 2)) {
+
+			CSSExpressionMemberTermSimple cssExpressionMemberTermSimple1 =
+				cssExpressionMemberTermSimples.get(0);
+
+			String value = cssExpressionMemberTermSimple1.getValue();
+
+			CSSExpressionMemberTermSimple cssExpressionMemberTermSimple2 =
+				cssExpressionMemberTermSimples.get(1);
+
+			cssExpressionMemberTermSimple1.setValue(
+				cssExpressionMemberTermSimple2.getValue());
+
+			cssExpressionMemberTermSimple2.setValue(value);
+		}
 	}
 
 	private void _processRule(CSSStyleRule cssStyleRule) {
@@ -263,6 +280,11 @@ public class CSSRTLConverter {
 				CSSMediaRule cssMediaRule = (CSSMediaRule)icssTopLevelRule;
 
 				_processRules(cssMediaRule.getAllRules());
+			}
+			else if (icssTopLevelRule instanceof
+						CSSSupportsRule cssSupportsRule) {
+
+				_processRules(cssSupportsRule.getAllRules());
 			}
 			else if (icssTopLevelRule instanceof CSSStyleRule) {
 				_processRule((CSSStyleRule)icssTopLevelRule);

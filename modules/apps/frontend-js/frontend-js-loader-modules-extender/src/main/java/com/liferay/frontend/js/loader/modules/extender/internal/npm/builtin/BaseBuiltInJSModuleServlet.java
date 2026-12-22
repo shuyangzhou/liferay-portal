@@ -100,11 +100,13 @@ public abstract class BaseBuiltInJSModuleServlet extends HttpServlet {
 
 		if (moduleName != null) {
 			if (extension.equals("map")) {
-				JSModule jsModule = jsPackage.getJSModule(
-					moduleName.substring(0, moduleName.length() - 7));
+				if (moduleName.endsWith(".js.map")) {
+					JSModule jsModule = jsPackage.getJSModule(
+						moduleName.substring(0, moduleName.length() - 7));
 
-				if (jsModule != null) {
-					inputStream = jsModule.getSourceMapInputStream();
+					if (jsModule != null) {
+						inputStream = jsModule.getSourceMapInputStream();
+					}
 				}
 			}
 			else {

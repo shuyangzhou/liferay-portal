@@ -59,7 +59,6 @@ import java.util.HashMap;
 public class FrontendJSWebUtil {
 
 	public static void clearCache() {
-		_baseURL = null;
 		_portalContextPath = null;
 	}
 
@@ -77,10 +76,6 @@ public class FrontendJSWebUtil {
 	public static String getBaseURL(
 		HttpServletRequest httpServletRequest, Portal portal) {
 
-		if (_baseURL != null) {
-			return _baseURL;
-		}
-
 		StringBundler sb = new StringBundler(2);
 
 		try {
@@ -92,9 +87,7 @@ public class FrontendJSWebUtil {
 
 		sb.append(portal.getPathProxy());
 
-		_baseURL = sb.toString();
-
-		return _baseURL;
+		return sb.toString();
 	}
 
 	public static FrontendCachingConfiguration getFrontendCachingConfiguration(
@@ -250,7 +243,6 @@ public class FrontendJSWebUtil {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FrontendJSWebUtil.class);
 
-	private static volatile String _baseURL;
 	private static volatile String _portalContextPath;
 
 }

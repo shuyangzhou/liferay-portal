@@ -39,7 +39,10 @@ public class FrontendTokenImpl implements FrontendToken {
 
 		_type = Type.parse(jsonObject.getString("type"));
 
-		if (_type == Type.BOOLEAN) {
+		if (!jsonObject.has("defaultValue")) {
+			_defaultValue = null;
+		}
+		else if (_type == Type.BOOLEAN) {
 			_defaultValue = jsonObject.getBoolean("defaultValue");
 		}
 		else if (_type == Type.INT) {

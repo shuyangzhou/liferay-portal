@@ -159,6 +159,18 @@ public class CSSRTLConverterTest {
 			"p{-webkit-border-radius:0}",
 			cssRTLConverter.process("p{-webkit-border-radius:0}"));
 		Assert.assertEquals(
+			"p{border-radius:4px/2px}",
+			cssRTLConverter.process("p{border-radius:4px/2px}"));
+		Assert.assertEquals(
+			"p{border-radius:0 4px}",
+			cssRTLConverter.process("p{border-radius:4px 0}"));
+		Assert.assertEquals(
+			"p{-moz-border-radius:0 4px}",
+			cssRTLConverter.process("p{-moz-border-radius:4px 0}"));
+		Assert.assertEquals(
+			"p{-webkit-border-radius:0 4px}",
+			cssRTLConverter.process("p{-webkit-border-radius:4px 0}"));
+		Assert.assertEquals(
 			"p{border-radius:1px 0 1px 2px}",
 			cssRTLConverter.process("p{border-radius:0 1px 2px}"));
 		Assert.assertEquals(
@@ -423,6 +435,16 @@ public class CSSRTLConverterTest {
 		Assert.assertEquals(
 			"b.broke:before{content:\"&darr;\"}",
 			cssRTLConverter.process("b.broke:before { content:\"&darr;\"}"));
+	}
+
+	@Test
+	public void testSupportsRule() throws Exception {
+		CSSRTLConverter cssRTLConverter = new CSSRTLConverter();
+
+		Assert.assertEquals(
+			"@supports (display:grid){.a{margin-right:10px}}",
+			cssRTLConverter.process(
+				"@supports (display:grid){.a{margin-left:10px}}"));
 	}
 
 	@Test

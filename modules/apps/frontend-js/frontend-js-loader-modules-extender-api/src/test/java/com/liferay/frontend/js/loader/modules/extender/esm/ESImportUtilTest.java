@@ -126,6 +126,17 @@ public class ESImportUtilTest {
 	}
 
 	@Test
+	public void testGetESImportWithSymbolContainingFrom() {
+		ESImport esImport = ESImportUtil.getESImport(
+			_getAbsolutePortalURLBuilder(),
+			"{fromEvent} from my-package/lib/index.js");
+
+		Assert.assertEquals(StringPool.BLANK, esImport.getAlias());
+		Assert.assertEquals("my-package|lib/index.js", esImport.getModule());
+		Assert.assertEquals("fromEvent", esImport.getSymbol());
+	}
+
+	@Test
 	public void testIsESImport() {
 		Assert.assertTrue(
 			ESImportUtil.isESImport("aName from my-nice-package/index.js"));

@@ -8,6 +8,7 @@ package com.liferay.frontend.taglib.clay.servlet.taglib;
 import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -142,7 +143,7 @@ public class PanelTag extends BaseContainerTag {
 		JspWriter jspWriter = pageContext.getOut();
 
 		StringBundler panelContentCssClassesSB = new StringBundler(5);
-		StringBundler panelTitleAttributesSB = new StringBundler(5);
+		StringBundler panelTitleAttributesSB = new StringBundler(8);
 		StringBundler panelTitleCssClassesSB = new StringBundler(4);
 		boolean panelTitleIcon = false;
 		String panelTitleId = _getId();
@@ -173,8 +174,9 @@ public class PanelTag extends BaseContainerTag {
 				panelTitleCssClassesSB.append(" collapsed");
 			}
 
-			panelTitleAttributesSB.append(
-				" aria-controls=\"collapsePanel\" aria-expanded=\"");
+			panelTitleAttributesSB.append(" aria-controls=\"");
+			panelTitleAttributesSB.append(panelTitleId);
+			panelTitleAttributesSB.append("\" aria-expanded=\"");
 			panelTitleAttributesSB.append(_expanded);
 			panelTitleAttributesSB.append("\" data-target=\"#");
 			panelTitleAttributesSB.append(panelTitleId);
@@ -194,7 +196,7 @@ public class PanelTag extends BaseContainerTag {
 		jspWriter.write(">");
 
 		jspWriter.write("<span class=\"panel-title\">");
-		jspWriter.write(_displayTitle);
+		jspWriter.write(HtmlUtil.escape(_displayTitle));
 		jspWriter.write("</span>");
 
 		if (panelTitleIcon) {

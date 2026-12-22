@@ -154,7 +154,7 @@ public class PaginationBarTag extends BaseContainerTag {
 	}
 
 	public void setShowDeltasDropDown(boolean showDeltasDropDown) {
-		_showDeltasDropDown = false;
+		_showDeltasDropDown = showDeltasDropDown;
 	}
 
 	public void setTotalItems(Integer totalItems) {
