@@ -40,6 +40,7 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -206,7 +207,8 @@ public class TermResourceImpl
 
 	@Override
 	protected Term doPostTerm(Term term) throws Exception {
-		return _toTerm(_addCommerceTermEntry(term));
+		return _toTerm(
+			_addCommerceTermEntry(term.getExternalReferenceCode(), term));
 	}
 
 	@Override
@@ -220,7 +222,7 @@ public class TermResourceImpl
 					contextCompany.getCompanyId(), externalReferenceCode);
 
 		if (commerceTermEntry == null) {
-			return doPostTerm(term);
+			return _toTerm(_addCommerceTermEntry(externalReferenceCode, term));
 		}
 
 		ServiceContext serviceContext =
@@ -240,7 +242,8 @@ public class TermResourceImpl
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(term.getNeverExpire()),
+			GetterUtil.getBoolean(
+				term.getNeverExpire(), term.getExpirationDate() == null),
 			LanguageUtils.getLocalizedMap(term.getLabel()),
 			GetterUtil.getString(term.getName()),
 			GetterUtil.getDouble(term.getPriority()),
@@ -259,7 +262,8 @@ public class TermResourceImpl
 		return CommerceTermEntry.class.getName();
 	}
 
-	private CommerceTermEntry _addCommerceTermEntry(Term term)
+	private CommerceTermEntry _addCommerceTermEntry(
+			String externalReferenceCode, Term term)
 		throws Exception {
 
 		ServiceContext serviceContext =
@@ -272,8 +276,7 @@ public class TermResourceImpl
 
 		CommerceTermEntry commerceTermEntry =
 			_commerceTermEntryService.addCommerceTermEntry(
-				term.getExternalReferenceCode(),
-				GetterUtil.getBoolean(term.getActive()),
+				externalReferenceCode, GetterUtil.getBoolean(term.getActive()),
 				LanguageUtils.getLocalizedMap(term.getDescription()),
 				displayDateConfig.getMonth(), displayDateConfig.getDay(),
 				displayDateConfig.getYear(), displayDateConfig.getHour(),
@@ -281,7 +284,8 @@ public class TermResourceImpl
 				expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
-				GetterUtil.getBoolean(term.getNeverExpire(), true),
+				GetterUtil.getBoolean(
+					term.getNeverExpire(), term.getExpirationDate() == null),
 				LanguageUtils.getLocalizedMap(term.getLabel()), term.getName(),
 				GetterUtil.getDouble(term.getPriority()), term.getType(),
 				term.getTypeSettings(), serviceContext);
@@ -342,19 +346,25 @@ public class TermResourceImpl
 
 		if (termOrderTypes != null) {
 			for (TermOrderType termOrderType : termOrderTypes) {
+				CommerceOrderType commerceOrderType =
+					TermOrderTypeUtil.getCommerceOrderType(
+						_commerceOrderTypeService,
+						commerceTermEntry.getCompanyId(), termOrderType);
+
 				CommerceTermEntryRel commerceTermEntryRel =
 					_commerceTermEntryRelService.fetchCommerceTermEntryRel(
 						CommerceOrderType.class.getName(),
-						termOrderType.getTermId(),
+						commerceOrderType.getCommerceOrderTypeId(),
 						commerceTermEntry.getCommerceTermEntryId());
 
 				if (commerceTermEntryRel != null) {
 					continue;
 				}
 
-				TermOrderTypeUtil.addCommerceTermEntryCommerceOrderTypeRel(
-					_commerceOrderTypeService, commerceTermEntry,
-					_commerceTermEntryRelService, termOrderType);
+				_commerceTermEntryRelService.addCommerceTermEntryRel(
+					CommerceOrderType.class.getName(),
+					commerceOrderType.getCommerceOrderTypeId(),
+					commerceTermEntry.getCommerceTermEntryId());
 			}
 		}
 
@@ -367,7 +377,7 @@ public class TermResourceImpl
 
 		Map<String, String> descriptionMap = term.getDescription();
 
-		if ((commerceTermEntry != null) && (descriptionMap == null)) {
+		if (descriptionMap == null) {
 			descriptionMap = commerceTermEntry.getLanguageIdToDescriptionMap();
 		}
 
@@ -375,13 +385,19 @@ public class TermResourceImpl
 			_serviceContextHelper.getServiceContext();
 
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			term.getDisplayDate(), serviceContext.getTimeZone());
+			GetterUtil.getObject(
+				term.getDisplayDate(), commerceTermEntry::getDisplayDate),
+			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			term.getExpirationDate(), commerceTermEntry::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			term.getExpirationDate(), serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		Map<String, String> labelMap = term.getLabel();
 
-		if ((commerceTermEntry != null) && (descriptionMap == null)) {
+		if (labelMap == null) {
 			labelMap = commerceTermEntry.getLanguageIdToLabelMap();
 		}
 
@@ -395,7 +411,8 @@ public class TermResourceImpl
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(term.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				term.getNeverExpire(), expirationDate == null),
 			LanguageUtils.getLocalizedMap(labelMap),
 			GetterUtil.getString(term.getName(), commerceTermEntry.getName()),
 			GetterUtil.getDouble(

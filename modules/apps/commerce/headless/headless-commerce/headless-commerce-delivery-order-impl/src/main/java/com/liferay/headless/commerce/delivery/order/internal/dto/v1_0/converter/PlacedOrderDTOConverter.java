@@ -184,7 +184,8 @@ public class PlacedOrderDTOConverter
 										paymentMethodKey);
 
 						if (commercePaymentMethodGroupRel != null) {
-							return commercePaymentMethodGroupRel.getName();
+							return commercePaymentMethodGroupRel.getName(
+								locale);
 						}
 
 						return null;
@@ -383,10 +384,18 @@ public class PlacedOrderDTOConverter
 				commerceChannel.getPriceDisplayType(),
 				CommercePricingConstants.TAX_INCLUDED_IN_PRICE)) {
 
+			commerceOrderPriceSubtotalCommerceMoney =
+				commerceOrder.getSubtotalWithTaxAmountMoney();
+			commerceOrderPriceTotalCommerceMoney =
+				commerceOrder.getTotalWithTaxAmountMoney();
 			orderPriceSubtotalPrice = commerceOrder.getSubtotalWithTaxAmount();
 			orderPriceTotalPrice = commerceOrder.getTotalWithTaxAmount();
 		}
 
+		CommerceMoney finalCommerceOrderPriceSubtotalCommerceMoney =
+			commerceOrderPriceSubtotalCommerceMoney;
+		CommerceMoney finalCommerceOrderPriceTotalCommerceMoney =
+			commerceOrderPriceTotalCommerceMoney;
 		BigDecimal finalOrderPriceShippingValueWithTaxAmountPrice =
 			commerceOrderPriceShippingValueWithTaxAmountPrice;
 		BigDecimal finalOrderPriceSubtotalPrice = orderPriceSubtotalPrice;
@@ -418,11 +427,12 @@ public class PlacedOrderDTOConverter
 							format(locale));
 				setSubtotal(finalOrderPriceSubtotalPrice::doubleValue);
 				setSubtotalFormatted(
-					() -> commerceOrderPriceSubtotalCommerceMoney.format(
+					() -> finalCommerceOrderPriceSubtotalCommerceMoney.format(
 						locale));
 				setTotal(finalOrderPriceTotalPrice::doubleValue);
 				setTotalFormatted(
-					() -> commerceOrderPriceTotalCommerceMoney.format(locale));
+					() -> finalCommerceOrderPriceTotalCommerceMoney.format(
+						locale));
 			}
 		};
 

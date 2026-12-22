@@ -1008,7 +1008,7 @@ public class OrderResourceImpl
 				commerceOrder.getSubtotalDiscountPercentageLevel2()),
 			(BigDecimal)GetterUtil.getNumber(
 				order.getSubtotalDiscountPercentageLevel3(),
-				commerceOrder.getTotalDiscountPercentageLevel3()),
+				commerceOrder.getSubtotalDiscountPercentageLevel3()),
 			(BigDecimal)GetterUtil.getNumber(
 				order.getSubtotalDiscountPercentageLevel4(),
 				commerceOrder.getSubtotalDiscountPercentageLevel4()),
@@ -1054,17 +1054,17 @@ public class OrderResourceImpl
 				order.getTotalDiscountPercentageLevel4(),
 				commerceOrder.getTotalDiscountPercentageLevel4()),
 			(BigDecimal)GetterUtil.getNumber(
-				order.getTotalDiscountPercentageLevel1(),
-				commerceOrder.getTotalDiscountPercentageLevel1()),
+				order.getTotalDiscountPercentageLevel1WithTaxAmount(),
+				commerceOrder.getTotalDiscountPercentageLevel1WithTaxAmount()),
 			(BigDecimal)GetterUtil.getNumber(
-				order.getTotalDiscountPercentageLevel2(),
-				commerceOrder.getTotalDiscountPercentageLevel2()),
+				order.getTotalDiscountPercentageLevel2WithTaxAmount(),
+				commerceOrder.getTotalDiscountPercentageLevel2WithTaxAmount()),
 			(BigDecimal)GetterUtil.getNumber(
-				order.getTotalDiscountPercentageLevel3(),
-				commerceOrder.getTotalDiscountPercentageLevel3()),
+				order.getTotalDiscountPercentageLevel3WithTaxAmount(),
+				commerceOrder.getTotalDiscountPercentageLevel3WithTaxAmount()),
 			(BigDecimal)GetterUtil.getNumber(
-				order.getTotalDiscountPercentageLevel4(),
-				commerceOrder.getTotalDiscountPercentageLevel4()),
+				order.getTotalDiscountPercentageLevel4WithTaxAmount(),
+				commerceOrder.getTotalDiscountPercentageLevel4WithTaxAmount()),
 			(BigDecimal)GetterUtil.getNumber(
 				order.getTotalDiscountWithTaxAmount(),
 				commerceOrder.getTotalDiscountWithTaxAmount()),

@@ -96,6 +96,7 @@ public class CPDisplayLayoutLocalServiceImpl
 		if (oldCPDisplayLayout != null) {
 			oldCPDisplayLayout.setLayoutPageTemplateEntryUuid(
 				layoutPageTemplateEntryUuid);
+			oldCPDisplayLayout.setLayoutUuid(layoutUuid);
 
 			return cpDisplayLayoutPersistence.update(oldCPDisplayLayout);
 		}

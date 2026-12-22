@@ -114,6 +114,14 @@ public class BillingAddressUtil {
 			billingAddress.getZip(), serviceContext);
 	}
 
+	private static String _getCity(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getCity();
+	}
+
 	private static long _getCountryId(
 		BillingAddress billingAddress, CommerceAddress commerceAddress,
 		Country country) {
@@ -137,6 +145,14 @@ public class BillingAddressUtil {
 		}
 
 		return commerceAddress.getDescription();
+	}
+
+	private static String _getName(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getName();
 	}
 
 	private static String _getPhoneNumber(CommerceAddress commerceAddress) {
@@ -168,6 +184,14 @@ public class BillingAddressUtil {
 			country.getCountryId(), billingAddress.getRegionISOCode());
 
 		return region.getRegionId();
+	}
+
+	private static String _getStreet1(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getStreet1();
 	}
 
 	private static String _getStreet2(CommerceAddress commerceAddress) {
@@ -220,11 +244,13 @@ public class BillingAddressUtil {
 			commerceOrder.getCommerceOrderId(),
 			_getCountryId(billingAddress, commerceAddress, country),
 			_getRegionId(billingAddress, commerceAddress, country),
-			billingAddress.getCity(),
+			GetterUtil.get(billingAddress.getCity(), _getCity(commerceAddress)),
 			GetterUtil.get(
 				billingAddress.getDescription(),
 				_getDescription(commerceAddress)),
-			billingAddress.getName(), billingAddress.getStreet1(),
+			GetterUtil.get(billingAddress.getName(), _getName(commerceAddress)),
+			GetterUtil.get(
+				billingAddress.getStreet1(), _getStreet1(commerceAddress)),
 			GetterUtil.get(
 				billingAddress.getStreet2(), _getStreet2(commerceAddress)),
 			GetterUtil.get(

@@ -43,7 +43,6 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.odata.entity.EntityModel;
@@ -58,8 +57,8 @@ import jakarta.ws.rs.core.Response;
 
 import java.math.BigDecimal;
 
-import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -228,21 +227,14 @@ public class PriceListResourceImpl extends BasePriceListResourceImpl {
 
 		CommerceCurrency commerceCurrency = _getCommerceCurrency(priceList);
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			priceList.getDisplayDate(), serviceContext.getTimeZone());
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			priceList.getExpirationDate(), serviceContext.getTimeZone());
 
 		CommercePriceList commercePriceList =
 			_commercePriceListService.addOrUpdateCommercePriceList(
-				externalReferenceCode, 0L, commerceCatalog.getGroupId(), 0,
+				externalReferenceCode, commerceCatalog.getGroupId(), 0, 0,
 				false, commerceCurrency.getCode(), displayDateConfig.getDay(),
 				displayDateConfig.getHour(), displayDateConfig.getMinute(),
 				displayDateConfig.getMonth(), displayDateConfig.getYear(),
@@ -250,7 +242,9 @@ public class PriceListResourceImpl extends BasePriceListResourceImpl {
 				expirationDateConfig.getMinute(),
 				expirationDateConfig.getMonth(), expirationDateConfig.getYear(),
 				priceList.getName(), true,
-				GetterUtil.getBoolean(priceList.getNeverExpire(), true),
+				GetterUtil.getBoolean(
+					priceList.getNeverExpire(),
+					priceList.getExpirationDate() == null),
 				GetterUtil.get(priceList.getPriority(), 0D),
 				CommercePriceListConstants.TYPE_PRICE_LIST, serviceContext);
 
@@ -388,25 +382,29 @@ public class PriceListResourceImpl extends BasePriceListResourceImpl {
 
 		CommerceCurrency commerceCurrency =
 			_commerceCurrencyService.getCommerceCurrency(
-				contextCompany.getCompanyId(), priceList.getCurrencyCode());
+				contextCompany.getCompanyId(),
+				GetterUtil.get(
+					priceList.getCurrencyCode(),
+					commercePriceList.getCommerceCurrencyCode()));
 
 		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
 			commercePriceList.getGroupId());
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			GetterUtil.getObject(
+				priceList.getDisplayDate(), commercePriceList::getDisplayDate),
 			serviceContext.getTimeZone());
 
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
+		Date expirationDate = GetterUtil.getObject(
+			priceList.getExpirationDate(),
+			commercePriceList::getExpirationDate);
 
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			expirationDate, serviceContext.getTimeZone());
 
 		commercePriceList = _commercePriceListService.updateCommercePriceList(
-			commercePriceList.getCommercePriceListId(), 0,
+			commercePriceList.getCommercePriceListId(),
+			commercePriceList.getParentCommercePriceListId(),
 			commercePriceList.isCatalogBasePriceList(),
 			commerceCurrency.getCode(), displayDateConfig.getDay(),
 			displayDateConfig.getHour(), displayDateConfig.getMinute(),
@@ -415,7 +413,9 @@ public class PriceListResourceImpl extends BasePriceListResourceImpl {
 			expirationDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getYear(),
 			GetterUtil.get(priceList.getName(), commercePriceList.getName()),
-			true, GetterUtil.getBoolean(priceList.getNeverExpire(), true),
+			commercePriceList.isNetPrice(),
+			GetterUtil.getBoolean(
+				priceList.getNeverExpire(), expirationDate == null),
 			GetterUtil.get(
 				priceList.getPriority(), commercePriceList.getPriority()),
 			commercePriceList.getType(), serviceContext);

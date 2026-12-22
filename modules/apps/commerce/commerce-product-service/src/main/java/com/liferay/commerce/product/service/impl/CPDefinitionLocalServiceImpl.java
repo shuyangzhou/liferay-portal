@@ -574,6 +574,8 @@ public class CPDefinitionLocalServiceImpl
 		newCProduct.setUserName(user.getFullName());
 		newCProduct.setPublishedCPDefinitionId(newCPDefinitionId);
 
+		newCPDefinition.setCProductExternalReferenceCode(
+			newCProduct.getExternalReferenceCode());
 		newCPDefinition.setCProductId(newCProduct.getCProductId());
 
 		newCProduct = _cProductPersistence.update(newCProduct);
@@ -830,29 +832,32 @@ public class CPDefinitionLocalServiceImpl
 						continue;
 					}
 
-					long cpDefinitionOptionRelId =
+					long newCPDefinitionOptionRelId =
 						newCPDefinitionOptionRel.getCPDefinitionOptionRelId();
 
 					newCPInstanceOptionValueRel.setCPDefinitionOptionRelId(
-						cpDefinitionOptionRelId);
+						newCPDefinitionOptionRelId);
 
-					for (CPDefinitionOptionValueRel cpDefinitionOptionValueRel :
-							cpDefinitionOptionRel.
-								getCPDefinitionOptionValueRels()) {
-
-						if (cpDefinitionOptionRelId !=
-								cpDefinitionOptionValueRel.
-									getCPDefinitionOptionRelId()) {
-
-							continue;
-						}
-
-						newCPInstanceOptionValueRel.
-							setCPInstanceOptionValueRelId(
-								cpDefinitionOptionValueRel.
+					CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
+						_cpDefinitionOptionValueRelPersistence.
+							fetchByPrimaryKey(
+								cpInstanceOptionValueRel.
 									getCPDefinitionOptionValueRelId());
 
+					if (cpDefinitionOptionValueRel == null) {
 						break;
+					}
+
+					CPDefinitionOptionValueRel newCPDefinitionOptionValueRel =
+						_cpDefinitionOptionValueRelPersistence.fetchByC_K(
+							newCPDefinitionOptionRelId,
+							cpDefinitionOptionValueRel.getKey());
+
+					if (newCPDefinitionOptionValueRel != null) {
+						newCPInstanceOptionValueRel.
+							setCPDefinitionOptionValueRelId(
+								newCPDefinitionOptionValueRel.
+									getCPDefinitionOptionValueRelId());
 					}
 
 					break;

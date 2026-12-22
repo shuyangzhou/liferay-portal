@@ -51,6 +51,7 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -253,7 +254,9 @@ public class OrderRuleResourceImpl
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(orderRule.getNeverExpire()),
+			GetterUtil.getBoolean(
+				orderRule.getNeverExpire(),
+				orderRule.getExpirationDate() == null),
 			GetterUtil.getString(orderRule.getName()),
 			GetterUtil.getInteger(orderRule.getPriority()),
 			GetterUtil.getString(orderRule.getTypeSettings()), serviceContext);
@@ -291,7 +294,9 @@ public class OrderRuleResourceImpl
 			expirationDateConfig.getMonth(), expirationDateConfig.getDay(),
 			expirationDateConfig.getYear(), expirationDateConfig.getHour(),
 			expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(orderRule.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				orderRule.getNeverExpire(),
+				orderRule.getExpirationDate() == null),
 			orderRule.getName(), GetterUtil.getInteger(orderRule.getPriority()),
 			orderRule.getType(), orderRule.getTypeSettings(), serviceContext);
 
@@ -439,9 +444,15 @@ public class OrderRuleResourceImpl
 			_serviceContextHelper.getServiceContext();
 
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			orderRule.getDisplayDate(), serviceContext.getTimeZone());
+			GetterUtil.getObject(
+				orderRule.getDisplayDate(), corEntry::getDisplayDate),
+			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			orderRule.getExpirationDate(), corEntry::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			orderRule.getExpirationDate(), serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		corEntry = _corEntryService.updateCOREntry(
 			corEntry.getCOREntryId(),
@@ -453,7 +464,8 @@ public class OrderRuleResourceImpl
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(orderRule.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				orderRule.getNeverExpire(), expirationDate == null),
 			GetterUtil.getString(orderRule.getName(), corEntry.getName()),
 			GetterUtil.getInteger(
 				orderRule.getPriority(), corEntry.getPriority()),

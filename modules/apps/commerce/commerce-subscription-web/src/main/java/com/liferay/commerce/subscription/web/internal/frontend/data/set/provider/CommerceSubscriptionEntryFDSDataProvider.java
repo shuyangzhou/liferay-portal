@@ -23,6 +23,7 @@ import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -94,7 +95,8 @@ public class CommerceSubscriptionEntryFDSDataProvider
 					accountEntryIdString,
 					_getEditAccountURL(
 						accountEntry.getAccountEntryId(), httpServletRequest)),
-				_getSubscriptionStatus(commerceSubscriptionEntry),
+				_getSubscriptionStatus(
+					commerceSubscriptionEntry, httpServletRequest),
 				accountEntry.getName());
 
 			subscriptionEntries.add(subscriptionEntry);
@@ -179,7 +181,8 @@ public class CommerceSubscriptionEntryFDSDataProvider
 	}
 
 	private Label _getSubscriptionStatus(
-		CommerceSubscriptionEntry commerceSubscriptionEntry) {
+		CommerceSubscriptionEntry commerceSubscriptionEntry,
+		HttpServletRequest httpServletRequest) {
 
 		String subscriptionStatusLabel =
 			CommerceSubscriptionEntryConstants.getSubscriptionStatusLabel(
@@ -317,7 +320,8 @@ public class CommerceSubscriptionEntryFDSDataProvider
 			label = Label.DANGER;
 		}
 
-		return new Label(subscriptionStatusLabel, label);
+		return new Label(
+			_language.get(httpServletRequest, subscriptionStatusLabel), label);
 	}
 
 	@Reference
@@ -325,6 +329,9 @@ public class CommerceSubscriptionEntryFDSDataProvider
 
 	@Reference
 	private CommerceSubscriptionEntryService _commerceSubscriptionEntryService;
+
+	@Reference
+	private Language _language;
 
 	@Reference
 	private Portal _portal;

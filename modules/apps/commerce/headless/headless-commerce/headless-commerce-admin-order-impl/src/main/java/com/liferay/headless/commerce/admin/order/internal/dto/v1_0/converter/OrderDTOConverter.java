@@ -273,6 +273,17 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 						return _formatPrice(
 							shippingDiscountAmount, commerceCurrency, locale);
 					});
+				setShippingDiscountAmountValue(
+					() -> {
+						BigDecimal shippingDiscountAmount =
+							getShippingDiscountAmount();
+
+						if (shippingDiscountAmount == null) {
+							return null;
+						}
+
+						return shippingDiscountAmount.doubleValue();
+					});
 				setShippingDiscountPercentageLevel1(
 					() -> {
 						BigDecimal shippingDiscountAmount =
@@ -676,6 +687,17 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 						return _formatPrice(
 							totalDiscountAmount, commerceCurrency, locale);
 					});
+				setTotalDiscountAmountValue(
+					() -> {
+						BigDecimal totalDiscountAmount =
+							getTotalDiscountAmount();
+
+						if (totalDiscountAmount == null) {
+							return null;
+						}
+
+						return totalDiscountAmount.doubleValue();
+					});
 				setTotalDiscountPercentageLevel1(
 					() -> {
 						BigDecimal totalDiscountAmount =
@@ -782,6 +804,17 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 						return _formatPrice(
 							totalDiscountWithTaxAmount, commerceCurrency,
 							locale);
+					});
+				setTotalDiscountWithTaxAmountValue(
+					() -> {
+						BigDecimal totalDiscountWithTaxAmount =
+							getTotalDiscountWithTaxAmount();
+
+						if (totalDiscountWithTaxAmount == null) {
+							return null;
+						}
+
+						return totalDiscountWithTaxAmount.doubleValue();
 					});
 				setTotalFormatted(
 					() -> {

@@ -872,6 +872,10 @@ public class CommerceOrderLocalServiceImpl
 		for (CommerceOrderItem guestCommerceOrderItem :
 				guestCommerceOrderItems) {
 
+			if (guestCommerceOrderItem.getParentCommerceOrderItemId() != 0) {
+				continue;
+			}
+
 			List<CommerceOrderItem> userCommerceOrderItems =
 				_commerceOrderItemPersistence.findByC_CPI(
 					userCommerceOrderId,

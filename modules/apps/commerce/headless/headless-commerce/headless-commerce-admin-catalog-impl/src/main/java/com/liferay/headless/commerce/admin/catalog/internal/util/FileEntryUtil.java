@@ -76,16 +76,20 @@ public class FileEntryUtil {
 
 			File tempFile = FileUtil.createTempFile(Base64.decode(attachment));
 
-			FileEntry fileEntry = _addFileEntry(
-				commerceCatalogGroupId, cpdVirtualSettingFileEntryService,
-				dlAppService, repositoryLocalService, uniqueFileNameProvider,
-				new BinaryFile(
-					MimeTypesUtil.getContentType(tempFile), tempFile.getName(),
-					new FileInputStream(tempFile), tempFile.length()));
+			try (InputStream inputStream = new FileInputStream(tempFile)) {
+				FileEntry fileEntry = _addFileEntry(
+					commerceCatalogGroupId, cpdVirtualSettingFileEntryService,
+					dlAppService, repositoryLocalService,
+					uniqueFileNameProvider,
+					new BinaryFile(
+						MimeTypesUtil.getContentType(tempFile),
+						tempFile.getName(), inputStream, tempFile.length()));
 
-			FileUtil.delete(tempFile);
-
-			return fileEntry.getFileEntryId();
+				return fileEntry.getFileEntryId();
+			}
+			finally {
+				FileUtil.delete(tempFile);
+			}
 		}
 
 		return 0;

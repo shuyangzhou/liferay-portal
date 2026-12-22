@@ -587,7 +587,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 		if (commerceOrder.getBillingAddressId() > 0) {
 			_updateCommerceOrderAddress(
-				commerceOrder, address, type, serviceContext);
+				commerceOrder.getBillingAddressId(), address, type,
+				serviceContext);
 		}
 		else {
 			CommerceAddress commerceAddress = _addCommerceAddress(
@@ -807,7 +808,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 		if (commerceOrder.getShippingAddressId() > 0) {
 			_updateCommerceOrderAddress(
-				commerceOrder, address, type, serviceContext);
+				commerceOrder.getShippingAddressId(), address, type,
+				serviceContext);
 		}
 		else {
 			CommerceAddress commerceAddress = _addCommerceAddress(
@@ -1305,13 +1307,12 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 	}
 
 	private void _updateCommerceOrderAddress(
-			CommerceOrder commerceOrder, Address address, int type,
+			long commerceAddressId, Address address, int type,
 			ServiceContext serviceContext)
 		throws Exception {
 
 		CommerceAddress commerceAddress =
-			_commerceAddressService.getCommerceAddress(
-				commerceOrder.getShippingAddressId());
+			_commerceAddressService.getCommerceAddress(commerceAddressId);
 
 		Country country = commerceAddress.getCountry();
 

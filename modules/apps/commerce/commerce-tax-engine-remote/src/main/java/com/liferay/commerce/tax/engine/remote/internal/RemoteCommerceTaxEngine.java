@@ -204,9 +204,11 @@ public class RemoteCommerceTaxEngine implements CommerceTaxEngine {
 
 		Region region = commerceAddress.getRegion();
 
-		_addParameter(
-			prefix + "AddressRegionISOCode", region.getRegionCode(),
-			uriBuilder);
+		if (region != null) {
+			_addParameter(
+				prefix + "AddressRegionISOCode", region.getRegionCode(),
+				uriBuilder);
+		}
 
 		_addParameter(
 			prefix + "AddressStreet1", commerceAddress.getStreet1(),
