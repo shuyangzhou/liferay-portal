@@ -26,6 +26,7 @@ import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrde
 import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrderItemTable;
 import com.liferay.commerce.product.type.virtual.order.service.CommerceVirtualOrderItemFileEntryLocalService;
 import com.liferay.commerce.product.type.virtual.order.service.base.CommerceVirtualOrderItemLocalServiceBaseImpl;
+import com.liferay.commerce.product.type.virtual.order.service.persistence.CommerceVirtualOrderItemFileEntryPersistence;
 import com.liferay.commerce.product.type.virtual.service.CPDefinitionVirtualSettingLocalService;
 import com.liferay.commerce.product.type.virtual.service.persistence.CPDVirtualSettingFileEntryPersistence;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
@@ -205,10 +206,24 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 			commerceVirtualOrderItemPersistence.fetchByCommerceOrderItemId(
 				commerceOrderItemId);
 
-		if (commerceVirtualOrderItem != null) {
-			commerceVirtualOrderItemLocalService.deleteCommerceVirtualOrderItem(
-				commerceVirtualOrderItem);
+		if (commerceVirtualOrderItem == null) {
+			return;
 		}
+
+		for (CommerceVirtualOrderItemFileEntry
+				commerceVirtualOrderItemFileEntry :
+					_commerceVirtualOrderItemFileEntryPersistence.
+						findByCommerceVirtualOrderItemId(
+							commerceVirtualOrderItem.
+								getCommerceVirtualOrderItemId())) {
+
+			_commerceVirtualOrderItemFileEntryLocalService.
+				deleteCommerceVirtualOrderItemFileEntry(
+					commerceVirtualOrderItemFileEntry);
+		}
+
+		commerceVirtualOrderItemLocalService.deleteCommerceVirtualOrderItem(
+			commerceVirtualOrderItem);
 	}
 
 	@Override
@@ -629,6 +644,10 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 	@Reference
 	private CommerceVirtualOrderItemFileEntryLocalService
 		_commerceVirtualOrderItemFileEntryLocalService;
+
+	@Reference
+	private CommerceVirtualOrderItemFileEntryPersistence
+		_commerceVirtualOrderItemFileEntryPersistence;
 
 	@Reference
 	private CPDefinitionLocalService _cpDefinitionLocalService;

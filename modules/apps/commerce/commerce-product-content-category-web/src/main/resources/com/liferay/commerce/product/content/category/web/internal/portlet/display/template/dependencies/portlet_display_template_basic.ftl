@@ -7,9 +7,9 @@
 		description = ''
 	/>
 
-	<#if cpCategoryContentDisplayContext.getDefaultImageSrc(themeDisplay)??>
+	<#if cpCategoryContentDisplayContext.getDefaultImageSrc()??>
 		<#assign
-			image = cpCategoryContentDisplayContext.getDefaultImageSrc(themeDisplay)
+			image = cpCategoryContentDisplayContext.getDefaultImageSrc()
 		/>
 	</#if>
 
@@ -17,7 +17,7 @@
 		<#assign
 			title = assetCategory.getTitle(locale)
 
-			description = assetCategory.getTitle(locale)
+			description = assetCategory.getDescription(locale)
 		/>
 	</#if>
 

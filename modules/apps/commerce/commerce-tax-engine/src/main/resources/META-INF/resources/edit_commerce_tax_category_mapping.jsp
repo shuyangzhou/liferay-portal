@@ -18,7 +18,7 @@ CommerceTaxCategoryMapping commerceTaxCategoryMapping = commerceTaxCategoryMappi
 <c:choose>
 	<c:when test="<%= commerceTaxCategoryMapping == null %>">
 		<commerce-ui:modal-content
-			title='<%= LanguageUtil.get(resourceBundle, "add-tax-rate") %>'
+			title='<%= LanguageUtil.get(resourceBundle, "add-tax-category-mapping") %>'
 		>
 			<aui:form action="<%= editCommerceTaxCategoryMappingActionURL %>" method="post" name="fm">
 				<%@ include file="/edit_commerce_tax_category_mapping.jspf" %>

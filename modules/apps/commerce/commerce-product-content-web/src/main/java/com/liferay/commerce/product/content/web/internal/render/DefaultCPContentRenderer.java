@@ -8,12 +8,8 @@ package com.liferay.commerce.product.content.web.internal.render;
 import com.liferay.commerce.product.catalog.CPCatalogEntry;
 import com.liferay.commerce.product.content.render.CPContentRenderer;
 import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeConstants;
-import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeWebKeys;
-import com.liferay.commerce.product.type.grouped.util.GroupedCPTypeHelper;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.commerce.product.type.virtual.constants.VirtualCPTypeConstants;
-import com.liferay.commerce.product.type.virtual.constants.VirtualCPTypeWebKeys;
-import com.liferay.commerce.product.type.virtual.helper.VirtualCPTypeHelper;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -66,18 +62,10 @@ public class DefaultCPContentRenderer implements CPContentRenderer {
 			HttpServletResponse httpServletResponse)
 		throws Exception {
 
-		httpServletRequest.setAttribute(
-			GroupedCPTypeWebKeys.GROUPED_CP_TYPE_HELPER, _groupedCPTypeHelper);
-		httpServletRequest.setAttribute(
-			VirtualCPTypeWebKeys.VIRTUAL_CP_TYPE_HELPER, _virtualCPTypeHelper);
-
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/product_detail/render/view.jsp", _servletContext);
 	}
-
-	@Reference
-	private GroupedCPTypeHelper _groupedCPTypeHelper;
 
 	@Reference
 	private Language _language;
@@ -86,8 +74,5 @@ public class DefaultCPContentRenderer implements CPContentRenderer {
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.content.web)"
 	)
 	private ServletContext _servletContext;
-
-	@Reference
-	private VirtualCPTypeHelper _virtualCPTypeHelper;
 
 }

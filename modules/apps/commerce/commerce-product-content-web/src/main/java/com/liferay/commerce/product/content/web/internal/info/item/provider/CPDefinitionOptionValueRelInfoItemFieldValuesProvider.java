@@ -7,17 +7,21 @@ package com.liferay.commerce.product.content.web.internal.info.item.provider;
 
 import com.liferay.commerce.product.content.web.internal.info.CPDefinitionOptionValueRelInfoItemFields;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
+import com.liferay.expando.info.item.provider.ExpandoInfoItemFieldSetProvider;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.item.InfoItemReference;
+import com.liferay.info.item.field.reader.InfoItemFieldReaderFieldSetProvider;
 import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.template.info.item.provider.TemplateInfoItemFieldSetProvider;
 
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Danny Situ
@@ -34,6 +38,18 @@ public class CPDefinitionOptionValueRelInfoItemFieldValuesProvider
 			return InfoItemFieldValues.builder(
 			).infoFieldValues(
 				_getCPDefinitionOptionValueRelInfoFieldValues(
+					cpDefinitionOptionValueRel)
+			).infoFieldValues(
+				_expandoInfoItemFieldSetProvider.getInfoFieldValues(
+					CPDefinitionOptionValueRel.class.getName(),
+					cpDefinitionOptionValueRel)
+			).infoFieldValues(
+				_templateInfoItemFieldSetProvider.getInfoFieldValues(
+					CPDefinitionOptionValueRel.class.getName(),
+					cpDefinitionOptionValueRel)
+			).infoFieldValues(
+				_infoItemFieldReaderFieldSetProvider.getInfoFieldValues(
+					CPDefinitionOptionValueRel.class.getName(),
 					cpDefinitionOptionValueRel)
 			).infoItemReference(
 				new InfoItemReference(
@@ -69,5 +85,15 @@ public class CPDefinitionOptionValueRelInfoItemFieldValuesProvider
 					cpDefinitionOptionValueRel.getNameMap()
 				).build()));
 	}
+
+	@Reference
+	private ExpandoInfoItemFieldSetProvider _expandoInfoItemFieldSetProvider;
+
+	@Reference
+	private InfoItemFieldReaderFieldSetProvider
+		_infoItemFieldReaderFieldSetProvider;
+
+	@Reference
+	private TemplateInfoItemFieldSetProvider _templateInfoItemFieldSetProvider;
 
 }

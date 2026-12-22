@@ -47,9 +47,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
-import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -64,7 +62,6 @@ import jakarta.portlet.PortletException;
 import java.math.BigDecimal;
 
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -323,18 +320,12 @@ public class EditCPInstanceMVCActionCommand extends BaseMVCActionCommand {
 				}
 			}
 
-			Date discontinuedDate = ParamUtil.getDate(
-				actionRequest, "discontinuedDate",
-				DateFormatFactoryUtil.getSimpleDateFormat("MM/dd/yyyy"), null);
-
-			if (discontinuedDate != null) {
-				Calendar calendar = CalendarFactoryUtil.getCalendar(
-					discontinuedDate.getTime());
-
-				discontinuedDateDay = calendar.get(Calendar.DAY_OF_MONTH);
-				discontinuedDateMonth = calendar.get(Calendar.MONTH);
-				discontinuedDateYear = calendar.get(Calendar.YEAR);
-			}
+			discontinuedDateDay = ParamUtil.getInteger(
+				actionRequest, "discontinuedDateDay");
+			discontinuedDateMonth = ParamUtil.getInteger(
+				actionRequest, "discontinuedDateMonth");
+			discontinuedDateYear = ParamUtil.getInteger(
+				actionRequest, "discontinuedDateYear");
 		}
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
