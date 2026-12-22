@@ -100,7 +100,7 @@ public class WorkflowMetricsSLAProcessBackgroundTaskHelper {
 
 		return StringBundler.concat(
 			WorkflowMetricsSLAProcessBackgroundTaskHelper.class.getSimpleName(),
-			"-", workflowMetricsSLADefinition.getProcessId(),
+			"-", workflowMetricsSLADefinition.getProcessId(), "-",
 			workflowMetricsSLADefinition.getPrimaryKey());
 	}
 

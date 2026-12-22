@@ -998,11 +998,14 @@ public class InstanceResourceImpl extends BaseInstanceResourceImpl {
 		TermsAggregation instanceIdtermsAggregation = _aggregations.terms(
 			"instanceId", "instanceId");
 
+		instanceIdtermsAggregation.setSize(10000);
+
 		TopHitsAggregation topHitsAggregation = _aggregations.topHits(
 			"topHits");
 
 		topHitsAggregation.addSortFields(
 			_sorts.field("remainingTime", SortOrder.ASC));
+		topHitsAggregation.setSize(100);
 
 		instanceIdtermsAggregation.addChildAggregation(topHitsAggregation);
 

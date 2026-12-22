@@ -46,7 +46,7 @@ public class WorkflowMetricsReindexBackgroundTaskStatusMessageTranslator
 		int percentage = 0;
 
 		if (Validator.isNull(indexEntityName)) {
-			percentage = (int)(((count + 1) / (double)total) * 100);
+			percentage = _getPercentage(count, 0, 1, total);
 		}
 		else {
 			String[] indexEntityNames =

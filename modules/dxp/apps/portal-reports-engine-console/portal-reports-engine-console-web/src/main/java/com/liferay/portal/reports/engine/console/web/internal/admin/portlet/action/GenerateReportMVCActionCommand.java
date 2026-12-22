@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.CalendarUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -100,9 +99,10 @@ public class GenerateReportMVCActionCommand extends BaseMVCActionCommand {
 					actionRequest, key, true);
 
 				DateFormat dateFormat =
-					DateFormatFactoryUtil.getSimpleDateFormat("yyyy-MM-dd");
+					DateFormatFactoryUtil.getSimpleDateFormat(
+						"yyyy-MM-dd", themeDisplay.getTimeZone());
 
-				value = dateFormat.format(CalendarUtil.getLTDate(calendar));
+				value = dateFormat.format(calendar.getTime());
 			}
 
 			entryReportParameterJSONObject.put("value", value);
