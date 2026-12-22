@@ -96,6 +96,13 @@ public class MonthlyCPSubscriptionTypeImpl implements CPSubscriptionType {
 				calendar.set(Calendar.DAY_OF_MONTH, monthDay);
 			}
 		}
+		else if (monthlyMode ==
+					CPSubscriptionTypeConstants.MODE_LAST_DAY_OF_MONTH) {
+
+			calendar.set(
+				Calendar.DAY_OF_MONTH,
+				calendar.getActualMaximum(Calendar.DAY_OF_MONTH));
+		}
 
 		return calendar.getTime();
 	}

@@ -53,7 +53,7 @@ public class IndexCPCatalogEntryImpl implements CPCatalogEntry {
 	@Override
 	public List<CPDefinitionOptionRel> getCPDefinitionOptionRels() {
 		return _cpDefinitionOptionRelLocalService.getCPDefinitionOptionRels(
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+			getCPDefinitionId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 	}
 
 	@Override

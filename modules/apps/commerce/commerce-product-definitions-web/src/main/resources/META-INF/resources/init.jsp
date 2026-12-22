@@ -90,6 +90,7 @@ page import="com.liferay.commerce.product.exception.CPInstanceUnitOfMeasurePrice
 page import="com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureQuantityException" %><%@
 page import="com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureRateException" %><%@
 page import="com.liferay.commerce.product.exception.DuplicateCPAttachmentFileEntryException" %><%@
+page import="com.liferay.commerce.product.exception.DuplicateCPConfigurationListExternalReferenceCodeException" %><%@
 page import="com.liferay.commerce.product.exception.DuplicateCPInstanceException" %><%@
 page import="com.liferay.commerce.product.exception.DuplicateCPInstanceExternalReferenceCodeException" %><%@
 page import="com.liferay.commerce.product.exception.DuplicateCPInstanceUnitOfMeasureKeyException" %><%@
