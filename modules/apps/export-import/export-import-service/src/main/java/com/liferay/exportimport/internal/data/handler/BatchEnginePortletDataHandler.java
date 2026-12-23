@@ -76,6 +76,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -454,17 +455,13 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 		unregisterExportImportVulcanBatchEngineTaskItemDelegate(
 			BundleContext bundleContext, long companyId, String key) {
 
-		Iterator<Registration> iterator = _registrations.iterator();
-
-		while (iterator.hasNext()) {
-			Registration registration = iterator.next();
-
+		for (Registration registration : _registrations) {
 			ExportImportVulcanBatchEngineTaskItemDelegate.ExportImportDescriptor
 				exportImportDescriptor =
 					registration.getExportImportDescriptor();
 
 			if (StringUtil.equals(key, exportImportDescriptor.getKey())) {
-				iterator.remove();
+				_registrations.remove(registration);
 
 				_updateDeletionSystemEventStagedModelTypes();
 				_updatePortletDataHandlerControls();
@@ -1153,7 +1150,8 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 	private final ExportImportHelper _exportImportHelper;
 	private final GroupLocalService _groupLocalService;
 	private final ItemClassRegistry _itemClassRegistry;
-	private final List<Registration> _registrations = new ArrayList<>();
+	private final List<Registration> _registrations =
+		new CopyOnWriteArrayList<>();
 	private ServiceRegistration<?> _serviceRegistration;
 	private final StagingGroupHelper _stagingGroupHelper;
 

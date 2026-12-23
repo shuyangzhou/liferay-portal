@@ -19,6 +19,7 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -79,10 +80,16 @@ public class ViewFactoryInstancesMVCRenderCommand implements MVCRenderCommand {
 				configurationScopeDisplayContext.getScope(),
 				configurationScopeDisplayContext.getScopePK());
 
-		try {
-			ConfigurationModel factoryConfigurationModel =
-				configurationModels.get(factoryPid);
+		ConfigurationModel factoryConfigurationModel = configurationModels.get(
+			factoryPid);
 
+		if (factoryConfigurationModel == null) {
+			SessionErrors.add(renderRequest, "entryInvalid");
+
+			return "/error.jsp";
+		}
+
+		try {
 			renderRequest.setAttribute(
 				ConfigurationAdminWebKeys.CONFIGURATION_CATEGORY_MENU_DISPLAY,
 				_configurationEntryRetriever.

@@ -15,11 +15,15 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class CommerceShipmentItemCreateDateComparator
 	extends OrderByComparator<CommerceShipmentItem> {
 
-	public static final String ORDER_BY_ASC = "createDate ASC";
+	public static final String ORDER_BY_ASC =
+		"createDate ASC, commerceShipmentItemId ASC";
 
-	public static final String ORDER_BY_DESC = "createDate DESC";
+	public static final String ORDER_BY_DESC =
+		"createDate DESC, commerceShipmentItemId DESC";
 
-	public static final String[] ORDER_BY_FIELDS = {"createDate"};
+	public static final String[] ORDER_BY_FIELDS = {
+		"createDate", "commerceShipmentItemId"
+	};
 
 	public static CommerceShipmentItemCreateDateComparator getInstance(
 		boolean ascending) {
@@ -39,6 +43,12 @@ public class CommerceShipmentItemCreateDateComparator
 		int value = DateUtil.compareTo(
 			commerceShipmentItem1.getCreateDate(),
 			commerceShipmentItem2.getCreateDate());
+
+		if (value == 0) {
+			value = Long.compare(
+				commerceShipmentItem1.getCommerceShipmentItemId(),
+				commerceShipmentItem2.getCommerceShipmentItemId());
+		}
 
 		if (_ascending) {
 			return value;

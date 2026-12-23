@@ -34,11 +34,10 @@ import java.sql.ResultSet;
 
 import java.text.DateFormat;
 
-import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -56,11 +55,6 @@ public class UpgradePortletPreferences
 		_ddmStructureLocalService = ddmStructureLocalService;
 		_ddmStructureLinkLocalService = ddmStructureLinkLocalService;
 		_saxReader = saxReader;
-
-		_newDateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-			"yyyy-MM-dd");
-		_oldDateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-			"yyyyMMddHHmmss");
 	}
 
 	@Override
@@ -202,10 +196,14 @@ public class UpgradePortletPreferences
 			portletPreferences.getValue(_DDM_STRUCTURE_FIELD_VALUE, null));
 
 		if (Validator.isNotNull(value)) {
-			Date date = _oldDateFormat.parse(value);
+			DateFormat newDateFormat =
+				DateFormatFactoryUtil.getSimpleDateFormat("yyyy-MM-dd");
+			DateFormat oldDateFormat =
+				DateFormatFactoryUtil.getSimpleDateFormat("yyyyMMddHHmmss");
 
 			portletPreferences.setValue(
-				_DDM_STRUCTURE_FIELD_VALUE, _newDateFormat.format(date));
+				_DDM_STRUCTURE_FIELD_VALUE,
+				newDateFormat.format(oldDateFormat.parse(value)));
 		}
 	}
 
@@ -397,15 +395,13 @@ public class UpgradePortletPreferences
 
 	private static final String _ORDER_BY_COLUMN_2 = "orderByColumn2";
 
-	private static final Map<Long, DDMForm> _ddmSructureDDMForms =
-		new HashMap<>();
 	private static final Pattern _invalidFieldNameCharsPattern =
 		Pattern.compile(_INVALID_FIELD_NAME_CHARS_REGEX);
 
+	private final Map<Long, DDMForm> _ddmSructureDDMForms =
+		new ConcurrentHashMap<>();
 	private final DDMStructureLinkLocalService _ddmStructureLinkLocalService;
 	private final DDMStructureLocalService _ddmStructureLocalService;
-	private final DateFormat _newDateFormat;
-	private final DateFormat _oldDateFormat;
 	private final SAXReader _saxReader;
 
 }

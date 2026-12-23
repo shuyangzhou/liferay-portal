@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import java.io.FileReader;
 import java.io.FileWriter;
-import java.io.Reader;
 
 import java.math.BigDecimal;
 
@@ -389,27 +388,7 @@ public class Table {
 					value = StringPool.BLANK;
 				}
 				else {
-					try (Reader reader = clob.getCharacterStream();
-
-						UnsyncBufferedReader unsyncBufferedReader =
-							new UnsyncBufferedReader(reader)) {
-
-						StringBundler sb = new StringBundler();
-
-						String line = null;
-
-						while ((line = unsyncBufferedReader.readLine()) !=
-									null) {
-
-							if (sb.length() != 0) {
-								sb.append(_SAFE_TABLE_NEWLINE_CHARACTER);
-							}
-
-							sb.append(line);
-						}
-
-						value = sb.toString();
-					}
+					value = clob.getSubString(1, (int)clob.length());
 				}
 			}
 			catch (Exception exception) {

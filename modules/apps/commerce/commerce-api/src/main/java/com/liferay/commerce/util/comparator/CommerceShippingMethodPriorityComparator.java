@@ -15,12 +15,16 @@ public class CommerceShippingMethodPriorityComparator
 	extends OrderByComparator<CommerceShippingMethod> {
 
 	public static final String ORDER_BY_ASC =
-		"CommerceShippingMethod.priority ASC";
+		"CommerceShippingMethod.priority ASC, " +
+			"CommerceShippingMethod.commerceShippingMethodId ASC";
 
 	public static final String ORDER_BY_DESC =
-		"CommerceShippingMethod.priority DESC";
+		"CommerceShippingMethod.priority DESC, " +
+			"CommerceShippingMethod.commerceShippingMethodId ASC";
 
-	public static final String[] ORDER_BY_FIELDS = {"priority"};
+	public static final String[] ORDER_BY_FIELDS = {
+		"priority", "commerceShippingMethodId"
+	};
 
 	public static CommerceShippingMethodPriorityComparator getInstance(
 		boolean ascending) {
@@ -40,6 +44,12 @@ public class CommerceShippingMethodPriorityComparator
 		int value = Double.compare(
 			commerceShippingMethod1.getPriority(),
 			commerceShippingMethod2.getPriority());
+
+		if (value == 0) {
+			return Long.compare(
+				commerceShippingMethod1.getCommerceShippingMethodId(),
+				commerceShippingMethod2.getCommerceShippingMethodId());
+		}
 
 		if (_ascending) {
 			return value;
@@ -64,6 +74,15 @@ public class CommerceShippingMethodPriorityComparator
 
 	@Override
 	public boolean isAscending() {
+		return _ascending;
+	}
+
+	@Override
+	public boolean isAscending(String field) {
+		if (field.equals("commerceShippingMethodId")) {
+			return true;
+		}
+
 		return _ascending;
 	}
 

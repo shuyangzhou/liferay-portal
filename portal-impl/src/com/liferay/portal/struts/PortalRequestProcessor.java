@@ -171,6 +171,18 @@ public class PortalRequestProcessor {
 		_process(actionMapping, httpServletRequest, httpServletResponse);
 	}
 
+	private String _appendQueryString(
+		HttpServletRequest httpServletRequest, String url) {
+
+		String queryString = httpServletRequest.getQueryString();
+
+		if (Validator.isNull(queryString)) {
+			return url;
+		}
+
+		return url + StringPool.QUESTION + queryString;
+	}
+
 	private String _findPath(HttpServletRequest httpServletRequest) {
 		String path = (String)httpServletRequest.getAttribute(
 			INCLUDE_PATH_INFO);
@@ -239,18 +251,14 @@ public class PortalRequestProcessor {
 		}
 
 		if ((portlet == null) || !portlet.isActive()) {
-			return StringBundler.concat(
-				layoutFriendlyURL, StringPool.QUESTION,
-				httpServletRequest.getQueryString());
+			return _appendQueryString(httpServletRequest, layoutFriendlyURL);
 		}
 
 		FriendlyURLMapper friendlyURLMapper =
 			portlet.getFriendlyURLMapperInstance();
 
 		if (friendlyURLMapper == null) {
-			return StringBundler.concat(
-				layoutFriendlyURL, StringPool.QUESTION,
-				httpServletRequest.getQueryString());
+			return _appendQueryString(httpServletRequest, layoutFriendlyURL);
 		}
 
 		String namespace = PortalUtil.getPortletNamespace(portletId);
@@ -279,9 +287,7 @@ public class PortalRequestProcessor {
 			return layoutFriendlyURL.concat(portletFriendlyURL);
 		}
 
-		return StringBundler.concat(
-			layoutFriendlyURL, StringPool.QUESTION,
-			httpServletRequest.getQueryString());
+		return _appendQueryString(httpServletRequest, layoutFriendlyURL);
 	}
 
 	private String _getLastPath(HttpServletRequest httpServletRequest) {
@@ -487,17 +493,8 @@ public class PortalRequestProcessor {
 			String fullPathWithoutQueryString = fullPath;
 
 			if (Validator.isNull(fullPath)) {
-				String queryString = httpServletRequest.getQueryString();
-
+				fullPath = _appendQueryString(httpServletRequest, path);
 				fullPathWithoutQueryString = path;
-
-				if (Validator.isNotNull(queryString)) {
-					fullPath = StringBundler.concat(
-						path, StringPool.QUESTION, queryString);
-				}
-				else {
-					fullPath = path;
-				}
 			}
 
 			int pos = fullPathWithoutQueryString.indexOf(StringPool.QUESTION);

@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -108,7 +109,7 @@ public class KBArticleImporter {
 
 		JSONArray tagsJSONArray = jsonObject.getJSONArray("tags");
 
-		if (tagsJSONArray.length() > 0) {
+		if (!JSONUtil.isEmpty(tagsJSONArray)) {
 			String[] assetTagNames = ArrayUtil.toStringArray(tagsJSONArray);
 
 			_kbArticleLocalService.updateKBArticleAsset(

@@ -29,8 +29,8 @@ public class DDMDataProviderInvokeCommand
 
 	public DDMDataProviderInvokeCommand(
 		Callable<DDMDataProviderResponse> callable,
-		DDMRESTDataProviderSettings ddmRESTDataProviderSettings,
-		String nameCurrentValue) {
+		String ddmDataProviderInstanceId,
+		DDMRESTDataProviderSettings ddmRESTDataProviderSettings) {
 
 		// Skip JavaParser
 
@@ -39,7 +39,8 @@ public class DDMDataProviderInvokeCommand
 				_hystrixCommandGroupKey
 			).andCommandKey(
 				HystrixCommandKey.Factory.asKey(
-					"DDMDataProviderInvokeCommand#" + nameCurrentValue)
+					"DDMDataProviderInvokeCommand#" +
+						ddmDataProviderInstanceId)
 			).andCommandPropertiesDefaults(
 				HystrixCommandProperties.Setter()
 					.withExecutionIsolationStrategy(

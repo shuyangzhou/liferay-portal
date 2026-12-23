@@ -49,6 +49,8 @@ import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Contact;
+import com.liferay.portal.kernel.model.ContactTable;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
@@ -65,13 +67,18 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.service.AddressLocalService;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.ContactLocalService;
+import com.liferay.portal.kernel.service.EmailAddressLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
+import com.liferay.portal.kernel.service.PhoneLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.WebsiteLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
@@ -328,6 +335,33 @@ public class AccountEntryLocalServiceImpl
 			accountEntry.getCompanyId(), AccountEntry.class.getName(),
 			accountEntry.getAccountEntryId());
 
+		// Contacts
+
+		for (Contact contact :
+				_contactLocalService.<List<Contact>>dslQuery(
+					DSLQueryFactoryUtil.select(
+						ContactTable.INSTANCE
+					).from(
+						ContactTable.INSTANCE
+					).where(
+						ContactTable.INSTANCE.classNameId.eq(
+							_classNameLocalService.getClassNameId(
+								AccountEntry.class.getName())
+						).and(
+							ContactTable.INSTANCE.classPK.eq(
+								accountEntry.getAccountEntryId())
+						)
+					))) {
+
+			_contactLocalService.deleteContact(contact);
+		}
+
+		// Email addresses
+
+		_emailAddressLocalService.deleteEmailAddresses(
+			accountEntry.getCompanyId(), AccountEntry.class.getName(),
+			accountEntry.getAccountEntryId());
+
 		// Group
 
 		Group group = accountEntry.getAccountEntryGroup();
@@ -335,6 +369,24 @@ public class AccountEntryLocalServiceImpl
 		if (group != null) {
 			_groupLocalService.deleteGroup(group);
 		}
+
+		// Logo
+
+		_portal.updateImageId(
+			accountEntry.getCompanyId(), accountEntry.getLogoId(),
+			accountEntry::setLogoId, false, null, 0, 0, 0);
+
+		// Phones
+
+		_phoneLocalService.deletePhones(
+			accountEntry.getCompanyId(), AccountEntry.class.getName(),
+			accountEntry.getAccountEntryId());
+
+		// Websites
+
+		_websiteLocalService.deleteWebsites(
+			accountEntry.getCompanyId(), AccountEntry.class.getName(),
+			accountEntry.getAccountEntryId());
 
 		// Asset
 
@@ -1297,10 +1349,19 @@ public class AccountEntryLocalServiceImpl
 	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
+	private ClassNameLocalService _classNameLocalService;
+
+	@Reference
 	private CompanyLocalService _companyLocalService;
 
 	@Reference
+	private ContactLocalService _contactLocalService;
+
+	@Reference
 	private CustomSQL _customSQL;
+
+	@Reference
+	private EmailAddressLocalService _emailAddressLocalService;
 
 	@Reference
 	private EmptyModelManager _emptyModelManager;
@@ -1313,6 +1374,9 @@ public class AccountEntryLocalServiceImpl
 
 	@Reference
 	private OrganizationLocalService _organizationLocalService;
+
+	@Reference
+	private PhoneLocalService _phoneLocalService;
 
 	@Reference
 	private Portal _portal;
@@ -1337,6 +1401,9 @@ public class AccountEntryLocalServiceImpl
 
 	@Reference
 	private UserLocalService _userLocalService;
+
+	@Reference
+	private WebsiteLocalService _websiteLocalService;
 
 	@Reference
 	private WorkflowDefinitionLinkLocalService

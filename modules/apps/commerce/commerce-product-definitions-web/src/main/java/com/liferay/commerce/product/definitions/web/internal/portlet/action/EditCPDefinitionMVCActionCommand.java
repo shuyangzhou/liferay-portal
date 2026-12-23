@@ -884,17 +884,16 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 	}
 
 	private void _updateTaxCategoryInfo(
-			ActionRequest actionRequest, long cpDefinitionId)
+			ActionRequest actionRequest, CPDefinition cpDefinition)
 		throws Exception {
 
 		long cpTaxCategoryId = ParamUtil.getLong(
 			actionRequest, "cpTaxCategoryId");
 		boolean taxExempt = ParamUtil.getBoolean(actionRequest, "taxExempt");
-		boolean telcoOrElectronics = ParamUtil.getBoolean(
-			actionRequest, "telcoOrElectronics");
 
 		_cpDefinitionService.updateTaxCategoryInfo(
-			cpDefinitionId, cpTaxCategoryId, taxExempt, telcoOrElectronics);
+			cpDefinition.getCPDefinitionId(), cpTaxCategoryId, taxExempt,
+			cpDefinition.isTelcoOrElectronics());
 	}
 
 	private void _updateVisibility(
@@ -1026,7 +1025,8 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 			_updateCPDefinitionInventory(_actionRequest, cpDefinitionId);
 			_updateMasterConfiguration(_actionRequest, cpDefinitionId);
 			_updateShippingInfo(_actionRequest, cpDefinitionId);
-			_updateTaxCategoryInfo(_actionRequest, cpDefinitionId);
+
+			_updateTaxCategoryInfo(_actionRequest, _cpDefinition);
 
 			_updateCPDefinition(
 				_cpDefinition.getCPDefinitionId(),

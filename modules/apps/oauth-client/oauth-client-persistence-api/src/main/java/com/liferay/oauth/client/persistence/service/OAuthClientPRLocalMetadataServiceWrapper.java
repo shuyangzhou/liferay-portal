@@ -104,7 +104,8 @@ public class OAuthClientPRLocalMetadataServiceWrapper
 	@Override
 	public java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getCompanyOAuthClientPRLocalMetadata(long companyId) {
+				getCompanyOAuthClientPRLocalMetadata(long companyId)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _oAuthClientPRLocalMetadataService.
 			getCompanyOAuthClientPRLocalMetadata(companyId);
@@ -113,11 +114,20 @@ public class OAuthClientPRLocalMetadataServiceWrapper
 	@Override
 	public java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getCompanyOAuthClientPRLocalMetadata(
-				long companyId, int start, int end) {
+				getCompanyOAuthClientPRLocalMetadata(
+					long companyId, int start, int end)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _oAuthClientPRLocalMetadataService.
 			getCompanyOAuthClientPRLocalMetadata(companyId, start, end);
+	}
+
+	@Override
+	public int getCompanyOAuthClientPRLocalMetadatasCount(long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _oAuthClientPRLocalMetadataService.
+			getCompanyOAuthClientPRLocalMetadatasCount(companyId);
 	}
 
 	@Override
@@ -178,7 +188,8 @@ public class OAuthClientPRLocalMetadataServiceWrapper
 	@Override
 	public java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getUserOAuthClientPRLocalMetadata(long userId) {
+				getUserOAuthClientPRLocalMetadata(long userId)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _oAuthClientPRLocalMetadataService.
 			getUserOAuthClientPRLocalMetadata(userId);
@@ -187,7 +198,9 @@ public class OAuthClientPRLocalMetadataServiceWrapper
 	@Override
 	public java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getUserOAuthClientPRLocalMetadata(long userId, int start, int end) {
+				getUserOAuthClientPRLocalMetadata(
+					long userId, int start, int end)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _oAuthClientPRLocalMetadataService.
 			getUserOAuthClientPRLocalMetadata(userId, start, end);
@@ -236,4 +249,4 @@ public class OAuthClientPRLocalMetadataServiceWrapper
 		_oAuthClientPRLocalMetadataService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-374335033
+// LIFERAY-SERVICE-BUILDER-HASH:673829517

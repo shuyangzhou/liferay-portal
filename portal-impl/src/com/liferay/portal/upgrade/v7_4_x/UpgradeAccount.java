@@ -81,10 +81,10 @@ public class UpgradeAccount extends UpgradeProcess {
 						1, resultSet.getLong("userId"));
 					updateCompanyPreparedStatement.setString(
 						2, resultSet.getString("userName"));
-					updateCompanyPreparedStatement.setDate(
-						3, resultSet.getDate("createDate"));
-					updateCompanyPreparedStatement.setDate(
-						4, resultSet.getDate("modifiedDate"));
+					updateCompanyPreparedStatement.setTimestamp(
+						3, resultSet.getTimestamp("createDate"));
+					updateCompanyPreparedStatement.setTimestamp(
+						4, resultSet.getTimestamp("modifiedDate"));
 					updateCompanyPreparedStatement.setString(
 						5, resultSet.getString("name"));
 					updateCompanyPreparedStatement.setString(

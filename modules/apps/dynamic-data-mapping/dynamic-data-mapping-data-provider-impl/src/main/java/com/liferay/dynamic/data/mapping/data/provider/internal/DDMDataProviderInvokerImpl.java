@@ -149,9 +149,11 @@ public class DDMDataProviderInvokerImpl implements DDMDataProviderInvoker {
 			new DDMDataProviderInvokeCommand(
 				new CompanyInheritableThreadLocalCallable<>(
 					() -> ddmDataProvider.getData(ddmDataProviderRequest)),
+				String.valueOf(
+					ddmDataProviderInstance.getDataProviderInstanceId()),
 				ddmDataProviderInstanceSettings.getSettings(
-					ddmDataProviderInstance, DDMRESTDataProviderSettings.class),
-				ddmDataProviderInstance.getNameCurrentValue());
+					ddmDataProviderInstance,
+					DDMRESTDataProviderSettings.class));
 
 		return ddmDataProviderInvokeCommand.execute();
 	}

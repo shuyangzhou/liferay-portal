@@ -162,7 +162,7 @@ public class OrphanReferencesDataCleanupUtil {
 			targetTableName);
 	}
 
-	public static List<String> getNormalizedExcludedTableNames(
+	public static synchronized List<String> getNormalizedExcludedTableNames(
 			Connection connection)
 		throws Exception {
 

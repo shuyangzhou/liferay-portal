@@ -110,7 +110,8 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 		long parentDDMStructureId = 0;
 
 		if (Validator.isNotNull(parentStructureId)) {
-			parentDDMStructureId = updateStructure(parentStructureId);
+			parentDDMStructureId = updateStructure(
+				companyId, groupId, parentStructureId);
 		}
 
 		long insertedDDMStructureId = getDDMStructureId(
@@ -1001,6 +1002,38 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 		runSQL(sb.toString());
 	}
 
+	protected long updateStructure(
+			long companyId, long groupId, String structureId)
+		throws Exception {
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				"select * from JournalStructure where groupId = ? and " +
+					"structureId = ?")) {
+
+			for (long curGroupId :
+					new long[] {groupId, getCompanyGroupId(companyId)}) {
+
+				preparedStatement.setLong(1, curGroupId);
+				preparedStatement.setString(2, structureId);
+
+				try (ResultSet resultSet = preparedStatement.executeQuery()) {
+					if (resultSet.next()) {
+						return updateStructure(resultSet);
+					}
+				}
+			}
+
+			return 0;
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to update journal structure with structure ID " +
+					structureId);
+
+			throw exception;
+		}
+	}
+
 	protected long updateStructure(ResultSet resultSet) throws Exception {
 		long groupId = resultSet.getLong("groupId");
 		String structureId = resultSet.getString("structureId");
@@ -1042,29 +1075,6 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 		_ddmStructurePKs.put(id_, ddmStructureId);
 
 		return ddmStructureId;
-	}
-
-	protected long updateStructure(String structureId) throws Exception {
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select * from JournalStructure where structureId = ?")) {
-
-			preparedStatement.setString(1, structureId);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				if (resultSet.next()) {
-					return updateStructure(resultSet);
-				}
-
-				return 0;
-			}
-		}
-		catch (Exception exception) {
-			_log.error(
-				"Unable to update journal structure with structure ID " +
-					structureId);
-
-			throw exception;
-		}
 	}
 
 	protected void updateStructures() throws Exception {

@@ -163,6 +163,10 @@ public class MSCognitiveServicesImageAssetAutoTagProvider
 		}
 		catch (Exception exception) {
 			try (InputStream inputStream = httpURLConnection.getErrorStream()) {
+				if (inputStream == null) {
+					throw exception;
+				}
+
 				throw new PortalException(
 					StringBundler.concat(
 						"Response code ", httpURLConnection.getResponseCode(),

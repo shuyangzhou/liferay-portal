@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -86,7 +87,7 @@ public class CommerceDiscountsImporter {
 
 		JSONArray categoriesJSONArray = jsonObject.getJSONArray("categories");
 
-		if (categoriesJSONArray.length() > 0) {
+		if (!JSONUtil.isEmpty(categoriesJSONArray)) {
 			DynamicQuery dynamicQuery =
 				_assetCategoryLocalService.dynamicQuery();
 

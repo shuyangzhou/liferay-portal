@@ -5,7 +5,7 @@ import mockStore from 'test/mock-store';
 import React from 'react';
 import UserList from '../UserList';
 import {ClayIconSpriteContext} from '@clayui/icon';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -66,7 +66,6 @@ describe('ChannelUserList', () => {
 
 	afterEach(() => {
 		pedantic.enable();
-		cleanup();
 	});
 
 	it('should render', async () => {
@@ -128,5 +127,36 @@ describe('ChannelUserList', () => {
 		fireEvent.click(deleteButtons[0]);
 
 		expect(await screen.findByText(/^remove user$/i)).toBeInTheDocument();
+	});
+
+	it('keeps the selected users after a search', async () => {
+		const {container} = render(
+			<WorkspacePage>
+				<Wrapper>
+					<UserList {...defaultProps} />
+				</Wrapper>
+			</WorkspacePage>
+		);
+
+		await waitForLoadingToBeRemoved(container);
+
+		fireEvent.click(
+			container.querySelector('.table tbody tr .custom-checkbox input')
+		);
+
+		expect(screen.getByText(/^remove$/i)).toBeInTheDocument();
+
+		const searchInput = screen.getByPlaceholderText('Search');
+
+		fireEvent.change(searchInput, {target: {value: 'User 2'}});
+		fireEvent.keyDown(searchInput, {key: 'Enter'});
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(API.channels.fetchUsers).toHaveBeenLastCalledWith(
+			expect.objectContaining({query: 'User 2'})
+		);
+		expect(Liferay.Util.navigate).not.toHaveBeenCalled();
+		expect(screen.getByText(/^remove$/i)).toBeInTheDocument();
 	});
 });

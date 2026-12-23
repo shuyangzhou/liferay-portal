@@ -425,7 +425,7 @@ public class Account implements Serializable {
 	@DecimalMax("2")
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Integer account type: 0=Person, 1=Business, 2=Guest.",
+		description = "Integer account type: 0=Guest, 1=Person, 2=Business.",
 		example = "1"
 	)
 	public Integer getType() {
@@ -460,7 +460,7 @@ public class Account implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Integer account type: 0=Person, 1=Business, 2=Guest."
+		description = "Integer account type: 0=Guest, 1=Person, 2=Business."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Integer type;
@@ -741,4 +741,4 @@ public class Account implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1750346425
+// LIFERAY-REST-BUILDER-HASH:933610377

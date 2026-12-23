@@ -55,7 +55,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -313,21 +312,17 @@ public class JournalArticleContentDashboardItem
 			new ArrayList<>();
 
 		ContentDashboardItemVersion contentDashboardItemVersion = _toVersion(
-			_journalArticle, locale);
-
-		if (contentDashboardItemVersion != null) {
-			contentDashboardItemVersions.add(contentDashboardItemVersion);
-		}
-
-		contentDashboardItemVersion = _toVersion(
 			_latestApprovedJournalArticle, locale);
 
 		if (contentDashboardItemVersion != null) {
 			contentDashboardItemVersions.add(contentDashboardItemVersion);
 		}
 
-		contentDashboardItemVersions.sort(
-			Comparator.comparing(ContentDashboardItemVersion::getVersion));
+		contentDashboardItemVersion = _toVersion(_journalArticle, locale);
+
+		if (contentDashboardItemVersion != null) {
+			contentDashboardItemVersions.add(contentDashboardItemVersion);
+		}
 
 		return contentDashboardItemVersions;
 	}

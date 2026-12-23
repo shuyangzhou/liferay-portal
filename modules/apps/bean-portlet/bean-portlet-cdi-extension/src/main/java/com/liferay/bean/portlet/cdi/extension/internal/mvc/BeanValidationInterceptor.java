@@ -97,14 +97,11 @@ public class BeanValidationInterceptor implements Serializable {
 				leafBeanClass = (Class<?>)method.invoke(leafBean);
 			}
 
-			Field field = leafBeanClass.getDeclaredField(
-				lastPathNode.getName());
-
 			String paramName = null;
 
-			Annotation[] annotations = field.getAnnotations();
+			for (Annotation annotation :
+					_getAnnotations(leafBeanClass, lastPathNode.getName())) {
 
-			for (Annotation annotation : annotations) {
 				if (annotation instanceof CookieParam) {
 					CookieParam cookieParam = (CookieParam)annotation;
 
@@ -151,6 +148,20 @@ public class BeanValidationInterceptor implements Serializable {
 		}
 
 		return invocationContext.proceed();
+	}
+
+	private Annotation[] _getAnnotations(Class<?> clazz, String fieldName) {
+		while (clazz != null) {
+			for (Field field : clazz.getDeclaredFields()) {
+				if (fieldName.equals(field.getName())) {
+					return field.getAnnotations();
+				}
+			}
+
+			clazz = clazz.getSuperclass();
+		}
+
+		return new Annotation[0];
 	}
 
 	private static final long serialVersionUID = 2378576156374329311L;

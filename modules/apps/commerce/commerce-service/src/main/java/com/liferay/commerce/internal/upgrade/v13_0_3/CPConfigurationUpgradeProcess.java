@@ -18,8 +18,10 @@ import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -29,7 +31,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 import java.util.Calendar;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,13 +43,15 @@ public class CPConfigurationUpgradeProcess extends UpgradeProcess {
 		ClassNameLocalService classNameLocalService,
 		CPConfigurationEntryLocalService cpConfigurationEntryLocalService,
 		CPConfigurationListLocalService cpConfigurationListLocalService,
-		CTCollectionLocalService ctCollectionLocalService, Language language) {
+		CTCollectionLocalService ctCollectionLocalService, Language language,
+		UserLocalService userLocalService) {
 
 		_classNameLocalService = classNameLocalService;
 		_cpConfigurationEntryLocalService = cpConfigurationEntryLocalService;
 		_cpConfigurationListLocalService = cpConfigurationListLocalService;
 		_ctCollectionLocalService = ctCollectionLocalService;
 		_language = language;
+		_userLocalService = userLocalService;
 	}
 
 	@Override
@@ -194,9 +197,9 @@ public class CPConfigurationUpgradeProcess extends UpgradeProcess {
 		String catalogDefaultLanguageId = configurationListResultSet.getString(
 			"catalogDefaultLanguageId");
 
-		Date date = new Date();
+		User user = _userLocalService.getUser(userId);
 
-		Calendar calendar = CalendarFactoryUtil.getCalendar(date.getTime());
+		Calendar calendar = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		CPConfigurationList cpConfigurationList =
 			_cpConfigurationListLocalService.addCPConfigurationList(
@@ -262,5 +265,6 @@ public class CPConfigurationUpgradeProcess extends UpgradeProcess {
 		_cpConfigurationListLocalService;
 	private final CTCollectionLocalService _ctCollectionLocalService;
 	private final Language _language;
+	private final UserLocalService _userLocalService;
 
 }
