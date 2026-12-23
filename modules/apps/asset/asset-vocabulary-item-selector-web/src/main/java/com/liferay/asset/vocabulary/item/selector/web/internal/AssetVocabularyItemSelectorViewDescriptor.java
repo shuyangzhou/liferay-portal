@@ -129,13 +129,11 @@ public class AssetVocabularyItemSelectorViewDescriptor
 			return Collections.emptyList();
 		}
 
-		ListUtil.sort(
+		return ListUtil.sort(
 			assetVocabularies,
 			new AssetVocabularyGroupLocalizedTitleComparator(
 				_themeDisplay.getScopeGroupId(), _themeDisplay.getLocale(),
 				true));
-
-		return assetVocabularies;
 	}
 
 	private long[] _getGroupIds() {

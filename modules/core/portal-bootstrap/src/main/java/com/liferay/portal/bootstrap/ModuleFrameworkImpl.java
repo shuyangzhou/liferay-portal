@@ -379,7 +379,7 @@ public class ModuleFrameworkImpl implements ModuleFramework {
 		_unregisterApplicationContext((ConfigurableApplicationContext)context);
 
 		if (_log.isDebugEnabled()) {
-			_log.debug("Registered context " + context);
+			_log.debug("Unregistered context " + context);
 		}
 	}
 

@@ -65,7 +65,7 @@ public class AssetEntryListListObjectReferenceFactory
 
 			if (assetListEntry != null) {
 				jsonObject.put(
-					"className", AssetListEntry.class
+					"className", AssetListEntry.class.getName()
 				).put(
 					"classPK", assetListEntry.getAssetListEntryId()
 				).put(

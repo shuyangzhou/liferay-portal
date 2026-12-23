@@ -73,10 +73,6 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 	public void validate(DDMFormValues ddmFormValues, String timeZoneId)
 		throws DDMFormValuesValidationException {
 
-		_ddmFormFieldValueExpressionParameterAccessor =
-			new DDMFormFieldValueExpressionParameterAccessor(
-				_jsonFactory, ddmFormValues.getDefaultLocale(), timeZoneId);
-
 		DDMForm ddmForm = ddmFormValues.getDDMForm();
 
 		if (ddmForm == null) {
@@ -88,6 +84,8 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 			ddmFormValues.getDDMFormFieldValuesMap());
 
 		_traverseDDMFormFieldValues(
+			new DDMFormFieldValueExpressionParameterAccessor(
+				_jsonFactory, ddmFormValues.getDefaultLocale(), timeZoneId),
 			ddmFormValues.getDDMFormFieldValues(),
 			ddmForm.getDDMFormFieldsMap(false));
 	}
@@ -107,7 +105,9 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 	protected Boolean evaluateValidationExpression(
 			DDMFormField ddmFormField,
 			DDMFormFieldValidation ddmFormFieldValidation,
-			DDMFormFieldValue ddmFormFieldValue)
+			DDMFormFieldValue ddmFormFieldValue,
+			DDMFormFieldValueExpressionParameterAccessor
+				ddmFormFieldValueExpressionParameterAccessor)
 		throws DDMFormValuesValidationException {
 
 		if (ddmFormFieldValue.getValue() == null) {
@@ -143,10 +143,10 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 						ddmFormFieldValidationExpression.getExpression(
 							ddmFormFieldValue.getDDMFormValues(),
 							parameterLocalizedValue.getString(locale),
-							_ddmFormFieldValueExpressionParameterAccessor.
+							ddmFormFieldValueExpressionParameterAccessor.
 								getTimeZoneId())
 					).withDDMExpressionParameterAccessor(
-						_ddmFormFieldValueExpressionParameterAccessor
+						ddmFormFieldValueExpressionParameterAccessor
 					).build());
 			}
 			else {
@@ -215,7 +215,9 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 	}
 
 	protected void validateDDMFormFieldValidationExpression(
-			DDMFormField ddmFormField, DDMFormFieldValue ddmFormFieldValue)
+			DDMFormField ddmFormField, DDMFormFieldValue ddmFormFieldValue,
+			DDMFormFieldValueExpressionParameterAccessor
+				ddmFormFieldValueExpressionParameterAccessor)
 		throws DDMFormValuesValidationException {
 
 		DDMFormFieldValidation ddmFormFieldValidation =
@@ -226,7 +228,8 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 		}
 
 		Boolean valid = evaluateValidationExpression(
-			ddmFormField, ddmFormFieldValidation, ddmFormFieldValue);
+			ddmFormField, ddmFormFieldValidation, ddmFormFieldValue,
+			ddmFormFieldValueExpressionParameterAccessor);
 
 		if (!Objects.equals(Boolean.TRUE, valid)) {
 			throw new MustSetValidValue(
@@ -290,6 +293,8 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 	}
 
 	private void _traverseDDMFormFieldValues(
+			DDMFormFieldValueExpressionParameterAccessor
+				ddmFormFieldValueExpressionParameterAccessor,
 			List<DDMFormFieldValue> ddmFormFieldValues,
 			Map<String, DDMFormField> ddmFormFieldsMap)
 		throws DDMFormValuesValidationException {
@@ -304,9 +309,11 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 
 			_validateDDMFormFieldValue(
 				ddmFormFieldsMap.get(ddmFormFieldValue.getName()),
-				ddmFormFieldValue);
+				ddmFormFieldValue,
+				ddmFormFieldValueExpressionParameterAccessor);
 
 			_traverseDDMFormFieldValues(
+				ddmFormFieldValueExpressionParameterAccessor,
 				ddmFormFieldValue.getNestedDDMFormFieldValues(),
 				ddmFormField.getNestedDDMFormFieldsMap());
 		}
@@ -333,7 +340,9 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 	}
 
 	private void _validateDDMFormFieldValue(
-			DDMFormField ddmFormField, DDMFormFieldValue ddmFormFieldValue)
+			DDMFormField ddmFormField, DDMFormFieldValue ddmFormFieldValue,
+			DDMFormFieldValueExpressionParameterAccessor
+				ddmFormFieldValueExpressionParameterAccessor)
 		throws DDMFormValuesValidationException {
 
 		if (ddmFormField == null) {
@@ -345,18 +354,22 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 
 		_validateDDMFormFieldValue(
 			ddmFormField, ddmFormValues.getAvailableLocales(),
-			ddmFormValues.getDefaultLocale(), ddmFormFieldValue);
+			ddmFormValues.getDefaultLocale(), ddmFormFieldValue,
+			ddmFormFieldValueExpressionParameterAccessor);
 
 		_invokeDDMFormFieldValueValidator(ddmFormField, ddmFormFieldValue);
 
 		_traverseDDMFormFieldValues(
+			ddmFormFieldValueExpressionParameterAccessor,
 			ddmFormFieldValue.getNestedDDMFormFieldValues(),
 			ddmFormField.getNestedDDMFormFieldsMap());
 	}
 
 	private void _validateDDMFormFieldValue(
 			DDMFormField ddmFormField, Set<Locale> availableLocales,
-			Locale defaultLocale, DDMFormFieldValue ddmFormFieldValue)
+			Locale defaultLocale, DDMFormFieldValue ddmFormFieldValue,
+			DDMFormFieldValueExpressionParameterAccessor
+				ddmFormFieldValueExpressionParameterAccessor)
 		throws DDMFormValuesValidationException {
 
 		Value value = ddmFormFieldValue.getValue();
@@ -387,7 +400,8 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 				ddmFormField, availableLocales, defaultLocale, value);
 
 			validateDDMFormFieldValidationExpression(
-				ddmFormField, ddmFormFieldValue);
+				ddmFormField, ddmFormFieldValue,
+				ddmFormFieldValueExpressionParameterAccessor);
 		}
 	}
 
@@ -436,8 +450,6 @@ public class DDMFormValuesValidatorImpl implements DDMFormValuesValidator {
 	@Reference
 	private DDMFormFieldTypeServicesRegistry _ddmFormFieldTypeServicesRegistry;
 
-	private DDMFormFieldValueExpressionParameterAccessor
-		_ddmFormFieldValueExpressionParameterAccessor;
 	private final DDMFormFieldValueAccessor<String>
 		_defaultDDMFormFieldValueAccessor =
 			new DefaultDDMFormFieldValueAccessor();

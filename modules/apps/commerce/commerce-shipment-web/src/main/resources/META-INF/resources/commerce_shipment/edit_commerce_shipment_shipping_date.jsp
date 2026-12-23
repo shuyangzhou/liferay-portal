@@ -11,18 +11,6 @@
 CommerceShipmentDisplayContext commerceShipmentDisplayContext = (CommerceShipmentDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 
 CommerceShipment commerceShipment = commerceShipmentDisplayContext.getCommerceShipment();
-
-String shippingDateString = null;
-
-Date shippingDate = commerceShipment.getShippingDate();
-
-if (shippingDate != null) {
-	Calendar calendar = CalendarFactoryUtil.getCalendar(shippingDate.getTime());
-
-	Format format = FastDateFormatFactoryUtil.getDate(DateFormat.MEDIUM, locale, user.getTimeZone());
-
-	shippingDateString = format.format(calendar.getTime());
-}
 %>
 
 <portlet:actionURL name="/commerce_shipment/edit_commerce_shipment" var="editCommerceShipmentURL" />
@@ -34,5 +22,5 @@ if (shippingDate != null) {
 	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
 	<aui:input name="requestProcessed" type="hidden" value='<%= SessionMessages.contains(renderRequest, "requestProcessed") %>' />
 	<aui:input name="commerceShipmentId" type="hidden" value="<%= commerceShipment.getCommerceShipmentId() %>" />
-	<aui:input name="shippingDate" type="date" value="<%= shippingDateString %>" />
+	<aui:input name="shippingDate" type="date" value="<%= commerceShipmentDisplayContext.getInputDateString(commerceShipment.getShippingDate()) %>" />
 </aui:form>

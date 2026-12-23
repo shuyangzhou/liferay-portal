@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.util.FileUtil;
 
 import java.io.File;
 
@@ -112,15 +113,23 @@ public class CommerceVirtualOrderItemServiceImpl
 		File file = commerceVirtualOrderItemLocalService.getFile(
 			commerceVirtualOrderItemId, commerceVirtualOrderItemFileEntryId);
 
-		if (!permissionChecker.isCompanyAdmin() ||
-			!permissionChecker.isGroupAdmin(
-				commerceVirtualOrderItem.getGroupId())) {
+		try {
+			if (!permissionChecker.isCompanyAdmin() ||
+				!permissionChecker.isGroupAdmin(
+					commerceVirtualOrderItem.getGroupId())) {
 
-			_commerceVirtualOrderItemFileEntryLocalService.incrementUsages(
-				commerceVirtualOrderItemFileEntryId);
+				_commerceVirtualOrderItemFileEntryLocalService.incrementUsages(
+					commerceVirtualOrderItemFileEntryId);
+			}
+
+			return file;
 		}
+		catch (Exception exception) {
+			FileUtil.delete(file);
+			FileUtil.delete(file.getParentFile());
 
-		return file;
+			throw exception;
+		}
 	}
 
 	@Override

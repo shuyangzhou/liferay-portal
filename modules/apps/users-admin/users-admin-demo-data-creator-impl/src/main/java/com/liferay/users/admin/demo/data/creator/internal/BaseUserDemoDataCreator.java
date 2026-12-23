@@ -119,16 +119,16 @@ public abstract class BaseUserDemoDataCreator implements UserDemoDataCreator {
 
 	@Override
 	public void delete() throws PortalException {
-		try {
-			for (long userId : _userIds) {
-				_userIds.remove(userId);
+		for (long userId : _userIds) {
+			_userIds.remove(userId);
 
+			try {
 				userLocalService.deleteUser(userId);
 			}
-		}
-		catch (NoSuchUserException noSuchUserException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(noSuchUserException);
+			catch (NoSuchUserException noSuchUserException) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(noSuchUserException);
+				}
 			}
 		}
 	}

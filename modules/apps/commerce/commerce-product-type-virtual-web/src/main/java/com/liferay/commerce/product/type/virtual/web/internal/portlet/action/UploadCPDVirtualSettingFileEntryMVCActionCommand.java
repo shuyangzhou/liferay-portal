@@ -7,16 +7,11 @@ package com.liferay.commerce.product.type.virtual.web.internal.portlet.action;
 
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.constants.CPPortletKeys;
-import com.liferay.commerce.product.exception.CPAttachmentFileEntryNameException;
-import com.liferay.commerce.product.exception.CPAttachmentFileEntrySizeException;
 import com.liferay.commerce.product.type.virtual.service.CPDVirtualSettingFileEntryService;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.util.DLValidator;
 import com.liferay.item.selector.ItemSelectorUploadResponseHandler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Repository;
@@ -24,7 +19,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.RepositoryLocalService;
-import com.liferay.portal.kernel.servlet.ServletResponseConstants;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -33,11 +27,9 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.upload.UniqueFileNameProvider;
 import com.liferay.upload.UploadFileEntryHandler;
 import com.liferay.upload.UploadHandler;
-import com.liferay.upload.UploadResponseHandler;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletRequest;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -65,8 +57,7 @@ public class UploadCPDVirtualSettingFileEntryMVCActionCommand
 
 		_uploadHandler.upload(
 			_cpdVirtualSettingFileEntryUploadHandler,
-			_cpdVirtualSettingFileEntryUploadResponseHandler, actionRequest,
-			actionResponse);
+			_itemSelectorUploadResponseHandler, actionRequest, actionResponse);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -79,9 +70,6 @@ public class UploadCPDVirtualSettingFileEntryMVCActionCommand
 	private final CPDVirtualSettingFileEntryUploadHandler
 		_cpdVirtualSettingFileEntryUploadHandler =
 			new CPDVirtualSettingFileEntryUploadHandler();
-	private final CPDVirtualSettingFileEntryUploadResponseHandler
-		_cpdVirtualSettingFileEntryUploadResponseHandler =
-			new CPDVirtualSettingFileEntryUploadResponseHandler();
 
 	@Reference
 	private DLAppService _dlAppService;
@@ -183,63 +171,6 @@ public class UploadCPDVirtualSettingFileEntryMVCActionCommand
 
 				return false;
 			}
-		}
-
-	}
-
-	private class CPDVirtualSettingFileEntryUploadResponseHandler
-		implements UploadResponseHandler {
-
-		@Override
-		public JSONObject onFailure(
-				PortletRequest portletRequest, PortalException portalException)
-			throws PortalException {
-
-			JSONObject jsonObject =
-				_itemSelectorUploadResponseHandler.onFailure(
-					portletRequest, portalException);
-
-			if (portalException instanceof CPAttachmentFileEntryNameException ||
-				portalException instanceof CPAttachmentFileEntrySizeException) {
-
-				String errorMessage = StringPool.BLANK;
-
-				int errorType = 0;
-
-				if (portalException instanceof
-						CPAttachmentFileEntryNameException) {
-
-					errorType =
-						ServletResponseConstants.SC_FILE_EXTENSION_EXCEPTION;
-				}
-				else if (portalException instanceof
-							CPAttachmentFileEntrySizeException) {
-
-					errorType = ServletResponseConstants.SC_FILE_SIZE_EXCEPTION;
-				}
-
-				jsonObject.put(
-					"error",
-					JSONUtil.put(
-						"errorType", errorType
-					).put(
-						"message", errorMessage
-					));
-			}
-			else {
-				throw portalException;
-			}
-
-			return jsonObject;
-		}
-
-		@Override
-		public JSONObject onSuccess(
-				UploadPortletRequest uploadPortletRequest, FileEntry fileEntry)
-			throws PortalException {
-
-			return _itemSelectorUploadResponseHandler.onSuccess(
-				uploadPortletRequest, fileEntry);
 		}
 
 	}

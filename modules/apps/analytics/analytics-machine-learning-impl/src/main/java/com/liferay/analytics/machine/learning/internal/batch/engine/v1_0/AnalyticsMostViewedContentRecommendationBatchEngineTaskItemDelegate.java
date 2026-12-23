@@ -9,6 +9,7 @@ import com.liferay.analytics.dxp.entity.rest.dto.v1_0.AnalyticsMostViewedContent
 import com.liferay.analytics.machine.learning.content.MostViewedContentRecommendation;
 import com.liferay.analytics.machine.learning.content.MostViewedContentRecommendationManager;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
+import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -38,8 +39,14 @@ public class AnalyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate
 		MostViewedContentRecommendation mostViewedContentRecommendation =
 			new MostViewedContentRecommendation();
 
-		mostViewedContentRecommendation.setAssetCategoryIds(
-			mostViewedContentRecommendation.getAssetCategoryIds());
+		Long[] assetCategoryIds =
+			analyticsMostViewedContentRecommendation.getAssetCategoryIds();
+
+		if (assetCategoryIds != null) {
+			mostViewedContentRecommendation.setAssetCategoryIds(
+				ArrayUtil.toArray(assetCategoryIds));
+		}
+
 		mostViewedContentRecommendation.setCompanyId(
 			contextCompany.getCompanyId());
 		mostViewedContentRecommendation.setCreateDate(

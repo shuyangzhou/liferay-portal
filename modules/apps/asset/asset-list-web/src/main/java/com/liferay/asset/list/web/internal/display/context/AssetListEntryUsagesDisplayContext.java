@@ -116,18 +116,13 @@ public class AssetListEntryUsagesDisplayContext {
 	public String getAssetListEntryUsageTypeLabel(
 		AssetListEntryUsage assetListEntryUsage) {
 
-		long type = assetListEntryUsage.getType();
+		int type = assetListEntryUsage.getType();
 
-		if (Objects.equals(
-				type,
-				AssetListEntryUsageConstants.TYPE_DISPLAY_PAGE_TEMPLATE)) {
-
+		if (type == AssetListEntryUsageConstants.TYPE_DISPLAY_PAGE_TEMPLATE) {
 			return "display-page-template";
 		}
 
-		if (Objects.equals(
-				type, AssetListEntryUsageConstants.TYPE_PAGE_TEMPLATE)) {
-
+		if (type == AssetListEntryUsageConstants.TYPE_PAGE_TEMPLATE) {
 			return "page-template";
 		}
 
@@ -240,7 +235,7 @@ public class AssetListEntryUsagesDisplayContext {
 						assetListEntryUsagesSearchContainer.getEnd(),
 						assetListEntryUsagesSearchContainer.
 							getOrderByComparator()),
-				getDisplayPagesUsageCount());
+				getPageTemplatesUsageCount());
 		}
 		else if (Objects.equals(getNavigation(), "display-page-templates")) {
 			assetListEntryUsagesSearchContainer.setResultsAndTotal(

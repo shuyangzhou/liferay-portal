@@ -26,6 +26,7 @@ import com.liferay.commerce.wish.list.service.CommerceWishListService;
 import com.liferay.commerce.wish.list.util.comparator.CommerceWishListNameComparator;
 import com.liferay.commerce.wish.list.web.internal.display.context.helper.CommerceWishListRequestHelper;
 import com.liferay.commerce.wish.list.web.internal.util.CommerceWishListPortletUtil;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
@@ -42,6 +43,7 @@ import com.liferay.portal.kernel.security.permission.resource.PortletResourcePer
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TextFormatter;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -50,9 +52,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.math.BigDecimal;
-
-import java.util.Iterator;
-import java.util.List;
 
 /**
  * @author Alessio Antonio Rendina
@@ -202,25 +201,14 @@ public class CommerceWishListDisplayContext {
 
 		CPDefinition cpDefinition = commerceWishListItem.getCPDefinition();
 
-		List<KeyValuePair> keyValuePairs = _cpInstanceHelper.getKeyValuePairs(
-			cpDefinition.getCPDefinitionId(), commerceWishListItem.getJson(),
-			_commerceWishListRequestHelper.getLocale());
-
-		StringBundler sb = new StringBundler((keyValuePairs.size() * 2) - 1);
-
-		for (Iterator<KeyValuePair> iterator = keyValuePairs.iterator();
-			 iterator.hasNext();) {
-
-			sb.append(iterator.next());
-
-			if (!iterator.hasNext()) {
-				continue;
-			}
-
-			sb.append(StringPool.COMMA_AND_SPACE);
-		}
-
-		return sb.toString();
+		return StringUtil.merge(
+			TransformUtil.transform(
+				_cpInstanceHelper.getKeyValuePairs(
+					cpDefinition.getCPDefinitionId(),
+					commerceWishListItem.getJson(),
+					_commerceWishListRequestHelper.getLocale()),
+				KeyValuePair::getValue),
+			StringPool.COMMA_AND_SPACE);
 	}
 
 	public String getCommerceWishListItemPrice(

@@ -54,57 +54,61 @@ public class RenderedImageUtil {
 		ImageInputStream imageInputStream = ImageIO.createImageInputStream(
 			inputStream);
 
-		Iterator<ImageReader> iterator = ImageIO.getImageReaders(
-			imageInputStream);
+		try {
+			Iterator<ImageReader> iterator = ImageIO.getImageReaders(
+				imageInputStream);
 
-		while (iterator.hasNext()) {
-			ImageReader imageReader = null;
+			while (iterator.hasNext()) {
+				ImageReader imageReader = null;
 
-			try {
-				imageReader = iterator.next();
+				try {
+					imageReader = iterator.next();
 
-				imageReader.setInput(imageInputStream, false, true);
+					imageInputStream.seek(0);
 
-				int height = imageReader.getHeight(0);
-				int width = imageReader.getWidth(0);
+					imageReader.setInput(imageInputStream, false, true);
 
-				if (((PropsValues.IMAGE_TOOL_IMAGE_MAX_HEIGHT > 0) &&
-					 (height > PropsValues.IMAGE_TOOL_IMAGE_MAX_HEIGHT)) ||
-					((PropsValues.IMAGE_TOOL_IMAGE_MAX_WIDTH > 0) &&
-					 (width > PropsValues.IMAGE_TOOL_IMAGE_MAX_WIDTH))) {
+					int height = imageReader.getHeight(0);
+					int width = imageReader.getWidth(0);
 
-					throw new ImageResolutionException(
-						StringBundler.concat(
-							"Image's dimensions of ", height, " px high and ",
-							width, " px wide exceed max dimensions of ",
-							PropsValues.IMAGE_TOOL_IMAGE_MAX_HEIGHT,
-							" px high and ",
-							PropsValues.IMAGE_TOOL_IMAGE_MAX_WIDTH,
-							" px wide"));
+					if (((PropsValues.IMAGE_TOOL_IMAGE_MAX_HEIGHT > 0) &&
+						 (height > PropsValues.IMAGE_TOOL_IMAGE_MAX_HEIGHT)) ||
+						((PropsValues.IMAGE_TOOL_IMAGE_MAX_WIDTH > 0) &&
+						 (width > PropsValues.IMAGE_TOOL_IMAGE_MAX_WIDTH))) {
+
+						throw new ImageResolutionException(
+							StringBundler.concat(
+								"Image's dimensions of ", height,
+								" px high and ", width,
+								" px wide exceed max dimensions of ",
+								PropsValues.IMAGE_TOOL_IMAGE_MAX_HEIGHT,
+								" px high and ",
+								PropsValues.IMAGE_TOOL_IMAGE_MAX_WIDTH,
+								" px wide"));
+					}
+
+					return imageReader.read(0);
 				}
-
-				return imageReader.read(0);
-			}
-			catch (ImageResolutionException imageResolutionException) {
-				throw imageResolutionException;
-			}
-			catch (Exception exception) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
+				catch (ImageResolutionException imageResolutionException) {
+					throw imageResolutionException;
+				}
+				catch (Exception exception) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(exception);
+					}
+				}
+				finally {
+					if (imageReader != null) {
+						imageReader.dispose();
+					}
 				}
 			}
-			finally {
-				if (imageReader != null) {
-					imageReader.dispose();
-				}
 
-				StreamUtil.cleanUp(imageInputStream, inputStream);
-			}
+			throw new IOException("Unsupported image type");
 		}
-
-		StreamUtil.cleanUp(imageInputStream, inputStream);
-
-		throw new IOException("Unsupported image type");
+		finally {
+			StreamUtil.cleanUp(imageInputStream, inputStream);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

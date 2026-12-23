@@ -55,11 +55,12 @@ public class UserPortraitTag extends IncludeTag {
 			return sb.toString();
 		}
 
-		StringBundler sb = new StringBundler(6);
+		StringBundler sb = new StringBundler(7);
 
 		sb.append("<span class=\"rounded-circle sticker sticker-primary");
 
 		if (Validator.isNotNull(size)) {
+			sb.append(CharPool.SPACE);
 			sb.append(_getSizeCssClass(size));
 		}
 

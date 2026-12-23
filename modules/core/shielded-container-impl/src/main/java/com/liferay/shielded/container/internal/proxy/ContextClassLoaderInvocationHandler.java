@@ -6,6 +6,7 @@
 package com.liferay.shielded.container.internal.proxy;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /**
@@ -32,6 +33,9 @@ public class ContextClassLoaderInvocationHandler implements InvocationHandler {
 
 		try {
 			return method.invoke(_target, args);
+		}
+		catch (InvocationTargetException invocationTargetException) {
+			throw invocationTargetException.getTargetException();
 		}
 		finally {
 			currentThread.setContextClassLoader(contextClassLoader);

@@ -9,6 +9,7 @@ import com.liferay.analytics.dxp.entity.rest.dto.v1_0.AnalyticsUserContentRecomm
 import com.liferay.analytics.machine.learning.content.UserContentRecommendation;
 import com.liferay.analytics.machine.learning.content.UserContentRecommendationManager;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
+import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -38,8 +39,14 @@ public class AnalyticsUserContentRecommendationBatchEngineTaskItemDelegate
 		UserContentRecommendation userContentRecommendation =
 			new UserContentRecommendation();
 
-		userContentRecommendation.setAssetCategoryIds(
-			userContentRecommendation.getAssetCategoryIds());
+		Long[] assetCategoryIds =
+			analyticsUserContentRecommendation.getAssetCategoryIds();
+
+		if (assetCategoryIds != null) {
+			userContentRecommendation.setAssetCategoryIds(
+				ArrayUtil.toArray(assetCategoryIds));
+		}
+
 		userContentRecommendation.setCompanyId(contextCompany.getCompanyId());
 		userContentRecommendation.setCreateDate(
 			analyticsUserContentRecommendation.getCreateDate());

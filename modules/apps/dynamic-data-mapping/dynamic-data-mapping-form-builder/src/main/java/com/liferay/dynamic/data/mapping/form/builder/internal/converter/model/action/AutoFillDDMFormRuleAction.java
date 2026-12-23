@@ -86,7 +86,7 @@ public class AutoFillDDMFormRuleAction implements SPIDDMFormRuleAction {
 
 		hash = HashUtil.hash(hash, _inputMapper);
 
-		return HashUtil.hash(hash, _inputMapper);
+		return HashUtil.hash(hash, _outputMapper);
 	}
 
 	@Override

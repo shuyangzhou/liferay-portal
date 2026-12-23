@@ -5,8 +5,6 @@
 
 package com.liferay.commerce.tax.engine.fixed.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
@@ -69,11 +67,11 @@ public class CommerceTaxMethodAddressRateRelsScreenNavigationEntry
 		CommerceTaxFixedRateAddressRelsDisplayContext
 			commerceTaxFixedRateAddressRelsDisplayContext =
 				new CommerceTaxFixedRateAddressRelsDisplayContext(
-					_commerceChannelLocalService, _commerceCurrencyLocalService,
+					_commerceChannelLocalService,
 					_commerceTaxFixedRateAddressRelService,
 					_commerceTaxMethodService, _countryService,
 					_cpTaxCategoryService, _modelResourcePermission,
-					_percentageFormatter, _regionService, renderRequest);
+					_regionService, renderRequest);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -86,9 +84,6 @@ public class CommerceTaxMethodAddressRateRelsScreenNavigationEntry
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference
 	private CommerceTaxFixedRateAddressRelService
@@ -107,9 +102,6 @@ public class CommerceTaxMethodAddressRateRelsScreenNavigationEntry
 		target = "(model.class.name=com.liferay.commerce.product.model.CommerceChannel)"
 	)
 	private ModelResourcePermission<CommerceChannel> _modelResourcePermission;
-
-	@Reference
-	private PercentageFormatter _percentageFormatter;
 
 	@Reference
 	private RegionService _regionService;

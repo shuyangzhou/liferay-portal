@@ -5,8 +5,6 @@
 
 package com.liferay.commerce.tax.engine.fixed.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
@@ -69,9 +67,8 @@ public class CommerceTaxMethodFixedRatesScreenNavigationEntry
 				new CommerceTaxFixedRatesDisplayContext(
 					_commerceChannelLocalService,
 					_commerceChannelModelResourcePermission,
-					_commerceCurrencyLocalService, _commerceTaxFixedRateService,
-					_commerceTaxMethodService, _cpTaxCategoryService,
-					_percentageFormatter, renderRequest);
+					_commerceTaxFixedRateService, _commerceTaxMethodService,
+					_cpTaxCategoryService, renderRequest);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -92,9 +89,6 @@ public class CommerceTaxMethodFixedRatesScreenNavigationEntry
 		_commerceChannelModelResourcePermission;
 
 	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
-
-	@Reference
 	private CommerceTaxFixedRateService _commerceTaxFixedRateService;
 
 	@Reference
@@ -102,9 +96,6 @@ public class CommerceTaxMethodFixedRatesScreenNavigationEntry
 
 	@Reference
 	private CPTaxCategoryService _cpTaxCategoryService;
-
-	@Reference
-	private PercentageFormatter _percentageFormatter;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.tax.engine.fixed.web)"
