@@ -81,14 +81,7 @@ public class SessionReplicationHttpSessionWrapper extends HttpSessionWrapper {
 
 		super.removeAttribute(name);
 
-		Set<String> scrubbedNames = (Set<String>)super.getAttribute(
-			_SCRUBBED_NAMES_NAME);
-
-		if (scrubbedNames != null) {
-			scrubbedNames.remove(name);
-
-			super.setAttribute(_SCRUBBED_NAMES_NAME, scrubbedNames);
-		}
+		_removeScrubbedName(name);
 	}
 
 	@Override
@@ -136,6 +129,19 @@ public class SessionReplicationHttpSessionWrapper extends HttpSessionWrapper {
 		}
 
 		super.setAttribute(name, value);
+
+		if (originalValue == value) {
+			_removeScrubbedName(name);
+		}
+	}
+
+	private void _removeScrubbedName(String name) {
+		Set<String> scrubbedNames = (Set<String>)super.getAttribute(
+			_SCRUBBED_NAMES_NAME);
+
+		if ((scrubbedNames != null) && scrubbedNames.remove(name)) {
+			super.setAttribute(_SCRUBBED_NAMES_NAME, scrubbedNames);
+		}
 	}
 
 	private static final String _SCRUBBED_NAMES_NAME =

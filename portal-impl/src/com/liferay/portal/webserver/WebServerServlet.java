@@ -395,6 +395,9 @@ public class WebServerServlet extends HttpServlet {
 							return;
 						}
 
+						_setCacheControlHeader(
+							httpServletRequest, httpServletResponse);
+
 						writeImage(
 							image, httpServletRequest, httpServletResponse);
 					}
@@ -787,7 +790,7 @@ public class WebServerServlet extends HttpServlet {
 			}
 
 			if (modifiedDate == null) {
-				modifiedDate = PortalUtil.getUptime();
+				modifiedDate = PortalUtil.getUptimeDate();
 			}
 
 			// Round down and remove milliseconds
@@ -1111,6 +1114,8 @@ public class WebServerServlet extends HttpServlet {
 
 		if ((ParamUtil.getInteger(httpServletRequest, "height") > 0) ||
 			(ParamUtil.getInteger(httpServletRequest, "width") > 0)) {
+
+			_setCacheControlHeader(fileEntry, httpServletResponse);
 
 			InputStream inputStream = fileVersion.getContentStream(true);
 
@@ -1463,13 +1468,9 @@ public class WebServerServlet extends HttpServlet {
 
 		String fileName = ParamUtil.getString(httpServletRequest, "fileName");
 
-		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
-		String uuid = ParamUtil.getString(httpServletRequest, "uuid");
-
 		String contentDispositionType = null;
 
-		if ((groupId > 0) && Validator.isNotNull(uuid) &&
-			ServletResponseUtil.isBrowserExecutableContentType(
+		if (ServletResponseUtil.isBrowserExecutableContentType(
 				contentType, fileName)) {
 
 			contentDispositionType = HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT;
@@ -2205,6 +2206,40 @@ public class WebServerServlet extends HttpServlet {
 
 		messageBus.sendMessage(
 			DestinationNames.OBJECT_ENTRY_ATTACHMENT_DOWNLOAD, message);
+	}
+
+	private void _setCacheControlHeader(
+		FileEntry fileEntry, HttpServletResponse httpServletResponse) {
+
+		String cacheControl =
+			FileEntryHttpHeaderCustomizerUtil.getHttpHeaderValue(
+				fileEntry, HttpHeaders.CACHE_CONTROL,
+				HttpHeaders.CACHE_CONTROL_PRIVATE_VALUE);
+
+		if (cacheControl.startsWith(HttpHeaders.CACHE_CONTROL_PRIVATE_VALUE)) {
+			httpServletResponse.setHeader(
+				HttpHeaders.CACHE_CONTROL, cacheControl);
+		}
+	}
+
+	private void _setCacheControlHeader(
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse)
+		throws PortalException {
+
+		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+		String uuid = ParamUtil.getString(httpServletRequest, "uuid");
+
+		if (Validator.isNull(uuid) || (groupId <= 0)) {
+			return;
+		}
+
+		FileEntry fileEntry =
+			DLAppLocalServiceUtil.fetchFileEntryByUuidAndGroupId(uuid, groupId);
+
+		if (fileEntry != null) {
+			_setCacheControlHeader(fileEntry, httpServletResponse);
+		}
 	}
 
 	private static final String _PATH_SEPARATOR_FILE_ENTRY =

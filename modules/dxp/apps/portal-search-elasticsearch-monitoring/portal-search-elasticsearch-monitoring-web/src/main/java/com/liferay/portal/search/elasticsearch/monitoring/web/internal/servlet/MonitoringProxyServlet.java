@@ -12,21 +12,16 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.GroupThreadLocal;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.configuration.MonitoringConfiguration;
-import com.liferay.portal.search.elasticsearch.monitoring.web.internal.constants.MonitoringPortletKeys;
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.constants.MonitoringProxyServletWebKeys;
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.constants.MonitoringWebConstants;
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.servlet.display.context.ErrorDisplayContext;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.servlet.RequestDispatcher;
@@ -156,7 +151,7 @@ public class MonitoringProxyServlet extends ProxyServlet {
 		else if (exception instanceof PrincipalException.MustBeAuthenticated) {
 			error = false;
 		}
-		else if (exception instanceof PrincipalException.MustHavePermission) {
+		else if (exception instanceof PrincipalException.MustBeOmniadmin) {
 			error = false;
 		}
 
@@ -184,14 +179,8 @@ public class MonitoringProxyServlet extends ProxyServlet {
 		PermissionChecker permissionChecker = permissionCheckerFactory.create(
 			user);
 
-		boolean hasPermission = permissionChecker.hasPermission(
-			GroupThreadLocal.getGroupId(), MonitoringPortletKeys.MONITORING,
-			MonitoringPortletKeys.MONITORING, ActionKeys.VIEW);
-
-		if (!hasPermission) {
-			throw new PrincipalException.MustHavePermission(
-				permissionChecker, MonitoringPortletKeys.MONITORING, 0,
-				ActionKeys.VIEW);
+		if (!permissionChecker.isOmniadmin()) {
+			throw new PrincipalException.MustBeOmniadmin(permissionChecker);
 		}
 	}
 
@@ -201,10 +190,6 @@ public class MonitoringProxyServlet extends ProxyServlet {
 		String password = GetterUtil.getString(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromSettings(
-					"kibanaPassword",
-					new SystemSettingsLocator(
-						MonitoringConfiguration.class.getName())),
 				_monitoringConfiguration.kibanaPassword()));
 
 		String authorization = userName + ":" + password;

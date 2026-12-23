@@ -128,6 +128,13 @@ public class SessionReplicationHttpSessionWrapperTest {
 		Assert.assertNull(
 			sessionReplicationHttpSessionWrapper.getAttribute("test.key.1"));
 
+		sessionReplicationHttpSessionWrapper.setAttribute(
+			"test.key.2", "test.value.2");
+
+		Assert.assertEquals(
+			"test.value.2",
+			sessionReplicationHttpSessionWrapper.getAttribute("test.key.2"));
+
 		sessionReplicationHttpSessionWrapper.removeAttribute("test.key.4");
 
 		Assert.assertNull(

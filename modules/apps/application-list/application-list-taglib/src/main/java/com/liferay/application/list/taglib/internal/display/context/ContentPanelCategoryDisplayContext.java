@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -104,11 +103,7 @@ public class ContentPanelCategoryDisplayContext {
 					dropdownItem.setDeprecated(true);
 					dropdownItem.setHref(layoutItemPortletURL);
 					dropdownItem.setLabel(
-						LanguageUtil.get(
-							themeDisplay.getLocale(),
-							HtmlUtil.escape(
-								scopeLayout.getName(
-									themeDisplay.getLocale()))));
+						scopeLayout.getName(themeDisplay.getLocale()));
 				});
 		}
 

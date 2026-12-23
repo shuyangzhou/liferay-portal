@@ -10,8 +10,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountRole;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.dao.db.DBType;
-import com.liferay.portal.kernel.dao.db.DBTypeToSQLMap;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -218,24 +216,14 @@ public class CommerceAccountRoleUpgradeProcess extends UpgradeProcess {
 	private void _updateUserGroupRole(long newRoleId, long oldRoleId)
 		throws Exception {
 
-		DBTypeToSQLMap dbTypeToSQLMap = new DBTypeToSQLMap(
+		runSQL(
 			StringBundler.concat(
 				"update UserGroupRole set roleId = ", newRoleId,
-				" from Group_ where Group_.classNameId = '",
+				" where roleId = ", oldRoleId,
+				" and groupId in (select groupId from Group_ where ",
+				"classNameId = ",
 				_classNameLocalService.getClassNameId(AccountEntry.class),
-				"' and Group_.groupId = UserGroupRole.groupId and ",
-				"UserGroupRole.roleId = ", oldRoleId));
-
-		String sql = StringBundler.concat(
-			"update UserGroupRole inner join Group_ on Group_.classNameId = '",
-			_classNameLocalService.getClassNameId(AccountEntry.class),
-			"' and Group_.groupId = UserGroupRole.groupId set roleId = ",
-			newRoleId, " where roleId = ", oldRoleId);
-
-		dbTypeToSQLMap.add(DBType.MARIADB, sql);
-		dbTypeToSQLMap.add(DBType.MYSQL, sql);
-
-		runSQL(dbTypeToSQLMap);
+				")"));
 	}
 
 	private final AccountRoleLocalService _accountRoleLocalService;

@@ -125,7 +125,7 @@ function handleTitleChange(panel) {
 	)?.dataset?.panelTitle;
 
 	if (currentPanelTitle) {
-		accountSelectorPanelTitle.innerHTML = currentPanelTitle;
+		accountSelectorPanelTitle.textContent = currentPanelTitle;
 	}
 }
 

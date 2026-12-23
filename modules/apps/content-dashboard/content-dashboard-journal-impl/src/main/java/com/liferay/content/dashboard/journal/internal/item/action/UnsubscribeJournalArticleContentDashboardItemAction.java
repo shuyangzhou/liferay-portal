@@ -86,17 +86,15 @@ public class UnsubscribeJournalArticleContentDashboardItemAction
 	@Override
 	public boolean isDisabled() {
 		try {
-			_journalArticleModelResourcePermission.check(
+			return !_journalArticleModelResourcePermission.contains(
 				PermissionThreadLocal.getPermissionChecker(),
 				_journalArticle.getResourcePrimKey(), ActionKeys.SUBSCRIBE);
-
-			return false;
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
-
-			return true;
 		}
+
+		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -435,7 +435,7 @@ public class ServletContextWrapper implements ServletContext {
 		else {
 			_fireServletContextAttributeEvent(
 				ServletContextAttributeListener::attributeReplaced, name,
-				value);
+				oldValue);
 		}
 	}
 

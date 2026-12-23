@@ -42,7 +42,7 @@ public class FamilyNameFirstFullNameGenerator extends DefaultFullNameGenerator {
 					continue;
 				}
 
-				if (i != 2) {
+				if (!middleName.isEmpty()) {
 					middleName += StringPool.SPACE;
 				}
 

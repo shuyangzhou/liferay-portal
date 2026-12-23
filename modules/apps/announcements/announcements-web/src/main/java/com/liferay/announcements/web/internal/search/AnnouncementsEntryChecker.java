@@ -78,17 +78,11 @@ public class AnnouncementsEntryChecker extends EmptyOnClickRowChecker {
 			return StringPool.BLANK;
 		}
 
-		boolean showInput = false;
-
 		try {
-			if (AnnouncementsEntryPermission.contains(
+			if (!AnnouncementsEntryPermission.contains(
 					_permissionChecker, entry, ActionKeys.DELETE)) {
 
-				showInput = true;
-
-				if (!showInput) {
-					return StringPool.BLANK;
-				}
+				return StringPool.BLANK;
 			}
 		}
 		catch (PortalException portalException) {

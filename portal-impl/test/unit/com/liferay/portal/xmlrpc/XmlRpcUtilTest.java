@@ -75,7 +75,7 @@ public class XmlRpcUtilTest {
 	@Test
 	public void testMethodBuilder() throws Exception {
 		String xml = XmlRpcUtil.buildMethod(
-			"method.name", new Object[] {"hello", "world"});
+			"method.name", new Object[] {"hello", "<world> & 'universe'"});
 
 		Tuple tuple = XmlRpcUtil.parseMethod(xml);
 
@@ -84,7 +84,7 @@ public class XmlRpcUtilTest {
 		Object[] arguments = (Object[])tuple.getObject(1);
 
 		Assert.assertEquals("hello", arguments[0]);
-		Assert.assertEquals("world", arguments[1]);
+		Assert.assertEquals("<world> & 'universe'", arguments[1]);
 
 		Assert.assertEquals(Arrays.toString(arguments), 2, arguments.length);
 	}

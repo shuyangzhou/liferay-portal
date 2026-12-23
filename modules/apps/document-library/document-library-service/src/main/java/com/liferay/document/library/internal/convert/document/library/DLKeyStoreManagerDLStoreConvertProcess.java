@@ -28,14 +28,16 @@ public class DLKeyStoreManagerDLStoreConvertProcess
 	public void copy(Store sourceStore, Store targetStore)
 		throws PortalException {
 
-		_transfer(sourceStore, targetStore, _SAML_KEYSTORE_PATH, false);
+		_transfer(sourceStore, targetStore, _SAML_KEYSTORE_PATH_JKS, false);
+		_transfer(sourceStore, targetStore, _SAML_KEYSTORE_PATH_PKCS12, false);
 	}
 
 	@Override
 	public void move(Store sourceStore, Store targetStore)
 		throws PortalException {
 
-		_transfer(sourceStore, targetStore, _SAML_KEYSTORE_PATH, true);
+		_transfer(sourceStore, targetStore, _SAML_KEYSTORE_PATH_JKS, true);
+		_transfer(sourceStore, targetStore, _SAML_KEYSTORE_PATH_PKCS12, true);
 	}
 
 	private void _transfer(
@@ -47,25 +49,26 @@ public class DLKeyStoreManagerDLStoreConvertProcess
 		_companyLocalService.forEachCompanyId(
 			companyId -> {
 				if (sourceStore.hasFile(
-						companyId, CompanyConstants.SYSTEM, _SAML_KEYSTORE_PATH,
+						companyId, CompanyConstants.SYSTEM, path,
 						Store.VERSION_DEFAULT)) {
 
 					try {
 						transferFile(
 							sourceStore, targetStore, companyId,
-							CompanyConstants.SYSTEM, _SAML_KEYSTORE_PATH,
+							CompanyConstants.SYSTEM, path,
 							Store.VERSION_DEFAULT, delete);
 					}
 					catch (Exception exception) {
-						_log.error(
-							"Unable to migrate " + _SAML_KEYSTORE_PATH,
-							exception);
+						_log.error("Unable to migrate " + path, exception);
 					}
 				}
 			});
 	}
 
-	private static final String _SAML_KEYSTORE_PATH = "saml/keystore.jks";
+	private static final String _SAML_KEYSTORE_PATH_JKS = "saml/keystore.jks";
+
+	private static final String _SAML_KEYSTORE_PATH_PKCS12 =
+		"saml/keystore.p12";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DLKeyStoreManagerDLStoreConvertProcess.class);

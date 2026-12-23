@@ -15,7 +15,10 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.security.access.control.AccessControlUtil;
+import com.liferay.portal.kernel.security.auth.AccessControlContext;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.auth.verifier.AuthVerifierResult;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.Portal;
@@ -79,7 +82,28 @@ public class MCPServerAuthVerifierFilter extends AuthVerifierFilter {
 
 		if (StringUtil.startsWith(authorization, "Basic ")) {
 			super.processFilter(
-				httpServletRequest, httpServletResponse, filterChain);
+				httpServletRequest, httpServletResponse,
+				(servletRequest, servletResponse) -> {
+					AccessControlContext accessControlContext =
+						AccessControlUtil.getAccessControlContext();
+
+					AuthVerifierResult authVerifierResult =
+						accessControlContext.getAuthVerifierResult();
+
+					if (authVerifierResult.getState() !=
+							AuthVerifierResult.State.SUCCESS) {
+
+						httpServletResponse.setHeader(
+							HttpHeaders.WWW_AUTHENTICATE,
+							_getChallenge(httpServletRequest));
+						httpServletResponse.setStatus(
+							HttpServletResponse.SC_UNAUTHORIZED);
+
+						return;
+					}
+
+					filterChain.doFilter(servletRequest, servletResponse);
+				});
 
 			return;
 		}
@@ -125,13 +149,15 @@ public class MCPServerAuthVerifierFilter extends AuthVerifierFilter {
 			return;
 		}
 
-		List<String> audiences = oAuth2Authorization.getAudiencesList();
+		List<String> audiencesList = oAuth2Authorization.getAudiencesList();
 
 		String mcpResourceURI = StringBundler.concat(
 			_portal.getPortalURL(httpServletRequest), _portal.getPathContext(),
 			Portal.PATH_MODULE, MCPServerConstants.PATH_MCP);
 
-		if ((audiences == null) || !audiences.contains(mcpResourceURI)) {
+		if ((audiencesList == null) ||
+			!audiencesList.contains(mcpResourceURI)) {
+
 			_sendInvalidTokenChallenge(
 				"Access token is not bound to this MCP server",
 				httpServletRequest, httpServletResponse);

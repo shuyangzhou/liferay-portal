@@ -99,7 +99,7 @@ public class DefaultFullNameGenerator implements FullNameGenerator {
 					continue;
 				}
 
-				if (i != 1) {
+				if (!middleName.isEmpty()) {
 					middleName += StringPool.SPACE;
 				}
 
