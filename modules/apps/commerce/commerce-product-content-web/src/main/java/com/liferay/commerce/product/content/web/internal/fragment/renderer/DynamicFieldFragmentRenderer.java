@@ -9,7 +9,6 @@ import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
 import com.liferay.commerce.model.CPDefinitionInventory;
-import com.liferay.commerce.product.exception.CPDefinitionIgnoreSKUCombinationsException;
 import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
@@ -206,49 +205,39 @@ public class DynamicFieldFragmentRenderer implements FragmentRenderer {
 			String field)
 		throws PortalException {
 
-		try {
-			CPInstance cpInstance = _cpInstanceHelper.getDefaultCPInstance(
-				cpDefinition.getCPDefinitionId());
+		CPInstance cpInstance = _cpInstanceHelper.getDefaultCPInstance(
+			cpDefinition.getCPDefinitionId());
 
-			if (field.equals("availability.stockQuantity")) {
-				CommerceContext commerceContext =
-					(CommerceContext)httpServletRequest.getAttribute(
-						CommerceWebKeys.COMMERCE_CONTEXT);
-
-				CommerceChannel commerceChannel =
-					_commerceChannelLocalService.
-						fetchCommerceChannelBySiteGroupId(
-							_portal.getScopeGroupId(httpServletRequest));
-
-				CommerceCatalog commerceCatalog =
-					cpDefinition.getCommerceCatalog();
-
-				BigDecimal stockQuantity =
-					_commerceInventoryEngine.getStockQuantity(
-						cpInstance.getCompanyId(),
-						CommerceUtil.getCommerceAccountId(commerceContext),
-						commerceCatalog.getGroupId(),
-						commerceChannel.getGroupId(), cpInstance.getSku(),
-						StringPool.BLANK);
-
-				return String.valueOf(stockQuantity.intValue());
-			}
-			else if (field.equals("gtin")) {
-				return cpInstance.getGtin();
-			}
-			else if (field.equals("manufacturerPartNumber")) {
-				return cpInstance.getManufacturerPartNumber();
-			}
-			else if (field.equals("sku")) {
-				return cpInstance.getSku();
-			}
+		if (cpInstance == null) {
+			return StringPool.BLANK;
 		}
-		catch (CPDefinitionIgnoreSKUCombinationsException
-					cpDefinitionIgnoreSKUCombinationsException) {
 
-			if (_log.isDebugEnabled()) {
-				_log.debug(cpDefinitionIgnoreSKUCombinationsException);
-			}
+		if (field.equals("availability.stockQuantity")) {
+			CommerceCatalog commerceCatalog = cpDefinition.getCommerceCatalog();
+			CommerceChannel commerceChannel =
+				_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
+					_portal.getScopeGroupId(httpServletRequest));
+			CommerceContext commerceContext =
+				(CommerceContext)httpServletRequest.getAttribute(
+					CommerceWebKeys.COMMERCE_CONTEXT);
+
+			BigDecimal stockQuantity =
+				_commerceInventoryEngine.getStockQuantity(
+					cpInstance.getCompanyId(),
+					CommerceUtil.getCommerceAccountId(commerceContext),
+					commerceCatalog.getGroupId(), commerceChannel.getGroupId(),
+					cpInstance.getSku(), StringPool.BLANK);
+
+			return String.valueOf(stockQuantity.intValue());
+		}
+		else if (field.equals("gtin")) {
+			return cpInstance.getGtin();
+		}
+		else if (field.equals("manufacturerPartNumber")) {
+			return cpInstance.getManufacturerPartNumber();
+		}
+		else if (field.equals("sku")) {
+			return cpInstance.getSku();
 		}
 
 		return StringPool.BLANK;

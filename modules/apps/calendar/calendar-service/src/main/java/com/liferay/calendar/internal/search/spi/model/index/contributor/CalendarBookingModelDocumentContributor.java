@@ -11,12 +11,9 @@ import com.liferay.calendar.model.CalendarBooking;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 import com.liferay.trash.TrashHelper;
-
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -38,9 +35,7 @@ public class CalendarBookingModelDocumentContributor
 			classNameLocalService.getClassNameId(Calendar.class));
 		document.addKeyword(Field.CLASS_PK, calendarBooking.getCalendarId());
 
-		Locale defaultLocale = LocaleUtil.getSiteDefault();
-
-		String defaultLanguageId = LocaleUtil.toLanguageId(defaultLocale);
+		String defaultLanguageId = calendarBooking.getDefaultLanguageId();
 
 		String[] descriptionLanguageIds = _getLanguageIds(
 			defaultLanguageId, calendarBooking.getDescription());

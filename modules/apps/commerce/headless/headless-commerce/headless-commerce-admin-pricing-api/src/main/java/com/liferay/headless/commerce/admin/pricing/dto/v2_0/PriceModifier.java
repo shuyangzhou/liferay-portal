@@ -48,11 +48,11 @@ import java.util.function.Supplier;
  */
 @Generated("")
 @GraphQLName(
-	description = "Add-on price calculation layered on a price list. Carries a target (categories, products, or product-groups), a modifierAmount or modifierPercentage, a modifierType (absolute or percentage), a limitationType, and a priority. Backed by price modifier.",
+	description = "Add-on price calculation layered on a price list. Carries a target (catalog, categories, product-groups, or products), a modifierAmount, a modifierType (fixed-amount, percentage, or replace), and a priority. Backed by price modifier.",
 	value = "PriceModifier"
 )
 @io.swagger.v3.oas.annotations.media.Schema(
-	description = "Add-on price calculation layered on a price list. Carries a target (categories, products, or product-groups), a modifierAmount or modifierPercentage, a modifierType (absolute or percentage), a limitationType, and a priority. Backed by price modifier.",
+	description = "Add-on price calculation layered on a price list. Carries a target (catalog, categories, product-groups, or products), a modifierAmount, a modifierType (fixed-amount, percentage, or replace), and a priority. Backed by price modifier.",
 	requiredProperties = {"modifierAmount", "modifierType", "target", "title"}
 )
 @JsonFilter("Liferay.Vulcan")
@@ -344,7 +344,7 @@ public class PriceModifier implements Serializable {
 	private Supplier<Long> _idSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Absolute add-on amount the modifier contributes. Mutually exclusive with modifierPercentage; meaningful when modifierType is absolute.",
+		description = "Amount of the modifier. An amount, a percentage, or the new price, depending on modifierType.",
 		example = "25"
 	)
 	@Valid
@@ -382,7 +382,7 @@ public class PriceModifier implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Absolute add-on amount the modifier contributes. Mutually exclusive with modifierPercentage; meaningful when modifierType is absolute."
+		description = "Amount of the modifier. An amount, a percentage, or the new price, depending on modifierType."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	@NotNull
@@ -392,7 +392,7 @@ public class PriceModifier implements Serializable {
 	private Supplier<BigDecimal> _modifierAmountSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Calculation kind for the modifier. One of `absolute` (modifierAmount used) or `percentage` (modifierPercentage used).",
+		description = "Calculation kind for the modifier. One of `fixed-amount`, `percentage`, or `replace`.",
 		example = "percentage"
 	)
 	public String getModifierType() {
@@ -429,7 +429,7 @@ public class PriceModifier implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Calculation kind for the modifier. One of `absolute` (modifierAmount used) or `percentage` (modifierPercentage used)."
+		description = "Calculation kind for the modifier. One of `fixed-amount`, `percentage`, or `replace`."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	@NotEmpty
@@ -777,8 +777,8 @@ public class PriceModifier implements Serializable {
 	private Supplier<Double> _prioritySupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Which slice of the parent the record applies to. Refer to the parent schema's documentation for the allowed values.",
-		example = "product"
+		description = "Which products of the price list the modifier applies to. One of `catalog`, `categories`, `product-groups`, or `products`.",
+		example = "products"
 	)
 	public String getTarget() {
 		if (_targetSupplier != null) {
@@ -814,7 +814,7 @@ public class PriceModifier implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Which slice of the parent the record applies to. Refer to the parent schema's documentation for the allowed values."
+		description = "Which products of the price list the modifier applies to. One of `catalog`, `categories`, `product-groups`, or `products`."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	@NotEmpty
@@ -1285,4 +1285,4 @@ public class PriceModifier implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-612197606
+// LIFERAY-REST-BUILDER-HASH:369492197

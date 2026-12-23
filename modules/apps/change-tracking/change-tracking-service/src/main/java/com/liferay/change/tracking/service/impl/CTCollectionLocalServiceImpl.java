@@ -834,30 +834,43 @@ public class CTCollectionLocalServiceImpl
 					continue;
 				}
 
-				List<Long> workflowInstanceLinkIds =
-					_workflowInstanceLinkLocalService.dslQuery(
-						DSLQueryFactoryUtil.select(
-							WorkflowInstanceLinkTable.INSTANCE.
-								workflowInstanceLinkId
-						).from(
-							WorkflowInstanceLinkTable.INSTANCE
-						).where(
-							WorkflowInstanceLinkTable.INSTANCE.companyId.eq(
-								ctCollection.getCompanyId()
-							).and(
-								WorkflowInstanceLinkTable.INSTANCE.classNameId.
-									eq(
-										entry.getKey()
-									).and(
-										WorkflowInstanceLinkTable.INSTANCE.
-											classPK.in(
-												TransformUtil.transformToArray(
-													entry.getValue(),
-													CTEntry::getModelClassPK,
-													Long.class))
-									)
-							)
-						));
+				List<Long> workflowInstanceLinkIds = new ArrayList<>();
+
+				List<Long> modelClassPKs = TransformUtil.transform(
+					entry.getValue(), CTEntry::getModelClassPK);
+
+				int processedClassPKs = 0;
+
+				while (processedClassPKs < modelClassPKs.size()) {
+					int batchSize = Math.min(
+						modelClassPKs.size() - processedClassPKs, _BATCH_SIZE);
+
+					List<Long> batchModelClassPKs = modelClassPKs.subList(
+						processedClassPKs, processedClassPKs + batchSize);
+
+					workflowInstanceLinkIds.addAll(
+						_workflowInstanceLinkLocalService.<List<Long>>dslQuery(
+							DSLQueryFactoryUtil.select(
+								WorkflowInstanceLinkTable.INSTANCE.
+									workflowInstanceLinkId
+							).from(
+								WorkflowInstanceLinkTable.INSTANCE
+							).where(
+								WorkflowInstanceLinkTable.INSTANCE.companyId.eq(
+									ctCollection.getCompanyId()
+								).and(
+									WorkflowInstanceLinkTable.INSTANCE.
+										classNameId.eq(entry.getKey())
+								).and(
+									WorkflowInstanceLinkTable.INSTANCE.classPK.
+										in(
+											batchModelClassPKs.toArray(
+												new Long[0]))
+								)
+							)));
+
+					processedClassPKs += batchSize;
+				}
 
 				for (long workflowInstanceLinkId : workflowInstanceLinkIds) {
 					Map<Long, List<CTEntry>> map = _getRelatedCTEntriesMap(

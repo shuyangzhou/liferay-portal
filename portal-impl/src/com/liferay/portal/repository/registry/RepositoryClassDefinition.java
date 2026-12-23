@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.repository.event.RepositoryEventType;
 import com.liferay.portal.kernel.repository.registry.RepositoryDefiner;
 import com.liferay.portal.kernel.repository.registry.RepositoryEventRegistry;
 import com.liferay.portal.kernel.repository.registry.RepositoryFactoryRegistry;
-import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.RepositoryLocalServiceUtil;
 import com.liferay.portal.repository.InitializedLocalRepository;
@@ -197,33 +196,14 @@ public class RepositoryClassDefinition
 	}
 
 	protected void invalidateCachedRepository(long repositoryId) {
-		if (CompanyThreadLocal.getCompanyId() != null) {
-			Map<Long, LocalRepository> localRepositories =
-				_localRepositoriesMap.get(CompanyThreadLocal.getCompanyId());
+		for (Map<Long, LocalRepository> localRepositories :
+				_localRepositoriesMap.values()) {
 
-			if (localRepositories != null) {
-				localRepositories.remove(repositoryId);
-			}
-
-			Map<Long, Repository> repositories = _repositoriesMap.get(
-				CompanyThreadLocal.getCompanyId());
-
-			if (repositories != null) {
-				repositories.remove(repositoryId);
-			}
+			localRepositories.remove(repositoryId);
 		}
-		else {
-			for (Map<Long, LocalRepository> localRepositories :
-					_localRepositoriesMap.values()) {
 
-				localRepositories.remove(repositoryId);
-			}
-
-			for (Map<Long, Repository> repositories :
-					_repositoriesMap.values()) {
-
-				repositories.remove(repositoryId);
-			}
+		for (Map<Long, Repository> repositories : _repositoriesMap.values()) {
+			repositories.remove(repositoryId);
 		}
 	}
 

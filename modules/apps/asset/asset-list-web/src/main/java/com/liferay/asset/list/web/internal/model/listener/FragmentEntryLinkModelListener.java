@@ -149,6 +149,10 @@ public class FragmentEntryLinkModelListener
 			_portal.getClassNameId(FragmentEntryLink.class.getName()),
 			fragmentEntryLink.getPlid());
 
+		if (fragmentEntryLink.isDeleted()) {
+			return;
+		}
+
 		Set<String> assetListEntryClassPKs = new HashSet<>();
 		Set<Locale> availableLocales = null;
 		Set<String> infoCollectionProviderKeys = new HashSet<>();

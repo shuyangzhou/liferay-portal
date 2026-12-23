@@ -199,7 +199,7 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 			long groupId, long classNameId, String structureKey)
 		throws PortalException {
 
-		DDMStructure ddmStructure = ddmStructurePersistence.fetchByG_C_S(
+		DDMStructure ddmStructure = ddmStructureLocalService.fetchStructure(
 			groupId, classNameId, structureKey);
 
 		if (ddmStructure != null) {
@@ -811,11 +811,11 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 			DDMFormLayout ddmFormLayout, ServiceContext serviceContext)
 		throws PortalException {
 
-		DDMStructure structure = ddmStructurePersistence.findByG_C_S(
-			groupId, classNameId, structureKey);
-
 		_ddmStructureModelResourcePermission.check(
-			getPermissionChecker(), structure, ActionKeys.UPDATE);
+			getPermissionChecker(),
+			ddmStructureLocalService.getStructure(
+				groupId, classNameId, structureKey),
+			ActionKeys.UPDATE);
 
 		return ddmStructureLocalService.updateStructure(
 			getUserId(), groupId, parentStructureId, classNameId, structureKey,

@@ -170,23 +170,30 @@ public class FileExtensionGroupsProvider {
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) throws Exception {
-		_extensionMimeTypes = new HashMap<>();
-
-		_dlConfiguration = ConfigurableUtil.createConfigurable(
+		DLConfiguration dlConfiguration = ConfigurableUtil.createConfigurable(
 			DLConfiguration.class, properties);
 
-		_fileExtensionGroups = TransformUtil.transform(
-			_fileExtensionMimetype.entrySet(),
-			entry -> _createFileExtensionGroup(
-				entry.getKey(), entry.getValue()));
+		Map<String, String> extensionMimeTypes = new HashMap<>();
 
-		_fileExtensionGroups.sort(Comparator.naturalOrder());
+		List<FileExtensionGroup> fileExtensionGroups = TransformUtil.transform(
+			_fileExtensionMimetype.entrySet(),
+			entry -> {
+				Function<DLConfiguration, String[]> function = entry.getValue();
+
+				return _createFileExtensionGroup(
+					extensionMimeTypes, entry.getKey(),
+					function.apply(dlConfiguration));
+			});
+
+		fileExtensionGroups.sort(Comparator.naturalOrder());
+
+		_extensionMimeTypes = extensionMimeTypes;
+		_fileExtensionGroups = fileExtensionGroups;
 	}
 
 	private FileExtensionGroup _createFileExtensionGroup(
-		String key, Function<DLConfiguration, String[]> function) {
-
-		String[] mimeTypes = function.apply(_dlConfiguration);
+		Map<String, String> extensionMimeTypes, String key,
+		String[] mimeTypes) {
 
 		List<String> extensions = new ArrayList<>();
 
@@ -197,7 +204,7 @@ public class FileExtensionGroupsProvider {
 				String extension = extensionsMimeType.replaceAll(
 					"^\\.", StringPool.BLANK);
 
-				_extensionMimeTypes.put(extension, mimeType);
+				extensionMimeTypes.put(extension, mimeType);
 
 				extensions.add(extension);
 			}
@@ -245,7 +252,6 @@ public class FileExtensionGroupsProvider {
 					PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_MIME_TYPES
 			).build();
 
-	private volatile DLConfiguration _dlConfiguration;
 	private volatile Map<String, String> _extensionMimeTypes;
 	private volatile List<FileExtensionGroup> _fileExtensionGroups =
 		new ArrayList<>();

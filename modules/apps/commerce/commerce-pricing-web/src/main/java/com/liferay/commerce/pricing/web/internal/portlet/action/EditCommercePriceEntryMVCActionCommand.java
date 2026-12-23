@@ -6,6 +6,8 @@
 package com.liferay.commerce.pricing.web.internal.portlet.action;
 
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
+import com.liferay.commerce.price.list.exception.CommercePriceEntryDisplayDateException;
+import com.liferay.commerce.price.list.exception.CommercePriceEntryExpirationDateException;
 import com.liferay.commerce.price.list.exception.CommercePriceEntryPriceException;
 import com.liferay.commerce.price.list.exception.CommercePriceListMaxPriceValueException;
 import com.liferay.commerce.price.list.exception.CommercePriceListMinPriceValueException;
@@ -131,7 +133,10 @@ public class EditCommercePriceEntryMVCActionCommand
 			}
 		}
 		catch (Exception exception) {
-			if (exception instanceof CommercePriceEntryPriceException ||
+			if (exception instanceof CommercePriceEntryDisplayDateException ||
+				exception instanceof
+					CommercePriceEntryExpirationDateException ||
+				exception instanceof CommercePriceEntryPriceException ||
 				exception instanceof CommercePriceListMaxPriceValueException ||
 				exception instanceof CommercePriceListMinPriceValueException ||
 				exception instanceof DuplicateCommercePriceEntryException) {

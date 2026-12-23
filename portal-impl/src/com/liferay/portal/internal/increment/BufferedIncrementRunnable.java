@@ -58,8 +58,12 @@ public class BufferedIncrementRunnable implements Runnable {
 					throwable);
 			}
 
-			if (!_bufferedIncrementConfiguration.isStandbyEnabled() ||
-				!CTCollectionThreadLocal.isProductionMode()) {
+			if (!_bufferedIncrementConfiguration.isStandbyEnabled()) {
+				continue;
+			}
+
+			if (!CTCollectionThreadLocal.isProductionMode()) {
+				_queueLengthTracker.decrementAndGet();
 
 				continue;
 			}

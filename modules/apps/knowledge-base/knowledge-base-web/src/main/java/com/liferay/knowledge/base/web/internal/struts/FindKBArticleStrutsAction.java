@@ -15,6 +15,9 @@ import com.liferay.knowledge.base.service.KBFolderLocalService;
 import com.liferay.knowledge.base.util.AdminHelper;
 import com.liferay.knowledge.base.web.internal.security.permission.resource.KBArticlePermission;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.NoSuchLayoutException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
@@ -153,14 +156,7 @@ public class FindKBArticleStrutsAction implements StrutsAction {
 				group.getGroupId(), privateLayout,
 				LayoutConstants.TYPE_PORTLET));
 
-		PortletLayoutFinder.Result result = _portletLayoutFinder.find(
-			themeDisplay, kbArticle.getGroupId());
-
-		Layout layout = _layoutLocalService.getLayout(result.getPlid());
-
-		if (layout == null) {
-			layout = _layoutLocalService.getLayout(plid);
-		}
+		Layout layout = _getLayout(kbArticle, plid, themeDisplay);
 
 		if ((layout.getGroupId() == kbArticle.getGroupId()) &&
 			layout.isTypePortlet()) {
@@ -405,6 +401,25 @@ public class FindKBArticleStrutsAction implements StrutsAction {
 		return kbFolder.getUrlTitle();
 	}
 
+	private Layout _getLayout(
+			KBArticle kbArticle, long plid, ThemeDisplay themeDisplay)
+		throws Exception {
+
+		try {
+			PortletLayoutFinder.Result result = _portletLayoutFinder.find(
+				themeDisplay, kbArticle.getGroupId());
+
+			return _layoutLocalService.getLayout(result.getPlid());
+		}
+		catch (NoSuchLayoutException noSuchLayoutException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchLayoutException);
+			}
+		}
+
+		return _layoutLocalService.getLayout(plid);
+	}
+
 	private String _getPortletId(long plid) throws Exception {
 		Layout layout = _layoutLocalService.getLayout(plid);
 
@@ -486,6 +501,9 @@ public class FindKBArticleStrutsAction implements StrutsAction {
 		GetterUtil.getBoolean(
 			PropsUtil.get(
 				PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_ENABLED));
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		FindKBArticleStrutsAction.class);
 
 	@Reference
 	private AdminHelper _adminHelper;

@@ -9,6 +9,7 @@ import com.liferay.osb.patcher.model.PatcherAccount;
 import com.liferay.osb.patcher.service.PatcherAccountLocalServiceUtil;
 import com.liferay.osb.patcher.util.comparator.PatcherAccountModifiedDateComparator;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -45,8 +46,15 @@ public class PatcherAccountsDisplayContext {
 
 		SearchContainer<PatcherAccount> patcherAccountSearchContainer =
 			new SearchContainer<>(
-				_renderRequest, _renderResponse.createRenderURL(), null,
-				"there-are-no-accounts");
+				_renderRequest,
+				PortletURLBuilder.createRenderURL(
+					_renderResponse
+				).setMVCRenderCommandName(
+					"/patcher/index_accounts"
+				).setKeywords(
+					_getKeywords()
+				).buildPortletURL(),
+				null, "there-are-no-accounts");
 
 		patcherAccountSearchContainer.setResultsAndTotal(
 			() -> PatcherAccountLocalServiceUtil.getPatcherAccounts(

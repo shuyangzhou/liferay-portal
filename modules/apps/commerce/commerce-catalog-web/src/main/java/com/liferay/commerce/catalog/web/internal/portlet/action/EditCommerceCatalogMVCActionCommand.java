@@ -8,6 +8,7 @@ package com.liferay.commerce.catalog.web.internal.portlet.action;
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.exception.AccountEntryStatusException;
 import com.liferay.account.exception.AccountEntryTypeException;
+import com.liferay.commerce.media.CommerceCatalogDefaultImage;
 import com.liferay.commerce.media.constants.CommerceMediaConstants;
 import com.liferay.commerce.price.list.constants.CommercePriceListConstants;
 import com.liferay.commerce.price.list.exception.NoSuchPriceListException;
@@ -20,14 +21,13 @@ import com.liferay.commerce.product.exception.CommerceCatalogSystemException;
 import com.liferay.commerce.product.exception.NoSuchCatalogException;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogService;
+import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.settings.FallbackKeysSettingsUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
@@ -71,9 +71,7 @@ public class EditCommerceCatalogMVCActionCommand extends BaseMVCActionCommand {
 			if (cmd.equals(Constants.DELETE)) {
 				_deleteCommerceCatalog(actionRequest);
 			}
-			else if (cmd.equals(Constants.ADD) ||
-					 cmd.equals(Constants.UPDATE)) {
-
+			else if (cmd.equals(Constants.UPDATE)) {
 				Callable<Object> commerceCatalogCallable =
 					new CommerceCatalogCallable(actionRequest);
 
@@ -86,6 +84,7 @@ public class EditCommerceCatalogMVCActionCommand extends BaseMVCActionCommand {
 				throwable instanceof AccountEntryTypeException ||
 				throwable instanceof CommerceCatalogProductsException ||
 				throwable instanceof CommerceCatalogSystemException ||
+				throwable instanceof NoSuchFileEntryException ||
 				throwable instanceof NoSuchPriceListException) {
 
 				hideDefaultErrorMessage(actionRequest);
@@ -169,43 +168,41 @@ public class EditCommerceCatalogMVCActionCommand extends BaseMVCActionCommand {
 	private CommerceCatalog _updateCommerceCatalog(ActionRequest actionRequest)
 		throws Exception {
 
-		long commerceCatalogId = ParamUtil.getLong(
-			actionRequest, "commerceCatalogId");
-
-		String name = ParamUtil.getString(actionRequest, "name");
-		String commerceCurrencyCode = ParamUtil.getString(
-			actionRequest, "commerceCurrencyCode");
 		String catalogDefaultLanguageId = ParamUtil.getString(
 			actionRequest, "catalogDefaultLanguageId");
+		long commerceCatalogId = ParamUtil.getLong(
+			actionRequest, "commerceCatalogId");
+		String commerceCurrencyCode = ParamUtil.getString(
+			actionRequest, "commerceCurrencyCode");
+		String name = ParamUtil.getString(actionRequest, "name");
 
-		CommerceCatalog commerceCatalog =
-			_commerceCatalogService.fetchCommerceCatalog(commerceCatalogId);
-
-		if (commerceCatalog == null) {
-			ServiceContext serviceContext = ServiceContextFactory.getInstance(
-				CommerceCatalog.class.getName(), actionRequest);
-
-			commerceCatalog = _commerceCatalogService.addCommerceCatalog(
-				null, AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT, name,
-				commerceCurrencyCode, catalogDefaultLanguageId, serviceContext);
-		}
-		else {
-			commerceCatalog = _commerceCatalogService.updateCommerceCatalog(
-				commerceCatalog.getCommerceCatalogId(),
-				ParamUtil.getLong(
-					actionRequest, "accountEntryId",
-					AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT),
-				name, commerceCurrencyCode, catalogDefaultLanguageId);
-		}
-
-		return commerceCatalog;
+		return _commerceCatalogService.updateCommerceCatalog(
+			commerceCatalogId,
+			ParamUtil.getLong(
+				actionRequest, "accountEntryId",
+				AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT),
+			name, commerceCurrencyCode, catalogDefaultLanguageId);
 	}
 
 	private void _updateDefaultImage(
 			ActionRequest actionRequest, CommerceCatalog commerceCatalog)
 		throws Exception {
 
+		long defaultCatalogFileEntryId =
+			_commerceCatalogDefaultImage.getDefaultCatalogFileEntryId(
+				commerceCatalog.getGroupId());
 		long fileEntryId = ParamUtil.getLong(actionRequest, "fileEntryId");
+
+		if (defaultCatalogFileEntryId == fileEntryId) {
+			return;
+		}
+
+		if (fileEntryId > 0) {
+			_commerceCatalogDefaultImage.updateDefaultCatalogFileEntryId(
+				commerceCatalog.getGroupId(), fileEntryId);
+
+			return;
+		}
 
 		Settings settings = FallbackKeysSettingsUtil.getSettings(
 			new GroupServiceSettingsLocator(
@@ -227,6 +224,9 @@ public class EditCommerceCatalogMVCActionCommand extends BaseMVCActionCommand {
 	private static final TransactionConfig _transactionConfig =
 		TransactionConfig.Factory.create(
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
+
+	@Reference
+	private CommerceCatalogDefaultImage _commerceCatalogDefaultImage;
 
 	@Reference
 	private CommerceCatalogService _commerceCatalogService;

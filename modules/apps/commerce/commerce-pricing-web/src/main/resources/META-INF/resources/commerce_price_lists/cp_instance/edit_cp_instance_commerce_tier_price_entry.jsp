@@ -103,7 +103,8 @@ CPInstance cpInstance = cpInstanceCommerceTierPriceEntryDisplayContext.getCPInst
 					</div>
 				</c:if>
 
-				<liferay-ui:error exception="<%= CommercePriceListExpirationDateException.class %>" message="please-enter-a-valid-expiration-date" />
+				<liferay-ui:error exception="<%= CommerceTierPriceEntryDisplayDateException.class %>" message="please-enter-a-valid-publish-date" />
+				<liferay-ui:error exception="<%= CommerceTierPriceEntryExpirationDateException.class %>" message="please-enter-a-valid-expiration-date" />
 
 				<aui:input formName="fm" label="publish-date" name="displayDate" />
 				<aui:input dateTogglerCheckboxLabel="never-expire" disabled="<%= neverExpire %>" formName="fm" name="expirationDate" />

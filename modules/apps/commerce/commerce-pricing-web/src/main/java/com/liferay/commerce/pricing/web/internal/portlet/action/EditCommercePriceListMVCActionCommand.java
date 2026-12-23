@@ -36,7 +36,6 @@ import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletURL;
 
 import java.util.Calendar;
-import java.util.Date;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -191,9 +190,11 @@ public class EditCommercePriceListMVCActionCommand
 		String name = ParamUtil.getString(actionRequest, "name");
 		double priority = ParamUtil.getDouble(actionRequest, "priority");
 
-		Date date = new Date();
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
-		Calendar calendar = CalendarFactoryUtil.getCalendar(date.getTime());
+		Calendar calendar = CalendarFactoryUtil.getCalendar(
+			themeDisplay.getTimeZone());
 
 		int displayDateMonth = ParamUtil.getInteger(
 			actionRequest, "displayDateMonth", calendar.get(Calendar.MONTH));

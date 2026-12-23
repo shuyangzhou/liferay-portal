@@ -85,6 +85,16 @@ public class GCloudVisionImageAssetAutoTagProvider
 				JSONObject firstResponseJSONObject =
 					responsesJSONArray.getJSONObject(0);
 
+				JSONObject errorJSONObject =
+					firstResponseJSONObject.getJSONObject("error");
+
+				if ((errorJSONObject != null) && _log.isWarnEnabled()) {
+					_log.warn(
+						StringBundler.concat(
+							"Unable to get all labels of file entry ",
+							fileEntry.getFileEntryId(), ": ", errorJSONObject));
+				}
+
 				JSONArray labelAnnotationsJSONArray =
 					firstResponseJSONObject.getJSONArray("labelAnnotations");
 

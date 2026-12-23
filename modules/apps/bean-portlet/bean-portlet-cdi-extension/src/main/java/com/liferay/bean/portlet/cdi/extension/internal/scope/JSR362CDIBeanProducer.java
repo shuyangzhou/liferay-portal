@@ -147,7 +147,7 @@ public class JSR362CDIBeanProducer {
 		Cookie[] cookies = portletRequest.getCookies();
 
 		if (cookies == null) {
-			return null;
+			return Collections.emptyList();
 		}
 
 		return Arrays.asList(cookies);

@@ -57,7 +57,7 @@ public abstract class InitialRequestPortalInstanceLifecycleListener
 		_loadCompanyIds();
 
 		for (long companyId : _companyIds) {
-			_registerPortalInstanceRegisteredSyncCallable(companyId);
+			_registerSyncCallable(companyId);
 		}
 	}
 
@@ -115,8 +115,12 @@ public abstract class InitialRequestPortalInstanceLifecycleListener
 	private void _registerPortalInstanceRegisteredSyncCallable(long companyId) {
 		if (_companyIds.add(companyId)) {
 			_saveCompanyIds(_companyIds);
-		}
 
+			_registerSyncCallable(companyId);
+		}
+	}
+
+	private void _registerSyncCallable(long companyId) {
 		InitialRequestSyncUtil.registerSyncCallable(
 			() -> {
 				try {

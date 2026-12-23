@@ -664,12 +664,15 @@ public class BaseAutoDeployer implements AutoDeployer {
 
 		File tempDir = tempDirPath.toFile();
 
-		FileUtil.unzip(srcFile, tempDir);
+		try {
+			FileUtil.unzip(srcFile, tempDir);
 
-		_deployDirectory(
-			tempDir, mergeDir, deployDir, displayName, pluginPackage);
-
-		FileUtil.deltree(tempDir);
+			_deployDirectory(
+				tempDir, mergeDir, deployDir, displayName, pluginPackage);
+		}
+		finally {
+			FileUtil.deltree(tempDir);
+		}
 
 		return true;
 	}

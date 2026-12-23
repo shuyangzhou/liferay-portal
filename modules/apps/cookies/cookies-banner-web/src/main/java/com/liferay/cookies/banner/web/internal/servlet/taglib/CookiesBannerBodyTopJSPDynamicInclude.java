@@ -101,6 +101,8 @@ public class CookiesBannerBodyTopJSPDynamicInclude
 		}
 		catch (Exception exception) {
 			_log.error(exception);
+
+			return;
 		}
 
 		super.include(httpServletRequest, httpServletResponse, key);

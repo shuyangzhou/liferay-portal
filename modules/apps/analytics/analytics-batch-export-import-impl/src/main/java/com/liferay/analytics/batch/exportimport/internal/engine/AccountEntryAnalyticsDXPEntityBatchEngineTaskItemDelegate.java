@@ -157,6 +157,8 @@ public class AccountEntryAnalyticsDXPEntityBatchEngineTaskItemDelegate
 			AccountEntryTable.INSTANCE
 		).where(
 			_buildPredicate(companyId, parameters)
+		).orderBy(
+			AccountEntryTable.INSTANCE.accountEntryId.ascending()
 		).limit(
 			(pagination.getPage() - 1) * pagination.getPageSize(),
 			pagination.getPage() * pagination.getPageSize()

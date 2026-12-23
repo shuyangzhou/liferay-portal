@@ -157,6 +157,13 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 
 			return HttpServletResponse.SC_PRECONDITION_FAILED;
 		}
+		catch (LockException lockException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(lockException);
+			}
+
+			return WebDAVUtil.SC_LOCKED;
+		}
 		catch (NoSuchFolderException noSuchFolderException) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(noSuchFolderException);
@@ -627,6 +634,20 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 
 			return HttpServletResponse.SC_PRECONDITION_FAILED;
 		}
+		catch (LockException lockException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(lockException);
+			}
+
+			return WebDAVUtil.SC_LOCKED;
+		}
+		catch (NoSuchFolderException noSuchFolderException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchFolderException);
+			}
+
+			return HttpServletResponse.SC_CONFLICT;
+		}
 		catch (Exception exception) {
 			throw new WebDAVException(exception);
 		}
@@ -748,6 +769,13 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 			}
 
 			return WebDAVUtil.SC_LOCKED;
+		}
+		catch (NoSuchFolderException noSuchFolderException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchFolderException);
+			}
+
+			return HttpServletResponse.SC_CONFLICT;
 		}
 		catch (Exception exception) {
 			throw new WebDAVException(exception);

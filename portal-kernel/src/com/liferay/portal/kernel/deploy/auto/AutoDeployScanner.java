@@ -54,6 +54,10 @@ public class AutoDeployScanner extends Thread {
 				}
 			}
 
+			if (!_started) {
+				return;
+			}
+
 			try {
 				AutoDeployDir.scanDirectory();
 			}
@@ -70,6 +74,6 @@ public class AutoDeployScanner extends Thread {
 		AutoDeployScanner.class);
 
 	private final int _interval;
-	private boolean _started = true;
+	private volatile boolean _started = true;
 
 }

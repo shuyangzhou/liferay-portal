@@ -2727,12 +2727,12 @@ public class PortletDataContextImpl implements PortletDataContext {
 
 		_classLoader = classLoader;
 
-		_xStream = new XStream(
+		XStream xStream = new XStream(
 			null, new XppDriver(), new ClassLoaderReference(classLoader));
 
-		_xStream.omitField(HashMap.class, "cache_bitmask");
+		xStream.omitField(HashMap.class, "cache_bitmask");
 
-		_xStream.registerConverter(
+		xStream.registerConverter(
 			new ConverterAdapter(new TimestampConverter()),
 			XStream.PRIORITY_VERY_HIGH);
 
@@ -2740,6 +2740,8 @@ public class PortletDataContextImpl implements PortletDataContext {
 			XStreamConfiguratorRegistryUtil.getXStreamConfigurators();
 
 		if (xStreamConfigurators.isEmpty()) {
+			_xStream = xStream;
+
 			return;
 		}
 
@@ -2751,7 +2753,7 @@ public class PortletDataContextImpl implements PortletDataContext {
 
 			if (ListUtil.isNotEmpty(xStreamAliases)) {
 				for (XStreamAlias xStreamAlias : xStreamAliases) {
-					_xStream.alias(
+					xStream.alias(
 						xStreamAlias.getName(), xStreamAlias.getClazz());
 				}
 			}
@@ -2761,7 +2763,7 @@ public class PortletDataContextImpl implements PortletDataContext {
 
 			if (ListUtil.isNotEmpty(xStreamConverters)) {
 				for (XStreamConverter xStreamConverter : xStreamConverters) {
-					_xStream.registerConverter(
+					xStream.registerConverter(
 						new ConverterAdapter(xStreamConverter),
 						XStream.PRIORITY_VERY_HIGH);
 				}
@@ -2775,27 +2777,29 @@ public class PortletDataContextImpl implements PortletDataContext {
 
 		// For default permissions, first wipe than add default
 
-		_xStream.addPermission(NoTypePermission.NONE);
+		xStream.addPermission(NoTypePermission.NONE);
 
 		// Add permissions
 
-		_xStream.addPermission(PrimitiveTypePermission.PRIMITIVES);
-		_xStream.addPermission(
+		xStream.addPermission(PrimitiveTypePermission.PRIMITIVES);
+		xStream.addPermission(
 			XStreamStagedModelTypeHierarchyPermission.STAGED_MODELS);
 
-		_xStream.allowTypes(_XSTREAM_DEFAULT_ALLOWED_TYPES);
+		xStream.allowTypes(_XSTREAM_DEFAULT_ALLOWED_TYPES);
 
-		_xStream.allowTypeHierarchy(List.class);
-		_xStream.allowTypeHierarchy(Map.class);
-		_xStream.allowTypeHierarchy(Timestamp.class);
-		_xStream.allowTypeHierarchy(Set.class);
+		xStream.allowTypeHierarchy(List.class);
+		xStream.allowTypeHierarchy(Map.class);
+		xStream.allowTypeHierarchy(Set.class);
+		xStream.allowTypeHierarchy(Timestamp.class);
 
-		_xStream.allowTypes(allowedTypeNames.toArray(new String[0]));
+		xStream.allowTypes(allowedTypeNames.toArray(new String[0]));
 
-		_xStream.allowTypesByWildcard(
+		xStream.allowTypesByWildcard(
 			new String[] {
 				"com.thoughtworks.xstream.mapper.DynamicProxyMapper*"
 			});
+
+		_xStream = xStream;
 	}
 
 	private boolean _isGroupLayoutSetPrototype() throws PortalException {
@@ -2865,7 +2869,7 @@ public class PortletDataContextImpl implements PortletDataContext {
 
 	private static ClassLoader _classLoader;
 	private static long _modifiedCount;
-	private static transient XStream _xStream;
+	private static volatile XStream _xStream;
 
 	private final Map<String, long[]> _assetCategoryIdsMap = new HashMap<>();
 	private final Set<Long> _assetLinkIds = new HashSet<>();
