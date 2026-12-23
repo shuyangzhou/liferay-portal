@@ -442,7 +442,7 @@ public class PatcherBuildValidator {
 
 	public void validateProductVersion() throws Exception {
 		PatcherProductVersion patcherProductVersion =
-			PatcherProductVersionLocalServiceUtil.getPatcherProductVersion(
+			PatcherProductVersionLocalServiceUtil.fetchPatcherProductVersion(
 				ParamUtil.getLong(
 					_httpServletRequest, "patcherProductVersionId"));
 

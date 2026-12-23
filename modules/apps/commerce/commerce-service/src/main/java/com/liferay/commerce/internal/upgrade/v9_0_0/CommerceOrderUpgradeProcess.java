@@ -67,8 +67,8 @@ public class CommerceOrderUpgradeProcess extends UpgradeProcess {
 
 		try (ResultSet resultSet = preparedStatement.executeQuery()) {
 			while (resultSet.next()) {
-				int quantity = resultSet.getInt("shippedQuantity");
-				int shippedQuantity = resultSet.getInt("quantity");
+				int quantity = resultSet.getInt("quantity");
+				int shippedQuantity = resultSet.getInt("shippedQuantity");
 
 				if ((shippedQuantity < quantity) &&
 					_isShippable(connection, commerceOrderId)) {

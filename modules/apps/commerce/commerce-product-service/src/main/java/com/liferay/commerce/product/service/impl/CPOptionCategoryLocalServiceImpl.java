@@ -294,6 +294,9 @@ public class CPOptionCategoryLocalServiceImpl
 			cpOptionCategory.getCompanyId(), key, titleMap);
 
 		cpOptionCategory.setExternalReferenceCode(externalReferenceCode);
+
+		String oldTitle = cpOptionCategory.getTitle();
+
 		cpOptionCategory.setTitleMap(titleMap);
 		cpOptionCategory.setDescriptionMap(descriptionMap);
 		cpOptionCategory.setPriority(priority);
@@ -306,7 +309,19 @@ public class CPOptionCategoryLocalServiceImpl
 				cpOptionCategory.getStatus(),
 				() -> WorkflowConstants.STATUS_APPROVED));
 
-		return cpOptionCategoryPersistence.update(cpOptionCategory);
+		cpOptionCategory = cpOptionCategoryPersistence.update(cpOptionCategory);
+
+		if (!oldTitle.equals(cpOptionCategory.getTitle())) {
+			Indexer<CPSpecificationOption> indexer =
+				IndexerRegistryUtil.nullSafeGetIndexer(
+					CPSpecificationOption.class);
+
+			indexer.reindex(
+				_cpSpecificationOptionPersistence.findByCPOptionCategoryId(
+					cpOptionCategory.getCPOptionCategoryId()));
+		}
+
+		return cpOptionCategory;
 	}
 
 	private SearchContext _buildSearchContext(

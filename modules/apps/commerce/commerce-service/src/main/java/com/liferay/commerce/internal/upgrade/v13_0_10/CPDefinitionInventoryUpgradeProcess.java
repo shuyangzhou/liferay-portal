@@ -12,6 +12,7 @@ import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.sql.PreparedStatement;
@@ -19,6 +20,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 
 /**
  * @author Ivica Cardic
@@ -27,7 +29,8 @@ public class CPDefinitionInventoryUpgradeProcess extends UpgradeProcess {
 
 	@Override
 	protected void doUpgrade() throws Exception {
-		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		DecimalFormat decimalFormat = new DecimalFormat(
+			"#,##0.00", DecimalFormatSymbols.getInstance(LocaleUtil.US));
 
 		decimalFormat.setMaximumFractionDigits(0);
 

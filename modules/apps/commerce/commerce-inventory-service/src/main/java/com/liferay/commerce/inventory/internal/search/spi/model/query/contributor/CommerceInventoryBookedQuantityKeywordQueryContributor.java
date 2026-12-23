@@ -46,10 +46,10 @@ public class CommerceInventoryBookedQuantityKeywordQueryContributor
 			keywords = StringUtil.toLowerCase(keywords);
 
 			booleanQuery.add(
-				_getTrailingWildcardQuery("orderId", keywords),
+				_getTrailingWildcardQuery("accountName", keywords),
 				BooleanClauseOccur.SHOULD);
 			booleanQuery.add(
-				_getTrailingWildcardQuery("accountName", keywords),
+				_getTrailingWildcardQuery("commerceOrderId", keywords),
 				BooleanClauseOccur.SHOULD);
 		}
 	}

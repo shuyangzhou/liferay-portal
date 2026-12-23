@@ -72,11 +72,9 @@ import java.lang.reflect.Method;
 
 import java.net.URL;
 
-import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -420,10 +418,6 @@ public class FreeMarkerManager extends BaseTemplateManager {
 		_templateModelsEntryDCLSingleton.destroy(null);
 
 		_contributedTemplateModelsEntry = null;
-
-		if (_isEnableDebuggerService()) {
-			//DebuggerService.shutdown();
-		}
 	}
 
 	private String _getMacroLibrary() {
@@ -754,9 +748,13 @@ public class FreeMarkerManager extends BaseTemplateManager {
 				return null;
 			}
 
-			List<URL> urls = Collections.list(enumeration);
+			URL url = null;
 
-			return urls.getLast();
+			while (enumeration.hasMoreElements()) {
+				url = enumeration.nextElement();
+			}
+
+			return url;
 		}
 
 		private URL _getResource(String path) {

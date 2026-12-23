@@ -131,7 +131,9 @@ public class CommerceOrderItemModelListener
 
 				boolean update = false;
 
-				if (originalShippedQuantity != newShippedQuantity) {
+				if (!BigDecimalUtil.eq(
+						newShippedQuantity, originalShippedQuantity)) {
+
 					BigDecimal commerceShippedQuantity =
 						customerCommerceOrderItem.getShippedQuantity();
 

@@ -188,28 +188,31 @@ public class UpgradeGroup extends UpgradeProcess {
 	private Map<Long, String[]> _getCompanyLanguageIds() throws Exception {
 		Map<Long, String[]> companyLanguageIds = new HashMap<>();
 
-		PreparedStatement preparedStatement = connection.prepareStatement(
-			"select ownerId, preferences from PortalPreferences where " +
-				"ownerType = ?");
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				"select ownerId, preferences from PortalPreferences where " +
+					"ownerType = ?")) {
 
-		preparedStatement.setInt(1, PortletKeys.PREFS_OWNER_TYPE_COMPANY);
+			preparedStatement.setInt(1, PortletKeys.PREFS_OWNER_TYPE_COMPANY);
 
-		ResultSet resultSet = preparedStatement.executeQuery();
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					long ownerId = resultSet.getLong("ownerId");
+					String preferences = resultSet.getString("preferences");
 
-		while (resultSet.next()) {
-			long ownerId = resultSet.getLong("ownerId");
-			String preferences = resultSet.getString("preferences");
+					PortalPreferencesImpl portalPreferencesImpl =
+						(PortalPreferencesImpl)
+							PortletPreferencesFactoryUtil.fromXML(
+								ownerId, PortletKeys.PREFS_OWNER_TYPE_COMPANY,
+								preferences);
 
-			PortalPreferencesImpl portalPreferencesImpl =
-				(PortalPreferencesImpl)PortletPreferencesFactoryUtil.fromXML(
-					ownerId, PortletKeys.PREFS_OWNER_TYPE_COMPANY, preferences);
-
-			companyLanguageIds.put(
-				ownerId,
-				PrefsPropsUtil.getStringArray(
-					new PortalPreferencesWrapper(portalPreferencesImpl),
-					PropsKeys.LOCALES, StringPool.COMMA,
-					PropsValues.LOCALES_ENABLED));
+					companyLanguageIds.put(
+						ownerId,
+						PrefsPropsUtil.getStringArray(
+							new PortalPreferencesWrapper(portalPreferencesImpl),
+							PropsKeys.LOCALES, StringPool.COMMA,
+							PropsValues.LOCALES_ENABLED));
+				}
+			}
 		}
 
 		return companyLanguageIds;

@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 /**
  * @author Sergio González
@@ -23,7 +22,7 @@ public class RSSUtil {
 
 	public static String getFormatType(String format) {
 		if (format == null) {
-			return _getFeedTypeFormat(_FEED_TYPE_DEFAULT);
+			return _FORMAT_DEFAULT;
 		}
 
 		int x = format.indexOf("atom");
@@ -38,12 +37,12 @@ public class RSSUtil {
 			return "rss";
 		}
 
-		return _getFeedTypeFormat(_FEED_TYPE_DEFAULT);
+		return _FORMAT_DEFAULT;
 	}
 
 	public static double getFormatVersion(String format) {
 		if (format == null) {
-			return _getFeedTypeVersion(_FEED_TYPE_DEFAULT);
+			return _VERSION_DEFAULT;
 		}
 
 		int x = format.indexOf("10");
@@ -58,36 +57,26 @@ public class RSSUtil {
 			return 2.0;
 		}
 
-		return _getFeedTypeVersion(_FEED_TYPE_DEFAULT);
+		return _VERSION_DEFAULT;
 	}
 
-	private static String _getFeedTypeFormat(String feedType) {
-		if (Validator.isNotNull(feedType)) {
-			String[] parts = StringUtil.split(feedType, StringPool.UNDERLINE);
+	private static final String _FORMAT_DEFAULT;
 
-			if (parts.length == 2) {
-				return GetterUtil.getString(
-					parts[0], _getFeedTypeFormat(_FEED_TYPE_DEFAULT));
-			}
+	private static final double _VERSION_DEFAULT;
+
+	static {
+		String[] parts = StringUtil.split(
+			PropsUtil.get(PropsKeys.RSS_FEED_TYPE_DEFAULT),
+			StringPool.UNDERLINE);
+
+		if (parts.length == 2) {
+			_FORMAT_DEFAULT = GetterUtil.getString(parts[0], "atom");
+			_VERSION_DEFAULT = GetterUtil.getDouble(parts[1], 1.0);
 		}
-
-		return _getFeedTypeFormat(_FEED_TYPE_DEFAULT);
-	}
-
-	private static double _getFeedTypeVersion(String feedType) {
-		if (Validator.isNotNull(feedType)) {
-			String[] parts = StringUtil.split(feedType, StringPool.UNDERLINE);
-
-			if (parts.length == 2) {
-				return GetterUtil.getDouble(
-					parts[1], _getFeedTypeVersion(_FEED_TYPE_DEFAULT));
-			}
+		else {
+			_FORMAT_DEFAULT = "atom";
+			_VERSION_DEFAULT = 1.0;
 		}
-
-		return _getFeedTypeVersion(_FEED_TYPE_DEFAULT);
 	}
-
-	private static final String _FEED_TYPE_DEFAULT = GetterUtil.getString(
-		PropsUtil.get(PropsKeys.RSS_FEED_TYPE_DEFAULT), "atom_1.0");
 
 }

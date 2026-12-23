@@ -63,7 +63,8 @@ public class CommerceOrderUpgradeProcess extends UpgradeProcess {
 				"orderOrganizationId = ?";
 		String updateCommerceOrderSQL2 =
 			"update CommerceOrder set commerceAccountId = ? where " +
-				"orderUserId = ?";
+				"orderUserId = ? and (orderOrganizationId = 0 or " +
+					"orderOrganizationId is null)";
 
 		try (PreparedStatement preparedStatement1 =
 				AutoBatchPreparedStatementUtil.concurrentAutoBatch(

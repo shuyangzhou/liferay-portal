@@ -24,10 +24,7 @@ import jakarta.ws.rs.core.Configuration;
 @Priority(ViewEngine.PRIORITY_BUILTIN)
 public class ViewEngineJspImpl implements ViewEngine {
 
-	public ViewEngineJspImpl(
-		Configuration configuration, PortletContext portletContext) {
-
-		_configuration = configuration;
+	public ViewEngineJspImpl(PortletContext portletContext) {
 		_portletContext = portletContext;
 	}
 
@@ -35,16 +32,16 @@ public class ViewEngineJspImpl implements ViewEngine {
 	public void processView(ViewEngineContext viewEngineContext)
 		throws ViewEngineException {
 
-		String view = viewEngineContext.getView();
+		Configuration configuration = viewEngineContext.getConfiguration();
 
-		String viewFolder = (String)_configuration.getProperty(
+		String viewFolder = (String)configuration.getProperty(
 			ViewEngine.VIEW_FOLDER);
 
 		if (viewFolder == null) {
 			viewFolder = ViewEngine.DEFAULT_VIEW_FOLDER;
 		}
 
-		String viewPath = viewFolder.concat(view);
+		String viewPath = viewFolder.concat(viewEngineContext.getView());
 
 		PortletRequestDispatcher requestDispatcher =
 			_portletContext.getRequestDispatcher(viewPath);
@@ -70,7 +67,6 @@ public class ViewEngineJspImpl implements ViewEngine {
 		return false;
 	}
 
-	private final Configuration _configuration;
 	private final PortletContext _portletContext;
 
 }

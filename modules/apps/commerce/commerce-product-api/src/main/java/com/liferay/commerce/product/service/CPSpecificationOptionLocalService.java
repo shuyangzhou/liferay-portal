@@ -336,6 +336,7 @@ public interface CPSpecificationOptionLocalService
 				String keywords, int start, int end, Sort sort)
 		throws PortalException;
 
+	@Indexable(type = IndexableType.REINDEX)
 	public CPSpecificationOption updateCPOptionCategoryId(
 			long cpSpecificationOptionId, long cpOptionCategoryId)
 		throws PortalException;
@@ -379,4 +380,4 @@ public interface CPSpecificationOptionLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1514021608
+// LIFERAY-SERVICE-BUILDER-HASH:481622478

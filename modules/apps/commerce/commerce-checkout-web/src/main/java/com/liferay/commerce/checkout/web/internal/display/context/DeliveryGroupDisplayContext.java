@@ -34,7 +34,14 @@ public class DeliveryGroupDisplayContext {
 	}
 
 	public Date getDeliveryGroupDate(HttpServletRequest httpServletRequest) {
-		return new Date(ParamUtil.getLong(httpServletRequest, "deliveryDate"));
+		long deliveryDate = ParamUtil.getLong(
+			httpServletRequest, "deliveryDate");
+
+		if (deliveryDate > 0) {
+			return new Date(deliveryDate);
+		}
+
+		return null;
 	}
 
 	private final CommerceAddressService _commerceAddressService;

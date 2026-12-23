@@ -13,8 +13,6 @@ import jakarta.mvc.engine.ViewEngine;
 
 import jakarta.portlet.PortletContext;
 
-import jakarta.ws.rs.core.Configuration;
-
 import java.util.Collections;
 import java.util.List;
 
@@ -28,13 +26,12 @@ public class ViewEnginesProducer {
 	@Produces
 	@ViewEngines
 	public List<ViewEngine> getViewEngines(
-		BeanManager beanManager, Configuration configuration,
-		PortletContext portletContext) {
+		BeanManager beanManager, PortletContext portletContext) {
 
 		List<ViewEngine> viewEngines = BeanUtil.getBeanInstances(
 			beanManager, ViewEngine.class);
 
-		viewEngines.add(new ViewEngineJspImpl(configuration, portletContext));
+		viewEngines.add(new ViewEngineJspImpl(portletContext));
 
 		Collections.sort(viewEngines, new ViewEnginePriorityComparator());
 

@@ -79,24 +79,26 @@ public class ContentPanelCategoryDisplayContext {
 
 		for (Layout scopeLayout : scopeLayouts) {
 			Group scopeGroup = scopeLayout.getScopeGroup();
+			String scopePortletId = portletId;
 
-			if (Validator.isNull(portletId) ||
+			if (Validator.isNull(scopePortletId) ||
 				!panelCategoryHelper.containsPortlet(
-					portletId, PanelCategoryKeys.SITE_ADMINISTRATION_CONTENT,
+					scopePortletId,
+					PanelCategoryKeys.SITE_ADMINISTRATION_CONTENT,
 					themeDisplay.getPermissionChecker(), scopeGroup)) {
 
-				portletId = panelCategoryHelper.getFirstPortletId(
+				scopePortletId = panelCategoryHelper.getFirstPortletId(
 					PanelCategoryKeys.SITE_ADMINISTRATION_CONTENT,
 					themeDisplay.getPermissionChecker(), scopeGroup);
 			}
 
-			if (Validator.isNull(portletId)) {
+			if (Validator.isNull(scopePortletId)) {
 				continue;
 			}
 
 			PortletURL layoutItemPortletURL =
 				PortalUtil.getControlPanelPortletURL(
-					_httpServletRequest, scopeGroup, portletId, 0, 0,
+					_httpServletRequest, scopeGroup, scopePortletId, 0, 0,
 					PortletRequest.RENDER_PHASE);
 
 			dropdownItems.add(

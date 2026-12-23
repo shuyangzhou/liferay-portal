@@ -40,6 +40,7 @@ AccountEntry accountEntry = commerceAddressDisplayContext.getAccountEntry();
 
 	<liferay-ui:error exception="<%= CommerceAddressCityException.class %>" message="please-enter-a-valid-city" />
 	<liferay-ui:error exception="<%= CommerceAddressCountryException.class %>" message="please-select-a-country" />
+	<liferay-ui:error exception="<%= CommerceAddressNameException.class %>" message="please-enter-a-valid-name" />
 	<liferay-ui:error exception="<%= CommerceAddressStreetException.class %>" message="please-enter-a-valid-street" />
 	<liferay-ui:error exception="<%= CommerceAddressZipException.class %>" message="please-enter-a-valid-zip" />
 

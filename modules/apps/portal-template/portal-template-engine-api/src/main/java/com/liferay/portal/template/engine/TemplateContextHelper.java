@@ -21,8 +21,7 @@ import com.liferay.portal.kernel.content.security.policy.ContentSecurityPolicyNo
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.language.UnicodeLanguageUtil_IW;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.User;
@@ -287,31 +286,15 @@ public class TemplateContextHelper {
 
 		// Audit message factory
 
-		try {
-			variables.put("auditMessageFactoryUtil", new AuditMessageFactory());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("auditMessageFactoryUtil", new AuditMessageFactory());
 
 		// Audit router util
 
-		try {
-			variables.put("auditRouterUtil", AuditRouterUtil.getAuditRouter());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("auditRouterUtil", AuditRouterUtil.getAuditRouter());
 
 		// Browser sniffer
 
-		try {
-			variables.put(
-				"browserSniffer", BrowserSnifferUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("browserSniffer", BrowserSnifferUtil_IW.getInstance());
 
 		// Calendar factory
 
@@ -319,14 +302,9 @@ public class TemplateContextHelper {
 
 		// Date format
 
-		try {
-			variables.put(
-				"dateFormatFactory",
-				FastDateFormatFactoryUtil.getFastDateFormatFactory());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put(
+			"dateFormatFactory",
+			FastDateFormatFactoryUtil.getFastDateFormatFactory());
 
 		// Date util
 
@@ -338,73 +316,31 @@ public class TemplateContextHelper {
 
 		// Html util
 
-		try {
-			variables.put("htmlUtil", HtmlUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("htmlUtil", HtmlUtil_IW.getInstance());
 
 		// Http util
 
-		try {
-			variables.put("httpUtil", new HttpWrapper(HttpUtil.getHttp()));
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"httpUtilUnsafe", new HttpWrapper(HttpUtil.getHttp(), false));
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("httpUtil", new HttpWrapper(HttpUtil.getHttp()));
+		variables.put(
+			"httpUtilUnsafe", new HttpWrapper(HttpUtil.getHttp(), false));
 
 		// Image tool util
 
-		try {
-			variables.put("imageToolUtil", ImageToolUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("imageToolUtil", ImageToolUtil_IW.getInstance());
 
 		// JSON factory util
 
-		try {
-			variables.put("jsonFactoryUtil", JSONFactoryUtil.getJSONFactory());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("jsonFactoryUtil", JSONFactoryUtil.getJSONFactory());
 
 		// Language util
 
-		try {
-			variables.put("languageUtil", LanguageUtil.getLanguage());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"unicodeLanguageUtil", UnicodeFormatter_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("languageUtil", LanguageUtil.getLanguage());
+		variables.put(
+			"unicodeLanguageUtil", UnicodeLanguageUtil_IW.getInstance());
 
 		// Locale util
 
-		try {
-			variables.put("localeUtil", LocaleUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("localeUtil", LocaleUtil_IW.getInstance());
 
 		// Content security policy nonce
 
@@ -420,21 +356,11 @@ public class TemplateContextHelper {
 
 		// Prefs props util
 
-		try {
-			variables.put("prefsPropsUtil", PrefsPropsUtil.getPrefsProps());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("prefsPropsUtil", PrefsPropsUtil.getPrefsProps());
 
 		// Props util
 
-		try {
-			variables.put("propsUtil", PropsUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("propsUtil", PropsUtil_IW.getInstance());
 
 		// Portlet mode factory
 
@@ -443,14 +369,8 @@ public class TemplateContextHelper {
 
 		// Portlet URL factory
 
-		try {
-			variables.put(
-				"portletURLFactory",
-				PortletURLFactoryUtil.getPortletURLFactory());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put(
+			"portletURLFactory", PortletURLFactoryUtil.getPortletURLFactory());
 
 		// SAX reader util
 
@@ -458,12 +378,7 @@ public class TemplateContextHelper {
 
 		// Service locator
 
-		try {
-			variables.put("serviceLocator", ServiceLocator.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("serviceLocator", ServiceLocator.getInstance());
 
 		// Session clicks
 
@@ -495,14 +410,9 @@ public class TemplateContextHelper {
 
 		// Web server servlet token
 
-		try {
-			variables.put(
-				"webServerToken",
-				WebServerServletTokenUtil.getWebServerServletToken());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put(
+			"webServerToken",
+			WebServerServletTokenUtil.getWebServerServletToken());
 
 		// Window state factory
 
@@ -511,63 +421,21 @@ public class TemplateContextHelper {
 
 		// Permissions
 
-		try {
-			variables.put(
-				"commonPermission", CommonPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"groupPermission", GroupPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"layoutPermission", LayoutPermissionUtil.getLayoutPermission());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"organizationPermission",
-				OrganizationPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"passwordPolicyPermission",
-				PasswordPolicyPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"portalPermission", PortalPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"portletPermission", PortletPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put(
+			"commonPermission", CommonPermissionUtil_IW.getInstance());
+		variables.put("groupPermission", GroupPermissionUtil_IW.getInstance());
+		variables.put(
+			"layoutPermission", LayoutPermissionUtil.getLayoutPermission());
+		variables.put(
+			"organizationPermission",
+			OrganizationPermissionUtil_IW.getInstance());
+		variables.put(
+			"passwordPolicyPermission",
+			PasswordPolicyPermissionUtil_IW.getInstance());
+		variables.put(
+			"portalPermission", PortalPermissionUtil_IW.getInstance());
+		variables.put(
+			"portletPermission", PortletPermissionUtil_IW.getInstance());
 
 		Map<String, PortletProvider.Action> portletProviderActionMap =
 			new HashMap<>();
@@ -576,37 +444,11 @@ public class TemplateContextHelper {
 			portletProviderActionMap.put(action.name(), action);
 		}
 
-		try {
-			variables.put("portletProviderAction", portletProviderActionMap);
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"rolePermission", RolePermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"userGroupPermission",
-				UserGroupPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"userPermission", UserPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put("portletProviderAction", portletProviderActionMap);
+		variables.put("rolePermission", RolePermissionUtil_IW.getInstance());
+		variables.put(
+			"userGroupPermission", UserGroupPermissionUtil_IW.getInstance());
+		variables.put("userPermission", UserPermissionUtil_IW.getInstance());
 
 		// Deprecated
 
@@ -617,39 +459,14 @@ public class TemplateContextHelper {
 	protected void populateDeprecatedCommonHelperUtilities(
 		Map<String, Object> variables) {
 
-		try {
-			variables.put(
-				"dateFormats",
-				FastDateFormatFactoryUtil.getFastDateFormatFactory());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"imageToken",
-				WebServerServletTokenUtil.getWebServerServletToken());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put(
-				"locationPermission",
-				OrganizationPermissionUtil_IW.getInstance());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put("random", new Random());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
+		variables.put(
+			"dateFormats",
+			FastDateFormatFactoryUtil.getFastDateFormatFactory());
+		variables.put(
+			"imageToken", WebServerServletTokenUtil.getWebServerServletToken());
+		variables.put(
+			"locationPermission", OrganizationPermissionUtil_IW.getInstance());
+		variables.put("random", new Random());
 	}
 
 	protected void populateExtraHelperUtilities(
@@ -898,20 +715,8 @@ public class TemplateContextHelper {
 	}
 
 	private void _populatePortalUtilities(Map<String, Object> variables) {
-		try {
-			variables.put("portalUtil", PortalUtil.getPortal());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		try {
-			variables.put("portal", PortalUtil.getPortal());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
+		variables.put("portalUtil", PortalUtil.getPortal());
+		variables.put("portal", PortalUtil.getPortal());
 		variables.put(
 			"escapeRedirectFunction",
 			(Function<String, String>)PortalUtil::escapeRedirect);
@@ -940,9 +745,6 @@ public class TemplateContextHelper {
 		"template.context.keys";
 
 	private static final String _UNDECLARED_KEYS = StringPool.STAR;
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		TemplateContextHelper.class);
 
 	private static final ServiceReferenceMapper
 		<String, TemplateContextContributor> _serviceReferenceMapper =

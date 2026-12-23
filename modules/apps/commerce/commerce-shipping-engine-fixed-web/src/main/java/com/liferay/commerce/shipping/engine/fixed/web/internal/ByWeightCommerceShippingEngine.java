@@ -200,10 +200,10 @@ public class ByWeightCommerceShippingEngine implements CommerceShippingEngine {
 
 		if (rateUnitWeightPrice.compareTo(BigDecimal.ZERO) > 0) {
 			amount = amount.add(
-				rateUnitWeightPrice.multiply(new BigDecimal(orderWeight)));
+				rateUnitWeightPrice.multiply(BigDecimal.valueOf(orderWeight)));
 		}
 
-		BigDecimal ratePercentage = new BigDecimal(
+		BigDecimal ratePercentage = BigDecimal.valueOf(
 			commerceShippingFixedOptionRel.getRatePercentage());
 
 		BigDecimal orderPrice = _getOrderShippableSubtotal(commerceOrder);

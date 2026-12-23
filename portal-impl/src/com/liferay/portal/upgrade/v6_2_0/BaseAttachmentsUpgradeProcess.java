@@ -65,7 +65,7 @@ public abstract class BaseAttachmentsUpgradeProcess extends UpgradeProcess {
 					"fileEntryTypeId, version, size_, smallImageId, ",
 					"largeImageId, custom1ImageId, custom2ImageId) values (?, ",
 					"?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ",
-					"?, ?, ?, ?, ?, ?)"))) {
+					"?, ?, ?, ?, ?)"))) {
 
 			preparedStatement.setString(1, PortalUUIDUtil.generate());
 			preparedStatement.setLong(2, fileEntryId);
@@ -347,10 +347,13 @@ public abstract class BaseAttachmentsUpgradeProcess extends UpgradeProcess {
 			bundleContext.registerService(
 				DLValidator.class, new DLValidatorImpl(), null);
 
-		updateAttachments();
-
-		ctStoreFactoryServiceRegistration.unregister();
-		dlValidatorServiceRegistration.unregister();
+		try {
+			updateAttachments();
+		}
+		finally {
+			ctStoreFactoryServiceRegistration.unregister();
+			dlValidatorServiceRegistration.unregister();
+		}
 	}
 
 	protected String[] getAttachments(
@@ -594,6 +597,8 @@ public abstract class BaseAttachmentsUpgradeProcess extends UpgradeProcess {
 					_log.warn(
 						"Unable to add attachment " + attachment, exception);
 				}
+
+				continue;
 			}
 
 			try {

@@ -151,7 +151,7 @@ public class UpgradeDocumentLibrary extends UpgradeProcess {
 					"extension) where (fileName is null or fileName = '') " +
 						"and LENGTH(title) + LENGTH(extension) < 255");
 
-			_updateLongFileNames("DLFileEntry");
+			_updateLongFileNames("fileEntryId", "DLFileEntry");
 
 			runSQL(
 				"update DLFileEntry set fileName = REPLACE(fileName, '/', " +
@@ -365,7 +365,7 @@ public class UpgradeDocumentLibrary extends UpgradeProcess {
 					"fileName = '') and LENGTH(title) + LENGTH(extension) < ",
 					"255"));
 
-			_updateLongFileNames("DLFileVersion");
+			_updateLongFileNames("fileVersionId", "DLFileVersion");
 		}
 	}
 
@@ -540,20 +540,23 @@ public class UpgradeDocumentLibrary extends UpgradeProcess {
 		}
 	}
 
-	private void _updateLongFileNames(String tableName) throws Exception {
+	private void _updateLongFileNames(
+			String primaryKeyColumnName, String tableName)
+		throws Exception {
+
 		try (PreparedStatement preparedStatement1 = connection.prepareStatement(
-				"select fileEntryId, title, extension from " + tableName +
-					" where fileName = '' or fileName is null");
+				StringBundler.concat(
+					"select ", primaryKeyColumnName, ", title, extension from ",
+					tableName, " where fileName = '' or fileName is null"));
 			PreparedStatement preparedStatement2 =
 				AutoBatchPreparedStatementUtil.autoBatch(
 					connection,
-					"update " + tableName +
-						" set fileName = ? where fileEntryId = ?");
+					StringBundler.concat(
+						"update ", tableName, " set fileName = ? where ",
+						primaryKeyColumnName, " = ?"));
 			ResultSet resultSet = preparedStatement1.executeQuery()) {
 
 			while (resultSet.next()) {
-				long fileEntryId = resultSet.getLong("fileEntryId");
-
 				String extension = GetterUtil.getString(
 					resultSet.getString("extension"));
 				String title = GetterUtil.getString(
@@ -563,7 +566,8 @@ public class UpgradeDocumentLibrary extends UpgradeProcess {
 
 				preparedStatement2.setString(1, fileName);
 
-				preparedStatement2.setLong(2, fileEntryId);
+				preparedStatement2.setLong(
+					2, resultSet.getLong(primaryKeyColumnName));
 
 				preparedStatement2.addBatch();
 			}

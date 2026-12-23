@@ -81,7 +81,7 @@ public abstract class BaseAssetEntryBasicInfoListRenderer
 				infoListRendererContext.getHttpServletResponse());
 		}
 		catch (Exception exception) {
-			_log.error("Unable to render journal articles list", exception);
+			_log.error("Unable to render asset entries list", exception);
 		}
 	}
 

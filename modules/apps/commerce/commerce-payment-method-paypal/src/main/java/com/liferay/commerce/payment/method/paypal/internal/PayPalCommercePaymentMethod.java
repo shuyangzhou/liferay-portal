@@ -916,7 +916,9 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 
 			Region region = shippingCommerceAddress.getRegion();
 
-			addressPortable.adminArea1(region.getRegionCode());
+			if (region != null) {
+				addressPortable.adminArea1(region.getRegionCode());
+			}
 
 			addressPortable.adminArea2(shippingCommerceAddress.getCity());
 

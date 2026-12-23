@@ -27,7 +27,7 @@ import com.liferay.portal.kernel.util.Portal;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,7 +50,7 @@ public class CommerceCheckoutDeliveryGroupsFDSDataProvider
 			HttpServletRequest httpServletRequest, Sort sort)
 		throws PortalException {
 
-		Map<String, DeliveryGroup> deliveryGroups = new HashMap<>();
+		Map<String, DeliveryGroup> deliveryGroups = new LinkedHashMap<>();
 
 		long commerceOrderId = ParamUtil.getLong(
 			httpServletRequest, "commerceOrderId");

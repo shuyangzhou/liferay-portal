@@ -25,12 +25,11 @@ public class UpgradeLayoutSet extends UpgradeProcess {
 
 	protected void updateLayoutSets() throws Exception {
 		try (LoggingTimer loggingTimer = new LoggingTimer()) {
-			StringBundler sb = new StringBundler(4);
+			StringBundler sb = new StringBundler(3);
 
-			sb.append("select Group_.groupId, Group_.liveGroupId, ");
-			sb.append("LayoutSet.layoutSetId from LayoutSet inner join ");
-			sb.append("Group_ on (LayoutSet.groupId = Group_.groupId and ");
-			sb.append("Group_.liveGroupId > 0 and LayoutSet.logo = ?)");
+			sb.append("select LayoutSet.layoutSetId from LayoutSet inner ");
+			sb.append("join Group_ on (LayoutSet.groupId = Group_.groupId ");
+			sb.append("and Group_.liveGroupId > 0 and LayoutSet.logo = ?)");
 
 			try (PreparedStatement preparedStatement =
 					connection.prepareStatement(sb.toString())) {
@@ -39,15 +38,11 @@ public class UpgradeLayoutSet extends UpgradeProcess {
 
 				try (ResultSet resultSet = preparedStatement.executeQuery()) {
 					while (resultSet.next()) {
-						long groupId = resultSet.getLong("Group_.groupId");
-						long layoutSetId = resultSet.getLong(
-							"LayoutSet.layoutSetId");
+						long layoutSetId = resultSet.getLong("layoutSetId");
 
 						runSQL(
-							StringBundler.concat(
-								"update LayoutSet set logoId = 0 where ",
-								"groupId = ", groupId, "and layoutSetId = ",
-								layoutSetId));
+							"update LayoutSet set logoId = 0 where " +
+								"layoutSetId = " + layoutSetId);
 					}
 				}
 			}

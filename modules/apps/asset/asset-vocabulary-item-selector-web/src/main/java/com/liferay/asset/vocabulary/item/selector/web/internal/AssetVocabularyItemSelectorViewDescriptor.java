@@ -14,7 +14,6 @@ import com.liferay.asset.vocabulary.item.selector.AssetVocabularyItemSelectorRet
 import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorViewDescriptor;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -87,7 +86,8 @@ public class AssetVocabularyItemSelectorViewDescriptor
 				AssetVocabularyLocalServiceUtil.searchVocabularies(
 					_themeDisplay.getCompanyId(), _getGroupIds(),
 					ParamUtil.getString(_httpServletRequest, "keywords"),
-					_getVisibilityTypes(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+					_getVisibilityTypes(), searchContainer.getStart(),
+					searchContainer.getEnd(),
 					new Sort(
 						Field.getSortableFieldName(
 							"localized_title_" + _themeDisplay.getLanguageId()),

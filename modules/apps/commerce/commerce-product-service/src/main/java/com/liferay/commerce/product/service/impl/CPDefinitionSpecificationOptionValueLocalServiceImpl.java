@@ -304,8 +304,17 @@ public class CPDefinitionSpecificationOptionValueLocalServiceImpl
 			).where(
 				_getPredicate(cpDefinitionId, visible)
 			).orderBy(
-				CPDefinitionSpecificationOptionValueTable.INSTANCE,
-				orderByComparator
+				orderByStep -> {
+					if (orderByComparator == null) {
+						return orderByStep.orderBy(
+							CPDefinitionSpecificationOptionValueTable.INSTANCE.
+								priority.ascending());
+					}
+
+					return orderByStep.orderBy(
+						CPDefinitionSpecificationOptionValueTable.INSTANCE,
+						orderByComparator);
+				}
 			).limit(
 				start, end
 			));
@@ -347,6 +356,9 @@ public class CPDefinitionSpecificationOptionValueLocalServiceImpl
 					CPDefinitionSpecificationOptionValueTable.INSTANCE.
 						CPOptionCategoryId.eq(cpOptionCategoryId)
 				)
+			).orderBy(
+				CPDefinitionSpecificationOptionValueTable.INSTANCE.priority.
+					ascending()
 			));
 	}
 

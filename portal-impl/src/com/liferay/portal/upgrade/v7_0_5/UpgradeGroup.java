@@ -65,7 +65,11 @@ public class UpgradeGroup extends UpgradeProcess {
 
 						String treePath = null;
 
-						if (resultSet2.next()) {
+						if (parentGroupId == 0) {
+							treePath =
+								StringPool.SLASH + groupId + StringPool.SLASH;
+						}
+						else if (resultSet2.next()) {
 							treePath = resultSet2.getString("treePath");
 
 							treePath = treePath.concat(String.valueOf(groupId));

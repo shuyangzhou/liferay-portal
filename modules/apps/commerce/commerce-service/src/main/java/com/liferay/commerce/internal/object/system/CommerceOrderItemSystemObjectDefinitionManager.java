@@ -255,6 +255,9 @@ public class CommerceOrderItemSystemObjectDefinitionManager
 	private OrderItem _toOrderItem(Map<String, Object> values) {
 		return new OrderItem() {
 			{
+				setExternalReferenceCode(
+					() -> GetterUtil.getString(
+						values.get("externalReferenceCode")));
 				setName(() -> getLanguageIdMap("name", values));
 				setOrderId(() -> GetterUtil.getLong(values.get("orderId")));
 				setSku(() -> GetterUtil.getString(values.get("sku")));
