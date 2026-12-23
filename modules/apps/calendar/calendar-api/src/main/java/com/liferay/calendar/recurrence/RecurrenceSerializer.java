@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.text.ParseException;
@@ -86,7 +85,9 @@ public class RecurrenceSerializer {
 
 						return new PositionalWeekday(weekday, weekdayNum.num);
 					}));
-			recurrence.setMonths(ListUtil.fromArray(rRule.getByMonth()));
+			recurrence.setMonths(
+				TransformUtil.transformToList(
+					rRule.getByMonth(), month -> month - 1));
 
 			return recurrence;
 		}

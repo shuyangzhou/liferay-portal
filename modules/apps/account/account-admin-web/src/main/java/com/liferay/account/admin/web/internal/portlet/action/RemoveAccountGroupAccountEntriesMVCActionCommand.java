@@ -6,7 +6,7 @@
 package com.liferay.account.admin.web.internal.portlet.action;
 
 import com.liferay.account.constants.AccountPortletKeys;
-import com.liferay.account.exception.NoSuchGroupAccountEntryRelException;
+import com.liferay.account.exception.NoSuchGroupRelException;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountGroupRelService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -55,7 +55,7 @@ public class RemoveAccountGroupAccountEntriesMVCActionCommand
 			}
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchGroupAccountEntryRelException) {
+			if (exception instanceof NoSuchGroupRelException) {
 				SessionErrors.add(actionRequest, exception.getClass());
 			}
 			else {

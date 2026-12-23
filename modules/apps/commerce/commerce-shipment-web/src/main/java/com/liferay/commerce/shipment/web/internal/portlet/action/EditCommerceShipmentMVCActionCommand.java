@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -314,9 +315,16 @@ public class EditCommerceShipmentMVCActionCommand extends BaseMVCActionCommand {
 		long commerceShipmentId = ParamUtil.getLong(
 			actionRequest, "commerceShipmentId");
 
+		String expectedDateString = ParamUtil.getString(
+			actionRequest, "expectedDate");
+
+		if (Validator.isNull(expectedDateString)) {
+			return _commerceShipmentService.updateExpectedDate(
+				commerceShipmentId, 0, 0, 0, 0, 0);
+		}
+
 		Date expectedDate = DateUtil.parseDate(
-			"yyyy-MM-dd", ParamUtil.getString(actionRequest, "expectedDate"),
-			actionRequest.getLocale());
+			"yyyy-MM-dd", expectedDateString, actionRequest.getLocale());
 
 		Calendar calendar = CalendarFactoryUtil.getCalendar(
 			expectedDate.getTime());
@@ -333,9 +341,16 @@ public class EditCommerceShipmentMVCActionCommand extends BaseMVCActionCommand {
 		long commerceShipmentId = ParamUtil.getLong(
 			actionRequest, "commerceShipmentId");
 
+		String shippingDateString = ParamUtil.getString(
+			actionRequest, "shippingDate");
+
+		if (Validator.isNull(shippingDateString)) {
+			return _commerceShipmentService.updateShippingDate(
+				commerceShipmentId, 0, 0, 0, 0, 0);
+		}
+
 		Date shippingDate = DateUtil.parseDate(
-			"yyyy-MM-dd", ParamUtil.getString(actionRequest, "shippingDate"),
-			actionRequest.getLocale());
+			"yyyy-MM-dd", shippingDateString, actionRequest.getLocale());
 
 		Calendar calendar = CalendarFactoryUtil.getCalendar(
 			shippingDate.getTime());

@@ -180,12 +180,6 @@ public class SelectAccountUsersManagementToolbarDisplayContext
 	}
 
 	@Override
-	protected String getOrderByCol() {
-		return ParamUtil.getString(
-			liferayPortletRequest, getOrderByColParam(), "last-name");
-	}
-
-	@Override
 	protected String[] getOrderByKeys() {
 		return new String[] {"first-name", "last-name", "email-address"};
 	}

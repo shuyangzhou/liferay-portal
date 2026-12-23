@@ -315,6 +315,17 @@ public class StringUtilTest {
 			StringUtil.merge(
 				new HashSet<>(Arrays.asList("a", "b")), s -> s + "x",
 				StringPool.COMMA));
+
+		Assert.assertEquals(
+			"23", StringUtil.merge(new int[] {2, 3}, StringPool.BLANK));
+		Assert.assertEquals(
+			"ab", StringUtil.merge(new String[] {"a", "b"}, StringPool.BLANK));
+		Assert.assertEquals(
+			"ab", StringUtil.merge(Arrays.asList("a", "b"), StringPool.BLANK));
+		Assert.assertEquals(
+			"ab",
+			StringUtil.merge(
+				new HashSet<>(Arrays.asList("a", "b")), StringPool.BLANK));
 	}
 
 	@Test

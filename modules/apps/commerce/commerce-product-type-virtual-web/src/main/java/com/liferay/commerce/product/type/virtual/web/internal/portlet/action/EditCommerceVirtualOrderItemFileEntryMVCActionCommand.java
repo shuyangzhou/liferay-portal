@@ -8,6 +8,7 @@ package com.liferay.commerce.product.type.virtual.web.internal.portlet.action;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.product.type.virtual.order.exception.CommerceVirtualOrderItemException;
 import com.liferay.commerce.product.type.virtual.order.exception.CommerceVirtualOrderItemFileEntryIdException;
+import com.liferay.commerce.product.type.virtual.order.exception.CommerceVirtualOrderItemUrlException;
 import com.liferay.commerce.product.type.virtual.order.exception.NoSuchVirtualOrderItemException;
 import com.liferay.commerce.product.type.virtual.order.service.CommerceVirtualOrderItemFileEntryService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -51,7 +52,8 @@ public class EditCommerceVirtualOrderItemFileEntryMVCActionCommand
 		catch (Exception exception) {
 			if (exception instanceof CommerceVirtualOrderItemException ||
 				exception instanceof
-					CommerceVirtualOrderItemFileEntryIdException) {
+					CommerceVirtualOrderItemFileEntryIdException ||
+				exception instanceof CommerceVirtualOrderItemUrlException) {
 
 				hideDefaultErrorMessage(actionRequest);
 				hideDefaultSuccessMessage(actionRequest);

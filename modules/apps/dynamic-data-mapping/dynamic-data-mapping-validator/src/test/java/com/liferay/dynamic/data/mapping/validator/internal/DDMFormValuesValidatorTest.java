@@ -82,7 +82,8 @@ public class DDMFormValuesValidatorTest {
 					DDMFormValuesTestUtil.createLocalizedValue(
 						"{\"startsFrom\": \"responseDate\"}", LocaleUtil.US)),
 				DDMFormValuesTestUtil.createLocalizedDDMFormFieldValue(
-					"Field", null)));
+					"Field", null),
+				_ddmFormFieldValueExpressionParameterAccessor));
 		Assert.assertTrue(
 			_ddmFormValuesValidatorImpl.evaluateValidationExpression(
 				new DDMFormField("Field", DDMFormFieldTypeConstants.NUMERIC),
@@ -96,7 +97,8 @@ public class DDMFormValuesValidatorTest {
 					DDMFormValuesTestUtil.createLocalizedValue(
 						"10.0", LocaleUtil.US)),
 				DDMFormValuesTestUtil.createLocalizedDDMFormFieldValue(
-					"Field", "10")));
+					"Field", "10"),
+				_ddmFormFieldValueExpressionParameterAccessor));
 		Assert.assertTrue(
 			_ddmFormValuesValidatorImpl.evaluateValidationExpression(
 				new DDMFormField("Field", DDMFormFieldTypeConstants.NUMERIC),
@@ -112,7 +114,8 @@ public class DDMFormValuesValidatorTest {
 				DDMFormValuesTestUtil.createDDMFormFieldValue(
 					"Field",
 					DDMFormValuesTestUtil.createLocalizedValue(
-						null, "10,0", LocaleUtil.BRAZIL))));
+						null, "10,0", LocaleUtil.BRAZIL)),
+				_ddmFormFieldValueExpressionParameterAccessor));
 		Assert.assertTrue(
 			_ddmFormValuesValidatorImpl.evaluateValidationExpression(
 				new DDMFormField("Field", DDMFormFieldTypeConstants.NUMERIC),
@@ -126,7 +129,8 @@ public class DDMFormValuesValidatorTest {
 					DDMFormValuesTestUtil.createLocalizedValue(
 						"999999999", LocaleUtil.US)),
 				DDMFormValuesTestUtil.createLocalizedDDMFormFieldValue(
-					"Field", "3245870178")));
+					"Field", "3245870178"),
+				_ddmFormFieldValueExpressionParameterAccessor));
 		Assert.assertTrue(
 			_ddmFormValuesValidatorImpl.evaluateValidationExpression(
 				new DDMFormField("Field", DDMFormFieldTypeConstants.TEXT),
@@ -135,7 +139,8 @@ public class DDMFormValuesValidatorTest {
 					DDMFormValuesTestUtil.createLocalizedValue(
 						StringUtil.randomString(), LocaleUtil.US)),
 				DDMFormValuesTestUtil.createLocalizedDDMFormFieldValue(
-					"Field", StringUtil.randomString())));
+					"Field", StringUtil.randomString()),
+				_ddmFormFieldValueExpressionParameterAccessor));
 	}
 
 	@Test(expected = MustSetValidValue.class)
@@ -946,15 +951,14 @@ public class DDMFormValuesValidatorTest {
 			ProxyFactory.newDummyInstance(
 				DDMFormFieldTypeServicesRegistry.class));
 		ReflectionTestUtil.setFieldValue(
-			_ddmFormValuesValidatorImpl,
-			"_ddmFormFieldValueExpressionParameterAccessor",
-			new DDMFormFieldValueExpressionParameterAccessor(
-				new JSONFactoryImpl(), null, null));
-		ReflectionTestUtil.setFieldValue(
 			_ddmFormValuesValidatorImpl, "_serviceTrackerMap",
 			ProxyFactory.newDummyInstance(ServiceTrackerMap.class));
 	}
 
+	private final DDMFormFieldValueExpressionParameterAccessor
+		_ddmFormFieldValueExpressionParameterAccessor =
+			new DDMFormFieldValueExpressionParameterAccessor(
+				new JSONFactoryImpl(), null, null);
 	private final DDMFormValuesValidatorImpl _ddmFormValuesValidatorImpl =
 		new DDMFormValuesValidatorImpl();
 

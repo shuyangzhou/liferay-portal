@@ -43,7 +43,7 @@ public abstract class BaseAssetsInfoCollectionProvider {
 			(sort2 != null) ? sort2.getFieldName() : Field.CREATE_DATE);
 		assetEntryQuery.setOrderByType1(
 			(sort1 != null) ? _getOrderByType(sort1) : "DESC");
-		assetEntryQuery.setOrderByType1(
+		assetEntryQuery.setOrderByType2(
 			(sort2 != null) ? _getOrderByType(sort2) : "DESC");
 
 		if (pagination != null) {

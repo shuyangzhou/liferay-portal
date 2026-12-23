@@ -7,6 +7,7 @@ package com.liferay.document.library.taglib.servlet.taglib;
 
 import com.liferay.document.library.taglib.internal.display.context.DLViewFileVersionDisplayContextUtil;
 import com.liferay.document.library.taglib.internal.servlet.ServletContextUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.taglib.util.IncludeTag;
 
@@ -51,7 +52,7 @@ public class MimeTypeStickerTag extends IncludeTag {
 	protected void cleanUp() {
 		super.cleanUp();
 
-		_cssClass = null;
+		_cssClass = StringPool.BLANK;
 		_fileVersion = null;
 	}
 
@@ -76,7 +77,7 @@ public class MimeTypeStickerTag extends IncludeTag {
 
 	private static final String _PAGE = "/mime_type_sticker/page.jsp";
 
-	private String _cssClass;
+	private String _cssClass = StringPool.BLANK;
 	private FileVersion _fileVersion;
 
 }

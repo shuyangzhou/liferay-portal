@@ -119,18 +119,6 @@ CookiesPreferenceHandlingConfigurationDisplayContext cookiesPreferenceHandlingCo
 
 							form.dataset.skipActivationWarn = 'true';
 
-							var modifiedDateField = document.getElementById(
-								'<portlet:namespace />modifiedDate'
-							);
-
-							var submitForm = function () {
-								if (modifiedDateField) {
-									modifiedDateField.value = new Date().getTime();
-								}
-
-								form.requestSubmit();
-							};
-
 							if (forceReconsent) {
 								Liferay.Util.fetch(
 									'<%= (cookiesPreferenceHandlingConfigurationDisplayContext != null) ? cookiesPreferenceHandlingConfigurationDisplayContext.getForceReconsentURL(renderResponse) : StringPool.BLANK %>',
@@ -139,7 +127,17 @@ CookiesPreferenceHandlingConfigurationDisplayContext cookiesPreferenceHandlingCo
 									}
 								).then((response) => {
 									if (response.ok) {
-										submitForm();
+										var modifiedDateField =
+											document.getElementById(
+												'<portlet:namespace />modifiedDate'
+											);
+
+										if (modifiedDateField) {
+											modifiedDateField.value =
+												new Date().getTime();
+										}
+
+										form.requestSubmit();
 									}
 									else {
 										Liferay.Util.openToast({
@@ -152,7 +150,7 @@ CookiesPreferenceHandlingConfigurationDisplayContext cookiesPreferenceHandlingCo
 								});
 							}
 							else {
-								submitForm();
+								form.requestSubmit();
 							}
 						},
 					},

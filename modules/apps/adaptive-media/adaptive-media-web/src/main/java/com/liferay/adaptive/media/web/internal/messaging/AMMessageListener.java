@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.BaseMessageListener;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageListener;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.List;
 
@@ -48,6 +49,19 @@ public class AMMessageListener extends BaseMessageListener {
 
 	@Override
 	protected void doReceive(Message message) throws Exception {
+		try {
+			_process(message);
+		}
+		finally {
+			String modelId = message.getString("modelId");
+
+			if (Validator.isNotNull(modelId)) {
+				AMAsyncProcessorImpl.cleanQueue(modelId);
+			}
+		}
+	}
+
+	private void _process(Message message) {
 		String className = message.getString("className");
 
 		List<AMProcessor<Object>> amProcessors = _serviceTrackerMap.getService(
@@ -79,8 +93,6 @@ public class AMMessageListener extends BaseMessageListener {
 				}
 			}
 		}
-
-		AMAsyncProcessorImpl.cleanQueue((String)message.get("modelId"));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

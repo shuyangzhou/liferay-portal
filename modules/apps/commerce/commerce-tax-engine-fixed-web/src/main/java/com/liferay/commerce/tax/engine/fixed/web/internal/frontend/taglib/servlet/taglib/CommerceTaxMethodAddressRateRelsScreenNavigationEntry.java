@@ -5,8 +5,6 @@
 
 package com.liferay.commerce.tax.engine.fixed.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
@@ -15,11 +13,11 @@ import com.liferay.commerce.tax.engine.fixed.web.internal.display.context.Commer
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.CountryService;
 import com.liferay.portal.kernel.service.RegionService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -46,11 +44,6 @@ public class CommerceTaxMethodAddressRateRelsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceTaxMethod> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceTaxMethod commerceTaxMethod) {
 		if (commerceTaxMethod == null) {
 			return false;
@@ -74,26 +67,23 @@ public class CommerceTaxMethodAddressRateRelsScreenNavigationEntry
 		CommerceTaxFixedRateAddressRelsDisplayContext
 			commerceTaxFixedRateAddressRelsDisplayContext =
 				new CommerceTaxFixedRateAddressRelsDisplayContext(
-					_commerceChannelLocalService, _commerceCurrencyLocalService,
+					_commerceChannelLocalService,
 					_commerceTaxFixedRateAddressRelService,
 					_commerceTaxMethodService, _countryService,
 					_cpTaxCategoryService, _modelResourcePermission,
-					_percentageFormatter, _regionService, renderRequest);
+					_regionService, renderRequest);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commerceTaxFixedRateAddressRelsDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/address_tax_fixed_rates.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/address_tax_fixed_rates.jsp", _servletContext);
 	}
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference
 	private CommerceTaxFixedRateAddressRelService
@@ -108,16 +98,10 @@ public class CommerceTaxMethodAddressRateRelsScreenNavigationEntry
 	@Reference
 	private CPTaxCategoryService _cpTaxCategoryService;
 
-	@Reference
-	private JSPRenderer _jspRenderer;
-
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.product.model.CommerceChannel)"
 	)
 	private ModelResourcePermission<CommerceChannel> _modelResourcePermission;
-
-	@Reference
-	private PercentageFormatter _percentageFormatter;
 
 	@Reference
 	private RegionService _regionService;

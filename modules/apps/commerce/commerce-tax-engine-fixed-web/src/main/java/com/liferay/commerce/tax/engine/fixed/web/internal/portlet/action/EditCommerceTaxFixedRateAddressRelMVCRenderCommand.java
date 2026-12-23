@@ -6,8 +6,6 @@
 package com.liferay.commerce.tax.engine.fixed.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
@@ -62,11 +60,10 @@ public class EditCommerceTaxFixedRateAddressRelMVCRenderCommand
 				commerceTaxFixedRateAddressRelsDisplayContext =
 					new CommerceTaxFixedRateAddressRelsDisplayContext(
 						_commerceChannelLocalService,
-						_commerceCurrencyLocalService,
 						_commerceTaxFixedRateAddressRelService,
 						_commerceTaxMethodService, _countryService,
 						_cpTaxCategoryService, _modelResourcePermission,
-						_percentageFormatter, _regionService, renderRequest);
+						_regionService, renderRequest);
 
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -95,9 +92,6 @@ public class EditCommerceTaxFixedRateAddressRelMVCRenderCommand
 	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
-
-	@Reference
 	private CommerceTaxFixedRateAddressRelService
 		_commerceTaxFixedRateAddressRelService;
 
@@ -114,9 +108,6 @@ public class EditCommerceTaxFixedRateAddressRelMVCRenderCommand
 		target = "(model.class.name=com.liferay.commerce.product.model.CommerceChannel)"
 	)
 	private ModelResourcePermission<CommerceChannel> _modelResourcePermission;
-
-	@Reference
-	private PercentageFormatter _percentageFormatter;
 
 	@Reference
 	private Portal _portal;

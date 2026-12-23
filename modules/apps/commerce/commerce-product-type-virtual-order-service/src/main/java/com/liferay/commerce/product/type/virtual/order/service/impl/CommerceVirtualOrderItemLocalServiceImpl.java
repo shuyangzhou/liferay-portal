@@ -295,23 +295,26 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 			commerceOrderItem.getNameCurrentValue() + StringPool.PERIOD +
 				extension);
 
-		File tempFile = _file.createTempFile(contentInputStream);
+		File tempFolder = _file.createTempFolder();
 
-		if (!Validator.isFileName(fileName)) {
+		try {
+			File tempFile = new File(tempFolder, tempFolder.getName());
+
+			_file.write(tempFile, contentInputStream);
+
+			File file = new File(tempFolder, fileName);
+
+			if (Validator.isFileName(fileName) && tempFile.renameTo(file)) {
+				return file;
+			}
+
 			return tempFile;
 		}
+		catch (Exception exception) {
+			_file.deltree(tempFolder);
 
-		File file = new File(tempFile.getParent(), fileName);
-
-		if (file.exists() && !file.delete()) {
-			throw new IOException();
+			throw exception;
 		}
-
-		if (!tempFile.renameTo(file)) {
-			file = tempFile;
-		}
-
-		return file;
 	}
 
 	@Override

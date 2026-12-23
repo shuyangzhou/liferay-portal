@@ -102,7 +102,8 @@ public class JSR330BeanPortletPostProcessor
 				throw (RuntimeException)throwable;
 			}
 
-			throw new BeanCreationException("Unable to @Inject dependencies");
+			throw new BeanCreationException(
+				"Unable to @Inject dependencies", throwable);
 		}
 	}
 

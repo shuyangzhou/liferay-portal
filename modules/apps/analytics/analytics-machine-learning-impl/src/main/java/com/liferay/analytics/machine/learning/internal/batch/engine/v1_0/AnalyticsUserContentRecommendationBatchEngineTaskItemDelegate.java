@@ -8,16 +8,8 @@ package com.liferay.analytics.machine.learning.internal.batch.engine.v1_0;
 import com.liferay.analytics.dxp.entity.rest.dto.v1_0.AnalyticsUserContentRecommendation;
 import com.liferay.analytics.machine.learning.content.UserContentRecommendation;
 import com.liferay.analytics.machine.learning.content.UserContentRecommendationManager;
-import com.liferay.batch.engine.BaseBatchEngineTaskItemDelegate;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
-import com.liferay.batch.engine.pagination.Page;
-import com.liferay.batch.engine.pagination.Pagination;
-import com.liferay.portal.kernel.search.Sort;
-import com.liferay.portal.kernel.search.filter.Filter;
-
-import java.io.Serializable;
-
-import java.util.Map;
+import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -30,21 +22,31 @@ import org.osgi.service.component.annotations.ServiceScope;
 	scope = ServiceScope.PROTOTYPE, service = BatchEngineTaskItemDelegate.class
 )
 public class AnalyticsUserContentRecommendationBatchEngineTaskItemDelegate
-	extends BaseBatchEngineTaskItemDelegate
+	extends BaseRecommendationBatchEngineTaskItemDelegate
 		<AnalyticsUserContentRecommendation> {
 
 	@Override
-	public AnalyticsUserContentRecommendation createItem(
+	public Class<AnalyticsUserContentRecommendation> getItemClass() {
+		return AnalyticsUserContentRecommendation.class;
+	}
+
+	@Override
+	protected void doCreateItem(
 			AnalyticsUserContentRecommendation
-				analyticsUserContentRecommendation,
-			Map<String, Serializable> parameters)
+				analyticsUserContentRecommendation)
 		throws Exception {
 
 		UserContentRecommendation userContentRecommendation =
 			new UserContentRecommendation();
 
-		userContentRecommendation.setAssetCategoryIds(
-			userContentRecommendation.getAssetCategoryIds());
+		Long[] assetCategoryIds =
+			analyticsUserContentRecommendation.getAssetCategoryIds();
+
+		if (assetCategoryIds != null) {
+			userContentRecommendation.setAssetCategoryIds(
+				ArrayUtil.toArray(assetCategoryIds));
+		}
+
 		userContentRecommendation.setCompanyId(contextCompany.getCompanyId());
 		userContentRecommendation.setCreateDate(
 			analyticsUserContentRecommendation.getCreateDate());
@@ -59,22 +61,6 @@ public class AnalyticsUserContentRecommendationBatchEngineTaskItemDelegate
 
 		_userContentRecommendationManager.addUserContentRecommendation(
 			userContentRecommendation);
-
-		return null;
-	}
-
-	@Override
-	public Class<AnalyticsUserContentRecommendation> getItemClass() {
-		return AnalyticsUserContentRecommendation.class;
-	}
-
-	@Override
-	public Page<AnalyticsUserContentRecommendation> read(
-			Filter filter, Pagination pagination, Sort[] sorts,
-			Map<String, Serializable> parameters, String search)
-		throws Exception {
-
-		return null;
 	}
 
 	@Reference

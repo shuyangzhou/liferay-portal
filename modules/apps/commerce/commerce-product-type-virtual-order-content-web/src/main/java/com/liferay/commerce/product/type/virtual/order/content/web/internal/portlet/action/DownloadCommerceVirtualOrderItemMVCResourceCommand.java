@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.portlet.PortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
@@ -49,8 +50,10 @@ public class DownloadCommerceVirtualOrderItemMVCResourceCommand
 		long commerceVirtualOrderItemFileEntryId = ParamUtil.getLong(
 			resourceRequest, "commerceVirtualOrderItemFileEntryId");
 
+		File file = null;
+
 		try {
-			File file = _commerceVirtualOrderItemService.getFile(
+			file = _commerceVirtualOrderItemService.getFile(
 				commerceVirtualOrderItemId,
 				commerceVirtualOrderItemFileEntryId);
 
@@ -62,6 +65,12 @@ public class DownloadCommerceVirtualOrderItemMVCResourceCommand
 		}
 		catch (Exception exception) {
 			_log.error(exception);
+		}
+		finally {
+			if (file != null) {
+				FileUtil.delete(file);
+				FileUtil.delete(file.getParentFile());
+			}
 		}
 	}
 

@@ -219,14 +219,14 @@ public class NoticeableThreadPoolExecutor
 		// Dispatcher thread must be interruptted, in case it is blocked on task
 		// queue putting.
 
-		_shutdownTasks.addAll(_dispatcherThreadPoolExecutor.shutdownNow());
+		_shutdownDispatcherThreadPoolExecutor();
 
 		_workerThreadPoolExecutor.shutdown();
 	}
 
 	@Override
 	public synchronized List<Runnable> shutdownNow() {
-		_shutdownTasks.addAll(_dispatcherThreadPoolExecutor.shutdownNow());
+		_shutdownDispatcherThreadPoolExecutor();
 
 		_workerThreadPoolExecutor.shutdownNow();
 
@@ -240,6 +240,14 @@ public class NoticeableThreadPoolExecutor
 	@Override
 	public NoticeableFuture<Void> terminationNoticeableFuture() {
 		return _terminationDefaultNoticeableFuture;
+	}
+
+	private void _shutdownDispatcherThreadPoolExecutor() {
+		for (Runnable runnable : _dispatcherThreadPoolExecutor.shutdownNow()) {
+			DispatchRunnable dispatchRunnable = (DispatchRunnable)runnable;
+
+			_shutdownTasks.add(dispatchRunnable.getRunnable());
+		}
 	}
 
 	private final ThreadPoolExecutor _dispatcherThreadPoolExecutor;

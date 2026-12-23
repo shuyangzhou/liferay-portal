@@ -73,6 +73,10 @@ public class AggregationContextProvider
 				entityField = collectionEntityField.getEntityField();
 			}
 			else if (EntityField.Type.COMPLEX.equals(entityField.getType())) {
+				if (aggregationTermParts.length == 1) {
+					continue;
+				}
+
 				ComplexEntityField complexEntityField =
 					(ComplexEntityField)entityField;
 

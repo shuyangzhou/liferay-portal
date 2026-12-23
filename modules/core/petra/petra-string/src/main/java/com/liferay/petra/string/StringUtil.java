@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.List;
 import java.util.RandomAccess;
 import java.util.function.Consumer;
@@ -163,12 +164,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -188,12 +189,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -213,12 +214,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -243,12 +244,14 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * collection.size());
 
-		for (T t : collection) {
-			sb.append(toStringFunction.apply(t));
-			sb.append(delimiter);
-		}
+		Iterator<T> iterator = collection.iterator();
 
-		sb.setIndex(sb.index() - 1);
+		sb.append(toStringFunction.apply(iterator.next()));
+
+		while (iterator.hasNext()) {
+			sb.append(delimiter);
+			sb.append(toStringFunction.apply(iterator.next()));
+		}
 
 		return sb.toString();
 	}
@@ -272,12 +275,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -297,12 +300,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -322,12 +325,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -345,12 +348,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * list.size());
 
-		for (int i = 0; i < list.size(); i++) {
-			sb.append(toStringFunction.apply(list.get(i)));
-			sb.append(delimiter);
-		}
+		sb.append(toStringFunction.apply(list.get(0)));
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < list.size(); i++) {
+			sb.append(delimiter);
+			sb.append(toStringFunction.apply(list.get(i)));
+		}
 
 		return sb.toString();
 	}
@@ -376,12 +379,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -401,12 +404,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -426,12 +429,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(array[i]);
-			sb.append(delimiter);
-		}
+		sb.append(array[0]);
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(array[i]);
+		}
 
 		return sb.toString();
 	}
@@ -453,12 +456,12 @@ public class StringUtil {
 
 		StringBundler sb = new StringBundler(2 * array.length);
 
-		for (int i = 0; i < array.length; i++) {
-			sb.append(toStringFunction.apply(array[i]));
-			sb.append(delimiter);
-		}
+		sb.append(toStringFunction.apply(array[0]));
 
-		sb.setIndex(sb.index() - 1);
+		for (int i = 1; i < array.length; i++) {
+			sb.append(delimiter);
+			sb.append(toStringFunction.apply(array[i]));
+		}
 
 		return sb.toString();
 	}

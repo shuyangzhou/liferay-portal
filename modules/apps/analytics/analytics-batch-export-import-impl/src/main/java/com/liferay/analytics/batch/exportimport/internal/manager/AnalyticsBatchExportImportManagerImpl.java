@@ -58,7 +58,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.io.File;
@@ -129,72 +128,78 @@ public class AnalyticsBatchExportImportManagerImpl
 		GZIPOutputStream gzipOutputStream = new GZIPOutputStream(
 			new FileOutputStream(tempFile));
 
-		List<BatchEngineExportTask> batchEngineExportTasks = new ArrayList<>();
-		boolean skipUpload = true;
+		try {
+			List<BatchEngineExportTask> batchEngineExportTasks =
+				new ArrayList<>();
+			boolean skipUpload = true;
 
-		for (String batchEngineExportTaskItemDelegateName :
-				batchEngineExportTaskItemDelegateNames) {
+			for (String batchEngineExportTaskItemDelegateName :
+					batchEngineExportTaskItemDelegateNames) {
 
-			BatchEngineExportTask batchEngineExportTask =
-				_batchEngineExportTaskLocalService.addBatchEngineExportTask(
-					null, companyId, userId, null, resourceName,
-					BatchEngineTaskContentType.JSONL.name(),
-					BatchEngineTaskExecuteStatus.INITIAL.name(), null,
-					HashMapBuilder.<String, Serializable>put(
-						"resourceLastModifiedDate", resourceLastModifiedDate
-					).build(),
-					batchEngineExportTaskItemDelegateName);
-
-			_batchEngineExportTaskExecutor.execute(batchEngineExportTask);
-
-			batchEngineExportTask =
-				_batchEngineExportTaskLocalService.fetchBatchEngineExportTask(
-					batchEngineExportTask.getBatchEngineExportTaskId());
-
-			batchEngineExportTasks.add(batchEngineExportTask);
-
-			BatchEngineTaskExecuteStatus batchEngineTaskExecuteStatus =
-				BatchEngineTaskExecuteStatus.valueOf(
-					batchEngineExportTask.getExecuteStatus());
-
-			if (!batchEngineTaskExecuteStatus.equals(
-					BatchEngineTaskExecuteStatus.COMPLETED)) {
-
-				throw new PortalException(
-					"Unable to export resource " +
+				BatchEngineExportTask batchEngineExportTask =
+					_batchEngineExportTaskLocalService.addBatchEngineExportTask(
+						null, companyId, userId, null, resourceName,
+						BatchEngineTaskContentType.JSONL.name(),
+						BatchEngineTaskExecuteStatus.INITIAL.name(), null,
+						HashMapBuilder.<String, Serializable>put(
+							"resourceLastModifiedDate", resourceLastModifiedDate
+						).build(),
 						batchEngineExportTaskItemDelegateName);
-			}
 
-			_notify(
-				StringBundler.concat(
-					"Exported ", batchEngineExportTask.getTotalItemsCount(),
-					" items from task ", batchEngineExportTaskItemDelegateName),
-				notificationUnsafeConsumer);
+				_batchEngineExportTaskExecutor.execute(batchEngineExportTask);
 
-			if (batchEngineExportTask.getTotalItemsCount() == 0) {
+				batchEngineExportTask =
+					_batchEngineExportTaskLocalService.
+						fetchBatchEngineExportTask(
+							batchEngineExportTask.getBatchEngineExportTaskId());
+
+				batchEngineExportTasks.add(batchEngineExportTask);
+
+				BatchEngineTaskExecuteStatus batchEngineTaskExecuteStatus =
+					BatchEngineTaskExecuteStatus.valueOf(
+						batchEngineExportTask.getExecuteStatus());
+
+				if (!batchEngineTaskExecuteStatus.equals(
+						BatchEngineTaskExecuteStatus.COMPLETED)) {
+
+					throw new PortalException(
+						"Unable to export resource " +
+							batchEngineExportTaskItemDelegateName);
+				}
+
 				_notify(
-					"There are no items from task " +
-						batchEngineExportTaskItemDelegateName,
+					StringBundler.concat(
+						"Exported ", batchEngineExportTask.getTotalItemsCount(),
+						" items from task ",
+						batchEngineExportTaskItemDelegateName),
 					notificationUnsafeConsumer);
 
-				continue;
+				if (batchEngineExportTask.getTotalItemsCount() == 0) {
+					_notify(
+						"There are no items from task " +
+							batchEngineExportTaskItemDelegateName,
+						notificationUnsafeConsumer);
+
+					continue;
+				}
+
+				skipUpload = false;
+
+				try (ZipInputStream zipInputStream = new ZipInputStream(
+						_batchEngineExportTaskLocalService.
+							openContentInputStream(
+								batchEngineExportTask.
+									getBatchEngineExportTaskId()))) {
+
+					zipInputStream.getNextEntry();
+
+					StreamUtil.transfer(
+						zipInputStream, gzipOutputStream, false);
+				}
 			}
 
-			skipUpload = false;
+			StreamUtil.cleanUp(gzipOutputStream);
 
-			try (ZipInputStream zipInputStream = new ZipInputStream(
-					_batchEngineExportTaskLocalService.openContentInputStream(
-						batchEngineExportTask.getBatchEngineExportTaskId()))) {
-
-				zipInputStream.getNextEntry();
-
-				StreamUtil.transfer(zipInputStream, gzipOutputStream, false);
-			}
-		}
-
-		StreamUtil.cleanUp(gzipOutputStream);
-
-		try {
 			if (!skipUpload) {
 				_notify(
 					"Uploading resource " + resourceName,
@@ -222,6 +227,8 @@ public class AnalyticsBatchExportImportManagerImpl
 			}
 		}
 		finally {
+			StreamUtil.cleanUp(gzipOutputStream);
+
 			boolean deleted = tempFile.delete();
 
 			if (_log.isDebugEnabled()) {
@@ -382,13 +389,21 @@ public class AnalyticsBatchExportImportManagerImpl
 			return;
 		}
 
+		byte[] content = null;
+
+		try {
+			content = Files.readAllBytes(resourceFile.toPath());
+		}
+		finally {
+			resourceFile.delete();
+		}
+
 		_notify(
 			"Importing resource " + resourceName, notificationUnsafeConsumer);
 
 		BatchEngineImportTask batchEngineImportTask =
 			_batchEngineImportTaskLocalService.addBatchEngineImportTask(
-				null, companyId, userId, 50, null, resourceName,
-				Files.readAllBytes(resourceFile.toPath()),
+				null, companyId, userId, 50, null, resourceName, content,
 				BatchEngineTaskContentType.JSONL.name(),
 				BatchEngineTaskExecuteStatus.INITIAL.name(), fieldMapping,
 				BatchEngineImportTaskConstants.IMPORT_STRATEGY_ON_ERROR_FAIL,
@@ -440,10 +455,6 @@ public class AnalyticsBatchExportImportManagerImpl
 			null, analyticsConfiguration.liferayAnalyticsDataSourceId(),
 			_secretResolver.resolve(
 				companyId,
-				SecretContextFactory.fromSettings(
-					"liferayAnalyticsFaroBackendSecuritySignature",
-					new CompanyServiceSettingsLocator(
-						companyId, AnalyticsConfiguration.class.getName())),
 				analyticsConfiguration.
 					liferayAnalyticsFaroBackendSecuritySignature()),
 			HttpMethods.GET, analyticsConfiguration.liferayAnalyticsProjectId(),
@@ -614,13 +625,7 @@ public class AnalyticsBatchExportImportManagerImpl
 			new String(
 				Base64.decode(
 					_secretResolver.resolve(
-						companyId,
-						SecretContextFactory.fromSettings(
-							"token",
-							new CompanyServiceSettingsLocator(
-								companyId,
-								AnalyticsConfiguration.class.getName())),
-						analyticsConfiguration.token()))));
+						companyId, analyticsConfiguration.token()))));
 
 		options.setLocation(
 			StringUtil.replace(
@@ -823,10 +828,6 @@ public class AnalyticsBatchExportImportManagerImpl
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			_secretResolver.resolve(
 				companyId,
-				SecretContextFactory.fromSettings(
-					"liferayAnalyticsFaroBackendSecuritySignature",
-					new CompanyServiceSettingsLocator(
-						companyId, AnalyticsConfiguration.class.getName())),
 				analyticsConfiguration.
 					liferayAnalyticsFaroBackendSecuritySignature()));
 		options.addHeader(
@@ -989,10 +990,6 @@ public class AnalyticsBatchExportImportManagerImpl
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			_secretResolver.resolve(
 				companyId,
-				SecretContextFactory.fromSettings(
-					"liferayAnalyticsFaroBackendSecuritySignature",
-					new CompanyServiceSettingsLocator(
-						companyId, AnalyticsConfiguration.class.getName())),
 				analyticsConfiguration.
 					liferayAnalyticsFaroBackendSecuritySignature()));
 		httpPost.setHeader(
