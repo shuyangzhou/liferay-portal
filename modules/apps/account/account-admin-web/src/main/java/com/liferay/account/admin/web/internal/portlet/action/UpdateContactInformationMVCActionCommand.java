@@ -82,7 +82,8 @@ public class UpdateContactInformationMVCActionCommand
 
 				SessionErrors.add(actionRequest, exception.getClass());
 
-				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+				actionResponse.setRenderParameter(
+					"mvcPath", "/account_entries_admin/error.jsp");
 			}
 			else if (exception instanceof AddressCityException ||
 					 exception instanceof AddressStreetException ||
@@ -106,7 +107,10 @@ public class UpdateContactInformationMVCActionCommand
 				}
 				else {
 					actionResponse.setRenderParameter(
-						"mvcPath", "/edit_account_entry.jsp");
+						"accountEntryId", String.valueOf(classPK));
+					actionResponse.setRenderParameter(
+						"mvcRenderCommandName",
+						"/account_admin/edit_account_entry");
 				}
 			}
 			else {

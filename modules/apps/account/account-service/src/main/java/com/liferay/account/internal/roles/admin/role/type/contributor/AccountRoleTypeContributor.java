@@ -29,7 +29,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Pei-Jung Lan
  */
 @Component(
-	property = "service.ranking:Integer=500",
+	property = {"role.type:Integer=6", "service.ranking:Integer=500"},
 	service = RoleTypeContributor.class
 )
 public class AccountRoleTypeContributor implements RoleTypeContributor {

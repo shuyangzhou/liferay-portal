@@ -193,14 +193,19 @@ public class UploadFileEntryMVCActionCommand extends BaseMVCActionCommand {
 
 		private boolean _exists(long groupId, long folderId, String fileName) {
 			try {
-				FileEntry fileEntry = _dlAppService.getFileEntryByFileName(
+				FileEntry fileEntry = _dlAppService.fetchFileEntryByFileName(
 					groupId, folderId, fileName);
 
-				if (fileEntry != null) {
-					return true;
+				if (fileEntry == null) {
+					fileEntry = _dlAppService.fetchFileEntry(
+						groupId, folderId, fileName);
 				}
 
-				return false;
+				if (fileEntry == null) {
+					_dlAppService.getFolder(groupId, folderId, fileName);
+				}
+
+				return true;
 			}
 			catch (PortalException portalException) {
 				if (_log.isDebugEnabled()) {

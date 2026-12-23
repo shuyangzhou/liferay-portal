@@ -33,7 +33,14 @@ public class DepotEntryPinLocalServiceImpl
 	public DepotEntryPin addDepotEntryPin(long userId, long depotEntryId)
 		throws PortalException {
 
-		DepotEntryPin depotEntryPin = depotEntryPinPersistence.create(
+		DepotEntryPin depotEntryPin = depotEntryPinPersistence.fetchByU_D(
+			userId, depotEntryId);
+
+		if (depotEntryPin != null) {
+			return depotEntryPin;
+		}
+
+		depotEntryPin = depotEntryPinPersistence.create(
 			counterLocalService.increment());
 
 		DepotEntry depotEntry = _depotEntryPersistence.findByPrimaryKey(

@@ -7,6 +7,9 @@ package com.liferay.roles.admin.internal.role.type.contributor.provider;
 
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.roles.admin.role.type.contributor.RoleTypeContributor;
 import com.liferay.roles.admin.role.type.contributor.provider.RoleTypeContributorProvider;
@@ -37,15 +40,38 @@ public class RoleTypeContributorProviderImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			_bundleContext, RoleTypeContributor.class, null,
+			bundleContext, RoleTypeContributor.class, null,
 			(serviceReference, emitter) -> {
-				RoleTypeContributor roleTypeContributor =
-					_bundleContext.getService(serviceReference);
+				Object roleType = serviceReference.getProperty("role.type");
 
-				emitter.emit(roleTypeContributor.getType());
+				if (roleType instanceof Integer) {
+					emitter.emit((Integer)roleType);
+
+					return;
+				}
+
+				try {
+					RoleTypeContributor roleTypeContributor =
+						bundleContext.getService(serviceReference);
+
+					emitter.emit(roleTypeContributor.getType());
+
+					if (_log.isWarnEnabled()) {
+						Class<?> clazz = roleTypeContributor.getClass();
+
+						_log.warn(
+							StringBundler.concat(
+								"Add the service property ",
+								"\"role.type:Integer=",
+								roleTypeContributor.getType(),
+								"\" to role type contributor ",
+								clazz.getName()));
+					}
+				}
+				finally {
+					bundleContext.ungetService(serviceReference);
+				}
 			});
 	}
 
@@ -54,7 +80,9 @@ public class RoleTypeContributorProviderImpl
 		_serviceTrackerMap.close();
 	}
 
-	private BundleContext _bundleContext;
+	private static final Log _log = LogFactoryUtil.getLog(
+		RoleTypeContributorProviderImpl.class);
+
 	private ServiceTrackerMap<Integer, RoleTypeContributor> _serviceTrackerMap;
 
 }

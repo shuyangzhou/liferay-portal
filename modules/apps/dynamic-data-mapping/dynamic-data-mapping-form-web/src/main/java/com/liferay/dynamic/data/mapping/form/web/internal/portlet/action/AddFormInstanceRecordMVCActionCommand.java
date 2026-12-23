@@ -146,9 +146,9 @@ public class AddFormInstanceRecordMVCActionCommand
 				).withCompanyId(
 					_portal.getCompanyId(actionRequest)
 				).withDDMFormInstanceId(
-					ParamUtil.getLong(actionRequest, "formInstanceId")
+					formInstanceId
 				).withGroupId(
-					ParamUtil.getLong(actionRequest, "groupId")
+					groupId
 				).withTimeZoneId(
 					_getTimeZoneId(themeDisplay)
 				).withUserId(

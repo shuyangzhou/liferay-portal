@@ -166,7 +166,9 @@ public abstract class BaseSaveConfigurationMVCActionCommand
 		}
 
 		redirect = HttpComponentsUtil.removeParameter(
-			redirect, namespace + "enableOpenAI");
+			redirect, namespace + "enableChatGPT");
+		redirect = HttpComponentsUtil.removeParameter(
+			redirect, namespace + "enableOpenAIImageGeneration");
 
 		if (!addParameters) {
 			return redirect;
@@ -183,9 +185,13 @@ public abstract class BaseSaveConfigurationMVCActionCommand
 				redirect, namespace + name, value);
 		}
 
+		redirect = HttpComponentsUtil.addParameter(
+			redirect, namespace + "enableChatGPT",
+			ParamUtil.getBoolean(actionRequest, "enableChatGPT"));
+
 		return HttpComponentsUtil.addParameter(
-			redirect, namespace + "enableOpenAI",
-			ParamUtil.getBoolean(actionRequest, "enableOpenAI"));
+			redirect, namespace + "enableOpenAIImageGeneration",
+			ParamUtil.getBoolean(actionRequest, "enableOpenAIImageGeneration"));
 	}
 
 	private boolean _isValidImageSizes(String imageSizes) {

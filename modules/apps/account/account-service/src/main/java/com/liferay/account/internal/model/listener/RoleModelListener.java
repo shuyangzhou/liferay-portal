@@ -11,7 +11,6 @@ import com.liferay.account.model.AccountRole;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.RequiredRoleException;
@@ -103,7 +102,7 @@ public class RoleModelListener extends BaseModelListener<Role> {
 	public void onAfterUpdate(Role originalRole, Role role)
 		throws ModelListenerException {
 
-		if (StringUtil.equalsIgnoreCase(
+		if (Objects.equals(
 				originalRole.getExternalReferenceCode(),
 				role.getExternalReferenceCode())) {
 

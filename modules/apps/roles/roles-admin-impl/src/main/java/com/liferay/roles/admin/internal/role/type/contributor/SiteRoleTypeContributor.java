@@ -21,7 +21,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Drew Brokke
  */
 @Component(
-	property = "service.ranking:Integer=200",
+	property = {"role.type:Integer=2", "service.ranking:Integer=200"},
 	service = RoleTypeContributor.class
 )
 public class SiteRoleTypeContributor implements RoleTypeContributor {

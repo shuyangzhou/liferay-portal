@@ -33,7 +33,10 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Víctor Galán
  */
-@Component(service = FragmentCollectionFilter.class)
+@Component(
+	property = "fragment.collection.filter.key=keywords",
+	service = FragmentCollectionFilter.class
+)
 public class FragmentCollectionFilterKeyword
 	implements FragmentCollectionFilter {
 

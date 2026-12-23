@@ -8,13 +8,11 @@ package com.liferay.change.tracking.web.internal.portlet.action;
 import com.liferay.change.tracking.constants.CTPortletKeys;
 import com.liferay.change.tracking.model.CTProcess;
 import com.liferay.change.tracking.service.CTProcessLocalService;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.backgroundtask.display.BackgroundTaskDisplay;
 import com.liferay.portal.kernel.backgroundtask.display.BackgroundTaskDisplayFactory;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
@@ -31,9 +29,6 @@ import jakarta.portlet.ResourceResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.IOException;
-import java.io.Serializable;
-
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -54,7 +49,7 @@ public class GetPublicationStatusMVCResourceCommand
 	@Override
 	protected void doServeResource(
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
-		throws IOException, PortalException {
+		throws IOException {
 
 		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
 			resourceRequest);
@@ -113,27 +108,10 @@ public class GetPublicationStatusMVCResourceCommand
 				BackgroundTaskConstants.STATUS_FAILED) &&
 			StringUtil.matchesIgnoreCase(errorStackTrace, "duplicate entry")) {
 
-			Map<String, Serializable> taskContextMap =
-				backgroundTask.getTaskContextMap();
-
 			label = _language.get(httpServletRequest, "conflict");
-
-			_writeJSON(
-				resourceRequest, resourceResponse, displayType, label,
-				percentage, published);
-
-			throw new PortalException(
-				StringBundler.concat(
-					"The selected changes cannot be published to production ",
-					"because one or more of your selected changes from the ",
-					"source change tracking collection ",
-					taskContextMap.get("ctCollectionId"),
-					" conflicts with a preexisting change in the destination ",
-					"change tracking collection"));
 		}
-
-		if (backgroundTask.getStatus() ==
-				BackgroundTaskConstants.STATUS_SUCCESSFUL) {
+		else if (backgroundTask.getStatus() ==
+					BackgroundTaskConstants.STATUS_SUCCESSFUL) {
 
 			displayType = "success";
 			label = _language.get(httpServletRequest, "published");

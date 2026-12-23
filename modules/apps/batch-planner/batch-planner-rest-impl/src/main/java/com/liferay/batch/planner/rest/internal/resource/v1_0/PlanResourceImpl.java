@@ -21,6 +21,7 @@ import com.liferay.object.rest.openapi.v1_0.ObjectEntryOpenAPIResourceProvider;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.batch.engine.Field;
 import com.liferay.portal.vulcan.batch.engine.VulcanBatchEngineTaskItemDelegateRegistry;
@@ -115,9 +116,10 @@ public class PlanResourceImpl extends BasePlanResourceImpl {
 	public Plan postPlan(Plan plan) throws Exception {
 		BatchPlannerPlan batchPlannerPlan =
 			_batchPlannerPlanService.addBatchPlannerPlan(
-				plan.getExport(), plan.getExternalType(), plan.getExternalURL(),
-				plan.getInternalClassName(), plan.getName(), 0,
-				plan.getTaskItemDelegateName(), plan.getTemplate());
+				GetterUtil.getBoolean(plan.getExport()), plan.getExternalType(),
+				plan.getExternalURL(), plan.getInternalClassName(),
+				plan.getName(), 0, plan.getTaskItemDelegateName(),
+				GetterUtil.getBoolean(plan.getTemplate()));
 
 		Mapping[] mappings = plan.getMappings();
 

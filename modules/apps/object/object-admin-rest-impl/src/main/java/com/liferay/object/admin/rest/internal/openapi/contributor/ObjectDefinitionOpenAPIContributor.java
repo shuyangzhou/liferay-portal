@@ -52,6 +52,10 @@ public class ObjectDefinitionOpenAPIContributor implements OpenAPIContributor {
 
 				_addAccumulateErrorParameter(pathItem.getPut());
 			}
+			else if (key.endsWith("/object-definitions/{objectDefinitionId}")) {
+				_addAccumulateErrorParameter(pathItem.getPatch());
+				_addAccumulateErrorParameter(pathItem.getPut());
+			}
 		}
 	}
 

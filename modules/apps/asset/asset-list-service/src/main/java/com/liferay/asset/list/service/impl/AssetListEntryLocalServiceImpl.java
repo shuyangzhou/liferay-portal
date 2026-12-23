@@ -171,7 +171,7 @@ public class AssetListEntryLocalServiceImpl
 
 		// Asset list entry
 
-		_validateTitle(groupId, title);
+		_validateTitle(0, groupId, title);
 
 		User user = _userLocalService.getUser(userId);
 
@@ -462,7 +462,7 @@ public class AssetListEntryLocalServiceImpl
 			return assetListEntry;
 		}
 
-		_validateTitle(assetListEntry.getGroupId(), title);
+		_validateTitle(assetListEntryId, assetListEntry.getGroupId(), title);
 
 		_updateAssetListEntryKey(
 			assetListEntry, assetListEntryKey, assetListEntry.getGroupId(),
@@ -698,7 +698,9 @@ public class AssetListEntryLocalServiceImpl
 		assetListEntryPersistence.update(assetListEntry);
 	}
 
-	private String _generateAssetListEntryKey(long groupId, String title) {
+	private String _generateAssetListEntryKey(
+		long assetListEntryId, long groupId, String title) {
+
 		String assetListEntryKey = StringUtil.toLowerCase(title.trim());
 
 		assetListEntryKey = StringUtil.replace(
@@ -713,7 +715,9 @@ public class AssetListEntryLocalServiceImpl
 				assetListEntryPersistence.fetchByG_ALEK(
 					groupId, curAssetListEntryKey);
 
-			if (assetListEntry == null) {
+			if ((assetListEntry == null) ||
+				(assetListEntry.getAssetListEntryId() == assetListEntryId)) {
+
 				return curAssetListEntryKey;
 			}
 
@@ -1062,7 +1066,8 @@ public class AssetListEntryLocalServiceImpl
 			  ExportImportThreadLocal.isStagingInProcess())) {
 
 			assetListEntry.setAssetListEntryKey(
-				_generateAssetListEntryKey(groupId, title));
+				_generateAssetListEntryKey(
+					assetListEntry.getAssetListEntryId(), groupId, title));
 
 			return;
 		}
@@ -1145,7 +1150,8 @@ public class AssetListEntryLocalServiceImpl
 			unicodeProperties.toString());
 	}
 
-	private void _validateTitle(long groupId, String title)
+	private void _validateTitle(
+			long assetListEntryId, long groupId, String title)
 		throws PortalException {
 
 		if (Validator.isNull(title)) {
@@ -1163,7 +1169,9 @@ public class AssetListEntryLocalServiceImpl
 		AssetListEntry assetListEntry = assetListEntryPersistence.fetchByG_T(
 			groupId, title);
 
-		if (assetListEntry != null) {
+		if ((assetListEntry != null) &&
+			(assetListEntry.getAssetListEntryId() != assetListEntryId)) {
+
 			throw new DuplicateAssetListEntryTitleException();
 		}
 	}

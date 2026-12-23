@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 
+import java.util.Objects;
 import java.util.concurrent.TimeoutException;
 
 import org.osgi.framework.Bundle;
@@ -117,7 +118,13 @@ public class FIPSTestUtil {
 					serviceComponentRuntime.getComponentDescriptionDTOs(
 						bundle)) {
 
-				if (componentDescriptionDTO.defaultEnabled) {
+				if (componentDescriptionDTO.defaultEnabled ||
+					Objects.equals(
+						componentDescriptionDTO.name,
+						"com.liferay.portal.security.fips.internal.instance." +
+							"lifecycle." +
+								"FIPSCleanupPortalInstanceLifecycleListener")) {
+
 					continue;
 				}
 

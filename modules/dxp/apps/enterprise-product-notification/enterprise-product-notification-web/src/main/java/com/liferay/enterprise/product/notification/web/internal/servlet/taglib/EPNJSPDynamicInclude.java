@@ -8,8 +8,6 @@ package com.liferay.enterprise.product.notification.web.internal.servlet.taglib;
 import com.liferay.enterprise.product.notification.web.internal.constants.EPNWebKeys;
 import com.liferay.enterprise.product.notification.web.internal.util.EPNUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
@@ -17,7 +15,6 @@ import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -34,11 +31,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = DynamicInclude.class
 )
 public class EPNJSPDynamicInclude extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -64,14 +56,6 @@ public class EPNJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/view.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EPNJSPDynamicInclude.class);
-
 	@Reference
 	private Language _language;
 
@@ -80,11 +64,6 @@ public class EPNJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	@Reference
 	private PortletPreferencesFactory _portletPreferencesFactory;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.enterprise.product.notification.web)"
-	)
-	private ServletContext _servletContext;
 
 	@Reference
 	private UserLocalService _userLocalService;

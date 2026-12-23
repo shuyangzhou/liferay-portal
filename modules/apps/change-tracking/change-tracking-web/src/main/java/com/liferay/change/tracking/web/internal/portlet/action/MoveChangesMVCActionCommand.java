@@ -66,12 +66,18 @@ public class MoveChangesMVCActionCommand extends BaseMVCActionCommand {
 					CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
 						fromCTCollectionId, modelClassNameId, modelClassPK);
 
-					ctEntries.add(ctEntry);
+					if (ctEntry != null) {
+						ctEntries.add(ctEntry);
+					}
 				}
 
 				for (long ctEntryId : ctEntryIds) {
 					CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
 						ctEntryId);
+
+					if (ctEntry == null) {
+						continue;
+					}
 
 					ctEntries.add(ctEntry);
 				}

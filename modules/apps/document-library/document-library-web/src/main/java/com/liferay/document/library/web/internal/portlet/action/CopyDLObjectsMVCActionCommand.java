@@ -75,6 +75,7 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 		throws Exception {
 
 		List<String> errorMessages = new ArrayList<>();
+		int successItems = 0;
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -89,7 +90,8 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 		}
 		else {
 			try {
-				_copyDLObjects(actionRequest, errorMessages, themeDisplay);
+				successItems = _copyDLObjects(
+					actionRequest, errorMessages, themeDisplay);
 			}
 			catch (PortalException portalException) {
 				if (_log.isDebugEnabled()) {
@@ -118,8 +120,7 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 
 		JSONPortletResponseUtil.writeJSON(
 			actionRequest, actionResponse,
-			jsonObject.put(
-				"successItems", _getItemsCopied(actionRequest, errorMessages)));
+			jsonObject.put("successItems", successItems));
 
 		hideDefaultSuccessMessage(actionRequest);
 	}
@@ -180,7 +181,7 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 		}
 	}
 
-	private void _copyDLObjects(
+	private int _copyDLObjects(
 			ActionRequest actionRequest, List<String> errorMessages,
 			ThemeDisplay themeDisplay)
 		throws Exception {
@@ -206,6 +207,8 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 			group, ParamUtil.getLong(actionRequest, "size"),
 			(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY));
 
+		int count = 0;
+
 		long[] dlObjectIds = ParamUtil.getLongValues(
 			actionRequest, "dlObjectIds");
 
@@ -225,6 +228,8 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 						ServiceContextFactory.getInstance(
 							DLFileEntry.class.getName(), actionRequest));
 
+					count++;
+
 					continue;
 				}
 
@@ -237,6 +242,8 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 						destinationRepositoryId,
 						ServiceContextFactory.getInstance(
 							DLFileShortcut.class.getName(), actionRequest));
+
+					count++;
 
 					continue;
 				}
@@ -253,6 +260,8 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 						groupIds,
 						ServiceContextFactory.getInstance(
 							DLFolder.class.getName(), actionRequest));
+
+					count++;
 				}
 			}
 			catch (PortalException portalException) {
@@ -264,6 +273,8 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 					themeDisplay.translate(portalException.getMessage()));
 			}
 		}
+
+		return count;
 	}
 
 	private long _getFileEntryTypeId(long groupId, long fileEntryId)
@@ -313,15 +324,6 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 
 		return _dlFileEntryLocalService.getFileEntryTypeIds(
 			folder.getCompanyId(), groupIds, folder.getTreePath());
-	}
-
-	private int _getItemsCopied(
-		ActionRequest actionRequest, List<String> errorMessages) {
-
-		long[] dlObjectIds = ParamUtil.getLongValues(
-			actionRequest, "dlObjectIds");
-
-		return dlObjectIds.length - errorMessages.size();
 	}
 
 	private Group _getRepositoryGroup(long repositoryId) throws Exception {

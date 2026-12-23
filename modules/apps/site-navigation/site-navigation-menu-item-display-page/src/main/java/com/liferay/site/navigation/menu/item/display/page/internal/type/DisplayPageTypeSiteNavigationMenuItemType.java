@@ -8,7 +8,6 @@ package com.liferay.site.navigation.menu.item.display.page.internal.type;
 import com.liferay.asset.display.page.portlet.AssetDisplayPageFriendlyURLProvider;
 import com.liferay.asset.display.page.util.AssetDisplayPageUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
 import com.liferay.info.item.InfoItemDetails;
@@ -39,6 +38,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -80,7 +80,7 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 		DisplayPageTypeContext displayPageTypeContext,
 		GroupLocalService groupLocalService,
 		InfoItemServiceRegistry infoItemServiceRegistry,
-		ItemSelector itemSelector, JSPRenderer jspRenderer, Portal portal,
+		ItemSelector itemSelector, Portal portal,
 		ServletContext servletContext) {
 
 		_assetDisplayPageFriendlyURLProvider =
@@ -89,7 +89,6 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 		_groupLocalService = groupLocalService;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_itemSelector = itemSelector;
-		_jspRenderer = jspRenderer;
 		_portal = portal;
 		_servletContext = servletContext;
 	}
@@ -557,9 +556,9 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 				_infoItemServiceRegistry, _itemSelector,
 				siteNavigationMenuItem));
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_display_page_type.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/edit_display_page_type.jsp", _servletContext);
 	}
 
 	private boolean _hasAssetDisplayPage(
@@ -602,7 +601,6 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 	private final GroupLocalService _groupLocalService;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final ItemSelector _itemSelector;
-	private final JSPRenderer _jspRenderer;
 	private final Portal _portal;
 	private final ServletContext _servletContext;
 

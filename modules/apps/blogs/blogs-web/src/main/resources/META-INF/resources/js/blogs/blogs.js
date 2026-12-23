@@ -402,7 +402,7 @@ export default class Blogs {
 						displayDateYear:
 							this._getElementById('displayDateYear').value,
 						entryId: this._getElementById('entryId').value,
-						friendlyUrlCategories: this._getValuesByName(
+						friendlyURLAssetCategoryIds: this._getValuesByName(
 							'friendlyURLAssetCategoryIds'
 						),
 						inputPermissionsViewRole,

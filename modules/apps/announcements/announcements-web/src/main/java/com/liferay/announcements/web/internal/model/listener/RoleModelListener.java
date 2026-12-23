@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -24,7 +25,8 @@ public class RoleModelListener extends BaseModelListener<Role> {
 	public void onBeforeRemove(Role role) throws ModelListenerException {
 		try {
 			_announcementsEntryLocalService.deleteEntries(
-				role.getClassNameId(), role.getRoleId());
+				_classNameLocalService.getClassNameId(Role.class),
+				role.getRoleId());
 		}
 		catch (Exception exception) {
 			throw new ModelListenerException(exception);
@@ -33,5 +35,8 @@ public class RoleModelListener extends BaseModelListener<Role> {
 
 	@Reference
 	private AnnouncementsEntryLocalService _announcementsEntryLocalService;
+
+	@Reference
+	private ClassNameLocalService _classNameLocalService;
 
 }

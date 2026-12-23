@@ -35,6 +35,10 @@ public class UserModelListener extends BaseModelListener<User> {
 				_repositoryLocalService.getRepositories(
 					DDMFormConstants.SERVICE_NAME)) {
 
+			if (repository.getCompanyId() != user.getCompanyId()) {
+				continue;
+			}
+
 			try {
 				Folder parentFolder = _portletFileRepository.getPortletFolder(
 					repository.getRepositoryId(),
