@@ -874,7 +874,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 
 			zipOutputStream.putNextEntry(zipEntry);
 
-			StreamUtil.transfer(inputStream, zipOutputStream, false);
+			StreamUtil.transfer(inputStream, zipOutputStream);
 		}
 
 		return unsyncByteArrayOutputStream.toByteArray();

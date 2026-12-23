@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.CSVUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -167,7 +168,9 @@ public class DDLExporterTest {
 					"False,1/1/1970,1,file.txt,\"Latitude: -8.035, Longitude: ",
 					"-34.918\",2,Link to Page content,3,Option 1,Option 1,",
 					"Text content,Text Area content,Text HTML content,",
-					"Approved,", formatDate(ddlRecordVersion.getStatusDate()),
+					"Approved,",
+					CSVUtil.encode(
+						formatDate(ddlRecordVersion.getStatusDate())),
 					CharPool.COMMA, ddlRecordVersion.getUserName()),
 				data);
 		}
@@ -274,7 +277,8 @@ public class DDLExporterTest {
 			Assert.assertEquals(
 				StringBundler.concat(
 					",,text1,text2,Approved,",
-					formatDate(ddlRecordVersion1.getStatusDate()),
+					CSVUtil.encode(
+						formatDate(ddlRecordVersion1.getStatusDate())),
 					CharPool.COMMA, ddlRecordVersion1.getUserName()),
 				row2);
 
@@ -283,7 +287,8 @@ public class DDLExporterTest {
 			Assert.assertEquals(
 				StringBundler.concat(
 					"text0,Option 1,,,Approved,",
-					formatDate(ddlRecordVersion0.getStatusDate()),
+					CSVUtil.encode(
+						formatDate(ddlRecordVersion0.getStatusDate())),
 					CharPool.COMMA, ddlRecordVersion0.getUserName()),
 				row1);
 		}
@@ -368,7 +373,8 @@ public class DDLExporterTest {
 			Assert.assertEquals(
 				StringBundler.concat(
 					"\"I'm \"\"good\"\"\",Approved,",
-					formatDate(ddlRecordVersion0.getStatusDate()),
+					CSVUtil.encode(
+						formatDate(ddlRecordVersion0.getStatusDate())),
 					CharPool.COMMA, ddlRecordVersion0.getUserName()),
 				row0);
 		}

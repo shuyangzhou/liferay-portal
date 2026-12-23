@@ -116,11 +116,11 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 									commerceCatalogCommerceOrderItems.
 										getValue(),
 									commerceChannels.get(0), roundingMode);
+
+								_handleBookedQuantity(commerceOrderId);
 							}
 						}
 					}
-
-					_handleBookedQuantity(commerceOrderId);
 				}
 				else if (numberCatalogByOrderItem > 1) {
 					_createSupplierOrders(

@@ -27,7 +27,6 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -100,8 +99,8 @@ public class AddCommerceOrderAccountValidationMVCActionCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		String validationMessage = HtmlUtil.escape(
-			ParamUtil.getString(actionRequest, "validationMessage"));
+		String validationMessage = ParamUtil.getString(
+			actionRequest, "validationMessage");
 
 		for (AccountEntryValidator accountEntryValidator :
 				_accountEntryValidatorRegistry.getAccountEntryValidators()) {

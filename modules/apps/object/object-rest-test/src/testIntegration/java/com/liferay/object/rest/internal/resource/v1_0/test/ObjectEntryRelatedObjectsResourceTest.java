@@ -47,6 +47,7 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -183,11 +184,6 @@ public class ObjectEntryRelatedObjectsResourceTest {
 
 			_objectRelationshipLocalService.deleteObjectRelationship(
 				objectRelationship);
-		}
-
-		for (ObjectDefinition objectDefinition : _objectDefinitions) {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				objectDefinition);
 		}
 	}
 
@@ -2128,12 +2124,12 @@ public class ObjectEntryRelatedObjectsResourceTest {
 		_listTypeEntryLocalService.addListTypeEntry(
 			null, TestPropsValues.getUserId(),
 			listTypeDefinition.getListTypeDefinitionId(), listTypeEntryKey1,
-			Collections.singletonMap(LocaleUtil.US, listTypeEntryKey1),
+			Collections.singletonMap(LocaleUtil.US, listTypeEntryKey1), 0,
 			listTypeDefinition.isSystem());
 		_listTypeEntryLocalService.addListTypeEntry(
 			null, TestPropsValues.getUserId(),
 			listTypeDefinition.getListTypeDefinitionId(), listTypeEntryKey2,
-			Collections.singletonMap(LocaleUtil.US, listTypeEntryKey2),
+			Collections.singletonMap(LocaleUtil.US, listTypeEntryKey2), 0,
 			listTypeDefinition.isSystem());
 
 		String multiselectPicklistObjectFieldName =
@@ -3572,7 +3568,9 @@ public class ObjectEntryRelatedObjectsResourceTest {
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
+	@DeleteAfterTestRun
 	private final List<ObjectDefinition> _objectDefinitions = new ArrayList<>();
+
 	private ObjectEntry _objectEntry1;
 	private ObjectEntry _objectEntry2;
 	private ObjectEntry _objectEntry3;

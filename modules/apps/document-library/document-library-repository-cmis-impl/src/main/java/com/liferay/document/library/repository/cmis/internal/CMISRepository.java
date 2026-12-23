@@ -1055,8 +1055,6 @@ public class CMISRepository extends BaseCmisRepository {
 
 			Document document = _getDocument(session, fileEntryId);
 
-			_validateTitle(session, newFolderId, document.getName());
-
 			List<org.apache.chemistry.opencmis.client.api.Folder>
 				parentFolders = document.getParents();
 
@@ -1068,6 +1066,8 @@ public class CMISRepository extends BaseCmisRepository {
 			if (oldFolderObjectId.equals(newFolderObjectId)) {
 				return toFileEntry(document);
 			}
+
+			_validateTitle(session, newFolderId, document.getName());
 
 			document = (Document)document.move(
 				new ObjectIdImpl(oldFolderObjectId),
@@ -1112,8 +1112,6 @@ public class CMISRepository extends BaseCmisRepository {
 			org.apache.chemistry.opencmis.client.api.Folder cmisFolder =
 				_getCmisFolder(session, folderId);
 
-			_validateTitle(session, parentFolderId, cmisFolder.getName());
-
 			org.apache.chemistry.opencmis.client.api.Folder parentCmisFolder =
 				cmisFolder.getFolderParent();
 
@@ -1131,6 +1129,8 @@ public class CMISRepository extends BaseCmisRepository {
 
 			if (!sourceFolderId.equals(targetFolderId) &&
 				!targetFolderId.equals(objectId)) {
+
+				_validateTitle(session, parentFolderId, cmisFolder.getName());
 
 				cmisFolder =
 					(org.apache.chemistry.opencmis.client.api.Folder)

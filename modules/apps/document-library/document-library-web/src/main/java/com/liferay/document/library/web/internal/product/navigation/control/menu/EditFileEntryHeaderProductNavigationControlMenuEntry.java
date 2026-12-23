@@ -96,19 +96,15 @@ public class EditFileEntryHeaderProductNavigationControlMenuEntry
 	private boolean _hasGuestViewPermission(FileEntry fileEntry)
 		throws PortalException {
 
-		if (_guestRole == null) {
-			_guestRole = _roleLocalService.getRole(
-				fileEntry.getCompanyId(), RoleConstants.GUEST);
-		}
+		Role guestRole = _roleLocalService.getRole(
+			fileEntry.getCompanyId(), RoleConstants.GUEST);
 
 		return _resourcePermissionLocalService.hasResourcePermission(
 			fileEntry.getCompanyId(), DLFileEntry.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(fileEntry.getFileEntryId()), _guestRole.getRoleId(),
+			String.valueOf(fileEntry.getFileEntryId()), guestRole.getRoleId(),
 			ActionKeys.VIEW);
 	}
-
-	private Role _guestRole;
 
 	@Reference
 	private ResourcePermissionLocalService _resourcePermissionLocalService;

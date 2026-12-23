@@ -37,7 +37,6 @@ import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
-import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -440,8 +439,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 
 				String fileName = _getFileName(pathArray);
 
-				String contentType = _getContentType(
-					webDAVRequest.getHttpServletRequest(), null, fileName);
+				String contentType = MimeTypesUtil.getContentType(fileName);
 
 				File file = FileUtil.createTempFile(
 					FileUtil.getExtension(fileName));
@@ -1160,11 +1158,6 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 		serviceContext.setAssetTagNames(
 			_assetTagLocalService.getTagNames(
 				className, fileEntry.getFileEntryId()));
-
-		ExpandoBridge expandoBridge = fileEntry.getExpandoBridge();
-
-		serviceContext.setExpandoBridgeAttributes(
-			expandoBridge.getAttributes(false));
 
 		DLFileEntry dlFileEntry = (DLFileEntry)fileEntry.getModel();
 

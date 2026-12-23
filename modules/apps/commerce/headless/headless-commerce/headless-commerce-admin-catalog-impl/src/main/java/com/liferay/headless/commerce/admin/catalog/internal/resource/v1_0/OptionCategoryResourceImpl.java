@@ -148,7 +148,7 @@ public class OptionCategoryResourceImpl extends BaseOptionCategoryResourceImpl {
 				GetterUtil.getLong(optionCategory.getId()),
 				LanguageUtils.getLocalizedMap(optionCategory.getTitle()),
 				LanguageUtils.getLocalizedMap(optionCategory.getDescription()),
-				GetterUtil.getLong(optionCategory.getPriority()),
+				GetterUtil.getDouble(optionCategory.getPriority()),
 				optionCategory.getKey(),
 				_serviceContextHelper.getServiceContext(contextUser)));
 	}

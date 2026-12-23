@@ -173,12 +173,11 @@ public class DLViewFileEntryMetadataSetsDisplayContext {
 
 		Group group = themeDisplay.getScopeGroup();
 
-		if (!group.hasLocalOrRemoteStagingGroup() ||
-			(group.isStagingGroup() &&
-			 DDMStructurePermission.containsAddDDMStructurePermission(
-				 _dlRequestHelper.getPermissionChecker(),
-				 _dlRequestHelper.getScopeGroupId(),
-				 getStructureClassNameId()))) {
+		if ((!group.hasLocalOrRemoteStagingGroup() || group.isStagingGroup()) &&
+			DDMStructurePermission.containsAddDDMStructurePermission(
+				_dlRequestHelper.getPermissionChecker(),
+				_dlRequestHelper.getScopeGroupId(),
+				getStructureClassNameId())) {
 
 			return true;
 		}

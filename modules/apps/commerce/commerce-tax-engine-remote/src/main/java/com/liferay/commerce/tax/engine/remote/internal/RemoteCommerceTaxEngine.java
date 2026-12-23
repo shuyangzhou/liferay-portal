@@ -15,8 +15,6 @@ import com.liferay.commerce.tax.CommerceTaxCalculateRequest;
 import com.liferay.commerce.tax.CommerceTaxEngine;
 import com.liferay.commerce.tax.CommerceTaxValue;
 import com.liferay.commerce.tax.engine.remote.internal.configuration.RemoteCommerceTaxConfiguration;
-import com.liferay.commerce.tax.model.CommerceTaxMethod;
-import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -27,10 +25,8 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.io.IOException;
@@ -154,13 +150,6 @@ public class RemoteCommerceTaxEngine implements CommerceTaxEngine {
 		return _commerceAddressService.getCommerceAddress(commerceAddressId);
 	}
 
-	protected CommerceTaxMethod getCommerceTaxMethod(long commerceTaxMethodId)
-		throws PortalException {
-
-		return _commerceTaxMethodService.getCommerceTaxMethod(
-			commerceTaxMethodId);
-	}
-
 	protected RemoteCommerceTaxConfiguration getRemoteCommerceTaxConfiguration(
 			long commerceChannelGroupId)
 		throws CommerceTaxEngineException {
@@ -280,14 +269,11 @@ public class RemoteCommerceTaxEngine implements CommerceTaxEngine {
 			String.valueOf(commerceTaxCalculateRequest.getTaxCategoryId()),
 			uriBuilder);
 
-		CommerceTaxMethod commerceTaxMethod = getCommerceTaxMethod(
-			commerceTaxCalculateRequest.getCommerceTaxMethodId());
-
-		_addParameter(
-			"taxMethod", commerceTaxMethod.getEngineKey(), uriBuilder);
+		_addParameter("taxMethod", KEY, uriBuilder);
 		_addParameter(
 			"taxMethodPercentage",
-			String.valueOf(commerceTaxMethod.isPercentage()), uriBuilder);
+			String.valueOf(commerceTaxCalculateRequest.isPercentage()),
+			uriBuilder);
 
 		HttpGet httpGet = new HttpGet(uriBuilder.build());
 
@@ -300,11 +286,6 @@ public class RemoteCommerceTaxEngine implements CommerceTaxEngine {
 
 			String taxValueEndpointAuthorizationToken = _secretResolver.resolve(
 				group.getCompanyId(),
-				SecretContextFactory.fromSettings(
-					"taxValueEndpointAuthorizationToken",
-					new GroupServiceSettingsLocator(
-						group.getGroupId(),
-						RemoteCommerceTaxConfiguration.class.getName())),
 				remoteCommerceTaxConfiguration.
 					taxValueEndpointAuthorizationToken());
 
@@ -327,9 +308,6 @@ public class RemoteCommerceTaxEngine implements CommerceTaxEngine {
 
 	@Reference
 	private CommerceAddressService _commerceAddressService;
-
-	@Reference
-	private CommerceTaxMethodService _commerceTaxMethodService;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

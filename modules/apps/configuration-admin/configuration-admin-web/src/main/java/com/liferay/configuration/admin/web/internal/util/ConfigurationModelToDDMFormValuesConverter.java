@@ -212,9 +212,9 @@ public class ConfigurationModelToDDMFormValuesConverter {
 		for (DDMFormFieldValue ddmFormFieldValue :
 				ddmFormValues.getDDMFormFieldValues()) {
 
-			if (!configurationOverrideProperties.containsKey(
-					ddmFormFieldValue.getName())) {
+			String fieldReference = ddmFormFieldValue.getFieldReference();
 
+			if (!configurationOverrideProperties.containsKey(fieldReference)) {
 				continue;
 			}
 
@@ -223,8 +223,7 @@ public class ConfigurationModelToDDMFormValuesConverter {
 			localizedValue.addString(
 				ddmFormValues.getDefaultLocale(),
 				MapUtil.getString(
-					configurationOverrideProperties,
-					ddmFormFieldValue.getName()));
+					configurationOverrideProperties, fieldReference));
 
 			ddmFormFieldValue.setValue(localizedValue);
 		}

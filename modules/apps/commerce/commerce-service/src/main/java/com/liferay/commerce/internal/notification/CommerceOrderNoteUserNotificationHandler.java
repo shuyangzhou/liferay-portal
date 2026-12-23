@@ -104,7 +104,7 @@ public class CommerceOrderNoteUserNotificationHandler
 
 	@Override
 	protected String getBodyContent(JSONObject jsonObject) {
-		return HtmlUtil.escape(jsonObject.getString("notificationMessage"));
+		return jsonObject.getString("notificationMessage");
 	}
 
 	@Override

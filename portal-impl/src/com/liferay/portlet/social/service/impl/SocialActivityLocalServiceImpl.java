@@ -1120,7 +1120,7 @@ public class SocialActivityLocalServiceImpl
 			if (socialActivities != null) {
 				for (SocialActivity socialActivity : socialActivities) {
 					_socialActivitySetLocalService.decrementActivityCount(
-						classNameId, classPK);
+						socialActivity.getActivitySetId());
 
 					socialActivityPersistence.remove(socialActivity);
 				}

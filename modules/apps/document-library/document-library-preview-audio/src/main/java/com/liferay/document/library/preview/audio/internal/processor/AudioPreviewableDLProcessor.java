@@ -206,8 +206,8 @@ public class AudioPreviewableDLProcessor
 		if (!valid && _log.isWarnEnabled()) {
 			_log.warn(
 				StringBundler.concat(
-					"Liferay is incorrectly configured to generate video ",
-					"previews using video containers other than MP3 or OGG. ",
+					"Liferay is incorrectly configured to generate audio ",
+					"previews using audio containers other than MP3 or OGG. ",
 					"Please change the property \"",
 					PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_CONTAINERS,
 					"\" in portal.properties."));
@@ -316,20 +316,11 @@ public class AudioPreviewableDLProcessor
 
 		stopWatch.start();
 
-		try {
-			AudioConverter audioConverter = _audioConverterSnapshot.get();
+		AudioConverter audioConverter = _audioConverterSnapshot.get();
 
-			FileUtil.write(
-				destFile,
-				audioConverter.generateAudioPreview(srcFile, containerType));
-		}
-		catch (Exception exception) {
-			_log.error(
-				StringBundler.concat(
-					"Unable to process ", fileVersion.getFileVersionId(), " ",
-					fileVersion.getTitle()),
-				exception);
-		}
+		FileUtil.write(
+			destFile,
+			audioConverter.generateAudioPreview(srcFile, containerType));
 
 		addFileToStore(
 			fileVersion.getCompanyId(),
@@ -345,7 +336,8 @@ public class AudioPreviewableDLProcessor
 	}
 
 	private void _generateAudio(
-		FileVersion fileVersion, File srcFile, File[] destFiles) {
+			FileVersion fileVersion, File srcFile, File[] destFiles)
+		throws Exception {
 
 		try {
 			for (int i = 0; i < destFiles.length; i++) {
@@ -359,6 +351,8 @@ public class AudioPreviewableDLProcessor
 					"Unable to process ", fileVersion.getFileVersionId(), " ",
 					fileVersion.getTitle()),
 				exception);
+
+			throw exception;
 		}
 	}
 

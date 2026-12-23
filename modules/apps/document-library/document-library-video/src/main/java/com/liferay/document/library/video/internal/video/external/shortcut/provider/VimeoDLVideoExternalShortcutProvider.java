@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -99,7 +100,9 @@ public class VimeoDLVideoExternalShortcutProvider
 			Http.Options options = new Http.Options();
 
 			options.addHeader("Content-Type", ContentTypes.APPLICATION_JSON);
-			options.setLocation("https://vimeo.com/api/oembed.json?url=" + url);
+			options.setLocation(
+				"https://vimeo.com/api/oembed.json?url=" +
+					URLCodec.encodeURL(url));
 
 			String responseJSON = _http.URLtoString(options);
 

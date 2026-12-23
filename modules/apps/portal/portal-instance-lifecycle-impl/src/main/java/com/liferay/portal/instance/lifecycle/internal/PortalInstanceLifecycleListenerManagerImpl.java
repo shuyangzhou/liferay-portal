@@ -154,22 +154,24 @@ public class PortalInstanceLifecycleListenerManagerImpl
 		PortalInstanceLifecycleListener portalInstanceLifecycleListener,
 		Company company) {
 
-		_runIfNeeded(
-			company.getCompanyId(), portalInstanceLifecycleListener, false,
-			() -> {
-				try {
-					portalInstanceLifecycleListener.
-						portalInstancePreunregistered(company);
-				}
-				catch (Exception exception) {
-					if (_log.isWarnEnabled()) {
-						_log.warn(
-							"Unable to preunregister portal instance " +
-								company,
-							exception);
-					}
-				}
-			});
+		if (!(portalInstanceLifecycleListener instanceof
+				EveryNodeEveryStartup) &&
+			!ClusterInvokeThreadLocal.isEnabled()) {
+
+			return;
+		}
+
+		try {
+			portalInstanceLifecycleListener.portalInstancePreunregistered(
+				company);
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to preunregister portal instance " + company,
+					exception);
+			}
+		}
 	}
 
 	protected void registerCompany(

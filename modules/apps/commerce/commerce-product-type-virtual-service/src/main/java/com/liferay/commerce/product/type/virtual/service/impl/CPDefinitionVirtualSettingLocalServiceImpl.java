@@ -25,6 +25,7 @@ import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -33,11 +34,13 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.net.MalformedURLException;
 import java.net.URL;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -146,9 +149,9 @@ public class CPDefinitionVirtualSettingLocalServiceImpl
 						cpInstance.getCPDefinitionId());
 
 				CPInstance newCPInstance =
-					_cpInstanceLocalService.getCProductInstance(
-						newCPDefinition.getCProductId(),
-						cpInstance.getCPInstanceUuid());
+					_cpInstanceLocalService.getCPInstance(
+						newCPDefinition.getCPDefinitionId(),
+						cpInstance.getSku());
 
 				classPK = newCPInstance.getCPInstanceId();
 			}
@@ -194,47 +197,35 @@ public class CPDefinitionVirtualSettingLocalServiceImpl
 	public void cloneCPDefinitionVirtualSetting(
 		long cpDefinitionId, long newCPDefinitionId) {
 
-		CPDefinitionVirtualSetting cpDefinitionVirtualSetting =
-			cpDefinitionVirtualSettingPersistence.fetchByC_C(
-				_classNameLocalService.getClassNameId(
-					CPDefinition.class.getName()),
-				cpDefinitionId);
+		_cloneCPDefinitionVirtualSetting(
+			_classNameLocalService.getClassNameId(CPDefinition.class),
+			cpDefinitionId, newCPDefinitionId);
 
-		if (cpDefinitionVirtualSetting != null) {
-			CPDefinitionVirtualSetting newCPDefinitionVirtualSetting =
-				(CPDefinitionVirtualSetting)cpDefinitionVirtualSetting.clone();
+		Map<String, Long> newCPInstanceIds = new HashMap<>();
 
-			newCPDefinitionVirtualSetting.setUuid(PortalUUIDUtil.generate());
-			newCPDefinitionVirtualSetting.setCPDefinitionVirtualSettingId(
-				counterLocalService.increment());
-			newCPDefinitionVirtualSetting.setClassPK(newCPDefinitionId);
+		for (CPInstance newCPInstance :
+				_cpInstanceLocalService.getCPDefinitionInstances(
+					newCPDefinitionId, WorkflowConstants.STATUS_ANY,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
 
-			cpDefinitionVirtualSettingLocalService.
-				addCPDefinitionVirtualSetting(newCPDefinitionVirtualSetting);
+			newCPInstanceIds.put(
+				newCPInstance.getSku(), newCPInstance.getCPInstanceId());
+		}
 
-			for (CPDVirtualSettingFileEntry cpdVirtualSettingFileEntry :
-					_cpdVirtualSettingFileEntryLocalService.
-						getCPDVirtualSettingFileEntries(
-							cpDefinitionVirtualSetting.
-								getCPDefinitionVirtualSettingId())) {
+		for (CPInstance cpInstance :
+				_cpInstanceLocalService.getCPDefinitionInstances(
+					cpDefinitionId, WorkflowConstants.STATUS_ANY,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
 
-				CPDVirtualSettingFileEntry newCPDVirtualSettingFileEntry =
-					(CPDVirtualSettingFileEntry)
-						cpdVirtualSettingFileEntry.clone();
+			Long newCPInstanceId = newCPInstanceIds.get(cpInstance.getSku());
 
-				newCPDVirtualSettingFileEntry.setUuid(
-					PortalUUIDUtil.generate());
-				newCPDVirtualSettingFileEntry.
-					setCPDefinitionVirtualSettingFileEntryId(
-						counterLocalService.increment());
-				newCPDVirtualSettingFileEntry.setCPDefinitionVirtualSettingId(
-					newCPDefinitionVirtualSetting.
-						getCPDefinitionVirtualSettingId());
-
-				_cpdVirtualSettingFileEntryLocalService.
-					addCPDVirtualSettingFileEntry(
-						newCPDVirtualSettingFileEntry);
+			if (newCPInstanceId == null) {
+				continue;
 			}
+
+			_cloneCPDefinitionVirtualSetting(
+				_classNameLocalService.getClassNameId(CPInstance.class),
+				cpInstance.getCPInstanceId(), newCPInstanceId);
 		}
 	}
 
@@ -272,9 +263,9 @@ public class CPDefinitionVirtualSettingLocalServiceImpl
 							cpInstance.getCPDefinitionId());
 
 					CPInstance newCPInstance =
-						_cpInstanceLocalService.getCProductInstance(
-							newCPDefinition.getCProductId(),
-							cpInstance.getCPInstanceUuid());
+						_cpInstanceLocalService.getCPInstance(
+							newCPDefinition.getCPDefinitionId(),
+							cpInstance.getSku());
 
 					cpDefinitionVirtualSetting =
 						cpDefinitionVirtualSettingPersistence.findByC_C(
@@ -380,9 +371,9 @@ public class CPDefinitionVirtualSettingLocalServiceImpl
 						cpInstance.getCPDefinitionId());
 
 				CPInstance newCPInstance =
-					_cpInstanceLocalService.getCProductInstance(
-						newCPDefinition.getCProductId(),
-						cpInstance.getCPInstanceUuid());
+					_cpInstanceLocalService.getCPInstance(
+						newCPDefinition.getCPDefinitionId(),
+						cpInstance.getSku());
 
 				cpDefinitionVirtualSetting =
 					cpDefinitionVirtualSettingPersistence.findByC_C(
@@ -440,6 +431,50 @@ public class CPDefinitionVirtualSettingLocalServiceImpl
 				sampleFileEntryId, sampleURL, termsOfUseRequired,
 				termsOfUseContentMap, termsOfUseJournalArticleResourcePrimKey,
 				false, serviceContext);
+	}
+
+	private void _cloneCPDefinitionVirtualSetting(
+		long classNameId, long classPK, long newClassPK) {
+
+		CPDefinitionVirtualSetting cpDefinitionVirtualSetting =
+			cpDefinitionVirtualSettingPersistence.fetchByC_C(
+				classNameId, classPK);
+
+		if (cpDefinitionVirtualSetting == null) {
+			return;
+		}
+
+		CPDefinitionVirtualSetting newCPDefinitionVirtualSetting =
+			(CPDefinitionVirtualSetting)cpDefinitionVirtualSetting.clone();
+
+		newCPDefinitionVirtualSetting.setUuid(PortalUUIDUtil.generate());
+		newCPDefinitionVirtualSetting.setCPDefinitionVirtualSettingId(
+			counterLocalService.increment());
+		newCPDefinitionVirtualSetting.setClassPK(newClassPK);
+
+		cpDefinitionVirtualSettingLocalService.addCPDefinitionVirtualSetting(
+			newCPDefinitionVirtualSetting);
+
+		for (CPDVirtualSettingFileEntry cpdVirtualSettingFileEntry :
+				_cpdVirtualSettingFileEntryLocalService.
+					getCPDVirtualSettingFileEntries(
+						cpDefinitionVirtualSetting.
+							getCPDefinitionVirtualSettingId())) {
+
+			CPDVirtualSettingFileEntry newCPDVirtualSettingFileEntry =
+				(CPDVirtualSettingFileEntry)cpdVirtualSettingFileEntry.clone();
+
+			newCPDVirtualSettingFileEntry.setUuid(PortalUUIDUtil.generate());
+			newCPDVirtualSettingFileEntry.
+				setCPDefinitionVirtualSettingFileEntryId(
+					counterLocalService.increment());
+			newCPDVirtualSettingFileEntry.setCPDefinitionVirtualSettingId(
+				newCPDefinitionVirtualSetting.
+					getCPDefinitionVirtualSettingId());
+
+			_cpdVirtualSettingFileEntryLocalService.
+				addCPDVirtualSettingFileEntry(newCPDVirtualSettingFileEntry);
+		}
 	}
 
 	private void _validate(
