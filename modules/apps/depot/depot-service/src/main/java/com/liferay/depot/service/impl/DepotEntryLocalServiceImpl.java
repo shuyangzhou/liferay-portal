@@ -17,6 +17,7 @@ import com.liferay.depot.model.DepotEntryTable;
 import com.liferay.depot.service.DepotAppCustomizationLocalService;
 import com.liferay.depot.service.DepotEntryPinLocalService;
 import com.liferay.depot.service.base.DepotEntryLocalServiceBaseImpl;
+import com.liferay.depot.service.persistence.DepotAppCustomizationPersistence;
 import com.liferay.depot.service.persistence.DepotEntryGroupRelPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
@@ -110,8 +111,9 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 
 	@Override
 	public DepotEntry addDepotEntry(
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			int type, ServiceContext serviceContext)
+			long userId, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, int type,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_validateNameMap(nameMap, LocaleUtil.getDefault());
@@ -130,7 +132,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		Group group = _groupLocalService.addGroup(
 			GetterUtil.getString(
 				serviceContext.getAttribute("groupExternalReferenceCode")),
-			serviceContext.getUserId(), GroupConstants.DEFAULT_PARENT_GROUP_ID,
+			userId, GroupConstants.DEFAULT_PARENT_GROUP_ID,
 			DepotEntry.class.getName(), depotEntry.getDepotEntryId(),
 			GroupConstants.DEFAULT_LIVE_GROUP_ID, nameMap, descriptionMap,
 			GroupConstants.TYPE_DEPOT, null, true,
@@ -138,7 +140,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 			false, true, serviceContext);
 
 		group = _groupLocalService.updateGroup(
-			group.getGroupId(),
+			group,
 			UnicodePropertiesBuilder.create(
 				group.getTypeSettingsProperties(), true
 			).put(
@@ -154,9 +156,9 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		}
 
 		_userLocalService.addGroupUsers(
-			group.getGroupId(), new long[] {serviceContext.getUserId()});
+			group.getGroupId(), new long[] {userId});
 
-		User user = _userLocalService.getUser(serviceContext.getUserId());
+		User user = _userLocalService.getUser(userId);
 
 		if (!user.isGuestUser()) {
 			Role role = _roleLocalService.getRole(
@@ -174,16 +176,17 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		}
 
 		depotEntry.setGroupId(group.getGroupId());
-		depotEntry.setCompanyId(serviceContext.getCompanyId());
-		depotEntry.setUserId(serviceContext.getUserId());
+		depotEntry.setCompanyId(user.getCompanyId());
+		depotEntry.setUserId(userId);
 		depotEntry.setType(type);
 
 		depotEntry = depotEntryPersistence.update(depotEntry);
 
+		depotEntry.setGroup(group);
+
 		_resourceLocalService.addResources(
-			serviceContext.getCompanyId(), 0, serviceContext.getUserId(),
-			DepotEntry.class.getName(), depotEntry.getDepotEntryId(), false,
-			false, false);
+			user.getCompanyId(), 0, userId, DepotEntry.class.getName(),
+			depotEntry.getDepotEntryId(), false, false, false);
 
 		return depotEntry;
 	}
@@ -202,6 +205,9 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 
 		_resourceLocalService.deleteResource(
 			depotEntry, ResourceConstants.SCOPE_INDIVIDUAL);
+
+		_depotAppCustomizationPersistence.removeByDepotEntryId(
+			depotEntry.getDepotEntryId());
 
 		_depotEntryPinLocalService.deleteDepotEntryDepotEntryPins(
 			depotEntry.getDepotEntryId());
@@ -452,8 +458,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 			group.isInheritContent(), group.isActive(), serviceContext);
 
 		_groupLocalService.updateGroup(
-			group.getGroupId(),
-			currentTypeSettingsUnicodeProperties.toString());
+			group, currentTypeSettingsUnicodeProperties.toString());
 
 		return depotEntry;
 	}
@@ -555,6 +560,9 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 	@Reference
 	private DepotAppCustomizationLocalService
 		_depotAppCustomizationLocalService;
+
+	@Reference
+	private DepotAppCustomizationPersistence _depotAppCustomizationPersistence;
 
 	@Reference
 	private DepotEntryGroupRelPersistence _depotEntryGroupRelPersistence;

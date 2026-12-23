@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -57,6 +58,14 @@ import org.junit.runner.RunWith;
 @RunWith(Arquillian.class)
 public class WorkflowInstanceManagerImplTest
 	extends BaseWorkflowManagerTestCase {
+
+	@After
+	public void tearDown() throws Exception {
+		Class<?> clazz = getClass();
+
+		workflowInstanceLinkLocalService.deleteWorkflowInstanceLinks(
+			TestPropsValues.getCompanyId(), 0, clazz.getName(), 1);
+	}
 
 	@Test
 	public void testCompleteKaleoInstance() throws Exception {

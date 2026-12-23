@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -80,8 +81,6 @@ public class DepotEntryFileEntryFriendlyURLTest {
 
 			_depotEntryLocalService.deleteDepotEntry(_stagingDepotEntry);
 		}
-
-		_depotEntryLocalService.deleteDepotEntry(_liveDepotEntry);
 	}
 
 	@Test
@@ -316,6 +315,9 @@ public class DepotEntryFileEntryFriendlyURLTest {
 		_liveDepotEntry = DepotStagingTestUtil.enableRemoteStaging(
 			_liveDepotEntry, _stagingDepotEntry);
 
+		_stagingDepotEntry = _depotEntryLocalService.getDepotEntry(
+			_stagingDepotEntry.getDepotEntryId());
+
 		FileEntry stagedFileEntry =
 			_dlAppLocalService.getFileEntryByUuidAndGroupId(
 				fileEntry.getUuid(), _liveDepotEntry.getGroupId());
@@ -450,6 +452,7 @@ public class DepotEntryFileEntryFriendlyURLTest {
 
 	private DepotEntry _addDepotEntry() throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(
@@ -476,6 +479,7 @@ public class DepotEntryFileEntryFriendlyURLTest {
 	@Inject
 	private FriendlyURLNormalizer _friendlyURLNormalizer;
 
+	@DeleteAfterTestRun
 	private DepotEntry _liveDepotEntry;
 
 	@Inject

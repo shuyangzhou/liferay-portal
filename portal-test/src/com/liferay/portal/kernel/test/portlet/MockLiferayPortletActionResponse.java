@@ -242,7 +242,7 @@ public class MockLiferayPortletActionResponse
 
 	@Override
 	public MutableRenderParameters getRenderParameters() {
-		return null;
+		return _mutableRenderParameters;
 	}
 
 	@Override
@@ -323,5 +323,7 @@ public class MockLiferayPortletActionResponse
 
 	private final MockHttpServletResponse _mockHttpServletResponse =
 		new MockHttpServletResponse();
+	private final MutableRenderParameters _mutableRenderParameters =
+		new MockMutableRenderParameters();
 
 }

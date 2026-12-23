@@ -37,7 +37,8 @@ public class AssetListEntrySegmentsEntryRelTableReferenceDefinition
 				AssetListEntrySegmentsEntryRelTable.INSTANCE,
 				AssetListEntrySegmentsEntryRelTable.INSTANCE.assetListEntryId.
 					eq(
-						AssetListEntryAssetEntryRelTable.INSTANCE.assetEntryId
+						AssetListEntryAssetEntryRelTable.INSTANCE.
+							assetListEntryId
 					).and(
 						AssetListEntrySegmentsEntryRelTable.INSTANCE.
 							segmentsEntryId.eq(

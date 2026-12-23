@@ -57,6 +57,7 @@ public class CMSCommentRatingsUpgradeProcessTest {
 			TestPropsValues.getCompanyId());
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.fromLanguageId(defaultLanguageId),
 				RandomTestUtil.randomString()
@@ -89,7 +90,7 @@ public class CMSCommentRatingsUpgradeProcessTest {
 			objectEntry.getObjectEntryId(), 1,
 			ServiceContextTestUtil.getServiceContext());
 
-		String className = RandomTestUtil.randomString();
+		String className = DepotEntry.class.getName();
 		long classPK = RandomTestUtil.randomLong();
 
 		long commentId2 = _addComment(

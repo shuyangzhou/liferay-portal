@@ -227,6 +227,10 @@ public class UpgradePortletPreferencesTest {
 			stagingGroup.getGroupId(), layout.isPrivateLayout(),
 			layout.getFriendlyURL());
 
+		_updateLayoutPortletPreferences(
+			stagingLayout, portletId, _group3.getExternalReferenceCode(),
+			_group3Repository.getExternalReferenceCode());
+
 		_assertOriginalPortletPreferences(
 			_group3.getExternalReferenceCode(),
 			_group3Repository.getExternalReferenceCode(),

@@ -879,7 +879,7 @@ public class AccountEntryLocalServiceImpl
 			if (Validator.isDigit(keywords)) {
 				keywordsPredicate = Predicate.or(
 					AccountEntryTable.INSTANCE.accountEntryId.eq(
-						Long.valueOf(keywords)),
+						GetterUtil.getLong(keywords)),
 					keywordsPredicate);
 			}
 

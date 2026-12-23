@@ -11,8 +11,11 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.model.CompanyWrapper;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.LayoutSet;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.struts.LastPath;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -26,6 +29,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.servlet.filters.virtualhost.VirtualHostFilter;
 import com.liferay.portal.test.rule.Inject;
@@ -227,13 +231,41 @@ public class VirtualHostFilterTest {
 	}
 
 	@Test
-	public void testProcessFilterForwardedURL() {
-		try (SafeCloseable safeCloseable =
+	public void testProcessFilterForwardedURL() throws Exception {
+		try (SafeCloseable safeCloseable1 =
 				PropsValuesTestUtil.swapWithSafeCloseable(
-					"COMPANY_DEFAULT_HOME_URL", StringPool.SLASH)) {
+					"COMPANY_DEFAULT_HOME_URL", StringPool.SLASH);
+			SafeCloseable safeCloseable2 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"VIRTUAL_HOSTS_DEFAULT_SITE_NAME", GroupConstants.GUEST)) {
 
 			Assert.assertNotEquals(
 				StringPool.SLASH, _getForwardedURL(StringPool.SLASH));
+		}
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(StringPool.SLASH);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.COMPANY,
+			new CompanyWrapper(
+				_companyLocalService.getCompany(
+					TestPropsValues.getCompanyId())) {
+
+				@Override
+				public String getHomeURL() {
+					return "/WEB-INF/web.xml";
+				}
+
+			});
+
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"VIRTUAL_HOSTS_DEFAULT_SITE_NAME", GroupConstants.GUEST)) {
+
+			Assert.assertEquals(
+				PropsValues.COMPANY_DEFAULT_HOME_URL,
+				_getForwardedURL(mockHttpServletRequest));
 		}
 	}
 
@@ -557,6 +589,9 @@ public class VirtualHostFilterTest {
 
 	private static LayoutSet _privateLayoutSet;
 	private static LayoutSet _publicLayoutSet;
+
+	@Inject
+	private CompanyLocalService _companyLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;

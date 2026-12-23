@@ -8,10 +8,12 @@ package com.liferay.content.marketing.platform.web.internal.fragment.renderer.te
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -216,9 +218,16 @@ public class EditorToolbarComponentSectionFragmentRendererTest
 		Assert.assertNull(props.get("parentCMPTask"));
 		Assert.assertEquals("New Task", MapUtil.getString(props, "title"));
 
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-107678")) {
+
+			cmpTaskObjectEntry2 = _partialUpdateObjectEntry(
+				cmpTaskObjectEntry2);
+		}
+
 		mockHttpServletRequest = getMockHttpServletRequest(
-			cmpTaskObjectDefinition,
-			_partialUpdateObjectEntry(cmpTaskObjectEntry2));
+			cmpTaskObjectDefinition, cmpTaskObjectEntry2);
 
 		props = getProps();
 

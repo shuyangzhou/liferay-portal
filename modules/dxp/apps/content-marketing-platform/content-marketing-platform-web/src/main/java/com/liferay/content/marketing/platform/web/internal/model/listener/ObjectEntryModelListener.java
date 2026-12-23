@@ -57,6 +57,7 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserGroupRoleService;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -224,7 +225,7 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 		}
 
 		if (!CMSUserUtil.isAssignableUser(
-				permissionChecker, _userService.getUserById(userId))) {
+				permissionChecker, _userLocalService.getUserById(userId))) {
 
 			throw new PrincipalException.MustHavePermission(
 				permissionChecker, User.class.getName(), userId,
@@ -785,6 +786,9 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 
 	@Reference
 	private UserGroupRoleService _userGroupRoleService;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 	@Reference
 	private UserService _userService;

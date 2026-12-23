@@ -1149,8 +1149,8 @@ public class DDMTemplateLocalServiceImpl
 
 		templateVersion.setGroupId(template.getGroupId());
 		templateVersion.setCompanyId(template.getCompanyId());
-		templateVersion.setUserId(template.getUserId());
-		templateVersion.setUserName(template.getUserName());
+		templateVersion.setUserId(user.getUserId());
+		templateVersion.setUserName(user.getFullName());
 		templateVersion.setCreateDate(template.getModifiedDate());
 		templateVersion.setClassNameId(template.getClassNameId());
 		templateVersion.setClassPK(template.getClassPK());
