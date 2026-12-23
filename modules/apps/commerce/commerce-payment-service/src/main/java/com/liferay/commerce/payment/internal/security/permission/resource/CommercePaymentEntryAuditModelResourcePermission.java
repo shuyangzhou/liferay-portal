@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 
-import jakarta.annotation.Resource;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -99,7 +97,7 @@ public class CommercePaymentEntryAuditModelResourcePermission
 		return null;
 	}
 
-	@Resource
+	@Reference
 	private CommercePaymentEntryAuditLocalService
 		_commercePaymentEntryAuditLocalService;
 

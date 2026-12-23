@@ -82,6 +82,15 @@ public abstract class ConfigurationScreenWrapper
 	}
 
 	@Override
+	public boolean isDeprecated() {
+		ConfigurationScreen configurationScreen =
+			_configurationScreenDCLSingleton.getSingleton(
+				this::getConfigurationScreen);
+
+		return configurationScreen.isDeprecated();
+	}
+
+	@Override
 	public boolean isVisible() {
 		ConfigurationScreen configurationScreen =
 			_configurationScreenDCLSingleton.getSingleton(

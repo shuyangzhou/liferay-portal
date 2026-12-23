@@ -439,8 +439,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 
 				String fileName = _getFileName(pathArray);
 
-				String contentType = _getContentType(
-					webDAVRequest.getHttpServletRequest(), null, fileName);
+				String contentType = MimeTypesUtil.getContentType(fileName);
 
 				File file = FileUtil.createTempFile(
 					FileUtil.getExtension(fileName));

@@ -12,7 +12,6 @@ import com.liferay.commerce.product.model.CPTaxCategory;
 import com.liferay.commerce.tax.CommerceTaxCalculateRequest;
 import com.liferay.commerce.tax.CommerceTaxValue;
 import com.liferay.commerce.tax.engine.remote.internal.configuration.RemoteCommerceTaxConfiguration;
-import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.model.Country;
@@ -100,16 +99,6 @@ public class RemoteCommerceTaxEngineTest {
 			2
 		);
 
-		_commerceTaxMethod = _getCommerceTaxMethod();
-
-		Mockito.doReturn(
-			_commerceTaxMethod
-		).when(
-			_remoteCommerceTaxEngine
-		).getCommerceTaxMethod(
-			Mockito.anyLong()
-		);
-
 		_cpTaxCategory = _getCPTaxCategory();
 
 		_startHttpServer();
@@ -151,14 +140,11 @@ public class RemoteCommerceTaxEngineTest {
 			commerceTaxCalculateRequest.getTaxCategoryId(),
 			GetterUtil.getLong(_recordedParameterMap.get("taxCategoryId")));
 
-		CommerceTaxMethod commerceTaxMethod = _getCommerceTaxMethod();
-
 		Assert.assertEquals(
-			commerceTaxMethod.getEngineKey(),
+			RemoteCommerceTaxEngine.KEY,
 			_recordedParameterMap.get("taxMethod"));
-
 		Assert.assertEquals(
-			String.valueOf(commerceTaxMethod.isPercentage()),
+			String.valueOf(commerceTaxCalculateRequest.isPercentage()),
 			_recordedParameterMap.get("taxMethodPercentage"));
 	}
 
@@ -335,31 +321,6 @@ public class RemoteCommerceTaxEngineTest {
 		};
 	}
 
-	private CommerceTaxMethod _getCommerceTaxMethod() {
-		CommerceTaxMethod commerceTaxMethod = Mockito.mock(
-			CommerceTaxMethod.class);
-
-		Mockito.when(
-			commerceTaxMethod.getCommerceTaxMethodId()
-		).thenReturn(
-			3L
-		);
-
-		Mockito.when(
-			commerceTaxMethod.getEngineKey()
-		).thenReturn(
-			"commerceTaxMethodEngineKey"
-		);
-
-		Mockito.when(
-			commerceTaxMethod.isPercentage()
-		).thenReturn(
-			true
-		);
-
-		return commerceTaxMethod;
-	}
-
 	private Country _getCountry(String threeLettersISOCode) {
 		Country country = Mockito.mock(Country.class);
 
@@ -427,7 +388,6 @@ public class RemoteCommerceTaxEngineTest {
 
 	private CommerceAddress _commerceBillingAddress;
 	private CommerceAddress _commerceShippingAddress;
-	private CommerceTaxMethod _commerceTaxMethod;
 	private CPTaxCategory _cpTaxCategory;
 	private HttpServer _httpServer;
 	private final ObjectMapper _objectMapper = new ObjectMapper();

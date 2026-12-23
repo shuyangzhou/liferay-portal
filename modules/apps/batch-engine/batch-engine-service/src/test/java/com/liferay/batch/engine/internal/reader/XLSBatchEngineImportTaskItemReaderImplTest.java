@@ -298,6 +298,42 @@ public class XLSBatchEngineImportTaskItemReaderImplTest
 	}
 
 	@Test
+	public void testReadRowsWithMissingCells() throws Exception {
+		try (XSSFWorkbook xssfWorkbook = new XSSFWorkbook()) {
+			Sheet sheet = xssfWorkbook.createSheet();
+
+			_populateRow(sheet.createRow(0), xssfWorkbook, "a", "b", "c");
+
+			Row row = sheet.createRow(1);
+
+			_populateRow(row, xssfWorkbook, "1", "2", "3");
+
+			row.removeCell(row.getCell(1));
+
+			ByteArrayOutputStream byteArrayOutputStream =
+				new ByteArrayOutputStream();
+
+			xssfWorkbook.write(byteArrayOutputStream);
+
+			try (XLSBatchEngineImportTaskItemReaderImpl
+					xlsBatchEngineImportTaskItemReaderImpl =
+						new XLSBatchEngineImportTaskItemReaderImpl(
+							Collections.emptyList(),
+							new ByteArrayInputStream(
+								byteArrayOutputStream.toByteArray()))) {
+
+				Assert.assertEquals(
+					HashMapBuilder.<String, Object>put(
+						"a", "1"
+					).put(
+						"c", "3"
+					).build(),
+					xlsBatchEngineImportTaskItemReaderImpl.read());
+			}
+		}
+	}
+
+	@Test
 	public void testReadRowsWithNullValues() throws Exception {
 		try (XLSBatchEngineImportTaskItemReaderImpl
 				xlsBatchEngineImportTaskItemReaderImpl =

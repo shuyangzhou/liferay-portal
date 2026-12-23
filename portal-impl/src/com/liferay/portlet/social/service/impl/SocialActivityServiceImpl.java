@@ -263,8 +263,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 		throws PortalException {
 
 		List<SocialActivity> activities =
-			socialActivityPersistence.findByActivitySetId(
-				activitySetId, start, end);
+			socialActivityPersistence.findByActivitySetId(activitySetId);
 
 		return filterActivities(activities, start, end);
 	}

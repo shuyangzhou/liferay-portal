@@ -58,26 +58,33 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 
 		File destinationFile = FileUtil.createTempFile(format);
 
-		Properties audioProperties = PropsUtil.getProperties(
-			PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO, false);
+		try {
+			Properties audioProperties = PropsUtil.getProperties(
+				PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO, false);
 
-		_runFFMPEGCommand(
-			Arrays.asList(
-				"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:a",
-				String.valueOf(
-					_getProperty(
-						audioProperties,
-						PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_BIT_RATE, format,
-						_AUDIO_BIT_RATE_DEFAULT)),
-				"-ar",
-				String.valueOf(
-					_getProperty(
-						audioProperties,
-						PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_SAMPLE_RATE,
-						format, _AUDIO_SAMPLE_RATE_DEFAULT)),
-				destinationFile.getAbsolutePath()));
+			_runFFMPEGCommand(
+				Arrays.asList(
+					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:a",
+					String.valueOf(
+						_getProperty(
+							audioProperties,
+							PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_BIT_RATE,
+							format, _AUDIO_BIT_RATE_DEFAULT)),
+					"-ar",
+					String.valueOf(
+						_getProperty(
+							audioProperties,
+							PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_SAMPLE_RATE,
+							format, _AUDIO_SAMPLE_RATE_DEFAULT)),
+					destinationFile.getAbsolutePath()));
 
-		return new AutoDeleteFileInputStream(destinationFile);
+			return new AutoDeleteFileInputStream(destinationFile);
+		}
+		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
+			throw exception;
+		}
 	}
 
 	@Override

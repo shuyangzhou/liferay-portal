@@ -33,6 +33,7 @@ import jakarta.ws.rs.core.UriInfo;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.InputStream;
 
 import java.net.URI;
 
@@ -219,7 +220,7 @@ public class BatchEngineBrokerImpl implements BatchEngineBroker {
 			createStrategy = CreateStrategy.valueOf(value);
 		}
 
-		try {
+		try (InputStream inputStream = new FileInputStream(file)) {
 			if ((createStrategy == CreateStrategy.INSERT) ||
 				(createStrategy == CreateStrategy.UPSERT)) {
 
@@ -239,8 +240,7 @@ public class BatchEngineBrokerImpl implements BatchEngineBroker {
 							new BinaryFile(
 								BatchPlannerPlanConstants.getContentType(
 									batchPlannerPlan.getExternalType()),
-								file.getName(), new FileInputStream(file),
-								file.length())),
+								file.getName(), inputStream, file.length())),
 						null, Collections.emptyMap()));
 
 				return;
@@ -257,8 +257,7 @@ public class BatchEngineBrokerImpl implements BatchEngineBroker {
 						new BinaryFile(
 							BatchPlannerPlanConstants.getContentType(
 								batchPlannerPlan.getExternalType()),
-							file.getName(), new FileInputStream(file),
-							file.length())),
+							file.getName(), inputStream, file.length())),
 					null, Collections.emptyMap()));
 		}
 		finally {

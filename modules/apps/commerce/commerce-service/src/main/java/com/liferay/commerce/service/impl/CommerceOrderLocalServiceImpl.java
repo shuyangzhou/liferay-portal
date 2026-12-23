@@ -1010,31 +1010,6 @@ public class CommerceOrderLocalServiceImpl
 		serviceContext.setScopeGroupId(commerceOrder.getGroupId());
 		serviceContext.setUserId(userId);
 
-		long billingAddressId = 0;
-		long shippingAddressId = 0;
-
-		CommerceAddress billingAddress = _getNewCommerceAddress(
-			"billing", commerceOrder, commerceOrder.getBillingAddress(),
-			serviceContext);
-
-		CommerceAddress shippingAddress = billingAddress;
-
-		if (commerceOrder.getBillingAddressId() !=
-				commerceOrder.getShippingAddressId()) {
-
-			shippingAddress = _getNewCommerceAddress(
-				"shipping", commerceOrder, commerceOrder.getShippingAddress(),
-				serviceContext);
-		}
-
-		if (billingAddress != null) {
-			billingAddressId = billingAddress.getCommerceAddressId();
-		}
-
-		if (shippingAddress != null) {
-			shippingAddressId = shippingAddress.getCommerceAddressId();
-		}
-
 		String commerceCurrencyCode = commerceOrder.getCommerceCurrencyCode();
 		boolean recalculate = false;
 
@@ -1052,10 +1027,10 @@ public class CommerceOrderLocalServiceImpl
 
 		CommerceOrder newCommerceOrder =
 			commerceOrderLocalService.addCommerceOrder(
-				userId, commerceOrder.getGroupId(), billingAddressId,
+				userId, commerceOrder.getGroupId(), 0,
 				commerceOrder.getCommerceAccountId(), commerceCurrencyCode,
 				commerceOrder.getCommerceOrderTypeId(),
-				commerceOrder.getCommerceShippingMethodId(), shippingAddressId,
+				commerceOrder.getCommerceShippingMethodId(), 0,
 				commerceOrder.getCommercePaymentMethodKey(),
 				commerceOrder.getName(), 0, 0, 0, 0, 0,
 				CommerceOrderConstants.ORDER_STATUS_OPEN,
@@ -1067,6 +1042,34 @@ public class CommerceOrderLocalServiceImpl
 				commerceOrder.getSubtotalWithTaxAmount(),
 				commerceOrder.getTaxAmount(), commerceOrder.getTotal(),
 				commerceOrder.getTotalWithTaxAmount(), serviceContext);
+
+		// Commerce addresses
+
+		CommerceAddress billingCommerceAddress = _getNewCommerceAddress(
+			"billing", newCommerceOrder, commerceOrder.getBillingAddress(),
+			serviceContext);
+
+		CommerceAddress shippingCommerceAddress = billingCommerceAddress;
+
+		if (commerceOrder.getBillingAddressId() !=
+				commerceOrder.getShippingAddressId()) {
+
+			shippingCommerceAddress = _getNewCommerceAddress(
+				"shipping", newCommerceOrder,
+				commerceOrder.getShippingAddress(), serviceContext);
+		}
+
+		if (billingCommerceAddress != null) {
+			newCommerceOrder.setBillingAddressId(
+				billingCommerceAddress.getCommerceAddressId());
+		}
+
+		if (shippingCommerceAddress != null) {
+			newCommerceOrder.setShippingAddressId(
+				shippingCommerceAddress.getCommerceAddressId());
+		}
+
+		newCommerceOrder = commerceOrderPersistence.update(newCommerceOrder);
 
 		// Commerce order items
 

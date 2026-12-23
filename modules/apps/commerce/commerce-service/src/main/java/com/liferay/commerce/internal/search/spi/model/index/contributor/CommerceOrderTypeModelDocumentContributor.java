@@ -8,9 +8,11 @@ package com.liferay.commerce.internal.search.spi.model.index.contributor;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -26,7 +28,27 @@ public class CommerceOrderTypeModelDocumentContributor
 	public void contribute(
 		Document document, CommerceOrderType commerceOrderType) {
 
-		document.addText(Field.NAME, commerceOrderType.getName());
+		String defaultLanguageId = _localization.getDefaultLanguageId(
+			commerceOrderType.getName());
+
+		document.addText(
+			Field.DESCRIPTION,
+			commerceOrderType.getDescription(defaultLanguageId));
+		document.addText(
+			Field.NAME, commerceOrderType.getName(defaultLanguageId));
+
+		for (String languageId :
+				_localization.getAvailableLanguageIds(
+					commerceOrderType.getName())) {
+
+			document.addText(
+				_localization.getLocalizedName(Field.DESCRIPTION, languageId),
+				commerceOrderType.getDescription(languageId));
+			document.addText(
+				_localization.getLocalizedName(Field.NAME, languageId),
+				commerceOrderType.getName(languageId));
+		}
+
 		document.addDate("displayDate", commerceOrderType.getDisplayDate());
 		document.addDateSortable(
 			"displayDate", commerceOrderType.getDisplayDate());
@@ -38,5 +60,8 @@ public class CommerceOrderTypeModelDocumentContributor
 			"externalReferenceCode",
 			commerceOrderType.getExternalReferenceCode(), true);
 	}
+
+	@Reference
+	private Localization _localization;
 
 }

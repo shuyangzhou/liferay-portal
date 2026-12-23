@@ -371,4 +371,4 @@ public interface CPDefinitionVirtualSettingLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1812620827
+// LIFERAY-SERVICE-BUILDER-HASH:-195966745

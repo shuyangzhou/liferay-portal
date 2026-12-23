@@ -337,6 +337,9 @@ public class ContentDashboardDataProvider {
 			new IncludeExcludeClauseImpl(
 				assetCategoryIds.toArray(new String[0]), new String[0]));
 
+		termsAggregation.setSize(
+			Math.min(Math.max(assetCategoryIds.size(), 1), 250));
+
 		return termsAggregation;
 	}
 

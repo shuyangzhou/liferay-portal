@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -223,24 +222,15 @@ public class CPMeasurementUnitsDisplayContext {
 			CPActionKeys.ADD_COMMERCE_PRODUCT_MEASUREMENT_UNIT);
 	}
 
-	public boolean hasUpdatePermission() throws PortalException {
+	public boolean hasPermission(
+			String actionId, CPMeasurementUnit cpMeasurementUnit)
+		throws PortalException {
+
 		ThemeDisplay themeDisplay = (ThemeDisplay)_renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
 		return _cpMeasurementUnitModelResourcePermission.contains(
-			themeDisplay.getPermissionChecker(), _getCPMeasurementUnitId(),
-			ActionKeys.UPDATE);
-	}
-
-	private long _getCPMeasurementUnitId() throws PortalException {
-		CPMeasurementUnit primaryCPMeasurementUnit =
-			getPrimaryCPMeasurementUnit();
-
-		if (primaryCPMeasurementUnit != null) {
-			return primaryCPMeasurementUnit.getCPMeasurementUnitId();
-		}
-
-		return 0;
+			themeDisplay.getPermissionChecker(), cpMeasurementUnit, actionId);
 	}
 
 	private NavigationItem _getNavigationItem(

@@ -10,6 +10,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
+import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 
@@ -89,16 +90,10 @@ public class LayoutTypeSettingsUtil {
 
 			List<String> parts = StringUtil.split(value, CharPool.COMMA);
 
-			if (parts.size() <= 1) {
-				iterator.remove();
-
-				continue;
-			}
-
-			StringBundler sb = new StringBundler((2 * parts.size()) - 2);
+			StringBundler sb = new StringBundler(2 * parts.size());
 
 			for (String part : parts) {
-				if (part.startsWith(portletId)) {
+				if (portletId.equals(PortletIdCodec.decodePortletName(part))) {
 					continue;
 				}
 

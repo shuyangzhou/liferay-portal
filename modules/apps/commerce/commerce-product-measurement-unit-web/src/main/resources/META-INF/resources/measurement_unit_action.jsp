@@ -22,7 +22,7 @@ CPMeasurementUnit cpMeasurementUnit = (CPMeasurementUnit)row.getObject();
 	message="<%= StringPool.BLANK %>"
 	showWhenSingleIcon="<%= true %>"
 >
-	<c:if test="<%= cpMeasurementUnitsDisplayContext.hasUpdatePermission() %>">
+	<c:if test="<%= cpMeasurementUnitsDisplayContext.hasPermission(ActionKeys.UPDATE, cpMeasurementUnit) %>">
 		<portlet:renderURL var="editURL">
 			<portlet:param name="mvcRenderCommandName" value="/cp_measurement_unit/edit_cp_measurement_unit" />
 			<portlet:param name="cpMeasurementUnitId" value="<%= String.valueOf(cpMeasurementUnit.getCPMeasurementUnitId()) %>" />
@@ -45,7 +45,9 @@ CPMeasurementUnit cpMeasurementUnit = (CPMeasurementUnit)row.getObject();
 			message='<%= cpMeasurementUnit.getPrimary() ? "unset-as-primary" : "set-as-primary" %>'
 			url="<%= setPrimaryURL %>"
 		/>
+	</c:if>
 
+	<c:if test="<%= cpMeasurementUnitsDisplayContext.hasPermission(ActionKeys.DELETE, cpMeasurementUnit) %>">
 		<portlet:actionURL name="/cp_measurement_unit/edit_cp_measurement_unit" var="deleteURL">
 			<portlet:param name="<%= Constants.CMD %>" value="<%= Constants.DELETE %>" />
 			<portlet:param name="redirect" value="<%= currentURL %>" />

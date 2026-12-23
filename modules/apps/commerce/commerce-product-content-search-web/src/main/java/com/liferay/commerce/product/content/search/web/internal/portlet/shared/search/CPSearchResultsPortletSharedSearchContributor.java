@@ -185,38 +185,30 @@ public class CPSearchResultsPortletSharedSearchContributor
 		portletSharedSearchSettings.setPaginationStartParameterName(
 			paginationStartParameterName);
 
-		String paginationStartParameterValue =
+		int paginationStart = GetterUtil.getInteger(
 			portletSharedSearchSettings.getParameter(
-				paginationStartParameterName);
+				paginationStartParameterName));
 
-		if (paginationStartParameterValue != null) {
-			portletSharedSearchSettings.setPaginationStart(
-				Integer.valueOf(paginationStartParameterValue));
+		if (paginationStart > 0) {
+			portletSharedSearchSettings.setPaginationStart(paginationStart);
 		}
 
-		String paginationDeltaParameterValue =
-			portletSharedSearchSettings.getParameter("delta");
+		int configurationPaginationDelta =
+			cpSearchResultsPortletInstanceConfiguration.paginationDelta();
 
-		if (paginationDeltaParameterValue != null) {
-			portletSharedSearchSettings.setPaginationDelta(
-				Integer.valueOf(paginationDeltaParameterValue));
-		}
-		else {
-			int configurationPaginationDelta =
-				cpSearchResultsPortletInstanceConfiguration.paginationDelta();
+		PortletPreferences portletPreferences =
+			portletSharedSearchSettings.getPortletPreferences();
 
-			PortletPreferences portletPreferences =
-				portletSharedSearchSettings.getPortletPreferences();
-
-			if (portletPreferences != null) {
-				configurationPaginationDelta = GetterUtil.getInteger(
-					portletPreferences.getValue("paginationDelta", null),
-					configurationPaginationDelta);
-			}
-
-			portletSharedSearchSettings.setPaginationDelta(
+		if (portletPreferences != null) {
+			configurationPaginationDelta = GetterUtil.getInteger(
+				portletPreferences.getValue("paginationDelta", null),
 				configurationPaginationDelta);
 		}
+
+		portletSharedSearchSettings.setPaginationDelta(
+			GetterUtil.getInteger(
+				portletSharedSearchSettings.getParameter("delta"),
+				configurationPaginationDelta));
 
 		SearchContext searchContext =
 			portletSharedSearchSettings.getSearchContext();

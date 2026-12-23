@@ -435,9 +435,12 @@ public class DataDefinitionValidationException extends PortalException {
 		extends DataDefinitionValidationException {
 
 		public MustSetValidFieldExpression(
-			String fieldName, String expression, String message) {
+			String fieldName, String expressionType, String expression) {
 
-			super(message);
+			super(
+				String.format(
+					"Invalid %s expression set for field %s: %s",
+					expressionType, fieldName, expression));
 
 			this.fieldName = fieldName;
 			this.expression = expression;

@@ -194,12 +194,16 @@ public class SocialActivitySettingLocalServiceImpl
 				groupId, classNameId, activityType,
 				activityCounterDefinition.getName());
 
+		String key = encodeKey(groupId, className, activityType);
+
 		if ((defaultActivityCounterDefinition != null) &&
 			defaultActivityCounterDefinition.equals(
 				activityCounterDefinition)) {
 
 			if (activitySetting != null) {
 				socialActivitySettingPersistence.remove(activitySetting);
+
+				_activityDefinitionsPortalCache.remove(key);
 			}
 
 			return;
@@ -225,8 +229,6 @@ public class SocialActivitySettingLocalServiceImpl
 		}
 
 		socialActivitySettingPersistence.update(activitySetting);
-
-		String key = encodeKey(groupId, className, activityType);
 
 		_activityDefinitionsPortalCache.remove(key);
 	}

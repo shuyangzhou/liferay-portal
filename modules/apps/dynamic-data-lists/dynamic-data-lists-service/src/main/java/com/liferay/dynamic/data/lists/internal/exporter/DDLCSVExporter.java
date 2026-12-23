@@ -72,11 +72,11 @@ public class DDLCSVExporter extends BaseDDLExporter {
 			sb.append(CharPool.COMMA);
 		}
 
-		sb.append(_language.get(locale, "status"));
+		sb.append(CSVUtil.encode(_language.get(locale, "status")));
 		sb.append(CharPool.COMMA);
-		sb.append(_language.get(locale, "modified-date"));
+		sb.append(CSVUtil.encode(_language.get(locale, "modified-date")));
 		sb.append(CharPool.COMMA);
-		sb.append(_language.get(locale, "author"));
+		sb.append(CSVUtil.encode(_language.get(locale, "author")));
 		sb.append(StringPool.NEW_LINE);
 
 		List<DDLRecord> ddlRecords = _ddlRecordLocalService.getRecords(
@@ -123,12 +123,16 @@ public class DDLCSVExporter extends BaseDDLExporter {
 				sb.append(CharPool.COMMA);
 			}
 
-			sb.append(getStatusMessage(locale, recordVersion.getStatus()));
+			sb.append(
+				CSVUtil.encode(
+					getStatusMessage(locale, recordVersion.getStatus())));
 
 			sb.append(CharPool.COMMA);
 
 			sb.append(
-				formatDate(recordVersion.getStatusDate(), dateTimeFormatter));
+				CSVUtil.encode(
+					formatDate(
+						recordVersion.getStatusDate(), dateTimeFormatter)));
 
 			sb.append(CharPool.COMMA);
 

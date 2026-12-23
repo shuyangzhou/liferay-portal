@@ -31,6 +31,8 @@ public class CheckEnabledServletDelegate {
 
 	public void destroy() {
 		_scheduledExecutorService.shutdownNow();
+
+		_jspServlet.destroy();
 	}
 
 	public void init(ServletConfig servletConfig) throws ServletException {

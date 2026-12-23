@@ -97,15 +97,11 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 			sb.append(cmisDisjunction.toQueryFragment());
 		}
 
+		boolean sorted = false;
+
 		Sort[] sorts = searchContext.getSorts();
 
-		if (queryConfig.isScoreEnabled() || ArrayUtil.isNotEmpty(sorts)) {
-			sb.append(" ORDER BY ");
-		}
-
 		if (ArrayUtil.isNotEmpty(sorts)) {
-			int i = 0;
-
 			for (Sort sort : sorts) {
 				String fieldName = sort.getFieldName();
 
@@ -113,8 +109,11 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 					continue;
 				}
 
-				if (i > 0) {
+				if (sorted) {
 					sb.append(", ");
+				}
+				else {
+					sb.append(" ORDER BY ");
 				}
 
 				sb.append(getCmisField(fieldName));
@@ -126,11 +125,12 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 					sb.append(" ASC");
 				}
 
-				i++;
+				sorted = true;
 			}
 		}
-		else if (queryConfig.isScoreEnabled()) {
-			sb.append("HITS DESC");
+
+		if (!sorted && queryConfig.isScoreEnabled()) {
+			sb.append(" ORDER BY HITS DESC");
 		}
 
 		if (_log.isDebugEnabled()) {

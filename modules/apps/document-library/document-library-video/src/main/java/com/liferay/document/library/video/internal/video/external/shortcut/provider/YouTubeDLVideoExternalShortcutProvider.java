@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -103,7 +104,8 @@ public class YouTubeDLVideoExternalShortcutProvider
 
 			options.addHeader("Content-Type", ContentTypes.APPLICATION_JSON);
 			options.setLocation(
-				"https://www.youtube.com/oembed?format=json&url=" + url);
+				"https://www.youtube.com/oembed?format=json&url=" +
+					URLCodec.encodeURL(url));
 
 			String responseJSON = _http.URLtoString(options);
 

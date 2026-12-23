@@ -34,7 +34,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -64,34 +66,48 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 
 		File destinationFile = FileUtil.createTempFile(containerType);
 
-		Properties videoProperties = PropsUtil.getProperties(
-			PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO, false);
+		try {
+			Properties videoProperties = PropsUtil.getProperties(
+				PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO, false);
 
-		_runFFMPEGCommand(
-			Arrays.asList(
-				"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:v",
-				String.valueOf(
-					_getVideoBitRate(videoProperties, containerType)),
-				"-vf",
-				String.format(
-					"scale=min(%d\\,iw):-2",
-					GetterUtil.getInteger(
-						PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH)),
-				"-r",
-				String.valueOf(
-					_getVideoFrameRate(videoProperties, containerType)),
-				destinationFile.getAbsolutePath()));
+			List<String> ffmpegCommand = new ArrayList<>(
+				Arrays.asList(
+					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:v",
+					String.valueOf(
+						_getVideoBitRate(videoProperties, containerType)),
+					"-vf",
+					String.format(
+						"scale=min(%d\\,iw):-2",
+						GetterUtil.getInteger(
+							PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH))));
 
-		return new AutoDeleteFileInputStream(destinationFile);
+			String videoFrameRate = _getVideoFrameRate(
+				videoProperties, containerType);
+
+			if (videoFrameRate != null) {
+				Collections.addAll(ffmpegCommand, "-r", videoFrameRate);
+			}
+
+			ffmpegCommand.add(destinationFile.getAbsolutePath());
+
+			_runFFMPEGCommand(ffmpegCommand);
+
+			return new AutoDeleteFileInputStream(destinationFile);
+		}
+		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
+			throw exception;
+		}
 	}
 
 	@Override
 	public InputStream generateVideoThumbnail(File file, String format)
 		throws Exception {
 
-		try {
-			File destinationFile = FileUtil.createTempFile(format);
+		File destinationFile = FileUtil.createTempFile(format);
 
+		try {
 			_runFFMPEGCommand(
 				Arrays.asList(
 					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-vf",
@@ -104,6 +120,8 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 			return new AutoDeleteFileInputStream(destinationFile);
 		}
 		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
 			String message = exception.getMessage();
 
 			if (message.contains("FFMPEG command")) {
@@ -181,6 +199,10 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 					videoContainer, "]")),
 			_VIDEO_BIT_RATE_DEFAULT);
 
+		if (videoBitRate <= 0) {
+			return _VIDEO_BIT_RATE_DEFAULT;
+		}
+
 		if (videoBitRate > _VIDEO_BIT_RATE_MAX) {
 			videoBitRate = _VIDEO_BIT_RATE_MAX;
 		}
@@ -188,7 +210,7 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 		return videoBitRate;
 	}
 
-	private int _getVideoFrameRate(
+	private String _getVideoFrameRate(
 		Properties videoProperties, String videoContainer) {
 
 		int denominator = GetterUtil.getInteger(
@@ -205,7 +227,11 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 					PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO_FRAME_RATE_NUMERATOR,
 					"[", videoContainer, "]")));
 
-		return numerator / denominator;
+		if ((denominator <= 0) || (numerator <= 0)) {
+			return null;
+		}
+
+		return numerator + "/" + denominator;
 	}
 
 	private void _runFFMPEGCommand(List<String> ffmpegCommand)
