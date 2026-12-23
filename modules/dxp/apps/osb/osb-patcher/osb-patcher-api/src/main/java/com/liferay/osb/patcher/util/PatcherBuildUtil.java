@@ -1058,7 +1058,8 @@ public class PatcherBuildUtil {
 
 		for (int i = 0; i < resultsJSONArray.length(); i++) {
 			PatcherFixUtil.updatePatcherFixJenkinsResult(
-				jenkinsStatusJSONObject, patcherBuild.getPatcherFixId());
+				resultsJSONArray.getJSONObject(i),
+				patcherBuild.getPatcherFixId());
 		}
 
 		int qaStatus = patcherBuild.getQaStatus();
@@ -1209,7 +1210,7 @@ public class PatcherBuildUtil {
 			}
 
 			PatcherFixLocalServiceUtil.deletePatcherBuildPatcherFix(
-				patcherBuildId, patcherFix.getPatcherFixId());
+				patcherBuildId, previousVersionPatcherFixId);
 		}
 	}
 

@@ -961,6 +961,7 @@ public class PatcherFixUtil {
 			User user)
 		throws Exception {
 
+		String messageSuffix = null;
 		PatcherFix patcherFix = null;
 
 		if (osbPatcherServletOutcomeStatus ==
@@ -969,6 +970,8 @@ public class PatcherFixUtil {
 			patcherFix = PatcherFixLocalServiceUtil.updatePatcherFix(
 				user.getUserId(), patcherFixId, osbPatcherServletOutcomeResult,
 				WorkflowConstants.STATUS_FIX_COMPLETE);
+
+			messageSuffix = " was successfully added.";
 		}
 		else if (osbPatcherServletOutcomeStatus ==
 					OSBPatcherServletOutcome.STATUS_CONFLICT) {
@@ -976,17 +979,21 @@ public class PatcherFixUtil {
 			patcherFix = PatcherFixLocalServiceUtil.updateStatus(
 				user.getUserId(), patcherFixId,
 				WorkflowConstants.STATUS_FIX_REBASE_CONFLICT);
+
+			messageSuffix = " has a rebase conflict.";
 		}
 		else {
 			patcherFix = PatcherFixLocalServiceUtil.updateStatus(
 				user.getUserId(), patcherFixId,
 				WorkflowConstants.STATUS_FIX_FAILED);
+
+			messageSuffix = " failed to add.";
 		}
 
 		PatcherUtil.addMessage(
 			StringBundler.concat(
 				"The fix ", patcherFix.getPatcherFixId(), " with name ",
-				patcherFix.getName(), " was successfully added."),
+				patcherFix.getName(), messageSuffix),
 			messages);
 
 		updatePatcherFixPatcherBuildRebaseStatus(

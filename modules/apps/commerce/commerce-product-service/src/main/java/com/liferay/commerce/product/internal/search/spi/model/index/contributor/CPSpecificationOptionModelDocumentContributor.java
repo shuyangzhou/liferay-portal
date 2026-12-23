@@ -56,6 +56,8 @@ public class CPSpecificationOptionModelDocumentContributor
 		document.addNumberSortable(
 			Field.PRIORITY, cpSpecificationOption.getPriority());
 
+		String defaultLanguageId = _localization.getDefaultLanguageId(
+			cpSpecificationOption.getTitle());
 		String[] languageIds = _localization.getAvailableLanguageIds(
 			cpSpecificationOption.getTitle());
 
@@ -70,12 +72,22 @@ public class CPSpecificationOptionModelDocumentContributor
 			String title = cpSpecificationOption.getTitle(languageId);
 
 			document.addText(Field.CONTENT, title);
+			document.addText(
+				_localization.getLocalizedName(Field.TITLE, languageId), title);
+
+			String description = cpSpecificationOption.getDescription(
+				languageId);
 
 			document.addText(
 				_localization.getLocalizedName(Field.DESCRIPTION, languageId),
-				cpSpecificationOption.getDescription(languageId));
-			document.addText(
-				_localization.getLocalizedName(Field.TITLE, languageId), title);
+				description);
+
+			if (!languageId.equals(defaultLanguageId)) {
+				continue;
+			}
+
+			document.addText(Field.DESCRIPTION, description);
+			document.addText(Field.TITLE, title);
 		}
 
 		if (_log.isDebugEnabled()) {

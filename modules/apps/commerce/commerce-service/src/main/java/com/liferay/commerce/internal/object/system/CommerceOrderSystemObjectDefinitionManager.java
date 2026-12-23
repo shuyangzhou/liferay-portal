@@ -350,7 +350,8 @@ public class CommerceOrderSystemObjectDefinitionManager
 					() -> GetterUtil.getDate(
 						values.get("orderDate"),
 						DateFormatFactoryUtil.getSimpleDateFormat(
-							"yyyy-MM-dd'T'HH:mm:ss'Z'")));
+							"yyyy-MM-dd'T'HH:mm:ss'Z'"),
+						null));
 				setOrderStatus(
 					() -> GetterUtil.getInteger(values.get("orderStatus")));
 				setOrderTypeExternalReferenceCode(

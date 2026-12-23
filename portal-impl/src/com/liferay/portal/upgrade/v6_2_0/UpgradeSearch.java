@@ -92,7 +92,7 @@ public class UpgradeSearch extends BaseUpgradePortletPreferences {
 			"searchConfiguration", null);
 
 		if (Validator.isNull(searchConfiguration)) {
-			return null;
+			return xml;
 		}
 
 		JSONObject searchConfigurationJSONObject =
@@ -102,7 +102,7 @@ public class UpgradeSearch extends BaseUpgradePortletPreferences {
 			searchConfigurationJSONObject.getJSONArray("facets");
 
 		if (oldFacetsJSONArray == null) {
-			return null;
+			return xml;
 		}
 
 		JSONArray newFacetsJSONArray = JSONFactoryUtil.createJSONArray();
@@ -120,7 +120,7 @@ public class UpgradeSearch extends BaseUpgradePortletPreferences {
 					oldDataJSONObject);
 
 				if (newDataJSONObject == null) {
-					return null;
+					return xml;
 				}
 
 				oldFacetJSONObject.put("data", newDataJSONObject);

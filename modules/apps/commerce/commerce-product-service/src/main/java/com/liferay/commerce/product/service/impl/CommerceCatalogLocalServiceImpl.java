@@ -59,7 +59,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -133,15 +132,7 @@ public class CommerceCatalogLocalServiceImpl
 
 		// Commerce product configuration list
 
-		Date date = new Date();
-
-		Calendar calendar = CalendarFactoryUtil.getCalendar(date.getTime());
-
-		int displayDateHour = calendar.get(Calendar.HOUR);
-
-		if (calendar.get(Calendar.AM_PM) == Calendar.PM) {
-			displayDateHour += 12;
-		}
+		Calendar calendar = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		_cpConfigurationListLocalService.addCPConfigurationList(
 			null, user.getUserId(), group.getGroupId(), 0, true,
@@ -151,8 +142,8 @@ public class CommerceCatalogLocalServiceImpl
 				"master-configuration-x", commerceCatalog.getName(), false),
 			0D, calendar.get(Calendar.MONTH),
 			calendar.get(Calendar.DAY_OF_MONTH), calendar.get(Calendar.YEAR),
-			displayDateHour, calendar.get(Calendar.MINUTE), 0, 0, 0, 0, 0, true,
-			new ServiceContext());
+			calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
+			0, 0, 0, 0, 0, true, new ServiceContext());
 
 		return commerceCatalog;
 	}

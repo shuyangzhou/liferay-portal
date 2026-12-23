@@ -19,8 +19,8 @@ import jakarta.portlet.PortletPreferences;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Eduardo García
@@ -59,7 +59,7 @@ public class UpgradePortletDisplayTemplatePreferences
 	}
 
 	protected ObjectValuePair<Long, String> getTemplateGroupAndKey(
-			long displayStyleGroupId, String displayStyle)
+			long companyGroupId, long displayStyleGroupId, String displayStyle)
 		throws Exception {
 
 		String uuid = displayStyle.substring(DISPLAY_STYLE_PREFIX_6_2.length());
@@ -69,7 +69,7 @@ public class UpgradePortletDisplayTemplatePreferences
 					"= ? or groupId = ?) and uuid_ = ?")) {
 
 			preparedStatement.setLong(1, displayStyleGroupId);
-			preparedStatement.setLong(2, _companyGroupId);
+			preparedStatement.setLong(2, companyGroupId);
 			preparedStatement.setString(3, uuid);
 
 			ObjectValuePair<Long, String> objectValuePair = null;
@@ -96,7 +96,8 @@ public class UpgradePortletDisplayTemplatePreferences
 		return UPDATE_PORTLET_PREFERENCES_WHERE_CLAUSE;
 	}
 
-	protected void upgradeDisplayStyle(PortletPreferences portletPreferences)
+	protected void upgradeDisplayStyle(
+			long companyGroupId, PortletPreferences portletPreferences)
 		throws Exception {
 
 		String displayStyle = GetterUtil.getString(
@@ -112,7 +113,7 @@ public class UpgradePortletDisplayTemplatePreferences
 			portletPreferences.getValue("displayStyleGroupId", null));
 
 		ObjectValuePair<Long, String> objectValuePair = getTemplateGroupAndKey(
-			displayStyleGroupId, displayStyle);
+			companyGroupId, displayStyleGroupId, displayStyle);
 
 		if (objectValuePair != null) {
 			portletPreferences.setValue(
@@ -135,9 +136,7 @@ public class UpgradePortletDisplayTemplatePreferences
 			PortletPreferencesFactoryUtil.fromXML(
 				companyId, ownerId, ownerType, plid, portletId, xml);
 
-		_companyGroupId = getCompanyGroupId(companyId);
-
-		upgradeDisplayStyle(portletPreferences);
+		upgradeDisplayStyle(getCompanyGroupId(companyId), portletPreferences);
 
 		return PortletPreferencesFactoryUtil.toXML(portletPreferences);
 	}
@@ -147,7 +146,6 @@ public class UpgradePortletDisplayTemplatePreferences
 	protected static final String UPDATE_PORTLET_PREFERENCES_WHERE_CLAUSE =
 		"(preferences like '%" + DISPLAY_STYLE_PREFIX_6_2 + "%')";
 
-	private long _companyGroupId = 0L;
-	private final Map<Long, Long> _companyGroupIds = new HashMap<>();
+	private final Map<Long, Long> _companyGroupIds = new ConcurrentHashMap<>();
 
 }

@@ -52,7 +52,6 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -77,8 +76,8 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 	public List<ServiceRegistration<?>> deploy(
 		ObjectDefinition objectDefinition) {
 
-		if (StringUtil.equalsIgnoreCase(
-				"CommerceOrder", objectDefinition.getShortName())) {
+		if (objectDefinition.isUnmodifiableSystemObject() &&
+			Objects.equals(objectDefinition.getName(), "CommerceOrder")) {
 
 			return Arrays.asList(
 				_bundleContext.registerService(
@@ -159,8 +158,8 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 					).build()));
 		}
 
-		if (StringUtil.equalsIgnoreCase(
-				"CommerceOrderNote", objectDefinition.getShortName())) {
+		if (objectDefinition.isUnmodifiableSystemObject() &&
+			Objects.equals(objectDefinition.getName(), "CommerceOrderNote")) {
 
 			return Arrays.asList(
 				_bundleContext.registerService(

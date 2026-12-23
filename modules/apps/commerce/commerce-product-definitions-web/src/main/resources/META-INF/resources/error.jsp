@@ -13,10 +13,13 @@
 <liferay-ui:error exception="<%= DuplicateCPInstanceExternalReferenceCodeException.class %>" message="please-enter-a-unique-external-reference-code" />
 <liferay-ui:error exception="<%= DuplicateCProductExternalReferenceCodeException.class %>" message="please-enter-a-unique-external-reference-code" />
 <liferay-ui:error exception="<%= NoSuchCPAttachmentFileEntryException.class %>" message="the-attachment-could-not-be-found" />
+<liferay-ui:error exception="<%= NoSuchCPConfigurationListException.class %>" message="the-configuration-list-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCPDefinitionException.class %>" message="the-product-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCPDefinitionLinkException.class %>" message="the-product-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCPDefinitionOptionRelException.class %>" message="the-option-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCPDefinitionOptionValueRelException.class %>" message="the-option-value-could-not-be-found" />
+<liferay-ui:error exception="<%= NoSuchCPDefinitionSpecificationOptionValueException.class %>" message="the-specification-could-not-be-found" />
+<liferay-ui:error exception="<%= NoSuchCPDisplayLayoutException.class %>" message="the-display-page-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCPInstanceException.class %>" message="the-sku-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCProductException.class %>" message="the-product-could-not-be-found" />
 

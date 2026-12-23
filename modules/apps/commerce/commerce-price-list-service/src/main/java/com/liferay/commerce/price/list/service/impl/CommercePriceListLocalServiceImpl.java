@@ -134,22 +134,16 @@ public class CommercePriceListLocalServiceImpl
 			String type, ServiceContext serviceContext)
 		throws PortalException {
 
-		Date date = new Date();
+		User user = _userLocalService.getUser(userId);
 
-		Calendar calendar = CalendarFactoryUtil.getCalendar(date.getTime());
-
-		int displayDateHour = calendar.get(Calendar.HOUR);
-
-		if (calendar.get(Calendar.AM_PM) == Calendar.PM) {
-			displayDateHour += 12;
-		}
+		Calendar calendar = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return commercePriceListLocalService.addCommercePriceList(
 			null, userId, groupId, 0L, true, commerceCurrencyCode,
-			calendar.get(Calendar.DAY_OF_MONTH), displayDateHour,
-			calendar.get(Calendar.MINUTE), calendar.get(Calendar.MONTH),
-			calendar.get(Calendar.YEAR), 0, 0, 0, 0, 0, name, true, true, 0D,
-			type, serviceContext);
+			calendar.get(Calendar.DAY_OF_MONTH),
+			calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
+			calendar.get(Calendar.MONTH), calendar.get(Calendar.YEAR), 0, 0, 0,
+			0, 0, name, true, true, 0D, type, serviceContext);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)

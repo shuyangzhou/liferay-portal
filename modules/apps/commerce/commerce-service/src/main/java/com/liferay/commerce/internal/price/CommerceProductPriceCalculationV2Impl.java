@@ -181,11 +181,6 @@ public class CommerceProductPriceCalculationV2Impl
 
 		BigDecimal finalPriceWithTaxAmount = null;
 
-		if (commerceProductPriceRequest.isCalculateTax()) {
-			finalPriceWithTaxAmount = getConvertedPrice(
-				cpInstanceId, finalPrice, false, commerceContext);
-		}
-
 		boolean discountsTargetNetPrice = true;
 
 		CommerceChannel commerceChannel =
@@ -222,21 +217,22 @@ public class CommerceProductPriceCalculationV2Impl
 			}
 		}
 		else {
+			finalPriceWithTaxAmount = getConvertedPrice(
+				cpInstanceId, finalPrice, false, commerceContext);
+
 			commerceDiscountValue = _getCommerceDiscountValue(
 				cpInstanceId, commercePriceListId, baseQuantity,
 				finalPriceWithTaxAmount, unitOfMeasureKey, commerceContext);
 
-			if (commerceProductPriceRequest.isCalculateTax()) {
-				finalPriceWithTaxAmount = finalPriceWithTaxAmount.multiply(
-					baseQuantity);
+			finalPriceWithTaxAmount = finalPriceWithTaxAmount.multiply(
+				baseQuantity);
 
-				if (commerceDiscountValue != null) {
-					CommerceMoney discountAmountCommerceMoney =
-						commerceDiscountValue.getDiscountAmount();
+			if (commerceDiscountValue != null) {
+				CommerceMoney discountAmountCommerceMoney =
+					commerceDiscountValue.getDiscountAmount();
 
-					finalPriceWithTaxAmount = finalPriceWithTaxAmount.subtract(
-						discountAmountCommerceMoney.getPrice());
-				}
+				finalPriceWithTaxAmount = finalPriceWithTaxAmount.subtract(
+					discountAmountCommerceMoney.getPrice());
 			}
 
 			finalPrice = getConvertedPrice(

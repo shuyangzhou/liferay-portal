@@ -62,18 +62,7 @@ public class CPDefinitionGroupedEntryLocalServiceImpl
 			int quantity, ServiceContext serviceContext)
 		throws PortalException {
 
-		CPDefinitionGroupedEntry cpDefinitionGroupedEntry =
-			cpDefinitionGroupedEntryPersistence.fetchByC_E(
-				cpDefinitionId, entryCProductId);
-
-		if (cpDefinitionGroupedEntry != null) {
-			throw new DuplicateCPDefinitionGroupedEntryException();
-		}
-
 		_validate(cpDefinitionId, entryCProductId, quantity);
-
-		cpDefinitionGroupedEntry = cpDefinitionGroupedEntryPersistence.create(
-			counterLocalService.increment());
 
 		CPDefinition cpDefinition = null;
 
@@ -85,6 +74,17 @@ public class CPDefinitionGroupedEntryLocalServiceImpl
 			cpDefinition = _cpDefinitionLocalService.getCPDefinition(
 				cpDefinitionId);
 		}
+
+		CPDefinitionGroupedEntry cpDefinitionGroupedEntry =
+			cpDefinitionGroupedEntryPersistence.fetchByC_E(
+				cpDefinition.getCPDefinitionId(), entryCProductId);
+
+		if (cpDefinitionGroupedEntry != null) {
+			throw new DuplicateCPDefinitionGroupedEntryException();
+		}
+
+		cpDefinitionGroupedEntry = cpDefinitionGroupedEntryPersistence.create(
+			counterLocalService.increment());
 
 		cpDefinitionGroupedEntry.setGroupId(cpDefinition.getGroupId());
 

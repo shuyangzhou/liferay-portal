@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -29,13 +28,13 @@ public class UpgradeListType extends UpgradeProcess {
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
 				"select * from ListType where name = ? and type_ = ?")) {
 
-			preparedStatement.setString(1, StringUtil.quote(name));
-			preparedStatement.setString(2, StringUtil.quote(type));
+			preparedStatement.setString(1, name);
+			preparedStatement.setString(2, type);
 
-			ResultSet resultSet = preparedStatement.executeQuery();
-
-			if (resultSet.next()) {
-				return;
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				if (resultSet.next()) {
+					return;
+				}
 			}
 		}
 

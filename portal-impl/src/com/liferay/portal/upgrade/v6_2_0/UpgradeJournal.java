@@ -951,29 +951,20 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 		String[] newValues = new String[oldValues.length];
 
 		for (int i = 0; i < oldValues.length; i++) {
-			String oldValue = oldValues[i];
+			String[] primaryKeys = StringUtil.split(oldValues[i]);
 
-			String newValue = oldValue;
-
-			String[] oldPrimaryKeys = StringUtil.split(oldValue);
-
-			for (String oldPrimaryKey : oldPrimaryKeys) {
-				if (!Validator.isNumber(oldPrimaryKey)) {
-					break;
-				}
-
+			for (int j = 0; j < primaryKeys.length; j++) {
 				Long newPrimaryKey = _ddmStructurePKs.get(
-					GetterUtil.getLong(oldPrimaryKey));
+					GetterUtil.getLong(primaryKeys[j]));
 
-				if (Validator.isNull(newPrimaryKey)) {
+				if (newPrimaryKey == null) {
 					continue;
 				}
 
-				newValue = StringUtil.replace(
-					newValue, oldPrimaryKey, String.valueOf(newPrimaryKey));
+				primaryKeys[j] = String.valueOf(newPrimaryKey);
 			}
 
-			newValues[i] = newValue;
+			newValues[i] = StringUtil.merge(primaryKeys);
 		}
 
 		portletPreferences.setValues(key, newValues);
@@ -1243,7 +1234,7 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 					AutoBatchPreparedStatementUtil.autoBatch(
 						connection,
 						"update JournalArticle set urlTitle = ? where " +
-							"urlTitle = ?")) {
+							"groupId = ? and articleId = ? and urlTitle = ?")) {
 
 				while (resultSet.next()) {
 					String urlTitle = GetterUtil.getString(
@@ -1266,7 +1257,9 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 
 					preparedStatement2.setString(1, normalizedURLTitle);
 
-					preparedStatement2.setString(2, urlTitle);
+					preparedStatement2.setLong(2, groupId);
+					preparedStatement2.setString(3, articleId);
+					preparedStatement2.setString(4, urlTitle);
 
 					preparedStatement2.addBatch();
 

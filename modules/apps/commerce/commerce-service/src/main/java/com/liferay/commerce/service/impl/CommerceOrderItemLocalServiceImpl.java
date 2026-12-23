@@ -2627,7 +2627,10 @@ public class CommerceOrderItemLocalServiceImpl
 			GetterUtil.getBoolean(
 				serviceContext.getAttribute("validateOrder"), true));
 
-		commerceOrderItem.setExternalReferenceCode(externalReferenceCode);
+		if (Validator.isNotNull(externalReferenceCode)) {
+			commerceOrderItem.setExternalReferenceCode(externalReferenceCode);
+		}
+
 		commerceOrderItem.setGroupId(commerceOrder.getGroupId());
 		commerceOrderItem.setCompanyId(user.getCompanyId());
 		commerceOrderItem.setUserId(user.getUserId());
@@ -2861,7 +2864,10 @@ public class CommerceOrderItemLocalServiceImpl
 
 		commerceOrder = _updateWorkflow(userId, commerceOrder);
 
-		commerceOrderItem.setExternalReferenceCode(externalReferenceCode);
+		if (Validator.isNotNull(externalReferenceCode)) {
+			commerceOrderItem.setExternalReferenceCode(externalReferenceCode);
+		}
+
 		commerceOrderItem.setJson(json);
 		commerceOrderItem.setQuantity(quantity);
 		commerceOrderItem.setUnitOfMeasureIncrementalOrderQuantity(

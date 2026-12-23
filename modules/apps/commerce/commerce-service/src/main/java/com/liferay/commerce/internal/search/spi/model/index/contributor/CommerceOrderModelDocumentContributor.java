@@ -27,7 +27,6 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.AddressLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -167,7 +166,9 @@ public class CommerceOrderModelDocumentContributor
 			if (address != null) {
 				Region region = address.getRegion();
 
-				document.addKeyword("regionName", region.getName());
+				if (region != null) {
+					document.addKeyword("regionName", region.getName());
+				}
 			}
 
 			Date requestedDeliveryDate =
@@ -225,8 +226,7 @@ public class CommerceOrderModelDocumentContributor
 					locale);
 
 				if (Validator.isNull(commerceOrderItemName)) {
-					commerceOrderItemName = _localization.getDefaultLanguageId(
-						commerceOrderItem.getName());
+					continue;
 				}
 
 				commerceOrderItemNamesList.add(commerceOrderItemName);
@@ -290,9 +290,6 @@ public class CommerceOrderModelDocumentContributor
 
 	@Reference
 	private Language _language;
-
-	@Reference
-	private Localization _localization;
 
 	@Reference
 	private UserLocalService _userLocalService;

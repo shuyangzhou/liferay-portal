@@ -87,16 +87,14 @@ public class AccountEntryUpgradeProcess extends UpgradeProcess {
 									CommerceChannelAccountEntryRelConstants.
 										TYPE_BILLING_ADDRESS);
 
-					if (existingCommerceChannelAccountEntryRel != null) {
-						continue;
+					if (existingCommerceChannelAccountEntryRel == null) {
+						_commerceChannelAccountEntryRelLocalService.
+							addCommerceChannelAccountEntryRel(
+								userId, accountEntryId, Address.class.getName(),
+								billingAddress.getAddressId(), 0, false, 0,
+								CommerceChannelAccountEntryRelConstants.
+									TYPE_BILLING_ADDRESS);
 					}
-
-					_commerceChannelAccountEntryRelLocalService.
-						addCommerceChannelAccountEntryRel(
-							userId, accountEntryId, Address.class.getName(),
-							billingAddress.getAddressId(), 0, false, 0,
-							CommerceChannelAccountEntryRelConstants.
-								TYPE_BILLING_ADDRESS);
 				}
 
 				long defaultShippingAddressId = resultSet.getLong(

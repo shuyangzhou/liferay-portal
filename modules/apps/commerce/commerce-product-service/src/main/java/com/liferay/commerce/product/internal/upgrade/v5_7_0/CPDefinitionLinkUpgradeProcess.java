@@ -110,15 +110,15 @@ public class CPDefinitionLinkUpgradeProcess extends UpgradeProcess {
 		long cpDefinitionId = _getCPDefinitionId(cProductId);
 
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select * from CPDefinitionLocalization where CPDefinitionId " +
-					"= ?")) {
+				"select * from CPDefinitionLocalization where ctCollectionId " +
+					"= 0 and CPDefinitionId = ?")) {
 
 			preparedStatement.setLong(1, cpDefinitionId);
 
 			try (ResultSet resultSet = preparedStatement.executeQuery()) {
 				Map<String, String> languageIdToNameMap = new HashMap<>();
 
-				if (resultSet.next()) {
+				while (resultSet.next()) {
 					languageIdToNameMap.put(
 						resultSet.getString("languageId"),
 						GetterUtil.getString(
@@ -136,15 +136,15 @@ public class CPDefinitionLinkUpgradeProcess extends UpgradeProcess {
 		long cpDefinitionId = _getCPDefinitionId(cProductId);
 
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select * from CPDefinitionLocalization where CPDefinitionId " +
-					"= ?")) {
+				"select * from CPDefinitionLocalization where ctCollectionId " +
+					"= 0 and CPDefinitionId = ?")) {
 
 			preparedStatement.setLong(1, cpDefinitionId);
 
 			try (ResultSet resultSet = preparedStatement.executeQuery()) {
 				Map<String, String> languageIdToNameMap = new HashMap<>();
 
-				if (resultSet.next()) {
+				while (resultSet.next()) {
 					languageIdToNameMap.put(
 						resultSet.getString("languageId"),
 						GetterUtil.getString(resultSet.getString("name")));

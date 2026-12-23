@@ -238,6 +238,7 @@ public class CPSpecificationOptionLocalServiceImpl
 		return _searchCPSpecificationOptions(searchContext);
 	}
 
+	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public CPSpecificationOption updateCPOptionCategoryId(
 			long cpSpecificationOptionId, long cpOptionCategoryId)

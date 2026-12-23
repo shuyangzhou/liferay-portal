@@ -6,15 +6,14 @@
 package com.liferay.commerce.warehouse.web.internal.portlet.action;
 
 import com.liferay.commerce.exception.CommerceGeocoderException;
-import com.liferay.commerce.exception.NoSuchWarehouseException;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseActiveException;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseNameException;
 import com.liferay.commerce.inventory.exception.MVCCException;
+import com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.commerce.model.CommerceGeocoder;
 import com.liferay.commerce.product.constants.CPPortletKeys;
-import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
@@ -26,11 +25,7 @@ import com.liferay.portal.kernel.service.RegionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.transaction.Propagation;
-import com.liferay.portal.kernel.transaction.TransactionConfig;
-import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -41,7 +36,6 @@ import jakarta.portlet.ActionResponse;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -74,11 +68,7 @@ public class EditCommerceInventoryWarehouseMVCActionCommand
 			else if (cmd.equals(Constants.ADD) ||
 					 cmd.equals(Constants.UPDATE)) {
 
-				Callable<Object> commerceInventoryWarehouseCallable =
-					new CommerceInventoryWarehouseCallable(actionRequest);
-
-				TransactionInvokerUtil.invoke(
-					_transactionConfig, commerceInventoryWarehouseCallable);
+				_updateCommerceInventoryWarehouse(actionRequest);
 			}
 			else if (cmd.equals("geolocate")) {
 				_geolocateCommerceInventoryWarehouse(actionRequest);
@@ -87,30 +77,33 @@ public class EditCommerceInventoryWarehouseMVCActionCommand
 				_setActive(actionRequest);
 			}
 		}
-		catch (Throwable throwable) {
-			if (throwable instanceof NoSuchWarehouseException ||
-				throwable instanceof PrincipalException) {
+		catch (Exception exception) {
+			if (exception instanceof NoSuchInventoryWarehouseException ||
+				exception instanceof PrincipalException) {
 
-				SessionErrors.add(actionRequest, throwable.getClass());
+				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
-			else if (throwable instanceof CommerceGeocoderException ||
-					 throwable instanceof
+			else if (exception instanceof CommerceGeocoderException ||
+					 exception instanceof
 						 CommerceInventoryWarehouseActiveException ||
-					 throwable instanceof
+					 exception instanceof
 						 CommerceInventoryWarehouseNameException ||
-					 throwable instanceof MVCCException) {
+					 exception instanceof MVCCException) {
 
 				hideDefaultErrorMessage(actionRequest);
 				hideDefaultSuccessMessage(actionRequest);
 
-				SessionErrors.add(actionRequest, throwable.getClass());
+				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter(
 					"mvcRenderCommandName",
 					"/commerce_inventory_warehouse" +
 						"/edit_commerce_inventory_warehouse");
+			}
+			else {
+				throw exception;
 			}
 		}
 	}
@@ -193,39 +186,7 @@ public class EditCommerceInventoryWarehouseMVCActionCommand
 			commerceInventoryWarehouseId, active);
 	}
 
-	private void _updateChannels(ActionRequest actionRequest) throws Exception {
-		long commerceInventoryWarehouseId = ParamUtil.getLong(
-			actionRequest, "commerceInventoryWarehouseId");
-
-		if (commerceInventoryWarehouseId == 0) {
-			commerceInventoryWarehouseId = GetterUtil.getLong(
-				actionRequest.getAttribute("commerceInventoryWarehouseId"));
-		}
-
-		long[] commerceChannelIds = StringUtil.split(
-			ParamUtil.getString(actionRequest, "commerceChannelIds"), 0L);
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			CommerceInventoryWarehouse.class.getName(), actionRequest);
-
-		_commerceChannelRelService.deleteCommerceChannelRels(
-			CommerceInventoryWarehouse.class.getName(),
-			commerceInventoryWarehouseId);
-
-		for (long commerceChannelId : commerceChannelIds) {
-			if (commerceChannelId == 0) {
-				continue;
-			}
-
-			_commerceChannelRelService.addCommerceChannelRel(
-				CommerceInventoryWarehouse.class.getName(),
-				commerceInventoryWarehouseId, commerceChannelId,
-				serviceContext);
-		}
-	}
-
-	private CommerceInventoryWarehouse _updateCommerceInventoryWarehouse(
-			ActionRequest actionRequest)
+	private void _updateCommerceInventoryWarehouse(ActionRequest actionRequest)
 		throws Exception {
 
 		long commerceInventoryWarehouseId = ParamUtil.getLong(
@@ -247,45 +208,25 @@ public class EditCommerceInventoryWarehouseMVCActionCommand
 			actionRequest, "countryTwoLettersISOCode");
 		double latitude = ParamUtil.getDouble(actionRequest, "latitude");
 		double longitude = ParamUtil.getDouble(actionRequest, "longitude");
-		long mvccVersion = ParamUtil.getLong(actionRequest, "mvccVersion");
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CommerceInventoryWarehouse.class.getName(), actionRequest);
 
-		CommerceInventoryWarehouse commerceInventoryWarehouse = null;
-
 		if (commerceInventoryWarehouseId <= 0) {
-			commerceInventoryWarehouse =
-				_commerceInventoryWarehouseService.
-					addCommerceInventoryWarehouse(
-						null, nameMap, descriptionMap, active, street1, street2,
-						street3, city, zip, commerceRegionCode,
-						commerceCountryCode, latitude, longitude,
-						serviceContext);
-
-			actionRequest.setAttribute(
-				"commerceInventoryWarehouseId",
-				commerceInventoryWarehouse.getCommerceInventoryWarehouseId());
+			_commerceInventoryWarehouseService.addCommerceInventoryWarehouse(
+				null, nameMap, descriptionMap, active, street1, street2,
+				street3, city, zip, commerceRegionCode, commerceCountryCode,
+				latitude, longitude, serviceContext);
 		}
 		else {
-			commerceInventoryWarehouse =
-				_commerceInventoryWarehouseService.
-					updateCommerceInventoryWarehouse(
-						commerceInventoryWarehouseId, nameMap, descriptionMap,
-						active, street1, street2, street3, city, zip,
-						commerceRegionCode, commerceCountryCode, latitude,
-						longitude, mvccVersion, serviceContext);
+			_commerceInventoryWarehouseService.updateCommerceInventoryWarehouse(
+				commerceInventoryWarehouseId, nameMap, descriptionMap, active,
+				street1, street2, street3, city, zip, commerceRegionCode,
+				commerceCountryCode, latitude, longitude,
+				ParamUtil.getLong(actionRequest, "mvccVersion"),
+				serviceContext);
 		}
-
-		return commerceInventoryWarehouse;
 	}
-
-	private static final TransactionConfig _transactionConfig =
-		TransactionConfig.Factory.create(
-			Propagation.REQUIRED, new Class<?>[] {Exception.class});
-
-	@Reference
-	private CommerceChannelRelService _commerceChannelRelService;
 
 	@Reference
 	private CommerceGeocoder _commerceGeocoder;
@@ -305,26 +246,5 @@ public class EditCommerceInventoryWarehouseMVCActionCommand
 
 	@Reference
 	private RegionLocalService _regionLocalService;
-
-	private class CommerceInventoryWarehouseCallable
-		implements Callable<Object> {
-
-		@Override
-		public Object call() throws Exception {
-			_updateCommerceInventoryWarehouse(_actionRequest);
-			_updateChannels(_actionRequest);
-
-			return null;
-		}
-
-		private CommerceInventoryWarehouseCallable(
-			ActionRequest actionRequest) {
-
-			_actionRequest = actionRequest;
-		}
-
-		private final ActionRequest _actionRequest;
-
-	}
 
 }

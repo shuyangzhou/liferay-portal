@@ -280,7 +280,7 @@ public class PatcherUtil {
 					StringBundler.concat(
 						"Skipping ", lockClassName,
 						" file processing for company ", companyId,
-						"because it is currently running"));
+						" because it is currently running"));
 			}
 
 			return;

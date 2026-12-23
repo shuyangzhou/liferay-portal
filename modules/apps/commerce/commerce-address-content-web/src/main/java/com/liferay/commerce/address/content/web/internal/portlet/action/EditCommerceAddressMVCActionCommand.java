@@ -10,11 +10,13 @@ import com.liferay.commerce.constants.CommerceAddressConstants;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.exception.CommerceAddressCityException;
 import com.liferay.commerce.exception.CommerceAddressCountryException;
+import com.liferay.commerce.exception.CommerceAddressNameException;
 import com.liferay.commerce.exception.CommerceAddressStreetException;
-import com.liferay.commerce.exception.NoSuchAddressException;
+import com.liferay.commerce.exception.CommerceAddressZipException;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.NoSuchAddressException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -69,7 +71,9 @@ public class EditCommerceAddressMVCActionCommand extends BaseMVCActionCommand {
 			}
 			else if (exception instanceof CommerceAddressCityException ||
 					 exception instanceof CommerceAddressCountryException ||
-					 exception instanceof CommerceAddressStreetException) {
+					 exception instanceof CommerceAddressNameException ||
+					 exception instanceof CommerceAddressStreetException ||
+					 exception instanceof CommerceAddressZipException) {
 
 				hideDefaultErrorMessage(actionRequest);
 

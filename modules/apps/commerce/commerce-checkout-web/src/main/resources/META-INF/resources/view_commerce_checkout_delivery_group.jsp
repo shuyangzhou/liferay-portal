@@ -76,15 +76,21 @@ DeliveryGroupDisplayContext deliveryGroupDisplayContext = (DeliveryGroupDisplayC
 		</c:if>
 	</div>
 
-	<div class="panel-body">
-		<div class="h5">
-			<liferay-ui:message key="delivery-date" />
+	<%
+	Date deliveryGroupDate = deliveryGroupDisplayContext.getDeliveryGroupDate(request);
+	%>
+
+	<c:if test="<%= deliveryGroupDate != null %>">
+		<div class="panel-body">
+			<div class="h5">
+				<liferay-ui:message key="delivery-date" />
+			</div>
+
+			<%
+			Format format = FastDateFormatFactoryUtil.getSimpleDateFormat("MMM d, yyyy", locale, timeZone);
+			%>
+
+			<div class="commerce-value"><%= format.format(deliveryGroupDate) %></div>
 		</div>
-
-		<%
-		Format format = FastDateFormatFactoryUtil.getSimpleDateFormat("MMM d, yyyy", locale, timeZone);
-		%>
-
-		<div class="commerce-value"><%= format.format(deliveryGroupDisplayContext.getDeliveryGroupDate(request)) %></div>
-	</div>
+	</c:if>
 </div>

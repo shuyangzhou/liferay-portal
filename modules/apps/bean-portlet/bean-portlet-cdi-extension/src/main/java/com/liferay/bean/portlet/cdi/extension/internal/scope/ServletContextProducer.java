@@ -37,6 +37,6 @@ public class ServletContextProducer {
 		return _servletContext;
 	}
 
-	private static ServletContext _servletContext;
+	private ServletContext _servletContext;
 
 }
