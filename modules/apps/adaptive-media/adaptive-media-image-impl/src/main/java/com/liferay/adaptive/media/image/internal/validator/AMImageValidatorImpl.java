@@ -273,7 +273,7 @@ public class AMImageValidatorImpl implements AMImageValidator {
 			throw new DDMFormFieldValueValidationException();
 		}
 
-		if (Long.valueOf(valueString) >= imageToolImageMaxValue) {
+		if (Long.valueOf(valueString) > imageToolImageMaxValue) {
 			return false;
 		}
 

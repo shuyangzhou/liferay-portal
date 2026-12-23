@@ -344,7 +344,7 @@ components:
                     type: string
                 type:
                     description:
-                        "Integer account type: 0=Person, 1=Business, 2=Guest."
+                        "Integer account type: 0=Guest, 1=Person, 2=Business."
                     example: 1
                     format: int32
                     maximum: 2

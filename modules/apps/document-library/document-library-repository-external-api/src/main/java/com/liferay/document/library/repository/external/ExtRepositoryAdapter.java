@@ -455,7 +455,10 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 				extRepositoryFileEntry, version);
 
 		if (extRepositoryFileVersion == null) {
-			return null;
+			throw new NoSuchFileVersionException(
+				StringBundler.concat(
+					"No file version with {extRepositoryModelKey=",
+					extRepositoryFileEntryKey, ", version: ", version, "}"));
 		}
 
 		ExtRepositoryFileEntryAdapter extRepositoryFileEntryAdapter =

@@ -6,9 +6,9 @@
 package com.liferay.asset.publisher.web.internal.item.selector;
 
 import com.liferay.asset.publisher.web.internal.display.context.ItemSelectorViewDisplayContext;
-import com.liferay.info.list.provider.item.selector.criterion.InfoListProviderItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorViewDescriptor;
+import com.liferay.item.selector.criteria.GroupItemSelectorReturnType;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -37,7 +37,7 @@ public class SitesItemSelectorViewDescriptor
 
 	@Override
 	public ItemSelectorReturnType getItemSelectorReturnType() {
-		return new InfoListProviderItemSelectorReturnType();
+		return new GroupItemSelectorReturnType();
 	}
 
 	@Override

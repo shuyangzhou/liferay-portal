@@ -29,7 +29,7 @@ public class Deserializer {
 	public Deserializer(ByteBuffer byteBuffer) {
 		_buffer = byteBuffer.array();
 
-		_index = byteBuffer.arrayOffset();
+		_index = byteBuffer.arrayOffset() + byteBuffer.position();
 
 		_limit = _index + byteBuffer.remaining();
 	}
@@ -99,7 +99,7 @@ public class Deserializer {
 	public <T extends Serializable> T readObject()
 		throws ClassNotFoundException {
 
-		byte tcByte = _buffer[_index++];
+		byte tcByte = readByte();
 
 		if (tcByte == SerializationConstants.TC_BOOLEAN) {
 			return (T)Boolean.valueOf(readBoolean());
@@ -217,7 +217,11 @@ public class Deserializer {
 
 		@Override
 		public int read() {
-			return _buffer[_index++];
+			if (_index >= _limit) {
+				return -1;
+			}
+
+			return _buffer[_index++] & 0xFF;
 		}
 
 		@Override
@@ -227,7 +231,15 @@ public class Deserializer {
 
 		@Override
 		public int read(byte[] bytes, int offset, int length) {
+			if (length == 0) {
+				return 0;
+			}
+
 			int remain = _limit - _index;
+
+			if (remain <= 0) {
+				return -1;
+			}
 
 			if (remain < length) {
 				length = remain;

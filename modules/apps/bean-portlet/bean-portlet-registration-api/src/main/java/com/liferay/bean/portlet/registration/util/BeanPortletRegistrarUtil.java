@@ -848,8 +848,14 @@ public class BeanPortletRegistrarUtil {
 
 		securityRoleRefs.putAll(descriptorBeanPortlet.getSecurityRoleRefs());
 
+		supportedProcessingEvents.addAll(
+			descriptorBeanPortlet.getSupportedProcessingEvents());
+
 		supportedPublicRenderParameters.addAll(
 			descriptorBeanPortlet.getSupportedPublicRenderParameters());
+
+		supportedPublishingEvents.addAll(
+			descriptorBeanPortlet.getSupportedPublishingEvents());
 
 		Map<String, List<String>> descriptorContainerRuntimeOptions =
 			descriptorBeanPortlet.getContainerRuntimeOptions();

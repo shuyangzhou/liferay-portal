@@ -38,7 +38,6 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -386,17 +385,21 @@ public class PublishDateBuilder {
 				groupId, StringPool.COLON, artifactId, StringPool.COLON,
 				version);
 
-			Iterator<Object> iterator = docsJSONArray.iterator();
+			for (Object object : docsJSONArray) {
+				JSONObject curDocJSONObject = (JSONObject)object;
 
-			while (iterator.hasNext()) {
-				docJSONObject = (JSONObject)iterator.next();
-
-				String id = docJSONObject.getString("id");
+				String id = curDocJSONObject.getString("id");
 
 				if (id.equals(key)) {
+					docJSONObject = curDocJSONObject;
+
 					break;
 				}
 			}
+		}
+
+		if (docJSONObject == null) {
+			return null;
 		}
 
 		long timestamp = docJSONObject.getLong("timestamp");

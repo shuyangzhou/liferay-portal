@@ -242,11 +242,20 @@ public class TensorFlowProcessHolder {
 
 			_lastLaunchTime = System.currentTimeMillis();
 
-			Future<String> future = processChannel.write(
-				new InitializeProcessCallable(
-					_tensorFlowDownloadHelper.getGraphBytes()));
+			try {
+				Future<String> future = processChannel.write(
+					new InitializeProcessCallable(
+						_tensorFlowDownloadHelper.getGraphBytes()));
 
-			future.get();
+				future.get();
+			}
+			catch (Exception exception) {
+				Future<?> future = processChannel.getProcessNoticeableFuture();
+
+				future.cancel(true);
+
+				throw exception;
+			}
 
 			return processChannel;
 		}

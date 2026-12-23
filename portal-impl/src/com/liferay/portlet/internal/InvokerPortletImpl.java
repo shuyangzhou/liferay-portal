@@ -420,51 +420,7 @@ public class InvokerPortletImpl
 
 		stopWatch.start();
 
-		String remoteUser = headerRequest.getRemoteUser();
-
-		if ((remoteUser == null) || (_expCache == null) || (_expCache == 0)) {
-			invokeHeader(headerRequest, headerResponse);
-		}
-		else {
-			HeaderResponseImpl headerResponseImpl =
-				(HeaderResponseImpl)headerResponse;
-
-			BufferCacheServletResponse bufferCacheServletResponse =
-				(BufferCacheServletResponse)
-					headerResponseImpl.getHttpServletResponse();
-
-			long now = System.currentTimeMillis();
-
-			Layout layout = (Layout)headerRequest.getAttribute(WebKeys.LAYOUT);
-
-			Map<String, InvokerPortletResponse> sessionResponses =
-				InvokerPortletUtil.getResponses(
-					headerRequest.getPortletSession());
-
-			String sessionResponseId = InvokerPortletUtil.encodeResponseKey(
-				layout.getPlid(), _portletId,
-				LanguageUtil.getLanguageId(headerRequest));
-
-			InvokerPortletResponse response = sessionResponses.get(
-				sessionResponseId);
-
-			if (response == null) {
-				invokeHeader(headerRequest, headerResponse);
-			}
-			else if ((response.getTime() < now) && (_expCache > 0)) {
-				invokeHeader(headerRequest, headerResponse);
-
-				response.setContent(bufferCacheServletResponse.getString());
-			}
-			else {
-				headerResponseImpl.setTitle(response.getTitle());
-
-				PrintWriter printWriter =
-					bufferCacheServletResponse.getWriter();
-
-				printWriter.print(response.getContent());
-			}
-		}
+		invokeHeader(headerRequest, headerResponse);
 
 		if (_log.isDebugEnabled()) {
 			_log.debug(

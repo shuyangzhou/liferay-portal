@@ -240,11 +240,7 @@ public class ThemeImpl extends PluginBaseImpl implements Theme {
 			return _getResourcePath(servletContext, portletId, path);
 		}
 
-		String key = path;
-
-		if (Validator.isNotNull(portletId)) {
-			key = StringBundler.concat(path, StringPool.POUND, portletId);
-		}
+		String key = _getResourceKey(servletContext, portletId, path);
 
 		String resourcePath = _resourcePathsMap.get(key);
 
@@ -453,11 +449,7 @@ public class ThemeImpl extends PluginBaseImpl implements Theme {
 			return false;
 		}
 
-		String key = path;
-
-		if (Validator.isNotNull(portletId)) {
-			key = StringBundler.concat(path, StringPool.POUND, portletId);
-		}
+		String key = _getResourceKey(servletContext, portletId, path);
 
 		Boolean resourceExists = _resourceExistsMap.get(key);
 
@@ -641,6 +633,19 @@ public class ThemeImpl extends PluginBaseImpl implements Theme {
 		}
 
 		return available;
+	}
+
+	private String _getResourceKey(
+		ServletContext servletContext, String portletId, String path) {
+
+		if (Validator.isNull(portletId)) {
+			return servletContext.getServletContextName() + StringPool.POUND +
+				path;
+		}
+
+		return StringBundler.concat(
+			servletContext.getServletContextName(), StringPool.POUND, path,
+			StringPool.POUND, portletId);
 	}
 
 	private String _getResourcePath(

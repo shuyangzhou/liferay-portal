@@ -16,11 +16,9 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.service.RepositoryLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -31,8 +29,6 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.io.File;
 import java.io.InputStream;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -110,6 +106,10 @@ public class DLImporter {
 
 		JSONArray dlFileEntriesJSONArray = jsonObject.getJSONArray("files");
 
+		if (dlFileEntriesJSONArray == null) {
+			return;
+		}
+
 		for (int i = 0; i < dlFileEntriesJSONArray.length(); i++) {
 			JSONObject fileJSONObject = dlFileEntriesJSONArray.getJSONObject(i);
 
@@ -135,20 +135,27 @@ public class DLImporter {
 			String description = jsonObject.getString("description");
 			String title = jsonObject.getString("title");
 
-			Repository repository = _repositoryLocalService.fetchRepository(
-				dlFolder.getRepositoryId());
+			File file = null;
 
-			InputStream inputStream = classLoader.getResourceAsStream(
-				documentsDependencyPath + fileName);
+			try (InputStream inputStream = classLoader.getResourceAsStream(
+					documentsDependencyPath + fileName)) {
 
-			File file = _file.createTempFile(inputStream);
+				file = _file.createTempFile(inputStream);
+			}
 
-			FileEntry fileEntry = _dlAppLocalService.addFileEntry(
-				null, userId, repository.getRepositoryId(),
-				dlFolder.getFolderId(), fileName,
-				MimeTypesUtil.getContentType(file), title, StringPool.BLANK,
-				description, StringPool.BLANK, file, null, null, null,
-				serviceContext);
+			FileEntry fileEntry = null;
+
+			try {
+				fileEntry = _dlAppLocalService.addFileEntry(
+					null, userId, dlFolder.getRepositoryId(),
+					dlFolder.getFolderId(), fileName,
+					MimeTypesUtil.getContentType(file), title, StringPool.BLANK,
+					description, StringPool.BLANK, file, null, null, null,
+					serviceContext);
+			}
+			finally {
+				_file.delete(file);
+			}
 
 			dlFileEntry = _dlFileEntryLocalService.getDLFileEntry(
 				fileEntry.getFileEntryId());
@@ -187,13 +194,8 @@ public class DLImporter {
 		String description = jsonObject.getString("description");
 		String name = jsonObject.getString("name");
 
-		List<Repository> repositories =
-			_repositoryLocalService.getGroupRepositories(scopeGroupId);
-
-		Repository repository = repositories.get(0);
-
 		DLFolder dlFolder = _dlFolderLocalService.addFolder(
-			null, userId, scopeGroupId, repository.getRepositoryId(), false,
+			null, userId, scopeGroupId, scopeGroupId, false,
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, name, description,
 			false, serviceContext);
 
@@ -232,9 +234,6 @@ public class DLImporter {
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private RepositoryLocalService _repositoryLocalService;
 
 	@Reference
 	private ResourcePermissionLocalService _resourcePermissionLocalService;

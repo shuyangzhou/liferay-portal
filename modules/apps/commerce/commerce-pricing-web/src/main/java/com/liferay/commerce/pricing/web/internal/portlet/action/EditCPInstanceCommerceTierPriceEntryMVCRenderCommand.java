@@ -8,6 +8,7 @@ package com.liferay.commerce.pricing.web.internal.portlet.action;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.price.list.exception.NoSuchTierPriceEntryException;
 import com.liferay.commerce.price.list.portlet.action.CommercePriceListActionHelper;
+import com.liferay.commerce.price.list.service.CommerceTierPriceEntryService;
 import com.liferay.commerce.pricing.web.internal.display.context.CPInstanceCommerceTierPriceEntryDisplayContext;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
@@ -16,6 +17,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -50,6 +52,14 @@ public class EditCPInstanceCommerceTierPriceEntryMVCRenderCommand
 		throws PortletException {
 
 		try {
+			long commerceTierPriceEntryId = ParamUtil.getLong(
+				renderRequest, "commerceTierPriceEntryId");
+
+			if (commerceTierPriceEntryId > 0) {
+				_commerceTierPriceEntryService.getCommerceTierPriceEntry(
+					commerceTierPriceEntryId);
+			}
+
 			RequestDispatcher requestDispatcher =
 				_servletContext.getRequestDispatcher(
 					"/commerce_price_lists/cp_instance" +
@@ -96,6 +106,9 @@ public class EditCPInstanceCommerceTierPriceEntryMVCRenderCommand
 
 	@Reference
 	private CommercePriceListActionHelper _commercePriceListActionHelper;
+
+	@Reference
+	private CommerceTierPriceEntryService _commerceTierPriceEntryService;
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;

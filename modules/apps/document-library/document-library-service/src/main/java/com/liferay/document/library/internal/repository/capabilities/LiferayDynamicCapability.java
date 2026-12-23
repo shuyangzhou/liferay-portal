@@ -111,18 +111,18 @@ public class LiferayDynamicCapability
 	}
 
 	@Override
-	public void registerRepositoryEventListeners(
+	public synchronized void registerRepositoryEventListeners(
 		RepositoryEventRegistry repositoryEventRegistry) {
 
 		_repositoryEventRegistry = repositoryEventRegistry;
 
 		for (Capability capability : _capabilities) {
-			synchronized (LiferayDynamicCapability.this) {
-				if (capability instanceof RepositoryEventAware) {
-					_registerRepositoryEventListeners(
-						(RepositoryEventAware & Capability)capability);
-				}
+			if (!(capability instanceof RepositoryEventAware)) {
+				continue;
 			}
+
+			_registerRepositoryEventListeners(
+				(RepositoryEventAware & Capability)capability);
 		}
 	}
 

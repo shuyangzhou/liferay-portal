@@ -1612,6 +1612,14 @@ public class GetEntryRenderDataMVCResourceCommand
 		else if (workflowLog.getAuditUserId() == workflowLog.getUserId()) {
 			User user = _userLocalService.fetchUser(workflowLog.getUserId());
 
+			if (user == null) {
+				String userId = String.valueOf(workflowLog.getUserId());
+
+				return _language.format(
+					themeDisplay.getLocale(), "x-assigned-the-task-to-x",
+					new String[] {userId, userId}, false);
+			}
+
 			return _language.format(
 				themeDisplay.getLocale(), "x-assigned-the-task-to-x",
 				new String[] {

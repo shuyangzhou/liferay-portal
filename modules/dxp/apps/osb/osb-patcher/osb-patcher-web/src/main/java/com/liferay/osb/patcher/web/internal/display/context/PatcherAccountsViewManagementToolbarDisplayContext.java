@@ -29,7 +29,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -326,7 +326,7 @@ public class PatcherAccountsViewManagementToolbarDisplayContext
 
 	private List<DropdownItem> _getFilterStatusDropdownItems() {
 		return _getDropdownItems(
-			HashMapBuilder.put(
+			LinkedHashMapBuilder.put(
 				WorkflowConstants.LABEL_ANY, WorkflowConstants.STATUS_ANY
 			).put(
 				WorkflowConstants.LABEL_BUILD_COMPILING,
@@ -355,7 +355,7 @@ public class PatcherAccountsViewManagementToolbarDisplayContext
 
 	private List<DropdownItem> _getFilterTypeDropdownItems() {
 		return _getDropdownItems(
-			HashMapBuilder.put(
+			LinkedHashMapBuilder.put(
 				PatcherBuildConstants.LABEL_ANY, PatcherBuildConstants.TYPE_ANY
 			).put(
 				PatcherBuildConstants.LABEL_DEBUG,

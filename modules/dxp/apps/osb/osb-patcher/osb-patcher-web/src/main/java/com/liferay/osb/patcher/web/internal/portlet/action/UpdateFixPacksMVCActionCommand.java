@@ -42,7 +42,7 @@ public class UpdateFixPacksMVCActionCommand extends BaseMVCActionCommand {
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		long patcherFixPackId = ParamUtil.getInteger(
+		long patcherFixPackId = ParamUtil.getLong(
 			actionRequest, "patcherFixPackId");
 
 		if (!PatcherPermission.contains(

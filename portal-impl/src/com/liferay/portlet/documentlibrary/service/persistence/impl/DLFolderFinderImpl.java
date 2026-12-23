@@ -1034,7 +1034,7 @@ public class DLFolderFinderImpl
 			}
 
 			sb.append(sql);
-			sb.append(" UNION ALL ");
+			sb.append(" UNION ");
 
 			sql = getFileEntriesSQL(
 				FIND_FE_BY_G_F_FETI_RC, groupId, mimeTypes, queryDefinition,
@@ -1042,7 +1042,7 @@ public class DLFolderFinderImpl
 
 			sb.append(sql);
 
-			sb.append(" UNION ALL ");
+			sb.append(" UNION ");
 
 			sql = getFileShortcutsSQL(
 				FIND_FS_BY_G_F_A_RC, groupId, mimeTypes, queryDefinition,

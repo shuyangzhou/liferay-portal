@@ -6,10 +6,9 @@
 package com.liferay.portal.kernel.servlet;
 
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Brian Wing Shun Chan
@@ -19,14 +18,8 @@ public class LiferayFilterTracker {
 	public static void addLiferayFilter(LiferayFilter liferayFilter) {
 		Class<?> clazz = liferayFilter.getClass();
 
-		Set<LiferayFilter> liferayFilters = _liferayFilters.get(
-			clazz.getName());
-
-		if (liferayFilters == null) {
-			liferayFilters = new HashSet<>();
-
-			_liferayFilters.put(clazz.getName(), liferayFilters);
-		}
+		Set<LiferayFilter> liferayFilters = _liferayFilters.computeIfAbsent(
+			clazz.getName(), key -> ConcurrentHashMap.newKeySet());
 
 		liferayFilters.add(liferayFilter);
 	}
@@ -57,6 +50,6 @@ public class LiferayFilterTracker {
 	}
 
 	private static final Map<String, Set<LiferayFilter>> _liferayFilters =
-		new HashMap<>();
+		new ConcurrentHashMap<>();
 
 }

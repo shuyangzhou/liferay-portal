@@ -73,8 +73,10 @@ public class DeserializerTest {
 			deserializer);
 
 		for (int i = 0; i < _COUNT; i++) {
-			Assert.assertEquals(data[i], bufferInputStream.read());
+			Assert.assertEquals(data[i] & 0xFF, bufferInputStream.read());
 		}
+
+		Assert.assertEquals(-1, bufferInputStream.read());
 
 		deserializer = new Deserializer(ByteBuffer.wrap(data));
 
@@ -103,6 +105,9 @@ public class DeserializerTest {
 		for (int i = 0; i < size2; i++) {
 			Assert.assertEquals(data[i + size1], newBytes[i]);
 		}
+
+		Assert.assertEquals(0, bufferInputStream.read(new byte[0]));
+		Assert.assertEquals(-1, bufferInputStream.read(newBytes));
 	}
 
 	@Test
@@ -166,6 +171,21 @@ public class DeserializerTest {
 
 		for (int i = 0; i < _COUNT; i++) {
 			Assert.assertEquals(bytes[i], deserializer.readByte());
+		}
+
+		deserializer = new Deserializer(
+			ByteBuffer.wrap(new byte[] {1, 2, 3}, 1, 1));
+
+		Assert.assertEquals(2, deserializer.readByte());
+
+		try {
+			deserializer.readByte();
+
+			Assert.fail();
+		}
+		catch (IllegalStateException illegalStateException) {
+			Assert.assertEquals(
+				"Buffer underflow", illegalStateException.getMessage());
 		}
 	}
 
@@ -609,7 +629,7 @@ public class DeserializerTest {
 	public void testReadObjectUnknowTCCode() throws ClassNotFoundException {
 		ByteBuffer byteBuffer = ByteBuffer.allocate(1);
 
-		byteBuffer.put((byte)12);
+		byteBuffer.put(0, (byte)12);
 
 		Deserializer deserializer = new Deserializer(byteBuffer);
 

@@ -501,7 +501,7 @@ public class BookmarksFolderLocalServiceImpl
 					throws PortalException {
 
 					_bookmarksEntryLocalService.setTreePaths(
-						parentPrimaryKey, treePath, false);
+						parentPrimaryKey, treePath, reindex);
 				}
 
 			});

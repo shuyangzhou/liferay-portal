@@ -1257,8 +1257,12 @@ public class PatcherBuildUtil {
 		}
 
 		PatcherBuild childPatcherBuild =
-			PatcherBuildLocalServiceUtil.createPatcherBuild(0);
+			PatcherBuildLocalServiceUtil.createPatcherBuild(
+				CounterLocalServiceUtil.increment());
 
+		childPatcherBuild.setCompanyId(parentPatcherBuild.getCompanyId());
+		childPatcherBuild.setUserId(parentPatcherBuild.getUserId());
+		childPatcherBuild.setUserName(parentPatcherBuild.getUserName());
 		childPatcherBuild.setChildBuild(true);
 		childPatcherBuild.setName(patcherBuildName);
 		childPatcherBuild.setKey(key);

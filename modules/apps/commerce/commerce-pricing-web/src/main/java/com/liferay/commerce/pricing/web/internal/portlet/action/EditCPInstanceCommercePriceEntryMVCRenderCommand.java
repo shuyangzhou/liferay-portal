@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -51,6 +52,9 @@ public class EditCPInstanceCommercePriceEntryMVCRenderCommand
 		throws PortletException {
 
 		try {
+			_commercePriceEntryService.getCommercePriceEntry(
+				ParamUtil.getLong(renderRequest, "commercePriceEntryId"));
+
 			RequestDispatcher requestDispatcher =
 				_servletContext.getRequestDispatcher(
 					"/commerce_price_lists/cp_instance" +

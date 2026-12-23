@@ -198,8 +198,16 @@ public class BeanPortlet {
 		return _supportedPortletModes;
 	}
 
+	public Set<QName> getSupportedProcessingEvents() {
+		return _supportedProcessingEvents;
+	}
+
 	public Set<String> getSupportedPublicRenderParameters() {
 		return _supportedPublicRenderParameters;
+	}
+
+	public Set<QName> getSupportedPublishingEvents() {
+		return _supportedPublishingEvents;
 	}
 
 	public Map<String, Set<String>> getSupportedWindowStates() {

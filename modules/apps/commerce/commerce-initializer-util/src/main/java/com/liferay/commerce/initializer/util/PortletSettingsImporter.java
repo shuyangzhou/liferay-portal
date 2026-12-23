@@ -120,16 +120,24 @@ public class PortletSettingsImporter {
 		File file = null;
 
 		if (Validator.isNotNull(fileName)) {
-			InputStream inputStream = classLoader.getResourceAsStream(
-				displayTemplateDependenciesPath + fileName);
+			try (InputStream inputStream = classLoader.getResourceAsStream(
+					displayTemplateDependenciesPath + fileName)) {
 
-			file = _file.createTempFile(inputStream);
+				file = _file.createTempFile(inputStream);
+			}
 		}
 
-		DDMTemplate ddmTemplate = _cpFileImporter.getDDMTemplate(
-			file, classNameId, 0L, resourceClassNameId, name,
-			DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, null,
-			TemplateConstants.LANG_TYPE_FTL, serviceContext);
+		DDMTemplate ddmTemplate = null;
+
+		try {
+			ddmTemplate = _cpFileImporter.getDDMTemplate(
+				file, classNameId, 0L, resourceClassNameId, name,
+				DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, null,
+				TemplateConstants.LANG_TYPE_FTL, serviceContext);
+		}
+		finally {
+			_file.delete(file);
+		}
 
 		if (ddmTemplate == null) {
 			return StringPool.BLANK;

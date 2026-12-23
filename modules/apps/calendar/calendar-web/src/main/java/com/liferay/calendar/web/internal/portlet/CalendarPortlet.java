@@ -1454,6 +1454,10 @@ public class CalendarPortlet extends MVCPortlet {
 					calendar =
 						_calendarLocalService.fetchCalendarByUuidAndGroupId(
 							calendar.getUuid(), stagingGroupId);
+
+					if (calendar == null) {
+						continue;
+					}
 				}
 			}
 

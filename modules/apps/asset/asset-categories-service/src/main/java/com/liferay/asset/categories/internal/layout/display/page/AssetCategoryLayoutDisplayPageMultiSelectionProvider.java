@@ -231,14 +231,13 @@ public class AssetCategoryLayoutDisplayPageMultiSelectionProvider
 			return Collections.emptyList();
 		}
 
-		ListUtil.sort(
-			assetVocabularies,
-			new AssetVocabularyGroupLocalizedTitleComparator(
-				themeDisplay.getScopeGroupId(), themeDisplay.getLocale(),
-				true));
-
 		return ListUtil.toList(
-			assetVocabularies, AssetVocabulary.VOCABULARY_ID_ACCESSOR);
+			ListUtil.sort(
+				assetVocabularies,
+				new AssetVocabularyGroupLocalizedTitleComparator(
+					themeDisplay.getScopeGroupId(), themeDisplay.getLocale(),
+					true)),
+			AssetVocabulary.VOCABULARY_ID_ACCESSOR);
 	}
 
 	@Reference

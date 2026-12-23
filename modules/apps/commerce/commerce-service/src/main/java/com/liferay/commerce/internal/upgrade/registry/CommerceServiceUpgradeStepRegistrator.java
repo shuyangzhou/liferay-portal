@@ -847,7 +847,7 @@ public class CommerceServiceUpgradeStepRegistrator
 			new CPConfigurationUpgradeProcess(
 				_classNameLocalService, _cpConfigurationEntryLocalService,
 				_cpConfigurationListLocalService, _ctCollectionLocalService,
-				_language));
+				_language, _userLocalService));
 
 		registry.register("13.0.3", "13.0.4", new DummyUpgradeProcess());
 

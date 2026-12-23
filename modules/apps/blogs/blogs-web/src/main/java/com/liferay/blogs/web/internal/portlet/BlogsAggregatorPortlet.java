@@ -9,7 +9,6 @@ import com.liferay.asset.constants.AssetWebKeys;
 import com.liferay.asset.util.AssetHelper;
 import com.liferay.blogs.constants.BlogsPortletKeys;
 import com.liferay.portal.kernel.model.Release;
-import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.trash.TrashHelper;
 import com.liferay.trash.util.TrashWebKeys;
 
@@ -49,7 +48,7 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = Portlet.class
 )
-public class BlogsAggregatorPortlet extends MVCPortlet {
+public class BlogsAggregatorPortlet extends BaseBlogsPortlet {
 
 	@Override
 	public void render(

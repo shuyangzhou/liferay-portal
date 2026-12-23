@@ -85,8 +85,8 @@ public class DDMDataProviderInvokerImplTest {
 		DDMDataProviderInvokeCommand ddmDataProviderInvokeCommand =
 			new DDMDataProviderInvokeCommand(
 				() -> ddmDataProvider.getData(ddmDataProviderRequest),
-				Mockito.mock(DDMRESTDataProviderSettings.class),
-				"ddmDataProviderInstanceName");
+				"ddmDataProviderInstanceName",
+				Mockito.mock(DDMRESTDataProviderSettings.class));
 
 		DDMDataProviderResponse ddmDataProviderResponse =
 			ddmDataProviderInvokeCommand.run();
@@ -495,8 +495,8 @@ public class DDMDataProviderInvokerImplTest {
 		DDMDataProviderInvokeCommand ddmDataProviderInvokeCommand =
 			new DDMDataProviderInvokeCommand(
 				() -> ddmDataProvider.getData(ddmDataProviderRequest),
-				_createDDMRESTDataProviderSettingsWithTimeout(timeout),
-				"ddmDataProviderInstanceName");
+				"ddmDataProviderInstanceName",
+				_createDDMRESTDataProviderSettingsWithTimeout(timeout));
 
 		Assert.assertEquals(
 			timeout,
@@ -506,8 +506,8 @@ public class DDMDataProviderInvokerImplTest {
 
 		ddmDataProviderInvokeCommand = new DDMDataProviderInvokeCommand(
 			() -> ddmDataProvider.getData(ddmDataProviderRequest),
-			_createDDMRESTDataProviderSettingsWithTimeout(timeout),
-			"ddmDataProviderInstanceName");
+			"ddmDataProviderInstanceName",
+			_createDDMRESTDataProviderSettingsWithTimeout(timeout));
 
 		Assert.assertEquals(
 			timeout,

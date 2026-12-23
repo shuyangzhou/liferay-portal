@@ -512,7 +512,7 @@ public class WorkflowDefinitionLinkDisplayContext {
 					_workflowHandlerVisibleFilter;
 
 				if (workflowHandlerVisibleFilter == null) {
-					return workflowHandler.isVisible();
+					return workflowHandler.isVisible(group);
 				}
 
 				return workflowHandlerVisibleFilter.isVisible(

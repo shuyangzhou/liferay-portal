@@ -40,8 +40,6 @@ public class CDIScopedBean<T> implements ScopedBean<T>, Serializable {
 					"Destroying @", _scopeName, " bean named ", _name));
 		}
 
-		_creationalContext.release();
-
 		_bean.destroy(_containerCreatedInstance, _creationalContext);
 	}
 

@@ -102,7 +102,11 @@ public class ServletContextIncludeFilter extends BasePortalFilter {
 		}
 
 		if (plid > 0) {
-			Layout layout = LayoutLocalServiceUtil.getLayout(plid);
+			Layout layout = LayoutLocalServiceUtil.fetchLayout(plid);
+
+			if (layout == null) {
+				return null;
+			}
 
 			return layout.getTheme();
 		}

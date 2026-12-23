@@ -1311,38 +1311,40 @@ public class PortletTracker
 		Bundle bundle, ClassLoader classLoader,
 		ServiceRegistrations serviceRegistrations) {
 
-		PortletApp portletApp = serviceRegistrations.getPortletApp();
+		synchronized (serviceRegistrations) {
+			PortletApp portletApp = serviceRegistrations.getPortletApp();
 
-		if (portletApp != null) {
+			if (portletApp != null) {
+				return portletApp;
+			}
+
+			BundleContext bundleContext = bundle.getBundleContext();
+
+			_servletContextHelperRegistrationServiceReference =
+				bundleContext.getServiceReference(
+					ServletContextHelperRegistration.class);
+
+			ServletContextHelperRegistration servletContextHelperRegistration =
+				bundleContext.getService(
+					_servletContextHelperRegistrationServiceReference);
+
+			BundlePortletAppDelegate bundlePortletAppDelegate =
+				new BundlePortletAppDelegate(
+					_portalPortletModel,
+					servletContextHelperRegistration.getServletContext());
+
+			PortletApp portletAppDefault = _portalPortletModel.getPortletApp();
+
+			portletApp = _delegateProxyFactory.newDelegateProxyInstance(
+				PortletTracker.class.getClassLoader(), PortletApp.class,
+				bundlePortletAppDelegate, portletAppDefault);
+
+			serviceRegistrations.setPortletApp(portletApp);
+
+			serviceRegistrations.doConfiguration(classLoader);
+
 			return portletApp;
 		}
-
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		_servletContextHelperRegistrationServiceReference =
-			bundleContext.getServiceReference(
-				ServletContextHelperRegistration.class);
-
-		ServletContextHelperRegistration servletContextHelperRegistration =
-			bundleContext.getService(
-				_servletContextHelperRegistrationServiceReference);
-
-		BundlePortletAppDelegate bundlePortletAppDelegate =
-			new BundlePortletAppDelegate(
-				_portalPortletModel,
-				servletContextHelperRegistration.getServletContext());
-
-		PortletApp portletAppDefault = _portalPortletModel.getPortletApp();
-
-		portletApp = _delegateProxyFactory.newDelegateProxyInstance(
-			PortletTracker.class.getClassLoader(), PortletApp.class,
-			bundlePortletAppDelegate, portletAppDefault);
-
-		serviceRegistrations.setPortletApp(portletApp);
-
-		serviceRegistrations.doConfiguration(classLoader);
-
-		return portletApp;
 	}
 
 	private void _deployPortlet(
