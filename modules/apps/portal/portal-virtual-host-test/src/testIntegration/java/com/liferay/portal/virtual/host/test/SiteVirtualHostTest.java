@@ -13,6 +13,7 @@ import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporaryS
 import com.liferay.portal.kernel.exception.LayoutSetVirtualHostException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -25,7 +26,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TreeMapBuilder;
 import com.liferay.portal.test.rule.Inject;
@@ -63,8 +63,7 @@ public class SiteVirtualHostTest extends BaseVirtualHostTestCase {
 			true, generateVirtualHostName());
 
 		_guestGroup = _groupLocalService.getGroup(
-			_company.getCompanyId(),
-			PropsValues.VIRTUAL_HOSTS_DEFAULT_SITE_NAME);
+			_company.getCompanyId(), GroupConstants.GUEST);
 
 		_group1 = _addGroup(_company, null, generateVirtualHostName());
 

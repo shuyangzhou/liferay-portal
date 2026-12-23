@@ -17,6 +17,7 @@ import com.liferay.depot.model.DepotEntryTable;
 import com.liferay.depot.service.DepotAppCustomizationLocalService;
 import com.liferay.depot.service.DepotEntryPinLocalService;
 import com.liferay.depot.service.base.DepotEntryLocalServiceBaseImpl;
+import com.liferay.depot.service.persistence.DepotAppCustomizationPersistence;
 import com.liferay.depot.service.persistence.DepotEntryGroupRelPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
@@ -204,6 +205,9 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 
 		_resourceLocalService.deleteResource(
 			depotEntry, ResourceConstants.SCOPE_INDIVIDUAL);
+
+		_depotAppCustomizationPersistence.removeByDepotEntryId(
+			depotEntry.getDepotEntryId());
 
 		_depotEntryPinLocalService.deleteDepotEntryDepotEntryPins(
 			depotEntry.getDepotEntryId());
@@ -556,6 +560,9 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 	@Reference
 	private DepotAppCustomizationLocalService
 		_depotAppCustomizationLocalService;
+
+	@Reference
+	private DepotAppCustomizationPersistence _depotAppCustomizationPersistence;
 
 	@Reference
 	private DepotEntryGroupRelPersistence _depotEntryGroupRelPersistence;

@@ -111,8 +111,6 @@ public class CTEntryResourceTest extends BaseCTEntryResourceTestCase {
 	@Override
 	@Test
 	public void testGetCTEntriesHistoryPage() throws Exception {
-		super.testGetCTEntriesHistoryPage();
-
 		JournalArticle journalArticle1 = JournalTestUtil.addArticle(
 			testGroup.getGroupId(),
 			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);

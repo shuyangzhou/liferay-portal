@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -67,11 +68,14 @@ public class CTReviewChangesServletTest {
 		Assert.assertEquals(
 			HttpServletResponse.SC_FOUND, mockHttpServletResponse.getStatus());
 
+		String portalURL = _portal.getPortalURL(
+			"www.example.com", mockHttpServletRequest.getServerPort(), false);
 		String redirectedURL = mockHttpServletResponse.getRedirectedUrl();
 
 		Assert.assertTrue(
 			redirectedURL.startsWith(
-				"http://www.example.com/group/control_panel/manage?"));
+				portalURL + "/group/control_panel/manage?"));
+
 		Assert.assertTrue(
 			redirectedURL.contains("ticketKey=" + ticket.getKey()));
 	}
@@ -81,6 +85,9 @@ public class CTReviewChangesServletTest {
 
 	@Inject
 	private CTOnDemandUserTicketGenerator _ctOnDemandUserTicketGenerator;
+
+	@Inject
+	private Portal _portal;
 
 	@Inject(
 		filter = "osgi.http.whiteboard.servlet.name=com.liferay.change.tracking.web.internal.servlet.CTReviewChangesServlet"

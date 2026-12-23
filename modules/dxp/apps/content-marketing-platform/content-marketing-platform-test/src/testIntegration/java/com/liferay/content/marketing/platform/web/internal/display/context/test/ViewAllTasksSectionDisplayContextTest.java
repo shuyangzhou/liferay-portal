@@ -180,9 +180,12 @@ public class ViewAllTasksSectionDisplayContextTest
 		assertFDSFilter(
 			FDSEntityFieldTypes.STRING, "keywords", "tag", fdsFilters.get(5));
 		assertFDSFilter(
-			FDSEntityFieldTypes.INTEGER, "classNameId", "task-type",
+			FDSEntityFieldTypes.INTEGER, "scopeGroupId", "space",
 			fdsFilters.get(6));
-		Assert.assertEquals(fdsFilters.toString(), 7, fdsFilters.size());
+		assertFDSFilter(
+			FDSEntityFieldTypes.INTEGER, "classNameId", "task-type",
+			fdsFilters.get(7));
+		Assert.assertEquals(fdsFilters.toString(), 8, fdsFilters.size());
 	}
 
 	@Override

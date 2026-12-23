@@ -646,6 +646,7 @@ public class StagingLocalServiceTest {
 		}
 	}
 
+	@FeatureFlag(enable = false, value = "LPD-57283")
 	@Test
 	@TestInfo("LPD-89203")
 	public void testEnableLocalStagingWithStyleBookEntryScopeERCAndFeatureFlagDisabled()

@@ -31,7 +31,7 @@ Date requestedDeliveryDate = commerceOrder.getRequestedDeliveryDate();
 		int requestedDeliveryYear = 0;
 
 		if (requestedDeliveryDate != null) {
-			Calendar calendar = CalendarFactoryUtil.getCalendar(requestedDeliveryDate.getTime());
+			Calendar calendar = CalendarFactoryUtil.getCalendar(requestedDeliveryDate.getTime(), timeZone);
 
 			requestedDeliveryDay = calendar.get(Calendar.DAY_OF_MONTH);
 			requestedDeliveryMonth = calendar.get(Calendar.MONTH);

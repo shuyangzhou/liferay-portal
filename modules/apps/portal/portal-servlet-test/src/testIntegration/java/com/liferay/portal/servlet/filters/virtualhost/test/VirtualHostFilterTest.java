@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.CompanyWrapper;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutSetLocalService;
@@ -231,9 +232,12 @@ public class VirtualHostFilterTest {
 
 	@Test
 	public void testProcessFilterForwardedURL() throws Exception {
-		try (SafeCloseable safeCloseable =
+		try (SafeCloseable safeCloseable1 =
 				PropsValuesTestUtil.swapWithSafeCloseable(
-					"COMPANY_DEFAULT_HOME_URL", StringPool.SLASH)) {
+					"COMPANY_DEFAULT_HOME_URL", StringPool.SLASH);
+			SafeCloseable safeCloseable2 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"VIRTUAL_HOSTS_DEFAULT_SITE_NAME", GroupConstants.GUEST)) {
 
 			Assert.assertNotEquals(
 				StringPool.SLASH, _getForwardedURL(StringPool.SLASH));
@@ -255,9 +259,14 @@ public class VirtualHostFilterTest {
 
 			});
 
-		Assert.assertEquals(
-			PropsValues.COMPANY_DEFAULT_HOME_URL,
-			_getForwardedURL(mockHttpServletRequest));
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"VIRTUAL_HOSTS_DEFAULT_SITE_NAME", GroupConstants.GUEST)) {
+
+			Assert.assertEquals(
+				PropsValues.COMPANY_DEFAULT_HOME_URL,
+				_getForwardedURL(mockHttpServletRequest));
+		}
 	}
 
 	@Test

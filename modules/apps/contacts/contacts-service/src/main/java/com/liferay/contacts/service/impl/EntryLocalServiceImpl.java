@@ -84,6 +84,12 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 	}
 
 	@Override
+	public Entry deleteEntry(long entryId) throws PortalException {
+		return entryLocalService.deleteEntry(
+			entryPersistence.findByPrimaryKey(entryId));
+	}
+
+	@Override
 	public int getEntriesCount(long userId) {
 		return entryPersistence.countByUserId(userId);
 	}

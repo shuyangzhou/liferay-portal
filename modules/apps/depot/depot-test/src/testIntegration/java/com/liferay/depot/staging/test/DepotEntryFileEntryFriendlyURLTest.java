@@ -315,6 +315,9 @@ public class DepotEntryFileEntryFriendlyURLTest {
 		_liveDepotEntry = DepotStagingTestUtil.enableRemoteStaging(
 			_liveDepotEntry, _stagingDepotEntry);
 
+		_stagingDepotEntry = _depotEntryLocalService.getDepotEntry(
+			_stagingDepotEntry.getDepotEntryId());
+
 		FileEntry stagedFileEntry =
 			_dlAppLocalService.getFileEntryByUuidAndGroupId(
 				fileEntry.getUuid(), _liveDepotEntry.getGroupId());

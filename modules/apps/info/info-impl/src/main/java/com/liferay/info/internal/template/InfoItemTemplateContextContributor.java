@@ -32,6 +32,10 @@ public class InfoItemTemplateContextContributor
 		Map<String, Object> contextObjects,
 		HttpServletRequest httpServletRequest) {
 
+		if (httpServletRequest == null) {
+			return;
+		}
+
 		contextObjects.put(
 			"infoItem",
 			httpServletRequest.getAttribute(InfoDisplayWebKeys.INFO_ITEM));

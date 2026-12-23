@@ -127,19 +127,26 @@ public class DDMFieldLocalServiceImpl extends DDMFieldLocalServiceBaseImpl {
 						DDMFieldTable.INSTANCE.fieldName,
 						DDMFieldTable.INSTANCE.instanceId,
 						DDMFieldTable.INSTANCE.localizable,
+						DDMFieldAttributeTable.INSTANCE.fieldAttributeId,
 						DDMFieldAttributeTable.INSTANCE.attributeName,
 						DDMFieldAttributeTable.INSTANCE.languageId,
 						DDMFieldAttributeTable.INSTANCE.largeAttributeValue,
 						DDMFieldAttributeTable.INSTANCE.smallAttributeValue
 					).from(
 						DDMFieldTable.INSTANCE
-					).innerJoinON(
+					).leftJoinOn(
 						DDMFieldAttributeTable.INSTANCE,
-						DDMFieldTable.INSTANCE.fieldId.eq(
-							DDMFieldAttributeTable.INSTANCE.fieldId)
+						DDMFieldAttributeTable.INSTANCE.fieldId.eq(
+							DDMFieldTable.INSTANCE.fieldId
+						).and(
+							DDMFieldAttributeTable.INSTANCE.ctCollectionId.eq(
+								DDMFieldTable.INSTANCE.ctCollectionId)
+						)
 					).where(
-						DDMFieldAttributeTable.INSTANCE.ctCollectionId.eq(
+						DDMFieldTable.INSTANCE.ctCollectionId.eq(
 							CTCollectionThreadLocal.CT_COLLECTION_ID_PRODUCTION)
+					).orderBy(
+						DDMFieldTable.INSTANCE.priority.ascending()
 					);
 
 					List<Runnable> runnables = new ArrayList<>();
@@ -154,14 +161,11 @@ public class DDMFieldLocalServiceImpl extends DDMFieldLocalServiceBaseImpl {
 						String fieldName = GetterUtil.getString(values[3]);
 						String instanceId = GetterUtil.getString(values[4]);
 						boolean localizable = (Boolean)values[5];
-						String attributeName = GetterUtil.getString(values[6]);
-						String languageId = GetterUtil.getString(values[7]);
-						String largeAttributeValue = GetterUtil.getString(
-							values[8]);
+						Long fieldAttributeId = (Long)values[6];
 
 						Map<Long, DDMFieldInfo> ddmFieldInfosMap =
 							localDDMFieldInfosMaps.computeIfAbsent(
-								localStorageId, key -> new HashMap<>());
+								localStorageId, key -> new LinkedHashMap<>());
 
 						DDMFieldInfo ddmFieldInfo =
 							ddmFieldInfosMap.computeIfAbsent(
@@ -197,19 +201,27 @@ public class DDMFieldLocalServiceImpl extends DDMFieldLocalServiceBaseImpl {
 									return localDDMFieldInfo;
 								});
 
+						if (fieldAttributeId == null) {
+							continue;
+						}
+
+						String languageId = GetterUtil.getString(values[8]);
+
 						List<DDMFieldAttributeInfo> ddmFieldAttributeInfos =
 							ddmFieldInfo._ddmFieldAttributeInfos.
 								computeIfAbsent(
 									languageId, key -> new ArrayList<>());
 
-						String value = largeAttributeValue;
+						String value = GetterUtil.getString(values[9]);
 
 						if (Validator.isBlank(value)) {
 							String smallAttributeValue = GetterUtil.getString(
-								values[9]);
+								values[10]);
 
 							value = smallAttributeValue;
 						}
+
+						String attributeName = GetterUtil.getString(values[7]);
 
 						ddmFieldAttributeInfos.add(
 							new DDMFieldAttributeInfo(

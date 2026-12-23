@@ -142,6 +142,8 @@ public class LayoutGetFaviconURLTest {
 
 		_layout.setFaviconFileEntryScopeERC(null);
 
+		_layout = _layoutLocalService.updateLayout(_layout);
+
 		LayoutPageTemplateCollection layoutPageTemplateCollection =
 			_layoutPageTemplateCollectionLocalService.
 				addLayoutPageTemplateCollection(

@@ -264,7 +264,9 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 		}
 
 		UnicodeProperties typeSettingsUnicodeProperties =
-			liveGroup.getTypeSettingsProperties();
+			UnicodePropertiesBuilder.create(
+				liveGroup.getTypeSettingsProperties(), true
+			).build();
 
 		boolean hasStagingGroup = liveGroup.hasStagingGroup();
 
@@ -300,15 +302,19 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 				typeSettingsUnicodeProperties, serviceContext);
 		}
 
+		Group updatedGroup = null;
+
 		if (disabledGroup == null) {
-			_groupLocalService.updateGroup(
+			updatedGroup = _groupLocalService.updateGroup(
 				liveGroup.getGroupId(),
 				typeSettingsUnicodeProperties.toString());
 		}
 		else {
-			_groupLocalService.updateGroup(
+			updatedGroup = _groupLocalService.updateGroup(
 				disabledGroup, typeSettingsUnicodeProperties.toString());
 		}
+
+		liveGroup.setTypeSettings(updatedGroup.getTypeSettings());
 
 		if (hasStagingGroup) {
 			return;
@@ -373,7 +379,9 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 		boolean oldStagedRemotely = stagedRemotely;
 
 		UnicodeProperties typeSettingsUnicodeProperties =
-			stagingGroup.getTypeSettingsProperties();
+			UnicodePropertiesBuilder.create(
+				stagingGroup.getTypeSettingsProperties(), true
+			).build();
 
 		String remoteURL = StagingURLHelperUtil.buildRemoteURL(
 			remoteAddress, remotePort, remotePathContext, secureConnection);
@@ -444,15 +452,19 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 				typeSettingsUnicodeProperties, serviceContext);
 		}
 
+		Group updatedGroup = null;
+
 		if (disabledGroup == null) {
-			_groupLocalService.updateGroup(
+			updatedGroup = _groupLocalService.updateGroup(
 				stagingGroup.getGroupId(),
 				typeSettingsUnicodeProperties.toString());
 		}
 		else {
-			_groupLocalService.updateGroup(
+			updatedGroup = _groupLocalService.updateGroup(
 				disabledGroup, typeSettingsUnicodeProperties.toString());
 		}
+
+		stagingGroup.setTypeSettings(updatedGroup.getTypeSettings());
 
 		updateStagedPortlets(
 			remoteURL, remoteGroupId, typeSettingsUnicodeProperties);

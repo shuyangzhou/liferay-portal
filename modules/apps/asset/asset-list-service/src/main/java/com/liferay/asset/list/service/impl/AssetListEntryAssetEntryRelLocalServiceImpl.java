@@ -267,9 +267,8 @@ public class AssetListEntryAssetEntryRelLocalServiceImpl
 			assetListEntryAssetEntryRelPersistence.findByA_AEERC_S_P(
 				assetListEntryId, audienceEntryERC, segmentsEntryId, position);
 
-		int count =
-			assetListEntryAssetEntryRelPersistence.countByAssetListEntryId(
-				assetListEntryId);
+		int count = getAssetListEntryAssetEntryRelsCount(
+			assetListEntryId, audienceEntryERC, segmentsEntryId);
 
 		if ((newPosition < 0) || (newPosition >= count)) {
 			return assetListEntryAssetEntryRel;

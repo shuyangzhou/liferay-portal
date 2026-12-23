@@ -14,6 +14,7 @@ import com.liferay.portal.change.tracking.sql.CTSQLTransformer;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.test.performance.PerformanceTimer;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
@@ -56,63 +57,63 @@ public class CTSQLTransformerPerformanceTest {
 	@Test
 	public void testJoinCount() throws Exception {
 		_assertTransform("join_count_in.sql", 0, 20);
-		_assertTransform("join_count_in.sql", 1, 20);
+		_assertTransform("join_count_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testJoinSelect() throws Exception {
 		_assertTransform("join_select_in.sql", 0, 20);
-		_assertTransform("join_select_in.sql", 1, 20);
+		_assertTransform("join_select_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testLeftJoin() throws Exception {
 		_assertTransform("left_join_in.sql", 0, 20);
-		_assertTransform("left_join_in.sql", 1, 20);
+		_assertTransform("left_join_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testSelfJoin() throws Exception {
 		_assertTransform("self_join_in.sql", 0, 20);
-		_assertTransform("self_join_in.sql", 1, 20);
+		_assertTransform("self_join_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testSimpleCount() throws Exception {
 		_assertTransform("simple_count_in.sql", 0, 20);
-		_assertTransform("simple_count_in.sql", 1, 20);
+		_assertTransform("simple_count_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testSimpleSelect() throws Exception {
 		_assertTransform("simple_select_in.sql", 0, 20);
-		_assertTransform("simple_select_in.sql", 1, 20);
+		_assertTransform("simple_select_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testSubqueryCount() throws Exception {
 		_assertTransform("subquery_count_in.sql", 0, 20);
-		_assertTransform("subquery_count_in.sql", 1, 20);
+		_assertTransform("subquery_count_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testSubquerySelect() throws Exception {
 		_assertTransform("subquery_select_in.sql", 0, 20);
-		_assertTransform("subquery_select_in.sql", 1, 20);
+		_assertTransform("subquery_select_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testUnionCount() throws Exception {
 		_assertTransform("union_select_count_in.sql", 0, 20);
-		_assertTransform("union_select_count_in.sql", 1, 20);
+		_assertTransform("union_select_count_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	@Test
 	public void testUpdateAndDelete() throws Exception {
 		_assertTransform("delete_in.sql", 0, 20);
-		_assertTransform("delete_in.sql", 1, 20);
+		_assertTransform("delete_in.sql", _CT_COLLECTION_ID, 20);
 		_assertTransform("update_in.sql", 0, 20);
-		_assertTransform("update_in.sql", 1, 20);
+		_assertTransform("update_in.sql", _CT_COLLECTION_ID, 20);
 	}
 
 	private void _assertTransform(
@@ -135,6 +136,8 @@ public class CTSQLTransformerPerformanceTest {
 			_ctSQLTransformer.transform(inputSQL);
 		}
 	}
+
+	private static final long _CT_COLLECTION_ID = RandomTestUtil.randomLong();
 
 	@Inject
 	private CTSQLTransformer _ctSQLTransformer;

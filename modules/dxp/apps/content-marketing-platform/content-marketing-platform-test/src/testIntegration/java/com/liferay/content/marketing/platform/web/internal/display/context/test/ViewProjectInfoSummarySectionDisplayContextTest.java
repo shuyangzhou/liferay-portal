@@ -86,7 +86,7 @@ public class ViewProjectInfoSummarySectionDisplayContextTest
 		JSONAssert.assertEquals(
 			JSONUtil.put(
 				"cmpProjectObjectEntryId",
-				cmpProjectObjectEntry.getObjectEntryId()
+				String.valueOf(cmpProjectObjectEntry.getObjectEntryId())
 			).put(
 				"dueDate", "2026-01-31"
 			).put(
