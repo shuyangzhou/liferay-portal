@@ -493,6 +493,8 @@ public class ConfigurationTrackerMapTest {
 	private String _createFactoryConfiguration(long key, String value)
 		throws Exception {
 
+		ConfigurationTestUtil.waitForConfigurationDelivery();
+
 		return ConfigurationTestUtil.createFactoryConfiguration(
 			_FACTORY_PID,
 			HashMapDictionaryBuilder.<String, Object>put(

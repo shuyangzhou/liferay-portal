@@ -141,6 +141,10 @@ public class PropertiesDocBuilder {
 			if (trimmedLine.startsWith("## ")) {
 				trimmedLine = trimmedLine.substring(2);
 
+				if (sb.index() > 0) {
+					sb.append(StringPool.SPACE);
+				}
+
 				sb.append(trimmedLine.trim());
 			}
 

@@ -47,16 +47,16 @@ public class MatchesFunction implements Function {
 
 		for (int i = 0; i < flagsString.length(); i++) {
 			if (flagsString.charAt(i) == 'i') {
-				flags &= Pattern.CASE_INSENSITIVE;
+				flags |= Pattern.CASE_INSENSITIVE;
 			}
 			else if (flagsString.charAt(i) == 'm') {
-				flags &= Pattern.MULTILINE;
+				flags |= Pattern.MULTILINE;
 			}
 			else if (flagsString.charAt(i) == 's') {
-				flags &= Pattern.DOTALL;
+				flags |= Pattern.DOTALL;
 			}
 			else if (flagsString.charAt(i) == 'x') {
-				flags &= Pattern.COMMENTS;
+				flags |= Pattern.COMMENTS;
 			}
 		}
 
@@ -66,30 +66,24 @@ public class MatchesFunction implements Function {
 	public static Boolean evaluate(
 		String string, String regex, int flags, Navigator navigator) {
 
-		ThreadLocalCache<Map<String, Pattern>> threadLocalPatterns =
-			ThreadLocalCacheManager.getThreadLocalCache(
+		ThreadLocalCache<Map<Integer, Map<String, Pattern>>>
+			threadLocalPatterns = ThreadLocalCacheManager.getThreadLocalCache(
 				Lifecycle.ETERNAL, MatchesFunction.class.getName());
 
-		Map<String, Pattern> patterns = threadLocalPatterns.get(
+		Map<Integer, Map<String, Pattern>> patterns = threadLocalPatterns.get(
 			_THREAD_LOCAL_PATTERNS_KEY);
 
 		if (patterns == null) {
 			patterns = new HashMap<>();
+
+			threadLocalPatterns.put(_THREAD_LOCAL_PATTERNS_KEY, patterns);
 		}
 
-		Pattern pattern = patterns.get(regex);
+		Map<String, Pattern> flagsPatterns = patterns.computeIfAbsent(
+			flags, key -> new HashMap<>());
 
-		if (pattern != null) {
-			Matcher matcher = pattern.matcher(string);
-
-			return matcher.find();
-		}
-
-		pattern = Pattern.compile(regex, flags);
-
-		patterns.put(regex, pattern);
-
-		threadLocalPatterns.put(_THREAD_LOCAL_PATTERNS_KEY, patterns);
+		Pattern pattern = flagsPatterns.computeIfAbsent(
+			regex, key -> Pattern.compile(key, flags));
 
 		Matcher matcher = pattern.matcher(string);
 

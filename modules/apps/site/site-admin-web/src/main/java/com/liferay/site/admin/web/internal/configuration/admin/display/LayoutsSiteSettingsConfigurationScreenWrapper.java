@@ -265,7 +265,7 @@ public class LayoutsSiteSettingsConfigurationScreenWrapper
 		}
 
 		private Group _getGroup(Group liveGroup) {
-			if (liveGroup.isStaged() && !liveGroup.isStagedRemotely()) {
+			if (liveGroup.hasStagingGroup()) {
 				return liveGroup.getStagingGroup();
 			}
 

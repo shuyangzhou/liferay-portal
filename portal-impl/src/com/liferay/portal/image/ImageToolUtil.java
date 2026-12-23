@@ -684,9 +684,7 @@ public class ImageToolUtil {
 		else if (formatName.contains(ImageConstants.TYPE_GIF)) {
 			type = ImageConstants.TYPE_GIF;
 		}
-		else if (formatName.contains("jpeg") ||
-				 StringUtil.equalsIgnoreCase(type, "jpeg")) {
-
+		else if (formatName.contains("jpeg")) {
 			type = ImageConstants.TYPE_JPEG;
 		}
 		else if (formatName.contains(ImageConstants.TYPE_PNG)) {
@@ -696,7 +694,8 @@ public class ImageToolUtil {
 			type = ImageConstants.TYPE_TIFF;
 		}
 		else {
-			throw new IllegalArgumentException(type + " is not supported");
+			throw new IllegalArgumentException(
+				formatName + " is not supported");
 		}
 
 		return new ImageBag(renderedImage, type);

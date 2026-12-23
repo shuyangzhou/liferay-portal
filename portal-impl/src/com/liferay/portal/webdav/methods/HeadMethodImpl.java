@@ -34,7 +34,7 @@ public class HeadMethodImpl implements Method {
 				HttpServletResponse httpServletResponse =
 					webDAVRequest.getHttpServletResponse();
 
-				httpServletResponse.setContentLength((int)resource.getSize());
+				httpServletResponse.setContentLengthLong(resource.getSize());
 			}
 
 			return HttpServletResponse.SC_OK;

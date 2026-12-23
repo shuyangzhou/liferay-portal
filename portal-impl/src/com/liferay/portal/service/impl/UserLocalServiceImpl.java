@@ -290,7 +290,9 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 
 		boolean autoScreenName = false;
 
-		screenName = getLogin(screenName);
+		String originalScreenName = getLogin(screenName);
+
+		screenName = originalScreenName;
 
 		for (int i = 1;; i++) {
 			User screenNameUser = userPersistence.fetchByC_SN(
@@ -300,7 +302,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 				break;
 			}
 
-			screenName = screenName + i;
+			screenName = originalScreenName + i;
 		}
 
 		long prefixListTypeId = 0;

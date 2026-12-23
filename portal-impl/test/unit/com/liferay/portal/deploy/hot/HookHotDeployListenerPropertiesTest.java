@@ -6,6 +6,8 @@
 package com.liferay.portal.deploy.hot;
 
 import com.liferay.petra.string.CharPool;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -14,10 +16,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -34,10 +33,10 @@ public class HookHotDeployListenerPropertiesTest {
 
 	@Test
 	public void testPropsValuesProperties() throws Exception {
-		Set<String> supportedPropertyNames = new HashSet<>(
-			Arrays.asList(HookHotDeployListener.SUPPORTED_PROPERTIES));
+		String[] propsKeysEvents = ReflectionTestUtil.getFieldValue(
+			HookHotDeployListener.class, "_PROPS_KEYS_EVENTS");
 
-		for (Field field : HookHotDeployListener.class.getFields()) {
+		for (Field field : HookHotDeployListener.class.getDeclaredFields()) {
 			String fieldName = field.getName();
 
 			if (!fieldName.startsWith("_PROPS_VALUES_") ||
@@ -46,9 +45,9 @@ public class HookHotDeployListenerPropertiesTest {
 				continue;
 			}
 
-			String[] propertyNames = (String[])field.get(null);
+			field.setAccessible(true);
 
-			for (String propertyName : propertyNames) {
+			for (String propertyName : (String[])field.get(null)) {
 				String propsValuesFieldName = StringUtil.replace(
 					StringUtil.toUpperCase(propertyName), CharPool.PERIOD,
 					CharPool.UNDERLINE);
@@ -56,14 +55,10 @@ public class HookHotDeployListenerPropertiesTest {
 				Field propsValuesField = PropsValues.class.getField(
 					propsValuesFieldName);
 
-				Assert.assertTrue(supportedPropertyNames.remove(propertyName));
 				Assert.assertTrue(
-					Modifier.isFinal(propsValuesField.getModifiers()));
+					ArrayUtil.contains(propsKeysEvents, propertyName) ||
+					!Modifier.isFinal(propsValuesField.getModifiers()));
 			}
-
-			Assert.assertTrue(
-				supportedPropertyNames.toString(),
-				supportedPropertyNames.isEmpty());
 		}
 	}
 

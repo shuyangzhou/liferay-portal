@@ -165,7 +165,8 @@ public class PortletBagFactory {
 		_registerUserNotificationHandlerInstances(
 			bundleContext, portlet, properties, serviceRegistrations);
 
-		_registerWebDAVStorageInstances(bundleContext, portlet);
+		_registerWebDAVStorageInstances(
+			bundleContext, portlet, serviceRegistrations);
 
 		_registerXmlRpcMethodInstances(
 			bundleContext, portlet, properties, serviceRegistrations);
@@ -836,20 +837,24 @@ public class PortletBagFactory {
 	}
 
 	private void _registerWebDAVStorageInstances(
-			BundleContext bundleContext, Portlet portlet)
+			BundleContext bundleContext, Portlet portlet,
+			List<ServiceRegistration<?>> serviceRegistrations)
 		throws Exception {
 
 		if (Validator.isNotNull(portlet.getWebDAVStorageClass())) {
 			WebDAVStorage webDAVStorageInstance = _newInstance(
 				WebDAVStorage.class, portlet.getWebDAVStorageClass());
 
-			bundleContext.registerService(
-				WebDAVStorage.class, webDAVStorageInstance,
-				HashMapDictionaryBuilder.<String, Object>put(
-					"jakarta.portlet.name", portlet.getPortletId()
-				).put(
-					"webdav.storage.token", portlet.getWebDAVStorageToken()
-				).build());
+			ServiceRegistration<?> serviceRegistration =
+				bundleContext.registerService(
+					WebDAVStorage.class, webDAVStorageInstance,
+					HashMapDictionaryBuilder.<String, Object>put(
+						"jakarta.portlet.name", portlet.getPortletId()
+					).put(
+						"webdav.storage.token", portlet.getWebDAVStorageToken()
+					).build());
+
+			serviceRegistrations.add(serviceRegistration);
 		}
 	}
 

@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portlet.ratings.service.base.RatingsStatsLocalServiceBaseImpl;
-import com.liferay.ratings.kernel.exception.NoSuchStatsException;
 import com.liferay.ratings.kernel.model.RatingsStats;
 import com.liferay.ratings.kernel.service.persistence.RatingsEntryPersistence;
 
@@ -70,13 +69,11 @@ public class RatingsStatsLocalServiceImpl
 	public void deleteStats(String className, long classPK) {
 		long classNameId = _classNameLocalService.getClassNameId(className);
 
-		try {
-			ratingsStatsPersistence.removeByC_C(classNameId, classPK);
-		}
-		catch (NoSuchStatsException noSuchStatsException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(noSuchStatsException);
-			}
+		RatingsStats ratingsStats = ratingsStatsPersistence.fetchByC_C(
+			classNameId, classPK);
+
+		if (ratingsStats != null) {
+			ratingsStatsPersistence.remove(ratingsStats);
 		}
 
 		_ratingsEntryPersistence.removeByC_C(classNameId, classPK);

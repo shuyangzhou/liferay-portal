@@ -38,7 +38,9 @@ public class MutableRenderParametersImpl
 
 		Set<String> parameterNames = parameterMap.keySet();
 
-		parameterNames.retainAll(_publicRenderParameterNames);
+		if (parameterNames.retainAll(_publicRenderParameterNames)) {
+			setMutated();
+		}
 	}
 
 	@Override
@@ -47,7 +49,9 @@ public class MutableRenderParametersImpl
 
 		Set<String> parameterNames = parameterMap.keySet();
 
-		parameterNames.removeAll(_publicRenderParameterNames);
+		if (parameterNames.removeAll(_publicRenderParameterNames)) {
+			setMutated();
+		}
 	}
 
 	@Override

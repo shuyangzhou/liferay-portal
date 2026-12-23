@@ -65,12 +65,12 @@ public class DLAppUtil {
 	public static boolean isMajorVersion(
 		FileVersion previousFileVersion, FileVersion currentFileVersion) {
 
-		long currentVersion = GetterUtil.getLong(
+		long currentMajorVersion = (long)GetterUtil.getDouble(
 			currentFileVersion.getVersion());
-		long previousVersion = GetterUtil.getLong(
+		long previousMajorVersion = (long)GetterUtil.getDouble(
 			previousFileVersion.getVersion());
 
-		if ((currentVersion - previousVersion) >= 1) {
+		if (currentMajorVersion > previousMajorVersion) {
 			return true;
 		}
 

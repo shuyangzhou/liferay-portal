@@ -594,6 +594,8 @@ public class PortletURLImpl
 			if (value == null) {
 				_portletURLParameterMap.remove(name);
 
+				clearCache();
+
 				return;
 			}
 
@@ -840,6 +842,8 @@ public class PortletURLImpl
 		boolean windowStateRestoreCurrentView) {
 
 		_windowStateRestoreCurrentView = windowStateRestoreCurrentView;
+
+		clearCache();
 	}
 
 	@Override

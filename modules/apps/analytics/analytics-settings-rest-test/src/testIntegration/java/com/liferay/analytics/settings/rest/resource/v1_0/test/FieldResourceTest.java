@@ -13,14 +13,13 @@ import com.liferay.analytics.settings.rest.constants.FieldPeopleConstants;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.test.rule.Inject;
 
 import java.util.Arrays;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -45,6 +44,8 @@ public class FieldResourceTest extends BaseFieldResourceTestCase {
 		}
 		catch (Exception exception) {
 		}
+
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 	}
 
 	@Override
@@ -158,101 +159,36 @@ public class FieldResourceTest extends BaseFieldResourceTestCase {
 		fieldResource.patchFieldAccount(
 			new Field[] {_getField("externalReferenceCode", true, "account")});
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				try {
-					Page<Field> fieldsAccountsPage =
-						fieldResource.getFieldsAccountsPage(null, null, null);
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-					int selectedCount = 0;
-
-					for (Field field : fieldsAccountsPage.getItems()) {
-						if (!field.getSelected()) {
-							continue;
-						}
-
-						selectedCount += 1;
-					}
-
-					Assert.assertEquals(
-						FieldAccountConstants.FIELD_ACCOUNT_REQUIRED_NAMES.
-							length + 1,
-						selectedCount);
-				}
-				catch (Exception exception) {
-					throw new RuntimeException(exception);
-				}
-
-				return null;
-			});
+		Assert.assertEquals(
+			FieldAccountConstants.FIELD_ACCOUNT_REQUIRED_NAMES.length + 1,
+			_getSelectedCount(
+				fieldResource.getFieldsAccountsPage(null, null, null)));
 
 		fieldResource.patchFieldAccount(
 			_getFields(
 				FieldAccountConstants.FIELD_ACCOUNT_NAMES, true, "account"));
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				try {
-					Page<Field> fieldsAccountsPage =
-						fieldResource.getFieldsAccountsPage(
-							null, Pagination.of(1, 100), null);
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-					int selectedCount = 0;
-
-					for (Field field : fieldsAccountsPage.getItems()) {
-						if (!field.getSelected()) {
-							continue;
-						}
-
-						selectedCount += 1;
-					}
-
-					Assert.assertEquals(
-						FieldAccountConstants.FIELD_ACCOUNT_NAMES.length,
-						selectedCount);
-				}
-				catch (Exception exception) {
-					throw new RuntimeException(exception);
-				}
-
-				return null;
-			});
+		Assert.assertEquals(
+			FieldAccountConstants.FIELD_ACCOUNT_NAMES.length,
+			_getSelectedCount(
+				fieldResource.getFieldsAccountsPage(
+					null, Pagination.of(1, 100), null)));
 
 		fieldResource.patchFieldAccount(
 			_getFields(
 				FieldAccountConstants.FIELD_ACCOUNT_NAMES, false, "account"));
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				try {
-					Page<Field> fieldsAccountsPage =
-						fieldResource.getFieldsAccountsPage(
-							null, Pagination.of(1, 100), null);
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-					int selectedCount = 0;
-
-					for (Field field : fieldsAccountsPage.getItems()) {
-						if (!field.getSelected()) {
-							continue;
-						}
-
-						selectedCount += 1;
-					}
-
-					Assert.assertEquals(
-						FieldAccountConstants.FIELD_ACCOUNT_REQUIRED_NAMES.
-							length,
-						selectedCount);
-				}
-				catch (Exception exception) {
-					throw new RuntimeException(exception);
-				}
-
-				return null;
-			});
+		Assert.assertEquals(
+			FieldAccountConstants.FIELD_ACCOUNT_REQUIRED_NAMES.length,
+			_getSelectedCount(
+				fieldResource.getFieldsAccountsPage(
+					null, Pagination.of(1, 100), null)));
 	}
 
 	@Override
@@ -264,37 +200,14 @@ public class FieldResourceTest extends BaseFieldResourceTestCase {
 				_getField("externalReferenceCode", true, "user")
 			});
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				try {
-					Page<Field> fieldsPeoplePage =
-						fieldResource.getFieldsPeoplePage(
-							null, Pagination.of(1, 100), null);
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-					int selectedCount = 0;
-
-					for (Field field : fieldsPeoplePage.getItems()) {
-						if (!field.getSelected()) {
-							continue;
-						}
-
-						selectedCount += 1;
-					}
-
-					Assert.assertEquals(
-						FieldPeopleConstants.FIELD_CONTACT_REQUIRED_NAMES.
-							length +
-								FieldPeopleConstants.FIELD_USER_REQUIRED_NAMES.
-									length + 2,
-						selectedCount);
-				}
-				catch (Exception exception) {
-					throw new RuntimeException(exception);
-				}
-
-				return null;
-			});
+		Assert.assertEquals(
+			FieldPeopleConstants.FIELD_CONTACT_REQUIRED_NAMES.length +
+				FieldPeopleConstants.FIELD_USER_REQUIRED_NAMES.length + 2,
+			_getSelectedCount(
+				fieldResource.getFieldsPeoplePage(
+					null, Pagination.of(1, 100), null)));
 
 		fieldResource.patchFieldPeople(
 			ArrayUtil.append(
@@ -303,35 +216,14 @@ public class FieldResourceTest extends BaseFieldResourceTestCase {
 				_getFields(
 					FieldPeopleConstants.FIELD_USER_NAMES, true, "user")));
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				try {
-					Page<Field> fieldsPeoplePage =
-						fieldResource.getFieldsPeoplePage(
-							null, Pagination.of(1, 100), null);
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-					int selectedCount = 0;
-
-					for (Field field : fieldsPeoplePage.getItems()) {
-						if (!field.getSelected()) {
-							continue;
-						}
-
-						selectedCount += 1;
-					}
-
-					Assert.assertEquals(
-						FieldPeopleConstants.FIELD_CONTACT_NAMES.length +
-							FieldPeopleConstants.FIELD_USER_NAMES.length,
-						selectedCount);
-				}
-				catch (Exception exception) {
-					throw new RuntimeException(exception);
-				}
-
-				return null;
-			});
+		Assert.assertEquals(
+			FieldPeopleConstants.FIELD_CONTACT_NAMES.length +
+				FieldPeopleConstants.FIELD_USER_NAMES.length,
+			_getSelectedCount(
+				fieldResource.getFieldsPeoplePage(
+					null, Pagination.of(1, 100), null)));
 
 		fieldResource.patchFieldPeople(
 			ArrayUtil.append(
@@ -340,37 +232,14 @@ public class FieldResourceTest extends BaseFieldResourceTestCase {
 				_getFields(
 					FieldPeopleConstants.FIELD_USER_NAMES, false, "user")));
 
-		IdempotentRetryAssert.retryAssert(
-			5, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				try {
-					Page<Field> fieldsPeoplePage =
-						fieldResource.getFieldsPeoplePage(
-							null, Pagination.of(1, 100), null);
+		ConfigurationTestUtil.waitForConfigurationDelivery();
 
-					int selectedCount = 0;
-
-					for (Field field : fieldsPeoplePage.getItems()) {
-						if (!field.getSelected()) {
-							continue;
-						}
-
-						selectedCount += 1;
-					}
-
-					Assert.assertEquals(
-						FieldPeopleConstants.FIELD_CONTACT_REQUIRED_NAMES.
-							length +
-								FieldPeopleConstants.FIELD_USER_REQUIRED_NAMES.
-									length,
-						selectedCount);
-				}
-				catch (Exception exception) {
-					throw new RuntimeException(exception);
-				}
-
-				return null;
-			});
+		Assert.assertEquals(
+			FieldPeopleConstants.FIELD_CONTACT_REQUIRED_NAMES.length +
+				FieldPeopleConstants.FIELD_USER_REQUIRED_NAMES.length,
+			_getSelectedCount(
+				fieldResource.getFieldsPeoplePage(
+					null, Pagination.of(1, 100), null)));
 	}
 
 	private Field _getField(String name, boolean selected, String source) {
@@ -388,6 +257,20 @@ public class FieldResourceTest extends BaseFieldResourceTestCase {
 
 		return TransformUtil.transform(
 			names, name -> _getField(name, selected, source), Field.class);
+	}
+
+	private int _getSelectedCount(Page<Field> page) {
+		int selectedCount = 0;
+
+		for (Field field : page.getItems()) {
+			if (!field.getSelected()) {
+				continue;
+			}
+
+			selectedCount += 1;
+		}
+
+		return selectedCount;
 	}
 
 	@Inject

@@ -325,7 +325,7 @@ public class DLSharepointStorageImpl extends BaseSharepointStorageImpl {
 			}
 
 			if (!newName.equals(folder.getName())) {
-				DLAppServiceUtil.updateFolder(
+				folder = DLAppServiceUtil.updateFolder(
 					folderId, newName, description, serviceContext);
 			}
 

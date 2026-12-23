@@ -7,13 +7,19 @@
 				COUNT(Group_.groupId) AS COUNT_VALUE
 			FROM
 				Group_
-			INNER JOIN
-				Layout ON
-					Layout.groupId = Group_.groupId
 			WHERE
 				(Group_.companyId = ?) AND
 				(Group_.parentGroupId = ?) AND
-				(Group_.site = ?)
+				(Group_.site = ?) AND
+				EXISTS
+					(
+						SELECT
+							1
+						FROM
+							Layout
+						WHERE
+							Layout.groupId = Group_.groupId
+					)
 				[$ACTIVE$]
 		]]>
 	</sql>
@@ -49,13 +55,19 @@
 				Group_.*, Group_.name AS groupName
 			FROM
 				Group_
-			INNER JOIN
-				Layout ON
-					Layout.groupId = Group_.groupId
 			WHERE
 				(Group_.companyId = ?) AND
 				(Group_.parentGroupId = ?) AND
-				(Group_.site = ?)
+				(Group_.site = ?) AND
+				EXISTS
+					(
+						SELECT
+							1
+						FROM
+							Layout
+						WHERE
+							Layout.groupId = Group_.groupId
+					)
 				[$ACTIVE$]
 		]]>
 	</sql>

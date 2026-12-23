@@ -388,6 +388,8 @@ public abstract class StateAwareResponseImpl
 		_events.clear();
 		_mutableRenderParametersImpl.clear();
 
+		_redirectLocation = null;
+
 		try {
 			setPortletMode(PortletMode.VIEW);
 		}
@@ -398,8 +400,6 @@ public abstract class StateAwareResponseImpl
 		}
 
 		_portletMode = PortletMode.UNDEFINED;
-
-		_redirectLocation = null;
 
 		try {
 			setWindowState(WindowState.NORMAL);

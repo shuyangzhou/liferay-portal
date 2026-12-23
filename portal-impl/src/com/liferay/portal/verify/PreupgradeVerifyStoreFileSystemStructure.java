@@ -113,7 +113,7 @@ public class PreupgradeVerifyStoreFileSystemStructure
 			_verifyMessages.add(
 				StringBundler.concat(
 					"Unable to verify ",
-					advancedFileSystemStore ? "advanced" : "",
+					advancedFileSystemStore ? "advanced file" : "file",
 					" system store directory structure ", rootDirPath));
 		}
 

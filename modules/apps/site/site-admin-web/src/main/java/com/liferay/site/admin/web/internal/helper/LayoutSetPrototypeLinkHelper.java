@@ -107,7 +107,7 @@ public class LayoutSetPrototypeLinkHelper {
 
 		Group group = liveGroup;
 
-		if (liveGroup.isStaged() && !liveGroup.isStagedRemotely()) {
+		if (liveGroup.hasStagingGroup()) {
 			group = liveGroup.getStagingGroup();
 		}
 

@@ -552,7 +552,8 @@ public class GroupFinderImpl
 				queryPos.add(active);
 			}
 
-			return sqlQuery.list(true);
+			return (List<Group>)QueryUtil.list(
+				sqlQuery, getDialect(), start, end);
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);

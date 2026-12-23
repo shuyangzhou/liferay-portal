@@ -656,7 +656,7 @@ public class PortalImpl implements Portal {
 		}
 
 		addPortletBreadcrumbEntry(
-			httpServletRequest, title, url, null, portletBreadcrumbEntry);
+			httpServletRequest, title, url, data, portletBreadcrumbEntry);
 	}
 
 	@Override

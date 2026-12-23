@@ -114,7 +114,8 @@ public class SiteConfigurationResourceImpl
 				PermissionChecker permissionChecker =
 					PermissionThreadLocal.getPermissionChecker();
 
-				if (FeatureFlagManagerUtil.isEnabled(
+				if ((permissionChecker != null) &&
+					FeatureFlagManagerUtil.isEnabled(
 						portletDataContext.getCompanyId(), "LPD-65399") &&
 					(permissionChecker.isCompanyAdmin() ||
 					 permissionChecker.isGroupAdmin(
