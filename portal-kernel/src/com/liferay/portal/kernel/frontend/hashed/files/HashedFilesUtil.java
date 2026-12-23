@@ -74,7 +74,9 @@ public class HashedFilesUtil {
 	}
 
 	public static boolean containsHash(String uri) {
-		if ((uri.lastIndexOf(".(") == -1) || (uri.lastIndexOf(").") == -1)) {
+		int i = uri.lastIndexOf(".(");
+
+		if ((i == -1) || (uri.lastIndexOf(").") < i)) {
 			return false;
 		}
 

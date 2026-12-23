@@ -119,7 +119,7 @@ public class DB2SQLTransformerLogic extends BaseSQLTransformerLogic {
 			index = matcher.end();
 		}
 
-		if (index < (sql.length() - 1)) {
+		if (index < sql.length()) {
 			sb.append(sql.substring(index));
 		}
 

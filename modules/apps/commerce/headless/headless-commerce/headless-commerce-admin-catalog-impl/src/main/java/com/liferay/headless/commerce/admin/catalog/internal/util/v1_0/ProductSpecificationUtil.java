@@ -99,6 +99,7 @@ public class ProductSpecificationUtil {
 				cpDefinitionSpecificationOptionValue.
 					getCPDefinitionSpecificationOptionValueId(),
 				_getCPOptionCategoryId(
+					cpDefinitionSpecificationOptionValue,
 					cpOptionCategoryService, cpSpecificationOption,
 					productSpecification, serviceContext),
 				GetterUtil.getString(
@@ -112,6 +113,28 @@ public class ProductSpecificationUtil {
 					productSpecification.getVisible(),
 					cpDefinitionSpecificationOptionValue.isVisible()),
 				serviceContext);
+	}
+
+	private static long _getCPOptionCategoryId(
+			CPDefinitionSpecificationOptionValue
+				cpDefinitionSpecificationOptionValue,
+			CPOptionCategoryService cpOptionCategoryService,
+			CPSpecificationOption cpSpecificationOption,
+			ProductSpecification productSpecification,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		if ((productSpecification.getOptionCategoryId() == null) &&
+			Validator.isNull(
+				productSpecification.
+					getOptionCategoryExternalReferenceCode())) {
+
+			return cpDefinitionSpecificationOptionValue.getCPOptionCategoryId();
+		}
+
+		return _getCPOptionCategoryId(
+			cpOptionCategoryService, cpSpecificationOption,
+			productSpecification, serviceContext);
 	}
 
 	private static long _getCPOptionCategoryId(

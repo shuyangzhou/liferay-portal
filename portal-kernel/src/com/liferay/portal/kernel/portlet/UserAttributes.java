@@ -362,7 +362,7 @@ public class UserAttributes {
 			if (birthday != null) {
 				_calendar.setTime(birthday);
 
-				return String.valueOf(_calendar.get(Calendar.HOUR));
+				return String.valueOf(_calendar.get(Calendar.HOUR_OF_DAY));
 			}
 
 			return null;

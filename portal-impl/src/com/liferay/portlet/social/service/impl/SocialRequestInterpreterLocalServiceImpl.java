@@ -59,6 +59,13 @@ public class SocialRequestInterpreterLocalServiceImpl
 					new SocialRequestInterpreterServiceTrackerCustomizer());
 	}
 
+	@Override
+	public void destroy() {
+		super.destroy();
+
+		_serviceTrackerList.close();
+	}
+
 	/**
 	 * Processes the confirmation of the social request.
 	 *

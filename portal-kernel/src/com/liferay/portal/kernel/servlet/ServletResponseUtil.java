@@ -330,11 +330,14 @@ public class ServletResponseUtil {
 
 			bufferCacheServletResponse.setByteBuffer(byteBuffer);
 		}
-		else {
+		else if (byteBuffer.hasRemaining()) {
 			write(
 				httpServletResponse, byteBuffer.array(),
 				byteBuffer.arrayOffset() + byteBuffer.position(),
-				byteBuffer.arrayOffset() + byteBuffer.limit());
+				byteBuffer.remaining());
+		}
+		else {
+			write(httpServletResponse, new byte[0]);
 		}
 	}
 

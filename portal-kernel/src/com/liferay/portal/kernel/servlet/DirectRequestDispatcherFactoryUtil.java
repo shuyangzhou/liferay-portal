@@ -30,8 +30,14 @@ public class DirectRequestDispatcherFactoryUtil {
 	public static RequestDispatcher getRequestDispatcher(
 		ServletContext servletContext, String path) {
 
-		return new IndirectRequestDispatcher(
-			_getRequestDispatcher(servletContext, path));
+		RequestDispatcher requestDispatcher = _getRequestDispatcher(
+			servletContext, path);
+
+		if (requestDispatcher == null) {
+			return null;
+		}
+
+		return new IndirectRequestDispatcher(requestDispatcher);
 	}
 
 	public static RequestDispatcher getRequestDispatcher(
@@ -66,8 +72,14 @@ public class DirectRequestDispatcherFactoryUtil {
 		String contextPath = servletContext.getContextPath();
 
 		if (DirectServletRegistryUtil.isModulePath(contextPath)) {
-			return new IncludePathRequestDispatcher(
-				path, servletContext.getRequestDispatcher(path));
+			RequestDispatcher requestDispatcher =
+				servletContext.getRequestDispatcher(path);
+
+			if (requestDispatcher == null) {
+				return null;
+			}
+
+			return new IncludePathRequestDispatcher(path, requestDispatcher);
 		}
 
 		String fullPath = contextPath.concat(path);
@@ -89,8 +101,15 @@ public class DirectRequestDispatcherFactoryUtil {
 				_log.debug("No servlet found for " + fullPath);
 			}
 
+			RequestDispatcher requestDispatcher =
+				servletContext.getRequestDispatcher(path);
+
+			if (requestDispatcher == null) {
+				return null;
+			}
+
 			return new DirectServletPathRegisterDispatcher(
-				path, servletContext.getRequestDispatcher(path));
+				path, requestDispatcher);
 		}
 
 		if (_log.isDebugEnabled()) {

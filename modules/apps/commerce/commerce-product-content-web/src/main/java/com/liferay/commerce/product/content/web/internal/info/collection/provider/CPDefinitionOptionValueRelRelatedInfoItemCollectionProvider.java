@@ -306,7 +306,7 @@ public class CPDefinitionOptionValueRelRelatedInfoItemCollectionProvider
 							_commerceChannelLocalService.getCommerceChannel(
 								commerceChannelRel.getCommerceChannelId());
 
-						return commerceChannel.getSiteGroupId();
+						return commerceChannel.getGroupId();
 					});
 			}
 		}
@@ -314,13 +314,7 @@ public class CPDefinitionOptionValueRelRelatedInfoItemCollectionProvider
 			return TransformUtil.transformToLongArray(
 				_commerceChannelLocalService.getCommerceChannels(
 					cpDefinition.getCompanyId()),
-				commerceChannelRel -> {
-					CommerceChannel commerceChannel =
-						_commerceChannelLocalService.getCommerceChannel(
-							commerceChannelRel.getCommerceChannelId());
-
-					return commerceChannel.getSiteGroupId();
-				});
+				CommerceChannel::getGroupId);
 		}
 
 		return new long[] {groupId};

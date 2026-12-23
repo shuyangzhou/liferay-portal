@@ -127,14 +127,14 @@ public class PortletQNameImpl implements PortletQName {
 
 	@Override
 	public String getRemovePublicRenderParameterName(QName qName) {
-		String removePublicRenderParameterName = _qNameStrings.get(qName);
+		String removePublicRenderParameterName = _removeQNameStrings.get(qName);
 
 		if (removePublicRenderParameterName == null) {
 			removePublicRenderParameterName = _toString(
 				REMOVE_PUBLIC_RENDER_PARAMETER_NAMESPACE, qName);
 
 			_qNames.put(removePublicRenderParameterName, qName);
-			_qNameStrings.put(qName, removePublicRenderParameterName);
+			_removeQNameStrings.put(qName, removePublicRenderParameterName);
 		}
 
 		return removePublicRenderParameterName;
@@ -181,5 +181,7 @@ public class PortletQNameImpl implements PortletQName {
 	private final Map<String, String> _identifiers = new ConcurrentHashMap<>();
 	private final Map<QName, String> _qNameStrings = new ConcurrentHashMap<>();
 	private final Map<String, QName> _qNames = new ConcurrentHashMap<>();
+	private final Map<QName, String> _removeQNameStrings =
+		new ConcurrentHashMap<>();
 
 }

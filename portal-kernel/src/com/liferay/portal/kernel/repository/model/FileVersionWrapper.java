@@ -82,6 +82,11 @@ public class FileVersionWrapper
 	}
 
 	@Override
+	public long getCtCollectionId() {
+		return _fileVersion.getCtCollectionId();
+	}
+
+	@Override
 	public String getDescription() {
 		return _fileVersion.getDescription();
 	}

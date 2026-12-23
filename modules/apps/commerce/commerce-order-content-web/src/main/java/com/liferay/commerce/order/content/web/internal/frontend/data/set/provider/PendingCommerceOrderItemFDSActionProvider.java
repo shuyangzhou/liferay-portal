@@ -61,22 +61,19 @@ public class PendingCommerceOrderItemFDSActionProvider
 			orderItem.getCPInstanceId());
 
 		return DropdownItemListBuilder.add(
-			() -> _modelResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(), commerceOrder,
-				ActionKeys.VIEW),
+			() ->
+				(cpInstance != null) &&
+				_modelResourcePermission.contains(
+					PermissionThreadLocal.getPermissionChecker(), commerceOrder,
+					ActionKeys.VIEW),
 			dropdownItem -> {
-				if (cpInstance == null) {
-					dropdownItem.setHref(StringPool.BLANK);
-				}
-				else {
-					ThemeDisplay themeDisplay =
-						(ThemeDisplay)httpServletRequest.getAttribute(
-							WebKeys.THEME_DISPLAY);
+				ThemeDisplay themeDisplay =
+					(ThemeDisplay)httpServletRequest.getAttribute(
+						WebKeys.THEME_DISPLAY);
 
-					dropdownItem.setHref(
-						_cpDefinitionHelper.getFriendlyURL(
-							cpInstance.getCPDefinitionId(), themeDisplay));
-				}
+				dropdownItem.setHref(
+					_cpDefinitionHelper.getFriendlyURL(
+						cpInstance.getCPDefinitionId(), themeDisplay));
 
 				dropdownItem.setLabel(
 					_language.get(httpServletRequest, "view"));

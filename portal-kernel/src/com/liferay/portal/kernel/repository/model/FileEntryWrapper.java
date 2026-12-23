@@ -91,6 +91,11 @@ public class FileEntryWrapper implements FileEntry, ModelWrapper<FileEntry> {
 	}
 
 	@Override
+	public long getCtCollectionId() {
+		return _fileEntry.getCtCollectionId();
+	}
+
+	@Override
 	public String getDescription() {
 		return _fileEntry.getDescription();
 	}
@@ -113,6 +118,11 @@ public class FileEntryWrapper implements FileEntry, ModelWrapper<FileEntry> {
 	@Override
 	public String getExtension() {
 		return _fileEntry.getExtension();
+	}
+
+	@Override
+	public String getExternalReferenceCode() {
+		return _fileEntry.getExternalReferenceCode();
 	}
 
 	@Override

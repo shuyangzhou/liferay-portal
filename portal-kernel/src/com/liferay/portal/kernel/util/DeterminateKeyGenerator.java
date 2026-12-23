@@ -51,16 +51,7 @@ public class DeterminateKeyGenerator {
 		StringBundler sb = new StringBundler(length);
 
 		for (int i = 0; i < length; i++) {
-			int index = 0;
-
-			if (seed > 0) {
-				index = seed % 26;
-			}
-			else {
-				index = -seed % 26;
-			}
-
-			sb.append(_CHARACTERS[index]);
+			sb.append(_CHARACTERS[Math.abs(seed % 26)]);
 
 			seed = _nextRandom(seed);
 		}

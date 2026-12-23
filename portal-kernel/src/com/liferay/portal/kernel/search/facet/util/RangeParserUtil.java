@@ -24,7 +24,7 @@ public class RangeParserUtil {
 		int y = range.indexOf(" TO ");
 		int z = range.indexOf(StringPool.CLOSE_BRACKET);
 
-		if ((x < 0) || (y < 0) || (z < 0)) {
+		if ((x < 0) || (y < x) || (z < y)) {
 			return new String[] {null, null};
 		}
 

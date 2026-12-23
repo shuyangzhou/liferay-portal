@@ -384,9 +384,14 @@ public class HeaderResponseImpl
 
 				SemVer existingSemVer = new SemVer(existingVersion);
 
-				if (existingSemVer.compareTo(semVer) < 0) {
+				int value = existingSemVer.compareTo(semVer);
+
+				if (value < 0) {
 					iterator.remove();
 					outputData.setDataSB(existingKey, WebKeys.PAGE_TOP, null);
+				}
+				else if ((value > 0) && Validator.isNotNull(version)) {
+					return;
 				}
 
 				break;

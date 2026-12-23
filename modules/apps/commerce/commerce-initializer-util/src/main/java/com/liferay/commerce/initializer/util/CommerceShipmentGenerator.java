@@ -95,7 +95,7 @@ public class CommerceShipmentGenerator {
 			_commerceOrderItemService.getAvailableForShipmentCommerceOrderItems(
 				commerceOrder.getCommerceOrderId());
 
-		if (commerceOrderItems == null) {
+		if (commerceOrderItems.isEmpty()) {
 			_log.error(
 				"There are no items ready to be shipped for order " +
 					commerceOrder.getCommerceOrderId());

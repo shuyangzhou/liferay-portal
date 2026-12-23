@@ -351,9 +351,9 @@ public class ClientExtensionCommerceCheckoutStep
 			String clientId = typeSettingsUnicodeProperties.get("clientId");
 
 			if (Validator.isNotNull(clientId)) {
-				String mode = typeSettingsUnicodeProperties.get("mode");
+				if (Objects.equals(
+						typeSettingsUnicodeProperties.get("mode"), "live")) {
 
-				if (mode.equals("live")) {
 					httpServletRequest.setAttribute(
 						"clientId", "li_" + clientId);
 				}

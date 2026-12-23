@@ -314,7 +314,7 @@ public class CPSpecificationOptionsFacetDisplayContextBuilder
 			// number of terms or we run out of terms.
 
 			for (int i = 0, j = 0; i < _tuples.size(); i++, j++) {
-				if (j >= maxTerms) {
+				if ((maxTerms > 0) && (j >= maxTerms)) {
 					break;
 				}
 

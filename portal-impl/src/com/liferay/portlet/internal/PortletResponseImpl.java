@@ -162,7 +162,9 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 			element = (Element)element.cloneNode(true);
 
-			element.appendChild(_document.createTextNode(StringPool.SPACE));
+			Document document = element.getOwnerDocument();
+
+			element.appendChild(document.createTextNode(StringPool.SPACE));
 		}
 
 		List<Element> values = _markupHeadElements.get(key);

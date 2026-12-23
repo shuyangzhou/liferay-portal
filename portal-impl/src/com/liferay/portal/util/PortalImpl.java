@@ -1481,6 +1481,9 @@ public class PortalImpl implements Portal {
 
 				alternateURL = canonicalURLPrefix.concat(alternateURLSuffix);
 			}
+			else {
+				alternateURLSuffix = canonicalURLSuffix;
+			}
 
 			String i18NPath = _buildI18NPath(
 				languageId, locale, siteGroup, siteGroupDefaultLocale);

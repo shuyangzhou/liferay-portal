@@ -6,6 +6,7 @@
 package com.liferay.portal.webdav.methods;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.lock.Lock;
 import com.liferay.portal.kernel.lock.NoSuchLockException;
 import com.liferay.portal.kernel.log.Log;
@@ -66,7 +67,7 @@ public class LockMethodImpl implements Method {
 
 			// Create new lock
 
-			String owner = null;
+			String owner = StringPool.BLANK;
 			String xml = new String(
 				FileUtil.getBytes(httpServletRequest.getInputStream()));
 
@@ -99,15 +100,18 @@ public class LockMethodImpl implements Method {
 
 				Element ownerElement = rootElement.element("owner");
 
-				owner = ownerElement.getTextTrim();
+				if (ownerElement != null) {
+					owner = ownerElement.getTextTrim();
 
-				if (Validator.isNull(owner)) {
-					List<Element> hrefElements = ownerElement.elements("href");
+					if (Validator.isNull(owner)) {
+						List<Element> hrefElements = ownerElement.elements(
+							"href");
 
-					for (Element hrefElement : hrefElements) {
-						owner =
-							"<D:href>" + hrefElement.getTextTrim() +
-								"</D:href>";
+						for (Element hrefElement : hrefElements) {
+							owner =
+								"<D:href>" + hrefElement.getTextTrim() +
+									"</D:href>";
+						}
 					}
 				}
 			}

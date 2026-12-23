@@ -346,7 +346,12 @@ public class ProxyUtil {
 				_delegateObject = _delegateObjectSupplier.get();
 			}
 
-			return method.invoke(_delegateObject, args);
+			try {
+				return method.invoke(_delegateObject, args);
+			}
+			catch (InvocationTargetException invocationTargetException) {
+				throw invocationTargetException.getTargetException();
+			}
 		}
 
 		private LazyDelegateInvocationHandler(

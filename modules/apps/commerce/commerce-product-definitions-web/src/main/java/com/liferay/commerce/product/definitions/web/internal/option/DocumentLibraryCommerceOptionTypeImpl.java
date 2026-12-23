@@ -86,6 +86,10 @@ public class DocumentLibraryCommerceOptionTypeImpl
 			return true;
 		}
 
+		if (!JSONUtil.isJSONObject(values[0])) {
+			return false;
+		}
+
 		JSONObject jsonObject = _jsonFactory.createJSONObject(values[0]);
 
 		if (JSONUtil.isEmpty(jsonObject)) {

@@ -221,14 +221,13 @@ public class CSSCompressor {
 
 		StringBuffer sb = new StringBuffer(css);
 
-		int cssLength = css.length();
 		int startIndex = 0;
 
 		while ((startIndex = sb.indexOf("/*", startIndex)) >= 0) {
 			int endIndex = sb.indexOf("*/", startIndex + 2);
 
 			if (endIndex < 0) {
-				endIndex = cssLength;
+				endIndex = sb.length();
 			}
 
 			comments.add(sb.substring(startIndex + 2, endIndex));

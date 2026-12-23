@@ -163,10 +163,6 @@ public class CommerceOrderItemInfoItemFieldValuesProvider
 					commerceOrderItem, _cpInstanceHelper, locale);
 			}
 
-			commerceOrderItemInfoFieldValues.add(
-				new InfoFieldValue<>(
-					CommerceOrderItemInfoItemFields.optionsInfoField, options));
-
 			CommerceOrderItemPrice commerceOrderItemPrice =
 				_getCommerceOrderItemPrice(commerceOrderItem);
 
@@ -201,6 +197,9 @@ public class CommerceOrderItemInfoItemFieldValuesProvider
 			new InfoFieldValue<>(
 				CommerceOrderItemInfoItemFields.discountAmountInfoField,
 				discountAmount));
+		commerceOrderItemInfoFieldValues.add(
+			new InfoFieldValue<>(
+				CommerceOrderItemInfoItemFields.optionsInfoField, options));
 		commerceOrderItemInfoFieldValues.add(
 			new InfoFieldValue<>(
 				CommerceOrderItemInfoItemFields.promoPriceInfoField,

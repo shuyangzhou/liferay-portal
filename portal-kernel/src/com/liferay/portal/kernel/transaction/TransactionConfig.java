@@ -42,6 +42,7 @@ public class TransactionConfig {
 				transactionConfig._rollbackForClassNames) &&
 			Arrays.equals(
 				_rollbackForClasses, transactionConfig._rollbackForClasses) &&
+			(_strictReadOnly == transactionConfig._strictReadOnly) &&
 			(_timeout == transactionConfig._timeout)) {
 
 			return true;
@@ -122,6 +123,8 @@ public class TransactionConfig {
 			}
 		}
 
+		hash = HashUtil.hash(hash, _strictReadOnly);
+
 		return HashUtil.hash(hash, _timeout);
 	}
 
@@ -142,7 +145,8 @@ public class TransactionConfig {
 			", propagation=", _propagation, ", readOnly=", _readOnly,
 			", rollbackForClassNames=", Arrays.toString(_rollbackForClassNames),
 			", rollbackForClasses=", Arrays.toString(_rollbackForClasses),
-			", timeout=", _timeout, StringPool.CLOSE_CURLY_BRACE);
+			", strictReadOnly=", _strictReadOnly, ", timeout=", _timeout,
+			StringPool.CLOSE_CURLY_BRACE);
 	}
 
 	public static class Builder {

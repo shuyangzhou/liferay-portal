@@ -224,9 +224,7 @@ public class AttachmentResourceImpl extends BaseAttachmentResourceImpl {
 					externalReferenceCode);
 		}
 
-		return _updateCPAttachmentFileEntry(
-			attachment, cpAttachmentFileEntry,
-			CPAttachmentFileEntryConstants.TYPE_OTHER);
+		return _updateCPAttachmentFileEntry(attachment, cpAttachmentFileEntry);
 	}
 
 	@Override
@@ -461,8 +459,8 @@ public class AttachmentResourceImpl extends BaseAttachmentResourceImpl {
 			_cpDefinitionOptionRelService, _cpDefinitionOptionValueRelService,
 			_cpOptionService, _dlAppLocalService,
 			_dlFileEntryModelResourcePermission, groupLocalService, attachment,
-			cpAttachmentFileEntry.getClassPK(),
-			CPAttachmentFileEntryConstants.TYPE_OTHER, serviceContext);
+			cpAttachmentFileEntry.getClassPK(), cpAttachmentFileEntry.getType(),
+			serviceContext);
 
 		return _toAttachment(
 			cpAttachmentFileEntry.getCPAttachmentFileEntryId());
@@ -708,8 +706,7 @@ public class AttachmentResourceImpl extends BaseAttachmentResourceImpl {
 	}
 
 	private Attachment _updateCPAttachmentFileEntry(
-			Attachment attachment, CPAttachmentFileEntry cpAttachmentFileEntry,
-			int type)
+			Attachment attachment, CPAttachmentFileEntry cpAttachmentFileEntry)
 		throws Exception {
 
 		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
@@ -729,7 +726,8 @@ public class AttachmentResourceImpl extends BaseAttachmentResourceImpl {
 			_cpDefinitionOptionRelService, _cpDefinitionOptionValueRelService,
 			_cpOptionService, _dlAppLocalService,
 			_dlFileEntryModelResourcePermission, groupLocalService, attachment,
-			cpAttachmentFileEntry.getClassPK(), type, serviceContext);
+			cpAttachmentFileEntry.getClassPK(), cpAttachmentFileEntry.getType(),
+			serviceContext);
 
 		return _toAttachment(
 			cpAttachmentFileEntry.getCPAttachmentFileEntryId());

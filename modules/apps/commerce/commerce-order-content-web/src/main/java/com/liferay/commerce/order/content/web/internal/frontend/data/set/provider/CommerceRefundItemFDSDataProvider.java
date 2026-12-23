@@ -101,8 +101,10 @@ public class CommerceRefundItemFDSDataProvider
 				_classNameLocalService.getClassNameId(
 					CommercePaymentEntry.class),
 				commerceOrderCommercePaymentEntryId,
-				CommercePaymentEntryConstants.TYPE_REFUND, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, new CommercePaymentEntryComparator(true)),
+				CommercePaymentEntryConstants.TYPE_REFUND,
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition(),
+				new CommercePaymentEntryComparator(true)),
 			commercePaymentEntry -> _toPaymentEntry(
 				commercePaymentEntry, commerceOrder.getCommerceCurrency(),
 				themeDisplay));

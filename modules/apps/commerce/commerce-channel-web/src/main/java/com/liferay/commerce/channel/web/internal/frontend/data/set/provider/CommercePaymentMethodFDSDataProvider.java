@@ -119,8 +119,11 @@ public class CommercePaymentMethodFDSDataProvider
 						commerceChannel.getGroupId(), key);
 
 			String description = StringPool.BLANK;
-			String name = commercePaymentIntegration.getName(
+
+			String paymentEngine = commercePaymentIntegration.getName(
 				_portal.getLocale(httpServletRequest));
+
+			String name = paymentEngine;
 
 			if (commercePaymentMethodGroupRel != null) {
 				description = commercePaymentMethodGroupRel.getDescription(
@@ -136,7 +139,7 @@ public class CommercePaymentMethodFDSDataProvider
 
 			paymentMethods.add(
 				new PaymentMethod(
-					description, key, name, name, key,
+					description, key, name, paymentEngine, key,
 					CommerceChannelClayTableUtil.getLabelField(
 						_isActive(commercePaymentMethodGroupRel),
 						themeDisplay.getLocale())));

@@ -8,9 +8,7 @@ package com.liferay.headless.commerce.admin.channel.internal.resource.v1_0;
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryService;
-import com.liferay.commerce.currency.exception.NoSuchCurrencyException;
 import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.NoSuchChannelException;
 import com.liferay.commerce.product.model.CommerceChannel;
@@ -25,8 +23,6 @@ import com.liferay.headless.commerce.admin.channel.internal.odata.entity.v1_0.Ch
 import com.liferay.headless.commerce.admin.channel.resource.v1_0.ChannelResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.headless.commerce.core.util.CommerceCurrencyUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
@@ -157,23 +153,6 @@ public class ChannelResourceImpl
 		CommerceChannel commerceChannel =
 			_commerceChannelService.getCommerceChannel(channelId);
 
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
-				contextCompany.getCompanyId(),
-				commerceChannel.getCommerceCurrencyCode());
-
-		try {
-			commerceCurrency = CommerceCurrencyUtil.getCommerceCurrency(
-				contextCompany.getCompanyId(), channel.getCurrencyCode(),
-				channel.getCurrencyExternalReferenceCode(),
-				GetterUtil.getLong(channel.getCurrencyId()));
-		}
-		catch (NoSuchCurrencyException noSuchCurrencyException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchCurrencyException);
-			}
-		}
-
 		return _toChannel(
 			_commerceChannelService.updateCommerceChannel(
 				channelId,
@@ -185,7 +164,7 @@ public class ChannelResourceImpl
 				GetterUtil.getString(
 					channel.getType(), commerceChannel.getType()),
 				commerceChannel.getTypeSettingsUnicodeProperties(),
-				commerceCurrency.getCode(),
+				_getCommerceCurrencyCode(channel, commerceChannel),
 				commerceChannel.getPriceDisplayType(),
 				commerceChannel.isDiscountsTargetNetPrice()));
 	}
@@ -205,23 +184,6 @@ public class ChannelResourceImpl
 					externalReferenceCode);
 		}
 
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
-				contextCompany.getCompanyId(),
-				commerceChannel.getCommerceCurrencyCode());
-
-		try {
-			commerceCurrency = CommerceCurrencyUtil.getCommerceCurrency(
-				contextCompany.getCompanyId(), channel.getCurrencyCode(),
-				channel.getCurrencyExternalReferenceCode(),
-				GetterUtil.getLong(channel.getCurrencyId()));
-		}
-		catch (NoSuchCurrencyException noSuchCurrencyException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchCurrencyException);
-			}
-		}
-
 		return _toChannel(
 			_commerceChannelService.updateCommerceChannel(
 				commerceChannel.getCommerceChannelId(),
@@ -233,7 +195,7 @@ public class ChannelResourceImpl
 				GetterUtil.getString(
 					channel.getType(), commerceChannel.getType()),
 				commerceChannel.getTypeSettingsUnicodeProperties(),
-				commerceCurrency.getCode(),
+				_getCommerceCurrencyCode(channel, commerceChannel),
 				commerceChannel.getPriceDisplayType(),
 				commerceChannel.isDiscountsTargetNetPrice()));
 	}
@@ -398,6 +360,22 @@ public class ChannelResourceImpl
 		return defaultAccountEntryId;
 	}
 
+	private String _getCommerceCurrencyCode(
+		Channel channel, CommerceChannel commerceChannel) {
+
+		CommerceCurrency commerceCurrency =
+			CommerceCurrencyUtil.fetchCommerceCurrency(
+				contextCompany.getCompanyId(), channel.getCurrencyCode(),
+				channel.getCurrencyExternalReferenceCode(),
+				GetterUtil.getLong(channel.getCurrencyId()));
+
+		if (commerceCurrency == null) {
+			return commerceChannel.getCommerceCurrencyCode();
+		}
+
+		return commerceCurrency.getCode();
+	}
+
 	private long _getSiteGroupId(Channel channel, long defaultSiteGroupId)
 		throws Exception {
 
@@ -427,9 +405,6 @@ public class ChannelResourceImpl
 				commerceChannelId, contextAcceptLanguage.getPreferredLocale()));
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		ChannelResourceImpl.class);
-
 	private static final EntityModel _entityModel = new ChannelEntityModel();
 
 	@Reference
@@ -445,9 +420,6 @@ public class ChannelResourceImpl
 
 	@Reference
 	private CommerceChannelService _commerceChannelService;
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference
 	private GroupService _groupService;
