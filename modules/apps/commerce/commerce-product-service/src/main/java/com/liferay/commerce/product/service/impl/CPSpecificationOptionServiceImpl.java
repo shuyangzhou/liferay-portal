@@ -8,6 +8,7 @@ package com.liferay.commerce.product.service.impl;
 import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.model.CPSpecificationOption;
 import com.liferay.commerce.product.service.base.CPSpecificationOptionServiceBaseImpl;
+import com.liferay.petra.string.CharPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -17,6 +18,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Locale;
 import java.util.Map;
@@ -77,7 +79,7 @@ public class CPSpecificationOptionServiceImpl
 
 		CPSpecificationOption cpSpecificationOption =
 			cpSpecificationOptionPersistence.fetchByC_K(
-				companyId, _friendlyURLNormalizer.normalize(key));
+				companyId, _normalizeKey(key));
 
 		if (cpSpecificationOption != null) {
 			_cpSpecificationOptionModelResourcePermission.check(
@@ -126,7 +128,7 @@ public class CPSpecificationOptionServiceImpl
 
 		CPSpecificationOption cpSpecificationOption =
 			cpSpecificationOptionPersistence.findByC_K(
-				companyId, _friendlyURLNormalizer.normalize(key));
+				companyId, _normalizeKey(key));
 
 		_cpSpecificationOptionModelResourcePermission.check(
 			getPermissionChecker(), cpSpecificationOption, ActionKeys.VIEW);
@@ -161,6 +163,11 @@ public class CPSpecificationOptionServiceImpl
 			externalReferenceCode, cpSpecificationOptionId, cpOptionCategoryId,
 			listTypeDefinitionIds, titleMap, descriptionMap, facetable, key,
 			priority, visible, serviceContext);
+	}
+
+	private String _normalizeKey(String key) {
+		return _friendlyURLNormalizer.normalizeWithPeriodsAndSlashes(
+			StringUtil.replace(key, CharPool.UNDERLINE, CharPool.DASH));
 	}
 
 	@Reference(

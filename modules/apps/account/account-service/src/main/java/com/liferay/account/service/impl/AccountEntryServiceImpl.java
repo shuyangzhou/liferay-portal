@@ -333,7 +333,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 		_validateAddressId(addressId);
 
-		return updateDefaultBillingAddressId(accountEntryId, addressId);
+		return accountEntryLocalService.updateDefaultBillingAddressId(
+			accountEntryId, addressId);
 	}
 
 	@Override
@@ -346,7 +347,8 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 		_validateAddressId(addressId);
 
-		return updateDefaultShippingAddressId(accountEntryId, addressId);
+		return accountEntryLocalService.updateDefaultShippingAddressId(
+			accountEntryId, addressId);
 	}
 
 	@Override

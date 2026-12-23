@@ -35,6 +35,8 @@ boolean discontinued = BeanParamUtil.getBoolean(cpInstance, request, "discontinu
 
 	<liferay-ui:error exception="<%= CommerceUndefinedBasePriceListException.class %>" message="there-is-no-base-price-list-associated-with-the-current-sku" />
 	<liferay-ui:error exception="<%= CPDefinitionIgnoreSKUCombinationsException.class %>" message="only-one-sku-can-be-approved" />
+	<liferay-ui:error exception="<%= CPInstanceDisplayDateException.class %>" message="please-enter-a-valid-display-date" />
+	<liferay-ui:error exception="<%= CPInstanceExpirationDateException.class %>" message="please-select-a-valid-expiration-date" />
 	<liferay-ui:error exception="<%= CPInstanceJsonException.class %>" message="there-is-already-one-sku-with-the-selected-options" />
 
 	<liferay-ui:error exception="<%= CPInstanceMaxPriceValueException.class %>">

@@ -219,7 +219,8 @@ public class CurrencyResourceImpl
 				currency.getCode(),
 				LanguageUtils.getLocalizedMap(currency.getName()),
 				GetterUtil.getString(currency.getSymbol()),
-				(BigDecimal)GetterUtil.getNumber(currency.getRate()),
+				(BigDecimal)GetterUtil.getNumber(
+					currency.getRate(), BigDecimal.ONE),
 				formatPatternMap,
 				GetterUtil.getInteger(currency.getMaxFractionDigits(), 2),
 				GetterUtil.getInteger(currency.getMinFractionDigits(), 2),

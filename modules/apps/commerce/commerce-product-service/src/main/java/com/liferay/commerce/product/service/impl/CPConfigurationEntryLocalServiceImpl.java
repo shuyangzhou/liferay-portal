@@ -148,6 +148,10 @@ public class CPConfigurationEntryLocalServiceImpl
 		CPConfigurationEntrySetting cpConfigurationEntrySetting =
 			_fetchCPConfigurationEntrySetting(cpConfigurationEntry);
 
+		if (cpConfigurationEntrySetting == null) {
+			return cpConfigurationEntry;
+		}
+
 		cpConfigurationEntrySetting.setValue(
 			StringUtil.merge(
 				ArrayUtil.filter(
@@ -387,18 +391,13 @@ public class CPConfigurationEntryLocalServiceImpl
 			CPConfigurationEntry cpConfigurationEntry)
 		throws PortalException {
 
-		CPConfigurationEntrySetting cpConfigurationEntrySetting =
-			_cpConfigurationEntrySettingPersistence.fetchByC_T(
-				cpConfigurationEntry.getCPConfigurationEntryId(),
-				CPConfigurationEntrySettingConstants.TYPE_INDEX_IDS);
-
 		CPConfigurationList parentCPConfigurationList =
 			cpConfigurationEntry.getParentCPConfigurationList();
 
-		if ((cpConfigurationEntrySetting != null) &&
-			(parentCPConfigurationList == null)) {
-
-			return cpConfigurationEntrySetting;
+		if (parentCPConfigurationList == null) {
+			return _cpConfigurationEntrySettingPersistence.fetchByC_T(
+				cpConfigurationEntry.getCPConfigurationEntryId(),
+				CPConfigurationEntrySettingConstants.TYPE_INDEX_IDS);
 		}
 
 		long cpConfigurationListId =

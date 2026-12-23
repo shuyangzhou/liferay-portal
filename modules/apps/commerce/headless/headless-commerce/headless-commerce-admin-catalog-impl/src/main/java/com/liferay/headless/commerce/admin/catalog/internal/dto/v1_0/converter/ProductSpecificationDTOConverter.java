@@ -65,7 +65,8 @@ public class ProductSpecificationDTOConverter
 				setOptionCategoryExternalReferenceCode(
 					() -> {
 						CPOptionCategory cpOptionCategory =
-							cpSpecificationOption.getCPOptionCategory();
+							cpDefinitionSpecificationOptionValue.
+								getCPOptionCategory();
 
 						if (cpOptionCategory == null) {
 							return null;

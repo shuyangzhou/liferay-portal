@@ -108,6 +108,11 @@ public class ProductVirtualSettingsFileEntryResourceImpl
 				"productVirtualSettingsFileEntry",
 				ProductVirtualSettingsFileEntry.class);
 
+		if (productVirtualSettingsFileEntry == null) {
+			productVirtualSettingsFileEntry =
+				new ProductVirtualSettingsFileEntry();
+		}
+
 		long fileEntryId = cpdVirtualSettingFileEntry.getFileEntryId();
 
 		BinaryFile binaryFile = multipartBody.getBinaryFile("file");
@@ -149,6 +154,11 @@ public class ProductVirtualSettingsFileEntryResourceImpl
 			multipartBody.getValueAsNullableInstance(
 				"productVirtualSettingsFileEntry",
 				ProductVirtualSettingsFileEntry.class);
+
+		if (productVirtualSettingsFileEntry == null) {
+			productVirtualSettingsFileEntry =
+				new ProductVirtualSettingsFileEntry();
+		}
 
 		BinaryFile binaryFile = multipartBody.getBinaryFile("file");
 

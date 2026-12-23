@@ -349,7 +349,7 @@ public class CatalogResourceImpl
 
 		if (commerceCatalog == null) {
 			commerceCatalog = _commerceCatalogService.addCommerceCatalog(
-				catalog.getExternalReferenceCode(),
+				externalReferenceCode,
 				_getAccountEntryId(
 					catalog, AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT),
 				catalog.getName(), commerceCurrency.getCode(),

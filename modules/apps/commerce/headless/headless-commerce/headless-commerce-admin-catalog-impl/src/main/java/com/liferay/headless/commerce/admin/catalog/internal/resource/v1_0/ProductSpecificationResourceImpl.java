@@ -266,7 +266,7 @@ public class ProductSpecificationResourceImpl
 		return _toProductSpecification(
 			_updateProductSpecification(
 				cpDefinitionSpecificationOptionValue.
-					getCPSpecificationOptionId(),
+					getCPDefinitionSpecificationOptionValueId(),
 				productSpecification));
 	}
 

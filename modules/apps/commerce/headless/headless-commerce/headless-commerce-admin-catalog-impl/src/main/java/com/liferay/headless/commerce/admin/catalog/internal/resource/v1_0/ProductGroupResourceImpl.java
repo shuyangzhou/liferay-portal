@@ -328,10 +328,17 @@ public class ProductGroupResourceImpl
 			ProductGroup productGroup)
 		throws Exception {
 
+		Map<String, String> titleMap = productGroup.getTitle();
+
+		if (titleMap == null) {
+			titleMap = LanguageUtils.getLanguageIdMap(
+				commercePricingClass.getTitleMap());
+		}
+
 		commercePricingClass =
 			_commercePricingClassService.updateCommercePricingClass(
 				commercePricingClass.getCommercePricingClassId(),
-				LanguageUtils.getLocalizedMap(productGroup.getTitle()),
+				LanguageUtils.getLocalizedMap(titleMap),
 				LanguageUtils.getLocalizedMap(productGroup.getDescription()),
 				_serviceContextHelper.getServiceContext());
 

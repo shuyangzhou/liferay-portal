@@ -6,13 +6,12 @@
 package com.liferay.headless.commerce.delivery.catalog.internal.dto.v1_0.converter;
 
 import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.model.CPDAvailabilityEstimate;
 import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.model.CommerceAvailabilityEstimate;
 import com.liferay.commerce.product.model.CPConfigurationEntry;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
-import com.liferay.commerce.service.CPDAvailabilityEstimateLocalService;
+import com.liferay.commerce.service.CommerceAvailabilityEstimateLocalService;
 import com.liferay.headless.commerce.delivery.catalog.dto.v1_0.ProductConfiguration;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -97,19 +96,12 @@ public class ProductConfigurationDTOConverter
 							return null;
 						}
 
-						CPDAvailabilityEstimate cpdAvailabilityEstimate =
-							_cpdAvailabilityEstimateLocalService.
-								fetchCPDAvailabilityEstimateByCProductId(
-									cpDefinition.getCProductId());
-
-						if (cpdAvailabilityEstimate == null) {
-							return null;
-						}
-
 						CommerceAvailabilityEstimate
 							commerceAvailabilityEstimate =
-								cpdAvailabilityEstimate.
-									getCommerceAvailabilityEstimate();
+								_commerceAvailabilityEstimateLocalService.
+									fetchCommerceAvailabilityEstimate(
+										cpConfigurationEntry.
+											getCommerceAvailabilityEstimateId());
 
 						if (commerceAvailabilityEstimate == null) {
 							return null;
@@ -185,10 +177,10 @@ public class ProductConfigurationDTOConverter
 	}
 
 	@Reference
-	private CPDefinitionLocalService _cpDefinitionLocalService;
+	private CommerceAvailabilityEstimateLocalService
+		_commerceAvailabilityEstimateLocalService;
 
 	@Reference
-	private CPDAvailabilityEstimateLocalService
-		_cpdAvailabilityEstimateLocalService;
+	private CPDefinitionLocalService _cpDefinitionLocalService;
 
 }

@@ -444,7 +444,7 @@ components:
                     type: integer
                 galleryEnabled:
                     description:
-                        When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on write.
+                        When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on create.
                     example: true
                     type: boolean
                 id:
@@ -456,7 +456,7 @@ components:
                     type: integer
                 neverExpire:
                     description:
-                        When true the attachment never expires and `expirationDate` is ignored. Defaults to false on write.
+                        When true the attachment never expires and `expirationDate` is ignored. Defaults to false on create; on update, defaults to true when neither the request nor the attachment has an `expirationDate`.
                     example: true
                     type: boolean
                 options:
@@ -2347,7 +2347,7 @@ components:
                     type: string
                 neverExpire:
                     description:
-                        When true, the expiration date is ignored and the configuration list never expires; defaults to true on create or update when the field is omitted.
+                        When true, the expiration date is ignored and the configuration list never expires; defaults to true when no expiration date is set, neither in the request nor, on PATCH, in the configuration list.
                     example: true
                     type: boolean
                 parentProductConfigurationListExternalReferenceCode:

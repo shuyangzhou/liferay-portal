@@ -164,8 +164,9 @@ public class MappedProductResourceImpl extends BaseMappedProductResourceImpl {
 		CPDefinition cpDefinition = csDiagramEntry.getCPDefinition();
 
 		MappedProductUtil.updateCSDiagramEntry(
-			contextCompany.getCompanyId(), csDiagramEntry,
-			_csDiagramEntryService, cpDefinition.getGroupId(),
+			contextCompany.getCompanyId(), _cpDefinitionService,
+			_cpInstanceService, csDiagramEntry, _csDiagramEntryService,
+			cpDefinition.getGroupId(),
 			contextAcceptLanguage.getPreferredLocale(), mappedProduct,
 			_serviceContextHelper);
 

@@ -146,11 +146,9 @@ public class CPDefinitionSpecificationOptionValueLocalServiceImpl
 								getCPDefinitionId());
 
 				cpDefinitionSpecificationOptionValue =
-					cpDefinitionSpecificationOptionValuePersistence.
-						findByC_CSOVI(
-							newCPDefinition.getCPDefinitionId(),
-							cpDefinitionSpecificationOptionValue.
-								getCPDefinitionSpecificationOptionValueId());
+					cpDefinitionSpecificationOptionValuePersistence.findByC_K(
+						newCPDefinition.getCPDefinitionId(),
+						cpDefinitionSpecificationOptionValue.getKey());
 			}
 			catch (PortalException portalException) {
 				throw new SystemException(portalException);
@@ -414,14 +412,15 @@ public class CPDefinitionSpecificationOptionValueLocalServiceImpl
 					cpDefinitionSpecificationOptionValue.getCPDefinitionId());
 
 			cpDefinitionSpecificationOptionValue =
-				cpDefinitionSpecificationOptionValuePersistence.findByC_CSOVI(
+				cpDefinitionSpecificationOptionValuePersistence.findByC_K(
 					newCPDefinition.getCPDefinitionId(),
-					cpDefinitionSpecificationOptionValue.
-						getCPDefinitionSpecificationOptionValueId());
+					cpDefinitionSpecificationOptionValue.getKey());
+		}
+		else {
+			cpDefinitionSpecificationOptionValue.setExternalReferenceCode(
+				externalReferenceCode);
 		}
 
-		cpDefinitionSpecificationOptionValue.setExternalReferenceCode(
-			externalReferenceCode);
 		cpDefinitionSpecificationOptionValue.setCPOptionCategoryId(
 			cpOptionCategoryId);
 		cpDefinitionSpecificationOptionValue.setKey(key);
@@ -464,10 +463,9 @@ public class CPDefinitionSpecificationOptionValueLocalServiceImpl
 					cpDefinitionSpecificationOptionValue.getCPDefinitionId());
 
 			cpDefinitionSpecificationOptionValue =
-				cpDefinitionSpecificationOptionValuePersistence.findByC_CSOVI(
+				cpDefinitionSpecificationOptionValuePersistence.findByC_K(
 					newCPDefinition.getCPDefinitionId(),
-					cpDefinitionSpecificationOptionValue.
-						getCPDefinitionSpecificationOptionValueId());
+					cpDefinitionSpecificationOptionValue.getKey());
 		}
 
 		cpDefinitionSpecificationOptionValue.setCPOptionCategoryId(

@@ -8,12 +8,13 @@ package com.liferay.commerce.shop.by.diagram.internal.model.listener;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramEntry;
 import com.liferay.commerce.shop.by.diagram.service.CSDiagramEntryLocalService;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.ModelListenerException;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
-import com.liferay.portal.kernel.search.SearchException;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -33,12 +34,12 @@ public class CPDefinitionModelListener extends BaseModelListener<CPDefinition> {
 
 		try {
 			indexer.reindex(
-				_csDiagramEntryLocalService.
-					getCPDefinitionRelatedCSDiagramEntries(
-						cpDefinition.getCPDefinitionId()));
+				_csDiagramEntryLocalService.getCProductCSDiagramEntries(
+					cpDefinition.getCProductId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null));
 		}
-		catch (SearchException searchException) {
-			throw new ModelListenerException(searchException);
+		catch (PortalException portalException) {
+			throw new ModelListenerException(portalException);
 		}
 	}
 

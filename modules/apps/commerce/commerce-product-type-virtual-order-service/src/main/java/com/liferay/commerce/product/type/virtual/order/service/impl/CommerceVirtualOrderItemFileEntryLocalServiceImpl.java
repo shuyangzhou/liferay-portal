@@ -157,7 +157,7 @@ public class CommerceVirtualOrderItemFileEntryLocalServiceImpl
 					noSuchFileEntryException);
 			}
 		}
-		else if ((fileEntryId < 0) && Validator.isNull(url)) {
+		else if (Validator.isNull(url)) {
 			throw new CommerceVirtualOrderItemUrlException();
 		}
 	}

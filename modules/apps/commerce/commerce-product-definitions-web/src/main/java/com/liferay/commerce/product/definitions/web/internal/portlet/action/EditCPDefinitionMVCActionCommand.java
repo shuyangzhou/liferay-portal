@@ -27,6 +27,7 @@ import com.liferay.commerce.product.exception.CPDefinitionMetaDescriptionExcepti
 import com.liferay.commerce.product.exception.CPDefinitionMetaKeywordsException;
 import com.liferay.commerce.product.exception.CPDefinitionMetaTitleException;
 import com.liferay.commerce.product.exception.CPDefinitionNameDefaultLanguageException;
+import com.liferay.commerce.product.exception.CPDefinitionProductTypeNameException;
 import com.liferay.commerce.product.exception.CPDefinitionSubscriptionLengthException;
 import com.liferay.commerce.product.exception.NoSuchCPDefinitionException;
 import com.liferay.commerce.product.exception.NoSuchCatalogException;
@@ -222,7 +223,8 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 		catch (Throwable throwable) {
-			if (throwable instanceof NoSuchCPDefinitionException ||
+			if (throwable instanceof CPDefinitionProductTypeNameException ||
+				throwable instanceof NoSuchCPDefinitionException ||
 				throwable instanceof PrincipalException) {
 
 				SessionErrors.add(actionRequest, throwable.getClass());

@@ -279,6 +279,7 @@ public class CPConfigurationListLocalServiceImpl
 			cpConfigurationList, false);
 	}
 
+	@Indexable(type = IndexableType.DELETE)
 	@Override
 	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public CPConfigurationList deleteCPConfigurationList(

@@ -158,15 +158,33 @@ public class OptionCategoryResourceImpl extends BaseOptionCategoryResourceImpl {
 			String externalReferenceCode, OptionCategory optionCategory)
 		throws Exception {
 
+		CPOptionCategory cpOptionCategory =
+			_cpOptionCategoryService.
+				fetchCPOptionCategoryByExternalReferenceCode(
+					externalReferenceCode, contextCompany.getCompanyId());
+
+		if (cpOptionCategory == null) {
+			return _toOptionCategory(
+				_cpOptionCategoryService.addCPOptionCategory(
+					externalReferenceCode,
+					LanguageUtils.getLocalizedMap(optionCategory.getTitle()),
+					LanguageUtils.getLocalizedMap(
+						optionCategory.getDescription()),
+					GetterUtil.getDouble(optionCategory.getPriority()),
+					optionCategory.getKey(),
+					_serviceContextHelper.getServiceContext(contextUser)));
+		}
+
 		return _toOptionCategory(
-			_cpOptionCategoryService.addOrUpdateCPOptionCategory(
-				GetterUtil.getString(optionCategory.getExternalReferenceCode()),
-				GetterUtil.getLong(optionCategory.getId()),
+			_cpOptionCategoryService.updateCPOptionCategory(
+				GetterUtil.getString(
+					optionCategory.getExternalReferenceCode(),
+					externalReferenceCode),
+				cpOptionCategory.getCPOptionCategoryId(),
 				LanguageUtils.getLocalizedMap(optionCategory.getTitle()),
 				LanguageUtils.getLocalizedMap(optionCategory.getDescription()),
-				GetterUtil.getLong(optionCategory.getPriority()),
-				optionCategory.getKey(),
-				_serviceContextHelper.getServiceContext(contextUser)));
+				GetterUtil.getDouble(optionCategory.getPriority()),
+				optionCategory.getKey()));
 	}
 
 	private OptionCategory _toOptionCategory(CPOptionCategory cpOptionCategory)
@@ -214,7 +232,8 @@ public class OptionCategoryResourceImpl extends BaseOptionCategoryResourceImpl {
 			LanguageUtils.getLocalizedMap(descriptionMap),
 			GetterUtil.get(
 				optionCategory.getPriority(), cpOptionCategory.getPriority()),
-			optionCategory.getKey());
+			GetterUtil.getString(
+				optionCategory.getKey(), cpOptionCategory.getKey()));
 	}
 
 	private static final EntityModel _entityModel =

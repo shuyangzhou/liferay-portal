@@ -18,6 +18,7 @@ import com.liferay.headless.commerce.admin.catalog.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.internal.dto.v1_0.converter.LinkedProductDTOConverterContext;
 import com.liferay.headless.commerce.admin.catalog.internal.util.v1_0.ProductUtil;
 import com.liferay.headless.commerce.admin.catalog.resource.v1_0.LinkedProductResource;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -74,6 +75,20 @@ public class LinkedProductResourceImpl extends BaseLinkedProductResourceImpl {
 			_cpDefinitionGroupedEntryService.
 				getEntryCProductCPDefinitionGroupedEntriesCount(productId);
 
+		int csDiagramEntriesEnd = pagination.getEndPosition();
+		int csDiagramEntriesStart = pagination.getStartPosition();
+
+		if (csDiagramEntriesEnd != QueryUtil.ALL_POS) {
+			csDiagramEntriesStart = Math.max(
+				0,
+				csDiagramEntriesStart -
+					entryCProductCPDefinitionGroupedEntriesCount);
+			csDiagramEntriesEnd = Math.max(
+				0,
+				csDiagramEntriesEnd -
+					entryCProductCPDefinitionGroupedEntriesCount);
+		}
+
 		return Page.of(
 			ListUtil.concat(
 				transform(
@@ -93,8 +108,8 @@ public class LinkedProductResourceImpl extends BaseLinkedProductResourceImpl {
 								contextUser))),
 				transform(
 					_csDiagramEntryService.getCProductCSDiagramEntries(
-						productId, pagination.getStartPosition(),
-						pagination.getEndPosition(), null),
+						productId, csDiagramEntriesStart, csDiagramEntriesEnd,
+						null),
 					csDiagramEntry -> _linkedProductDTOConverter.toDTO(
 						new LinkedProductDTOConverterContext(
 							contextAcceptLanguage.isAcceptAllLanguages(), null,

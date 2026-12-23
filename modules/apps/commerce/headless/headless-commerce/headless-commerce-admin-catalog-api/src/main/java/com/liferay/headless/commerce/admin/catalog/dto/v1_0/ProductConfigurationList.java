@@ -580,7 +580,7 @@ public class ProductConfigurationList implements Serializable {
 	private Supplier<String> _nameSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "When true, the expiration date is ignored and the configuration list never expires; defaults to true on create or update when the field is omitted.",
+		description = "When true, the expiration date is ignored and the configuration list never expires; defaults to true when no expiration date is set, neither in the request nor, on PATCH, in the configuration list.",
 		example = "true"
 	)
 	public Boolean getNeverExpire() {
@@ -617,7 +617,7 @@ public class ProductConfigurationList implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "When true, the expiration date is ignored and the configuration list never expires; defaults to true on create or update when the field is omitted."
+		description = "When true, the expiration date is ignored and the configuration list never expires; defaults to true when no expiration date is set, neither in the request nor, on PATCH, in the configuration list."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Boolean neverExpire;
@@ -1227,4 +1227,4 @@ public class ProductConfigurationList implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-871240791
+// LIFERAY-REST-BUILDER-HASH:-1133024087

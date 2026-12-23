@@ -84,7 +84,6 @@ public class CPConfigurationListServiceImpl
 			expirationDateMinute, neverExpire, serviceContext);
 	}
 
-	@Indexable(type = IndexableType.DELETE)
 	@Override
 	public CPConfigurationList deleteCPConfigurationList(
 			long cpConfigurationListId)

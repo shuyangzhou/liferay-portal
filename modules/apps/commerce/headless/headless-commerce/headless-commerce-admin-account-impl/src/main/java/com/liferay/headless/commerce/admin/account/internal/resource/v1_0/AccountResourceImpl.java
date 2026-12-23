@@ -6,6 +6,7 @@
 package com.liferay.headless.commerce.admin.account.internal.resource.v1_0;
 
 import com.liferay.account.constants.AccountConstants;
+import com.liferay.account.exception.NoSuchGroupRelException;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountEntryOrganizationRel;
 import com.liferay.account.model.AccountEntryUserRel;
@@ -130,6 +131,10 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 			_accountGroupRelService.fetchAccountGroupRel(
 				accountGroup.getAccountGroupId(), AccountEntry.class.getName(),
 				accountEntry.getAccountEntryId());
+
+		if (accountGroupRel == null) {
+			throw new NoSuchGroupRelException();
+		}
 
 		_accountGroupRelService.deleteAccountGroupRel(
 			accountGroupRel.getAccountGroupRelId());
