@@ -178,7 +178,7 @@ public class LayoutIndexerIndexedFieldsTest {
 		).put(
 			Field.PRIORITY, "0.0"
 		).put(
-			Field.PRIORITY + "_Number_sortable", "0"
+			Field.PRIORITY + "_Number_sortable", "0.0"
 		).put(
 			Field.SCOPE_GROUP_ID, String.valueOf(layout.getGroupId())
 		).put(

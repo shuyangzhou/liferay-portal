@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.model.impl;
 
+import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryLocalServiceUtil;
 import com.liferay.commerce.model.CommerceAddress;
@@ -32,6 +33,11 @@ public class CommerceShipmentImpl extends CommerceShipmentBaseImpl {
 
 	@Override
 	public AccountEntry getAccountEntry() throws PortalException {
+		if (getCommerceAccountId() == AccountConstants.ACCOUNT_ENTRY_ID_GUEST) {
+			return AccountEntryLocalServiceUtil.getGuestAccountEntry(
+				getCompanyId());
+		}
+
 		return AccountEntryLocalServiceUtil.getAccountEntry(
 			getCommerceAccountId());
 	}

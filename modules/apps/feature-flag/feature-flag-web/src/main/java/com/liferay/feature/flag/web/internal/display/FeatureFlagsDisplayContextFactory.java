@@ -92,7 +92,7 @@ public class FeatureFlagsDisplayContextFactory {
 					liferayPortletRequest, liferayPortletResponse),
 				null, "no-feature-flags-were-found");
 
-		searchContainer.setId("accountEntryAccountGroupsSearchContainer");
+		searchContainer.setId("featureFlagsSearchContainer");
 		searchContainer.setOrderByCol(
 			SearchOrderByUtil.getOrderByCol(
 				portletRequest, ConfigurationAdminPortletKeys.INSTANCE_SETTINGS,

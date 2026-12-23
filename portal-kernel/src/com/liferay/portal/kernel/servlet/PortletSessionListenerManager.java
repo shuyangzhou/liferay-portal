@@ -17,8 +17,8 @@ import jakarta.servlet.http.HttpSessionBindingListener;
 import jakarta.servlet.http.HttpSessionEvent;
 import jakarta.servlet.http.HttpSessionListener;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * <p>
@@ -264,12 +264,12 @@ public class PortletSessionListenerManager
 	}
 
 	private static final List<HttpSessionActivationListener>
-		_httpSessionActivationListeners = new ArrayList<>();
+		_httpSessionActivationListeners = new CopyOnWriteArrayList<>();
 	private static final List<HttpSessionAttributeListener>
-		_httpSessionAttributeListeners = new ArrayList<>();
+		_httpSessionAttributeListeners = new CopyOnWriteArrayList<>();
 	private static final List<HttpSessionBindingListener>
-		_httpSessionBindingListeners = new ArrayList<>();
+		_httpSessionBindingListeners = new CopyOnWriteArrayList<>();
 	private static final List<HttpSessionListener> _httpSessionListeners =
-		new ArrayList<>();
+		new CopyOnWriteArrayList<>();
 
 }

@@ -109,12 +109,17 @@ public class TensorFlowDownloadHelper {
 
 		File tempFile = FileUtil.createTempFile();
 
-		URLUtil.download(new URL(url), tempFile.toPath(), sha1);
+		try {
+			URLUtil.download(new URL(url), tempFile.toPath(), sha1);
 
-		try (InputStream inputStream = new FileInputStream(tempFile)) {
-			_store.addFile(
-				_COMPANY_ID, CompanyConstants.SYSTEM, fileName,
-				Store.VERSION_DEFAULT, inputStream);
+			try (InputStream inputStream = new FileInputStream(tempFile)) {
+				_store.addFile(
+					_COMPANY_ID, CompanyConstants.SYSTEM, fileName,
+					Store.VERSION_DEFAULT, inputStream);
+			}
+		}
+		finally {
+			FileUtil.delete(tempFile);
 		}
 	}
 

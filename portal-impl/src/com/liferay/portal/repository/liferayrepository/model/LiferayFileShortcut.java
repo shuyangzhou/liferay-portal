@@ -287,7 +287,7 @@ public class LiferayFileShortcut extends LiferayModel implements FileShortcut {
 	public FileShortcut toUnescapedModel() {
 		if (isEscapedModel()) {
 			return new LiferayFileShortcut(
-				_dlFileShortcut.toUnescapedModel(), true);
+				_dlFileShortcut.toUnescapedModel(), false);
 		}
 
 		return this;

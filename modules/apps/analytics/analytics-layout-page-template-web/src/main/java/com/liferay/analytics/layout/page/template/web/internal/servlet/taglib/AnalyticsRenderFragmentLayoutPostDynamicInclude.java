@@ -103,8 +103,8 @@ public class AnalyticsRenderFragmentLayoutPostDynamicInclude
 		try {
 			StringBundler sb = new StringBundler(10);
 
-			sb.append("window.onload = function() {window.Analytics && ");
-			sb.append("window.Analytics.track(\"");
+			sb.append("window.addEventListener('load', function() {");
+			sb.append("window.Analytics && window.Analytics.track(\"");
 
 			InfoItemClassDetails infoItemClassDetails =
 				new InfoItemClassDetails(
@@ -114,7 +114,8 @@ public class AnalyticsRenderFragmentLayoutPostDynamicInclude
 
 			Locale locale = servletRequest.getLocale();
 
-			String label = infoItemClassDetails.getLabel(locale);
+			String label = HtmlUtil.escapeJS(
+				infoItemClassDetails.getLabel(locale));
 
 			sb.append(label);
 
@@ -127,7 +128,7 @@ public class AnalyticsRenderFragmentLayoutPostDynamicInclude
 					layoutDisplayPageObjectProvider.getTitle(locale)));
 			sb.append("', 'type': '");
 			sb.append(label);
-			sb.append("'})};");
+			sb.append("'})});");
 
 			Writer writer = pageContext.getOut();
 

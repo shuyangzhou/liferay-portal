@@ -307,7 +307,7 @@ public class AuthVerifierFilter extends BasePortalFilter {
 		StringBundler sb = new StringBundler(5);
 
 		sb.append(PortalUtil.getPortalURL(httpServletRequest, true));
-		sb.append(PortalUtil.getPathContext(httpServletRequest));
+		sb.append(PortalUtil.getPathProxy());
 		sb.append(httpServletRequest.getRequestURI());
 
 		if (Validator.isNotNull(httpServletRequest.getQueryString())) {

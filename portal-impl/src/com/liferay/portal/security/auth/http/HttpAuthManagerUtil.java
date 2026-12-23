@@ -243,14 +243,10 @@ public class HttpAuthManagerUtil {
 		// Strip @uid and @sn for backwards compatibility
 
 		if (login.endsWith("@uid")) {
-			int pos = login.indexOf("@uid");
-
-			login = login.substring(0, pos);
+			login = StringUtil.removeLast(login, "@uid");
 		}
 		else if (login.endsWith("@sn")) {
-			int pos = login.indexOf("@sn");
-
-			login = login.substring(0, pos);
+			login = StringUtil.removeLast(login, "@sn");
 		}
 
 		try {

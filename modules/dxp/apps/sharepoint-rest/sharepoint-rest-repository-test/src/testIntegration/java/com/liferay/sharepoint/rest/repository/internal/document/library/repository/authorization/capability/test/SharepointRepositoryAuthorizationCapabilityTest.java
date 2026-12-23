@@ -399,8 +399,8 @@ public class SharepointRepositoryAuthorizationCapabilityTest {
 
 		AssertUtils.assertFailure(
 			OAuth2AuthorizationException.AccessDenied.class,
-			"The client is not authorized to request an authorization code " +
-				"using method: access_denied",
+			"The resource owner or authorization server denied the request: " +
+				"access_denied",
 			() -> _strutsAction.execute(
 				callbackMockHttpServletRequest, new MockHttpServletResponse()));
 

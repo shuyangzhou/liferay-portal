@@ -166,7 +166,8 @@ public class LinkEditableElementMapper implements EditableElementMapper {
 		linkElement.attr("href", href);
 
 		if (nofollow) {
-			linkElement.attr("rel", "nofollow");
+			linkElement.attr(
+				"rel", StringUtil.trim(linkElement.attr("rel") + " nofollow"));
 		}
 
 		Element parentElement = element.parent();

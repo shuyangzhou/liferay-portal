@@ -50,10 +50,10 @@ public class PortletLayoutFinderRegistryUtil {
 
 		@Override
 		public Result find(ThemeDisplay themeDisplay, long groupId) {
-			try {
-				for (PortletLayoutFinder portletLayoutFinder :
-						_portletLayoutFinders) {
+			for (PortletLayoutFinder portletLayoutFinder :
+					_portletLayoutFinders) {
 
+				try {
 					Result result = portletLayoutFinder.find(
 						themeDisplay, groupId);
 
@@ -61,10 +61,10 @@ public class PortletLayoutFinderRegistryUtil {
 						return result;
 					}
 				}
-			}
-			catch (PortalException portalException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(portalException);
+				catch (PortalException portalException) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(portalException);
+					}
 				}
 			}
 

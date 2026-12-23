@@ -9,6 +9,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.dao.orm.common.SQLTransformer;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
+import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -398,11 +399,12 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 		};
 	}
 
-	protected long getRoleId(String roleName) throws Exception {
+	protected long getRoleId(long companyId, String roleName) throws Exception {
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select roleId from Role_ where name = ?")) {
+				"select roleId from Role_ where companyId = ? and name = ?")) {
 
-			preparedStatement.setString(1, roleName);
+			preparedStatement.setLong(1, companyId);
+			preparedStatement.setString(2, roleName);
 
 			try (ResultSet resultSet = preparedStatement.executeQuery()) {
 				if (resultSet.next()) {
@@ -625,9 +627,17 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 	}
 
 	protected void updateJournalResourcePermission() throws Exception {
-		long guestRoleId = getRoleId("Guest");
-		long ownerRoleId = getRoleId("Owner");
-		long siteMemberRoleId = getRoleId("Site Member");
+		for (long companyId : PortalInstancePool.getCompanyIds()) {
+			updateJournalResourcePermission(companyId);
+		}
+	}
+
+	protected void updateJournalResourcePermission(long companyId)
+		throws Exception {
+
+		long guestRoleId = getRoleId(companyId, "Guest");
+		long ownerRoleId = getRoleId(companyId, "Owner");
+		long siteMemberRoleId = getRoleId(companyId, "Site Member");
 
 		StringBundler updateSB = new StringBundler(10);
 
@@ -644,18 +654,17 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 
 		runSQL(updateSB.toString());
 
-		StringBundler selectSB = new StringBundler(10);
+		StringBundler selectSB = new StringBundler(9);
 
-		selectSB.append("select companyId, primKey, roleId from ");
-		selectSB.append("ResourcePermission where name = ");
-		selectSB.append("'com.liferay.portlet.journal' and ownerId = 0 and ");
-		selectSB.append("scope = 4 and roleId in (");
+		selectSB.append("select primKey, roleId from ResourcePermission ");
+		selectSB.append("where name = 'com.liferay.portlet.journal' and ");
+		selectSB.append("ownerId = 0 and scope = 4 and roleId in (");
 		selectSB.append(guestRoleId);
 		selectSB.append(",");
 		selectSB.append(ownerRoleId);
 		selectSB.append(",");
 		selectSB.append(siteMemberRoleId);
-		selectSB.append(") order by companyId, primKey, roleId");
+		selectSB.append(") order by primKey, roleId");
 
 		StringBundler insertSB = new StringBundler(4);
 
@@ -672,14 +681,12 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 					connection, insertSB.toString());
 			ResultSet resultSet = preparedStatement1.executeQuery()) {
 
-			long currentCompanyId = 0;
 			String currentPrimKey = null;
 			boolean hasGuestResourcePermissions = false;
 			boolean hasOwnerResourcePermissions = false;
 			boolean hasSiteMemberResourcePermissions = false;
 
 			while (resultSet.next()) {
-				long companyId = resultSet.getLong("companyId");
 				String primKey = resultSet.getString("primKey");
 				long roleId = resultSet.getLong("roleId");
 
@@ -688,31 +695,29 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 
 					if (!hasGuestResourcePermissions) {
 						addResourcePermission(
-							preparedStatement2, currentCompanyId,
-							currentPrimKey, guestRoleId);
+							preparedStatement2, companyId, currentPrimKey,
+							guestRoleId);
 					}
 
 					if (!hasOwnerResourcePermissions) {
 						addResourcePermission(
-							preparedStatement2, currentCompanyId,
-							currentPrimKey, ownerRoleId);
+							preparedStatement2, companyId, currentPrimKey,
+							ownerRoleId);
 					}
 
 					if (!hasSiteMemberResourcePermissions) {
 						addResourcePermission(
-							preparedStatement2, currentCompanyId,
-							currentPrimKey, siteMemberRoleId);
+							preparedStatement2, companyId, currentPrimKey,
+							siteMemberRoleId);
 					}
 
 					currentPrimKey = primKey;
-					currentCompanyId = companyId;
 					hasGuestResourcePermissions = false;
 					hasOwnerResourcePermissions = false;
 					hasSiteMemberResourcePermissions = false;
 				}
 
 				if (currentPrimKey == null) {
-					currentCompanyId = companyId;
 					currentPrimKey = primKey;
 				}
 
@@ -730,19 +735,19 @@ public class UpgradeJournal extends BaseUpgradePortletPreferences {
 			if (currentPrimKey != null) {
 				if (!hasGuestResourcePermissions) {
 					addResourcePermission(
-						preparedStatement2, currentCompanyId, currentPrimKey,
+						preparedStatement2, companyId, currentPrimKey,
 						guestRoleId);
 				}
 
 				if (!hasOwnerResourcePermissions) {
 					addResourcePermission(
-						preparedStatement2, currentCompanyId, currentPrimKey,
+						preparedStatement2, companyId, currentPrimKey,
 						ownerRoleId);
 				}
 
 				if (!hasSiteMemberResourcePermissions) {
 					addResourcePermission(
-						preparedStatement2, currentCompanyId, currentPrimKey,
+						preparedStatement2, companyId, currentPrimKey,
 						siteMemberRoleId);
 				}
 			}

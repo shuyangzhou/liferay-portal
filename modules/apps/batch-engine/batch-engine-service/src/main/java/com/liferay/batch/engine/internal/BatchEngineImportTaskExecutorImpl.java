@@ -378,7 +378,14 @@ public class BatchEngineImportTaskExecutorImpl
 				_configurationProvider.getCompanyConfiguration(
 					BatchEngineTaskCompanyConfiguration.class, companyId);
 
-		return batchEngineTaskCompanyConfiguration.csvFileColumnDelimiter();
+		String csvFileColumnDelimiter =
+			batchEngineTaskCompanyConfiguration.csvFileColumnDelimiter();
+
+		if (csvFileColumnDelimiter.isEmpty()) {
+			return StringPool.COMMA;
+		}
+
+		return csvFileColumnDelimiter;
 	}
 
 	private <T> Callable<Void> _getImportItemCallable(

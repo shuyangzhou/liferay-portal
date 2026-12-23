@@ -180,12 +180,11 @@ public class DynamicCSSFilter extends IgnoreModuleRequestFilter {
 				HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE);
 		}
 
-		if (dynamicContent != null) {
-			FileUtil.write(cacheDataFile, dynamicContent);
+		if (dynamicContent == null) {
+			return content;
 		}
-		else {
-			dynamicContent = content;
-		}
+
+		FileUtil.write(cacheDataFile, dynamicContent);
 
 		cacheDataFile.setLastModified(lastModified);
 

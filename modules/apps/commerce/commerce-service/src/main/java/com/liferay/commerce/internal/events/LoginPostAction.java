@@ -348,8 +348,8 @@ public class LoginPostAction extends Action {
 				}
 
 				CookiesManagerUtil.deleteCookies(
-					cookie.getDomain(), httpServletRequest, httpServletResponse,
-					cookieName);
+					CookiesManagerUtil.getDomain(httpServletRequest),
+					httpServletRequest, httpServletResponse, cookieName);
 			}
 			else if (cookieName.startsWith(
 						_COOKIE_NAME_PREFIX_COMMERCE_ORDER)) {
@@ -380,8 +380,8 @@ public class LoginPostAction extends Action {
 					commerceOrder = null;
 
 					CookiesManagerUtil.deleteCookies(
-						cookie.getDomain(), httpServletRequest,
-						httpServletResponse, cookieName);
+						CookiesManagerUtil.getDomain(httpServletRequest),
+						httpServletRequest, httpServletResponse, cookieName);
 
 					continue;
 				}
@@ -394,8 +394,8 @@ public class LoginPostAction extends Action {
 						_formatDate(commerceOrder.getCreateDate()))) {
 
 					CookiesManagerUtil.deleteCookies(
-						cookie.getDomain(), httpServletRequest,
-						httpServletResponse, cookieName);
+						CookiesManagerUtil.getDomain(httpServletRequest),
+						httpServletRequest, httpServletResponse, cookieName);
 
 					return;
 				}

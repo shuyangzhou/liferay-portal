@@ -51,8 +51,8 @@ public class EditCommerceOrderAttachmentMVCRenderCommand
 
 			if (commerceOrderAttachmentId > 0) {
 				commerceOrderAttachment =
-					_commerceOrderAttachmentService.
-						fetchCommerceOrderAttachment(commerceOrderAttachmentId);
+					_commerceOrderAttachmentService.getCommerceOrderAttachment(
+						commerceOrderAttachmentId);
 			}
 
 			long commerceOrderId = ParamUtil.getLong(

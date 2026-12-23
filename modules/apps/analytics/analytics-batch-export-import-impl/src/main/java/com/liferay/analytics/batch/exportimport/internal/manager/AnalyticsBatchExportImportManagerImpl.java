@@ -676,8 +676,9 @@ public class AnalyticsBatchExportImportManagerImpl
 					analyticsConfiguration, companyId, disconnected,
 					responseJSONObject.getString("message"));
 			}
-			else if (response.getResponseCode() >=
-						HttpURLConnection.HTTP_BAD_REQUEST) {
+
+			if (response.getResponseCode() >=
+					HttpURLConnection.HTTP_BAD_REQUEST) {
 
 				throw new RuntimeException(
 					"Server response code: " + response.getResponseCode());

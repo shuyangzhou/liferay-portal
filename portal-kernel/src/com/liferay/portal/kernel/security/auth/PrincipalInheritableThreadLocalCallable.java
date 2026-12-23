@@ -16,14 +16,20 @@ import java.util.concurrent.Callable;
 public class PrincipalInheritableThreadLocalCallable<T> implements Callable<T> {
 
 	public PrincipalInheritableThreadLocalCallable(Callable<T> callable) {
-		_callable = new CompanyInheritableThreadLocalCallable<>(callable);
+		_callable = callable;
 
+		_companyInheritableThreadLocalCallable =
+			new CompanyInheritableThreadLocalCallable<>(this::_call);
 		_name = PrincipalThreadLocal.getName();
 		_permissionChecker = PermissionThreadLocal.getPermissionChecker();
 	}
 
 	@Override
 	public T call() throws Exception {
+		return _companyInheritableThreadLocalCallable.call();
+	}
+
+	private T _call() throws Exception {
 		String originalName = PrincipalThreadLocal.getName();
 		PermissionChecker originalPermissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
@@ -42,6 +48,8 @@ public class PrincipalInheritableThreadLocalCallable<T> implements Callable<T> {
 	}
 
 	private final Callable<T> _callable;
+	private final CompanyInheritableThreadLocalCallable<T>
+		_companyInheritableThreadLocalCallable;
 	private final String _name;
 	private final PermissionChecker _permissionChecker;
 

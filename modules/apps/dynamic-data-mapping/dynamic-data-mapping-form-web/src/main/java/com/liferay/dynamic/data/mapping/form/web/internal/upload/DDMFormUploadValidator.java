@@ -9,12 +9,14 @@ import com.liferay.document.library.kernel.exception.FileExtensionException;
 import com.liferay.document.library.kernel.exception.FileSizeException;
 import com.liferay.document.library.kernel.exception.InvalidFileException;
 import com.liferay.dynamic.data.mapping.form.web.internal.configuration.DDMFormWebConfiguration;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.io.File;
 
@@ -31,8 +33,17 @@ public class DDMFormUploadValidator {
 				DDMFormWebConfiguration.class,
 				CompanyThreadLocal.getCompanyId());
 
-		return StringUtil.split(
-			ddmFormWebConfiguration.guestUploadFileExtensions());
+		return TransformUtil.transform(
+			StringUtil.split(
+				ddmFormWebConfiguration.guestUploadFileExtensions()),
+			guestUploadFileExtension -> {
+				if (Validator.isNull(guestUploadFileExtension)) {
+					return null;
+				}
+
+				return StringUtil.trim(guestUploadFileExtension);
+			},
+			String.class);
 	}
 
 	public static long getGuestUploadMaximumFileSize()
@@ -55,7 +66,7 @@ public class DDMFormUploadValidator {
 		for (String guestUploadFileExtension : getGuestUploadFileExtensions()) {
 			if (StringUtil.equalsIgnoreCase(
 					FileUtil.getExtension(fileName),
-					StringUtil.trim(guestUploadFileExtension))) {
+					guestUploadFileExtension)) {
 
 				extension = guestUploadFileExtension;
 

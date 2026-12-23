@@ -1297,12 +1297,13 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 	}
 
 	protected ZipWriter getZipWriter(String fileName) {
-		long companyId = CompanyThreadLocal.getCompanyId();
+		StagingConfiguration stagingConfiguration = _stagingConfiguration;
 
 		try {
-			_stagingConfiguration =
+			stagingConfiguration =
 				_configurationProvider.getCompanyConfiguration(
-					StagingConfiguration.class, companyId);
+					StagingConfiguration.class,
+					CompanyThreadLocal.getCompanyId());
 		}
 		catch (ConfigurationException configurationException) {
 			if (_log.isWarnEnabled()) {
@@ -1311,8 +1312,8 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 		}
 
 		if (!ExportImportThreadLocal.isStagingInProcess() ||
-			(_stagingConfiguration.stagingDeleteTempLAROnFailure() &&
-			 _stagingConfiguration.stagingDeleteTempLAROnSuccess())) {
+			(stagingConfiguration.stagingDeleteTempLAROnFailure() &&
+			 stagingConfiguration.stagingDeleteTempLAROnSuccess())) {
 
 			return new ZipWriter();
 		}

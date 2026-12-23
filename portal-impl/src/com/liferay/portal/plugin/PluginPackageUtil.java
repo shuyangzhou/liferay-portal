@@ -6,6 +6,7 @@
 package com.liferay.portal.plugin;
 
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
@@ -92,42 +93,42 @@ public class PluginPackageUtil {
 	public static PluginPackage readPluginPackageProperties(
 		String displayName, Properties properties) {
 
-		int pos = displayName.indexOf("-portlet");
+		int pos = _indexOfPluginType(displayName, "-portlet");
 
 		String pluginType = Plugin.TYPE_PORTLET;
 
 		if (pos == -1) {
-			pos = displayName.indexOf("-client-extension");
+			pos = _indexOfPluginType(displayName, "-client-extension");
 
 			pluginType = _TYPE_CLIENT_EXTENSION;
 		}
 
 		if (pos == -1) {
-			pos = displayName.indexOf("-ext");
+			pos = _indexOfPluginType(displayName, "-ext");
 
 			pluginType = _TYPE_EXT;
 		}
 
 		if (pos == -1) {
-			pos = displayName.indexOf("-hook");
+			pos = _indexOfPluginType(displayName, "-hook");
 
 			pluginType = Plugin.TYPE_HOOK;
 		}
 
 		if (pos == -1) {
-			pos = displayName.indexOf("-layouttpl");
+			pos = _indexOfPluginType(displayName, "-layouttpl");
 
 			pluginType = Plugin.TYPE_LAYOUT_TEMPLATE;
 		}
 
 		if (pos == -1) {
-			pos = displayName.indexOf("-theme");
+			pos = _indexOfPluginType(displayName, "-theme");
 
 			pluginType = Plugin.TYPE_THEME;
 		}
 
 		if (pos == -1) {
-			pos = displayName.indexOf("-web");
+			pos = _indexOfPluginType(displayName, "-web");
 
 			pluginType = Plugin.TYPE_WEB;
 		}
@@ -294,6 +295,26 @@ public class PluginPackageUtil {
 			preliminaryContext);
 		_installedPluginPackages.registerPluginPackageInstallation(
 			pluginPackage);
+	}
+
+	private static int _indexOfPluginType(
+		String displayName, String pluginType) {
+
+		int pos = displayName.indexOf(pluginType);
+
+		while (pos != -1) {
+			int endPos = pos + pluginType.length();
+
+			if ((endPos == displayName.length()) ||
+				(displayName.charAt(endPos) == CharPool.DASH)) {
+
+				return pos;
+			}
+
+			pos = displayName.indexOf(pluginType, endPos);
+		}
+
+		return -1;
 	}
 
 	private static Date _readDate(String text) {

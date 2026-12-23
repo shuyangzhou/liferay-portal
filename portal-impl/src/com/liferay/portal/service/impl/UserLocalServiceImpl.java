@@ -5031,8 +5031,10 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 	@Override
 	@Transactional(enabled = false)
 	public User updateLastLogin(User user, String loginIP) {
+		String lastLoginIP = user.getLoginIP();
+
 		user.setLoginIP(loginIP);
-		user.setLastLoginIP(user.getLoginIP());
+		user.setLastLoginIP(lastLoginIP);
 		user.setFailedLoginAttempts(0);
 
 		Date date = new Date();
@@ -5042,6 +5044,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		if (loginDate == null) {
 			user.setLoginDate(date);
 			user.setLastLoginDate(date);
+			user.setLastLoginIP(loginIP);
 
 			try (SafeCloseable safeCloseable =
 					CTCollectionThreadLocal.

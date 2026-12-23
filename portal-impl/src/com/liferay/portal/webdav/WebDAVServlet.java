@@ -52,7 +52,8 @@ public class WebDAVServlet extends HttpServlet {
 
 		int status = HttpServletResponse.SC_PRECONDITION_FAILED;
 
-		String userAgent = httpServletRequest.getHeader(HttpHeaders.USER_AGENT);
+		String userAgent = GetterUtil.getString(
+			httpServletRequest.getHeader(HttpHeaders.USER_AGENT));
 
 		if (_log.isDebugEnabled()) {
 			_log.debug("User agent " + userAgent);

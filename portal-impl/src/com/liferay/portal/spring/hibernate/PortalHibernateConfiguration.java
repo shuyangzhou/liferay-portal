@@ -320,15 +320,22 @@ public class PortalHibernateConfiguration
 			new Origin(SourceType.URL, url.toExternalForm()), true);
 
 		if (PropsValues.HIBERNATE_HBM_JAXB_CACHE) {
-			Serializer serializer = new Serializer();
+			try {
+				Serializer serializer = new Serializer();
 
-			serializer.writeObject(binding);
+				serializer.writeObject(binding);
 
-			try (OutputStream outputStream = new FileOutputStream(cacheFile)) {
-				serializer.writeTo(outputStream);
+				try (OutputStream outputStream = new FileOutputStream(
+						cacheFile)) {
+
+					serializer.writeTo(outputStream);
+				}
+
+				cacheFile.setLastModified(lastModifiedTime);
 			}
-
-			cacheFile.setLastModified(lastModifiedTime);
+			catch (Exception exception) {
+				_log.error("Unable to cache " + url, exception);
+			}
 		}
 
 		return binding;

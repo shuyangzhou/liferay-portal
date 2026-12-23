@@ -515,6 +515,8 @@ public class AttachmentResourceImpl extends BaseAttachmentResourceImpl {
 			AttachmentBase64 attachmentBase64)
 		throws Exception {
 
+		_checkCPAttachmentFileEntryPermissions(cpDefinition, type);
+
 		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
 			cpDefinition.getGroupId());
 

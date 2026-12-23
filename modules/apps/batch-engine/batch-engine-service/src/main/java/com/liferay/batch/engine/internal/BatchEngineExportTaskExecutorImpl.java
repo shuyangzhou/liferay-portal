@@ -426,10 +426,7 @@ public class BatchEngineExportTaskExecutorImpl
 			).companyId(
 				batchEngineExportTask.getCompanyId()
 			).csvFileColumnDelimiter(
-				GetterUtil.getString(
-					_getCSVFileColumnDelimiter(
-						batchEngineExportTask.getCompanyId()),
-					StringPool.COMMA)
+				_getCSVFileColumnDelimiter(batchEngineExportTask.getCompanyId())
 			).fieldNames(
 				batchEngineExportTask.getFieldNamesList()
 			).itemClass(
@@ -451,7 +448,14 @@ public class BatchEngineExportTaskExecutorImpl
 				_configurationProvider.getCompanyConfiguration(
 					BatchEngineTaskCompanyConfiguration.class, companyId);
 
-		return batchEngineTaskCompanyConfiguration.csvFileColumnDelimiter();
+		String csvFileColumnDelimiter =
+			batchEngineTaskCompanyConfiguration.csvFileColumnDelimiter();
+
+		if (csvFileColumnDelimiter.isEmpty()) {
+			return StringPool.COMMA;
+		}
+
+		return csvFileColumnDelimiter;
 	}
 
 	private int _getExportBatchSize(long companyId)

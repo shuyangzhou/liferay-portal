@@ -38,8 +38,8 @@ public class DDLFeatureFlagListener implements FeatureFlagListener {
 			return;
 		}
 
-		Portlet portlet = _portletLocalService.fetchPortletById(
-			companyId, DDLPortletKeys.DYNAMIC_DATA_LISTS_DISPLAY);
+		Portlet portlet = _portletLocalService.getPortletById(
+			DDLPortletKeys.DYNAMIC_DATA_LISTS_DISPLAY);
 
 		if (portlet == null) {
 			return;

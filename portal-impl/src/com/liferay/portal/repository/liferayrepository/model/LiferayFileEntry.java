@@ -573,7 +573,7 @@ public class LiferayFileEntry extends LiferayModel implements FileEntry {
 	@Override
 	public FileEntry toUnescapedModel() {
 		if (isEscapedModel()) {
-			return new LiferayFileEntry(_dlFileEntry.toUnescapedModel(), true);
+			return new LiferayFileEntry(_dlFileEntry.toUnescapedModel(), false);
 		}
 
 		return this;

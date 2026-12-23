@@ -157,8 +157,8 @@ public class LayoutPermissionImpl implements LayoutPermission {
 			permissionChecker.getPermissionChecksMap();
 
 		CacheKey cacheKey = new CacheKey(
-			layout.getPlid(), layout.getMvccVersion(), checkViewableGroup,
-			actionId);
+			layout.getPlid(), layout.getGroupId(), layout.getMvccVersion(),
+			checkViewableGroup, actionId);
 
 		Boolean contains = (Boolean)permissionChecksMap.get(cacheKey);
 
@@ -731,7 +731,7 @@ public class LayoutPermissionImpl implements LayoutPermission {
 
 			CacheKey cacheKey = (CacheKey)object;
 
-			if ((_plid == cacheKey._plid) &&
+			if ((_plid == cacheKey._plid) && (_groupId == cacheKey._groupId) &&
 				(_mvccVersion == cacheKey._mvccVersion) &&
 				(_checkViewableGroup == cacheKey._checkViewableGroup) &&
 				Objects.equals(_actionId, cacheKey._actionId)) {
@@ -746,6 +746,7 @@ public class LayoutPermissionImpl implements LayoutPermission {
 		public int hashCode() {
 			int hash = HashUtil.hash(0, _plid);
 
+			hash = HashUtil.hash(hash, _groupId);
 			hash = HashUtil.hash(hash, _mvccVersion);
 			hash = HashUtil.hash(hash, _checkViewableGroup);
 
@@ -753,10 +754,11 @@ public class LayoutPermissionImpl implements LayoutPermission {
 		}
 
 		private CacheKey(
-			long plid, long mvccVersion, boolean checkViewableGroup,
-			String actionId) {
+			long plid, long groupId, long mvccVersion,
+			boolean checkViewableGroup, String actionId) {
 
 			_plid = plid;
+			_groupId = groupId;
 			_mvccVersion = mvccVersion;
 			_checkViewableGroup = checkViewableGroup;
 			_actionId = actionId;
@@ -764,6 +766,7 @@ public class LayoutPermissionImpl implements LayoutPermission {
 
 		private final String _actionId;
 		private final boolean _checkViewableGroup;
+		private final long _groupId;
 		private final long _mvccVersion;
 		private final long _plid;
 

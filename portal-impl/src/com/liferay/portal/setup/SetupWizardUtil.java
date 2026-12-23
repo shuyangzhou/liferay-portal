@@ -202,16 +202,19 @@ public class SetupWizardUtil {
 	private static String _getUnicodePropertiesStringWithEmptyValue(
 		UnicodeProperties unicodeProperties) {
 
+		UnicodeProperties copyUnicodeProperties = new UnicodeProperties(
+			unicodeProperties, unicodeProperties.isSafe());
+
 		for (Map.Entry<String, String> entry : unicodeProperties.entrySet()) {
 			if (Validator.isNotNull(entry.getValue())) {
 				continue;
 			}
 
-			unicodeProperties.setProperty(entry.getKey(), _NULL_HOLDER);
+			copyUnicodeProperties.setProperty(entry.getKey(), _NULL_HOLDER);
 		}
 
 		return StringUtil.removeSubstring(
-			unicodeProperties.toString(), _NULL_HOLDER);
+			copyUnicodeProperties.toString(), _NULL_HOLDER);
 	}
 
 	private static boolean _isDatabaseConfigured(

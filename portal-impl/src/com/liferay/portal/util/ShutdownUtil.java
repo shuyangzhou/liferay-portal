@@ -20,13 +20,13 @@ public class ShutdownUtil {
 	}
 
 	public static long getInProcess() {
-		long milliseconds = 0;
+		Date date = _date;
 
-		if (_date != null) {
-			milliseconds = _date.getTime() - System.currentTimeMillis();
+		if (date == null) {
+			return 0;
 		}
 
-		return milliseconds;
+		return date.getTime() - System.currentTimeMillis();
 	}
 
 	public static String getMessage() {
@@ -34,19 +34,23 @@ public class ShutdownUtil {
 	}
 
 	public static boolean isInProcess() {
-		if (_date == null) {
+		Date date = _date;
+
+		if (date == null) {
 			return false;
 		}
 
-		return _date.after(new Date());
+		return date.after(new Date());
 	}
 
 	public static boolean isShutdown() {
-		if (_date == null) {
+		Date date = _date;
+
+		if (date == null) {
 			return false;
 		}
 
-		return _date.before(new Date());
+		return date.before(new Date());
 	}
 
 	public static void shutdown(long milliseconds) {
@@ -58,7 +62,7 @@ public class ShutdownUtil {
 		_message = message;
 	}
 
-	private static Date _date;
-	private static String _message;
+	private static volatile Date _date;
+	private static volatile String _message;
 
 }

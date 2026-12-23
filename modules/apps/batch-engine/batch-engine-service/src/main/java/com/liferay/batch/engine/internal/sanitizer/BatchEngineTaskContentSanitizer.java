@@ -148,7 +148,14 @@ public class BatchEngineTaskContentSanitizer {
 					BatchEngineTaskCompanyConfiguration.class,
 					_batchEngineImportTask.getCompanyId());
 
-		return batchEngineTaskCompanyConfiguration.csvFileColumnDelimiter();
+		String csvFileColumnDelimiter =
+			batchEngineTaskCompanyConfiguration.csvFileColumnDelimiter();
+
+		if (csvFileColumnDelimiter.isEmpty()) {
+			return StringPool.COMMA;
+		}
+
+		return csvFileColumnDelimiter;
 	}
 
 	private String _getCellValue(Cell cell) {
