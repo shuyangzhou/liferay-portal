@@ -12,6 +12,8 @@ import java.util.function.Supplier;
 
 import org.apache.jasper.JspCompilationContext;
 import org.apache.jasper.compiler.Compiler;
+import org.apache.jasper.compiler.ErrorDispatcher;
+import org.apache.jasper.compiler.PageInfo;
 import org.apache.jasper.compiler.SmapStratum;
 import org.apache.jasper.servlet.JspServletWrapper;
 
@@ -40,6 +42,33 @@ public class BridgeCompiler extends Compiler {
 	}
 
 	@Override
+	public void compile(boolean compileClass, boolean jspcMode)
+		throws Exception {
+
+		_compiler.compile(compileClass, jspcMode);
+	}
+
+	@Override
+	public JspCompilationContext getCompilationContext() {
+		return _compiler.getCompilationContext();
+	}
+
+	@Override
+	public ErrorDispatcher getErrorDispatcher() {
+		return _compiler.getErrorDispatcher();
+	}
+
+	@Override
+	public PageInfo getPageInfo() {
+		return _compiler.getPageInfo();
+	}
+
+	@Override
+	public SmapStratum getSmap(String className) {
+		return _compiler.getSmap(className);
+	}
+
+	@Override
 	public void init(
 		JspCompilationContext jspCompilationContext,
 		JspServletWrapper jspServletWrapper) {
@@ -50,6 +79,16 @@ public class BridgeCompiler extends Compiler {
 	@Override
 	public boolean isOutDated() {
 		return _compiler.isOutDated();
+	}
+
+	@Override
+	public boolean isOutDated(boolean checkClass) {
+		return _compiler.isOutDated(checkClass);
+	}
+
+	@Override
+	public void removeGeneratedClassFiles() {
+		_compiler.removeGeneratedClassFiles();
 	}
 
 	@Override

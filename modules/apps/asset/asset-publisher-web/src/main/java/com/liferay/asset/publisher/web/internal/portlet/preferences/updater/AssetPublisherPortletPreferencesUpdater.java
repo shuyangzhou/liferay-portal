@@ -9,17 +9,21 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.publisher.web.internal.constants.AssetPublisherSelectionStyleConstants;
 import com.liferay.asset.publisher.web.internal.helper.AssetPublisherWebHelper;
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.portlet.preferences.updater.PortletPreferencesUpdater;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Portlet;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.PortletPreferences;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -58,7 +62,7 @@ public class AssetPublisherPortletPreferencesUpdater
 			portletPreferences, assetEntry.getEntryId(), -1);
 
 		_addLayoutClassedModelUsage(
-			assetEntry.getClassNameId(), assetEntry.getClassPK(),
+			_getClassNameId(assetEntry), assetEntry.getClassPK(),
 			themeDisplay.getLayout(), portletId);
 	}
 
@@ -79,6 +83,16 @@ public class AssetPublisherPortletPreferencesUpdater
 			layout.getGroupId(), StringPool.BLANK, classNameId, classPK,
 			portletId, _portal.getClassNameId(Portlet.class), layout.getPlid(),
 			ServiceContextThreadLocal.getServiceContext());
+	}
+
+	private long _getClassNameId(AssetEntry assetEntry) {
+		if (Objects.equals(
+				assetEntry.getClassName(), DLFileEntry.class.getName())) {
+
+			return _portal.getClassNameId(FileEntry.class);
+		}
+
+		return assetEntry.getClassNameId();
 	}
 
 	@Reference

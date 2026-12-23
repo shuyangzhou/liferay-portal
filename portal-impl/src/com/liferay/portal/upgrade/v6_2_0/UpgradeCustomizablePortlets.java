@@ -154,7 +154,7 @@ public class UpgradeCustomizablePortlets extends UpgradeProcess {
 							preparedStatement.setInt(
 								6, PortletKeys.PREFS_OWNER_TYPE_LAYOUT);
 							preparedStatement.setLong(7, plid);
-							preparedStatement.setString(8, newPortletId);
+							preparedStatement.setString(8, customPortletId);
 
 							newPortletIds.add(newPortletId);
 

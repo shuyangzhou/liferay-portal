@@ -95,13 +95,15 @@ public class InceptionImageLabelerUtil {
 	private static Tensor<Float> _decodeImage(
 		byte[] imageBytes, String mimeType) {
 
-		Graph imageDecoderGraph = _buildGraph(
-			(graphBuilder, input) -> graphBuilder.cast(
-				graphBuilder.decodeImage(input, mimeType, 3), Float.class),
-			String.class);
+		try (Graph imageDecoderGraph = _buildGraph(
+				(graphBuilder, input) -> graphBuilder.cast(
+					graphBuilder.decodeImage(input, mimeType, 3), Float.class),
+				String.class);
 
-		return _getOutputTensor(
-			imageDecoderGraph, Tensor.create(imageBytes, String.class));
+			Tensor<String> tensor = Tensor.create(imageBytes, String.class)) {
+
+			return _getOutputTensor(imageDecoderGraph, tensor);
+		}
 	}
 
 	private static <I, O> Tensor<O> _getOutputTensor(

@@ -144,6 +144,8 @@ boolean priceOnApplication = BeanParamUtil.getBoolean(commercePriceEntry, reques
 
 				<div class="row">
 					<div class="col-6">
+						<liferay-ui:error exception="<%= CommercePriceEntryDisplayDateException.class %>" message="please-enter-a-valid-publish-date" />
+
 						<aui:input formName="fm" label="publish-date" name="displayDate" />
 					</div>
 
@@ -156,7 +158,7 @@ boolean priceOnApplication = BeanParamUtil.getBoolean(commercePriceEntry, reques
 					%>
 
 					<div class="col-6">
-						<liferay-ui:error exception="<%= CommercePriceListExpirationDateException.class %>" message="please-enter-a-valid-expiration-date" />
+						<liferay-ui:error exception="<%= CommercePriceEntryExpirationDateException.class %>" message="please-enter-a-valid-expiration-date" />
 
 						<aui:input dateTogglerCheckboxLabel="never-expire" disabled="<%= neverExpire %>" formName="fm" name="expirationDate" />
 					</div>

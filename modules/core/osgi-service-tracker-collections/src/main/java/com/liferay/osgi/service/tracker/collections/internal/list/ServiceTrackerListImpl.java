@@ -192,15 +192,16 @@ public class ServiceTrackerListImpl<S, T> implements ServiceTrackerList<T> {
 				new ServiceReferenceServiceTuple<>(serviceReference, service);
 
 			synchronized (_services) {
+				if (remove) {
+					_services.remove(serviceReferenceServiceTuple);
+
+					return;
+				}
+
 				int index = Collections.binarySearch(
 					_services, serviceReferenceServiceTuple, _comparator);
 
-				if (remove) {
-					if (index >= 0) {
-						_services.remove(index);
-					}
-				}
-				else if (index < 0) {
+				if (index < 0) {
 					_services.add(-index - 1, serviceReferenceServiceTuple);
 				}
 			}

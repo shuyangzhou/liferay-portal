@@ -6,6 +6,7 @@
 package com.liferay.commerce.pricing.web.internal.frontend.data.set.provider;
 
 import com.liferay.commerce.discount.model.CommerceDiscount;
+import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
 import com.liferay.commerce.pricing.web.internal.constants.CommercePricingFDSNames;
 import com.liferay.commerce.pricing.web.internal.model.PricingClassDiscount;
@@ -65,7 +66,11 @@ public class CommercePricingClassDiscountFDSActionProvider
 	}
 
 	private PortletURL _getDiscountEditURL(
-		long commerceDiscountId, HttpServletRequest httpServletRequest) {
+			long commerceDiscountId, HttpServletRequest httpServletRequest)
+		throws PortalException {
+
+		CommerceDiscount commerceDiscount =
+			_commerceDiscountService.getCommerceDiscount(commerceDiscountId);
 
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
@@ -80,6 +85,8 @@ public class CommercePricingClassDiscountFDSActionProvider
 				_portal.getCurrentURL(httpServletRequest))
 		).setParameter(
 			"commerceDiscountId", commerceDiscountId
+		).setParameter(
+			"usePercentage", commerceDiscount.isUsePercentage()
 		).buildPortletURL();
 	}
 
@@ -88,6 +95,9 @@ public class CommercePricingClassDiscountFDSActionProvider
 	)
 	private ModelResourcePermission<CommerceDiscount>
 		_commerceDiscountModelResourcePermission;
+
+	@Reference
+	private CommerceDiscountService _commerceDiscountService;
 
 	@Reference
 	private Language _language;

@@ -54,6 +54,10 @@ public class UpgradeSocial extends UpgradeProcess {
 						extraDataFactory.createExtraDataJSONObject(
 							resultSet, extraData);
 
+					if (extraDataJSONObject == null) {
+						return null;
+					}
+
 					return extraDataJSONObject.toString();
 				}
 

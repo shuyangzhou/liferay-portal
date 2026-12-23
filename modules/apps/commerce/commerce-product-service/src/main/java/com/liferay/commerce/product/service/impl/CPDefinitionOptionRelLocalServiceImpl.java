@@ -67,8 +67,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.io.Serializable;
 
 import java.math.BigDecimal;
@@ -172,11 +170,6 @@ public class CPDefinitionOptionRelLocalServiceImpl
 					cpDefinitionId);
 
 			cpDefinitionId = newCPDefinition.getCPDefinitionId();
-
-			HttpServletRequest httpServletRequest = serviceContext.getRequest();
-
-			httpServletRequest.setAttribute(
-				"versionable#" + cpDefinitionId, Boolean.FALSE);
 		}
 
 		cpDefinitionOptionRel.setExternalReferenceCode(externalReferenceCode);
@@ -273,11 +266,6 @@ public class CPDefinitionOptionRelLocalServiceImpl
 					cpDefinitionId);
 
 			cpDefinitionId = newCPDefinition.getCPDefinitionId();
-
-			HttpServletRequest httpServletRequest = serviceContext.getRequest();
-
-			httpServletRequest.setAttribute(
-				"versionable#" + cpDefinitionId, Boolean.FALSE);
 		}
 
 		cpDefinitionOptionRel.setExternalReferenceCode(externalReferenceCode);

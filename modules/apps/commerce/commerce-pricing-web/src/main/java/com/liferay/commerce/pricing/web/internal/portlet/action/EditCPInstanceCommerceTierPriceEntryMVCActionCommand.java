@@ -6,6 +6,8 @@
 package com.liferay.commerce.pricing.web.internal.portlet.action;
 
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
+import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryDisplayDateException;
+import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryExpirationDateException;
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryMinQuantityException;
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryPriceException;
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryQuantityException;
@@ -24,10 +26,12 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -35,7 +39,6 @@ import jakarta.portlet.ActionResponse;
 import java.math.BigDecimal;
 
 import java.util.Calendar;
-import java.util.Date;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -106,6 +109,10 @@ public class EditCPInstanceCommerceTierPriceEntryMVCActionCommand
 		}
 		catch (Exception exception) {
 			if (exception instanceof
+					CommerceTierPriceEntryDisplayDateException ||
+				exception instanceof
+					CommerceTierPriceEntryExpirationDateException ||
+				exception instanceof
 					CommerceTierPriceEntryMinQuantityException ||
 				exception instanceof CommerceTierPriceEntryPriceException ||
 				exception instanceof CommerceTierPriceEntryQuantityException ||
@@ -168,9 +175,11 @@ public class EditCPInstanceCommerceTierPriceEntryMVCActionCommand
 			actionRequest, false, CommerceTierPriceEntry.class.getName(),
 			"discountLevel4");
 
-		Date date = new Date();
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
-		Calendar calendar = CalendarFactoryUtil.getCalendar(date.getTime());
+		Calendar calendar = CalendarFactoryUtil.getCalendar(
+			themeDisplay.getTimeZone());
 
 		int displayDateMonth = ParamUtil.getInteger(
 			actionRequest, "displayDateMonth", calendar.get(Calendar.MONTH));

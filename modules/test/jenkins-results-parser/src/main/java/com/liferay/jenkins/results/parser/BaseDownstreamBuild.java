@@ -87,16 +87,16 @@ public class BaseDownstreamBuild extends BaseBuild implements DownstreamBuild {
 			return;
 		}
 
-		String distinctTimeStamp =
-			JenkinsResultsParserUtil.getDistinctTimeStamp();
+		String distinctTimestamp =
+			JenkinsResultsParserUtil.getDistinctTimestamp();
 
 		File baseDir = new File(
 			System.getProperty("java.io.tmpdir"), "/build-report-files/");
 
-		File buildReportFile = new File(baseDir, distinctTimeStamp + ".json");
+		File buildReportFile = new File(baseDir, distinctTimestamp + ".json");
 
 		File buildReportGzipFile = new File(
-			baseDir, distinctTimeStamp + ".json.gz");
+			baseDir, distinctTimestamp + ".json.gz");
 
 		String s3ObjectPath = _getS3ObjectPath(buildReportGzipFile);
 
@@ -286,10 +286,14 @@ public class BaseDownstreamBuild extends BaseBuild implements DownstreamBuild {
 
 		String branchName = getBranchName();
 
-		gitRepositoryName = "liferay-portal-ee";
+		gitRepositoryName = JenkinsResultsParserUtil.getPortalRepositoryName(
+			branchName);
 
-		if (branchName.equals("master")) {
-			gitRepositoryName = "liferay-portal";
+		if (branchName.equals("master") &&
+			(topLevelBuild instanceof PullRequestPortalTopLevelBuild ||
+			 topLevelBuild instanceof SourceFormatBuild)) {
+
+			gitRepositoryName = topLevelBuild.getBaseGitRepositoryName();
 		}
 
 		return gitRepositoryName;
@@ -1504,7 +1508,7 @@ public class BaseDownstreamBuild extends BaseBuild implements DownstreamBuild {
 		}
 
 		File testrayUploadBaseDir = new File(
-			workspace, JenkinsResultsParserUtil.getDistinctTimeStamp());
+			workspace, JenkinsResultsParserUtil.getDistinctTimestamp());
 
 		File jenkinsConsoleFile = new File(
 			testrayUploadBaseDir, "jenkins-console.txt");

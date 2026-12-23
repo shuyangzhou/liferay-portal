@@ -108,8 +108,13 @@ public class PatcherFixComponentsDisplayContext {
 
 		SearchContainer<PatcherFixComponent>
 			patcherFixComponentSearchContainer = new SearchContainer<>(
-				_renderRequest, _renderResponse.createRenderURL(), null,
-				"there-are-no-fix-components");
+				_renderRequest,
+				PortletURLBuilder.createRenderURL(
+					_renderResponse
+				).setMVCRenderCommandName(
+					"/patcher/index_fix_components"
+				).buildPortletURL(),
+				null, "there-are-no-fix-components");
 
 		Indexer<PatcherFixComponent> indexer = IndexerRegistryUtil.getIndexer(
 			PatcherFixComponent.class);

@@ -204,8 +204,10 @@ public class UploadCommerceMediaDefaultImageMVCActionCommand
 
 		private boolean _exists(ThemeDisplay themeDisplay, String curFileName) {
 			try {
+				Company company = themeDisplay.getCompany();
+
 				FileEntry tempFileEntry = TempFileEntryUtil.getTempFileEntry(
-					themeDisplay.getScopeGroupId(), themeDisplay.getUserId(),
+					company.getGroupId(), themeDisplay.getUserId(),
 					_tempFolderName, curFileName);
 
 				if (tempFileEntry != null) {

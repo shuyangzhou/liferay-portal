@@ -458,40 +458,6 @@ components:
                     example: site
                     type: string
             type: object
-        Creator:
-            description:
-                User account that created the entity. Properties follow the [creator](https://schema.org/creator) specification; the batch engine uses `externalReferenceCode` and `id` to keep the original creator on import.
-            properties:
-                additionalName:
-                    readOnly: true
-                    type: string
-                contentType:
-                    readOnly: true
-                    type: string
-                externalReferenceCode:
-                    readOnly: true
-                    type: string
-                familyName:
-                    readOnly: true
-                    type: string
-                givenName:
-                    readOnly: true
-                    type: string
-                id:
-                    format: int64
-                    readOnly: true
-                    type: integer
-                image:
-                    format: uri
-                    readOnly: true
-                    type: string
-                name:
-                    readOnly: true
-                    type: string
-                profileURL:
-                    readOnly: true
-                    type: string
-            type: object
         Discount:
             description:
                 Promotional discount program scoped to a single company. Backed by discount; carries the target slice (subtotal, total, products, categories, skus, product-groups, order-types, or shipping), the limitation policy that caps reuse, an optional couponCode gate, the percentage tiers (or fixed-amount cap), and the cascading rel collections (account-group, account, category, channel, order-type, product, product-group, sku, rule). Workflow-aware -- the runtime only honours discounts whose status is approved (Approved).
@@ -521,8 +487,7 @@ components:
                     example: SAVE20
                     type: string
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         User who created the discount. Read-only; embedded through the `creator` nested field.
                     readOnly: true
@@ -1590,8 +1555,7 @@ components:
                     format: date
                     type: string
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         User who created the price list. Read-only; embedded through the `creator` nested field.
                     readOnly: true
@@ -2035,7 +1999,7 @@ components:
             type: object
         PriceModifier:
             description:
-                Add-on price calculation layered on a price list. Carries a target (categories, products, or product-groups), a modifierAmount or modifierPercentage, a modifierType (absolute or percentage), a limitationType, and a priority. Backed by price modifier.
+                Add-on price calculation layered on a price list. Carries a target (catalog, categories, product-groups, or products), a modifierAmount, a modifierType (fixed-amount, percentage, or replace), and a priority. Backed by price modifier.
             properties:
                 actions:
                     additionalProperties:
@@ -2077,13 +2041,13 @@ components:
                     type: integer
                 modifierAmount:
                     description:
-                        Absolute add-on amount the modifier contributes. Mutually exclusive with modifierPercentage; meaningful when modifierType is absolute.
+                        Amount of the modifier. An amount, a percentage, or the new price, depending on modifierType.
                     example: 25
                     format: bigdecimal
                     type: number
                 modifierType:
                     description:
-                        Calculation kind for the modifier. One of `absolute` (modifierAmount used) or `percentage` (modifierPercentage used).
+                        Calculation kind for the modifier. One of `fixed-amount`, `percentage`, or `replace`.
                     example: percentage
                     type: string
                 neverExpire:
@@ -2129,8 +2093,8 @@ components:
                     type: number
                 target:
                     description:
-                        Which slice of the parent the record applies to. Refer to the parent schema's documentation for the allowed values.
-                    example: product
+                        Which products of the price list the modifier applies to. One of `catalog`, `categories`, `product-groups`, or `products`.
+                    example: products
                     type: string
                 title:
                     description:
@@ -2592,7 +2556,7 @@ info:
         email: team-commerce@liferay.com
         name: Commerce Team
     description:
-        "Administrative REST API for the Liferay Commerce pricing domain, second generation (v2.0). It manages discount programs, price-list catalogs, and price-list price modifiers used to price products for buyers -- discounts (with their coupon codes, tier percentages, expiration windows, and account/account-group/category/channel/order-type/product/product-group/sku/rule scope), price lists (with their per-SKU price entries, tier-quantity break prices, and account/account-group/channel/order-type/discount eligibility), and price modifiers (price-list-attached add-on calculations scoped by category, product, or product-group). The v2.0 surface expands on v1.0 by promoting each scope binding to a first-class collection addressable both at the binding ID and through the parent's external-reference-code path, and by adding the price-modifier resource family. The API targets back-office administrators and integration tooling; storefront price resolution belongs to headless-commerce-delivery-cart and the runtime the price calculation engine services instead. Most resources are addressable both by internal ID (`/<id>`) and by external reference code (`/by-externalReferenceCode/<externalReferenceCode>`); POST against the external-reference-code path is upsert. PATCH applies JSON Merge Patch (only the supplied fields are modified), while PUT replaces the resource. For the catalog, account, channel, order, and payment surfaces see the matching `headless-commerce-admin-*` modules. -- Common workflows: Define a tiered discount end-to-end -- (1) POST /discounts with title, target (for example `products` or `subtotal`), limitationType, and the percentage levels (or a fixed maximumDiscountAmount) to create the discount (POST /discounts/by-externalReferenceCode/<externalReferenceCode> is upsert); (2) POST /discounts/<id>/discount-account-groups, /discount-accounts, /discount-categories, /discount-channels, /discount-order-types, /discount-products, /discount-product-groups, and /discount-skus to scope eligibility; (3) POST /discounts/<id>/discount-rules to attach pre-qualification, post-qualification, or target validators carrying a JSON typeSettings payload; (4) PATCH /discounts/<id> to flip `active`, rotate the couponCode, or adjust the displayDate/expirationDate window. -- Publish a contract or promotion price list -- (1) POST /price-lists with name, currencyCode, catalogId, and priority to create the price list; (2) POST /price-lists/<id>/price-entries per SKU with sku (or skuExternalReferenceCode), price, and optional promoPrice to set the per-SKU price; (3) POST /price-entries/<priceEntryId>/tier-prices to add quantity-break overrides keyed by minimumQuantity; (4) POST /price-lists/<id>/price-list-account-groups (or /price-list-accounts, /price-list-channels, /price-list-order-types) to limit visibility, and /price-lists/<id>/price-list-discounts to link tied discounts. -- Layer price modifiers on a price list -- (1) POST /price-lists/<id>/price-modifiers with target (categories, products, or product-groups), modifierAmount or modifierPercentage, and limitationType to create the price modifier; (2) POST /price-modifiers/<id>/price-modifier-categories, /price-modifier-products, or /price-modifier-product-groups to scope the modifier; (3) PATCH /price-modifiers/<id> to adjust the modifier amount, priority, or active flag. -- Maintain an existing price entry -- (1) GET /price-lists/<id>/price-entries (or /price-lists/by-externalReferenceCode/<externalReferenceCode>/price-entries) to enumerate the per-SKU entries; (2) PATCH /price-entries/<priceEntryId> (or /price-entries/by-externalReferenceCode/<externalReferenceCode>) to adjust price or promoPrice; (3) PATCH /tier-prices/<id> or DELETE /tier-prices/<id> to refresh or retire a quantity-break override. A Java client JAR is available for use with the group ID 'com.liferay', artifact ID 'com.liferay.headless.commerce.admin.pricing.client', and version '4.0.54'."
+        "Administrative REST API for the Liferay Commerce pricing domain, second generation (v2.0). It manages discount programs, price-list catalogs, and price-list price modifiers used to price products for buyers -- discounts (with their coupon codes, tier percentages, expiration windows, and account/account-group/category/channel/order-type/product/product-group/sku/rule scope), price lists (with their per-SKU price entries, tier-quantity break prices, and account/account-group/channel/order-type/discount eligibility), and price modifiers (price-list-attached add-on calculations scoped by category, product, or product-group). The v2.0 surface expands on v1.0 by promoting each scope binding to a first-class collection addressable both at the binding ID and through the parent's external-reference-code path, and by adding the price-modifier resource family. The API targets back-office administrators and integration tooling; storefront price resolution belongs to headless-commerce-delivery-cart and the runtime the price calculation engine services instead. Most resources are addressable both by internal ID (`/<id>`) and by external reference code (`/by-externalReferenceCode/<externalReferenceCode>`); POST against the external-reference-code path is upsert. PATCH applies JSON Merge Patch (only the supplied fields are modified), while PUT replaces the resource. For the catalog, account, channel, order, and payment surfaces see the matching `headless-commerce-admin-*` modules. -- Common workflows: Define a tiered discount end-to-end -- (1) POST /discounts with title, target (for example `products` or `subtotal`), limitationType, and the percentage levels (or a fixed maximumDiscountAmount) to create the discount (POST /discounts/by-externalReferenceCode/<externalReferenceCode> is upsert); (2) POST /discounts/<id>/discount-account-groups, /discount-accounts, /discount-categories, /discount-channels, /discount-order-types, /discount-products, /discount-product-groups, and /discount-skus to scope eligibility; (3) POST /discounts/<id>/discount-rules to attach pre-qualification, post-qualification, or target validators carrying a JSON typeSettings payload; (4) PATCH /discounts/<id> to flip `active`, rotate the couponCode, or adjust the displayDate/expirationDate window. -- Publish a contract or promotion price list -- (1) POST /price-lists with name, currencyCode, catalogId, and priority to create the price list; (2) POST /price-lists/<id>/price-entries per SKU with sku (or skuExternalReferenceCode), price, and optional promoPrice to set the per-SKU price; (3) POST /price-entries/<priceEntryId>/tier-prices to add quantity-break overrides keyed by minimumQuantity; (4) POST /price-lists/<id>/price-list-account-groups (or /price-list-accounts, /price-list-channels, /price-list-order-types) to limit visibility, and /price-lists/<id>/price-list-discounts to link tied discounts. -- Layer price modifiers on a price list -- (1) POST /price-lists/<id>/price-modifiers with title, target (catalog, categories, product-groups, or products), modifierType (fixed-amount, percentage, or replace), and modifierAmount to create the price modifier; (2) POST /price-modifiers/<id>/price-modifier-categories, /price-modifier-products, or /price-modifier-product-groups to scope the modifier; (3) PATCH /price-modifiers/<id> to adjust the modifier amount, priority, or active flag. -- Maintain an existing price entry -- (1) GET /price-lists/<id>/price-entries (or /price-lists/by-externalReferenceCode/<externalReferenceCode>/price-entries) to enumerate the per-SKU entries; (2) PATCH /price-entries/<priceEntryId> (or /price-entries/by-externalReferenceCode/<externalReferenceCode>) to adjust price or promoPrice; (3) PATCH /tier-prices/<id> or DELETE /tier-prices/<id> to refresh or retire a quantity-break override. A Java client JAR is available for use with the group ID 'com.liferay', artifact ID 'com.liferay.headless.commerce.admin.pricing.client', and version '4.0.54'."
     license:
         name: Apache 2.0
         url: http://www.apache.org/licenses/LICENSE-2.0.html
@@ -12788,7 +12752,7 @@ tags:
             order type bindings that restrict a price list's eligibility to specific order types. Backed by price list order type link.
         name: PriceListOrderType
     -   description:
-            Add-on price calculations layered on a price list. Each modifier carries a target (categories, products, or product-groups), a modifierAmount or modifierPercentage, a modifierType (absolute or percentage), a limitationType, and a priority. Backed by price modifier.
+            Add-on price calculations layered on a price list. Each modifier carries a target (catalog, categories, product-groups, or products), a modifierAmount, a modifierType (fixed-amount, percentage, or replace), and a priority. Backed by price modifier.
         name: PriceModifier
     -   description:
             AssetCategory bindings that restrict a price modifier to products tagged with specific asset categories. Backed by price modifier link with the AssetCategory class name.

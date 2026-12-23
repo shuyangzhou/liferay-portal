@@ -122,7 +122,7 @@ public class JSR362SpringBeanProducer {
 		Cookie[] cookies = portletRequest.getCookies();
 
 		if (cookies == null) {
-			return null;
+			return Collections.emptyList();
 		}
 
 		return Arrays.asList(cookies);

@@ -37,7 +37,6 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
 import java.util.Date;
-import java.util.Enumeration;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -405,44 +404,23 @@ public class PortletParamProducer {
 		HeaderParam headerParam = annotated.getAnnotation(HeaderParam.class);
 
 		if (headerParam != null) {
-			Enumeration<String> enumeration = portletRequest.getPropertyNames();
+			String headerValue = portletRequest.getProperty(
+				headerParam.value());
 
-			while (enumeration.hasMoreElements()) {
-				String propertyName = enumeration.nextElement();
-
-				if (Objects.equals(headerParam.value(), propertyName)) {
-					String headerValue = portletRequest.getProperty(
-						propertyName);
-
-					if (headerValue == null) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(
-								StringBundler.concat(
-									"Injecting the default value \"",
-									defaultValue,
-									"\" into a annotated annotated with ",
-									"@HeaderParam(\"", headerParam.value(),
-									"\") because the header does not have a ",
-									"value"));
-						}
-
-						return defaultValue;
-					}
-
-					return headerValue;
+			if (headerValue == null) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(
+						StringBundler.concat(
+							"Injecting the default value \"", defaultValue,
+							"\" into an element annotated with ",
+							"@HeaderParam(\"", headerParam.value(),
+							"\") because the header does not have a value"));
 				}
+
+				return defaultValue;
 			}
 
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					StringBundler.concat(
-						"Injecting the default value \"", defaultValue,
-						"\" into a annotated annotated with @HeaderParam(\"",
-						headerParam.value(),
-						"\") because there is no header with that name"));
-			}
-
-			return defaultValue;
+			return headerValue;
 		}
 
 		QueryParam queryParam = annotated.getAnnotation(QueryParam.class);

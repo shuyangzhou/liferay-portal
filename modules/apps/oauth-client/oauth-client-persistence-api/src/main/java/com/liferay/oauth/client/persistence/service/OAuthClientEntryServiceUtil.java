@@ -78,15 +78,23 @@ public class OAuthClientEntryServiceUtil {
 	}
 
 	public static List<OAuthClientEntry> getCompanyOAuthClientEntries(
-		long companyId) {
+			long companyId)
+		throws PortalException {
 
 		return getService().getCompanyOAuthClientEntries(companyId);
 	}
 
 	public static List<OAuthClientEntry> getCompanyOAuthClientEntries(
-		long companyId, int start, int end) {
+			long companyId, int start, int end)
+		throws PortalException {
 
 		return getService().getCompanyOAuthClientEntries(companyId, start, end);
+	}
+
+	public static int getCompanyOAuthClientEntriesCount(long companyId)
+		throws PortalException {
+
+		return getService().getCompanyOAuthClientEntriesCount(companyId);
 	}
 
 	public static OAuthClientEntry getOAuthClientEntry(
@@ -114,14 +122,15 @@ public class OAuthClientEntryServiceUtil {
 		return getService().getOSGiServiceIdentifier();
 	}
 
-	public static List<OAuthClientEntry> getUserOAuthClientEntries(
-		long userId) {
+	public static List<OAuthClientEntry> getUserOAuthClientEntries(long userId)
+		throws PortalException {
 
 		return getService().getUserOAuthClientEntries(userId);
 	}
 
 	public static List<OAuthClientEntry> getUserOAuthClientEntries(
-		long userId, int start, int end) {
+			long userId, int start, int end)
+		throws PortalException {
 
 		return getService().getUserOAuthClientEntries(userId, start, end);
 	}
@@ -150,4 +159,4 @@ public class OAuthClientEntryServiceUtil {
 			OAuthClientEntryServiceUtil.class, OAuthClientEntryService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1084872636
+// LIFERAY-SERVICE-BUILDER-HASH:1777925441

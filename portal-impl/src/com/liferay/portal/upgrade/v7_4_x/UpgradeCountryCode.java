@@ -64,7 +64,7 @@ public class UpgradeCountryCode extends UpgradeProcess {
 
 			ResultSet resultSet = preparedStatement2.executeQuery()) {
 
-			if (resultSet.next()) {
+			while (resultSet.next()) {
 				Timestamp now = new Timestamp(System.currentTimeMillis());
 
 				preparedStatement1.setString(1, PortalUUIDUtil.generate());
@@ -126,7 +126,7 @@ public class UpgradeCountryCode extends UpgradeProcess {
 			preparedStatement2.setString(3, regionCode);
 
 			try (ResultSet resultSet = preparedStatement2.executeQuery()) {
-				if (resultSet.next()) {
+				while (resultSet.next()) {
 					Timestamp now = new Timestamp(System.currentTimeMillis());
 
 					preparedStatement1.setString(1, PortalUUIDUtil.generate());

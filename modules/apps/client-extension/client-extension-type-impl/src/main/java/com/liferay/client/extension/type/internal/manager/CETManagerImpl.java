@@ -259,15 +259,8 @@ public class CETManagerImpl implements CETManager {
 	}
 
 	private Map<String, CET> _getCETsMap(long companyId) {
-		Map<String, CET> cetsMap = _cetsMaps.get(companyId);
-
-		if (cetsMap == null) {
-			cetsMap = new ConcurrentHashMap<>();
-
-			_cetsMaps.put(companyId, cetsMap);
-		}
-
-		return cetsMap;
+		return _cetsMaps.computeIfAbsent(
+			companyId, key -> new ConcurrentHashMap<>());
 	}
 
 	private PortalCache<Long, Object> _getPortalCache() throws Exception {
@@ -295,16 +288,8 @@ public class CETManagerImpl implements CETManager {
 	private Map<String, List<ServiceRegistration<?>>>
 		_getServiceRegistrationsMap(long companyId) {
 
-		Map<String, List<ServiceRegistration<?>>> serviceRegistrationsMap =
-			_serviceRegistrationsMaps.get(companyId);
-
-		if (serviceRegistrationsMap == null) {
-			serviceRegistrationsMap = new ConcurrentHashMap<>();
-
-			_serviceRegistrationsMaps.put(companyId, serviceRegistrationsMap);
-		}
-
-		return serviceRegistrationsMap;
+		return _serviceRegistrationsMaps.computeIfAbsent(
+			companyId, key -> new ConcurrentHashMap<>());
 	}
 
 	private boolean _isInclude(CET cet, String keywords, String type) {

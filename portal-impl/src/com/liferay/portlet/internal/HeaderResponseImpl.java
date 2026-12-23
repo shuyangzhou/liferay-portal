@@ -121,8 +121,8 @@ public class HeaderResponseImpl
 
 	@Override
 	public void flushBuffer() {
-		if (_printWriter != null) {
-			_printWriter.flush();
+		if (_headerPrintWriter != null) {
+			_headerPrintWriter.flush();
 		}
 
 		_calledFlushBuffer = true;
@@ -146,13 +146,13 @@ public class HeaderResponseImpl
 					"use");
 		}
 
-		if (_portletOutputStream == null) {
-			_portletOutputStream = new HeaderOutputStream();
+		if (_headerOutputStream == null) {
+			_headerOutputStream = new HeaderOutputStream();
 		}
 
 		_calledGetPortletOutputStream = true;
 
-		return _portletOutputStream;
+		return _headerOutputStream;
 	}
 
 	@Override
@@ -163,13 +163,14 @@ public class HeaderResponseImpl
 					"use");
 		}
 
-		if (_printWriter == null) {
-			_printWriter = new HeaderPrintWriter(new UnsyncStringWriter());
+		if (_headerPrintWriter == null) {
+			_headerPrintWriter = new HeaderPrintWriter(
+				new UnsyncStringWriter());
 		}
 
 		_calledGetWriter = true;
 
-		return _printWriter;
+		return _headerPrintWriter;
 	}
 
 	public void init(
@@ -219,13 +220,26 @@ public class HeaderResponseImpl
 				"Unable to reset a buffer that has been flushed");
 		}
 
-		_portletOutputStream = null;
-		_printWriter = null;
+		clearHeaders();
+
+		_headerOutputStream = null;
+		_headerPrintWriter = null;
 	}
 
 	@Override
 	public void resetBuffer() {
-		reset();
+		if (_calledFlushBuffer) {
+			throw new IllegalStateException(
+				"Unable to reset a buffer that has been flushed");
+		}
+
+		if (_headerOutputStream != null) {
+			_headerOutputStream.reset();
+		}
+
+		if (_headerPrintWriter != null) {
+			_headerPrintWriter.reset();
+		}
 	}
 
 	@Override
@@ -240,7 +254,7 @@ public class HeaderResponseImpl
 
 	@Override
 	public void setContentType(String contentType) {
-		if ((_printWriter != null) || (_portletOutputStream != null)) {
+		if ((_headerPrintWriter != null) || (_headerOutputStream != null)) {
 			return;
 		}
 
@@ -263,12 +277,13 @@ public class HeaderResponseImpl
 
 	@Override
 	public void writeToHead() {
-		if (_portletOutputStream != null) {
+		if (_headerOutputStream != null) {
 			_addXMLToHead(
-				portletName, getNamespace(), _portletOutputStream.toString());
+				portletName, getNamespace(), _headerOutputStream.toString());
 		}
-		else if (_printWriter != null) {
-			_addXMLToHead(portletName, getNamespace(), _printWriter.toString());
+		else if (_headerPrintWriter != null) {
+			_addXMLToHead(
+				portletName, getNamespace(), _headerPrintWriter.toString());
 		}
 	}
 
@@ -597,8 +612,8 @@ public class HeaderResponseImpl
 	private boolean _calledFlushBuffer;
 	private boolean _calledGetPortletOutputStream;
 	private boolean _calledGetWriter;
-	private OutputStream _portletOutputStream;
-	private PrintWriter _printWriter;
+	private HeaderOutputStream _headerOutputStream;
+	private HeaderPrintWriter _headerPrintWriter;
 
 	private static class ParsedElement {
 
@@ -742,6 +757,10 @@ public class HeaderResponseImpl
 	}
 
 	private class HeaderPrintWriter extends UnsyncPrintWriter {
+
+		public void reset() {
+			_unsyncStringWriter.reset();
+		}
 
 		@Override
 		public String toString() {

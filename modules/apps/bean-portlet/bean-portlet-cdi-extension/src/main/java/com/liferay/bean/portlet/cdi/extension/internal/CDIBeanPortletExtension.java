@@ -168,20 +168,6 @@ public class CDIBeanPortletExtension implements Extension {
 		Set<Annotation> annotations = new HashSet<>(
 			annotatedType.getAnnotations());
 
-		if (annotations.remove(
-				annotatedType.getAnnotation(RequestScoped.class)) &&
-			!annotatedType.isAnnotationPresent(PortletRequestScoped.class)) {
-
-			annotations.add(_portletRequestScoped);
-		}
-
-		if (annotations.remove(
-				annotatedType.getAnnotation(SessionScoped.class)) &&
-			!annotatedType.isAnnotationPresent(PortletSessionScoped.class)) {
-
-			annotations.add(_portletSessionScoped);
-		}
-
 		if (Portlet.class.isAssignableFrom(discoveredClass) &&
 			!annotatedType.isAnnotationPresent(ApplicationScoped.class)) {
 
@@ -203,6 +189,20 @@ public class CDIBeanPortletExtension implements Extension {
 					"Automatically added @ApplicationScoped to " +
 						discoveredClass);
 			}
+		}
+
+		if (annotations.remove(
+				annotatedType.getAnnotation(RequestScoped.class)) &&
+			!annotatedType.isAnnotationPresent(PortletRequestScoped.class)) {
+
+			annotations.add(_portletRequestScoped);
+		}
+
+		if (annotations.remove(
+				annotatedType.getAnnotation(SessionScoped.class)) &&
+			!annotatedType.isAnnotationPresent(PortletSessionScoped.class)) {
+
+			annotations.add(_portletSessionScoped);
 		}
 
 		Set<Type> types = new HashSet<>(annotatedType.getTypeClosure());
@@ -372,13 +372,6 @@ public class CDIBeanPortletExtension implements Extension {
 
 			};
 
-		_serviceRegistrations.addAll(
-			BeanPortletRegistrarUtil.register(
-				new CDIBeanFilterMethodFactory(beanManager),
-				beanFilterMethodInvoker,
-				new CDIBeanPortletMethodFactory(beanManager),
-				beanPortletMethodInvoker, _discoveredClasses, servletContext));
-
 		Bean<?> bean = beanManager.resolve(
 			beanManager.getBeans(ViewRenderer.class));
 
@@ -409,6 +402,13 @@ public class CDIBeanPortletExtension implements Extension {
 				bean, bean.getBeanClass(),
 				beanManager.createCreationalContext(bean));
 		}
+
+		_serviceRegistrations.addAll(
+			BeanPortletRegistrarUtil.register(
+				new CDIBeanFilterMethodFactory(beanManager),
+				beanFilterMethodInvoker,
+				new CDIBeanPortletMethodFactory(beanManager),
+				beanPortletMethodInvoker, _discoveredClasses, servletContext));
 	}
 
 	public void step4ApplicationScopedInitializedSync(

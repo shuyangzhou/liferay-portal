@@ -498,15 +498,15 @@ public class VideoPreviewableDLProcessor
 			FileVersion sourceFileVersion, FileVersion destinationFileVersion)
 		throws Exception {
 
-		if (!isAvailable() || _hasVideo(destinationFileVersion)) {
-			return;
-		}
-
 		File[] previewTempFiles = new File[_PREVIEW_TYPES.length];
 
 		File videoTempFile = null;
 
 		try {
+			if (!isAvailable() || _hasVideo(destinationFileVersion)) {
+				return;
+			}
+
 			if (sourceFileVersion != null) {
 				copy(sourceFileVersion, destinationFileVersion);
 

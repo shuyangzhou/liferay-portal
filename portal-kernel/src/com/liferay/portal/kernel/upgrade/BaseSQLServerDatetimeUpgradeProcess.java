@@ -79,7 +79,7 @@ public class BaseSQLServerDatetimeUpgradeProcess extends UpgradeProcess {
 					entry.getKey(), databaseMetaData);
 
 				try (ResultSet columnResultSet = databaseMetaData.getColumns(
-						null, null, tableName, columnName)) {
+						catalog, schema, tableName, columnName)) {
 
 					if (!columnResultSet.next()) {
 						_log.error(

@@ -70,10 +70,24 @@ public class DLFileVersionDLStoreConvertProcess
 					dlFileVersion.getFolderId());
 
 				try {
+					String storeFileName = dlFileVersion.getStoreFileName();
+
 					transferFile(
 						sourceStore, targetStore, dlFileVersion.getCompanyId(),
-						repositoryId, dlFileEntry.getName(),
-						dlFileVersion.getStoreFileName(), delete);
+						repositoryId, dlFileEntry.getName(), storeFileName,
+						delete);
+
+					String indexVersionLabel = storeFileName + ".index";
+
+					if (sourceStore.hasFile(
+							dlFileVersion.getCompanyId(), repositoryId,
+							dlFileEntry.getName(), indexVersionLabel)) {
+
+						transferFile(
+							sourceStore, targetStore,
+							dlFileVersion.getCompanyId(), repositoryId,
+							dlFileEntry.getName(), indexVersionLabel, delete);
+					}
 				}
 				catch (Exception exception) {
 					_log.error(

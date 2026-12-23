@@ -371,6 +371,11 @@ public class ConfigurationEnvBuilder {
 
 				_withMatcher(line, objectDef, _objectDefInterfaceNamePattern);
 
+				if (objectDef.interfaceName != null) {
+					_withMatcher(
+						line, objectDef, _objectDefExtendsInterfaceNamePattern);
+				}
+
 				continue;
 			}
 

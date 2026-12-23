@@ -438,8 +438,28 @@ public class PatcherAccountsViewDisplayContext {
 
 		SearchContainer<PatcherBuild> patcherBuildSearchContainer =
 			new SearchContainer<>(
-				_renderRequest, _renderResponse.createRenderURL(), null,
-				"there-are-no-builds");
+				_renderRequest,
+				PortletURLBuilder.createRenderURL(
+					_renderResponse
+				).setMVCRenderCommandName(
+					"/patcher/view_accounts"
+				).setKeywords(
+					ParamUtil.getString(_httpServletRequest, "keywords")
+				).setParameter(
+					"accountEntryCode", getAccountEntryCode()
+				).setParameter(
+					"patcherBuildName",
+					ParamUtil.getString(_httpServletRequest, "patcherBuildName")
+				).setParameter(
+					"patcherProductVersionId", _getPatcherProductVersionId()
+				).setParameter(
+					"patcherProjectVersionId", _getPatcherProjectVersionId()
+				).setParameter(
+					"status", _getStatus()
+				).setParameter(
+					"type", _getType()
+				).buildPortletURL(),
+				null, "there-are-no-builds");
 
 		Indexer<PatcherBuild> indexer = IndexerRegistryUtil.getIndexer(
 			PatcherBuild.class);

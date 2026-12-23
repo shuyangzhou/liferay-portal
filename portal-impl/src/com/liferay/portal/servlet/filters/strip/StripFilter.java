@@ -415,6 +415,8 @@ public class StripFilter extends BasePortalFilter {
 
 		Matcher matcher = _javaScriptPattern.matcher(charBuffer);
 
+		matcher.region(startPos, startPos + length);
+
 		return matcher.find();
 	}
 

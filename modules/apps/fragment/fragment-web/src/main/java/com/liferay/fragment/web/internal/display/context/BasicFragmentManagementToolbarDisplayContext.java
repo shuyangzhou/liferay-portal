@@ -249,9 +249,7 @@ public class BasicFragmentManagementToolbarDisplayContext
 
 		boolean generateFragmentWithAIEnabled =
 			FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-62272") &&
-			FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-94003");
+				themeDisplay.getCompanyId(), "LPD-62272");
 
 		return CreationMenuBuilder.addDropdownItem(
 			() -> generateFragmentWithAIEnabled,
@@ -330,13 +328,6 @@ public class BasicFragmentManagementToolbarDisplayContext
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
 		for (InfoFieldType infoFieldType : _INFO_FIELD_TYPES) {
-			if ((infoFieldType == LocationInfoFieldType.INSTANCE) &&
-				!FeatureFlagManagerUtil.isEnabled(
-					themeDisplay.getCompanyId(), "LPD-70668")) {
-
-				continue;
-			}
-
 			jsonArray.put(
 				JSONUtil.put(
 					"key", infoFieldType.getName()

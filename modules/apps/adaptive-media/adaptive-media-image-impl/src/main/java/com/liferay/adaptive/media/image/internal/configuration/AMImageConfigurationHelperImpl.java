@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.settings.ModifiableSettings;
 import com.liferay.portal.kernel.settings.PortletPreferencesSettings;
 import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.settings.SettingsException;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -497,7 +498,11 @@ public class AMImageConfigurationHelperImpl
 	private final boolean _isPositiveNumber(String s) {
 		Matcher matcher = _positiveNumberPattern.matcher(s);
 
-		return matcher.matches();
+		if (matcher.matches() && (GetterUtil.getInteger(s) > 0)) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private void _normalizeProperties(Map<String, String> properties) {

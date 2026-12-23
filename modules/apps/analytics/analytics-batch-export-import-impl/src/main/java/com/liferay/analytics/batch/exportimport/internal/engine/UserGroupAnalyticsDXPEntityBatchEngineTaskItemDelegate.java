@@ -89,6 +89,8 @@ public class UserGroupAnalyticsDXPEntityBatchEngineTaskItemDelegate
 			UserGroupTable.INSTANCE
 		).where(
 			buildPredicate(UserGroupTable.INSTANCE, companyId, parameters)
+		).orderBy(
+			UserGroupTable.INSTANCE.userGroupId.ascending()
 		).limit(
 			(pagination.getPage() - 1) * pagination.getPageSize(),
 			pagination.getPage() * pagination.getPageSize()

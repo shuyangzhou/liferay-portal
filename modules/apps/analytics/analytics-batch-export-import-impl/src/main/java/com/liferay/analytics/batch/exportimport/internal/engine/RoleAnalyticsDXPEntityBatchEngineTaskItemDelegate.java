@@ -13,6 +13,7 @@ import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
 import com.liferay.batch.engine.pagination.Page;
 import com.liferay.batch.engine.pagination.Pagination;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.dao.orm.OrderFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
@@ -58,13 +59,17 @@ public class RoleAnalyticsDXPEntityBatchEngineTaskItemDelegate
 		DynamicQuery dynamicQuery = _buildDynamicQuery(
 			contextCompany.getCompanyId(), parameters);
 
+		dynamicQuery.addOrder(OrderFactoryUtil.asc("roleId"));
+
 		return Page.of(
 			DTOConverterUtil.toDTOs(
 				roleLocalService.dynamicQuery(
 					dynamicQuery, pagination.getStartPosition(),
 					pagination.getEndPosition()),
 				_dxpEntityDTOConverter),
-			pagination, roleLocalService.dynamicQueryCount(dynamicQuery));
+			pagination,
+			roleLocalService.dynamicQueryCount(
+				_buildDynamicQuery(contextCompany.getCompanyId(), parameters)));
 	}
 
 	private DynamicQuery _buildDynamicQuery(
