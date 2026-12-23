@@ -336,11 +336,6 @@ public class CommerceMediaServlet extends HttpServlet {
 
 					_sendError(
 						httpServletResponse, HttpServletResponse.SC_NOT_FOUND,
-						"The commerce virtual order item file entry " +
-							fileEntryId + " does not exist");
-
-					_sendError(
-						httpServletResponse, HttpServletResponse.SC_NOT_FOUND,
 						StringBundler.concat(
 							"The commerce virtual order item ",
 							commerceVirtualOrderItemId,

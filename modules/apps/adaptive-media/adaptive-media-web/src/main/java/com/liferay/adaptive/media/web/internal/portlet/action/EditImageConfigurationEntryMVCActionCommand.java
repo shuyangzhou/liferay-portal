@@ -153,7 +153,7 @@ public class EditImageConfigurationEntryMVCActionCommand
 				else {
 					message = _language.format(
 						resourceBundle, "x-was-saved-successfully",
-						amImageConfigurationEntry.getName());
+						HtmlUtil.escape(amImageConfigurationEntry.getName()));
 				}
 			}
 			else {
@@ -197,7 +197,8 @@ public class EditImageConfigurationEntryMVCActionCommand
 					else {
 						message = _language.format(
 							resourceBundle, "x-was-saved-successfully",
-							amImageConfigurationEntry.getName());
+							HtmlUtil.escape(
+								amImageConfigurationEntry.getName()));
 					}
 				}
 			}

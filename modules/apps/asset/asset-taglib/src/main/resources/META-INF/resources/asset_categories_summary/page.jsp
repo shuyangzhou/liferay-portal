@@ -47,7 +47,7 @@ for (AssetVocabulary vocabulary : vocabularies) {
 
 								<clay:label
 									displayType="dark"
-									label="<%= HtmlUtil.escape(category.getTitle(themeDisplay.getLocale())) %>"
+									label="<%= category.getTitle(themeDisplay.getLocale()) %>"
 									large="<%= true %>"
 									translated="<%= false %>"
 								/>

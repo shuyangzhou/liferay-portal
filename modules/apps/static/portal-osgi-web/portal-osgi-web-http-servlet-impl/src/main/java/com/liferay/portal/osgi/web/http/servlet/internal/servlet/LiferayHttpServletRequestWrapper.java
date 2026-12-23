@@ -473,11 +473,7 @@ public class LiferayHttpServletRequestWrapper
 
 	@Override
 	public void setAttribute(String name, Object value) {
-		boolean attributeAdded = false;
-
-		if (_httpServletRequest.getAttribute(name) == null) {
-			attributeAdded = true;
-		}
+		Object oldValue = _httpServletRequest.getAttribute(name);
 
 		LiferayDispatchTargets liferayDispatchTargets =
 			_liferayDispatchTargetsDeque.peek();
@@ -504,13 +500,13 @@ public class LiferayHttpServletRequestWrapper
 			ServletRequestAttributeEvent servletRequestAttributeEvent =
 				new ServletRequestAttributeEvent(
 					_getServletContext(liferayDispatchTargets), this, name,
-					value);
+					(oldValue == null) ? value : oldValue);
 
 			for (ServletRequestAttributeListener
 					servletRequestAttributeListener :
 						servletRequestAttributeListeners) {
 
-				if (attributeAdded) {
+				if (oldValue == null) {
 					servletRequestAttributeListener.attributeAdded(
 						servletRequestAttributeEvent);
 				}

@@ -14,6 +14,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.portlet.LiferayPortletMode;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionary;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -472,14 +473,14 @@ public class BeanPortlet {
 		for (Map.Entry<String, Preference> entry : preferences.entrySet()) {
 			portletPreferencesSB.append("<preference>");
 			portletPreferencesSB.append("<name>");
-			portletPreferencesSB.append(entry.getKey());
+			portletPreferencesSB.append(HtmlUtil.escape(entry.getKey()));
 			portletPreferencesSB.append("</name>");
 
 			Preference preference = entry.getValue();
 
 			for (String value : preference.getValues()) {
 				portletPreferencesSB.append("<value>");
-				portletPreferencesSB.append(value);
+				portletPreferencesSB.append(HtmlUtil.escape(value));
 				portletPreferencesSB.append("</value>");
 			}
 

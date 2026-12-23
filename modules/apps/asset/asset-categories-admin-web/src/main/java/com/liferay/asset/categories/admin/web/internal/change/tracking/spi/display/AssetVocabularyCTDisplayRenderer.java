@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -102,9 +101,7 @@ public class AssetVocabularyCTDisplayRenderer
 		AssetVocabulary assetVocabulary = displayBuilder.getModel();
 
 		displayBuilder.display(
-			"name",
-			HtmlUtil.escape(
-				assetVocabulary.getTitle(displayBuilder.getLocale()))
+			"name", assetVocabulary.getTitle(displayBuilder.getLocale())
 		).display(
 			"description",
 			assetVocabulary.getDescription(displayBuilder.getLocale())

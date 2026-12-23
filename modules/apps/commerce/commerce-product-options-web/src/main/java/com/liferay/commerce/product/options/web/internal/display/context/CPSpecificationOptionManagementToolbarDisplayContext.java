@@ -131,7 +131,7 @@ public class CPSpecificationOptionManagementToolbarDisplayContext
 	public Boolean isShowCreationMenu() {
 		try {
 			return _cpSpecificationOptionDisplayContext.hasPermission(
-				CPActionKeys.ADD_COMMERCE_PRODUCT_OPTION_CATEGORY);
+				CPActionKeys.ADD_COMMERCE_PRODUCT_SPECIFICATION_OPTION);
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {

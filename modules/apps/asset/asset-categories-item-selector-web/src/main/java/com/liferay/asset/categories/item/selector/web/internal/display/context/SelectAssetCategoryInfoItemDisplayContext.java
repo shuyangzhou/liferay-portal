@@ -33,7 +33,6 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -149,10 +148,7 @@ public class SelectAssetCategoryInfoItemDisplayContext {
 
 		StringBundler sb = new StringBundler(5);
 
-		sb.append(
-			HtmlUtil.escape(
-				assetVocabulary.getTitle(_themeDisplay.getLocale())));
-
+		sb.append(assetVocabulary.getTitle(_themeDisplay.getLocale()));
 		sb.append(StringPool.SPACE);
 		sb.append(StringPool.OPEN_PARENTHESIS);
 

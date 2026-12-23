@@ -106,18 +106,14 @@ public class ResourcePermissionFinderImpl
 			queryPos.add(actionId);
 
 			count = (Long)sqlQuery.uniqueResult();
+
+			FinderCacheUtil.putResult(
+				FINDER_PATH_COUNT_BY_C_N_S_P_R_A, finderArgs, count);
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
 		}
 		finally {
-			if (count == null) {
-				count = Long.valueOf(0);
-			}
-
-			FinderCacheUtil.putResult(
-				FINDER_PATH_COUNT_BY_C_N_S_P_R_A, finderArgs, count);
-
 			closeSession(session);
 		}
 

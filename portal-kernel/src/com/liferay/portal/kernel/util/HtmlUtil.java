@@ -467,10 +467,11 @@ public class HtmlUtil {
 		boolean hasQuote = xPathAttribute.contains(StringPool.QUOTE);
 
 		if (hasQuote && hasApostrophe) {
-			String[] parts = xPathAttribute.split(StringPool.APOSTROPHE);
-
 			return StringBundler.concat(
-				"concat('", StringUtil.merge(parts, "', \"'\", '"), "')");
+				"concat('",
+				StringUtil.replace(
+					xPathAttribute, CharPool.APOSTROPHE, "', \"'\", '"),
+				"')");
 		}
 
 		if (hasQuote) {

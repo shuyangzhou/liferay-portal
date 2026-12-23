@@ -430,6 +430,7 @@ public class DDMFormInstanceUpgradeProcess extends UpgradeProcess {
 							resourcePermission.getRoleId());
 
 					long currentActionIds = 0;
+					long oldActionIds = resourcePermission.getActionIds();
 
 					if (existingResourcePermission != null) {
 						currentActionIds =
@@ -445,8 +446,7 @@ public class DDMFormInstanceUpgradeProcess extends UpgradeProcess {
 					resourcePermission.setActionIds(
 						getNewActionIds(
 							oldRootModelResourceName, newRootModelResourceName,
-							currentActionIds,
-							resourcePermission.getActionIds()));
+							currentActionIds, oldActionIds));
 
 					_resourcePermissionLocalService.updateResourcePermission(
 						resourcePermission);

@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
@@ -349,7 +350,7 @@ public class XmlRpcUtil {
 
 		if (value instanceof String) {
 			sb.append("<string>");
-			sb.append(value.toString());
+			sb.append(HtmlUtil.escape(value.toString()));
 			sb.append("</string>");
 		}
 		else if (value instanceof Integer || value instanceof Short) {

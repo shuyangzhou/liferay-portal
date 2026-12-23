@@ -205,7 +205,7 @@ public class HttpSessionWrapper implements HttpSession, Serializable {
 
 		if (!httpSessionAttributeListeners.isEmpty()) {
 			HttpSessionBindingEvent httpSessionBindingEvent =
-				new HttpSessionBindingEvent(this, attributeName);
+				new HttpSessionBindingEvent(this, name, value);
 
 			for (HttpSessionAttributeListener httpSessionAttributeListener :
 					httpSessionAttributeListeners) {
@@ -218,19 +218,15 @@ public class HttpSessionWrapper implements HttpSession, Serializable {
 
 	@Override
 	public void setAttribute(String name, Object value) {
-		String attributeName = _attributePrefix.concat(name);
-
 		if (value == null) {
-			_httpSession.setAttribute(attributeName, null);
+			removeAttribute(name);
 
 			return;
 		}
 
-		boolean attributeAdded = false;
+		String attributeName = _attributePrefix.concat(name);
 
-		if (_httpSession.getAttribute(attributeName) == null) {
-			attributeAdded = true;
-		}
+		Object oldValue = _httpSession.getAttribute(attributeName);
 
 		_httpSession.setAttribute(attributeName, value);
 
@@ -245,12 +241,13 @@ public class HttpSessionWrapper implements HttpSession, Serializable {
 		}
 
 		HttpSessionBindingEvent httpSessionBindingEvent =
-			new HttpSessionBindingEvent(this, attributeName, value);
+			new HttpSessionBindingEvent(
+				this, name, (oldValue == null) ? value : oldValue);
 
 		for (HttpSessionAttributeListener httpSessionAttributeListener :
 				httpSessionAttributeListeners) {
 
-			if (attributeAdded) {
+			if (oldValue == null) {
 				httpSessionAttributeListener.attributeAdded(
 					httpSessionBindingEvent);
 			}

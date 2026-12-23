@@ -209,10 +209,26 @@ public class CommercePermissionUpgradeProcess extends UpgradeProcess {
 
 			resourcePermission.removeResourceAction(actionId);
 
-			_resourcePermissionLocalService.setResourcePermissions(
-				resourcePermission.getCompanyId(), resourceActionName,
-				resourcePermission.getScope(), resourcePermission.getPrimKey(),
-				resourcePermission.getRoleId(), new String[] {actionId});
+			ResourcePermission newResourcePermission =
+				_resourcePermissionLocalService.fetchResourcePermission(
+					resourcePermission.getCompanyId(), resourceActionName,
+					resourcePermission.getScope(),
+					resourcePermission.getPrimKey(),
+					resourcePermission.getRoleId());
+
+			if (newResourcePermission == null) {
+				_resourcePermissionLocalService.setResourcePermissions(
+					resourcePermission.getCompanyId(), resourceActionName,
+					resourcePermission.getScope(),
+					resourcePermission.getPrimKey(),
+					resourcePermission.getRoleId(), new String[] {actionId});
+			}
+			else {
+				newResourcePermission.addResourceAction(actionId);
+
+				_resourcePermissionLocalService.updateResourcePermission(
+					newResourcePermission);
+			}
 
 			if (Objects.equals(
 					actionId, "ADD_COMMERCE_PRODUCT_MEASUREMENT_UNIT")) {

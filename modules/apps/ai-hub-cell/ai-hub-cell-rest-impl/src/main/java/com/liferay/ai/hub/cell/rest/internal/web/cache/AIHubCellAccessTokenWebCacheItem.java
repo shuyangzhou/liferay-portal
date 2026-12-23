@@ -35,7 +35,9 @@ public class AIHubCellAccessTokenWebCacheItem extends BaseWebCacheItem {
 			new AIHubCellAccessTokenWebCacheItem(
 				aiHubCellConfiguration, companyId));
 
-		if (!isExpired(jsonObject.getString("access_token"))) {
+		if ((jsonObject == null) ||
+			!isExpired(jsonObject.getString("access_token"))) {
+
 			return jsonObject;
 		}
 
