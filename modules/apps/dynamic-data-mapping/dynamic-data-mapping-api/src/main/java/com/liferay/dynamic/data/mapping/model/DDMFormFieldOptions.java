@@ -29,23 +29,13 @@ public class DDMFormFieldOptions implements Serializable {
 	public DDMFormFieldOptions(DDMFormFieldOptions ddmFormFieldOptions) {
 		_defaultLocale = ddmFormFieldOptions._defaultLocale;
 
-		Map<String, String> optionsReferences =
-			ddmFormFieldOptions._optionsReferences;
-
 		Map<String, LocalizedValue> options = ddmFormFieldOptions._options;
 
 		for (Map.Entry<String, LocalizedValue> entry : options.entrySet()) {
-			LocalizedValue localizedValue = entry.getValue();
-
-			String optionValue = entry.getKey();
-
-			for (Locale locale : localizedValue.getAvailableLocales()) {
-				addOptionLabel(
-					optionValue, locale, localizedValue.getString(locale));
-			}
-
-			addOptionReference(optionValue, optionsReferences.get(optionValue));
+			_options.put(entry.getKey(), new LocalizedValue(entry.getValue()));
 		}
+
+		_optionsReferences.putAll(ddmFormFieldOptions._optionsReferences);
 	}
 
 	public DDMFormFieldOptions(Locale defaultLocale) {

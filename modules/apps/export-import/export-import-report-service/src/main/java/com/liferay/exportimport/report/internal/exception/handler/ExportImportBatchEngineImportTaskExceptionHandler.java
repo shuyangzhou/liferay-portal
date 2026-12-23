@@ -80,7 +80,7 @@ public class ExportImportBatchEngineImportTaskExceptionHandler
 
 			Method method = clazz.getDeclaredMethod("getExternalReferenceCode");
 
-			return String.valueOf(method.invoke(item));
+			return (String)method.invoke(item);
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {

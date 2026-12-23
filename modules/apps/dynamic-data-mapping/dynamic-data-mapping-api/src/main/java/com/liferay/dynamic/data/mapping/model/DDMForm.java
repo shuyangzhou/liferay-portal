@@ -264,6 +264,8 @@ public class DDMForm implements Serializable {
 	}
 
 	public void setDDMFormFields(List<DDMFormField> ddmFormFields) {
+		_ddmFormFieldMap.clear();
+
 		for (DDMFormField ddmFormField : ddmFormFields) {
 			ddmFormField.setDDMForm(this);
 

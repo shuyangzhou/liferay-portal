@@ -730,6 +730,9 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 				return parentDDMStructure.getDDMFormField(fieldName);
 			}
 		}
+		catch (StructureFieldException structureFieldException) {
+			throw structureFieldException;
+		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
 		}
@@ -756,6 +759,9 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 				return parentDDMStructure.getDDMFormFieldByFieldReference(
 					fieldReference);
 			}
+		}
+		catch (StructureFieldException structureFieldException) {
+			throw structureFieldException;
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);

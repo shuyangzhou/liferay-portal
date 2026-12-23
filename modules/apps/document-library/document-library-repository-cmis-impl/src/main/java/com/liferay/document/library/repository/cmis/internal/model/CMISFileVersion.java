@@ -113,6 +113,10 @@ public class CMISFileVersion extends BaseCMISModel implements FileVersion {
 			_log.error("Unable to get content stream", exception);
 		}
 
+		if (contentStream == null) {
+			return null;
+		}
+
 		return contentStream.getStream();
 	}
 

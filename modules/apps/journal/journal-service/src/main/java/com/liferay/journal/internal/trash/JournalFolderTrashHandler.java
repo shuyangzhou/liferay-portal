@@ -7,7 +7,6 @@ package com.liferay.journal.internal.trash;
 
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
-import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.exception.InvalidDDMStructureException;
 import com.liferay.journal.internal.util.JournalUtil;
 import com.liferay.journal.model.JournalFolder;
@@ -254,10 +253,6 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 
 		JournalFolder folder = _journalFolderLocalService.getFolder(classPK);
 
-		if (containerModelId == TrashEntryConstants.DEFAULT_CONTAINER_ID) {
-			containerModelId = JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID;
-		}
-
 		if (Validator.isNotNull(newName)) {
 			originalTitle = newName;
 		}
@@ -282,6 +277,13 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 			long classPK, long trashEntryId, long containerModelId,
 			String originalTitle, String newName)
 		throws PortalException {
+
+		if (containerModelId == TrashEntryConstants.DEFAULT_CONTAINER_ID) {
+			JournalFolder folder = _journalFolderLocalService.getFolder(
+				classPK);
+
+			containerModelId = folder.getParentFolderId();
+		}
 
 		checkValidContainer(classPK, containerModelId);
 

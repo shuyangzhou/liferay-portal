@@ -67,6 +67,10 @@ public class PortletExportImportBackgroundTaskDisplay
 			return LanguageUtil.get(httpServletRequest, "untitled");
 		}
 
+		if (portlet == null) {
+			return backgroundTask.getName();
+		}
+
 		return portlet.getDisplayName();
 	}
 

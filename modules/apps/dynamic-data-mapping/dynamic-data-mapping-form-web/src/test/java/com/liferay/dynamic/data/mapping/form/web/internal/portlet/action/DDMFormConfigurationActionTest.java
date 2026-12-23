@@ -95,7 +95,7 @@ public class DDMFormConfigurationActionTest {
 		);
 
 		Mockito.when(
-			_ddmFormInstanceLocalService.getDDMFormInstance(
+			_ddmFormInstanceLocalService.fetchDDMFormInstance(
 				_DDM_FORM_INSTANCE_ID)
 		).thenReturn(
 			ddmFormInstance

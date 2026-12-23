@@ -9,6 +9,7 @@ import com.liferay.petra.process.ProcessCallable;
 import com.liferay.petra.process.ProcessException;
 
 import java.io.IOException;
+import java.io.NotSerializableException;
 import java.io.Serializable;
 
 /**
@@ -39,12 +40,30 @@ class RequestProcessCallable<T extends Serializable>
 		}
 		finally {
 			try {
-				LocalProcessLauncher.ProcessContext.writeProcessCallable(
-					new ResponseProcessCallable<>(_id, result, throwable1));
+				_writeResponse(result, throwable1);
 			}
 			catch (IOException ioException) {
 				throw new ProcessException(ioException);
 			}
+		}
+	}
+
+	private void _writeResponse(T result, Throwable throwable)
+		throws IOException {
+
+		try {
+			LocalProcessLauncher.ProcessContext.writeProcessCallable(
+				new ResponseProcessCallable<>(_id, result, throwable));
+		}
+		catch (NotSerializableException notSerializableException) {
+			LocalProcessLauncher.ProcessContext.writeProcessCallable(
+				new ResponseProcessCallable<>(
+					_id, null,
+					new ProcessException(
+						"Unable to serialize the response: " +
+							notSerializableException)));
+
+			throw notSerializableException;
 		}
 	}
 

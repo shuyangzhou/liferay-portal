@@ -192,6 +192,8 @@ public class ProcessSummaryDisplayContext {
 				if (_log.isWarnEnabled()) {
 					_log.warn(portalException);
 				}
+
+				break;
 			}
 		}
 

@@ -17,7 +17,6 @@ import com.liferay.exportimport.report.service.ExportImportReportEntryLocalServi
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -32,7 +31,6 @@ import com.liferay.portal.kernel.model.LayoutFriendlyURL;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.model.VirtualLayoutConstants;
-import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolverRegistryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -60,19 +58,15 @@ import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 
 import java.util.Locale;
-import java.util.Map;
 import java.util.NavigableMap;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Gergely Mathe
  */
 @Component(
-	configurationPid = "com.liferay.exportimport.configuration.ExportImportServiceConfiguration",
 	property = "content.processor.type=LayoutReferences",
 	service = ExportImportContentProcessor.class
 )
@@ -430,8 +424,8 @@ public class LayoutReferencesExportImportContentProcessor
 			}
 			catch (Exception exception) {
 				if (((exception instanceof NoSuchLayoutException) &&
-					 !_exportImportServiceConfiguration.
-						 validateLayoutReferences()) ||
+					 !_isValidateLayoutReferences(
+						 CompanyThreadLocal.getCompanyId())) ||
 					_exportImportServiceConfigurationWhitelistedURLPatternsHelper.
 						isWhitelistedURL(
 							CompanyThreadLocal.getCompanyId(), url)) {
@@ -661,9 +655,10 @@ public class LayoutReferencesExportImportContentProcessor
 						portletDataContext.getCompanyId(), groupReference);
 			}
 
-			if ((groupFriendlyUrlGroup == null) ||
-				groupReference.contains(_TEMPLATE_NAME_PREFIX)) {
+			boolean template = _isTemplate(
+				groupFriendlyUrlGroup, groupReference);
 
+			if ((groupFriendlyUrlGroup == null) || template) {
 				content = StringUtil.replaceFirst(
 					content, _DATA_HANDLER_GROUP_FRIENDLY_URL,
 					group.getFriendlyURL(), groupFriendlyUrlPos);
@@ -671,7 +666,7 @@ public class LayoutReferencesExportImportContentProcessor
 					content, StringPool.AT + groupReference + StringPool.AT,
 					StringPool.BLANK, groupFriendlyUrlPos);
 
-				if (groupReference.contains(_TEMPLATE_NAME_PREFIX)) {
+				if (template) {
 					content = _replaceTemplateLinkToLayout(
 						content, portletDataContext.isPrivateLayout());
 				}
@@ -764,13 +759,6 @@ public class LayoutReferencesExportImportContentProcessor
 		throws PortalException {
 
 		validateLayoutReferences(groupId, content);
-	}
-
-	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_exportImportServiceConfiguration = ConfigurableUtil.createConfigurable(
-			ExportImportServiceConfiguration.class, properties);
 	}
 
 	protected String replaceExportHostname(
@@ -876,18 +864,7 @@ public class LayoutReferencesExportImportContentProcessor
 
 		long companyId = CompanyThreadLocal.getCompanyId();
 
-		try {
-			_exportImportServiceConfiguration =
-				_configurationProvider.getCompanyConfiguration(
-					ExportImportServiceConfiguration.class, companyId);
-		}
-		catch (ConfigurationException configurationException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(configurationException);
-			}
-		}
-
-		if (!_exportImportServiceConfiguration.validateLayoutReferences()) {
+		if (!_isValidateLayoutReferences(companyId)) {
 			return;
 		}
 
@@ -1239,6 +1216,33 @@ public class LayoutReferencesExportImportContentProcessor
 			group.getGroupKey(), PropsValues.VIRTUAL_HOSTS_DEFAULT_SITE_NAME);
 	}
 
+	private boolean _isTemplate(Group group, String groupReference) {
+		if (group == null) {
+			return groupReference.startsWith("/template-");
+		}
+
+		if (group.isLayoutPrototype() || group.isLayoutSetPrototype()) {
+			return true;
+		}
+
+		return false;
+	}
+
+	private boolean _isValidateLayoutReferences(long companyId) {
+		try {
+			ExportImportServiceConfiguration exportImportServiceConfiguration =
+				_configurationProvider.getCompanyConfiguration(
+					ExportImportServiceConfiguration.class, companyId);
+
+			return exportImportServiceConfiguration.validateLayoutReferences();
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+		}
+
+		return true;
+	}
+
 	private boolean _isVirtualHostDefined(StringBundler urlSB) {
 		String urlSBString = urlSB.toString();
 
@@ -1341,8 +1345,6 @@ public class LayoutReferencesExportImportContentProcessor
 		PropsUtil.get(PropsKeys.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING) +
 			StringPool.SLASH;
 
-	private static final String _TEMPLATE_NAME_PREFIX = "template";
-
 	private static final char[] _URL_REFERENCE_STOP_CHARS = {
 		CharPool.APOSTROPHE, CharPool.BACK_SLASH, CharPool.CLOSE_BRACKET,
 		CharPool.GREATER_THAN, CharPool.PIPE, CharPool.POUND, CharPool.QUESTION,
@@ -1361,9 +1363,6 @@ public class LayoutReferencesExportImportContentProcessor
 	@Reference
 	private ExportImportReportEntryLocalService
 		_exportImportReportEntryLocalService;
-
-	private volatile ExportImportServiceConfiguration
-		_exportImportServiceConfiguration;
 
 	@Reference
 	private ExportImportServiceConfigurationWhitelistedURLPatternsHelper

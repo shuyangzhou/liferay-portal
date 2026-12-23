@@ -144,7 +144,8 @@ public class FieldSetDDMFormFieldTemplateContextContributor
 	protected JSONArray getRowsJSONArray(String definition) {
 		try {
 			JSONObject jsonObject = jsonFactory.createJSONObject(
-				StringUtil.replace(definition, "fieldNames", "fields"));
+				StringUtil.replace(
+					definition, "\"fieldNames\":", "\"fields\":"));
 
 			JSONArray pagesJSONArray = jsonObject.getJSONArray("pages");
 

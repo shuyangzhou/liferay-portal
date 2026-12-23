@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -142,17 +143,19 @@ public class NumericDDMFormFieldTypeReportUtil {
 	private static List<BigDecimal> _getValueBigDecimals(
 		String ddmFormFieldValueName, List<DDMFormValues> ddmFormValuesList) {
 
-		return TransformUtil.transform(
-			ddmFormValuesList,
-			ddmFormValues -> {
-				Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
-					ddmFormValues.getDDMFormFieldValuesMap(true);
+		List<BigDecimal> valueBigDecimals = new ArrayList<>();
 
-				List<DDMFormFieldValue> ddmFormFieldValues =
-					ddmFormFieldValuesMap.get(ddmFormFieldValueName);
+		for (DDMFormValues ddmFormValues : ddmFormValuesList) {
+			Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
+				ddmFormValues.getDDMFormFieldValuesMap(true);
 
-				return getValueBigDecimal(ddmFormFieldValues.get(0));
-			});
+			valueBigDecimals.addAll(
+				TransformUtil.transform(
+					ddmFormFieldValuesMap.get(ddmFormFieldValueName),
+					NumericDDMFormFieldTypeReportUtil::getValueBigDecimal));
+		}
+
+		return valueBigDecimals;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

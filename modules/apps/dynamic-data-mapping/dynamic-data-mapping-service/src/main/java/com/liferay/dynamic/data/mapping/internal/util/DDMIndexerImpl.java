@@ -1201,15 +1201,13 @@ public class DDMIndexerImpl implements DDMIndexer {
 			}
 		}
 
-		for (Map.Entry<String, LocalizedValue> entry : options.entrySet()) {
-			LocalizedValue localizedValue = entry.getValue();
+		LocalizedValue localizedValue = options.get(sortableValue);
 
-			sortableValue = StringUtil.replace(
-				sortableValue, entry.getKey(),
-				localizedValue.getString(locale));
+		if (localizedValue == null) {
+			return sortableValue;
 		}
 
-		return sortableValue;
+		return localizedValue.getString(locale);
 	}
 
 	private Serializable _getValue(

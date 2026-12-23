@@ -152,7 +152,9 @@ public class JournalArticleStagedModelDataHandler
 			JournalArticle article = fetchStagedModelByUuidAndGroupId(
 				articleUuid, groupId);
 
-			deleteStagedModel(article);
+			if (article != null) {
+				deleteStagedModel(article);
+			}
 		}
 		else {
 			_journalArticleLocalService.deleteArticle(

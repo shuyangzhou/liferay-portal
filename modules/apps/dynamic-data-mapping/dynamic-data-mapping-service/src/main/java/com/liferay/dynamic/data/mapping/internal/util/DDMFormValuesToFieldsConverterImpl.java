@@ -177,10 +177,11 @@ public class DDMFormValuesToFieldsConverterImpl
 
 				localizedValue.addString(defaultLocale, StringPool.BLANK);
 
-				ddmFormField.setPredefinedValue(localizedValue);
+				value = localizedValue;
 			}
-
-			value = ddmFormField.getPredefinedValue();
+			else {
+				value = predefinedValue;
+			}
 
 			addValueLocales = true;
 		}

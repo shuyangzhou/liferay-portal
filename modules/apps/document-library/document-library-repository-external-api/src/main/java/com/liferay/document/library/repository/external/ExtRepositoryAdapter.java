@@ -1025,6 +1025,14 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 						extRepositoryFileEntryKey, mimeType, inputStream);
 			}
 
+			if (Validator.isNull(title)) {
+				title = sourceFileName;
+			}
+
+			if (Validator.isNull(title)) {
+				title = extRepositoryFileEntry.getTitle();
+			}
+
 			if (!title.equals(extRepositoryFileEntry.getTitle())) {
 				ExtRepositoryFolder folder =
 					_extRepository.getExtRepositoryParentFolder(

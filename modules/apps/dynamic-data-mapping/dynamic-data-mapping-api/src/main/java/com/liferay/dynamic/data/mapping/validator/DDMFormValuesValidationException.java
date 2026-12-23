@@ -274,7 +274,9 @@ public class DDMFormValuesValidationException extends StorageException {
 	public static class RequiredValue extends DDMFormValuesValidationException {
 
 		public RequiredValue(LocalizedValue fieldLabel, String fieldName) {
-			super(String.format("No value defined for field name", fieldName));
+			super(
+				String.format(
+					"No value is defined for field name %s", fieldName));
 
 			_fieldLabel = fieldLabel;
 			_fieldName = fieldName;

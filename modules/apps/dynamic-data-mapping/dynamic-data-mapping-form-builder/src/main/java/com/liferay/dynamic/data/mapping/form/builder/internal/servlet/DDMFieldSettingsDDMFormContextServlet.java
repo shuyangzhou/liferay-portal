@@ -90,16 +90,21 @@ public class DDMFieldSettingsDDMFormContextServlet
 		try {
 			String languageId = ParamUtil.getString(
 				httpServletRequest, "languageId");
-			String portletNamespace = ParamUtil.getString(
-				httpServletRequest, "portletNamespace");
 			String type = ParamUtil.getString(httpServletRequest, "type");
 
 			Locale locale = LocaleUtil.fromLanguageId(languageId);
 
 			LocaleThreadLocal.setThemeDisplayLocale(locale);
 
-			Class<?> ddmFormFieldTypeSettings = _getDDMFormFieldTypeSettings(
-				type);
+			DDMFormFieldType ddmFormFieldType =
+				_ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(type);
+
+			if (ddmFormFieldType == null) {
+				return null;
+			}
+
+			Class<?> ddmFormFieldTypeSettings =
+				ddmFormFieldType.getDDMFormFieldTypeSettings();
 
 			DDMForm ddmFormFieldTypeSettingsDDMForm = DDMFormFactory.create(
 				ddmFormFieldTypeSettings);
@@ -121,7 +126,8 @@ public class DDMFieldSettingsDDMFormContextServlet
 			ddmFormRenderingContext.setHttpServletResponse(httpServletResponse);
 			ddmFormRenderingContext.setContainerId("settings");
 			ddmFormRenderingContext.setLocale(locale);
-			ddmFormRenderingContext.setPortletNamespace(portletNamespace);
+			ddmFormRenderingContext.setPortletNamespace(
+				ParamUtil.getString(httpServletRequest, "portletNamespace"));
 			ddmFormRenderingContext.setReturnFullContext(true);
 
 			return _ddmFormTemplateContextFactory.create(
@@ -135,13 +141,6 @@ public class DDMFieldSettingsDDMFormContextServlet
 		}
 
 		return null;
-	}
-
-	private Class<?> _getDDMFormFieldTypeSettings(String type) {
-		DDMFormFieldType ddmFormFieldType =
-			_ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(type);
-
-		return ddmFormFieldType.getDDMFormFieldTypeSettings();
 	}
 
 	private void _setTypeDDMFormFieldValue(

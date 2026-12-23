@@ -419,6 +419,21 @@ public class PDFPreviewableDLProcessor
 		}
 	}
 
+	private void _deletePreviewTempFiles(String tempFileId) {
+		File dir = new File(PREVIEW_TMP_PATH);
+
+		File[] files = dir.listFiles(
+			(curDir, name) -> name.startsWith(tempFileId + StringPool.DASH));
+
+		if (files == null) {
+			return;
+		}
+
+		for (File file : files) {
+			FileUtil.delete(file);
+		}
+	}
+
 	private void _generateImages(
 			FileVersion fileVersion, File file, int maxNumberOfPages)
 		throws Exception {
@@ -549,7 +564,7 @@ public class PDFPreviewableDLProcessor
 			}
 		}
 
-		if (_isGenerateThumbnail(fileVersion)) {
+		if (!hasThumbnails(fileVersion)) {
 			long start = System.currentTimeMillis();
 
 			_generateImagesGS(fileVersion, file, maxNumberOfPages, true);
@@ -591,6 +606,8 @@ public class PDFPreviewableDLProcessor
 			arguments.add("-dLastPage=1");
 		}
 		else {
+			_deletePreviewTempFiles(tempFileId);
+
 			arguments.add(
 				"-sOutputFile=" + getPreviewTempFilePath(tempFileId, -1));
 
@@ -648,6 +665,8 @@ public class PDFPreviewableDLProcessor
 				errorMessage += " resulted in a canceled timeout for " + future;
 			}
 
+			_deletePreviewTempFiles(tempFileId);
+
 			_fileVersionPreviewEventListener.onFailure(fileVersion);
 
 			_log.error(errorMessage);
@@ -655,6 +674,8 @@ public class PDFPreviewableDLProcessor
 			throw timeoutException;
 		}
 		catch (Exception exception) {
+			_deletePreviewTempFiles(tempFileId);
+
 			_fileVersionPreviewEventListener.onFailure(fileVersion);
 
 			_log.error(exception);
@@ -725,7 +746,7 @@ public class PDFPreviewableDLProcessor
 		long start = 0;
 
 		boolean generatePreview = _isGeneratePreview(fileVersion);
-		boolean generateThumbnail = _isGenerateThumbnail(fileVersion);
+		boolean generateThumbnail = !hasThumbnails(fileVersion);
 
 		try (PDDocument pdDocument = _openPDDocument(file)) {
 			int previewFilesCount = maxNumberOfPages;
@@ -1049,16 +1070,6 @@ public class PDFPreviewableDLProcessor
 
 		if (PropsValues.DL_FILE_ENTRY_PREVIEW_ENABLED &&
 			!hasPreview(fileVersion)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isGenerateThumbnail(FileVersion fileVersion) {
-		if (PropsValues.DL_FILE_ENTRY_THUMBNAIL_ENABLED &&
-			!hasThumbnail(fileVersion, THUMBNAIL_INDEX_DEFAULT)) {
 
 			return true;
 		}

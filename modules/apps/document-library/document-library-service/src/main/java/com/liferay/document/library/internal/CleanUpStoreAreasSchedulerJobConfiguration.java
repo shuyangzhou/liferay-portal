@@ -63,7 +63,8 @@ public class CleanUpStoreAreasSchedulerJobConfiguration
 		_triggerConfiguration = TriggerConfiguration.createTriggerConfiguration(
 			_storeAreaConfiguration.cleanUpInterval(), TimeUnit.DAY);
 
-		_startOffsets = new ConcurrentHashMap<>();
+		_deletedStartOffsets = new ConcurrentHashMap<>();
+		_newStartOffsets = new ConcurrentHashMap<>();
 	}
 
 	private void _cleanUpStorageAreas(long companyId) {
@@ -74,20 +75,20 @@ public class CleanUpStoreAreasSchedulerJobConfiguration
 			return;
 		}
 
-		_startOffsets.put(
+		_deletedStartOffsets.put(
 			companyId,
 			storeAreaProcessor.cleanUpDeletedStoreArea(
 				companyId, _storeAreaConfiguration.evictionQuota(),
 				name -> !_isDLFileVersionReferenced(companyId, name),
-				_startOffsets.getOrDefault(companyId, StringPool.BLANK),
+				_deletedStartOffsets.getOrDefault(companyId, StringPool.BLANK),
 				Duration.ofDays(_storeAreaConfiguration.evictionAge())));
 
-		_startOffsets.put(
+		_newStartOffsets.put(
 			companyId,
 			storeAreaProcessor.cleanUpNewStoreArea(
 				companyId, _storeAreaConfiguration.evictionQuota(),
 				name -> !_isDLFileVersionReferenced(companyId, name),
-				_startOffsets.getOrDefault(companyId, StringPool.BLANK),
+				_newStartOffsets.getOrDefault(companyId, StringPool.BLANK),
 				Duration.ofDays(_storeAreaConfiguration.evictionAge())));
 	}
 
@@ -116,10 +117,12 @@ public class CleanUpStoreAreasSchedulerJobConfiguration
 	@Reference
 	private CompanyLocalService _companyLocalService;
 
+	private Map<Long, String> _deletedStartOffsets;
+
 	@Reference
 	private DLFileVersionLocalService _dlFileVersionLocalService;
 
-	private Map<Long, String> _startOffsets;
+	private Map<Long, String> _newStartOffsets;
 	private StoreAreaConfiguration _storeAreaConfiguration;
 	private TriggerConfiguration _triggerConfiguration;
 

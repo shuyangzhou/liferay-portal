@@ -16,7 +16,6 @@ import com.liferay.exportimport.changeset.Changeset;
 import com.liferay.exportimport.changeset.ChangesetManager;
 import com.liferay.exportimport.changeset.constants.ChangesetPortletKeys;
 import com.liferay.exportimport.constants.ExportImportConstants;
-import com.liferay.exportimport.kernel.exception.ExportImportRuntimeException;
 import com.liferay.exportimport.kernel.lar.BasePortletDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportClassedModelUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportDateUtil;
@@ -183,14 +182,8 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 					continue;
 				}
 
-				try {
-					StagedModelDataHandlerUtil.exportStagedModel(
-						portletDataContext, stagedModel);
-				}
-				catch (PortletDataException portletDataException) {
-					throw new ExportImportRuntimeException(
-						portletDataException);
-				}
+				StagedModelDataHandlerUtil.exportStagedModel(
+					portletDataContext, stagedModel);
 			}
 		}
 

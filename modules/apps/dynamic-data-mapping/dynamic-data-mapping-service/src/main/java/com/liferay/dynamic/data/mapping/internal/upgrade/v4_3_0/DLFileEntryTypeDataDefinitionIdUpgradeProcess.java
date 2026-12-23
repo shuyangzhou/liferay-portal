@@ -23,8 +23,8 @@ import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
-import java.sql.Date;
 import java.sql.PreparedStatement;
+import java.sql.Timestamp;
 
 /**
  * @author Alejandro Tardín
@@ -131,10 +131,10 @@ public class DLFileEntryTypeDataDefinitionIdUpgradeProcess
 			preparedStatement.setLong(7, userId);
 			preparedStatement.setString(8, userName);
 
-			Date date = new Date(System.currentTimeMillis());
+			Timestamp timestamp = new Timestamp(System.currentTimeMillis());
 
-			preparedStatement.setDate(9, date);
-			preparedStatement.setDate(10, date);
+			preparedStatement.setTimestamp(9, timestamp);
+			preparedStatement.setTimestamp(10, timestamp);
 
 			preparedStatement.setLong(11, classNameId);
 			preparedStatement.setString(12, String.valueOf(ddmStructureId));
@@ -171,10 +171,10 @@ public class DLFileEntryTypeDataDefinitionIdUpgradeProcess
 			preparedStatement.setLong(5, userId);
 			preparedStatement.setString(6, userName);
 
-			Date date = new Date(System.currentTimeMillis());
+			Timestamp timestamp = new Timestamp(System.currentTimeMillis());
 
-			preparedStatement.setDate(7, date);
-			preparedStatement.setDate(8, date);
+			preparedStatement.setTimestamp(7, timestamp);
+			preparedStatement.setTimestamp(8, timestamp);
 
 			preparedStatement.setLong(9, classNameId);
 			preparedStatement.setString(10, String.valueOf(ddmStructureId));
@@ -211,16 +211,16 @@ public class DLFileEntryTypeDataDefinitionIdUpgradeProcess
 			preparedStatement.setLong(4, userId);
 			preparedStatement.setString(5, userName);
 
-			Date date = new Date(System.currentTimeMillis());
+			Timestamp timestamp = new Timestamp(System.currentTimeMillis());
 
-			preparedStatement.setDate(6, date);
+			preparedStatement.setTimestamp(6, timestamp);
 
 			preparedStatement.setLong(7, ddmStructureId);
 			preparedStatement.setString(8, name);
 			preparedStatement.setString(9, _DEFINITION_DDM_STRUCTURE);
 			preparedStatement.setLong(10, userId);
 			preparedStatement.setString(11, userName);
-			preparedStatement.setDate(12, date);
+			preparedStatement.setTimestamp(12, timestamp);
 
 			preparedStatement.executeUpdate();
 

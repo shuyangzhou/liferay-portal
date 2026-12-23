@@ -202,7 +202,7 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 
 			int parameterCount = method.getParameterCount();
 
-			if (parameterCount > 2) {
+			if ((parameterCount == 0) || (parameterCount > 2)) {
 				continue;
 			}
 

@@ -295,6 +295,20 @@ public class DLReferencesExportImportContentProcessor
 		return null;
 	}
 
+	private String _getPreviewURL(boolean appendVersion, FileEntry fileEntry)
+		throws Exception {
+
+		String url = _dlURLHelper.getPreviewURL(
+			fileEntry, fileEntry.getFileVersion(), null, StringPool.BLANK,
+			appendVersion, false);
+
+		if (url.contains(StringPool.QUESTION)) {
+			url = url.substring(0, url.lastIndexOf(StringPool.QUESTION));
+		}
+
+		return url;
+	}
+
 	private String _getUrl(
 			DocumentLibraryReference documentLibraryReference,
 			FileEntry fileEntry, Group group)
@@ -548,60 +562,22 @@ public class DLReferencesExportImportContentProcessor
 					continue;
 				}
 
-				boolean appendVersion = false;
+				String exportedReference = content.substring(beginPos, endPos);
 
-				if (!content.contains("$include-friendly-url=true$")) {
-					appendVersion = true;
+				String url = _getPreviewURL(
+					!exportedReference.endsWith("$include-friendly-url=true$]"),
+					importedFileEntry);
+
+				if (exportedReference.endsWith("$include-uuid=false$]")) {
+					url = url.substring(0, url.lastIndexOf(StringPool.SLASH));
 				}
-
-				String url = _dlURLHelper.getPreviewURL(
-					importedFileEntry, importedFileEntry.getFileVersion(), null,
-					StringPool.BLANK, appendVersion, false);
-
-				if (url.contains(StringPool.QUESTION)) {
-					url = url.substring(
-						0, url.lastIndexOf(StringPool.QUESTION));
-				}
-
-				String urlWithoutUUID = url.substring(
-					0, url.lastIndexOf(StringPool.SLASH));
-
-				String exportedReferenceFriendlyURL =
-					"[$dl-reference=" + path + "$,$include-friendly-url=true$]";
-				String exportedReferenceWithoutUUID =
-					"[$dl-reference=" + path + "$,$include-uuid=false$]";
-				String exportedReferenceWithUUID =
-					"[$dl-reference=" + path + "$,$include-uuid=true$]";
 
 				if (content.startsWith("[#dl-reference=", endPos)) {
-					int friendlyURLPosition = content.indexOf(
-						"#,#include-friendly-url=true", beginPos);
-
-					if (friendlyURLPosition != -1) {
-						endPos = friendlyURLPosition + 2;
-					}
-					else {
-						endPos =
-							content.indexOf("#,#include-uuid=", beginPos) + 2;
-					}
-
-					exportedReferenceFriendlyURL =
-						content.substring(beginPos, endPos) +
-							"#include-friendly-url=true#]";
-					exportedReferenceWithoutUUID =
-						content.substring(beginPos, endPos) +
-							"#include-uuid=false#]";
-					exportedReferenceWithUUID =
-						content.substring(beginPos, endPos) +
-							"#include-uuid=true#]";
+					exportedReference = content.substring(
+						beginPos, content.indexOf("#]", endPos) + 2);
 				}
 
-				content = StringUtil.replace(
-					content, exportedReferenceFriendlyURL, url);
-				content = StringUtil.replace(
-					content, exportedReferenceWithUUID, url);
-				content = StringUtil.replace(
-					content, exportedReferenceWithoutUUID, urlWithoutUUID);
+				content = StringUtil.replace(content, exportedReference, url);
 			}
 		}
 

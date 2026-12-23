@@ -1119,10 +1119,6 @@ public class DynamicDataMappingUpgradeProcess extends UpgradeProcess {
 					expandoRowIds.add(expandoRowId);
 				}
 
-				if (expandoRowIds.isEmpty()) {
-					return;
-				}
-
 				preparedStatement2.executeBatch();
 
 				preparedStatement3.executeBatch();

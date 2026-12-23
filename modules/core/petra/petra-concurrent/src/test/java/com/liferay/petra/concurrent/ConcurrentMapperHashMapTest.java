@@ -604,26 +604,45 @@ public class ConcurrentMapperHashMapTest {
 			_testValue1, _concurrentMap.putIfAbsent(_testKey, _testValue1));
 
 		_assertEventQueue(
-			Event.MAP_KEY, Event.MAP_VALUE, Event.UNMAP_KEY, Event.UNMAP_VALUE,
-			Event.UNMAP_VALUE_FOR_QUERY);
+			Event.MAP_KEY, Event.MAP_VALUE, Event.UNMAP_VALUE_FOR_QUERY,
+			Event.UNMAP_KEY, Event.UNMAP_VALUE);
 
 		Assert.assertSame(
 			_testValue1, _concurrentMap.putIfAbsent(_testKey, _testValue2));
 
 		_assertEventQueue(
-			Event.MAP_KEY, Event.MAP_VALUE, Event.UNMAP_KEY, Event.UNMAP_VALUE,
-			Event.UNMAP_VALUE_FOR_QUERY);
+			Event.MAP_KEY, Event.MAP_VALUE, Event.UNMAP_VALUE_FOR_QUERY,
+			Event.UNMAP_KEY, Event.UNMAP_VALUE);
 
 		Assert.assertSame(
 			_testValue1, _concurrentMap.putIfAbsent(_testKey, _testValue2));
 
 		_assertEventQueue(
-			Event.MAP_KEY, Event.MAP_VALUE, Event.UNMAP_KEY, Event.UNMAP_VALUE,
-			Event.UNMAP_VALUE_FOR_QUERY);
+			Event.MAP_KEY, Event.MAP_VALUE, Event.UNMAP_VALUE_FOR_QUERY,
+			Event.UNMAP_KEY, Event.UNMAP_VALUE);
 
 		Assert.assertSame(_testValue1, _concurrentMap.get(_testKey));
 
 		_assertEventQueue(Event.MAP_KEY_FOR_QUERY, Event.UNMAP_VALUE_FOR_QUERY);
+
+		ConcurrentMap<KeyReference, ValueReference> innerConcurrentMap =
+			ReflectionTestUtil.getFieldValue(
+				_concurrentMap, "innerConcurrentMap");
+
+		ReflectionTestUtil.setFieldValue(
+			innerConcurrentMap.get(new KeyReference(_testKey)), "_value", null);
+
+		Assert.assertNull(_concurrentMap.putIfAbsent(_testKey, _testValue2));
+
+		_assertEventQueue(
+			Event.MAP_KEY, Event.MAP_VALUE, Event.UNMAP_VALUE_FOR_QUERY,
+			Event.UNMAP_KEY);
+
+		Assert.assertSame(_testValue2, _concurrentMap.get(_testKey));
+
+		_assertEventQueue(Event.MAP_KEY_FOR_QUERY, Event.UNMAP_VALUE_FOR_QUERY);
+
+		_testPutIfAbsentWithConcurrentRemoval();
 	}
 
 	@Test
@@ -1119,6 +1138,41 @@ public class ConcurrentMapperHashMapTest {
 			_eventQueue.toArray(new Event[0]));
 
 		_eventQueue.clear();
+	}
+
+	private void _testPutIfAbsentWithConcurrentRemoval() {
+		ConcurrentMap<KeyReference, ValueReference> innerConcurrentMap =
+			new ConcurrentHashMap<KeyReference, ValueReference>() {
+
+				@Override
+				public boolean replace(
+					KeyReference keyReference, ValueReference oldValueReference,
+					ValueReference newValueReference) {
+
+					remove(keyReference);
+
+					return false;
+				}
+
+			};
+
+		ValueReference valueReference = new ValueReference(_testValue2);
+
+		ReflectionTestUtil.setFieldValue(valueReference, "_value", null);
+
+		innerConcurrentMap.put(new KeyReference(_testKey), valueReference);
+
+		ConcurrentMap<Key, Value> concurrentMap =
+			new ConcurrentTypeReferenceHashMap(innerConcurrentMap);
+
+		Assert.assertNull(concurrentMap.putIfAbsent(_testKey, _testValue1));
+
+		_assertEventQueue(
+			Event.MAP_KEY, Event.MAP_VALUE, Event.UNMAP_VALUE_FOR_QUERY);
+
+		Assert.assertSame(_testValue1, concurrentMap.get(_testKey));
+
+		_assertEventQueue(Event.MAP_KEY_FOR_QUERY, Event.UNMAP_VALUE_FOR_QUERY);
 	}
 
 	private static final Queue<Event> _eventQueue = new LinkedList<>();

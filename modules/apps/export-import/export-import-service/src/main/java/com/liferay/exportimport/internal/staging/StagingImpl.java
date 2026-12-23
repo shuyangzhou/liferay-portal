@@ -879,12 +879,12 @@ public class StagingImpl implements Staging {
 							"in-x",
 						new String[] {
 							exportImportContentValidationException.
-								getClassName(),
-							exportImportContentValidationException.
 								getStagedModelClassName(),
 							String.valueOf(
 								exportImportContentValidationException.
-									getStagedModelPrimaryKeyObj())
+									getStagedModelPrimaryKeyObj()),
+							exportImportContentValidationException.
+								getClassName()
 						});
 				}
 				else {
