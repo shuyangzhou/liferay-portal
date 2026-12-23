@@ -13,7 +13,9 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,10 +50,37 @@ public class FragmentCollectionFilterRegistryImpl
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, FragmentCollectionFilter.class, null,
 			(serviceReference, emitter) -> {
-				FragmentCollectionFilter fragmentCollectionFilter =
-					bundleContext.getService(serviceReference);
+				String filterKey = GetterUtil.getString(
+					serviceReference.getProperty(
+						"fragment.collection.filter.key"));
 
-				emitter.emit(fragmentCollectionFilter.getFilterKey());
+				if (Validator.isNotNull(filterKey)) {
+					emitter.emit(filterKey);
+
+					return;
+				}
+
+				try {
+					FragmentCollectionFilter fragmentCollectionFilter =
+						bundleContext.getService(serviceReference);
+
+					emitter.emit(fragmentCollectionFilter.getFilterKey());
+
+					if (_log.isWarnEnabled()) {
+						Class<?> clazz = fragmentCollectionFilter.getClass();
+
+						_log.warn(
+							String.format(
+								"Add the service property \"" +
+									"fragment.collection.filter.key=%s\" to " +
+										"fragment collection filter %s",
+								fragmentCollectionFilter.getFilterKey(),
+								clazz.getName()));
+					}
+				}
+				finally {
+					bundleContext.ungetService(serviceReference);
+				}
 			},
 			new FragmentCollectionFilterServiceTrackerCustomizer(
 				bundleContext));
@@ -107,6 +136,8 @@ public class FragmentCollectionFilterRegistryImpl
 							LocaleUtil.getMostRelevantLocale())),
 					fragmentEntryConfigurationException);
 			}
+
+			_bundleContext.ungetService(serviceReference);
 
 			return null;
 		}

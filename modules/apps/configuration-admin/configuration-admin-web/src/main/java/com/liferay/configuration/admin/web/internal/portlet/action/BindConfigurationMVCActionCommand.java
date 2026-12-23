@@ -113,6 +113,14 @@ public class BindConfigurationMVCActionCommand implements MVCActionCommand {
 			configurationModel = configurationModels.get(pid);
 		}
 
+		if (configurationModel == null) {
+			SessionErrors.add(actionRequest, "entryInvalid");
+
+			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+
+			return true;
+		}
+
 		configurationModel = new ConfigurationModel(
 			_configurationModelRetriever.getConfiguration(
 				pid, configurationScopeDisplayContext.getScope(),

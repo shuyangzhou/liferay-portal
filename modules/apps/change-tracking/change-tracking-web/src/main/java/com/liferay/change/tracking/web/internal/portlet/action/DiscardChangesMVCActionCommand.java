@@ -55,11 +55,17 @@ public class DiscardChangesMVCActionCommand extends BaseMVCActionCommand {
 			CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
 				ctCollectionId, modelClassNameId, modelClassPK);
 
-			ctEntries.add(ctEntry);
+			if (ctEntry != null) {
+				ctEntries.add(ctEntry);
+			}
 		}
 
 		for (long ctEntryId : ctEntryIds) {
 			CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(ctEntryId);
+
+			if (ctEntry == null) {
+				continue;
+			}
 
 			ctEntries.add(ctEntry);
 		}

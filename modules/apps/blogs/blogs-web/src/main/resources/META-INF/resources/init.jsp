@@ -48,6 +48,7 @@ page import="com.liferay.blogs.constants.BlogsPortletKeys" %><%@
 page import="com.liferay.blogs.exception.EntryContentException" %><%@
 page import="com.liferay.blogs.exception.EntryCoverImageCropException" %><%@
 page import="com.liferay.blogs.exception.EntryDescriptionException" %><%@
+page import="com.liferay.blogs.exception.EntryDisplayDateException" %><%@
 page import="com.liferay.blogs.exception.EntrySmallImageNameException" %><%@
 page import="com.liferay.blogs.exception.EntrySmallImageScaleException" %><%@
 page import="com.liferay.blogs.exception.EntryTitleException" %><%@

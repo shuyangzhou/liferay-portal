@@ -188,7 +188,7 @@ public class AssetDisplayPageEntryServiceImpl
 		throws Exception {
 
 		AssetDisplayPageEntry assetDisplayPageEntry =
-			assetDisplayPageEntryPersistence.fetchByPrimaryKey(
+			assetDisplayPageEntryPersistence.findByPrimaryKey(
 				assetDisplayPageEntryId);
 
 		_checkPermissions(

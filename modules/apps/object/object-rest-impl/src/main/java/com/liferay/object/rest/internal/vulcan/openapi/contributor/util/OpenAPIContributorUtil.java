@@ -15,6 +15,7 @@ import io.swagger.v3.oas.models.media.Schema;
 
 import java.util.Map;
 
+import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 
@@ -58,9 +59,13 @@ public class OpenAPIContributorUtil {
 			throw new IllegalStateException();
 		}
 
-		Object object = bundleContext.getService(serviceReferences[0]);
+		Bundle bundle = serviceReferences[0].getBundle();
 
-		return openAPIResource.getSchemas(SetUtil.fromArray(object.getClass()));
+		return openAPIResource.getSchemas(
+			SetUtil.fromArray(
+				bundle.loadClass(
+					(String)serviceReferences[0].getProperty(
+						"component.name"))));
 	}
 
 	private static void _copySchema(

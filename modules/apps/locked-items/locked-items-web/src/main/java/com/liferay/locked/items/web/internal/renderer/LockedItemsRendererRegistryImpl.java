@@ -9,6 +9,11 @@ import com.liferay.locked.items.renderer.LockedItemsRenderer;
 import com.liferay.locked.items.renderer.LockedItemsRendererRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,10 +65,36 @@ public class LockedItemsRendererRegistryImpl
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, LockedItemsRenderer.class, null,
 			(serviceReference, emitter) -> {
-				LockedItemsRenderer lockedItemsRenderer =
-					bundleContext.getService(serviceReference);
+				String key = GetterUtil.getString(
+					serviceReference.getProperty("locked.items.renderer.key"));
 
-				emitter.emit(lockedItemsRenderer.getKey());
+				if (Validator.isNotNull(key)) {
+					emitter.emit(key);
+
+					return;
+				}
+
+				try {
+					LockedItemsRenderer lockedItemsRenderer =
+						bundleContext.getService(serviceReference);
+
+					emitter.emit(lockedItemsRenderer.getKey());
+
+					if (_log.isWarnEnabled()) {
+						Class<?> clazz = lockedItemsRenderer.getClass();
+
+						_log.warn(
+							StringBundler.concat(
+								"Add the service property ",
+								"\"locked.items.renderer.key=",
+								lockedItemsRenderer.getKey(),
+								"\" to locked items renderer ",
+								clazz.getName()));
+					}
+				}
+				finally {
+					bundleContext.ungetService(serviceReference);
+				}
 			});
 	}
 
@@ -71,6 +102,9 @@ public class LockedItemsRendererRegistryImpl
 	protected void deactivate() {
 		_serviceTrackerMap.close();
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		LockedItemsRendererRegistryImpl.class);
 
 	private ServiceTrackerMap<String, LockedItemsRenderer> _serviceTrackerMap;
 

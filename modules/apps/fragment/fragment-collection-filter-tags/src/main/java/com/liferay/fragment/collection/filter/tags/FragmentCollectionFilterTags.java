@@ -36,7 +36,10 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Pablo Molina
  */
-@Component(service = FragmentCollectionFilter.class)
+@Component(
+	property = "fragment.collection.filter.key=tags",
+	service = FragmentCollectionFilter.class
+)
 public class FragmentCollectionFilterTags implements FragmentCollectionFilter {
 
 	@Override

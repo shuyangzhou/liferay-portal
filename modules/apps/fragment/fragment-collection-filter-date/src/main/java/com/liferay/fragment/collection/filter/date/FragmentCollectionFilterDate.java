@@ -33,7 +33,10 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Pablo Molina
  */
-@Component(enabled = false, service = FragmentCollectionFilter.class)
+@Component(
+	enabled = false, property = "fragment.collection.filter.key=date",
+	service = FragmentCollectionFilter.class
+)
 public class FragmentCollectionFilterDate implements FragmentCollectionFilter {
 
 	@Override

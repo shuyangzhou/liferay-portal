@@ -29,7 +29,10 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Marco Galluzzi
  */
-@Component(service = LockedItemsRenderer.class)
+@Component(
+	property = "locked.items.renderer.key=layouts",
+	service = LockedItemsRenderer.class
+)
 public class LayoutLockedItemsRenderer extends BaseJSPLockedItemsRenderer {
 
 	@Override

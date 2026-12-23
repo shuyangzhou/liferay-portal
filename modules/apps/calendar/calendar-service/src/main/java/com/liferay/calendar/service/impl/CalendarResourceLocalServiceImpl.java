@@ -161,6 +161,12 @@ public class CalendarResourceLocalServiceImpl
 		_resourceLocalService.deleteResource(
 			calendarResource, ResourceConstants.SCOPE_INDIVIDUAL);
 
+		// Asset
+
+		_assetEntryLocalService.deleteEntry(
+			CalendarResource.class.getName(),
+			calendarResource.getCalendarResourceId());
+
 		// Calendars
 
 		List<Calendar> calendars = _calendarPersistence.findByG_C(

@@ -6,7 +6,6 @@
 package com.liferay.batch.planner.rest.internal.vulcan.batch.engine.util;
 
 import com.liferay.batch.planner.batch.engine.task.TaskItemUtil;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.rest.openapi.v1_0.ObjectEntryOpenAPIResource;
 import com.liferay.object.rest.openapi.v1_0.ObjectEntryOpenAPIResourceProvider;
 import com.liferay.object.service.ObjectDefinitionLocalService;
@@ -67,14 +66,12 @@ public class FieldProviderUtil {
 						vulcanBatchEngineTaskItemDelegateRegistry)));
 		}
 
-		ObjectDefinition objectDefinition =
-			objectDefinitionLocalService.fetchObjectDefinition(
-				companyId,
-				TaskItemUtil.getTaskItemDelegateName(internalClassNameKey));
-
 		ObjectEntryOpenAPIResource objectEntryOpenAPIResource =
 			objectEntryOpenAPIResourceProvider.getObjectEntryOpenAPIResource(
-				objectDefinition);
+				objectDefinitionLocalService.getObjectDefinition(
+					companyId,
+					TaskItemUtil.getTaskItemDelegateName(
+						internalClassNameKey)));
 
 		Map<String, Field> fields = objectEntryOpenAPIResource.getFields(
 			uriInfo);

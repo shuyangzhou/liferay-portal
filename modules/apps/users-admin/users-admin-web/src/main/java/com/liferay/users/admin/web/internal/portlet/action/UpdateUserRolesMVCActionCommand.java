@@ -34,9 +34,9 @@ import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -54,7 +54,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Calendar;
 import java.util.List;
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -200,18 +199,15 @@ public class UpdateUserRolesMVCActionCommand extends BaseMVCActionCommand {
 				httpServletRequest, "redirect");
 
 			if (Validator.isNotNull(redirect)) {
-				Map<String, String[]> parameterMap =
-					HttpComponentsUtil.getParameterMap(redirect);
-
-				backURL = parameterMap.get(portletNamespace + "backURL")[0];
+				backURL = MapUtil.getString(
+					HttpComponentsUtil.getParameterMap(redirect),
+					portletNamespace + "backURL");
 			}
 
 			if (Validator.isNotNull(backURL)) {
-				Map<String, String[]> parameterMap =
-					HttpComponentsUtil.getParameterMap(backURL);
-
-				organizationId = GetterUtil.getLong(
-					parameterMap.get(portletNamespace + "organizationId")[0]);
+				organizationId = MapUtil.getLong(
+					HttpComponentsUtil.getParameterMap(backURL),
+					portletNamespace + "organizationId");
 			}
 
 			if ((organizationId > 0) &&

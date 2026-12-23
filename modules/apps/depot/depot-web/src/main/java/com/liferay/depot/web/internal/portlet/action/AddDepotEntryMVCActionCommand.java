@@ -71,10 +71,6 @@ public class AddDepotEntryMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, "description");
 
 		try {
-			MultiSessionMessages.add(
-				actionRequest,
-				DepotPortletKeys.DEPOT_ADMIN + "requestProcessed");
-
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse,
 				JSONUtil.put(
@@ -86,6 +82,10 @@ public class AddDepotEntryMVCActionCommand extends BaseMVCActionCommand {
 								DepotConstants.TYPE_ASSET_LIBRARY,
 								ServiceContextFactory.getInstance(
 									DepotEntry.class.getName(), actionRequest));
+
+						MultiSessionMessages.add(
+							actionRequest,
+							DepotPortletKeys.DEPOT_ADMIN + "requestProcessed");
 
 						return String.valueOf(
 							DepotEntryURLUtil.getEditDepotEntryPortletURL(

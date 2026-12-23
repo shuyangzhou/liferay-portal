@@ -10,6 +10,7 @@ import com.liferay.change.tracking.rest.dto.v1_0.Status;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
@@ -103,7 +104,9 @@ public class CTCollectionDTOConverter
 						httpServletRequest,
 						System.currentTimeMillis() - statusDate.getTime(),
 						true),
-					HtmlUtil.escape(ctCollection.getUserName())
+					HtmlUtil.escape(
+						_portal.getUserName(
+							ctCollection.getStatusByUserId(), StringPool.BLANK))
 				});
 		}
 		else if (ctCollection.isInProgress()) {
@@ -135,7 +138,9 @@ public class CTCollectionDTOConverter
 						httpServletRequest,
 						scheduledDate.getTime() - System.currentTimeMillis(),
 						true),
-					HtmlUtil.escape(ctCollection.getUserName())
+					HtmlUtil.escape(
+						_portal.getUserName(
+							ctCollection.getStatusByUserId(), StringPool.BLANK))
 				});
 		}
 
@@ -178,5 +183,8 @@ public class CTCollectionDTOConverter
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 }
