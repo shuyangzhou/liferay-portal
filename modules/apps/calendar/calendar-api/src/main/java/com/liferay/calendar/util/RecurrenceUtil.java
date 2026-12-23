@@ -31,7 +31,6 @@ import java.text.ParseException;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
@@ -270,14 +269,18 @@ public class RecurrenceUtil {
 				arguments.add(_weekdayLabels.get(weekday.toString()));
 			}
 			else {
-				Date startDate = new Date(calendarBooking.getStartTime());
-
 				sb.append("-on-x-x-of-x");
 
 				arguments.add(
 					_positionLabels.get(positionalWeekday.getPosition()));
 				arguments.add(_weekdayLabels.get(weekday.toString()));
-				arguments.add(_monthLabels.get(startDate.getMonth()));
+
+				Calendar startTimeJCalendar = JCalendarUtil.getJCalendar(
+					calendarBooking.getStartTime(),
+					calendarBooking.getTimeZone());
+
+				arguments.add(
+					_monthLabels.get(startTimeJCalendar.get(Calendar.MONTH)));
 			}
 		}
 		else if ((frequency == Frequency.WEEKLY) && !weekdays.isEmpty()) {

@@ -515,9 +515,10 @@ public class BookmarksEntryLocalServiceImpl
 			userId, entry.getGroupId(), entry.getCreateDate(),
 			entry.getModifiedDate(), BookmarksEntry.class.getName(),
 			entry.getEntryId(), entry.getUuid(), 0, assetCategoryIds,
-			assetTagNames, true, true, null, null, entry.getCreateDate(), null,
-			ContentTypes.TEXT_PLAIN, entry.getName(), entry.getDescription(),
-			null, entry.getUrl(), null, 0, 0, priority);
+			assetTagNames, true, entry.isApproved(), null, null,
+			entry.getCreateDate(), null, ContentTypes.TEXT_PLAIN,
+			entry.getName(), entry.getDescription(), null, entry.getUrl(), null,
+			0, 0, priority);
 
 		_assetLinkLocalService.updateLinks(
 			userId, assetEntry.getEntryId(), assetLinkEntryIds,

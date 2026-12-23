@@ -335,20 +335,27 @@ public class FieldResourceImpl extends BaseFieldResourceImpl {
 				continue;
 			}
 
+			Comparator<Field> sortComparator = null;
+
 			if (Objects.equals(sort.getFieldName(), "name")) {
-				fieldComparator = Comparator.comparing(
+				sortComparator = Comparator.comparing(
 					field -> StringUtil.toLowerCase(field.getName()));
 			}
 			else {
-				fieldComparator = Comparator.comparing(
+				sortComparator = Comparator.comparing(
 					field -> StringUtil.toLowerCase(field.getType()));
 			}
 
-			if (!sort.isReverse()) {
-				continue;
+			if (sort.isReverse()) {
+				sortComparator = sortComparator.reversed();
 			}
 
-			fieldComparator = fieldComparator.reversed();
+			if (fieldComparator == null) {
+				fieldComparator = sortComparator;
+			}
+			else {
+				fieldComparator = fieldComparator.thenComparing(sortComparator);
+			}
 		}
 
 		if (fieldComparator != null) {

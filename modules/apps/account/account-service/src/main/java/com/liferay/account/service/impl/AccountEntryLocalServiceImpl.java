@@ -695,7 +695,7 @@ public class AccountEntryLocalServiceImpl
 					workflowUserId, accountEntry, workflowServiceContext);
 			}
 			else {
-				updateStatus(
+				accountEntry = updateStatus(
 					workflowUserId, accountEntryId, status,
 					workflowServiceContext, Collections.emptyMap());
 			}

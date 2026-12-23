@@ -103,8 +103,6 @@ public class FeatureFlagBatchEngineUnitProcessor {
 									"deferred for feature flag ",
 									featureFlagKey, " in company ", companyId),
 								throwable);
-
-							return;
 						}
 					}
 				});

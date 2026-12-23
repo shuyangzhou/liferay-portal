@@ -331,6 +331,10 @@ public class AccountGroupResourceImpl
 			String externalReferenceCode, AccountGroup accountGroup)
 		throws Exception {
 
+		if (Validator.isNull(accountGroup.getExternalReferenceCode())) {
+			accountGroup.setExternalReferenceCode(() -> externalReferenceCode);
+		}
+
 		com.liferay.account.model.AccountGroup serviceBuilderAccountGroup =
 			_accountGroupService.fetchAccountGroupByExternalReferenceCode(
 				externalReferenceCode, contextCompany.getCompanyId());

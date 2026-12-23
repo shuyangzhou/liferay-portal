@@ -520,7 +520,8 @@ public class UserModelDocumentContributor
 			return new OrganizationData(user);
 		}
 
-		return organizationDataMap.get(user.getUserId());
+		return organizationDataMap.getOrDefault(
+			user.getUserId(), new OrganizationData(new long[0], new long[0]));
 	}
 
 	private RoleData _getRoleData(User user) throws PortalException {

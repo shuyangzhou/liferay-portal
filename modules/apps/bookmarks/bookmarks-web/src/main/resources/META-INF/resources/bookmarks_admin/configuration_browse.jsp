@@ -73,6 +73,7 @@ portletDisplay.setURLBackTitle("bookmarks");
 					<liferay-ui:error key="emailEntryAddedSubject" message="please-enter-a-valid-subject" />
 					<liferay-ui:error key="emailEntryUpdatedBody" message="please-enter-a-valid-body" />
 					<liferay-ui:error key="emailEntryUpdatedSubject" message="please-enter-a-valid-subject" />
+					<liferay-ui:error key="rootFolderIdInvalid" message="please-enter-a-valid-root-folder" />
 
 					<%
 					Map<String, String> emailDefinitionTerms = BookmarksUtil.getEmailDefinitionTerms(renderRequest, bookmarksGroupServiceConfiguration.emailFromAddress(), bookmarksGroupServiceConfiguration.emailFromName());

@@ -622,20 +622,24 @@ public abstract class BaseCTDisplayRenderer<T extends BaseModel<T>>
 			sb.append(StringPool.OPEN_BRACKET);
 
 			for (int i = 0; i < jsonArray.length(); i++) {
-				if (i > 0) {
-					sb.append(StringPool.COMMA_AND_SPACE);
-				}
-
 				String optionValueString = jsonArray.getString(i);
 
 				if (optionValueString.isEmpty()) {
 					continue;
 				}
 
+				if (sb.index() > 1) {
+					sb.append(StringPool.COMMA_AND_SPACE);
+				}
+
 				LocalizedValue localizedValue =
 					ddmFormFieldOptions.getOptionLabels(optionValueString);
 
-				sb.append(StringUtil.quote(localizedValue.getString(locale)));
+				if (localizedValue != null) {
+					optionValueString = localizedValue.getString(locale);
+				}
+
+				sb.append(StringUtil.quote(optionValueString));
 			}
 
 			sb.append(StringPool.CLOSE_BRACKET);

@@ -16,7 +16,6 @@ import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -71,16 +70,16 @@ public class BatchEngineExportTaskItemWriterBuilder {
 			batchEngineUnitConfiguration.setClassName(_itemClass.getName());
 			batchEngineUnitConfiguration.setCompanyId(_companyId);
 
-			if (_parameters == null) {
-				_parameters = new HashMap<>();
-			}
-
-			_parameters.computeIfAbsent("createStrategy", key -> "INSERT");
-			_parameters.computeIfAbsent(
-				"importStrategy", key -> "ON_ERROR_FAIL");
-			_parameters.computeIfAbsent("updateStrategy", key -> "UPDATE");
-
 			batchEngineUnitConfiguration.setParameters(_parameters);
+
+			Map<String, Serializable> parameters =
+				batchEngineUnitConfiguration.getParameters();
+
+			parameters.computeIfAbsent("createStrategy", key -> "INSERT");
+			parameters.computeIfAbsent(
+				"importStrategy", key -> "ON_ERROR_FAIL");
+			parameters.computeIfAbsent("updateStrategy", key -> "UPDATE");
+
 			batchEngineUnitConfiguration.setTaskItemDelegateName(
 				_taskItemDelegateName);
 			batchEngineUnitConfiguration.setUserId(_userId);

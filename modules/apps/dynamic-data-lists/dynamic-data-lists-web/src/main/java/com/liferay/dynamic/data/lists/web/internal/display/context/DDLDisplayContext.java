@@ -629,7 +629,9 @@ public class DDLDisplayContext {
 
 		_hasEditFormDDMTemplatePermission = Boolean.FALSE;
 
-		if (getFormDDMTemplateId() == 0) {
+		DDMTemplate formDDMTemplate = _fetchFormDDMTemplate();
+
+		if (formDDMTemplate == null) {
 			return _hasEditFormDDMTemplatePermission;
 		}
 

@@ -262,28 +262,8 @@ public class DLAdminPortletDataHandler extends BasePortletDataHandler {
 
 		if (portletDataContext.getBooleanParameter(NAMESPACE, "metadata")) {
 			ExportActionableDynamicQuery exportActionableDynamicQuery =
-				_ddmStructureLocalService.getExportActionableDynamicQuery(
+				_getDDMStructureExportActionableDynamicQuery(
 					portletDataContext);
-
-			ActionableDynamicQuery.AddCriteriaMethod addCriteriaMethod =
-				exportActionableDynamicQuery.getAddCriteriaMethod();
-
-			exportActionableDynamicQuery.setAddCriteriaMethod(
-				dynamicQuery -> {
-					addCriteriaMethod.addCriteria(dynamicQuery);
-
-					Property classNameIdProperty = PropertyFactoryUtil.forName(
-						"classNameId");
-
-					dynamicQuery.add(
-						classNameIdProperty.eq(
-							_portal.getClassNameId(DLFileEntryMetadata.class)));
-				});
-
-			exportActionableDynamicQuery.setStagedModelType(
-				new StagedModelType(
-					DDMStructure.class.getName(),
-					DLFileEntryMetadata.class.getName()));
 
 			exportActionableDynamicQuery.performActions();
 		}
@@ -465,6 +445,11 @@ public class DLAdminPortletDataHandler extends BasePortletDataHandler {
 			return;
 		}
 
+		ExportActionableDynamicQuery ddmStructureExportActionableDynamicQuery =
+			_getDDMStructureExportActionableDynamicQuery(portletDataContext);
+
+		ddmStructureExportActionableDynamicQuery.performCount();
+
 		StagedModelRepository<?> fileShortcutStagedModelRepository =
 			StagedModelRepositoryRegistryUtil.getStagedModelRepository(
 				DLFileShortcut.class.getName());
@@ -514,6 +499,37 @@ public class DLAdminPortletDataHandler extends BasePortletDataHandler {
 				portletDataContext);
 
 		repositoryActionableDynamicQuery.performCount();
+	}
+
+	private ExportActionableDynamicQuery
+		_getDDMStructureExportActionableDynamicQuery(
+			PortletDataContext portletDataContext) {
+
+		ExportActionableDynamicQuery exportActionableDynamicQuery =
+			_ddmStructureLocalService.getExportActionableDynamicQuery(
+				portletDataContext);
+
+		ActionableDynamicQuery.AddCriteriaMethod addCriteriaMethod =
+			exportActionableDynamicQuery.getAddCriteriaMethod();
+
+		exportActionableDynamicQuery.setAddCriteriaMethod(
+			dynamicQuery -> {
+				addCriteriaMethod.addCriteria(dynamicQuery);
+
+				Property classNameIdProperty = PropertyFactoryUtil.forName(
+					"classNameId");
+
+				dynamicQuery.add(
+					classNameIdProperty.eq(
+						_portal.getClassNameId(DLFileEntryMetadata.class)));
+			});
+
+		exportActionableDynamicQuery.setStagedModelType(
+			new StagedModelType(
+				DDMStructure.class.getName(),
+				DLFileEntryMetadata.class.getName()));
+
+		return exportActionableDynamicQuery;
 	}
 
 	@Reference

@@ -159,8 +159,8 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 		}
 	}
 
-	private void _deleteEntry(
-		ActionRequest actionRequest, boolean moveToTrash) {
+	private void _deleteEntry(ActionRequest actionRequest, boolean moveToTrash)
+		throws Exception {
 
 		long[] deleteEntryIds = null;
 
@@ -174,7 +174,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 				actionRequest, "rowIdsBookmarksEntry");
 		}
 
-		List<TrashedModel> trashedModels = TransformUtil.transformToList(
+		List<TrashedModel> trashedModels = TransformUtil.unsafeTransformToList(
 			deleteEntryIds,
 			deleteEntryId -> {
 				if (moveToTrash) {
@@ -188,7 +188,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 			});
 
 		trashedModels.addAll(
-			TransformUtil.transformToList(
+			TransformUtil.unsafeTransformToList(
 				ParamUtil.getLongValues(actionRequest, "rowIdsBookmarksFolder"),
 				deleteFolderId -> {
 					if (moveToTrash) {

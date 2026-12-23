@@ -264,12 +264,9 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 				if (_log.isDebugEnabled()) {
 					_log.debug("No group found with group ID " + groupId);
 				}
-
-				return portletPreferences;
 			}
-
-			if (!ExportImportThreadLocal.isStagingInProcess() ||
-				group.isStagedPortlet(DDLPortletKeys.DYNAMIC_DATA_LISTS)) {
+			else if (!ExportImportThreadLocal.isStagingInProcess() ||
+					 group.isStagedPortlet(DDLPortletKeys.DYNAMIC_DATA_LISTS)) {
 
 				try {
 					portletPreferences.setValue(

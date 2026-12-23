@@ -68,6 +68,10 @@ public final class DLValidatorImpl implements DLValidator {
 
 		name = _replaceDLCharLastBlacklist(name);
 
+		if (name.isEmpty()) {
+			return StringPool.UNDERLINE;
+		}
+
 		name = _replaceDLNameBlacklist(name);
 
 		return _replaceDLWebDAVSubstitutionChar(name);

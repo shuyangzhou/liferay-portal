@@ -8,8 +8,10 @@ package com.liferay.change.tracking.store.internal;
 import com.liferay.change.tracking.constants.CTConstants;
 import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTEntryLocalService;
+import com.liferay.change.tracking.store.exception.NoSuchContentException;
 import com.liferay.change.tracking.store.model.CTSContent;
 import com.liferay.change.tracking.store.service.CTSContentLocalService;
+import com.liferay.document.library.kernel.exception.NoSuchFileException;
 import com.liferay.document.library.kernel.store.Store;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.petra.lang.SafeCloseable;
@@ -148,11 +150,19 @@ public class CTStore implements Store {
 			_isCTSContentLoaded(
 				companyId, repositoryId, fileName, versionLabel)) {
 
-			CTSContent ctsContent = _ctsContentLocalService.getCTSContent(
-				companyId, repositoryId, fileName, versionLabel, _storeType);
+			try {
+				CTSContent ctsContent = _ctsContentLocalService.getCTSContent(
+					companyId, repositoryId, fileName, versionLabel,
+					_storeType);
 
-			return _ctsContentLocalService.openDataInputStream(
-				ctsContent.getCtsContentId());
+				return _ctsContentLocalService.openDataInputStream(
+					ctsContent.getCtsContentId());
+			}
+			catch (NoSuchContentException noSuchContentException) {
+				throw new NoSuchFileException(
+					companyId, repositoryId, fileName, versionLabel,
+					noSuchContentException);
+			}
 		}
 
 		return _store.getFileAsStream(
@@ -255,10 +265,18 @@ public class CTStore implements Store {
 			_isCTSContentLoaded(
 				companyId, repositoryId, fileName, versionLabel)) {
 
-			CTSContent ctsContent = _ctsContentLocalService.getCTSContent(
-				companyId, repositoryId, fileName, versionLabel, _storeType);
+			try {
+				CTSContent ctsContent = _ctsContentLocalService.getCTSContent(
+					companyId, repositoryId, fileName, versionLabel,
+					_storeType);
 
-			return ctsContent.getSize();
+				return ctsContent.getSize();
+			}
+			catch (NoSuchContentException noSuchContentException) {
+				throw new NoSuchFileException(
+					companyId, repositoryId, fileName, versionLabel,
+					noSuchContentException);
+			}
 		}
 
 		return _store.getFileSize(

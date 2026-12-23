@@ -111,8 +111,13 @@ public class EditBatchPlannerPlanMVCRenderCommand implements MVCRenderCommand {
 		String bundleName = GetterUtil.getString(
 			headers.get(Constants.BUNDLE_NAME));
 
-		return bundleName.substring(
-			0, bundleName.lastIndexOf(StringPool.SPACE));
+		int index = bundleName.lastIndexOf(CharPool.SPACE);
+
+		if (index == -1) {
+			return bundleName;
+		}
+
+		return bundleName.substring(0, index);
 	}
 
 	private boolean _isAllowedEntityClassName(String entityClassName) {

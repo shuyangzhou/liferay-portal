@@ -15,6 +15,8 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.document.library.kernel.util.DLUtil;
+import com.liferay.document.library.kernel.util.DLValidator;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -306,6 +308,19 @@ public class DLFolderTrashHandler extends BaseDLTrashHandler {
 			String originalTitle, String newName)
 		throws PortalException {
 
+		if (Validator.isNotNull(newName) &&
+			(newName.contains(StringPool.SLASH) ||
+			 !_dlValidator.isValidName(newName))) {
+
+			RestoreEntryException restoreEntryException =
+				new RestoreEntryException(RestoreEntryException.INVALID_NAME);
+
+			restoreEntryException.setErrorMessage("please-enter-a-valid-name");
+			restoreEntryException.setTrashEntryId(trashEntryId);
+
+			throw restoreEntryException;
+		}
+
 		DLFolder dlFolder = getDLFolder(classPK);
 
 		if (containerModelId == TrashEntryConstants.DEFAULT_CONTAINER_ID) {
@@ -399,6 +414,9 @@ public class DLFolderTrashHandler extends BaseDLTrashHandler {
 
 	@Reference
 	private DLURLHelper _dlURLHelper;
+
+	@Reference
+	private DLValidator _dlValidator;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.portal.kernel.repository.model.Folder)"

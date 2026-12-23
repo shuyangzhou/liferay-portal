@@ -56,6 +56,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -185,6 +186,10 @@ public class BatchEngineUnitProcessorImpl implements BatchEngineUnitProcessor {
 
 		Map<String, Serializable> parameters =
 			batchEngineUnitConfiguration.getParameters();
+
+		if (parameters == null) {
+			parameters = new HashMap<>();
+		}
 
 		if (Validator.isNotNull(parameters.get("importStrategy"))) {
 			importStrategy = BatchEngineImportTaskConstants.getImportStrategy(

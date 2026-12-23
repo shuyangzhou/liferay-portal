@@ -191,12 +191,16 @@ public class PhoneResourceImpl extends BasePhoneResourceImpl {
 					(serviceBuilderCurrentPhone.getPhoneId() !=
 						serviceBuilderPhone.getPhoneId())) {
 
-					_phoneService.updatePhone(
+					serviceBuilderCurrentPhone = _phoneService.updatePhone(
 						serviceBuilderCurrentPhone.getExternalReferenceCode(),
 						serviceBuilderCurrentPhone.getPhoneId(),
 						serviceBuilderCurrentPhone.getNumber(),
 						serviceBuilderCurrentPhone.getExtension(),
 						serviceBuilderCurrentPhone.getListTypeId(), true);
+
+					if (serviceBuilderPhones.size() == 1) {
+						serviceBuilderPhone = serviceBuilderCurrentPhone;
+					}
 
 					break;
 				}

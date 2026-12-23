@@ -85,20 +85,20 @@ public class CompareVersionsMVCRenderCommand implements MVCRenderCommand {
 		FileVersion sourceFileVersion = _dlAppService.getFileVersion(
 			sourceFileVersionId);
 
-		InputStream sourceInputStream = _getFileVersionInputStream(
-			sourceFileVersion);
-
 		FileVersion targetFileVersion = _dlAppService.getFileVersion(
 			targetFileVersionId);
 
-		InputStream targetInputStream = _getFileVersionInputStream(
-			targetFileVersion);
+		try (InputStream sourceInputStream = _getFileVersionInputStream(
+				sourceFileVersion);
+			InputStream targetInputStream = _getFileVersionInputStream(
+				targetFileVersion)) {
 
-		List<DiffResult>[] diffResults = DiffUtil.diff(
-			new InputStreamReader(sourceInputStream),
-			new InputStreamReader(targetInputStream));
+			List<DiffResult>[] diffResults = DiffUtil.diff(
+				new InputStreamReader(sourceInputStream),
+				new InputStreamReader(targetInputStream));
 
-		renderRequest.setAttribute(WebKeys.DIFF_RESULTS, diffResults);
+			renderRequest.setAttribute(WebKeys.DIFF_RESULTS, diffResults);
+		}
 
 		renderRequest.setAttribute(
 			WebKeys.SOURCE_NAME,
@@ -113,7 +113,7 @@ public class CompareVersionsMVCRenderCommand implements MVCRenderCommand {
 	private InputStream _getFileVersionInputStream(FileVersion fileVersion)
 		throws IOException, PortalException {
 
-		InputStream inputStream = fileVersion.getContentStream(false);
+		InputStream inputStream = null;
 
 		String extension = fileVersion.getExtension();
 
@@ -121,10 +121,18 @@ public class CompareVersionsMVCRenderCommand implements MVCRenderCommand {
 			extension.equals("html") || extension.equals("js") ||
 			extension.equals("txt") || extension.equals("xml")) {
 
-			String content = HtmlUtil.escape(StringUtil.read(inputStream));
+			try (InputStream contentInputStream = fileVersion.getContentStream(
+					false)) {
 
-			inputStream = new UnsyncByteArrayInputStream(
-				content.getBytes(StandardCharsets.UTF_8));
+				String content = HtmlUtil.escape(
+					StringUtil.read(contentInputStream));
+
+				inputStream = new UnsyncByteArrayInputStream(
+					content.getBytes(StandardCharsets.UTF_8));
+			}
+		}
+		else {
+			inputStream = fileVersion.getContentStream(false);
 		}
 
 		if (!DocumentConversionUtil.isEnabled() ||

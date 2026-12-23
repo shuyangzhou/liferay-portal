@@ -49,14 +49,20 @@ public class CTConflictConfigurationUpgradeProcess extends UpgradeProcess {
 			ctSettingsConfigurationProperties = new HashMapDictionary<>();
 		}
 
-		ctSettingsConfigurationProperties.put(
-			"modificationDeletionConflictCheckEnabled",
-			ctConflictConfigurationProperties.get(
-				"modificationDeletionConflictCheckEnabled"));
+		for (String key :
+				new String[] {
+					"modificationDeletionConflictCheckEnabled",
+					"schemaVersionCheckEnabled"
+				}) {
 
-		ctSettingsConfigurationProperties.put(
-			"schemaVersionCheckEnabled",
-			ctConflictConfigurationProperties.get("schemaVersionCheckEnabled"));
+			Object value = ctConflictConfigurationProperties.get(key);
+
+			if (value == null) {
+				continue;
+			}
+
+			ctSettingsConfigurationProperties.put(key, value);
+		}
 
 		return ctSettingsConfigurationProperties;
 	}

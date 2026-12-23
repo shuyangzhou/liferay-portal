@@ -29,7 +29,7 @@ public class DLAssetUtil {
 		String version = fileVersion.getVersion();
 
 		if (fileVersion.isApproved() || fileVersion.isExpired() ||
-			Validator.isNull(version) ||
+			fileVersion.isScheduled() || Validator.isNull(version) ||
 			version.equals(DLFileEntryConstants.VERSION_DEFAULT) ||
 			fileEntry.isInTrash()) {
 
