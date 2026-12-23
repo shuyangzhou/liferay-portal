@@ -6,11 +6,8 @@
 package com.liferay.document.library.video.internal.servlet.taglib;
 
 import com.liferay.document.library.video.internal.converter.DLVideoFFMPEGVideoConverter;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -23,16 +20,9 @@ public class DLVideoFFMPEGEditConfigurationJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
 
 	public DLVideoFFMPEGEditConfigurationJSPDynamicInclude(
-		DLVideoFFMPEGVideoConverter dlVideoFFMPEGVideoConverter,
-		ServletContext servletContext) {
+		DLVideoFFMPEGVideoConverter dlVideoFFMPEGVideoConverter) {
 
 		_dlVideoFFMPEGVideoConverter = dlVideoFFMPEGVideoConverter;
-		_servletContext = servletContext;
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -54,15 +44,6 @@ public class DLVideoFFMPEGEditConfigurationJSPDynamicInclude
 			"/edit_configuration.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DLVideoFFMPEGEditConfigurationJSPDynamicInclude.class);
-
 	private final DLVideoFFMPEGVideoConverter _dlVideoFFMPEGVideoConverter;
-	private final ServletContext _servletContext;
 
 }

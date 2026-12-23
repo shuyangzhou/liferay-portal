@@ -103,10 +103,16 @@ public class ProductConfigurationDTOConverter
 		productConfiguration.setAvailabilityEstimateExternalReferenceCode(
 			() -> _getAvailabilityEstimateExternalReferenceCode(
 				cpConfigurationEntry));
+		productConfiguration.setAvailabilityEstimateId(
+			cpConfigurationEntry::getCommerceAvailabilityEstimateId);
 		productConfiguration.setAvailabilityEstimateName(
 			() -> _getAvailabilityEstimateName(cpConfigurationEntry));
 		productConfiguration.setDifferences(
 			() -> _getDifferences(cpConfigurationEntry, dtoConverterContext));
+		productConfiguration.setDisplayAvailability(
+			cpConfigurationEntry::isDisplayAvailability);
+		productConfiguration.setDisplayStockQuantity(
+			cpConfigurationEntry::isDisplayStockQuantity);
 		productConfiguration.setEntityExternalReferenceCode(
 			() -> _getEntityExternalReferenceCode(cpConfigurationEntry));
 		productConfiguration.setEntityId(cpConfigurationEntry::getClassPK);

@@ -188,7 +188,7 @@ public class SpecificationResourceImpl extends BaseSpecificationResourceImpl {
 		if (cpSpecificationOption == null) {
 			cpSpecificationOption =
 				_cpSpecificationOptionService.addCPSpecificationOption(
-					specification.getExternalReferenceCode(),
+					externalReferenceCode,
 					_getCPOptionCategoryId(specification),
 					listTypeDefinitionIds,
 					LanguageUtils.getLocalizedMap(specification.getTitle()),
@@ -208,7 +208,9 @@ public class SpecificationResourceImpl extends BaseSpecificationResourceImpl {
 		Map<String, String> titleMap = specification.getTitle();
 
 		_cpSpecificationOptionService.updateCPSpecificationOption(
-			GetterUtil.getString(specification.getExternalReferenceCode()),
+			GetterUtil.getString(
+				specification.getExternalReferenceCode(),
+				externalReferenceCode),
 			cpSpecificationOption.getCPSpecificationOptionId(),
 			GetterUtil.getLong(_getCPOptionCategoryId(specification)),
 			listTypeDefinitionIds, LanguageUtils.getLocalizedMap(titleMap),
@@ -431,6 +433,12 @@ public class SpecificationResourceImpl extends BaseSpecificationResourceImpl {
 			Specification specification)
 		throws PortalException {
 
+		long cpOptionCategoryId = cpSpecificationOption.getCPOptionCategoryId();
+
+		if (specification.getOptionCategory() != null) {
+			cpOptionCategoryId = _getCPOptionCategoryId(specification);
+		}
+
 		Map<String, String> descriptionMap = specification.getDescription();
 
 		if (descriptionMap == null) {
@@ -479,10 +487,8 @@ public class SpecificationResourceImpl extends BaseSpecificationResourceImpl {
 				specification.getExternalReferenceCode(),
 				cpSpecificationOption.getExternalReferenceCode()),
 			cpSpecificationOption.getCPSpecificationOptionId(),
-			GetterUtil.getLong(
-				cpSpecificationOption.getCPOptionCategoryId(),
-				_getCPOptionCategoryId(specification)),
-			listTypeDefinitionIds, LanguageUtils.getLocalizedMap(titleMap),
+			cpOptionCategoryId, listTypeDefinitionIds,
+			LanguageUtils.getLocalizedMap(titleMap),
 			LanguageUtils.getLocalizedMap(descriptionMap),
 			GetterUtil.getBoolean(
 				specification.getFacetable(),

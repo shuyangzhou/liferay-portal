@@ -8,7 +8,6 @@ package com.liferay.commerce.product.type.virtual.web.internal.portlet.action;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.model.CPDefinition;
-import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.type.virtual.exception.CPDefinitionVirtualSettingException;
 import com.liferay.commerce.product.type.virtual.exception.CPDefinitionVirtualSettingFileEntryIdException;
 import com.liferay.commerce.product.type.virtual.exception.CPDefinitionVirtualSettingURLException;
@@ -115,35 +114,9 @@ public class EditCPDVirtualSettingFileEntryMVCActionCommand
 			}
 		}
 
-		String className = ParamUtil.getString(actionRequest, "className");
+		String redirect = ParamUtil.getString(actionRequest, "redirect");
 
-		if (className.equals(CPInstance.class.getName())) {
-			sendRedirect(
-				actionRequest, actionResponse,
-				PortletURLBuilder.create(
-					PortletProviderUtil.getPortletURL(
-						actionRequest, CPDefinition.class.getName(),
-						PortletProvider.Action.EDIT)
-				).setMVCRenderCommandName(
-					"/cp_definitions/edit_cp_instance"
-				).setParameter(
-					"cpDefinitionId",
-					ParamUtil.getLong(actionRequest, "cpDefinitionId")
-				).setParameter(
-					"cpInstanceId", ParamUtil.getLong(actionRequest, "classPK")
-				).setParameter(
-					"override", ParamUtil.getBoolean(actionRequest, "override")
-				).setParameter(
-					"screenNavigationCategoryKey", "virtual-settings"
-				).setWindowState(
-					LiferayWindowState.POP_UP
-				).buildString());
-		}
-		else {
-			String redirect = ParamUtil.getString(actionRequest, "redirect");
-
-			sendRedirect(actionRequest, actionResponse, redirect);
-		}
+		sendRedirect(actionRequest, actionResponse, redirect);
 	}
 
 	private void _deleteCPDVirtualSettingFileEntry(ActionRequest actionRequest)

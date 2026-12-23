@@ -30,6 +30,7 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
 import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
@@ -433,6 +434,52 @@ public class LayoutPageTemplateEntryLocalServiceTest {
 			LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT);
 	}
 
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo("LPD-108823")
+	public void testCopyLayoutPageTemplateEntry() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			group.getCompanyId(), true, "LPD-57283");
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			group.getGroupId(), true);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				group.getGroupId(), LayoutPageTemplateEntryTypeConstants.BASIC,
+				WorkflowConstants.STATUS_APPROVED);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode());
+
+		LayoutPageTemplateEntry copiedLayoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.copyLayoutPageTemplateEntry(
+				TestPropsValues.getUserId(), group.getGroupId(),
+				layoutPageTemplateEntry.getLayoutPageTemplateCollectionId(),
+				layoutPageTemplateEntry.getLayoutPageTemplateEntryId(), false,
+				ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(
+				copiedLayoutPageTemplateEntry.getPlid()),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getPlid());
+	}
+
 	@Test
 	@TestInfo("LPD-116161")
 	public void testDeleteLayoutPageTemplateEntry() throws Exception {
@@ -739,7 +786,7 @@ public class LayoutPageTemplateEntryLocalServiceTest {
 
 	private Group _addDepotGroup(int depotType) throws PortalException {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), depotType, _serviceContext);
 
 		_depotEntries.add(depotEntry);

@@ -761,7 +761,7 @@ public class CPAttachmentFileEntryLocalServiceImpl
 				CPDefinitionLocalServiceCircularDependencyUtil.copyCPDefinition(
 					cpAttachmentFileEntry.getClassPK());
 
-			if (cdnEnabled) {
+			if (cpAttachmentFileEntry.isCDNEnabled()) {
 				cpAttachmentFileEntry =
 					cpAttachmentFileEntryPersistence.findByC_C_C_First(
 						cpDefinitionClassNameId,

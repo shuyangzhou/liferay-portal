@@ -10,14 +10,17 @@ import com.liferay.account.service.AccountEntryService;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.helper.CommerceAccountHelper;
+import com.liferay.commerce.product.exception.NoSuchCPDefinitionOptionRelException;
 import com.liferay.commerce.product.exception.NoSuchCProductException;
 import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.permission.CommerceProductViewPermission;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
+import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalService;
 import com.liferay.commerce.product.service.CPDefinitionOptionValueRelLocalService;
 import com.liferay.commerce.product.service.CPOptionLocalService;
 import com.liferay.commerce.product.service.CProductLocalService;
@@ -73,15 +76,11 @@ public class ProductOptionValueResourceImpl
 			_cProductLocalService.getCProductByExternalReferenceCode(
 				productExternalReferenceCode, contextCompany.getCompanyId());
 
-		CPOption cpOption =
-			_cpOptionLocalService.getCPOptionByExternalReferenceCode(
-				productOptionExternalReferenceCode,
-				contextCompany.getCompanyId());
-
 		return getChannelProductProductOptionProductOptionValuesPage(
 			commerceChannel.getCommerceChannelId(), cProduct.getCProductId(),
-			cpOption.getCPOptionId(), accountId, currencyCode,
-			productOptionValueId, skuId, pagination);
+			_getCPDefinitionOptionRelId(
+				cProduct.getCProductId(), productOptionExternalReferenceCode),
+			accountId, currencyCode, productOptionValueId, skuId, pagination);
 	}
 
 	@Override
@@ -117,15 +116,12 @@ public class ProductOptionValueResourceImpl
 			_cProductLocalService.getCProductByExternalReferenceCode(
 				productExternalReferenceCode, contextCompany.getCompanyId());
 
-		CPOption cpOption =
-			_cpOptionLocalService.getCPOptionByExternalReferenceCode(
-				productOptionExternalReferenceCode,
-				contextCompany.getCompanyId());
-
 		return postChannelProductProductOptionProductOptionValuesPage(
 			commerceChannel.getCommerceChannelId(), cProduct.getCProductId(),
-			cpOption.getCPOptionId(), accountId, currencyCode,
-			productOptionValueId, skuId, pagination, skuOptions);
+			_getCPDefinitionOptionRelId(
+				cProduct.getCProductId(), productOptionExternalReferenceCode),
+			accountId, currencyCode, productOptionValueId, skuId, pagination,
+			skuOptions);
 	}
 
 	@Override
@@ -139,6 +135,34 @@ public class ProductOptionValueResourceImpl
 		return _getProductOptionValuePage(
 			channelId, productId, productOptionId, accountId, currencyCode,
 			productOptionValueId, skuId, pagination, skuOptions);
+	}
+
+	private long _getCPDefinitionOptionRelId(
+			long cProductId, String productOptionExternalReferenceCode)
+		throws Exception {
+
+		CPDefinition cpDefinition =
+			_cpDefinitionLocalService.fetchCPDefinitionByCProductId(
+				cProductId, true);
+
+		if (cpDefinition == null) {
+			throw new NoSuchCProductException();
+		}
+
+		CPOption cpOption =
+			_cpOptionLocalService.getCPOptionByExternalReferenceCode(
+				productOptionExternalReferenceCode,
+				contextCompany.getCompanyId());
+
+		CPDefinitionOptionRel cpDefinitionOptionRel =
+			_cpDefinitionOptionRelLocalService.fetchCPDefinitionOptionRel(
+				cpDefinition.getCPDefinitionId(), cpOption.getCPOptionId());
+
+		if (cpDefinitionOptionRel == null) {
+			throw new NoSuchCPDefinitionOptionRelException();
+		}
+
+		return cpDefinitionOptionRel.getCPDefinitionOptionRelId();
 	}
 
 	private Page<ProductOptionValue> _getProductOptionValuePage(
@@ -237,6 +261,10 @@ public class ProductOptionValueResourceImpl
 
 	@Reference
 	private CPDefinitionLocalService _cpDefinitionLocalService;
+
+	@Reference
+	private CPDefinitionOptionRelLocalService
+		_cpDefinitionOptionRelLocalService;
 
 	@Reference
 	private CPDefinitionOptionValueRelLocalService

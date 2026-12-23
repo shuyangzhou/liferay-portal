@@ -150,7 +150,7 @@ public class SkuVirtualSettingsDTOConverter
 						return _commerceMediaResolver.
 							getDownloadVirtualProductURL(
 								CPInstance.class.getName(),
-								cpInstance.getCPDefinitionId(),
+								cpInstance.getCPInstanceId(),
 								AccountConstants.ACCOUNT_ENTRY_ID_ADMIN,
 								fileEntryId);
 					});

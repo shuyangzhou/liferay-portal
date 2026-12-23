@@ -5,7 +5,9 @@
 
 package com.liferay.headless.commerce.core.exception.mapper;
 
-import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
@@ -47,40 +49,28 @@ public abstract class BaseExceptionMapper<E extends Throwable>
 	}
 
 	protected String toJSON(String message, int status, Object... args) {
-		StringBundler sb = new StringBundler();
-
-		sb.append("{\"errorDescription\": \"");
-		sb.append(getErrorDescription());
-		sb.append("\", \"message\": \"");
-		sb.append(message);
-		sb.append("\", \"status\": ");
-		sb.append(status);
+		JSONObject jsonObject = JSONUtil.put(
+			"errorDescription", getErrorDescription()
+		).put(
+			"message", String.valueOf(message)
+		).put(
+			"status", status
+		);
 
 		if (args.length == 0) {
-			sb.append("}");
-
-			return sb.toString();
+			return jsonObject.toString();
 		}
 
-		sb.append(", \"args\": {");
+		JSONObject argsJSONObject = JSONFactoryUtil.createJSONObject();
 
 		for (int i = 0; i < (args.length - 1); i = i + 2) {
-			sb.append("\"");
-			sb.append(args[i]);
-			sb.append("\":\"");
-			sb.append(args[i + 1]);
-			sb.append("\"");
-
-			if ((i + 2) >= args.length) {
-				continue;
-			}
-
-			sb.append(", ");
+			argsJSONObject.put(
+				String.valueOf(args[i]), String.valueOf(args[i + 1]));
 		}
 
-		sb.append("}}");
+		jsonObject.put("args", argsJSONObject);
 
-		return sb.toString();
+		return jsonObject.toString();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

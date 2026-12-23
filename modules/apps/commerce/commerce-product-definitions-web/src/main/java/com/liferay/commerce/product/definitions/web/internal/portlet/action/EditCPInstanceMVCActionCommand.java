@@ -17,6 +17,8 @@ import com.liferay.commerce.pricing.exception.CommerceUndefinedBasePriceListExce
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.CPDefinitionIgnoreSKUCombinationsException;
 import com.liferay.commerce.product.exception.CPInstanceDeliverySubscriptionLengthException;
+import com.liferay.commerce.product.exception.CPInstanceDisplayDateException;
+import com.liferay.commerce.product.exception.CPInstanceExpirationDateException;
 import com.liferay.commerce.product.exception.CPInstanceJsonException;
 import com.liferay.commerce.product.exception.CPInstanceMaxPriceValueException;
 import com.liferay.commerce.product.exception.CPInstancePriceException;
@@ -124,6 +126,8 @@ public class EditCPInstanceMVCActionCommand extends BaseMVCActionCommand {
 					CPDefinitionIgnoreSKUCombinationsException ||
 				throwable instanceof
 					CPInstanceDeliverySubscriptionLengthException ||
+				throwable instanceof CPInstanceDisplayDateException ||
+				throwable instanceof CPInstanceExpirationDateException ||
 				throwable instanceof CPInstanceJsonException ||
 				throwable instanceof CPInstanceMaxPriceValueException ||
 				throwable instanceof CPInstancePriceException ||

@@ -50,18 +50,16 @@ public class DiagramDTOConverter
 
 		CProduct cProduct = cpDefinition.getCProduct();
 
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			_cpAttachmentFileEntryLocalService.fetchCPAttachmentFileEntry(
+				csDiagramSetting.getCPAttachmentFileEntryId());
+
 		return new Diagram() {
 			{
 				setColor(csDiagramSetting::getColor);
 				setId(csDiagramSetting::getCSDiagramSettingId);
 				setImageExternalReferenceCode(
 					() -> {
-						CPAttachmentFileEntry cpAttachmentFileEntry =
-							_cpAttachmentFileEntryLocalService.
-								fetchCPAttachmentFileEntry(
-									csDiagramSetting.
-										getCPAttachmentFileEntryId());
-
 						if (cpAttachmentFileEntry == null) {
 							return null;
 						}
@@ -71,8 +69,11 @@ public class DiagramDTOConverter
 				setImageId(csDiagramSetting::getCPAttachmentFileEntryId);
 				setImageURL(
 					() -> {
-						CPAttachmentFileEntry cpAttachmentFileEntry =
-							csDiagramSetting.getCPAttachmentFileEntry();
+						if ((cpAttachmentFileEntry == null) ||
+							!cpAttachmentFileEntry.isApproved()) {
+
+							return null;
+						}
 
 						FileEntry fileEntry =
 							cpAttachmentFileEntry.fetchFileEntry();

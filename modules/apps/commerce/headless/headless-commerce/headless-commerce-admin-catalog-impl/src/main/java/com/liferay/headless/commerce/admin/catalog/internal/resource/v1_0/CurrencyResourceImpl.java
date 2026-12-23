@@ -13,11 +13,11 @@ import com.liferay.commerce.currency.service.CommerceCurrencyService;
 import com.liferay.exportimport.constants.ExportImportConstants;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.Currency;
-import com.liferay.headless.commerce.admin.catalog.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.commerce.admin.catalog.internal.odata.entity.v1_0.CurrencyEntityModel;
 import com.liferay.headless.commerce.admin.catalog.resource.v1_0.CurrencyResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
@@ -219,7 +219,8 @@ public class CurrencyResourceImpl
 				currency.getCode(),
 				LanguageUtils.getLocalizedMap(currency.getName()),
 				GetterUtil.getString(currency.getSymbol()),
-				(BigDecimal)GetterUtil.getNumber(currency.getRate()),
+				(BigDecimal)GetterUtil.getNumber(
+					currency.getRate(), BigDecimal.ONE),
 				formatPatternMap,
 				GetterUtil.getInteger(currency.getMaxFractionDigits(), 2),
 				GetterUtil.getInteger(currency.getMinFractionDigits(), 2),

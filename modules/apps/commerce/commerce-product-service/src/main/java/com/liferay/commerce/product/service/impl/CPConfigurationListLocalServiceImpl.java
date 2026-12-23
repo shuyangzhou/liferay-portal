@@ -12,6 +12,7 @@ import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.price.list.exception.CommercePriceListDisplayDateException;
 import com.liferay.commerce.price.list.exception.CommercePriceListExpirationDateException;
 import com.liferay.commerce.product.constants.CPConfigurationEntrySettingConstants;
+import com.liferay.commerce.product.exception.CPConfigurationListGroupIdException;
 import com.liferay.commerce.product.exception.CPConfigurationListParentCPConfigurationListGroupIdException;
 import com.liferay.commerce.product.exception.DuplicateCPConfigurationListException;
 import com.liferay.commerce.product.exception.NoSuchCPConfigurationListException;
@@ -278,6 +279,7 @@ public class CPConfigurationListLocalServiceImpl
 			cpConfigurationList, false);
 	}
 
+	@Indexable(type = IndexableType.DELETE)
 	@Override
 	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public CPConfigurationList deleteCPConfigurationList(
@@ -455,6 +457,18 @@ public class CPConfigurationListLocalServiceImpl
 			boolean neverExpire, ServiceContext serviceContext)
 		throws PortalException {
 
+		CPConfigurationList cpConfigurationList =
+			cpConfigurationListPersistence.findByPrimaryKey(
+				cpConfigurationListId);
+
+		if (cpConfigurationList.getGroupId() != groupId) {
+			throw new CPConfigurationListGroupIdException(
+				StringBundler.concat(
+					"Commerce product configuration list ",
+					cpConfigurationListId, " does not belong to group ",
+					groupId));
+		}
+
 		User user = _userLocalService.getUser(userId);
 
 		_validate(
@@ -474,10 +488,6 @@ public class CPConfigurationListLocalServiceImpl
 				expirationDateHour, expirationDateMinute, user.getTimeZone(),
 				CommercePriceListExpirationDateException.class);
 		}
-
-		CPConfigurationList cpConfigurationList =
-			cpConfigurationListPersistence.findByPrimaryKey(
-				cpConfigurationListId);
 
 		cpConfigurationList.setExternalReferenceCode(externalReferenceCode);
 		cpConfigurationList.setGroupId(groupId);

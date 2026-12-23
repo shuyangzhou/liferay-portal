@@ -511,7 +511,7 @@ public class ShipmentResourceImpl
 
 		if (expectedDate != null) {
 			Calendar calendar = CalendarFactoryUtil.getCalendar(
-				expectedDate.getTime());
+				expectedDate.getTime(), contextUser.getTimeZone());
 
 			expectedDay = calendar.get(Calendar.DAY_OF_MONTH);
 			expectedMonth = calendar.get(Calendar.MONTH);
@@ -530,7 +530,7 @@ public class ShipmentResourceImpl
 
 		if (shippingDate != null) {
 			Calendar calendar = CalendarFactoryUtil.getCalendar(
-				shippingDate.getTime());
+				shippingDate.getTime(), contextUser.getTimeZone());
 
 			shippingDay = calendar.get(Calendar.DAY_OF_MONTH);
 			shippingMonth = calendar.get(Calendar.MONTH);

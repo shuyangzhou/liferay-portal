@@ -88,9 +88,7 @@ public class CPSpecificationOptionLocalServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
-		key = StringUtil.replace(key, CharPool.UNDERLINE, CharPool.DASH);
-
-		key = _friendlyURLNormalizer.normalizeWithPeriodsAndSlashes(key);
+		key = _normalizeKey(key);
 
 		_validate(0, user.getCompanyId(), titleMap, key);
 
@@ -213,7 +211,7 @@ public class CPSpecificationOptionLocalServiceImpl
 		long companyId, String key) {
 
 		return cpSpecificationOptionPersistence.fetchByC_K(
-			companyId, _friendlyURLNormalizer.normalize(key));
+			companyId, _normalizeKey(key));
 	}
 
 	@Override
@@ -222,7 +220,7 @@ public class CPSpecificationOptionLocalServiceImpl
 		throws PortalException {
 
 		return cpSpecificationOptionPersistence.findByC_K(
-			companyId, _friendlyURLNormalizer.normalize(key));
+			companyId, _normalizeKey(key));
 	}
 
 	@Override
@@ -266,8 +264,7 @@ public class CPSpecificationOptionLocalServiceImpl
 			cpSpecificationOptionPersistence.findByPrimaryKey(
 				cpSpecificationOptionId);
 
-		key = _friendlyURLNormalizer.normalizeWithPeriodsAndSlashes(
-			StringUtil.replace(key, CharPool.UNDERLINE, CharPool.DASH));
+		key = _normalizeKey(key);
 
 		_validate(
 			cpSpecificationOption.getCPSpecificationOptionId(),
@@ -403,6 +400,11 @@ public class CPSpecificationOptionLocalServiceImpl
 		}
 
 		return cpSpecificationOptions;
+	}
+
+	private String _normalizeKey(String key) {
+		return _friendlyURLNormalizer.normalizeWithPeriodsAndSlashes(
+			StringUtil.replace(key, CharPool.UNDERLINE, CharPool.DASH));
 	}
 
 	private void _reindexCPDefinitions1(
