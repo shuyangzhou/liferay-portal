@@ -391,7 +391,7 @@ public class ExportImportLocalServiceImpl
 			long userId, long exportImportConfigurationId, File file)
 		throws PortalException {
 
-		return importPortletInfoInBackground(
+		return importLayoutsInBackground(
 			userId,
 			_exportImportConfigurationLocalService.getExportImportConfiguration(
 				exportImportConfigurationId),

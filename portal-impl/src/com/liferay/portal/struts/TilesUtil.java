@@ -55,7 +55,7 @@ public class TilesUtil {
 					Definition parentDefinition = definitions.get(parentName);
 
 					if (parentDefinition == null) {
-						deferedElements.add(rootElement);
+						deferedElements.add(definitionElement);
 					}
 					else {
 						_addDefinition(

@@ -299,10 +299,6 @@ public class HookHotDeployListener
 	}
 
 	protected boolean containsKey(Properties portalProperties, String key) {
-		if (_log.isDebugEnabled()) {
-			return true;
-		}
-
 		return portalProperties.containsKey(key);
 	}
 
@@ -1202,7 +1198,7 @@ public class HookHotDeployListener
 		}
 
 		for (String key : _PROPS_VALUES_OBSOLETE) {
-			if (_log.isInfoEnabled() && portalProperties.contains(key)) {
+			if (_log.isInfoEnabled() && portalProperties.containsKey(key)) {
 				_log.info("Portal property \"" + key + "\" is obsolete");
 			}
 		}
@@ -2024,8 +2020,7 @@ public class HookHotDeployListener
 	};
 
 	private static final String[] _PROPS_VALUES_BOOLEAN = {
-		"auth.forward.by.last.path", "dl.file.entry.drafts.enabled",
-		"dl.store.antivirus.enabled",
+		"auth.forward.by.last.path", "dl.store.antivirus.enabled",
 		"field.enable.com.liferay.portal.kernel.model.Contact.birthday",
 		"field.enable.com.liferay.portal.kernel.model.Contact.male",
 		"field.enable.com.liferay.portal.kernel.model.Organization.status",
@@ -2061,32 +2056,15 @@ public class HookHotDeployListener
 		"auth.token.ignore.actions", "auth.token.ignore.origins",
 		"auth.token.ignore.portlets", "admin.default.group.names",
 		"admin.default.role.names", "admin.default.user.group.names",
-		"asset.publisher.display.styles",
-		"company.settings.form.authentication",
-		"company.settings.form.configuration",
-		"company.settings.form.identification",
-		"company.settings.form.miscellaneous", "company.settings.form.social",
-		"layout.form.add", "layout.form.update", "layout.set.form.update",
-		"layout.static.portlets.all", "login.events.post", "login.events.pre",
-		"login.form.navigation.post", "login.form.navigation.pre",
-		"logout.events.pre", "logout.events.post",
-		"organizations.form.add.identification", "organizations.form.add.main",
-		"organizations.form.add.miscellaneous",
+		"company.settings.form.authentication", "layout.static.portlets.all",
+		"login.events.post", "login.events.pre", "login.form.navigation.post",
+		"login.form.navigation.pre", "logout.events.pre", "logout.events.post",
 		"portlet.add.default.resource.check.whitelist",
 		"portlet.add.default.resource.check.whitelist.actions",
 		"portlet.interrupted.request.whitelist",
 		"portlet.interrupted.request.whitelist.actions",
 		"servlet.service.events.post", "servlet.service.events.pre",
-		"session.phishing.protected.attributes", "sites.form.add.advanced",
-		"sites.form.add.main", "sites.form.add.miscellaneous",
-		"sites.form.add.seo", "sites.form.update.advanced",
-		"sites.form.update.main", "sites.form.update.miscellaneous",
-		"sites.form.update.seo", "users.form.add.identification",
-		"users.form.add.main", "users.form.add.miscellaneous",
-		"users.form.my.account.identification", "users.form.my.account.main",
-		"users.form.my.account.miscellaneous",
-		"users.form.update.identification", "users.form.update.main",
-		"users.form.update.miscellaneous"
+		"session.phishing.protected.attributes"
 	};
 
 	private static final String[] _PROPS_VALUES_OBSOLETE = {

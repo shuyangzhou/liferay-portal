@@ -306,7 +306,7 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 						"headless-builder/schemas", Http.Method.POST);
 
 				Assert.assertEquals(
-					"BAD_REQUEST", apiSchemaJSONObject.get("status"));
+					"NOT_FOUND", apiSchemaJSONObject.get("status"));
 
 				JSONAssert.assertEquals(
 					JSONUtil.put(

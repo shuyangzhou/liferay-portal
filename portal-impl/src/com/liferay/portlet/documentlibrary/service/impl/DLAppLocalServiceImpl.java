@@ -1408,7 +1408,7 @@ public class DLAppLocalServiceImpl extends DLAppLocalServiceBaseImpl {
 					targetFileEntry.getDescription(), StringPool.BLANK,
 					DLVersionNumberIncrease.fromMajorVersion(
 						DLAppUtil.isMajorVersion(
-							fileVersion, previousFileVersion)),
+							previousFileVersion, fileVersion)),
 					fileVersion.getContentStream(false), fileVersion.getSize(),
 					fileVersion.getDisplayDate(),
 					fileVersion.getExpirationDate(),

@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.repository.capabilities.PortalCapabilityLocator
 import com.liferay.portal.kernel.repository.registry.RepositoryDefiner;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.repository.liferayrepository.LiferayRepositoryDefiner;
 import com.liferay.portal.repository.temporaryrepository.TemporaryFileEntryRepositoryDefiner;
@@ -195,7 +195,11 @@ public class RepositoryClassDefinitionCatalogImpl
 
 		return _bundleContext.registerService(
 			RepositoryFactory.class, repositoryClassDefinition,
-			MapUtil.singletonDictionary("class.name", className));
+			HashMapDictionaryBuilder.<String, Object>put(
+				"class.name", className
+			).put(
+				"companyId", companyId
+			).build());
 	}
 
 	private <T> Collection<T> _getSystemExternalRepositoryData(
@@ -243,7 +247,9 @@ public class RepositoryClassDefinitionCatalogImpl
 			companyExternalRepositoryClassDefinitions =
 				_externalRepositoryClassDefinitions.get(companyId);
 
-		companyExternalRepositoryClassDefinitions.remove(className);
+		if (companyExternalRepositoryClassDefinitions != null) {
+			companyExternalRepositoryClassDefinitions.remove(className);
+		}
 
 		Map<String, RepositoryClassDefinition>
 			companyRepositoryClassDefinitions = _repositoryClassDefinitions.get(

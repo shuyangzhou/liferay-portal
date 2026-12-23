@@ -12,7 +12,6 @@ import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
@@ -34,7 +33,6 @@ import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchResponse;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 import com.liferay.portal.search.web.constants.SearchResultsPortletKeys;
 import com.liferay.portal.search.web.internal.display.context.PortletURLFactory;
 import com.liferay.portal.search.web.internal.display.context.PortletURLFactoryImpl;
@@ -206,9 +204,6 @@ public class SearchResultsPortlet extends MVCPortlet {
 	protected ResourceActions resourceActions;
 
 	@Reference
-	protected SummaryBuilderFactory summaryBuilderFactory;
-
-	@Reference
 	protected UserLocalService userLocalService;
 
 	private SearchResultsPortletDisplayContext _buildDisplayContext(
@@ -256,13 +251,8 @@ public class SearchResultsPortlet extends MVCPortlet {
 				searchResultsPortletPreferences.
 					getPaginationStartParameterName(),
 				renderRequest));
-		ThemeDisplay themeDisplay = portletSharedSearchResponse.getThemeDisplay(
-			renderRequest);
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-64988") &&
-			(paginationDelta > 0)) {
-
+		if (paginationDelta > 0) {
 			int from = GetterUtil.getInteger(searchRequest.getFrom());
 
 			int requestedPaginationStart = paginationStart;
@@ -399,8 +389,6 @@ public class SearchResultsPortlet extends MVCPortlet {
 			_searchResultContributors
 		).setSearchResultPreferences(
 			searchResultPreferences
-		).setSummaryBuilderFactory(
-			summaryBuilderFactory
 		).setThemeDisplay(
 			themeDisplay
 		).setUserLocalService(

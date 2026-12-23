@@ -236,7 +236,9 @@ public class OrganizationFinderImpl
 			}
 
 			queryPos.add(names, 2);
-			queryPos.add(streets, 6);
+			queryPos.add(streets, 2);
+			queryPos.add(streets, 2);
+			queryPos.add(streets, 2);
 
 			if (regionId != null) {
 				queryPos.add(regionId);
@@ -453,7 +455,9 @@ public class OrganizationFinderImpl
 			}
 
 			queryPos.add(names, 2);
-			queryPos.add(streets, 6);
+			queryPos.add(streets, 2);
+			queryPos.add(streets, 2);
+			queryPos.add(streets, 2);
 
 			if (regionId != null) {
 				queryPos.add(regionId);

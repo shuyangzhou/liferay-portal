@@ -11,6 +11,7 @@ import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
+import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.exportimport.kernel.staging.permission.StagingPermission;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
@@ -188,6 +189,9 @@ public class DLFileEntryModelResourcePermissionWrapper
 	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Reference
+	private DLFileVersionLocalService _dlFileVersionLocalService;
+
+	@Reference
 	private DLFolderLocalService _dlFolderLocalService;
 
 	@Reference(
@@ -223,6 +227,11 @@ public class DLFileEntryModelResourcePermissionWrapper
 			}
 
 			DLFileVersion fileVersion = dlFileEntry.getFileVersion();
+
+			if (actionId.equals(ActionKeys.UPDATE)) {
+				fileVersion = _dlFileVersionLocalService.getLatestFileVersion(
+					dlFileEntry.getFileEntryId(), true);
+			}
 
 			if (fileVersion.isDraft() || fileVersion.isScheduled()) {
 				if (actionId.equals(ActionKeys.VIEW) &&

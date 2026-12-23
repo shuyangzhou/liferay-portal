@@ -15,6 +15,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Dictionary;
@@ -167,6 +168,61 @@ public class ConfigurationTestUtil {
 		return configurations[0];
 	}
 
+	public static void waitForConfigurationDelivery() throws Exception {
+		CountDownLatch eventCountDownLatch = new CountDownLatch(1);
+		CountDownLatch updateCountDownLatch = new CountDownLatch(2);
+
+		String markerPID =
+			ConfigurationTestUtil.class.getName() + StringUtil.randomString();
+
+		ConfigurationListener configurationListener = configurationEvent -> {
+			if (markerPID.equals(configurationEvent.getPid())) {
+				eventCountDownLatch.countDown();
+			}
+		};
+
+		ServiceRegistration<ConfigurationListener>
+			configurationListenerServiceRegistration =
+				_bundleContext.registerService(
+					ConfigurationListener.class, configurationListener, null);
+
+		ManagedService managedService = properties -> {
+			try {
+				eventCountDownLatch.await(1, TimeUnit.MINUTES);
+			}
+			catch (InterruptedException interruptedException) {
+				ReflectionUtil.throwException(interruptedException);
+			}
+
+			updateCountDownLatch.countDown();
+		};
+
+		ServiceRegistration<ManagedService> managedServiceServiceRegistration =
+			_bundleContext.registerService(
+				ManagedService.class, managedService,
+				HashMapDictionaryBuilder.<String, Object>put(
+					Constants.SERVICE_PID, markerPID
+				).build());
+
+		try {
+			Configuration markerConfiguration = OSGiServiceUtil.callService(
+				_bundleContext, ConfigurationAdmin.class,
+				configurationAdmin -> configurationAdmin.getConfiguration(
+					markerPID, StringPool.QUESTION));
+
+			markerConfiguration.update();
+
+			markerConfiguration.delete();
+
+			updateCountDownLatch.await(1, TimeUnit.MINUTES);
+		}
+		finally {
+			configurationListenerServiceRegistration.unregister();
+
+			managedServiceServiceRegistration.unregister();
+		}
+	}
+
 	public static class InternalManagerServiceFactory
 		implements ManagedServiceFactory {
 
@@ -263,64 +319,14 @@ public class ConfigurationTestUtil {
 			Configuration configuration, Dictionary<String, Object> dictionary)
 		throws Exception {
 
-		CountDownLatch eventCountDownLatch = new CountDownLatch(1);
-		CountDownLatch updateCountDownLatch = new CountDownLatch(2);
-
-		String markerPID = ConfigurationTestUtil.class.getName();
-
-		ConfigurationListener configurationListener = configurationEvent -> {
-			if (markerPID.equals(configurationEvent.getPid())) {
-				eventCountDownLatch.countDown();
-			}
-		};
-
-		ServiceRegistration<ConfigurationListener>
-			configurationListenerServiceRegistration =
-				_bundleContext.registerService(
-					ConfigurationListener.class, configurationListener, null);
-
-		ManagedService managedService = properties -> {
-			try {
-				eventCountDownLatch.await(1, TimeUnit.MINUTES);
-			}
-			catch (InterruptedException interruptedException) {
-				ReflectionUtil.throwException(interruptedException);
-			}
-
-			updateCountDownLatch.countDown();
-		};
-
-		ServiceRegistration<ManagedService> managedServiceServiceRegistration =
-			_bundleContext.registerService(
-				ManagedService.class, managedService,
-				HashMapDictionaryBuilder.<String, Object>put(
-					Constants.SERVICE_PID, markerPID
-				).build());
-
-		try {
-			if (dictionary == null) {
-				configuration.delete();
-			}
-			else {
-				configuration.update(dictionary);
-			}
-
-			Configuration markerConfiguration = OSGiServiceUtil.callService(
-				_bundleContext, ConfigurationAdmin.class,
-				configurationAdmin -> configurationAdmin.getConfiguration(
-					markerPID, StringPool.QUESTION));
-
-			markerConfiguration.update();
-
-			markerConfiguration.delete();
-
-			updateCountDownLatch.await(1, TimeUnit.MINUTES);
+		if (dictionary == null) {
+			configuration.delete();
 		}
-		finally {
-			configurationListenerServiceRegistration.unregister();
-
-			managedServiceServiceRegistration.unregister();
+		else {
+			configuration.update(dictionary);
 		}
+
+		waitForConfigurationDelivery();
 	}
 
 	private static final BundleContext _bundleContext;

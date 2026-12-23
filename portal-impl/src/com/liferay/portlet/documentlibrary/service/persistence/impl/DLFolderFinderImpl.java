@@ -436,12 +436,12 @@ public class DLFolderFinderImpl
 			}
 
 			queryPos.add(folderId);
+			queryPos.add(fileEntryTypeId);
 
 			if (mimeTypes != null) {
 				queryPos.add(mimeTypes);
 			}
 
-			queryPos.add(fileEntryTypeId);
 			queryPos.add(groupId);
 			queryPos.add(true);
 			queryPos.add(queryDefinition.getStatus());

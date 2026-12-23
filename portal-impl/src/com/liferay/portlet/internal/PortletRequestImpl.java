@@ -820,14 +820,14 @@ public abstract class PortletRequestImpl implements LiferayPortletRequest {
 		_processCheckbox(dynamicServletRequest);
 
 		if (!isPortletModeAllowed(portletMode)) {
-			portletMode = PortletModeFactory.getPortletMode(null, 3);
-
 			if (_log.isWarnEnabled()) {
 				_log.warn(
 					StringBundler.concat(
 						"Unsupported portlet mode ", portletMode,
 						" for portlet ", portlet.getPortletName()));
 			}
+
+			portletMode = PortletModeFactory.getPortletMode(null, 3);
 		}
 
 		_httpServletRequest = dynamicServletRequest;

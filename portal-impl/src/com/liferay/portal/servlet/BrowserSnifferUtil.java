@@ -365,7 +365,7 @@ public class BrowserSnifferUtil {
 			// Major
 
 			int majorStart = index;
-			int majorEnd = index + 1;
+			int majorEnd = userAgent.length();
 
 			for (int i = majorStart; i < userAgent.length(); i++) {
 				char c = userAgent.charAt(i);
