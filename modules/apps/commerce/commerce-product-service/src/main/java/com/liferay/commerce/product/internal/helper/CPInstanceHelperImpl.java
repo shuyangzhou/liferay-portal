@@ -194,7 +194,8 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			cpInstance.getReplacementCPInstanceUuid());
 
 		return _fetchFirstAvailableReplacementCPInstance(
-			accountEntryId, commerceChannelGroupId, 0, cpInstance);
+			accountEntryId, commerceChannelGroupId, commerceOrderTypeId,
+			cpInstance);
 	}
 
 	@Override

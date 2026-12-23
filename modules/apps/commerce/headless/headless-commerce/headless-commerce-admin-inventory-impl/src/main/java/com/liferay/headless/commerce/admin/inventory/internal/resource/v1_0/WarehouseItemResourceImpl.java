@@ -348,29 +348,6 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 			String externalReferenceCode, WarehouseItem warehouseItem)
 		throws Exception {
 
-		CommerceInventoryWarehouse commerceInventoryWarehouse = null;
-
-		if (Validator.isNotNull(
-				warehouseItem.getWarehouseExternalReferenceCode())) {
-
-			commerceInventoryWarehouse =
-				_commerceInventoryWarehouseService.
-					fetchCommerceInventoryWarehouseByExternalReferenceCode(
-						warehouseItem.getWarehouseExternalReferenceCode(),
-						contextUser.getCompanyId());
-		}
-		else if (warehouseItem.getWarehouseId() != null) {
-			commerceInventoryWarehouse =
-				_commerceInventoryWarehouseService.
-					getCommerceInventoryWarehouse(
-						warehouseItem.getWarehouseId());
-		}
-
-		if (commerceInventoryWarehouse == null) {
-			throw new NoSuchInventoryWarehouseException(
-				"Unable to find Warehouse");
-		}
-
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
 			_commerceInventoryWarehouseItemService.
 				fetchCommerceInventoryWarehouseItemByExternalReferenceCode(
@@ -381,6 +358,9 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 				"External reference code already associated with this " +
 					"Warehouse");
 		}
+
+		CommerceInventoryWarehouse commerceInventoryWarehouse =
+			_getCommerceInventoryWarehouse(warehouseItem);
 
 		commerceInventoryWarehouseItem =
 			_commerceInventoryWarehouseItemService.
@@ -414,17 +394,7 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 		throws Exception {
 
 		CommerceInventoryWarehouse commerceInventoryWarehouse =
-			_commerceInventoryWarehouseService.
-				fetchCommerceInventoryWarehouseByExternalReferenceCode(
-					GetterUtil.getString(
-						warehouseItem.getWarehouseExternalReferenceCode()),
-					contextCompany.getCompanyId());
-
-		if (commerceInventoryWarehouse == null) {
-			throw new NoSuchInventoryWarehouseException(
-				"Unable to find warehouse with external reference code " +
-					warehouseItem.getWarehouseExternalReferenceCode());
-		}
+			_getCommerceInventoryWarehouse(warehouseItem);
 
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
 			_commerceInventoryWarehouseItemService.
@@ -461,6 +431,36 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 		calendar.add(Calendar.DATE, increment);
 
 		return calendar.getTime();
+	}
+
+	private CommerceInventoryWarehouse _getCommerceInventoryWarehouse(
+			WarehouseItem warehouseItem)
+		throws Exception {
+
+		CommerceInventoryWarehouse commerceInventoryWarehouse = null;
+
+		if (Validator.isNotNull(
+				warehouseItem.getWarehouseExternalReferenceCode())) {
+
+			commerceInventoryWarehouse =
+				_commerceInventoryWarehouseService.
+					fetchCommerceInventoryWarehouseByExternalReferenceCode(
+						warehouseItem.getWarehouseExternalReferenceCode(),
+						contextCompany.getCompanyId());
+		}
+		else if (warehouseItem.getWarehouseId() != null) {
+			commerceInventoryWarehouse =
+				_commerceInventoryWarehouseService.
+					getCommerceInventoryWarehouse(
+						warehouseItem.getWarehouseId());
+		}
+
+		if (commerceInventoryWarehouse == null) {
+			throw new NoSuchInventoryWarehouseException(
+				"Unable to find Warehouse");
+		}
+
+		return commerceInventoryWarehouse;
 	}
 
 	private WarehouseItem _toWarehouseItem(

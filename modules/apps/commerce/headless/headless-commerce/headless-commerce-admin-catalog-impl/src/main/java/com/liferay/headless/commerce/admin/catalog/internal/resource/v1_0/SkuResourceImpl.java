@@ -389,13 +389,13 @@ public class SkuResourceImpl
 			serviceContext.setExpandoBridgeAttributes(expandoBridgeAttributes);
 		}
 
-		DateConfig displayDateConfig = new DateConfig(
-			DateConfigUtil.convertDateToCalendar(
-				GetterUtil.getDate(
-					sku.getDisplayDate(),
-					DateFormatFactoryUtil.getDate(
-						contextAcceptLanguage.getPreferredLocale(),
-						contextUser.getTimeZone()))));
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			GetterUtil.getDate(
+				sku.getDisplayDate(),
+				DateFormatFactoryUtil.getDate(
+					contextAcceptLanguage.getPreferredLocale(),
+					contextUser.getTimeZone())),
+			contextUser.getTimeZone());
 
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
 			GetterUtil.getDate(
@@ -442,7 +442,7 @@ public class SkuResourceImpl
 		int discontinuedDateDay = 0;
 		int discontinuedDateYear = 0;
 
-		if (cpInstance.getDiscontinuedDate() != null) {
+		if (sku.getDiscontinuedDate() != null) {
 			DateConfig discontinuedDateConfig = new DateConfig(
 				DateConfigUtil.convertDateToCalendar(
 					GetterUtil.getDate(
@@ -826,7 +826,9 @@ public class SkuResourceImpl
 		long replacementCProductId = 0;
 		String replacementCPInstanceUuid = StringPool.BLANK;
 
-		if (GetterUtil.getBoolean(sku.getDiscontinued())) {
+		if (GetterUtil.getBoolean(
+				sku.getDiscontinued(), cpInstance.isDiscontinued())) {
+
 			CPInstance discontinuedCPInstance = null;
 
 			if (Validator.isNotNull(
@@ -865,7 +867,9 @@ public class SkuResourceImpl
 		int discontinuedDateDay = 0;
 		int discontinuedDateYear = 0;
 
-		if (cpInstance.getDiscontinuedDate() != null) {
+		if ((sku.getDiscontinuedDate() != null) ||
+			(cpInstance.getDiscontinuedDate() != null)) {
+
 			DateConfig discontinuedDateConfig = new DateConfig(
 				DateConfigUtil.convertDateToCalendar(
 					GetterUtil.getDate(
@@ -880,14 +884,14 @@ public class SkuResourceImpl
 			discontinuedDateYear = discontinuedDateConfig.getYear();
 		}
 
-		DateConfig displayDateConfig = new DateConfig(
-			DateConfigUtil.convertDateToCalendar(
-				GetterUtil.getDate(
-					sku.getDisplayDate(),
-					DateFormatFactoryUtil.getDate(
-						contextAcceptLanguage.getPreferredLocale(),
-						contextUser.getTimeZone()),
-					cpInstance.getDisplayDate())));
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			GetterUtil.getDate(
+				sku.getDisplayDate(),
+				DateFormatFactoryUtil.getDate(
+					contextAcceptLanguage.getPreferredLocale(),
+					contextUser.getTimeZone()),
+				cpInstance.getDisplayDate()),
+			contextUser.getTimeZone());
 
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
 			GetterUtil.getDate(

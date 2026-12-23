@@ -115,8 +115,9 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 				int mediaQueryImportX = content.indexOf(
 					CharPool.CLOSE_PARENTHESIS,
 					importX + _CSS_IMPORT_BEGIN.length());
+
 				int mediaQueryImportY = content.indexOf(
-					CharPool.SEMICOLON, importX + _CSS_IMPORT_BEGIN.length());
+					CharPool.SEMICOLON, mediaQueryImportX);
 
 				String importFileName = null;
 
@@ -146,70 +147,61 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 					}
 				}
 
-				String importContent = null;
-
 				if (Validator.isUrl(normalizedImportFileName)) {
-					ServletPaths downServletPaths = servletPaths.down(
-						normalizedImportFileName);
+					sb.append(
+						content.substring(importX, mediaQueryImportY + 1));
 
-					importContent = downServletPaths.getContent();
+					pos = mediaQueryImportY + 1;
 
-					if (importContent == null) {
-						importContent =
-							_CSS_IMPORT_BEGIN + importFileName +
-								_CSS_IMPORT_END;
-					}
+					continue;
 				}
-				else {
-					int queryPos = importFileName.indexOf(CharPool.QUESTION);
 
-					if (queryPos != -1) {
-						importFileName = importFileName.substring(0, queryPos);
-					}
+				int queryPos = importFileName.indexOf(CharPool.QUESTION);
 
-					ServletPaths importFileServletPaths = servletPaths.down(
-						importFileName);
-
-					importContent = importFileServletPaths.getContent();
-
-					if (importContent == null) {
-						if (_log.isWarnEnabled()) {
-							_log.warn(
-								"File " +
-									importFileServletPaths.getResourcePath() +
-										" does not exist");
-						}
-
-						importContent = StringPool.BLANK;
-					}
-
-					String importDirName = StringPool.BLANK;
-
-					int slashPos = importFileName.lastIndexOf(CharPool.SLASH);
-
-					if (slashPos != -1) {
-						importDirName = importFileName.substring(
-							0, slashPos + 1);
-					}
-
-					ServletPaths importDirServletPaths = servletPaths.down(
-						importDirName);
-
-					importContent = aggregateCss(
-						importDirServletPaths, importContent);
-
-					// LEP-7540
-
-					String baseURL = _BASE_URL.concat(
-						importDirServletPaths.getResourcePath());
-
-					if (!baseURL.endsWith(StringPool.SLASH)) {
-						baseURL += StringPool.SLASH;
-					}
-
-					importContent = AggregateUtil.updateRelativeURLs(
-						importContent, baseURL);
+				if (queryPos != -1) {
+					importFileName = importFileName.substring(0, queryPos);
 				}
+
+				ServletPaths importFileServletPaths = servletPaths.down(
+					importFileName);
+
+				String importContent = importFileServletPaths.getContent();
+
+				if (importContent == null) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							"File " + importFileServletPaths.getResourcePath() +
+								" does not exist");
+					}
+
+					importContent = StringPool.BLANK;
+				}
+
+				String importDirName = StringPool.BLANK;
+
+				int slashPos = importFileName.lastIndexOf(CharPool.SLASH);
+
+				if (slashPos != -1) {
+					importDirName = importFileName.substring(0, slashPos + 1);
+				}
+
+				ServletPaths importDirServletPaths = servletPaths.down(
+					importDirName);
+
+				importContent = aggregateCss(
+					importDirServletPaths, importContent);
+
+				// LEP-7540
+
+				String baseURL = _BASE_URL.concat(
+					importDirServletPaths.getResourcePath());
+
+				if (!baseURL.endsWith(StringPool.SLASH)) {
+					baseURL += StringPool.SLASH;
+				}
+
+				importContent = AggregateUtil.updateRelativeURLs(
+					importContent, baseURL);
 
 				if (Validator.isNotNull(mediaQuery)) {
 					sb.append(_CSS_MEDIA_QUERY);

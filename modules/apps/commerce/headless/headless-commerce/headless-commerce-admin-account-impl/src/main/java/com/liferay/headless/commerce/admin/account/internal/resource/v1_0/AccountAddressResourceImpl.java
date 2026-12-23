@@ -275,29 +275,34 @@ public class AccountAddressResourceImpl extends BaseAccountAddressResourceImpl {
 				commerceAddress.getCompanyId(),
 				accountAddress.getCountryISOCode());
 
-			return _toAccountAddress(
-				_commerceAddressService.updateCommerceAddress(
-					GetterUtil.getString(
-						accountAddress.getExternalReferenceCode(),
-						commerceAddress.getExternalReferenceCode()),
-					commerceAddress.getCommerceAddressId(),
-					GetterUtil.getLong(
-						_getCountryId(country), commerceAddress.getCountryId()),
-					GetterUtil.getLong(
-						_getRegionId(country, accountAddress),
-						commerceAddress.getRegionId()),
-					GetterUtil.getString(accountAddress.getCity(), null),
-					GetterUtil.getString(accountAddress.getDescription(), null),
-					GetterUtil.getString(accountAddress.getName(), null),
-					GetterUtil.getString(accountAddress.getPhoneNumber(), null),
-					GetterUtil.getString(accountAddress.getStreet1(), null),
-					GetterUtil.getString(accountAddress.getStreet2(), null),
-					GetterUtil.getString(accountAddress.getStreet3(), null),
-					StringPool.BLANK,
-					GetterUtil.getInteger(
-						accountAddress.getType(), commerceAddress.getType()),
-					GetterUtil.getString(accountAddress.getZip(), null),
-					_serviceContextHelper.getServiceContext()));
+			commerceAddress = _commerceAddressService.updateCommerceAddress(
+				GetterUtil.getString(
+					accountAddress.getExternalReferenceCode(),
+					commerceAddress.getExternalReferenceCode()),
+				commerceAddress.getCommerceAddressId(),
+				GetterUtil.getLong(
+					_getCountryId(country), commerceAddress.getCountryId()),
+				GetterUtil.getLong(
+					_getRegionId(country, accountAddress),
+					commerceAddress.getRegionId()),
+				GetterUtil.getString(accountAddress.getCity(), null),
+				GetterUtil.getString(accountAddress.getDescription(), null),
+				GetterUtil.getString(accountAddress.getName(), null),
+				GetterUtil.getString(accountAddress.getPhoneNumber(), null),
+				GetterUtil.getString(accountAddress.getStreet1(), null),
+				GetterUtil.getString(accountAddress.getStreet2(), null),
+				GetterUtil.getString(accountAddress.getStreet3(), null),
+				StringPool.BLANK,
+				GetterUtil.getInteger(
+					accountAddress.getType(), commerceAddress.getType()),
+				GetterUtil.getString(accountAddress.getZip(), null),
+				_serviceContextHelper.getServiceContext());
+
+			_updateDefaultBillingShippingAddressId(
+				accountEntry.getAccountEntryId(), accountAddress,
+				commerceAddress);
+
+			return _toAccountAddress(commerceAddress);
 		}
 
 		return _addAccountAddress(accountEntry, accountAddress);
@@ -343,6 +348,9 @@ public class AccountAddressResourceImpl extends BaseAccountAddressResourceImpl {
 			GetterUtil.getInteger(accountAddress.getType()),
 			GetterUtil.getString(accountAddress.getZip()),
 			_serviceContextHelper.getServiceContext());
+
+		_updateDefaultBillingShippingAddressId(
+			commerceAddress.getClassPK(), accountAddress, commerceAddress);
 
 		return _toAccountAddress(commerceAddress);
 	}

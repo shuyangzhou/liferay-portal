@@ -58,7 +58,7 @@ public class EventsProcessorUtil {
 
 		for (String className : classes) {
 			if (Validator.isNull(className)) {
-				return;
+				continue;
 			}
 
 			if (_log.isDebugEnabled()) {

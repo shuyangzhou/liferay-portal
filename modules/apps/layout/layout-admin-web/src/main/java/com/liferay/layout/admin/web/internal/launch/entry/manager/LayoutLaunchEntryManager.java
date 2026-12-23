@@ -283,6 +283,7 @@ public class LayoutLaunchEntryManager implements LaunchEntryManager {
 				baseLayout.getTypeSettings(), true, true,
 				Collections.emptyMap(),
 				baseLayout.getMasterLayoutPageTemplateEntryERC(),
+				baseLayout.getMasterLayoutPageTemplateEntryScopeERC(),
 				serviceContext);
 		}
 		finally {
@@ -430,15 +431,6 @@ public class LayoutLaunchEntryManager implements LaunchEntryManager {
 
 		UnicodeProperties updatedTypeSettingsUnicodeProperties =
 			layout.getTypeSettingsProperties();
-
-		String markdownEnabled = originalTypeSettingsUnicodeProperties.get(
-			LayoutTypeSettingsConstants.KEY_MARKDOWN_ENABLED);
-
-		if (markdownEnabled != null) {
-			updatedTypeSettingsUnicodeProperties.put(
-				LayoutTypeSettingsConstants.KEY_MARKDOWN_ENABLED,
-				markdownEnabled);
-		}
 
 		String sitemapChangefreq = originalTypeSettingsUnicodeProperties.get(
 			LayoutTypePortletConstants.SITEMAP_CHANGEFREQ);

@@ -13,9 +13,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.Base64;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.text.SimpleDateFormat;
@@ -130,13 +128,7 @@ public class CommerceAvalaraConnectorImpl implements CommerceAvalaraConnector {
 		String securityHeader = StringBundler.concat(
 			accountNumber, StringPool.COLON,
 			_secretResolver.resolve(
-				CompanyThreadLocal.getCompanyId(),
-				SecretContextFactory.fromSettings(
-					"licenseKey",
-					new CompanyServiceSettingsLocator(
-						CompanyThreadLocal.getCompanyId(),
-						CommerceAvalaraConnectorConfiguration.class.getName())),
-				licenseKey));
+				CompanyThreadLocal.getCompanyId(), licenseKey));
 
 		return avaTaxClient.withSecurity(
 			Base64.encode(securityHeader.getBytes()));

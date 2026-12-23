@@ -9,6 +9,9 @@ import com.liferay.petra.io.OutputStreamWriter;
 import com.liferay.petra.io.unsync.UnsyncPrintWriter;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.servlet.ServletOutputStreamAdapter;
+import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.util.servlet.NullServletOutputStream;
 
 import jakarta.portlet.ActionResponse;
@@ -24,6 +27,8 @@ import jakarta.servlet.http.HttpServletResponseWrapper;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+
+import java.text.Format;
 
 import java.util.Locale;
 
@@ -56,7 +61,7 @@ public class PortletServletResponse extends HttpServletResponseWrapper {
 
 	@Override
 	public void addDateHeader(String name, long value) {
-		addHeader(name, String.valueOf(value));
+		addHeader(name, _format.format(value));
 	}
 
 	@Override
@@ -315,7 +320,7 @@ public class PortletServletResponse extends HttpServletResponseWrapper {
 
 	@Override
 	public void setDateHeader(String name, long date) {
-		setHeader(name, String.valueOf(date));
+		setHeader(name, _format.format(date));
 	}
 
 	@Override
@@ -374,6 +379,10 @@ public class PortletServletResponse extends HttpServletResponseWrapper {
 	private ResourceResponse _getResourceResponse() {
 		return (ResourceResponse)_portletResponse;
 	}
+
+	private static final Format _format =
+		FastDateFormatFactoryUtil.getSimpleDateFormat(
+			"EEE, dd MMM yyyy HH:mm:ss zzz", LocaleUtil.US, TimeZoneUtil.GMT);
 
 	private final boolean _include;
 	private final String _lifecycle;

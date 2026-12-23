@@ -139,7 +139,7 @@ public class CommercePriceListItemSelectorViewDisplayContext
 			return SortFactoryUtil.create(Field.CREATE_DATE, reverse);
 		}
 		else if (orderByCol.equals("display-date")) {
-			return SortFactoryUtil.create("display-date", reverse);
+			return SortFactoryUtil.create(Field.DISPLAY_DATE, reverse);
 		}
 		else if (orderByCol.equals("priority")) {
 			return SortFactoryUtil.create(Field.PRIORITY, reverse);

@@ -162,7 +162,9 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 			element = (Element)element.cloneNode(true);
 
-			element.appendChild(_document.createTextNode(StringPool.SPACE));
+			Document document = element.getOwnerDocument();
+
+			element.appendChild(document.createTextNode(StringPool.SPACE));
 		}
 
 		List<Element> values = _markupHeadElements.get(key);
@@ -201,7 +203,7 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		PortletApp portletApp = portlet.getPortletApp();
 
-		if (portletApp.getSpecMajorVersion() == 3) {
+		if (portletApp.getSpecMajorVersion() >= 3) {
 			return (T)createActionURL(portletName, MimeResponse.Copy.PUBLIC);
 		}
 
@@ -324,7 +326,7 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		PortletApp portletApp = portlet.getPortletApp();
 
-		if (portletApp.getSpecMajorVersion() == 3) {
+		if (portletApp.getSpecMajorVersion() >= 3) {
 			return (T)createRenderURL(portletName, MimeResponse.Copy.PUBLIC);
 		}
 

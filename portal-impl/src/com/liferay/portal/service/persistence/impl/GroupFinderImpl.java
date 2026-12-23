@@ -273,10 +273,10 @@ public class GroupFinderImpl
 		descriptions = CustomSQLUtil.keywords(descriptions);
 
 		if (params == null) {
-			params = _emptyLinkedHashMap;
+			params = new LinkedHashMap<>();
 		}
 
-		LinkedHashMap<String, Object> params1 = params;
+		LinkedHashMap<String, Object> params1 = new LinkedHashMap<>(params);
 
 		LinkedHashMap<String, Object> params2 = null;
 
@@ -392,10 +392,10 @@ public class GroupFinderImpl
 		int end, OrderByComparator<Group> orderByComparator) {
 
 		if (params == null) {
-			params = _emptyLinkedHashMap;
+			params = new LinkedHashMap<>();
 		}
 
-		LinkedHashMap<String, Object> params1 = params;
+		LinkedHashMap<String, Object> params1 = new LinkedHashMap<>(params);
 
 		LinkedHashMap<String, Object> params2 = null;
 
@@ -672,10 +672,10 @@ public class GroupFinderImpl
 		descriptions = CustomSQLUtil.keywords(descriptions);
 
 		if (params == null) {
-			params = _emptyLinkedHashMap;
+			params = new LinkedHashMap<>();
 		}
 
-		LinkedHashMap<String, Object> params1 = params;
+		LinkedHashMap<String, Object> params1 = new LinkedHashMap<>(params);
 
 		LinkedHashMap<String, Object> params2 = null;
 
@@ -2111,8 +2111,6 @@ public class GroupFinderImpl
 		return join;
 	}
 
-	private final LinkedHashMap<String, Object> _emptyLinkedHashMap =
-		new LinkedHashMap<>();
 	private final Map<String, String> _findByCompanyIdSQLCache =
 		new ConcurrentHashMap<>();
 	private volatile long[] _groupOrganizationClassNameIds;

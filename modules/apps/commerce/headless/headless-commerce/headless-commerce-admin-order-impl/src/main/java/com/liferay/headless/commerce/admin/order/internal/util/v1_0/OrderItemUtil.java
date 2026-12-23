@@ -88,7 +88,7 @@ public class OrderItemUtil {
 				commerceOrder.getCommerceOrderId(),
 				cpInstance.getCPInstanceId(),
 				GetterUtil.getString(orderItem.getOptions(), null),
-				BigDecimal.valueOf(GetterUtil.get(orderItem.getQuantity(), 0)),
+				BigDecimalUtil.get(orderItem.getQuantity(), BigDecimal.ZERO),
 				replacedSkuId,
 				BigDecimalUtil.get(
 					orderItem.getShippedQuantity(), BigDecimal.ZERO),
@@ -103,8 +103,8 @@ public class OrderItemUtil {
 					cpInstance.getCPInstanceId(),
 					GetterUtil.getString(orderItem.getUnitOfMeasure()),
 					GetterUtil.getString(orderItem.getOptions()),
-					BigDecimal.valueOf(
-						GetterUtil.get(orderItem.getQuantity(), 0)),
+					BigDecimalUtil.get(
+						orderItem.getQuantity(), BigDecimal.ZERO),
 					BigDecimalUtil.get(
 						orderItem.getShippedQuantity(), BigDecimal.ZERO),
 					BigDecimal.ZERO, StringPool.BLANK, serviceContext);
@@ -309,9 +309,7 @@ public class OrderItemUtil {
 					commerceOrder.getCommerceOrderId(),
 					cpInstance.getCPInstanceId(),
 					GetterUtil.getString(orderItem.getOptions(), json),
-					BigDecimal.valueOf(
-						GetterUtil.get(
-							orderItem.getQuantity(), quantity.intValue())),
+					BigDecimalUtil.get(orderItem.getQuantity(), quantity),
 					replacedSkuId,
 					BigDecimalUtil.get(
 						orderItem.getShippedQuantity(), shippedQuantity),
@@ -319,9 +317,6 @@ public class OrderItemUtil {
 					commerceContext, serviceContext);
 		}
 		else {
-			quantity = BigDecimal.valueOf(
-				GetterUtil.get(orderItem.getQuantity(), quantity.intValue()));
-
 			BigDecimal unitOfMeasureIncrementalOrderQuantity = BigDecimal.ONE;
 
 			String unitOfMeasureKey = GetterUtil.getString(
@@ -344,7 +339,7 @@ public class OrderItemUtil {
 					cpInstance.getCPInstanceId(),
 					GetterUtil.getString(orderItem.getUnitOfMeasure()),
 					GetterUtil.getString(orderItem.getOptions(), json),
-					quantity,
+					BigDecimalUtil.get(orderItem.getQuantity(), quantity),
 					BigDecimalUtil.get(
 						orderItem.getShippedQuantity(), shippedQuantity),
 					unitOfMeasureIncrementalOrderQuantity, unitOfMeasureKey,
@@ -364,7 +359,7 @@ public class OrderItemUtil {
 			if (commerceAddress != null) {
 				shippingAddressId = commerceAddress.getCommerceAddressId();
 			}
-			else if (commerceOrderItem != null) {
+			else if (orderItem.getShippingAddressId() == null) {
 				shippingAddressId = commerceOrderItem.getShippingAddressId();
 			}
 		}
@@ -383,9 +378,7 @@ public class OrderItemUtil {
 
 		commerceOrderItem =
 			commerceOrderItemService.updateCommerceOrderItemInfo(
-				commerceOrderItem.getCommerceOrderItemId(),
-				GetterUtil.get(
-					orderItem.getShippingAddressId(), shippingAddressId),
+				commerceOrderItem.getCommerceOrderItemId(), shippingAddressId,
 				deliveryGroupName,
 				GetterUtil.get(orderItem.getPrintedNote(), printedNote));
 

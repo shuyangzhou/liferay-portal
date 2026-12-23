@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Order;
 import com.liferay.portal.kernel.dao.orm.Projection;
 import com.liferay.portal.kernel.dao.orm.Property;
+import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Collection;
@@ -175,8 +176,7 @@ public class PropertyImpl implements Property {
 
 	@Override
 	public Criterion in(Collection<?> values) {
-		return new CriterionImpl(
-			CriterionType.IN, _propertyName, values.toArray());
+		return RestrictionsFactoryUtil.in(_propertyName, values);
 	}
 
 	@Override
@@ -206,7 +206,7 @@ public class PropertyImpl implements Property {
 
 	@Override
 	public Criterion in(Object[] values) {
-		return new CriterionImpl(CriterionType.IN, _propertyName, values);
+		return RestrictionsFactoryUtil.in(_propertyName, values);
 	}
 
 	@Override

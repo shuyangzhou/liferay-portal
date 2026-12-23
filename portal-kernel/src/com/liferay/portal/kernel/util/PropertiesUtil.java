@@ -273,9 +273,9 @@ public class PropertiesUtil {
 				continue;
 			}
 
-			properties.remove(key);
-
 			String value = properties.getProperty(key);
+
+			properties.remove(key);
 
 			properties.setProperty(trimmedKey, value);
 		}

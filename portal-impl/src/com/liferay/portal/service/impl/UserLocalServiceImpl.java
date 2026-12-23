@@ -31,10 +31,10 @@ import com.liferay.portal.kernel.cache.transactional.TransactionalPortalCacheUti
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
+import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.dao.orm.EntityCache;
 import com.liferay.portal.kernel.dao.orm.EntityCacheUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.CompanyMaxUsersException;
 import com.liferay.portal.kernel.exception.ContactBirthdayException;
@@ -152,8 +152,6 @@ import com.liferay.portal.kernel.service.persistence.TicketPersistence;
 import com.liferay.portal.kernel.service.persistence.UserGroupRolePersistence;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.transaction.Propagation;
-import com.liferay.portal.kernel.transaction.TransactionConfig;
-import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.BatchProcessor;
@@ -1539,16 +1537,10 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 					usersMap.values());
 
 				try {
-					TransactionInvokerUtil.invoke(
-						_transactionConfig,
-						() -> {
-							_updateLastLogin(deduplicatedUsers);
-
-							return null;
-						});
+					_updateLastLogin(deduplicatedUsers);
 				}
-				catch (Throwable throwable) {
-					_log.error(throwable);
+				catch (Exception exception) {
+					_log.error(exception);
 				}
 			},
 			UserLocalServiceImpl.class.getName());
@@ -1686,8 +1678,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		}
 
 		if (user == null) {
-			user = userPersistence.fetchByPrimaryKey(
-				GetterUtil.getLong(userName));
+			user = userPersistence.fetchByC_U(
+				companyId, GetterUtil.getLong(userName));
 		}
 
 		if ((user == null) || !isUserAllowedToAuthenticate(user)) {
@@ -3668,7 +3660,14 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			).put(
 				"socialRelationTypeUnionUserGroups", true
 			).put(
-				"usersGroups", ArrayUtil.toLongArray(groupIds)
+				"usersGroups",
+				() -> {
+					if (ArrayUtil.isNotEmpty(groupIds)) {
+						return ArrayUtil.toLongArray(groupIds);
+					}
+
+					return null;
+				}
 			).put(
 				"wildcardMode", WildcardMode.TRAILING
 			).build(),
@@ -3786,16 +3785,10 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		}
 
 		try {
-			FullNameGenerator fullNameGenerator =
-				FullNameGeneratorFactory.getInstance();
-
-			String fullName = fullNameGenerator.getFullName(
-				firstName, middleName, lastName);
-
 			SearchContext searchContext = buildSearchContext(
-				companyId, firstName, middleName, lastName, fullName,
-				screenName, emailAddress, null, null, null, null, null, status,
-				params, true, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+				companyId, firstName, middleName, lastName, null, screenName,
+				emailAddress, null, null, null, null, null, status, params,
+				andSearch, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 			return (int)indexer.searchCount(searchContext);
 		}
@@ -5909,7 +5902,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			typeSettingsUnicodeProperties.getProperty("defaultTeamIds"), 0L);
 
 		for (long defaultTeamId : defaultTeamIds) {
-			Team defaultTeam = teamPersistence.findByPrimaryKey(defaultTeamId);
+			Team defaultTeam = teamPersistence.fetchByPrimaryKey(defaultTeamId);
 
 			if (defaultTeam == null) {
 				if (_log.isWarnEnabled()) {
@@ -7776,7 +7769,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		}
 	}
 
-	private void _updateLastLogin(List<User> users) {
+	private void _updateLastLogin(List<User> users) throws SQLException {
 		if (PropsValues.DATABASE_PARTITION_ENABLED) {
 			Map<Long, List<User>> companyUsersMap = new HashMap<>();
 
@@ -7792,33 +7785,18 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 
 				_companyLocalService.forEachCompanyId(
 					companyId -> {
-						Session session = null;
+						try (Connection connection =
+								DataAccess.getConnection()) {
 
-						try {
-							session = userPersistence.openSession();
-
-							session.apply(
-								connection -> _updateLastLogin(
-									connection, entry.getValue()));
-						}
-						finally {
-							userPersistence.closeSession(session);
+							_updateLastLogin(connection, entry.getValue());
 						}
 					},
 					new long[] {entry.getKey()});
 			}
 		}
 		else {
-			Session session = null;
-
-			try {
-				session = userPersistence.openSession();
-
-				session.apply(
-					connection -> _updateLastLogin(connection, users));
-			}
-			finally {
-				userPersistence.closeSession(session);
+			try (Connection connection = DataAccess.getConnection()) {
+				_updateLastLogin(connection, users);
 			}
 		}
 	}
@@ -7840,9 +7818,6 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 	private static final Log _log = LogFactoryUtil.getLog(
 		UserLocalServiceImpl.class);
 
-	private static final TransactionConfig _transactionConfig =
-		TransactionConfig.Factory.create(
-			Propagation.SUPPORTS, new Class<?>[] {Exception.class});
 	private static final Snapshot<UserFileUploadsSettings>
 		_userFileUploadsSettingsSnapshot = new Snapshot<>(
 			UserLocalServiceImpl.class, UserFileUploadsSettings.class);

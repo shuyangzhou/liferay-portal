@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -298,7 +299,7 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 				orderItem.getExternalReferenceCode(),
 				commerceOrderItem.getExternalReferenceCode()),
 			id, GetterUtil.getString(orderItem.getOptions(), "[]"),
-			BigDecimal.valueOf(GetterUtil.getInteger(orderItem.getQuantity())),
+			BigDecimalUtil.get(orderItem.getQuantity(), BigDecimal.ZERO),
 			_commerceContextFactory.create(
 				commerceOrder.getCommerceAccountId(),
 				commerceOrder.getGroupId(), null,
@@ -541,20 +542,20 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderItem.getCommerceOrderId());
 
-		BigDecimal quantity = commerceOrderItem.getQuantity();
-
 		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
 			commerceOrderItem.getGroupId());
 
 		serviceContext.setAttribute("validateOrder", Boolean.FALSE);
 
 		commerceOrderItem = _commerceOrderItemService.updateCommerceOrderItem(
-			orderItem.getExternalReferenceCode(),
+			GetterUtil.getString(
+				orderItem.getExternalReferenceCode(),
+				commerceOrderItem.getExternalReferenceCode()),
 			commerceOrderItem.getCommerceOrderItemId(),
 			GetterUtil.getString(
 				orderItem.getOptions(), commerceOrderItem.getJson()),
-			BigDecimal.valueOf(
-				GetterUtil.get(orderItem.getQuantity(), quantity.intValue())),
+			BigDecimalUtil.get(
+				orderItem.getQuantity(), commerceOrderItem.getQuantity()),
 			_commerceContextFactory.create(
 				commerceOrder.getCommerceAccountId(),
 				commerceOrder.getGroupId(), null,

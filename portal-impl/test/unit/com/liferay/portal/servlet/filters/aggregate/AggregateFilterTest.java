@@ -61,6 +61,15 @@ public class AggregateFilterTest {
 		_testAggregateWithImports(
 			servletPaths, css, _wrap(fileName, StringPool.QUOTE));
 
+		_testAggregateWithImports(
+			servletPaths,
+			"@import url(https://example.com) screen;body {background: " +
+				"url(a.png);}");
+		_testAggregateWithImports(
+			servletPaths,
+			"@import url(https://example.com/css2?family=A:wght@400;700) " +
+				"screen;body {background: url(a.png);}");
+
 		String url = "https://example.com";
 
 		_testAggregateWithImports(

@@ -214,7 +214,8 @@ public class OptionCategoryResourceImpl extends BaseOptionCategoryResourceImpl {
 			LanguageUtils.getLocalizedMap(descriptionMap),
 			GetterUtil.get(
 				optionCategory.getPriority(), cpOptionCategory.getPriority()),
-			optionCategory.getKey());
+			GetterUtil.getString(
+				optionCategory.getKey(), cpOptionCategory.getKey()));
 	}
 
 	private static final EntityModel _entityModel =

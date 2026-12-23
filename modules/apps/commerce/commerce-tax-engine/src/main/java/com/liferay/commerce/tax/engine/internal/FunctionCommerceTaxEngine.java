@@ -258,7 +258,7 @@ public class FunctionCommerceTaxEngine implements CommerceTaxEngine {
 		try {
 			JSONObject jsonObject = _getJSONObject(
 				getPayloadJSONObject(commerceTaxCalculateRequest),
-				"/calculate-tax");
+				"calculate-tax");
 
 			BigDecimal rate = BigDecimal.valueOf(
 				jsonObject.getDouble("amount"));

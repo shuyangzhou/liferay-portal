@@ -29,14 +29,14 @@ public class ProductTaxConfigurationUtil {
 		return cpDefinitionService.updateTaxCategoryInfo(
 			cpDefinition.getCPDefinitionId(),
 			_getCPTaxCategoryId(
-				cpDefinition.getCompanyId(), cpTaxCategoryService,
-				productTaxConfiguration),
+				cpDefinition, cpTaxCategoryService, productTaxConfiguration),
 			ProductUtil.isTaxExempt(cpDefinition, productTaxConfiguration),
-			false);
+			cpDefinition.isTelcoOrElectronics());
 	}
 
 	private static long _getCPTaxCategoryId(
-			long companyId, CPTaxCategoryService cpTaxCategoryService,
+			CPDefinition cpDefinition,
+			CPTaxCategoryService cpTaxCategoryService,
 			ProductTaxConfiguration productTaxConfiguration)
 		throws PortalException {
 
@@ -44,13 +44,15 @@ public class ProductTaxConfigurationUtil {
 			productTaxConfiguration.getTaxCategoryExternalReferenceCode();
 
 		if (Validator.isNull(externalReferenceCode)) {
-			return GetterUtil.getLong(productTaxConfiguration.getId());
+			return GetterUtil.getLong(
+				productTaxConfiguration.getId(),
+				cpDefinition.getCPTaxCategoryId());
 		}
 
 		if (!LazyReferencingThreadLocal.isEnabled()) {
 			CPTaxCategory cpTaxCategory =
 				cpTaxCategoryService.getCPTaxCategoryByExternalReferenceCode(
-					externalReferenceCode, companyId);
+					externalReferenceCode, cpDefinition.getCompanyId());
 
 			return cpTaxCategory.getCPTaxCategoryId();
 		}

@@ -347,25 +347,17 @@ public class HttpComponentsUtil {
 
 		Set<String> parameterNames = new HashSet<>();
 
-		int startIndex = 0;
+		for (String parameter :
+				StringUtil.split(queryString, CharPool.AMPERSAND)) {
 
-		while (true) {
-			int equalIndex = queryString.indexOf(CharPool.EQUAL, startIndex);
+			int index = parameter.indexOf(CharPool.EQUAL);
 
-			if (equalIndex <= 0) {
-				break;
+			if (index == -1) {
+				parameterNames.add(parameter);
 			}
-
-			parameterNames.add(queryString.substring(startIndex, equalIndex));
-
-			startIndex = queryString.indexOf(
-				CharPool.AMPERSAND, equalIndex + 1);
-
-			if (startIndex < 0) {
-				break;
+			else if (index > 0) {
+				parameterNames.add(parameter.substring(0, index));
 			}
-
-			startIndex++;
 		}
 
 		return parameterNames;

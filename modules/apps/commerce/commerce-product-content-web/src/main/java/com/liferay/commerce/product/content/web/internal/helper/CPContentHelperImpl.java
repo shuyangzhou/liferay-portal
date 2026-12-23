@@ -508,11 +508,9 @@ public class CPContentHelperImpl implements CPContentHelper {
 			commerceOrderTypeId = commerceOrder.getCommerceOrderTypeId();
 		}
 
-		AccountEntry accountEntry = commerceContext.getAccountEntry();
-
 		CPInstance firstAvailableReplacementCPInstance =
 			_cpInstanceHelper.fetchFirstAvailableReplacementCPInstance(
-				accountEntry.getAccountEntryId(),
+				_getAccountEntryId(commerceContext),
 				commerceContext.getCommerceChannelGroupId(),
 				commerceOrderTypeId, cpSku.getCPInstanceId());
 
@@ -672,14 +670,6 @@ public class CPContentHelperImpl implements CPContentHelper {
 			(CommerceContext)httpServletRequest.getAttribute(
 				CommerceWebKeys.COMMERCE_CONTEXT);
 
-		long commerceAccountId = AccountConstants.ACCOUNT_ENTRY_ID_GUEST;
-
-		AccountEntry accountEntry = commerceContext.getAccountEntry();
-
-		if (accountEntry != null) {
-			commerceAccountId = accountEntry.getAccountEntryId();
-		}
-
 		long commerceOrderTypeId = 0;
 
 		CommerceOrder commerceOrder = commerceContext.getCommerceOrder();
@@ -690,7 +680,8 @@ public class CPContentHelperImpl implements CPContentHelper {
 
 		CPInstance firstAvailableReplacementCPInstance =
 			_cpInstanceHelper.fetchFirstAvailableReplacementCPInstance(
-				commerceAccountId, commerceContext.getCommerceChannelGroupId(),
+				_getAccountEntryId(commerceContext),
+				commerceContext.getCommerceChannelGroupId(),
 				commerceOrderTypeId, cpSku.getCPInstanceId());
 
 		if (firstAvailableReplacementCPInstance != null) {
@@ -844,6 +835,18 @@ public class CPContentHelperImpl implements CPContentHelper {
 				cpDefinitionOptionRel, cpInstanceId, false, null,
 				httpServletRequest, httpServletResponse);
 		}
+	}
+
+	private long _getAccountEntryId(CommerceContext commerceContext)
+		throws PortalException {
+
+		AccountEntry accountEntry = commerceContext.getAccountEntry();
+
+		if (accountEntry == null) {
+			return AccountConstants.ACCOUNT_ENTRY_ID_GUEST;
+		}
+
+		return accountEntry.getAccountEntryId();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
