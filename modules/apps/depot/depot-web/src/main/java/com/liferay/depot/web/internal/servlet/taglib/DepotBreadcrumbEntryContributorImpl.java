@@ -120,6 +120,8 @@ public class DepotBreadcrumbEntryContributorImpl
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
+
+			return originalBreadcrumbEntries;
 		}
 
 		breadcrumbEntries.addAll(originalBreadcrumbEntries);

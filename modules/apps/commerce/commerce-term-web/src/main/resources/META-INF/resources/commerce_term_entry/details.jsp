@@ -116,6 +116,7 @@ if ((commerceTermEntry != null) && (commerceTermEntry.getExpirationDate() != nul
 				bodyClasses="flex-fill"
 				title='<%= LanguageUtil.get(request, "schedule[noun]") %>'
 			>
+				<liferay-ui:error exception="<%= CommerceTermEntryDisplayDateException.class %>" message="please-enter-a-valid-publish-date" />
 				<liferay-ui:error exception="<%= CommerceTermEntryExpirationDateException.class %>" message="please-select-a-valid-expiration-date" />
 
 				<aui:input formName="fm" label="publish-date" name="displayDate" />

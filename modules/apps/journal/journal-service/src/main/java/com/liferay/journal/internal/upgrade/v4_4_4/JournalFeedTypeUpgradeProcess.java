@@ -34,9 +34,9 @@ import com.liferay.portlet.asset.util.AssetVocabularySettingsHelper;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Timestamp;
 
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
@@ -115,19 +115,20 @@ public class JournalFeedTypeUpgradeProcess extends UpgradeProcess {
 		}
 
 		long userId = resultSet.getLong("userId");
-		Date createDate = resultSet.getDate("createDate");
 
 		if (_userLocalService.fetchUser(userId) == null) {
 			userId = guestUserId;
 		}
 
+		Timestamp createDate = resultSet.getTimestamp("createDate");
+
 		assetEntry = _assetEntryLocalService.updateEntry(
-			userId, resultSet.getLong("groupId"),
-			resultSet.getDate("createDate"), resultSet.getDate("modifiedDate"),
-			JournalFeed.class.getName(), id, resultSet.getString("uuid_"), 0,
-			new long[0], new String[0], true, true, null, null, createDate,
-			null, ContentTypes.TEXT_PLAIN, resultSet.getString("name"),
-			resultSet.getString("description"), null, null, null, 0, 0, 0.0);
+			userId, resultSet.getLong("groupId"), createDate,
+			resultSet.getTimestamp("modifiedDate"), JournalFeed.class.getName(),
+			id, resultSet.getString("uuid_"), 0, new long[0], new String[0],
+			true, true, null, null, createDate, null, ContentTypes.TEXT_PLAIN,
+			resultSet.getString("name"), resultSet.getString("description"),
+			null, null, null, 0, 0, 0.0);
 
 		if (assetCategoryId > 0) {
 			_assetEntryAssetCategoryRelLocalService.

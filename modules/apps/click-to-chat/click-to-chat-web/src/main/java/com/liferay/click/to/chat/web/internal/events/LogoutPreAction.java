@@ -56,9 +56,13 @@ public class LogoutPreAction extends Action {
 			return;
 		}
 
-		String domain = CookiesManagerUtil.getDomain(httpServletRequest);
-
 		Cookie[] cookies = httpServletRequest.getCookies();
+
+		if (cookies == null) {
+			return;
+		}
+
+		String domain = CookiesManagerUtil.getDomain(httpServletRequest);
 
 		for (Cookie cookie : cookies) {
 			String name = cookie.getName();

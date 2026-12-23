@@ -9,6 +9,7 @@ import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalServiceUtil;
 import com.liferay.content.dashboard.web.internal.constants.ContentDashboardConstants;
 import com.liferay.content.dashboard.web.internal.constants.ContentDashboardPortletKeys;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalServiceUtil;
@@ -68,21 +69,22 @@ public class ContentDashboardUtil {
 		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		AssetVocabulary audienceAssetVocabulary =
-			AssetVocabularyLocalServiceUtil.fetchGroupVocabulary(
-				themeDisplay.getCompanyGroupId(),
+		return ArrayUtil.toLongArray(
+			TransformUtil.transformToList(
 				ContentDashboardConstants.DefaultInternalAssetVocabularyName.
-					AUDIENCE.toString());
-		AssetVocabulary stageAssetVocabulary =
-			AssetVocabularyLocalServiceUtil.fetchGroupVocabulary(
-				themeDisplay.getCompanyGroupId(),
-				ContentDashboardConstants.DefaultInternalAssetVocabularyName.
-					STAGE.toString());
+					values(),
+				defaultInternalAssetVocabularyName -> {
+					AssetVocabulary assetVocabulary =
+						AssetVocabularyLocalServiceUtil.fetchGroupVocabulary(
+							themeDisplay.getCompanyGroupId(),
+							defaultInternalAssetVocabularyName.toString());
 
-		return new long[] {
-			audienceAssetVocabulary.getVocabularyId(),
-			stageAssetVocabulary.getVocabularyId()
-		};
+					if (assetVocabulary == null) {
+						return null;
+					}
+
+					return assetVocabulary.getVocabularyId();
+				}));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

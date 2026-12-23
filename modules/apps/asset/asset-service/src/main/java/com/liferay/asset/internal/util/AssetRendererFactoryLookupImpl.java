@@ -55,7 +55,19 @@ public class AssetRendererFactoryLookupImpl
 			return assetRendererFactory;
 		}
 
-		_waitAssetRendererFactoryLoaded(className);
+		CountDownLatch countDownLatch =
+			_assetRenderFactoriesCountDownLatchMap.computeIfAbsent(
+				className, key -> new CountDownLatch(1));
+
+		assetRendererFactory =
+			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClassName(
+				className);
+
+		if (assetRendererFactory != null) {
+			return assetRendererFactory;
+		}
+
+		_waitAssetRendererFactoryLoaded(countDownLatch);
 
 		_initializedAssetRendererFactories.add(className);
 
@@ -109,10 +121,8 @@ public class AssetRendererFactoryLookupImpl
 		return elapsedDuration.getSeconds();
 	}
 
-	private void _waitAssetRendererFactoryLoaded(String className) {
-		CountDownLatch countDownLatch =
-			_assetRenderFactoriesCountDownLatchMap.computeIfAbsent(
-				className, key -> new CountDownLatch(1));
+	private void _waitAssetRendererFactoryLoaded(
+		CountDownLatch countDownLatch) {
 
 		long secondsToWait = Math.max(
 			0, _INDEX_ON_STARTUP_DELAY - _secondsElapsedSinceActivated());

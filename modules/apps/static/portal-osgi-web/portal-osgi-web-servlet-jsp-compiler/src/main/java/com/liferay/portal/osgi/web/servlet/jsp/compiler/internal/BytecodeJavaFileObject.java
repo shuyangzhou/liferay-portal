@@ -48,7 +48,7 @@ public class BytecodeJavaFileObject extends BaseJavaFileObject {
 				StringUtil.replace(
 					className, CharPool.PERIOD, CharPool.FORWARD_SLASH)
 			).concat(
-				String.valueOf(kind)
+				kind.extension
 			));
 	}
 

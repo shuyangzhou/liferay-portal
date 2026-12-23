@@ -219,6 +219,11 @@ public class CPDefinitionInfoItemFieldValuesProvider
 						_getAvailabilityStatus(cpInstance, themeDisplay)));
 			}
 
+			cpDefinitionInfoFieldValues.add(
+				new InfoFieldValue<>(
+					CPDefinitionInfoItemFields.availableIndividuallyInfoField,
+					cpDefinition.isAvailableIndividually()));
+
 			List<AssetCategory> assetCategories =
 				_assetCategoryLocalService.getCategories(
 					CPDefinition.class.getName(),

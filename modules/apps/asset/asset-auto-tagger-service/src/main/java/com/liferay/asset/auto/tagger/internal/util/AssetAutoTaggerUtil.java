@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.osgi.framework.Bundle;
@@ -51,7 +52,14 @@ public class AssetAutoTaggerUtil {
 	public static List<AssetAutoTagProvider<?>>
 		getAssetEntryAssetAutoTagProviders() {
 
-		return _serviceTrackerMap.getService(AssetEntry.class.getName());
+		List<AssetAutoTagProvider<?>> assetAutoTagProviders =
+			_serviceTrackerMap.getService(AssetEntry.class.getName());
+
+		if (assetAutoTagProviders == null) {
+			return Collections.emptyList();
+		}
+
+		return assetAutoTagProviders;
 	}
 
 	public static boolean isAutoTaggable(

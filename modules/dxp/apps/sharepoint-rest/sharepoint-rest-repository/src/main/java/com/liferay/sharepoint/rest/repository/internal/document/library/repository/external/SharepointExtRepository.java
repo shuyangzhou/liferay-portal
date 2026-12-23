@@ -507,17 +507,11 @@ public class SharepointExtRepository implements ExtRepository {
 			return null;
 		}
 
-		String parentFolderExtRepositoryModelKey =
-			_getParentFolderExtRepositoryModelKey(extRepositoryModelKey);
+		int pos = extRepositoryModelKey.lastIndexOf(CharPool.SLASH);
 
-		if (Validator.isNull(parentFolderExtRepositoryModelKey) ||
-			parentFolderExtRepositoryModelKey.equals(
-				_rootFolder.getExtRepositoryModelKey())) {
-
+		if (pos == -1) {
 			return null;
 		}
-
-		int pos = extRepositoryModelKey.lastIndexOf(CharPool.SLASH);
 
 		String parentFolderPath = extRepositoryModelKey.substring(0, pos);
 
@@ -896,18 +890,6 @@ public class SharepointExtRepository implements ExtRepository {
 		_handleHttpResponseError(httpResponse, url);
 
 		return JSONFactoryUtil.createJSONObject(httpResponse.getBody());
-	}
-
-	private String _getParentFolderExtRepositoryModelKey(
-		String extRepositoryModelKey) {
-
-		int pos = extRepositoryModelKey.lastIndexOf(StringPool.SLASH);
-
-		if (pos == -1) {
-			return null;
-		}
-
-		return extRepositoryModelKey.substring(pos + 1);
 	}
 
 	private void _handleHttpResponseError(

@@ -83,11 +83,18 @@ public class
 
 	private void _addDefaultAssetVocabulary(Company company) throws Exception {
 		AssetVocabulary assetVocabulary =
-			_assetVocabularyLocalService.fetchGroupVocabulary(
+			_assetVocabularyLocalService.
+				fetchAssetVocabularyByExternalReferenceCode(
+					AssetVocabularyConstants.EXTERNAL_REFERENCE_CODE_TOPIC,
+					company.getGroupId());
+
+		if (assetVocabulary == null) {
+			assetVocabulary = _assetVocabularyLocalService.fetchGroupVocabulary(
 				company.getGroupId(),
 				StringUtil.toLowerCase(
 					GetterUtil.getString(
 						PropsValues.ASSET_VOCABULARY_DEFAULT)));
+		}
 
 		if (assetVocabulary != null) {
 			return;

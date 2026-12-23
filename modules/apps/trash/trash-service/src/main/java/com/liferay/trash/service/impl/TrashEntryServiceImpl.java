@@ -256,7 +256,26 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 
 		TrashEntryList trashEntriesList = new TrashEntryList();
 
-		int entriesCount = trashEntryPersistence.countByGroupId(groupId);
+		List<TrashEntry> entries = null;
+		int entriesCount = 0;
+
+		if (Validator.isNotNull(className)) {
+			long classNameId = _classNameLocalService.getClassNameId(className);
+
+			entriesCount = trashEntryPersistence.countByG_CN(
+				groupId, classNameId);
+
+			entries = trashEntryPersistence.findByG_CN(
+				groupId, classNameId, 0, end + PropsValues.TRASH_SEARCH_LIMIT,
+				orderByComparator);
+		}
+		else {
+			entriesCount = trashEntryPersistence.countByGroupId(groupId);
+
+			entries = trashEntryPersistence.findByGroupId(
+				groupId, 0, end + PropsValues.TRASH_SEARCH_LIMIT,
+				orderByComparator);
+		}
 
 		boolean approximate = false;
 
@@ -265,19 +284,6 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 		}
 
 		trashEntriesList.setApproximate(approximate);
-
-		List<TrashEntry> entries = null;
-
-		if (Validator.isNotNull(className)) {
-			entries = trashEntryPersistence.findByG_CN(
-				groupId, _classNameLocalService.getClassNameId(className), 0,
-				end + PropsValues.TRASH_SEARCH_LIMIT, orderByComparator);
-		}
-		else {
-			entries = trashEntryPersistence.findByGroupId(
-				groupId, 0, end + PropsValues.TRASH_SEARCH_LIMIT,
-				orderByComparator);
-		}
 
 		List<TrashEntry> filteredEntries = _filterEntries(entries);
 

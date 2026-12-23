@@ -230,17 +230,26 @@ public class StreamUtil {
 			long length)
 		throws IOException {
 
+		long position = inputFileChannel.position();
+
 		if (length <= 0) {
-			length = inputFileChannel.size() - inputFileChannel.position();
+			length = inputFileChannel.size() - position;
 		}
 
 		long count = 0;
 
 		while (count < length) {
-			count += inputFileChannel.transferTo(
-				inputFileChannel.position() + count, length - count,
-				outputFileChannel);
+			long transferred = inputFileChannel.transferTo(
+				position + count, length - count, outputFileChannel);
+
+			if (transferred <= 0) {
+				break;
+			}
+
+			count += transferred;
 		}
+
+		inputFileChannel.position(position + count);
 	}
 
 	private static final byte[] _EMPTY_BYTES = new byte[0];

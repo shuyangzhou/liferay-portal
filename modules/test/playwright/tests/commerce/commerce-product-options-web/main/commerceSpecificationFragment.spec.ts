@@ -85,22 +85,29 @@ test(
 				},
 			],
 		});
-		await apiHelpers.headlessCommerceAdminCatalog.postProduct({
-			catalogId: catalog.id,
-			name: {en_US: 'Product3'},
-			productSpecifications: [
-				{
-					label: {
-						en_US: 'Product2 hidden label',
+		const product3 =
+			await apiHelpers.headlessCommerceAdminCatalog.postProduct({
+				catalogId: catalog.id,
+				name: {en_US: 'Product3'},
+				productSpecifications: [
+					{
+						specificationKey: specification.key,
+						value: {
+							en_US: 'Product3 visible',
+						},
 					},
-					specificationKey: 'invisible-spec',
-					value: {
-						en_US: 'Product3 invisible',
+					{
+						label: {
+							en_US: 'Product3 invisible label',
+						},
+						specificationKey: 'invisible-spec',
+						value: {
+							en_US: 'Product3 invisible',
+						},
+						visible: false,
 					},
-					visible: false,
-				},
-			],
-		});
+				],
+			});
 
 		await displayPageTemplatesPage.goto(site.friendlyUrlPath);
 
@@ -145,9 +152,26 @@ test(
 
 		await expect(page.getByText('Test Specification')).toBeHidden();
 
+		await page
+			.getByLabel('Key', {exact: true})
+			.fill(
+				product3.productSpecifications.find(({visible}) => visible).key
+			);
+
 		await commerceLayoutsPage.selectDisplayPageTemplatePreviewItem(
-			'Product3',
-			false
+			'Product3'
 		);
+
+		await expect(page.getByText('Product3 visible')).toBeVisible();
+
+		await page
+			.getByLabel('Key', {exact: true})
+			.fill(
+				product3.productSpecifications.find(({visible}) => !visible).key
+			);
+		await page.getByLabel('Key', {exact: true}).blur();
+
+		await expect(page.getByText('Product3 visible')).toBeHidden();
+		await expect(page.getByText('Product3 invisible')).toBeHidden();
 	}
 );

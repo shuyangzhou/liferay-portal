@@ -178,8 +178,8 @@ public class CPDisplayLayoutLocalServiceImpl
 			cpDisplayLayoutPersistence.findByPrimaryKey(cpDisplayLayoutId);
 
 		_validate(
-			cpDisplayLayout.getGroupId(), cpDisplayLayout.getClassPK(),
-			layoutPageTemplateEntryUuid, layoutUuid);
+			cpDisplayLayout.getGroupId(), classPK, layoutPageTemplateEntryUuid,
+			layoutUuid);
 
 		cpDisplayLayout.setClassPK(classPK);
 		cpDisplayLayout.setLayoutPageTemplateEntryUuid(

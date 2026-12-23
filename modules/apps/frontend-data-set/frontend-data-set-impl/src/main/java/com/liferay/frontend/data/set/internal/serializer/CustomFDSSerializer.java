@@ -1353,7 +1353,15 @@ public class CustomFDSSerializer implements FDSSerializer {
 			}
 		).put(
 			"thumbnail",
-			GetterUtil.getString(fdsVisualizationModeCET.getIcon(), "view")
+			() -> {
+				String icon = fdsVisualizationModeCET.getIcon();
+
+				if (Validator.isNull(icon)) {
+					return "view";
+				}
+
+				return icon;
+			}
 		);
 	}
 

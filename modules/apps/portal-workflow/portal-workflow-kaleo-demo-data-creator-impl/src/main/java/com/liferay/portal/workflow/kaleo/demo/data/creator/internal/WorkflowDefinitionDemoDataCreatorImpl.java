@@ -60,6 +60,8 @@ public class WorkflowDefinitionDemoDataCreatorImpl
 	@Override
 	public void delete() throws PortalException {
 		for (WorkflowDefinition workflowDefinition : _workflowDefinitions) {
+			_workflowDefinitions.remove(workflowDefinition);
+
 			_workflowDefinitionManager.updateActive(
 				false, workflowDefinition.getCompanyId(),
 				workflowDefinition.getName(), workflowDefinition.getUserId(),

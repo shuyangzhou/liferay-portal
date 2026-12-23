@@ -25,6 +25,7 @@ page import="com.liferay.commerce.product.exception.DuplicateCommerceChannelAcco
 page import="com.liferay.commerce.product.model.CommerceChannel" %><%@
 page import="com.liferay.commerce.product.model.CommerceChannelAccountEntryRel" %><%@
 page import="com.liferay.commerce.term.entry.type.CommerceTermEntryType" %><%@
+page import="com.liferay.commerce.term.exception.CommerceTermEntryDisplayDateException" %><%@
 page import="com.liferay.commerce.term.exception.CommerceTermEntryExpirationDateException" %><%@
 page import="com.liferay.commerce.term.exception.CommerceTermEntryNameException" %><%@
 page import="com.liferay.commerce.term.exception.CommerceTermEntryPriorityException" %><%@

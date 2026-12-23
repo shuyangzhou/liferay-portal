@@ -70,6 +70,7 @@ public class ShippedCommerceShipmentItemFDSActionProvider
 						shipmentItem.getShipmentItemId(), httpServletRequest));
 				dropdownItem.setLabel(
 					_language.get(httpServletRequest, "delete"));
+				dropdownItem.setTarget("modal");
 			}
 		).build();
 	}

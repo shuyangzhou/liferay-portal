@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.zip.ZipReader;
@@ -76,9 +77,14 @@ public class UADExportBackgroundTaskExecutor
 
 		File file = _exportApplicationData(applicationKey, userId);
 
-		_backgroundTaskManager.addBackgroundTaskAttachment(
-			backgroundTask.getUserId(), backgroundTask.getBackgroundTaskId(),
-			file.getName(), file);
+		try {
+			_backgroundTaskManager.addBackgroundTaskAttachment(
+				backgroundTask.getUserId(),
+				backgroundTask.getBackgroundTaskId(), file.getName(), file);
+		}
+		finally {
+			FileUtil.delete(file);
+		}
 
 		return BackgroundTaskResult.SUCCESS;
 	}
@@ -132,6 +138,9 @@ public class UADExportBackgroundTaskExecutor
 			}
 			catch (IOException ioException) {
 				throw new PortalException(ioException);
+			}
+			finally {
+				FileUtil.delete(file);
 			}
 		}
 

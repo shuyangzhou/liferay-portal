@@ -65,7 +65,7 @@ public class MyGroupItemSelectorView
 		GroupItemSelectorCriterion groupItemSelectorCriterion,
 		ThemeDisplay themeDisplay) {
 
-		return groupItemSelectorCriterion.isIncludeRecentSites();
+		return groupItemSelectorCriterion.isIncludeMySites();
 	}
 
 	@Override

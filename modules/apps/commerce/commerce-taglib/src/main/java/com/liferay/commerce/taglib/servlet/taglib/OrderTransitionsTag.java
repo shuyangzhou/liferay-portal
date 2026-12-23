@@ -31,6 +31,7 @@ import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.PageContext;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -59,6 +60,8 @@ public class OrderTransitionsTag extends IncludeTag {
 			if (_log.isDebugEnabled()) {
 				_log.debug(portalException);
 			}
+
+			_commerceOrderTransitionOVPs = Collections.emptyList();
 
 			return SKIP_BODY;
 		}
