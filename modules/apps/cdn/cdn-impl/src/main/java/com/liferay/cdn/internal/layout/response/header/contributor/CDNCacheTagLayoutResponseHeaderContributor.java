@@ -5,8 +5,10 @@
 
 package com.liferay.cdn.internal.layout.response.header.contributor;
 
+import com.liferay.cdn.cache.tag.contributor.LayoutCDNCacheTagsContributor;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
+import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.info.constants.InfoDisplayWebKeys;
@@ -16,30 +18,44 @@ import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemDetailsProvider;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
-import com.liferay.layout.model.LayoutClassedModelUsage;
-import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.layout.response.header.contributor.LayoutResponseHeaderContributor;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PrefsProps;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 
 import java.util.Objects;
+import java.util.Set;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -82,13 +98,35 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			_configurationProvider.getCompanyConfiguration(
 				CDNConfiguration.class, layout.getCompanyId());
 
-		if (!cdnConfiguration.emitCacheTags()) {
+		if (!cdnConfiguration.emitCacheTags() ||
+			(cdnConfiguration.cacheControlMaxAge() <= 0) ||
+			!_isShareable(httpServletResponse, layout, themeDisplay)) {
+
 			return;
+		}
+
+		long[] plids = {layout.getPlid()};
+
+		long masterLayoutPlid = layout.getMasterLayoutPlid();
+
+		if (masterLayoutPlid > 0) {
+			plids = ArrayUtil.append(plids, masterLayoutPlid);
+		}
+
+		for (LayoutCDNCacheTagsContributor layoutCDNCacheTagsContributor :
+				_serviceTrackerList) {
+
+			if (!layoutCDNCacheTagsContributor.isShareable(
+					layout.getCompanyId(), plids)) {
+
+				return;
+			}
 		}
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
-				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				_classedModelCDNCacheTagProviderRegistry::
+					getClassedModelCDNCacheTagProvider,
 				cdnConfiguration.namespace());
 
 		cdnCacheTagBuilderImpl.add(
@@ -96,29 +134,16 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		cdnCacheTagBuilderImpl.add(Group.class.getName(), layout.getGroupId());
 		cdnCacheTagBuilderImpl.add(Layout.class.getName(), layout.getPlid());
 
-		long masterLayoutPlid = layout.getMasterLayoutPlid();
-
 		if (masterLayoutPlid > 0) {
 			cdnCacheTagBuilderImpl.add(
 				Layout.class.getName(), masterLayoutPlid);
-
-			for (LayoutClassedModelUsage layoutClassedModelUsage :
-					_layoutClassedModelUsageLocalService.
-						getLayoutClassedModelUsagesByPlid(masterLayoutPlid)) {
-
-				cdnCacheTagBuilderImpl.add(
-					layoutClassedModelUsage.getClassName(),
-					layoutClassedModelUsage.getClassPK());
-			}
 		}
 
-		for (LayoutClassedModelUsage layoutClassedModelUsage :
-				_layoutClassedModelUsageLocalService.
-					getLayoutClassedModelUsagesByPlid(layout.getPlid())) {
+		for (LayoutCDNCacheTagsContributor layoutCDNCacheTagsContributor :
+				_serviceTrackerList) {
 
-			cdnCacheTagBuilderImpl.add(
-				layoutClassedModelUsage.getClassName(),
-				layoutClassedModelUsage.getClassPK());
+			layoutCDNCacheTagsContributor.contribute(
+				cdnCacheTagBuilderImpl, layout.getCompanyId(), plids);
 		}
 
 		if (layout.isTypeAssetDisplay()) {
@@ -132,6 +157,20 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			StringUtil.merge(
 				cdnCacheTagBuilderImpl.build(),
 				cdnProvider.getCacheTagHeaderSeparator()));
+		httpServletResponse.setHeader(
+			cdnProvider.getCDNCacheControlHeaderName(),
+			_getCDNCacheControlHeaderValue(cdnConfiguration));
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_serviceTrackerList = ServiceTrackerListFactory.open(
+			bundleContext, LayoutCDNCacheTagsContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTrackerList.close();
 	}
 
 	private void _addInfoItemCacheTag(
@@ -170,6 +209,52 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			classPKInfoItemIdentifier.getClassPK());
 	}
 
+	private String _getCDNCacheControlHeaderValue(
+		CDNConfiguration cdnConfiguration) {
+
+		StringBundler sb = new StringBundler(6);
+
+		sb.append("max-age=");
+		sb.append(cdnConfiguration.cacheControlMaxAge());
+
+		if (cdnConfiguration.cacheControlStaleWhileRevalidate() > 0) {
+			sb.append(", stale-while-revalidate=");
+			sb.append(cdnConfiguration.cacheControlStaleWhileRevalidate());
+		}
+
+		if (cdnConfiguration.cacheControlStaleIfError() > 0) {
+			sb.append(", stale-if-error=");
+			sb.append(cdnConfiguration.cacheControlStaleIfError());
+		}
+
+		return sb.toString();
+	}
+
+	private boolean _hasUnshareableCookies(
+		HttpServletResponse httpServletResponse) {
+
+		if (httpServletResponse instanceof HttpServletResponseWrapper) {
+			HttpServletResponseWrapper httpServletResponseWrapper =
+				(HttpServletResponseWrapper)httpServletResponse;
+
+			return _hasUnshareableCookies(
+				(HttpServletResponse)httpServletResponseWrapper.getResponse());
+		}
+
+		for (String setCookieHeaderValue :
+				httpServletResponse.getHeaders(HttpHeaders.SET_COOKIE)) {
+
+			String cookieName = StringUtil.extractFirst(
+				setCookieHeaderValue, CharPool.EQUAL);
+
+			if (!_shareableCookieNames.contains(StringUtil.trim(cookieName))) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private boolean _isCacheable(Layout layout) {
 		if (layout.isDraftLayout() || layout.isPrivateLayout() ||
 			(!layout.isTypeContent() && !layout.isTypeAssetDisplay())) {
@@ -198,8 +283,49 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		return false;
 	}
 
+	private boolean _isShareable(
+		HttpServletResponse httpServletResponse, Layout layout,
+		ThemeDisplay themeDisplay) {
+
+		if ((httpServletResponse.getStatus() != HttpServletResponse.SC_OK) ||
+			themeDisplay.isAddSessionIdToURL() ||
+			_hasUnshareableCookies(httpServletResponse)) {
+
+			return false;
+		}
+
+		String i18nLanguageId = themeDisplay.getI18nLanguageId();
+
+		if (Validator.isNull(i18nLanguageId)) {
+			int localePrependFriendlyURLStyle = _prefsProps.getInteger(
+				layout.getCompanyId(),
+				PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE);
+
+			if (localePrependFriendlyURLStyle == 0) {
+				return false;
+			}
+
+			String siteDefaultLanguageId = LocaleUtil.toLanguageId(
+				themeDisplay.getSiteDefaultLocale());
+
+			return Objects.equals(
+				themeDisplay.getLanguageId(), siteDefaultLanguageId);
+		}
+
+		return Objects.equals(themeDisplay.getLanguageId(), i18nLanguageId);
+	}
+
+	private static final Set<String> _shareableCookieNames = SetUtil.fromArray(
+		CookiesConstants.NAME_COOKIE_SUPPORT,
+		CookiesConstants.NAME_GUEST_LANGUAGE_ID,
+		CookiesConstants.NAME_JSESSIONID);
+
 	@Reference
 	private CDNProviderRegistry _cdnProviderRegistry;
+
+	@Reference
+	private ClassedModelCDNCacheTagProviderRegistry
+		_classedModelCDNCacheTagProviderRegistry;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
@@ -208,13 +334,12 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
 	@Reference
-	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
-
-	@Reference
-	private LayoutClassedModelUsageLocalService
-		_layoutClassedModelUsageLocalService;
+	private PrefsProps _prefsProps;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
+
+	private ServiceTrackerList<LayoutCDNCacheTagsContributor>
+		_serviceTrackerList;
 
 }

@@ -31,6 +31,7 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 
 	public DataSourceDisplay(long groupId, DataSource dataSource) {
 		_authScheme = dataSource.getAuthScheme();
+		_connectionTestResult = dataSource.getConnectionTestResult();
 
 		_credentials = dataSource.getCredentials();
 
@@ -83,6 +84,7 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 		_fileName = fileName;
 
 		_state = dataSource.getState();
+		_stateMessage = dataSource.getStateMessage();
 		_status = dataSource.getStatus();
 		_type = FaroConstants.TYPE_DATA_SOURCE;
 		_url = dataSource.getUrl();
@@ -120,6 +122,7 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 	}
 
 	private final String _authScheme;
+	private final Map<String, Object> _connectionTestResult;
 	private final Boolean _contactsSelected;
 	private final Date _createDate;
 	private final Credentials _credentials;
@@ -132,6 +135,7 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 	private final String _providerType;
 	private final Boolean _sitesSelected;
 	private final String _state;
+	private final String _stateMessage;
 	private final String _status;
 	private final int _type;
 	private final String _url;

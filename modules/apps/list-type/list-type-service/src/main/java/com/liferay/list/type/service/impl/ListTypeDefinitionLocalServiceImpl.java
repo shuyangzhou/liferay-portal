@@ -154,8 +154,12 @@ public class ListTypeDefinitionLocalServiceImpl
 		listTypeDefinition = listTypeDefinitionPersistence.remove(
 			listTypeDefinition);
 
-		_listTypeEntryPersistence.removeByListTypeDefinitionId(
-			listTypeDefinition.getListTypeDefinitionId());
+		for (ListTypeEntry listTypeEntry :
+				_listTypeEntryPersistence.findByListTypeDefinitionId(
+					listTypeDefinition.getListTypeDefinitionId())) {
+
+			_listTypeEntryLocalService.deleteListTypeEntry(listTypeEntry);
+		}
 
 		return listTypeDefinition;
 	}
@@ -170,7 +174,8 @@ public class ListTypeDefinitionLocalServiceImpl
 			listTypeDefinitionPersistence.findByPrimaryKey(
 				listTypeDefinitionId);
 
-		return deleteListTypeDefinition(listTypeDefinition);
+		return listTypeDefinitionLocalService.deleteListTypeDefinition(
+			listTypeDefinition);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -318,7 +323,8 @@ public class ListTypeDefinitionLocalServiceImpl
 				_listTypeEntryLocalService.addListTypeEntry(
 					listTypeEntry.getExternalReferenceCode(), userId,
 					listTypeDefinitionId, listTypeEntry.getKey(),
-					listTypeEntry.getNameMap(), listTypeEntry.isSystem());
+					listTypeEntry.getNameMap(), listTypeEntry.getPriority(),
+					listTypeEntry.isSystem());
 
 				continue;
 			}
@@ -326,7 +332,7 @@ public class ListTypeDefinitionLocalServiceImpl
 			_listTypeEntryLocalService.updateListTypeEntry(
 				listTypeEntry.getExternalReferenceCode(),
 				existingListTypeEntry.getListTypeEntryId(),
-				listTypeEntry.getNameMap());
+				listTypeEntry.getNameMap(), listTypeEntry.getPriority());
 
 			existingListTypeEntries.removeIf(
 				listTypeEntry1 -> StringUtil.equals(
