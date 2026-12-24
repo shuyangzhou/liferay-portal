@@ -49,9 +49,12 @@ import com.liferay.portal.model.adapter.util.ModelAdapterUtil;
 
 import jakarta.portlet.PortletPreferences;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -93,7 +96,14 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 				String.valueOf(stagedModelTypesStrings[i]));
 		}
 
-		setDeletionSystemEventStagedModelTypes(stagedModelTypes);
+		Set<StagedModelType> deletionSystemEventStagedModelTypes =
+			_getDeletionSystemEventStagedModelTypes(
+				portletDataContext.getCompanyId());
+
+		setDeletionSystemEventStagedModelTypes(
+			ArrayUtil.filter(
+				stagedModelTypes,
+				deletionSystemEventStagedModelTypes::contains));
 
 		return super.exportData(
 			portletDataContext, portletId, portletPreferences);
@@ -339,6 +349,38 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 		}
 
 		return true;
+	}
+
+	private Set<StagedModelType> _getDeletionSystemEventStagedModelTypes(
+			long companyId)
+		throws PortletDataException {
+
+		Set<StagedModelType> deletionSystemEventStagedModelTypes =
+			new HashSet<>();
+
+		try {
+			for (Portlet portlet :
+					_exportImportHelper.getDataSiteAndInstanceLevelPortlets(
+						companyId)) {
+
+				PortletDataHandler portletDataHandler =
+					portlet.getPortletDataHandlerInstance();
+
+				if (portletDataHandler == this) {
+					continue;
+				}
+
+				Collections.addAll(
+					deletionSystemEventStagedModelTypes,
+					portletDataHandler.
+						getDeletionSystemEventStagedModelTypes());
+			}
+		}
+		catch (Exception exception) {
+			throw new PortletDataException(exception);
+		}
+
+		return deletionSystemEventStagedModelTypes;
 	}
 
 	private String _getPortletId(String className) {

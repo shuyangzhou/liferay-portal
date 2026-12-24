@@ -8,6 +8,7 @@ package com.liferay.osb.faro.web.internal.controller.contacts;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
+import com.liferay.osb.faro.web.internal.param.FaroParam;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
@@ -61,6 +62,43 @@ public class ConnectorFaroControllerTest {
 		Assert.assertSame(
 			connector,
 			_connectorFaroController.getConnector(groupId, providerType));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
+	public void testGetConnectorInputOptions() throws Exception {
+		List<Map<String, Object>> connectorInputOptions = List.of(
+			HashMapBuilder.<String, Object>put(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()
+			).put(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()
+			).build());
+		String dataSourceId = RandomTestUtil.randomString();
+		String inputKey = RandomTestUtil.randomString();
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+		String providerType = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.getConnectorInputOptions(
+				_faroProject, dataSourceId, inputKey, inputs, providerType)
+		).thenReturn(
+			connectorInputOptions
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			connectorInputOptions,
+			_connectorFaroController.getConnectorInputOptions(
+				groupId, dataSourceId, inputKey, new FaroParam<>(inputs),
+				providerType));
 
 		Mockito.verify(
 			_faroProjectLocalService

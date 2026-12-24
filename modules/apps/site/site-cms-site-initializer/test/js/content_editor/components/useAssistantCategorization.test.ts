@@ -5,13 +5,18 @@
 
 import {renderHook, waitFor} from '@testing-library/react';
 
+import CategorizationSuggestionService from '../../../../src/main/resources/META-INF/resources/js/common/services/CategorizationSuggestionService';
 import useAssistantCategorization from '../../../../src/main/resources/META-INF/resources/js/content_editor/components/useAssistantCategorization';
 import {
 	CATEGORIZE_EVENT,
+	COMMIT_EVENT,
 	REQUEST_CATEGORIZE_EVENT,
 } from '../../../../src/main/resources/META-INF/resources/js/main_view/info_panel/components/categorizationAgentEvents';
 import ObjectEntryService from '../../../../src/main/resources/META-INF/resources/js/main_view/info_panel/services/ObjectEntryService';
 
+jest.mock('frontend-js-components-web', () => ({
+	openToast: jest.fn(),
+}));
 jest.mock(
 	'../../../../src/main/resources/META-INF/resources/js/common/services/CategorizationSuggestionService'
 );
@@ -23,6 +28,8 @@ jest.mock(
 );
 
 const mockGetObjectEntry = ObjectEntryService.getObjectEntry as jest.Mock;
+const mockResolveNewCategoryBriefs =
+	CategorizationSuggestionService.resolveNewCategoryBriefs as jest.Mock;
 
 type TCategorizationFields = Parameters<
 	typeof useAssistantCategorization
@@ -42,6 +49,7 @@ const DRAFT_FIELDS = {
 const PERSISTED_ENTRY = {
 	data: {
 		contentRawText: 'persisted content',
+		id: 30,
 		keywords: ['persisted-tag'],
 		scopeId: 555,
 		systemProperties: {
@@ -59,6 +67,7 @@ function renderAssistantCategorization(
 ) {
 	const fire = jest.fn();
 	const handlers: Record<string, (payload: unknown) => void> = {};
+	const onUpdateCategorization = jest.fn();
 
 	(global as any).Liferay.detach = jest.fn();
 	(global as any).Liferay.fire = fire;
@@ -74,18 +83,50 @@ function renderAssistantCategorization(
 			categorizationFields,
 			cmsGroupId: '456',
 			contentAPIURL: 'contentAPIURL',
-			onUpdateCategorization: jest.fn(),
+			onUpdateCategorization,
 			panel: null,
 		})
 	);
 
-	return {fire, handlers};
+	return {fire, handlers, onUpdateCategorization};
 }
 
 describe('useAssistantCategorization', () => {
 	beforeEach(() => {
 		mockGetObjectEntry.mockReset();
 		mockGetObjectEntry.mockResolvedValue(PERSISTED_ENTRY);
+	});
+
+	it('adds the categories confirmed by Categorize Content to the unsaved categories', async () => {
+		mockResolveNewCategoryBriefs.mockResolvedValue([
+			{taxonomyCategoryId: 2},
+		]);
+
+		const {handlers, onUpdateCategorization} =
+			renderAssistantCategorization(DRAFT_FIELDS);
+
+		handlers[COMMIT_EVENT]({
+			agent: 'L_CATEGORIZE_CONTENT',
+			scopeId: 555,
+			suggestions: [{id: 2, name: 'Two'}],
+		});
+
+		await waitFor(() =>
+			expect(onUpdateCategorization).toHaveBeenCalledWith([
+				'assetCategoryIds',
+				{
+					serverValue: '39001,2',
+					value: [
+						{taxonomyCategoryId: 39001},
+						{taxonomyCategoryId: 2},
+					],
+				},
+			])
+		);
+		expect(mockResolveNewCategoryBriefs).toHaveBeenCalledWith(
+			[{id: 2, name: 'Two'}],
+			[39001]
+		);
 	});
 
 	it('sends the unsaved tags from the side panel as the current tags', async () => {
@@ -128,11 +169,11 @@ describe('useAssistantCategorization', () => {
 		);
 	});
 
-	it('sends the unsaved categories from the side panel as the current categories', async () => {
+	it('sends a request that names categories to Auto Categorize', async () => {
 		const {fire, handlers} = renderAssistantCategorization(DRAFT_FIELDS);
 
 		handlers[REQUEST_CATEGORIZE_EVENT]({
-			actions: [{agent: 'categorize', count: 3, targets: []}],
+			actions: [{agent: 'categorize', count: 3, targets: ['Travel']}],
 		});
 
 		await waitFor(() =>
@@ -141,8 +182,43 @@ describe('useAssistantCategorization', () => {
 				expect.objectContaining({
 					agent: 'L_AUTO_CATEGORIZE',
 					currentCategoryIds: [39001],
+					targets: ['Travel'],
 				})
 			)
+		);
+		expect(fire).not.toHaveBeenCalledWith(
+			'openAIAssistantChat',
+			expect.anything()
+		);
+	});
+
+	it('starts Categorize Content with the unsaved categories for a request that names no category', async () => {
+		const {fire, handlers} = renderAssistantCategorization(DRAFT_FIELDS);
+
+		handlers[REQUEST_CATEGORIZE_EVENT]({
+			actions: [{agent: 'categorize', count: 5, targets: []}],
+		});
+
+		await waitFor(() =>
+			expect(fire).toHaveBeenCalledWith('openAIAssistantChat', {
+				agentContext: {
+					count: 5,
+					entries: JSON.stringify([
+						{
+							appliedCategories: [39001],
+							classNameId: 30982,
+							content: 'persisted content',
+							id: 30,
+							spaceId: 555,
+						},
+					]),
+				},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			})
+		);
+		expect(fire).not.toHaveBeenCalledWith(
+			CATEGORIZE_EVENT,
+			expect.anything()
 		);
 	});
 

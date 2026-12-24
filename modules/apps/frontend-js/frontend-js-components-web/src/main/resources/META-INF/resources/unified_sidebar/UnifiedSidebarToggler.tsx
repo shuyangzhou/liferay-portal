@@ -18,6 +18,7 @@ interface UnifiedSidebarTogglerContentProps {
 	onOpenChange?: (open: boolean) => void;
 	open: boolean;
 	peek: boolean;
+	togglerRef: React.RefObject<HTMLDivElement>;
 }
 
 interface UnifiedSidebarTogglerProps extends UnifiedSidebarTogglerContentProps {
@@ -30,10 +31,11 @@ function UnifiedSidebarTogglerContent({
 	onOpenChange,
 	open,
 	peek,
+	togglerRef,
 }: UnifiedSidebarTogglerContentProps) {
 	const label = open
-		? Liferay.Language.get('unpin-product-menu')
-		: Liferay.Language.get('pin-product-menu');
+		? Liferay.Language.get('close-menu')
+		: Liferay.Language.get('pin-menu');
 
 	const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -59,7 +61,11 @@ function UnifiedSidebarTogglerContent({
 	const state = open ? 'pinned' : peek ? 'peek' : 'closed';
 
 	return (
-		<div className="unified-sidebar-toggler" data-state={state}>
+		<div
+			className="unified-sidebar-toggler"
+			data-state={state}
+			ref={togglerRef}
+		>
 			<ClayButton
 				aria-controls={navigationId}
 				aria-expanded={open}
