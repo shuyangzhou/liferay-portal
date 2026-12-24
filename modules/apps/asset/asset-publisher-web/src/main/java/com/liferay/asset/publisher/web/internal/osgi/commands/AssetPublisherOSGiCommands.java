@@ -11,6 +11,7 @@ import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
 import com.liferay.asset.publisher.util.AssetPublisherHelper;
+import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherSelectionStyleConfigurationUtil;
 import com.liferay.asset.publisher.web.internal.constants.AssetPublisherSelectionStyleConstants;
 import com.liferay.asset.publisher.web.internal.util.AssetListTypeSettingsUtil;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
@@ -86,7 +87,9 @@ public class AssetPublisherOSGiCommands implements OSGiCommands {
 		throws Exception {
 
 		String selectionStyle = jxPortletPreferences.getValue(
-			"selectionStyle", "dynamic");
+			"selectionStyle",
+			AssetPublisherSelectionStyleConfigurationUtil.
+				defaultSelectionStyle());
 
 		String instanceId = PortletIdCodec.decodeInstanceId(portletId);
 
@@ -213,7 +216,11 @@ public class AssetPublisherOSGiCommands implements OSGiCommands {
 					"assetListEntryExternalReferenceCode",
 					assetListEntry.getExternalReferenceCode());
 
-				if (assetListEntry.getGroupId() != layout.getGroupId()) {
+				if (assetListEntry.getGroupId() == layout.getGroupId()) {
+					jxPortletPreferences.reset(
+						"assetListEntryGroupExternalReferenceCode");
+				}
+				else {
 					Group group = _groupLocalService.getGroup(
 						assetListEntry.getGroupId());
 

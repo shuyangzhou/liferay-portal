@@ -63,6 +63,7 @@ import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.model.UserConstants;
+import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -633,7 +634,8 @@ public class AssetPublisherExportImportPortletPreferencesProcessor
 			BaseModelSearchResult<AssetEntry> baseModelSearchResult =
 				assetPublisherHelper.getAssetEntries(
 					assetEntryQuery, layout, portletPreferences,
-					AssetPublisherPortletKeys.ASSET_PUBLISHER,
+					PortletIdCodec.decodePortletName(
+						portletDataContext.getPortletId()),
 					LocaleUtil.getDefault(), TimeZoneUtil.getDefault(),
 					portletDataContext.getCompanyId(),
 					portletDataContext.getScopeGroupId(),

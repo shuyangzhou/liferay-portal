@@ -92,23 +92,24 @@ public class FirebasePushNotificationsSender
 	protected void activate(Map<String, Object> properties)
 		throws PortalException {
 
-		_firebasePushNotificationsSenderConfiguration =
-			ConfigurableUtil.createConfigurable(
-				FirebasePushNotificationsSenderConfiguration.class, properties);
+		FirebasePushNotificationsSenderConfiguration
+			firebasePushNotificationsSenderConfiguration =
+				ConfigurableUtil.createConfigurable(
+					FirebasePushNotificationsSenderConfiguration.class,
+					properties);
 
 		if (Validator.isNull(
-				_firebasePushNotificationsSenderConfiguration.
+				firebasePushNotificationsSenderConfiguration.
 					firebaseCloudMessagingURL()) ||
 			Validator.isNull(
-				_firebasePushNotificationsSenderConfiguration.
-					projectNumber())) {
+				firebasePushNotificationsSenderConfiguration.projectNumber())) {
 
 			_googleCredentials = null;
 
 			return;
 		}
 
-		_initGoogleCloudServices();
+		_initGoogleCloudServices(firebasePushNotificationsSenderConfiguration);
 	}
 
 	@Deactivate
@@ -263,7 +264,7 @@ public class FirebasePushNotificationsSender
 
 	private String _getAccessToken() throws Exception {
 		try {
-			_googleCredentials.refresh();
+			_googleCredentials.refreshIfExpired();
 
 			AccessToken accessToken = _googleCredentials.getAccessToken();
 
@@ -275,13 +276,17 @@ public class FirebasePushNotificationsSender
 		}
 	}
 
-	private void _initGoogleCloudServices() throws PortalException {
+	private void _initGoogleCloudServices(
+			FirebasePushNotificationsSenderConfiguration
+				firebasePushNotificationsSenderConfiguration)
+		throws PortalException {
+
 		_firebaseCloudMessagingURL =
-			_firebasePushNotificationsSenderConfiguration.
+			firebasePushNotificationsSenderConfiguration.
 				firebaseCloudMessagingURL();
 
 		_projectNumber =
-			_firebasePushNotificationsSenderConfiguration.projectNumber();
+			firebasePushNotificationsSenderConfiguration.projectNumber();
 
 		String serviceAccountKey = _secretResolver.resolve(
 			CompanyConstants.SYSTEM,
@@ -290,7 +295,7 @@ public class FirebasePushNotificationsSender
 				new SystemSettingsLocator(
 					FirebasePushNotificationsSenderConfiguration.class.
 						getName())),
-			_firebasePushNotificationsSenderConfiguration.serviceAccountKey());
+			firebasePushNotificationsSenderConfiguration.serviceAccountKey());
 
 		try {
 			if (Validator.isBlank(serviceAccountKey)) {
@@ -418,8 +423,6 @@ public class FirebasePushNotificationsSender
 		PushNotificationsConstants.KEY_SILENT);
 
 	private String _firebaseCloudMessagingURL;
-	private volatile FirebasePushNotificationsSenderConfiguration
-		_firebasePushNotificationsSenderConfiguration;
 	private volatile GoogleCredentials _googleCredentials;
 
 	@Reference

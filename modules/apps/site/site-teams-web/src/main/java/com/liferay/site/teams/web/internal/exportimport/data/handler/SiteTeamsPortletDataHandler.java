@@ -54,6 +54,7 @@ public class SiteTeamsPortletDataHandler extends BasePortletDataHandler {
 	@Activate
 	protected void activate() {
 		setDataAlwaysStaged(true);
+		setDeletionSystemEventStagedModelTypes(new StagedModelType(Team.class));
 		setExportPortletDataHandlerControls(
 			new PortletDataHandlerBoolean(
 				NAMESPACE, "teams", true, true, null, Team.class.getName()));

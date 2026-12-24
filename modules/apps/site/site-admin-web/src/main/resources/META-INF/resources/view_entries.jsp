@@ -29,8 +29,6 @@ SiteAdminDisplayContext siteAdminDisplayContext = (SiteAdminDisplayContext)reque
 			HashMapBuilder.<String, Object>put(
 				"actions", siteAdminManagementToolbarDisplayContext.getAvailableActions(curGroup)
 			).build());
-
-		List<Group> childSites = curGroup.getChildren(true);
 		%>
 
 		<portlet:renderURL var="viewSubsitesURL">
@@ -77,7 +75,7 @@ SiteAdminDisplayContext siteAdminDisplayContext = (SiteAdminDisplayContext)reque
 					</span>
 					<span class="text-secondary">
 						<c:if test="<%= !curGroup.isCompany() %>">
-							<liferay-ui:message arguments="<%= String.valueOf(childSites.size()) %>" key="x-child-sites" />
+							<liferay-ui:message arguments="<%= String.valueOf(GroupLocalServiceUtil.getGroupsCount(curGroup.getCompanyId(), curGroup.getGroupId(), true)) %>" key="x-child-sites" />
 						</c:if>
 					</span>
 				</liferay-ui:search-container-column-text>
@@ -146,7 +144,7 @@ SiteAdminDisplayContext siteAdminDisplayContext = (SiteAdminDisplayContext)reque
 				>
 					<c:choose>
 						<c:when test="<%= !curGroup.isCompany() %>">
-							<liferay-ui:message arguments="<%= String.valueOf(childSites.size()) %>" key="x-child-sites" />
+							<liferay-ui:message arguments="<%= String.valueOf(GroupLocalServiceUtil.getGroupsCount(curGroup.getCompanyId(), curGroup.getGroupId(), true)) %>" key="x-child-sites" />
 						</c:when>
 						<c:otherwise>
 							-

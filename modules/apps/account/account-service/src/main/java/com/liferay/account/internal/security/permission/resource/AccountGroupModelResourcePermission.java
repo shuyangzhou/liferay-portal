@@ -44,7 +44,7 @@ public class AccountGroupModelResourcePermission
 
 		if (!contains(permissionChecker, accountGroup, actionId)) {
 			throw new PrincipalException.MustHavePermission(
-				permissionChecker, AccountEntry.class.getName(),
+				permissionChecker, AccountGroup.class.getName(),
 				accountGroup.getAccountGroupId(), actionId);
 		}
 	}
@@ -57,7 +57,7 @@ public class AccountGroupModelResourcePermission
 
 		if (!contains(permissionChecker, accountGroupId, actionId)) {
 			throw new PrincipalException.MustHavePermission(
-				permissionChecker, AccountEntry.class.getName(), accountGroupId,
+				permissionChecker, AccountGroup.class.getName(), accountGroupId,
 				actionId);
 		}
 	}

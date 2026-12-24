@@ -425,6 +425,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 
 		Resource resource = getResource(webDAVRequest);
 
+		File file = null;
 		Lock lock = null;
 		int status = HttpServletResponse.SC_OK;
 
@@ -442,8 +443,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 				String contentType = _getContentType(
 					webDAVRequest.getHttpServletRequest(), null, fileName);
 
-				File file = FileUtil.createTempFile(
-					FileUtil.getExtension(fileName));
+				file = FileUtil.createTempFile(FileUtil.getExtension(fileName));
 
 				file.createNewFile();
 
@@ -503,6 +503,9 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 			}
 
 			status = WebDAVUtil.SC_LOCKED;
+		}
+		finally {
+			FileUtil.delete(file);
 		}
 
 		return new Status(lock, status);
@@ -690,9 +693,8 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 						destFileEntry.getFileEntryId(),
 						destFileEntry.getFileName(),
 						destFileEntry.getMimeType(), destFileEntry.getTitle(),
-						destFileEntry.getTitle(),
-						destFileEntry.getDescription(), StringPool.BLANK,
-						DLVersionNumberIncrease.MINOR, file,
+						StringPool.BLANK, destFileEntry.getDescription(),
+						StringPool.BLANK, DLVersionNumberIncrease.MINOR, file,
 						destFileEntry.getDisplayDate(),
 						destFileEntry.getExpirationDate(),
 						destFileEntry.getReviewDate(), serviceContext);
@@ -712,7 +714,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 
 			_dlAppService.updateFileEntry(
 				fileEntry.getFileEntryId(), fileName, fileEntry.getMimeType(),
-				fileEntry.getTitle(), fileEntry.getTitle(),
+				fileEntry.getTitle(), StringPool.BLANK,
 				fileEntry.getDescription(), StringPool.BLANK,
 				DLVersionNumberIncrease.MINOR, file, fileEntry.getDisplayDate(),
 				fileEntry.getExpirationDate(), fileEntry.getReviewDate(),
@@ -797,7 +799,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 
 				_dlAppService.updateFileEntry(
 					fileEntry.getFileEntryId(), fileName, contentType,
-					fileEntry.getTitle(), fileEntry.getTitle(),
+					fileEntry.getTitle(), StringPool.BLANK,
 					fileEntry.getDescription(), StringPool.BLANK,
 					DLVersionNumberIncrease.MINOR, file,
 					fileEntry.getDisplayDate(), fileEntry.getExpirationDate(),

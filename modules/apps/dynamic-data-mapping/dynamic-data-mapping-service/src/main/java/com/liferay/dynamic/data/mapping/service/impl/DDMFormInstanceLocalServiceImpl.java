@@ -267,7 +267,7 @@ public class DDMFormInstanceLocalServiceImpl
 		DDMFormInstance ddmFormInstance =
 			ddmFormInstancePersistence.findByPrimaryKey(ddmFormInstanceId);
 
-		deleteFormInstance(ddmFormInstance);
+		ddmFormInstanceLocalService.deleteFormInstance(ddmFormInstance);
 	}
 
 	@Override

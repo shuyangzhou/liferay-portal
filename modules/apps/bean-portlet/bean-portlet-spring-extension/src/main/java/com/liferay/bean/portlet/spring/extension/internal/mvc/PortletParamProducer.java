@@ -301,6 +301,10 @@ public class PortletParamProducer implements ApplicationContextAware {
 		if (cookieParam != null) {
 			Cookie[] cookies = portletRequest.getCookies();
 
+			if (cookies == null) {
+				cookies = new Cookie[0];
+			}
+
 			for (Cookie cookie : cookies) {
 				if (Objects.equals(cookieParam.value(), cookie.getName())) {
 					String cookieValue = cookie.getValue();

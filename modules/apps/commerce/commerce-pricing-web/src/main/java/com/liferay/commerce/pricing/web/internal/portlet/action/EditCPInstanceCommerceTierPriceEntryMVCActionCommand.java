@@ -11,6 +11,7 @@ import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryPriceExce
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryQuantityException;
 import com.liferay.commerce.price.list.exception.DuplicateCommerceTierPriceEntryException;
 import com.liferay.commerce.price.list.exception.DuplicateCommerceTierPriceEntryExternalReferenceCodeException;
+import com.liferay.commerce.price.list.exception.NoSuchPriceEntryException;
 import com.liferay.commerce.price.list.exception.NoSuchTierPriceEntryException;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommerceTierPriceEntry;
@@ -123,6 +124,7 @@ public class EditCPInstanceCommerceTierPriceEntryMVCActionCommand
 			}
 			else if (exception instanceof
 						DuplicateCommerceTierPriceEntryExternalReferenceCodeException ||
+					 exception instanceof NoSuchPriceEntryException ||
 					 exception instanceof NoSuchTierPriceEntryException ||
 					 exception instanceof PrincipalException) {
 

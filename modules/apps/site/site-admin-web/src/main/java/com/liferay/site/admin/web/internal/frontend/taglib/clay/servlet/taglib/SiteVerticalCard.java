@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -116,10 +117,10 @@ public class SiteVerticalCard extends BaseBaseClayCard implements VerticalCard {
 			return StringPool.DASH;
 		}
 
-		List<Group> childSites = _group.getChildren(true);
-
 		return LanguageUtil.format(
-			_httpServletRequest, "x-child-sites", childSites.size());
+			_httpServletRequest, "x-child-sites",
+			GroupLocalServiceUtil.getGroupsCount(
+				_group.getCompanyId(), _group.getGroupId(), true));
 	}
 
 	@Override

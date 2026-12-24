@@ -92,6 +92,7 @@ import com.liferay.portal.kernel.upload.LiferayFileItemException;
 import com.liferay.portal.kernel.upload.UploadException;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
 import com.liferay.portal.kernel.upload.UploadRequestSizeException;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -131,7 +132,6 @@ import java.io.Serializable;
 import java.text.Format;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -1437,10 +1437,10 @@ public class EditFileEntryMVCActionCommand extends BaseMVCActionCommand {
 						DLPortletInstanceSettings.getInstance(
 							themeDisplay.getLayout(), portletDisplay.getId());
 
-					int count = Arrays.binarySearch(
-						dlPortletInstanceSettings.getMimeTypes(), contentType);
+					if (!ArrayUtil.contains(
+							dlPortletInstanceSettings.getMimeTypes(),
+							contentType)) {
 
-					if (count < 0) {
 						throw new FileMimeTypeException(contentType);
 					}
 				}

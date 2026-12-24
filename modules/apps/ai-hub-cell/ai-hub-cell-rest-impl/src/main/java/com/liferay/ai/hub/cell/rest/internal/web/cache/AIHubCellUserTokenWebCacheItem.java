@@ -48,6 +48,10 @@ public class AIHubCellUserTokenWebCacheItem extends BaseWebCacheItem {
 			new AIHubCellUserTokenWebCacheItem(
 				audiencesList, localOAuthClient, oAuth2Application, userId));
 
+		if (accessToken == null) {
+			return null;
+		}
+
 		if (!isExpired(accessToken)) {
 			OAuth2Authorization oAuth2Authorization =
 				oAuth2AuthorizationLocalService.

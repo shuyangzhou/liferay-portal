@@ -153,6 +153,10 @@ public class StyleBookEntryProviderUtil {
 	}
 
 	private static boolean _isConnectedGroup(long groupId, Layout layout) {
+		if (groupId == layout.getGroupId()) {
+			return true;
+		}
+
 		try {
 			return ArrayUtil.contains(
 				_getGroupIds(layout.getCompanyId(), layout.getGroupId()),

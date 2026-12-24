@@ -9,7 +9,6 @@ import com.liferay.commerce.machine.learning.forecast.CommerceAccountCommerceMLF
 import com.liferay.commerce.machine.learning.forecast.CommerceAccountCommerceMLForecastManager;
 import com.liferay.headless.commerce.machine.learning.dto.v1_0.AccountForecast;
 import com.liferay.headless.commerce.machine.learning.internal.constants.CommerceMLForecastConstants;
-import com.liferay.headless.commerce.machine.learning.internal.dto.v1_0.converter.CommerceMLForecastCompositeResourcePrimaryKey;
 import com.liferay.headless.commerce.machine.learning.internal.helper.v1_0.CommerceAccountPermissionHelper;
 import com.liferay.headless.commerce.machine.learning.internal.security.permission.CommerceMLPermissionUtil;
 import com.liferay.headless.commerce.machine.learning.resource.v1_0.AccountForecastResource;
@@ -128,12 +127,9 @@ public class AccountForecastResourceImpl
 				commerceAccountCommerceMLForecast ->
 					_accountForecastDTOConverter.toDTO(
 						new DefaultDTOConverterContext(
-							new CommerceMLForecastCompositeResourcePrimaryKey(
-								commerceAccountCommerceMLForecast.
-									getCompanyId(),
-								commerceAccountCommerceMLForecast.
-									getForecastId()),
-							contextAcceptLanguage.getPreferredLocale()))),
+							commerceAccountCommerceMLForecast.getForecastId(),
+							contextAcceptLanguage.getPreferredLocale()),
+						commerceAccountCommerceMLForecast)),
 			pagination,
 			_commerceAccountCommerceMLForecastManager.
 				getMonthlyRevenueCommerceAccountCommerceMLForecastsCount(

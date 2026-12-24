@@ -214,14 +214,14 @@ public class DLFileVersionCTDisplayRenderer
 			"px;\"><source src=\"",
 			displayContext.getDownloadURL(
 				_VIDEO_PREVIEW + ",mp4",
-				audioProcessor.getPreviewFileSize(fileVersion, "mp4"),
+				videoProcessor.getPreviewFileSize(fileVersion, "mp4"),
 				FileUtil.stripExtension(fileName) + ".mp4"),
 			"\" type=\"video/mp4\"/><source src=\"",
 			displayContext.getDownloadURL(
 				_VIDEO_PREVIEW + ",ogv",
-				audioProcessor.getPreviewFileSize(fileVersion, "ogv"),
+				videoProcessor.getPreviewFileSize(fileVersion, "ogv"),
 				FileUtil.stripExtension(fileName) + ".ogv"),
-			"\" type=\"video/ogv\"/></audio>");
+			"\" type=\"video/ogg\"/></video>");
 	}
 
 	protected static InputStream getDownloadInputStream(

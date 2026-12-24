@@ -12,6 +12,7 @@ import com.liferay.change.tracking.service.CTRemoteLocalService;
 import com.liferay.change.tracking.service.CTRemoteService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -72,7 +73,7 @@ public class CTRemoteResourceImpl extends BaseCTRemoteResourceImpl {
 			com.liferay.change.tracking.model.CTRemote.class.getName(), search,
 			pagination,
 			queryConfig -> queryConfig.setSelectedFieldNames(
-				Field.ENTRY_CLASS_PK),
+				Field.ENTRY_CLASS_PK, Field.UID),
 			searchContext -> {
 				searchContext.setCompanyId(contextCompany.getCompanyId());
 
@@ -81,8 +82,19 @@ public class CTRemoteResourceImpl extends BaseCTRemoteResourceImpl {
 				}
 			},
 			sorts,
-			document -> _toCTRemote(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
+			document -> {
+				long ctRemoteId = GetterUtil.getLong(
+					document.get(Field.ENTRY_CLASS_PK));
+
+				if (_ctRemoteLocalService.fetchCTRemote(ctRemoteId) == null) {
+					_indexer.delete(
+						contextCompany.getCompanyId(), document.get(Field.UID));
+
+					return null;
+				}
+
+				return _toCTRemote(ctRemoteId);
+			});
 	}
 
 	@Override
@@ -198,5 +210,10 @@ public class CTRemoteResourceImpl extends BaseCTRemoteResourceImpl {
 
 	@Reference
 	private CTRemoteService _ctRemoteService;
+
+	@Reference(
+		target = "(indexer.class.name=com.liferay.change.tracking.model.CTRemote)"
+	)
+	private Indexer<?> _indexer;
 
 }

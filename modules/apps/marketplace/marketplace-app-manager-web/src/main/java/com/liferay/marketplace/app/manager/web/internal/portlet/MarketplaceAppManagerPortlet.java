@@ -400,7 +400,7 @@ public class MarketplaceAppManagerPortlet extends MVCPortlet {
 
 		if (!permissionChecker.isOmniadmin()) {
 			PrincipalException principalException =
-				new PrincipalException.MustBeCompanyAdmin(
+				new PrincipalException.MustBeOmniadmin(
 					permissionChecker.getUserId());
 
 			throw new PortletException(principalException);

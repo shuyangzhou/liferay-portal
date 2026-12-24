@@ -584,8 +584,6 @@ public class GCSStore implements Store {
 		int visitedPageLimit = Math.max(evictedBlobQuota / 10, 10);
 
 		while ((evictedBlobQuota > 0) && (visitedPageLimit > 0)) {
-			boolean emptyPage = true;
-
 			Page<Blob> blobPage = bucket.list(
 				Storage.BlobListOption.fields(
 					Storage.BlobField.ID, Storage.BlobField.NAME,
@@ -608,8 +606,6 @@ public class GCSStore implements Store {
 					evictedBlobsCount++;
 				}
 
-				emptyPage = false;
-
 				lastVisitedBlobName = blob.getName();
 			}
 
@@ -621,7 +617,7 @@ public class GCSStore implements Store {
 				storageBatch = _gcsStore.batch();
 			}
 
-			if (emptyPage) {
+			if (!blobPage.hasNextPage()) {
 				lastVisitedBlobName = StringPool.BLANK;
 
 				break;

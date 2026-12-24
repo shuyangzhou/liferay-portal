@@ -147,6 +147,10 @@ public class SiteAdminDisplayContext {
 	}
 
 	public Group getGroup() throws PortalException {
+		if (_group != null) {
+			return _group;
+		}
+
 		long groupId = getGroupId();
 
 		if (groupId > 0) {
@@ -167,6 +171,10 @@ public class SiteAdminDisplayContext {
 	}
 
 	public GroupSearch getGroupSearch() throws PortalException {
+		if (_groupSearch != null) {
+			return _groupSearch;
+		}
+
 		GroupSearch groupSearch = new GroupSearch(
 			_liferayPortletRequest, getPortletURL());
 
@@ -192,7 +200,9 @@ public class SiteAdminDisplayContext {
 
 		groupSearch.setRowChecker(siteChecker);
 
-		return groupSearch;
+		_groupSearch = groupSearch;
+
+		return _groupSearch;
 	}
 
 	public int getOrganizationsCount(Group group) {
@@ -278,6 +288,7 @@ public class SiteAdminDisplayContext {
 	private String _displayStyle;
 	private Group _group;
 	private long _groupId;
+	private GroupSearch _groupSearch;
 	private final HttpServletRequest _httpServletRequest;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;

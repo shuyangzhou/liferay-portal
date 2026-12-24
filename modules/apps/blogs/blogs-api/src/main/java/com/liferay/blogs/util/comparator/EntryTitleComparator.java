@@ -13,11 +13,13 @@ import com.liferay.portal.kernel.util.OrderByComparator;
  */
 public class EntryTitleComparator extends OrderByComparator<BlogsEntry> {
 
-	public static final String ORDER_BY_ASC = "BlogsEntry.title ASC";
+	public static final String ORDER_BY_ASC =
+		"BlogsEntry.title ASC, BlogsEntry.entryId ASC";
 
-	public static final String ORDER_BY_DESC = "BlogsEntry.title DESC";
+	public static final String ORDER_BY_DESC =
+		"BlogsEntry.title DESC, BlogsEntry.entryId DESC";
 
-	public static final String[] ORDER_BY_FIELDS = {"title"};
+	public static final String[] ORDER_BY_FIELDS = {"title", "entryId"};
 
 	public static EntryTitleComparator getInstance(boolean ascending) {
 		if (ascending) {
@@ -33,6 +35,10 @@ public class EntryTitleComparator extends OrderByComparator<BlogsEntry> {
 		String title2 = entry2.getTitle();
 
 		int value = title1.compareTo(title2);
+
+		if (value == 0) {
+			value = Long.compare(entry1.getEntryId(), entry2.getEntryId());
+		}
 
 		if (_ascending) {
 			return value;

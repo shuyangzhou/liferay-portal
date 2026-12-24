@@ -866,7 +866,9 @@ public class ViewChangesDisplayContext {
 						_language.format(
 							_httpServletRequest, "published-by-x-on-x",
 							new Object[] {
-								_ctCollection.getUserName(),
+								_portal.getUserName(
+									_ctCollection.getStatusByUserId(),
+									StringPool.BLANK),
 								format.format(_ctCollection.getStatusDate())
 							},
 							false));

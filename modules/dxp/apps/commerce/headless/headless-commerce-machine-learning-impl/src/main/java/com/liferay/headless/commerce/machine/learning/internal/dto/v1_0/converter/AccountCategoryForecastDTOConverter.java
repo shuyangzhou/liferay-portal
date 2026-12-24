@@ -8,7 +8,6 @@ package com.liferay.headless.commerce.machine.learning.internal.dto.v1_0.convert
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.commerce.machine.learning.forecast.AssetCategoryCommerceMLForecast;
-import com.liferay.commerce.machine.learning.forecast.AssetCategoryCommerceMLForecastManager;
 import com.liferay.headless.commerce.machine.learning.dto.v1_0.AccountCategoryForecast;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -35,18 +34,9 @@ public class AccountCategoryForecastDTOConverter
 
 	@Override
 	public AccountCategoryForecast toDTO(
-			DTOConverterContext dtoConverterContext)
+			DTOConverterContext dtoConverterContext,
+			AssetCategoryCommerceMLForecast assetCategoryCommerceMLForecast)
 		throws Exception {
-
-		CommerceMLForecastCompositeResourcePrimaryKey compositeResourcePrimKey =
-			(CommerceMLForecastCompositeResourcePrimaryKey)
-				dtoConverterContext.getId();
-
-		AssetCategoryCommerceMLForecast assetCategoryCommerceMLForecast =
-			_assetCategoryCommerceMLForecastManager.
-				getAssetCategoryCommerceMLForecast(
-					compositeResourcePrimKey.getCompanyId(),
-					compositeResourcePrimKey.getForecastId());
 
 		return new AccountCategoryForecast() {
 			{
@@ -80,10 +70,6 @@ public class AccountCategoryForecastDTOConverter
 			}
 		};
 	}
-
-	@Reference
-	private AssetCategoryCommerceMLForecastManager
-		_assetCategoryCommerceMLForecastManager;
 
 	@Reference
 	private AssetCategoryLocalService _assetCategoryLocalService;

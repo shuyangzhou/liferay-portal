@@ -106,9 +106,6 @@ public class AIHubClientImpl implements AIHubClient {
 			_configurationProvider.getCompanyConfiguration(
 				AIHubCellConfiguration.class, companyId);
 
-		JSONObject accessTokenJSONObject = AIHubCellAccessTokenWebCacheItem.get(
-			aiHubCellConfiguration, companyId);
-
 		OAuth2Application oAuth2Application =
 			_oAuth2ApplicationLocalService.
 				getOAuth2ApplicationByExternalReferenceCode(
@@ -119,7 +116,7 @@ public class AIHubClientImpl implements AIHubClient {
 				_userLocalService);
 
 		return _postAIHubAgentInstance(
-			accessTokenJSONObject.getString("access_token"),
+			_getAccessToken(aiHubCellConfiguration, companyId),
 			aiHubAgentDefinitionExternalReferenceCode, contextJSONObject,
 			aiHubCellConfiguration.serviceURL(), timeout,
 			AIHubCellUserTokenWebCacheItem.get(
@@ -159,9 +156,6 @@ public class AIHubClientImpl implements AIHubClient {
 			_configurationProvider.getCompanyConfiguration(
 				AIHubCellConfiguration.class, companyId);
 
-		JSONObject accessTokenJSONObject = AIHubCellAccessTokenWebCacheItem.get(
-			aiHubCellConfiguration, companyId);
-
 		Http.Options options = new Http.Options();
 
 		options.addHeader(
@@ -169,10 +163,24 @@ public class AIHubClientImpl implements AIHubClient {
 		options.addHeader(HttpHeaders.ACCEPT, ContentTypes.APPLICATION_JSON);
 		options.addHeader(
 			HttpHeaders.AUTHORIZATION,
-			"Bearer " + accessTokenJSONObject.getString("access_token"));
+			"Bearer " + _getAccessToken(aiHubCellConfiguration, companyId));
 		options.setLocation(aiHubCellConfiguration.serviceURL() + path);
 
 		return _getResponseJSONObject(options);
+	}
+
+	private String _getAccessToken(
+			AIHubCellConfiguration aiHubCellConfiguration, long companyId)
+		throws Exception {
+
+		JSONObject jsonObject = AIHubCellAccessTokenWebCacheItem.get(
+			aiHubCellConfiguration, companyId);
+
+		if (jsonObject == null) {
+			throw new PortalException("Unable to get an access token");
+		}
+
+		return jsonObject.getString("access_token");
 	}
 
 	private JSONObject _getResponseJSONObject(Http.Options options)

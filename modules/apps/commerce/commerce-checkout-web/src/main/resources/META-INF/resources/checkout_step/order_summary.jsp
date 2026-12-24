@@ -277,7 +277,7 @@ if (priceDisplayType.equals(CommercePricingConstants.TAX_INCLUDED_IN_PRICE)) {
 								Date requestedDeliveryDate = commerceOrder.getRequestedDeliveryDate();
 
 								if (requestedDeliveryDate != null) {
-									Calendar calendar = CalendarFactoryUtil.getCalendar(requestedDeliveryDate.getTime());
+									Calendar calendar = CalendarFactoryUtil.getCalendar(requestedDeliveryDate.getTime(), timeZone);
 
 									requestedDeliveryDay = calendar.get(Calendar.DAY_OF_MONTH);
 									requestedDeliveryMonth = calendar.get(Calendar.MONTH);

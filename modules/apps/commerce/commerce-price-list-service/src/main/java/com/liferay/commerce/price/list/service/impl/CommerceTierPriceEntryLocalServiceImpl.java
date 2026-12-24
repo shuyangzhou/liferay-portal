@@ -49,6 +49,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
+import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -67,7 +68,6 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -186,13 +186,15 @@ public class CommerceTierPriceEntryLocalServiceImpl
 			BigDecimal minQuantity, ServiceContext serviceContext)
 		throws PortalException {
 
-		Calendar now = new GregorianCalendar();
+		User user = _userLocalService.getUser(serviceContext.getUserId());
+
+		Calendar now = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return commerceTierPriceEntryLocalService.addCommerceTierPriceEntry(
 			externalReferenceCode, commercePriceEntryId, price, promoPrice,
 			minQuantity, bulkPricing, true, null, null, null, null,
 			now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH),
-			now.get(Calendar.YEAR), now.get(Calendar.HOUR),
+			now.get(Calendar.YEAR), now.get(Calendar.HOUR_OF_DAY),
 			now.get(Calendar.MINUTE), 0, 0, 0, 0, 0, true, serviceContext);
 	}
 
@@ -373,7 +375,9 @@ public class CommerceTierPriceEntryLocalServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		Calendar now = new GregorianCalendar();
+		User user = _userLocalService.getUser(serviceContext.getUserId());
+
+		Calendar now = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return commerceTierPriceEntryLocalService.
 			addOrUpdateCommerceTierPriceEntry(
@@ -381,8 +385,8 @@ public class CommerceTierPriceEntryLocalServiceImpl
 				commercePriceEntryId, price, promoPrice, minQuantity, true,
 				true, null, null, null, null, now.get(Calendar.MONTH),
 				now.get(Calendar.DAY_OF_MONTH), now.get(Calendar.YEAR),
-				now.get(Calendar.HOUR), now.get(Calendar.MINUTE), 0, 0, 0, 0, 0,
-				true, priceEntryExternalReferenceCode, serviceContext);
+				now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), 0, 0,
+				0, 0, 0, true, priceEntryExternalReferenceCode, serviceContext);
 	}
 
 	@Override
@@ -623,14 +627,16 @@ public class CommerceTierPriceEntryLocalServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		Calendar now = new GregorianCalendar();
+		User user = _userLocalService.getUser(serviceContext.getUserId());
+
+		Calendar now = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return commerceTierPriceEntryLocalService.updateCommerceTierPriceEntry(
 			commerceTierPriceEntryId, price, promoPrice, minQuantity,
 			bulkPricing, true, null, null, null, null, now.get(Calendar.MONTH),
 			now.get(Calendar.DAY_OF_MONTH), now.get(Calendar.YEAR),
-			now.get(Calendar.HOUR), now.get(Calendar.MINUTE), 0, 0, 0, 0, 0,
-			true, serviceContext);
+			now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), 0, 0, 0, 0,
+			0, true, serviceContext);
 	}
 
 	@Override

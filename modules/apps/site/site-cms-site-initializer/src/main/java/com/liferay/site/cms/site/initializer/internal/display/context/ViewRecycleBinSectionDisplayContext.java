@@ -226,7 +226,11 @@ public class ViewRecycleBinSectionDisplayContext
 	}
 
 	private List<Long> _getTrashEnabledDepotEntryGroupIds() {
-		return ListUtil.filter(
+		if (_trashEnabledDepotEntryGroupIds != null) {
+			return _trashEnabledDepotEntryGroupIds;
+		}
+
+		_trashEnabledDepotEntryGroupIds = ListUtil.filter(
 			DepotEntryServiceUtil.getDepotEntryGroupIds(
 				themeDisplay.getCompanyId(), themeDisplay.getUserId(),
 				DepotConstants.TYPE_SPACE),
@@ -239,6 +243,8 @@ public class ViewRecycleBinSectionDisplayContext
 
 				return false;
 			});
+
+		return _trashEnabledDepotEntryGroupIds;
 	}
 
 	private boolean _isShowEmptyRecycleBinAction() {
@@ -285,6 +291,7 @@ public class ViewRecycleBinSectionDisplayContext
 	private final ObjectEntryFolderLocalService _objectEntryFolderLocalService;
 	private final SearchResultResource.Factory _searchResultResourceFactory;
 	private final ThemeDisplay _themeDisplay;
+	private List<Long> _trashEnabledDepotEntryGroupIds;
 	private final TrashHelper _trashHelper;
 
 }

@@ -76,15 +76,17 @@ public class BreadcrumbUtil {
 
 		boolean hasAll = ArrayUtil.contains(types, ENTRY_TYPE_ANY);
 
-		return BreadcrumbEntryListBuilder.add(
+		return BreadcrumbEntryListBuilder.addAll(
 			() -> hasAll || ArrayUtil.contains(types, ENTRY_TYPE_GUEST_GROUP),
-			getGuestGroupBreadcrumbEntry(themeDisplay)
+			() -> Collections.singletonList(
+				getGuestGroupBreadcrumbEntry(themeDisplay))
 		).addAll(
 			() -> hasAll || ArrayUtil.contains(types, ENTRY_TYPE_PARENT_GROUP),
 			() -> getParentGroupBreadcrumbEntries(themeDisplay)
-		).add(
+		).addAll(
 			() -> hasAll || ArrayUtil.contains(types, ENTRY_TYPE_CURRENT_GROUP),
-			getScopeGroupBreadcrumbEntry(themeDisplay)
+			() -> Collections.singletonList(
+				getScopeGroupBreadcrumbEntry(themeDisplay))
 		).addAll(
 			() -> hasAll || ArrayUtil.contains(types, ENTRY_TYPE_LAYOUT),
 			() -> getLayoutBreadcrumbEntries(httpServletRequest, themeDisplay)

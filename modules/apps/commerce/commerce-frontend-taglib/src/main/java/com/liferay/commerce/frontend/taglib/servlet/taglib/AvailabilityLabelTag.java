@@ -31,6 +31,11 @@ public class AvailabilityLabelTag extends IncludeTag {
 	@Override
 	public int doStartTag() throws JspException {
 		try {
+			HttpServletRequest httpServletRequest =
+				(HttpServletRequest)pageContext.getRequest();
+
+			setAttributes(httpServletRequest);
+
 			InfoItemRenderer<CPDefinition> infoItemRenderer =
 				(InfoItemRenderer<CPDefinition>)
 					_infoItemRendererRegistry.getInfoItemRenderer(
@@ -39,7 +44,7 @@ public class AvailabilityLabelTag extends IncludeTag {
 			infoItemRenderer.render(
 				CPDefinitionLocalServiceUtil.getCPDefinition(
 					_cpCatalogEntry.getCPDefinitionId()),
-				(HttpServletRequest)pageContext.getRequest(),
+				httpServletRequest,
 				PipingServletResponseFactory.createPipingServletResponse(
 					pageContext));
 		}

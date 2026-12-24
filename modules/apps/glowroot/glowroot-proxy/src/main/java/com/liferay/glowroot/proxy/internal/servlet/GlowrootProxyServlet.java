@@ -84,7 +84,7 @@ public class GlowrootProxyServlet extends ProxyServlet implements Serializable {
 				httpServletRequest);
 
 			if (!permissionChecker.isOmniadmin()) {
-				throw new PrincipalException.MustBeCompanyAdmin(
+				throw new PrincipalException.MustBeOmniadmin(
 					permissionChecker.getUserId());
 			}
 

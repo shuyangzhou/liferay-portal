@@ -16,6 +16,7 @@ import com.liferay.bulk.rest.dto.v1_0.DocumentBulkSelection;
 import com.liferay.bulk.rest.dto.v1_0.TaxonomyCategory;
 import com.liferay.bulk.rest.dto.v1_0.TaxonomyVocabulary;
 import com.liferay.bulk.rest.internal.selection.v1_0.BulkActionBulkSelectionFactory;
+import com.liferay.bulk.rest.internal.util.AssetEntryBulkSelectionUtil;
 import com.liferay.bulk.rest.internal.util.DocumentBulkSelectionUtil;
 import com.liferay.bulk.rest.resource.v1_0.TaxonomyVocabularyResource;
 import com.liferay.bulk.selection.BulkSelection;
@@ -31,10 +32,8 @@ import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
-import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Localization;
@@ -100,10 +99,8 @@ public class TaxonomyVocabularyResourceImpl
 
 		assetEntryBulkSelection.forEach(
 			assetEntry -> {
-				if (ModelResourcePermissionUtil.contains(
-						permissionChecker, assetEntry.getGroupId(),
-						assetEntry.getClassName(), assetEntry.getClassPK(),
-						ActionKeys.UPDATE)) {
+				if (AssetEntryBulkSelectionUtil.hasEditPermission(
+						assetEntry, permissionChecker)) {
 
 					List<AssetCategory> assetEntryAssetCategories =
 						_assetCategoryLocalService.getCategories(

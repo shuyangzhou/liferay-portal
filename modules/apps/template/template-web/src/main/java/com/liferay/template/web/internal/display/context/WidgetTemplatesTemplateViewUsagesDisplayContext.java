@@ -139,11 +139,20 @@ public class WidgetTemplatesTemplateViewUsagesDisplayContext {
 	}
 
 	public int getUsagesCount() {
-		return PortletPreferenceValueLocalServiceUtil.
-			getPortletPreferenceValuesCount(
-				_ddmTemplate.getCompanyId(), "displayStyle",
-				PortletDisplayTemplate.DISPLAY_STYLE_PREFIX +
-					HtmlUtil.escape(_ddmTemplate.getTemplateKey()));
+		if (_usagesCount != null) {
+			return _usagesCount;
+		}
+
+		DDMTemplate ddmTemplate = getDDMTemplate();
+
+		_usagesCount =
+			PortletPreferenceValueLocalServiceUtil.
+				getPortletPreferenceValuesCount(
+					ddmTemplate.getCompanyId(), "displayStyle",
+					PortletDisplayTemplate.DISPLAY_STYLE_PREFIX +
+						HtmlUtil.escape(ddmTemplate.getTemplateKey()));
+
+		return _usagesCount;
 	}
 
 	public VerticalNavItemList getVerticalItemList() {
@@ -171,17 +180,11 @@ public class WidgetTemplatesTemplateViewUsagesDisplayContext {
 			widgetTemplatesUsagesSearchContainer = new SearchContainer<>(
 				_renderRequest, _getPortletURL(), null, "there-are-no-usages");
 
-		DDMTemplate ddmTemplate = getDDMTemplate();
-
 		widgetTemplatesUsagesSearchContainer.setResultsAndTotal(
 			() -> _getWidgetTemplatesUsages(
 				widgetTemplatesUsagesSearchContainer.getStart(),
 				widgetTemplatesUsagesSearchContainer.getEnd()),
-			PortletPreferenceValueLocalServiceUtil.
-				getPortletPreferenceValuesCount(
-					ddmTemplate.getCompanyId(), "displayStyle",
-					PortletDisplayTemplate.DISPLAY_STYLE_PREFIX +
-						HtmlUtil.escape(ddmTemplate.getTemplateKey())));
+			getUsagesCount());
 
 		_widgetTemplatesUsagesSearchContainer =
 			widgetTemplatesUsagesSearchContainer;
@@ -250,6 +253,7 @@ public class WidgetTemplatesTemplateViewUsagesDisplayContext {
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
 	private final ThemeDisplay _themeDisplay;
+	private Integer _usagesCount;
 	private SearchContainer<PortletPreferences>
 		_widgetTemplatesUsagesSearchContainer;
 

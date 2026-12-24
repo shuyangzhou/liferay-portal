@@ -143,7 +143,7 @@ public class TemplateNode extends LinkedHashMap<String, Object> {
 	@Override
 	public Object clone() {
 		TemplateNode templateNode = new TemplateNode(
-			_locale, _themeDisplay, getName(), getData(), getType(),
+			_locale, _themeDisplay, getName(), _getData(), getType(),
 			getAttributes());
 
 		for (Map.Entry<String, TemplateNode> entry :
