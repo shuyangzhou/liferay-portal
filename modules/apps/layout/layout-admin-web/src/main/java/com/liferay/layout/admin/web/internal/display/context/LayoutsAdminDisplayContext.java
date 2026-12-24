@@ -131,12 +131,14 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author Eudaldo Alonso
@@ -497,7 +499,8 @@ public class LayoutsAdminDisplayContext {
 			layout.getDescriptionMap(), layout.getKeywordsMap(),
 			layout.getRobotsMap(), layout.getType(),
 			unicodeProperties.toString(), true, true, Collections.emptyMap(),
-			layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+			layout.getMasterLayoutPageTemplateEntryERC(),
+			layout.getMasterLayoutPageTemplateEntryScopeERC(), serviceContext);
 
 		draftLayout = _layoutService.copyLayoutContent(layout, draftLayout);
 
@@ -2134,19 +2137,21 @@ public class LayoutsAdminDisplayContext {
 			return true;
 		}
 
-		Layout selLayout = getSelLayout();
+		if (_ancestorPlids == null) {
+			Set<Long> ancestorPlids = new HashSet<>();
 
-		if (selLayout == null) {
-			return false;
-		}
+			Layout selLayout = getSelLayout();
 
-		for (Layout layout : selLayout.getAncestors()) {
-			if (plid == layout.getPlid()) {
-				return true;
+			if (selLayout != null) {
+				for (Layout layout : selLayout.getAncestors()) {
+					ancestorPlids.add(layout.getPlid());
+				}
 			}
+
+			_ancestorPlids = ancestorPlids;
 		}
 
-		return false;
+		return _ancestorPlids.contains(plid);
 	}
 
 	protected final HttpServletRequest httpServletRequest;
@@ -2658,6 +2663,7 @@ public class LayoutsAdminDisplayContext {
 		LayoutsAdminDisplayContext.class);
 
 	private Long _activeLayoutSetBranchId;
+	private Set<Long> _ancestorPlids;
 	private String _backURL;
 	private final CETManager _cetManager;
 	private String _displayStyle;

@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -148,12 +149,14 @@ public class ContentDashboardAdminDisplayContext {
 
 		if (vocabularyNames.size() == 2) {
 			return ResourceBundleUtil.getString(
-				_resourceBundle, "content-per-x-and-x", vocabularyNames.get(0),
-				vocabularyNames.get(1));
+				_resourceBundle, "content-per-x-and-x",
+				HtmlUtil.escape(vocabularyNames.get(0)),
+				HtmlUtil.escape(vocabularyNames.get(1)));
 		}
 		else if (vocabularyNames.size() == 1) {
 			return ResourceBundleUtil.getString(
-				_resourceBundle, "content-per-x", vocabularyNames.get(0));
+				_resourceBundle, "content-per-x",
+				HtmlUtil.escape(vocabularyNames.get(0)));
 		}
 
 		return ResourceBundleUtil.getString(_resourceBundle, "content");
@@ -362,9 +365,15 @@ public class ContentDashboardAdminDisplayContext {
 	}
 
 	public String getPanelState() {
-		return SessionClicks.get(
+		if (_panelState != null) {
+			return _panelState;
+		}
+
+		_panelState = SessionClicks.get(
 			_portal.getHttpServletRequest(_liferayPortletRequest),
 			"com.liferay.content.dashboard.web_panelState", "closed");
+
+		return _panelState;
 	}
 
 	public String getPortletDisplayId() {
@@ -463,10 +472,16 @@ public class ContentDashboardAdminDisplayContext {
 	}
 
 	public String getSelectedItemRowId() {
-		return SessionClicks.get(
+		if (_selectedItemRowId != null) {
+			return _selectedItemRowId;
+		}
+
+		_selectedItemRowId = SessionClicks.get(
 			_portal.getHttpServletRequest(_liferayPortletRequest),
 			"com.liferay.content.dashboard.web_selectedItemRowId",
 			StringPool.BLANK);
+
+		return _selectedItemRowId;
 	}
 
 	public String getStartDateString() {
@@ -600,11 +615,13 @@ public class ContentDashboardAdminDisplayContext {
 	private final String _languageDirection;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
+	private String _panelState;
 	private final Portal _portal;
 	private final ResourceBundle _resourceBundle;
 	private String _reviewDateString;
 	private long _scopeId;
 	private final SearchContainer<ContentDashboardItem<?>> _searchContainer;
+	private String _selectedItemRowId;
 	private String _startDateString;
 	private Integer _status;
 	private Boolean _swapConfigurationEnabled;

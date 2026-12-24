@@ -10,7 +10,6 @@ import com.liferay.adaptive.media.image.html.AMImageHTMLTagFactory;
 import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.media.CommerceCatalogDefaultImage;
-import com.liferay.commerce.media.CommerceMediaResolver;
 import com.liferay.commerce.product.catalog.CPCatalogEntry;
 import com.liferay.commerce.product.catalog.CPQuery;
 import com.liferay.commerce.product.constants.CPPortletKeys;
@@ -84,7 +83,6 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 			AMImageHTMLTagFactory amImageHTMLTagFactory,
 			ConfigurationProvider configurationProvider,
 			CommerceCatalogDefaultImage commerceCatalogDefaultImage,
-			CommerceMediaResolver commerceMediaResolver,
 			CPAttachmentFileEntryLocalService cpAttachmentFileEntryLocalService,
 			CPContentListEntryRendererRegistry contentListEntryRendererRegistry,
 			CPContentListRendererRegistry cpContentListRendererRegistry,
@@ -110,7 +108,6 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 		_amImageHTMLTagFactory = amImageHTMLTagFactory;
 		_configurationProvider = configurationProvider;
 		_commerceCatalogDefaultImage = commerceCatalogDefaultImage;
-		_commerceMediaResolver = commerceMediaResolver;
 		_cpAttachmentFileEntryLocalService = cpAttachmentFileEntryLocalService;
 		_cpDataSourceRegistry = cpDataSourceRegistry;
 		_cpDefinitionHelper = cpDefinitionHelper;
@@ -207,7 +204,7 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 			_amImageHTMLTagFactory,
 			_portal.getClassNameId(CPDefinition.class.getName()),
 			cpDefinition.getCPDefinitionId(), _commerceCatalogDefaultImage,
-			_commerceMediaResolver, _cpAttachmentFileEntryLocalService, false,
+			_cpAttachmentFileEntryLocalService, false,
 			cpDefinition.getGroupId(), themeDisplay);
 	}
 
@@ -411,7 +408,6 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 	private final AMImageHTMLTagFactory _amImageHTMLTagFactory;
 	private final long _cProductId;
 	private final CommerceCatalogDefaultImage _commerceCatalogDefaultImage;
-	private final CommerceMediaResolver _commerceMediaResolver;
 	private final ConfigurationProvider _configurationProvider;
 	private final CPAttachmentFileEntryLocalService
 		_cpAttachmentFileEntryLocalService;

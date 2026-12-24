@@ -62,6 +62,10 @@ public class CPCategoryContentDisplayContext {
 	}
 
 	public AssetCategory getAssetCategory() throws PortalException {
+		if (_assetCategory != null) {
+			return _assetCategory;
+		}
+
 		if (_cpCategoryContentPortletInstanceConfiguration.useAssetCategory()) {
 			_assetCategory =
 				_assetCategoryService.fetchCategoryByExternalReferenceCode(
@@ -105,10 +109,6 @@ public class CPCategoryContentDisplayContext {
 
 		CPAttachmentFileEntry cpAttachmentFileEntry =
 			cpAttachmentFileEntries.get(0);
-
-		if (cpAttachmentFileEntry == null) {
-			return null;
-		}
 
 		return _commerceMediaResolver.getURL(
 			CommerceUtil.getCommerceAccountId(

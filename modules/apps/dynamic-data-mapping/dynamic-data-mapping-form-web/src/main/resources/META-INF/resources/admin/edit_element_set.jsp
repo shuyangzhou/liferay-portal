@@ -22,6 +22,8 @@ if (structure != null) {
 
 String structureKey = BeanParamUtil.getString(structure, request, "structureKey", DDMStructure::getStructureKey);
 
+String dataProviderInstanceParameterSettingsURL = ddmFormAdminDisplayContext.getDataProviderInstanceParameterSettingsURL();
+String dataProviderInstancesURL = ddmFormAdminDisplayContext.getDataProviderInstancesURL();
 JSONObject formBuilderContextJSONObject = ddmFormAdminDisplayContext.getFormBuilderContextJSONObject();
 
 portletDisplay.setShowBackIcon(true);

@@ -7,7 +7,6 @@ package com.liferay.headless.admin.taxonomy.internal.resource.v1_0;
 
 import com.liferay.asset.categories.admin.web.constants.AssetCategoriesAdminPortletKeys;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
-import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
@@ -26,11 +25,11 @@ import com.liferay.headless.admin.taxonomy.dto.v1_0.AssetLibrary;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.AssetType;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.Project;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.TaxonomyVocabulary;
-import com.liferay.headless.admin.taxonomy.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.taxonomy.internal.odata.entity.v1_0.VocabularyEntityModel;
 import com.liferay.headless.admin.taxonomy.internal.util.TaxonomyGroupUtil;
 import com.liferay.headless.admin.taxonomy.resource.v1_0.TaxonomyVocabularyResource;
 import com.liferay.headless.common.spi.service.context.ServiceContextBuilder;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.StringBundler;
@@ -1132,16 +1131,7 @@ public class TaxonomyVocabularyResourceImpl
 						contextAcceptLanguage.isAcceptAllLanguages(),
 						assetVocabulary.getTitleMap()));
 				setNumberOfTaxonomyCategories(
-					() -> {
-						List<AssetCategory> assetCategories =
-							assetVocabulary.getCategories();
-
-						if (assetCategories != null) {
-							return assetCategories.size();
-						}
-
-						return 0;
-					});
+					assetVocabulary::getCategoriesCount);
 				setProjects(() -> _getProjects(assetVocabulary));
 				setSiteId(
 					() -> {

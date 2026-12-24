@@ -1879,7 +1879,7 @@ public class DefaultObjectEntryManagerImpl
 
 		if (objectRelationship.isEdge()) {
 			com.liferay.object.model.ObjectEntry
-				nestedServiceBuilderObjectEntry =
+				serviceBuilderNestedObjectEntry =
 					_objectEntryService.fetchObjectEntry(
 						nestedObjectEntry.getExternalReferenceCode(), groupId,
 						relatedObjectDefinition.getObjectDefinitionId());
@@ -1888,7 +1888,7 @@ public class DefaultObjectEntryManagerImpl
 					ObjectEntryThreadLocal.
 						setSkipRootObjectEntryVersionWithSafeCloseable(true)) {
 
-				if (nestedServiceBuilderObjectEntry == null) {
+				if (serviceBuilderNestedObjectEntry == null) {
 					nestedObjectEntry = addRelatedObjectEntry(
 						dtoConverterContext,
 						serviceBuilderObjectEntry.getExternalReferenceCode(),
@@ -1914,16 +1914,16 @@ public class DefaultObjectEntryManagerImpl
 		}
 		else {
 			com.liferay.object.model.ObjectEntry
-				nestedServiceBuilderObjectEntry = null;
+				serviceBuilderNestedObjectEntry = null;
 
 			if (partialUpdate) {
-				nestedServiceBuilderObjectEntry =
+				serviceBuilderNestedObjectEntry =
 					_objectEntryService.fetchObjectEntry(
 						nestedObjectEntry.getExternalReferenceCode(), groupId,
 						relatedObjectDefinition.getObjectDefinitionId());
 			}
 
-			if (nestedServiceBuilderObjectEntry == null) {
+			if (serviceBuilderNestedObjectEntry == null) {
 				nestedObjectEntry = objectEntryManager.updateObjectEntry(
 					objectDefinition.getCompanyId(), dtoConverterContext,
 					nestedObjectEntry.getExternalReferenceCode(),
@@ -1933,7 +1933,7 @@ public class DefaultObjectEntryManagerImpl
 				nestedObjectEntry = _updateObjectEntry(
 					0L, dtoConverterContext, relatedObjectDefinition,
 					nestedObjectEntry,
-					nestedServiceBuilderObjectEntry.getObjectEntryId(), true,
+					serviceBuilderNestedObjectEntry.getObjectEntryId(), true,
 					true);
 			}
 		}
@@ -3975,7 +3975,8 @@ public class DefaultObjectEntryManagerImpl
 			_objectFieldLocalService.getCustomObjectFields(objectDefinitionId);
 
 		for (ObjectField objectField : objectFields) {
-			if (!ObjectFieldUtil.isReadOnly(
+			if (ObjectFieldUtil.isImmutable(objectField) ||
+				!ObjectFieldUtil.isReadOnly(
 					ddmExpressionFactory, objectField, properties)) {
 
 				continue;
@@ -4706,7 +4707,7 @@ public class DefaultObjectEntryManagerImpl
 						objectRelationship.getObjectDefinitionId2()),
 					scopeKey),
 				objectRelationship.getObjectDefinitionId2());
-		com.liferay.object.model.ObjectEntry parentServiceBuilderObjectEntry =
+		com.liferay.object.model.ObjectEntry serviceBuilderParentObjectEntry =
 			_objectEntryService.getObjectEntry(
 				parentExternalReferenceCode,
 				getGroupId(
@@ -4718,7 +4719,7 @@ public class DefaultObjectEntryManagerImpl
 		return _updateRelatedObjectEntry(
 			dtoConverterContext, objectEntry,
 			serviceBuilderObjectEntry.getObjectEntryId(), objectRelationship,
-			parentServiceBuilderObjectEntry.getObjectEntryId(), partialUpdate);
+			serviceBuilderParentObjectEntry.getObjectEntryId(), partialUpdate);
 	}
 
 	private com.liferay.object.model.ObjectEntry _updateStatus(

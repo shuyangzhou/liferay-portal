@@ -1082,6 +1082,10 @@ public class DDMFormAdminDisplayContext {
 	}
 
 	public SearchContainer<?> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		PortletURL portletURL = PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
@@ -1116,7 +1120,9 @@ public class DDMFormAdminDisplayContext {
 		ddmFormInstanceSearch.setRowChecker(
 			new DDMFormInstanceRowChecker(renderResponse));
 
-		return ddmFormInstanceSearch;
+		_searchContainer = ddmFormInstanceSearch;
+
+		return _searchContainer;
 	}
 
 	public String getSearchContainerId() {
@@ -1877,5 +1883,6 @@ public class DDMFormAdminDisplayContext {
 	private String _orderByCol;
 	private String _orderByType;
 	private final Portal _portal;
+	private SearchContainer<?> _searchContainer;
 
 }

@@ -40,9 +40,17 @@ public class UserGroupDTOConverter
 	public UserGroup toDTO(DTOConverterContext dtoConverterContext)
 		throws Exception {
 
-		com.liferay.portal.kernel.model.UserGroup userGroup =
+		return toDTO(
+			dtoConverterContext,
 			_userGroupLocalService.getUserGroup(
-				(Long)dtoConverterContext.getId());
+				(Long)dtoConverterContext.getId()));
+	}
+
+	@Override
+	public UserGroup toDTO(
+			DTOConverterContext dtoConverterContext,
+			com.liferay.portal.kernel.model.UserGroup userGroup)
+		throws Exception {
 
 		return new UserGroup() {
 			{

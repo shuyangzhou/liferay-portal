@@ -171,6 +171,10 @@ public class DDMDisplayContext {
 	public SearchContainer<DDMStructure> getDDMStructureSearchContainer()
 		throws Exception {
 
+		if (_structureSearch != null) {
+			return _structureSearch;
+		}
+
 		StructureSearch structureSearch = new StructureSearch(
 			_renderRequest, _getPortletURL());
 
@@ -245,11 +249,17 @@ public class DDMDisplayContext {
 					searchTerms.getStatus()));
 		}
 
-		return structureSearch;
+		_structureSearch = structureSearch;
+
+		return _structureSearch;
 	}
 
 	public SearchContainer<DDMTemplate> getDDMTemplateSearchContainer()
 		throws Exception {
+
+		if (_templateSearch != null) {
+			return _templateSearch;
+		}
 
 		TemplateSearch templateSearch = new TemplateSearch(
 			_renderRequest, _getPortletURL());
@@ -292,7 +302,9 @@ public class DDMDisplayContext {
 				searchTerms.getType(), _getTemplateMode(),
 				searchTerms.getStatus()));
 
-		return templateSearch;
+		_templateSearch = templateSearch;
+
+		return _templateSearch;
 	}
 
 	public List<NavigationItem> getNavigationItem() {
@@ -1018,5 +1030,7 @@ public class DDMDisplayContext {
 	private String _orderByType;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
+	private StructureSearch _structureSearch;
+	private TemplateSearch _templateSearch;
 
 }

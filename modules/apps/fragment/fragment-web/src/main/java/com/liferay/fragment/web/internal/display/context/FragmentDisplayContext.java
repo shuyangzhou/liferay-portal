@@ -27,8 +27,10 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.IconItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.VerticalNavItemList;
+import com.liferay.headless.admin.fragment.constant.v1_0.FieldType;
 import com.liferay.marketplace.constants.MarketplaceActionKeys;
 import com.liferay.marketplace.constants.MarketplacePortletKeys;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
@@ -106,6 +108,12 @@ public class FragmentDisplayContext {
 				return fragmentEntryValidator.getConfigurationJSONSchemaJSON();
 			}
 		).put(
+			"fieldTypes",
+			() -> StringUtil.merge(
+				TransformUtil.transformToList(
+					FieldType.values(), FieldType::getValue),
+				StringPool.COMMA_AND_SPACE)
+		).put(
 			"fragmentPortletNamespace", _renderResponse.getNamespace()
 		).put(
 			"fragmentSetExternalReferenceCode",
@@ -162,7 +170,11 @@ public class FragmentDisplayContext {
 	}
 
 	public Map<String, Object> getAdditionalProps() {
-		return HashMapBuilder.<String, Object>put(
+		if (_additionalProps != null) {
+			return _additionalProps;
+		}
+
+		_additionalProps = HashMapBuilder.<String, Object>put(
 			"addFragmentCollectionURL",
 			() -> {
 				LiferayPortletURL addFragmentCollectionURL =
@@ -197,6 +209,8 @@ public class FragmentDisplayContext {
 				return jsonArray;
 			}
 		).build();
+
+		return _additionalProps;
 	}
 
 	public String getAvailableActions(Object object) {
@@ -1160,6 +1174,7 @@ public class FragmentDisplayContext {
 		_fragmentEntryValidatorSnapshot = new Snapshot<>(
 			FragmentDisplayContext.class, FragmentEntryValidator.class);
 
+	private Map<String, Object> _additionalProps;
 	private SearchContainer<Object> _contributedEntriesSearchContainer;
 	private FragmentCollection _fragmentCollection;
 	private final FragmentCollectionContributorRegistry

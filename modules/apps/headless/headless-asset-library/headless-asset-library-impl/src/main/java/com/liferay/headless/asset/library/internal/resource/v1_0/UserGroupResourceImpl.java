@@ -225,7 +225,8 @@ public class UserGroupResourceImpl extends BaseUserGroupResourceImpl {
 				_dtoConverterRegistry, contextHttpServletRequest,
 				userGroup.getUserGroupId(),
 				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
-				contextUser));
+				contextUser),
+			userGroup);
 	}
 
 	@Reference

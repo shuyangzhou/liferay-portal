@@ -97,6 +97,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -189,31 +190,26 @@ public class PortletExportControllerImpl implements PortletExportController {
 		try {
 			portletDataContext.setExportDataRootElement(rootElement);
 
-			List<AssetLink> assetLinks = new ArrayList<>();
+			Map<Long, AssetLink> assetLinks = new LinkedHashMap<>();
 
 			if (_isIncludeAllAssetLinks()) {
-				assetLinks.addAll(
-					_assetLinkLocalService.getLinks(
-						portletDataContext.getGroupId(),
-						portletDataContext.getStartDate(),
-						portletDataContext.getEndDate(), QueryUtil.ALL_POS,
-						QueryUtil.ALL_POS));
-			}
+				for (AssetLink assetLink :
+						_assetLinkLocalService.getLinks(
+							portletDataContext.getGroupId(),
+							portletDataContext.getStartDate(),
+							portletDataContext.getEndDate(), QueryUtil.ALL_POS,
+							QueryUtil.ALL_POS)) {
 
-			Set<Long> assetLinkIds = portletDataContext.getAssetLinkIds();
-
-			for (Long assetLinkId : assetLinkIds) {
-				AssetLink assetLink = _assetLinkLocalService.fetchAssetLink(
-					assetLinkId);
-
-				if ((assetLink == null) || assetLinks.contains(assetLink)) {
-					continue;
+					assetLinks.put(assetLink.getLinkId(), assetLink);
 				}
-
-				assetLinks.add(assetLink);
 			}
 
-			for (AssetLink assetLink : assetLinks) {
+			for (Long assetLinkId : portletDataContext.getAssetLinkIds()) {
+				assetLinks.computeIfAbsent(
+					assetLinkId, _assetLinkLocalService::fetchAssetLink);
+			}
+
+			for (AssetLink assetLink : assetLinks.values()) {
 				StagedAssetLink stagedAssetLink = ModelAdapterUtil.adapt(
 					assetLink, AssetLink.class, StagedAssetLink.class);
 

@@ -27,6 +27,7 @@ import com.liferay.osb.faro.web.internal.model.display.contacts.IndividualSegmen
 import com.liferay.osb.faro.web.internal.model.display.contacts.IndividualSegmentMembershipChangeDisplay;
 import com.liferay.osb.faro.web.internal.param.FaroParam;
 import com.liferay.osb.faro.web.internal.search.FaroSearchContext;
+import com.liferay.osb.faro.web.internal.util.FieldMappingUtil;
 import com.liferay.osb.faro.web.internal.util.IndividualSegmentUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.RoleConstants;
@@ -52,6 +53,7 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 import org.osgi.service.component.annotations.Component;
@@ -166,10 +168,27 @@ public class IndividualSegmentFaroController extends BaseFaroController {
 				includeReferencedObjects)
 		throws Exception {
 
-		return new IndividualSegmentDisplay(
+		FaroProject faroProject =
+			faroProjectLocalService.getFaroProjectByGroupId(groupId);
+
+		IndividualSegment individualSegment =
 			contactsEngineClient.getIndividualSegment(
-				faroProjectLocalService.getFaroProjectByGroupId(groupId), id,
-				includeReferencedObjects));
+				faroProject, id, includeReferencedObjects);
+
+		IndividualSegmentDisplay individualSegmentDisplay =
+			new IndividualSegmentDisplay(individualSegment);
+
+		if (includeReferencedObjects &&
+			Objects.equals(
+				individualSegment.getSegmentCategory(),
+				IndividualSegment.Category.ACCOUNT.name())) {
+
+			individualSegmentDisplay.addCalculatedFieldMappings(
+				FieldMappingUtil.getCalculatedFieldMappings(
+					contactsEngineClient, faroProject));
+		}
+
+		return individualSegmentDisplay;
 	}
 
 	@GET

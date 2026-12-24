@@ -339,6 +339,10 @@ public class DDMFormAdminFieldSetDisplayContext
 
 	@Override
 	public SearchContainer<?> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		PortletURL portletURL = PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
@@ -383,7 +387,9 @@ public class DDMFormAdminFieldSetDisplayContext
 
 		fieldSetSearch.setRowChecker(new FieldSetRowChecker(renderResponse));
 
-		return fieldSetSearch;
+		_searchContainer = fieldSetSearch;
+
+		return _searchContainer;
 	}
 
 	@Override
@@ -443,6 +449,7 @@ public class DDMFormAdminFieldSetDisplayContext
 
 	private final FieldSetPermissionCheckerHelper
 		_fieldSetPermissionCheckerHelper;
+	private SearchContainer<?> _searchContainer;
 	private DDMStructure _structure;
 
 }

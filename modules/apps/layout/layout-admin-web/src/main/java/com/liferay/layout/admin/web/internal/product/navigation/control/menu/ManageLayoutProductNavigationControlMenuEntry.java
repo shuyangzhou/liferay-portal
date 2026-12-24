@@ -169,14 +169,11 @@ public class ManageLayoutProductNavigationControlMenuEntry
 
 		Layout layout = themeDisplay.getLayout();
 
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_getLayoutPageTemplateEntry(layout);
-
 		if (layout.isEmbeddedPersonalApplication() ||
 			layout.isTypeControlPanel() ||
-			_isMasterLayout(layout, layoutPageTemplateEntry) ||
 			!(themeDisplay.isShowLayoutTemplatesIcon() ||
-			  themeDisplay.isShowPageSettingsIcon())) {
+			  themeDisplay.isShowPageSettingsIcon()) ||
+			_isMasterLayout(layout)) {
 
 			return false;
 		}
@@ -215,11 +212,15 @@ public class ManageLayoutProductNavigationControlMenuEntry
 		return layoutPageTemplateEntry;
 	}
 
-	private boolean _isMasterLayout(
-		Layout layout, LayoutPageTemplateEntry layoutPageTemplateEntry) {
+	private boolean _isMasterLayout(Layout layout) {
+		if (layout.getMasterLayoutPlid() > 0) {
+			return false;
+		}
 
-		if ((layout.getMasterLayoutPlid() > 0) ||
-			(layoutPageTemplateEntry == null) ||
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_getLayoutPageTemplateEntry(layout);
+
+		if ((layoutPageTemplateEntry == null) ||
 			(layoutPageTemplateEntry.getType() !=
 				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT)) {
 

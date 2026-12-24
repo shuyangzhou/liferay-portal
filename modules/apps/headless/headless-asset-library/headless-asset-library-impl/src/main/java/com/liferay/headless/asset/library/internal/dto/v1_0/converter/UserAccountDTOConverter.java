@@ -43,8 +43,14 @@ public class UserAccountDTOConverter
 
 		// Use the local service. See LPD-62456.
 
-		User user = _userLocalService.getUserById(
-			(Long)dtoConverterContext.getId());
+		return toDTO(
+			dtoConverterContext,
+			_userLocalService.getUserById((Long)dtoConverterContext.getId()));
+	}
+
+	@Override
+	public UserAccount toDTO(DTOConverterContext dtoConverterContext, User user)
+		throws Exception {
 
 		return new UserAccount() {
 			{

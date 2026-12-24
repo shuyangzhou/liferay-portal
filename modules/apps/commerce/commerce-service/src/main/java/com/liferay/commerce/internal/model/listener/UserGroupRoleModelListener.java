@@ -77,27 +77,26 @@ public class UserGroupRoleModelListener
 		throws ModelListenerException {
 
 		try {
-			if (_isUserSupplierInOtherAccounts(userGroupRole.getUserId())) {
-				return;
-			}
-
 			AccountRole accountRole =
 				_accountRoleLocalService.fetchAccountRoleByRoleId(
 					userGroupRole.getRoleId());
 
-			if ((accountRole != null) &&
-				AccountRoleConstants.ROLE_NAME_ACCOUNT_SUPPLIER.equals(
-					accountRole.getRoleName())) {
+			if ((accountRole == null) ||
+				!AccountRoleConstants.ROLE_NAME_ACCOUNT_SUPPLIER.equals(
+					accountRole.getRoleName()) ||
+				_isUserSupplierInOtherAccounts(userGroupRole.getUserId())) {
 
-				Role supplierRole = _roleLocalService.fetchRole(
-					userGroupRole.getCompanyId(),
-					AccountRoleConstants.ROLE_NAME_SUPPLIER);
+				return;
+			}
 
-				if (supplierRole != null) {
-					_propagateRoles(
-						new long[] {userGroupRole.getUserId()}, new long[0],
-						new long[] {supplierRole.getRoleId()});
-				}
+			Role supplierRole = _roleLocalService.fetchRole(
+				userGroupRole.getCompanyId(),
+				AccountRoleConstants.ROLE_NAME_SUPPLIER);
+
+			if (supplierRole != null) {
+				_propagateRoles(
+					new long[] {userGroupRole.getUserId()}, new long[0],
+					new long[] {supplierRole.getRoleId()});
 			}
 		}
 		catch (PortalException portalException) {

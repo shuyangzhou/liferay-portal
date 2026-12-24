@@ -101,24 +101,6 @@ public class JournalContentPortlet extends MVCPortlet {
 		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		long articleGroupId = 0;
-
-		String articleGroupExternalReferenceCode = PrefsParamUtil.getString(
-			portletPreferences, renderRequest, "groupExternalReferenceCode");
-
-		if (Validator.isNotNull(articleGroupExternalReferenceCode)) {
-			Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
-				articleGroupExternalReferenceCode, themeDisplay.getCompanyId());
-
-			if (group != null) {
-				articleGroupId = group.getGroupId();
-			}
-		}
-
-		if (articleGroupId == 0) {
-			articleGroupId = themeDisplay.getScopeGroupId();
-		}
-
 		String articleExternalReferenceCode = PrefsParamUtil.getString(
 			portletPreferences, renderRequest, "articleExternalReferenceCode");
 
@@ -142,12 +124,13 @@ public class JournalContentPortlet extends MVCPortlet {
 				_log.error("Unable to get journal article", portalException);
 			}
 		}
-		else if ((articleGroupId > 0) &&
-				 Validator.isNotNull(articleExternalReferenceCode)) {
-
+		else if (Validator.isNotNull(articleExternalReferenceCode)) {
 			String viewMode = ParamUtil.getString(renderRequest, "viewMode");
 			String languageId = _language.getLanguageId(renderRequest);
 			int page = ParamUtil.getInteger(renderRequest, "page", 1);
+
+			long articleGroupId = _getArticleGroupId(
+				portletPreferences, renderRequest, themeDisplay);
 
 			article =
 				_journalArticleLocalService.
@@ -305,6 +288,25 @@ public class JournalContentPortlet extends MVCPortlet {
 	@Deactivate
 	protected void deactivate() {
 		_portletRegistry.unregisterAlias(_ALIAS);
+	}
+
+	private long _getArticleGroupId(
+		PortletPreferences portletPreferences, RenderRequest renderRequest,
+		ThemeDisplay themeDisplay) {
+
+		String articleGroupExternalReferenceCode = PrefsParamUtil.getString(
+			portletPreferences, renderRequest, "groupExternalReferenceCode");
+
+		if (Validator.isNotNull(articleGroupExternalReferenceCode)) {
+			Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
+				articleGroupExternalReferenceCode, themeDisplay.getCompanyId());
+
+			if (group != null) {
+				return group.getGroupId();
+			}
+		}
+
+		return themeDisplay.getScopeGroupId();
 	}
 
 	private static final String _ALIAS = "web-content";

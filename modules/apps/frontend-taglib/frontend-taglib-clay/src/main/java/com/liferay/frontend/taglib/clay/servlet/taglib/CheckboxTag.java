@@ -34,8 +34,14 @@ public class CheckboxTag extends BaseContainerTag {
 	}
 
 	public String getLabel() {
-		return LanguageUtil.get(
+		if ((_label == null) || (_translatedLabel != null)) {
+			return _translatedLabel;
+		}
+
+		_translatedLabel = LanguageUtil.get(
 			TagResourceBundleUtil.getResourceBundle(pageContext), _label);
+
+		return _translatedLabel;
 	}
 
 	public String getName() {
@@ -80,6 +86,8 @@ public class CheckboxTag extends BaseContainerTag {
 
 	public void setLabel(String label) {
 		_label = label;
+
+		_translatedLabel = null;
 	}
 
 	public void setName(String name) {
@@ -100,6 +108,7 @@ public class CheckboxTag extends BaseContainerTag {
 		_inline = false;
 		_label = null;
 		_name = null;
+		_translatedLabel = null;
 		_value = null;
 	}
 
@@ -215,6 +224,7 @@ public class CheckboxTag extends BaseContainerTag {
 	private boolean _inline;
 	private String _label;
 	private String _name;
+	private String _translatedLabel;
 	private String _value;
 
 }

@@ -36,25 +36,24 @@ public class CommerceMediaProviderImpl implements CommerceMediaProvider {
 					CommerceMediaDefaultImageConfiguration.class, companyId,
 					groupId);
 
-		FileEntry fileEntry = null;
+		long defaultFileEntryId =
+			commerceMediaDefaultImageConfiguration.defaultFileEntryId();
 
-		try {
-			fileEntry = _dlAppLocalService.getFileEntry(
-				commerceMediaDefaultImageConfiguration.defaultFileEntryId());
-		}
-		catch (PortalException portalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
+		if (defaultFileEntryId != 0) {
+			try {
+				return _dlAppLocalService.getFileEntry(defaultFileEntryId);
 			}
-
-			Company company = _companyLocalService.getCompany(companyId);
-
-			fileEntry =
-				_dlAppLocalService.fetchFileEntryByExternalReferenceCode(
-					company.getGroupId(), PropsKeys.IMAGE_DEFAULT_COMPANY_LOGO);
+			catch (PortalException portalException) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(portalException);
+				}
+			}
 		}
 
-		return fileEntry;
+		Company company = _companyLocalService.getCompany(companyId);
+
+		return _dlAppLocalService.fetchFileEntryByExternalReferenceCode(
+			company.getGroupId(), PropsKeys.IMAGE_DEFAULT_COMPANY_LOGO);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

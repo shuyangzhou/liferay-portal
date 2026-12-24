@@ -248,7 +248,7 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 		defaultDTOConverterContext.setAttribute(
 			"assetLibraryId", assetLibraryId);
 
-		return _userAccountDTOConverter.toDTO(defaultDTOConverterContext);
+		return _userAccountDTOConverter.toDTO(defaultDTOConverterContext, user);
 	}
 
 	@Reference

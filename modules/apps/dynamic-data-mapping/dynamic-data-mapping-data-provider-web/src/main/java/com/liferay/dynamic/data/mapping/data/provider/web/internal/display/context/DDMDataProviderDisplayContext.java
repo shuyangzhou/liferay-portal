@@ -419,6 +419,10 @@ public class DDMDataProviderDisplayContext {
 	}
 
 	public SearchContainer<?> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		PortletURL portletURL = PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
@@ -452,7 +456,9 @@ public class DDMDataProviderDisplayContext {
 				_ddmDataProviderRequestHelper.getCompanyId(), _getGroupIds(),
 				_getKeywords()));
 
-		return ddmDataProviderSearch;
+		_searchContainer = ddmDataProviderSearch;
+
+		return _searchContainer;
 	}
 
 	public String getSearchContainerId() {
@@ -748,6 +754,7 @@ public class DDMDataProviderDisplayContext {
 	private String _orderByType;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
+	private SearchContainer<?> _searchContainer;
 	private final UserLocalService _userLocalService;
 
 }

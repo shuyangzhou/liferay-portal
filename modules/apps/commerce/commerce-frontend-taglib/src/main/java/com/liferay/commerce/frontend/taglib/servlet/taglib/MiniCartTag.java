@@ -18,9 +18,9 @@ import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.frontend.taglib.internal.servlet.ServletContextUtil;
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.CommerceOrderHttpHelper;
 import com.liferay.commerce.product.url.CPFriendlyURL;
+import com.liferay.commerce.service.CommerceOrderItemLocalServiceUtil;
 import com.liferay.commerce.util.CommerceChannelConfigurationUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -49,7 +49,6 @@ import jakarta.servlet.jsp.PageContext;
 import java.math.BigDecimal;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -155,9 +154,18 @@ public class MiniCartTag extends IncludeTag {
 
 			_requestQuoteEnabled = _isRequestQuoteEnabled();
 			_siteDefaultURL = _getSiteDefaultURL(themeDisplay);
+
+			CommerceOrderConfiguration commerceOrderConfiguration =
+				_configurationProvider.getConfiguration(
+					CommerceOrderConfiguration.class,
+					new GroupServiceSettingsLocator(
+						_commerceChannelGroupId,
+						CommerceConstants.SERVICE_NAME_COMMERCE_ORDER));
+
 			_slowConnectionOrderFlowEnabled =
-				_isSlowConnectionOrderFlowEnabled();
-			_undoCartItemDeletionDisabled = _isUndoCartItemDeletionDisabled();
+				commerceOrderConfiguration.slowConnectionOrderFlowEnabled();
+			_undoCartItemDeletionDisabled =
+				commerceOrderConfiguration.undoCartItemDeletionDisabled();
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -338,10 +346,8 @@ public class MiniCartTag extends IncludeTag {
 			return quantity.intValue();
 		}
 
-		List<CommerceOrderItem> commerceOrderItems =
-			commerceOrder.getCommerceOrderItems();
-
-		return commerceOrderItems.size();
+		return CommerceOrderItemLocalServiceUtil.getCommerceOrderItemsCount(
+			commerceOrder.getCommerceOrderId());
 	}
 
 	private String _getSiteDefaultURL(ThemeDisplay themeDisplay) {
@@ -395,28 +401,6 @@ public class MiniCartTag extends IncludeTag {
 					CommerceConstants.SERVICE_NAME_COMMERCE_ORDER_FIELDS));
 
 		return commerceOrderFieldsConfiguration.requestQuoteEnabled();
-	}
-
-	private boolean _isSlowConnectionOrderFlowEnabled() throws PortalException {
-		CommerceOrderConfiguration commerceOrderConfiguration =
-			_configurationProvider.getConfiguration(
-				CommerceOrderConfiguration.class,
-				new GroupServiceSettingsLocator(
-					_commerceChannelGroupId,
-					CommerceConstants.SERVICE_NAME_COMMERCE_ORDER));
-
-		return commerceOrderConfiguration.slowConnectionOrderFlowEnabled();
-	}
-
-	private boolean _isUndoCartItemDeletionDisabled() throws PortalException {
-		CommerceOrderConfiguration commerceOrderConfiguration =
-			_configurationProvider.getConfiguration(
-				CommerceOrderConfiguration.class,
-				new GroupServiceSettingsLocator(
-					_commerceChannelGroupId,
-					CommerceConstants.SERVICE_NAME_COMMERCE_ORDER));
-
-		return commerceOrderConfiguration.undoCartItemDeletionDisabled();
 	}
 
 	private static final String _PAGE = "/mini_cart/page.jsp";

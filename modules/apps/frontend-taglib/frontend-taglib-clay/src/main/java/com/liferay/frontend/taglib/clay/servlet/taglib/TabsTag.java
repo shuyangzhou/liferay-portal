@@ -16,6 +16,7 @@ import jakarta.servlet.jsp.JspWriter;
 
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.Set;
 
 /**
@@ -121,6 +122,9 @@ public class TabsTag extends BaseContainerTag {
 
 		jspWriter.write("<ul class=\"nav nav-tabs\" role=\"tablist\">");
 
+		ResourceBundle resourceBundle = TagResourceBundleUtil.getResourceBundle(
+			pageContext);
+
 		for (TabsItem tabsItem : _tabsItems) {
 			jspWriter.write("<li class=\"nav-item\" role=\"none\">");
 
@@ -143,10 +147,7 @@ public class TabsTag extends BaseContainerTag {
 
 				linkTag.setCssClass(itemCssClass);
 				linkTag.setHref((String)tabsItem.get("href"));
-				linkTag.setLabel(
-					LanguageUtil.get(
-						TagResourceBundleUtil.getResourceBundle(pageContext),
-						label));
+				linkTag.setLabel(LanguageUtil.get(resourceBundle, label));
 
 				linkTag.doTag(pageContext);
 			}
@@ -155,10 +156,7 @@ public class TabsTag extends BaseContainerTag {
 
 				buttonTag.setCssClass(itemCssClass);
 				buttonTag.setDisplayType("unstyled");
-				buttonTag.setLabel(
-					LanguageUtil.get(
-						TagResourceBundleUtil.getResourceBundle(pageContext),
-						label));
+				buttonTag.setLabel(LanguageUtil.get(resourceBundle, label));
 
 				buttonTag.doTag(pageContext);
 			}

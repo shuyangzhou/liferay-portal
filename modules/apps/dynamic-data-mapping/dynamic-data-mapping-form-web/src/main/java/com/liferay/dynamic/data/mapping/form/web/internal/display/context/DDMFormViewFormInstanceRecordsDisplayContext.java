@@ -375,6 +375,10 @@ public class DDMFormViewFormInstanceRecordsDisplayContext {
 	}
 
 	public SearchContainer<?> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		PortletURL portletURL = PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
@@ -423,7 +427,9 @@ public class DDMFormViewFormInstanceRecordsDisplayContext {
 					_getSearchContext(WorkflowConstants.STATUS_ANY)));
 		}
 
-		return ddmFormInstanceRecordSearch;
+		_searchContainer = ddmFormInstanceRecordSearch;
+
+		return _searchContainer;
 	}
 
 	public String getSearchContainerId() {
@@ -606,5 +612,6 @@ public class DDMFormViewFormInstanceRecordsDisplayContext {
 	private String _orderByType;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
+	private SearchContainer<?> _searchContainer;
 
 }

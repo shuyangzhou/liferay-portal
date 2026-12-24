@@ -6,7 +6,6 @@
 package com.liferay.commerce.inventory.internal.search;
 
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
-import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseLocalService;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.log.Log;
@@ -26,8 +25,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
-
-import java.math.BigDecimal;
 
 import java.util.Locale;
 
@@ -152,8 +149,6 @@ public class CommerceInventoryWarehouseIndexer
 			"externalReferenceCode",
 			commerceInventoryWarehouse.getExternalReferenceCode(), true);
 		document.addNumber(
-			"itemsQuantity", _getItemsQuantity(commerceInventoryWarehouse));
-		document.addNumber(
 			"latitude", commerceInventoryWarehouse.getLatitude());
 		document.addNumber(
 			"longitude", commerceInventoryWarehouse.getLongitude());
@@ -218,28 +213,6 @@ public class CommerceInventoryWarehouseIndexer
 		}
 
 		return super.isUseSearchResultPermissionFilter(searchContext);
-	}
-
-	private BigDecimal _getItemsQuantity(
-		CommerceInventoryWarehouse commerceInventoryWarehouse) {
-
-		BigDecimal count = BigDecimal.ZERO;
-
-		for (CommerceInventoryWarehouseItem commerceInventoryWarehouseItem :
-				commerceInventoryWarehouse.
-					getCommerceInventoryWarehouseItems()) {
-
-			BigDecimal commerceInventoryWarehouseItemQuantity =
-				commerceInventoryWarehouseItem.getQuantity();
-
-			if (commerceInventoryWarehouseItemQuantity == null) {
-				continue;
-			}
-
-			count = count.add(commerceInventoryWarehouseItemQuantity);
-		}
-
-		return count;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

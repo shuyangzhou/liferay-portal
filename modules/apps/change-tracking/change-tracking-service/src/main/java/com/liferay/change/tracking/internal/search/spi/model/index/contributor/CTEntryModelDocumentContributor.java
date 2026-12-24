@@ -15,6 +15,7 @@ import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalArticleLocalization;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.change.tracking.sql.CTSQLModeThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -232,11 +233,29 @@ public class CTEntryModelDocumentContributor
 			ctCollectionId = CTConstants.CT_COLLECTION_ID_PRODUCTION;
 		}
 
+		CTSQLModeThreadLocal.CTSQLMode ctSQLMode =
+			_ctDisplayRendererRegistry.getCTSQLMode(ctCollectionId, ctEntry);
+
+		T model = _ctDisplayRendererRegistry.fetchCTModel(
+			ctCollectionId, ctSQLMode, ctEntry.getModelClassNameId(),
+			ctEntry.getModelClassPK());
+
 		for (Locale locale : locales) {
-			map.put(
-				locale,
-				_ctDisplayRendererRegistry.getTitle(
-					ctCollectionId, ctEntry, locale));
+			if (model == null) {
+				String typeName = _ctDisplayRendererRegistry.getTypeName(
+					locale, ctEntry.getModelClassNameId());
+
+				map.put(
+					locale,
+					typeName + StringPool.SPACE + ctEntry.getModelClassPK());
+			}
+			else {
+				map.put(
+					locale,
+					_ctDisplayRendererRegistry.getTitle(
+						ctCollectionId, ctSQLMode, locale, model,
+						ctEntry.getModelClassNameId()));
+			}
 		}
 
 		return map;

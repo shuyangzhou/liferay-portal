@@ -64,9 +64,7 @@ public abstract class BaseVerticalCard
 			return StringPool.BLANK;
 		}
 
-		AuditedModel auditedModel = (AuditedModel)baseModel;
-
-		User user = UserLocalServiceUtil.fetchUser(auditedModel.getUserId());
+		User user = _getUser();
 
 		if (user == null) {
 			return StringPool.BLANK;
@@ -81,9 +79,7 @@ public abstract class BaseVerticalCard
 			return StringPool.BLANK;
 		}
 
-		AuditedModel auditedModel = (AuditedModel)baseModel;
-
-		User user = UserLocalServiceUtil.fetchUser(auditedModel.getUserId());
+		User user = _getUser();
 
 		if (user == null) {
 			return StringPool.BLANK;
@@ -103,10 +99,7 @@ public abstract class BaseVerticalCard
 				return StringPool.BLANK;
 			}
 
-			AuditedModel auditedModel = (AuditedModel)baseModel;
-
-			User user = UserLocalServiceUtil.fetchUser(
-				auditedModel.getUserId());
+			User user = _getUser();
 
 			if (user == null) {
 				return StringPool.BLANK;
@@ -135,7 +128,19 @@ public abstract class BaseVerticalCard
 	protected final RenderRequest renderRequest;
 	protected final ThemeDisplay themeDisplay;
 
+	private User _getUser() {
+		if (_user == null) {
+			AuditedModel auditedModel = (AuditedModel)baseModel;
+
+			_user = UserLocalServiceUtil.fetchUser(auditedModel.getUserId());
+		}
+
+		return _user;
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseVerticalCard.class);
+
+	private User _user;
 
 }

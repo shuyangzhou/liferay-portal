@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
@@ -98,7 +99,8 @@ public class EndpointHelper {
 		}
 		else {
 			String filterString = StringBundler.concat(
-				pathParameter, " eq '", pathParameterValue, "'");
+				pathParameter, " eq '",
+				StringUtil.replace(pathParameterValue, '\'', "''"), "'");
 
 			List<ObjectEntry> objectEntries =
 				_objectEntryHelper.getObjectEntries(
@@ -268,7 +270,8 @@ public class EndpointHelper {
 	}
 
 	private Object _getPropertyValue(
-		ObjectEntry objectEntry, APIApplication.Property property) {
+		ObjectEntry objectEntry, Map<String, Object> objectEntryProperties,
+		APIApplication.Property property) {
 
 		if (property.getType() == APIApplication.Property.Type.RECORD) {
 			Map<String, Object> properties = new HashMap<>();
@@ -278,14 +281,12 @@ public class EndpointHelper {
 
 				properties.put(
 					childProperty.getName(),
-					_getPropertyValue(objectEntry, childProperty));
+					_getPropertyValue(
+						objectEntry, objectEntryProperties, childProperty));
 			}
 
 			return properties;
 		}
-
-		Map<String, Object> objectEntryProperties = _getObjectEntryProperties(
-			objectEntry);
 
 		List<String> objectRelationshipNames =
 			property.getObjectRelationshipNames();
@@ -353,9 +354,14 @@ public class EndpointHelper {
 
 		Map<String, Object> responseEntityMap = new HashMap<>();
 
+		Map<String, Object> objectEntryProperties = _getObjectEntryProperties(
+			objectEntry);
+
 		for (APIApplication.Property property : schema.getProperties()) {
 			responseEntityMap.put(
-				property.getName(), _getPropertyValue(objectEntry, property));
+				property.getName(),
+				_getPropertyValue(
+					objectEntry, objectEntryProperties, property));
 		}
 
 		return responseEntityMap;

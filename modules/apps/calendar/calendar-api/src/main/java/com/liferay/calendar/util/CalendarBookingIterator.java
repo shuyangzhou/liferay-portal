@@ -13,9 +13,6 @@ import com.google.ical.values.DateValueImpl;
 import com.liferay.calendar.model.CalendarBooking;
 import com.liferay.calendar.recurrence.Recurrence;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.TimeZoneUtil;
 
 import java.text.ParseException;
 
@@ -42,11 +39,15 @@ public class CalendarBookingIterator implements Iterator<CalendarBooking> {
 		_calendarBooking = calendarBooking;
 		_displayTimeZone = displayTimeZone;
 
+		_timeZone = calendarBooking.getTimeZone();
+
+		_bookingStartTimeJCalendar = JCalendarUtil.getJCalendar(
+			calendarBooking.getStartTime(), _timeZone);
+
 		_recurrenceIterator =
 			RecurrenceIteratorFactory.createRecurrenceIterator(
 				calendarBooking.getRecurrence(),
-				_toDateValue(calendarBooking.getStartTime()),
-				calendarBooking.getTimeZone());
+				_toDateValue(_bookingStartTimeJCalendar), _timeZone);
 	}
 
 	@Override
@@ -90,44 +91,25 @@ public class CalendarBookingIterator implements Iterator<CalendarBooking> {
 	}
 
 	private Calendar _getStartTimeJCalendar(DateValue dateValue) {
-		Calendar jCalendar = JCalendarUtil.getJCalendar(
-			_calendarBooking.getStartTime(), _getTimeZone(_calendarBooking));
-
 		Calendar startTimeJCalendar = JCalendarUtil.getJCalendar(
 			dateValue.year(), dateValue.month() - 1, dateValue.day(),
-			jCalendar.get(Calendar.HOUR_OF_DAY), jCalendar.get(Calendar.MINUTE),
-			jCalendar.get(Calendar.SECOND), jCalendar.get(Calendar.MILLISECOND),
-			_getTimeZone(_calendarBooking));
+			_bookingStartTimeJCalendar.get(Calendar.HOUR_OF_DAY),
+			_bookingStartTimeJCalendar.get(Calendar.MINUTE),
+			_bookingStartTimeJCalendar.get(Calendar.SECOND),
+			_bookingStartTimeJCalendar.get(Calendar.MILLISECOND), _timeZone);
 
 		if (_calendarBooking.isRecurring()) {
 			return startTimeJCalendar;
 		}
 
 		int shift = JCalendarUtil.getDSTShift(
-			jCalendar, startTimeJCalendar,
+			_bookingStartTimeJCalendar, startTimeJCalendar,
 			_calendarBooking.isAllDay() ? TimeZone.getTimeZone(StringPool.UTC) :
 				_displayTimeZone);
 
 		startTimeJCalendar.add(Calendar.MILLISECOND, shift);
 
 		return startTimeJCalendar;
-	}
-
-	private TimeZone _getTimeZone(CalendarBooking calendarBooking) {
-		try {
-			if (calendarBooking.isAllDay()) {
-				return TimeZone.getTimeZone(StringPool.UTC);
-			}
-
-			return calendarBooking.getTimeZone();
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-		}
-
-		return TimeZoneUtil.getDefault();
 	}
 
 	private boolean _isExceededCount() {
@@ -146,22 +128,18 @@ public class CalendarBookingIterator implements Iterator<CalendarBooking> {
 		return false;
 	}
 
-	private DateValue _toDateValue(long time) {
-		Calendar jCalendar = JCalendarUtil.getJCalendar(
-			time, _getTimeZone(_calendarBooking));
-
+	private DateValue _toDateValue(Calendar jCalendar) {
 		return new DateValueImpl(
 			jCalendar.get(Calendar.YEAR), jCalendar.get(Calendar.MONTH) + 1,
 			jCalendar.get(Calendar.DAY_OF_MONTH));
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		CalendarBookingIterator.class);
-
+	private final Calendar _bookingStartTimeJCalendar;
 	private final CalendarBooking _calendarBooking;
 	private DateValue _currentDateValue;
 	private final TimeZone _displayTimeZone;
 	private int _instanceIndex;
 	private final RecurrenceIterator _recurrenceIterator;
+	private final TimeZone _timeZone;
 
 }

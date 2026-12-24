@@ -71,8 +71,10 @@ public class CommerceVirtualOrderItemFileEntryUpgradeProcess
 				preparedStatement2.setString(11, url);
 				preparedStatement2.setString(12, usages);
 
-				preparedStatement2.execute();
+				preparedStatement2.addBatch();
 			}
+
+			preparedStatement2.executeBatch();
 		}
 	}
 

@@ -27,10 +27,10 @@ import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.change.tracking.CTModel;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalService;
 import com.liferay.portal.kernel.service.change.tracking.CTService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -43,7 +43,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.version.Version;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -74,7 +73,6 @@ import org.junit.runner.RunWith;
  * @author Alberto Chaparro
  * @author Adolfo Pérez
  */
-@FeatureFlag("LPD-82107")
 @RunWith(Arquillian.class)
 @Sync
 public class LayoutUpgradeProcessTest extends BaseCTUpgradeProcessTestCase {
@@ -149,11 +147,6 @@ public class LayoutUpgradeProcessTest extends BaseCTUpgradeProcessTestCase {
 	@After
 	public void tearDown() throws Exception {
 		DataAccess.cleanUp(_connection);
-
-		GroupTestUtil.deleteGroup(_group);
-
-		_layoutSetPrototypeLocalService.deleteLayoutSetPrototype(
-			_layoutSetPrototype);
 	}
 
 	@Test
@@ -678,6 +671,8 @@ public class LayoutUpgradeProcessTest extends BaseCTUpgradeProcessTestCase {
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 
 	private Layout _grandparentLayout;
+
+	@DeleteAfterTestRun
 	private Group _group;
 
 	@Inject
@@ -691,11 +686,10 @@ public class LayoutUpgradeProcessTest extends BaseCTUpgradeProcessTestCase {
 	private LayoutPageTemplateStructureRelLocalService
 		_layoutPageTemplateStructureRelLocalService;
 
+	@DeleteAfterTestRun
 	private LayoutSetPrototype _layoutSetPrototype;
-	private Group _layoutSetPrototypeGroup;
 
-	@Inject
-	private LayoutSetPrototypeLocalService _layoutSetPrototypeLocalService;
+	private Group _layoutSetPrototypeGroup;
 
 	@Inject
 	private MultiVMPool _multiVMPool;
