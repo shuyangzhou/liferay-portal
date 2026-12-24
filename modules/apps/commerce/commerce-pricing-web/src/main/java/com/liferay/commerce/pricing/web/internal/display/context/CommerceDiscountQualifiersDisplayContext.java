@@ -17,7 +17,6 @@ import com.liferay.commerce.discount.service.CommerceDiscountRuleService;
 import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.discount.target.CommerceDiscountTargetRegistry;
 import com.liferay.commerce.model.CommerceOrderType;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
@@ -57,7 +56,6 @@ public class CommerceDiscountQualifiersDisplayContext
 		CommerceDiscountRuleTypeRegistry commerceDiscountRuleTypeRegistry,
 		CommerceDiscountTargetRegistry commerceDiscountTargetRegistry,
 		CommercePriceFormatter commercePriceFormatter,
-		PercentageFormatter percentageFormatter,
 		HttpServletRequest httpServletRequest, Portal portal) {
 
 		super(
@@ -65,7 +63,7 @@ public class CommerceDiscountQualifiersDisplayContext
 			commerceDiscountModelResourcePermission, commerceDiscountService,
 			commerceDiscountRuleService, commerceDiscountRuleTypeRegistry,
 			commerceDiscountTargetRegistry, commercePriceFormatter,
-			percentageFormatter, httpServletRequest, portal);
+			httpServletRequest, portal);
 
 		_commerceChannelRelService = commerceChannelRelService;
 		_commerceDiscountAccountRelService = commerceDiscountAccountRelService;

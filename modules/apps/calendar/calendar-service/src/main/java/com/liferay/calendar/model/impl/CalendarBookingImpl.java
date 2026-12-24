@@ -90,9 +90,13 @@ public class CalendarBookingImpl extends CalendarBookingBaseImpl {
 		}
 
 		try {
-			CalendarBooking parentCalendarBooking = getParentCalendarBooking();
+			CalendarBooking calendarBooking = this;
 
-			Calendar calendar = parentCalendarBooking.getCalendar();
+			if (!isMasterBooking()) {
+				calendarBooking = getParentCalendarBooking();
+			}
+
+			Calendar calendar = calendarBooking.getCalendar();
 
 			return calendar.getTimeZone();
 		}

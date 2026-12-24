@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
@@ -42,6 +43,8 @@ public class MultiLanguageOptionSelectDDMFormFieldTemplateContextContributor
 			_selectDDMFormFieldTemplateContextContributor.getParameters(
 				ddmFormField, ddmFormFieldRenderingContext);
 
+		Map<Locale, ResourceBundle> resourceBundles = new HashMap<>();
+
 		for (Map<String, Object> option :
 				(List<Map<String, Object>>)parameters.get("options")) {
 
@@ -53,8 +56,12 @@ public class MultiLanguageOptionSelectDDMFormFieldTemplateContextContributor
 				labelsMap.put(
 					_language.getLanguageId(availableLocale),
 					_language.get(
-						ResourceBundleUtil.getModuleAndPortalResourceBundle(
-							availableLocale, getClass()),
+						resourceBundles.computeIfAbsent(
+							availableLocale,
+							locale ->
+								ResourceBundleUtil.
+									getModuleAndPortalResourceBundle(
+										locale, getClass())),
 						(String)option.get("value")));
 			}
 		}

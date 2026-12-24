@@ -113,7 +113,9 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 
 		AssetEntry assetEntry = (AssetEntry)relatedItem;
 
-		if (ArrayUtil.isEmpty(assetEntry.getCategoryIds())) {
+		long[] assetEntryCategoryIds = assetEntry.getCategoryIds();
+
+		if (ArrayUtil.isEmpty(assetEntryCategoryIds)) {
 			return InfoPage.of(
 				Collections.emptyList(), collectionQuery.getPagination(), 0);
 		}
@@ -125,7 +127,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 
 			BooleanFilter assetCategoryIdsBooleanFilter =
 				_getAssetCategoryIdsBooleanFilter(
-					assetEntry, collectionQuery, searchContext);
+					assetEntryCategoryIds, collectionQuery, searchContext);
 
 			if (!assetCategoryIdsBooleanFilter.hasClauses()) {
 				return InfoPage.of(
@@ -265,7 +267,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 
 	private BooleanFilter
 			_getAnyAssetCategoryOfTheSameAssetVocabularyBooleanFilter(
-				AssetEntry assetEntry, SearchContext searchContext)
+				long[] assetEntryCategoryIds, SearchContext searchContext)
 		throws Exception {
 
 		Map<Long, List<Long>> assetEntryAssetVocabulariesMap = new HashMap<>();
@@ -273,7 +275,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 		Map<Long, List<Long>> otherAssetCategoriesAssetVocabulariesMap =
 			new HashMap<>();
 
-		for (long assetEntryAssetCategoryId : assetEntry.getCategoryIds()) {
+		for (long assetEntryAssetCategoryId : assetEntryCategoryIds) {
 			AssetCategory assetCategory =
 				_assetCategoryLocalService.fetchAssetCategory(
 					assetEntryAssetCategoryId);
@@ -296,7 +298,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 							key, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
 						AssetCategory.CATEGORY_ID_ACCESSOR),
 					categoryId -> !ArrayUtil.contains(
-						assetEntry.getCategoryIds(), categoryId)));
+						assetEntryCategoryIds, categoryId)));
 		}
 
 		List<BooleanFilter> booleanFilters = new ArrayList<>();
@@ -333,7 +335,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 	}
 
 	private BooleanFilter _getAssetCategoryIdsBooleanFilter(
-			AssetEntry assetEntry, CollectionQuery collectionQuery,
+			long[] assetEntryCategoryIds, CollectionQuery collectionQuery,
 			SearchContext searchContext)
 		throws Exception {
 
@@ -346,7 +348,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 				"anyAssetCategoryOfTheSameAssetVocabulary")) {
 
 			return _getAnyAssetCategoryOfTheSameAssetVocabularyBooleanFilter(
-				assetEntry, searchContext);
+				assetEntryCategoryIds, searchContext);
 		}
 
 		if ((assetCategoryRuleTuple.getSize() == 2) &&
@@ -357,11 +359,11 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 				new long[] {
 					GetterUtil.getLong(assetCategoryRuleTuple.getObject(1))
 				},
-				assetEntry.getCategoryIds(), searchContext);
+				assetEntryCategoryIds, searchContext);
 		}
 
 		return _getAssetSearcherPreBooleanFilter(
-			new long[0], assetEntry.getCategoryIds(), searchContext);
+			new long[0], assetEntryCategoryIds, searchContext);
 	}
 
 	private Tuple _getAssetCategoryRuleTuple(CollectionQuery collectionQuery) {

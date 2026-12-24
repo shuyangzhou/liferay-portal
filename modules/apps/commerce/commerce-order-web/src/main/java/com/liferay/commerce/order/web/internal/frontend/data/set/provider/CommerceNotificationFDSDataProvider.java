@@ -83,8 +83,6 @@ public class CommerceNotificationFDSDataProvider
 					commerceNotificationQueueEntry.getUserId());
 
 				return new Notification(
-					commerceNotificationQueueEntry.
-						getCommerceNotificationQueueEntryId(),
 					new AuthorField(
 						_getUserPortraitSrc(user, httpServletRequest),
 						user.getEmailAddress(), user.getFullName()),

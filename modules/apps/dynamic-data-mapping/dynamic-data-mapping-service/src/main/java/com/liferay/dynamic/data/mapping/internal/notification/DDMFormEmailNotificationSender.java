@@ -396,13 +396,14 @@ public class DDMFormEmailNotificationSender {
 			DDMFormInstanceRecord ddmFormInstanceRecord, Locale locale)
 		throws Exception {
 
+		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
+			getDDMFormFieldValuesMap(ddmFormInstanceRecord);
 		DDMFormLayout ddmFormLayout = _getDDMFormLayout(ddmFormInstance);
 
 		return TransformUtil.transform(
 			ddmFormLayout.getDDMFormLayoutPages(),
 			ddmFormLayoutPage -> _getPage(
-				ddmFormLayoutPage,
-				getDDMFormFieldValuesMap(ddmFormInstanceRecord), locale));
+				ddmFormLayoutPage, ddmFormFieldValuesMap, locale));
 	}
 
 	private String _getParagraphText(DDMFormField ddmFormField, Locale locale) {

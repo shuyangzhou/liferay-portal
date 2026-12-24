@@ -41,7 +41,6 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -146,12 +145,20 @@ public class OrdersDataSetFragmentRenderer implements FragmentRenderer {
 			String fdsName = _getConfigurationValue(
 				fragmentRendererContext, fragmentEntryLink, "fdsName");
 
+			AccountEntry accountEntry = null;
+
+			if (fdsName.equals(CommerceOrderFragmentFDSNames.PENDING_ORDERS)) {
+				accountEntry = _getCommerceAccount(
+					commerceChannel, httpServletRequest);
+			}
+
 			String namespace = StringUtil.randomId() + StringPool.UNDERLINE;
 
 			httpServletRequest.setAttribute(
 				"liferay-commerce:order-data-set:additionalProps",
 				_getFDSAdditionalProps(
-					commerceChannel, fdsName, namespace, httpServletRequest));
+					accountEntry, commerceChannel, fdsName, namespace,
+					httpServletRequest));
 
 			httpServletRequest.setAttribute(
 				"liferay-commerce:order-data-set:apiURL",
@@ -164,7 +171,7 @@ public class OrdersDataSetFragmentRenderer implements FragmentRenderer {
 				_getFDSBulkActionDropdownItems(fdsName, httpServletRequest));
 			httpServletRequest.setAttribute(
 				"liferay-commerce:order-data-set:fdsCreationMenu",
-				_getFDSCreationMenu(fdsName, httpServletRequest));
+				_getFDSCreationMenu(accountEntry, httpServletRequest));
 			httpServletRequest.setAttribute(
 				"liferay-commerce:order-data-set:name", fdsName);
 			httpServletRequest.setAttribute(
@@ -207,15 +214,12 @@ public class OrdersDataSetFragmentRenderer implements FragmentRenderer {
 	}
 
 	private AccountEntry _getCommerceAccount(
+		CommerceChannel commerceChannel,
 		HttpServletRequest httpServletRequest) {
 
 		try {
-			long groupId = _portal.getScopeGroupId(httpServletRequest);
-
 			return _commerceAccountHelper.getCurrentAccountEntry(
-				_commerceChannelLocalService.
-					getCommerceChannelGroupIdBySiteGroupId(groupId),
-				httpServletRequest);
+				commerceChannel.getGroupId(), httpServletRequest);
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -295,7 +299,8 @@ public class OrdersDataSetFragmentRenderer implements FragmentRenderer {
 	}
 
 	private Map<String, Object> _getFDSAdditionalProps(
-			CommerceChannel commerceChannel, String fdsName, String namespace,
+			AccountEntry accountEntry, CommerceChannel commerceChannel,
+			String fdsName, String namespace,
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
@@ -303,9 +308,6 @@ public class OrdersDataSetFragmentRenderer implements FragmentRenderer {
 			return HashMapBuilder.<String, Object>put(
 				"accountId",
 				() -> {
-					AccountEntry accountEntry = _getCommerceAccount(
-						httpServletRequest);
-
 					if (accountEntry == null) {
 						return null;
 					}
@@ -360,11 +362,9 @@ public class OrdersDataSetFragmentRenderer implements FragmentRenderer {
 	}
 
 	private CreationMenu _getFDSCreationMenu(
-		String fdsName, HttpServletRequest httpServletRequest) {
+		AccountEntry accountEntry, HttpServletRequest httpServletRequest) {
 
-		if (!fdsName.equals(CommerceOrderFragmentFDSNames.PENDING_ORDERS) ||
-			(_getCommerceAccount(httpServletRequest) == null)) {
-
+		if (accountEntry == null) {
 			return null;
 		}
 
@@ -448,9 +448,6 @@ public class OrdersDataSetFragmentRenderer implements FragmentRenderer {
 
 	@Reference
 	private Language _language;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.order.content.web)"

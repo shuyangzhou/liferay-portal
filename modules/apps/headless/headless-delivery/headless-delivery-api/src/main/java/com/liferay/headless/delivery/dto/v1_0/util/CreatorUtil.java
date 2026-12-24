@@ -12,10 +12,18 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
+
+import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.UriInfo;
+
+import java.util.function.BooleanSupplier;
 
 /**
  * @author Cristina González
@@ -25,7 +33,104 @@ public class CreatorUtil {
 	public static Creator toCreator(
 		DTOConverterContext dtoConverterContext, Portal portal, User user) {
 
-		if ((user == null) || user.isGuestUser()) {
+		return toCreator(
+			portal,
+			() -> _hasNestedFieldsValue(dtoConverterContext, "profileURL"),
+			user,
+			() -> _isUserGroupBriefs(user.getCompanyId(), dtoConverterContext));
+	}
+
+	public static Creator toCreator(long userId, String userName) {
+		User user = UserLocalServiceUtil.fetchUser(userId);
+
+		if (user != null) {
+			return _toCreator(
+				true, PortalUtil.getPortal(), () -> false, user, () -> false);
+		}
+
+		if (Validator.isNull(userName)) {
+			return null;
+		}
+
+		return new Creator() {
+			{
+				setName(() -> userName);
+			}
+		};
+	}
+
+	public static Creator toCreator(
+		Portal portal, BooleanSupplier profileURLBooleanSupplier, User user,
+		BooleanSupplier userGroupBriefsBooleanSupplier) {
+
+		return _toCreator(
+			false, portal, profileURLBooleanSupplier, user,
+			userGroupBriefsBooleanSupplier);
+	}
+
+	public static Creator toCreator(Portal portal, UriInfo uriInfo, User user) {
+		return toCreator(
+			portal, () -> _hasNestedFieldsValue(uriInfo), user, () -> false);
+	}
+
+	public static Creator toCreator(Portal portal, User user) {
+		return toCreator(portal, () -> true, user, () -> false);
+	}
+
+	private static boolean _hasNestedFieldsValue(
+		DTOConverterContext dtoConverterContext, String value) {
+
+		if ((dtoConverterContext == null) ||
+			!dtoConverterContext.containsNestedFieldsValue(value)) {
+
+			return false;
+		}
+
+		return true;
+	}
+
+	private static boolean _hasNestedFieldsValue(UriInfo uriInfo) {
+		if (uriInfo == null) {
+			return false;
+		}
+
+		MultivaluedMap<String, String> queryParameters =
+			uriInfo.getQueryParameters();
+
+		String nestedFields = queryParameters.getFirst("nestedFields");
+
+		if ((nestedFields == null) || !nestedFields.contains("profileURL")) {
+			return false;
+		}
+
+		return true;
+	}
+
+	private static boolean _isUserGroupBriefs(
+		long companyId, DTOConverterContext dtoConverterContext) {
+
+		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPS-185892") ||
+			(dtoConverterContext == null)) {
+
+			return false;
+		}
+
+		if (GetterUtil.getBoolean(
+				dtoConverterContext.getAttribute("userGroupBriefs")) ||
+			dtoConverterContext.containsNestedFieldsValue("userGroupBriefs")) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private static Creator _toCreator(
+		boolean allowGuestUser, Portal portal,
+		BooleanSupplier profileURLBooleanSupplier, User user,
+		BooleanSupplier userGroupBriefsBooleanSupplier) {
+
+		if ((user == null) || (!allowGuestUser && user.isGuestUser())) {
 			return null;
 		}
 
@@ -54,10 +159,7 @@ public class CreatorUtil {
 				setName(user::getFullName);
 				setProfileURL(
 					() -> {
-						if ((dtoConverterContext == null) ||
-							!dtoConverterContext.containsNestedFieldsValue(
-								"profileURL")) {
-
+						if (!profileURLBooleanSupplier.getAsBoolean()) {
 							return null;
 						}
 
@@ -74,14 +176,7 @@ public class CreatorUtil {
 					});
 				setUserGroupBriefs(
 					() -> {
-						if (!FeatureFlagManagerUtil.isEnabled("LPS-185892") ||
-							(dtoConverterContext == null) ||
-							!(GetterUtil.getBoolean(
-								dtoConverterContext.getAttribute(
-									"userGroupBriefs")) ||
-							  dtoConverterContext.containsNestedFieldsValue(
-								  "userGroupBriefs"))) {
-
+						if (!userGroupBriefsBooleanSupplier.getAsBoolean()) {
 							return null;
 						}
 

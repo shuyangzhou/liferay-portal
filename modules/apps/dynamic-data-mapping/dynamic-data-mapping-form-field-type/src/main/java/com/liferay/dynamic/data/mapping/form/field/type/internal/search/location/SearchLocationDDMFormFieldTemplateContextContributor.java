@@ -42,6 +42,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -180,13 +181,13 @@ public class SearchLocationDDMFormFieldTemplateContextContributor
 
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
+		ResourceBundle resourceBundle =
+			ResourceBundleUtil.getModuleAndPortalResourceBundle(
+				locale, getClass());
+
 		for (String visibleField : visibleFields) {
 			jsonObject.put(
-				visibleField,
-				_language.get(
-					ResourceBundleUtil.getModuleAndPortalResourceBundle(
-						locale, getClass()),
-					visibleField));
+				visibleField, _language.get(resourceBundle, visibleField));
 		}
 
 		return jsonObject;

@@ -85,18 +85,6 @@ public class CPInstanceDisplayContext extends BaseCPDefinitionsDisplayContext {
 		_cpMeasurementUnitLocalService = cpMeasurementUnitLocalService;
 	}
 
-	public Map<CPDefinitionOptionRel, List<CPDefinitionOptionValueRel>>
-			cpInstanceJsonParse(long cpInstanceId)
-		throws PortalException {
-
-		if (cpInstanceId <= 0) {
-			return Collections.emptyMap();
-		}
-
-		return _cpInstanceHelper.getCPInstanceCPDefinitionOptionRelsMap(
-			cpInstanceId);
-	}
-
 	public List<CPDefinitionOptionRel> getCPDefinitionOptionRels()
 		throws PortalException {
 
@@ -114,17 +102,18 @@ public class CPInstanceDisplayContext extends BaseCPDefinitionsDisplayContext {
 			CPDefinitionOptionRel cpDefinitionOptionRel)
 		throws PortalException {
 
-		Map<CPDefinitionOptionRel, List<CPDefinitionOptionValueRel>>
-			cpDefinitionOptionRelListMap = cpInstanceJsonParse(
-				getCPInstanceId());
+		if (_cpDefinitionOptionRelListMap == null) {
+			_cpDefinitionOptionRelListMap = _getCPDefinitionOptionRelListMap();
+		}
 
-		if (cpDefinitionOptionRelListMap.isEmpty() ||
-			!cpDefinitionOptionRelListMap.containsKey(cpDefinitionOptionRel)) {
+		List<CPDefinitionOptionValueRel> cpDefinitionOptionValueRels =
+			_cpDefinitionOptionRelListMap.get(cpDefinitionOptionRel);
 
+		if (cpDefinitionOptionValueRels == null) {
 			return Collections.emptyList();
 		}
 
-		return cpDefinitionOptionRelListMap.get(cpDefinitionOptionRel);
+		return cpDefinitionOptionValueRels;
 	}
 
 	public CPInstance getCPInstance() throws PortalException {
@@ -391,6 +380,20 @@ public class CPInstanceDisplayContext extends BaseCPDefinitionsDisplayContext {
 		).buildString();
 	}
 
+	private Map<CPDefinitionOptionRel, List<CPDefinitionOptionValueRel>>
+			_getCPDefinitionOptionRelListMap()
+		throws PortalException {
+
+		long cpInstanceId = getCPInstanceId();
+
+		if (cpInstanceId <= 0) {
+			return Collections.emptyMap();
+		}
+
+		return _cpInstanceHelper.getCPInstanceCPDefinitionOptionRelsMap(
+			cpInstanceId);
+	}
+
 	private String _getEditCPInstancePortletURL() throws Exception {
 		return PortletURLBuilder.create(
 			PortletProviderUtil.getPortletURL(
@@ -426,6 +429,8 @@ public class CPInstanceDisplayContext extends BaseCPDefinitionsDisplayContext {
 	private final CommercePriceEntryService _commercePriceEntryService;
 	private final CommerceProductPriceCalculation
 		_commerceProductPriceCalculation;
+	private Map<CPDefinitionOptionRel, List<CPDefinitionOptionValueRel>>
+		_cpDefinitionOptionRelListMap;
 	private final CPDefinitionOptionRelService _cpDefinitionOptionRelService;
 	private CPInstance _cpInstance;
 	private final CPInstanceHelper _cpInstanceHelper;

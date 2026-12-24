@@ -329,11 +329,11 @@ public class ObjectEntryDisplayContextImpl
 				}
 
 				com.liferay.object.model.ObjectEntry
-					grandParentServiceBuilderObjectEntry =
+					serviceBuilderGrandParentObjectEntry =
 						_objectEntryLocalService.getObjectEntry(
 							grandParentNode.getPrimaryKey());
 
-				return grandParentServiceBuilderObjectEntry.
+				return serviceBuilderGrandParentObjectEntry.
 					getExternalReferenceCode();
 			}
 		).setParameter(
@@ -542,29 +542,11 @@ public class ObjectEntryDisplayContextImpl
 
 	@Override
 	public ObjectLayoutTab getObjectLayoutTab() throws PortalException {
-		ObjectLayout objectLayout = getObjectLayout();
-
-		if (objectLayout == null) {
-			return null;
+		if (_objectLayoutTab == null) {
+			_objectLayoutTab = _getObjectLayoutTab();
 		}
 
-		List<ObjectLayoutTab> objectLayoutTabs =
-			objectLayout.getObjectLayoutTabs();
-
-		long objectLayoutTabId = ParamUtil.getLong(
-			_objectRequestHelper.getRequest(), "screenNavigationCategoryKey");
-
-		if (objectLayoutTabId == 0) {
-			return objectLayoutTabs.get(0);
-		}
-
-		for (ObjectLayoutTab objectLayoutTab : objectLayoutTabs) {
-			if (objectLayoutTab.getObjectLayoutTabId() == objectLayoutTabId) {
-				return objectLayoutTab;
-			}
-		}
-
-		return objectLayoutTabs.get(0);
+		return _objectLayoutTab;
 	}
 
 	@Override
@@ -1746,6 +1728,32 @@ public class ObjectEntryDisplayContextImpl
 			objectField.getBusinessType());
 	}
 
+	private ObjectLayoutTab _getObjectLayoutTab() throws PortalException {
+		ObjectLayout objectLayout = getObjectLayout();
+
+		if (objectLayout == null) {
+			return null;
+		}
+
+		List<ObjectLayoutTab> objectLayoutTabs =
+			objectLayout.getObjectLayoutTabs();
+
+		long objectLayoutTabId = ParamUtil.getLong(
+			_objectRequestHelper.getRequest(), "screenNavigationCategoryKey");
+
+		if (objectLayoutTabId == 0) {
+			return objectLayoutTabs.get(0);
+		}
+
+		for (ObjectLayoutTab objectLayoutTab : objectLayoutTabs) {
+			if (objectLayoutTab.getObjectLayoutTabId() == objectLayoutTabId) {
+				return objectLayoutTab;
+			}
+		}
+
+		return objectLayoutTabs.get(0);
+	}
+
 	private Object _getValue(
 		DDMFormField ddmFormField, Map<String, Object> values) {
 
@@ -1937,6 +1945,7 @@ public class ObjectEntryDisplayContextImpl
 		_objectFieldBusinessTypeRegistry;
 	private final ObjectFieldLocalService _objectFieldLocalService;
 	private final ObjectLayoutLocalService _objectLayoutLocalService;
+	private ObjectLayoutTab _objectLayoutTab;
 	private final ObjectRelatedModelsProviderRegistry
 		_objectRelatedModelsProviderRegistry;
 	private final ObjectRelationshipLocalService

@@ -72,7 +72,7 @@
 						"en_US": "Export Process ID"
 					},
 					"name": "exportProcessId",
-					"readOnly": "false",
+					"readOnly": "true",
 					"readOnlyConditionExpression": "",
 					"required": true,
 					"state": false,
@@ -132,6 +132,24 @@
 					"state": false,
 					"system": true,
 					"type": "String",
+					"unique": false
+				},
+				{
+					"DBType": "Integer",
+					"businessType": "Integer",
+					"externalReferenceCode": "RETRY_DELAY_MINUTES",
+					"indexed": false,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Retry Delay Minutes"
+					},
+					"name": "retryDelayMinutes",
+					"readOnly": "true",
+					"readOnlyConditionExpression": "",
+					"required": false,
+					"state": false,
+					"system": true,
+					"type": "Integer",
 					"unique": false
 				}
 			],
@@ -322,7 +340,7 @@
 								"value": "r_remoteInstanceToRemoteImportProcesses_c_remoteInstanceERC"
 							}
 						],
-						"readOnly": "false",
+						"readOnly": "true",
 						"readOnlyConditionExpression": "",
 						"relationshipType": "oneToMany",
 						"required": true,

@@ -83,7 +83,6 @@ public class CommercePaymentFDSDataProvider
 				}
 
 				return new Payment(
-					commerceOrderPayment.getCommerceOrderPaymentId(),
 					new LabelField(
 						CommerceOrderPaymentConstants.getOrderPaymentLabelStyle(
 							commerceOrderPayment.getStatus()),

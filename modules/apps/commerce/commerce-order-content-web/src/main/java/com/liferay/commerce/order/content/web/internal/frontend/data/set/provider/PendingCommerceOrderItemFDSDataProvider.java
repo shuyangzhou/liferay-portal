@@ -81,7 +81,11 @@ public class PendingCommerceOrderItemFDSDataProvider
 			List<CommerceOrderItem> commerceOrderItems =
 				baseModelSearchResult.getBaseModels();
 
-			return _getOrderItems(commerceOrderItems, httpServletRequest);
+			return _getOrderItems(
+				commerceOrderItems,
+				_getCommerceOrderValidatorResultsMap(
+					commerceOrderItems, _portal.getLocale(httpServletRequest)),
+				httpServletRequest);
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -162,13 +166,15 @@ public class PendingCommerceOrderItemFDSDataProvider
 
 	private List<OrderItem> _getChildOrderItems(
 			CommerceOrderItem commerceOrderItem,
+			Map<Long, List<CommerceOrderValidatorResult>>
+				commerceOrderValidatorResultsMap,
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
 		return _getOrderItems(
 			_commerceOrderItemService.getChildCommerceOrderItems(
 				commerceOrderItem.getCommerceOrderItemId()),
-			httpServletRequest);
+			commerceOrderValidatorResultsMap, httpServletRequest);
 	}
 
 	private String[] _getCommerceOrderErrorMessages(
@@ -211,6 +217,8 @@ public class PendingCommerceOrderItemFDSDataProvider
 
 	private List<OrderItem> _getOrderItems(
 			List<CommerceOrderItem> commerceOrderItems,
+			Map<Long, List<CommerceOrderValidatorResult>>
+				commerceOrderValidatorResultsMap,
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
@@ -219,11 +227,6 @@ public class PendingCommerceOrderItemFDSDataProvider
 		}
 
 		Locale locale = _portal.getLocale(httpServletRequest);
-
-		Map<Long, List<CommerceOrderValidatorResult>>
-			commerceOrderValidatorResultsMap =
-				_getCommerceOrderValidatorResultsMap(
-					commerceOrderItems, locale);
 
 		return TransformUtil.transform(
 			commerceOrderItems,
@@ -254,7 +257,9 @@ public class PendingCommerceOrderItemFDSDataProvider
 						commerceOrderItem, _cpInstanceHelper, locale),
 					commerceOrderItem.getCommerceOrderId(),
 					commerceOrderItem.getCommerceOrderItemId(),
-					_getChildOrderItems(commerceOrderItem, httpServletRequest),
+					_getChildOrderItems(
+						commerceOrderItem, commerceOrderValidatorResultsMap,
+						httpServletRequest),
 					commerceOrderItem.getParentCommerceOrderItemId(),
 					CommerceOrderItemUtil.formatUnitPrice(
 						commerceOrderItemPrice, _language, locale),

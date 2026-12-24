@@ -13,7 +13,7 @@ public class PricingEntry {
 	public PricingEntry(
 		long accountEntryId, boolean active, String channelName,
 		long commerceChannelAccountEntryRelId, String name,
-		boolean overrideEligibility, double priority, int type) {
+		boolean overrideEligibility, int type) {
 
 		_accountEntryId = accountEntryId;
 		_active = active;
@@ -21,7 +21,6 @@ public class PricingEntry {
 		_commerceChannelAccountEntryRelId = commerceChannelAccountEntryRelId;
 		_name = name;
 		_overrideEligibility = overrideEligibility;
-		_priority = priority;
 		_type = type;
 	}
 
@@ -49,10 +48,6 @@ public class PricingEntry {
 		return _overrideEligibility;
 	}
 
-	public double getPriority() {
-		return _priority;
-	}
-
 	public int getType() {
 		return _type;
 	}
@@ -63,7 +58,6 @@ public class PricingEntry {
 	private final long _commerceChannelAccountEntryRelId;
 	private final String _name;
 	private final boolean _overrideEligibility;
-	private final double _priority;
 	private final int _type;
 
 }

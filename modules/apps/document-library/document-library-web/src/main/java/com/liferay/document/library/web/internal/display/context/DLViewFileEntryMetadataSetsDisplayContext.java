@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portlet.display.template.PortletDisplayTemplate;
 
 import jakarta.portlet.PortletURL;
@@ -154,13 +155,13 @@ public class DLViewFileEntryMetadataSetsDisplayContext {
 				() -> _ddmStructureService.getStructures(
 					_dlRequestHelper.getCompanyId(), groupIds,
 					getStructureClassNameId(), searchTerms.getKeywords(),
-					searchTerms.getStatus(), structureSearch.getStart(),
+					WorkflowConstants.STATUS_ANY, structureSearch.getStart(),
 					structureSearch.getEnd(),
 					structureSearch.getOrderByComparator()),
 				_ddmStructureService.getStructuresCount(
 					_dlRequestHelper.getCompanyId(), groupIds,
 					getStructureClassNameId(), searchTerms.getKeywords(),
-					searchTerms.getStatus()));
+					WorkflowConstants.STATUS_ANY));
 		}
 
 		return structureSearch;

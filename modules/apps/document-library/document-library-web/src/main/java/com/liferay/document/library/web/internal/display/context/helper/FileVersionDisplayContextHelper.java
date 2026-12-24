@@ -6,7 +6,6 @@
 package com.liferay.document.library.web.internal.display.context.helper;
 
 import com.liferay.document.library.kernel.model.DLFileVersion;
-import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 
 /**
@@ -20,13 +19,7 @@ public class FileVersionDisplayContextHelper {
 		if (fileVersion == null) {
 			_approved = false;
 			_draft = false;
-			_officeDoc = false;
-			_pending = false;
 		}
-	}
-
-	public FileVersion getFileVersion() {
-		return _fileVersion;
 	}
 
 	public boolean isApproved() {
@@ -53,26 +46,8 @@ public class FileVersionDisplayContextHelper {
 		return _draft;
 	}
 
-	public boolean isMsOffice() {
-		if (_officeDoc == null) {
-			_officeDoc = DLUtil.isOfficeExtension(_fileVersion.getExtension());
-		}
-
-		return _officeDoc;
-	}
-
-	public boolean isPending() {
-		if (_pending == null) {
-			_pending = _fileVersion.isPending();
-		}
-
-		return _pending;
-	}
-
 	private Boolean _approved;
 	private Boolean _draft;
 	private final FileVersion _fileVersion;
-	private Boolean _officeDoc;
-	private Boolean _pending;
 
 }

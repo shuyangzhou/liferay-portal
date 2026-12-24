@@ -5,10 +5,8 @@
 
 package com.liferay.commerce.product.content.web.internal.fragment.renderer;
 
-import com.liferay.account.model.AccountEntry;
 import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.content.constants.CPContentWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
@@ -17,7 +15,6 @@ import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.permission.CommerceProductViewPermission;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.renderer.FragmentRenderer;
@@ -171,13 +168,10 @@ public class ProductCardFragmentRenderer implements FragmentRenderer {
 				_servletContext.getRequestDispatcher(
 					"/fragment/renderer/product_card/page.jsp");
 
-			long groupId = _portal.getScopeGroupId(httpServletRequest);
-
 			httpServletRequest.setAttribute(
 				CPWebKeys.CP_CATALOG_ENTRY,
 				_cpDefinitionHelper.getCPCatalogEntry(
-					_getAccountEntryId(groupId, httpServletRequest), groupId,
-					cpDefinition.getCPDefinitionId(),
+					0, 0, cpDefinition.getCPDefinitionId(),
 					_portal.getLocale(httpServletRequest), false));
 
 			httpServletRequest.setAttribute(
@@ -259,25 +253,6 @@ public class ProductCardFragmentRenderer implements FragmentRenderer {
 		}
 	}
 
-	private long _getAccountEntryId(
-			long groupId, HttpServletRequest httpServletRequest)
-		throws PortalException {
-
-		long accountEntryId = 0;
-
-		AccountEntry accountEntry =
-			_commerceAccountHelper.getCurrentAccountEntry(
-				_commerceChannelLocalService.
-					getCommerceChannelGroupIdBySiteGroupId(groupId),
-				httpServletRequest);
-
-		if (accountEntry != null) {
-			accountEntryId = accountEntry.getAccountEntryId();
-		}
-
-		return accountEntryId;
-	}
-
 	private boolean _isEditMode(HttpServletRequest httpServletRequest) {
 		HttpServletRequest originalHttpServletRequest =
 			_portal.getOriginalServletRequest(httpServletRequest);
@@ -303,12 +278,6 @@ public class ProductCardFragmentRenderer implements FragmentRenderer {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ProductCardFragmentRenderer.class);
-
-	@Reference
-	private CommerceAccountHelper _commerceAccountHelper;
-
-	@Reference
-	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CommerceProductViewPermission _commerceProductViewPermission;

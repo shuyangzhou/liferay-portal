@@ -6,7 +6,6 @@
 package com.liferay.document.library.web.internal.search;
 
 import com.liferay.portal.kernel.dao.search.DAOParamUtil;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.PortletRequest;
 
@@ -24,15 +23,5 @@ public class StructureSearchTerms extends StructureDisplayTerms {
 			portletRequest, SEARCH_RESTRICTION);
 		storageType = DAOParamUtil.getString(portletRequest, STORAGE_TYPE);
 	}
-
-	public int getStatus() {
-		return _status;
-	}
-
-	public void setStatus(int status) {
-		_status = status;
-	}
-
-	private int _status = WorkflowConstants.STATUS_ANY;
 
 }

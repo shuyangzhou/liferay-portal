@@ -15,17 +15,16 @@ import com.liferay.commerce.discount.service.CommerceDiscountOrderTypeRelService
 import com.liferay.commerce.discount.service.CommerceDiscountRuleService;
 import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.discount.target.CommerceDiscountTargetRegistry;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.pricing.web.internal.display.context.CommerceDiscountQualifiersDisplayContext;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -47,11 +46,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CommerceDiscountQualifiersScreenNavigationEntry
 	extends CommerceDiscountQualifiersScreenNavigationCategory
 	implements ScreenNavigationEntry<CommerceDiscount> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, CommerceDiscount commerceDiscount) {
@@ -92,13 +86,13 @@ public class CommerceDiscountQualifiersScreenNavigationEntry
 					_commerceDiscountService, _commerceDiscountRuleService,
 					_commerceDiscountRuleTypeRegistry,
 					_commerceDiscountTargetRegistry, _commercePriceFormatter,
-					_percentageFormatter, httpServletRequest, _portal);
+					httpServletRequest, _portal);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commerceDiscountQualifiersDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_discounts/qualifiers.jsp");
 	}
@@ -144,12 +138,6 @@ public class CommerceDiscountQualifiersScreenNavigationEntry
 
 	@Reference
 	private CommercePriceFormatter _commercePriceFormatter;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
-
-	@Reference
-	private PercentageFormatter _percentageFormatter;
 
 	@Reference
 	private Portal _portal;

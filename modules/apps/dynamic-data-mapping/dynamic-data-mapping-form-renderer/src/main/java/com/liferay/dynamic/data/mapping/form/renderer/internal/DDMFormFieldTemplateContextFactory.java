@@ -903,8 +903,7 @@ public class DDMFormFieldTemplateContextFactory {
 						ddmFormFieldValue, availableLocale);
 
 				if (!(ddmFormFieldValueAccessorValue instanceof BigDecimal)) {
-					localizedValue = ddmFormFieldValueAccessor.getValue(
-						ddmFormFieldValue, availableLocale);
+					localizedValue = ddmFormFieldValueAccessorValue;
 				}
 			}
 

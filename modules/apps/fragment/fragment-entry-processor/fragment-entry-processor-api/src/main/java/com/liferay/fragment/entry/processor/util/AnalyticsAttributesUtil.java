@@ -53,12 +53,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
@@ -170,21 +169,15 @@ public class AnalyticsAttributesUtil {
 	}
 
 	private static String _getAnalyticsAssetCategories(
-		ClassPKInfoItemIdentifier classPKInfoItemIdentifier,
-		InfoItemFieldMapped infoItemFieldMapped, Locale locale) {
-
-		List<AssetCategory> assetCategories =
-			AssetCategoryLocalServiceUtil.getCategories(
-				infoItemFieldMapped.getClassName(),
-				classPKInfoItemIdentifier.getClassPK());
+		List<AssetCategory> assetCategories,
+		Map<Long, AssetVocabulary> assetVocabulariesMap, Locale locale) {
 
 		if (ListUtil.isNotEmpty(assetCategories)) {
 			JSONArray jsonArray = JSONUtil.toJSONArray(
 				assetCategories,
 				assetCategory -> {
-					AssetVocabulary assetVocabulary =
-						AssetVocabularyLocalServiceUtil.fetchAssetVocabulary(
-							assetCategory.getVocabularyId());
+					AssetVocabulary assetVocabulary = assetVocabulariesMap.get(
+						assetCategory.getVocabularyId());
 
 					String vocabularyName = null;
 
@@ -286,45 +279,14 @@ public class AnalyticsAttributesUtil {
 	}
 
 	private static String _getAnalyticsAssetVocabularies(
-		ClassPKInfoItemIdentifier classPKInfoItemIdentifier,
-		InfoItemFieldMapped infoItemFieldMapped, Locale locale) {
+		Map<Long, AssetVocabulary> assetVocabulariesMap, Locale locale) {
 
-		List<AssetCategory> assetCategories =
-			AssetCategoryLocalServiceUtil.getCategories(
-				infoItemFieldMapped.getClassName(),
-				classPKInfoItemIdentifier.getClassPK());
-
-		if (ListUtil.isEmpty(assetCategories)) {
-			return null;
-		}
-
-		Set<Long> vocabularyIds = new LinkedHashSet<>();
-
-		for (AssetCategory assetCategory : assetCategories) {
-			vocabularyIds.add(assetCategory.getVocabularyId());
-		}
-
-		List<AssetVocabulary> assetVocabularies = new ArrayList<>(
-			vocabularyIds.size());
-
-		for (Long vocabularyId : vocabularyIds) {
-			AssetVocabulary assetVocabulary =
-				AssetVocabularyLocalServiceUtil.fetchAssetVocabulary(
-					vocabularyId);
-
-			if (assetVocabulary == null) {
-				continue;
-			}
-
-			assetVocabularies.add(assetVocabulary);
-		}
-
-		if (ListUtil.isEmpty(assetVocabularies)) {
+		if (assetVocabulariesMap.isEmpty()) {
 			return null;
 		}
 
 		JSONArray jsonArray = JSONUtil.toJSONArray(
-			assetVocabularies,
+			new ArrayList<>(assetVocabulariesMap.values()),
 			assetVocabulary -> JSONUtil.put(
 				"id", assetVocabulary.getVocabularyId()
 			).put(
@@ -376,12 +338,20 @@ public class AnalyticsAttributesUtil {
 		InfoItemFieldValues infoItemFieldValues,
 		InfoItemServiceRegistry infoItemServiceRegistry, Locale locale) {
 
+		List<AssetCategory> assetCategories =
+			AssetCategoryLocalServiceUtil.getCategories(
+				infoItemFieldMapped.getClassName(),
+				classPKInfoItemIdentifier.getClassPK());
+
+		Map<Long, AssetVocabulary> assetVocabulariesMap =
+			_getAssetVocabulariesMap(assetCategories);
+
 		return HashMapBuilder.<String, Object>putAll(
 			_getAnalyticsAttributes(infoItemFieldMapped, locale)
 		).put(
 			"analytics-asset-categories",
 			() -> _getAnalyticsAssetCategories(
-				classPKInfoItemIdentifier, infoItemFieldMapped, locale)
+				assetCategories, assetVocabulariesMap, locale)
 		).put(
 			"analytics-asset-id",
 			String.valueOf(classPKInfoItemIdentifier.getClassPK())
@@ -401,8 +371,7 @@ public class AnalyticsAttributesUtil {
 			_getAnalyticsAssetType(infoItemFieldMapped.getClassName())
 		).put(
 			"analytics-asset-vocabularies",
-			() -> _getAnalyticsAssetVocabularies(
-				classPKInfoItemIdentifier, infoItemFieldMapped, locale)
+			() -> _getAnalyticsAssetVocabularies(assetVocabulariesMap, locale)
 		).put(
 			"analytics-external-reference-code",
 			() -> _getAnalyticsExternalReferenceCode(
@@ -636,6 +605,20 @@ public class AnalyticsAttributesUtil {
 		}
 
 		return String.valueOf(infoFieldValue.getValue(locale));
+	}
+
+	private static Map<Long, AssetVocabulary> _getAssetVocabulariesMap(
+		List<AssetCategory> assetCategories) {
+
+		Map<Long, AssetVocabulary> assetVocabulariesMap = new LinkedHashMap<>();
+
+		for (AssetCategory assetCategory : assetCategories) {
+			assetVocabulariesMap.computeIfAbsent(
+				assetCategory.getVocabularyId(),
+				AssetVocabularyLocalServiceUtil::fetchAssetVocabulary);
+		}
+
+		return assetVocabulariesMap;
 	}
 
 	private static InfoItemFieldValues _getInfoItemFieldValues(

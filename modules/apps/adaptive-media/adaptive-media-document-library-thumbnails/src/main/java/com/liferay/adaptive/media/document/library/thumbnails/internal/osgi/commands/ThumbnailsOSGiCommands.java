@@ -38,6 +38,8 @@ import java.io.IOException;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
@@ -84,6 +86,9 @@ public class ThumbnailsOSGiCommands implements OSGiCommands {
 			companyId, BasePreviewableDLProcessor.REPOSITORY_ID,
 			BasePreviewableDLProcessor.THUMBNAIL_PATH);
 
+		ThumbnailConfiguration[] thumbnailConfigurations =
+			_getThumbnailConfigurations();
+
 		for (String fileName : fileNames) {
 
 			// See LPS-70788
@@ -92,7 +97,7 @@ public class ThumbnailsOSGiCommands implements OSGiCommands {
 				fileName, "//", StringPool.SLASH);
 
 			for (ThumbnailConfiguration thumbnailConfiguration :
-					_getThumbnailConfigurations()) {
+					thumbnailConfigurations) {
 
 				FileVersion fileVersion = _getFileVersion(
 					thumbnailConfiguration.getFileVersionId(actualFileName));
@@ -114,6 +119,8 @@ public class ThumbnailsOSGiCommands implements OSGiCommands {
 			BasePreviewableDLProcessor.THUMBNAIL_PATH);
 
 		int companyTotal = 0;
+		ThumbnailConfiguration[] thumbnailConfigurations =
+			_getThumbnailConfigurations();
 
 		for (String fileName : fileNames) {
 
@@ -123,7 +130,7 @@ public class ThumbnailsOSGiCommands implements OSGiCommands {
 				fileName, StringPool.DOUBLE_SLASH, StringPool.SLASH);
 
 			for (ThumbnailConfiguration thumbnailConfiguration :
-					_getThumbnailConfigurations()) {
+					thumbnailConfigurations) {
 
 				FileVersion fileVersion = _getFileVersion(
 					thumbnailConfiguration.getFileVersionId(actualFileName));
@@ -207,30 +214,30 @@ public class ThumbnailsOSGiCommands implements OSGiCommands {
 			fileVersion.getMimeType());
 	}
 
-	private boolean _isValidConfigurationEntries(
-		Collection<AMImageConfigurationEntry> amImageConfigurationEntries) {
-
-		for (ThumbnailConfiguration thumbnailConfiguration :
-				_getThumbnailConfigurations()) {
-
-			for (AMImageConfigurationEntry amImageConfigurationEntry :
-					amImageConfigurationEntries) {
-
-				if (thumbnailConfiguration.matches(amImageConfigurationEntry)) {
-					return true;
-				}
-			}
-		}
-
-		return false;
-	}
-
 	private void _migrate(Long companyId) throws PortalException {
+		Map<ThumbnailConfiguration, AMImageConfigurationEntry>
+			thumbnailConfigurationsMap = new LinkedHashMap<>();
+
 		Collection<AMImageConfigurationEntry> amImageConfigurationEntries =
 			_amImageConfigurationHelper.getAMImageConfigurationEntries(
 				companyId);
 
-		if (!_isValidConfigurationEntries(amImageConfigurationEntries)) {
+		for (ThumbnailConfiguration thumbnailConfiguration :
+				_getThumbnailConfigurations()) {
+
+			AMImageConfigurationEntry amImageConfigurationEntry =
+				thumbnailConfiguration.selectMatchingConfigurationEntry(
+					amImageConfigurationEntries);
+
+			if (amImageConfigurationEntry == null) {
+				continue;
+			}
+
+			thumbnailConfigurationsMap.put(
+				thumbnailConfiguration, amImageConfigurationEntry);
+		}
+
+		if (thumbnailConfigurationsMap.isEmpty()) {
 			throw new PortalException(
 				"No valid Adaptive Media configuration was found. Refer to " +
 					"the upgrade documentation for details.");
@@ -247,20 +254,10 @@ public class ThumbnailsOSGiCommands implements OSGiCommands {
 			String actualFileName = StringUtil.replace(
 				fileName, "//", StringPool.SLASH);
 
-			for (ThumbnailConfiguration thumbnailConfiguration :
-					_getThumbnailConfigurations()) {
+			for (Map.Entry<ThumbnailConfiguration, AMImageConfigurationEntry>
+					entry : thumbnailConfigurationsMap.entrySet()) {
 
-				AMImageConfigurationEntry amImageConfigurationEntry =
-					thumbnailConfiguration.selectMatchingConfigurationEntry(
-						amImageConfigurationEntries);
-
-				if (amImageConfigurationEntry == null) {
-					continue;
-				}
-
-				_migrate(
-					actualFileName, amImageConfigurationEntry,
-					thumbnailConfiguration);
+				_migrate(actualFileName, entry.getValue(), entry.getKey());
 			}
 		}
 	}

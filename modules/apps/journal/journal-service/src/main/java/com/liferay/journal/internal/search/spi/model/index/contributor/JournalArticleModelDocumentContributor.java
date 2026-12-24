@@ -251,6 +251,13 @@ public class JournalArticleModelDocumentContributor
 			return;
 		}
 
+		List<String> languageIds =
+			_textEmbeddingDocumentContributor.getLanguageIds(journalArticle);
+
+		if (languageIds.isEmpty()) {
+			return;
+		}
+
 		JournalArticle latestArticle =
 			_journalArticleLocalService.fetchLatestArticle(
 				journalArticle.getResourcePrimKey(),
@@ -266,6 +273,10 @@ public class JournalArticleModelDocumentContributor
 				_language.getAvailableLocales(latestArticle.getGroupId())) {
 
 			String languageId = LocaleUtil.toLanguageId(locale);
+
+			if (!languageIds.contains(languageId)) {
+				continue;
+			}
 
 			_textEmbeddingDocumentContributor.contribute(
 				document, languageId, journalArticle,

@@ -8,7 +8,6 @@ package com.liferay.headless.delivery.internal.dto.v1_0.util;
 import com.liferay.headless.delivery.dto.v1_0.SEOSettings;
 import com.liferay.headless.delivery.dto.v1_0.SiteMapSettings;
 import com.liferay.layout.seo.model.LayoutSEOEntry;
-import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
@@ -24,13 +23,8 @@ import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 public class SEOSettingsUtil {
 
 	public static SEOSettings getSeoSettings(
-		DTOConverterContext dtoConverterContext,
-		LayoutSEOEntryLocalService layoutSEOEntryLocalService, Layout layout) {
-
-		LayoutSEOEntry layoutSEOEntry =
-			layoutSEOEntryLocalService.fetchLayoutSEOEntry(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId());
+		DTOConverterContext dtoConverterContext, Layout layout,
+		LayoutSEOEntry layoutSEOEntry) {
 
 		return new SEOSettings() {
 			{

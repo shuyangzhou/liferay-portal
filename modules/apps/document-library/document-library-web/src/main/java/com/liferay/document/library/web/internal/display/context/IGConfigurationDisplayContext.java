@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.repository.capabilities.TrashCapability;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
-import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -59,7 +58,6 @@ public class IGConfigurationDisplayContext {
 
 		_dlPortletInstanceSettingsHelper = new DLPortletInstanceSettingsHelper(
 			igRequestHelper);
-		_igRequestHelper = igRequestHelper;
 
 		_renderRequest = (RenderRequest)httpServletRequest.getAttribute(
 			JavaConstants.JAKARTA_PORTLET_REQUEST);
@@ -87,12 +85,6 @@ public class IGConfigurationDisplayContext {
 		return GetterUtil.getLong(
 			portletPreferences.getValue("displayStyleGroupId", null),
 			_themeDisplay.getScopeGroupId());
-	}
-
-	public String getItemSelectedEventName() {
-		PortletDisplay portletDisplay = _themeDisplay.getPortletDisplay();
-
-		return portletDisplay.getNamespace() + "folderSelected";
 	}
 
 	public long getRootFolderId() throws PortalException {
@@ -254,7 +246,6 @@ public class IGConfigurationDisplayContext {
 	private String _folderName;
 	private boolean _folderNotFound;
 	private final HttpServletRequest _httpServletRequest;
-	private final IGRequestHelper _igRequestHelper;
 	private final ItemSelector _itemSelector;
 	private PortletPreferences _portletPreferences;
 	private final PortletPreferencesLocalService

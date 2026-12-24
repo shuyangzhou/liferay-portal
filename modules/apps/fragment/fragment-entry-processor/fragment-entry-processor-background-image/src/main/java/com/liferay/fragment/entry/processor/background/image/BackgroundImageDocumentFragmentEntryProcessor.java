@@ -130,8 +130,11 @@ public class BackgroundImageDocumentFragmentEntryProcessor
 								valueJSONObject);
 					}
 
-					value = _getImagePreviewURL(
-						valueJSONObject.getString("url", value), fileEntryId);
+					value = valueJSONObject.getString("url", value);
+
+					if (fileEntryId > 0) {
+						value = _getImagePreviewURL(value, fileEntryId);
+					}
 				}
 
 				StringBundler sb = new StringBundler(6);

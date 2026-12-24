@@ -19,7 +19,6 @@ import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.discount.target.CommerceDiscountTarget;
 import com.liferay.commerce.discount.target.CommerceDiscountTargetRegistry;
 import com.liferay.commerce.frontend.model.HeaderActionModel;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.web.internal.constants.CommerceDiscountScreenNavigationConstants;
@@ -39,11 +38,9 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalServiceUtil;
-import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.taglib.util.CustomAttributesUtil;
 
@@ -58,7 +55,6 @@ import java.math.BigDecimal;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -75,7 +71,6 @@ public class CommerceDiscountDisplayContext extends BasePricingDisplayContext {
 		CommerceDiscountRuleTypeRegistry commerceDiscountRuleTypeRegistry,
 		CommerceDiscountTargetRegistry commerceDiscountTargetRegistry,
 		CommercePriceFormatter commercePriceFormatter,
-		PercentageFormatter percentageFormatter,
 		HttpServletRequest httpServletRequest, Portal portal) {
 
 		super(httpServletRequest);
@@ -88,7 +83,6 @@ public class CommerceDiscountDisplayContext extends BasePricingDisplayContext {
 		_commerceDiscountRuleTypeRegistry = commerceDiscountRuleTypeRegistry;
 		_commerceDiscountTargetRegistry = commerceDiscountTargetRegistry;
 		_commercePriceFormatter = commercePriceFormatter;
-		_percentageFormatter = percentageFormatter;
 		this.portal = portal;
 	}
 
@@ -419,29 +413,6 @@ public class CommerceDiscountDisplayContext extends BasePricingDisplayContext {
 		return getFDSActionTemplates(portletURL.toString(), true);
 	}
 
-	public String getEditCommerceDiscountActionURL() throws Exception {
-		CommerceDiscount commerceDiscount = getCommerceDiscount();
-
-		if (commerceDiscount == null) {
-			return StringPool.BLANK;
-		}
-
-		return PortletURLBuilder.create(
-			portal.getControlPanelPortletURL(
-				commercePricingRequestHelper.getRequest(),
-				CommercePricingPortletKeys.COMMERCE_DISCOUNT,
-				PortletRequest.ACTION_PHASE)
-		).setActionName(
-			"/commerce_discount/edit_commerce_discount"
-		).setCMD(
-			Constants.UPDATE
-		).setParameter(
-			"commerceDiscountId", commerceDiscount.getCommerceDiscountId()
-		).setWindowState(
-			LiferayWindowState.POP_UP
-		).buildString();
-	}
-
 	public PortletURL getEditCommerceDiscountRenderURL() {
 		return PortletURLBuilder.create(
 			portal.getControlPanelPortletURL(
@@ -518,46 +489,11 @@ public class CommerceDiscountDisplayContext extends BasePricingDisplayContext {
 		return headerActionModels;
 	}
 
-	public String getLocalizedPercentage(BigDecimal percentage, Locale locale)
-		throws PortalException {
-
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.fetchPrimaryCommerceCurrency(
-				commercePricingRequestHelper.getCompanyId());
-
-		return StringUtil.removeSubstring(
-			_percentageFormatter.getLocalizedPercentage(
-				locale, commerceCurrency.getMaxFractionDigits(),
-				commerceCurrency.getMinFractionDigits(), percentage),
-			StringPool.PERCENT);
-	}
-
 	public String getMaximumDiscountAmount() throws PortalException {
 		CommerceDiscount commerceDiscount = getCommerceDiscount();
 
 		return _getCommerceDiscountAmount(
 			commerceDiscount.getMaximumDiscountAmount());
-	}
-
-	public PortletURL getPortletDiscountRuleURL() {
-		PortletURL portletURL = liferayPortletResponse.createRenderURL();
-
-		String redirect = ParamUtil.getString(httpServletRequest, "redirect");
-
-		if (Validator.isNotNull(redirect)) {
-			portletURL.setParameter("redirect", redirect);
-		}
-
-		long commerceDiscountRuleId = ParamUtil.getLong(
-			httpServletRequest, "commerceDiscountRuleId");
-
-		if (commerceDiscountRuleId > 0) {
-			portletURL.setParameter(
-				"commerceDiscountRuleId",
-				String.valueOf(commerceDiscountRuleId));
-		}
-
-		return portletURL;
 	}
 
 	public PortletURL getPortletURL() {
@@ -705,6 +641,5 @@ public class CommerceDiscountDisplayContext extends BasePricingDisplayContext {
 	private final CommerceDiscountTargetRegistry
 		_commerceDiscountTargetRegistry;
 	private final CommercePriceFormatter _commercePriceFormatter;
-	private final PercentageFormatter _percentageFormatter;
 
 }

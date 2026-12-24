@@ -12,6 +12,7 @@ import com.liferay.data.engine.rest.internal.dto.v2_0.util.MapToDDMFormValuesCon
 import com.liferay.data.engine.rest.internal.storage.util.DataStorageUtil;
 import com.liferay.data.engine.storage.DataStorage;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetLocalService;
+import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFieldLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
@@ -50,10 +51,11 @@ public class DefaultDataStorage implements DataStorage {
 		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
 			dataDefinitionId);
 
+		DDMForm ddmForm = ddmStructure.getFullHierarchyDDMForm();
+
 		return DataStorageUtil.toDataRecordValues(
-			_ddmFieldLocalService.getDDMFormValues(
-				ddmStructure.getFullHierarchyDDMForm(), dataStorageId),
-			ddmStructure);
+			ddmForm,
+			_ddmFieldLocalService.getDDMFormValues(ddmForm, dataStorageId));
 	}
 
 	@Override

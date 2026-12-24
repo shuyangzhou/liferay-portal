@@ -214,12 +214,10 @@ public class DDMFormTemplateContextProcessor {
 	}
 
 	private void _addDDMFormDDMFormField(JSONObject jsonObject) {
-		Map<String, DDMFormField> ddmFormFields = _ddmForm.getDDMFormFieldsMap(
-			true);
+		DDMFormField ddmFormField = _ddmForm.getDDMFormField(
+			jsonObject.getString("fieldName"), true);
 
-		String fieldName = jsonObject.getString("fieldName");
-
-		if (ddmFormFields.containsKey(fieldName)) {
+		if (ddmFormField != null) {
 			return;
 		}
 

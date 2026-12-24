@@ -19,7 +19,6 @@ import com.liferay.document.library.web.internal.util.DLFolderUtil;
 import com.liferay.document.library.web.internal.util.DLSubscriptionUtil;
 import com.liferay.document.library.web.internal.util.FolderItemSelectorURLProvider;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.learn.LearnMessage;
@@ -113,7 +112,7 @@ public class FolderActionDisplayContext {
 						}
 					).add(
 						this::_isUnsubscribeFolderActionVisible,
-						_createUnsubscribeDropdownItem()
+						this::_populateUnsubscribeDropdownItem
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
@@ -297,41 +296,6 @@ public class FolderActionDisplayContext {
 			new DLPortletInstanceSettingsHelper(_dlRequestHelper);
 
 		return dlPortletInstanceSettingsHelper.isShowActions();
-	}
-
-	private DropdownItem _createUnsubscribeDropdownItem()
-		throws PortalException {
-
-		long parentFolderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
-
-		Folder folder = _getFolder();
-
-		if (folder != null) {
-			parentFolderId = folder.getParentFolderId();
-		}
-
-		if ((folder == null) ||
-			!DLSubscriptionUtil.isSubscribedToFolder(
-				_themeDisplay.getCompanyId(), _themeDisplay.getScopeGroupId(),
-				_themeDisplay.getUserId(), parentFolderId)) {
-
-			return DropdownItemBuilder.setHref(
-				_getUnsubscribeFolderURL()
-			).setIcon(
-				"bell-off"
-			).setLabel(
-				LanguageUtil.get(_httpServletRequest, "unsubscribe")
-			).build();
-		}
-
-		return DropdownItemBuilder.setDisabled(
-			true
-		).setIcon(
-			"bell-off"
-		).setLabel(
-			LanguageUtil.get(
-				_httpServletRequest, "subscribed-to-a-parent-folder")
-		).build();
 	}
 
 	private String _getAddFileShortcutURL() {
@@ -1148,6 +1112,37 @@ public class FolderActionDisplayContext {
 		}
 
 		return true;
+	}
+
+	private void _populateUnsubscribeDropdownItem(DropdownItem dropdownItem)
+		throws PortalException {
+
+		dropdownItem.setIcon("bell-off");
+
+		long parentFolderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
+
+		Folder folder = _getFolder();
+
+		if (folder != null) {
+			parentFolderId = folder.getParentFolderId();
+		}
+
+		if ((folder == null) ||
+			!DLSubscriptionUtil.isSubscribedToFolder(
+				_themeDisplay.getCompanyId(), _themeDisplay.getScopeGroupId(),
+				_themeDisplay.getUserId(), parentFolderId)) {
+
+			dropdownItem.setHref(_getUnsubscribeFolderURL());
+			dropdownItem.setLabel(
+				LanguageUtil.get(_httpServletRequest, "unsubscribe"));
+
+			return;
+		}
+
+		dropdownItem.setDisabled(true);
+		dropdownItem.setLabel(
+			LanguageUtil.get(
+				_httpServletRequest, "subscribed-to-a-parent-folder"));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

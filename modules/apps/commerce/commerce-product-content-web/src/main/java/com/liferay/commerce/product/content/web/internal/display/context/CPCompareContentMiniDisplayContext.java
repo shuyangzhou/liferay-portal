@@ -158,6 +158,10 @@ public class CPCompareContentMiniDisplayContext {
 	}
 
 	public CPDataSourceResult getCPDataSourceResult() throws PortalException {
+		if (_cpDataSourceResult != null) {
+			return _cpDataSourceResult;
+		}
+
 		List<CPCatalogEntry> cpCatalogEntries = new ArrayList<>();
 
 		HttpServletRequest httpServletRequest = _cpRequestHelper.getRequest();
@@ -178,8 +182,10 @@ public class CPCompareContentMiniDisplayContext {
 			cpCatalogEntries = cpCatalogEntries.subList(0, getProductsLimit());
 		}
 
-		return new CPDataSourceResult(
+		_cpDataSourceResult = new CPDataSourceResult(
 			cpCatalogEntries, cpCatalogEntries.size());
+
+		return _cpDataSourceResult;
 	}
 
 	public String getCPTypeListEntryRendererKey(String cpType) {
@@ -326,6 +332,7 @@ public class CPCompareContentMiniDisplayContext {
 	private final CPContentListEntryRendererRegistry
 		_cpContentListEntryRendererRegistry;
 	private final CPContentListRendererRegistry _cpContentListRendererRegistry;
+	private CPDataSourceResult _cpDataSourceResult;
 	private final CPDefinitionHelper _cpDefinitionHelper;
 	private final List<Long> _cpDefinitionIds;
 	private final CPRequestHelper _cpRequestHelper;

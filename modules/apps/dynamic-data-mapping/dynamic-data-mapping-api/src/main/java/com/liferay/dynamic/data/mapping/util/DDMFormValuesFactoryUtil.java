@@ -77,6 +77,10 @@ public class DDMFormValuesFactoryUtil {
 
 		Set<String> entryKeys = new HashSet<>();
 
+		String entryKeyPrefix = _getEntryKeyPrefix(parentEntryKey, fieldName);
+		String fieldNamePrefix =
+			fieldName + DDMFormRendererConstants.DDM_FORM_FIELD_PARTS_SEPARATOR;
+
 		for (Map.Entry<String, DDMFormFieldValue> entry :
 				ddmFormFieldValuesMap.entrySet()) {
 
@@ -84,12 +88,8 @@ public class DDMFormValuesFactoryUtil {
 
 			String key = entry.getKey();
 
-			if ((!key.startsWith(
-					_getEntryKeyPrefix(parentEntryKey, fieldName)) &&
-				 !key.startsWith(
-					 fieldName +
-						 DDMFormRendererConstants.
-							 DDM_FORM_FIELD_PARTS_SEPARATOR)) ||
+			if ((!key.startsWith(entryKeyPrefix) &&
+				 !key.startsWith(fieldNamePrefix)) ||
 				!Objects.equals(ddmFormFieldValue.getName(), fieldName)) {
 
 				continue;

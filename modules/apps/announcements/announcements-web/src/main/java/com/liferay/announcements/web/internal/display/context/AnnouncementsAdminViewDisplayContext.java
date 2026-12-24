@@ -177,6 +177,10 @@ public class AnnouncementsAdminViewDisplayContext {
 	}
 
 	public SearchContainer<AnnouncementsEntry> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		SearchContainer<AnnouncementsEntry>
 			announcementsEntriesSearchContainer = new SearchContainer<>(
 				_renderRequest, null, null, SearchContainer.DEFAULT_CUR_PARAM,
@@ -229,7 +233,9 @@ public class AnnouncementsAdminViewDisplayContext {
 			new AnnouncementsEntryChecker(
 				_liferayPortletRequest, _liferayPortletResponse));
 
-		return announcementsEntriesSearchContainer;
+		_searchContainer = announcementsEntriesSearchContainer;
+
+		return _searchContainer;
 	}
 
 	public String getSearchContainerId() {
@@ -273,6 +279,7 @@ public class AnnouncementsAdminViewDisplayContext {
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private final RenderRequest _renderRequest;
+	private SearchContainer<AnnouncementsEntry> _searchContainer;
 	private final ThemeDisplay _themeDisplay;
 
 }

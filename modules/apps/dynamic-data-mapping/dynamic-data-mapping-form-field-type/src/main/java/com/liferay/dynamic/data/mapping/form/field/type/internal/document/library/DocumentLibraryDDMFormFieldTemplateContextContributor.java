@@ -88,6 +88,11 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 		DDMFormField ddmFormField,
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
 
+		JSONObject valueJSONObject = _getValueJSONObject(
+			ddmFormFieldRenderingContext.getValue());
+
+		FileEntry fileEntry = _getFileEntry(valueJSONObject);
+
 		return HashMapBuilder.<String, Object>put(
 			"allowGuestUsers",
 			GetterUtil.getBoolean(ddmFormField.getProperty("allowGuestUsers"))
@@ -139,8 +144,8 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 		).put(
 			"message",
 			_getMessage(
-				ddmFormFieldRenderingContext.getLocale(),
-				ddmFormFieldRenderingContext.getValue())
+				ddmFormFieldRenderingContext.getLocale(), fileEntry,
+				valueJSONObject)
 		).put(
 			"objectFieldAcceptedFileExtensions",
 			GetterUtil.getString(
@@ -159,7 +164,9 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 				return value;
 			}
 		).putAll(
-			_getFileEntryParameters(ddmFormField, ddmFormFieldRenderingContext)
+			_getFileEntryParameters(
+				ddmFormField, ddmFormFieldRenderingContext, fileEntry,
+				valueJSONObject)
 		).putAll(
 			_getUploadParameters(ddmFormField, ddmFormFieldRenderingContext)
 		).build();
@@ -174,7 +181,9 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 		}
 
 		try {
-			if (!portletId.equals(DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM)) {
+			if (Validator.isNotNull(portletId) &&
+				!portletId.equals(DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM)) {
+
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						"No dynamic data mapping permission checker found " +
@@ -319,6 +328,10 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 	}
 
 	private FileEntry _getFileEntry(JSONObject valueJSONObject) {
+		if (valueJSONObject == null) {
+			return null;
+		}
+
 		try {
 			return _dlAppLocalService.getFileEntryByUuidAndGroupId(
 				valueJSONObject.getString("uuid"),
@@ -335,21 +348,12 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 
 	private Map<String, Object> _getFileEntryParameters(
 		DDMFormField ddmFormField,
-		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
+		DDMFormFieldRenderingContext ddmFormFieldRenderingContext,
+		FileEntry fileEntry, JSONObject valueJSONObject) {
 
-		String value = ddmFormFieldRenderingContext.getValue();
-
-		if (Validator.isNull(value)) {
+		if (valueJSONObject == null) {
 			return new HashMap<>();
 		}
-
-		JSONObject valueJSONObject = _getValueJSONObject(value);
-
-		if ((valueJSONObject == null) || (valueJSONObject.length() <= 0)) {
-			return new HashMap<>();
-		}
-
-		FileEntry fileEntry = _getFileEntry(valueJSONObject);
 
 		return HashMapBuilder.<String, Object>put(
 			"fileEntryTitle", _getFileEntryTitle(fileEntry)
@@ -488,18 +492,12 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 				itemSelectorCriteria.toArray(new ItemSelectorCriterion[0])));
 	}
 
-	private String _getMessage(Locale defaultLocale, String value) {
-		if (Validator.isNull(value)) {
+	private String _getMessage(
+		Locale defaultLocale, FileEntry fileEntry, JSONObject valueJSONObject) {
+
+		if (valueJSONObject == null) {
 			return StringPool.BLANK;
 		}
-
-		JSONObject valueJSONObject = _getValueJSONObject(value);
-
-		if ((valueJSONObject == null) || (valueJSONObject.length() <= 0)) {
-			return StringPool.BLANK;
-		}
-
-		FileEntry fileEntry = _getFileEntry(valueJSONObject);
 
 		if (fileEntry == null) {
 			return _language.get(
@@ -749,8 +747,18 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 	}
 
 	private JSONObject _getValueJSONObject(String value) {
+		if (Validator.isNull(value)) {
+			return null;
+		}
+
 		try {
-			return _jsonFactory.createJSONObject(value);
+			JSONObject valueJSONObject = _jsonFactory.createJSONObject(value);
+
+			if (valueJSONObject.length() == 0) {
+				return null;
+			}
+
+			return valueJSONObject;
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {

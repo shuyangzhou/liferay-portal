@@ -6,7 +6,6 @@
 package com.liferay.document.library.web.internal.util;
 
 import com.liferay.document.library.kernel.model.DLFolderConstants;
-import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.document.library.web.internal.display.context.helper.DLPortletInstanceSettingsHelper;
 import com.liferay.document.library.web.internal.display.context.helper.IGRequestHelper;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -98,20 +97,6 @@ public class IGUtil {
 
 		PortalUtil.addPortletBreadcrumbEntry(
 			httpServletRequest, folder.getName(), portletURL.toString());
-	}
-
-	public static void addPortletBreadcrumbEntries(
-			long folderId, HttpServletRequest httpServletRequest,
-			RenderResponse renderResponse)
-		throws Exception {
-
-		if (folderId == DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-			return;
-		}
-
-		addPortletBreadcrumbEntries(
-			DLAppLocalServiceUtil.getFolder(folderId), httpServletRequest,
-			renderResponse);
 	}
 
 }

@@ -35,20 +35,24 @@ public class PageSettingsUtil {
 		DTOConverterContext dtoConverterContext,
 		LayoutSEOEntryLocalService layoutSEOEntryLocalService, Layout layout) {
 
+		LayoutSEOEntry layoutSEOEntry =
+			layoutSEOEntryLocalService.fetchLayoutSEOEntry(
+				layout.getGroupId(), layout.isPrivateLayout(),
+				layout.getLayoutId());
+
 		return new PageSettings() {
 			{
 				setCustomMetaTags(
 					() -> _getCustomMetaTags(
-						layout, layoutSEOEntryLocalService));
+						layoutSEOEntry, layoutSEOEntryLocalService));
 				setHiddenFromNavigation(layout::isHidden);
 				setOpenGraphSettings(
 					() -> OpenGraphSettingsUtil.getOpenGraphSettings(
 						dlAppService, dlURLHelper, dtoConverterContext,
-						layoutSEOEntryLocalService, layout));
+						layoutSEOEntry));
 				setSeoSettings(
 					() -> SEOSettingsUtil.getSeoSettings(
-						dtoConverterContext, layoutSEOEntryLocalService,
-						layout));
+						dtoConverterContext, layout, layoutSEOEntry));
 				setSitePageNavigationMenuSettings(
 					() -> _toSitePageNavigationMenuSettings(
 						layout.getTypeSettingsProperties()));
@@ -57,12 +61,8 @@ public class PageSettingsUtil {
 	}
 
 	private static CustomMetaTag[] _getCustomMetaTags(
-		Layout layout, LayoutSEOEntryLocalService layoutSEOEntryLocalService) {
-
-		LayoutSEOEntry layoutSEOEntry =
-			layoutSEOEntryLocalService.fetchLayoutSEOEntry(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId());
+		LayoutSEOEntry layoutSEOEntry,
+		LayoutSEOEntryLocalService layoutSEOEntryLocalService) {
 
 		if (layoutSEOEntry == null) {
 			return null;
