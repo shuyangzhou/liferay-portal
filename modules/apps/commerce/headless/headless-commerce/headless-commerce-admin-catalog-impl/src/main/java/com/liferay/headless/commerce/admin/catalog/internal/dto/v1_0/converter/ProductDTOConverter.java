@@ -19,6 +19,7 @@ import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CPDefinitionService;
+import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
 import com.liferay.expando.kernel.model.ExpandoBridge;
@@ -244,7 +245,10 @@ public class ProductDTOConverter
 	}
 
 	private String _getSku(CPDefinition cpDefinition, Locale locale) {
-		List<CPInstance> cpInstances = cpDefinition.getCPInstances();
+		List<CPInstance> cpInstances =
+			_cpInstanceLocalService.getCPDefinitionInstances(
+				cpDefinition.getCPDefinitionId(), WorkflowConstants.STATUS_ANY,
+				0, 2, null);
 
 		if (cpInstances.isEmpty()) {
 			return StringPool.BLANK;
@@ -321,6 +325,9 @@ public class ProductDTOConverter
 
 	@Reference
 	private CPDefinitionService _cpDefinitionService;
+
+	@Reference
+	private CPInstanceLocalService _cpInstanceLocalService;
 
 	@Reference
 	private CPTypeRegistry _cpTypeRegistry;

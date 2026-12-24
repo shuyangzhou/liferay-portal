@@ -377,6 +377,15 @@ public class LiferayMethodDataFetchingProcessor {
 		AcceptLanguage acceptLanguage = new AcceptLanguageImpl(
 			httpServletRequest, _language, _portal);
 
+		Map<String, String[]> parameterMap = new HashMap<>(
+			httpServletRequest.getParameterMap());
+
+		for (Map.Entry<String, Object> entry : arguments.entrySet()) {
+			parameterMap.put(
+				entry.getKey(),
+				new String[] {String.valueOf(entry.getValue())});
+		}
+
 		for (Field field : clazz.getDeclaredFields()) {
 			if (Modifier.isFinal(field.getModifiers()) ||
 				Modifier.isStatic(field.getModifiers())) {
@@ -467,15 +476,6 @@ public class LiferayMethodDataFetchingProcessor {
 					_vulcanBatchEngineImportTaskResourceFactory.create());
 			}
 			else {
-				Map<String, String[]> parameterMap = new HashMap<>(
-					httpServletRequest.getParameterMap());
-
-				for (Map.Entry<String, Object> entry : arguments.entrySet()) {
-					parameterMap.put(
-						entry.getKey(),
-						new String[] {String.valueOf(entry.getValue())});
-				}
-
 				if (Objects.equals(field.getName(), "_aggregationBiFunction")) {
 					field.setAccessible(true);
 

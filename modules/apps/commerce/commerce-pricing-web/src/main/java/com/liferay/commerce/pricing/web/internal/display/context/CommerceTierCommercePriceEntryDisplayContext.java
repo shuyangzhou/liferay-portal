@@ -6,7 +6,6 @@
 package com.liferay.commerce.pricing.web.internal.display.context;
 
 import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceList;
@@ -14,14 +13,9 @@ import com.liferay.commerce.price.list.model.CommerceTierPriceEntry;
 import com.liferay.commerce.price.list.service.CommercePriceEntryService;
 import com.liferay.commerce.price.list.service.CommercePriceListService;
 import com.liferay.commerce.price.list.service.CommerceTierPriceEntryService;
-import com.liferay.commerce.product.model.CPDefinition;
-import com.liferay.commerce.product.model.CPInstance;
-import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogService;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -44,7 +38,6 @@ public class CommerceTierCommercePriceEntryDisplayContext
 			commercePriceListModelResourcePermission,
 		CommercePriceListService commercePriceListService,
 		CommerceTierPriceEntryService commerceTierPriceEntryService,
-		CPInstanceLocalService cpInstanceLocalService,
 		HttpServletRequest httpServletRequest) {
 
 		super(
@@ -54,7 +47,6 @@ public class CommerceTierCommercePriceEntryDisplayContext
 		_commercePriceEntryService = commercePriceEntryService;
 		_commercePriceFormatter = commercePriceFormatter;
 		_commerceTierPriceEntryService = commerceTierPriceEntryService;
-		_cpInstanceLocalService = cpInstanceLocalService;
 	}
 
 	public CommercePriceEntry getCommercePriceEntry() throws PortalException {
@@ -116,80 +108,6 @@ public class CommerceTierCommercePriceEntryDisplayContext
 		}
 
 		return commerceTierPriceEntry.getCommerceTierPriceEntryId();
-	}
-
-	public String getCommerceTierPriceEntryPrice(
-			CommerceTierPriceEntry commerceTierPriceEntry)
-		throws PortalException {
-
-		if (commerceTierPriceEntry == null) {
-			CommerceCurrency commerceCurrency = getCommercePriceListCurrency();
-
-			CommerceMoney zeroCommerceMoney = commerceCurrency.getZero();
-
-			return zeroCommerceMoney.format(
-				commercePricingRequestHelper.getLocale());
-		}
-
-		CommercePriceList commercePriceList = getCommercePriceList();
-
-		CommerceCurrency commerceCurrency =
-			commercePriceList.getCommerceCurrency();
-
-		CommerceMoney priceCommerceMoney =
-			commerceTierPriceEntry.getPriceCommerceMoney(
-				commerceCurrency.getCommerceCurrencyId());
-
-		return priceCommerceMoney.format(
-			commercePricingRequestHelper.getLocale());
-	}
-
-	public String getContextTitle() throws PortalException {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		StringBundler sb = new StringBundler(5);
-
-		CommercePriceList commercePriceList = getCommercePriceList();
-
-		if (commercePriceList != null) {
-			sb.append(commercePriceList.getName());
-		}
-
-		CommercePriceEntry commercePriceEntry = getCommercePriceEntry();
-
-		if (commercePriceEntry != null) {
-			CPInstance cpInstance =
-				_cpInstanceLocalService.fetchCProductInstance(
-					commercePriceEntry.getCProductId(),
-					commercePriceEntry.getCPInstanceUuid());
-
-			if (cpInstance != null) {
-				CPDefinition cpDefinition = cpInstance.getCPDefinition();
-
-				if (cpDefinition != null) {
-					sb.append(" - ");
-					sb.append(
-						cpDefinition.getName(themeDisplay.getLanguageId()));
-					sb.append(" - ");
-					sb.append(cpInstance.getSku());
-				}
-			}
-		}
-
-		CommerceTierPriceEntry commerceTierPriceEntry =
-			getCommerceTierPriceEntry();
-
-		String contextTitle = sb.toString();
-
-		if (commerceTierPriceEntry == null) {
-			contextTitle = LanguageUtil.format(
-				themeDisplay.getRequest(), "add-tier-price-entry-to-x",
-				contextTitle);
-		}
-
-		return contextTitle;
 	}
 
 	public String getDiscountLevel1(CommerceCurrency commerceCurrency)
@@ -289,6 +207,5 @@ public class CommerceTierCommercePriceEntryDisplayContext
 	private final CommercePriceFormatter _commercePriceFormatter;
 	private CommerceTierPriceEntry _commerceTierPriceEntry;
 	private final CommerceTierPriceEntryService _commerceTierPriceEntryService;
-	private final CPInstanceLocalService _cpInstanceLocalService;
 
 }

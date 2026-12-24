@@ -598,42 +598,6 @@ public class CommerceReturnEditDisplayContext {
 		return StringPool.BLANK;
 	}
 
-	public String getResolutionMethodName(String resolutionMethodKey)
-		throws PortalException {
-
-		ListTypeDefinition listTypeDefinition =
-			_listTypeDefinitionService.
-				fetchListTypeDefinitionByExternalReferenceCode(
-					"L_COMMERCE_RETURN_RESOLUTION_METHODS",
-					_commerceReturnRequestHelper.getCompanyId());
-
-		if (listTypeDefinition == null) {
-			return StringPool.BLANK;
-		}
-
-		CommerceReturnItem commerceReturnItem = getCommerceReturnItem();
-
-		if (commerceReturnItem == null) {
-			return StringPool.BLANK;
-		}
-
-		List<ListTypeEntry> listTypeEntries = ListUtil.filter(
-			_listTypeEntryService.getListTypeEntries(
-				listTypeDefinition.getListTypeDefinitionId(), QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS),
-			listTypeEntry -> StringUtil.equals(
-				listTypeEntry.getKey(), resolutionMethodKey));
-
-		if (ListUtil.isNotEmpty(listTypeEntries)) {
-			ListTypeEntry listTypeEntry = listTypeEntries.get(0);
-
-			return listTypeEntry.getName(
-				_commerceReturnRequestHelper.getLocale());
-		}
-
-		return StringPool.BLANK;
-	}
-
 	public String getReturnReasonName() throws PortalException {
 		ListTypeDefinition listTypeDefinition =
 			_listTypeDefinitionService.

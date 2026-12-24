@@ -13,7 +13,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.repository.model.FileShortcut;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -58,33 +57,6 @@ public class DLBreadcrumbUtil {
 				"/document_library/view_file_entry"
 			).setParameter(
 				"fileEntryId", fileEntry.getFileEntryId()
-			).buildString());
-	}
-
-	public static void addPortletBreadcrumbEntries(
-			FileShortcut fileShortcut, HttpServletRequest httpServletRequest,
-			RenderResponse renderResponse)
-		throws Exception {
-
-		Folder folder = fileShortcut.getFolder();
-
-		if (folder.getFolderId() !=
-				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-
-			addPortletBreadcrumbEntries(
-				folder, httpServletRequest, renderResponse);
-		}
-
-		FileShortcut unescapedDLFileShortcut = fileShortcut.toUnescapedModel();
-
-		PortalUtil.addPortletBreadcrumbEntry(
-			httpServletRequest, unescapedDLFileShortcut.getToTitle(),
-			PortletURLBuilder.createRenderURL(
-				renderResponse
-			).setMVCRenderCommandName(
-				"/document_library/view_file_entry"
-			).setParameter(
-				"fileEntryId", fileShortcut.getToFileEntryId()
 			).buildString());
 	}
 

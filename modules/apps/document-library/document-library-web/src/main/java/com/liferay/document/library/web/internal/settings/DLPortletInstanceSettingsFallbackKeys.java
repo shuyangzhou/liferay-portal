@@ -34,15 +34,8 @@ public class DLPortletInstanceSettingsFallbackKeys extends FallbackKeys {
 		add("enableRelatedAssets", PropsKeys.DL_RELATED_ASSETS_ENABLED);
 		add("entriesPerPage", PropsKeys.SEARCH_CONTAINER_PAGE_DEFAULT_DELTA);
 		add("entryColumns", PropsKeys.DL_ENTRY_COLUMNS);
-		add("fileEntryColumns", PropsKeys.DL_FILE_ENTRY_COLUMNS);
-		add("folderColumns", PropsKeys.DL_FOLDER_COLUMNS);
-		add("foldersPerPage", PropsKeys.SEARCH_CONTAINER_PAGE_DEFAULT_DELTA);
-		add(
-			"fileEntriesPerPage",
-			PropsKeys.SEARCH_CONTAINER_PAGE_DEFAULT_DELTA);
 		add("showActions", PropsKeys.DL_ACTIONS_VISIBLE);
 		add("showFoldersSearch", PropsKeys.DL_FOLDERS_SEARCH_VISIBLE);
-		add("showSubfolders", PropsKeys.DL_SUBFOLDERS_VISIBLE);
 	}
 
 }

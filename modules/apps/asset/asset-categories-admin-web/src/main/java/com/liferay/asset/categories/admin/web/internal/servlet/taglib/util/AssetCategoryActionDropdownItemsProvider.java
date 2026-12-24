@@ -46,7 +46,9 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Víctor Galán
@@ -103,6 +105,8 @@ public class AssetCategoryActionDropdownItemsProvider {
 			}
 		).addGroup(
 			dropdownGroupItem -> {
+				String displayPageURL = _getDisplayPageURL(category);
+
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						() ->
@@ -125,12 +129,11 @@ public class AssetCategoryActionDropdownItemsProvider {
 									_httpServletRequest, "add-subcategory"));
 						}
 					).add(
-						() -> _getDisplayPageURL(category) != null,
+						() -> displayPageURL != null,
 						dropdownItem -> {
 							dropdownItem.setHref(
 								HttpComponentsUtil.addParameters(
-									_getDisplayPageURL(category),
-									"p_l_back_url",
+									displayPageURL, "p_l_back_url",
 									_themeDisplay.getURLCurrent()));
 							dropdownItem.setIcon("view");
 							dropdownItem.setLabel(
@@ -138,6 +141,7 @@ public class AssetCategoryActionDropdownItemsProvider {
 									_httpServletRequest, "view-display-page"));
 						}
 					).build());
+
 				dropdownGroupItem.setSeparator(true);
 			}
 		).addGroup(
@@ -240,6 +244,12 @@ public class AssetCategoryActionDropdownItemsProvider {
 	}
 
 	private String _getSelectCategoryURL(long vocabularyId) throws Exception {
+		String selectCategoryURL = _selectCategoryURLs.get(vocabularyId);
+
+		if (selectCategoryURL != null) {
+			return selectCategoryURL;
+		}
+
 		ItemSelector itemSelector =
 			(ItemSelector)_httpServletRequest.getAttribute(
 				ItemSelector.class.getName());
@@ -258,7 +268,7 @@ public class AssetCategoryActionDropdownItemsProvider {
 			new InfoItemItemSelectorReturnType());
 		itemSelectorCriterion.setItemType(AssetCategory.class.getName());
 
-		return PortletURLBuilder.create(
+		selectCategoryURL = PortletURLBuilder.create(
 			itemSelector.getItemSelectorURL(
 				requestBackedPortletURLFactory, themeDisplay.getScopeGroup(),
 				themeDisplay.getScopeGroupId(),
@@ -283,6 +293,10 @@ public class AssetCategoryActionDropdownItemsProvider {
 					assetVocabularies, AssetVocabulary.VOCABULARY_ID_ACCESSOR);
 			}
 		).buildString();
+
+		_selectCategoryURLs.put(vocabularyId, selectCategoryURL);
+
+		return selectCategoryURL;
 	}
 
 	private boolean _hasPermission(AssetCategory category, String actionId)
@@ -363,6 +377,7 @@ public class AssetCategoryActionDropdownItemsProvider {
 	private final HttpServletRequest _httpServletRequest;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
+	private final Map<Long, String> _selectCategoryURLs = new HashMap<>();
 	private final ThemeDisplay _themeDisplay;
 
 }

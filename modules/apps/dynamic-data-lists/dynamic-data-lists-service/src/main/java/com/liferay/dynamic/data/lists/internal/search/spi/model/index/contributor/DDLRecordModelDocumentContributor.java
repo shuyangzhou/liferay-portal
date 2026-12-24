@@ -11,7 +11,6 @@ import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.util.DDMIndexer;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
@@ -55,11 +54,10 @@ public class DDLRecordModelDocumentContributor
 			document.addKeyword("recordSetId", ddlRecordSet.getRecordSetId());
 			document.addKeyword("recordSetScope", ddlRecordSet.getScope());
 
+			DDMFormValues ddmFormValues = ddlRecordVersion.getDDMFormValues();
 			DDMStructure ddmStructure = ddlRecordSet.getDDMStructure();
 
-			DDMFormValues ddmFormValues = ddlRecordVersion.getDDMFormValues();
-
-			_addContent(ddlRecordVersion, ddmFormValues, document);
+			_addContent(ddmFormValues, ddmStructure, document);
 
 			ddmIndexer.addAttributes(document, ddmStructure, ddmFormValues);
 		}
@@ -77,7 +75,7 @@ public class DDLRecordModelDocumentContributor
 	protected DDMIndexer ddmIndexer;
 
 	private void _addContent(
-			DDLRecordVersion ddlRecordVersion, DDMFormValues ddmFormValues,
+			DDMFormValues ddmFormValues, DDMStructure ddmStructure,
 			Document document)
 		throws Exception {
 
@@ -86,24 +84,9 @@ public class DDLRecordModelDocumentContributor
 		for (Locale locale : locales) {
 			document.addText(
 				"ddmContent_" + LocaleUtil.toLanguageId(locale),
-				_extractContent(ddlRecordVersion, locale));
+				ddmIndexer.extractIndexableAttributes(
+					ddmStructure, ddmFormValues, locale));
 		}
-	}
-
-	private String _extractContent(
-			DDLRecordVersion ddlRecordVersion, Locale locale)
-		throws Exception {
-
-		DDMFormValues ddmFormValues = ddlRecordVersion.getDDMFormValues();
-
-		if (ddmFormValues == null) {
-			return StringPool.BLANK;
-		}
-
-		DDLRecordSet ddlRecordSet = ddlRecordVersion.getRecordSet();
-
-		return ddmIndexer.extractIndexableAttributes(
-			ddlRecordSet.getDDMStructure(), ddmFormValues, locale);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

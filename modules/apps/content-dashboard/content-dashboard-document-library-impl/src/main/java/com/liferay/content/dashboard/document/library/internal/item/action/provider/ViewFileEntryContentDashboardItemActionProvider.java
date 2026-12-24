@@ -11,7 +11,6 @@ import com.liferay.content.dashboard.item.action.ContentDashboardItemAction;
 import com.liferay.content.dashboard.item.action.provider.ContentDashboardItemActionProvider;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -31,11 +30,23 @@ public class ViewFileEntryContentDashboardItemActionProvider
 	public ContentDashboardItemAction getContentDashboardItemAction(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (!isShow(fileEntry, httpServletRequest)) {
+		int fileVersionsCount = fileEntry.getFileVersionsCount(
+			WorkflowConstants.STATUS_APPROVED);
+
+		if (fileVersionsCount == 0) {
 			return null;
 		}
 
-		return _getContentDashboardItemAction(httpServletRequest, fileEntry);
+		ContentDashboardItemAction contentDashboardItemAction =
+			new ViewFileEntryContentDashboardItemAction(
+				_assetDisplayPageFriendlyURLProvider, fileEntry,
+				httpServletRequest, _language);
+
+		if (Validator.isNull(contentDashboardItemAction.getURL())) {
+			return null;
+		}
+
+		return contentDashboardItemAction;
 	}
 
 	@Override
@@ -52,24 +63,14 @@ public class ViewFileEntryContentDashboardItemActionProvider
 	public boolean isShow(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (ListUtil.isEmpty(
-				fileEntry.getFileVersions(WorkflowConstants.STATUS_APPROVED))) {
+		ContentDashboardItemAction contentDashboardItemAction =
+			getContentDashboardItemAction(fileEntry, httpServletRequest);
 
+		if (contentDashboardItemAction == null) {
 			return false;
 		}
 
-		ContentDashboardItemAction contentDashboardItemAction =
-			_getContentDashboardItemAction(httpServletRequest, fileEntry);
-
-		return Validator.isNotNull(contentDashboardItemAction.getURL());
-	}
-
-	private ContentDashboardItemAction _getContentDashboardItemAction(
-		HttpServletRequest httpServletRequest, FileEntry fileEntry) {
-
-		return new ViewFileEntryContentDashboardItemAction(
-			_assetDisplayPageFriendlyURLProvider, fileEntry, httpServletRequest,
-			_language);
+		return true;
 	}
 
 	@Reference

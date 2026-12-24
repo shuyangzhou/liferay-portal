@@ -41,33 +41,17 @@ public class ImageDDMFormFieldValueAccessor
 	public JSONObject getValue(
 		DDMFormFieldValue ddmFormFieldValue, Locale locale) {
 
-		Value value = ddmFormFieldValue.getValue();
+		JSONObject valueJSONObject = _getValueJSONObject(
+			ddmFormFieldValue, locale);
 
-		if (value == null) {
-			return jsonFactory.createJSONObject();
+		FileEntry fileEntry = _getFileEntry(valueJSONObject);
+
+		if ((fileEntry != null) && fileEntry.isInTrash()) {
+			valueJSONObject.put(
+				"title", _trashHelper.getOriginalTitle(fileEntry.getTitle()));
 		}
 
-		try {
-			JSONObject valueJSONObject = jsonFactory.createJSONObject(
-				value.getString(locale));
-
-			FileEntry fileEntry = _getFileEntry(valueJSONObject);
-
-			if ((fileEntry != null) && fileEntry.isInTrash()) {
-				valueJSONObject.put(
-					"title",
-					_trashHelper.getOriginalTitle(fileEntry.getTitle()));
-			}
-
-			return valueJSONObject;
-		}
-		catch (JSONException jsonException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug("Unable to parse JSON object", jsonException);
-			}
-
-			return jsonFactory.createJSONObject();
-		}
+		return valueJSONObject;
 	}
 
 	@Override
@@ -79,14 +63,14 @@ public class ImageDDMFormFieldValueAccessor
 
 	@Override
 	public boolean isEmpty(DDMFormFieldValue ddmFormFieldValue, Locale locale) {
-		JSONObject jsonObject = getValue(ddmFormFieldValue, locale);
-
 		DDMFormField ddmFormField = ddmFormFieldValue.getDDMFormField();
+		JSONObject valueJSONObject = _getValueJSONObject(
+			ddmFormFieldValue, locale);
 
-		if ((Validator.isNull(jsonObject.getString("description")) &&
+		if ((Validator.isNull(valueJSONObject.getString("description")) &&
 			 GetterUtil.getBoolean(
 				 ddmFormField.getProperty("requiredDescription"))) ||
-			Validator.isNull(jsonObject.getString("url"))) {
+			Validator.isNull(valueJSONObject.getString("url"))) {
 
 			return true;
 		}
@@ -130,6 +114,27 @@ public class ImageDDMFormFieldValueAccessor
 			}
 
 			return null;
+		}
+	}
+
+	private JSONObject _getValueJSONObject(
+		DDMFormFieldValue ddmFormFieldValue, Locale locale) {
+
+		Value value = ddmFormFieldValue.getValue();
+
+		if (value == null) {
+			return jsonFactory.createJSONObject();
+		}
+
+		try {
+			return jsonFactory.createJSONObject(value.getString(locale));
+		}
+		catch (JSONException jsonException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug("Unable to parse JSON object", jsonException);
+			}
+
+			return jsonFactory.createJSONObject();
 		}
 	}
 

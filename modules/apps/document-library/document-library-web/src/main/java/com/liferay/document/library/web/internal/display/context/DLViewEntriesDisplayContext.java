@@ -11,7 +11,6 @@ import com.liferay.asset.kernel.service.AssetVocabularyServiceUtil;
 import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileVersion;
-import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalServiceUtil;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.document.library.util.DLURLHelperUtil;
@@ -43,7 +42,6 @@ import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -231,16 +229,6 @@ public class DLViewEntriesDisplayContext {
 		return fileEntry.getFileVersion();
 	}
 
-	public String getRedirect() {
-		if (_redirect != null) {
-			return _redirect;
-		}
-
-		_redirect = ParamUtil.getString(_httpServletRequest, "redirect");
-
-		return _redirect;
-	}
-
 	public long getRepositoryId() {
 		return _dlAdminDisplayContext.getRepositoryId();
 	}
@@ -356,18 +344,6 @@ public class DLViewEntriesDisplayContext {
 		return Objects.equals(getDisplayStyle(), "icon");
 	}
 
-	public boolean isRootFolder() {
-		long folderId = _dlAdminDisplayContext.getFolderId();
-
-		if ((folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) &&
-			(folderId != _dlAdminDisplayContext.getRootFolderId())) {
-
-			return false;
-		}
-
-		return true;
-	}
-
 	public boolean isVersioningStrategyOverridable() {
 		return _dlAdminDisplayContext.isVersioningStrategyOverridable();
 	}
@@ -461,7 +437,6 @@ public class DLViewEntriesDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private String _redirect;
 	private final ThemeDisplay _themeDisplay;
 
 }

@@ -60,6 +60,8 @@ public class JournalArticleDataFileEntryIdUpgradeProcess
 	}
 
 	private String _upgradeContent(String content) throws DocumentException {
+		boolean changed = false;
+
 		Document document = SAXReaderUtil.read(content);
 
 		XPath xPath = SAXReaderUtil.createXPath(
@@ -85,13 +87,19 @@ public class JournalArticleDataFileEntryIdUpgradeProcess
 					continue;
 				}
 
+				changed = true;
+
 				dynamicContentElement.clearContent();
 
 				dynamicContentElement.addCDATA(upgradedStringValue);
 			}
 		}
 
-		return document.asXML();
+		if (changed) {
+			return document.asXML();
+		}
+
+		return content;
 	}
 
 	private static final Pattern _dataFileEntryIdPattern = Pattern.compile(

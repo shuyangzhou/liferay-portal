@@ -71,7 +71,6 @@ public class DiscountPricingEntryCommerceChannelAccountEntryRelFDSDataProvider
 						getCommerceChannelAccountEntryRelId(),
 					commerceDiscount.getTitle(),
 					commerceChannelAccountEntryRel.isOverrideEligibility(),
-					commerceChannelAccountEntryRel.getPriority(),
 					commerceChannelAccountEntryRel.getType());
 			});
 	}

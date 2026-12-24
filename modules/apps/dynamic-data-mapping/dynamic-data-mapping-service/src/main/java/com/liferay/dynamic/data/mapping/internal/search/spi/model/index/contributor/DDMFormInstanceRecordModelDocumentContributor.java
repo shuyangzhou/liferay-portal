@@ -11,7 +11,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecordVersion;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.util.DDMIndexer;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
@@ -63,12 +62,11 @@ public class DDMFormInstanceRecordModelDocumentContributor
 			document.addKeyword(
 				"formInstanceId", ddmFormInstance.getFormInstanceId());
 
-			DDMStructure ddmStructure = ddmFormInstance.getStructure();
-
 			DDMFormValues ddmFormValues =
 				ddmFormInstanceRecordVersion.getDDMFormValues();
+			DDMStructure ddmStructure = ddmFormInstance.getStructure();
 
-			_addContent(ddmFormInstanceRecordVersion, ddmFormValues, document);
+			_addContent(ddmFormValues, ddmStructure, document);
 
 			ddmIndexer.addAttributes(document, ddmStructure, ddmFormValues);
 		}
@@ -86,8 +84,8 @@ public class DDMFormInstanceRecordModelDocumentContributor
 	protected DDMIndexer ddmIndexer;
 
 	private void _addContent(
-			DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion,
-			DDMFormValues ddmFormValues, Document document)
+			DDMFormValues ddmFormValues, DDMStructure ddmStructure,
+			Document document)
 		throws Exception {
 
 		Set<Locale> locales = ddmFormValues.getAvailableLocales();
@@ -95,27 +93,9 @@ public class DDMFormInstanceRecordModelDocumentContributor
 		for (Locale locale : locales) {
 			document.addText(
 				"ddmContent_" + LocaleUtil.toLanguageId(locale),
-				_extractContent(ddmFormInstanceRecordVersion, locale));
+				ddmIndexer.extractIndexableAttributes(
+					ddmStructure, ddmFormValues, locale));
 		}
-	}
-
-	private String _extractContent(
-			DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion,
-			Locale locale)
-		throws Exception {
-
-		DDMFormValues ddmFormValues =
-			ddmFormInstanceRecordVersion.getDDMFormValues();
-
-		if (ddmFormValues == null) {
-			return StringPool.BLANK;
-		}
-
-		DDMFormInstance ddmFormInstance =
-			ddmFormInstanceRecordVersion.getFormInstance();
-
-		return ddmIndexer.extractIndexableAttributes(
-			ddmFormInstance.getStructure(), ddmFormValues, locale);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

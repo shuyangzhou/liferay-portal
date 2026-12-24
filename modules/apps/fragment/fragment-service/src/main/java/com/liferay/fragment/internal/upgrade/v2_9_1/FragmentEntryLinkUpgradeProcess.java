@@ -12,9 +12,12 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+
+import java.util.Objects;
 
 /**
  * @author Lourdes Fernández Besada
@@ -36,17 +39,20 @@ public class FragmentEntryLinkUpgradeProcess extends UpgradeProcess {
 						"ctCollectionId = ? and fragmentEntryLinkId = ?")) {
 
 			while (resultSet.next()) {
-				long ctCollectionId = resultSet.getLong("ctCollectionId");
-				long fragmentEntryLinkId = resultSet.getLong(
-					"fragmentEntryLinkId");
-
 				String editableValues = resultSet.getString("editableValues");
 
-				preparedStatement2.setString(
-					1, _stripEmptyFragmentEntryProcessor(editableValues));
+				String upgradedEditableValues =
+					_stripEmptyFragmentEntryProcessor(editableValues);
 
-				preparedStatement2.setLong(2, ctCollectionId);
-				preparedStatement2.setLong(3, fragmentEntryLinkId);
+				if (Objects.equals(editableValues, upgradedEditableValues)) {
+					continue;
+				}
+
+				preparedStatement2.setString(1, upgradedEditableValues);
+				preparedStatement2.setLong(
+					2, resultSet.getLong("ctCollectionId"));
+				preparedStatement2.setLong(
+					3, resultSet.getLong("fragmentEntryLinkId"));
 
 				preparedStatement2.addBatch();
 			}
@@ -59,6 +65,8 @@ public class FragmentEntryLinkUpgradeProcess extends UpgradeProcess {
 		try {
 			JSONObject editableValuesJSONObject =
 				JSONFactoryUtil.createJSONObject(editableValues);
+
+			boolean changed = Validator.isNull(editableValues);
 
 			for (String fragmentEntryProcessorKey :
 					_FRAGMENT_ENTRY_PROCESSOR_KEYS) {
@@ -73,10 +81,14 @@ public class FragmentEntryLinkUpgradeProcess extends UpgradeProcess {
 					continue;
 				}
 
+				changed = true;
+
 				editableValuesJSONObject.remove(fragmentEntryProcessorKey);
 			}
 
-			return editableValuesJSONObject.toString();
+			if (changed) {
+				return editableValuesJSONObject.toString();
+			}
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

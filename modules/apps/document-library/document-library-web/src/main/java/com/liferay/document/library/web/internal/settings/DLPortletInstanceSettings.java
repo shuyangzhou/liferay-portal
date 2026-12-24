@@ -5,7 +5,6 @@
 
 package com.liferay.document.library.web.internal.settings;
 
-import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
@@ -63,33 +62,12 @@ public class DLPortletInstanceSettings {
 		return _typedSettings.getValues("entryColumns");
 	}
 
-	public int getFileEntriesPerPage() {
-		return _typedSettings.getIntegerValue("fileEntriesPerPage");
-	}
-
-	public String[] getFileEntryColumns() {
-		return _typedSettings.getValues("fileEntryColumns");
-	}
-
-	public String[] getFolderColumns() {
-		return _typedSettings.getValues("folderColumns");
-	}
-
-	public int getFoldersPerPage() {
-		return _typedSettings.getIntegerValue("foldersPerPage");
-	}
-
 	public String[] getMimeTypes() {
 		return _typedSettings.getValues("mimeTypes", _MIME_TYPES_DEFAULT);
 	}
 
 	public String getRootFolderExternalReferenceCode() {
 		return _typedSettings.getValue("rootFolderExternalReferenceCode");
-	}
-
-	public long getRootFolderId() {
-		return _typedSettings.getLongValue(
-			"rootFolderId", DLFolderConstants.DEFAULT_PARENT_FOLDER_ID);
 	}
 
 	public String getSelectedGroupExternalReferenceCode() {
@@ -99,10 +77,6 @@ public class DLPortletInstanceSettings {
 	public String getSelectedRepositoryExternalReferenceCode() {
 		return _typedSettings.getValue(
 			"selectedRepositoryExternalReferenceCode");
-	}
-
-	public long getSelectedRepositoryId() {
-		return _typedSettings.getLongValue("selectedRepositoryId");
 	}
 
 	public boolean isEnableCommentRatings() {
@@ -127,10 +101,6 @@ public class DLPortletInstanceSettings {
 
 	public boolean isShowFoldersSearch() {
 		return _typedSettings.getBooleanValue("showFoldersSearch");
-	}
-
-	public boolean isShowSubfolders() {
-		return _typedSettings.getBooleanValue("showSubfolders");
 	}
 
 	private static final String[] _MIME_TYPES_DEFAULT = ArrayUtil.toStringArray(

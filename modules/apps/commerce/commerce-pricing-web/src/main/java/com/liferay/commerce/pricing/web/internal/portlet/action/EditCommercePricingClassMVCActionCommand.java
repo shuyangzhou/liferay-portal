@@ -47,8 +47,8 @@ public class EditCommercePricingClassMVCActionCommand
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
 		try {
-			if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
-				updateCommercePricingClass(actionRequest);
+			if (cmd.equals(Constants.UPDATE)) {
+				_updateCommercePricingClass(actionRequest);
 			}
 		}
 		catch (Exception exception) {
@@ -58,37 +58,20 @@ public class EditCommercePricingClassMVCActionCommand
 		}
 	}
 
-	protected CommercePricingClass updateCommercePricingClass(
-			ActionRequest actionRequest)
+	private void _updateCommercePricingClass(ActionRequest actionRequest)
 		throws Exception {
-
-		CommercePricingClass commercePricingClass = null;
-
-		Map<Locale, String> titleMap = _localization.getLocalizationMap(
-			actionRequest, "title");
-
-		Map<Locale, String> descriptionMap = _localization.getLocalizationMap(
-			actionRequest, "description");
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			CommercePricingClass.class.getName(), actionRequest);
 
 		long commercePricingClassId = ParamUtil.getLong(
 			actionRequest, "commercePricingClassId");
+		Map<Locale, String> descriptionMap = _localization.getLocalizationMap(
+			actionRequest, "description");
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			CommercePricingClass.class.getName(), actionRequest);
+		Map<Locale, String> titleMap = _localization.getLocalizationMap(
+			actionRequest, "title");
 
-		if (commercePricingClassId <= 0) {
-			commercePricingClass =
-				_commercePricingClassService.addCommercePricingClass(
-					null, titleMap, descriptionMap, serviceContext);
-		}
-		else {
-			commercePricingClass =
-				_commercePricingClassService.updateCommercePricingClass(
-					commercePricingClassId, titleMap, descriptionMap,
-					serviceContext);
-		}
-
-		return commercePricingClass;
+		_commercePricingClassService.updateCommercePricingClass(
+			commercePricingClassId, titleMap, descriptionMap, serviceContext);
 	}
 
 	@Reference

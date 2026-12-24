@@ -225,13 +225,17 @@ public class AssetCategoriesSelectorTag extends IncludeTag {
 		}
 
 		try {
+			List<AssetCategory> assetCategories = null;
+
 			for (AssetVocabulary vocabulary : _getVocabularies()) {
 				String categoryNames = StringPool.BLANK;
 
 				if (Validator.isNotNull(_className) && (_classPK > 0)) {
-					List<AssetCategory> assetCategories =
-						AssetCategoryServiceUtil.getCategories(
-							_className, _classPK);
+					if (assetCategories == null) {
+						assetCategories =
+							AssetCategoryServiceUtil.getCategories(
+								_className, _classPK);
+					}
 
 					categoryIds = ListUtil.toString(
 						assetCategories, AssetCategory.CATEGORY_ID_ACCESSOR);

@@ -12,7 +12,6 @@ import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleTypeRegistry;
 import com.liferay.commerce.discount.service.CommerceDiscountRuleService;
 import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.discount.target.CommerceDiscountTargetRegistry;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
 import com.liferay.commerce.pricing.web.internal.display.context.CommerceDiscountDisplayContext;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
@@ -70,7 +69,6 @@ public class CommerceDiscountPortlet extends MVCPortlet {
 				_commerceDiscountService, _commerceDiscountRuleService,
 				_commerceDiscountRuleTypeRegistry,
 				_commerceDiscountTargetRegistry, _commercePriceFormatter,
-				_percentageFormatter,
 				_portal.getHttpServletRequest(renderRequest), _portal);
 
 		renderRequest.setAttribute(
@@ -102,9 +100,6 @@ public class CommerceDiscountPortlet extends MVCPortlet {
 
 	@Reference
 	private CommercePriceFormatter _commercePriceFormatter;
-
-	@Reference
-	private PercentageFormatter _percentageFormatter;
 
 	@Reference
 	private Portal _portal;

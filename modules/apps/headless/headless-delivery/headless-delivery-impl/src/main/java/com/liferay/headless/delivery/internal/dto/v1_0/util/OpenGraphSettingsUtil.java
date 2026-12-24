@@ -9,8 +9,6 @@ import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.headless.delivery.dto.v1_0.OpenGraphSettings;
 import com.liferay.layout.seo.model.LayoutSEOEntry;
-import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
@@ -24,12 +22,7 @@ public class OpenGraphSettingsUtil {
 	public static OpenGraphSettings getOpenGraphSettings(
 		DLAppService dlAppService, DLURLHelper dlURLHelper,
 		DTOConverterContext dtoConverterContext,
-		LayoutSEOEntryLocalService layoutSEOEntryLocalService, Layout layout) {
-
-		LayoutSEOEntry layoutSEOEntry =
-			layoutSEOEntryLocalService.fetchLayoutSEOEntry(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId());
+		LayoutSEOEntry layoutSEOEntry) {
 
 		if (layoutSEOEntry == null) {
 			return null;

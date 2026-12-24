@@ -15,7 +15,6 @@ import com.liferay.commerce.discount.service.CommerceDiscountOrderTypeRelService
 import com.liferay.commerce.discount.service.CommerceDiscountRuleService;
 import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.discount.target.CommerceDiscountTargetRegistry;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.pricing.web.internal.display.context.CommerceDiscountQualifiersDisplayContext;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
@@ -87,7 +86,7 @@ public class CommerceDiscountQualifiersScreenNavigationEntry
 					_commerceDiscountService, _commerceDiscountRuleService,
 					_commerceDiscountRuleTypeRegistry,
 					_commerceDiscountTargetRegistry, _commercePriceFormatter,
-					_percentageFormatter, httpServletRequest, _portal);
+					httpServletRequest, _portal);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -139,9 +138,6 @@ public class CommerceDiscountQualifiersScreenNavigationEntry
 
 	@Reference
 	private CommercePriceFormatter _commercePriceFormatter;
-
-	@Reference
-	private PercentageFormatter _percentageFormatter;
 
 	@Reference
 	private Portal _portal;

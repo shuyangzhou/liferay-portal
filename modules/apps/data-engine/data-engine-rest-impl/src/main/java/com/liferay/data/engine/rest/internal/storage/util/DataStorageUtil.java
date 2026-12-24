@@ -9,16 +9,15 @@ import com.liferay.data.engine.rest.dto.v2_0.DataDefinition;
 import com.liferay.data.engine.rest.dto.v2_0.DataDefinitionField;
 import com.liferay.data.engine.rest.strategy.util.DataRecordValueKeyUtil;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
+import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
-import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.model.UnlocalizedValue;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -46,18 +45,19 @@ import java.util.function.Function;
 public class DataStorageUtil {
 
 	public static Map<String, Object> toDataRecordValues(
-			DDMFormValues ddmFormValues, DDMStructure ddmStructure)
-		throws PortalException {
+		DDMForm ddmForm, DDMFormValues ddmFormValues) {
 
 		if (ddmFormValues == null) {
 			return Collections.emptyMap();
 		}
 
 		_addMissingDDMFormFieldValues(
-			ddmStructure.getFullHierarchyDDMFormFieldsMap(false),
-			ddmFormValues);
+			ddmForm.getDDMFormFieldsMap(false), ddmFormValues);
 
 		Map<String, Object> values = new HashMap<>();
+
+		Map<String, DDMFormField> ddmFormFieldsMap =
+			ddmForm.getDDMFormFieldsMap(true);
 
 		String previousDDMFormFieldValueName = StringPool.BLANK;
 		Integer repeatableIndex = 0;
@@ -74,8 +74,8 @@ public class DataStorageUtil {
 			previousDDMFormFieldValueName = ddmFormFieldValueName;
 
 			_addValues(
-				ddmStructure.getFullHierarchyDDMFormFieldsMap(true),
-				ddmFormFieldValue, StringPool.BLANK, repeatableIndex, values);
+				ddmFormFieldsMap, ddmFormFieldValue, StringPool.BLANK,
+				repeatableIndex, values);
 		}
 
 		return values;

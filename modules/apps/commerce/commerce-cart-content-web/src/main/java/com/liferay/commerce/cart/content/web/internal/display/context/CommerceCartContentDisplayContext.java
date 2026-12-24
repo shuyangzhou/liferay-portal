@@ -429,21 +429,11 @@ public class CommerceCartContentDisplayContext {
 	}
 
 	public boolean isValidCommerceOrder() throws PortalException {
-		CommerceOrder commerceOrder = getCommerceOrder();
-
-		if (commerceOrder == null) {
-			return false;
+		if (_validCommerceOrder == null) {
+			_validCommerceOrder = _isValidCommerceOrder();
 		}
 
-		List<CommerceOrderItem> commerceOrderItems =
-			commerceOrder.getCommerceOrderItems();
-
-		if (commerceOrderItems.isEmpty()) {
-			return false;
-		}
-
-		return _commerceOrderValidatorRegistry.isValid(
-			commerceCartContentRequestHelper.getLocale(), commerceOrder);
+		return _validCommerceOrder;
 	}
 
 	protected final CommerceCartContentRequestHelper
@@ -482,6 +472,24 @@ public class CommerceCartContentDisplayContext {
 		return _commerceOrderFieldsConfiguration;
 	}
 
+	private boolean _isValidCommerceOrder() throws PortalException {
+		CommerceOrder commerceOrder = getCommerceOrder();
+
+		if (commerceOrder == null) {
+			return false;
+		}
+
+		List<CommerceOrderItem> commerceOrderItems =
+			commerceOrder.getCommerceOrderItems();
+
+		if (commerceOrderItems.isEmpty()) {
+			return false;
+		}
+
+		return _commerceOrderValidatorRegistry.isValid(
+			commerceCartContentRequestHelper.getLocale(), commerceOrder);
+	}
+
 	private final CommerceCartContentPortletInstanceConfiguration
 		_commerceCartContentPortletInstanceConfiguration;
 	private final CommerceChannelLocalService _commerceChannelLocalService;
@@ -500,5 +508,6 @@ public class CommerceCartContentDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final Portal _portal;
 	private SearchContainer<CommerceOrderItem> _searchContainer;
+	private Boolean _validCommerceOrder;
 
 }

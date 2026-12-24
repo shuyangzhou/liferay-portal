@@ -5,29 +5,21 @@
 
 package com.liferay.document.library.web.internal.display.context;
 
-import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalServiceUtil;
-import com.liferay.dynamic.data.mapping.util.DDMUtil;
 import com.liferay.frontend.js.loader.modules.extender.esm.ESImportUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.servlet.taglib.aui.ESImport;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilderFactory;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -124,87 +116,6 @@ public class DLEditDDMStructureDisplayContext {
 		return ddmStructure.getDefaultLanguageId();
 	}
 
-	public String getFields() throws PortalException {
-		DDMStructure ddmStructure = getDDMStructure();
-
-		if (ddmStructure == null) {
-			return StringPool.BLANK;
-		}
-
-		JSONArray fieldsJSONArray = DDMUtil.getDDMFormFieldsJSONArray(
-			ddmStructure.getLatestStructureVersion(), getScript());
-
-		if (fieldsJSONArray != null) {
-			return fieldsJSONArray.toString();
-		}
-
-		return StringPool.BLANK;
-	}
-
-	public long getParentDDMStructureId() {
-		if (_parentDDMStructureId != null) {
-			return _parentDDMStructureId;
-		}
-
-		long defaultParentDDMStructureId =
-			DDMStructureConstants.DEFAULT_PARENT_STRUCTURE_ID;
-
-		DDMStructure ddmStructure = getDDMStructure();
-
-		if (ddmStructure != null) {
-			defaultParentDDMStructureId = ddmStructure.getParentStructureId();
-		}
-
-		_parentDDMStructureId = ParamUtil.getLong(
-			_httpServletRequest, "parentDDMStructureId",
-			defaultParentDDMStructureId);
-
-		return _parentDDMStructureId;
-	}
-
-	public String getParentDDMStructureName() {
-		if (_parentDDMStructureName != null) {
-			return _parentDDMStructureName;
-		}
-
-		DDMStructure parentDDMStructure =
-			DDMStructureLocalServiceUtil.fetchStructure(
-				getParentDDMStructureId());
-
-		if (parentDDMStructure != null) {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)_httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			_parentDDMStructureName = parentDDMStructure.getName(
-				themeDisplay.getLocale());
-		}
-
-		return _parentDDMStructureName;
-	}
-
-	public String getScript() throws PortalException {
-		if (_script != null) {
-			return _script;
-		}
-
-		DDMStructure ddmStructure = getDDMStructure();
-
-		if (ddmStructure != null) {
-			DDMStructureVersion ddmStructureVersion =
-				ddmStructure.getLatestStructureVersion();
-
-			_script = ParamUtil.getString(
-				_httpServletRequest, "definition",
-				ddmStructureVersion.getDefinition());
-		}
-		else {
-			_script = ParamUtil.getString(_httpServletRequest, "definition");
-		}
-
-		return _script;
-	}
-
 	public String getSelectedLanguageId() {
 		if (Validator.isNotNull(_defaultLanguageId)) {
 			return _defaultLanguageId;
@@ -232,8 +143,5 @@ public class DLEditDDMStructureDisplayContext {
 	private String _defaultLanguageId;
 	private final HttpServletRequest _httpServletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private Long _parentDDMStructureId;
-	private String _parentDDMStructureName;
-	private String _script;
 
 }

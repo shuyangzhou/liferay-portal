@@ -16,17 +16,13 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.taglib.util.CustomAttributesUtil;
 
 import jakarta.portlet.PortletURL;
 
@@ -165,17 +161,6 @@ public class CPInstanceCommerceTierPriceEntryDisplayContext
 		return sb.toString();
 	}
 
-	public CreationMenu getCreationMenu() throws Exception {
-		return CreationMenuBuilder.addDropdownItem(
-			dropdownItem -> {
-				dropdownItem.setHref(_getAddCommerceTierPriceEntryURL());
-				dropdownItem.setLabel(
-					LanguageUtil.get(httpServletRequest, "add-new-price-tier"));
-				dropdownItem.setTarget("modal-lg");
-			}
-		).build();
-	}
-
 	public String getFormattedDiscount(
 			CommerceCurrency commerceCurrency, BigDecimal discount)
 		throws PortalException {
@@ -222,31 +207,6 @@ public class CPInstanceCommerceTierPriceEntryDisplayContext
 	@Override
 	public String getScreenNavigationCategoryKey() {
 		return "price-lists";
-	}
-
-	public boolean hasCustomAttributes() throws Exception {
-		return CustomAttributesUtil.hasCustomAttributes(
-			cpRequestHelper.getCompanyId(),
-			CommerceTierPriceEntry.class.getName(),
-			getCommerceTierPriceEntryId(), null);
-	}
-
-	private String _getAddCommerceTierPriceEntryURL() throws Exception {
-		return PortletURLBuilder.createRenderURL(
-			liferayPortletResponse
-		).setMVCRenderCommandName(
-			"/cp_definitions/edit_cp_instance_commerce_tier_price_entry"
-		).setRedirect(
-			cpRequestHelper.getCurrentURL()
-		).setParameter(
-			"commercePriceEntryId", getCommercePriceEntryId()
-		).setParameter(
-			"cpDefinitionId", getCPDefinitionId()
-		).setParameter(
-			"cpInstanceId", getCPInstanceId()
-		).setWindowState(
-			LiferayWindowState.POP_UP
-		).buildString();
 	}
 
 	private final CommercePriceFormatter _commercePriceFormatter;

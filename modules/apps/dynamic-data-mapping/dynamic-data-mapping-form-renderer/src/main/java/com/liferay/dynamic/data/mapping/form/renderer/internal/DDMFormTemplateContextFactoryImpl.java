@@ -84,6 +84,9 @@ public class DDMFormTemplateContextFactoryImpl
 		Map<String, DDMFormField> ddmFormFieldsMap =
 			ddmForm.getDDMFormFieldsMap(true);
 
+		Map<String, List<DDMFormField>> visualPropertyDDMFormFieldsMap =
+			new HashMap<>();
+
 		for (DDMFormField ddmFormLayoutDDMFormField :
 				ddmFormLayout.getDDMFormFields()) {
 
@@ -95,19 +98,10 @@ public class DDMFormTemplateContextFactoryImpl
 					ddmFormLayoutDDMFormField.isRequired());
 			}
 
-			Map<String, DDMFormField> settingsDDMFormFieldsMap =
-				SettingsDDMFormFieldsUtil.getSettingsDDMFormFields(
-					_ddmFormFieldTypeServicesRegistry,
-					ddmFormLayoutDDMFormField.getType());
-
 			for (DDMFormField visualPropertyDDMFormField :
-					ListUtil.filter(
-						new ArrayList<>(settingsDDMFormFieldsMap.values()),
-						visualPropertyDDMFormField1 ->
-							visualPropertyDDMFormField1.isVisualProperty() &&
-							!StringUtil.equals(
-								visualPropertyDDMFormField1.getName(),
-								"required"))) {
+					visualPropertyDDMFormFieldsMap.computeIfAbsent(
+						ddmFormLayoutDDMFormField.getType(),
+						this::_getVisualPropertyDDMFormFields)) {
 
 				Object value = ddmFormLayoutDDMFormField.getProperty(
 					visualPropertyDDMFormField.getName());
@@ -447,6 +441,18 @@ public class DDMFormTemplateContextFactoryImpl
 		}
 
 		return map;
+	}
+
+	private List<DDMFormField> _getVisualPropertyDDMFormFields(String type) {
+		Map<String, DDMFormField> settingsDDMFormFieldsMap =
+			SettingsDDMFormFieldsUtil.getSettingsDDMFormFields(
+				_ddmFormFieldTypeServicesRegistry, type);
+
+		return ListUtil.filter(
+			new ArrayList<>(settingsDDMFormFieldsMap.values()),
+			ddmFormField ->
+				ddmFormField.isVisualProperty() &&
+				!StringUtil.equals(ddmFormField.getName(), "required"));
 	}
 
 	private void _setDDMFormFieldsEvaluableProperty(

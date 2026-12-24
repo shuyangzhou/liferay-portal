@@ -11,7 +11,6 @@ import com.liferay.content.dashboard.item.action.provider.ContentDashboardItemAc
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -32,12 +31,23 @@ public class PreviewFileEntryContentDashboardItemActionProvider
 	public ContentDashboardItemAction getContentDashboardItemAction(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (!isShow(fileEntry, httpServletRequest)) {
+		int fileVersionsCount = fileEntry.getFileVersionsCount(
+			WorkflowConstants.STATUS_APPROVED);
+
+		if (fileVersionsCount == 0) {
 			return null;
 		}
 
-		return new PreviewFileEntryContentDashboardItemAction(
-			_dluRLHelper, fileEntry, httpServletRequest, _language, _portal);
+		ContentDashboardItemAction contentDashboardItemAction =
+			new PreviewFileEntryContentDashboardItemAction(
+				_dluRLHelper, fileEntry, httpServletRequest, _language,
+				_portal);
+
+		if (Validator.isNull(contentDashboardItemAction.getURL())) {
+			return null;
+		}
+
+		return contentDashboardItemAction;
 	}
 
 	@Override
@@ -54,18 +64,14 @@ public class PreviewFileEntryContentDashboardItemActionProvider
 	public boolean isShow(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (ListUtil.isEmpty(
-				fileEntry.getFileVersions(WorkflowConstants.STATUS_APPROVED))) {
+		ContentDashboardItemAction contentDashboardItemAction =
+			getContentDashboardItemAction(fileEntry, httpServletRequest);
 
+		if (contentDashboardItemAction == null) {
 			return false;
 		}
 
-		ContentDashboardItemAction contentDashboardItemAction =
-			new PreviewFileEntryContentDashboardItemAction(
-				_dluRLHelper, fileEntry, httpServletRequest, _language,
-				_portal);
-
-		return Validator.isNotNull(contentDashboardItemAction.getURL());
+		return true;
 	}
 
 	@Reference

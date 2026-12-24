@@ -191,9 +191,9 @@ public class CommerceDiscountCalculationV2Impl
 	}
 
 	private BigDecimal _getCommerceDiscountLevel(
-			BigDecimal currentDiscountLevel, BigDecimal commercePrice,
-			CommerceCurrency commerceCurrency, long commerceDiscountId,
-			BigDecimal commerceDiscountValue, boolean usePercentage)
+			CommerceCurrency commerceCurrency,
+			CommerceDiscount commerceDiscount, BigDecimal commerceDiscountValue,
+			BigDecimal commercePrice, BigDecimal currentDiscountLevel)
 		throws PortalException {
 
 		if ((commerceDiscountValue == null) ||
@@ -204,13 +204,9 @@ public class CommerceDiscountCalculationV2Impl
 
 		BigDecimal discountAmount = BigDecimal.ZERO;
 
-		if (usePercentage) {
+		if (commerceDiscount.isUsePercentage()) {
 			discountAmount = commercePrice.multiply(commerceDiscountValue);
 			discountAmount = discountAmount.divide(_ONE_HUNDRED);
-
-			CommerceDiscount commerceDiscount =
-				commerceDiscountLocalService.getCommerceDiscount(
-					commerceDiscountId);
 
 			BigDecimal maximumDiscountAmount =
 				commerceDiscount.getMaximumDiscountAmount();
@@ -284,10 +280,8 @@ public class CommerceDiscountCalculationV2Impl
 				discountLevel.equals(CommerceDiscountConstants.LEVEL_L1)) {
 
 				levels[0] = _getCommerceDiscountLevel(
-					levels[0], commercePrice, commerceCurrency,
-					commerceDiscount.getCommerceDiscountId(),
-					commerceDiscount.getLevel1(),
-					commerceDiscount.isUsePercentage());
+					commerceCurrency, commerceDiscount,
+					commerceDiscount.getLevel1(), commercePrice, levels[0]);
 			}
 
 			if (!commerceDiscount.isUsePercentage()) {
@@ -298,20 +292,16 @@ public class CommerceDiscountCalculationV2Impl
 				discountLevel.equals(CommerceDiscountConstants.LEVEL_L2)) {
 
 				levels[1] = _getCommerceDiscountLevel(
-					levels[1], commercePrice, commerceCurrency,
-					commerceDiscount.getCommerceDiscountId(),
-					commerceDiscount.getLevel2(),
-					commerceDiscount.isUsePercentage());
+					commerceCurrency, commerceDiscount,
+					commerceDiscount.getLevel2(), commercePrice, levels[1]);
 			}
 
 			if (discountLevel.isEmpty() ||
 				discountLevel.equals(CommerceDiscountConstants.LEVEL_L3)) {
 
 				levels[2] = _getCommerceDiscountLevel(
-					levels[2], commercePrice, commerceCurrency,
-					commerceDiscount.getCommerceDiscountId(),
-					commerceDiscount.getLevel3(),
-					commerceDiscount.isUsePercentage());
+					commerceCurrency, commerceDiscount,
+					commerceDiscount.getLevel3(), commercePrice, levels[2]);
 			}
 
 			if (!discountLevel.isEmpty() &&
@@ -321,10 +311,8 @@ public class CommerceDiscountCalculationV2Impl
 			}
 
 			levels[3] = _getCommerceDiscountLevel(
-				levels[3], commercePrice, commerceCurrency,
-				commerceDiscount.getCommerceDiscountId(),
-				commerceDiscount.getLevel4(),
-				commerceDiscount.isUsePercentage());
+				commerceCurrency, commerceDiscount,
+				commerceDiscount.getLevel4(), commercePrice, levels[3]);
 		}
 
 		return levels;

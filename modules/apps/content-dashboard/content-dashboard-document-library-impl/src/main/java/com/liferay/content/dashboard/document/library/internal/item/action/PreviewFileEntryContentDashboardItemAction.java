@@ -64,6 +64,10 @@ public class PreviewFileEntryContentDashboardItemAction
 
 	@Override
 	public String getURL() {
+		if (_url != null) {
+			return _url;
+		}
+
 		PortletRequest portletRequest =
 			(PortletRequest)_httpServletRequest.getAttribute(
 				JavaConstants.JAKARTA_PORTLET_REQUEST);
@@ -79,10 +83,12 @@ public class PreviewFileEntryContentDashboardItemAction
 			String portletNamespace = _portal.getPortletNamespace(
 				DLPortletKeys.DOCUMENT_LIBRARY_ADMIN);
 
-			return HttpComponentsUtil.addParameter(
+			_url = HttpComponentsUtil.addParameter(
 				_dlURLHelper.getFileEntryControlPanelLink(
 					portletRequest, _fileEntry.getFileEntryId()),
 				portletNamespace + "redirect", backURL);
+
+			return _url;
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -104,5 +110,6 @@ public class PreviewFileEntryContentDashboardItemAction
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
 	private final Portal _portal;
+	private String _url;
 
 }

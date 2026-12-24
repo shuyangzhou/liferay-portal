@@ -574,11 +574,13 @@ public class DDMFormEvaluatorHelper {
 		String ddmFormFieldName, DDMFormRule ddmFormRule, boolean defaultValue,
 		String functionName) {
 
-		String setBooleanPropertyAction = String.format(
-			"%s('%s', %s)", functionName, ddmFormFieldName, defaultValue);
-
 		for (String action : ddmFormRule.getActions()) {
-			if (Objects.equals(setBooleanPropertyAction, action)) {
+			if ((action != null) && action.startsWith(functionName) &&
+				action.equals(
+					StringBundler.concat(
+						functionName, "('", ddmFormFieldName, "', ",
+						defaultValue, ")"))) {
+
 				return true;
 			}
 		}

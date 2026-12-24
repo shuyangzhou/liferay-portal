@@ -116,14 +116,6 @@ public class DLConfigurationDisplaycontext {
 		return _portletURL;
 	}
 
-	public PortletURL getRedirect() {
-		return PortletURLBuilder.create(
-			getPortletURL()
-		).setNavigation(
-			getNavigation()
-		).buildPortletURL();
-	}
-
 	public String getSubtitle() {
 		return LanguageUtil.get(_httpServletRequest, "email");
 	}

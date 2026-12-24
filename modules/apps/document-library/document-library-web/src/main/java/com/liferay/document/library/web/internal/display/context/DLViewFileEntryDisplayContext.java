@@ -300,19 +300,6 @@ public class DLViewFileEntryDisplayContext {
 		return false;
 	}
 
-	public boolean isShowHeader() {
-		boolean showHeader = ParamUtil.getBoolean(
-			_httpServletRequest, "showHeader", true);
-
-		FileEntry fileEntry = getFileEntry();
-
-		if (showHeader && (fileEntry.getFolder() != null)) {
-			return true;
-		}
-
-		return false;
-	}
-
 	public boolean isShowLockInfo() throws PortalException {
 		if (_getLock() == null) {
 			return false;

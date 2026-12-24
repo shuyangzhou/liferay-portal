@@ -25,14 +25,8 @@ public class CommerceOrderFDSNames {
 	public static final String BILLING_ADDRESSES =
 		CommercePortletKeys.COMMERCE_ORDER + "-billingAddresses";
 
-	public static final String COMPLETED_ORDERS =
-		CommercePortletKeys.COMMERCE_ORDER + "-completedOrders";
-
 	public static final String NOTIFICATIONS =
 		CommercePortletKeys.COMMERCE_ORDER + "-notifications";
-
-	public static final String OPEN_ORDERS =
-		CommercePortletKeys.COMMERCE_ORDER + "-openOrders";
 
 	public static final String ORDER_ITEMS =
 		CommercePortletKeys.COMMERCE_ORDER + "-orderItems";
@@ -48,12 +42,6 @@ public class CommerceOrderFDSNames {
 
 	public static final String PAYMENTS =
 		CommercePortletKeys.COMMERCE_ORDER + "-payments";
-
-	public static final String PENDING_ORDERS =
-		CommercePortletKeys.COMMERCE_ORDER + "-pendingOrders";
-
-	public static final String PROCESSING_ORDERS =
-		CommercePortletKeys.COMMERCE_ORDER + "-processingOrders";
 
 	public static final String REFUNDS =
 		CommercePortletKeys.COMMERCE_ORDER + "-refunds";

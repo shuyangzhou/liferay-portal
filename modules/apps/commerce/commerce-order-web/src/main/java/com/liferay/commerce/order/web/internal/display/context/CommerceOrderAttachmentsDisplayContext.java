@@ -103,10 +103,6 @@ public class CommerceOrderAttachmentsDisplayContext {
 		).build();
 	}
 
-	public long getCommerceOrderId() {
-		return _commerceOrder.getCommerceOrderId();
-	}
-
 	public CreationMenu getCreationMenu() {
 		return CreationMenuBuilder.addDropdownItem(
 			dropdownItem -> {

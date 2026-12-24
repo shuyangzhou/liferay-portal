@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * @author Alessio Antonio Rendina
@@ -60,42 +59,11 @@ public class CommerceDiscountRuleDisplayContext
 		return _commerceDiscountRule;
 	}
 
-	public long getCommerceDiscountRuleId() throws PortalException {
-		CommerceDiscountRule commerceDiscountRule = getCommerceDiscountRule();
-
-		if (commerceDiscountRule == null) {
-			return 0;
-		}
-
-		return commerceDiscountRule.getCommerceDiscountRuleId();
-	}
-
 	public CommerceDiscountRuleTypeJSPContributor
 		getCommerceDiscountRuleTypeJSPContributor(String key) {
 
 		return _commerceDiscountRuleTypeJSPContributorRegistry.
 			getCommerceDiscountRuleTypeJSPContributor(key);
-	}
-
-	public String getCommerceDiscountRuleTypeLabel(Locale locale)
-		throws PortalException {
-
-		CommerceDiscountRule commerceDiscountRule = getCommerceDiscountRule();
-
-		List<CommerceDiscountRuleType> commerceDiscountRuleTypes =
-			_commerceDiscountRuleTypeRegistry.getCommerceDiscountRuleTypes();
-
-		for (CommerceDiscountRuleType commerceDiscountRuleType :
-				commerceDiscountRuleTypes) {
-
-			if (commerceDiscountRuleType.equals(
-					commerceDiscountRule.getType())) {
-
-				return commerceDiscountRuleType.getLabel(locale);
-			}
-		}
-
-		return commerceDiscountRule.getType();
 	}
 
 	public List<CommerceDiscountRuleType> getCommerceDiscountRuleTypes() {

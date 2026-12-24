@@ -172,11 +172,6 @@ public class PaymentMethodResourceImpl extends BasePaymentMethodResourceImpl {
 						commerceOrder.getGroupId(), true));
 		}
 
-		commercePaymentMethodGroupRels = _filterCommercePaymentMethodGroupRels(
-			commercePaymentMethodGroupRels,
-			commerceOrder.getCommerceOrderTypeId(),
-			commerceOrder.isSubscriptionOrder());
-
 		return Page.of(
 			transform(
 				_filterCommercePaymentMethodGroupRels(

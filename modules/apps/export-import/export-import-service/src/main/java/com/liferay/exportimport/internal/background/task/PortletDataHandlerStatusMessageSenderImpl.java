@@ -34,6 +34,10 @@ public class PortletDataHandlerStatusMessageSenderImpl
 	public void sendStatusMessage(
 		String messageType, String portletId, ManifestSummary manifestSummary) {
 
+		if (!BackgroundTaskThreadLocal.hasBackgroundTask()) {
+			return;
+		}
+
 		Message message = new Message();
 
 		_init(message, messageType, manifestSummary);
@@ -70,6 +74,10 @@ public class PortletDataHandlerStatusMessageSenderImpl
 		String messageType, String[] portletIds,
 		ManifestSummary manifestSummary) {
 
+		if (!BackgroundTaskThreadLocal.hasBackgroundTask()) {
+			return;
+		}
+
 		Message message = new Message();
 
 		_init(message, messageType, manifestSummary);
@@ -83,6 +91,10 @@ public class PortletDataHandlerStatusMessageSenderImpl
 	@Override
 	public <T extends StagedModel> void sendStatusMessage(
 		String messageType, T stagedModel, ManifestSummary manifestSummary) {
+
+		if (!BackgroundTaskThreadLocal.hasBackgroundTask()) {
+			return;
+		}
 
 		Message message = new Message();
 

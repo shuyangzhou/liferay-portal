@@ -9,7 +9,7 @@
 				CalendarBooking
 			WHERE
 				(
-					(recurrence IS NOT NULL) OR
+					(recurrence != '') OR
 					(startTime >= ?)
 				) AND
 				(firstReminder > 0) AND

@@ -26,6 +26,10 @@ public class CommerceShippingFixedOptionEngineUtil {
 				commerceShippingFixedOptionQualifierLocalService,
 			List<CommerceShippingFixedOption> commerceShippingFixedOptions) {
 
+		if (commerceOrderTypeId <= 0) {
+			return commerceShippingFixedOptions;
+		}
+
 		List<CommerceShippingFixedOption> eligibleCommerceShippingFixedOptions =
 			new ArrayList<>();
 
@@ -40,8 +44,7 @@ public class CommerceShippingFixedOptionEngineUtil {
 							commerceShippingFixedOption.
 								getCommerceShippingFixedOptionId());
 
-			if ((commerceOrderTypeId > 0) &&
-				ListUtil.isNotEmpty(commerceShippingFixedOptionQualifiers) &&
+			if (ListUtil.isNotEmpty(commerceShippingFixedOptionQualifiers) &&
 				!ListUtil.exists(
 					commerceShippingFixedOptionQualifiers,
 					commercePaymentMethodGroupRelQualifier -> {

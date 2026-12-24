@@ -43,33 +43,17 @@ public class DocumentLibraryDDMFormFieldValueAccessor
 	public JSONObject getValue(
 		DDMFormFieldValue ddmFormFieldValue, Locale locale) {
 
-		Value value = ddmFormFieldValue.getValue();
+		JSONObject valueJSONObject = _getValueJSONObject(
+			ddmFormFieldValue, locale);
 
-		if (value == null) {
-			return jsonFactory.createJSONObject();
+		FileEntry fileEntry = _getFileEntry(valueJSONObject);
+
+		if ((fileEntry != null) && fileEntry.isInTrash()) {
+			valueJSONObject.put(
+				"title", _trashHelper.getOriginalTitle(fileEntry.getTitle()));
 		}
 
-		try {
-			JSONObject valueJSONObject = jsonFactory.createJSONObject(
-				value.getString(locale));
-
-			FileEntry fileEntry = _getFileEntry(valueJSONObject);
-
-			if ((fileEntry != null) && fileEntry.isInTrash()) {
-				valueJSONObject.put(
-					"title",
-					_trashHelper.getOriginalTitle(fileEntry.getTitle()));
-			}
-
-			return valueJSONObject;
-		}
-		catch (JSONException jsonException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug("Unable to parse JSON object", jsonException);
-			}
-
-			return jsonFactory.createJSONObject();
-		}
+		return valueJSONObject;
 	}
 
 	@Override
@@ -81,7 +65,8 @@ public class DocumentLibraryDDMFormFieldValueAccessor
 
 	@Override
 	public boolean isEmpty(DDMFormFieldValue ddmFormFieldValue, Locale locale) {
-		JSONObject valueJSONObject = getValue(ddmFormFieldValue, locale);
+		JSONObject valueJSONObject = _getValueJSONObject(
+			ddmFormFieldValue, locale);
 
 		if (valueJSONObject.length() == 0) {
 			return true;
@@ -109,6 +94,27 @@ public class DocumentLibraryDDMFormFieldValueAccessor
 			}
 
 			return null;
+		}
+	}
+
+	private JSONObject _getValueJSONObject(
+		DDMFormFieldValue ddmFormFieldValue, Locale locale) {
+
+		Value value = ddmFormFieldValue.getValue();
+
+		if (value == null) {
+			return jsonFactory.createJSONObject();
+		}
+
+		try {
+			return jsonFactory.createJSONObject(value.getString(locale));
+		}
+		catch (JSONException jsonException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug("Unable to parse JSON object", jsonException);
+			}
+
+			return jsonFactory.createJSONObject();
 		}
 	}
 
