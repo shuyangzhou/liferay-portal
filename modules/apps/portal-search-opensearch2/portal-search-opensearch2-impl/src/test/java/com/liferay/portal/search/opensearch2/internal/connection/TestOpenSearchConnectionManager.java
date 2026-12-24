@@ -165,3 +165,4 @@ public class TestOpenSearchConnectionManager
 	private final Map<String, Object> _configurationProperties;
 
 }
+

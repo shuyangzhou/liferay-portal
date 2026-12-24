@@ -492,3 +492,4 @@ public class OpenSearchConnectionManagerTest {
 		Mockito.mock(OpenSearchConnection.class);
 
 }
+

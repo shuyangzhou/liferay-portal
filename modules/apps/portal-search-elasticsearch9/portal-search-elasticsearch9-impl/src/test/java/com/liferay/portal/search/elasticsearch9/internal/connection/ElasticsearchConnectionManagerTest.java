@@ -834,3 +834,4 @@ public class ElasticsearchConnectionManagerTest {
 		Mockito.mock(ElasticsearchConnection.class);
 
 }
+

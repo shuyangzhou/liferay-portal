@@ -176,3 +176,4 @@ public class OpenSearchConnectionConfigurationModelListener
 		OpenSearchConnectionConfigurationModelListener.class);
 
 }
+

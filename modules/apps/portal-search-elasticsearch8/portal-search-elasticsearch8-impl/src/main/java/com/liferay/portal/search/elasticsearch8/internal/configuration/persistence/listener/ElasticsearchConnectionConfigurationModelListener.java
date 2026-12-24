@@ -186,3 +186,4 @@ public class ElasticsearchConnectionConfigurationModelListener
 		ElasticsearchConnectionConfigurationModelListener.class);
 
 }
+

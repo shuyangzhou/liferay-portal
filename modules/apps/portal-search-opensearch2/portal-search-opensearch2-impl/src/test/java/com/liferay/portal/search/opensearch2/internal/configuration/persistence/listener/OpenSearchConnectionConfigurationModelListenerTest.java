@@ -273,3 +273,4 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 			new OpenSearchConnectionsHolderImpl();
 
 }
+

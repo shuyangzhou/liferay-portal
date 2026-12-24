@@ -267,3 +267,4 @@ public class OpenSearchConnectionManagerImpl
 	private ClusterExecutor _clusterExecutor;
 
 }
+
