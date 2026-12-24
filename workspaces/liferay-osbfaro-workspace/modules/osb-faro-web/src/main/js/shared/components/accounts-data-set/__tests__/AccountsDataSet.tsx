@@ -1,6 +1,6 @@
 import AccountsDataSet from '../AccountsDataSet';
 import React from 'react';
-import {cleanup, render, screen, waitFor} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import {CatalogFieldDataCategory, ICatalogField} from 'shared/api/catalog';
 import {IViewField} from '../utils';
 import {LifecycleStages} from 'contacts/pages/account/utils/constants';
@@ -59,6 +59,7 @@ const buildCatalogField = (
 });
 
 const DEFAULT_VIEW_FIELD_NAMES = [
+	'starred',
 	'accountName',
 	'industry',
 	'lifecycleStage',
@@ -73,6 +74,8 @@ const ALL_ATTRIBUTES_FIXED_FIELD_NAMES = [
 	...DEFAULT_VIEW_FIELD_NAMES,
 	'lastEnriched',
 ];
+
+const isSortableFieldName = (fieldName: string) => fieldName !== 'starred';
 
 const DEFAULT_VIEW_FIELD_CATALOG: ICatalogField[] = [
 	buildCatalogField('accountName', 'Text'),
@@ -129,6 +132,7 @@ const mockStagesLoading = () => {
 
 type FakeFilter = {
 	apiURL?: string;
+	entityFieldType?: string;
 	id: string;
 	items?: Array<{label: string; value: string}>;
 	label?: string;
@@ -155,6 +159,8 @@ type FakeCustomDataRenderers = {
 	}) => React.ReactElement;
 	activitiesCountRenderer: (props: {value?: number}) => React.ReactElement;
 	annualRevenueRenderer: (props: {value?: number}) => React.ReactElement;
+	numberRenderer: (props: {value?: number | string}) => React.ReactElement;
+	starredRenderer: (props: {value?: boolean}) => React.ReactElement;
 	textRenderer: (props: {
 		value?: boolean | number | string;
 	}) => React.ReactElement;
@@ -232,8 +238,6 @@ describe('AccountsDataSet', () => {
 		lastViews = undefined;
 		mountCount = 0;
 	});
-
-	afterEach(cleanup);
 
 	it('should render the FrontendDataSet with id "accounts-list-dataset"', async () => {
 		await renderAccountsDataSet(
@@ -694,6 +698,62 @@ describe('AccountsDataSet', () => {
 		);
 	});
 
+	it('should render a star in the starred column of a starred account', async () => {
+		await renderAccountsDataSet(
+			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
+		);
+
+		const {container} = render(
+			lastCustomDataRenderers!.starredRenderer({value: true})
+		);
+
+		expect(
+			screen.getByRole('img', {name: /^starred account$/i})
+		).toHaveAttribute('title', expect.stringMatching(/^starred account$/i));
+		expect(
+			container.querySelector('.lexicon-icon-star')
+		).toBeInTheDocument();
+	});
+
+	it.each([false, undefined])(
+		'should render an empty star in the starred column when starred is %s',
+		async (starred) => {
+			await renderAccountsDataSet(
+				<AccountsDataSet
+					apiURL="fake-url"
+					channelId="123"
+					groupId="23"
+				/>
+			);
+
+			const {container} = render(
+				lastCustomDataRenderers!.starredRenderer({value: starred})
+			);
+
+			expect(
+				container.querySelector('.lexicon-icon-star-o')
+			).toBeInTheDocument();
+			expect(
+				screen.queryByRole('img', {name: /^starred account$/i})
+			).not.toBeInTheDocument();
+		}
+	);
+
+	it('should not render a star next to the account name', async () => {
+		await renderAccountsDataSet(
+			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
+		);
+
+		const {container} = render(
+			lastCustomDataRenderers!.accountNameRenderer({
+				itemData: {id: 'abc'},
+				value: 'Acme Corp',
+			})
+		);
+
+		expect(container.querySelector('.lexicon-icon-star')).toBeNull();
+	});
+
 	it('should render the no data value when the account has no recent activities count', async () => {
 		await renderAccountsDataSet(
 			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
@@ -875,6 +935,40 @@ describe('AccountsDataSet', () => {
 		expect(container).toHaveTextContent('120M');
 	});
 
+	it.each([[undefined], ['']])(
+		'should render the no data value when a number field is %p',
+		async (value) => {
+			await renderAccountsDataSet(
+				<AccountsDataSet
+					apiURL="fake-url"
+					channelId="123"
+					groupId="23"
+				/>
+			);
+
+			const {getByText} = render(
+				lastCustomDataRenderers!.numberRenderer({value})
+			);
+
+			expect(getByText('–')).toBeInTheDocument();
+		}
+	);
+
+	it.each([
+		[0, '0'],
+		['1234', '1,234'],
+	])('should render the number field %p as %p', async (value, text) => {
+		await renderAccountsDataSet(
+			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
+		);
+
+		const {container} = render(
+			lastCustomDataRenderers!.numberRenderer({value})
+		);
+
+		expect(container).toHaveTextContent(text);
+	});
+
 	it('should not expose a filter for recent activities', async () => {
 		await renderAccountsDataSet(
 			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
@@ -885,6 +979,21 @@ describe('AccountsDataSet', () => {
 		);
 
 		expect(activitiesCountFilter).toBeUndefined();
+	});
+
+	it('should offer a Starred filter that sends a boolean', async () => {
+		await renderAccountsDataSet(
+			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
+		);
+
+		const starredFilter = lastFilters?.find((f) => f.id === 'starred');
+
+		expect(starredFilter?.entityFieldType).toBe('boolean');
+		expect(starredFilter?.items).toEqual([
+			{label: expect.stringMatching(/^yes$/i), value: 'true'},
+			{label: expect.stringMatching(/^no$/i), value: 'false'},
+		]);
+		expect(starredFilter?.label).toMatch(/^starred$/i);
 	});
 
 	it('should not append segmentFilter as a query param on the apiURL', async () => {
@@ -1116,7 +1225,7 @@ describe('AccountsDataSet', () => {
 			);
 		});
 
-		it('should carry a calculated catalog field through verbatim', async () => {
+		it('should render a calculated catalog field as a sortable number labeled with its displayName', async () => {
 			await renderAccountsDataSet(
 				<AccountsDataSet
 					apiURL="fake-url"
@@ -1128,12 +1237,12 @@ describe('AccountsDataSet', () => {
 
 			const field = byFieldName('salesforce/closedWonOpportunityCount');
 
+			expect(field?.contentRenderer).toBe('numberRenderer');
 			expect(field?.label).toBe('Closed-Won Opportunities');
-			expect(field?.sortable).toBe(false);
-			expect(field?.contentRenderer).toBe('textRenderer');
+			expect(field?.sortable).toBe(true);
 		});
 
-		it('should build the Default View with the 8 fixed fields in order, with the correct renderers', async () => {
+		it('should build the Default View with the 9 fixed fields in order, with the correct renderers', async () => {
 			await renderAccountsDataSet(
 				<AccountsDataSet
 					apiURL="fake-url"
@@ -1154,6 +1263,7 @@ describe('AccountsDataSet', () => {
 			expect(
 				defaultView!.schema.fields.map((f) => f.contentRenderer)
 			).toEqual([
+				'starredRenderer',
 				'accountNameRenderer',
 				'textRenderer',
 				'accountLifecycleStageRenderer',
@@ -1173,6 +1283,26 @@ describe('AccountsDataSet', () => {
 
 			expect(activitiesCountField?.label).toBe('Recent Activities');
 			expect(firstActiveField?.label).toBe('First Active');
+		});
+
+		it('should start the Default View with an unsortable starred column without a header', async () => {
+			await renderAccountsDataSet(
+				<AccountsDataSet
+					apiURL="fake-url"
+					channelId="123"
+					groupId="23"
+				/>
+			);
+
+			const [starredField] = lastViews!.find((v) => v.default)!.schema
+				.fields;
+
+			expect(starredField).toEqual({
+				contentRenderer: 'starredRenderer',
+				fieldName: 'starred',
+				label: '',
+				sortable: false,
+			});
 		});
 
 		it('should build the All Attributes View from the full catalog, resolving renderers by type and letting known overrides win', async () => {
@@ -1204,7 +1334,7 @@ describe('AccountsDataSet', () => {
 				'textRenderer'
 			);
 			expect(byFieldName('employeeCount')?.contentRenderer).toBe(
-				'textRenderer'
+				'numberRenderer'
 			);
 			expect(byFieldName('signupDate')?.contentRenderer).toBe(
 				'dateRenderer'
@@ -1271,7 +1401,7 @@ describe('AccountsDataSet', () => {
 			).toHaveLength(1);
 		});
 
-		it('should leave catalog columns unsortable, since the engine does not know their names', async () => {
+		it('should leave catalog columns that are not calculated fields unsortable', async () => {
 			await renderAccountsDataSet(
 				<AccountsDataSet
 					apiURL="fake-url"
@@ -1283,6 +1413,62 @@ describe('AccountsDataSet', () => {
 
 			expect(byFieldName('description')?.sortable).toBe(false);
 			expect(byFieldName('accountName')?.sortable).toBe(true);
+		});
+
+		it('should add a G2 Intent View with the G2 columns when the catalog has G2 fields', async () => {
+			await renderAccountsDataSet(
+				<AccountsDataSet
+					apiURL="fake-url"
+					channelId="123"
+					fieldCatalog={[
+						buildCatalogField(
+							'g2/intentScore',
+							'Number',
+							'Intent Score'
+						),
+						buildCatalogField(
+							'g2/lastSeenDate',
+							'Date',
+							'Last Seen'
+						),
+						buildCatalogField('website', 'Text'),
+					]}
+					groupId="23"
+				/>
+			);
+
+			const g2IntentView = lastViews!.find(
+				({name}) => name === 'g2Intent'
+			);
+
+			expect(g2IntentView!.label).toBe('G2 Intent');
+			expect(
+				g2IntentView!.schema.fields.map(({fieldName}) => fieldName)
+			).toEqual([
+				'starred',
+				'accountName',
+				'lifecycleStage',
+				'g2/intentScore',
+				'g2/lastSeenDate',
+			]);
+			expect(g2IntentView!.schema.fields.map(({label}) => label)).toEqual(
+				['', 'Account', 'Lifecycle Stage', 'Intent Score', 'Last Seen']
+			);
+		});
+
+		it('should not add a G2 Intent View when the catalog has no G2 fields', async () => {
+			await renderAccountsDataSet(
+				<AccountsDataSet
+					apiURL="fake-url"
+					channelId="123"
+					fieldCatalog={[CALCULATED_CATALOG_FIELD]}
+					groupId="23"
+				/>
+			);
+
+			expect(
+				lastViews!.find(({name}) => name === 'g2Intent')
+			).toBeUndefined();
 		});
 
 		it('should label catalog fields with displayName, falling back to the field name when the catalog omits it', async () => {
@@ -1375,7 +1561,7 @@ describe('AccountsDataSet', () => {
 			);
 
 			expect(lastSorts!.map(({key}) => key)).toEqual(
-				DEFAULT_VIEW_FIELD_NAMES
+				DEFAULT_VIEW_FIELD_NAMES.filter(isSortableFieldName)
 			);
 
 			expect(lastSorts!.filter(({active}) => active)).toEqual([
@@ -1415,7 +1601,7 @@ describe('AccountsDataSet', () => {
 			);
 
 			expect(lastSorts!.map(({key}) => key)).toEqual(
-				ALL_ATTRIBUTES_FIXED_FIELD_NAMES
+				ALL_ATTRIBUTES_FIXED_FIELD_NAMES.filter(isSortableFieldName)
 			);
 		});
 	});

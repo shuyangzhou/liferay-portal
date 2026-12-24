@@ -25,6 +25,7 @@ import com.liferay.portlet.documentlibrary.service.base.DLFileVersionLocalServic
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author Brian Wing Shun Chan
@@ -55,26 +56,20 @@ public class DLFileVersionLocalServiceImpl
 				fileEntryId, status);
 		}
 
+		if (excludeWorkingCopy) {
+			dlFileVersions = ListUtil.filter(
+				dlFileVersions,
+				dlFileVersion -> !Objects.equals(
+					DLFileEntryConstants.PRIVATE_WORKING_COPY_VERSION,
+					dlFileVersion.getVersion()));
+		}
+
 		if (dlFileVersions.isEmpty()) {
 			return null;
 		}
 
-		dlFileVersions = ListUtil.copy(dlFileVersions);
-
-		Collections.sort(
+		return Collections.min(
 			dlFileVersions, DLFileVersionVersionComparator.getInstance(false));
-
-		DLFileVersion dlFileVersion = dlFileVersions.get(0);
-
-		String version = dlFileVersion.getVersion();
-
-		if (excludeWorkingCopy &&
-			version.equals(DLFileEntryConstants.PRIVATE_WORKING_COPY_VERSION)) {
-
-			return dlFileVersions.get(1);
-		}
-
-		return dlFileVersion;
 	}
 
 	@Override

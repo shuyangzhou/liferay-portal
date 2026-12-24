@@ -384,7 +384,8 @@ public class JSONWebServiceActionsManagerImpl
 				jsonWebServiceActionParameters.getParameterNames());
 
 		if ((jsonWebServiceActionConfig == null) &&
-			jsonWebServiceActionParameters.includeDefaultParameters()) {
+			jsonWebServiceActionParameters.includeDefaultParameters(
+				httpServletRequest)) {
 
 			jsonWebServiceActionConfig = _getJSONWebServiceActionConfig(
 				contextName, path, method,

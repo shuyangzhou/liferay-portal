@@ -52,8 +52,6 @@ public class JSONWebServiceActionParameters {
 
 		_addDefaultParameters();
 
-		_collectDefaultsFromRequestAttributes(httpServletRequest);
-
 		_collectFromPath(parameterPath);
 		_collectFromRequestParameters(httpServletRequest);
 		_collectFromJSONRPCRequest(jsonRPCRequest);
@@ -73,17 +71,9 @@ public class JSONWebServiceActionParameters {
 	}
 
 	public String[] getParameterNames() {
-		String[] names = new String[_jsonWebServiceActionParameters.size()];
+		Set<String> names = _jsonWebServiceActionParameters.keySet();
 
-		int i = 0;
-
-		for (String key : _jsonWebServiceActionParameters.keySet()) {
-			names[i] = key;
-
-			i++;
-		}
-
-		return names;
+		return names.toArray(new String[0]);
 	}
 
 	public String getParameterTypeName(String name) {
@@ -94,28 +84,28 @@ public class JSONWebServiceActionParameters {
 		return _serviceContext;
 	}
 
-	public boolean includeDefaultParameters() {
-		return _jsonWebServiceActionParameters.includeDefaultParameters();
-	}
-
-	private void _addDefaultParameters() {
-		_jsonWebServiceActionParameters.put("serviceContext", Void.TYPE);
-	}
-
-	private void _collectDefaultsFromRequestAttributes(
+	public boolean includeDefaultParameters(
 		HttpServletRequest httpServletRequest) {
 
 		Enumeration<String> enumeration =
 			httpServletRequest.getAttributeNames();
 
+		if (!enumeration.hasMoreElements()) {
+			return false;
+		}
+
 		while (enumeration.hasMoreElements()) {
 			String attributeName = enumeration.nextElement();
 
-			Object value = httpServletRequest.getAttribute(attributeName);
-
-			_jsonWebServiceActionParameters.putDefaultParameter(
-				attributeName, value);
+			_jsonWebServiceActionParameters.put(
+				attributeName, httpServletRequest.getAttribute(attributeName));
 		}
+
+		return true;
+	}
+
+	private void _addDefaultParameters() {
+		_jsonWebServiceActionParameters.put("serviceContext", Void.TYPE);
 	}
 
 	private void _collectFromJSONRPCRequest(JSONRPCRequest jsonRPCRequest) {

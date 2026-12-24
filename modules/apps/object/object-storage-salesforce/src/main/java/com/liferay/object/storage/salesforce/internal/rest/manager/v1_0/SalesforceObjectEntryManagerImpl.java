@@ -269,14 +269,14 @@ public class SalesforceObjectEntryManagerImpl
 			String filterString, String search, Sort[] sorts)
 		throws Exception {
 
+		String sosqlString = _getSOSQLString(
+			companyId, dtoConverterContext, objectDefinition, filterString,
+			scopeKey);
+
 		JSONObject responseJSONObject = _objectEntryManagerHttp.get(
 			companyId, getGroupId(objectDefinition, scopeKey),
 			_getLocation(
-				objectDefinition, pagination,
-				_getSOSQLString(
-					companyId, dtoConverterContext, objectDefinition,
-					filterString, scopeKey),
-				search, sorts));
+				objectDefinition, pagination, sosqlString, search, sorts));
 
 		if ((responseJSONObject == null) ||
 			(responseJSONObject.length() == 0)) {
@@ -295,11 +295,7 @@ public class SalesforceObjectEntryManagerImpl
 				jsonArray, objectDefinition),
 			pagination,
 			_getTotalCount(
-				companyId, objectDefinition,
-				_getSOSQLString(
-					companyId, dtoConverterContext, objectDefinition,
-					filterString, scopeKey),
-				scopeKey, search));
+				companyId, objectDefinition, sosqlString, scopeKey, search));
 	}
 
 	private String _getSOSQLString(

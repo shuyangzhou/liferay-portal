@@ -143,7 +143,7 @@ public class SiteNavigationMenuLocalServiceImpl
 				siteNavigationMenuItems) {
 
 			_siteNavigationMenuItemLocalService.deleteSiteNavigationMenuItem(
-				siteNavigationMenuItem.getSiteNavigationMenuItemId());
+				siteNavigationMenuItem);
 		}
 
 		return siteNavigationMenu;

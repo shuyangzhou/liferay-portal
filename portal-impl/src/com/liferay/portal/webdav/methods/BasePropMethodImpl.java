@@ -272,11 +272,16 @@ public abstract class BasePropMethodImpl implements Method {
 
 		// Check remaining properties against custom properties
 
-		WebDAVProps webDAVProps = WebDAVPropsLocalServiceUtil.getWebDAVProps(
-			webDAVRequest.getCompanyId(), resource.getClassName(),
-			resource.getPrimaryKey());
+		Set<QName> customProps = null;
+		WebDAVProps webDAVProps = null;
 
-		Set<QName> customProps = webDAVProps.getPropsSet();
+		if (!props.isEmpty()) {
+			webDAVProps = WebDAVPropsLocalServiceUtil.getWebDAVProps(
+				webDAVRequest.getCompanyId(), resource.getClassName(),
+				resource.getPrimaryKey());
+
+			customProps = webDAVProps.getPropsSet();
+		}
 
 		for (QName qName : props) {
 			if (customProps.contains(qName)) {

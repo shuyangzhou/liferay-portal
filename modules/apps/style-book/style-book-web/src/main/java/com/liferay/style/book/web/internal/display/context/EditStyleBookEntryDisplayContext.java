@@ -547,9 +547,7 @@ public class EditStyleBookEntryDisplayContext {
 				for (long groupId : previewLayoutGroupIds) {
 					layouts.addAll(
 						LayoutLocalServiceUtil.getPublishedLayouts(
-							groupId, 0,
-							LayoutLocalServiceUtil.getPublishedLayoutsCount(
-								groupId),
+							groupId, 0, 4,
 							LayoutModifiedDateComparator.getInstance(false)));
 				}
 

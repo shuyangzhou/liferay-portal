@@ -11,8 +11,10 @@ import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.fragment.service.FragmentEntryLinkLocalServiceUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.layout.structure.LayoutStructureUtil;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalServiceUtil;
+import com.liferay.layout.util.structure.FragmentDropZoneLayoutStructureItem;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
+import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -103,6 +105,11 @@ public class SegmentsExperienceUtil {
 				WebKeys.THEME_DISPLAY);
 
 		Layout draftLayout = themeDisplay.getLayout();
+
+		String layoutFullURL = PortalUtil.getLayoutFullURL(
+			LayoutLocalServiceUtil.getLayout(draftLayout.getClassPK()),
+			themeDisplay);
+
 		List<SegmentsExperience> segmentsExperiences =
 			SegmentsExperienceServiceUtil.getSegmentsExperiences(
 				themeDisplay.getScopeGroupId(), themeDisplay.getPlid(), true);
@@ -144,11 +151,7 @@ public class SegmentsExperienceUtil {
 				).put(
 					"segmentsExperimentURL",
 					_getSegmentsExperimentURL(
-						themeDisplay,
-						PortalUtil.getLayoutFullURL(
-							LayoutLocalServiceUtil.getLayout(
-								draftLayout.getClassPK()),
-							themeDisplay),
+						themeDisplay, layoutFullURL,
 						segmentsExperience.getSegmentsExperienceId())
 				).build());
 		}
@@ -415,6 +418,10 @@ public class SegmentsExperienceUtil {
 				getFragmentEntryLinksBySegmentsExperienceId(
 					groupId, sourceSegmentsExperience.getSegmentsExperienceId(),
 					layout.getPlid());
+		SegmentsExperiment segmentsExperiment =
+			SegmentsExperimentLocalServiceUtil.fetchSegmentsExperiment(
+				groupId, sourceSegmentsExperience.getSegmentsExperienceKey(),
+				layout.getPlid());
 
 		for (FragmentEntryLink fragmentEntryLink : fragmentEntryLinks) {
 			if (fragmentEntryLink.isDeleted()) {
@@ -450,12 +457,6 @@ public class SegmentsExperienceUtil {
 			JSONObject editableValuesJSONObject =
 				fragmentEntryLink.getEditableValuesJSONObject();
 
-			SegmentsExperiment segmentsExperiment =
-				SegmentsExperimentLocalServiceUtil.fetchSegmentsExperiment(
-					groupId,
-					sourceSegmentsExperience.getSegmentsExperienceKey(),
-					layout.getPlid());
-
 			if (Validator.isNull(
 					editableValuesJSONObject.getString("instanceId")) &&
 				Validator.isNull(
@@ -479,6 +480,26 @@ public class SegmentsExperienceUtil {
 
 			fragmentStyledLayoutStructureItem.setFragmentEntryLinkId(
 				newFragmentEntryLink.getFragmentEntryLinkId());
+
+			for (LayoutStructureItem layoutStructureItem :
+					layoutStructure.getLayoutStructureItems()) {
+
+				if (!(layoutStructureItem instanceof
+						FragmentDropZoneLayoutStructureItem
+							fragmentDropZoneLayoutStructureItem) ||
+					!Objects.equals(
+						fragmentDropZoneLayoutStructureItem.getParentItemId(),
+						fragmentStyledLayoutStructureItem.getItemId())) {
+
+					continue;
+				}
+
+				fragmentDropZoneLayoutStructureItem.setFragmentDropZoneId(
+					StringUtil.replace(
+						fragmentDropZoneLayoutStructureItem.
+							getFragmentDropZoneId(),
+						fragmentEntryLink.getNamespace(), newNamespace));
+			}
 
 			commentManager.copyDiscussion(
 				userId, groupId, FragmentEntryLink.class.getName(),

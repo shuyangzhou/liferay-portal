@@ -11,8 +11,8 @@ import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.spi.ast.BaseASTNode;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedList;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -98,41 +98,44 @@ public class DefaultPredicate
 	protected void doToSQL(
 		Consumer<String> consumer, ASTNodeListener astNodeListener) {
 
-		Deque<ASTNode> deque = new LinkedList<>();
+		Deque<Object> deque = new ArrayDeque<>();
 
 		deque.push(this);
 
-		ASTNode astNode = null;
+		Object object = null;
 
-		while ((astNode = deque.poll()) != null) {
-			if (astNode instanceof DefaultPredicate) {
+		while ((object = deque.poll()) != null) {
+			if (object instanceof DefaultPredicate defaultPredicate) {
 				if (astNodeListener != null) {
-					astNodeListener.process(astNode);
+					astNodeListener.process(defaultPredicate);
 				}
 
-				DefaultPredicate defaultPredicate = (DefaultPredicate)astNode;
-
 				if (defaultPredicate.isWrapParentheses()) {
-					deque.push(new ASTNodeAdapter(")"));
+					deque.push(")");
 				}
 
 				deque.push(defaultPredicate.getRightExpression());
 
 				Operand operand = defaultPredicate.getOperand();
 
-				deque.push(new ASTNodeAdapter(operand.getStringWithSpaces()));
+				deque.push(operand.getStringWithSpaces());
 
 				deque.push(defaultPredicate.getLeftExpression());
 
 				if (defaultPredicate.isWrapParentheses()) {
-					deque.push(new ASTNodeAdapter("("));
+					deque.push("(");
 				}
 
 				if (defaultPredicate.isNot()) {
-					deque.push(new ASTNodeAdapter("not "));
+					deque.push("not ");
 				}
 			}
+			else if (object instanceof String string) {
+				consumer.accept(string);
+			}
 			else {
+				ASTNode astNode = (ASTNode)object;
+
 				astNode.toSQL(consumer, astNodeListener);
 			}
 		}
@@ -154,22 +157,5 @@ public class DefaultPredicate
 	private final Operand _operand;
 	private final Expression<?> _rightExpression;
 	private final boolean _wrapParentheses;
-
-	private static class ASTNodeAdapter implements ASTNode {
-
-		@Override
-		public void toSQL(
-			Consumer<String> consumer, ASTNodeListener astNodeListener) {
-
-			consumer.accept(_value);
-		}
-
-		private ASTNodeAdapter(String value) {
-			_value = value;
-		}
-
-		private final String _value;
-
-	}
 
 }
