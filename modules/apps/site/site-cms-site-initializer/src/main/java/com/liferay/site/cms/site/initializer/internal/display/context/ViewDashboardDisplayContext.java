@@ -21,6 +21,7 @@ import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
@@ -163,12 +164,14 @@ public class ViewDashboardDisplayContext {
 	}
 
 	private Map<String, Object> _getAdditionalProps() {
+		JSONArray depotEntriesJSONArray =
+			SectionDisplayContextUtil.getDepotEntriesJSONArray(
+				_httpServletRequest);
+
 		return HashMapBuilder.<String, Object>put(
 			"allSectionFDSName", CMSSiteInitializerFDSNames.ALL_SECTION
 		).put(
-			"assetLibraries",
-			SectionDisplayContextUtil.getDepotEntriesJSONArray(
-				_httpServletRequest)
+			"assetLibraries", depotEntriesJSONArray
 		).put(
 			"autocompleteURL", SectionDisplayContextUtil.getAutocompleteURL()
 		).put(
@@ -209,9 +212,7 @@ public class ViewDashboardDisplayContext {
 				_viewBrokenLinksSectionFDSItemsActions.
 					getFDSActionDropdownItems(_httpServletRequest)
 		).put(
-			"candidateAssetLibraries",
-			SectionDisplayContextUtil.getDepotEntriesJSONArray(
-				_httpServletRequest)
+			"candidateAssetLibraries", depotEntriesJSONArray
 		).put(
 			"cmpEnabled", EntitlementManagerUtil.isAppEnabled(App.CMP)
 		).put(

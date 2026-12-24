@@ -145,14 +145,7 @@ public class PatcherFixRelUtil {
 
 		Set<PatcherFix> patcherFixAncestors = new HashSet<>();
 
-		List<PatcherFix> parentPatcherFixes = getParentPatcherFixes(patcherFix);
-
-		for (PatcherFix parentPatcherFix : parentPatcherFixes) {
-			patcherFixAncestors.add(parentPatcherFix);
-
-			patcherFixAncestors.addAll(
-				getPatcherFixAncestors(parentPatcherFix));
-		}
+		_addPatcherFixAncestors(patcherFix, patcherFixAncestors);
 
 		return ListUtil.fromCollection(patcherFixAncestors);
 	}
@@ -163,23 +156,7 @@ public class PatcherFixRelUtil {
 
 		Set<PatcherFix> patcherFixDescendants = new HashSet<>();
 
-		List<PatcherFix> childPatcherFixPatcherFixes =
-			getChildPatcherFixPatcherFixes(patcherFix);
-
-		for (PatcherFix childPatcherFixPatcherFix :
-				childPatcherFixPatcherFixes) {
-
-			if (childPatcherFixPatcherFix.equals(patcherFix)) {
-				throw new Exception(
-					"circular-reference-detected-the-parent-fix-is-equal-to-" +
-						"the-child-fix");
-			}
-
-			patcherFixDescendants.add(childPatcherFixPatcherFix);
-
-			patcherFixDescendants.addAll(
-				getPatcherFixDescendants(childPatcherFixPatcherFix));
-		}
+		_addPatcherFixDescendants(patcherFix, patcherFixDescendants);
 
 		return ListUtil.fromCollection(patcherFixDescendants);
 	}
@@ -205,6 +182,39 @@ public class PatcherFixRelUtil {
 		List<PatcherFix> parentPatcherFixes = getParentPatcherFixes(patcherFix);
 
 		return !parentPatcherFixes.isEmpty();
+	}
+
+	private static void _addPatcherFixAncestors(
+		PatcherFix patcherFix, Set<PatcherFix> patcherFixAncestors) {
+
+		for (PatcherFix parentPatcherFix : getParentPatcherFixes(patcherFix)) {
+			if (!patcherFixAncestors.add(parentPatcherFix)) {
+				continue;
+			}
+
+			_addPatcherFixAncestors(parentPatcherFix, patcherFixAncestors);
+		}
+	}
+
+	private static void _addPatcherFixDescendants(
+			PatcherFix patcherFix, Set<PatcherFix> patcherFixDescendants)
+		throws Exception {
+
+		for (PatcherFix childPatcherFix :
+				getChildPatcherFixPatcherFixes(patcherFix)) {
+
+			if (childPatcherFix.equals(patcherFix)) {
+				throw new Exception(
+					"circular-reference-detected-the-parent-fix-is-equal-to-" +
+						"the-child-fix");
+			}
+
+			if (!patcherFixDescendants.add(childPatcherFix)) {
+				continue;
+			}
+
+			_addPatcherFixDescendants(childPatcherFix, patcherFixDescendants);
+		}
 	}
 
 }

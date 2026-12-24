@@ -1230,7 +1230,9 @@ public class DLFolderLocalServiceImpl extends DLFolderLocalServiceBaseImpl {
 		parentFolderId = getParentFolderId(
 			dlFolder.getGroupId(), dlFolder.getRepositoryId(), parentFolderId);
 
-		if (parentFolderId == DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+		if ((parentFolderId == DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) ||
+			(parentFolderId == dlFolder.getParentFolderId())) {
+
 			return parentFolderId;
 		}
 

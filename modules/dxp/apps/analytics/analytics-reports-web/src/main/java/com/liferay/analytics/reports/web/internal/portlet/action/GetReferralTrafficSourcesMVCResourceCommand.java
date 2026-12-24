@@ -8,7 +8,6 @@ package com.liferay.analytics.reports.web.internal.portlet.action;
 import com.liferay.analytics.reports.web.internal.constants.AnalyticsReportsPortletKeys;
 import com.liferay.analytics.reports.web.internal.data.provider.AnalyticsReportsDataProvider;
 import com.liferay.analytics.reports.web.internal.model.ReferringURL;
-import com.liferay.analytics.reports.web.internal.model.TimeRange;
 import com.liferay.analytics.reports.web.internal.model.TimeSpan;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -66,6 +65,12 @@ public class GetReferralTrafficSourcesMVCResourceCommand
 				new AnalyticsReportsDataProvider(
 					_analyticsSettingsManager, _http);
 
+			if (!analyticsReportsDataProvider.isValidAnalyticsConnection(
+					themeDisplay.getCompanyId())) {
+
+				throw new PortalException("Unable to get referring URLs");
+			}
+
 			String canonicalURL = ParamUtil.getString(
 				resourceRequest, "canonicalURL");
 
@@ -82,21 +87,19 @@ public class GetReferralTrafficSourcesMVCResourceCommand
 				JSONUtil.put(
 					"referringDomains",
 					_getReferringURLsJSONArray(
-						_getDomainReferringURLs(
-							analyticsReportsDataProvider, canonicalURL,
+						analyticsReportsDataProvider.getDomainReferringURLs(
 							themeDisplay.getCompanyId(),
 							ParamUtil.getString(
 								resourceRequest, "experienceId"),
-							timeSpan.toTimeRange(timeSpanOffset)))
+							timeSpan.toTimeRange(timeSpanOffset), canonicalURL))
 				).put(
 					"referringPages",
 					_getReferringURLsJSONArray(
-						_getPageReferringURLs(
-							analyticsReportsDataProvider, canonicalURL,
+						analyticsReportsDataProvider.getPageReferringURLs(
 							themeDisplay.getCompanyId(),
 							ParamUtil.getString(
 								resourceRequest, "experienceId"),
-							timeSpan.toTimeRange(timeSpanOffset)))
+							timeSpan.toTimeRange(timeSpanOffset), canonicalURL))
 				));
 		}
 		catch (Exception exception) {
@@ -111,38 +114,6 @@ public class GetReferralTrafficSourcesMVCResourceCommand
 					ResourceBundleUtil.getString(
 						resourceBundle, "an-unexpected-error-occurred")));
 		}
-	}
-
-	private List<ReferringURL> _getDomainReferringURLs(
-			AnalyticsReportsDataProvider analyticsReportsDataProvider,
-			String canonicalURL, long companyId, String experienceId,
-			TimeRange timeRange)
-		throws Exception {
-
-		if (!analyticsReportsDataProvider.isValidAnalyticsConnection(
-				companyId)) {
-
-			throw new PortalException("Unable to get referring domains");
-		}
-
-		return analyticsReportsDataProvider.getDomainReferringURLs(
-			companyId, experienceId, timeRange, canonicalURL);
-	}
-
-	private List<ReferringURL> _getPageReferringURLs(
-			AnalyticsReportsDataProvider analyticsReportsDataProvider,
-			String canonicalURL, long companyId, String experienceId,
-			TimeRange timeRange)
-		throws Exception {
-
-		if (!analyticsReportsDataProvider.isValidAnalyticsConnection(
-				companyId)) {
-
-			throw new PortalException("Unable to get referring pages");
-		}
-
-		return analyticsReportsDataProvider.getPageReferringURLs(
-			companyId, experienceId, timeRange, canonicalURL);
 	}
 
 	private Comparator<ReferringURL> _getReferringURLComparator() {

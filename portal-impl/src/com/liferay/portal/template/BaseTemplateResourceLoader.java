@@ -10,6 +10,7 @@ import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFacto
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.TemplateException;
 import com.liferay.portal.kernel.template.TemplateResource;
 import com.liferay.portal.kernel.template.TemplateResourceCache;
@@ -61,6 +62,13 @@ public abstract class BaseTemplateResourceLoader
 
 		if (templateResource == null) {
 			templateResource = _loadFromParser(templateId);
+
+			if ((templateResource != null) &&
+				!(templateResource instanceof CacheTemplateResource) &&
+				!(templateResource instanceof StringTemplateResource)) {
+
+				templateResource = new CacheTemplateResource(templateResource);
+			}
 
 			_templateResourceCache.put(templateId, templateResource);
 		}

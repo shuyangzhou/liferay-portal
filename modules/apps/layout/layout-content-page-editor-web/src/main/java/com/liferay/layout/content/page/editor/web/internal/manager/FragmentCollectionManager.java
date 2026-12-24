@@ -254,14 +254,8 @@ public class FragmentCollectionManager {
 	public Map<String, List<Map<String, Object>>> getLayoutElementMapsListMap(
 		PermissionChecker permissionChecker) {
 
-		Map<String, List<Map<String, Object>>> layoutElementMapsListMap =
-			new HashMap<>(ContentPageEditorConstants.layoutElementMapsListMap);
-
-		if (_hideInputFragments(permissionChecker)) {
-			layoutElementMapsListMap.remove("INPUTS");
-		}
-
-		return layoutElementMapsListMap;
+		return _getLayoutElementMapsListMap(
+			_hideInputFragments(permissionChecker));
 	}
 
 	public List<String> getSortedFragmentCollectionKeys(
@@ -552,6 +546,19 @@ public class FragmentCollectionManager {
 		return fragmentEntryKey + StringPool.POUND + group.getGroupKey();
 	}
 
+	private Map<String, List<Map<String, Object>>> _getLayoutElementMapsListMap(
+		boolean hideInputFragments) {
+
+		Map<String, List<Map<String, Object>>> layoutElementMapsListMap =
+			new HashMap<>(ContentPageEditorConstants.layoutElementMapsListMap);
+
+		if (hideInputFragments) {
+			layoutElementMapsListMap.remove("INPUTS");
+		}
+
+		return layoutElementMapsListMap;
+	}
+
 	private Map<String, Object> _getScopeMap(
 			long companyGroupId, long groupId, Locale locale,
 			Map<Long, Map<String, Object>> scopeMaps)
@@ -645,7 +652,7 @@ public class FragmentCollectionManager {
 			masterDropZoneLayoutStructureItem, themeDisplay);
 
 		Map<String, List<Map<String, Object>>> layoutElementMapsListMap =
-			getLayoutElementMapsListMap(themeDisplay.getPermissionChecker());
+			_getLayoutElementMapsListMap(hideInputFragments);
 
 		for (Map.Entry<String, List<Map<String, Object>>> entry :
 				layoutElementMapsListMap.entrySet()) {

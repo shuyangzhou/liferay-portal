@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.service.TicketLocalService;
 import com.liferay.subscription.model.Subscription;
 import com.liferay.subscription.web.internal.configuration.SubscriptionConfiguration;
 
+import java.util.Date;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Activate;
@@ -45,18 +46,19 @@ public class DeleteExpiredTicketsSchedulerJobConfiguration
 				_ticketLocalService.getActionableDynamicQuery();
 
 			actionableDynamicQuery.setAddCriteriaMethod(
-				dynamicQuery -> dynamicQuery.add(
-					RestrictionsFactoryUtil.and(
+				dynamicQuery -> {
+					dynamicQuery.add(
 						RestrictionsFactoryUtil.eq(
-							"type", TicketConstants.TYPE_SUBSCRIPTION),
+							"classNameId", subscriptionClassNameId));
+					dynamicQuery.add(
+						RestrictionsFactoryUtil.lt(
+							"expirationDate", new Date()));
+					dynamicQuery.add(
 						RestrictionsFactoryUtil.eq(
-							"classNameId", subscriptionClassNameId))));
-			actionableDynamicQuery.setPerformActionMethod(
-				(Ticket ticket) -> {
-					if (ticket.isExpired()) {
-						_ticketLocalService.deleteTicket(ticket);
-					}
+							"type", TicketConstants.TYPE_SUBSCRIPTION));
 				});
+			actionableDynamicQuery.setPerformActionMethod(
+				(Ticket ticket) -> _ticketLocalService.deleteTicket(ticket));
 
 			actionableDynamicQuery.performActions();
 		};

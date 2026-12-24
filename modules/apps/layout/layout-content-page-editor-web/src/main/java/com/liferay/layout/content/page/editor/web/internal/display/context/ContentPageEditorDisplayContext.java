@@ -1113,9 +1113,7 @@ public class ContentPageEditorDisplayContext {
 					return null;
 				}
 			).setBackURL(
-				ParamUtil.getString(
-					portal.getOriginalServletRequest(httpServletRequest),
-					"p_l_back_url", _getBackURL())
+				_getLayoutBackURL()
 			).buildString(),
 			"p_l_mode", Constants.EDIT);
 	}
@@ -1852,6 +1850,18 @@ public class ContentPageEditorDisplayContext {
 				_getURLItemSelectorCriterion()));
 	}
 
+	private String _getLayoutBackURL() {
+		if (_layoutBackURL != null) {
+			return _layoutBackURL;
+		}
+
+		_layoutBackURL = ParamUtil.getString(
+			portal.getOriginalServletRequest(httpServletRequest),
+			"p_l_back_url", _getBackURL());
+
+		return _layoutBackURL;
+	}
+
 	private String _getLayoutItemSelectorURL() {
 		LayoutItemSelectorCriterion layoutItemSelectorCriterion =
 			new LayoutItemSelectorCriterion();
@@ -2149,10 +2159,7 @@ public class ContentPageEditorDisplayContext {
 		_redirect = ParamUtil.getString(httpServletRequest, "redirect");
 
 		if (Validator.isNull(_redirect)) {
-			_redirect = portal.escapeRedirect(
-				ParamUtil.getString(
-					portal.getOriginalServletRequest(httpServletRequest),
-					"p_l_back_url", _getBackURL()));
+			_redirect = portal.escapeRedirect(_getLayoutBackURL());
 		}
 
 		return _redirect;
@@ -2162,9 +2169,7 @@ public class ContentPageEditorDisplayContext {
 		return ResourceURLBuilder.createResourceURL(
 			renderResponse.createResourceURL()
 		).setBackURL(
-			ParamUtil.getString(
-				portal.getOriginalServletRequest(httpServletRequest),
-				"p_l_back_url", _getBackURL())
+			_getLayoutBackURL()
 		).setParameter(
 			"backURLTitle",
 			ParamUtil.getString(
@@ -2472,6 +2477,7 @@ public class ContentPageEditorDisplayContext {
 	private final ItemSelector _itemSelector;
 	private final JSONFactory _jsonFactory;
 	private final LaunchEntryPermission _launchEntryPermission;
+	private String _layoutBackURL;
 	private final LayoutLocalService _layoutLocalService;
 	private final LayoutPageTemplateEntryService
 		_layoutPageTemplateEntryService;

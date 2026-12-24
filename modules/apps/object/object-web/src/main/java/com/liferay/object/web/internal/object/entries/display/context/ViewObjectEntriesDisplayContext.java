@@ -206,8 +206,7 @@ public class ViewObjectEntriesDisplayContext {
 	}
 
 	public List<FDSFilter> getFDSFilters() {
-		ObjectView objectView = _objectViewLocalService.fetchDefaultObjectView(
-			_objectDefinition.getObjectDefinitionId());
+		ObjectView objectView = _getDefaultObjectView();
 
 		if (objectView == null) {
 			return Collections.emptyList();
@@ -238,8 +237,7 @@ public class ViewObjectEntriesDisplayContext {
 	public FDSSortItemList getFDSSortItemList() {
 		FDSSortItemList fdsSortItemList = new FDSSortItemList();
 
-		ObjectView objectView = _objectViewLocalService.fetchDefaultObjectView(
-			_objectDefinition.getObjectDefinitionId());
+		ObjectView objectView = _getDefaultObjectView();
 
 		if (objectView == null) {
 			return fdsSortItemList;
@@ -313,11 +311,19 @@ public class ViewObjectEntriesDisplayContext {
 		}
 	}
 
+	private ObjectView _getDefaultObjectView() {
+		if (_defaultObjectView == null) {
+			_defaultObjectView = _objectViewLocalService.fetchDefaultObjectView(
+				_objectDefinition.getObjectDefinitionId());
+		}
+
+		return _defaultObjectView;
+	}
+
 	private String _getNestedFieldsQueryString() {
 		List<String> objectFieldNames = null;
 
-		ObjectView objectView = _objectViewLocalService.fetchDefaultObjectView(
-			_objectDefinition.getObjectDefinitionId());
+		ObjectView objectView = _getDefaultObjectView();
 
 		if (objectView != null) {
 			objectFieldNames = TransformUtil.transform(
@@ -415,8 +421,7 @@ public class ViewObjectEntriesDisplayContext {
 	}
 
 	private String _getSearchByObjectViewQueryString() {
-		ObjectView objectView = _objectViewLocalService.fetchDefaultObjectView(
-			_objectDefinition.getObjectDefinitionId());
+		ObjectView objectView = _getDefaultObjectView();
 
 		if (objectView == null) {
 			return StringPool.BLANK;
@@ -429,6 +434,7 @@ public class ViewObjectEntriesDisplayContext {
 		ViewObjectEntriesDisplayContext.class);
 
 	private final String _apiURL;
+	private ObjectView _defaultObjectView;
 	private final HttpServletRequest _httpServletRequest;
 	private final ObjectActionLocalService _objectActionLocalService;
 	private ObjectDefinition _objectDefinition;

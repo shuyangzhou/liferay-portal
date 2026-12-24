@@ -74,7 +74,8 @@ public class OrganizationModelDocumentContributor
 			document.addKeyword(Field.TYPE, organization.getType());
 			document.addTextSortable(Field.TYPE, organization.getType());
 			document.addTextSortable(
-				"nameTreePath", _buildNameTreePath(treePath));
+				"nameTreePath",
+				_buildNameTreePath(organization.getCompanyId(), treePath));
 			document.addKeyword(
 				"parentOrganizationId", organization.getParentOrganizationId());
 			document.remove(Field.USER_NAME);
@@ -86,7 +87,7 @@ public class OrganizationModelDocumentContributor
 		}
 	}
 
-	private String _buildNameTreePath(String treePath) {
+	private String _buildNameTreePath(long companyId, String treePath) {
 		List<String> organizationNames = new ArrayList<>();
 
 		for (String organizationIdString :
@@ -96,7 +97,7 @@ public class OrganizationModelDocumentContributor
 				continue;
 			}
 
-			String name = _getOrganizationName(organizationIdString);
+			String name = _getOrganizationName(companyId, organizationIdString);
 
 			if (name == null) {
 				continue;
@@ -258,7 +259,9 @@ public class OrganizationModelDocumentContributor
 		return countryNames;
 	}
 
-	private String _getOrganizationName(String organizationIdString) {
+	private String _getOrganizationName(
+		long companyId, String organizationIdString) {
+
 		Map<String, String> organizationNames =
 			ReindexCacheThreadLocal.getGlobalReindexCache(
 				() -> -1,
@@ -275,6 +278,9 @@ public class OrganizationModelDocumentContributor
 									OrganizationTable.INSTANCE.name
 								).from(
 									OrganizationTable.INSTANCE
+								).where(
+									OrganizationTable.INSTANCE.companyId.eq(
+										companyId)
 								),
 								false)) {
 

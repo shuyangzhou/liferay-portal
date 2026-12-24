@@ -53,7 +53,7 @@ import java.util.Set;
 public class I18nServlet extends HttpServlet {
 
 	public static Set<String> getLanguageIds() {
-		return new HashSet<>(_languageIds.values());
+		return _languageIdsSet;
 	}
 
 	public static Map<String, String> getLanguageIdsMap() {
@@ -81,6 +81,8 @@ public class I18nServlet extends HttpServlet {
 		}
 
 		_languageIds = Collections.unmodifiableMap(languageIds);
+		_languageIdsSet = Collections.unmodifiableSet(
+			new HashSet<>(languageIds.values()));
 	}
 
 	@Override
@@ -387,5 +389,6 @@ public class I18nServlet extends HttpServlet {
 	private static final Log _log = LogFactoryUtil.getLog(I18nServlet.class);
 
 	private static Map<String, String> _languageIds;
+	private static Set<String> _languageIdsSet;
 
 }

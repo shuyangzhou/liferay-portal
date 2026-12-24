@@ -222,25 +222,6 @@ public class OrganizationActionDropdownItems {
 	private UnsafeConsumer<DropdownItem, Exception>
 		_getDeleteActionUnsafeConsumer() {
 
-		String getActiveUsersURL = ResourceURLBuilder.createResourceURL(
-			_renderResponse
-		).setParameter(
-			"className", Organization.class.getName()
-		).setParameter(
-			"status", String.valueOf(WorkflowConstants.STATUS_APPROVED)
-		).setResourceID(
-			"/users_admin/get_users_count"
-		).buildString();
-		String getInactiveUsersURL = ResourceURLBuilder.createResourceURL(
-			_renderResponse
-		).setParameter(
-			"className", Organization.class.getName()
-		).setParameter(
-			"status", String.valueOf(WorkflowConstants.STATUS_INACTIVE)
-		).setResourceID(
-			"/users_admin/get_users_count"
-		).buildString();
-
 		return dropdownItem -> {
 			dropdownItem.putData(Constants.CMD, Constants.DELETE);
 			dropdownItem.putData("action", "deleteOrganization");
@@ -253,8 +234,28 @@ public class OrganizationActionDropdownItems {
 				).setCMD(
 					Constants.DELETE
 				).buildString());
-			dropdownItem.putData("getActiveUsersURL", getActiveUsersURL);
-			dropdownItem.putData("getInactiveUsersURL", getInactiveUsersURL);
+			dropdownItem.putData(
+				"getActiveUsersURL",
+				ResourceURLBuilder.createResourceURL(
+					_renderResponse
+				).setParameter(
+					"className", Organization.class.getName()
+				).setParameter(
+					"status", String.valueOf(WorkflowConstants.STATUS_APPROVED)
+				).setResourceID(
+					"/users_admin/get_users_count"
+				).buildString());
+			dropdownItem.putData(
+				"getInactiveUsersURL",
+				ResourceURLBuilder.createResourceURL(
+					_renderResponse
+				).setParameter(
+					"className", Organization.class.getName()
+				).setParameter(
+					"status", String.valueOf(WorkflowConstants.STATUS_INACTIVE)
+				).setResourceID(
+					"/users_admin/get_users_count"
+				).buildString());
 			dropdownItem.putData(
 				"organizationId",
 				String.valueOf(_organization.getOrganizationId()));

@@ -224,6 +224,10 @@ public class KaleoFormsAdminDisplayContext {
 	}
 
 	public KaleoProcessSearch getKaleoProcessSearch() {
+		if (_kaleoProcessSearch != null) {
+			return _kaleoProcessSearch;
+		}
+
 		KaleoProcessSearch kaleoProcessSearch = new KaleoProcessSearch(
 			_renderRequest, getPortletURL());
 
@@ -242,7 +246,9 @@ public class KaleoFormsAdminDisplayContext {
 				_kaleoFormsAdminRequestHelper.getScopeGroupId(),
 				getKeywords()));
 
-		return kaleoProcessSearch;
+		_kaleoProcessSearch = kaleoProcessSearch;
+
+		return _kaleoProcessSearch;
 	}
 
 	public List<NavigationItem> getNavigationItems() {
@@ -556,6 +562,7 @@ public class KaleoFormsAdminDisplayContext {
 	private String _kaleoFormsAdminDisplayStyle;
 	private final KaleoFormsAdminRequestHelper _kaleoFormsAdminRequestHelper;
 	private Long _kaleoProcessId;
+	private KaleoProcessSearch _kaleoProcessSearch;
 	private String _orderByCol;
 	private String _orderByType;
 	private final RenderRequest _renderRequest;

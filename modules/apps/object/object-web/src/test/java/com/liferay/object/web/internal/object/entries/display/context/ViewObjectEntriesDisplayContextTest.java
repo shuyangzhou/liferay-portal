@@ -141,6 +141,9 @@ public class ViewObjectEntriesDisplayContextTest {
 				"?nestedFields=organization&searchByObjectView"),
 			viewObjectEntriesDisplayContext.getAPIURL());
 
+		ReflectionTestUtil.setFieldValue(
+			viewObjectEntriesDisplayContext, "_defaultObjectView", null);
+
 		_setUpObjectViewLocalService(textObjectFieldName);
 
 		Assert.assertEquals(

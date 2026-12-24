@@ -6,6 +6,7 @@
 package com.liferay.portal.upgrade.v6_2_0;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.upgrade.util.UpgradeProcessUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
@@ -13,7 +14,6 @@ import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Timestamp;
 
 /**
  * @author Sergio González
@@ -23,63 +23,51 @@ public class UpgradeLayoutFriendlyURL extends UpgradeProcess {
 	protected void addLayoutFriendlyURL() throws Exception {
 		try (LoggingTimer loggingTimer = new LoggingTimer();
 
-			PreparedStatement preparedStatement = connection.prepareStatement(
+			PreparedStatement preparedStatement1 = connection.prepareStatement(
 				"select plid, groupId, companyId, userId, userName, " +
 					"createDate, modifiedDate, privateLayout, friendlyURL " +
 						"from Layout");
 
-			ResultSet resultSet = preparedStatement.executeQuery()) {
+			ResultSet resultSet = preparedStatement1.executeQuery();
+
+			PreparedStatement preparedStatement2 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					StringBundler.concat(
+						"insert into LayoutFriendlyURL (uuid_, ",
+						"layoutFriendlyURLId, groupId, companyId, userId, ",
+						"userName, createDate, modifiedDate, plid, ",
+						"privateLayout, friendlyURL, languageId) values (?, ",
+						"?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"))) {
 
 			while (resultSet.next()) {
-				long plid = resultSet.getLong("plid");
-				long groupId = resultSet.getLong("groupId");
+				preparedStatement2.setString(1, PortalUUIDUtil.generate());
+				preparedStatement2.setLong(2, increment());
+				preparedStatement2.setLong(3, resultSet.getLong("groupId"));
+
 				long companyId = resultSet.getLong("companyId");
-				long userId = resultSet.getLong("userId");
-				String userName = resultSet.getString("userName");
-				Timestamp createDate = resultSet.getTimestamp("createDate");
-				Timestamp modifiedDate = resultSet.getTimestamp("modifiedDate");
-				boolean privateLayout = resultSet.getBoolean("privateLayout");
-				String friendlyURL = resultSet.getString("friendlyURL");
 
-				addLayoutFriendlyURL(
-					groupId, companyId, userId, userName, createDate,
-					modifiedDate, plid, privateLayout, friendlyURL);
+				preparedStatement2.setLong(4, companyId);
+
+				preparedStatement2.setLong(5, resultSet.getLong("userId"));
+				preparedStatement2.setString(
+					6, resultSet.getString("userName"));
+				preparedStatement2.setTimestamp(
+					7, resultSet.getTimestamp("createDate"));
+				preparedStatement2.setTimestamp(
+					8, resultSet.getTimestamp("modifiedDate"));
+				preparedStatement2.setLong(9, resultSet.getLong("plid"));
+				preparedStatement2.setBoolean(
+					10, resultSet.getBoolean("privateLayout"));
+				preparedStatement2.setString(
+					11, resultSet.getString("friendlyURL"));
+				preparedStatement2.setString(
+					12, UpgradeProcessUtil.getDefaultLanguageId(companyId));
+
+				preparedStatement2.addBatch();
 			}
-		}
-	}
 
-	protected void addLayoutFriendlyURL(
-			long groupId, long companyId, long userId, String userName,
-			Timestamp createDate, Timestamp modifiedDate, long plid,
-			boolean privateLayout, String friendlyURL)
-		throws Exception {
-
-		StringBundler sb = new StringBundler(5);
-
-		sb.append("insert into LayoutFriendlyURL (uuid_, ");
-		sb.append("layoutFriendlyURLId, groupId, companyId, userId, ");
-		sb.append("userName, createDate, modifiedDate, plid, privateLayout, ");
-		sb.append("friendlyURL, languageId) values (?, ?, ?, ?, ?, ?, ?, ?, ");
-		sb.append("?, ?, ?, ?)");
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				sb.toString())) {
-
-			preparedStatement.setString(1, PortalUUIDUtil.generate());
-			preparedStatement.setLong(2, increment());
-			preparedStatement.setLong(3, groupId);
-			preparedStatement.setLong(4, companyId);
-			preparedStatement.setLong(5, userId);
-			preparedStatement.setString(6, userName);
-			preparedStatement.setTimestamp(7, createDate);
-			preparedStatement.setTimestamp(8, modifiedDate);
-			preparedStatement.setLong(9, plid);
-			preparedStatement.setBoolean(10, privateLayout);
-			preparedStatement.setString(11, friendlyURL);
-			preparedStatement.setString(
-				12, UpgradeProcessUtil.getDefaultLanguageId(companyId));
-
-			preparedStatement.executeUpdate();
+			preparedStatement2.executeBatch();
 		}
 	}
 

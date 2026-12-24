@@ -36,18 +36,6 @@ public class JSONWebServiceActionParametersMap extends HashMap<String, Object> {
 		return _parameterTypes.get(name);
 	}
 
-	public boolean includeDefaultParameters() {
-		if (_defaultParameters == null) {
-			return false;
-		}
-
-		for (DefaultParameter defaultParameter : _defaultParameters) {
-			put(defaultParameter.getName(), defaultParameter.getValue());
-		}
-
-		return true;
-	}
-
 	@Override
 	public Object put(String key, Object value) {
 		int pos = key.indexOf(CharPool.COLON);
@@ -130,35 +118,6 @@ public class JSONWebServiceActionParametersMap extends HashMap<String, Object> {
 		return super.put(key, value);
 	}
 
-	public void putDefaultParameter(String key, Object value) {
-		if (_defaultParameters == null) {
-			_defaultParameters = new ArrayList<>();
-		}
-
-		_defaultParameters.add(new DefaultParameter(key, value));
-	}
-
-	public static class DefaultParameter {
-
-		public DefaultParameter(String name, Object value) {
-			_name = name;
-			_value = value;
-		}
-
-		public String getName() {
-			return _name;
-		}
-
-		public Object getValue() {
-			return _value;
-		}
-
-		private final String _name;
-		private final Object _value;
-
-	}
-
-	private List<DefaultParameter> _defaultParameters;
 	private Map<String, List<Entry<String, Object>>> _innerParameters;
 	private Map<String, String> _parameterTypes;
 

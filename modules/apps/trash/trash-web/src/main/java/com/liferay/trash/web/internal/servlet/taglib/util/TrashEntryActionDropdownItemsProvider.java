@@ -6,8 +6,8 @@
 package com.liferay.trash.web.internal.servlet.taglib.util;
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
@@ -45,18 +45,19 @@ public class TrashEntryActionDropdownItemsProvider {
 	public List<DropdownItem> getActionDropdownItems() throws Exception {
 		return DropdownItemListBuilder.addGroup(
 			dropdownGroupItem -> {
+				boolean restorable = _trashHandler.isRestorable(
+					_trashEntry.getClassPK());
+
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
-						() -> _trashHandler.isRestorable(
-							_trashEntry.getClassPK()),
-						_getRestoreActionDropdownItem()
+						() -> restorable, _getRestoreActionUnsafeConsumer()
 					).add(
 						() ->
-							!_trashHandler.isRestorable(
-								_trashEntry.getClassPK()) &&
+							!restorable &&
 							_trashHandler.isMovable(_trashEntry.getClassPK()),
-						_getMoveActionDropdownItem()
+						_getMoveActionUnsafeConsumer()
 					).build());
+
 				dropdownGroupItem.setSeparator(true);
 			}
 		).addGroup(
@@ -66,81 +67,84 @@ public class TrashEntryActionDropdownItemsProvider {
 						() ->
 							CTCollectionThreadLocal.isProductionMode() &&
 							_trashHandler.isDeletable(_trashEntry.getClassPK()),
-						_getDeleteActionDropdownItem()
+						_getDeleteActionUnsafeConsumer()
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
 		).build();
 	}
 
-	private DropdownItem _getDeleteActionDropdownItem() {
-		return DropdownItemBuilder.putData(
-			"action", "deleteEntry"
-		).putData(
-			"deleteEntryURL",
-			PortletURLBuilder.createActionURL(
-				_liferayPortletResponse
-			).setActionName(
-				"deleteEntries"
-			).setRedirect(
-				_themeDisplay.getURLCurrent()
-			).setParameter(
-				"trashEntryId", _trashEntry.getEntryId()
-			).buildString()
-		).setIcon(
-			"trash"
-		).setLabel(
-			LanguageUtil.get(_themeDisplay.getLocale(), "delete")
-		).build();
+	private UnsafeConsumer<DropdownItem, Exception>
+		_getDeleteActionUnsafeConsumer() {
+
+		return dropdownItem -> {
+			dropdownItem.putData("action", "deleteEntry");
+			dropdownItem.putData(
+				"deleteEntryURL",
+				PortletURLBuilder.createActionURL(
+					_liferayPortletResponse
+				).setActionName(
+					"deleteEntries"
+				).setRedirect(
+					_themeDisplay.getURLCurrent()
+				).setParameter(
+					"trashEntryId", _trashEntry.getEntryId()
+				).buildString());
+			dropdownItem.setIcon("trash");
+			dropdownItem.setLabel(
+				LanguageUtil.get(_themeDisplay.getLocale(), "delete"));
+		};
 	}
 
-	private DropdownItem _getMoveActionDropdownItem() throws Exception {
-		return DropdownItemBuilder.putData(
-			"action", "moveEntry"
-		).putData(
-			"moveEntryURL",
-			PortletURLBuilder.createRenderURL(
-				_liferayPortletResponse
-			).setMVCPath(
-				"/view_container_model.jsp"
-			).setParameter(
-				"classNameId", _trashEntry.getClassNameId()
-			).setParameter(
-				"classPK", _trashEntry.getClassPK()
-			).setParameter(
-				"containerModelClassNameId",
-				PortalUtil.getClassNameId(
-					_trashHandler.getContainerModelClassName(
-						_trashEntry.getClassPK()))
-			).setWindowState(
-				LiferayWindowState.POP_UP
-			).buildString()
-		).setIcon(
-			"restore"
-		).setLabel(
-			LanguageUtil.get(_themeDisplay.getLocale(), "restore")
-		).build();
+	private UnsafeConsumer<DropdownItem, Exception>
+		_getMoveActionUnsafeConsumer() {
+
+		return dropdownItem -> {
+			dropdownItem.putData("action", "moveEntry");
+			dropdownItem.putData(
+				"moveEntryURL",
+				PortletURLBuilder.createRenderURL(
+					_liferayPortletResponse
+				).setMVCPath(
+					"/view_container_model.jsp"
+				).setParameter(
+					"classNameId", _trashEntry.getClassNameId()
+				).setParameter(
+					"classPK", _trashEntry.getClassPK()
+				).setParameter(
+					"containerModelClassNameId",
+					PortalUtil.getClassNameId(
+						_trashHandler.getContainerModelClassName(
+							_trashEntry.getClassPK()))
+				).setWindowState(
+					LiferayWindowState.POP_UP
+				).buildString());
+			dropdownItem.setIcon("restore");
+			dropdownItem.setLabel(
+				LanguageUtil.get(_themeDisplay.getLocale(), "restore"));
+		};
 	}
 
-	private DropdownItem _getRestoreActionDropdownItem() {
-		return DropdownItemBuilder.putData(
-			"action", "restoreEntry"
-		).putData(
-			"restoreEntryURL",
-			PortletURLBuilder.createActionURL(
-				_liferayPortletResponse
-			).setActionName(
-				"restoreEntries"
-			).setRedirect(
-				_themeDisplay.getURLCurrent()
-			).setParameter(
-				"trashEntryId", _trashEntry.getEntryId()
-			).buildString()
-		).setIcon(
-			"restore"
-		).setLabel(
-			LanguageUtil.get(_themeDisplay.getLocale(), "restore")
-		).build();
+	private UnsafeConsumer<DropdownItem, Exception>
+		_getRestoreActionUnsafeConsumer() {
+
+		return dropdownItem -> {
+			dropdownItem.putData("action", "restoreEntry");
+			dropdownItem.putData(
+				"restoreEntryURL",
+				PortletURLBuilder.createActionURL(
+					_liferayPortletResponse
+				).setActionName(
+					"restoreEntries"
+				).setRedirect(
+					_themeDisplay.getURLCurrent()
+				).setParameter(
+					"trashEntryId", _trashEntry.getEntryId()
+				).buildString());
+			dropdownItem.setIcon("restore");
+			dropdownItem.setLabel(
+				LanguageUtil.get(_themeDisplay.getLocale(), "restore"));
+		};
 	}
 
 	private final LiferayPortletResponse _liferayPortletResponse;

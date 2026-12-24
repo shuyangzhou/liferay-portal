@@ -105,6 +105,10 @@ public class LayoutPrototypeDisplayContext {
 	}
 
 	public SearchContainer<LayoutPageTemplateEntry> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		SearchContainer<LayoutPageTemplateEntry> searchContainer =
 			new SearchContainer(
 				_renderRequest, _renderResponse.createRenderURL(), null,
@@ -132,7 +136,9 @@ public class LayoutPrototypeDisplayContext {
 		searchContainer.setRowChecker(
 			new EmptyOnClickRowChecker(_renderResponse));
 
-		return searchContainer;
+		_searchContainer = searchContainer;
+
+		return _searchContainer;
 	}
 
 	private long _getGroupId() {
@@ -166,5 +172,6 @@ public class LayoutPrototypeDisplayContext {
 	private String _orderByType;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
+	private SearchContainer<LayoutPageTemplateEntry> _searchContainer;
 
 }

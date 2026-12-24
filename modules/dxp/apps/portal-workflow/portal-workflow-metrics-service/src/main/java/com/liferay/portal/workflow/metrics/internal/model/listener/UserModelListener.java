@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
@@ -41,20 +40,14 @@ public class UserModelListener extends BaseModelListener<User> {
 	public void onBeforeUpdate(User originalUser, User user)
 		throws ModelListenerException {
 
-		if (!_searchCapabilities.isWorkflowMetricsSupported()) {
+		if (!_searchCapabilities.isWorkflowMetricsSupported() ||
+			Objects.equals(originalUser.getFullName(), user.getFullName())) {
+
 			return;
 		}
 
-		User currentUser = _userLocalService.fetchUserById(user.getUserId());
-
 		TransactionCallbackUtil.registerCommitCallback(
 			() -> {
-				if (Objects.equals(
-						currentUser.getFullName(), user.getFullName())) {
-
-					return null;
-				}
-
 				_workflowMetricsPortalExecutor.execute(
 					() -> {
 						BooleanQuery nestedBooleanQuery =
@@ -110,9 +103,6 @@ public class UserModelListener extends BaseModelListener<User> {
 
 	@Reference
 	private SearchCapabilities _searchCapabilities;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 	@Reference
 	private WorkflowMetricsPortalExecutor _workflowMetricsPortalExecutor;

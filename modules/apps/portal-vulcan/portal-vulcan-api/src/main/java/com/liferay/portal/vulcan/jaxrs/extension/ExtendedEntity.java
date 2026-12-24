@@ -72,6 +72,10 @@ public class ExtendedEntity {
 			_extendedProperties.put(key, null);
 		}
 
+		if (_extendedProperties.isEmpty()) {
+			return;
+		}
+
 		for (Field field : _getAllFields()) {
 			if (!_extendedProperties.containsKey(field.getName())) {
 				continue;

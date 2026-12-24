@@ -105,6 +105,11 @@ public class SegmentsExperienceUtil {
 				WebKeys.THEME_DISPLAY);
 
 		Layout draftLayout = themeDisplay.getLayout();
+
+		String layoutFullURL = PortalUtil.getLayoutFullURL(
+			LayoutLocalServiceUtil.getLayout(draftLayout.getClassPK()),
+			themeDisplay);
+
 		List<SegmentsExperience> segmentsExperiences =
 			SegmentsExperienceServiceUtil.getSegmentsExperiences(
 				themeDisplay.getScopeGroupId(), themeDisplay.getPlid(), true);
@@ -146,11 +151,7 @@ public class SegmentsExperienceUtil {
 				).put(
 					"segmentsExperimentURL",
 					_getSegmentsExperimentURL(
-						themeDisplay,
-						PortalUtil.getLayoutFullURL(
-							LayoutLocalServiceUtil.getLayout(
-								draftLayout.getClassPK()),
-							themeDisplay),
+						themeDisplay, layoutFullURL,
 						segmentsExperience.getSegmentsExperienceId())
 				).build());
 		}
@@ -417,6 +418,10 @@ public class SegmentsExperienceUtil {
 				getFragmentEntryLinksBySegmentsExperienceId(
 					groupId, sourceSegmentsExperience.getSegmentsExperienceId(),
 					layout.getPlid());
+		SegmentsExperiment segmentsExperiment =
+			SegmentsExperimentLocalServiceUtil.fetchSegmentsExperiment(
+				groupId, sourceSegmentsExperience.getSegmentsExperienceKey(),
+				layout.getPlid());
 
 		for (FragmentEntryLink fragmentEntryLink : fragmentEntryLinks) {
 			if (fragmentEntryLink.isDeleted()) {
@@ -451,12 +456,6 @@ public class SegmentsExperienceUtil {
 
 			JSONObject editableValuesJSONObject =
 				fragmentEntryLink.getEditableValuesJSONObject();
-
-			SegmentsExperiment segmentsExperiment =
-				SegmentsExperimentLocalServiceUtil.fetchSegmentsExperiment(
-					groupId,
-					sourceSegmentsExperience.getSegmentsExperienceKey(),
-					layout.getPlid());
 
 			if (Validator.isNull(
 					editableValuesJSONObject.getString("instanceId")) &&
