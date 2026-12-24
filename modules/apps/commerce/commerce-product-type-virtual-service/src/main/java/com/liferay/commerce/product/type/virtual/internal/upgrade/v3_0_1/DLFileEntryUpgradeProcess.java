@@ -43,8 +43,10 @@ public class DLFileEntryUpgradeProcess extends UpgradeProcess {
 				preparedStatement2.setLong(2, classPK);
 				preparedStatement2.setLong(3, fileEntryId);
 
-				preparedStatement2.execute();
+				preparedStatement2.addBatch();
 			}
+
+			preparedStatement2.executeBatch();
 		}
 	}
 

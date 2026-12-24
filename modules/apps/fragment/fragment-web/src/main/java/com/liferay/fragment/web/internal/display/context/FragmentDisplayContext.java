@@ -170,7 +170,11 @@ public class FragmentDisplayContext {
 	}
 
 	public Map<String, Object> getAdditionalProps() {
-		return HashMapBuilder.<String, Object>put(
+		if (_additionalProps != null) {
+			return _additionalProps;
+		}
+
+		_additionalProps = HashMapBuilder.<String, Object>put(
 			"addFragmentCollectionURL",
 			() -> {
 				LiferayPortletURL addFragmentCollectionURL =
@@ -205,6 +209,8 @@ public class FragmentDisplayContext {
 				return jsonArray;
 			}
 		).build();
+
+		return _additionalProps;
 	}
 
 	public String getAvailableActions(Object object) {
@@ -1168,6 +1174,7 @@ public class FragmentDisplayContext {
 		_fragmentEntryValidatorSnapshot = new Snapshot<>(
 			FragmentDisplayContext.class, FragmentEntryValidator.class);
 
+	private Map<String, Object> _additionalProps;
 	private SearchContainer<Object> _contributedEntriesSearchContainer;
 	private FragmentCollection _fragmentCollection;
 	private final FragmentCollectionContributorRegistry

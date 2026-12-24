@@ -36,8 +36,10 @@ public class CPDefinitionVirtualSettingUpgradeProcess extends UpgradeProcess {
 				preparedStatement2.setLong(1, groupId);
 				preparedStatement2.setLong(2, classPK);
 
-				preparedStatement2.execute();
+				preparedStatement2.addBatch();
 			}
+
+			preparedStatement2.executeBatch();
 		}
 
 		try (PreparedStatement preparedStatement3 = connection.prepareStatement(
@@ -54,8 +56,10 @@ public class CPDefinitionVirtualSettingUpgradeProcess extends UpgradeProcess {
 				preparedStatement4.setLong(1, groupId);
 				preparedStatement4.setLong(2, classPK);
 
-				preparedStatement4.execute();
+				preparedStatement4.addBatch();
 			}
+
+			preparedStatement4.executeBatch();
 		}
 	}
 

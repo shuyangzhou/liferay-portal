@@ -18,7 +18,6 @@ import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -190,9 +189,7 @@ public class AssetLinkLocalServiceImpl extends AssetLinkLocalServiceBaseImpl {
 	public void deleteLinks(long entryId) {
 		Map<Long, List<AssetLink>> leftPartitionAssetLinks =
 			MassDeleteCacheThreadLocal.getMassDeleteCache(
-				StringBundler.concat(
-					AssetLinkLocalServiceImpl.class.getName(),
-					".deleteLinks#left#", entryId),
+				AssetLinkLocalServiceImpl.class.getName() + ".deleteLinks#left",
 				() -> MapUtil.toPartitionMap(
 					assetLinkPersistence.findAll(), AssetLink::getEntryId1));
 
@@ -227,9 +224,8 @@ public class AssetLinkLocalServiceImpl extends AssetLinkLocalServiceBaseImpl {
 
 		Map<Long, List<AssetLink>> rightPartitionAssetLinks =
 			MassDeleteCacheThreadLocal.getMassDeleteCache(
-				StringBundler.concat(
-					AssetLinkLocalServiceImpl.class.getName(),
-					".deleteLinks#right#", entryId),
+				AssetLinkLocalServiceImpl.class.getName() +
+					".deleteLinks#right",
 				() -> MapUtil.toPartitionMap(
 					assetLinkPersistence.findAll(), AssetLink::getEntryId2));
 

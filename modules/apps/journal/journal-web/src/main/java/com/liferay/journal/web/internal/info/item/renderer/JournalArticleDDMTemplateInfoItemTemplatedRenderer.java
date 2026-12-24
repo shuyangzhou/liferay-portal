@@ -16,7 +16,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -28,9 +27,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -73,17 +72,22 @@ public class JournalArticleDDMTemplateInfoItemTemplatedRenderer
 		List<InfoItemRendererTemplate> infoItemRendererTemplates =
 			new ArrayList<>();
 
-		List<DDMStructure> ddmStructures =
-			_ddmStructureLocalService.getClassStructures(
+		List<DDMStructure> ddmStructures = null;
+
+		if (Validator.isNull(classTypeKey)) {
+			ddmStructures = _ddmStructureLocalService.getClassStructures(
 				CompanyThreadLocal.getCompanyId(),
 				_portal.getClassNameId(className));
+		}
+		else {
+			DDMStructure ddmStructure = _fetchDDMStructure(
+				className, classTypeKey);
 
-		if (Validator.isNotNull(classTypeKey)) {
-			ddmStructures = ListUtil.filter(
-				ddmStructures,
-				ddmStructure -> Objects.equals(
-					ddmStructure.getStructureId(),
-					GetterUtil.getLong(classTypeKey)));
+			if (ddmStructure == null) {
+				return infoItemRendererTemplates;
+			}
+
+			ddmStructures = Collections.singletonList(ddmStructure);
 		}
 
 		for (DDMStructure ddmStructure : ddmStructures) {
@@ -111,22 +115,11 @@ public class JournalArticleDDMTemplateInfoItemTemplatedRenderer
 	public String getInfoItemRendererTemplatesGroupLabel(
 		String className, String classTypeKey, Locale locale) {
 
-		List<DDMStructure> ddmStructures =
-			_ddmStructureLocalService.getClassStructures(
-				CompanyThreadLocal.getCompanyId(),
-				_portal.getClassNameId(className));
+		DDMStructure ddmStructure = _fetchDDMStructure(className, classTypeKey);
 
-		ddmStructures = ListUtil.filter(
-			ddmStructures,
-			ddmStructure -> Objects.equals(
-				ddmStructure.getStructureId(),
-				GetterUtil.getLong(classTypeKey)));
-
-		if (ddmStructures.size() != 1) {
+		if (ddmStructure == null) {
 			return StringPool.BLANK;
 		}
-
-		DDMStructure ddmStructure = ddmStructures.get(0);
 
 		return ddmStructure.getName(locale);
 	}
@@ -171,6 +164,24 @@ public class JournalArticleDDMTemplateInfoItemTemplatedRenderer
 		finally {
 			httpServletRequest.removeAttribute(WebKeys.JOURNAL_TEMPLATE_ID);
 		}
+	}
+
+	private DDMStructure _fetchDDMStructure(
+		String className, String classTypeKey) {
+
+		DDMStructure ddmStructure = _ddmStructureLocalService.fetchDDMStructure(
+			GetterUtil.getLong(classTypeKey));
+
+		if ((ddmStructure == null) ||
+			(ddmStructure.getCompanyId() !=
+				CompanyThreadLocal.getCompanyId()) ||
+			(ddmStructure.getClassNameId() != _portal.getClassNameId(
+				className))) {
+
+			return null;
+		}
+
+		return ddmStructure;
 	}
 
 	@Reference

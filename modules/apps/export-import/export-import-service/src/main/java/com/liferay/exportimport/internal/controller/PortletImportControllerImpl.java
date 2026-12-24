@@ -657,8 +657,7 @@ public class PortletImportControllerImpl implements PortletImportController {
 
 			_updatePortletPreferences(
 				portletDataContext, ownerId, ownerType, curPlid, curPortletId,
-				PortletPreferencesFactoryUtil.toXML(jxPortletPreferences),
-				importPortletData);
+				importPortletData, jxPortletPreferences);
 		}
 
 		if (preserveScopeLayoutId && (layout != null)) {
@@ -1487,12 +1486,9 @@ public class PortletImportControllerImpl implements PortletImportController {
 
 	private void _updatePortletPreferences(
 			PortletDataContext portletDataContext, long ownerId, int ownerType,
-			long plid, String portletId, String xml, boolean importData)
+			long plid, String portletId, boolean importData,
+			jakarta.portlet.PortletPreferences newJXPortletPreferences)
 		throws Exception {
-
-		PortletDataHandler portletDataHandler =
-			_portletDataHandlerProvider.provide(
-				portletDataContext.getCompanyId(), portletId);
 
 		// Current portlet preferences
 
@@ -1500,13 +1496,6 @@ public class PortletImportControllerImpl implements PortletImportController {
 			_portletPreferencesLocalService.getPreferences(
 				portletDataContext.getCompanyId(), ownerId, ownerType, plid,
 				portletId);
-
-		// New portlet preferences
-
-		jakarta.portlet.PortletPreferences newJXPortletPreferences =
-			PortletPreferencesFactoryUtil.fromXML(
-				portletDataContext.getCompanyId(), ownerId, ownerType, plid,
-				portletId, xml);
 
 		if (importData || !MergeLayoutPrototypesThreadLocal.isInProgress()) {
 			String currentLastPublishDate = jxPortletPreferences.getValue(
@@ -1530,6 +1519,10 @@ public class PortletImportControllerImpl implements PortletImportController {
 		}
 
 		// Portlet preferences will be updated only when importing data
+
+		PortletDataHandler portletDataHandler =
+			_portletDataHandlerProvider.provide(
+				portletDataContext.getCompanyId(), portletId);
 
 		String[] dataPortletPreferences =
 			portletDataHandler.getDataPortletPreferences();

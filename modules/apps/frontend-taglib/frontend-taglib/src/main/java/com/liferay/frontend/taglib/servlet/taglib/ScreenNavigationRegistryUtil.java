@@ -38,9 +38,11 @@ public class ScreenNavigationRegistryUtil {
 
 		return ListUtil.filter(
 			screenNavigationCategories,
-			screenNavigationCategory -> ListUtil.isNotEmpty(
-				getScreenNavigationEntries(
-					screenNavigationCategory, user, context)));
+			screenNavigationCategory -> ListUtil.exists(
+				ScreenNavigationRegistryUtil.<T>_getScreenNavigationEntries(
+					screenNavigationCategory),
+				screenNavigationEntry -> screenNavigationEntry.isVisible(
+					user, context)));
 	}
 
 	public static <T> List<ScreenNavigationEntry<T>> getScreenNavigationEntries(
@@ -48,11 +50,7 @@ public class ScreenNavigationRegistryUtil {
 		T context) {
 
 		List<ScreenNavigationEntry<T>> screenNavigationEntries =
-			(List<ScreenNavigationEntry<T>>)
-				(List<?>)_screenNavigationEntriesMap.getService(
-					_getKey(
-						screenNavigationCategory.getScreenNavigationKey(),
-						screenNavigationCategory.getCategoryKey()));
+			_getScreenNavigationEntries(screenNavigationCategory);
 
 		if (ListUtil.isEmpty(screenNavigationEntries)) {
 			return Collections.emptyList();
@@ -68,6 +66,17 @@ public class ScreenNavigationRegistryUtil {
 		String screenNavigationId, String screenCategoryKey) {
 
 		return screenNavigationId + StringPool.PERIOD + screenCategoryKey;
+	}
+
+	private static <T> List<ScreenNavigationEntry<T>>
+		_getScreenNavigationEntries(
+			ScreenNavigationCategory screenNavigationCategory) {
+
+		return (List<ScreenNavigationEntry<T>>)
+			(List<?>)_screenNavigationEntriesMap.getService(
+				_getKey(
+					screenNavigationCategory.getScreenNavigationKey(),
+					screenNavigationCategory.getCategoryKey()));
 	}
 
 	private static final ServiceTrackerMap

@@ -104,6 +104,10 @@ public class COREntryDisplayContext {
 	}
 
 	public COREntry getCOREntry() throws PortalException {
+		if (_corEntry != null) {
+			return _corEntry;
+		}
+
 		long corEntryId = ParamUtil.getLong(
 			corEntryRequestHelper.getRequest(), "corEntryId");
 
@@ -111,7 +115,9 @@ public class COREntryDisplayContext {
 			return null;
 		}
 
-		return _corEntryService.getCOREntry(corEntryId);
+		_corEntry = _corEntryService.getCOREntry(corEntryId);
+
+		return _corEntry;
 	}
 
 	public List<FDSActionDropdownItem> getCOREntryFDSActionDropdownItems()
@@ -417,6 +423,7 @@ public class COREntryDisplayContext {
 	}
 
 	private final CommerceCurrencyService _commerceCurrencyService;
+	private COREntry _corEntry;
 	private final ModelResourcePermission<COREntry>
 		_corEntryModelResourcePermission;
 	private final COREntryService _corEntryService;

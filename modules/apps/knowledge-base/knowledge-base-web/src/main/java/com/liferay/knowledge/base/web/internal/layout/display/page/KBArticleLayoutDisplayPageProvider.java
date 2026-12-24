@@ -18,7 +18,6 @@ import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProvider;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -49,56 +48,43 @@ public class KBArticleLayoutDisplayPageProvider
 	public LayoutDisplayPageObjectProvider<KBArticle>
 		getLayoutDisplayPageObjectProvider(KBArticle kbArticle) {
 
-		try {
-			KBArticle latestKBArticle =
-				_kbArticleLocalService.fetchLatestKBArticle(
-					kbArticle.getResourcePrimKey(), kbArticle.getGroupId());
+		KBArticle latestKBArticle = _kbArticleLocalService.fetchLatestKBArticle(
+			kbArticle.getResourcePrimKey(), kbArticle.getGroupId());
 
-			if ((latestKBArticle == null) || latestKBArticle.isExpired()) {
-				return null;
-			}
+		if ((latestKBArticle == null) || latestKBArticle.isExpired()) {
+			return null;
+		}
 
-			return new KBArticleLayoutDisplayPageObjectProvider(
-				kbArticle, _assetHelper);
-		}
-		catch (PortalException portalException) {
-			throw new RuntimeException(portalException);
-		}
+		return new KBArticleLayoutDisplayPageObjectProvider(
+			kbArticle, _assetHelper);
 	}
 
 	@Override
 	public LayoutDisplayPageObjectProvider<KBArticle>
 		getLayoutDisplayPageObjectProvider(long groupId, String urlTitle) {
 
-		try {
-			List<String> parts = StringUtil.split(urlTitle, CharPool.SLASH);
+		List<String> parts = StringUtil.split(urlTitle, CharPool.SLASH);
 
-			if (parts.isEmpty()) {
-				return null;
-			}
-
-			KBArticle kbArticle =
-				_kbArticleLocalService.fetchKBArticleByUrlTitle(
-					groupId, _getKBFolderId(groupId, parts), parts.getLast());
-
-			if (kbArticle == null) {
-				return null;
-			}
-
-			KBArticle latestKBArticle =
-				_kbArticleLocalService.fetchLatestKBArticle(
-					kbArticle.getResourcePrimKey(), kbArticle.getGroupId());
-
-			if ((latestKBArticle == null) || latestKBArticle.isExpired()) {
-				return null;
-			}
-
-			return new KBArticleLayoutDisplayPageObjectProvider(
-				kbArticle, _assetHelper);
+		if (parts.isEmpty()) {
+			return null;
 		}
-		catch (PortalException portalException) {
-			throw new RuntimeException(portalException);
+
+		KBArticle kbArticle = _kbArticleLocalService.fetchKBArticleByUrlTitle(
+			groupId, _getKBFolderId(groupId, parts), parts.getLast());
+
+		if (kbArticle == null) {
+			return null;
 		}
+
+		KBArticle latestKBArticle = _kbArticleLocalService.fetchLatestKBArticle(
+			kbArticle.getResourcePrimKey(), kbArticle.getGroupId());
+
+		if ((latestKBArticle == null) || latestKBArticle.isExpired()) {
+			return null;
+		}
+
+		return new KBArticleLayoutDisplayPageObjectProvider(
+			kbArticle, _assetHelper);
 	}
 
 	@Override
@@ -106,53 +92,48 @@ public class KBArticleLayoutDisplayPageProvider
 		doGetLayoutDisplayPageObjectProvider(
 			long groupId, InfoItemReference infoItemReference) {
 
-		try {
-			InfoItemIdentifier infoItemIdentifier =
-				infoItemReference.getInfoItemIdentifier();
+		InfoItemIdentifier infoItemIdentifier =
+			infoItemReference.getInfoItemIdentifier();
 
-			if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier) &&
-				!(infoItemIdentifier instanceof ERCInfoItemIdentifier)) {
+		if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier) &&
+			!(infoItemIdentifier instanceof ERCInfoItemIdentifier)) {
 
-				return null;
-			}
-
-			KBArticle kbArticle = null;
-
-			if (infoItemIdentifier instanceof ClassPKInfoItemIdentifier) {
-				ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-					(ClassPKInfoItemIdentifier)
-						infoItemReference.getInfoItemIdentifier();
-
-				kbArticle = _kbArticleLocalService.fetchKBArticle(
-					classPKInfoItemIdentifier.getClassPK());
-
-				if (kbArticle == null) {
-					kbArticle = _kbArticleLocalService.fetchLatestKBArticle(
-						classPKInfoItemIdentifier.getClassPK(),
-						WorkflowConstants.STATUS_ANY);
-				}
-			}
-			else {
-				ERCInfoItemIdentifier ercInfoItemIdentifier =
-					(ERCInfoItemIdentifier)infoItemIdentifier;
-
-				kbArticle =
-					_kbArticleLocalService.
-						fetchLatestKBArticleByExternalReferenceCode(
-							groupId,
-							ercInfoItemIdentifier.getExternalReferenceCode());
-			}
-
-			if ((kbArticle == null) || kbArticle.isDraft()) {
-				return null;
-			}
-
-			return new KBArticleLayoutDisplayPageObjectProvider(
-				kbArticle, _assetHelper);
+			return null;
 		}
-		catch (PortalException portalException) {
-			throw new RuntimeException(portalException);
+
+		KBArticle kbArticle = null;
+
+		if (infoItemIdentifier instanceof ClassPKInfoItemIdentifier) {
+			ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
+				(ClassPKInfoItemIdentifier)
+					infoItemReference.getInfoItemIdentifier();
+
+			kbArticle = _kbArticleLocalService.fetchKBArticle(
+				classPKInfoItemIdentifier.getClassPK());
+
+			if (kbArticle == null) {
+				kbArticle = _kbArticleLocalService.fetchLatestKBArticle(
+					classPKInfoItemIdentifier.getClassPK(),
+					WorkflowConstants.STATUS_ANY);
+			}
 		}
+		else {
+			ERCInfoItemIdentifier ercInfoItemIdentifier =
+				(ERCInfoItemIdentifier)infoItemIdentifier;
+
+			kbArticle =
+				_kbArticleLocalService.
+					fetchLatestKBArticleByExternalReferenceCode(
+						groupId,
+						ercInfoItemIdentifier.getExternalReferenceCode());
+		}
+
+		if ((kbArticle == null) || kbArticle.isDraft()) {
+			return null;
+		}
+
+		return new KBArticleLayoutDisplayPageObjectProvider(
+			kbArticle, _assetHelper);
 	}
 
 	private long _getKBFolderId(long groupId, List<String> urlTitleParts) {

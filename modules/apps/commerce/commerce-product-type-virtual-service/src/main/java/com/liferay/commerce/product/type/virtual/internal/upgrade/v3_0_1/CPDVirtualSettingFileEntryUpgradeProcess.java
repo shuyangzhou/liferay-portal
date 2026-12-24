@@ -42,8 +42,10 @@ public class CPDVirtualSettingFileEntryUpgradeProcess extends UpgradeProcess {
 				preparedStatement2.setLong(1, groupId);
 				preparedStatement2.setLong(2, cpDefinitionVirtualSettingId);
 
-				preparedStatement2.execute();
+				preparedStatement2.addBatch();
 			}
+
+			preparedStatement2.executeBatch();
 		}
 	}
 

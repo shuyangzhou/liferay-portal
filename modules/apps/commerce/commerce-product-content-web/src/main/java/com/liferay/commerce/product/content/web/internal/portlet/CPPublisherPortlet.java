@@ -7,7 +7,6 @@ package com.liferay.commerce.product.content.web.internal.portlet;
 
 import com.liferay.adaptive.media.image.html.AMImageHTMLTagFactory;
 import com.liferay.commerce.media.CommerceCatalogDefaultImage;
-import com.liferay.commerce.media.CommerceMediaResolver;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.content.constants.CPContentWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
@@ -80,7 +79,7 @@ public class CPPublisherPortlet extends MVCPortlet {
 			CPPublisherDisplayContext cpPublisherDisplayContext =
 				new CPPublisherDisplayContext(
 					_amImageHTMLTagFactory, _configurationProvider,
-					_commerceCatalogDefaultImage, _commerceMediaResolver,
+					_commerceCatalogDefaultImage,
 					_cpAttachmentFileEntryLocalService,
 					_cpContentListEntryRendererRegistry,
 					_cpContentListRendererRegistry, _cpDataSourceRegistry,
@@ -111,9 +110,6 @@ public class CPPublisherPortlet extends MVCPortlet {
 
 	@Reference
 	private CommerceCatalogDefaultImage _commerceCatalogDefaultImage;
-
-	@Reference
-	private CommerceMediaResolver _commerceMediaResolver;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

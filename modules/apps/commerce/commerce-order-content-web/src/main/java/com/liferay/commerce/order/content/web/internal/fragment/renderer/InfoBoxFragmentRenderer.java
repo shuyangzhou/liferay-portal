@@ -186,11 +186,19 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 			PermissionChecker permissionChecker =
 				PermissionThreadLocal.getPermissionChecker();
 
+			CommerceOrderAttachment commerceOrderAttachment = null;
+
+			if (field.equals("purchaseOrderDocument")) {
+				commerceOrderAttachment =
+					_getPurchaseOrderDocumentCommerceOrderAttachment(
+						commerceOrder, permissionChecker);
+			}
+
 			httpServletRequest.setAttribute(
 				"liferay-commerce:info-box:additionalProps",
 				_getAdditionalProps(
-					commerceOrder, field, httpServletRequest,
-					permissionChecker));
+					commerceOrder, commerceOrderAttachment, field,
+					httpServletRequest, permissionChecker));
 
 			httpServletRequest.setAttribute(
 				"liferay-commerce:info-box:commerceOrderId",
@@ -198,8 +206,8 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 			httpServletRequest.setAttribute(
 				"liferay-commerce:info-box:fieldValue",
 				_getFieldValue(
-					commerceOrder, field, httpServletRequest,
-					fragmentRendererContext.getLocale(), permissionChecker));
+					commerceOrder, commerceOrderAttachment, field,
+					httpServletRequest, fragmentRendererContext.getLocale()));
 			httpServletRequest.setAttribute(
 				"liferay-commerce:info-box:fieldValueType",
 				_getEditableFieldValueType(field));
@@ -265,7 +273,8 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 	}
 
 	private Map<String, Object> _getAdditionalProps(
-			CommerceOrder commerceOrder, String field,
+			CommerceOrder commerceOrder,
+			CommerceOrderAttachment commerceOrderAttachment, String field,
 			HttpServletRequest httpServletRequest,
 			PermissionChecker permissionChecker)
 		throws PortalException {
@@ -345,7 +354,8 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 		}
 		else if (field.equals("purchaseOrderDocument")) {
 			return _getPurchaseOrderDocumentAdditionalProps(
-				commerceOrder, httpServletRequest, permissionChecker);
+				commerceOrder, commerceOrderAttachment, httpServletRequest,
+				permissionChecker);
 		}
 		else if (field.equals("shippingAddress")) {
 			return HashMapBuilder.<String, Object>put(
@@ -474,9 +484,9 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 	}
 
 	private String _getFieldValue(
-			CommerceOrder commerceOrder, String field,
-			HttpServletRequest httpServletRequest, Locale locale,
-			PermissionChecker permissionChecker)
+			CommerceOrder commerceOrder,
+			CommerceOrderAttachment commerceOrderAttachment, String field,
+			HttpServletRequest httpServletRequest, Locale locale)
 		throws PortalException {
 
 		if (field.equals("accountInfo")) {
@@ -552,8 +562,12 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 			return commerceOrder.getPaymentCommerceTermEntryName();
 		}
 		else if (field.equals("purchaseOrderDocument")) {
-			FileEntry fileEntry = _getPurchaseOrderDocumentFileEntry(
-				commerceOrder, permissionChecker);
+			if (commerceOrderAttachment == null) {
+				return StringPool.BLANK;
+			}
+
+			FileEntry fileEntry = _dlAppLocalService.fetchFileEntry(
+				commerceOrderAttachment.getFileEntryId());
 
 			if (fileEntry == null) {
 				return StringPool.BLANK;
@@ -601,7 +615,9 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 	}
 
 	private Map<String, Object> _getPurchaseOrderDocumentAdditionalProps(
-			CommerceOrder commerceOrder, HttpServletRequest httpServletRequest,
+			CommerceOrder commerceOrder,
+			CommerceOrderAttachment commerceOrderAttachment,
+			HttpServletRequest httpServletRequest,
 			PermissionChecker permissionChecker)
 		throws PortalException {
 
@@ -618,10 +634,6 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 						PLACED_ORDER_ATTACHMENTS;
 				}
 			).build();
-
-		CommerceOrderAttachment commerceOrderAttachment =
-			_getPurchaseOrderDocumentCommerceOrderAttachment(
-				commerceOrder, permissionChecker);
 
 		if (commerceOrderAttachment == null) {
 			return additionalProps;
@@ -679,22 +691,6 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 		}
 
 		return null;
-	}
-
-	private FileEntry _getPurchaseOrderDocumentFileEntry(
-			CommerceOrder commerceOrder, PermissionChecker permissionChecker)
-		throws PortalException {
-
-		CommerceOrderAttachment commerceOrderAttachment =
-			_getPurchaseOrderDocumentCommerceOrderAttachment(
-				commerceOrder, permissionChecker);
-
-		if (commerceOrderAttachment == null) {
-			return null;
-		}
-
-		return _dlAppLocalService.fetchFileEntry(
-			commerceOrderAttachment.getFileEntryId());
 	}
 
 	private boolean _hasPermission(

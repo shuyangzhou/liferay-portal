@@ -101,11 +101,9 @@ public class GCloudNaturalLanguageDocumentAssetAutoTagProvider
 			String documentPayload, Locale locale)
 		throws Exception {
 
-		if (!gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration.
-				classificationEndpointEnabled() ||
-			(Objects.nonNull(locale) &&
-			 !Objects.equals(
-				 locale.getLanguage(), LocaleUtil.ENGLISH.getLanguage()))) {
+		if (!_isClassificationEndpointEnabled(
+				gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration,
+				locale)) {
 
 			return Collections.emptySet();
 		}
@@ -154,10 +152,9 @@ public class GCloudNaturalLanguageDocumentAssetAutoTagProvider
 			String documentPayload, Locale locale)
 		throws Exception {
 
-		if (!gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration.
-				entityEndpointEnabled() ||
-			(Objects.nonNull(locale) &&
-			 !_supportedEntityLanguages.contains(locale.getLanguage()))) {
+		if (!_isEntityEndpointEnabled(
+				gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration,
+				locale)) {
 
 			return Collections.emptySet();
 		}
@@ -206,10 +203,12 @@ public class GCloudNaturalLanguageDocumentAssetAutoTagProvider
 						class,
 					companyId);
 
-		if (!gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration.
-				classificationEndpointEnabled() &&
-			!gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration.
-				entityEndpointEnabled()) {
+		if (!_isClassificationEndpointEnabled(
+				gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration,
+				locale) &&
+			!_isEntityEndpointEnabled(
+				gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration,
+				locale)) {
 
 			return Collections.emptySet();
 		}
@@ -233,6 +232,23 @@ public class GCloudNaturalLanguageDocumentAssetAutoTagProvider
 		return tagNames;
 	}
 
+	private boolean _isClassificationEndpointEnabled(
+		GCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration
+			gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration,
+		Locale locale) {
+
+		if (gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration.
+				classificationEndpointEnabled() &&
+			(Objects.isNull(locale) ||
+			 Objects.equals(
+				 locale.getLanguage(), LocaleUtil.ENGLISH.getLanguage()))) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private boolean _isEnabled(AssetEntry assetEntry)
 		throws ConfigurationException {
 
@@ -247,6 +263,22 @@ public class GCloudNaturalLanguageDocumentAssetAutoTagProvider
 			gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration.
 				enabledClassNames(),
 			assetEntry.getClassName());
+	}
+
+	private boolean _isEntityEndpointEnabled(
+		GCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration
+			gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration,
+		Locale locale) {
+
+		if (gCloudNaturalLanguageAssetAutoTaggerCompanyConfiguration.
+				entityEndpointEnabled() &&
+			(Objects.isNull(locale) ||
+			 _supportedEntityLanguages.contains(locale.getLanguage()))) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private JSONObject _post(String serviceURL, String body) throws Exception {

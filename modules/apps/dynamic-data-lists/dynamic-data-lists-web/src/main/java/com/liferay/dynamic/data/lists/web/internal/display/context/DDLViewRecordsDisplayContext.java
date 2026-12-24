@@ -340,6 +340,10 @@ public class DDLViewRecordsDisplayContext {
 	}
 
 	public SearchContainer<?> getSearchContainer() throws PortalException {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		PortletURL portletURL = PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
@@ -416,7 +420,9 @@ public class DDLViewRecordsDisplayContext {
 				new EmptyOnClickRowChecker(_liferayPortletResponse));
 		}
 
-		return recordSearchContainer;
+		_searchContainer = recordSearchContainer;
+
+		return _searchContainer;
 	}
 
 	public String getSearchContainerId() {
@@ -624,6 +630,7 @@ public class DDLViewRecordsDisplayContext {
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private String _orderByCol;
 	private String _orderByType;
+	private SearchContainer<?> _searchContainer;
 	private final User _user;
 
 }

@@ -103,8 +103,9 @@ public class DefaultAssetDisplayPageFriendlyURLResolver
 
 		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
 			_getLayoutDisplayPageObjectProvider(journalArticle);
+		String layoutUuid = _getLayoutUuid(journalArticle);
 
-		if (Validator.isNull(_getLayoutUuid(journalArticle)) &&
+		if (Validator.isNull(layoutUuid) &&
 			(layoutDisplayPageObjectProvider != null) &&
 			AssetDisplayPageUtil.hasAssetDisplayPage(
 				groupId, layoutDisplayPageObjectProvider.getClassNameId(),
@@ -144,7 +145,7 @@ public class DefaultAssetDisplayPageFriendlyURLResolver
 		return _getBasicLayoutURL(
 			groupId, privateLayout, mainPath, friendlyURL, requestContext,
 			journalArticle.getUrlTitle(_portal.getLocale(httpServletRequest)),
-			journalArticle);
+			journalArticle, layoutDisplayPageObjectProvider, layoutUuid);
 	}
 
 	@Override
@@ -223,11 +224,13 @@ public class DefaultAssetDisplayPageFriendlyURLResolver
 	private String _getBasicLayoutURL(
 			long groupId, boolean privateLayout, String mainPath,
 			String friendlyURL, Map<String, Object> requestContext,
-			String urlTitle, JournalArticle journalArticle)
+			String urlTitle, JournalArticle journalArticle,
+			LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider,
+			String layoutUuid)
 		throws PortalException {
 
 		Layout layout = _layoutLocalService.getLayoutByUuidAndGroupId(
-			_getLayoutUuid(journalArticle), groupId, privateLayout);
+			layoutUuid, groupId, privateLayout);
 
 		String layoutActualURL = _portal.getLayoutActualURL(layout, mainPath);
 
@@ -362,9 +365,6 @@ public class DefaultAssetDisplayPageFriendlyURLResolver
 		if (Validator.isNotNull(pageDescription)) {
 			_portal.addPageDescription(pageDescription, httpServletRequest);
 		}
-
-		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
-			_getLayoutDisplayPageObjectProvider(journalArticle);
 
 		if (layoutDisplayPageObjectProvider == null) {
 			return layoutActualURL;

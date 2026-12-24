@@ -19,6 +19,7 @@ import jakarta.servlet.jsp.JspWriter;
 
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.Set;
 
 /**
@@ -153,9 +154,7 @@ public class VerticalCardTag extends BaseCardTag {
 			return verticalCard.getStickerLabel();
 		}
 
-		return LanguageUtil.get(
-			TagResourceBundleUtil.getResourceBundle(pageContext),
-			_stickerLabel);
+		return _translate(_stickerLabel);
 	}
 
 	public String getStickerShape() {
@@ -195,8 +194,7 @@ public class VerticalCardTag extends BaseCardTag {
 			return verticalCard.getSubtitle();
 		}
 
-		return LanguageUtil.get(
-			TagResourceBundleUtil.getResourceBundle(pageContext), _subtitle);
+		return _translate(_subtitle);
 	}
 
 	public String getTitle() {
@@ -209,8 +207,7 @@ public class VerticalCardTag extends BaseCardTag {
 		}
 
 		if (_isTranslated()) {
-			title = LanguageUtil.get(
-				TagResourceBundleUtil.getResourceBundle(pageContext), title);
+			title = _translate(title);
 		}
 
 		return title;
@@ -364,6 +361,7 @@ public class VerticalCardTag extends BaseCardTag {
 		_imageSrc = null;
 		_labelStylesMap = null;
 		_labels = null;
+		_resourceBundle = null;
 		_showSticker = null;
 		_stickerCssClass = null;
 		_stickerIcon = null;
@@ -710,6 +708,19 @@ public class VerticalCardTag extends BaseCardTag {
 		return verticalCard.isTranslated();
 	}
 
+	private String _translate(String key) {
+		if (key == null) {
+			return null;
+		}
+
+		if (_resourceBundle == null) {
+			_resourceBundle = TagResourceBundleUtil.getResourceBundle(
+				pageContext);
+		}
+
+		return LanguageUtil.get(_resourceBundle, key);
+	}
+
 	private static final String _ATTRIBUTE_NAMESPACE = "clay:verticalcard:";
 
 	private String _ariaLabel;
@@ -719,6 +730,7 @@ public class VerticalCardTag extends BaseCardTag {
 	private String _imageSrc;
 	private Map<String, String> _labelStylesMap;
 	private List<LabelItem> _labels;
+	private ResourceBundle _resourceBundle;
 	private Boolean _showSticker;
 	private String _stickerCssClass;
 	private String _stickerIcon;

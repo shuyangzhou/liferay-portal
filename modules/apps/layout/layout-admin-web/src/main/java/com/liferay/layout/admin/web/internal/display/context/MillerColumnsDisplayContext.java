@@ -208,6 +208,7 @@ public class MillerColumnsDisplayContext {
 				}
 			}
 
+			Layout draftLayout = layout.fetchDraftLayout();
 			LayoutTypeController layoutTypeController =
 				LayoutTypeControllerTracker.getLayoutTypeController(
 					layout.getType());
@@ -271,18 +272,20 @@ public class MillerColumnsDisplayContext {
 				).put(
 					"hasGuestViewPermission",
 					() -> {
-						Role role = RoleLocalServiceUtil.getRole(
-							layout.getCompanyId(), RoleConstants.GUEST);
+						if (_guestRole == null) {
+							_guestRole = RoleLocalServiceUtil.getRole(
+								layout.getCompanyId(), RoleConstants.GUEST);
+						}
 
 						return ResourcePermissionLocalServiceUtil.
 							hasResourcePermission(
 								layout.getCompanyId(), Layout.class.getName(),
 								ResourceConstants.SCOPE_INDIVIDUAL,
 								String.valueOf(layout.getPlid()),
-								role.getRoleId(), ActionKeys.VIEW);
+								_guestRole.getRoleId(), ActionKeys.VIEW);
 					}
 				).put(
-					"hasScopeGroup", _hasScopeGroup(layout)
+					"hasScopeGroup", _hasScopeGroup(draftLayout, layout)
 				).put(
 					"id", layout.getPlid()
 				).put(
@@ -302,7 +305,7 @@ public class MillerColumnsDisplayContext {
 				).put(
 					"selectable", true
 				).put(
-					"states", _getLayoutStatesJSONArray(layout)
+					"states", _getLayoutStatesJSONArray(draftLayout, layout)
 				).put(
 					"target",
 					HtmlUtil.escape(layout.getTypeSettingsProperty("target"))
@@ -621,10 +624,10 @@ public class MillerColumnsDisplayContext {
 		return jsonArray;
 	}
 
-	private JSONArray _getLayoutStatesJSONArray(Layout layout) {
-		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
+	private JSONArray _getLayoutStatesJSONArray(
+		Layout draftLayout, Layout layout) {
 
-		Layout draftLayout = layout.fetchDraftLayout();
+		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
 		if (layout.isTypeContent()) {
 			if (((draftLayout != null) && draftLayout.isDraft()) ||
@@ -682,12 +685,12 @@ public class MillerColumnsDisplayContext {
 		).buildString();
 	}
 
-	private boolean _hasScopeGroup(Layout layout) throws Exception {
+	private boolean _hasScopeGroup(Layout draftLayout, Layout layout)
+		throws Exception {
+
 		if (layout.hasScopeGroup()) {
 			return true;
 		}
-
-		Layout draftLayout = layout.fetchDraftLayout();
 
 		if (draftLayout == null) {
 			return false;
@@ -697,6 +700,7 @@ public class MillerColumnsDisplayContext {
 	}
 
 	private List<Long> _duplicatedFriendlyURLPlids;
+	private Role _guestRole;
 	private final HttpServletRequest _httpServletRequest;
 	private final LaunchSetDetailsProvider _launchSetDetailsProvider;
 	private final LaunchSetPermission _launchSetPermission;

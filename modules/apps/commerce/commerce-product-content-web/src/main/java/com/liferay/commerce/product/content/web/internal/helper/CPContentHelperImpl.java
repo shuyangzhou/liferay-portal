@@ -16,7 +16,6 @@ import com.liferay.commerce.inventory.service.CommerceInventoryReplenishmentItem
 import com.liferay.commerce.inventory.util.comparator.CommerceInventoryReplenishmentItemAvailabilityDateComparator;
 import com.liferay.commerce.media.CommerceCatalogDefaultImage;
 import com.liferay.commerce.media.CommerceMediaProvider;
-import com.liferay.commerce.media.CommerceMediaResolver;
 import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.catalog.CPCatalogEntry;
@@ -437,7 +436,7 @@ public class CPContentHelperImpl implements CPContentHelper {
 			_amImageHTMLTagFactory,
 			_portal.getClassNameId(CPDefinition.class.getName()),
 			cpDefinition.getCPDefinitionId(), _commerceCatalogDefaultImage,
-			_commerceMediaResolver, _cpAttachmentFileEntryLocalService, gallery,
+			_cpAttachmentFileEntryLocalService, gallery,
 			cpDefinition.getGroupId(), themeDisplay);
 	}
 
@@ -618,14 +617,16 @@ public class CPContentHelperImpl implements CPContentHelper {
 	public boolean hasCPDefinitionSpecificationOptionValues(long cpDefinitionId)
 		throws PortalException {
 
-		List<CPDefinitionSpecificationOptionValue>
-			cpDefinitionSpecificationOptionValues =
-				_cpDefinitionSpecificationOptionValueLocalService.
-					getCPDefinitionSpecificationOptionValues(
-						cpDefinitionId, true, QueryUtil.ALL_POS,
-						QueryUtil.ALL_POS, null);
+		int cpDefinitionSpecificationOptionValuesCount =
+			_cpDefinitionSpecificationOptionValueLocalService.
+				getCPDefinitionSpecificationOptionValuesCount(
+					cpDefinitionId, true);
 
-		return !cpDefinitionSpecificationOptionValues.isEmpty();
+		if (cpDefinitionSpecificationOptionValuesCount > 0) {
+			return true;
+		}
+
+		return false;
 	}
 
 	@Override
@@ -864,9 +865,6 @@ public class CPContentHelperImpl implements CPContentHelper {
 
 	@Reference
 	private CommerceMediaProvider _commerceMediaProvider;
-
-	@Reference
-	private CommerceMediaResolver _commerceMediaResolver;
 
 	@Reference
 	private CommerceOptionTypeRegistry _commerceOptionTypeRegistry;

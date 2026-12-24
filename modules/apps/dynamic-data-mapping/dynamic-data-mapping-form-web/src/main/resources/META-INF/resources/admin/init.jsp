@@ -88,13 +88,7 @@ page import="java.util.Set" %>
 <%
 DDMFormAdminDisplayContext ddmFormAdminDisplayContext = (DDMFormAdminDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 
-String dataProviderInstanceParameterSettingsURL = ddmFormAdminDisplayContext.getDataProviderInstanceParameterSettingsURL();
-String dataProviderInstancesURL = ddmFormAdminDisplayContext.getDataProviderInstancesURL();
 String displayStyle = ddmFormAdminDisplayContext.getDisplayStyle();
-JSONObject functionsMetadataJSONObject = ddmFormAdminDisplayContext.getFunctionsMetadataJSONObject();
-String functionsURL = ddmFormAdminDisplayContext.getFunctionsURL();
-String rolesURL = ddmFormAdminDisplayContext.getRolesURL();
-JSONArray ddmFormRulesJSONArray = ddmFormAdminDisplayContext.getDDMFormRulesJSONArray();
 %>
 
 <%@ include file="/admin/init-ext.jsp" %>

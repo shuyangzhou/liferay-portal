@@ -41,8 +41,14 @@ public class SelectTag extends BaseContainerTag {
 	}
 
 	public String getLabel() {
-		return LanguageUtil.get(
+		if ((_label == null) || (_translatedLabel != null)) {
+			return _translatedLabel;
+		}
+
+		_translatedLabel = LanguageUtil.get(
 			TagResourceBundleUtil.getResourceBundle(pageContext), _label);
+
+		return _translatedLabel;
 	}
 
 	public String getName() {
@@ -79,6 +85,8 @@ public class SelectTag extends BaseContainerTag {
 
 	public void setLabel(String label) {
 		_label = label;
+
+		_translatedLabel = null;
 	}
 
 	public void setMultiple(boolean multiple) {
@@ -107,6 +115,7 @@ public class SelectTag extends BaseContainerTag {
 		_multiple = false;
 		_name = null;
 		_options = null;
+		_translatedLabel = null;
 		_useNamespace = true;
 	}
 
@@ -238,6 +247,7 @@ public class SelectTag extends BaseContainerTag {
 	private boolean _multiple;
 	private String _name;
 	private List<SelectOption> _options;
+	private String _translatedLabel;
 	private boolean _useNamespace = true;
 
 }

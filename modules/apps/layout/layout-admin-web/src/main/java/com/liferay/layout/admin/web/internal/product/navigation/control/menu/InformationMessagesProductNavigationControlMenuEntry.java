@@ -87,7 +87,9 @@ public class InformationMessagesProductNavigationControlMenuEntry
 
 		Layout layout = themeDisplay.getLayout();
 
-		if (layout.isTypeAssetDisplay() || layout.isTypeControlPanel()) {
+		if (layout.isTypeAssetDisplay() || layout.isTypeControlPanel() ||
+			!_isLinkedLayout(themeDisplay)) {
+
 			return false;
 		}
 
@@ -122,10 +124,6 @@ public class InformationMessagesProductNavigationControlMenuEntry
 			if (layoutUtilityPageEntry != null) {
 				return false;
 			}
-		}
-
-		if (!_isLinkedLayout(themeDisplay)) {
-			return false;
 		}
 
 		return super.isShow(httpServletRequest);
