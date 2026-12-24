@@ -698,7 +698,7 @@
 			</library>
 			<library>
 				<file-name>com.liferay.document.library.google.docs.jar!org.freemarker.jar</file-name>
-				<version>2.3.33.LIFERAY-PATCHED-7</version>
+				<version>2.3.33.LIFERAY-PATCHED-6</version>
 				<project-name>org.freemarker.freemarker</project-name>
 				<licenses>
 					<license>
@@ -1682,149 +1682,6 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-ext-emoji.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java extension for emoji shortcuts</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-html2md-converter.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java HTML to Markdown extensible converter</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-ast.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java ast utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-builder.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java builder utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-collection.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java collection utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-data.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java data utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-dependency.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java dependency utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-format.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java format utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-html.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java html utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-misc.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java misc utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-sequence.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java sequence utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-visitor.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java visitor utilities</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark.jar</file-name>
-				<version>0.62.2</version>
-				<project-name>flexmark-java core</project-name>
-				<licenses>
-					<license>
-						<license-name>BSD 2-Clause License</license-name>
-						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
 				<file-name>com.liferay.mail.outlook.auth.connector.provider.jar!msal4j.jar</file-name>
 				<version>1.16.2</version>
 				<project-name>msal4j</project-name>
@@ -2066,18 +1923,6 @@
 				<licenses>
 					<license>
 						<license-name>Apache License, Version 2.0</license-name>
-						<license-url>http://www.apache.org/licenses/LICENSE-2.0.txt</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.object.test.util.jar!jsonassert.jar</file-name>
-				<version>1.2.3</version>
-				<project-name>JSONassert</project-name>
-				<project-url>http://github.com/skyscreamer/yoga</project-url>
-				<licenses>
-					<license>
-						<license-name>The Apache Software License, Version 2.0</license-name>
 						<license-url>http://www.apache.org/licenses/LICENSE-2.0.txt</license-url>
 					</license>
 				</licenses>
@@ -3038,7 +2883,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!commons-lang.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!commons-lang.jar</file-name>
 				<version>2.6</version>
 				<project-name>Commons Lang</project-name>
 				<project-url>http://commons.apache.org/lang/</project-url>
@@ -3050,9 +2895,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-cli.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch#cli;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-cli.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch#cli;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -3062,9 +2907,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-core.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch#core;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-core.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch#core;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -3074,8 +2919,8 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-java.jar</file-name>
-				<version>8.19.26</version>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-java.jar</file-name>
+				<version>9.5.7</version>
 				<project-name>Elasticsearch Java API Client</project-name>
 				<project-url>https://github.com/elastic/elasticsearch-java/</project-url>
 				<licenses>
@@ -3086,9 +2931,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-rest-client.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch.client#rest;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-rest-client.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch.client#rest;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -3098,9 +2943,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-x-content.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch#x-content;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-x-content.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch#x-content;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -3110,9 +2955,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch#server;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch#server;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -3122,7 +2967,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!httpclient5.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!httpclient5.jar</file-name>
 				<version>5.6.4</version>
 				<project-name>Apache HttpClient</project-name>
 				<licenses>
@@ -3133,7 +2978,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!httpcore5-h2.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!httpcore5-h2.jar</file-name>
 				<version>5.4.3</version>
 				<project-name>Apache HttpComponents Core HTTP/2</project-name>
 				<licenses>
@@ -3144,7 +2989,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!httpcore5.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!httpcore5.jar</file-name>
 				<version>5.4.3</version>
 				<project-name>Apache HttpComponents Core HTTP/1.1</project-name>
 				<licenses>
@@ -3155,7 +3000,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jackson-databind.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jackson-databind.jar</file-name>
 				<version>2.18.12</version>
 				<project-name>jackson-databind</project-name>
 				<project-url>https://github.com/FasterXML/jackson</project-url>
@@ -3167,7 +3012,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jackson-dataformat-smile.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jackson-dataformat-smile.jar</file-name>
 				<version>2.18.12</version>
 				<project-name>Jackson dataformat: Smile</project-name>
 				<project-url>https://github.com/FasterXML/jackson-dataformats-binary</project-url>
@@ -3179,7 +3024,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jackson-dataformat-yaml.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jackson-dataformat-yaml.jar</file-name>
 				<version>2.18.2</version>
 				<project-name>Jackson-dataformat-YAML</project-name>
 				<project-url>https://github.com/FasterXML/jackson-dataformats-text</project-url>
@@ -3191,7 +3036,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jakarta.json-api.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jakarta.json-api.jar</file-name>
 				<version>2.1.3</version>
 				<project-name>Jakarta JSON Processing API</project-name>
 				<project-url>https://www.eclipse.org</project-url>
@@ -3203,7 +3048,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jakarta.json.bind-api.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jakarta.json.bind-api.jar</file-name>
 				<version>2.0.0</version>
 				<project-name>JSON-B API</project-name>
 				<project-url>https://www.eclipse.org</project-url>
@@ -3215,7 +3060,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jts-core.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jts-core.jar</file-name>
 				<version>1.20.0</version>
 				<project-name>jts-core</project-name>
 				<licenses>
@@ -3226,7 +3071,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!opentelemetry-api.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!opentelemetry-api.jar</file-name>
 				<version>1.57.0</version>
 				<project-name>OpenTelemetry Java</project-name>
 				<project-url>https://github.com/open-telemetry/opentelemetry-java</project-url>
@@ -3238,7 +3083,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!opentelemetry-common.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!opentelemetry-common.jar</file-name>
 				<version>1.57.0</version>
 				<project-name>OpenTelemetry Java</project-name>
 				<project-url>https://github.com/open-telemetry/opentelemetry-java</project-url>
@@ -3250,7 +3095,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!opentelemetry-context.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!opentelemetry-context.jar</file-name>
 				<version>1.57.0</version>
 				<project-name>OpenTelemetry Java</project-name>
 				<project-url>https://github.com/open-telemetry/opentelemetry-java</project-url>
@@ -3262,7 +3107,19 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!org.apache.commons.logging.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!opentelemetry-semconv.jar</file-name>
+				<version>1.41.1</version>
+				<project-name>OpenTelemetry Semantic Conventions Java</project-name>
+				<project-url>https://github.com/open-telemetry/semantic-conventions-java</project-url>
+				<licenses>
+					<license>
+						<license-name>The Apache License, Version 2.0</license-name>
+						<license-url>http://www.apache.org/licenses/LICENSE-2.0.txt</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!org.apache.commons.logging.jar</file-name>
 				<version>1.2.LIFERAY-PATCHED-4</version>
 				<project-name>Apache Commons Logging</project-name>
 				<project-url>http://commons.apache.org/proper/commons-logging/</project-url>
@@ -3274,7 +3131,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!parsson.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!parsson.jar</file-name>
 				<version>1.1.7</version>
 				<project-name>Eclipse Parsson</project-name>
 				<project-url>https://www.eclipse.org</project-url>
@@ -3286,7 +3143,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!snakeyaml.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!snakeyaml.jar</file-name>
 				<version>2.3</version>
 				<project-name>SnakeYAML</project-name>
 				<project-url>https://bitbucket.org/snakeyaml/snakeyaml</project-url>
@@ -3298,7 +3155,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!spatial4j.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!spatial4j.jar</file-name>
 				<version>0.8</version>
 				<project-name>Spatial4J</project-name>
 				<project-url>https://projects.eclipse.org/projects/locationtech.spatial4j</project-url>
@@ -3310,7 +3167,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!yasson.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!yasson.jar</file-name>
 				<version>2.0.4</version>
 				<project-name>org.eclipse.yasson</project-name>
 				<project-url>https://projects.eclipse.org/projects/ee4j.yasson</project-url>
@@ -3322,7 +3179,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.sidecar.agent.jar!asm.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.sidecar.agent.jar!asm.jar</file-name>
 				<version>9.11.1</version>
 				<project-name>org.objectweb.asm</project-name>
 				<project-url>http://asm.ow2.org</project-url>
@@ -4357,7 +4214,7 @@
 			</library>
 			<library>
 				<file-name>com.liferay.portal.template.freemarker.jar!org.freemarker.jar</file-name>
-				<version>2.3.33.LIFERAY-PATCHED-7</version>
+				<version>2.3.33.LIFERAY-PATCHED-6</version>
 				<project-name>org.freemarker.freemarker</project-name>
 				<licenses>
 					<license>
@@ -8158,7 +8015,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/catalina-ha.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8170,7 +8027,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/catalina.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8288,7 +8145,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/freemarker.jar</file-name>
-				<version>2.3.33.LIFERAY-PATCHED-7</version>
+				<version>2.3.33.LIFERAY-PATCHED-6</version>
 				<project-name>FreeMarker</project-name>
 				<project-url>http://www.freemarker.org</project-url>
 				<licenses>
@@ -8856,7 +8713,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-annotations-api.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8868,7 +8725,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-api.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8880,7 +8737,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-coyote.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8892,7 +8749,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-el-api.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8904,7 +8761,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-jasper-el.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8916,7 +8773,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-jasper.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8928,7 +8785,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-jsp-api.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8940,7 +8797,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-juli.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8952,7 +8809,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-servlet-api.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8964,7 +8821,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-tribes.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8976,7 +8833,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-util-scan.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -8988,7 +8845,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-util.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>
@@ -9000,7 +8857,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/tomcat-websocket-api.jar</file-name>
-				<version>10.1.61</version>
+				<version>10.1.63</version>
 				<project-name>Tomcat</project-name>
 				<project-url>http://tomcat.apache.org</project-url>
 				<licenses>

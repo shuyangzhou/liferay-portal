@@ -236,6 +236,48 @@ public class FIPSModeValidator {
 		}
 	}
 
+	public static void validatePasswordsEncryptionAlgorithm(String algorithm) {
+		String upperCaseAlgorithm = StringUtil.toUpperCase(
+			GetterUtil.getString(algorithm));
+
+		if (!upperCaseAlgorithm.startsWith(PasswordEncryptor.TYPE_PBKDF2) ||
+			!upperCaseAlgorithm.contains("SHA256")) {
+
+			throw new SecurityException(
+				"Algorithm \"" + algorithm + "\" is not allowed in FIPS mode");
+		}
+
+		Matcher matcher = _pbkdf2Pattern.matcher(upperCaseAlgorithm);
+
+		if (!matcher.matches()) {
+			throw new SecurityException(
+				StringBundler.concat(
+					"Algorithm \"", algorithm,
+					"\" must include the output length and iteration count in ",
+					"FIPS mode"));
+		}
+
+		int keySize = GetterUtil.getInteger(matcher.group(1));
+
+		if (keySize < _PASSWORDS_ENCRYPTION_ALGORITHM_KEY_SIZE_MIN) {
+			throw new SecurityException(
+				StringBundler.concat(
+					"PBKDF2 output length ", keySize,
+					" bits is below the minimum allowed value of ",
+					_PASSWORDS_ENCRYPTION_ALGORITHM_KEY_SIZE_MIN, " bits"));
+		}
+
+		int rounds = GetterUtil.getInteger(matcher.group(2));
+
+		if (rounds < _PASSWORDS_ENCRYPTION_ALGORITHM_ROUNDS_MIN) {
+			throw new SecurityException(
+				StringBundler.concat(
+					"PBKDF2 iteration count ", rounds,
+					" is below the minimum allowed value of ",
+					_PASSWORDS_ENCRYPTION_ALGORITHM_ROUNDS_MIN));
+		}
+	}
+
 	public static void validatePortalConfiguration() {
 		List<ValidationError> validationErrors = new ArrayList<>();
 
@@ -701,6 +743,23 @@ public class FIPSModeValidator {
 				validationErrors, ValidationErrorType.KEY_ENCRYPTION_KEY));
 	}
 
+	private static void _validateObjectEncryptionAlgorithm(
+		String objectEncryptionAlgorithm) {
+
+		if (Validator.isNull(objectEncryptionAlgorithm) ||
+			StringUtil.equalsIgnoreCase(objectEncryptionAlgorithm, "AES")) {
+
+			return;
+		}
+
+		throw new SecurityException(
+			StringBundler.concat(
+				"FIPS mode requires the property \"",
+				PropsKeys.OBJECT_ENCRYPTION_ALGORITHM,
+				"\" to be \"AES\" and encrypted object field values to be ",
+				"reencrypted with AES"));
+	}
+
 	private static void _validatePasswordsDefaultPolicyMinLength(
 		int passwordsDefaultPolicyMinLength) {
 
@@ -710,50 +769,6 @@ public class FIPSModeValidator {
 					"FIPS mode requires the property \"",
 					PropsKeys.PASSWORDS_DEFAULT_POLICY_MIN_LENGTH,
 					"\" to be at least ", PASSWORDS_MIN_LENGTH));
-		}
-	}
-
-	private static void _validatePasswordsEncryptionAlgorithm(
-		String algorithm) {
-
-		String upperCaseAlgorithm = StringUtil.toUpperCase(
-			GetterUtil.getString(algorithm));
-
-		if (!upperCaseAlgorithm.startsWith(PasswordEncryptor.TYPE_PBKDF2) ||
-			!upperCaseAlgorithm.contains("SHA256")) {
-
-			throw new SecurityException(
-				"Algorithm \"" + algorithm + "\" is not allowed in FIPS mode");
-		}
-
-		Matcher matcher = _pbkdf2Pattern.matcher(upperCaseAlgorithm);
-
-		if (!matcher.matches()) {
-			throw new SecurityException(
-				StringBundler.concat(
-					"Algorithm \"", algorithm,
-					"\" must include the output length and iteration count in ",
-					"FIPS mode"));
-		}
-
-		int keySize = GetterUtil.getInteger(matcher.group(1));
-
-		if (keySize < _PASSWORDS_ENCRYPTION_ALGORITHM_KEY_SIZE_MIN) {
-			throw new SecurityException(
-				StringBundler.concat(
-					"PBKDF2 output length ", keySize,
-					" bits is below the minimum allowed value of ",
-					_PASSWORDS_ENCRYPTION_ALGORITHM_KEY_SIZE_MIN, " bits"));
-		}
-
-		int rounds = GetterUtil.getInteger(matcher.group(2));
-
-		if (rounds < _PASSWORDS_ENCRYPTION_ALGORITHM_ROUNDS_MIN) {
-			throw new SecurityException(
-				StringBundler.concat(
-					"PBKDF2 iteration count ", rounds,
-					" is below the minimum allowed value of ",
-					_PASSWORDS_ENCRYPTION_ALGORITHM_ROUNDS_MIN));
 		}
 	}
 
@@ -780,11 +795,15 @@ public class FIPSModeValidator {
 				PropsValues.DEFAULT_ADMIN_PASSWORD),
 			validationErrors, ValidationErrorType.PASSWORDS);
 		_validate(
+			() -> _validateObjectEncryptionAlgorithm(
+				PropsValues.OBJECT_ENCRYPTION_ALGORITHM),
+			validationErrors, ValidationErrorType.ENCRYPTION_ALGORITHMS);
+		_validate(
 			() -> _validatePasswordsDefaultPolicyMinLength(
 				PropsValues.PASSWORDS_DEFAULT_POLICY_MIN_LENGTH),
 			validationErrors, ValidationErrorType.PASSWORDS);
 		_validate(
-			() -> _validatePasswordsEncryptionAlgorithm(
+			() -> validatePasswordsEncryptionAlgorithm(
 				PropsUtil.get(PropsKeys.PASSWORDS_ENCRYPTION_ALGORITHM)),
 			validationErrors, ValidationErrorType.PASSWORDS);
 		_validate(

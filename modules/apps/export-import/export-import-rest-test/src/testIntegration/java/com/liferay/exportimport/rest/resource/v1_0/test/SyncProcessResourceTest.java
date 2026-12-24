@@ -17,7 +17,6 @@ import com.liferay.exportimport.test.util.ExportImportTestUtil;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -25,9 +24,7 @@ import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -36,14 +33,12 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.sites.kernel.util.Sites;
 
 import java.util.concurrent.TimeUnit;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -55,7 +50,6 @@ import org.junit.runner.RunWith;
  * @author Petteri Karttunen
  * @author Jaime Leon
  */
-@FeatureFlag("LPD-82107")
 @RunWith(Arquillian.class)
 public class SyncProcessResourceTest extends BaseSyncProcessResourceTestCase {
 
@@ -101,14 +95,6 @@ public class SyncProcessResourceTest extends BaseSyncProcessResourceTestCase {
 		).build();
 	}
 
-	@After
-	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		_userLocalService.deleteUser(_user);
-	}
-
 	@Override
 	@Test
 	public void testPostSiteTemplateSyncProcess() throws Exception {
@@ -123,26 +109,10 @@ public class SyncProcessResourceTest extends BaseSyncProcessResourceTestCase {
 
 		_waitForMerge(layout);
 
-		_testPostSiteTemplateSyncProcessWithFeatureFlagDisabled();
 		_testPostSiteTemplateSyncProcessWithInactiveLayoutSetPrototype();
 		_testPostSiteTemplateSyncProcessWithLayoutSelection();
 		_testPostSiteTemplateSyncProcessWithoutPermission();
 		_testPostSiteTemplateSyncProcessWithoutPortletDataHandlers();
-	}
-
-	private void _testPostSiteTemplateSyncProcessWithFeatureFlagDisabled()
-		throws Exception {
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-82107")) {
-
-			assertHttpResponseStatusCode(
-				404,
-				syncProcessResource.postSiteTemplateSyncProcessHttpResponse(
-					_layoutSetPrototype.getLayoutSetPrototypeId(),
-					_toSyncProcessRequest()));
-		}
 	}
 
 	private void _testPostSiteTemplateSyncProcessWithInactiveLayoutSetPrototype()
@@ -339,9 +309,8 @@ public class SyncProcessResourceTest extends BaseSyncProcessResourceTestCase {
 	private Sites _sites;
 
 	private SyncProcessResource _syncProcessResource;
-	private User _user;
 
-	@Inject
-	private UserLocalService _userLocalService;
+	@DeleteAfterTestRun
+	private User _user;
 
 }

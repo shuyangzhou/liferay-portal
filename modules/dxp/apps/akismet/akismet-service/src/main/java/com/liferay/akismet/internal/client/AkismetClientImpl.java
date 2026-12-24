@@ -75,7 +75,7 @@ public class AkismetClientImpl implements AkismetClient {
 		throws PortalException {
 
 		String location = StringBundler.concat(
-			Http.HTTP_WITH_SLASH,
+			Http.HTTPS_WITH_SLASH,
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
 				SecretContextFactory.fromSettings(
@@ -126,7 +126,7 @@ public class AkismetClientImpl implements AkismetClient {
 		}
 
 		String location = StringBundler.concat(
-			Http.HTTP_WITH_SLASH,
+			Http.HTTPS_WITH_SLASH,
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
 				SecretContextFactory.fromSettings(
@@ -187,7 +187,7 @@ public class AkismetClientImpl implements AkismetClient {
 				AkismetServiceConfiguration.class.getName()));
 
 		String location = StringBundler.concat(
-			Http.HTTP_WITH_SLASH,
+			Http.HTTPS_WITH_SLASH,
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM, secretContext,
 				_akismetServiceConfiguration.akismetApiKey()),
@@ -234,7 +234,7 @@ public class AkismetClientImpl implements AkismetClient {
 		throws PortalException {
 
 		String location =
-			Http.HTTP_WITH_SLASH + AkismetConstants.URL_REST +
+			Http.HTTPS_WITH_SLASH + AkismetConstants.URL_REST +
 				AkismetConstants.PATH_VERIFY;
 
 		String response = _sendRequest(
@@ -296,6 +296,7 @@ public class AkismetClientImpl implements AkismetClient {
 		Http.Options options = new Http.Options();
 
 		options.addHeader(HttpHeaders.USER_AGENT, "Akismet/2.5.3");
+		options.setFollowRedirects(false);
 		options.setLocation(location);
 		options.setParts(parts);
 		options.setPost(true);

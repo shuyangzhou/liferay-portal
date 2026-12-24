@@ -6,6 +6,7 @@
 package com.liferay.headless.commerce.admin.catalog.internal.resource.v1_0;
 
 import com.liferay.commerce.currency.service.CommerceCurrencyService;
+import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
 import com.liferay.commerce.pricing.exception.NoSuchPricingClassException;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.model.CommercePricingClassCPDefinitionRel;
@@ -14,6 +15,8 @@ import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogService;
+import com.liferay.exportimport.constants.ExportImportConstants;
+import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductGroup;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductGroupProduct;
 import com.liferay.headless.commerce.admin.catalog.internal.odata.entity.v1_0.ProductGroupEntityModel;
@@ -28,6 +31,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -38,6 +42,7 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
 
+import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -49,10 +54,13 @@ import org.osgi.service.component.annotations.ServiceScope;
  */
 @Component(
 	properties = "OSGI-INF/liferay/rest/v1_0/product-group.properties",
+	property = "export.import.vulcan.batch.engine.task.item.delegate=true",
 	scope = ServiceScope.PROTOTYPE, service = ProductGroupResource.class
 )
 @CTAware
-public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
+public class ProductGroupResourceImpl
+	extends BaseProductGroupResourceImpl
+	implements ExportImportVulcanBatchEngineTaskItemDelegate<ProductGroup> {
 
 	@Override
 	public void deleteProductGroup(Long id) throws Exception {
@@ -87,45 +95,47 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 	}
 
 	@Override
-	public ProductGroup getProductGroup(Long id) throws Exception {
-		return _toProductGroup(GetterUtil.getLong(id));
-	}
+	public ExportImportDescriptor<CommercePricingClass>
+		getExportImportDescriptor() {
 
-	@Override
-	public ProductGroup getProductGroupByExternalReferenceCode(
-			String externalReferenceCode)
-		throws Exception {
+		return new ExportImportDescriptor<>() {
 
-		CommercePricingClass commercePricingClass =
-			_commercePricingClassService.
-				fetchCommercePricingClassByExternalReferenceCode(
-					externalReferenceCode, contextCompany.getCompanyId());
+			@Override
+			public String getKey() {
+				return ProductGroupResourceImpl.class.getName();
+			}
 
-		if (commercePricingClass == null) {
-			throw new NoSuchPricingClassException(
-				"Unable to find product group with external reference code " +
-					externalReferenceCode);
-		}
+			@Override
+			public String getLabelLanguageKey() {
+				return "product-groups";
+			}
 
-		return _toProductGroup(
-			commercePricingClass.getCommercePricingClassId());
-	}
+			@Override
+			public Class<CommercePricingClass> getModelClass() {
+				return CommercePricingClass.class;
+			}
 
-	@Override
-	public Page<ProductGroup> getProductGroupsPage(
-			String search, Filter filter, Pagination pagination, Sort[] sorts)
-		throws Exception {
+			@Override
+			public List<String> getNestedFields() {
+				return List.of("creator", "products");
+			}
 
-		return SearchUtil.search(
-			null, booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
-			CommercePricingClass.class.getName(), search, pagination,
-			queryConfig -> queryConfig.setSelectedFieldNames(
-				Field.ENTRY_CLASS_PK),
-			searchContext -> searchContext.setCompanyId(
-				contextCompany.getCompanyId()),
-			sorts,
-			document -> _toProductGroup(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
+			@Override
+			public String getPortletId() {
+				return CommercePricingPortletKeys.COMMERCE_PRICING_CLASSES;
+			}
+
+			@Override
+			public Scope getScope() {
+				return Scope.COMPANY;
+			}
+
+			@Override
+			public String getSectionKey() {
+				return ExportImportConstants.SECTION_KEY_PRICING;
+			}
+
+		};
 	}
 
 	@Override
@@ -165,7 +175,49 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 	}
 
 	@Override
-	public ProductGroup postProductGroup(ProductGroup productGroup)
+	protected ProductGroup doGetProductGroup(Long id) throws Exception {
+		return _toProductGroup(GetterUtil.getLong(id));
+	}
+
+	@Override
+	protected ProductGroup doGetProductGroupByExternalReferenceCode(
+			String externalReferenceCode)
+		throws Exception {
+
+		CommercePricingClass commercePricingClass =
+			_commercePricingClassService.
+				fetchCommercePricingClassByExternalReferenceCode(
+					externalReferenceCode, contextCompany.getCompanyId());
+
+		if (commercePricingClass == null) {
+			throw new NoSuchPricingClassException(
+				"Unable to find product group with external reference code " +
+					externalReferenceCode);
+		}
+
+		return _toProductGroup(
+			commercePricingClass.getCommercePricingClassId());
+	}
+
+	@Override
+	protected Page<ProductGroup> doGetProductGroupsPage(
+			String search, Filter filter, Pagination pagination, Sort[] sorts)
+		throws Exception {
+
+		return SearchUtil.search(
+			null, booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
+			CommercePricingClass.class.getName(), search, pagination,
+			queryConfig -> queryConfig.setSelectedFieldNames(
+				Field.ENTRY_CLASS_PK),
+			searchContext -> searchContext.setCompanyId(
+				contextCompany.getCompanyId()),
+			sorts,
+			document -> _toProductGroup(
+				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
+	}
+
+	@Override
+	protected ProductGroup doPostProductGroup(ProductGroup productGroup)
 		throws Exception {
 
 		CommercePricingClass commercePricingClass = _addOrUpdateProductGroup(
@@ -176,7 +228,7 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 	}
 
 	@Override
-	public ProductGroup putProductGroupByExternalReferenceCode(
+	protected ProductGroup doPutProductGroupByExternalReferenceCode(
 			String externalReferenceCode, ProductGroup productGroup)
 		throws Exception {
 
@@ -185,6 +237,16 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 
 		return _toProductGroup(
 			commercePricingClass.getCommercePricingClassId());
+	}
+
+	@Override
+	protected Long getPermissionCheckerGroupId(Object id) {
+		return 0L;
+	}
+
+	@Override
+	protected String getPermissionCheckerResourceName(Object id) {
+		return CommercePricingClass.class.getName();
 	}
 
 	private CommercePricingClass _addOrUpdateProductGroup(
@@ -198,7 +260,13 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 				LanguageUtils.getLocalizedMap(productGroup.getDescription()),
 				_serviceContextHelper.getServiceContext());
 
-		// Update nested resources
+		Map<String, ?> customFields = productGroup.getCustomFields();
+
+		if (MapUtil.isNotEmpty(customFields)) {
+			ExpandoUtil.updateExpando(
+				contextCompany.getCompanyId(), CommercePricingClass.class,
+				commercePricingClass.getPrimaryKey(), customFields);
+		}
 
 		return _updateNestedResources(productGroup, commercePricingClass);
 	}
@@ -271,7 +339,7 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 
 		Map<String, ?> customFields = productGroup.getCustomFields();
 
-		if ((customFields != null) && !customFields.isEmpty()) {
+		if (MapUtil.isNotEmpty(customFields)) {
 			ExpandoUtil.updateExpando(
 				contextCompany.getCompanyId(), CommercePricingClass.class,
 				commercePricingClass.getPrimaryKey(), customFields);

@@ -1,0 +1,1030 @@
+@component-name = "portal-search"
+definition {
+
+	property browser.chrome.version = "139.0";
+	property portal.acceptance = "true";
+	property portal.release = "true";
+	property portal.suite.search.engine = "elasticsearch9,opensearch2";
+	property portal.upstream = "true";
+	property testray.main.component.name = "Search Infrastructure > Elasticsearch Connector";
+
+	setUp {
+		TestCase.setUpPortalInstance();
+
+		User.firstLoginPG();
+	}
+
+	tearDown {
+		var testLiferayVirtualInstance = PropsUtil.get("test.liferay.virtual.instance");
+
+		if (${testLiferayVirtualInstance} == "true") {
+			PortalInstances.tearDownCP();
+		}
+	}
+
+	@priority = 4
+	test AssertIndexOnStartup {
+		property search.environment.suite.exclude = "true";
+		property test.assert.warning.exceptions = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+		property timeout.explicit.wait = "120";
+
+		task ("Enable dynamic and manual selection") {
+			AssetPublisherPortlet.enableDynamicAndManualSelection();
+		}
+
+		JSONWebcontent.addWebContent(
+			content = "WC WebContent Content",
+			groupName = "Guest",
+			title = "WC WebContent Title");
+
+		JSONDocument.addFile(
+			dmDocumentDescription = "DM Document Description",
+			dmDocumentTitle = "DM Document Title",
+			groupName = "Guest");
+
+		JSONBlog.addEntry(
+			entryContent = "Blogs Entry Content",
+			entryTitle = "Blogs Entry Title");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Asset Publisher Page");
+
+		var portalURL = PropsUtil.get("portal.url");
+
+		Navigator.openSpecificURL(url = "${portalURL}/web/guest/asset-publisher-page");
+
+		JSONLayout.addWidgetToPublicLayout(
+			column = 1,
+			groupName = "Guest",
+			layoutName = "Asset Publisher Page",
+			widgetName = "Asset Publisher");
+
+		var companyId = JSONCompany.getCompanyId();
+		var port = Elasticsearch.getServerPort();
+		var portalHostname = PropsUtil.get("portal.hostname");
+
+		var curl = '''
+			http://${portalHostname}:${port}/liferay-${companyId}/_delete_by_query?pretty \
+				-H 'Content-Type: application/json' \
+				-d '{
+					"query": {
+						"match": {
+							"_type": "_doc"
+						}
+					}
+				}'
+		''';
+
+		com.liferay.poshi.runner.util.JSONCurlUtil.post(${curl});
+
+		Portlet.shutdownServer();
+
+		var newProperty = "index.on.startup=true";
+
+		AntCommands.runCommand("build-test.xml", "portal-ext-properties-update -Dadd.new.properties=true -Dupdate.properties=${newProperty}");
+
+		Portlet.startServer(deleteLiferayHome = "false");
+
+		WaitForConsoleTextPresent(value1 = "Finished reindexing company ${companyId} for class name com.liferay.blogs.model.BlogsEntry");
+
+		WaitForConsoleTextPresent(value1 = "Finished reindexing company ${companyId} for class name com.liferay.document.library.kernel.model.DLFileEntry");
+
+		WaitForConsoleTextPresent(value1 = "Finished reindexing company ${companyId} for class name com.liferay.journal.model.JournalArticle");
+
+		Navigator.openSpecificURL(url = "${portalURL}/web/guest/asset-publisher-page");
+
+		AssertElementPresent(
+			key_assetTitle = "Blogs Entry Title",
+			locator1 = "AP#ASSET_ABSTRACT_TITLE");
+
+		AssertElementPresent(
+			key_assetTitle = "DM Document Title",
+			locator1 = "AP#ASSET_ABSTRACT_TITLE");
+
+		AssertElementPresent(
+			key_assetTitle = "WC WebContent Title",
+			locator1 = "AP#ASSET_ABSTRACT_TITLE");
+
+		SearchPage.searchEmbedded(searchTerm = "test");
+
+		AssertElementPresent(
+			key_searchAssetTitle = "Blogs Entry Title",
+			key_searchAssetType = "Blogs Entry",
+			locator1 = "SearchPage#RESULT_TITLE_SPECIFIC");
+
+		AssertElementPresent(
+			key_searchAssetTitle = "DM Document Title",
+			key_searchAssetType = "Document",
+			locator1 = "SearchPage#RESULT_TITLE_SPECIFIC");
+
+		AssertElementPresent(
+			key_searchAssetTitle = "Test Test",
+			key_searchAssetType = "User",
+			locator1 = "SearchPage#RESULT_TITLE_SPECIFIC");
+
+		AssertElementPresent(
+			key_searchAssetTitle = "WC WebContent Title",
+			key_searchAssetType = "Web Content Article",
+			locator1 = "SearchPage#RESULT_TITLE_SPECIFIC");
+
+		SearchPage.searchEmbedded(searchTerm = "Home");
+
+		AssertElementPresent(
+			key_searchAssetTitle = "Home",
+			key_searchAssetType = "Page",
+			locator1 = "SearchPage#RESULT_TITLE_SPECIFIC");
+	}
+
+	@priority = 5
+	test AssertSearchAdmin {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		ApplicationsMenu.gotoRootPortlet(
+			panel = "Control Panel",
+			portlet = "Search");
+
+		AssertTextEquals.assertPartialText(
+			locator1 = "SearchAdmin#SEARCH_ENGINE_VENDOR",
+			value1 = "Elasticsearch");
+
+		var clientVersion = Elasticsearch.getClientVersion();
+
+		AssertTextEquals.assertPartialText(
+			locator1 = "SearchAdmin#CLIENT_VERSION",
+			value1 = ${clientVersion});
+
+		SearchAdministration.openFieldMappings();
+
+		Click(
+			key_navNested = "liferay-0",
+			locator1 = "NavNested#NAV_NESTED_LINK");
+
+		AssertTextEquals.assertPartialText(
+			indexName = "liferay-0",
+			locator1 = "Search#FIELD_MAPPINGS_EDITOR",
+			value1 = "liferay-0");
+
+		var companyId = JSONCompany.getCompanyId();
+
+		var liferayIndexName = "liferay-${companyId}";
+
+		Click(
+			key_navNested = ${liferayIndexName},
+			locator1 = "NavNested#NAV_NESTED_LINK");
+
+		AssertTextEquals.assertPartialText(
+			indexName = ${liferayIndexName},
+			locator1 = "Search#FIELD_MAPPINGS_EDITOR",
+			value1 = ${liferayIndexName});
+	}
+
+	@priority = 4
+	test AssertSearchInsightsExplain {
+		JSONWebcontent.addWebContent(
+			content = "WC Content",
+			groupName = "Guest",
+			title = "apple");
+
+		SearchPage.addWidgets(searchPortletList = "Search Insights");
+
+		SearchPage.openSearchPage();
+
+		Portlet.gotoPortletOptions(
+			portletName = "Search Insights",
+			portletOption = "Configuration");
+
+		SelectFrame(locator1 = "IFrame#CONFIGURATION");
+
+		AssertChecked(
+			checkboxName = "Enable Score Explanation",
+			locator1 = "Checkbox#ANY_CHECKBOX");
+
+		IFrame.closeFrame();
+
+		SearchPage.searchEmbedded(searchTerm = "apple");
+
+		AssertElementPresent(
+			key_text = "\"explain\"",
+			locator1 = "SearchPage#SEARCH_INSIGHTS_WIDGET_REQUEST_QUERY");
+
+		AssertElementPresent(
+			key_text = "\"_explanation\"",
+			locator1 = "SearchPage#SEARCH_INSIGHTS_WIDGET_RESPONSE_QUERY");
+
+		Portlet.gotoPortletOptions(
+			portletName = "Search Insights",
+			portletOption = "Configuration");
+
+		SelectFrame(locator1 = "IFrame#CONFIGURATION");
+
+		Uncheck(
+			checkboxName = "Enable Score Explanation",
+			locator1 = "Checkbox#ANY_CHECKBOX");
+
+		PortletEntry.save();
+
+		IFrame.closeFrame();
+
+		SearchPage.searchEmbedded(searchTerm = "apple");
+
+		AssertElementPresent(
+			key_text = "\"explain\"",
+			locator1 = "SearchPage#SEARCH_INSIGHTS_WIDGET_REQUEST_QUERY");
+
+		AssertElementNotPresent(
+			key_text = "\"_explanation\"",
+			locator1 = "SearchPage#SEARCH_INSIGHTS_WIDGET_RESPONSE_QUERY");
+	}
+
+	@priority = 5
+	test AssertSidecarAutoInstall {
+		property delete.sidecar.bundle = "true";
+		property embedded.elasticsearch.only = "true";
+		property environment.acceptance = "true";
+		property operating.system.types = "alpine,amazonlinux,centos,debian,fedora,orcllinux,osx,redhat,rockylinux,solaris,suse,ubuntu,windows";
+		property search.environment.suite.exclude = "true";
+		property test.assert.warning.exceptions = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		var sidecarVersion = Elasticsearch.getSidecarVersion();
+
+		AssertConsoleTextPresent(value1 = "Sidecar Elasticsearch ${sidecarVersion} liferay_sidecar started at [\d\.]+:9201");
+
+		JSONWebcontent.addWebContent(
+			content = "WC Content",
+			groupName = "Guest",
+			title = "apple");
+
+		SearchPage.searchEmbedded(searchTerm = "apple");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "apple",
+			searchAssetType = "Web Content Article");
+	}
+
+	@priority = 3
+	test BulkExecutionFailuresAreLoggedCorrectly {
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		SystemSettings.openToConfigInSystemSettings(portletId = "com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration");
+
+		FormFields.editTextMultiline(
+			fieldName = "additionalIndexConfigurations",
+			fieldValue = "index.mapping.total_fields.limit: 100");
+
+		SystemSettings.saveConfiguration();
+
+		ApplicationsMenu.gotoRootPortlet(
+			panel = "Control Panel",
+			portlet = "Search");
+
+		Elasticsearch.assertElasticsearchIsReady();
+
+		SearchAdministration.executeReindex();
+
+		JSONWebcontent.addWebContent(
+			content = "WC Content",
+			groupName = "Guest",
+			title = "WC Title");
+
+		AssertConsoleTextPresent(value1 = "Limit of total fields \[100\] has been exceeded");
+	}
+
+	@description = "This is a use case for LPS-177666"
+	@priority = 3
+	test CanSetDefaultReindexExecutionMode {
+		property custom.properties = "feature.flag.LPS-177664=true";
+		property osgi.module.configuration.file.names = "com.liferay.portal.search.configuration.ReindexConfiguration.config";
+		property osgi.module.configurations = "defaultReindexExecutionMode=\"concurrent\"";
+		property test.liferay.virtual.instance = "false";
+
+		SearchAdministration.openIndexActions();
+
+		AssertElementPresent(
+			key_text = "Concurrent",
+			locator1 = "Button#ANY");
+	}
+
+	@priority = 5
+	test ElasticsearchClusteringSmokeTest {
+		property elasticsearch.cluster.size = "2";
+		property minimum.slave.ram = "24";
+		property remote.elasticsearch.enabled = "true";
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		task ("Enable Message Boards") {
+			MessageboardsPortlet.enableMessageBoards();
+		}
+
+		Elasticsearch.viewClusterStatusViaClusterHealthAPI(
+			nodePort = 9200,
+			numberOfNodes = 2);
+
+		SearchAdministration.openSearchAdmin();
+
+		AssertElementPresent(
+			key_panel = "Nodes (2)",
+			locator1 = "Panel#PANEL_EXPANDED");
+
+		JSONMBMessage.addMessage(
+			groupName = "Guest",
+			threadBody = "Orange",
+			threadSubject = "Apple");
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentDescription = "Orange",
+			dmDocumentTitle = "Apple",
+			groupName = "Guest",
+			mimeType = "text/plain",
+			sourceFileName = "Document_1.txt");
+
+		SearchPage.openSearchPage(searchTerm = "Apple");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "Apple",
+			searchAssetType = "Document");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "Apple",
+			searchAssetType = "Message Boards Message");
+
+		SearchPage.openSearchPage(searchTerm = "Orange");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "Apple",
+			searchAssetType = "Document");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "Apple",
+			searchAssetType = "Message Boards Message");
+	}
+
+	@priority = 5
+	test MultipleConnectionsSmokeTest {
+		property elasticsearch.multiple.connections = "true";
+		property remote.elasticsearch.enabled = "true";
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		SearchAdministration.openSearchAdmin();
+
+		AssertTextEquals(
+			locator1 = "SearchAdmin#ACTIVE_CONNECTION_COUNT",
+			value1 = 2);
+
+		AssertTextEquals(
+			key_connectionId = "__REMOTE__",
+			locator1 = "SearchAdmin#CLUSTER_NAME",
+			value1 = "LiferayElasticsearchCluster");
+
+		AssertTextEquals(
+			key_connectionId = "connection2",
+			locator1 = "SearchAdmin#CLUSTER_NAME",
+			value1 = "LiferayElasticsearchClusterTwo");
+
+		JSONWebcontent.addWebContent(
+			content = "WC Content",
+			groupName = "Guest",
+			title = "apple");
+
+		SearchPage.openSearchPage(searchTerm = "apple");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "apple",
+			searchAssetType = "Web Content Article");
+
+		var portalHostname = PropsUtil.get("portal.hostname");
+
+		var curlSecondConnection = '''
+			http://${portalHostname}:9202/connection2_index/_doc/1?pretty \
+				-H 'Content-Type: application/json' \
+				-d '{"connection2_field" : "multiple connections is cool"}'
+		''';
+
+		com.liferay.poshi.runner.util.JSONCurlUtil.post(${curlSecondConnection});
+
+		var portalURL = PropsUtil.get("portal.url");
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Multiple Connections Page");
+
+		JSONLayout.updateLayoutTemplateOfPublicLayout(
+			groupName = "Guest",
+			layoutName = "Multiple Connections Page",
+			layoutTemplate = "3 Columns");
+
+		SearchPage.addWidgets(
+			layoutName = "Multiple Connections Page",
+			searchPortletList = "Custom Filter");
+
+		SearchPage.addWidgets(
+			column = 2,
+			layoutName = "Multiple Connections Page",
+			searchPortletList = "Search Results");
+
+		SearchPage.addWidgets(
+			column = 3,
+			layoutName = "Multiple Connections Page",
+			searchPortletList = "Search Options");
+
+		SearchPage.addWidgets(
+			column = 3,
+			layoutName = "Multiple Connections Page",
+			searchPortletList = "Low Level Search Options");
+
+		Navigator.openSpecificURL(url = "${portalURL}/web/guest/multiple-connections-page");
+
+		SearchPage.configureSearchOptions(allowEmptySearches = "true");
+
+		SearchPage.configureCustomFilter(
+			filterField = "connection2_field",
+			filterQueryType = "Match",
+			filterValue = "cool",
+			occur = "must");
+
+		SearchResults.configureSearchResults(fieldsToDisplay = "connection2_field");
+
+		SearchPage.configureLowLevelSearchOptions(
+			connectionId = "connection2",
+			indexes = "connection2_index");
+
+		Refresh();
+
+		AssertElementPresent(
+			key_searchAssetTitle = "multiple connections is cool",
+			locator1 = "SearchPage#RESULT_TITLE");
+	}
+
+	@priority = 5
+	test OSGiConfigSmokeTest {
+		property embedded.elasticsearch.only = "true";
+		property osgi.module.configuration.file.names = "com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config";
+		property osgi.module.configurations = "clusterName=\"LiferayElasticsearchCluster1\"";
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		var portalHostname = PropsUtil.get("portal.hostname");
+
+		Navigator.openSpecificURL(url = "http://${portalHostname}:9201");
+
+		Elasticsearch.viewClusterStatus(clusterStatus = "\"cluster_name\" : \"LiferayElasticsearchCluster1\"");
+	}
+
+	@description = "This is a use case for LPS-188222."
+	@priority = 4
+	test PerformConcurrentReindexAndSwitchElasticsearchConnections {
+		property embedded.elasticsearch.only = "true";
+		property portal.acceptance = "quarantine";
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		task ("Execute concurrent reindex while using sidecar") {
+			SearchAdministration.executeReindex(reindexMode = "Concurrent");
+		}
+
+		task ("Deploy remote Elasticsearch server and connect it to Portal") {
+			AntCommands.runCommand("build-test-elasticsearch9.xml", "start-elasticsearch");
+		}
+
+		task ("Confirm Portal is connected to the remote Elasticsearch server before moving on") {
+			Navigator.openURL();
+
+			SearchAdministration.openSearchAdmin();
+
+			WaitForElementPresent(
+				locator1 = "Panel#PANEL",
+				value1 = "NODES (1)");
+
+			AssertTextEquals.assertPartialText(
+				locator1 = "SearchAdmin#CONNECTION_ID",
+				value1 = "__REMOTE__");
+		}
+
+		task ("Execute concurrent reindex while using remote Elasticsearch") {
+			SearchAdministration.executeReindex(reindexMode = "Concurrent");
+		}
+
+		task ("Perform a search and assert that no errors are thrown") {
+			Navigator.openURL();
+
+			SearchPage.searchEmbedded(searchTerm = "test");
+
+			AssertElementNotPresent(locator1 = "Portlet#ERROR");
+		}
+
+		task ("Assert that the indexNameCurrent field is still populated in the CompanyInfo database table") {
+			var companyId = JSONCompany.getCompanyId();
+
+			SQL.assertTextInSQLStatementResult(
+				sqlStatement = "SELECT indexNameCurrent FROM CompanyInfo WHERE companyId = ${companyId}",
+				text = "liferay-${companyId}");
+		}
+	}
+
+	@description = "This is a use case for LPS-130753."
+	@priority = 4
+	test ReindexSpecificPortalInstances {
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		SearchAdministration.executeReindex(executionScope = "System");
+
+		var companyId = JSONCompany.getCompanyId();
+
+		AssertConsoleTextNotPresent(value1 = "Start reindexing company ${companyId} with execution mode");
+
+		AssertConsoleTextPresent(value1 = "Start reindexing company 0 with execution mode");
+
+		SearchAdministration.executeReindex(executionScope = "liferay.com");
+
+		AssertConsoleTextPresent(value1 = "Start reindexing company ${companyId} with execution mode");
+
+		SearchAdministration.executeReindex(executionScope = "All Instances");
+	}
+
+	@description = "Test that a web content article is still available both during and after a Sync Reindex"
+	@priority = 4
+	test ReindexWebContentWithSyncExecutionMode {
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		task ("Create a new Web Content Article") {
+			JSONWebcontent.addWebContent(
+				content = "WC WC",
+				groupName = "Guest",
+				title = "WC Title");
+		}
+
+		task ("Begin a full reindex using sync execution mode") {
+			SearchAdministration.executeReindex(
+				reindexMode = "Sync",
+				waitForReindexFinished = "false");
+		}
+
+		task ("Assert that the Web Content Article is still present within Web Content during sync reindex") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "guest");
+
+			AssertElementPresent(locator1 = "Search#REINDEX_IN_PROGRESS_INDICATOR");
+
+			LexiconEntry.viewEntryName(rowEntry = "WC Title");
+		}
+
+		task ("Reindex the individual Web Content Article index using sync execution mode") {
+			SearchAdministration.openIndexActions();
+
+			WaitForElementNotPresent(locator1 = "Search#REINDEX_IN_PROGRESS_INDICATOR");
+
+			Click(locator1 = "SearchAdmin#REINDEX_MODE_DROPDOWN");
+
+			Click(
+				key_reindexMode = "Sync",
+				locator1 = "SearchAdmin#REINDEX_MODE_DROPDOWN_ITEM");
+
+			SearchAdministration.startReindex(action = "Web Content Article");
+		}
+
+		task ("Assert that the Web Content Article is still present within Web Content after sync reindex") {
+			WebContentNavigator.openWebContentAdmin(siteURLKey = "guest");
+
+			LexiconEntry.viewEntryName(rowEntry = "WC Title");
+		}
+	}
+
+	@description = "This is a use case for LPS-177665."
+	@priority = 4
+	test ReindexWithConcurrentExecutionMode {
+		property portal.release = "false";
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		task ("Assert that indexNameCurrent and indexNameNext fields in the database table 'CompanyInfo' are empty when a Concurrent reindex has not been executed yet") {
+			var companyId = JSONCompany.getCompanyId();
+
+			SQL.assertTextNotInSQLStatementResult(
+				sqlStatement = "SELECT indexNameCurrent,indexNameNext FROM CompanyInfo WHERE companyId = ${companyId}",
+				text = "liferay-${companyId}");
+		}
+
+		task ("Begin a reindex of the primary Portal instance using concurrent execution mode") {
+			SearchAdministration.executeReindex(
+				executionScope = "liferay.com",
+				reindexMode = "Concurrent",
+				waitForReindexFinished = "false");
+		}
+
+		task ("Assert that the indexNameNext field is now populated in the database table 'CompanyInfo'") {
+			var companyId = JSONCompany.getCompanyId();
+			var sqlResults = "";
+
+			while ((!(contains(${sqlResults}, "liferay-${companyId}"))) && (maxIterations = "10")) {
+				var sqlResults = SQL.executeSQLStatement(sqlStatement = "SELECT indexNameNext FROM CompanyInfo WHERE companyId = ${companyId}");
+			}
+
+			if (!(contains(${sqlResults}, "liferay-${companyId}"))) {
+				fail("The SQL query result does not contain text: liferay-${companyId}");
+			}
+		}
+
+		task ("Assert that search results are still returned during a reindex") {
+			SearchPage.openSearchPage(searchTerm = "test");
+
+			AssertElementPresent(locator1 = "Search#REINDEX_IN_PROGRESS_INDICATOR");
+
+			SearchResults.viewSearchResults(
+				searchAssetTitle = "Test Test",
+				searchAssetType = "User");
+		}
+
+		task ("Assert that there are 2 Portal instance indices while a concurrent reindex is running") {
+			SearchAdministration.openFieldMappings();
+
+			VerifyElementPresent(locator1 = "//a[text()='liferay-${companyId}']");
+
+			AssertElementPresent(locator1 = "//a[contains(text(),'liferay-${companyId}-2')]");
+		}
+
+		task ("Assert that there is only 1 Portal instance index after a concurrent reindex completes") {
+			WaitForConsoleTextPresent(value1 = "Finished reindexing company ${companyId} with execution mode concurrent");
+
+			Refresh();
+
+			AssertElementNotPresent(locator1 = "//a[text()='liferay-${companyId}']");
+
+			AssertElementPresent(locator1 = "//a[contains(text(),'liferay-${companyId}-2')]");
+		}
+
+		task ("Assert that the indexNameCurrent field is now populated in the database table 'CompanyInfo'") {
+			var companyId = JSONCompany.getCompanyId();
+
+			SQL.assertTextInSQLStatementResult(
+				sqlStatement = "SELECT indexNameCurrent FROM CompanyInfo WHERE companyId = ${companyId}",
+				text = "liferay-${companyId}");
+		}
+	}
+
+	@description = "This is a use case for LPS-177670."
+	@priority = 4
+	test ReindexWithSyncExecutionMode {
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		task ("Create a stale document in the default company index") {
+			var companyId = JSONCompany.getCompanyId();
+			var port = Elasticsearch.getServerPort();
+			var portalHostname = PropsUtil.get("portal.hostname");
+
+			var curl = '''
+				http://${portalHostname}:${port}/liferay-${companyId}/_doc \
+					-H 'Content-Type: application/json' \
+					-d '{
+						"companyId": "${companyId}",
+						"entryClassName": "com.liferay.portal.kernel.model.User",
+						"userName": "alpha bravo"
+					}'
+			''';
+
+			com.liferay.poshi.runner.util.JSONCurlUtil.post(${curl});
+		}
+
+		task ("Grab the timestamp value for the 'Test Test' user document from the index before a Sync reindex is executed") {
+			var curl = '''
+				http://${portalHostname}:${port}/liferay-${companyId}/_search?pretty \
+					-H 'Content-Type: application/json' \
+					-d '{
+						"query": {
+							"bool": {
+								"must": [
+									{
+										"match": {
+											"screenName": "default-service-account"
+										}
+									},
+									{
+										"match": {
+											"entryClassName": "com.liferay.portal.kernel.model.User"
+										}
+									}
+								]
+							}
+						}
+					}'
+			''';
+
+			var preSyncReindexTimestamp = JSONCurlUtil.get(${curl}, "$.hits.hits[0]._source.timestamp");
+		}
+
+		task ("Begin a reindex using sync execution mode") {
+			SearchAdministration.executeReindex(
+				reindexMode = "Sync",
+				waitForReindexFinished = "false");
+		}
+
+		task ("Assert that search results are still returned during the reindex") {
+			SearchPage.openSearchPage(searchTerm = "tree");
+
+			AssertElementPresent(locator1 = "Search#REINDEX_IN_PROGRESS_INDICATOR");
+
+			SearchResults.viewSearchResults(
+				searchAssetTitle = "tree.png",
+				searchAssetType = "Document");
+		}
+
+		task ("After the reindex is complete, assert the timestamp value for the 'Test Test' user document has updated in the index") {
+			SearchAdministration.openIndexActions();
+
+			WaitForElementNotPresent(locator1 = "Search#REINDEX_IN_PROGRESS_INDICATOR");
+
+			SearchPage.openSearchPage();
+
+			var postSyncReindexTimestamp = JSONCurlUtil.get(${curl}, "$.hits.hits[0]._source.timestamp");
+
+			if (${preSyncReindexTimestamp} != ${postSyncReindexTimestamp}) {
+				echo("The timestamp value for the 'Test Test' user document has been updated in the index");
+			}
+			else {
+				fail("The timestamp value for the 'Test Test' user document has not been updated in the index");
+			}
+		}
+
+		task ("Assert the stale document created earlier has been deleted from the index") {
+			var curl = '''
+				http://${portalHostname}:${port}/liferay-${companyId}/_search?pretty \
+					-H 'Content-Type: application/json' \
+					-d '{
+						"query": {
+							"bool": {
+								"must": [
+									{
+										"match": {
+											"userName": "alpha bravo"
+										}
+									}
+								]
+							}
+						}
+					}'
+			''';
+
+			var staleDocumentHitCount = JSONCurlUtil.get(${curl}, "$.hits.total.value");
+
+			if (${staleDocumentHitCount} == 0) {
+				echo("The stale document has been deleted from the index");
+			}
+			else {
+				fail("The stale document was not deleted from the index");
+			}
+		}
+	}
+
+	@priority = 5
+	test SearchWithNonLiferayIndex {
+		property embedded.elasticsearch.only = "true";
+		property portal.acceptance = "quarantine";
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		var portalHostname = PropsUtil.get("portal.hostname");
+
+		Navigator.openSpecificURL(url = "http://${portalHostname}:9201");
+
+		AntCommands.runCommand("build-test-elasticsearch9.xml", "add-boston-dataset-index -Dbackup.index=boston311 -Delasticsearch.port=9201");
+
+		Navigator.openURL();
+
+		SearchAdministration.executeReindex();
+
+		JSONLayout.addPublicLayout(
+			groupName = "Guest",
+			layoutName = "Search Page");
+
+		SearchPage.addWidgets(
+			layoutName = "Search Page",
+			searchPortletList = "Custom Filter,Low Level Search Options,Search Results,Search Bar");
+
+		var portalURL = PropsUtil.get("portal.url");
+
+		Navigator.openSpecificURL(url = "${portalURL}/web/guest/search-page");
+
+		SearchPage.configureCustomFilter(
+			customParameterName = "q",
+			federatedSearchKey = "s1",
+			filterField = "case_title,closure_reason",
+			filterQueryType = "Multi Match");
+
+		SearchPage.configureLowLevelSearchOptions(
+			federatedSearchKey = "s1",
+			indexes = "boston311");
+
+		SearchResults.configureSearchResults(
+			federatedSearchKey = "s1",
+			fieldsToDisplay = "case_title,closure_reason,case_enquiry_id");
+
+		SearchPage.configureSearchBarWidget(federatedSearchKey = "s1");
+
+		SearchPage.searchWidget(searchTerm = "bicycle");
+
+		AssertTextEquals.assertPartialText(
+			key_searchAssetTitle = "Abandoned Bicycle",
+			locator1 = "SearchPage#RESULT_TITLE",
+			value1 = "Abandoned Bicycle");
+
+		AssertTextEquals.assertPartialText(
+			locator1 = "SearchPage#RESULTS_PORTLET_SEARCH_QUERY",
+			value1 = "1 result for bicycle");
+	}
+
+	@ignore = "true"
+	@priority = 4
+	test SwitchSidecarToRemote {
+		property embedded.elasticsearch.only = "true";
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		JSONWebcontent.addWebContent(
+			content = "WC WebContent Content",
+			groupName = "Guest",
+			title = "WC WebContent Title");
+
+		var baseURL = PropsUtil.get("portal.url");
+
+		ServerAdministration.openServerAdmin();
+
+		ServerAdministration.addCategoryLogLevels(
+			categoryLevel = "INFO",
+			categoryName = "com.liferay.portal.search.elasticsearch9.internal.connection");
+
+		AntCommands.runCommand("build-test-elasticsearch9.xml", "start-elasticsearch");
+
+		WaitForConsoleTextPresent(value1 = "Stopping sidecar Elasticsearch");
+
+		WaitForConsoleTextPresent(value1 = "Returning connection with ID: __REMOTE__");
+
+		var javaProcesses = ExecUtil.executeCommand("jps -v");
+		var sidecarCurlResponse = ExecUtil.executeCommand("curl -X GET http://localhost:9201");
+
+		if (contains(${javaProcesses}, "sidecar") || contains(${sidecarCurlResponse}, "cluster_name")) {
+			fail("Failed: Sidecar is still running.");
+		}
+
+		Navigator.openURL();
+
+		SearchAdministration.openSearchAdmin();
+
+		WaitForElementPresent(
+			locator1 = "Panel#PANEL",
+			value1 = "NODES (1)");
+
+		var clientVersion = Elasticsearch.getClientVersion();
+		var serverVersion = Elasticsearch.getServerVersion();
+
+		SearchAdministration.assertEngineVendorAndVersions(
+			clientVersion = ${clientVersion},
+			engineVendor = "Elasticsearch",
+			serverVersion = ${serverVersion});
+
+		AssertTextEquals.assertPartialText(
+			locator1 = "SearchAdmin#CONNECTION_ID",
+			value1 = "__REMOTE__");
+
+		AssertTextNotEquals.assertNotPartialMatch(
+			locator1 = "SearchAdmin#SEARCH_ENGINE_VENDOR",
+			value1 = "(Sidecar)");
+
+		AssertTextNotEquals.assertNotPartialMatch(
+			locator1 = "SearchAdmin#CONNECTION_ID",
+			value1 = "__SIDECAR__");
+
+		SearchAdministration.executeReindex();
+
+		Navigator.openURL();
+
+		SearchPage.searchEmbedded(searchTerm = "WebContent");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "WC WebContent Title",
+			searchAssetType = "Web Content Article");
+
+		AntCommands.runCommand("build-test-elasticsearch9.xml", "stop-elasticsearch");
+	}
+
+	@description = "This is a use case for LPS-57894."
+	@priority = 3
+	test UpdateSystemSettingsWithoutPortalRestart {
+		property embedded.elasticsearch.only = "true";
+		property portal.acceptance = "quarantine";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		JSONWebcontent.addWebContent(
+			content = "WC Content",
+			groupName = "Guest",
+			title = "apple");
+
+		Navigator.openURL();
+
+		SearchPage.searchEmbedded(searchTerm = "apple");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "apple",
+			searchAssetType = "Web Content Article");
+
+		ApplicationsMenu.gotoRootPortlet(
+			panel = "Control Panel",
+			portlet = "System Settings");
+
+		SystemSettings.gotoConfiguration(
+			configurationCategory = "Search",
+			configurationName = "Elasticsearch 9",
+			configurationScope = "System Scope");
+
+		FormFields.editTextMultiline(
+			fieldName = "clusterName",
+			fieldValue = "LiferayElasticsearchCluster1");
+
+		SystemSettings.saveConfiguration();
+
+		WaitForConsoleTextPresent(value1 = "Stopping sidecar Elasticsearch");
+
+		// LRCI-2401
+
+		Pause(value1 = 30000);
+
+		var portalHostname = PropsUtil.get("portal.hostname");
+
+		Navigator.openSpecificURL(url = "http://${portalHostname}:9201");
+
+		Elasticsearch.viewClusterStatus(clusterStatus = "\"cluster_name\" : \"LiferayElasticsearchCluster1\"");
+
+		Navigator.openURL();
+
+		SearchAdministration.openSearchAdmin();
+
+		AssertTextEquals.assertPartialText(
+			key_connectionId = "__SIDECAR__",
+			locator1 = "SearchAdmin#CLUSTER_NAME",
+			value1 = "LiferayElasticsearchCluster1");
+
+		Navigator.openURL();
+
+		SearchPage.searchEmbedded(searchTerm = "apple");
+
+		SearchResults.viewSearchResults(
+			searchAssetTitle = "apple",
+			searchAssetType = "Web Content Article");
+	}
+
+	@description = "This is a use case for LPS-161063."
+	@priority = 4
+	test WarnTracePresentWithDataInconsistency {
+		property search.environment.suite.exclude = "true";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
+
+		JSONDocument.addFileWithUploadedFile(
+			dmDocumentTitle = "DM Document",
+			groupName = "Guest",
+			mimeType = "text/txt",
+			sourceFileName = "Document_1.txt");
+
+		SQL.executeSQLStatement(sqlStatement = "SELECT * FROM DLFileEntry WHERE filename='Document_1.txt';");
+
+		var fileEntryId = JSONDocument.getFileEntryId(
+			dmDocumentTitle = "DM Document",
+			groupName = "Guest");
+
+		SQL.executeSQLStatement(sqlStatement = "delete from DLFileEntry where fileEntryId = ${fileEntryId};");
+
+		ServerAdministration.openServerAdmin();
+
+		ServerAdministration.executeServerResourcesActions(actionsDescription = "Clear the database cache.");
+
+		Navigator.openURL();
+
+		SearchPage.searchEmbedded(searchTerm = "txt");
+
+		AssertConsoleTextPresent(value1 = "Unable to get asset renderer for class com.liferay.document.library.kernel.model.DLFileEntry with primary key ${fileEntryId}");
+
+		SearchResults.configureSearchResults(displayTemplate = "Card Layout");
+
+		AssertConsoleTextNotPresent(value1 = "Error executing FreeMarker template");
+	}
+
+}

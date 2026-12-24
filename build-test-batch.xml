@@ -1385,7 +1385,7 @@ mariadb.executable=${mariadb.executable}]]></echo>
 					<if>
 						<contains string="${test.batch.name}" substring="remote-elasticsearch" />
 						<then>
-							<ant antfile="build-test-elasticsearch8.xml" target="start-elasticsearch" />
+							<ant antfile="build-test-elasticsearch9.xml" target="start-elasticsearch" />
 						</then>
 					</if>
 				</then>
@@ -1409,7 +1409,7 @@ mariadb.executable=${mariadb.executable}]]></echo>
 					<if>
 						<contains string="${suite.search.engine}" substring="remote-elasticsearch" />
 						<then>
-							<ant antfile="build-test-elasticsearch8.xml" target="start-elasticsearch" />
+							<ant antfile="build-test-elasticsearch9.xml" target="start-elasticsearch" />
 						</then>
 					</if>
 				</else>
@@ -3837,6 +3837,7 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 											<exec dir="${playwright.dir}" executable="${playwright.dir}/../gradlew" failonerror="true">
 												<arg value="--no-daemon" />
 												<arg value="installPlaywright" />
+												<env key="YARN_YARN_OFFLINE_MIRROR_PRUNING" value="false" />
 											</exec>
 										</then>
 										<else>
@@ -3870,7 +3871,7 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 
 									<local name="playwright.test.command" />
 
-									<condition else="npx playwright test" property="playwright.test.command" value="./test.sh">
+									<condition else="npx playwright test" property="playwright.test.command" value="NODE_PATH=$PWD/node_modules npx playwright test">
 										<isset property="playwright.workspace.test" />
 									</condition>
 
@@ -5438,7 +5439,7 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 			<if>
 				<contains string="${suite.search.engine}" substring="remote-elasticsearch" />
 				<then>
-					<ant antfile="build-test-elasticsearch8.xml" target="stop-elasticsearch" />
+					<ant antfile="build-test-elasticsearch9.xml" target="stop-elasticsearch" />
 				</then>
 			</if>
 
@@ -9738,7 +9739,7 @@ information. Make sure to commit in all format-javadoc results.
 		<run-modules-integration-test database.type="mysql" database.version="8.4" />
 	</target>
 
-	<target name="modules-integration-opensearch2-postgresql63">
+	<target name="modules-integration-opensearch2-postgresql163">
 		<run-modules-integration-test database.type="postgresql" database.version="16.3" />
 	</target>
 
@@ -10592,9 +10593,7 @@ ${output.content}</echo>
 
 		<local name="source.formatter.tree.sha" />
 
-		<property file="source.formatter.tree.properties" />
-
-		<exec executable="git" failonerror="true" outputproperty="source.formatter.tree.sha" unless:set="source.formatter.tree.sha">
+		<exec executable="git" failonerror="true" outputproperty="source.formatter.tree.sha">
 			<arg value="rev-parse" />
 			<arg value="HEAD:modules/util/source-formatter" />
 		</exec>
@@ -10671,9 +10670,7 @@ ${output.content}</echo>
 
 		<local name="source.formatter.tree.sha" />
 
-		<property file="source.formatter.tree.properties" />
-
-		<exec executable="git" failonerror="true" outputproperty="source.formatter.tree.sha" unless:set="source.formatter.tree.sha">
+		<exec executable="git" failonerror="true" outputproperty="source.formatter.tree.sha">
 			<arg value="rev-parse" />
 			<arg value="${liferay.portal.branch}:modules/util/source-formatter" />
 		</exec>
@@ -10732,13 +10729,25 @@ ${output.content}</echo>
 							<![CDATA[
 								import com.liferay.jenkins.results.parser.GitWorkingDirectory;
 								import com.liferay.jenkins.results.parser.GitWorkingDirectoryFactory;
+								import com.liferay.jenkins.results.parser.JenkinsResultsParserUtil;
 								import com.liferay.jenkins.results.parser.SourceFormatterReleaseUtil;
 
 								import java.io.File;
 
 								File baseDir = project.getBaseDir();
 
-								GitWorkingDirectory gitWorkingDirectory = GitWorkingDirectoryFactory.newGitWorkingDirectory(project.getProperty("liferay.portal.branch"), baseDir.getCanonicalPath(), "liferay-portal");
+								String gitRepositoryName = "liferay-portal";
+								String liferayPortalBranchName = project.getProperty("liferay.portal.branch");
+
+								if ("master".equals(liferayPortalBranchName)) {
+									String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {liferayPortalBranchName});
+
+									if (!JenkinsResultsParserUtil.isNullOrEmpty(portalRepositoryName)) {
+										gitRepositoryName = portalRepositoryName;
+									}
+								}
+
+								GitWorkingDirectory gitWorkingDirectory = GitWorkingDirectoryFactory.newGitWorkingDirectory(liferayPortalBranchName, baseDir.getCanonicalPath(), gitRepositoryName);
 
 								if (SourceFormatterReleaseUtil.isReleasedSourceMatch(gitWorkingDirectory, "HEAD")) {
 									project.setProperty("source.formatter.released.source.match", "true");

@@ -26,6 +26,10 @@ public class DataSource {
 		return _author;
 	}
 
+	public Map<String, Object> getConnectionTestResult() {
+		return _connectionTestResult;
+	}
+
 	public Details getContactsSyncDetails() {
 		return _contactsSyncDetails;
 	}
@@ -90,6 +94,10 @@ public class DataSource {
 		return _state;
 	}
 
+	public String getStateMessage() {
+		return _stateMessage;
+	}
+
 	public String getStatus() {
 		return _status;
 	}
@@ -116,6 +124,12 @@ public class DataSource {
 
 	public void setAuthor(Author author) {
 		_author = author;
+	}
+
+	public void setConnectionTestResult(
+		Map<String, Object> connectionTestResult) {
+
+		_connectionTestResult = connectionTestResult;
 	}
 
 	public void setContactsSyncDetails(Details contactsSyncDetails) {
@@ -178,6 +192,10 @@ public class DataSource {
 
 	public void setState(String state) {
 		_state = state;
+	}
+
+	public void setStateMessage(String stateMessage) {
+		_stateMessage = stateMessage;
 	}
 
 	public void setStatus(String status) {
@@ -254,6 +272,7 @@ public class DataSource {
 	private String _about;
 	private String _authScheme;
 	private Author _author;
+	private Map<String, Object> _connectionTestResult;
 	private Details _contactsSyncDetails;
 	private Date _createDate;
 	private Credentials _credentials;
@@ -268,6 +287,7 @@ public class DataSource {
 	private Provider _provider;
 	private Details _sitesSyncDetails;
 	private String _state;
+	private String _stateMessage;
 	private String _status;
 	private Event _subjectOf;
 	private String _url;
