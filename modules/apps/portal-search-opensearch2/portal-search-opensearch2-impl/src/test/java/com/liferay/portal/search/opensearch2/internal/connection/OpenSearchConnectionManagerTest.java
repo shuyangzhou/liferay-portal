@@ -70,32 +70,6 @@ public class OpenSearchConnectionManagerTest {
 	}
 
 	@Test
-	public void testActivateWithConnectionId() {
-		Mockito.when(
-			_openSearchConfigurationWrapper.remoteClusterConnectionId()
-		).thenReturn(
-			"test"
-		);
-
-		OpenSearchConnectionManagerImpl openSearchConnectionManagerImpl =
-			Mockito.spy(_openSearchConnectionManagerImpl);
-
-		openSearchConnectionManagerImpl.activate();
-
-		Mockito.verify(
-			openSearchConnectionManagerImpl, Mockito.never()
-		).addOpenSearchConnection(
-			Mockito.any()
-		);
-
-		Mockito.verify(
-			openSearchConnectionManagerImpl, Mockito.never()
-		).removeOpenSearchConnection(
-			Mockito.any()
-		);
-	}
-
-	@Test
 	public void testAddConnectionNoConnectionIdAndIsActive() {
 		OpenSearchConnection openSearchConnection = Mockito.mock(
 			OpenSearchConnection.class);
@@ -413,8 +387,6 @@ public class OpenSearchConnectionManagerTest {
 		openSearchConnectionManagerImpl.addOpenSearchConnection(
 			remoteOpenSearchConnection3);
 
-		openSearchConnectionManagerImpl.activate();
-
 		return openSearchConnectionManagerImpl;
 	}
 
@@ -520,3 +492,4 @@ public class OpenSearchConnectionManagerTest {
 		Mockito.mock(OpenSearchConnection.class);
 
 }
+

@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -220,18 +221,30 @@ public class JobFactory {
 
 		PortalGitWorkingDirectory portalGitWorkingDirectory = null;
 
+		String baseGitRepositoryName = topLevelBuild.getBaseGitRepositoryName();
+
 		if (JenkinsResultsParserUtil.isCINode()) {
-			portalGitWorkingDirectory =
-				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
-					portalUpstreamBranchName);
+			if ((topLevelBuild instanceof PullRequestPortalTopLevelBuild ||
+				 topLevelBuild instanceof SourceFormatBuild) &&
+				Objects.equals(portalUpstreamBranchName, "master")) {
+
+				portalGitWorkingDirectory =
+					GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+						portalUpstreamBranchName, baseGitRepositoryName);
+			}
+			else {
+				portalGitWorkingDirectory =
+					GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+						portalUpstreamBranchName);
+			}
 		}
 
 		return _newJob(
 			topLevelBuild.getBuildProfile(), topLevelBuild.getJobName(), null,
 			portalGitWorkingDirectory, portalHotfixRelease,
 			portalUpstreamBranchName, topLevelBuild.getProjectNames(),
-			topLevelBuild.getBaseGitRepositoryName(),
-			topLevelBuild.getTestSuiteName(), topLevelBuild.getBranchName());
+			baseGitRepositoryName, topLevelBuild.getTestSuiteName(),
+			topLevelBuild.getBranchName());
 	}
 
 	public static Job newJob(BuildData buildData) {
@@ -370,11 +383,9 @@ public class JobFactory {
 						JenkinsResultsParserUtil.getProperty(
 							buildProperties, "git.working.branch.name");
 
-					String gitRepositoryName = "liferay-portal";
-
-					if (!gitWorkingBranchName.equals("master")) {
-						gitRepositoryName += "-ee";
-					}
+					String gitRepositoryName =
+						JenkinsResultsParserUtil.getPortalRepositoryName(
+							gitWorkingBranchName);
 
 					GitWorkingDirectory gitWorkingDirectory =
 						GitWorkingDirectoryFactory.newGitWorkingDirectory(

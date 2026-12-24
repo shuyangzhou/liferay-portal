@@ -7,10 +7,10 @@ package com.liferay.portal.search.web.internal.search.results.configuration;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.configuration.admin.display.ConfigurationFormRenderer;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -57,7 +57,7 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 			ParamUtil.getLong(httpServletRequest, "displayStyleGroupId")
 		).put(
 			"limitResultCountAccuracy",
-			_isLimitResultCountAccuracy(httpServletRequest)
+			() -> _getLimitResultCountAccuracy(httpServletRequest)
 		).put(
 			"maximumSearchDepth", _getMaximumSearchDepth(httpServletRequest)
 		).build();
@@ -73,27 +73,34 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 			SearchResultsPortletInstanceConfiguration.class.getName(),
 			_getSearchResultsPortletInstanceConfiguration(httpServletRequest));
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/search/results/portlet_instance_configuration.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/search/results/portlet_instance_configuration.jsp",
+			_servletContext);
 	}
 
-	private int _getMaximumSearchDepth(HttpServletRequest httpServletRequest) {
+	private Boolean _getLimitResultCountAccuracy(
+		HttpServletRequest httpServletRequest) {
+
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
+		if (!FeatureFlagManagerUtil.isEnabled(
+				themeDisplay.getCompanyId(), "LPD-98858")) {
+
+			return null;
+		}
+
+		return ParamUtil.getBoolean(
+			httpServletRequest, "limitResultCountAccuracy");
+	}
+
+	private int _getMaximumSearchDepth(HttpServletRequest httpServletRequest) {
 		SearchResultsPortletInstanceConfiguration
 			searchResultsPortletInstanceConfiguration =
 				_getSearchResultsPortletInstanceConfiguration(
 					httpServletRequest);
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-64988")) {
-
-			return searchResultsPortletInstanceConfiguration.
-				maximumSearchDepth();
-		}
 
 		return ParamUtil.getInteger(
 			httpServletRequest, "maximumSearchDepth",
@@ -126,34 +133,8 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 		}
 	}
 
-	private boolean _isLimitResultCountAccuracy(
-		HttpServletRequest httpServletRequest) {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-98858")) {
-
-			SearchResultsPortletInstanceConfiguration
-				searchResultsPortletInstanceConfiguration =
-					_getSearchResultsPortletInstanceConfiguration(
-						httpServletRequest);
-
-			return searchResultsPortletInstanceConfiguration.
-				limitResultCountAccuracy();
-		}
-
-		return ParamUtil.getBoolean(
-			httpServletRequest, "limitResultCountAccuracy");
-	}
-
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Portal _portal;

@@ -39,3 +39,4 @@ public interface OpenSearchConnectionManager {
 	public void removeOpenSearchConnection(String connectionId);
 
 }
+

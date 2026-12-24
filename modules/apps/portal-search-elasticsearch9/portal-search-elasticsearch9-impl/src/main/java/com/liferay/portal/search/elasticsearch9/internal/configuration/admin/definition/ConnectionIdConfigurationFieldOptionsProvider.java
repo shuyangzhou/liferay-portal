@@ -71,3 +71,4 @@ public class ConnectionIdConfigurationFieldOptionsProvider
 	protected ElasticsearchConnectionManager elasticsearchConnectionManager;
 
 }
+

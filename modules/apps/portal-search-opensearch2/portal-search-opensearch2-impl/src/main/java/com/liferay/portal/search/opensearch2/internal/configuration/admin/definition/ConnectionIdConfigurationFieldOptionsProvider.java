@@ -67,3 +67,4 @@ public class ConnectionIdConfigurationFieldOptionsProvider
 	private OpenSearchConnectionsHolder _openSearchConnectionsHolder;
 
 }
+
