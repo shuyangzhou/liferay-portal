@@ -16,7 +16,6 @@ import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.frontend.data.set.provider.FDSActionProvider;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -56,27 +55,25 @@ public class PlacedCommerceOrderItemFDSActionProvider
 
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			orderItem.getOrderId());
+		CPInstance cpInstance = _cpInstanceLocalService.fetchCPInstance(
+			orderItem.getCPInstanceId());
 
 		return DropdownItemListBuilder.add(
-			() -> _modelResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(), commerceOrder,
-				ActionKeys.VIEW),
+			() ->
+				(cpInstance != null) &&
+				_modelResourcePermission.contains(
+					PermissionThreadLocal.getPermissionChecker(), commerceOrder,
+					ActionKeys.VIEW),
 			dropdownItem -> {
-				CPInstance cpInstance = _cpInstanceLocalService.fetchCPInstance(
-					orderItem.getCPInstanceId());
+				dropdownItem.putData("id", "view");
 
-				if (cpInstance == null) {
-					dropdownItem.setHref(StringPool.BLANK);
-				}
-				else {
-					ThemeDisplay themeDisplay =
-						(ThemeDisplay)httpServletRequest.getAttribute(
-							WebKeys.THEME_DISPLAY);
+				ThemeDisplay themeDisplay =
+					(ThemeDisplay)httpServletRequest.getAttribute(
+						WebKeys.THEME_DISPLAY);
 
-					dropdownItem.setHref(
-						_cpDefinitionHelper.getFriendlyURL(
-							cpInstance.getCPDefinitionId(), themeDisplay));
-				}
+				dropdownItem.setHref(
+					_cpDefinitionHelper.getFriendlyURL(
+						cpInstance.getCPDefinitionId(), themeDisplay));
 
 				dropdownItem.setLabel(
 					_language.get(httpServletRequest, "view"));

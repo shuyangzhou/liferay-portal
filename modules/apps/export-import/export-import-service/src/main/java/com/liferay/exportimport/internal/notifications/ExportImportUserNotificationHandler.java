@@ -182,10 +182,18 @@ public class ExportImportUserNotificationHandler
 			_backgroundTaskDisplayFactory.getBackgroundTaskDisplay(
 				backgroundTaskId);
 
-		String processName = backgroundTaskDisplay.getDisplayName(
-			serviceContext.getRequest());
+		if (backgroundTaskDisplay == null) {
+			return _language.get(
+				locale,
+				"the-process-referenced-by-this-notification-does-not-exist");
+		}
 
-		return _language.format(locale, message, processName);
+		return _language.format(
+			locale, message,
+			HtmlUtil.escape(
+				backgroundTaskDisplay.getDisplayName(
+					serviceContext.getRequest())),
+			false);
 	}
 
 	private String _getRemoteImportMessage(

@@ -5,6 +5,7 @@
 
 package com.liferay.akismet.internal.model.listener;
 
+import com.liferay.akismet.model.AkismetEntry;
 import com.liferay.akismet.service.AkismetEntryLocalService;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.portal.kernel.log.Log;
@@ -25,8 +26,15 @@ public class AkismetMBMessageModelListener
 	@Override
 	public void onAfterRemove(MBMessage message) {
 		try {
-			_akismetEntryLocalService.deleteAkismetEntry(
-				MBMessage.class.getName(), message.getMessageId());
+			AkismetEntry akismetEntry =
+				_akismetEntryLocalService.fetchAkismetEntry(
+					MBMessage.class.getName(), message.getMessageId());
+
+			if (akismetEntry == null) {
+				return;
+			}
+
+			_akismetEntryLocalService.deleteAkismetEntry(akismetEntry);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

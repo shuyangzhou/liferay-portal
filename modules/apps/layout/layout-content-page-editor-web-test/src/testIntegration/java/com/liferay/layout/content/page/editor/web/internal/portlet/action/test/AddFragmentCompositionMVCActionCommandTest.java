@@ -172,9 +172,6 @@ public class AddFragmentCompositionMVCActionCommandTest {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
-		mockLiferayPortletActionRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, _getThemeDisplay());
-
 		mockLiferayPortletActionRequest.addParameter(
 			"groupId", String.valueOf(_group.getGroupId()));
 		mockLiferayPortletActionRequest.addParameter(
@@ -182,6 +179,8 @@ public class AddFragmentCompositionMVCActionCommandTest {
 			String.valueOf(
 				_segmentsExperienceLocalService.
 					fetchDefaultSegmentsExperienceId(_layout.getPlid())));
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, _getThemeDisplay());
 
 		return mockLiferayPortletActionRequest;
 	}
@@ -480,7 +479,7 @@ public class AddFragmentCompositionMVCActionCommandTest {
 				_company, _group, draftLayout));
 
 		JSONObject fragmentCompositionDataJSONObject =
-			fragmentComposition.getDataJSONObject();
+			JSONFactoryUtil.createJSONObject(fragmentComposition.getData());
 
 		JSONArray pageElementsJSONArray =
 			fragmentCompositionDataJSONObject.getJSONArray("pageElements");
@@ -799,7 +798,7 @@ public class AddFragmentCompositionMVCActionCommandTest {
 			JSONFactoryUtil.createJSONObject(expectedFragmentCompositionData);
 
 		JSONObject fragmentCompositionDataJSONObject =
-			fragmentComposition.getDataJSONObject();
+			JSONFactoryUtil.createJSONObject(fragmentComposition.getData());
 
 		Assert.assertEquals(
 			_objectMapper.readTree(

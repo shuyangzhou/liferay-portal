@@ -112,10 +112,9 @@ public class BlogPostingDTOConverter
 							return description;
 						}
 
-						return HtmlUtil.stripHtml(
-							StringUtil.shorten(
-								blogsEntry.getContent(),
-								PropsValues.BLOGS_PAGE_ABSTRACT_LENGTH));
+						return StringUtil.shorten(
+							HtmlUtil.stripHtml(blogsEntry.getContent()),
+							PropsValues.BLOGS_PAGE_ABSTRACT_LENGTH);
 					});
 				setEncodingFormat(() -> "text/html");
 				setExternalReferenceCode(blogsEntry::getExternalReferenceCode);

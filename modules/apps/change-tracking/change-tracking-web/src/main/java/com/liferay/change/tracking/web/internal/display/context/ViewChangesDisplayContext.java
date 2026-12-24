@@ -866,7 +866,9 @@ public class ViewChangesDisplayContext {
 						_language.format(
 							_httpServletRequest, "published-by-x-on-x",
 							new Object[] {
-								_ctCollection.getUserName(),
+								_portal.getUserName(
+									_ctCollection.getStatusByUserId(),
+									StringPool.BLANK),
 								format.format(_ctCollection.getStatusDate())
 							},
 							false));
@@ -1521,14 +1523,42 @@ public class ViewChangesDisplayContext {
 		return ctDisplayRenderer.getTypeName(locale);
 	}
 
+	private WorkflowInstanceLink _getWorkflowInstanceLink(
+		long classPK, CTCollection ctCollection, CTEntry ctEntry,
+		long groupId) {
+
+		String className = _portal.getClassName(ctEntry.getModelClassNameId());
+
+		if (ctCollection.getStatus() != WorkflowConstants.STATUS_APPROVED) {
+			return _workflowInstanceLinkLocalService.fetchWorkflowInstanceLink(
+				ctEntry.getCompanyId(), groupId, className, classPK);
+		}
+
+		for (WorkflowInstanceLink workflowInstanceLink :
+				_workflowInstanceLinkLocalService.getWorkflowInstanceLinks(
+					ctEntry.getCompanyId(), groupId, className, classPK)) {
+
+			CTEntry workflowInstanceLinkCTEntry =
+				_ctEntryLocalService.fetchCTEntry(
+					ctCollection.getCtCollectionId(),
+					_portal.getClassNameId(WorkflowInstanceLink.class),
+					workflowInstanceLink.getWorkflowInstanceLinkId());
+
+			if (workflowInstanceLinkCTEntry != null) {
+				return workflowInstanceLink;
+			}
+		}
+
+		return null;
+	}
+
 	private List<WorkflowTask> _getWorkflowTasks(
-			CTEntry ctEntry, long classPK, long groupId)
+			long classPK, CTCollection ctCollection, CTEntry ctEntry,
+			long groupId)
 		throws WorkflowException {
 
-		WorkflowInstanceLink workflowInstanceLink =
-			_workflowInstanceLinkLocalService.fetchWorkflowInstanceLink(
-				ctEntry.getCompanyId(), groupId,
-				_portal.getClassName(ctEntry.getModelClassNameId()), classPK);
+		WorkflowInstanceLink workflowInstanceLink = _getWorkflowInstanceLink(
+			classPK, ctCollection, ctEntry, groupId);
 
 		if (workflowInstanceLink == null) {
 			return null;
@@ -1586,7 +1616,7 @@ public class ViewChangesDisplayContext {
 
 		if (ctCollection.getStatus() == WorkflowConstants.STATUS_APPROVED) {
 			List<WorkflowTask> workflowTasks = _getWorkflowTasks(
-				ctEntry, classPK, groupId);
+				classPK, ctCollection, ctEntry, groupId);
 
 			if (ListUtil.isEmpty(workflowTasks)) {
 				return true;
@@ -1602,7 +1632,7 @@ public class ViewChangesDisplayContext {
 					ctEntry.getCtCollectionId())) {
 
 			return ListUtil.isEmpty(
-				_getWorkflowTasks(ctEntry, classPK, groupId));
+				_getWorkflowTasks(classPK, ctCollection, ctEntry, groupId));
 		}
 	}
 

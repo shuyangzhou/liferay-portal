@@ -68,15 +68,11 @@ public abstract class BaseUpgradeTableImpl extends Table {
 
 		generateTempFile(sourceConnection);
 
-		String tempFileName = getTempFileName();
+		String createSQL = getCreateSQL();
 
 		DB db = DBManagerUtil.getDB();
 
-		if (Validator.isNotNull(tempFileName) && deleteSource) {
-			db.runSQL(sourceConnection, getDeleteSQL());
-		}
-
-		String createSQL = getCreateSQL();
+		String tempFileName = getTempFileName();
 
 		if (Validator.isNotNull(createSQL)) {
 			if (deleteSource) {
@@ -84,6 +80,9 @@ public abstract class BaseUpgradeTableImpl extends Table {
 			}
 
 			db.runSQL(targetConnection, createSQL);
+		}
+		else if (Validator.isNotNull(tempFileName) && deleteSource) {
+			db.runSQL(sourceConnection, getDeleteSQL());
 		}
 
 		populateTable(targetConnection);

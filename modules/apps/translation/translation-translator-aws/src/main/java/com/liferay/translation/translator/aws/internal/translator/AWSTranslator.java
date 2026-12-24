@@ -58,38 +58,40 @@ public class AWSTranslator extends BaseTranslator {
 			return translatorPacket;
 		}
 
-		TranslateClient translateClient = TranslateClient.builder(
-		).credentialsProvider(
-			StaticCredentialsProvider.create(
-				AwsBasicCredentials.create(
-					awsTranslatorConfiguration.accessKey(),
-					_secretResolver.resolve(
-						translatorPacket.getCompanyId(),
-						SecretContextFactory.fromSettings(
-							"secretKey",
-							new CompanyServiceSettingsLocator(
-								translatorPacket.getCompanyId(),
-								AWSTranslatorConfiguration.class.getName())),
-						awsTranslatorConfiguration.secretKey())))
-		).region(
-			Region.of(awsTranslatorConfiguration.region())
-		).build();
-
 		Map<String, String> translatedFieldsMap = new HashMap<>();
 
-		String sourceLanguageCode = getLanguageCode(
-			translatorPacket.getSourceLanguageId());
-		String targetLanguageCode = getLanguageCode(
-			translatorPacket.getTargetLanguageId());
+		try (TranslateClient translateClient = TranslateClient.builder(
+			).credentialsProvider(
+				StaticCredentialsProvider.create(
+					AwsBasicCredentials.create(
+						awsTranslatorConfiguration.accessKey(),
+						_secretResolver.resolve(
+							translatorPacket.getCompanyId(),
+							SecretContextFactory.fromSettings(
+								"secretKey",
+								new CompanyServiceSettingsLocator(
+									translatorPacket.getCompanyId(),
+									AWSTranslatorConfiguration.class.
+										getName())),
+							awsTranslatorConfiguration.secretKey())))
+			).region(
+				Region.of(awsTranslatorConfiguration.region())
+			).build()) {
 
-		Map<String, String> fieldsMap = translatorPacket.getFieldsMap();
+			Map<String, String> fieldsMap = translatorPacket.getFieldsMap();
 
-		fieldsMap.forEach(
-			(key, value) -> translatedFieldsMap.put(
-				key,
-				_translate(
-					translateClient, value, sourceLanguageCode,
-					targetLanguageCode)));
+			String sourceLanguageCode = getLanguageCode(
+				translatorPacket.getSourceLanguageId());
+			String targetLanguageCode = getLanguageCode(
+				translatorPacket.getTargetLanguageId());
+
+			fieldsMap.forEach(
+				(key, value) -> translatedFieldsMap.put(
+					key,
+					_translate(
+						translateClient, value, sourceLanguageCode,
+						targetLanguageCode)));
+		}
 
 		return new TranslatorPacket() {
 

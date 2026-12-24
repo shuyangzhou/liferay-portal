@@ -41,6 +41,7 @@ page import="com.liferay.commerce.exception.CommerceOrderTypeExpirationDateExcep
 page import="com.liferay.commerce.exception.CommerceOrderValidatorException" %><%@
 page import="com.liferay.commerce.exception.DuplicateCommerceOrderExternalReferenceCodeException" %><%@
 page import="com.liferay.commerce.exception.DuplicateCommerceOrderTypeExternalReferenceCodeException" %><%@
+page import="com.liferay.commerce.exception.NoSuchOrderAttachmentException" %><%@
 page import="com.liferay.commerce.exception.NoSuchOrderException" %><%@
 page import="com.liferay.commerce.exception.NoSuchOrderNoteException" %><%@
 page import="com.liferay.commerce.model.CommerceAddress" %><%@

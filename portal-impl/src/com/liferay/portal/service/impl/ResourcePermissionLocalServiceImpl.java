@@ -2548,7 +2548,7 @@ public class ResourcePermissionLocalServiceImpl
 
 			if (unsupportedActionIds.contains(actionId)) {
 				throw new PrincipalException(
-					actionId + "is not supported by role " + roleId);
+					actionId + " is not supported by role " + roleId);
 			}
 
 			ResourceAction resourceAction =

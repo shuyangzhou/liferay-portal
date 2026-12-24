@@ -4,8 +4,6 @@
  */
 
 import {CategorizeEventPayload} from '../Categorization/events';
-import {ContentType} from './components/ContentTypeSelectorMessageBalloon';
-import {Space} from './services/getSpaces';
 
 export interface HttpRequestAction {
 	body?: Record<string, unknown>;
@@ -24,20 +22,19 @@ export interface AgentComponent {
 	displayStyle?: 'checkbox';
 	options: AgentComponentOption[];
 	placeholder?: string;
+	secondaryButton?: AgentComponentOption;
 	submitLabel?: string;
 	title: string;
-	type: 'multi-select' | 'quick-replies' | 'select';
+	type: 'multiselect' | 'quick-replies' | 'select';
 }
 
 export interface Message {
 	agentDefinitionExternalReferenceCodes?: string[];
 	categorization?: CategorizeEventPayload;
 	component?: AgentComponent;
-	contentTypes?: ContentType[];
 	error?: boolean;
 	images?: string[];
 	sender: string;
-	spaces?: Space[];
 	text: string;
 }
 

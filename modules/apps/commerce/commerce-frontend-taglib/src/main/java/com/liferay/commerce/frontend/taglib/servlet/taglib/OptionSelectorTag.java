@@ -28,6 +28,12 @@ public class OptionSelectorTag extends IncludeTag {
 	@Override
 	public int doStartTag() throws JspException {
 		try {
+			HttpServletRequest httpServletRequest =
+				(HttpServletRequest)pageContext.getRequest();
+
+			httpServletRequest.setAttribute(
+				"liferay-commerce:option-selector:namespace", _namespace);
+
 			InfoItemRenderer<CPDefinition> infoItemRenderer =
 				(InfoItemRenderer<CPDefinition>)
 					_infoItemRendererRegistry.getInfoItemRenderer(
@@ -35,7 +41,7 @@ public class OptionSelectorTag extends IncludeTag {
 
 			infoItemRenderer.render(
 				CPDefinitionLocalServiceUtil.getCPDefinition(_cpDefinitionId),
-				(HttpServletRequest)pageContext.getRequest(),
+				httpServletRequest,
 				PipingServletResponseFactory.createPipingServletResponse(
 					pageContext));
 		}

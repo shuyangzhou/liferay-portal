@@ -2235,6 +2235,38 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
+	public List<Map<String, Object>> getConnectorInputOptions(
+		FaroProject faroProject, String dataSourceId, String inputKey,
+		Map<String, String> inputs, String providerType) {
+
+		Map<String, Object> uriVariables = getUriVariables(faroProject);
+
+		uriVariables.put("inputKey", inputKey);
+		uriVariables.put("providerType", providerType);
+
+		Map<String, List<Map<String, Object>>> connectorInputOptionsMap = post(
+			faroProject, Rels.CONNECTOR_INPUT_OPTIONS,
+			HashMapBuilder.<String, Object>put(
+				"dataSourceId",
+				() -> {
+					if (Validator.isNull(dataSourceId)) {
+						return null;
+					}
+
+					return GetterUtil.getLong(dataSourceId);
+				}
+			).put(
+				"inputValues", inputs
+			).build(),
+			new ParameterizedTypeReference
+				<Map<String, List<Map<String, Object>>>>() {
+			},
+			uriVariables);
+
+		return connectorInputOptionsMap.get("connectorInputOptions");
+	}
+
+	@Override
 	public List<Map<String, Object>> getConnectors(FaroProject faroProject) {
 		return get(
 			faroProject, Rels.CONNECTORS,
@@ -2269,6 +2301,22 @@ public class ContactsEngineClientImpl
 		throws FaroEngineClientException {
 
 		return get(faroProject, Rels.DATA_SOURCE, id, DataSource.class);
+	}
+
+	@Override
+	public Map<String, Object> getDataSourceAuthorizationURL(
+		FaroProject faroProject, String id, String redirectURI, String state) {
+
+		Map<String, Object> uriVariables = getUriVariables(faroProject, id);
+
+		uriVariables.put("redirectURI", redirectURI);
+		uriVariables.put("state", state);
+
+		return get(
+			faroProject, Rels.DATA_SOURCE_AUTHORIZATION_URL,
+			new ParameterizedTypeReference<Map<String, Object>>() {
+			},
+			uriVariables);
 	}
 
 	@Override
@@ -3356,12 +3404,12 @@ public class ContactsEngineClientImpl
 	public Results<Individual> getIndividuals(
 		FaroProject faroProject, String accountId, List<String> accountTypes,
 		String activityStatus, String campaignId, String channelId,
-		String dataSourceId, List<String> fields, String filterString,
-		boolean includeAnonymousUsers, String individualSegmentId,
-		List<String> individualTypes, String interestName,
-		String notIndividualSegmentId, String query, String rangeEnd,
-		Integer rangeKey, String rangeStart, int cur, int delta,
-		List<OrderByField> orderByFields) {
+		List<String> countries, String dataSourceId, List<String> fields,
+		String filterString, boolean includeAnonymousUsers,
+		String individualSegmentId, List<String> individualTypes,
+		String interestName, String notIndividualSegmentId, String query,
+		String rangeEnd, Integer rangeKey, String rangeStart, int cur,
+		int delta, List<OrderByField> orderByFields) {
 
 		Map<String, Object> uriVariables = getUriVariables(
 			faroProject, cur, delta, orderByFields,
@@ -3386,6 +3434,10 @@ public class ContactsEngineClientImpl
 
 		if (Validator.isNotNull(channelId)) {
 			uriVariables.put("channelId", channelId);
+		}
+
+		if (ListUtil.isNotEmpty(countries)) {
+			uriVariables.put("countries", countries);
 		}
 
 		if (Validator.isNotNull(dataSourceId)) {
@@ -4051,6 +4103,26 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
+	public void retryDataSourceMarketoActivitiesImport(
+		FaroProject faroProject, String id) {
+
+		post(
+			faroProject, Rels.DATA_SOURCE_MARKETO_ACTIVITIES_IMPORT_RETRY, null,
+			Void.class, getUriVariables(faroProject, id));
+	}
+
+	@Override
+	public Map<String, Object> testDataSourceConnection(
+		FaroProject faroProject, String id) {
+
+		return post(
+			faroProject, Rels.DATA_SOURCE_CONNECTION_TESTS, null,
+			new ParameterizedTypeReference<Map<String, Object>>() {
+			},
+			getUriVariables(faroProject, id));
+	}
+
+	@Override
 	public AccountLifecycle updateAccountLifecycle(
 		FaroProject faroProject, AccountLifecycle accountLifecycle,
 		long userId) {
@@ -4136,6 +4208,22 @@ public class ContactsEngineClientImpl
 
 		return put(
 			faroProject, Rels.DATA_SOURCE, dataSource, DataSource.class,
+			getUriVariables(faroProject, id));
+	}
+
+	@Override
+	public Map<String, Object> updateDataSourceAuthorizationCode(
+		FaroProject faroProject, String id, String code, String redirectURI) {
+
+		return post(
+			faroProject, Rels.DATA_SOURCE_AUTHORIZATION_CODE,
+			HashMapBuilder.put(
+				"code", code
+			).put(
+				"redirectURI", redirectURI
+			).build(),
+			new ParameterizedTypeReference<Map<String, Object>>() {
+			},
 			getUriVariables(faroProject, id));
 	}
 

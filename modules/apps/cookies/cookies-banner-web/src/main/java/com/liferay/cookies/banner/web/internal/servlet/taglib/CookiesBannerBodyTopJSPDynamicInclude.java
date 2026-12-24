@@ -6,9 +6,9 @@
 package com.liferay.cookies.banner.web.internal.servlet.taglib;
 
 import com.liferay.cookies.banner.web.internal.constants.CookiesBannerWebKeys;
+import com.liferay.cookies.banner.web.internal.util.GlobalPrivacyControlUtil;
 import com.liferay.cookies.configuration.CookiesConfigurationProvider;
 import com.liferay.cookies.configuration.CookiesPreferenceHandlingConfiguration;
-import com.liferay.cookies.global.privacy.control.GlobalPrivacyControlProvider;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -38,11 +37,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class CookiesBannerBodyTopJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -102,8 +96,8 @@ public class CookiesBannerBodyTopJSPDynamicInclude
 				cookiesPreferenceHandlingConfiguration.floatingIconEnabled());
 			httpServletRequest.setAttribute(
 				CookiesBannerWebKeys.GLOBAL_PRIVACY_CONTROL_SIGNAL_ACTIVE,
-				_globalPrivacyControlProvider.isSignalActive(
-					httpServletRequest));
+				GlobalPrivacyControlUtil.isSignalActive(
+					_cookiesConfigurationProvider, httpServletRequest));
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -117,23 +111,10 @@ public class CookiesBannerBodyTopJSPDynamicInclude
 		return "/dynamic_include/view.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		CookiesBannerBodyTopJSPDynamicInclude.class);
 
 	@Reference
 	private CookiesConfigurationProvider _cookiesConfigurationProvider;
-
-	@Reference
-	private GlobalPrivacyControlProvider _globalPrivacyControlProvider;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.cookies.banner.web)"
-	)
-	private ServletContext _servletContext;
 
 }

@@ -170,7 +170,7 @@ public class TeamLocalServiceImpl extends TeamLocalServiceBaseImpl {
 	public Team deleteTeam(long teamId) throws PortalException {
 		Team team = teamPersistence.findByPrimaryKey(teamId);
 
-		return deleteTeam(team);
+		return teamLocalService.deleteTeam(team);
 	}
 
 	@Override
@@ -219,8 +219,7 @@ public class TeamLocalServiceImpl extends TeamLocalServiceBaseImpl {
 				"defaultTeamIds", StringUtil.merge(defaultTeamIds));
 
 			_groupLocalService.updateGroup(
-				group.getGroupId(),
-				typeSettingsUnicodeUnicodeProperties.toString());
+				group, typeSettingsUnicodeUnicodeProperties.toString());
 		}
 
 		// Role

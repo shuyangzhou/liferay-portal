@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -483,6 +484,8 @@ public class DLURLHelperImpl implements DLURLHelper {
 
 		String previewURLPrefix = _getPreviewURLPrefix(
 			themeDisplay, absoluteURL);
+
+		queryString = GetterUtil.getString(queryString);
 
 		if (fileVersion.getCtCollectionId() !=
 				CTConstants.CT_COLLECTION_ID_PRODUCTION) {

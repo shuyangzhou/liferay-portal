@@ -65,15 +65,12 @@ public class WikiSocialActivityHelper {
 
 		int type = socialActivity.getType();
 
-		long fileEntryId = extraDataJSONObject.getLong("fileEntryId");
-
-		FileEntry fileEntry = _fetchFileEntry(fileEntryId);
-
 		if (((type == SocialActivityConstants.TYPE_ADD_ATTACHMENT) ||
 			 (type == SocialActivityConstants.TYPE_MOVE_ATTACHMENT_TO_TRASH) ||
 			 (type ==
 				 SocialActivityConstants.TYPE_RESTORE_ATTACHMENT_FROM_TRASH)) &&
-			(fileEntry != null)) {
+			(_fetchFileEntry(extraDataJSONObject.getLong("fileEntryId")) !=
+				null)) {
 
 			return "/wiki/page_activity_attachment_action.jsp";
 		}

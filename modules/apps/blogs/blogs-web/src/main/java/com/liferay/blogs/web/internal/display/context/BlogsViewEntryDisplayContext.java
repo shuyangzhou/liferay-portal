@@ -99,10 +99,9 @@ public class BlogsViewEntryDisplayContext {
 			return description;
 		}
 
-		return HtmlUtil.stripHtml(
-			StringUtil.shorten(
-				blogsEntry.getContent(),
-				PropsValues.BLOGS_PAGE_ABSTRACT_LENGTH));
+		return StringUtil.shorten(
+			HtmlUtil.stripHtml(blogsEntry.getContent()),
+			PropsValues.BLOGS_PAGE_ABSTRACT_LENGTH);
 	}
 
 	public long getBlogsEntryId() {

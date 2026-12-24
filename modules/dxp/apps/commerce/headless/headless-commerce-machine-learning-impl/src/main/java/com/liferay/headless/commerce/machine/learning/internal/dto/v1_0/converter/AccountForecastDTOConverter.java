@@ -6,13 +6,11 @@
 package com.liferay.headless.commerce.machine.learning.internal.dto.v1_0.converter;
 
 import com.liferay.commerce.machine.learning.forecast.CommerceAccountCommerceMLForecast;
-import com.liferay.commerce.machine.learning.forecast.CommerceAccountCommerceMLForecastManager;
 import com.liferay.headless.commerce.machine.learning.dto.v1_0.AccountForecast;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Riccardo Ferrari
@@ -31,18 +29,10 @@ public class AccountForecastDTOConverter
 	}
 
 	@Override
-	public AccountForecast toDTO(DTOConverterContext dtoConverterContext)
+	public AccountForecast toDTO(
+			DTOConverterContext dtoConverterContext,
+			CommerceAccountCommerceMLForecast commerceAccountCommerceMLForecast)
 		throws Exception {
-
-		CommerceMLForecastCompositeResourcePrimaryKey compositeResourcePrimKey =
-			(CommerceMLForecastCompositeResourcePrimaryKey)
-				dtoConverterContext.getId();
-
-		CommerceAccountCommerceMLForecast commerceAccountCommerceMLForecast =
-			_commerceAccountCommerceMLForecastManager.
-				getCommerceAccountCommerceMLForecast(
-					compositeResourcePrimKey.getCompanyId(),
-					compositeResourcePrimKey.getForecastId());
 
 		return new AccountForecast() {
 			{
@@ -59,9 +49,5 @@ public class AccountForecastDTOConverter
 			}
 		};
 	}
-
-	@Reference
-	private CommerceAccountCommerceMLForecastManager
-		_commerceAccountCommerceMLForecastManager;
 
 }

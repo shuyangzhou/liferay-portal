@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -98,6 +99,7 @@ public class CMSContentOutboundLinksModelDocumentContributorTest {
 				TestPropsValues.getCompanyId());
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -131,8 +133,6 @@ public class CMSContentOutboundLinksModelDocumentContributorTest {
 		}
 
 		_objectDefinitions.clear();
-
-		_depotEntryLocalService.deleteDepotEntry(_depotEntry.getDepotEntryId());
 	}
 
 	@Test
@@ -543,6 +543,8 @@ public class CMSContentOutboundLinksModelDocumentContributorTest {
 	private static final String _RICH_TEXT_OBJECT_FIELD_NAME = "content";
 
 	private ObjectFolder _contentStructuresObjectFolder;
+
+	@DeleteAfterTestRun
 	private DepotEntry _depotEntry;
 
 	@Inject

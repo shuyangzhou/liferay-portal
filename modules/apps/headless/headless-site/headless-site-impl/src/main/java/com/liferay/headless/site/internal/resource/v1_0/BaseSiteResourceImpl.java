@@ -12,7 +12,9 @@ import com.liferay.petra.function.UnsafeBiConsumer;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
@@ -46,6 +48,7 @@ import jakarta.annotation.Generated;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.NotSupportedException;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
@@ -65,6 +68,7 @@ import java.util.Set;
  * @author Rubén Pulido
  * @generated
  */
+@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 @Generated("")
 @jakarta.ws.rs.Path("/v1.0")
 public abstract class BaseSiteResourceImpl
@@ -625,6 +629,10 @@ public abstract class BaseSiteResourceImpl
 			"createStrategy", "INSERT");
 
 		if (StringUtil.equalsIgnoreCase(createStrategy, "INSERT")) {
+			if (!_isFeatureFlagEnabled("LPD-118650")) {
+				throw new NotFoundException();
+			}
+
 			siteUnsafeFunction = site -> postSite(site);
 		}
 
@@ -635,6 +643,10 @@ public abstract class BaseSiteResourceImpl
 			if (StringUtil.equalsIgnoreCase(updateStrategy, "UPDATE")) {
 				siteUnsafeFunction = site -> {
 					Site persistedSite = null;
+
+					if (!_isFeatureFlagEnabled("LPD-118650")) {
+						throw new NotFoundException();
+					}
 
 					persistedSite = putSiteByExternalReferenceCode(
 						site.getExternalReferenceCode(), (MultipartBody)null);
@@ -670,6 +682,10 @@ public abstract class BaseSiteResourceImpl
 
 		UnsafeFunction<Site, Site, Exception> siteUnsafeFunction = site -> {
 			if (site.getId() != null) {
+				if (!_isFeatureFlagEnabled("LPD-118650")) {
+					throw new NotFoundException();
+				}
+
 				try {
 					deleteSite(site.getId());
 
@@ -677,6 +693,10 @@ public abstract class BaseSiteResourceImpl
 				}
 				catch (Exception exception) {
 					if (site.getExternalReferenceCode() != null) {
+						if (!_isFeatureFlagEnabled("LPD-118650")) {
+							throw new NotFoundException();
+						}
+
 						deleteSiteByExternalReferenceCode(
 							site.getExternalReferenceCode());
 
@@ -687,6 +707,10 @@ public abstract class BaseSiteResourceImpl
 				}
 			}
 			else if (site.getExternalReferenceCode() != null) {
+				if (!_isFeatureFlagEnabled("LPD-118650")) {
+					throw new NotFoundException();
+				}
+
 				deleteSiteByExternalReferenceCode(
 					site.getExternalReferenceCode());
 
@@ -711,11 +735,24 @@ public abstract class BaseSiteResourceImpl
 	}
 
 	public Set<String> getAvailableCreateStrategies() {
-		return SetUtil.fromArray("INSERT", "UPSERT");
+		Set<String> createStrategies = SetUtil.fromArray();
+
+		if (_isFeatureFlagEnabled("LPD-118650")) {
+			createStrategies.add("INSERT");
+			createStrategies.add("UPSERT");
+		}
+
+		return createStrategies;
 	}
 
 	public Set<String> getAvailableUpdateStrategies() {
-		return SetUtil.fromArray("UPDATE");
+		Set<String> updateStrategies = SetUtil.fromArray();
+
+		if (_isFeatureFlagEnabled("LPD-118650")) {
+			updateStrategies.add("UPDATE");
+		}
+
+		return updateStrategies;
 	}
 
 	@Override
@@ -741,6 +778,10 @@ public abstract class BaseSiteResourceImpl
 			com.liferay.portal.kernel.search.Sort[] sorts,
 			Map<String, Serializable> parameters, String search)
 		throws Exception {
+
+		if (!_isFeatureFlagEnabled("LPD-118650")) {
+			throw new NotFoundException();
+		}
 
 		return getSitesPage(
 			_parseBoolean((String)parameters.get("active")), search,
@@ -789,6 +830,10 @@ public abstract class BaseSiteResourceImpl
 			"updateStrategy", "UPDATE");
 
 		if (StringUtil.equalsIgnoreCase(updateStrategy, "UPDATE")) {
+			if (!_isFeatureFlagEnabled("LPD-118650")) {
+				throw new NotFoundException();
+			}
+
 			siteUnsafeFunction = site -> putSite(site);
 		}
 
@@ -828,6 +873,10 @@ public abstract class BaseSiteResourceImpl
 
 	@Override
 	public Site getItem(Long id) throws Exception {
+		if (!_isFeatureFlagEnabled("LPD-118650")) {
+			throw new NotFoundException();
+		}
+
 		return getSite(id);
 	}
 
@@ -1379,6 +1428,18 @@ public abstract class BaseSiteResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseSiteResourceImpl.class);
 
@@ -1403,4 +1464,4 @@ public abstract class BaseSiteResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:295001716
+// LIFERAY-REST-BUILDER-HASH:1236729395

@@ -20,6 +20,7 @@ import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.OrderItem;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -38,16 +39,73 @@ import java.util.Date;
 public class OrderItemUtil {
 
 	public static CommerceOrderItem addCommerceOrderItem(
-			CPInstanceService cpInstanceService,
 			CommerceAddressService commerceAddressService,
+			CommerceContext commerceContext, CommerceOrder commerceOrder,
 			CommerceOrderItemService commerceOrderItemService,
 			ModelResourcePermission<CommerceOrder>
 				commerceOrderModelResourcePermission,
-			OrderItem orderItem, CommerceOrder commerceOrder,
-			CommerceContext commerceContext, ServiceContext serviceContext)
+			CPInstanceService cpInstanceService,
+			CPInstanceUnitOfMeasureService cpInstanceUnitOfMeasureService,
+			OrderItem orderItem, ServiceContext serviceContext)
 		throws Exception {
 
+		boolean portletImportInProcess =
+			ExportImportThreadLocal.isPortletImportInProcess();
+
 		ExportImportThreadLocal.setPortletImportInProcess(true);
+
+		try {
+			return _addCommerceOrderItem(
+				commerceAddressService, commerceContext, commerceOrder,
+				commerceOrderItemService, commerceOrderModelResourcePermission,
+				cpInstanceService, cpInstanceUnitOfMeasureService, orderItem,
+				serviceContext);
+		}
+		finally {
+			ExportImportThreadLocal.setPortletImportInProcess(
+				portletImportInProcess);
+		}
+	}
+
+	public static CommerceOrderItem addOrUpdateCommerceOrderItem(
+			CommerceAddressService commerceAddressService,
+			CommerceContext commerceContext, CommerceOrder commerceOrder,
+			CommerceOrderItemService commerceOrderItemService,
+			ModelResourcePermission<CommerceOrder>
+				commerceOrderModelResourcePermission,
+			CPInstanceService cpInstanceService,
+			CPInstanceUnitOfMeasureService cpInstanceUnitOfMeasureService,
+			OrderItem orderItem, ServiceContext serviceContext)
+		throws Exception {
+
+		boolean portletImportInProcess =
+			ExportImportThreadLocal.isPortletImportInProcess();
+
+		ExportImportThreadLocal.setPortletImportInProcess(true);
+
+		try {
+			return _addOrUpdateCommerceOrderItem(
+				commerceAddressService, commerceContext, commerceOrder,
+				commerceOrderItemService, commerceOrderModelResourcePermission,
+				cpInstanceService, cpInstanceUnitOfMeasureService, orderItem,
+				serviceContext);
+		}
+		finally {
+			ExportImportThreadLocal.setPortletImportInProcess(
+				portletImportInProcess);
+		}
+	}
+
+	private static CommerceOrderItem _addCommerceOrderItem(
+			CommerceAddressService commerceAddressService,
+			CommerceContext commerceContext, CommerceOrder commerceOrder,
+			CommerceOrderItemService commerceOrderItemService,
+			ModelResourcePermission<CommerceOrder>
+				commerceOrderModelResourcePermission,
+			CPInstanceService cpInstanceService,
+			CPInstanceUnitOfMeasureService cpInstanceUnitOfMeasureService,
+			OrderItem orderItem, ServiceContext serviceContext)
+		throws Exception {
 
 		CPInstance cpInstance = null;
 
@@ -88,13 +146,17 @@ public class OrderItemUtil {
 				commerceOrder.getCommerceOrderId(),
 				cpInstance.getCPInstanceId(),
 				GetterUtil.getString(orderItem.getOptions(), null),
-				BigDecimal.valueOf(GetterUtil.get(orderItem.getQuantity(), 0)),
+				BigDecimalUtil.get(orderItem.getQuantity(), BigDecimal.ZERO),
 				replacedSkuId,
 				BigDecimalUtil.get(
 					orderItem.getShippedQuantity(), BigDecimal.ZERO),
-				StringPool.BLANK, commerceContext, serviceContext);
+				GetterUtil.getString(orderItem.getUnitOfMeasureKey()),
+				commerceContext, serviceContext);
 		}
 		else {
+			String unitOfMeasureKey = GetterUtil.getString(
+				orderItem.getUnitOfMeasureKey());
+
 			commerceOrderItem =
 				commerceOrderItemService.importCommerceOrderItem(
 					GetterUtil.getString(orderItem.getExternalReferenceCode()),
@@ -103,11 +165,14 @@ public class OrderItemUtil {
 					cpInstance.getCPInstanceId(),
 					GetterUtil.getString(orderItem.getUnitOfMeasure()),
 					GetterUtil.getString(orderItem.getOptions()),
-					BigDecimal.valueOf(
-						GetterUtil.get(orderItem.getQuantity(), 0)),
+					BigDecimalUtil.get(
+						orderItem.getQuantity(), BigDecimal.ZERO),
 					BigDecimalUtil.get(
 						orderItem.getShippedQuantity(), BigDecimal.ZERO),
-					BigDecimal.ZERO, StringPool.BLANK, serviceContext);
+					_getCPInstanceUnitOfMeasureIncrementalOrderQuantity(
+						cpInstance, cpInstanceUnitOfMeasureService,
+						unitOfMeasureKey),
+					unitOfMeasureKey, serviceContext);
 		}
 
 		long shippingAddressId = GetterUtil.getLong(
@@ -229,18 +294,16 @@ public class OrderItemUtil {
 		return commerceOrderItem;
 	}
 
-	public static CommerceOrderItem addOrUpdateCommerceOrderItem(
-			CPInstanceService cpInstanceService,
-			CPInstanceUnitOfMeasureService cpInstanceUnitOfMeasureService,
+	private static CommerceOrderItem _addOrUpdateCommerceOrderItem(
 			CommerceAddressService commerceAddressService,
+			CommerceContext commerceContext, CommerceOrder commerceOrder,
 			CommerceOrderItemService commerceOrderItemService,
 			ModelResourcePermission<CommerceOrder>
 				commerceOrderModelResourcePermission,
-			OrderItem orderItem, CommerceOrder commerceOrder,
-			CommerceContext commerceContext, ServiceContext serviceContext)
+			CPInstanceService cpInstanceService,
+			CPInstanceUnitOfMeasureService cpInstanceUnitOfMeasureService,
+			OrderItem orderItem, ServiceContext serviceContext)
 		throws Exception {
-
-		ExportImportThreadLocal.setPortletImportInProcess(true);
 
 		CPInstance cpInstance = null;
 
@@ -303,15 +366,13 @@ public class OrderItemUtil {
 			}
 		}
 
-		if (commerceOrder.isOpen()) {
+		if (commerceOrder.isOpen() && !LazyReferencingThreadLocal.isEnabled()) {
 			commerceOrderItem =
 				commerceOrderItemService.addOrUpdateCommerceOrderItem(
 					commerceOrder.getCommerceOrderId(),
 					cpInstance.getCPInstanceId(),
 					GetterUtil.getString(orderItem.getOptions(), json),
-					BigDecimal.valueOf(
-						GetterUtil.get(
-							orderItem.getQuantity(), quantity.intValue())),
+					BigDecimalUtil.get(orderItem.getQuantity(), quantity),
 					replacedSkuId,
 					BigDecimalUtil.get(
 						orderItem.getShippedQuantity(), shippedQuantity),
@@ -319,22 +380,8 @@ public class OrderItemUtil {
 					commerceContext, serviceContext);
 		}
 		else {
-			quantity = BigDecimal.valueOf(
-				GetterUtil.get(orderItem.getQuantity(), quantity.intValue()));
-
-			BigDecimal unitOfMeasureIncrementalOrderQuantity = BigDecimal.ONE;
-
 			String unitOfMeasureKey = GetterUtil.getString(
 				orderItem.getUnitOfMeasureKey());
-
-			CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
-				cpInstanceUnitOfMeasureService.fetchCPInstanceUnitOfMeasure(
-					cpInstance.getCPInstanceId(), unitOfMeasureKey);
-
-			if (cpInstanceUnitOfMeasure != null) {
-				unitOfMeasureIncrementalOrderQuantity =
-					cpInstanceUnitOfMeasure.getIncrementalOrderQuantity();
-			}
 
 			commerceOrderItem =
 				commerceOrderItemService.importCommerceOrderItem(
@@ -344,11 +391,13 @@ public class OrderItemUtil {
 					cpInstance.getCPInstanceId(),
 					GetterUtil.getString(orderItem.getUnitOfMeasure()),
 					GetterUtil.getString(orderItem.getOptions(), json),
-					quantity,
+					BigDecimalUtil.get(orderItem.getQuantity(), quantity),
 					BigDecimalUtil.get(
 						orderItem.getShippedQuantity(), shippedQuantity),
-					unitOfMeasureIncrementalOrderQuantity, unitOfMeasureKey,
-					serviceContext);
+					_getCPInstanceUnitOfMeasureIncrementalOrderQuantity(
+						cpInstance, cpInstanceUnitOfMeasureService,
+						unitOfMeasureKey),
+					unitOfMeasureKey, serviceContext);
 		}
 
 		long shippingAddressId = GetterUtil.getLong(
@@ -472,6 +521,24 @@ public class OrderItemUtil {
 		}
 
 		return commerceOrderItem;
+	}
+
+	private static BigDecimal
+			_getCPInstanceUnitOfMeasureIncrementalOrderQuantity(
+				CPInstance cpInstance,
+				CPInstanceUnitOfMeasureService cpInstanceUnitOfMeasureService,
+				String unitOfMeasureKey)
+		throws Exception {
+
+		CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
+			cpInstanceUnitOfMeasureService.fetchCPInstanceUnitOfMeasure(
+				cpInstance.getCPInstanceId(), unitOfMeasureKey);
+
+		if (cpInstanceUnitOfMeasure == null) {
+			return BigDecimal.ONE;
+		}
+
+		return cpInstanceUnitOfMeasure.getIncrementalOrderQuantity();
 	}
 
 }

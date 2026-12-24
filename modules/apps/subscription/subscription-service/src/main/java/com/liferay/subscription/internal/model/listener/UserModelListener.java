@@ -8,6 +8,7 @@ package com.liferay.subscription.internal.model.listener;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModelListener;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.User;
@@ -35,6 +36,9 @@ public class UserModelListener extends BaseModelListener<User> {
 					(long)associationClassPK);
 
 			associationClassPK = organization.getGroupId();
+		}
+		else if (!associationClassName.equals(Group.class.getName())) {
+			return;
 		}
 
 		try {

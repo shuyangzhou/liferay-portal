@@ -152,7 +152,7 @@ public class ComboServlet extends HttpServlet {
 			String pathProxy = PortalUtil.getPathProxy();
 
 			if (name.startsWith(pathProxy)) {
-				name = name.replaceFirst(pathProxy, StringPool.BLANK);
+				name = name.substring(pathProxy.length());
 			}
 
 			if (index < 0) {
@@ -161,7 +161,7 @@ public class ComboServlet extends HttpServlet {
 				String contextPath = servletContext.getContextPath();
 
 				if (name.startsWith(contextPath)) {
-					name = name.replaceFirst(contextPath, StringPool.BLANK);
+					name = name.substring(contextPath.length());
 				}
 			}
 			else {

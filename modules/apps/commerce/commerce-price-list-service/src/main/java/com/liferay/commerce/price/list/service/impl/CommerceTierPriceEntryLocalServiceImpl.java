@@ -12,7 +12,6 @@ import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryExpiratio
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryMinQuantityException;
 import com.liferay.commerce.price.list.exception.DuplicateCommerceTierPriceEntryException;
 import com.liferay.commerce.price.list.exception.NoSuchPriceEntryException;
-import com.liferay.commerce.price.list.exception.NoSuchTierPriceEntryException;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommerceTierPriceEntry;
@@ -50,6 +49,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
+import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -68,10 +68,10 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -186,13 +186,15 @@ public class CommerceTierPriceEntryLocalServiceImpl
 			BigDecimal minQuantity, ServiceContext serviceContext)
 		throws PortalException {
 
-		Calendar now = new GregorianCalendar();
+		User user = _userLocalService.getUser(serviceContext.getUserId());
+
+		Calendar now = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return commerceTierPriceEntryLocalService.addCommerceTierPriceEntry(
 			externalReferenceCode, commercePriceEntryId, price, promoPrice,
 			minQuantity, bulkPricing, true, null, null, null, null,
 			now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH),
-			now.get(Calendar.YEAR), now.get(Calendar.HOUR),
+			now.get(Calendar.YEAR), now.get(Calendar.HOUR_OF_DAY),
 			now.get(Calendar.MINUTE), 0, 0, 0, 0, 0, true, serviceContext);
 	}
 
@@ -239,7 +241,15 @@ public class CommerceTierPriceEntryLocalServiceImpl
 		// Update
 
 		if (commerceTierPriceEntryId > 0) {
-			try {
+			CommerceTierPriceEntry commerceTierPriceEntry =
+				commerceTierPriceEntryPersistence.fetchByPrimaryKey(
+					commerceTierPriceEntryId);
+
+			if ((commerceTierPriceEntry != null) &&
+				_hasCommercePriceEntry(
+					priceEntryExternalReferenceCode, commercePriceEntryId,
+					commerceTierPriceEntry)) {
+
 				return commerceTierPriceEntryLocalService.
 					updateCommerceTierPriceEntry(
 						commerceTierPriceEntryId, price, promoPrice,
@@ -251,15 +261,11 @@ public class CommerceTierPriceEntryLocalServiceImpl
 						expirationDateYear, expirationDateHour,
 						expirationDateMinute, neverExpire, serviceContext);
 			}
-			catch (NoSuchTierPriceEntryException
-						noSuchTierPriceEntryException) {
 
-				if (_log.isDebugEnabled()) {
-					_log.debug(
-						"Unable to find tier price entry with ID: " +
-							commerceTierPriceEntryId,
-						noSuchTierPriceEntryException);
-				}
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"Unable to find tier price entry with ID: " +
+						commerceTierPriceEntryId);
 			}
 		}
 
@@ -268,7 +274,11 @@ public class CommerceTierPriceEntryLocalServiceImpl
 				commerceTierPriceEntryPersistence.fetchByERC_C(
 					externalReferenceCode, serviceContext.getCompanyId());
 
-			if (commerceTierPriceEntry != null) {
+			if ((commerceTierPriceEntry != null) &&
+				_hasCommercePriceEntry(
+					priceEntryExternalReferenceCode, commercePriceEntryId,
+					commerceTierPriceEntry)) {
+
 				return commerceTierPriceEntryLocalService.
 					updateCommerceTierPriceEntry(
 						commerceTierPriceEntry.getCommerceTierPriceEntryId(),
@@ -365,7 +375,9 @@ public class CommerceTierPriceEntryLocalServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		Calendar now = new GregorianCalendar();
+		User user = _userLocalService.getUser(serviceContext.getUserId());
+
+		Calendar now = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return commerceTierPriceEntryLocalService.
 			addOrUpdateCommerceTierPriceEntry(
@@ -373,8 +385,8 @@ public class CommerceTierPriceEntryLocalServiceImpl
 				commercePriceEntryId, price, promoPrice, minQuantity, true,
 				true, null, null, null, null, now.get(Calendar.MONTH),
 				now.get(Calendar.DAY_OF_MONTH), now.get(Calendar.YEAR),
-				now.get(Calendar.HOUR), now.get(Calendar.MINUTE), 0, 0, 0, 0, 0,
-				true, priceEntryExternalReferenceCode, serviceContext);
+				now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), 0, 0,
+				0, 0, 0, true, priceEntryExternalReferenceCode, serviceContext);
 	}
 
 	@Override
@@ -615,14 +627,16 @@ public class CommerceTierPriceEntryLocalServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		Calendar now = new GregorianCalendar();
+		User user = _userLocalService.getUser(serviceContext.getUserId());
+
+		Calendar now = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return commerceTierPriceEntryLocalService.updateCommerceTierPriceEntry(
 			commerceTierPriceEntryId, price, promoPrice, minQuantity,
 			bulkPricing, true, null, null, null, null, now.get(Calendar.MONTH),
 			now.get(Calendar.DAY_OF_MONTH), now.get(Calendar.YEAR),
-			now.get(Calendar.HOUR), now.get(Calendar.MINUTE), 0, 0, 0, 0, 0,
-			true, serviceContext);
+			now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), 0, 0, 0, 0,
+			0, true, serviceContext);
 	}
 
 	@Override
@@ -852,6 +866,34 @@ public class CommerceTierPriceEntryLocalServiceImpl
 		}
 
 		return commerceTierPriceEntries;
+	}
+
+	private boolean _hasCommercePriceEntry(
+			String commercePriceEntryExternalReferenceCode,
+			long commercePriceEntryId,
+			CommerceTierPriceEntry commerceTierPriceEntry)
+		throws PortalException {
+
+		if (commercePriceEntryId > 0) {
+			if (commerceTierPriceEntry.getCommercePriceEntryId() ==
+					commercePriceEntryId) {
+
+				return true;
+			}
+
+			return false;
+		}
+
+		if (Validator.isNull(commercePriceEntryExternalReferenceCode)) {
+			return true;
+		}
+
+		CommercePriceEntry commercePriceEntry =
+			commerceTierPriceEntry.getCommercePriceEntry();
+
+		return Objects.equals(
+			commercePriceEntry.getExternalReferenceCode(),
+			commercePriceEntryExternalReferenceCode);
 	}
 
 	private BigDecimal _normalizeMinQuantity(

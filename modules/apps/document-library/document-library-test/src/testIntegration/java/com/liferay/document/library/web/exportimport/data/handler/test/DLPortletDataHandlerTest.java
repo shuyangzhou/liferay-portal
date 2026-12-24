@@ -858,6 +858,11 @@ public class DLPortletDataHandlerTest extends BasePortletDataHandlerTestCase {
 			DLFileEntryTypeLocalServiceUtil.getFileEntryTypes(
 				new long[] {portletDataContext.getGroupId()}));
 
+		stagedModels.addAll(
+			_ddmStructureLocalService.getStructures(
+				portletDataContext.getGroupId(),
+				PortalUtil.getClassNameId(DLFileEntryMetadata.class)));
+
 		return stagedModels;
 	}
 

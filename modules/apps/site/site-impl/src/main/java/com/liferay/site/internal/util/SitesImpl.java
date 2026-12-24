@@ -182,6 +182,8 @@ public class SitesImpl implements Sites {
 				layoutPrototypeLayout.isIconImage(), iconBytes, null, null,
 				null, null,
 				layoutPrototypeLayout.getMasterLayoutPageTemplateEntryERC(),
+				layoutPrototypeLayout.
+					getMasterLayoutPageTemplateEntryScopeERC(),
 				serviceContext);
 		}
 		finally {
@@ -584,13 +586,6 @@ public class SitesImpl implements Sites {
 			LayoutSetPrototype layoutSetPrototype, long userId,
 			long[] layoutIds, Map<String, String[]> parameterMap)
 		throws Exception {
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				layoutSetPrototype.getCompanyId(), "LPD-82107")) {
-
-			throw new UnsupportedOperationException(
-				"The site template merge is not available");
-		}
 
 		if (ExportImportThreadLocal.isExportInProcess() ||
 			ExportImportThreadLocal.isImportInProcess() ||

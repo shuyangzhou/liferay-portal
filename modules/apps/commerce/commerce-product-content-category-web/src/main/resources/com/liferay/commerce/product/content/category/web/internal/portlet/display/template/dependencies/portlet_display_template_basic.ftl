@@ -7,9 +7,9 @@
 		description = ''
 	/>
 
-	<#if cpCategoryContentDisplayContext.getDefaultImageSrc(themeDisplay)??>
+	<#if cpCategoryContentDisplayContext.getDefaultImageSrc()??>
 		<#assign
-			image = cpCategoryContentDisplayContext.getDefaultImageSrc(themeDisplay)
+			image = cpCategoryContentDisplayContext.getDefaultImageSrc()
 		/>
 	</#if>
 
@@ -17,7 +17,7 @@
 		<#assign
 			title = assetCategory.getTitle(locale)
 
-			description = assetCategory.getTitle(locale)
+			description = assetCategory.getDescription(locale)
 		/>
 	</#if>
 
@@ -28,6 +28,6 @@
 	<div class="container-fluid container-fluid-max-xl">
 		<h1>${htmlUtil.escape(title)}</h1>
 
-		<p>${htmlUtil.escape(description)}</p>
+		<p>${htmlUtil.stripHtml(description)}</p>
 	</div>
 </div>

@@ -12,6 +12,7 @@ import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.AssetListEntryService;
 import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
 import com.liferay.asset.publisher.util.AssetPublisherHelper;
+import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherSelectionStyleConfigurationUtil;
 import com.liferay.asset.publisher.web.internal.constants.AssetPublisherSelectionStyleConstants;
 import com.liferay.asset.publisher.web.internal.util.AssetListTypeSettingsUtil;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
@@ -29,9 +30,11 @@ import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
+import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.servlet.MultiSessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -67,10 +70,14 @@ public class AddAssetListMVCActionCommand extends BaseMVCActionCommand {
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		try {
-			String portletResource = ParamUtil.getString(
-				actionRequest, "portletResource");
+		String portletResource = ParamUtil.getString(
+			actionRequest, "portletResource");
 
+		PortletPermissionUtil.check(
+			themeDisplay.getPermissionChecker(), themeDisplay.getLayout(),
+			portletResource, ActionKeys.CONFIGURATION);
+
+		try {
 			PortletPreferences portletPreferences =
 				PortletPreferencesFactoryUtil.getExistingPortletSetup(
 					themeDisplay.getLayout(), portletResource);
@@ -83,9 +90,13 @@ public class AddAssetListMVCActionCommand extends BaseMVCActionCommand {
 					"assetListEntryExternalReferenceCode",
 					assetListEntry.getExternalReferenceCode());
 
-				if (assetListEntry.getGroupId() !=
+				if (assetListEntry.getGroupId() ==
 						themeDisplay.getScopeGroupId()) {
 
+					portletPreferences.reset(
+						"assetListEntryGroupExternalReferenceCode");
+				}
+				else {
 					Group group = _groupLocalService.getGroup(
 						assetListEntry.getGroupId());
 
@@ -126,7 +137,9 @@ public class AddAssetListMVCActionCommand extends BaseMVCActionCommand {
 		throws Exception {
 
 		String selectionStyle = portletPreferences.getValue(
-			"selectionStyle", "dynamic");
+			"selectionStyle",
+			AssetPublisherSelectionStyleConfigurationUtil.
+				defaultSelectionStyle());
 		String title = ParamUtil.getString(actionRequest, "title");
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(

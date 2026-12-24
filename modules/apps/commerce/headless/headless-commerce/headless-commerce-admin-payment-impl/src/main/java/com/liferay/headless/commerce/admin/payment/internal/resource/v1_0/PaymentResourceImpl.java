@@ -8,9 +8,7 @@ package com.liferay.headless.commerce.admin.payment.internal.resource.v1_0;
 import com.liferay.commerce.constants.CommerceOrderPaymentConstants;
 import com.liferay.commerce.constants.CommercePaymentEntryConstants;
 import com.liferay.commerce.constants.CommercePortletKeys;
-import com.liferay.commerce.currency.exception.NoSuchCurrencyException;
 import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.payment.constants.CommercePaymentEntryActionKeys;
@@ -35,8 +33,8 @@ import com.liferay.headless.commerce.admin.payment.resource.v1_0.PaymentResource
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.headless.commerce.core.util.ActionUtil;
 import com.liferay.headless.commerce.core.util.CommerceCurrencyUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
@@ -46,6 +44,8 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
@@ -319,8 +319,10 @@ public class PaymentResourceImpl
 
 	@Override
 	protected Payment doPostPayment(Payment payment) throws Exception {
-		CommercePaymentEntry commercePaymentEntry = _addOrUpdatePayment(
-			payment.getExternalReferenceCode(), payment);
+		CommercePaymentEntry commercePaymentEntry = _executeWithServiceContext(
+			payment,
+			() -> _addOrUpdatePayment(
+				payment.getExternalReferenceCode(), payment));
 
 		return _toPayment(
 			commercePaymentEntry.getCommercePaymentEntryId(),
@@ -334,8 +336,8 @@ public class PaymentResourceImpl
 			String externalReferenceCode, Payment payment)
 		throws Exception {
 
-		CommercePaymentEntry commercePaymentEntry = _addOrUpdatePayment(
-			externalReferenceCode, payment);
+		CommercePaymentEntry commercePaymentEntry = _executeWithServiceContext(
+			payment, () -> _addOrUpdatePayment(externalReferenceCode, payment));
 
 		return _toPayment(
 			commercePaymentEntry.getCommercePaymentEntryId(),
@@ -452,6 +454,31 @@ public class PaymentResourceImpl
 			GetterUtil.getInteger(
 				payment.getType(), CommercePaymentEntryConstants.TYPE_PAYMENT),
 			_serviceContextHelper.getServiceContext(contextUser));
+	}
+
+	private CommercePaymentEntry _executeWithServiceContext(
+			Payment payment,
+			UnsafeSupplier<CommercePaymentEntry, Exception> unsafeSupplier)
+		throws Exception {
+
+		if (!LazyReferencingThreadLocal.isEnabled()) {
+			return unsafeSupplier.get();
+		}
+
+		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
+			contextUser);
+
+		serviceContext.setCreateDate(payment.getDateCreated());
+		serviceContext.setModifiedDate(payment.getDateModified());
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+		try {
+			return unsafeSupplier.get();
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	private Map<String, Map<String, String>> _getActions(
@@ -592,21 +619,19 @@ public class PaymentResourceImpl
 			CommercePaymentEntry commercePaymentEntry, Payment payment)
 		throws Exception {
 
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
-				contextCompany.getCompanyId(),
-				commercePaymentEntry.getCurrencyCode());
+		String currencyCode = commercePaymentEntry.getCurrencyCode();
+		long currencyId = GetterUtil.getLong(payment.getCurrencyId());
 
-		try {
-			commerceCurrency = CommerceCurrencyUtil.getCommerceCurrency(
-				contextCompany.getCompanyId(), payment.getCurrencyCode(),
-				payment.getCurrencyExternalReferenceCode(),
-				GetterUtil.getLong(payment.getCurrencyId()));
-		}
-		catch (NoSuchCurrencyException noSuchCurrencyException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchCurrencyException);
-			}
+		if ((currencyId > 0) ||
+			Validator.isNotNull(payment.getCurrencyCode()) ||
+			Validator.isNotNull(payment.getCurrencyExternalReferenceCode())) {
+
+			CommerceCurrency commerceCurrency =
+				CommerceCurrencyUtil.getCommerceCurrency(
+					contextCompany.getCompanyId(), payment.getCurrencyCode(),
+					payment.getCurrencyExternalReferenceCode(), currencyId);
+
+			currencyCode = commerceCurrency.getCode();
 		}
 
 		int paymentIntegrationType =
@@ -631,7 +656,7 @@ public class PaymentResourceImpl
 				commercePaymentEntry.getCallbackURL()),
 			GetterUtil.getString(
 				payment.getCancelURL(), commercePaymentEntry.getCancelURL()),
-			commerceCurrency.getCode(),
+			currencyCode,
 			GetterUtil.getString(
 				payment.getErrorMessages(),
 				commercePaymentEntry.getErrorMessages()),
@@ -660,9 +685,6 @@ public class PaymentResourceImpl
 				payment.getType(), commercePaymentEntry.getType()));
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		PaymentResourceImpl.class);
-
 	private static final EntityModel _entityModel = new PaymentEntityModel();
 
 	@Reference
@@ -670,9 +692,6 @@ public class PaymentResourceImpl
 
 	@Reference
 	private CommerceChannelService _commerceChannelService;
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference
 	private CommerceOrderService _commerceOrderService;

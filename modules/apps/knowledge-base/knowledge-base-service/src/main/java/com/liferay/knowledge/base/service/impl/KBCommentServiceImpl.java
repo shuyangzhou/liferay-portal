@@ -123,7 +123,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBComments(
 				className, classPK, status, start, end);
@@ -139,7 +139,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBComments(
 				className, classPK, status, start, end, orderByComparator);
@@ -155,7 +155,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBComments(
 				className, classPK, start, end, orderByComparator);
@@ -195,7 +195,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBCommentsCount(className, classPK);
 		}
@@ -209,7 +209,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBCommentsCount(
 				className, classPK, status);
@@ -220,29 +220,31 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
-			int status, ServiceContext serviceContext)
-		throws PortalException {
-
-		_kbCommentModelResourcePermission.check(
-			getPermissionChecker(), kbCommentId, KBActionKeys.UPDATE);
-
-		return kbCommentLocalService.updateKBComment(
-			kbCommentId, classNameId, classPK, content, status, serviceContext);
-	}
-
-	@Override
-	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
+			long kbCommentId, String content, int status,
 			ServiceContext serviceContext)
 		throws PortalException {
 
 		KBComment kbComment = kbCommentPersistence.findByPrimaryKey(
 			kbCommentId);
 
+		_kbCommentModelResourcePermission.check(
+			getPermissionChecker(), kbComment, KBActionKeys.UPDATE);
+
+		return kbCommentLocalService.updateKBComment(
+			kbCommentId, kbComment.getClassNameId(), kbComment.getClassPK(),
+			content, status, serviceContext);
+	}
+
+	@Override
+	public KBComment updateKBComment(
+			long kbCommentId, String content, ServiceContext serviceContext)
+		throws PortalException {
+
+		KBComment kbComment = kbCommentPersistence.findByPrimaryKey(
+			kbCommentId);
+
 		return updateKBComment(
-			kbCommentId, classNameId, classPK, content, kbComment.getStatus(),
-			serviceContext);
+			kbCommentId, content, kbComment.getStatus(), serviceContext);
 	}
 
 	@Override
@@ -258,8 +260,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	private boolean _containsViewSuggestionPermission(
-			PermissionChecker permissionChecker, long groupId, String className,
-			long classPK)
+			PermissionChecker permissionChecker, String className, long classPK)
 		throws PortalException {
 
 		if (!className.equals(KBArticleConstants.getClassName())) {
@@ -279,7 +280,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		}
 
 		if (_portletResourcePermission.contains(
-				permissionChecker, groupId, KBActionKeys.VIEW_SUGGESTIONS) ||
+				permissionChecker, kbArticle.getGroupId(),
+				KBActionKeys.VIEW_SUGGESTIONS) ||
 			_kbArticleModelResourcePermission.contains(
 				permissionChecker, kbArticle, KBActionKeys.UPDATE)) {
 

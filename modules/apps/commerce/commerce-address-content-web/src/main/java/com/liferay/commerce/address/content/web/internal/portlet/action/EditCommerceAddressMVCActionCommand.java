@@ -10,11 +10,13 @@ import com.liferay.commerce.constants.CommerceAddressConstants;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.exception.CommerceAddressCityException;
 import com.liferay.commerce.exception.CommerceAddressCountryException;
+import com.liferay.commerce.exception.CommerceAddressNameException;
 import com.liferay.commerce.exception.CommerceAddressStreetException;
-import com.liferay.commerce.exception.NoSuchAddressException;
+import com.liferay.commerce.exception.CommerceAddressZipException;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.NoSuchAddressException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -22,7 +24,6 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -69,15 +70,17 @@ public class EditCommerceAddressMVCActionCommand extends BaseMVCActionCommand {
 			}
 			else if (exception instanceof CommerceAddressCityException ||
 					 exception instanceof CommerceAddressCountryException ||
-					 exception instanceof CommerceAddressStreetException) {
+					 exception instanceof CommerceAddressNameException ||
+					 exception instanceof CommerceAddressStreetException ||
+					 exception instanceof CommerceAddressZipException) {
 
 				hideDefaultErrorMessage(actionRequest);
 
 				SessionErrors.add(actionRequest, exception.getClass());
 
-				String redirect = _portal.getCurrentURL(actionRequest);
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				actionResponse.setRenderParameter(
+					"mvcRenderCommandName",
+					"/commerce_address_content/edit_commerce_address");
 			}
 			else {
 				throw exception;
@@ -167,8 +170,5 @@ public class EditCommerceAddressMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private CommerceAddressService _commerceAddressService;
-
-	@Reference
-	private Portal _portal;
 
 }

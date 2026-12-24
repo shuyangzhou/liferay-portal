@@ -32,11 +32,9 @@ Date requestedDeliveryDate = commerceOrder.getRequestedDeliveryDate();
 		String requestedDeliveryDateString = null;
 
 		if (requestedDeliveryDate != null) {
-			Format format = FastDateFormatFactoryUtil.getSimpleDateFormat("yyyy-MM-dd", locale);
+			Format format = FastDateFormatFactoryUtil.getSimpleDateFormat("yyyy-MM-dd", locale, timeZone);
 
-			Calendar calendar = CalendarFactoryUtil.getCalendar(requestedDeliveryDate.getTime());
-
-			requestedDeliveryDateString = format.format(calendar.getTime());
+			requestedDeliveryDateString = format.format(requestedDeliveryDate);
 		}
 		%>
 

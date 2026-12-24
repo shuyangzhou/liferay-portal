@@ -33,14 +33,20 @@ public class PendingCommerceOrderItemTableFDSView extends BaseTableFDSView {
 
 		return fdsTableSchemaBuilder.add(
 			"name", "name",
-			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"actionLink")
+			fdsTableSchemaField -> fdsTableSchemaField.setActionId(
+				"view"
+			).setContentRenderer(
+				"actionLink"
+			)
 		).add(
 			"options", "options"
 		).add(
 			"sku", "sku",
-			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"actionLink")
+			fdsTableSchemaField -> fdsTableSchemaField.setActionId(
+				"view"
+			).setContentRenderer(
+				"actionLink"
+			)
 		).add(
 			"price", "list-price"
 		).add(

@@ -5,10 +5,10 @@
 
 package com.liferay.commerce.product.type.virtual.order.content.web.internal.portlet.display.template;
 
-import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.type.virtual.order.constants.CommerceVirtualOrderPortletKeys;
 import com.liferay.commerce.product.type.virtual.order.content.web.internal.display.context.CommerceVirtualOrderItemContentDisplayContext;
 import com.liferay.commerce.product.type.virtual.order.content.web.internal.portlet.CommerceVirtualOrderItemContentPortlet;
+import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrderItem;
 import com.liferay.commerce.product.type.virtual.order.service.CommerceVirtualOrderItemLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -88,7 +88,7 @@ public class CommerceVirtualOrderItemContentPortletDisplayTemplateHandler
 		templateVariableGroup.addCollectionVariable(
 			"commerce-virtual-order-items", List.class,
 			PortletDisplayTemplateConstants.ENTRIES, "commerceVitualOrderItem",
-			CommerceOrder.class, "curCommerceVitualOrderItem",
+			CommerceVirtualOrderItem.class, "curCommerceVitualOrderItem",
 			"commerceVirtualOrderItemId");
 
 		TemplateVariableGroup

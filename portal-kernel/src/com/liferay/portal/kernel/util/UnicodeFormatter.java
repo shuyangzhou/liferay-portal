@@ -117,16 +117,21 @@ public class UnicodeFormatter {
 	}
 
 	public static String toString(char[] array) {
-		StringBundler sb = new StringBundler(array.length * 6);
+		char[] chars = new char[array.length * 6];
 
 		char[] hexes = new char[4];
 
-		for (char c : array) {
-			sb.append(UNICODE_PREFIX);
-			sb.append(_charToHex(c, hexes, _HEX_DIGITS));
+		for (int i = 0; i < array.length; i++) {
+			int index = i * 6;
+
+			UNICODE_PREFIX.getChars(0, 2, chars, index);
+
+			_charToHex(array[i], hexes, _HEX_DIGITS);
+
+			System.arraycopy(hexes, 0, chars, index + 2, 4);
 		}
 
-		return sb.toString();
+		return new String(chars);
 	}
 
 	public static String toString(String s) {
@@ -134,16 +139,7 @@ public class UnicodeFormatter {
 			return null;
 		}
 
-		StringBundler sb = new StringBundler(s.length() * 6);
-
-		char[] hexes = new char[4];
-
-		for (int i = 0; i < s.length(); i++) {
-			sb.append(UNICODE_PREFIX);
-			sb.append(_charToHex(s.charAt(i), hexes, _HEX_DIGITS));
-		}
-
-		return sb.toString();
+		return toString(s.toCharArray());
 	}
 
 	private static char[] _byteToHex(byte b, char[] hexes, char[] table) {

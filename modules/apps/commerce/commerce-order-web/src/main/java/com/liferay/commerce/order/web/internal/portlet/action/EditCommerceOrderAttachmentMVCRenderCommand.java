@@ -48,21 +48,20 @@ public class EditCommerceOrderAttachmentMVCRenderCommand
 
 			long commerceOrderAttachmentId = ParamUtil.getLong(
 				renderRequest, "commerceOrderAttachmentId");
+			long commerceOrderId = ParamUtil.getLong(
+				renderRequest, "commerceOrderId");
 
 			if (commerceOrderAttachmentId > 0) {
 				commerceOrderAttachment =
 					_commerceOrderAttachmentService.
 						fetchCommerceOrderAttachment(commerceOrderAttachmentId);
-			}
 
-			long commerceOrderId = ParamUtil.getLong(
-				renderRequest, "commerceOrderId");
+				if ((commerceOrderAttachment == null) ||
+					(commerceOrderAttachment.getCommerceOrderId() !=
+						commerceOrderId)) {
 
-			if ((commerceOrderAttachment != null) &&
-				(commerceOrderAttachment.getCommerceOrderId() !=
-					commerceOrderId)) {
-
-				throw new NoSuchOrderAttachmentException();
+					throw new NoSuchOrderAttachmentException();
+				}
 			}
 
 			renderRequest.setAttribute(

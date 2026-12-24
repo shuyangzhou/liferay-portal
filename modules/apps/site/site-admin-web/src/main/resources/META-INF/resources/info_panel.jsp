@@ -123,7 +123,15 @@ request.removeAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW);
 								<liferay-ui:message key="members" />
 							</li>
 							<li class="sidebar-dd">
-								<c:if test="<%= (siteAdminDisplayContext.getUsersCount(group) == 0) && (siteAdminDisplayContext.getOrganizationsCount(group) == 0) && (siteAdminDisplayContext.getUserGroupsCount(group) == 0) %>">
+
+								<%
+								int organizationsCount = siteAdminDisplayContext.getOrganizationsCount(group);
+								int pendingRequestsCount = siteAdminDisplayContext.getPendingRequestsCount(group);
+								int userGroupsCount = siteAdminDisplayContext.getUserGroupsCount(group);
+								int usersCount = siteAdminDisplayContext.getUsersCount(group);
+								%>
+
+								<c:if test="<%= (usersCount == 0) && (organizationsCount == 0) && (userGroupsCount == 0) %>">
 									<liferay-ui:message key="none" />
 								</c:if>
 
@@ -139,35 +147,35 @@ request.removeAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW);
 								).buildPortletURL();
 								%>
 
-								<c:if test="<%= siteAdminDisplayContext.getUsersCount(group) > 0 %>">
+								<c:if test="<%= usersCount > 0 %>">
 									<div>
 										<clay:link
 											href='<%= HttpComponentsUtil.addParameter(assignMembersURL.toString(), "tabs1", "users") %>'
-											label='<%= LanguageUtil.format(request, (siteAdminDisplayContext.getUsersCount(group) == 1) ? "x-user" : "x-users", siteAdminDisplayContext.getUsersCount(group), false) %>'
-										/>
-									<div>
-								</c:if>
-
-								<c:if test="<%= siteAdminDisplayContext.getOrganizationsCount(group) > 0 %>">
-									<div>
-										<clay:link
-											href='<%= HttpComponentsUtil.addParameter(assignMembersURL.toString(), "tabs1", "organizations") %>'
-											label='<%= LanguageUtil.format(request, (siteAdminDisplayContext.getOrganizationsCount(group) == 1) ? "x-organization" : "x-organizations", siteAdminDisplayContext.getOrganizationsCount(group), false) %>'
+											label='<%= LanguageUtil.format(request, (usersCount == 1) ? "x-user" : "x-users", usersCount, false) %>'
 										/>
 									</div>
 								</c:if>
 
-								<c:if test="<%= siteAdminDisplayContext.getUserGroupsCount(group) > 0 %>">
+								<c:if test="<%= organizationsCount > 0 %>">
+									<div>
+										<clay:link
+											href='<%= HttpComponentsUtil.addParameter(assignMembersURL.toString(), "tabs1", "organizations") %>'
+											label='<%= LanguageUtil.format(request, (organizationsCount == 1) ? "x-organization" : "x-organizations", organizationsCount, false) %>'
+										/>
+									</div>
+								</c:if>
+
+								<c:if test="<%= userGroupsCount > 0 %>">
 									<div>
 										<clay:link
 											href='<%= HttpComponentsUtil.addParameter(assignMembersURL.toString(), "tabs1", "user-groups") %>'
-											label='<%= LanguageUtil.format(request, (siteAdminDisplayContext.getUserGroupsCount(group) == 1) ? "x-user-groups" : "x-user-groups", siteAdminDisplayContext.getUserGroupsCount(group), false) %>'
+											label='<%= LanguageUtil.format(request, (userGroupsCount == 1) ? "x-user-group" : "x-user-groups", userGroupsCount, false) %>'
 										/>
 									</div>
 								</c:if>
 							</li>
 
-							<c:if test="<%= siteAdminDisplayContext.getPendingRequestsCount(group) > 0 %>">
+							<c:if test="<%= pendingRequestsCount > 0 %>">
 								<li class="sidebar-dt"><liferay-ui:message key="request-pending" /></li>
 
 								<liferay-portlet:renderURL portletName="<%= portletId %>" var="viewMembershipRequestsURL">
@@ -179,7 +187,7 @@ request.removeAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW);
 								<li class="sidebar-dd">
 									<clay:link
 										href="<%= viewMembershipRequestsURL %>"
-										label='<%= LanguageUtil.format(request, (siteAdminDisplayContext.getPendingRequestsCount(group) == 1) ? "x-request-pending" : "x-requests-pending", siteAdminDisplayContext.getPendingRequestsCount(group), false) %>'
+										label='<%= LanguageUtil.format(request, (pendingRequestsCount == 1) ? "x-request-pending" : "x-requests-pending", pendingRequestsCount, false) %>'
 									/>
 								</li>
 							</c:if>

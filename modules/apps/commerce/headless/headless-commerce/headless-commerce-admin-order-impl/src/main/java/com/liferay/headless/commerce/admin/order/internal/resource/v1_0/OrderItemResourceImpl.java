@@ -12,6 +12,7 @@ import com.liferay.commerce.exception.NoSuchOrderItemException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.product.service.CPInstanceService;
+import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureService;
 import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceOrderService;
@@ -33,6 +34,7 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -298,7 +300,7 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 				orderItem.getExternalReferenceCode(),
 				commerceOrderItem.getExternalReferenceCode()),
 			id, GetterUtil.getString(orderItem.getOptions(), "[]"),
-			BigDecimal.valueOf(GetterUtil.getInteger(orderItem.getQuantity())),
+			BigDecimalUtil.get(orderItem.getQuantity(), BigDecimal.ZERO),
 			_commerceContextFactory.create(
 				commerceOrder.getCommerceAccountId(),
 				commerceOrder.getGroupId(), null,
@@ -408,14 +410,15 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 
 		CommerceOrderItem commerceOrderItem =
 			OrderItemUtil.addCommerceOrderItem(
-				_cpInstanceService, _commerceAddressService,
-				_commerceOrderItemService,
-				_commerceOrderModelResourcePermission, orderItem, commerceOrder,
+				_commerceAddressService,
 				_commerceContextFactory.create(
 					commerceOrder.getCommerceAccountId(),
 					commerceOrder.getGroupId(), null,
 					commerceOrder.getCommerceOrderId(),
 					contextCompany.getCompanyId()),
+				commerceOrder, _commerceOrderItemService,
+				_commerceOrderModelResourcePermission, _cpInstanceService,
+				_cpInstanceUnitOfMeasureService, orderItem,
 				_serviceContextHelper.getServiceContext(
 					commerceOrder.getGroupId()));
 
@@ -541,8 +544,6 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderItem.getCommerceOrderId());
 
-		BigDecimal quantity = commerceOrderItem.getQuantity();
-
 		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
 			commerceOrderItem.getGroupId());
 
@@ -553,8 +554,8 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 			commerceOrderItem.getCommerceOrderItemId(),
 			GetterUtil.getString(
 				orderItem.getOptions(), commerceOrderItem.getJson()),
-			BigDecimal.valueOf(
-				GetterUtil.get(orderItem.getQuantity(), quantity.intValue())),
+			BigDecimalUtil.get(
+				orderItem.getQuantity(), commerceOrderItem.getQuantity()),
 			_commerceContextFactory.create(
 				commerceOrder.getCommerceAccountId(),
 				commerceOrder.getGroupId(), null,
@@ -663,6 +664,9 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 
 	@Reference
 	private CPInstanceService _cpInstanceService;
+
+	@Reference
+	private CPInstanceUnitOfMeasureService _cpInstanceUnitOfMeasureService;
 
 	@Reference
 	private ExpandoColumnLocalService _expandoColumnLocalService;

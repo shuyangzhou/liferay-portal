@@ -354,7 +354,7 @@ public class EditFileEntryImageEditorMVCActionCommand
 
 			fileEntry = _dlAppService.updateFileEntry(
 				fileEntryId, fileEntry.getFileName(), contentType,
-				fileEntry.getTitle(), fileEntry.getTitle(),
+				fileEntry.getTitle(), StringPool.BLANK,
 				fileEntry.getDescription(), changeLog,
 				DLVersionNumberIncrease.AUTOMATIC, inputStream, size,
 				fileEntry.getDisplayDate(), fileEntry.getExpirationDate(),

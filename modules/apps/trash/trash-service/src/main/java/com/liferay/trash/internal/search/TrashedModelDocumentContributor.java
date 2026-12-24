@@ -91,8 +91,9 @@ public class TrashedModelDocumentContributor
 			document.addKeyword(
 				Field.REMOVED_BY_USER_NAME, trashEntry.getUserName(), true);
 
-			if (trashedModel.isInTrash() &&
-				!_trashHelper.isInTrashExplicitly(trashedModel)) {
+			if (!trashEntry.isTrashEntry(
+					baseModel.getModelClassName(),
+					trashedModel.getTrashEntryClassPK())) {
 
 				document.addKeyword(
 					Field.ROOT_ENTRY_CLASS_NAME, trashEntry.getClassName());
