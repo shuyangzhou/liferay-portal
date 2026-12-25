@@ -20,30 +20,23 @@ public class RepositoryEntryChecker {
 		_documentRepository = documentRepository;
 	}
 
-	public DLFileEntry checkDLFileEntry(DLFileEntry dlFileEntry) {
-		long repositoryId = _documentRepository.getRepositoryId();
-
-		if (dlFileEntry.getRepositoryId() != repositoryId) {
-			throw new SystemException(
-				StringBundler.concat(
-					"File entry ", dlFileEntry.getFileEntryId(),
-					" does not belong to repository ", repositoryId));
-		}
-
-		return dlFileEntry;
+	public void checkDLFileEntry(DLFileEntry dlFileEntry) {
+		_check(dlFileEntry.getFileEntryId(), dlFileEntry.getRepositoryId());
 	}
 
-	public FileEntry checkFileEntry(FileEntry fileEntry) {
+	public void checkFileEntry(FileEntry fileEntry) {
+		_check(fileEntry.getFileEntryId(), fileEntry.getRepositoryId());
+	}
+
+	private void _check(long fileEntryId, long fileEntryRepositoryId) {
 		long repositoryId = _documentRepository.getRepositoryId();
 
-		if (fileEntry.getRepositoryId() != repositoryId) {
+		if (fileEntryRepositoryId != repositoryId) {
 			throw new SystemException(
 				StringBundler.concat(
-					"File entry ", fileEntry.getFileEntryId(),
+					"File entry ", fileEntryId,
 					" does not belong to repository ", repositoryId));
 		}
-
-		return fileEntry;
 	}
 
 	private final DocumentRepository _documentRepository;

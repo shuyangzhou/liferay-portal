@@ -8,6 +8,9 @@ package com.liferay.sharing.taglib.internal.util;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.query.FromStep;
+import com.liferay.petra.sql.dsl.query.GroupByStep;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -19,7 +22,11 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.sharing.model.SharingEntry;
+import com.liferay.sharing.model.SharingEntryTable;
 import com.liferay.sharing.service.SharingEntryLocalServiceUtil;
+
+import java.util.List;
 
 /**
  * @author Alejandro Tardín
@@ -36,8 +43,9 @@ public class CollaboratorsUtil {
 			"owner", _getUserJSONObject(classNameId, classPK, themeDisplay)
 		).put(
 			"total",
-			SharingEntryLocalServiceUtil.getSharingEntriesCount(
-				classNameId, classPK)
+			SharingEntryLocalServiceUtil.dslQueryCount(
+				_getGroupByStep(
+					classNameId, classPK, DSLQueryFactoryUtil.count()))
 		);
 	}
 
@@ -47,6 +55,10 @@ public class CollaboratorsUtil {
 		AssetRendererFactory<?> assetRendererFactory =
 			AssetRendererFactoryRegistryUtil.
 				getAssetRendererFactoryByClassNameId(classNameId);
+
+		if (assetRendererFactory == null) {
+			return null;
+		}
 
 		try {
 			return assetRendererFactory.getAssetRenderer(classPK);
@@ -73,6 +85,22 @@ public class CollaboratorsUtil {
 		}
 	}
 
+	private static GroupByStep _getGroupByStep(
+		long classNameId, long classPK, FromStep fromStep) {
+
+		return fromStep.from(
+			SharingEntryTable.INSTANCE
+		).where(
+			SharingEntryTable.INSTANCE.classNameId.eq(
+				classNameId
+			).and(
+				SharingEntryTable.INSTANCE.classPK.eq(classPK)
+			).and(
+				SharingEntryTable.INSTANCE.toUserId.gt(0L)
+			)
+		);
+	}
+
 	private static String _getPortraitURL(
 		ThemeDisplay themeDisplay, User user) {
 
@@ -94,8 +122,15 @@ public class CollaboratorsUtil {
 		long classPK, long classNameId, ThemeDisplay themeDisplay) {
 
 		return JSONUtil.toJSONArray(
-			SharingEntryLocalServiceUtil.getSharingEntries(
-				classNameId, classPK, 0, 4, null),
+			SharingEntryLocalServiceUtil.<List<SharingEntry>>dslQuery(
+				_getGroupByStep(
+					classNameId, classPK,
+					DSLQueryFactoryUtil.select(SharingEntryTable.INSTANCE)
+				).orderBy(
+					SharingEntryTable.INSTANCE.sharingEntryId.ascending()
+				).limit(
+					0, 4
+				)),
 			sharingEntry -> {
 				User user = UserLocalServiceUtil.fetchUserById(
 					sharingEntry.getToUserId());

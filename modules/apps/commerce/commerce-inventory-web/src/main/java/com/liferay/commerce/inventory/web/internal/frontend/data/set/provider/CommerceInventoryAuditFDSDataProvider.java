@@ -15,7 +15,6 @@ import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -72,21 +71,11 @@ public class CommerceInventoryAuditFDSDataProvider
 				fdsPagination.getStartPosition(),
 				fdsPagination.getEndPosition()),
 			commerceInventoryAudit -> {
-				StringBundler titleSB = new StringBundler(1);
-
 				try {
 					CommerceInventoryAuditType commerceInventoryAuditType =
 						_commerceInventoryAuditTypeRegistry.
 							getCommerceInventoryAuditType(
 								commerceInventoryAudit.getLogType());
-
-					Locale locale = _portal.getLocale(httpServletRequest);
-
-					titleSB.append(
-						commerceInventoryAuditType.formatLog(
-							commerceInventoryAudit.getUserId(),
-							commerceInventoryAudit.getLogTypeSettings(),
-							locale));
 
 					BigDecimal commerceInventoryWarehouseItemQuantity =
 						_commerceQuantityFormatter.format(
@@ -95,13 +84,19 @@ public class CommerceInventoryAuditFDSDataProvider
 							commerceInventoryAudit.getSku(),
 							commerceInventoryAudit.getUnitOfMeasureKey());
 
+					Locale locale = _portal.getLocale(httpServletRequest);
+
+					String title = commerceInventoryAuditType.formatLog(
+						commerceInventoryAudit.getUserId(),
+						commerceInventoryAudit.getLogTypeSettings(), locale);
+
 					return new TimelineModel(
 						commerceInventoryAudit.getCommerceInventoryAuditId(),
 						dateTimeFormat.format(
 							commerceInventoryAudit.getCreateDate()),
 						commerceInventoryAuditType.formatQuantity(
 							commerceInventoryWarehouseItemQuantity, locale),
-						titleSB.toString());
+						title);
 				}
 				catch (Exception exception) {
 					throw new PortalException(

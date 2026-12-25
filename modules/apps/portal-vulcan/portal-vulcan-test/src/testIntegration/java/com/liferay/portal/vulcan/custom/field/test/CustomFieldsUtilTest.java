@@ -2257,6 +2257,16 @@ public class CustomFieldsUtilTest {
 				_createCustomField(
 					Arrays.asList(_DATA_INT), null, _expandoColumn4, null),
 				null, null));
+
+		// Geolocation
+
+		AssertUtils.assertFailure(
+			IllegalArgumentException.class,
+			"Unable to read geolocation of custom field " +
+				_expandoColumn11.getName(),
+			() -> _testToMapExpectedClassAndValue(
+				_createCustomField(_DATA_STRING, null, _expandoColumn11, null),
+				null, null));
 	}
 
 	@Test

@@ -15,13 +15,12 @@ public class BookedQuantity {
 
 	public BookedQuantity(
 		String account, long commerceOrderId, String expirationDate,
-		BigDecimal quantity, String unitOfMeasureKey) {
+		BigDecimal quantity) {
 
 		_account = account;
 		_commerceOrderId = commerceOrderId;
 		_expirationDate = expirationDate;
 		_quantity = quantity;
-		_unitOfMeasureKey = unitOfMeasureKey;
 	}
 
 	public String getAccount() {
@@ -40,14 +39,9 @@ public class BookedQuantity {
 		return _quantity;
 	}
 
-	public String getUnitOfMeasureKey() {
-		return _unitOfMeasureKey;
-	}
-
 	private final String _account;
 	private final long _commerceOrderId;
 	private final String _expirationDate;
 	private final BigDecimal _quantity;
-	private final String _unitOfMeasureKey;
 
 }

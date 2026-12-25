@@ -92,8 +92,10 @@ export default class Blogs {
 				);
 			}
 
-			window[`${namespace}onChangeContentEditor`] = (html) => {
-				this.setDescription(html);
+			window[`${namespace}onChangeContentEditor`] = () => {
+				this.setDescription(
+					window[`${namespace}contentEditor`].getText()
+				);
 			};
 		});
 	}

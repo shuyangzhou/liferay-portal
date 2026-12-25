@@ -19,7 +19,6 @@ import com.liferay.analytics.reports.web.internal.model.ReferringURL;
 import com.liferay.analytics.reports.web.internal.model.TimeRange;
 import com.liferay.analytics.reports.web.internal.model.TimeSpan;
 import com.liferay.analytics.reports.web.internal.model.TrafficChannel;
-import com.liferay.analytics.reports.web.internal.model.TrafficSource;
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -39,7 +38,6 @@ import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import java.time.format.DateTimeFormatter;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -330,35 +328,6 @@ public class AnalyticsReportsDataProvider {
 		}
 	}
 
-	public Map<String, TrafficSource> getTrafficSources(
-		long companyId, String url) {
-
-		try {
-			Map<String, TrafficSource> trafficSources = new HashMap<>();
-
-			String response = _get(
-				companyId, "api/seo/1.0/traffic-sources?url=" + url);
-
-			TypeFactory typeFactory = _objectMapper.getTypeFactory();
-
-			for (TrafficSource trafficSource :
-					(List<TrafficSource>)_objectMapper.readValue(
-						response,
-						typeFactory.constructCollectionType(
-							List.class, TrafficSource.class))) {
-
-				trafficSources.put(trafficSource.getName(), trafficSource);
-			}
-
-			return trafficSources;
-		}
-		catch (Exception exception) {
-			_log.error("Unable to get traffic sources", exception);
-
-			return Collections.emptyMap();
-		}
-	}
-
 	public boolean isValidAnalyticsConnection(long companyId) throws Exception {
 		return _isValidConnection(companyId);
 	}
@@ -368,7 +337,7 @@ public class AnalyticsReportsDataProvider {
 			_analyticsSettingsManager.getAnalyticsConfiguration(companyId);
 
 		return _getResponse(
-			companyId,
+			analyticsConfiguration, companyId,
 			String.format(
 				"%s/%s",
 				analyticsConfiguration.liferayAnalyticsFaroBackendURL(), path));
@@ -400,14 +369,14 @@ public class AnalyticsReportsDataProvider {
 		return endpoint;
 	}
 
-	private String _getResponse(long companyId, String url) throws Exception {
+	private String _getResponse(
+			AnalyticsConfiguration analyticsConfiguration, long companyId,
+			String url)
+		throws Exception {
+
 		Http.Options options = new Http.Options();
 
 		options.addHeader("Accept", "application/json");
-
-		AnalyticsConfiguration analyticsConfiguration =
-			_analyticsSettingsManager.getAnalyticsConfiguration(companyId);
-
 		options.addHeader(
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			SecretResolverUtil.resolve(

@@ -24,11 +24,16 @@ public class CartEntityModel implements EntityModel {
 	public CartEntityModel() {
 		_entityFieldsMap = EntityModel.toEntityFieldsMap(
 			new CollectionEntityField(
-				new IntegerEntityField(
-					"accountId",
-					locale -> Field.getSortableFieldName("commerceAccountId"))),
+				new EntityField(
+					"accountId", EntityField.Type.INTEGER,
+					locale -> Field.getSortableFieldName(
+						"commerceAccountId_Number"),
+					locale -> "commerceAccountId", String::valueOf)),
 			new CollectionEntityField(
-				new IntegerEntityField("orderStatus", locale -> "orderStatus")),
+				new EntityField(
+					"orderStatus", EntityField.Type.INTEGER,
+					locale -> Field.getSortableFieldName("orderStatus"),
+					locale -> "orderStatus", String::valueOf)),
 			new DateTimeEntityField(
 				"createDate",
 				locale -> Field.getSortableFieldName(Field.CREATE_DATE),
@@ -40,12 +45,8 @@ public class CartEntityModel implements EntityModel {
 			new DateTimeEntityField(
 				"orderDate", locale -> Field.getSortableFieldName("orderDate"),
 				locale -> "orderDate"),
-			new IntegerEntityField(
-				"id",
-				locale -> Field.getSortableFieldName(Field.ENTRY_CLASS_PK)),
-			new IntegerEntityField(
-				"orderId",
-				locale -> Field.getSortableFieldName(Field.ENTRY_CLASS_PK)),
+			new IntegerEntityField("id", locale -> Field.ENTRY_CLASS_PK),
+			new IntegerEntityField("orderId", locale -> Field.ENTRY_CLASS_PK),
 			new StringEntityField(
 				"account", locale -> Field.getSortableFieldName("accountName")),
 			new StringEntityField(

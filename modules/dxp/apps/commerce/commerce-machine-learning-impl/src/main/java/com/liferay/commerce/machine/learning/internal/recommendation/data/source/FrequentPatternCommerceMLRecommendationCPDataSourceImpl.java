@@ -119,7 +119,9 @@ public class FrequentPatternCommerceMLRecommendationCPDataSourceImpl
 						recommendedEntryClassPK,
 						portal.getLocale(httpServletRequest));
 
-				cpCatalogEntries.add(recommendedCPCatalogEntry);
+				if (recommendedCPCatalogEntry != null) {
+					cpCatalogEntries.add(recommendedCPCatalogEntry);
+				}
 			}
 			catch (PortalException portalException) {
 				if (_log.isDebugEnabled()) {

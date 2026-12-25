@@ -777,7 +777,7 @@ public class PayPalCommercePaymentIntegration
 			commerceCurrency.getMaxFractionDigits(),
 			RoundingMode.valueOf(commerceCurrency.getRoundingMode()));
 
-		return scaledValue.toPlainString();
+		return StringUtils.removeEnd(scaledValue.toPlainString(), ".00");
 	}
 
 	private ShippingDetail _toShippingDetail(

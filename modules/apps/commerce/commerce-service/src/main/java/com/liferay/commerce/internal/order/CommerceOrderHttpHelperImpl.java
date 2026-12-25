@@ -491,7 +491,10 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 		CommerceOrder commerceOrder = (CommerceOrder)httpSession.getAttribute(
 			CommerceCheckoutWebKeys.COMMERCE_ORDER_ON_ACCOUNT_SELECTION);
 
-		if (commerceOrder != null) {
+		if ((commerceOrder != null) &&
+			(commerceOrder.getGroupId() ==
+				commerceContext.getCommerceChannelGroupId())) {
+
 			_setCurrentCommerceOrder(commerceOrder);
 
 			return commerceOrder;

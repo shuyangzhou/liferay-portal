@@ -36,10 +36,6 @@ public class InitialRequestSyncUtil {
 	}
 
 	public static void sync() {
-		if (_syncCallableDefaultNoticeableFuture.isDone()) {
-			return;
-		}
-
 		_syncCallableDefaultNoticeableFuture.run();
 	}
 

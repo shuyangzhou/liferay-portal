@@ -66,10 +66,7 @@ public class PDFProcessorMessageListener extends BaseProcessorMessageListener {
 			return;
 		}
 
-		LiferayFileVersion liferayFileVersion =
-			(LiferayFileVersion)destinationFileVersion;
-
-		long ctCollectionId = liferayFileVersion.getCTCollectionId();
+		long ctCollectionId = destinationFileVersion.getCtCollectionId();
 
 		if (ctCollectionId == CTCollectionThreadLocal.getCTCollectionId()) {
 			PDFProcessorUtil.generateImages(

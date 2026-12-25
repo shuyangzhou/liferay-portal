@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.cms.site.initializer.internal.util.ActionUtil;
 import com.liferay.site.cms.site.initializer.internal.util.CommentUtil;
@@ -93,12 +94,7 @@ public class ViewSharedWithMeSectionDisplayContext {
 			"commentsProps", CommentUtil.getCommentsProps(_httpServletRequest)
 		).put(
 			"contentViewURL",
-			StringBundler.concat(
-				_themeDisplay.getPortalURL(), _themeDisplay.getPathMain(),
-				GroupConstants.CMS_FRIENDLY_URL,
-				"/edit_content_item?p_l_mode=read&p_p_state=",
-				LiferayWindowState.POP_UP, "&redirect=",
-				_themeDisplay.getURLCurrent(), "&objectEntryId={embedded.id}")
+			SectionDisplayContextUtil.getContentViewURL(_themeDisplay)
 		).build();
 	}
 
@@ -139,7 +135,8 @@ public class ViewSharedWithMeSectionDisplayContext {
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?objectEntryId={classPK}",
 					"&p_l_mode=read&p_p_state=", LiferayWindowState.POP_UP,
-					"&redirect=", _themeDisplay.getURLCurrent()),
+					"&redirect=",
+					URLCodec.encodeURL(_themeDisplay.getURLCurrent())),
 				"view", "actionLink",
 				LanguageUtil.get(_httpServletRequest, "view"), "get", null,
 				"modal"),
@@ -157,7 +154,8 @@ public class ViewSharedWithMeSectionDisplayContext {
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?p_l_mode=read&p_p_state=",
 					LiferayWindowState.POP_UP, "&redirect=",
-					_themeDisplay.getURLCurrent(), "&objectEntryId={classPK}"),
+					URLCodec.encodeURL(_themeDisplay.getURLCurrent()),
+					"&objectEntryId={classPK}"),
 				"view", "view-content",
 				LanguageUtil.get(_httpServletRequest, "view"), "get", null,
 				null),
@@ -166,7 +164,7 @@ public class ViewSharedWithMeSectionDisplayContext {
 					_themeDisplay.getPortalURL(), _themeDisplay.getPathMain(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?objectEntryId={classPK}&redirect=",
-					_themeDisplay.getURLCurrent()),
+					URLCodec.encodeURL(_themeDisplay.getURLCurrent())),
 				"pencil", "actionLinkEdit",
 				LanguageUtil.get(_httpServletRequest, "edit"), "get", null,
 				null),
@@ -187,7 +185,8 @@ public class ViewSharedWithMeSectionDisplayContext {
 					_themeDisplay.getPathFriendlyURLPublic(),
 					GroupConstants.CMS_FRIENDLY_URL, "/e/edit-folder/",
 					_portal.getClassNameId(ObjectEntryFolder.class),
-					"/{classPK}?redirect=", _themeDisplay.getURLCurrent()),
+					"/{classPK}?redirect=",
+					URLCodec.encodeURL(_themeDisplay.getURLCurrent())),
 				"pencil", "edit-folder",
 				LanguageUtil.get(_httpServletRequest, "edit"), "get", null,
 				null,

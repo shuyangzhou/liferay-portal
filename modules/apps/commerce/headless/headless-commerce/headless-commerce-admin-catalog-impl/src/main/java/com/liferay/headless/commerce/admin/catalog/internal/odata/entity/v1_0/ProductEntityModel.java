@@ -58,7 +58,8 @@ public class ProductEntityModel implements EntityModel {
 					"specificationValues",
 					locale -> CPField.SPECIFICATION_VALUES_NAMES)),
 			new CollectionEntityField(
-				new StringEntityField("tags", locale -> "assetTagNames")),
+				new StringEntityField(
+					"tags", locale -> "assetTagNames.lowercase")),
 			new ComplexEntityField("customFields", entityFields),
 			new DateTimeEntityField(
 				"createDate",
@@ -84,7 +85,10 @@ public class ProductEntityModel implements EntityModel {
 				locale -> "externalReferenceCode"),
 			new StringEntityField(
 				"name", locale -> Field.getSortableFieldName("name")),
-			new StringEntityField("productType", locale -> "productTypeName"));
+			new StringEntityField(
+				"productType",
+				locale -> Field.getSortableFieldName("productTypeName"),
+				locale -> "productTypeName"));
 	}
 
 	@Override

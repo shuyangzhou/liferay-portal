@@ -10,7 +10,6 @@ import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.content.search.web.internal.configuration.CPPriceRangeFacetsPortletInstanceConfiguration;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.json.JSONObjectImpl;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -88,8 +87,6 @@ public class CPPriceRangeFacetsPortletSharedSearchContributor
 
 		FacetConfiguration facetConfiguration = new FacetConfiguration();
 
-		JSONObject jsonObject = new JSONObjectImpl();
-
 		String rangesJSONArrayString =
 			cpPriceRangeFacetsPortletInstanceConfiguration.
 				rangesJSONArrayString();
@@ -106,10 +103,10 @@ public class CPPriceRangeFacetsPortletSharedSearchContributor
 			rangesJSONArrayString, new String[] {"\\,", StringPool.STAR},
 			new String[] {StringPool.COMMA, String.valueOf(Double.MAX_VALUE)});
 
+		JSONObject jsonObject = facetConfiguration.getData();
+
 		jsonObject.put(
 			"ranges", _jsonFactory.createJSONArray(rangesJSONArrayString));
-
-		facetConfiguration.setDataJSONObject(jsonObject);
 
 		facet.setFacetConfiguration(facetConfiguration);
 

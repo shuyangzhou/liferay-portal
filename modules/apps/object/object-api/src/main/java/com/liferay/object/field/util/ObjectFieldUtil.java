@@ -53,8 +53,6 @@ import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
 import java.math.BigDecimal;
 
-import java.sql.Timestamp;
-
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -575,7 +573,19 @@ public class ObjectFieldUtil {
 		return GetterUtil.getLong(jsonObject.get("id"));
 	}
 
+	private static BigDecimal _getValueBigDecimal(Object value) {
+		if (Validator.isNull(value)) {
+			return BigDecimal.ZERO;
+		}
+
+		return new BigDecimal(value.toString());
+	}
+
 	private static Date _getValueDate(Object value) {
+		if (Validator.isNull(value)) {
+			return null;
+		}
+
 		if (value instanceof Date) {
 			return (Date)value;
 		}
@@ -658,10 +668,11 @@ public class ObjectFieldUtil {
 					return;
 				}
 			}
-			else {
-				BigDecimal bigDecimal1 = new BigDecimal(
-					existingValue.toString());
-				BigDecimal bigDecimal2 = new BigDecimal(value.toString());
+			else if (!objectField.compareBusinessType(
+						ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
+
+				BigDecimal bigDecimal1 = _getValueBigDecimal(existingValue);
+				BigDecimal bigDecimal2 = _getValueBigDecimal(value);
 
 				if (bigDecimal1.compareTo(bigDecimal2) == 0) {
 					return;
@@ -710,11 +721,9 @@ public class ObjectFieldUtil {
 					 objectField.getDBType(),
 					 ObjectFieldConstants.DB_TYPE_DATE_TIME)) {
 
-			Timestamp timestamp = (Timestamp)existingValue;
+			if (DateUtil.equals(
+					_getValueDate(existingValue), _getValueDate(value))) {
 
-			Date existingValueDate = new Date(timestamp.getTime());
-
-			if (DateUtil.equals(existingValueDate, _getValueDate(value))) {
 				return;
 			}
 		}

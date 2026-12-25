@@ -62,15 +62,12 @@ export default function PublicationTemplateEditView({
 			[`${namespace}description`]: descriptionField,
 			[`${namespace}publicationName`]: publicationNameField,
 			[`${namespace}publicationDescription`]: publicationDescriptionField,
-			[`${namespace}publicationsUserRoleUserIds`]: collaboratorData
-				? collaboratorData['publicationsUserRoleUserIds']
-				: null,
-			[`${namespace}roleValues`]: collaboratorData
-				? collaboratorData['roleValues']
-				: null,
-			[`${namespace}userIds`]: collaboratorData
-				? collaboratorData['userIds']
-				: null,
+			...(collaboratorData && {
+				[`${namespace}publicationsUserRoleUserIds`]:
+					collaboratorData['publicationsUserRoleUserIds'],
+				[`${namespace}roleValues`]: collaboratorData['roleValues'],
+				[`${namespace}userIds`]: collaboratorData['userIds'],
+			}),
 			[`${namespace}defaultCTCollectionTemplate`]:
 				defaultCTCollectionTemplateField,
 			[`${namespace}defaultSandboxCTCollectionTemplate`]:

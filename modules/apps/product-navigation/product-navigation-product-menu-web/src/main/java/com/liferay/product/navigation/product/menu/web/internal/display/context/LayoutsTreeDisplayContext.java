@@ -515,7 +515,7 @@ public class LayoutsTreeDisplayContext {
 		).setBackURL(
 			_getBackURL()
 		).setParameter(
-			"selPpid", this::_getSelPlid
+			"selPlid", this::_getSelPlid
 		).setWindowState(
 			LiferayWindowState.EXCLUSIVE
 		).buildString();

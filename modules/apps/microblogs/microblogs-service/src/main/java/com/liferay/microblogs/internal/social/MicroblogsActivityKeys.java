@@ -16,6 +16,4 @@ public class MicroblogsActivityKeys {
 
 	public static final int REPOST_ENTRY = 2;
 
-	public static final int UPDATE_ENTRY = 4;
-
 }

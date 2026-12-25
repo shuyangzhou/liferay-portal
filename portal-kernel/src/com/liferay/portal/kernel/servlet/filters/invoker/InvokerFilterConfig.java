@@ -8,8 +8,8 @@ package com.liferay.portal.kernel.servlet.filters.invoker;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletContext;
 
+import java.util.Collections;
 import java.util.Enumeration;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -39,22 +39,7 @@ public class InvokerFilterConfig implements FilterConfig {
 
 	@Override
 	public Enumeration<String> getInitParameterNames() {
-		return new Enumeration<String>() {
-
-			@Override
-			public boolean hasMoreElements() {
-				return _iterator.hasNext();
-			}
-
-			@Override
-			public String nextElement() {
-				return _iterator.next();
-			}
-
-			private final Iterator<String> _iterator = _initParameterMap.keySet(
-			).iterator();
-
-		};
+		return Collections.enumeration(_initParameterMap.keySet());
 	}
 
 	@Override

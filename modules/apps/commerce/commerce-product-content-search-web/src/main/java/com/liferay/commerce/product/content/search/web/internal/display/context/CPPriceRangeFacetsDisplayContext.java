@@ -42,7 +42,6 @@ public class CPPriceRangeFacetsDisplayContext {
 		throws PortalException {
 
 		_commercePriceFormatter = commercePriceFormatter;
-		_configurationProvider = configurationProvider;
 		_renderRequest = renderRequest;
 		_facet = facet;
 		_paginationStartParameterName = paginationStartParameterName;
@@ -174,7 +173,6 @@ public class CPPriceRangeFacetsDisplayContext {
 	}
 
 	private final CommercePriceFormatter _commercePriceFormatter;
-	private final ConfigurationProvider _configurationProvider;
 	private final CPPriceRangeFacetsPortletInstanceConfiguration
 		_cpPriceRangeFacetsPortletInstanceConfiguration;
 	private final Facet _facet;

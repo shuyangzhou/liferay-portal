@@ -7,6 +7,7 @@ package com.liferay.headless.form.internal.resource.v1_0;
 
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.dynamic.data.mapping.exception.NoSuchFormInstanceRecordException;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
@@ -72,6 +73,11 @@ public class FormRecordResourceImpl extends BaseFormRecordResourceImpl {
 					ddmFormInstance.getFormInstanceId(),
 					ddmFormInstance.getVersion(),
 					WorkflowConstants.STATUS_DRAFT);
+
+		if (ddmFormInstanceRecordVersion == null) {
+			throw new NoSuchFormInstanceRecordException(
+				"No draft exists for form ID " + formId);
+		}
 
 		return FormRecordUtil.toFormRecord(
 			ddmFormInstanceRecordVersion.getFormInstanceRecord(), _dlAppService,

@@ -44,10 +44,6 @@ public enum TimeSpan {
 	}
 
 	public TimeRange toTimeRange(int timeSpanOffset) {
-		if (timeSpanOffset < 0) {
-			throw new IllegalArgumentException("Time span offset is negative");
-		}
-
 		return TimeRange.of(this, timeSpanOffset);
 	}
 

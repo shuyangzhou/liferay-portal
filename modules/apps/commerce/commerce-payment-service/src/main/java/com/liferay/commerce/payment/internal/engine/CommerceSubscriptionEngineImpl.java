@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 
@@ -237,6 +238,13 @@ public class CommerceSubscriptionEngineImpl
 	public boolean getSubscriptionValidity(long commerceOrderId)
 		throws Exception {
 
+		CommerceOrder commerceOrder =
+			_commerceOrderLocalService.getCommerceOrder(commerceOrderId);
+
+		if (BigDecimalUtil.isZero(commerceOrder.getTotal())) {
+			return true;
+		}
+
 		CommercePaymentMethod commercePaymentMethod =
 			_commercePaymentHelper.getCommercePaymentMethod(commerceOrderId);
 
@@ -249,9 +257,6 @@ public class CommerceSubscriptionEngineImpl
 		CommercePaymentRequestProvider commercePaymentRequestProvider =
 			_commercePaymentHelper.getCommercePaymentRequestProvider(
 				commercePaymentMethod);
-
-		CommerceOrder commerceOrder =
-			_commerceOrderLocalService.getCommerceOrder(commerceOrderId);
 
 		return commercePaymentMethod.getSubscriptionValidity(
 			commercePaymentRequestProvider.getCommercePaymentRequest(

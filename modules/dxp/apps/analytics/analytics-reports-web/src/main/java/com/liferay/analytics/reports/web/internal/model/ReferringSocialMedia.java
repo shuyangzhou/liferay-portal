@@ -28,10 +28,6 @@ public class ReferringSocialMedia {
 		_trafficAmount = trafficAmount;
 	}
 
-	public String getName() {
-		return _name;
-	}
-
 	public int getTrafficAmount() {
 		return _trafficAmount;
 	}

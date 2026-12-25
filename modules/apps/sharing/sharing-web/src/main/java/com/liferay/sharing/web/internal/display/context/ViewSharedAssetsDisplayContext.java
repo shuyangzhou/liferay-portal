@@ -50,7 +50,9 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -320,33 +322,17 @@ public class ViewSharedAssetsDisplayContext {
 	public boolean isSharingEntryVisible(SharingEntry sharingEntry)
 		throws PortalException {
 
-		SharingEntryInterpreter sharingEntryInterpreter =
-			_sharingEntryInterpreterFunction.apply(sharingEntry);
+		Boolean visible = _sharingEntryVisibilities.get(
+			sharingEntry.getSharingEntryId());
 
-		if ((sharingEntryInterpreter == null) ||
-			!sharingEntryInterpreter.isVisible(sharingEntry)) {
+		if (visible == null) {
+			visible = _isSharingEntryVisible(sharingEntry);
 
-			return false;
+			_sharingEntryVisibilities.put(
+				sharingEntry.getSharingEntryId(), visible);
 		}
 
-		// See LPD-90975. ObjectEntry implements GroupedModel, but can be
-		// instance scoped.
-
-		SharingConfiguration sharingConfiguration = null;
-
-		if (sharingEntry.getGroupId() > 0) {
-			sharingConfiguration =
-				_sharingConfigurationFactory.getGroupSharingConfiguration(
-					_groupLocalService.getGroup(sharingEntry.getGroupId()));
-		}
-		else {
-			sharingConfiguration =
-				_sharingConfigurationFactory.getCompanySharingConfiguration(
-					_companyLocalService.getCompany(
-						sharingEntry.getCompanyId()));
-		}
-
-		return sharingConfiguration.isEnabled();
+		return visible;
 	}
 
 	private PortletURL _getURLEdit(
@@ -395,6 +381,38 @@ public class ViewSharedAssetsDisplayContext {
 		return ParamUtil.getBoolean(_httpServletRequest, "incoming", true);
 	}
 
+	private boolean _isSharingEntryVisible(SharingEntry sharingEntry)
+		throws PortalException {
+
+		SharingEntryInterpreter sharingEntryInterpreter =
+			_sharingEntryInterpreterFunction.apply(sharingEntry);
+
+		if ((sharingEntryInterpreter == null) ||
+			!sharingEntryInterpreter.isVisible(sharingEntry)) {
+
+			return false;
+		}
+
+		// See LPD-90975. ObjectEntry implements GroupedModel, but can be
+		// instance scoped.
+
+		SharingConfiguration sharingConfiguration = null;
+
+		if (sharingEntry.getGroupId() > 0) {
+			sharingConfiguration =
+				_sharingConfigurationFactory.getGroupSharingConfiguration(
+					_groupLocalService.getGroup(sharingEntry.getGroupId()));
+		}
+		else {
+			sharingConfiguration =
+				_sharingConfigurationFactory.getCompanySharingConfiguration(
+					_companyLocalService.getCompany(
+						sharingEntry.getCompanyId()));
+		}
+
+		return sharingConfiguration.isEnabled();
+	}
+
 	private final CompanyLocalService _companyLocalService;
 	private final PortletURL _currentURLObj;
 	private final GroupLocalService _groupLocalService;
@@ -414,6 +432,8 @@ public class ViewSharedAssetsDisplayContext {
 	private final Function<SharingEntry, SharingEntryInterpreter>
 		_sharingEntryInterpreterFunction;
 	private final SharingEntryLocalService _sharingEntryLocalService;
+	private final Map<Long, Boolean> _sharingEntryVisibilities =
+		new HashMap<>();
 	private final SharingPermission _sharingPermission;
 	private final ThemeDisplay _themeDisplay;
 

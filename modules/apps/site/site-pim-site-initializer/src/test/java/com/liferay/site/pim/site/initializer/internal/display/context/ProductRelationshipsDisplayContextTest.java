@@ -316,8 +316,8 @@ public class ProductRelationshipsDisplayContextTest {
 			Assert.assertEquals(
 				StringBundler.concat(
 					"http://localhost:8080/c", GroupConstants.CMS_FRIENDLY_URL,
-					"/edit_content_item?objectEntryId={id}&redirect=/web/cms",
-					"/product"),
+					"/edit_content_item?objectEntryId={id}&redirect=",
+					"%2Fweb%2Fcms%2Fproduct"),
 				fdsActionDropdownItem.get("href"));
 			Assert.assertEquals("pencil", fdsActionDropdownItem.get("icon"));
 			Assert.assertEquals("Edit", fdsActionDropdownItem.get("label"));

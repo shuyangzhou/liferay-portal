@@ -26,10 +26,16 @@ public class PlacedOrderEntityModel implements EntityModel {
 	public PlacedOrderEntityModel(List<EntityField> entityFields) {
 		_entityFieldsMap = EntityModel.toEntityFieldsMap(
 			new CollectionEntityField(
-				new IntegerEntityField(
-					"accountId", locale -> "commerceAccountId")),
+				new EntityField(
+					"accountId", EntityField.Type.INTEGER,
+					locale -> Field.getSortableFieldName(
+						"commerceAccountId_Number"),
+					locale -> "commerceAccountId", String::valueOf)),
 			new CollectionEntityField(
-				new IntegerEntityField("orderStatus", locale -> "orderStatus")),
+				new EntityField(
+					"orderStatus", EntityField.Type.INTEGER,
+					locale -> Field.getSortableFieldName("orderStatus"),
+					locale -> "orderStatus", String::valueOf)),
 			new ComplexEntityField("customFields", entityFields),
 			new ComplexEntityField(
 				"orderStatusInfo",

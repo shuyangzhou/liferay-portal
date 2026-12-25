@@ -963,7 +963,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				servletDefinition, webServlet.value(),
 				webServlet.urlPatterns());
 
-			_setServlet(servletDefinition, clazz.getCanonicalName());
+			_setServlet(servletDefinition, clazz.getName());
 
 			webXMLDefinition.setServletDefinition(
 				servletDefinition.getName(), servletDefinition);
@@ -986,7 +986,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				}
 			}
 
-			_setFilter(filterDefinition, clazz.getCanonicalName());
+			_setFilter(filterDefinition, clazz.getName());
 
 			_setInitParameters(
 				webFilter.initParams(), filterDefinition.getInitParameters());
@@ -1011,8 +1011,10 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			_addURLPatterns(
 				filterDefinition, webFilter.value(), webFilter.urlPatterns());
 
-			webXMLDefinition.setFilterDefinition(
-				filterDefinition.getName(), filterDefinition);
+			if (filterDefinition.getFilter() != null) {
+				webXMLDefinition.setFilterDefinition(
+					filterDefinition.getName(), filterDefinition);
+			}
 		}
 
 		WebListener webListener = clazz.getAnnotation(WebListener.class);
@@ -1022,9 +1024,11 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 
 			ListenerDefinition listenerDefinition = new ListenerDefinition();
 
-			_setEventListener(listenerDefinition, clazz.getCanonicalName());
+			_setEventListener(listenerDefinition, clazz.getName());
 
-			webXMLDefinition.addListenerDefinition(listenerDefinition);
+			if (listenerDefinition.getEventListener() != null) {
+				webXMLDefinition.addListenerDefinition(listenerDefinition);
+			}
 		}
 
 		if (annotated) {

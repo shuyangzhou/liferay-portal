@@ -45,10 +45,6 @@ public class ReferringURL {
 		return _trafficAmount;
 	}
 
-	public String getUrl() {
-		return _url;
-	}
-
 	@Override
 	public int hashCode() {
 		return Objects.hash(_trafficAmount, _url);

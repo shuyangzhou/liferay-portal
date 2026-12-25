@@ -51,17 +51,16 @@ public class UpdateOrganizationReminderQueriesMVCActionCommand
 			_updateReminderQueries(actionRequest);
 		}
 		catch (Exception exception) {
-			String mvcPath = "/edit_organization.jsp";
-
 			if (exception instanceof NoSuchOrganizationException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(actionRequest, exception.getClass());
 
-				mvcPath = "/error.jsp";
+				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
-
-			actionResponse.setRenderParameter("mvcPath", mvcPath);
+			else {
+				throw exception;
+			}
 		}
 	}
 

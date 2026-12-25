@@ -96,10 +96,13 @@ public class MyDashboardPersonalMenuEntry implements PersonalMenuEntry {
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		if (PropsValues.LAYOUT_USER_PRIVATE_LAYOUTS_POWER_USER_REQUIRED &&
-			!roleLocalService.hasUserRole(
-				themeDisplay.getUserId(), themeDisplay.getCompanyId(),
-				RoleConstants.POWER_USER, true)) {
+		User user = themeDisplay.getUser();
+
+		if (Validator.isNull(user.getDisplayURL(themeDisplay, true)) ||
+			(PropsValues.LAYOUT_USER_PRIVATE_LAYOUTS_POWER_USER_REQUIRED &&
+			 !roleLocalService.hasUserRole(
+				 themeDisplay.getUserId(), themeDisplay.getCompanyId(),
+				 RoleConstants.POWER_USER, true))) {
 
 			return false;
 		}

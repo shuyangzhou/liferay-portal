@@ -16,7 +16,7 @@ public class Replenishment {
 	public Replenishment(
 		long commerceInventoryWarehouseId,
 		long commerceInventoryReplenishmentItemId, String warehouse,
-		String date, BigDecimal quantity, String unitOfMeasureKey) {
+		String date, BigDecimal quantity) {
 
 		_commerceInventoryWarehouseId = commerceInventoryWarehouseId;
 		_commerceInventoryReplenishmentItemId =
@@ -24,7 +24,6 @@ public class Replenishment {
 		_warehouse = warehouse;
 		_date = date;
 		_quantity = quantity;
-		_unitOfMeasureKey = unitOfMeasureKey;
 	}
 
 	public long getCommerceInventoryReplenishmentItemId() {
@@ -43,10 +42,6 @@ public class Replenishment {
 		return _quantity;
 	}
 
-	public String getUnitOfMeasureKey() {
-		return _unitOfMeasureKey;
-	}
-
 	public String getWarehouse() {
 		return _warehouse;
 	}
@@ -55,7 +50,6 @@ public class Replenishment {
 	private final long _commerceInventoryWarehouseId;
 	private final String _date;
 	private final BigDecimal _quantity;
-	private final String _unitOfMeasureKey;
 	private final String _warehouse;
 
 }

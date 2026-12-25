@@ -7,9 +7,6 @@ package com.liferay.commerce.product.content.search.web.internal.portlet.action;
 
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.content.search.web.internal.display.context.CPOptionsSearchFacetDisplayContext;
-import com.liferay.commerce.product.content.search.web.internal.display.context.builder.CPOptionsSearchFacetDisplayContextBuilder;
-import com.liferay.commerce.product.display.context.helper.CPRequestHelper;
-import com.liferay.commerce.product.service.CPOptionLocalService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -17,18 +14,15 @@ import com.liferay.portal.kernel.portlet.ConfigurationAction;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchRequest;
 import com.liferay.portlet.display.template.portlet.action.BaseConfigurationAction;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletConfig;
-import jakarta.portlet.RenderRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -48,18 +42,12 @@ public class CPOptionFacetsPortletConfigurationAction
 
 	@Override
 	public String getJspPath(HttpServletRequest httpServletRequest) {
-		CPRequestHelper cpRequestHelper = new CPRequestHelper(
-			httpServletRequest);
-
 		try {
-			CPOptionsSearchFacetDisplayContext
-				cpOptionsSearchFacetDisplayContext =
-					_buildCPOptionsSearchFacetDisplayContext(
-						cpRequestHelper.getRenderRequest());
-
 			httpServletRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				cpOptionsSearchFacetDisplayContext);
+				new CPOptionsSearchFacetDisplayContext(
+					_configurationProvider, _groupLocalService,
+					httpServletRequest));
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -98,26 +86,6 @@ public class CPOptionFacetsPortletConfigurationAction
 		}
 	}
 
-	private CPOptionsSearchFacetDisplayContext
-		_buildCPOptionsSearchFacetDisplayContext(RenderRequest renderRequest) {
-
-		CPOptionsSearchFacetDisplayContextBuilder
-			cpOptionsSearchFacetDisplayContextBuilder =
-				new CPOptionsSearchFacetDisplayContextBuilder(renderRequest);
-
-		cpOptionsSearchFacetDisplayContextBuilder.configurationProvider(
-			_configurationProvider);
-		cpOptionsSearchFacetDisplayContextBuilder.cpOptionLocalService(
-			_cpOptionLocalService);
-		cpOptionsSearchFacetDisplayContextBuilder.groupLocalService(
-			_groupLocalService);
-		cpOptionsSearchFacetDisplayContextBuilder.portal(_portal);
-		cpOptionsSearchFacetDisplayContextBuilder.portletSharedSearchRequest(
-			_portletSharedSearchRequest);
-
-		return cpOptionsSearchFacetDisplayContextBuilder.build();
-	}
-
 	private static final int _MAX_SIZE_LIMIT = 100;
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -127,15 +95,6 @@ public class CPOptionFacetsPortletConfigurationAction
 	private ConfigurationProvider _configurationProvider;
 
 	@Reference
-	private CPOptionLocalService _cpOptionLocalService;
-
-	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private Portal _portal;
-
-	@Reference
-	private PortletSharedSearchRequest _portletSharedSearchRequest;
 
 }

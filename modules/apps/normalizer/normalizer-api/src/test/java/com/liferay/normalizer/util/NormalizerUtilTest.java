@@ -62,6 +62,18 @@ public class NormalizerUtilTest {
 	}
 
 	@Test
+	public void testPolish() {
+		String polishAlphabet =
+			"A\u0104BC\u0106DE\u0118FGHIJKL\u0141MN\u0143O\u00d3PRS\u015aTUWY" +
+				"Z\u0179\u017ba\u0105bc\u0107de\u0119fghijkl\u0142mn\u0144o" +
+					"\u00f3prs\u015btuwyz\u017a\u017c";
+
+		Assert.assertEquals(
+			"AABCCDEEFGHIJKLLMNNOOPRSSTUWYZZZaabccdeefghijkllmnnooprsstuwyzzz",
+			NormalizerUtil.normalizeToAscii(polishAlphabet));
+	}
+
+	@Test
 	public void testRussian() {
 		String russianAlphabet = StringBundler.concat(
 			"\u0410\u0411\u0412\u0413\u0414\u0415\u0401\u0416\u0417",

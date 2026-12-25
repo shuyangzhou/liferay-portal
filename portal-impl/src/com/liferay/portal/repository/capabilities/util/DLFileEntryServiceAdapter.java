@@ -56,22 +56,6 @@ public class DLFileEntryServiceAdapter {
 		_dlFileEntryService = dlFileEntryService;
 	}
 
-	public DLFileEntry fetchDLFileEntryByImageId(long imageId)
-		throws PortalException {
-
-		DLFileEntry dlFileEntry = null;
-
-		if (_dlFileEntryService != null) {
-			dlFileEntry = _dlFileEntryService.fetchFileEntryByImageId(imageId);
-		}
-		else {
-			dlFileEntry = _dlFileEntryLocalService.fetchFileEntryByAnyImageId(
-				imageId);
-		}
-
-		return dlFileEntry;
-	}
-
 	public ActionableDynamicQuery getActionableDynamicQuery()
 		throws PortalException {
 

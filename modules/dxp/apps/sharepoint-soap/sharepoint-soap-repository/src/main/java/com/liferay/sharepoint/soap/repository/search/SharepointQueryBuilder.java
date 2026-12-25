@@ -167,6 +167,35 @@ public class SharepointQueryBuilder {
 			QueryField queryField, String fieldValue)
 		throws SearchException {
 
+		List<QueryClause> queryClauses = new ArrayList<>();
+
+		for (String part : StringUtil.split(fieldValue, CharPool.STAR)) {
+			if (part.isEmpty()) {
+				continue;
+			}
+
+			if (queryClauses.isEmpty() &&
+				!fieldValue.startsWith(StringPool.STAR)) {
+
+				queryClauses.add(
+					new BeginsWithOperator(queryField, new QueryValue(part)));
+			}
+			else {
+				queryClauses.add(
+					new ContainsOperator(queryField, new QueryValue(part)));
+			}
+		}
+
+		if (queryClauses.size() > 1) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Converting an INTERMEDIATE WILDCARD query to MULTIPLE " +
+						"CONTAINS queries due to repository limitations");
+			}
+
+			return joinWithAnd(queryClauses);
+		}
+
 		QueryValue queryValue = new QueryValue(
 			StringUtil.replace(fieldValue, CharPool.STAR, StringPool.BLANK));
 
@@ -186,24 +215,6 @@ public class SharepointQueryBuilder {
 			}
 
 			return new ContainsOperator(queryField, queryValue);
-		}
-		else if (fieldValue.contains(StringPool.STAR)) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Converting an INTERMEDIATE WILDCARD query to MULTIPLE " +
-						"CONTAINS queries due to repository limitations");
-			}
-
-			List<QueryClause> queryClauses = new ArrayList<>();
-
-			String[] parts = StringUtil.split(fieldValue, StringPool.STAR);
-
-			for (String part : parts) {
-				queryClauses.add(
-					new ContainsOperator(queryField, new QueryValue(part)));
-			}
-
-			return joinWithAnd(queryClauses);
 		}
 
 		throw new SearchException("Unsupported LIKE value " + fieldValue);

@@ -68,8 +68,6 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -494,21 +492,21 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 	}
 
 	private JSONArray _getTimeSpansJSONArray(ResourceBundle resourceBundle) {
-		List<TimeSpan> timeSpans = Arrays.asList(TimeSpan.values());
-
-		timeSpans = ListUtil.filter(
-			timeSpans, timeSpan -> timeSpan != TimeSpan.TODAY);
-
-		timeSpans.sort(Comparator.comparingInt(TimeSpan::getDays));
-
 		return JSONUtil.toJSONArray(
-			timeSpans,
-			timeSpan -> JSONUtil.put(
-				"key", timeSpan.getKey()
-			).put(
-				"label",
-				ResourceBundleUtil.getString(resourceBundle, timeSpan.getKey())
-			),
+			TimeSpan.values(),
+			timeSpan -> {
+				if (timeSpan == TimeSpan.TODAY) {
+					return null;
+				}
+
+				return JSONUtil.put(
+					"key", timeSpan.getKey()
+				).put(
+					"label",
+					ResourceBundleUtil.getString(
+						resourceBundle, timeSpan.getKey())
+				);
+			},
 			_log);
 	}
 

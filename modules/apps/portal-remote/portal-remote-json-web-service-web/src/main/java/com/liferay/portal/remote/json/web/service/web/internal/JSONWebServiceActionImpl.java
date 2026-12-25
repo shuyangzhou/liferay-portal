@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MethodParameter;
+import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -372,6 +373,15 @@ public class JSONWebServiceActionImpl implements JSONWebServiceAction {
 	private Object _createDefaultParameterValue(
 			String parameterName, Class<?> parameterType)
 		throws Exception {
+
+		if (OrderByComparator.class.isAssignableFrom(parameterType)) {
+			Method method = ReflectionUtil.fetchMethod(
+				parameterType, "getInstance", boolean.class);
+
+			if (method != null) {
+				return method.invoke(null, false);
+			}
+		}
 
 		if ((parameterName != null) && parameterName.equals("serviceContext") &&
 			parameterType.equals(ServiceContext.class)) {

@@ -14,10 +14,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.search.searcher.SearchRequest;
-import com.liferay.portal.search.searcher.SearchResponse;
-import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchRequest;
-import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchResponse;
 import com.liferay.portlet.display.template.portlet.action.BaseConfigurationAction;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,42 +33,21 @@ public class CPPriceRangeFacetsConfigurationAction
 
 	@Override
 	public String getJspPath(HttpServletRequest httpServletRequest) {
-		CPRequestHelper cpRequestHelper = new CPRequestHelper(
-			httpServletRequest);
-
-		PortletSharedSearchResponse portletSharedSearchResponse =
-			_portletSharedSearchRequest.search(
-				cpRequestHelper.getRenderRequest());
-
 		try {
-			CPPriceRangeFacetsDisplayContext cpPriceRangeFacetsDisplayContext =
-				new CPPriceRangeFacetsDisplayContext(
-					_commercePriceFormatter, _configurationProvider,
-					cpRequestHelper.getRenderRequest(), null,
-					_getPaginationStartParameterName(
-						portletSharedSearchResponse),
-					portletSharedSearchResponse);
+			CPRequestHelper cpRequestHelper = new CPRequestHelper(
+				httpServletRequest);
 
 			httpServletRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				cpPriceRangeFacetsDisplayContext);
+				new CPPriceRangeFacetsDisplayContext(
+					_commercePriceFormatter, _configurationProvider,
+					cpRequestHelper.getRenderRequest(), null, null, null));
 		}
 		catch (Exception exception) {
 			_log.error(exception);
 		}
 
 		return "/price_range_facets/configuration.jsp";
-	}
-
-	private String _getPaginationStartParameterName(
-		PortletSharedSearchResponse portletSharedSearchResponse) {
-
-		SearchResponse searchResponse =
-			portletSharedSearchResponse.getSearchResponse();
-
-		SearchRequest searchRequest = searchResponse.getRequest();
-
-		return searchRequest.getPaginationStartParameterName();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -83,8 +58,5 @@ public class CPPriceRangeFacetsConfigurationAction
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private PortletSharedSearchRequest _portletSharedSearchRequest;
 
 }

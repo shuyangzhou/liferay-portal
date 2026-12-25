@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -55,9 +56,7 @@ public class MySavedContentDisplayContext {
 			WebKeys.THEME_DISPLAY);
 	}
 
-	public AssetRenderer<?> getAssetRenderer(String className, long classPK)
-		throws PortalException {
-
+	public AssetRenderer<?> getAssetRenderer(String className, long classPK) {
 		try {
 			AssetRendererFactory<?> assetRendererFactory =
 				AssetRendererFactoryRegistryUtil.
@@ -67,14 +66,7 @@ public class MySavedContentDisplayContext {
 				return null;
 			}
 
-			AssetRenderer<?> assetRenderer =
-				assetRendererFactory.getAssetRenderer(classPK);
-
-			if (assetRenderer == null) {
-				return null;
-			}
-
-			return assetRenderer;
+			return assetRendererFactory.getAssetRenderer(classPK);
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -84,19 +76,18 @@ public class MySavedContentDisplayContext {
 						" with primary key ", classPK),
 					exception);
 			}
-
-			throw new PortalException(
-				StringBundler.concat(
-					"Unable to get asset renderer for class ", className,
-					" with primary key ", classPK));
 		}
+
+		return null;
 	}
 
-	public String getAssetTitle(AssetRenderer<?> assetRenderer)
+	public String getAssetTitle(
+			AssetRenderer<?> assetRenderer, String className)
 		throws PortalException {
 
 		if (assetRenderer == null) {
-			return null;
+			return ResourceActionsUtil.getModelResource(
+				_themeDisplay.getLocale(), className);
 		}
 
 		return HtmlUtil.escape(

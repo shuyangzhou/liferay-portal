@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporterRegistry;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -99,7 +100,8 @@ public abstract class BaseRelatedAssetsSectionDisplayContext
 					themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?objectEntryId={embedded.id}&",
-					"redirect=", themeDisplay.getURLCurrent()),
+					"redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent())),
 				"pencil", "actionLink",
 				LanguageUtil.get(httpServletRequest, "edit"), "get", "update",
 				null),
@@ -109,7 +111,7 @@ public abstract class BaseRelatedAssetsSectionDisplayContext
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?p_l_mode=read&p_p_state=",
 					LiferayWindowState.POP_UP, "&redirect=",
-					themeDisplay.getURLCurrent(),
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()),
 					"&objectEntryId={embedded.id}"),
 				"view", "view-content",
 				LanguageUtil.get(httpServletRequest, "view"), null, "get",

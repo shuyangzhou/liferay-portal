@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
 
@@ -74,10 +75,16 @@ public class UsersAdminPortletDataHandler extends BasePortletDataHandler {
 			PortletPreferences portletPreferences)
 		throws Exception {
 
-		List<Organization> organizations =
+		List<Organization> organizations = ListUtil.sort(
 			_organizationLocalService.getOrganizations(
 				portletDataContext.getCompanyId(),
-				OrganizationConstants.ANY_PARENT_ORGANIZATION_ID);
+				OrganizationConstants.ANY_PARENT_ORGANIZATION_ID),
+			(organization1, organization2) -> {
+				String treePath1 = organization1.getTreePath();
+				String treePath2 = organization2.getTreePath();
+
+				return treePath2.length() - treePath1.length();
+			});
 
 		for (Organization organization : organizations) {
 			_organizationLocalService.deleteOrganization(organization);

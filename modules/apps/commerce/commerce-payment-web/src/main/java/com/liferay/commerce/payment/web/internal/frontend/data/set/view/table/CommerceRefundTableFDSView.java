@@ -34,8 +34,7 @@ public class CommerceRefundTableFDSView extends BaseTableFDSView {
 		return fdsTableSchemaBuilder.add(
 			"id", "refund-id"
 		).add(
-			"amountFormatted", "refund-amount",
-			fdsTableSchemaField -> fdsTableSchemaField.setSortable(true)
+			"amountFormatted", "refund-amount"
 		).add(
 			"createDate", "refund-date",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
@@ -48,10 +47,7 @@ public class CommerceRefundTableFDSView extends BaseTableFDSView {
 		).add(
 			"paymentStatusStatus", "refund-status",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"CommercePaymentStatusDataRenderer"
-			).setSortable(
-				true
-			)
+				"CommercePaymentStatusDataRenderer")
 		).add(
 			"author", "refunded-by"
 		).build();

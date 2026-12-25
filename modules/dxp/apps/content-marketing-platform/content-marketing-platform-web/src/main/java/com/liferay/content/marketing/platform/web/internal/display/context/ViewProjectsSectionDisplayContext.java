@@ -26,6 +26,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.site.cms.site.initializer.users.provider.CMSUsersProvider;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -125,7 +126,8 @@ public class ViewProjectsSectionDisplayContext
 				StringBundler.concat(
 					ActionUtil.getBaseEditProjectURL(
 						objectDefinition, themeDisplay),
-					"{embedded.id}?redirect=", themeDisplay.getURLCurrent()),
+					"{embedded.id}?redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent())),
 				"pencil", "edit", LanguageUtil.get(httpServletRequest, "edit"),
 				"get", "update", null),
 			new FDSActionDropdownItem(

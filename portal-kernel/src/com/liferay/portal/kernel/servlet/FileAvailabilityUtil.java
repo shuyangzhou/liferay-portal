@@ -28,14 +28,7 @@ public class FileAvailabilityUtil {
 		ServletContext servletContext = ServletContextPool.get(
 			PortalUtil.getServletContextName());
 
-		Map<String, Boolean> availabilities =
-			(Map<String, Boolean>)servletContext.getAttribute(
-				FileAvailabilityUtil.class.getName());
-
-		if (availabilities != null) {
-			servletContext.removeAttribute(
-				FileAvailabilityUtil.class.getName());
-		}
+		servletContext.removeAttribute(FileAvailabilityUtil.class.getName());
 	}
 
 	public static boolean isAvailable(

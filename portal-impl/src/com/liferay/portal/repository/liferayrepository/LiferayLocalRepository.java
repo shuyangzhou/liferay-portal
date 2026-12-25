@@ -36,7 +36,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.SortedArrayList;
-import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.repository.liferayrepository.model.LiferayFileEntry;
 import com.liferay.portal.repository.liferayrepository.model.LiferayFileShortcut;
@@ -758,12 +757,6 @@ public class LiferayLocalRepository
 			serviceContext);
 
 		return new LiferayFolder(dlFolder);
-	}
-
-	public UnicodeProperties updateRepository(
-		UnicodeProperties typeSettingsUnicodeProperties) {
-
-		return typeSettingsUnicodeProperties;
 	}
 
 }

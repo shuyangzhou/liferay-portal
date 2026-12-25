@@ -1017,11 +1017,7 @@ public class SharepointExtRepository implements ExtRepository {
 			j--;
 		}
 
-		if (i < j) {
-			return s.substring(i, j + 1);
-		}
-
-		return s;
+		return s.substring(i, j + 1);
 	}
 
 	private void _validateExtension(String oldPath, String newPath)

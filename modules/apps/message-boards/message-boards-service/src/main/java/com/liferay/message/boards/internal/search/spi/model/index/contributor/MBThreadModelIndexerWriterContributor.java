@@ -39,7 +39,11 @@ public class MBThreadModelIndexerWriterContributor
 				Property statusProperty = PropertyFactoryUtil.forName("status");
 
 				dynamicQuery.add(
-					statusProperty.eq(WorkflowConstants.STATUS_APPROVED));
+					statusProperty.in(
+						new Integer[] {
+							WorkflowConstants.STATUS_APPROVED,
+							WorkflowConstants.STATUS_IN_TRASH
+						}));
 			});
 		indexableActionableDynamicQuery.setPerformActionMethod(
 			(MBThread mbThread) -> {

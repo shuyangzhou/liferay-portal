@@ -48,6 +48,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -168,8 +169,8 @@ public class ViewAssetDisplayContextTest extends BaseDisplayContextTestCase {
 				GroupConstants.CMS_FRIENDLY_URL,
 				"/edit_content_item?p_l_mode=read&p_p_state=",
 				LiferayWindowState.POP_UP, "&redirect=",
-				themeDisplay.getURLCurrent(), "&objectEntryId=",
-				objectEntry.getObjectEntryId())
+				URLCodec.encodeURL(themeDisplay.getURLCurrent()),
+				"&objectEntryId=", objectEntry.getObjectEntryId())
 		).put(
 			"getObjectEntryURL",
 			StringBundler.concat(

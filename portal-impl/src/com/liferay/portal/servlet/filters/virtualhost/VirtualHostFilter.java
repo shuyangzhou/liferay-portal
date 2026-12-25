@@ -200,13 +200,11 @@ public class VirtualHostFilter extends BasePortalFilter {
 
 		int widgetServletMappingPos = 0;
 
-		if (friendlyURL.contains(_WIDGET_SERVLET_MAPPING_SLASH)) {
-			friendlyURL = StringUtil.replaceFirst(
-				friendlyURL, PropsValues.WIDGET_SERVLET_MAPPING,
-				StringPool.BLANK);
-
+		if (friendlyURL.startsWith(_WIDGET_SERVLET_MAPPING_SLASH)) {
 			widgetServletMappingPos =
 				PropsValues.WIDGET_SERVLET_MAPPING.length();
+
+			friendlyURL = friendlyURL.substring(widgetServletMappingPos);
 		}
 
 		if (_log.isDebugEnabled()) {
@@ -236,6 +234,11 @@ public class VirtualHostFilter extends BasePortalFilter {
 					}
 					else {
 						forwardURL = i18nLanguageId;
+					}
+
+					if (widgetServletMappingPos > 0) {
+						forwardURL = forwardURL.concat(
+							PropsValues.WIDGET_SERVLET_MAPPING);
 					}
 
 					forwardURL = forwardURL.concat(friendlyURL);
@@ -288,10 +291,14 @@ public class VirtualHostFilter extends BasePortalFilter {
 					LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED &&
 				(group != null)) {
 
-				StringBundler sb = new StringBundler(3);
+				StringBundler sb = new StringBundler(4);
 
 				if (i18nLanguageId != null) {
 					sb.append(i18nLanguageId);
+				}
+
+				if (widgetServletMappingPos > 0) {
+					sb.append(PropsValues.WIDGET_SERVLET_MAPPING);
 				}
 
 				sb.append(_PUBLIC_GROUP_SERVLET_MAPPING);
@@ -344,14 +351,8 @@ public class VirtualHostFilter extends BasePortalFilter {
 			sb.append(i18nLanguageId);
 		}
 
-		if (originalFriendlyURL.startsWith(
-				PropsValues.WIDGET_SERVLET_MAPPING)) {
-
+		if (widgetServletMappingPos > 0) {
 			sb.append(PropsValues.WIDGET_SERVLET_MAPPING);
-
-			friendlyURL = StringUtil.replaceFirst(
-				friendlyURL, PropsValues.WIDGET_SERVLET_MAPPING,
-				StringPool.BLANK);
 		}
 
 		Group group = null;

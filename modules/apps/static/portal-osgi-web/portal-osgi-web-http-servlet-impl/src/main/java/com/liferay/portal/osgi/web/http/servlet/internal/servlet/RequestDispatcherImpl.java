@@ -37,7 +37,10 @@ public class RequestDispatcherImpl implements RequestDispatcher {
 			ServletRequest servletRequest, ServletResponse servletResponse)
 		throws IOException, ServletException {
 
-		_liferayDispatchTargets.doDispatch(
+		LiferayDispatchTargets liferayDispatchTargets =
+			new LiferayDispatchTargets(_liferayDispatchTargets);
+
+		liferayDispatchTargets.doDispatch(
 			(HttpServletRequest)servletRequest,
 			(HttpServletResponse)servletResponse, _path,
 			DispatcherType.FORWARD);
@@ -48,7 +51,10 @@ public class RequestDispatcherImpl implements RequestDispatcher {
 			ServletRequest servletRequest, ServletResponse servletResponse)
 		throws IOException, ServletException {
 
-		_liferayDispatchTargets.doDispatch(
+		LiferayDispatchTargets liferayDispatchTargets =
+			new LiferayDispatchTargets(_liferayDispatchTargets);
+
+		liferayDispatchTargets.doDispatch(
 			(HttpServletRequest)servletRequest,
 			(HttpServletResponse)servletResponse, _path,
 			DispatcherType.INCLUDE);

@@ -10,7 +10,10 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Localization;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 
 import org.osgi.service.component.annotations.Component;
@@ -31,6 +34,11 @@ public class CommercePaymentEntryModelDocumentContributor
 		Document document, CommercePaymentEntry commercePaymentEntry) {
 
 		try {
+			document.setSortableTextFields(
+				ArrayUtil.append(
+					PropsUtil.getArray(PropsKeys.INDEX_SORTABLE_TEXT_FIELDS),
+					new String[] {"externalReferenceCode", "reasonKey"}));
+
 			document.addNumberSortable(
 				Field.ENTRY_CLASS_PK,
 				commercePaymentEntry.getCommercePaymentEntryId());
@@ -47,7 +55,7 @@ public class CommercePaymentEntryModelDocumentContributor
 			document.addKeyword(
 				"paymentIntegrationKey",
 				commercePaymentEntry.getPaymentIntegrationKey());
-			document.addKeyword(
+			document.addNumber(
 				"paymentStatus", commercePaymentEntry.getPaymentStatus());
 			document.addKeyword(
 				"reasonKey", commercePaymentEntry.getReasonKey());

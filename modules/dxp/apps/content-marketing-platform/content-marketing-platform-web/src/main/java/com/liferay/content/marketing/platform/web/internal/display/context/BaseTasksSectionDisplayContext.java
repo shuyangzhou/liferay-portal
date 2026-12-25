@@ -44,6 +44,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskInstanceToken;
 import com.liferay.site.cms.site.initializer.users.provider.CMSUsersProvider;
 
@@ -305,7 +306,8 @@ public abstract class BaseTasksSectionDisplayContext
 				StringBundler.concat(
 					ActionUtil.getBaseEditTaskURL(
 						objectDefinition, themeDisplay),
-					"{embedded.id}?redirect=", themeDisplay.getURLCurrent())
+					"{embedded.id}?redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"pencil"
 			).setLabel(
@@ -323,7 +325,8 @@ public abstract class BaseTasksSectionDisplayContext
 				StringBundler.concat(
 					ActionUtil.getBaseViewTaskURL(
 						objectDefinition, themeDisplay),
-					"{embedded.id}?redirect=", themeDisplay.getURLCurrent())
+					"{embedded.id}?redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"view"
 			).setLabel(

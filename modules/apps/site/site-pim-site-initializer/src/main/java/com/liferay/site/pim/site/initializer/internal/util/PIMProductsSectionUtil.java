@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.pim.site.initializer.constants.PIMObjectFolderConstants;
 
@@ -154,7 +155,8 @@ public class PIMProductsSectionUtil {
 					_getBaseURL(
 						ObjectEntryFolder.class, "/e/edit-folder/",
 						themeDisplay),
-					"{embedded.id}?redirect=", themeDisplay.getURLCurrent())
+					"{embedded.id}?redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"pencil"
 			).setLabel(
@@ -173,7 +175,7 @@ public class PIMProductsSectionUtil {
 					themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?objectEntryId={embedded.id}&redirect=",
-					themeDisplay.getURLCurrent())
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"pencil"
 			).setLabel(
@@ -260,7 +262,7 @@ public class PIMProductsSectionUtil {
 				"&objectEntryFolderExternalReferenceCode=",
 				objectEntryFolderExternalReferenceCode, "&plid=",
 				themeDisplay.getPlid(), "&redirect=",
-				themeDisplay.getURLCurrent())
+				URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 		).putData(
 			"title", objectDefinition.getLabel(themeDisplay.getLocale())
 		).setIcon(

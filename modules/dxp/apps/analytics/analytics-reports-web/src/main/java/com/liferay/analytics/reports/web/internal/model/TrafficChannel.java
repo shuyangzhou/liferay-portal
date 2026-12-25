@@ -12,13 +12,11 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Tuple;
 
 import jakarta.portlet.ResourceURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -31,29 +29,14 @@ public class TrafficChannel {
 	public static TrafficChannel newInstance(
 		AcquisitionChannel acquisitionChannel) {
 
-		Type type = Type.valueOf(
-			StringUtil.toUpperCase(acquisitionChannel.getName()));
-
-		if (type == null) {
-			throw new IllegalArgumentException(
-				"Invalid traffic channel name " + acquisitionChannel.getName());
-		}
-
 		return newInstance(
 			acquisitionChannel.getTrafficAmount(),
-			acquisitionChannel.getTrafficShare(), type);
-	}
-
-	public static TrafficChannel newInstance(Exception exception, Type type) {
-		return new TrafficChannel(true, type);
+			acquisitionChannel.getTrafficShare(),
+			Type.valueOf(StringUtil.toUpperCase(acquisitionChannel.getName())));
 	}
 
 	public static TrafficChannel newInstance(
 		long trafficAmount, double trafficShare, Type type) {
-
-		if (type == null) {
-			throw new IllegalArgumentException("Type is null");
-		}
 
 		return new TrafficChannel(trafficAmount, trafficShare, type);
 	}
@@ -78,9 +61,7 @@ public class TrafficChannel {
 
 		TrafficChannel trafficChannel = (TrafficChannel)object;
 
-		if (Objects.equals(
-				getHelpMessageKey(), trafficChannel.getHelpMessageKey()) &&
-			Objects.equals(getType(), trafficChannel.getType()) &&
+		if (Objects.equals(getType(), trafficChannel.getType()) &&
 			Objects.equals(_trafficAmount, trafficChannel._trafficAmount) &&
 			Objects.equals(_trafficShare, trafficChannel._trafficShare)) {
 
@@ -94,16 +75,16 @@ public class TrafficChannel {
 		return _helpMessageKeys.get(_type);
 	}
 
+	public String getResourceID() {
+		return _resourceIDs.get(_type);
+	}
+
 	public long getTrafficAmount() {
 		return _trafficAmount;
 	}
 
 	public double getTrafficShare() {
 		return _trafficShare;
-	}
-
-	public Tuple getTuple() {
-		return _tuples.get(_type);
 	}
 
 	public Type getType() {
@@ -123,16 +104,16 @@ public class TrafficChannel {
 		return JSONUtil.put(
 			"endpointURL",
 			() -> {
-				Tuple tuple = _tuples.get(_type);
+				String resourceID = getResourceID();
 
-				if (tuple == null) {
+				if (resourceID == null) {
 					return null;
 				}
 
 				ResourceURL resourceURL =
 					liferayPortletResponse.createResourceURL();
 
-				resourceURL.setResourceID(String.valueOf(tuple.getObject(0)));
+				resourceURL.setResourceID(resourceID);
 
 				HttpServletRequest httpServletRequest =
 					liferayPortletRequest.getHttpServletRequest();
@@ -140,8 +121,6 @@ public class TrafficChannel {
 				resourceURL.setParameters(
 					HashMapBuilder.putAll(
 						httpServletRequest.getParameterMap()
-					).putAll(
-						(Map<String, String[]>)tuple.getObject(1)
 					).build());
 
 				return String.valueOf(resourceURL);
@@ -178,7 +157,7 @@ public class TrafficChannel {
 	@Override
 	public String toString() {
 		return JSONUtil.put(
-			"endpointURL", _tuples.get(_type)
+			"endpointURL", getResourceID()
 		).put(
 			"helpMessageKey", getHelpMessageKey()
 		).put(
@@ -306,18 +285,11 @@ public class TrafficChannel {
 			"this-is-the-number-of-page-views-generated-by-people-coming-to-" +
 				"your-page-from-social-sites"
 		).build();
-	private static final Map<Type, Tuple> _tuples =
-		HashMapBuilder.<Type, Tuple>put(
-			Type.REFERRAL,
-			new Tuple(
-				"/analytics_reports/get_referral_traffic_sources",
-				Collections.emptyMap())
-		).put(
-			Type.SOCIAL,
-			new Tuple(
-				"/analytics_reports/get_social_traffic_sources",
-				Collections.emptyMap())
-		).build();
+	private static final Map<Type, String> _resourceIDs = HashMapBuilder.put(
+		Type.REFERRAL, "/analytics_reports/get_referral_traffic_sources"
+	).put(
+		Type.SOCIAL, "/analytics_reports/get_social_traffic_sources"
+	).build();
 
 	private final boolean _error;
 	private final long _trafficAmount;

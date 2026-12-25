@@ -828,25 +828,13 @@ public class UsersAdminUtil {
 	public static OrderByComparator<Group> getGroupOrderByComparator(
 		String orderByCol, String orderByType) {
 
-		boolean orderByAsc = false;
+		boolean orderByAsc = orderByType.equals("asc");
 
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
+		if (orderByCol.equals("type")) {
+			return GroupTypeComparator.getInstance(orderByAsc);
 		}
 
-		OrderByComparator<Group> orderByComparator = null;
-
-		if (orderByCol.equals("name")) {
-			orderByComparator = new GroupNameComparator(orderByAsc);
-		}
-		else if (orderByCol.equals("type")) {
-			orderByComparator = GroupTypeComparator.getInstance(orderByAsc);
-		}
-		else {
-			orderByComparator = new GroupNameComparator(orderByAsc);
-		}
-
-		return orderByComparator;
+		return new GroupNameComparator(orderByAsc);
 	}
 
 	public static Long[] getOrganizationIds(List<Organization> organizations) {
@@ -885,28 +873,13 @@ public class UsersAdminUtil {
 		getOrganizationOrderByComparator(
 			String orderByCol, String orderByType) {
 
-		boolean orderByAsc = false;
+		boolean orderByAsc = orderByType.equals("asc");
 
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
+		if (orderByCol.equals("type")) {
+			return OrganizationTypeComparator.getInstance(orderByAsc);
 		}
 
-		OrderByComparator<Organization> orderByComparator = null;
-
-		if (orderByCol.equals("name")) {
-			orderByComparator = OrganizationNameComparator.getInstance(
-				orderByAsc);
-		}
-		else if (orderByCol.equals("type")) {
-			orderByComparator = OrganizationTypeComparator.getInstance(
-				orderByAsc);
-		}
-		else {
-			orderByComparator = OrganizationNameComparator.getInstance(
-				orderByAsc);
-		}
-
-		return orderByComparator;
+		return OrganizationNameComparator.getInstance(orderByAsc);
 	}
 
 	public static List<Organization> getOrganizations(Hits hits)
@@ -1015,29 +988,16 @@ public class UsersAdminUtil {
 	public static OrderByComparator<Role> getRoleOrderByComparator(
 		String orderByCol, String orderByType) {
 
-		boolean orderByAsc = false;
+		boolean orderByAsc = orderByType.equals("asc");
 
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
-		}
-
-		OrderByComparator<Role> orderByComparator = null;
-
-		if (orderByCol.equals("name")) {
-			orderByComparator = RoleNameComparator.getInstance(orderByAsc);
-		}
-		else if (orderByCol.equals("description")) {
-			orderByComparator = RoleDescriptionComparator.getInstance(
-				orderByAsc);
+		if (orderByCol.equals("description")) {
+			return RoleDescriptionComparator.getInstance(orderByAsc);
 		}
 		else if (orderByCol.equals("type")) {
-			orderByComparator = RoleTypeComparator.getInstance(orderByAsc);
-		}
-		else {
-			orderByComparator = RoleNameComparator.getInstance(orderByAsc);
+			return RoleTypeComparator.getInstance(orderByAsc);
 		}
 
-		return orderByComparator;
+		return RoleNameComparator.getInstance(orderByAsc);
 	}
 
 	public static <T> String getUserColumnText(
@@ -1077,26 +1037,13 @@ public class UsersAdminUtil {
 	public static OrderByComparator<UserGroup> getUserGroupOrderByComparator(
 		String orderByCol, String orderByType) {
 
-		boolean orderByAsc = false;
+		boolean orderByAsc = orderByType.equals("asc");
 
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
+		if (orderByCol.equals("description")) {
+			return UserGroupDescriptionComparator.getInstance(orderByAsc);
 		}
 
-		OrderByComparator<UserGroup> orderByComparator = null;
-
-		if (orderByCol.equals("name")) {
-			orderByComparator = UserGroupNameComparator.getInstance(orderByAsc);
-		}
-		else if (orderByCol.equals("description")) {
-			orderByComparator = UserGroupDescriptionComparator.getInstance(
-				orderByAsc);
-		}
-		else {
-			orderByComparator = UserGroupNameComparator.getInstance(orderByAsc);
-		}
-
-		return orderByComparator;
+		return UserGroupNameComparator.getInstance(orderByAsc);
 	}
 
 	public static List<UserGroupRole> getUserGroupRoles(
@@ -1160,40 +1107,25 @@ public class UsersAdminUtil {
 	public static OrderByComparator<User> getUserOrderByComparator(
 		String orderByCol, String orderByType) {
 
-		boolean orderByAsc = false;
-
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
-		}
-
-		OrderByComparator<User> orderByComparator = null;
+		boolean orderByAsc = orderByType.equals("asc");
 
 		if (orderByCol.equals("email-address")) {
-			orderByComparator = UserEmailAddressComparator.getInstance(
-				orderByAsc);
+			return UserEmailAddressComparator.getInstance(orderByAsc);
 		}
 		else if (orderByCol.equals("first-name")) {
-			orderByComparator = UserFirstNameComparator.getInstance(orderByAsc);
+			return UserFirstNameComparator.getInstance(orderByAsc);
 		}
 		else if (orderByCol.equals("job-title")) {
-			orderByComparator = UserJobTitleComparator.getInstance(orderByAsc);
+			return UserJobTitleComparator.getInstance(orderByAsc);
 		}
 		else if (orderByCol.equals("last-login-date")) {
-			orderByComparator = UserLastLoginDateComparator.getInstance(
-				orderByAsc);
-		}
-		else if (orderByCol.equals("last-name")) {
-			orderByComparator = UserLastNameComparator.getInstance(orderByAsc);
+			return UserLastLoginDateComparator.getInstance(orderByAsc);
 		}
 		else if (orderByCol.equals("screen-name")) {
-			orderByComparator = UserScreenNameComparator.getInstance(
-				orderByAsc);
-		}
-		else {
-			orderByComparator = UserLastNameComparator.getInstance(orderByAsc);
+			return UserScreenNameComparator.getInstance(orderByAsc);
 		}
 
-		return orderByComparator;
+		return UserLastNameComparator.getInstance(orderByAsc);
 	}
 
 	public static List<User> getUsers(Hits hits) throws PortalException {

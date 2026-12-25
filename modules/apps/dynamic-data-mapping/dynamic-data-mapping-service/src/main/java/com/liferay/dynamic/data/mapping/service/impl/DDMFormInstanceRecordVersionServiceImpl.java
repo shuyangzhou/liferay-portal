@@ -45,6 +45,10 @@ public class DDMFormInstanceRecordVersionServiceImpl
 				userId, formInstanceId, formInstanceVersion, status,
 				DDMFormInstanceRecordVersionIdComparator.getInstance(false));
 
+		if (latestFormInstanceRecordVersion == null) {
+			return null;
+		}
+
 		_ddmFormInstanceRecordModelResourcePermission.check(
 			getPermissionChecker(),
 			latestFormInstanceRecordVersion.getFormInstanceRecordId(),

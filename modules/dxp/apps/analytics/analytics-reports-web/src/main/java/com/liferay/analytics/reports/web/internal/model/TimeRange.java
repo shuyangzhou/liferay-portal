@@ -53,10 +53,6 @@ public class TimeRange {
 		return _timeSpan;
 	}
 
-	public int getTimeSpanOffset() {
-		return _timeSpanOffset;
-	}
-
 	private TimeRange(
 		boolean includeToday, TimeSpan timeSpan, int timeSpanOffset) {
 
@@ -70,10 +66,6 @@ public class TimeRange {
 	private int _getOffsetDays() {
 		if (_timeSpanOffset == 0) {
 			return 0;
-		}
-
-		if (_timeSpan.getDays() == 0) {
-			return _timeSpanOffset;
 		}
 
 		if (_includeToday) {

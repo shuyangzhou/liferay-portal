@@ -84,6 +84,7 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -306,7 +307,8 @@ public abstract class BaseSectionDisplayContextTestCase
 				GroupConstants.CMS_FRIENDLY_URL,
 				"/edit_content_item?p_l_mode=read&p_p_state=",
 				LiferayWindowState.POP_UP, "&redirect=",
-				themeDisplay.getURLCurrent(), "&objectEntryId={embedded.id}")
+				URLCodec.encodeURL(themeDisplay.getURLCurrent()),
+				"&objectEntryId={embedded.id}")
 		).put(
 			"defaultPermissionAdditionalProps",
 			_getDefaultPermissionAdditionalProps()
@@ -901,7 +903,7 @@ public abstract class BaseSectionDisplayContextTestCase
 		ObjectDefinition objectDefinition,
 		String objectEntryFolderExternalReferenceCode) {
 
-		StringBundler sb = new StringBundler(10);
+		StringBundler sb = new StringBundler(9);
 
 		sb.append("http://localhost:");
 		sb.append(PortalUtil.getPortalServerPort(false));
@@ -910,9 +912,11 @@ public abstract class BaseSectionDisplayContextTestCase
 		sb.append(objectDefinition.getObjectDefinitionId());
 		sb.append("&objectEntryFolderExternalReferenceCode=");
 		sb.append(objectEntryFolderExternalReferenceCode);
-		sb.append("&plid=0&redirect=http://localhost:");
-		sb.append(PortalUtil.getPortalServerPort(false));
-		sb.append("/currentURL");
+		sb.append("&plid=0&redirect=");
+		sb.append(
+			URLCodec.encodeURL(
+				"http://localhost:" + PortalUtil.getPortalServerPort(false) +
+					"/currentURL"));
 
 		return sb.toString();
 	}

@@ -90,7 +90,7 @@ public class MicroblogsWebUtil {
 
 		List<User> users = UserLocalServiceUtil.getSocialUsers(
 			userId, SocialRelationConstants.TYPE_BI_CONNECTION,
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			StringPool.EQUAL, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			UserFirstNameComparator.getInstance(true));
 
 		for (User user : users) {
@@ -138,27 +138,34 @@ public class MicroblogsWebUtil {
 			String content, ServiceContext serviceContext)
 		throws PortalException {
 
-		String escapedContent = HtmlUtil.escape(content);
-
 		ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
 
 		Matcher matcher = _hashtagPattern.matcher(content);
 
+		StringBundler sb = new StringBundler();
+
+		Group group = null;
+		int index = 0;
+		long portletPlid = 0;
+
 		while (matcher.find()) {
 			String result = matcher.group();
 
-			StringBundler sb = new StringBundler(6);
+			sb.append(
+				HtmlUtil.escape(content.substring(index, matcher.start())));
 
 			sb.append("<span class=\"hashtag\">#</span>");
 			sb.append("<a class=\"hashtag-link\" href=\"");
 
 			PortletURL portletURL = null;
 
-			Group group = GroupLocalServiceUtil.getUserGroup(
-				themeDisplay.getCompanyId(), themeDisplay.getUserId());
+			if (group == null) {
+				group = GroupLocalServiceUtil.getUserGroup(
+					themeDisplay.getCompanyId(), themeDisplay.getUserId());
 
-			long portletPlid = PortalUtil.getPlidFromPortletId(
-				group.getGroupId(), true, MicroblogsPortletKeys.MICROBLOGS);
+				portletPlid = PortalUtil.getPlidFromPortletId(
+					group.getGroupId(), true, MicroblogsPortletKeys.MICROBLOGS);
+			}
 
 			if (portletPlid != 0) {
 				portletURL = PortletURLFactoryUtil.create(
@@ -205,13 +212,12 @@ public class MicroblogsWebUtil {
 			sb.append(assetTagName);
 			sb.append("</a>");
 
-			String tagLink = sb.toString();
-
-			escapedContent = StringUtil.replace(
-				escapedContent, result, tagLink);
+			index = matcher.end();
 		}
 
-		return escapedContent;
+		sb.append(HtmlUtil.escape(content.substring(index)));
+
+		return sb.toString();
 	}
 
 	private static String _replaceUserTags(

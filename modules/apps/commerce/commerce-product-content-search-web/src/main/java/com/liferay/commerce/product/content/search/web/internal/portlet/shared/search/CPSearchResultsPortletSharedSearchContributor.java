@@ -40,8 +40,6 @@ import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchSe
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.RenderRequest;
 
-import java.util.NoSuchElementException;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -62,20 +60,11 @@ public class CPSearchResultsPortletSharedSearchContributor
 		try {
 			_contribute(portletSharedSearchSettings);
 
-			String paginationStartParameterName =
-				portletSharedSearchSettings.getPaginationStartParameterName();
-
-			if (paginationStartParameterName == null) {
-				throw new NoSuchElementException(
-					"Pagination start parameter name is null for portlet ID " +
-						portletSharedSearchSettings.getPortletId());
-			}
-
 			SearchRequestBuilder searchRequestBuilder =
 				portletSharedSearchSettings.getSearchRequestBuilder();
 
 			searchRequestBuilder.paginationStartParameterName(
-				paginationStartParameterName);
+				portletSharedSearchSettings.getPaginationStartParameterName());
 		}
 		catch (PortalException portalException) {
 			throw new SystemException(portalException);

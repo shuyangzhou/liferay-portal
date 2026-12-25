@@ -170,8 +170,8 @@ public class LiferayRepository
 		throws PortalException {
 
 		DLFileShortcut dlFileShortcut = dlFileShortcutService.addFileShortcut(
-			externalReferenceCode, getGroupId(), getRepositoryId(), folderId,
-			toFileEntryId, serviceContext);
+			externalReferenceCode, getGroupId(), getRepositoryId(),
+			toFolderId(folderId), toFileEntryId, serviceContext);
 
 		return new LiferayFileShortcut(dlFileShortcut);
 	}
@@ -254,7 +254,7 @@ public class LiferayRepository
 		throws PortalException {
 
 		DLFileEntry dlFileEntry = dlFileEntryService.copyFileEntry(
-			groupId, getRepositoryId(), fileEntryId, destFolderId,
+			groupId, getRepositoryId(), fileEntryId, toFolderId(destFolderId),
 			serviceContext);
 
 		return new LiferayFileEntry(dlFileEntry);
@@ -464,7 +464,7 @@ public class LiferayRepository
 	@Override
 	public int getFileEntriesCount(long folderId, String[] mimeTypes) {
 		return dlFileEntryService.getFileEntriesCount(
-			getGroupId(), folderId, mimeTypes);
+			getGroupId(), toFolderId(folderId), mimeTypes);
 	}
 
 	@Override
@@ -521,10 +521,6 @@ public class LiferayRepository
 			dlFileEntryService.getFileEntryByUuidAndGroupId(uuid, getGroupId());
 
 		return new LiferayFileEntry(dlFileEntry);
-	}
-
-	public Lock getFileEntryLock(long fileEntryId) {
-		return dlFileEntryService.getFileEntryLock(fileEntryId);
 	}
 
 	@Override
@@ -1021,8 +1017,8 @@ public class LiferayRepository
 
 		DLFileShortcut dlFileShortcut =
 			dlFileShortcutService.updateFileShortcut(
-				fileShortcutId, getRepositoryId(), folderId, toFileEntryId,
-				serviceContext);
+				fileShortcutId, getRepositoryId(), toFolderId(folderId),
+				toFileEntryId, serviceContext);
 
 		return new LiferayFileShortcut(dlFileShortcut);
 	}

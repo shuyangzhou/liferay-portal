@@ -23,12 +23,16 @@ public class PaymentEntityModel implements EntityModel {
 	public PaymentEntityModel() {
 		_entityFieldsMap = EntityModel.toEntityFieldsMap(
 			new CollectionEntityField(
-				new IntegerEntityField(
-					"paymentStatus", locale -> "paymentStatus")),
+				new EntityField(
+					"paymentStatus", EntityField.Type.INTEGER,
+					locale -> Field.getSortableFieldName("paymentStatus"),
+					locale -> "paymentStatus", String::valueOf)),
 			new CollectionEntityField(
 				new IntegerEntityField("type", locale -> "type")),
 			new CollectionEntityField(
-				new StringEntityField("reasonKey", locale -> "reasonKey")),
+				new StringEntityField(
+					"reasonKey",
+					locale -> Field.getSortableFieldName("reasonKey"))),
 			new DateTimeEntityField(
 				"createDate",
 				locale -> Field.getSortableFieldName(Field.CREATE_DATE),

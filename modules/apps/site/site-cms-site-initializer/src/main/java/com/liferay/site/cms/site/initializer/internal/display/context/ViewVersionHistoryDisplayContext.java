@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -115,7 +116,8 @@ public class ViewVersionHistoryDisplayContext {
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?objectEntryId={id}",
 					"&p_l_mode=read&p_p_state=", LiferayWindowState.POP_UP,
-					"&redirect=", _themeDisplay.getURLCurrent(),
+					"&redirect=",
+					URLCodec.encodeURL(_themeDisplay.getURLCurrent()),
 					"&version={systemProperties.version.number}"),
 				"view", "view-content",
 				LanguageUtil.get(_httpServletRequest, "view"), null, null,

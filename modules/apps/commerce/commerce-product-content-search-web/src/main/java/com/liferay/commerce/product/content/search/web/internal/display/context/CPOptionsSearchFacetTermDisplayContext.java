@@ -7,8 +7,6 @@ package com.liferay.commerce.product.content.search.web.internal.display.context
 
 import java.io.Serializable;
 
-import java.util.Locale;
-
 /**
  * @author Andrea Sbarra
  */
@@ -16,10 +14,6 @@ public class CPOptionsSearchFacetTermDisplayContext implements Serializable {
 
 	public int getFrequency() {
 		return _frequency;
-	}
-
-	public Locale getLocale() {
-		return _locale;
 	}
 
 	public int getPopularity() {
@@ -46,10 +40,6 @@ public class CPOptionsSearchFacetTermDisplayContext implements Serializable {
 		_frequencyVisible = frequencyVisible;
 	}
 
-	public void setLocale(Locale locale) {
-		_locale = locale;
-	}
-
 	public void setPopularity(int popularity) {
 		_popularity = popularity;
 	}
@@ -64,7 +54,6 @@ public class CPOptionsSearchFacetTermDisplayContext implements Serializable {
 
 	private int _frequency;
 	private boolean _frequencyVisible;
-	private Locale _locale;
 	private int _popularity;
 	private boolean _selected;
 	private String _term;

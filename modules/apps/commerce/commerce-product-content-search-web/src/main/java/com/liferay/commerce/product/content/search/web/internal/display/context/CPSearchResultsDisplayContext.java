@@ -67,7 +67,6 @@ public class CPSearchResultsDisplayContext {
 			PortletSharedSearchResponse portletSharedSearchResponse)
 		throws ConfigurationException {
 
-		_configurationProvider = configurationProvider;
 		_cpContentListEntryRendererRegistry =
 			cpContentListEntryRendererRegistry;
 		_cpContentListRendererRegistry = cpContentListRendererRegistry;
@@ -364,7 +363,6 @@ public class CPSearchResultsDisplayContext {
 			PortalUtil.getCurrentURL(_cpRequestHelper.getRequest()), "start");
 	}
 
-	private final ConfigurationProvider _configurationProvider;
 	private final CPContentListEntryRendererRegistry
 		_cpContentListEntryRendererRegistry;
 	private final CPContentListRendererRegistry _cpContentListRendererRegistry;

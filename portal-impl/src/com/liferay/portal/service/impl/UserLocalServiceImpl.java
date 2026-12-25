@@ -3660,7 +3660,14 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			).put(
 				"socialRelationTypeUnionUserGroups", true
 			).put(
-				"usersGroups", ArrayUtil.toLongArray(groupIds)
+				"usersGroups",
+				() -> {
+					if (ArrayUtil.isNotEmpty(groupIds)) {
+						return ArrayUtil.toLongArray(groupIds);
+					}
+
+					return null;
+				}
 			).put(
 				"wildcardMode", WildcardMode.TRAILING
 			).build(),

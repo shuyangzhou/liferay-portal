@@ -6,13 +6,10 @@
 package com.liferay.portal.servlet.internal.filters.util;
 
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.servlet.filters.util.CacheFileNameContributor;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import java.util.Locale;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -33,9 +30,10 @@ public class LanguageIdCacheFileNameContributor
 	public String getParameterValue(HttpServletRequest httpServletRequest) {
 		String languageId = httpServletRequest.getParameter(getParameterName());
 
-		Set<Locale> availableLocales = _language.getAvailableLocales();
+		if (Validator.isNotNull(languageId) &&
+			(_language.isAvailableLanguageCode(languageId) ||
+			 _language.isAvailableLocale(languageId))) {
 
-		if (availableLocales.contains(LocaleUtil.fromLanguageId(languageId))) {
 			return languageId;
 		}
 

@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.sharepoint.rest.repository.internal.configuration.SharepointRepositoryConfiguration;
 import com.liferay.sharepoint.rest.repository.internal.document.library.repository.authorization.oauth2.SharepointRepositoryToken;
@@ -132,6 +133,13 @@ public class SharepointExtRepositoryTest {
 				sharepointFileEntry, olderVersion));
 	}
 
+	@Test
+	public void testInitRepository() {
+		_testInitRepository("a", "/a/");
+		_testInitRepository("a", "a/");
+		_testInitRepository("ab", "//ab//");
+	}
+
 	private MsalInteractionRequiredException
 			_createMsalInteractionRequiredException()
 		throws Exception {
@@ -247,6 +255,24 @@ public class SharepointExtRepositoryTest {
 				Mockito.anyString(), Mockito.anyLong()
 			);
 		}
+	}
+
+	private void _testInitRepository(
+		String expectedRootFolderKey, String libraryPath) {
+
+		SharepointExtRepository sharepointExtRepository =
+			new SharepointExtRepository(Collections.emptyMap(), null, null);
+
+		sharepointExtRepository.initRepository(
+			UnicodePropertiesBuilder.put(
+				"library-path", libraryPath
+			).put(
+				"site-absolute-url", RandomTestUtil.randomString()
+			).build(),
+			null);
+
+		Assert.assertEquals(
+			expectedRootFolderKey, sharepointExtRepository.getRootFolderKey());
 	}
 
 }

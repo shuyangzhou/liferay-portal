@@ -24,10 +24,16 @@ public class OrderEntityModel implements EntityModel {
 	public OrderEntityModel() {
 		_entityFieldsMap = EntityModel.toEntityFieldsMap(
 			new CollectionEntityField(
-				new IntegerEntityField(
-					"accountId", locale -> "commerceAccountId")),
+				new EntityField(
+					"accountId", EntityField.Type.INTEGER,
+					locale -> Field.getSortableFieldName(
+						"commerceAccountId_Number"),
+					locale -> "commerceAccountId", String::valueOf)),
 			new CollectionEntityField(
-				new IntegerEntityField("orderStatus", locale -> "orderStatus")),
+				new EntityField(
+					"orderStatus", EntityField.Type.INTEGER,
+					locale -> Field.getSortableFieldName("orderStatus"),
+					locale -> "orderStatus", String::valueOf)),
 			new DateTimeEntityField(
 				"createDate",
 				locale -> Field.getSortableFieldName(Field.CREATE_DATE),
@@ -54,13 +60,18 @@ public class OrderEntityModel implements EntityModel {
 				"orderTypeId", locale -> "commerceOrderTypeId"),
 			new IntegerEntityField("paymentStatus", locale -> "paymentStatus"),
 			new StringEntityField(
-				"creatorEmailAddress", locale -> "orderCreatorEmailAddress"),
+				"creatorEmailAddress",
+				locale -> Field.getSortableFieldName(
+					"orderCreatorEmailAddress"),
+				locale -> "orderCreatorEmailAddress"),
 			new StringEntityField(
 				"externalReferenceCode",
 				locale -> Field.getSortableFieldName("externalReferenceCode"),
 				locale -> "externalReferenceCode"),
 			new StringEntityField(
 				"orderTypeExternalReferenceCode",
+				locale -> Field.getSortableFieldName(
+					"commerceOrderTypeExternalReferenceCode"),
 				locale -> "commerceOrderTypeExternalReferenceCode"));
 	}
 

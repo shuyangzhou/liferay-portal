@@ -82,6 +82,8 @@ public class LinkToPageLayoutTypeControllerTest {
 		typeSettingsUnicodeProperties.put(
 			"linkToLayoutExternalReferenceCode", StringUtil.randomString());
 
+		layout.setTypeSettingsProperties(typeSettingsUnicodeProperties);
+
 		Assert.assertThrows(
 			NoSuchLayoutException.class,
 			() -> _layoutTypeController.getTypeSettingsProperties(layout));

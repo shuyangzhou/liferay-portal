@@ -70,10 +70,6 @@ public class HistoricalMetric {
 		return Objects.hash(_histogramMetrics, _value);
 	}
 
-	public void setHistogramMetrics(List<HistogramMetric> histogramMetrics) {
-		_histogramMetrics = histogramMetrics;
-	}
-
 	public void setValue(double value) {
 		_value = value;
 	}

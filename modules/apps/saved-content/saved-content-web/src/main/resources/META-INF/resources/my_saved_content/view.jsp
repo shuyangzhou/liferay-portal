@@ -35,7 +35,7 @@ if (Validator.isNotNull(backURL)) {
 			<%
 			AssetRenderer<?> assetRenderer = mySavedContentDisplayContext.getAssetRenderer(savedContentEntry.getClassName(), savedContentEntry.getClassPK());
 
-			String assetTitle = mySavedContentDisplayContext.getAssetTitle(assetRenderer);
+			String assetTitle = mySavedContentDisplayContext.getAssetTitle(assetRenderer, savedContentEntry.getClassName());
 			%>
 
 			<liferay-ui:search-container-column-text
@@ -44,7 +44,7 @@ if (Validator.isNotNull(backURL)) {
 				<p class="list-group-title"><%= assetTitle %></p>
 				<p class="list-group-subtitle"><%= ResourceActionsUtil.getModelResource(locale, savedContentEntry.getClassName()) %></p>
 
-				<c:if test="<%= !mySavedContentDisplayContext.isVisible(assetRenderer) %>">
+				<c:if test="<%= (assetRenderer != null) && !mySavedContentDisplayContext.isVisible(assetRenderer) %>">
 					<liferay-portal-workflow:status
 						showStatusLabel="<%= false %>"
 						status="<%= assetRenderer.getStatus() %>"

@@ -267,7 +267,9 @@ public class CommerceAccountResource {
 					CommerceCheckoutWebKeys.
 						COMMERCE_ORDER_ON_ACCOUNT_SELECTION);
 
-			if (commerceOrder != null) {
+			if ((commerceOrder != null) &&
+				(commerceOrder.getGroupId() == channelGroupId)) {
+
 				httpSession.setAttribute(
 					CommerceOrder.class.getName() + StringPool.POUND +
 						channelGroupId,

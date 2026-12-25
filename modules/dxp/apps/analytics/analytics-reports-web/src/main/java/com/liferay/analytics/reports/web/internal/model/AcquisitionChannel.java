@@ -16,9 +16,6 @@ import java.util.Objects;
  */
 public class AcquisitionChannel {
 
-	public AcquisitionChannel() {
-	}
-
 	public AcquisitionChannel(
 		String name, long trafficAmount, double trafficShare) {
 
@@ -66,18 +63,6 @@ public class AcquisitionChannel {
 		return Objects.hash(_name, _trafficAmount, _trafficShare);
 	}
 
-	public void setName(String name) {
-		_name = name;
-	}
-
-	public void setTrafficAmount(long trafficAmount) {
-		_trafficAmount = trafficAmount;
-	}
-
-	public void setTrafficShare(double trafficShare) {
-		_trafficShare = trafficShare;
-	}
-
 	public JSONObject toJSONObject(String helpMessage, String title) {
 		return JSONUtil.put(
 			"helpMessage", helpMessage
@@ -99,8 +84,8 @@ public class AcquisitionChannel {
 		return jsonObject.toString();
 	}
 
-	private String _name;
-	private long _trafficAmount;
-	private double _trafficShare;
+	private final String _name;
+	private final long _trafficAmount;
+	private final double _trafficShare;
 
 }

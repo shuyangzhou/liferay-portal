@@ -86,12 +86,7 @@ public class DirectServletRegistryUtil {
 		}
 
 		if (lastModified > 0) {
-			ServletInfo servletInfo = new ServletInfo();
-
-			servletInfo.setLastModified(lastModified);
-			servletInfo.setServlet(servlet);
-
-			_servletInfos.put(path, servletInfo);
+			_servletInfos.put(path, new ServletInfo(lastModified, servlet));
 		}
 	}
 
@@ -223,6 +218,11 @@ public class DirectServletRegistryUtil {
 
 	private static class ServletInfo {
 
+		public ServletInfo(long lastModified, Servlet servlet) {
+			_lastModified = lastModified;
+			_servlet = servlet;
+		}
+
 		public long getLastModified() {
 			return _lastModified;
 		}
@@ -231,16 +231,8 @@ public class DirectServletRegistryUtil {
 			return _servlet;
 		}
 
-		public void setLastModified(long lastModified) {
-			_lastModified = lastModified;
-		}
-
-		public void setServlet(Servlet servlet) {
-			_servlet = servlet;
-		}
-
-		private long _lastModified;
-		private Servlet _servlet;
+		private final long _lastModified;
+		private final Servlet _servlet;
 
 	}
 

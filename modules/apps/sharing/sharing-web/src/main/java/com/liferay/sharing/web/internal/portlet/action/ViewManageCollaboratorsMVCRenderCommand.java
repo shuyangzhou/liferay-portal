@@ -120,6 +120,10 @@ public class ViewManageCollaboratorsMVCRenderCommand
 				User sharingEntryToUser = _userLocalService.fetchUser(
 					sharingEntry.getToUserId());
 
+				if (sharingEntryToUser == null) {
+					continue;
+				}
+
 				String portraitURL = StringPool.BLANK;
 
 				if (sharingEntryToUser.getPortraitId() > 0) {

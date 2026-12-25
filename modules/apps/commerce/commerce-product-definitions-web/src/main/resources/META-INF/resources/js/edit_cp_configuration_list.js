@@ -121,7 +121,8 @@ export default function (context) {
 										`${context.namespace}allowedOrderQuantities`
 									) || ''
 								)
-									.split(/[,. ]/g)
+									.replaceAll(',', '')
+									.split(' ')
 									.filter(Boolean),
 								availabilityEstimateId:
 									formData.get(

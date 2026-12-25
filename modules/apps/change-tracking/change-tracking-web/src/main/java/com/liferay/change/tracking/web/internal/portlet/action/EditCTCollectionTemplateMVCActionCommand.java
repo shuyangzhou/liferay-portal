@@ -9,7 +9,9 @@ import com.liferay.change.tracking.configuration.CTSettingsConfiguration;
 import com.liferay.change.tracking.configuration.helper.CTSettingsConfigurationHelper;
 import com.liferay.change.tracking.constants.CTPortletKeys;
 import com.liferay.change.tracking.model.CTCollectionTemplate;
+import com.liferay.change.tracking.service.CTCollectionTemplateLocalService;
 import com.liferay.change.tracking.service.CTCollectionTemplateService;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -54,20 +56,13 @@ public class EditCTCollectionTemplateMVCActionCommand
 		boolean defaultCTCollectionTemplate = ParamUtil.getBoolean(
 			actionRequest, "defaultCTCollectionTemplate");
 		String name = ParamUtil.getString(actionRequest, "name");
-		String json = JSONUtil.put(
+		String json = _getCollaboratorsJSONObject(
+			actionRequest, ctCollectionTemplateId
+		).put(
 			"description",
 			ParamUtil.getString(actionRequest, "publicationDescription")
 		).put(
 			"name", ParamUtil.getString(actionRequest, "publicationName")
-		).put(
-			"publicationsUserRoleUserIds",
-			ParamUtil.getLongValues(
-				actionRequest, "publicationsUserRoleUserIds")
-		).put(
-			"roleValues",
-			ParamUtil.getIntegerValues(actionRequest, "roleValues")
-		).put(
-			"userIds", ParamUtil.getLongValues(actionRequest, "userIds")
 		).toString();
 
 		try {
@@ -137,6 +132,34 @@ public class EditCTCollectionTemplateMVCActionCommand
 			sendRedirect(actionRequest, actionResponse, redirect);
 		}
 	}
+
+	private JSONObject _getCollaboratorsJSONObject(
+		ActionRequest actionRequest, long ctCollectionTemplateId) {
+
+		CTCollectionTemplate ctCollectionTemplate =
+			_ctCollectionTemplateLocalService.fetchCTCollectionTemplate(
+				ctCollectionTemplateId);
+
+		if ((ctCollectionTemplate != null) &&
+			(actionRequest.getParameter("userIds") == null)) {
+
+			return ctCollectionTemplate.getJSONObject();
+		}
+
+		return JSONUtil.put(
+			"publicationsUserRoleUserIds",
+			ParamUtil.getLongValues(
+				actionRequest, "publicationsUserRoleUserIds")
+		).put(
+			"roleValues",
+			ParamUtil.getIntegerValues(actionRequest, "roleValues")
+		).put(
+			"userIds", ParamUtil.getLongValues(actionRequest, "userIds")
+		);
+	}
+
+	@Reference
+	private CTCollectionTemplateLocalService _ctCollectionTemplateLocalService;
 
 	@Reference
 	private CTCollectionTemplateService _ctCollectionTemplateService;

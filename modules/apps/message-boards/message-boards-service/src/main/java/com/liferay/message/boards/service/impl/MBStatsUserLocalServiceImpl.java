@@ -8,11 +8,9 @@ package com.liferay.message.boards.service.impl;
 import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.model.MBMessageTable;
 import com.liferay.message.boards.model.MBStatsUser;
-import com.liferay.message.boards.model.MBThreadTable;
 import com.liferay.message.boards.model.impl.MBStatsUserImpl;
 import com.liferay.message.boards.service.base.MBStatsUserLocalServiceBaseImpl;
 import com.liferay.message.boards.service.persistence.MBMessagePersistence;
-import com.liferay.message.boards.service.persistence.MBThreadPersistence;
 import com.liferay.message.boards.settings.MBGroupServiceSettings;
 import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
@@ -57,21 +55,24 @@ public class MBStatsUserLocalServiceImpl
 
 	@Override
 	public Date getLastPostDateByUserId(long groupId, long userId) {
-		List<Date> results = _mbThreadPersistence.dslQuery(
+		List<Date> results = _mbMessagePersistence.dslQuery(
 			DSLQueryFactoryUtil.select(
 				DSLFunctionFactoryUtil.max(
-					MBThreadTable.INSTANCE.lastPostDate
+					MBMessageTable.INSTANCE.createDate
 				).as(
-					"maxLastPostDate"
+					"maxCreateDate"
 				)
 			).from(
-				MBThreadTable.INSTANCE
+				MBMessageTable.INSTANCE
 			).where(
-				MBThreadTable.INSTANCE.userId.eq(
+				MBMessageTable.INSTANCE.userId.eq(
 					userId
 				).and(
-					MBThreadTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_IN_TRASH)
+					MBMessageTable.INSTANCE.categoryId.neq(
+						MBCategoryConstants.DISCUSSION_CATEGORY_ID)
+				).and(
+					MBMessageTable.INSTANCE.status.eq(
+						WorkflowConstants.STATUS_APPROVED)
 				)
 			));
 
@@ -332,9 +333,6 @@ public class MBStatsUserLocalServiceImpl
 
 	@Reference
 	private MBMessagePersistence _mbMessagePersistence;
-
-	@Reference
-	private MBThreadPersistence _mbThreadPersistence;
 
 	@Reference
 	private OrganizationLocalService _organizationLocalService;

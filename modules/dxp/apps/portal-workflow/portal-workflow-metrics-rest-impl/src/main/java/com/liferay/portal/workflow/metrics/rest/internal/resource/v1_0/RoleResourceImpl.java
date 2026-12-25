@@ -5,11 +5,12 @@
 
 package com.liferay.portal.workflow.metrics.rest.internal.resource.v1_0;
 
-import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
-import com.liferay.portal.kernel.dao.orm.Property;
-import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
+import com.liferay.portal.kernel.model.RoleTable;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.model.Users_RolesTable;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.search.aggregation.AggregationResult;
 import com.liferay.portal.search.aggregation.Aggregations;
@@ -29,6 +30,7 @@ import com.liferay.portal.workflow.metrics.search.index.constants.WorkflowMetric
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -100,9 +102,7 @@ public class RoleResourceImpl extends BaseRoleResourceImpl {
 				bucket -> GetterUtil.getLong(bucket.getKey())));
 	}
 
-	private Set<Role> _getRoles(boolean completed, Long processId)
-		throws Exception {
-
+	private Set<Role> _getRoles(boolean completed, Long processId) {
 		Set<Long> assigneeIds = _getAssigneeIds(completed, processId);
 
 		if (assigneeIds.isEmpty()) {
@@ -112,20 +112,28 @@ public class RoleResourceImpl extends BaseRoleResourceImpl {
 		Set<Role> roles = new TreeSet<>(
 			Comparator.comparing(Role::getName, String::compareToIgnoreCase));
 
-		ActionableDynamicQuery actionableDynamicQuery =
-			_userLocalService.getActionableDynamicQuery();
-
-		actionableDynamicQuery.setAddCriteriaMethod(
-			dynamicQuery -> {
-				Property userIdProperty = PropertyFactoryUtil.forName("userId");
-
-				dynamicQuery.add(userIdProperty.in(assigneeIds));
-			});
-		actionableDynamicQuery.setPerformActionMethod(
-			(User user) -> roles.addAll(
-				transform(user.getRoles(), this::_toRole)));
-
-		actionableDynamicQuery.performActions();
+		DBInParametersUtil.forEach(
+			assigneeIds.toArray(new Long[0]),
+			userIds -> roles.addAll(
+				transform(
+					_roleLocalService.
+						<List<com.liferay.portal.kernel.model.Role>>dslQuery(
+							DSLQueryFactoryUtil.select(
+								RoleTable.INSTANCE
+							).from(
+								RoleTable.INSTANCE
+							).where(
+								RoleTable.INSTANCE.roleId.in(
+									DSLQueryFactoryUtil.select(
+										Users_RolesTable.INSTANCE.roleId
+									).from(
+										Users_RolesTable.INSTANCE
+									).where(
+										Users_RolesTable.INSTANCE.userId.in(
+											userIds)
+									))
+							)),
+					this::_toRole)));
 
 		return roles;
 	}
@@ -148,9 +156,9 @@ public class RoleResourceImpl extends BaseRoleResourceImpl {
 	private IndexNameBuilder _indexNameBuilder;
 
 	@Reference
-	private SearchEngineAdapter _searchEngineAdapter;
+	private RoleLocalService _roleLocalService;
 
 	@Reference
-	private UserLocalService _userLocalService;
+	private SearchEngineAdapter _searchEngineAdapter;
 
 }
