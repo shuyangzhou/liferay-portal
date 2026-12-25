@@ -77,10 +77,10 @@ public class TermResourceImpl extends BaseTermResourceImpl {
 				"Unable to get delivery term of an open order");
 		}
 
-		return _toTerm(
-			_commerceTermEntryLocalService.fetchCommerceTermEntry(
-				GetterUtil.getLong(
-					commerceOrder.getDeliveryCommerceTermEntryId())));
+		return _getTerm(
+			commerceOrder.getDeliveryCommerceTermEntryDescription(),
+			GetterUtil.getLong(commerceOrder.getDeliveryCommerceTermEntryId()),
+			commerceOrder.getDeliveryCommerceTermEntryName());
 	}
 
 	@Override
@@ -93,10 +93,35 @@ public class TermResourceImpl extends BaseTermResourceImpl {
 				"Unable to get payment term of an open order");
 		}
 
-		return _toTerm(
+		return _getTerm(
+			commerceOrder.getPaymentCommerceTermEntryDescription(),
+			GetterUtil.getLong(commerceOrder.getPaymentCommerceTermEntryId()),
+			commerceOrder.getPaymentCommerceTermEntryName());
+	}
+
+	private Term _getTerm(
+		String commerceTermEntryDescription, long commerceTermEntryId,
+		String commerceTermEntryName) {
+
+		if (commerceTermEntryId <= 0) {
+			return new Term();
+		}
+
+		CommerceTermEntry commerceTermEntry =
 			_commerceTermEntryLocalService.fetchCommerceTermEntry(
-				GetterUtil.getLong(
-					commerceOrder.getPaymentCommerceTermEntryId())));
+				commerceTermEntryId);
+
+		if (commerceTermEntry != null) {
+			return _toTerm(commerceTermEntry);
+		}
+
+		return new Term() {
+			{
+				setDescription(() -> commerceTermEntryDescription);
+				setId(() -> commerceTermEntryId);
+				setName(() -> commerceTermEntryName);
+			}
+		};
 	}
 
 	private Term _toTerm(CommerceTermEntry commerceTermEntry) {

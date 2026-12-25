@@ -371,7 +371,7 @@ public class SiteResourceImpl
 			PermissionThreadLocal.setPermissionChecker(permissionChecker);
 			PrincipalThreadLocal.setName(name);
 
-			tempFolder.delete();
+			FileUtil.deltree(tempFolder);
 		}
 
 		Group finalGroup = group;

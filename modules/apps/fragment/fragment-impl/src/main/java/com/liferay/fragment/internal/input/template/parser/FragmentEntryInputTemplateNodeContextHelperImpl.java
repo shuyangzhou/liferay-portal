@@ -526,7 +526,8 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 
 			customFileItemSelectorCriterion.setExtensions(
 				StringUtil.split(allowedFileExtensions));
-			customFileItemSelectorCriterion.setMaxFileSize(maximumFileSize);
+			customFileItemSelectorCriterion.setMaxFileSize(
+				maximumFileSize * 1024 * 1024);
 
 			customFileItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
 				new FileEntryItemSelectorReturnType());

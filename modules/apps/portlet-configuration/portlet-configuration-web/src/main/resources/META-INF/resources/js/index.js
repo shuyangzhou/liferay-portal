@@ -4,7 +4,6 @@
  */
 
 export {default as AddConfigurationTemplateEventHandler} from './AddConfigurationTemplateEventHandler';
-export {default as ArchivedSetuptsDropdownDefaultEventHandler} from './ArchivedSetuptsDropdownDefaultEventHandler';
 export {default as ArchivedSetuptsDropdownDefaultPropsTransformer} from './ArchivedSetuptsDropdownDefaultPropsTransformer';
 export {default as EditConfigurationEventHandler} from './EditConfigurationEventHandler';
 export {default as ManagementToolbarPropsTransformer} from './ManagementToolbarPropsTransformer';

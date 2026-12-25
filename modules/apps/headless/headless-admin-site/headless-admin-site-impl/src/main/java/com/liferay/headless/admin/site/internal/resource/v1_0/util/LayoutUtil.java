@@ -1017,23 +1017,22 @@ public class LayoutUtil {
 			widgetPageWidgetInstance.getWidgetName(),
 			widgetPageWidgetInstance.getWidgetInstanceId());
 
+		int position = GetterUtil.getInteger(
+			widgetPageWidgetInstance.getPosition(), -1);
+
 		if (!layoutTypePortlet.hasPortletId(portletId)) {
 			layoutTypePortlet.addPortletId(
 				serviceContext.getUserId(), portletId,
-				widgetPageWidgetInstance.getParentSectionId(),
-				widgetPageWidgetInstance.getPosition());
+				widgetPageWidgetInstance.getParentSectionId(), position);
 		}
 		else if (!Objects.equals(
 					widgetPageWidgetInstance.getParentSectionId(),
 					getParentSectionId(layout, portletId)) ||
-				 !Objects.equals(
-					 widgetPageWidgetInstance.getPosition(),
-					 getPosition(layout, portletId))) {
+				 !Objects.equals(position, getPosition(layout, portletId))) {
 
 			layoutTypePortlet.movePortletId(
 				serviceContext.getUserId(), portletId,
-				widgetPageWidgetInstance.getParentSectionId(),
-				widgetPageWidgetInstance.getPosition());
+				widgetPageWidgetInstance.getParentSectionId(), position);
 		}
 
 		_importPortletConfiguration(

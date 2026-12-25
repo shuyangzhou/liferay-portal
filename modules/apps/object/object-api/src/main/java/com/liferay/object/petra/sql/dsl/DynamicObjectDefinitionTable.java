@@ -29,7 +29,10 @@ public class DynamicObjectDefinitionTable
 		ObjectDefinition objectDefinition, List<ObjectField> objectFields,
 		String tableName) {
 
-		super(tableName, () -> null);
+		super(
+			tableName,
+			() -> new DynamicObjectDefinitionTable(
+				objectDefinition, objectFields, tableName));
 
 		_objectDefinition = objectDefinition;
 		_objectFields = objectFields;

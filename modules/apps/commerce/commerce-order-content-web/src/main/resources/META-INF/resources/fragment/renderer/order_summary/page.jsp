@@ -9,7 +9,7 @@
 
 <c:choose>
 	<c:when test="<%= commerceOrderId == 0 %>">
-		<span class="order-summary-label"><%= HtmlUtil.escape(fieldLabel) %></span>
+		<span class="order-summary-label"><%= HtmlUtil.escape(label) %></span>
 	</c:when>
 	<c:otherwise>
 		<c:if test="<%= !Validator.isBlank(label) %>">

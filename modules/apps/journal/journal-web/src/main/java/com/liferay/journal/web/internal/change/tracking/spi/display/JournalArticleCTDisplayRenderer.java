@@ -245,6 +245,10 @@ public class JournalArticleCTDisplayRenderer
 			() -> {
 				DDMTemplate ddmTemplate = journalArticle.getDDMTemplate();
 
+				if (ddmTemplate == null) {
+					return null;
+				}
+
 				return ddmTemplate.getName(displayBuilder.getLocale());
 			}
 		);

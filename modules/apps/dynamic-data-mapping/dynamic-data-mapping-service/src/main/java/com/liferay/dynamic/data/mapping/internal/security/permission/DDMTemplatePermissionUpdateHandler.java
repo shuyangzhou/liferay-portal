@@ -19,7 +19,13 @@ import org.osgi.service.component.annotations.Reference;
  * @author Gergely Mathe
  */
 @Component(
-	property = "model.class.name=com.liferay.dynamic.data.mapping.model.DDMTemplate",
+	property = {
+		"model.class.name=com.liferay.document.library.kernel.model.DLFileEntryMetadata-com.liferay.dynamic.data.mapping.model.DDMTemplate",
+		"model.class.name=com.liferay.dynamic.data.lists.model.DDLRecordSet-com.liferay.dynamic.data.mapping.model.DDMTemplate",
+		"model.class.name=com.liferay.dynamic.data.mapping.model.DDMTemplate",
+		"model.class.name=com.liferay.dynamic.data.mapping.model.DDMTemplate-com.liferay.journal.model.JournalArticle",
+		"model.class.name=com.liferay.dynamic.data.mapping.model.DDMTemplate-com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess"
+	},
 	service = PermissionUpdateHandler.class
 )
 public class DDMTemplatePermissionUpdateHandler

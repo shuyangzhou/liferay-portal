@@ -17,6 +17,8 @@ import com.liferay.segments.internal.odata.entity.ContextEntityModel;
 import com.liferay.segments.internal.odata.filter.expression.PredicateExpressionVisitorImpl;
 import com.liferay.segments.odata.matcher.ODataMatcher;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 import org.osgi.service.component.annotations.Component;
@@ -49,6 +51,12 @@ public class ContextODataMatcher implements ODataMatcher<Context> {
 	private Predicate<Context> _getPredicate(String filterString)
 		throws Exception {
 
+		Predicate<Context> predicate = _predicates.get(filterString);
+
+		if (predicate != null) {
+			return predicate;
+		}
+
 		FilterParser filterParser = _filterParserProvider.provide(_entityModel);
 
 		Filter filter = new Filter(filterParser.parse(filterString));
@@ -56,13 +64,17 @@ public class ContextODataMatcher implements ODataMatcher<Context> {
 		try {
 			Expression expression = filter.getExpression();
 
-			return (Predicate<Context>)expression.accept(
+			predicate = (Predicate<Context>)expression.accept(
 				new PredicateExpressionVisitorImpl<>(_entityModel));
 		}
 		catch (Exception exception) {
 			throw new InvalidFilterException(
 				"Invalid filter: " + exception.getMessage(), exception);
 		}
+
+		_predicates.put(filterString, predicate);
+
+		return predicate;
 	}
 
 	@Reference(target = "(entity.model.name=" + ContextEntityModel.NAME + ")")
@@ -70,5 +82,8 @@ public class ContextODataMatcher implements ODataMatcher<Context> {
 
 	@Reference
 	private FilterParserProvider _filterParserProvider;
+
+	private final Map<String, Predicate<Context>> _predicates =
+		new ConcurrentHashMap<>();
 
 }

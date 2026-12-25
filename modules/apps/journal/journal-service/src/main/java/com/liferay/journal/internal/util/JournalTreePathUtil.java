@@ -24,7 +24,7 @@ public class JournalTreePathUtil {
 
 	public static void rebuildTree(
 			long companyId, long parentFolderId, String parentTreePath,
-			JournalFolderPersistence journalFolderPersistence,
+			boolean reindex, JournalFolderPersistence journalFolderPersistence,
 			JournalArticleLocalService journalArticleLocalService)
 		throws PortalException {
 
@@ -49,7 +49,7 @@ public class JournalTreePathUtil {
 					throws PortalException {
 
 					journalArticleLocalService.setTreePaths(
-						parentPrimaryKey, treePath, false);
+						parentPrimaryKey, treePath, reindex);
 				}
 
 			});

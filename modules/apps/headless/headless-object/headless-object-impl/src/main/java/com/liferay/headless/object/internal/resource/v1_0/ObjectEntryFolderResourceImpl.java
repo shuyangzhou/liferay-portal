@@ -484,6 +484,13 @@ public class ObjectEntryFolderResourceImpl
 						contextUser.getCompanyId());
 
 		if (serviceBuilderObjectEntryFolder == null) {
+			if (Validator.isNull(
+					objectEntryFolder.getExternalReferenceCode())) {
+
+				objectEntryFolder.setExternalReferenceCode(
+					() -> externalReferenceCode);
+			}
+
 			return _addObjectEntryFolder(
 				groupId,
 				GetterUtil.getLong(

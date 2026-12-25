@@ -470,14 +470,14 @@ public class MVCPortlet extends LiferayPortlet {
 				for (MVCResourceCommand mvcResourceCommand :
 						mvcResourceCommands) {
 
-					if (!mvcResourceCommand.serveResource(
+					if (mvcResourceCommand.serveResource(
 							resourceRequest, resourceResponse)) {
 
-						return false;
+						return true;
 					}
 				}
 
-				return true;
+				return false;
 			}
 		}
 

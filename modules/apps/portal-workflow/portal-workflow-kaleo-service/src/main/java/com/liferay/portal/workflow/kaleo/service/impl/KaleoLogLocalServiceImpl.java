@@ -593,16 +593,10 @@ public class KaleoLogLocalServiceImpl extends KaleoLogLocalServiceBaseImpl {
 
 		return TransformUtil.transform(
 			orderByComparator.getOrderByFields(),
-			orderByFieldName -> {
-				String fieldName = _fieldNameOrderByCols.getOrDefault(
-					orderByFieldName, orderByFieldName);
-
-				return new Sort(
-					fieldName,
-					_fieldNameSortTypes.getOrDefault(
-						fieldName, Sort.STRING_TYPE),
-					!orderByComparator.isAscending());
-			},
+			orderByFieldName -> new Sort(
+				_fieldNameOrderByCols.getOrDefault(
+					orderByFieldName, orderByFieldName),
+				Sort.STRING_TYPE, !orderByComparator.isAscending()),
 			Sort.class);
 	}
 
@@ -678,12 +672,6 @@ public class KaleoLogLocalServiceImpl extends KaleoLogLocalServiceBaseImpl {
 			"modifiedDate", _getSortableFieldName(Field.MODIFIED_DATE, "Number")
 		).put(
 			"userId", _getSortableFieldName(Field.USER_ID, "Number")
-		).build();
-	private static final Map<String, Integer> _fieldNameSortTypes =
-		HashMapBuilder.put(
-			Field.CREATE_DATE, Sort.LONG_TYPE
-		).put(
-			Field.MODIFIED_DATE, Sort.LONG_TYPE
 		).build();
 
 	@Reference

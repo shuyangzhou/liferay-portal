@@ -59,12 +59,13 @@ public class UpgradeCountryCode extends UpgradeProcess {
 						"User_.languageId as languageId, User_.userId as ",
 						"userId from User_ join Company on User_.companyId = ",
 						"Company.companyId where User_.defaultUser = [$TRUE$] ",
-						"and Company.companyId not in (select companyId from ",
-						"Country where a2 = 'NA')")));
+						"and Company.companyId in (select companyId from ",
+						"Country) and Company.companyId not in (select ",
+						"companyId from Country where a2 = 'NA')")));
 
 			ResultSet resultSet = preparedStatement2.executeQuery()) {
 
-			if (resultSet.next()) {
+			while (resultSet.next()) {
 				Timestamp now = new Timestamp(System.currentTimeMillis());
 
 				preparedStatement1.setString(1, PortalUUIDUtil.generate());
@@ -126,7 +127,7 @@ public class UpgradeCountryCode extends UpgradeProcess {
 			preparedStatement2.setString(3, regionCode);
 
 			try (ResultSet resultSet = preparedStatement2.executeQuery()) {
-				if (resultSet.next()) {
+				while (resultSet.next()) {
 					Timestamp now = new Timestamp(System.currentTimeMillis());
 
 					preparedStatement1.setString(1, PortalUUIDUtil.generate());

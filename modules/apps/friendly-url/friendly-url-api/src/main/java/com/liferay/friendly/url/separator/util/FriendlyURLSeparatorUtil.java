@@ -7,12 +7,15 @@ package com.liferay.friendly.url.separator.util;
 
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.LayoutFriendlyURLException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolver;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolverRegistryUtil;
 import com.liferay.portal.kernel.service.LayoutFriendlyURLLocalServiceUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.service.impl.LayoutLocalServiceHelper;
 
@@ -110,14 +113,34 @@ public class FriendlyURLSeparatorUtil {
 			}
 		}
 
-		int count1 =
-			LayoutFriendlyURLLocalServiceUtil.getLayoutFriendlyURLsCount(
-				companyId, friendlyURL);
-		int count2 =
-			LayoutFriendlyURLLocalServiceUtil.getLayoutFriendlyURLsCount(
-				companyId, friendlyURLSeparator + CharPool.PERCENT);
+		FriendlyURLResolver friendlyURLResolver =
+			FriendlyURLResolverRegistryUtil.getFriendlyURLResolver(
+				companyId, friendlyURLSeparator);
 
-		if ((count1 > 0) || (count2 > 0)) {
+		if ((friendlyURLResolver != null) &&
+			Objects.equals(
+				friendlyURLResolver.getKey(), friendlyURLResolverKey)) {
+
+			return null;
+		}
+
+		DynamicQuery dynamicQuery =
+			LayoutFriendlyURLLocalServiceUtil.dynamicQuery();
+
+		dynamicQuery.add(RestrictionsFactoryUtil.eq("companyId", companyId));
+		dynamicQuery.add(
+			RestrictionsFactoryUtil.or(
+				RestrictionsFactoryUtil.eq("friendlyURL", friendlyURL),
+				RestrictionsFactoryUtil.like(
+					"friendlyURL",
+					StringUtil.replace(
+						friendlyURLSeparator + StringPool.PERCENT,
+						CharPool.UNDERLINE, "\\_"))));
+
+		long count = LayoutFriendlyURLLocalServiceUtil.dynamicQueryCount(
+			dynamicQuery);
+
+		if (count > 0) {
 			return LanguageUtil.get(
 				locale,
 				"friendly-url-separator-error-other-asset-type-may-use-this-" +

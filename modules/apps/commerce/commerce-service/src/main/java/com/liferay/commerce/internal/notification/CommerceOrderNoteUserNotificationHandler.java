@@ -222,12 +222,10 @@ public class CommerceOrderNoteUserNotificationHandler
 			message = "x-updated-a-x";
 		}
 
-		User user = commerceOrderNote.getUser();
-
 		return _language.format(
 			serviceContext.getLocale(), message,
 			new String[] {
-				HtmlUtil.escape(user.getFullName()),
+				HtmlUtil.escape(commerceOrderNote.getUserName()),
 				_language.get(serviceContext.getLocale(), "order-note")
 			},
 			false);

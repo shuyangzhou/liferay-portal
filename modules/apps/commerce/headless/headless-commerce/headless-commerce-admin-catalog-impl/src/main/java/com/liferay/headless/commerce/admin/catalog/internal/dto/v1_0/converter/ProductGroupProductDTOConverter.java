@@ -15,9 +15,11 @@ import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CPDefinitionService;
+import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductGroupProduct;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -133,7 +135,10 @@ public class ProductGroupProductDTOConverter
 	}
 
 	private String _getSku(CPDefinition cpDefinition, Locale locale) {
-		List<CPInstance> cpInstances = cpDefinition.getCPInstances();
+		List<CPInstance> cpInstances =
+			_cpInstanceLocalService.getCPDefinitionInstances(
+				cpDefinition.getCPDefinitionId(), WorkflowConstants.STATUS_ANY,
+				0, 2, null);
 
 		if (cpInstances.isEmpty()) {
 			return StringPool.BLANK;
@@ -157,6 +162,9 @@ public class ProductGroupProductDTOConverter
 
 	@Reference
 	private CPDefinitionService _cpDefinitionService;
+
+	@Reference
+	private CPInstanceLocalService _cpInstanceLocalService;
 
 	@Reference
 	private Language _language;

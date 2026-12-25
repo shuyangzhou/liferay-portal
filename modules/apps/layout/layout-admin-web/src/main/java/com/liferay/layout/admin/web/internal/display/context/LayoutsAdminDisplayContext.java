@@ -2265,7 +2265,7 @@ public class LayoutsAdminDisplayContext {
 						ClientExtensionEntryRelLocalServiceUtil.
 							fetchClientExtensionEntryRel(
 								PortalUtil.getClassNameId(Layout.class),
-								selLayout.getPlid(),
+								masterLayout.getPlid(),
 								ClientExtensionEntryConstants.
 									TYPE_THEME_FAVICON);
 
@@ -2278,10 +2278,9 @@ public class LayoutsAdminDisplayContext {
 					}
 				}
 			}
-			else {
-				return FaviconUtil.getFaviconTitle(
-					getSelLayoutSet(), themeDisplay.getLocale());
-			}
+
+			return FaviconUtil.getFaviconTitle(
+				getSelLayoutSet(), themeDisplay.getLocale());
 		}
 
 		return LanguageUtil.get(httpServletRequest, "favicon-from-theme");
@@ -2306,13 +2305,12 @@ public class LayoutsAdminDisplayContext {
 					}
 				}
 			}
-			else {
-				String faviconURL = FaviconUtil.getFaviconURL(
-					_cetManager, getSelLayoutSet());
 
-				if (Validator.isNotNull(faviconURL)) {
-					return faviconURL;
-				}
+			String faviconURL = FaviconUtil.getFaviconURL(
+				_cetManager, getSelLayoutSet());
+
+			if (Validator.isNotNull(faviconURL)) {
+				return faviconURL;
 			}
 		}
 

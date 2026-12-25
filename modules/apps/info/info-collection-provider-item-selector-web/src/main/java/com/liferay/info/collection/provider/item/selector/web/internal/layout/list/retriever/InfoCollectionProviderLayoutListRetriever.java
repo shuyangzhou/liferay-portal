@@ -15,11 +15,11 @@ import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
 import com.liferay.info.collection.provider.RepeatableFieldInfoItemCollectionProvider;
 import com.liferay.info.filter.InfoFilter;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
-import com.liferay.info.item.InfoItemFieldValues;
+import com.liferay.info.item.InfoItemDetails;
 import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
+import com.liferay.info.item.provider.InfoItemDetailsProvider;
 import com.liferay.info.list.provider.item.selector.criterion.InfoListProviderItemSelectorReturnType;
 import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
@@ -182,16 +182,16 @@ public class InfoCollectionProviderLayoutListRetriever
 			return null;
 		}
 
-		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
+		InfoItemDetailsProvider<Object> infoItemDetailsProvider =
 			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class,
+				InfoItemDetailsProvider.class,
 				_getModelClassName(contextObject));
 
-		InfoItemFieldValues infoItemFieldValues =
-			infoItemFieldValuesProvider.getInfoItemFieldValues(contextObject);
+		InfoItemDetails infoItemDetails =
+			infoItemDetailsProvider.getInfoItemDetails(contextObject);
 
 		InfoItemReference infoItemReference =
-			infoItemFieldValues.getInfoItemReference();
+			infoItemDetails.getInfoItemReference();
 
 		InfoItemIdentifier infoItemIdentifier =
 			infoItemReference.getInfoItemIdentifier();

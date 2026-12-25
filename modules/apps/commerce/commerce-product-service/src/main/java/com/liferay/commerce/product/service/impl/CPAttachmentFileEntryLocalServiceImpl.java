@@ -837,8 +837,7 @@ public class CPAttachmentFileEntryLocalServiceImpl
 				_emptyModelManager.solveEmptyModel(
 					cpAttachmentFileEntry.getExternalReferenceCode(),
 					cpAttachmentFileEntry.getModelClassName(),
-					cpAttachmentFileEntry.getCompanyId(),
-					cpAttachmentFileEntry.getGroupId(),
+					cpAttachmentFileEntry.getCompanyId(), 0,
 					cpAttachmentFileEntry.getStatus(),
 					() -> {
 						if ((serviceContext != null) &&

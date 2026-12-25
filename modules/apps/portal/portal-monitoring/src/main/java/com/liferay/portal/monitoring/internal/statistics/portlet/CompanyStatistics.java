@@ -204,7 +204,8 @@ public class CompanyStatistics
 		if (_maxTime < duration) {
 			_maxTime = duration;
 		}
-		else if (_minTime > duration) {
+
+		if ((_minTime == 0) || (_minTime > duration)) {
 			_minTime = duration;
 		}
 	}

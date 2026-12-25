@@ -46,8 +46,8 @@ public class SingleUserNotificationEventBulkSelection
 	}
 
 	@Override
-	protected UserNotificationEvent getEntry() throws PortalException {
-		return _userNotificationEventLocalService.getUserNotificationEvent(
+	protected UserNotificationEvent getEntry() {
+		return _userNotificationEventLocalService.fetchUserNotificationEvent(
 			_userNotificationEventId);
 	}
 

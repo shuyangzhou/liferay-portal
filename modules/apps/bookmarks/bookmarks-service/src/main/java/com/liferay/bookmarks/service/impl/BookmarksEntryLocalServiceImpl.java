@@ -25,7 +25,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
@@ -447,10 +447,10 @@ public class BookmarksEntryLocalServiceImpl
 			throw new IllegalArgumentException("Tree path is null");
 		}
 
-		IndexableActionableDynamicQuery indexableActionableDynamicQuery =
-			getIndexableActionableDynamicQuery();
+		ActionableDynamicQuery actionableDynamicQuery =
+			getActionableDynamicQuery();
 
-		indexableActionableDynamicQuery.setAddCriteriaMethod(
+		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
 				Property folderIdProperty = PropertyFactoryUtil.forName(
 					"folderId");
@@ -469,20 +469,18 @@ public class BookmarksEntryLocalServiceImpl
 		Indexer<BookmarksEntry> indexer = IndexerRegistryUtil.getIndexer(
 			BookmarksEntry.class);
 
-		indexableActionableDynamicQuery.setPerformActionMethod(
+		actionableDynamicQuery.setPerformActionMethod(
 			(BookmarksEntry entry) -> {
 				entry.setTreePath(treePath);
 
 				updateBookmarksEntry(entry);
 
-				if (!reindex) {
-					return null;
+				if (reindex) {
+					indexer.reindex(entry, false);
 				}
-
-				return indexer.getDocument(entry);
 			});
 
-		indexableActionableDynamicQuery.performActions();
+		actionableDynamicQuery.performActions();
 	}
 
 	@Override

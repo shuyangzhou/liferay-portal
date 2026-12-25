@@ -771,15 +771,10 @@ public class RolesAdminPortlet extends MVCPortlet {
 			RolesAdminWebKeys.ROLE_TYPES,
 			ListUtil.filter(
 				_roleTypeContributorProvider.getRoleTypeContributors(),
-				roleTypeContributor -> {
-					if (roleTypeContributor == null) {
-						return false;
-					}
-
-					return RoleTypeContributorShowFilterRegistryUtil.isShow(
+				roleTypeContributor ->
+					RoleTypeContributorShowFilterRegistryUtil.isShow(
 						themeDisplay.getPermissionChecker(),
-						roleTypeContributor);
-				}));
+						roleTypeContributor)));
 
 		String mvcPath = ParamUtil.getString(portletRequest, "mvcPath");
 

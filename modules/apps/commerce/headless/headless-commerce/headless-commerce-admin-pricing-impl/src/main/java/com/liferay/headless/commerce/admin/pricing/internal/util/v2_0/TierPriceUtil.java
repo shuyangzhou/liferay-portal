@@ -56,7 +56,9 @@ public class TierPriceUtil {
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(tierPrice.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				tierPrice.getNeverExpire(),
+				tierPrice.getExpirationDate() == null),
 			tierPrice.getPriceEntryExternalReferenceCode(), serviceContext);
 	}
 

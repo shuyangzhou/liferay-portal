@@ -111,6 +111,7 @@ import java.io.Serializable;
 
 import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -619,6 +620,8 @@ public class PortletImportControllerImpl implements PortletImportController {
 						preferenceDataElement);
 				}
 
+				portletDataContext.setParameterMap(new HashMap<>(parameterMap));
+
 				ExportImportPortletPreferencesProcessor
 					exportImportPortletPreferencesProcessor =
 						ExportImportPortletPreferencesProcessorRegistryUtil.
@@ -653,6 +656,7 @@ public class PortletImportControllerImpl implements PortletImportController {
 			finally {
 				portletDataContext.setImportDataRootElement(
 					importDataRootElement);
+				portletDataContext.setParameterMap(parameterMap);
 			}
 
 			_updatePortletPreferences(

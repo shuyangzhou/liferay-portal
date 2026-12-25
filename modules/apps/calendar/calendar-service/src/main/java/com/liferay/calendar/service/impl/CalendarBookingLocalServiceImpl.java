@@ -2515,8 +2515,6 @@ public class CalendarBookingLocalServiceImpl
 
 		List<CalendarBooking> childCalendarBookings = new ArrayList<>();
 
-		List<CalendarBooking> recurringCalendarBookings = new ArrayList<>();
-
 		if (calendarBooking.isMasterBooking()) {
 			childCalendarBookings = getChildCalendarBookings(
 				calendarBooking.getCalendarBookingId());
@@ -2526,11 +2524,6 @@ public class CalendarBookingLocalServiceImpl
 		}
 
 		for (CalendarBooking childCalendarBooking : childCalendarBookings) {
-			recurringCalendarBookings.addAll(
-				getRecurringCalendarBookings(childCalendarBooking));
-
-			recurringCalendarBookings.remove(childCalendarBooking);
-
 			childCalendarBooking.setModifiedDate(modifiedDate);
 			childCalendarBooking.setRecurrence(recurrence);
 

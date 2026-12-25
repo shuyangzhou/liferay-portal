@@ -31,8 +31,7 @@ import com.liferay.portal.vulcan.pagination.Pagination;
 
 import jakarta.ws.rs.core.Response;
 
-import java.math.BigDecimal;
-
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -290,26 +289,48 @@ public class TierPriceResourceImpl extends BaseTierPriceResourceImpl {
 			_serviceContextHelper.getServiceContext();
 
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			tierPrice.getDisplayDate(), serviceContext.getTimeZone());
+			GetterUtil.getObject(
+				tierPrice.getDisplayDate(),
+				commerceTierPriceEntry::getDisplayDate),
+			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			tierPrice.getExpirationDate(),
+			commerceTierPriceEntry::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			tierPrice.getExpirationDate(), serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		return _commerceTierPriceEntryService.updateCommerceTierPriceEntry(
 			commerceTierPriceEntry.getCommerceTierPriceEntryId(),
-			BigDecimal.valueOf(tierPrice.getPrice()),
+			BigDecimalUtil.get(
+				tierPrice.getPrice(), commerceTierPriceEntry.getPrice()),
 			BigDecimalUtil.get(
 				tierPrice.getMinimumQuantity(),
 				commerceTierPriceEntry.getMinQuantity()),
 			commercePriceEntry.isBulkPricing(),
-			GetterUtil.getBoolean(tierPrice.getDiscountDiscovery(), true),
-			tierPrice.getDiscountLevel1(), tierPrice.getDiscountLevel2(),
-			tierPrice.getDiscountLevel3(), tierPrice.getDiscountLevel4(),
+			GetterUtil.getBoolean(
+				tierPrice.getDiscountDiscovery(),
+				commerceTierPriceEntry.isDiscountDiscovery()),
+			BigDecimalUtil.get(
+				tierPrice.getDiscountLevel1(),
+				commerceTierPriceEntry.getDiscountLevel1()),
+			BigDecimalUtil.get(
+				tierPrice.getDiscountLevel2(),
+				commerceTierPriceEntry.getDiscountLevel2()),
+			BigDecimalUtil.get(
+				tierPrice.getDiscountLevel3(),
+				commerceTierPriceEntry.getDiscountLevel3()),
+			BigDecimalUtil.get(
+				tierPrice.getDiscountLevel4(),
+				commerceTierPriceEntry.getDiscountLevel4()),
 			displayDateConfig.getMonth(), displayDateConfig.getDay(),
 			displayDateConfig.getYear(), displayDateConfig.getHour(),
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(tierPrice.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				tierPrice.getNeverExpire(), expirationDate == null),
 			serviceContext);
 	}
 

@@ -24,9 +24,11 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -40,16 +42,9 @@ public class DDMFormFieldDeserializerUtil {
 			JSONArray jsonArray, JSONFactory jsonFactory)
 		throws PortalException {
 
-		List<DDMFormField> ddmFormFields = new ArrayList<>();
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			ddmFormFields.add(
-				_getDDMFormField(
-					ddmFormFieldTypeServicesRegistry, jsonFactory,
-					jsonArray.getJSONObject(i)));
-		}
-
-		return ddmFormFields;
+		return _deserialize(
+			ddmFormFieldTypeServicesRegistry, new HashMap<>(), jsonArray,
+			jsonFactory);
 	}
 
 	private static void _addOptionValueLabels(
@@ -65,6 +60,25 @@ public class DDMFormFieldDeserializerUtil {
 				optionValue, LocaleUtil.fromLanguageId(languageId),
 				jsonObject.getString(languageId));
 		}
+	}
+
+	private static List<DDMFormField> _deserialize(
+			DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
+			Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms,
+			JSONArray jsonArray, JSONFactory jsonFactory)
+		throws PortalException {
+
+		List<DDMFormField> ddmFormFields = new ArrayList<>();
+
+		for (int i = 0; i < jsonArray.length(); i++) {
+			ddmFormFields.add(
+				_getDDMFormField(
+					ddmFormFieldTypeServicesRegistry,
+					ddmFormFieldTypeSettingsDDMForms, jsonFactory,
+					jsonArray.getJSONObject(i)));
+		}
+
+		return ddmFormFields;
 	}
 
 	private static DDMFormFieldOptions _deserializeDDMFormFieldOptions(
@@ -202,6 +216,7 @@ public class DDMFormFieldDeserializerUtil {
 
 	private static DDMFormField _getDDMFormField(
 			DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
+			Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms,
 			JSONFactory jsonFactory, JSONObject jsonObject)
 		throws PortalException {
 
@@ -211,11 +226,12 @@ public class DDMFormFieldDeserializerUtil {
 		DDMFormField ddmFormField = new DDMFormField(name, type);
 
 		_setDDMFormFieldProperties(
-			ddmFormField, ddmFormFieldTypeServicesRegistry, jsonFactory,
-			jsonObject);
+			ddmFormField, ddmFormFieldTypeServicesRegistry,
+			ddmFormFieldTypeSettingsDDMForms, jsonFactory, jsonObject);
 
 		_setNestedDDMFormField(
 			ddmFormField, ddmFormFieldTypeServicesRegistry,
+			ddmFormFieldTypeSettingsDDMForms,
 			jsonObject.getJSONArray("nestedFields"), jsonFactory);
 
 		return ddmFormField;
@@ -244,7 +260,7 @@ public class DDMFormFieldDeserializerUtil {
 
 	private static DDMForm _getDDMFormFieldTypeSettingsDDMForm(
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
-		String type) {
+		Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms, String type) {
 
 		DDMFormFieldType ddmFormFieldType =
 			ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(type);
@@ -257,18 +273,21 @@ public class DDMFormFieldDeserializerUtil {
 				ddmFormFieldType.getDDMFormFieldTypeSettings();
 		}
 
-		return DDMFormFactory.create(ddmFormFieldTypeSettings);
+		return ddmFormFieldTypeSettingsDDMForms.computeIfAbsent(
+			ddmFormFieldTypeSettings, DDMFormFactory::create);
 	}
 
 	private static void _setDDMFormFieldProperties(
 			DDMFormField ddmFormField,
 			DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
+			Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms,
 			JSONFactory jsonFactory, JSONObject jsonObject)
 		throws PortalException {
 
 		DDMForm ddmFormFieldTypeSettingsDDMForm =
 			_getDDMFormFieldTypeSettingsDDMForm(
-				ddmFormFieldTypeServicesRegistry, ddmFormField.getType());
+				ddmFormFieldTypeServicesRegistry,
+				ddmFormFieldTypeSettingsDDMForms, ddmFormField.getType());
 
 		for (DDMFormField ddmFormFieldTypeSetting :
 				ddmFormFieldTypeSettingsDDMForm.getDDMFormFields()) {
@@ -303,6 +322,7 @@ public class DDMFormFieldDeserializerUtil {
 	private static void _setNestedDDMFormField(
 			DDMFormField ddmFormField,
 			DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
+			Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms,
 			JSONArray jsonArray, JSONFactory jsonFactory)
 		throws PortalException {
 
@@ -311,8 +331,9 @@ public class DDMFormFieldDeserializerUtil {
 		}
 
 		ddmFormField.setNestedDDMFormFields(
-			deserialize(
-				ddmFormFieldTypeServicesRegistry, jsonArray, jsonFactory));
+			_deserialize(
+				ddmFormFieldTypeServicesRegistry,
+				ddmFormFieldTypeSettingsDDMForms, jsonArray, jsonFactory));
 	}
 
 }

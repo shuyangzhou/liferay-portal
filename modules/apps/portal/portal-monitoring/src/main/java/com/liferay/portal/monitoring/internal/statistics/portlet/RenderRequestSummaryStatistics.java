@@ -257,11 +257,15 @@ public class RenderRequestSummaryStatistics
 			for (RequestStatistics requestStatistics :
 					companyStatistics.getRenderRequestStatisticsSet()) {
 
-				if (requestStatistics.getMinTime() >= minTime) {
+				long curMinTime = requestStatistics.getMinTime();
+
+				if ((curMinTime == 0) ||
+					((minTime != 0) && (curMinTime >= minTime))) {
+
 					continue;
 				}
 
-				minTime = requestStatistics.getMinTime();
+				minTime = curMinTime;
 			}
 		}
 
@@ -295,7 +299,9 @@ public class RenderRequestSummaryStatistics
 
 			long curMinTime = getMinTimeByPortlet(portletId, companyStatistics);
 
-			if (curMinTime >= minTime) {
+			if ((curMinTime == 0) ||
+				((minTime != 0) && (curMinTime >= minTime))) {
+
 				continue;
 			}
 
@@ -565,16 +571,10 @@ public class RenderRequestSummaryStatistics
 			String portletId, CompanyStatistics companyStatistics)
 		throws MonitoringException {
 
-		long minTime = 0;
-
 		RequestStatistics requestStatistics =
 			companyStatistics.getRenderRequestStatistics(portletId);
 
-		if (requestStatistics.getMinTime() < minTime) {
-			minTime = requestStatistics.getMinTime();
-		}
-
-		return minTime;
+		return requestStatistics.getMinTime();
 	}
 
 	protected long getRequestCountByCompany(

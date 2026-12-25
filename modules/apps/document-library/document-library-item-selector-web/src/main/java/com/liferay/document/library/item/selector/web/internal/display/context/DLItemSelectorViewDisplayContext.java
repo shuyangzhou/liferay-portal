@@ -11,7 +11,6 @@ import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.document.library.item.selector.web.internal.DLItemSelectorView;
 import com.liferay.document.library.item.selector.web.internal.criterion.DLItemSelectorCriterionCreationMenuRestrictionUtil;
-import com.liferay.document.library.item.selector.web.internal.file.DLCustomFileItemSelectorView;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
@@ -185,7 +184,7 @@ public class DLItemSelectorViewDisplayContext<T extends ItemSelectorCriterion> {
 	}
 
 	public long getMaxFileSize() {
-		if (_itemSelectorCriterion instanceof DLCustomFileItemSelectorView) {
+		if (_itemSelectorCriterion instanceof CustomFileItemSelectorCriterion) {
 			CustomFileItemSelectorCriterion customFileItemSelectorCriterion =
 				(CustomFileItemSelectorCriterion)_itemSelectorCriterion;
 
@@ -508,8 +507,15 @@ public class DLItemSelectorViewDisplayContext<T extends ItemSelectorCriterion> {
 			return _hits;
 		}
 
-		_hits = DLAppServiceUtil.search(
-			_getStagingAwareGroupId(), _getSearchContext());
+		long repositoryId = _getStagingAwareGroupId();
+
+		if (!_isEverywhereScopeFilter()) {
+			Repository repository = _getRepository();
+
+			repositoryId = repository.getRepositoryId();
+		}
+
+		_hits = DLAppServiceUtil.search(repositoryId, _getSearchContext());
 
 		return _hits;
 	}

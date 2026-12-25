@@ -1893,37 +1893,29 @@ public class CMISRepository extends BaseCmisRepository {
 	private List<String> _getCmisFolderIds(Session session, long folderId)
 		throws PortalException {
 
-		StringBundler sb = new StringBundler(4);
-
-		sb.append("SELECT cmis:objectId FROM cmis:folder");
-
-		if (folderId > 0) {
-			sb.append(" WHERE IN_FOLDER(");
-
-			String objectId = _toFolderId(session, folderId);
-
-			sb.append(StringUtil.quote(objectId));
-
-			sb.append(StringPool.CLOSE_PARENTHESIS);
-		}
-
-		String query = sb.toString();
+		String query =
+			"SELECT cmis:objectId FROM cmis:folder WHERE IN_FOLDER(" +
+				StringUtil.quote(_toFolderId(session, folderId)) + ")";
 
 		if (_log.isDebugEnabled()) {
 			_log.debug("Calling query " + query);
 		}
 
-		return TransformUtil.transform(
-			(List<QueryResult>)session.query(
-				query, _isAllVersionsSearchableSupported(session)),
-			queryResult -> {
-				PropertyData<String> propertyData = queryResult.getPropertyById(
-					PropertyIds.OBJECT_ID);
+		List<String> cmisFolderIds = new ArrayList<>();
 
-				List<String> values = propertyData.getValues();
+		ItemIterable<QueryResult> queryResults = session.query(
+			query, _isAllVersionsSearchableSupported(session));
 
-				return values.get(0);
-			});
+		for (QueryResult queryResult : queryResults) {
+			PropertyData<String> propertyData = queryResult.getPropertyById(
+				PropertyIds.OBJECT_ID);
+
+			List<String> values = propertyData.getValues();
+
+			cmisFolderIds.add(values.get(0));
+		}
+
+		return cmisFolderIds;
 	}
 
 	private Document _getDocument(Session session, long fileEntryId)
@@ -1955,10 +1947,10 @@ public class CMISRepository extends BaseCmisRepository {
 
 		StringBundler sb = new StringBundler();
 
-		sb.append("SELECT cmis:objectId FROM cmis:document");
+		sb.append("SELECT cmis:objectId FROM cmis:document WHERE ");
 
 		if (ArrayUtil.isNotEmpty(mimeTypes)) {
-			sb.append(" WHERE cmis:contentStreamMimeType IN (");
+			sb.append("cmis:contentStreamMimeType IN (");
 
 			for (int i = 0; i < mimeTypes.length; i++) {
 				sb.append(StringUtil.quote(mimeTypes[i]));
@@ -1970,25 +1962,12 @@ public class CMISRepository extends BaseCmisRepository {
 				sb.append(", ");
 			}
 
-			sb.append(StringPool.CLOSE_PARENTHESIS);
+			sb.append(") AND ");
 		}
 
-		if (folderId > 0) {
-			if (ArrayUtil.isNotEmpty(mimeTypes)) {
-				sb.append(" AND ");
-			}
-			else {
-				sb.append(" WHERE ");
-			}
-
-			sb.append("IN_FOLDER(");
-
-			String objectId = _toFolderId(session, folderId);
-
-			sb.append(StringUtil.quote(objectId));
-
-			sb.append(StringPool.CLOSE_PARENTHESIS);
-		}
+		sb.append("IN_FOLDER(");
+		sb.append(StringUtil.quote(_toFolderId(session, folderId)));
+		sb.append(StringPool.CLOSE_PARENTHESIS);
 
 		String query = sb.toString();
 
@@ -1996,10 +1975,18 @@ public class CMISRepository extends BaseCmisRepository {
 			_log.debug("Calling query " + query);
 		}
 
-		return TransformUtil.transform(
-			(List<QueryResult>)session.query(query, false),
-			queryResult -> queryResult.getPropertyValueByQueryName(
-				PropertyIds.OBJECT_ID));
+		List<String> documentIds = new ArrayList<>();
+
+		ItemIterable<QueryResult> queryResults = session.query(query, false);
+
+		for (QueryResult queryResult : queryResults) {
+			String objectId = queryResult.getPropertyValueByQueryName(
+				PropertyIds.OBJECT_ID);
+
+			documentIds.add(objectId);
+		}
+
+		return documentIds;
 	}
 
 	private String _getObjectId(

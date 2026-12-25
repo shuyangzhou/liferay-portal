@@ -108,6 +108,7 @@ if (Validator.isNotNull(backURL)) {
 
 <clay:container-fluid>
 	<aui:form action="<%= currentURL %>" method="get" name="fm">
+		<aui:input name="navigation" type="hidden" value="<%= navigation %>" />
 		<aui:input name="selectedEntryIds" type="hidden" />
 		<aui:input name="selectAll" type="hidden" value="<%= false %>" />
 

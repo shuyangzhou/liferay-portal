@@ -58,14 +58,9 @@ public class RolesPanelApp extends BasePanelApp {
 
 		List<RoleTypeContributor> roleTypeContributors = ListUtil.filter(
 			_roleTypeContributorProvider.getRoleTypeContributors(),
-			roleTypeContributor -> {
-				if (roleTypeContributor == null) {
-					return false;
-				}
-
-				return RoleTypeContributorShowFilterRegistryUtil.isShow(
-					themeDisplay.getPermissionChecker(), roleTypeContributor);
-			});
+			roleTypeContributor ->
+				RoleTypeContributorShowFilterRegistryUtil.isShow(
+					themeDisplay.getPermissionChecker(), roleTypeContributor));
 
 		return TransformUtil.unsafeTransform(
 			roleTypeContributors,

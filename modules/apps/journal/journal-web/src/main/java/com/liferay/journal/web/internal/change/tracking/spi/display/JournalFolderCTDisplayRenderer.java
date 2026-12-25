@@ -111,6 +111,10 @@ public class JournalFolderCTDisplayRenderer
 			() -> {
 				JournalFolder parentFolder = journalFolder.getParentFolder();
 
+				if (parentFolder == null) {
+					return null;
+				}
+
 				return parentFolder.getName();
 			}
 		);

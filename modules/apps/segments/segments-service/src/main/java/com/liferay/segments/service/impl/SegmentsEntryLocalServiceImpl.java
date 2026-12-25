@@ -639,8 +639,14 @@ public class SegmentsEntryLocalServiceImpl
 		throws PortalException {
 
 		List<SegmentsEntry> referredSegmentsEntries =
-			segmentsEntryPersistence.findBySource(
-				SegmentsEntryConstants.SOURCE_REFERRED);
+			segmentsEntryPersistence.findByC_SRC_T(
+				segmentsEntry.getCompanyId(),
+				new String[] {SegmentsEntryConstants.SOURCE_REFERRED},
+				new int[] {
+					SegmentsEntryConstants.TYPE_BATCH,
+					SegmentsEntryConstants.TYPE_DEFAULT,
+					SegmentsEntryConstants.TYPE_REAL_TIME
+				});
 
 		for (SegmentsEntry referredSegmentsEntry : referredSegmentsEntries) {
 			Criteria criteria = referredSegmentsEntry.getCriteriaObj();
@@ -656,7 +662,8 @@ public class SegmentsEntryLocalServiceImpl
 
 			if (Validator.isNull(filterString) ||
 				!filterString.contains(
-					String.valueOf(segmentsEntry.getSegmentsEntryId()))) {
+					StringUtil.quote(
+						String.valueOf(segmentsEntry.getSegmentsEntryId())))) {
 
 				continue;
 			}

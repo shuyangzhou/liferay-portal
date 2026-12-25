@@ -277,9 +277,13 @@ public class DDLDisplayContext {
 	}
 
 	public long getFormDDMTemplateId() {
-		return PrefsParamUtil.getLong(
-			_ddlRequestHelper.getPortletPreferences(),
-			_ddlRequestHelper.getRenderRequest(), "formDDMTemplateId");
+		DDMTemplate formDDMTemplate = _fetchFormDDMTemplate();
+
+		if (formDDMTemplate == null) {
+			return 0;
+		}
+
+		return formDDMTemplate.getTemplateId();
 	}
 
 	public List<NavigationItem> getNavigationItems() {
@@ -781,7 +785,9 @@ public class DDLDisplayContext {
 		}
 
 		_formDDMTemplate = _ddmTemplateLocalService.fetchDDMTemplate(
-			getFormDDMTemplateId());
+			PrefsParamUtil.getLong(
+				_ddlRequestHelper.getPortletPreferences(),
+				_ddlRequestHelper.getRenderRequest(), "formDDMTemplateId"));
 
 		return _formDDMTemplate;
 	}

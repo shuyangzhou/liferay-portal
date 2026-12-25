@@ -424,7 +424,20 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 			originalHttpServletRequest, "segmentsExperienceId", -1);
 
 		if (segmentsExperienceId != -1) {
-			return segmentsExperienceId;
+			SegmentsExperience segmentsExperience =
+				_segmentsExperienceLocalService.fetchSegmentsExperience(
+					segmentsExperienceId);
+
+			if (segmentsExperience != null) {
+				return segmentsExperienceId;
+			}
+
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			return _segmentsExperienceLocalService.
+				fetchDefaultSegmentsExperienceId(themeDisplay.getPlid());
 		}
 
 		SegmentsExperienceManager segmentsExperienceManager =

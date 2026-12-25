@@ -256,11 +256,15 @@ public class EventRequestSummaryStatistics implements PortletSummaryStatistics {
 			for (RequestStatistics requestStatistics :
 					companyStatistics.getEventRequestStatisticsSet()) {
 
-				if (requestStatistics.getMinTime() >= minTime) {
+				long curMinTime = requestStatistics.getMinTime();
+
+				if ((curMinTime == 0) ||
+					((minTime != 0) && (curMinTime >= minTime))) {
+
 					continue;
 				}
 
-				minTime = requestStatistics.getMinTime();
+				minTime = curMinTime;
 			}
 		}
 
@@ -294,7 +298,9 @@ public class EventRequestSummaryStatistics implements PortletSummaryStatistics {
 
 			long curMinTime = getMinTimeByPortlet(portletId, companyStatistics);
 
-			if (curMinTime >= minTime) {
+			if ((curMinTime == 0) ||
+				((minTime != 0) && (curMinTime >= minTime))) {
+
 				continue;
 			}
 
@@ -564,16 +570,10 @@ public class EventRequestSummaryStatistics implements PortletSummaryStatistics {
 			String portletId, CompanyStatistics companyStatistics)
 		throws MonitoringException {
 
-		long minTime = 0;
-
 		RequestStatistics requestStatistics =
 			companyStatistics.getEventRequestStatistics(portletId);
 
-		if (requestStatistics.getMinTime() < minTime) {
-			minTime = requestStatistics.getMinTime();
-		}
-
-		return minTime;
+		return requestStatistics.getMinTime();
 	}
 
 	protected long getRequestCountByCompany(

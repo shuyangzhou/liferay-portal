@@ -501,8 +501,7 @@ public class CPConfigurationListLocalServiceImpl
 			_emptyModelManager.solveEmptyModel(
 				cpConfigurationList.getExternalReferenceCode(),
 				cpConfigurationList.getModelClassName(),
-				cpConfigurationList.getCompanyId(),
-				cpConfigurationList.getGroupId(),
+				cpConfigurationList.getCompanyId(), 0,
 				cpConfigurationList.getStatus(),
 				() -> WorkflowConstants.STATUS_APPROVED));
 		cpConfigurationList.setExpandoBridgeAttributes(serviceContext);

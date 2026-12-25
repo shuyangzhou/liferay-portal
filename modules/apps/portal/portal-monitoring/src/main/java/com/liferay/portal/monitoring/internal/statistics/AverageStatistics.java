@@ -25,7 +25,8 @@ public class AverageStatistics extends BaseStatistics {
 		if (getMaxTime() < duration) {
 			setMaxTime(duration);
 		}
-		else if ((getMinTime() == 0) || (getMinTime() > duration)) {
+
+		if ((getMinTime() == 0) || (getMinTime() > duration)) {
 			setMinTime(duration);
 		}
 

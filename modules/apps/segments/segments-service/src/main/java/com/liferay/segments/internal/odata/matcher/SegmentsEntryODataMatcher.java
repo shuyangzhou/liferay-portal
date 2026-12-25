@@ -16,6 +16,7 @@ import com.liferay.segments.internal.odata.filter.expression.PredicateExpression
 import com.liferay.segments.odata.matcher.ODataMatcher;
 
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 import org.osgi.service.component.annotations.Component;
@@ -48,18 +49,28 @@ public class SegmentsEntryODataMatcher implements ODataMatcher<Map<?, ?>> {
 	private Predicate<Map<?, ?>> _getPredicate(String filterString)
 		throws Exception {
 
+		Predicate<Map<?, ?>> predicate = _predicates.get(filterString);
+
+		if (predicate != null) {
+			return predicate;
+		}
+
 		Filter filter = new Filter(_filterParser.parse(filterString));
 
 		try {
 			Expression expression = filter.getExpression();
 
-			return (Predicate<Map<?, ?>>)expression.accept(
+			predicate = (Predicate<Map<?, ?>>)expression.accept(
 				new PredicateExpressionVisitorImpl<>(_entityModel));
 		}
 		catch (Exception exception) {
 			throw new InvalidFilterException(
 				"Invalid filter: " + exception.getMessage(), exception);
 		}
+
+		_predicates.put(filterString, predicate);
+
+		return predicate;
 	}
 
 	@Reference(
@@ -71,5 +82,8 @@ public class SegmentsEntryODataMatcher implements ODataMatcher<Map<?, ?>> {
 		target = "(entity.model.name=" + SegmentsEntryEntityModel.NAME + ")"
 	)
 	private FilterParser _filterParser;
+
+	private final Map<String, Predicate<Map<?, ?>>> _predicates =
+		new ConcurrentHashMap<>();
 
 }

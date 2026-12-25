@@ -69,6 +69,9 @@ public class CommerceInventoryBookedQuantityModelDocumentContributor
 			document.addNumber(
 				"itemsQuantity", commerceInventoryBookedQuantity.getQuantity());
 			document.add(new Field("sku", commerceOrderItem.getSku()));
+			document.addKeyword(
+				"unitOfMeasureKey",
+				commerceInventoryBookedQuantity.getUnitOfMeasureKey());
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {

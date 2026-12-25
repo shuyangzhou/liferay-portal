@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
+import java.net.URI;
 import java.net.URL;
 
 import java.nio.file.DirectoryStream;
@@ -110,7 +111,8 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 				String location = LPKGLocationUtil.getLPKGLocation(lpkgFile);
 
 				if (!location.equals(bundle.getLocation()) &&
-					Files.deleteIfExists(Paths.get(bundle.getLocation())) &&
+					Files.deleteIfExists(
+						Paths.get(URI.create(bundle.getLocation()))) &&
 					_log.isInfoEnabled()) {
 
 					_log.info(
@@ -230,6 +232,15 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 					zipFile.getInputStream(zipEntry), jarOutputStream, false);
 
 				jarOutputStream.closeEntry();
+
+				zipEntry = zipFile.getEntry(".lfr-outdated");
+
+				if (zipEntry != null) {
+					jarOutputStream.putNextEntry(
+						new ZipEntry(zipEntry.getName()));
+
+					jarOutputStream.closeEntry();
+				}
 			}
 
 			return new UnsyncByteArrayInputStream(

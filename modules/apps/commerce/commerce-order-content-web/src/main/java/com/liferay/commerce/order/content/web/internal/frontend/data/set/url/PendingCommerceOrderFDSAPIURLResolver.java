@@ -77,6 +77,10 @@ public class PendingCommerceOrderFDSAPIURLResolver
 			externalReferenceCode = commerceOrder.getExternalReferenceCode();
 		}
 
+		if (baseURL.contains("/v1.0/channels/by-externalReferenceCode")) {
+			externalReferenceCode = commerceChannel.getExternalReferenceCode();
+		}
+
 		return StringUtil.replace(
 			baseURL,
 			new String[] {

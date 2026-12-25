@@ -7,16 +7,21 @@ package com.liferay.commerce.order.content.web.internal.frontend.data.set.provid
 
 import com.liferay.commerce.order.content.web.internal.constants.CommerceOrderFDSNames;
 import com.liferay.commerce.order.content.web.internal.model.WishList;
+import com.liferay.commerce.wish.list.model.CommerceWishList;
 import com.liferay.commerce.wish.list.service.CommerceWishListItemService;
 import com.liferay.commerce.wish.list.service.CommerceWishListService;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
+import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -49,15 +54,28 @@ public class CommerceWishListFDSDataProvider
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
+		List<CommerceWishList> commerceWishLists = null;
+
+		if (Validator.isNull(fdsKeywords.getKeywords())) {
+			commerceWishLists = _commerceWishListService.getCommerceWishLists(
+				themeDisplay.getScopeGroupId(),
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition(), null);
+		}
+		else {
+			commerceWishLists = ListUtil.subList(
+				_getCommerceWishLists(
+					themeDisplay.getScopeGroupId(), fdsKeywords.getKeywords()),
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition());
+		}
+
 		Format dateFormat = FastDateFormatFactoryUtil.getDate(
 			DateFormat.MEDIUM, themeDisplay.getLocale(),
 			themeDisplay.getTimeZone());
 
 		return TransformUtil.transform(
-			_commerceWishListService.getCommerceWishLists(
-				themeDisplay.getScopeGroupId(),
-				fdsPagination.getStartPosition(),
-				fdsPagination.getEndPosition(), null),
+			commerceWishLists,
 			commerceWishList -> new WishList(
 				commerceWishList.getUserName(),
 				dateFormat.format(commerceWishList.getCreateDate()),
@@ -76,8 +94,32 @@ public class CommerceWishListFDSDataProvider
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return _commerceWishListService.getCommerceWishListsCount(
-			themeDisplay.getScopeGroupId());
+		if (Validator.isNull(fdsKeywords.getKeywords())) {
+			return _commerceWishListService.getCommerceWishListsCount(
+				themeDisplay.getScopeGroupId());
+		}
+
+		List<CommerceWishList> commerceWishLists = _getCommerceWishLists(
+			themeDisplay.getScopeGroupId(), fdsKeywords.getKeywords());
+
+		return commerceWishLists.size();
+	}
+
+	private List<CommerceWishList> _getCommerceWishLists(
+			long groupId, String keywords)
+		throws PortalException {
+
+		String lowerCaseKeywords = StringUtil.toLowerCase(keywords);
+
+		return ListUtil.filter(
+			_commerceWishListService.getCommerceWishLists(
+				groupId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+			commerceWishList -> {
+				String name = StringUtil.toLowerCase(
+					commerceWishList.getName());
+
+				return name.contains(lowerCaseKeywords);
+			});
 	}
 
 	@Reference

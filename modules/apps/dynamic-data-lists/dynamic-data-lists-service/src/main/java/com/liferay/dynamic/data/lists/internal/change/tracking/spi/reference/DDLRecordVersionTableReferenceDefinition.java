@@ -15,7 +15,7 @@ import com.liferay.dynamic.data.lists.model.DDLRecordTable;
 import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
 import com.liferay.dynamic.data.lists.model.DDLRecordVersionTable;
 import com.liferay.dynamic.data.lists.service.persistence.DDLRecordVersionPersistence;
-import com.liferay.dynamic.data.mapping.model.DDMStructureLinkTable;
+import com.liferay.dynamic.data.mapping.model.DDMStorageLinkTable;
 import com.liferay.portal.kernel.model.ClassNameTable;
 import com.liferay.portal.kernel.model.WorkflowInstanceLinkTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
@@ -40,7 +40,7 @@ public class DDLRecordVersionTableReferenceDefinition
 			DDLRecordVersion.class
 		).singleColumnReference(
 			DDLRecordVersionTable.INSTANCE.DDMStorageId,
-			DDMStructureLinkTable.INSTANCE.classPK
+			DDMStorageLinkTable.INSTANCE.classPK
 		).referenceInnerJoin(
 			fromStep -> fromStep.from(
 				WorkflowInstanceLinkTable.INSTANCE

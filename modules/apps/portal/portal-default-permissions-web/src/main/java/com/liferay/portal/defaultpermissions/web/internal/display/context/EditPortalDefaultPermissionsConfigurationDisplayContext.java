@@ -49,7 +49,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -123,10 +122,6 @@ public class EditPortalDefaultPermissionsConfigurationDisplayContext {
 
 	public List<String> getCurrentActions(Role role) {
 		Map<String, String[]> defaultPermissions = _getDefaultPermissions();
-
-		if (defaultPermissions == null) {
-			defaultPermissions = new HashMap<>();
-		}
 
 		String[] actions = defaultPermissions.get(role.getName());
 
@@ -364,6 +359,10 @@ public class EditPortalDefaultPermissionsConfigurationDisplayContext {
 			_portalDefaultPermissionsConfigurationManager.getDefaultPermissions(
 				themeDisplay.getCompanyId(), themeDisplay.getSiteGroupId(),
 				getModelResource());
+
+		if (_defaultPermissions == null) {
+			_defaultPermissions = Collections.emptyMap();
+		}
 
 		return _defaultPermissions;
 	}

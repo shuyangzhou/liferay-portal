@@ -19,7 +19,6 @@ page import="com.liferay.portal.kernel.util.Validator" %>
 <%
 long commerceOrderId = (long)request.getAttribute("liferay-commerce:order-summary:commerceOrderId");
 String field = (String)request.getAttribute("liferay-commerce:order-summary:field");
-String fieldLabel = (String)request.getAttribute("liferay-commerce:order-summary:fieldLabel");
 String fieldValue = (String)request.getAttribute("liferay-commerce:order-summary:fieldValue");
 String label = (String)request.getAttribute("liferay-commerce:order-summary:label");
 boolean open = (boolean)request.getAttribute("liferay-commerce:order-summary:open");

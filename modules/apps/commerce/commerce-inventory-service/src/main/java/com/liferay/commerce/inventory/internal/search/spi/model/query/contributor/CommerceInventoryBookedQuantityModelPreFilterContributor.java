@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.ExistsFilter;
+import com.liferay.portal.kernel.search.filter.MissingFilter;
 import com.liferay.portal.kernel.search.filter.TermFilter;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -33,6 +34,7 @@ public class CommerceInventoryBookedQuantityModelPreFilterContributor
 		SearchContext searchContext) {
 
 		_filterBySKU(booleanFilter, searchContext);
+		_filterByUnitOfMeasureKey(booleanFilter, searchContext);
 	}
 
 	private void _filterBySKU(
@@ -47,6 +49,28 @@ public class CommerceInventoryBookedQuantityModelPreFilterContributor
 
 		booleanFilter.add(
 			new TermFilter("sku.raw", sku), BooleanClauseOccur.MUST);
+	}
+
+	private void _filterByUnitOfMeasureKey(
+		BooleanFilter booleanFilter, SearchContext searchContext) {
+
+		String unitOfMeasureKey = GetterUtil.getString(
+			searchContext.getAttribute("unitOfMeasureKey"));
+
+		if (Validator.isNull(unitOfMeasureKey)) {
+			return;
+		}
+
+		BooleanFilter unitOfMeasureKeyBooleanFilter = new BooleanFilter();
+
+		unitOfMeasureKeyBooleanFilter.add(
+			new MissingFilter("unitOfMeasureKey"), BooleanClauseOccur.SHOULD);
+		unitOfMeasureKeyBooleanFilter.add(
+			new TermFilter("unitOfMeasureKey", unitOfMeasureKey),
+			BooleanClauseOccur.SHOULD);
+
+		booleanFilter.add(
+			unitOfMeasureKeyBooleanFilter, BooleanClauseOccur.MUST);
 	}
 
 }

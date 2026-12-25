@@ -251,6 +251,9 @@ public class KaleoInstanceLocalServiceImpl
 				kaleoInstancePersistence.findByCompanyId(companyId)) {
 
 			kaleoInstanceLocalService.deleteKaleoInstance(kaleoInstance);
+
+			_kaleoTimerInstanceTokenLocalService.deleteKaleoTimerInstanceTokens(
+				kaleoInstance.getKaleoInstanceId());
 		}
 
 		// Kaleo instance tokens
@@ -279,6 +282,9 @@ public class KaleoInstanceLocalServiceImpl
 					kaleoDefinitionVersionId)) {
 
 			kaleoInstanceLocalService.deleteKaleoInstance(kaleoInstance);
+
+			_kaleoTimerInstanceTokenLocalService.deleteKaleoTimerInstanceTokens(
+				kaleoInstance.getKaleoInstanceId());
 		}
 
 		// Kaleo instance tokens
@@ -541,6 +547,39 @@ public class KaleoInstanceLocalServiceImpl
 		return new String[] {className};
 	}
 
+	private Map<String, Serializable> _getSearchAttributesMap(
+		Boolean active, String assetDescription, String assetTitle,
+		String[] classNames, Long classPK, Boolean completed,
+		String currentKaleoNodeName, String kaleoDefinitionName,
+		Integer kaleoDefinitionVersion, boolean searchByActiveWorkflowHandlers,
+		ServiceContext serviceContext, Long userId) {
+
+		return HashMapBuilder.<String, Serializable>put(
+			"kaleoInstanceQuery",
+			() -> {
+				KaleoInstanceQuery kaleoInstanceQuery = new KaleoInstanceQuery(
+					serviceContext);
+
+				kaleoInstanceQuery.setActive(active);
+				kaleoInstanceQuery.setAssetDescription(assetDescription);
+				kaleoInstanceQuery.setAssetTitle(assetTitle);
+				kaleoInstanceQuery.setClassNames(classNames);
+				kaleoInstanceQuery.setClassPK(classPK);
+				kaleoInstanceQuery.setCompleted(completed);
+				kaleoInstanceQuery.setCurrentKaleoNodeName(
+					currentKaleoNodeName);
+				kaleoInstanceQuery.setKaleoDefinitionName(kaleoDefinitionName);
+				kaleoInstanceQuery.setKaleoDefinitionVersion(
+					kaleoDefinitionVersion);
+				kaleoInstanceQuery.setSearchByActiveWorkflowHandlers(
+					searchByActiveWorkflowHandlers);
+				kaleoInstanceQuery.setUserId(userId);
+
+				return kaleoInstanceQuery;
+			}
+		).build();
+	}
+
 	private Sort[] _getSortsFromComparator(
 		OrderByComparator<KaleoInstance> orderByComparator) {
 
@@ -554,9 +593,6 @@ public class KaleoInstanceLocalServiceImpl
 				String fieldName = _fieldNameOrderByCols.getOrDefault(
 					orderByFieldName, orderByFieldName);
 
-				int sortType = _fieldNameSortTypes.getOrDefault(
-					fieldName, Sort.STRING_TYPE);
-
 				boolean ascending = orderByComparator.isAscending();
 
 				if (Objects.equals(
@@ -565,7 +601,7 @@ public class KaleoInstanceLocalServiceImpl
 					ascending = true;
 				}
 
-				return new Sort(fieldName, sortType, !ascending);
+				return new Sort(fieldName, Sort.STRING_TYPE, !ascending);
 			},
 			Sort.class);
 	}
@@ -590,30 +626,16 @@ public class KaleoInstanceLocalServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		KaleoInstanceQuery kaleoInstanceQuery = new KaleoInstanceQuery(
-			serviceContext);
-
-		kaleoInstanceQuery.setActive(active);
-		kaleoInstanceQuery.setAssetDescription(assetDescription);
-		kaleoInstanceQuery.setAssetTitle(assetTitle);
-		kaleoInstanceQuery.setCurrentKaleoNodeName(currentKaleoNodeName);
-		kaleoInstanceQuery.setClassNames(classNames);
-		kaleoInstanceQuery.setClassPK(classPK);
-		kaleoInstanceQuery.setCompleted(completed);
-		kaleoInstanceQuery.setKaleoDefinitionName(kaleoDefinitionName);
-		kaleoInstanceQuery.setKaleoDefinitionVersion(kaleoDefinitionVersion);
-		kaleoInstanceQuery.setSearchByActiveWorkflowHandlers(
-			searchByActiveWorkflowHandlers);
-		kaleoInstanceQuery.setUserId(userId);
-
 		Indexer<KaleoInstance> indexer = IndexerRegistryUtil.getIndexer(
 			KaleoInstance.class.getName());
 
 		return indexer.search(
 			_buildSearchContext(
-				HashMapBuilder.<String, Serializable>put(
-					"kaleoInstanceQuery", kaleoInstanceQuery
-				).build(),
+				_getSearchAttributesMap(
+					active, assetDescription, assetTitle, classNames, classPK,
+					completed, currentKaleoNodeName, kaleoDefinitionName,
+					kaleoDefinitionVersion, searchByActiveWorkflowHandlers,
+					serviceContext, userId),
 				start, end, orderByComparator, serviceContext));
 	}
 
@@ -624,31 +646,17 @@ public class KaleoInstanceLocalServiceImpl
 		Boolean completed, boolean searchByActiveWorkflowHandlers,
 		ServiceContext serviceContext) {
 
-		KaleoInstanceQuery kaleoInstanceQuery = new KaleoInstanceQuery(
-			serviceContext);
-
-		kaleoInstanceQuery.setActive(active);
-		kaleoInstanceQuery.setAssetDescription(assetDescription);
-		kaleoInstanceQuery.setAssetTitle(assetTitle);
-		kaleoInstanceQuery.setCurrentKaleoNodeName(currentKaleoNodeName);
-		kaleoInstanceQuery.setClassNames(classNames);
-		kaleoInstanceQuery.setClassPK(classPK);
-		kaleoInstanceQuery.setCompleted(completed);
-		kaleoInstanceQuery.setKaleoDefinitionName(kaleoDefinitionName);
-		kaleoInstanceQuery.setKaleoDefinitionVersion(kaleoDefinitionVersion);
-		kaleoInstanceQuery.setSearchByActiveWorkflowHandlers(
-			searchByActiveWorkflowHandlers);
-		kaleoInstanceQuery.setUserId(userId);
-
 		try {
 			Indexer<KaleoInstance> indexer = IndexerRegistryUtil.getIndexer(
 				KaleoInstance.class.getName());
 
 			return (int)indexer.searchCount(
 				_buildSearchContext(
-					HashMapBuilder.<String, Serializable>put(
-						"kaleoInstanceQuery", kaleoInstanceQuery
-					).build(),
+					_getSearchAttributesMap(
+						active, assetDescription, assetTitle, classNames,
+						classPK, completed, currentKaleoNodeName,
+						kaleoDefinitionName, kaleoDefinitionVersion,
+						searchByActiveWorkflowHandlers, serviceContext, userId),
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null,
 					serviceContext));
 		}
@@ -691,14 +699,6 @@ public class KaleoInstanceLocalServiceImpl
 			"state",
 			_getSortableFieldName(
 				KaleoInstanceTokenField.CURRENT_KALEO_NODE_NAME, "String")
-		).build();
-	private static final Map<String, Integer> _fieldNameSortTypes =
-		HashMapBuilder.put(
-			Field.CREATE_DATE, Sort.LONG_TYPE
-		).put(
-			Field.MODIFIED_DATE, Sort.LONG_TYPE
-		).put(
-			KaleoInstanceTokenField.COMPLETION_DATE, Sort.LONG_TYPE
 		).build();
 	private static final Snapshot<KaleoSignaler> _kaleoSignalerSnapshot =
 		new Snapshot<>(

@@ -931,7 +931,9 @@ public class ObjectEntryModelDocumentContributor
 		}
 
 		private ObjectFieldTable(String dbTableName, ObjectField objectField) {
-			super(dbTableName, () -> null);
+			super(
+				dbTableName,
+				() -> new ObjectFieldTable(dbTableName, objectField));
 
 			_column = createColumn(
 				objectField.getDBColumnName(), Long.class, Types.BIGINT,

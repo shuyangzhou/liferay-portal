@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
@@ -149,7 +150,7 @@ public class WidgetPageWidgetInstanceResourceImpl
 
 		return _addPortletId(
 			widgetPageWidgetInstance.getParentSectionId(), layout, portletId,
-			widgetPageWidgetInstance.getPosition());
+			GetterUtil.getInteger(widgetPageWidgetInstance.getPosition(), -1));
 	}
 
 	@Override
@@ -173,23 +174,24 @@ public class WidgetPageWidgetInstanceResourceImpl
 			widgetPageWidgetInstance.getWidgetName(),
 			widgetPageWidgetInstance.getWidgetInstanceId());
 
+		int position = GetterUtil.getInteger(
+			widgetPageWidgetInstance.getPosition(), -1);
+
 		if (!layoutTypePortlet.hasPortletId(portletId)) {
 			return _addPortletId(
 				widgetPageWidgetInstance.getParentSectionId(), layout,
-				portletId, widgetPageWidgetInstance.getPosition());
+				portletId, position);
 		}
 
 		if (!Objects.equals(
 				widgetPageWidgetInstance.getParentSectionId(),
 				LayoutUtil.getParentSectionId(layout, portletId)) ||
 			!Objects.equals(
-				widgetPageWidgetInstance.getPosition(),
-				LayoutUtil.getPosition(layout, portletId))) {
+				position, LayoutUtil.getPosition(layout, portletId))) {
 
 			layoutTypePortlet.movePortletId(
 				contextUser.getUserId(), portletId,
-				widgetPageWidgetInstance.getParentSectionId(),
-				widgetPageWidgetInstance.getPosition());
+				widgetPageWidgetInstance.getParentSectionId(), position);
 		}
 
 		layout = _layoutLocalService.updateTypeSettings(

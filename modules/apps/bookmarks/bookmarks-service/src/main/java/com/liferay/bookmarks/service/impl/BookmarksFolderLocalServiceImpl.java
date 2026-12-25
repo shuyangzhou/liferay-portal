@@ -501,7 +501,7 @@ public class BookmarksFolderLocalServiceImpl
 					throws PortalException {
 
 					_bookmarksEntryLocalService.setTreePaths(
-						parentPrimaryKey, treePath, false);
+						parentPrimaryKey, treePath, reindex);
 				}
 
 			});
@@ -678,8 +678,9 @@ public class BookmarksFolderLocalServiceImpl
 	private long _getParentFolderId(BookmarksFolder folder, long parentFolderId)
 		throws PortalException {
 
-		if (parentFolderId ==
-				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+		if ((parentFolderId ==
+				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) ||
+			(parentFolderId == folder.getParentFolderId())) {
 
 			return parentFolderId;
 		}
