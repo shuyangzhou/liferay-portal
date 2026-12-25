@@ -13,6 +13,7 @@ import com.liferay.headless.common.spi.resource.SPIRatingResource;
 import com.liferay.headless.common.spi.service.context.ServiceContextBuilder;
 import com.liferay.headless.delivery.dto.v1_0.KnowledgeBaseArticle;
 import com.liferay.headless.delivery.dto.v1_0.Rating;
+import com.liferay.headless.delivery.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.headless.delivery.internal.dto.v1_0.util.RatingUtil;
 import com.liferay.headless.delivery.internal.odata.entity.v1_0.KnowledgeBaseArticleEntityModel;
 import com.liferay.headless.delivery.internal.search.filter.FilterUtil;
@@ -476,6 +477,24 @@ public class KnowledgeBaseArticleResourceImpl
 	@Override
 	protected String getPermissionCheckerResourceName(Object id) {
 		return KBArticle.class.getName();
+	}
+
+	@Override
+	protected void preparePatch(
+		KnowledgeBaseArticle knowledgeBaseArticle,
+		KnowledgeBaseArticle existingKnowledgeBaseArticle) {
+
+		TaxonomyCategoryBrief[] taxonomyCategoryBriefs =
+			existingKnowledgeBaseArticle.getTaxonomyCategoryBriefs();
+
+		if ((knowledgeBaseArticle.getTaxonomyCategoryIds() == null) &&
+			(taxonomyCategoryBriefs != null)) {
+
+			existingKnowledgeBaseArticle.setTaxonomyCategoryIds(
+				() -> transform(
+					taxonomyCategoryBriefs,
+					TaxonomyCategoryBrief::getTaxonomyCategoryId, Long.class));
+		}
 	}
 
 	private KnowledgeBaseArticle _addKnowledgeBaseArticle(

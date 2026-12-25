@@ -12,6 +12,7 @@ import com.liferay.batch.planner.constants.BatchPlannerPortletKeys;
 import com.liferay.batch.planner.internal.notifications.BatchPlannerNotificationSender;
 import com.liferay.batch.planner.model.BatchPlannerPlan;
 import com.liferay.batch.planner.service.BatchPlannerPlanLocalService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -21,6 +22,8 @@ import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -38,6 +41,10 @@ public class BatchEngineExportTaskModelListener
 	public void onAfterRemove(BatchEngineExportTask batchEngineExportTask)
 		throws ModelListenerException {
 
+		if (_fetchBatchPlannerPlan(batchEngineExportTask) == null) {
+			return;
+		}
+
 		try {
 			_batchPlannerPlanLocalService.deactivateBatchPlannerPlan(
 				batchEngineExportTask.getExternalReferenceCode());
@@ -52,6 +59,13 @@ public class BatchEngineExportTaskModelListener
 			BatchEngineExportTask originalBatchEngineExportTask,
 			BatchEngineExportTask batchEngineExportTask)
 		throws ModelListenerException {
+
+		if (Objects.equals(
+				originalBatchEngineExportTask.getExecuteStatus(),
+				batchEngineExportTask.getExecuteStatus())) {
+
+			return;
+		}
 
 		BatchPlannerPlan batchPlannerPlan = _updateStatus(
 			batchEngineExportTask);
@@ -79,6 +93,44 @@ public class BatchEngineExportTaskModelListener
 			_userNotificationEventLocalService);
 	}
 
+	private BatchPlannerPlan _fetchBatchPlannerPlan(
+		BatchEngineExportTask batchEngineExportTask) {
+
+		BatchPlannerPlan batchPlannerPlan =
+			_batchPlannerPlanLocalService.fetchBatchPlannerPlan(
+				GetterUtil.getLong(
+					batchEngineExportTask.getExternalReferenceCode()));
+
+		if (batchPlannerPlan == null) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"No batch planner plan was found for ID " +
+						batchEngineExportTask.getExternalReferenceCode());
+			}
+
+			return null;
+		}
+
+		if ((batchEngineExportTask.getCompanyId() !=
+				batchPlannerPlan.getCompanyId()) ||
+			(batchEngineExportTask.getUserId() !=
+				batchPlannerPlan.getUserId())) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Batch planner plan ",
+						batchPlannerPlan.getBatchPlannerPlanId(),
+						" does not match batch engine export task ",
+						batchEngineExportTask.getBatchEngineExportTaskId()));
+			}
+
+			return null;
+		}
+
+		return batchPlannerPlan;
+	}
+
 	private void _notify(
 		BatchEngineTaskExecuteStatus batchEngineTaskExecuteStatus,
 		BatchPlannerPlan batchPlannerPlan) {
@@ -95,18 +147,10 @@ public class BatchEngineExportTaskModelListener
 	private BatchPlannerPlan _updateStatus(
 		BatchEngineExportTask batchEngineExportTask) {
 
-		BatchPlannerPlan batchPlannerPlan =
-			_batchPlannerPlanLocalService.fetchBatchPlannerPlan(
-				GetterUtil.getLong(
-					batchEngineExportTask.getExternalReferenceCode()));
+		BatchPlannerPlan batchPlannerPlan = _fetchBatchPlannerPlan(
+			batchEngineExportTask);
 
 		if (batchPlannerPlan == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No batch planner plan found for ID " +
-						batchEngineExportTask.getExternalReferenceCode());
-			}
-
 			return null;
 		}
 

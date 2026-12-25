@@ -213,6 +213,33 @@ public class CommercePaymentServlet extends HttpServlet {
 		}
 	}
 
+	private void _forwardOrRedirect(
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse, URL portalURL,
+			URL redirectURL)
+		throws Exception {
+
+		if (Objects.equals(portalURL.getHost(), redirectURL.getHost())) {
+			Map<String, String> paramsMap = _getQueryMap(
+				redirectURL.getQuery());
+
+			Set<Map.Entry<String, String>> entries = paramsMap.entrySet();
+
+			for (Map.Entry<String, String> param : entries) {
+				httpServletRequest.setAttribute(
+					param.getKey(), param.getValue());
+			}
+
+			RequestDispatcher requestDispatcher =
+				httpServletRequest.getRequestDispatcher(redirectURL.getPath());
+
+			requestDispatcher.forward(httpServletRequest, httpServletResponse);
+		}
+		else {
+			httpServletResponse.sendRedirect(redirectURL.toString());
+		}
+	}
+
 	private String _getApplicationContextURL(
 		long entryId, String entryKey, HttpServletRequest httpServletRequest,
 		String queryString, String redirect) {
@@ -439,11 +466,8 @@ public class CommercePaymentServlet extends HttpServlet {
 						_commercePaymentEntryLocalService.
 							updateCommercePaymentEntry(commercePaymentEntry);
 
-					if (ParamUtil.getBoolean(
-							httpServletRequest, "redirect", true)) {
-
-						httpServletResponse.sendRedirect(redirect);
-					}
+					_sendRedirect(
+						httpServletRequest, httpServletResponse, redirect);
 
 					return;
 				}
@@ -488,8 +512,12 @@ public class CommercePaymentServlet extends HttpServlet {
 				if (CommercePaymentEntryConstants.STATUS_CREATED ==
 						paymentStatus) {
 
-					if (!ParamUtil.getBoolean(
-							httpServletRequest, "redirect", true)) {
+					if (Validator.isNotNull(
+							ParamUtil.getString(
+								httpServletRequest, "redirect"))) {
+
+						_sendRedirect(
+							httpServletRequest, httpServletResponse, redirect);
 
 						return;
 					}
@@ -515,29 +543,9 @@ public class CommercePaymentServlet extends HttpServlet {
 				}
 			}
 
-			URL redirectURL = new URL(commercePaymentEntry.getRedirectURL());
-
-			if (Objects.equals(portalURL.getHost(), redirectURL.getHost())) {
-				Map<String, String> paramsMap = _getQueryMap(
-					redirectURL.getQuery());
-
-				Set<Map.Entry<String, String>> entries = paramsMap.entrySet();
-
-				for (Map.Entry<String, String> param : entries) {
-					httpServletRequest.setAttribute(
-						param.getKey(), param.getValue());
-				}
-
-				RequestDispatcher requestDispatcher =
-					httpServletRequest.getRequestDispatcher(
-						redirectURL.getPath());
-
-				requestDispatcher.forward(
-					httpServletRequest, httpServletResponse);
-			}
-			else {
-				httpServletResponse.sendRedirect(redirectURL.toString());
-			}
+			_forwardOrRedirect(
+				httpServletRequest, httpServletResponse, portalURL,
+				new URL(commercePaymentEntry.getRedirectURL()));
 
 			return;
 		}
@@ -594,29 +602,9 @@ public class CommercePaymentServlet extends HttpServlet {
 		if (commercePaymentResult.isSuccess() &&
 			commercePaymentResult.isOnlineRedirect()) {
 
-			URL redirectURL = new URL(commercePaymentResult.getRedirectUrl());
-
-			if (Objects.equals(portalURL.getHost(), redirectURL.getHost())) {
-				Map<String, String> paramsMap = _getQueryMap(
-					redirectURL.getQuery());
-
-				Set<Map.Entry<String, String>> entries = paramsMap.entrySet();
-
-				for (Map.Entry<String, String> param : entries) {
-					httpServletRequest.setAttribute(
-						param.getKey(), param.getValue());
-				}
-
-				RequestDispatcher requestDispatcher =
-					httpServletRequest.getRequestDispatcher(
-						redirectURL.getPath());
-
-				requestDispatcher.forward(
-					httpServletRequest, httpServletResponse);
-			}
-			else {
-				httpServletResponse.sendRedirect(redirectURL.toString());
-			}
+			_forwardOrRedirect(
+				httpServletRequest, httpServletResponse, portalURL,
+				new URL(commercePaymentResult.getRedirectUrl()));
 		}
 
 		// Offline methods, payment complete
@@ -660,6 +648,21 @@ public class CommercePaymentServlet extends HttpServlet {
 
 			httpServletResponse.sendRedirect(redirect);
 		}
+	}
+
+	private void _sendRedirect(
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse, String redirect)
+		throws Exception {
+
+		if (Objects.equals(
+				ParamUtil.getString(httpServletRequest, "redirect"),
+				StringPool.FALSE)) {
+
+			return;
+		}
+
+		httpServletResponse.sendRedirect(redirect);
 	}
 
 	private CommercePaymentResult _startPayment(

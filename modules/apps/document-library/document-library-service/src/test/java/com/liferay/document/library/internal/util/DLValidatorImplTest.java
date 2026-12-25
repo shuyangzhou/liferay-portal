@@ -40,19 +40,18 @@ public class DLValidatorImplTest {
 
 	@Before
 	public void setUp() {
-		DLValidatorImpl dlValidatorImpl = new DLValidatorImpl();
-
-		dlValidatorImpl.setConfigurationProvider(_configurationProvider);
-		dlValidatorImpl.setDLConfiguration(_dlConfiguration);
-		dlValidatorImpl.setGroupLocalService(_groupLocalService);
-		dlValidatorImpl.setUploadServletRequestConfigurationHelper(
-			_uploadServletRequestConfigurationProvider);
-
-		_dlValidator = dlValidatorImpl;
-
 		ReflectionTestUtil.setFieldValue(
-			dlValidatorImpl, "_dlSizeLimitConfigurationProvider",
+			_dlValidator, "_configurationProvider", _configurationProvider);
+		ReflectionTestUtil.setFieldValue(
+			_dlValidator, "_dlConfiguration", _dlConfiguration);
+		ReflectionTestUtil.setFieldValue(
+			_dlValidator, "_dlSizeLimitConfigurationProvider",
 			_dlSizeLimitConfigurationProvider);
+		ReflectionTestUtil.setFieldValue(
+			_dlValidator, "_groupLocalService", _groupLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_dlValidator, "_uploadServletRequestConfigurationProvider",
+			_uploadServletRequestConfigurationProvider);
 	}
 
 	@Test
@@ -510,7 +509,7 @@ public class DLValidatorImplTest {
 	private final DLSizeLimitConfigurationProvider
 		_dlSizeLimitConfigurationProvider = Mockito.mock(
 			DLSizeLimitConfigurationProvider.class);
-	private DLValidator _dlValidator;
+	private final DLValidator _dlValidator = new DLValidatorImpl();
 	private final GroupLocalService _groupLocalService = Mockito.mock(
 		GroupLocalService.class);
 	private final UploadServletRequestConfigurationProvider

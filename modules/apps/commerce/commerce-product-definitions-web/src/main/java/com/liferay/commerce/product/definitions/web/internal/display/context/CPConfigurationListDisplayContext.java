@@ -152,14 +152,21 @@ public class CPConfigurationListDisplayContext {
 	}
 
 	public CPConfigurationList getCPConfigurationList() throws PortalException {
+		if (_cpConfigurationList != null) {
+			return _cpConfigurationList;
+		}
+
 		long cpConfigurationListId = getCPConfigurationListId();
 
 		if (cpConfigurationListId == 0) {
 			return null;
 		}
 
-		return cpConfigurationListService.getCPConfigurationList(
-			cpConfigurationListId);
+		_cpConfigurationList =
+			cpConfigurationListService.getCPConfigurationList(
+				cpConfigurationListId);
+
+		return _cpConfigurationList;
 	}
 
 	public List<FDSActionDropdownItem>
@@ -440,6 +447,7 @@ public class CPConfigurationListDisplayContext {
 	protected final LiferayPortletResponse liferayPortletResponse;
 
 	private CPConfigurationEntry _cpConfigurationEntry;
+	private CPConfigurationList _cpConfigurationList;
 	private CPDefinition _cpDefinition;
 
 }

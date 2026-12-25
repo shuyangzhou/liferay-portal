@@ -7,7 +7,6 @@ package com.liferay.commerce.payment.web.internal.portlet.action;
 
 import com.liferay.commerce.exception.NoSuchPaymentMethodException;
 import com.liferay.commerce.payment.exception.CommercePaymentMethodGroupRelNameException;
-import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.model.CommerceChannel;
@@ -57,12 +56,7 @@ public class EditCommercePaymentMethodGroupRelMVCActionCommand
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
 		try {
-			if (cmd.equals(Constants.DELETE)) {
-				_deleteCommercePaymentMethodGroupRel(actionRequest);
-			}
-			else if (cmd.equals(Constants.ADD) ||
-					 cmd.equals(Constants.UPDATE)) {
-
+			if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
 				_updateCommercePaymentMethodGroupRel(actionRequest);
 			}
 		}
@@ -93,23 +87,9 @@ public class EditCommercePaymentMethodGroupRelMVCActionCommand
 		}
 	}
 
-	private void _deleteCommercePaymentMethodGroupRel(
+	private void _updateCommercePaymentMethodGroupRel(
 			ActionRequest actionRequest)
 		throws PortalException {
-
-		long commercePaymentMethodGroupRelId = ParamUtil.getLong(
-			actionRequest, "commercePaymentMethodGroupRelId");
-
-		_commercePaymentMethodGroupRelService.
-			deleteCommercePaymentMethodGroupRel(
-				commercePaymentMethodGroupRelId);
-	}
-
-	private CommercePaymentMethodGroupRel _updateCommercePaymentMethodGroupRel(
-			ActionRequest actionRequest)
-		throws PortalException {
-
-		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel = null;
 
 		UploadPortletRequest uploadPortletRequest =
 			_portal.getUploadPortletRequest(actionRequest);
@@ -139,33 +119,28 @@ public class EditCommercePaymentMethodGroupRelMVCActionCommand
 					commercePaymentMethodEngineKey,
 					"function.commerce.payment.integration.configuration")) {
 
-				commercePaymentMethodGroupRel =
-					_commercePaymentMethodGroupRelService.
-						addCommercePaymentMethodGroupRel(
-							commerceChannel.getGroupId(), nameMap,
-							descriptionMap, active, imageFile,
-							ParamUtil.getString(
-								actionRequest, "commercePaymentIntegrationKey"),
-							priority, null);
+				_commercePaymentMethodGroupRelService.
+					addCommercePaymentMethodGroupRel(
+						commerceChannel.getGroupId(), nameMap, descriptionMap,
+						active, imageFile,
+						ParamUtil.getString(
+							actionRequest, "commercePaymentIntegrationKey"),
+						priority, null);
 			}
 			else {
-				commercePaymentMethodGroupRel =
-					_commercePaymentMethodGroupRelService.
-						addCommercePaymentMethodGroupRel(
-							commerceChannel.getGroupId(), nameMap,
-							descriptionMap, active, imageFile,
-							commercePaymentMethodEngineKey, priority, null);
+				_commercePaymentMethodGroupRelService.
+					addCommercePaymentMethodGroupRel(
+						commerceChannel.getGroupId(), nameMap, descriptionMap,
+						active, imageFile, commercePaymentMethodEngineKey,
+						priority, null);
 			}
 		}
 		else {
-			commercePaymentMethodGroupRel =
-				_commercePaymentMethodGroupRelService.
-					updateCommercePaymentMethodGroupRel(
-						commercePaymentMethodGroupRelId, nameMap,
-						descriptionMap, imageFile, priority, active);
+			_commercePaymentMethodGroupRelService.
+				updateCommercePaymentMethodGroupRel(
+					commercePaymentMethodGroupRelId, nameMap, descriptionMap,
+					imageFile, priority, active);
 		}
-
-		return commercePaymentMethodGroupRel;
 	}
 
 	@Reference

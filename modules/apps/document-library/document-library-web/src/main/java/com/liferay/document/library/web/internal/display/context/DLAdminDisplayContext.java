@@ -89,6 +89,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.util.RepositoryUtil;
 import com.liferay.trash.TrashHelper;
 
 import jakarta.portlet.PortletPreferences;
@@ -1195,11 +1196,7 @@ public class DLAdminDisplayContext {
 	}
 
 	private boolean _isExternalRepositorySearch() {
-		if (_getSearchRepositoryId() != _themeDisplay.getScopeGroupId()) {
-			return true;
-		}
-
-		return false;
+		return RepositoryUtil.isExternalRepository(_getSearchRepositoryId());
 	}
 
 	private boolean _isRepositoryRoot() {

@@ -258,8 +258,8 @@ public class CPDefinitionInventoryLocalServiceImpl
 	}
 
 	private static final Pattern _pattern = Pattern.compile(
-		"^(\\d{1,3}(,\\d{3})*(\\.\\d{1,2})?)" +
-			"(\\s\\d{1,3}(,\\d{3})*(\\.\\d{1,2})?)*$");
+		"^(\\d+|\\d{1,3}(,\\d{3})+)(\\.\\d{1,2})?" +
+			"(\\s(\\d+|\\d{1,3}(,\\d{3})+)(\\.\\d{1,2})?)*$");
 
 	@Reference
 	private CPDefinitionLocalService _cpDefinitionLocalService;

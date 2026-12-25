@@ -10,7 +10,7 @@ import com.liferay.bulk.selection.BulkSelectionFactory;
 import com.liferay.bulk.selection.EmptyBulkSelection;
 import com.liferay.document.library.internal.bulk.selection.util.BulkSelectionFactoryUtil;
 import com.liferay.document.library.kernel.service.DLAppService;
-import com.liferay.portal.kernel.repository.RepositoryProvider;
+import com.liferay.document.library.kernel.service.DLFileShortcutLocalService;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -38,7 +38,7 @@ public class FileShortcutBulkSelectionFactory
 			return new FolderFileShortcutBulkSelection(
 				BulkSelectionFactoryUtil.getRepositoryId(parameterMap),
 				BulkSelectionFactoryUtil.getFolderId(parameterMap),
-				parameterMap, _repositoryProvider, _dlAppService);
+				parameterMap, _dlAppService, _dlFileShortcutLocalService);
 		}
 
 		if (!parameterMap.containsKey("rowIdsDLFileShortcut")) {
@@ -72,6 +72,6 @@ public class FileShortcutBulkSelectionFactory
 	private DLAppService _dlAppService;
 
 	@Reference
-	private RepositoryProvider _repositoryProvider;
+	private DLFileShortcutLocalService _dlFileShortcutLocalService;
 
 }

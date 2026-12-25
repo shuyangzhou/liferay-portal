@@ -68,6 +68,7 @@ portletDisplay.setURLBack(String.valueOf(renderResponse.createRenderURL()));
 				formId="fm"
 				id="<%= CommerceShipmentFDSNames.INVENTORY_WAREHOUSE_ITEM %>"
 				showManagementBar="<%= false %>"
+				showPagination="<%= false %>"
 			/>
 		</commerce-ui:panel>
 

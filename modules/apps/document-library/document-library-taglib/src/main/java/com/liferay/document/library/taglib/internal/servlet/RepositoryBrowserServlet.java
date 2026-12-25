@@ -7,6 +7,9 @@ package com.liferay.document.library.taglib.internal.servlet;
 
 import com.liferay.document.library.kernel.exception.DuplicateFileEntryException;
 import com.liferay.document.library.kernel.exception.DuplicateFolderNameException;
+import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
+import com.liferay.document.library.kernel.exception.NoSuchFileShortcutException;
+import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.petra.string.StringPool;
@@ -323,7 +326,9 @@ public class RepositoryBrowserServlet extends HttpServlet {
 		}
 	}
 
-	private void _deleteRepositoryEntry(long repositoryEntryId) {
+	private void _deleteRepositoryEntry(long repositoryEntryId)
+		throws PortalException {
+
 		try {
 			FileEntry fileEntry = _dlAppService.getFileEntry(repositoryEntryId);
 
@@ -331,9 +336,9 @@ public class RepositoryBrowserServlet extends HttpServlet {
 
 			return;
 		}
-		catch (PortalException portalException) {
+		catch (NoSuchFileEntryException noSuchFileEntryException) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
+				_log.debug(noSuchFileEntryException);
 			}
 		}
 
@@ -345,9 +350,9 @@ public class RepositoryBrowserServlet extends HttpServlet {
 
 			return;
 		}
-		catch (PortalException portalException) {
+		catch (NoSuchFileShortcutException noSuchFileShortcutException) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
+				_log.debug(noSuchFileShortcutException);
 			}
 		}
 
@@ -356,9 +361,9 @@ public class RepositoryBrowserServlet extends HttpServlet {
 
 			_dlAppService.deleteFolder(folder.getFolderId());
 		}
-		catch (PortalException portalException) {
+		catch (NoSuchFolderException noSuchFolderException) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
+				_log.debug(noSuchFolderException);
 			}
 		}
 	}

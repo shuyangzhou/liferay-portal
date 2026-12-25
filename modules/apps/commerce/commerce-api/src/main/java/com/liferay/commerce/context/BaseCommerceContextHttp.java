@@ -174,9 +174,7 @@ public class BaseCommerceContextHttp implements CommerceContext {
 
 	@Override
 	public long getCommerceChannelId() throws PortalException {
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
-				_portal.getScopeGroupId(_httpServletRequest));
+		CommerceChannel commerceChannel = _fetchCommerceChannel();
 
 		if (commerceChannel == null) {
 			return 0;
@@ -260,18 +258,17 @@ public class BaseCommerceContextHttp implements CommerceContext {
 	@Override
 	public CommerceOrder getCommerceOrder() {
 		try {
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
-					_portal.getScopeGroupId(_httpServletRequest));
+			CommerceChannel commerceChannel = _fetchCommerceChannel();
 
 			if (commerceChannel == null) {
 				return null;
 			}
 
-			_commerceOrder = _commerceOrderHttpHelper.getCurrentCommerceOrder(
-				_httpServletRequest);
+			CommerceOrder commerceOrder =
+				_commerceOrderHttpHelper.getCurrentCommerceOrder(
+					_httpServletRequest);
 
-			if (_commerceOrder != null) {
+			if (commerceOrder != null) {
 				HttpServletRequest originalHttpServletRequest =
 					_portal.getOriginalServletRequest(_httpServletRequest);
 
@@ -280,22 +277,22 @@ public class BaseCommerceContextHttp implements CommerceContext {
 				HttpSession httpSession =
 					originalHttpServletRequest.getSession();
 
-				if (_commerceOrder.isGuestOrder()) {
+				if (commerceOrder.isGuestOrder()) {
 					httpSession.removeAttribute(
 						CommerceOrder.class.getName() + StringPool.POUND +
 							groupId);
 
-					return _commerceOrder;
+					return commerceOrder;
 				}
 
 				if (_isChannelAccountEntry(
-						_commerceOrder.getCommerceAccountId(),
+						commerceOrder.getCommerceAccountId(),
 						getCommerceChannelId())) {
 
 					httpSession.setAttribute(
 						CommerceOrder.class.getName() + StringPool.POUND +
 							groupId,
-						_commerceOrder.getUuid());
+						commerceOrder.getUuid());
 				}
 				else {
 					httpSession.setAttribute(
@@ -303,11 +300,11 @@ public class BaseCommerceContextHttp implements CommerceContext {
 							groupId,
 						StringPool.BLANK);
 
-					_commerceOrder = null;
+					commerceOrder = null;
 				}
 			}
 
-			return _commerceOrder;
+			return commerceOrder;
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -435,7 +432,6 @@ public class BaseCommerceContextHttp implements CommerceContext {
 	private final CommerceChannelLocalService _commerceChannelLocalService;
 	private CommerceCurrency _commerceCurrency;
 	private final CommerceCurrencyLocalService _commerceCurrencyLocalService;
-	private CommerceOrder _commerceOrder;
 	private final CommerceOrderHttpHelper _commerceOrderHttpHelper;
 	private final CPConfigurationListDiscovery _cpConfigurationListDiscovery;
 	private Map<Long, CPConfigurationList> _cpConfigurationLists;

@@ -74,13 +74,24 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 	public CommerceChannelAccountEntryRel fetchCommerceChannelAccountEntryRel()
 		throws PortalException {
 
+		if (_commerceChannelAccountEntryRel != null) {
+			return _commerceChannelAccountEntryRel;
+		}
+
 		long commerceChannelAccountEntryRelId = ParamUtil.getLong(
 			_commerceTermEntryRequestHelper.getRequest(),
 			"commerceChannelAccountEntryRelId");
 
-		return _commerceChannelAccountEntryRelService.
-			fetchCommerceChannelAccountEntryRel(
-				commerceChannelAccountEntryRelId);
+		if (commerceChannelAccountEntryRelId == 0) {
+			return null;
+		}
+
+		_commerceChannelAccountEntryRel =
+			_commerceChannelAccountEntryRelService.
+				fetchCommerceChannelAccountEntryRel(
+					commerceChannelAccountEntryRelId);
+
+		return _commerceChannelAccountEntryRel;
 	}
 
 	public AccountEntry getAccountEntry() {
@@ -268,6 +279,7 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 	private final ModelResourcePermission<AccountEntry>
 		_accountEntryModelResourcePermission;
 	private final AccountEntryService _accountEntryService;
+	private CommerceChannelAccountEntryRel _commerceChannelAccountEntryRel;
 	private final CommerceChannelAccountEntryRelService
 		_commerceChannelAccountEntryRelService;
 	private final CommerceChannelService _commerceChannelService;

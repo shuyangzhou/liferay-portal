@@ -12,6 +12,7 @@ import com.liferay.batch.planner.constants.BatchPlannerPortletKeys;
 import com.liferay.batch.planner.internal.notifications.BatchPlannerNotificationSender;
 import com.liferay.batch.planner.model.BatchPlannerPlan;
 import com.liferay.batch.planner.service.BatchPlannerPlanLocalService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -22,6 +23,8 @@ import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.GetterUtil;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -39,6 +42,10 @@ public class BatchEngineImportTaskModelListener
 	public void onAfterRemove(BatchEngineImportTask batchEngineImportTask)
 		throws ModelListenerException {
 
+		if (_fetchBatchPlannerPlan(batchEngineImportTask) == null) {
+			return;
+		}
+
 		try {
 			_batchPlannerPlanLocalService.deactivateBatchPlannerPlan(
 				batchEngineImportTask.getExternalReferenceCode());
@@ -54,6 +61,13 @@ public class BatchEngineImportTaskModelListener
 			BatchEngineImportTask batchEngineImportTask)
 		throws ModelListenerException {
 
+		if (Objects.equals(
+				originalBatchEngineImportTask.getExecuteStatus(),
+				batchEngineImportTask.getExecuteStatus())) {
+
+			return;
+		}
+
 		BatchPlannerPlan batchPlannerPlan = _updateStatus(
 			batchEngineImportTask);
 
@@ -64,6 +78,12 @@ public class BatchEngineImportTaskModelListener
 		BatchEngineTaskExecuteStatus batchEngineTaskExecuteStatus =
 			BatchEngineTaskExecuteStatus.valueOf(
 				batchEngineImportTask.getExecuteStatus());
+
+		if (batchPlannerPlan.getStatus() ==
+				BatchPlannerPlanConstants.STATUS_FAILED) {
+
+			batchEngineTaskExecuteStatus = BatchEngineTaskExecuteStatus.FAILED;
+		}
 
 		if ((batchEngineTaskExecuteStatus ==
 				BatchEngineTaskExecuteStatus.COMPLETED) ||
@@ -78,6 +98,44 @@ public class BatchEngineImportTaskModelListener
 	protected void activate() {
 		_batchPlannerNotificationSender.setUserNotificationEventLocalService(
 			_userNotificationEventLocalService);
+	}
+
+	private BatchPlannerPlan _fetchBatchPlannerPlan(
+		BatchEngineImportTask batchEngineImportTask) {
+
+		BatchPlannerPlan batchPlannerPlan =
+			_batchPlannerPlanLocalService.fetchBatchPlannerPlan(
+				GetterUtil.getLong(
+					batchEngineImportTask.getExternalReferenceCode()));
+
+		if (batchPlannerPlan == null) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"No batch planner plan was found for ID " +
+						batchEngineImportTask.getExternalReferenceCode());
+			}
+
+			return null;
+		}
+
+		if ((batchEngineImportTask.getCompanyId() !=
+				batchPlannerPlan.getCompanyId()) ||
+			(batchEngineImportTask.getUserId() !=
+				batchPlannerPlan.getUserId())) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Batch planner plan ",
+						batchPlannerPlan.getBatchPlannerPlanId(),
+						" does not match batch engine import task ",
+						batchEngineImportTask.getBatchEngineImportTaskId()));
+			}
+
+			return null;
+		}
+
+		return batchPlannerPlan;
 	}
 
 	private String _getFileName(String externalURL) {
@@ -129,18 +187,10 @@ public class BatchEngineImportTaskModelListener
 	private BatchPlannerPlan _updateStatus(
 		BatchEngineImportTask batchEngineImportTask) {
 
-		BatchPlannerPlan batchPlannerPlan =
-			_batchPlannerPlanLocalService.fetchBatchPlannerPlan(
-				GetterUtil.getLong(
-					batchEngineImportTask.getExternalReferenceCode()));
+		BatchPlannerPlan batchPlannerPlan = _fetchBatchPlannerPlan(
+			batchEngineImportTask);
 
 		if (batchPlannerPlan == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No batch planner plan found for ID " +
-						batchEngineImportTask.getExternalReferenceCode());
-			}
-
 			return null;
 		}
 

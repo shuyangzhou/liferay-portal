@@ -61,7 +61,11 @@ export default function propsTransformer({
 							method: 'DELETE',
 						}
 					)
-						.then(() => {
+						.then((response) => {
+							if (!response.ok) {
+								throw new Error();
+							}
+
 							window.location.reload();
 						})
 						.catch(() => {

@@ -183,25 +183,33 @@ public class FixedCommerceShippingEngine implements CommerceShippingEngine {
 				commerceOrder.getGroupId());
 		}
 
+		if (commerceShippingFixedOptions.isEmpty()) {
+			return commerceShippingOptions;
+		}
+
+		CommerceShippingFixedOption firstCommerceShippingFixedOption =
+			commerceShippingFixedOptions.get(0);
+
+		if (_commerceAddressRestrictionLocalService.
+				isCommerceShippingMethodRestricted(
+					firstCommerceShippingFixedOption.
+						getCommerceShippingMethodId(),
+					commerceCountryId)) {
+
+			return commerceShippingOptions;
+		}
+
+		boolean freeShipping = CommerceShippingUtil.isFreeShipping(
+			commerceOrder);
+
 		for (CommerceShippingFixedOption commerceShippingFixedOption :
 				commerceShippingFixedOptions) {
-
-			boolean restricted =
-				_commerceAddressRestrictionLocalService.
-					isCommerceShippingMethodRestricted(
-						commerceShippingFixedOption.
-							getCommerceShippingMethodId(),
-						commerceCountryId);
-
-			if (restricted) {
-				continue;
-			}
 
 			String key = commerceShippingFixedOption.getKey();
 			String name = commerceShippingFixedOption.getName(locale);
 			double priority = commerceShippingFixedOption.getPriority();
 
-			if (CommerceShippingUtil.isFreeShipping(commerceOrder)) {
+			if (freeShipping) {
 				commerceShippingOptions.add(
 					new CommerceShippingOption(
 						BigDecimal.ZERO, KEY, key, name, priority));

@@ -5,12 +5,11 @@
 
 package com.liferay.document.library.internal.security.io;
 
+import com.liferay.petra.io.BigEndianCodec;
+
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 
 import java.util.Arrays;
 
@@ -30,157 +29,188 @@ public class SafePNGInputStream extends InputStream {
 
 	@Override
 	public int read() throws IOException {
-		if (_firstRun) {
-			_detectPNGSignature();
-
-			_firstRun = false;
-			_readForwardByteCount = _PNG_SIGNATURE.length;
+		if (_ioException != null) {
+			throw _ioException;
 		}
 
-		if (!_png) {
-			return _bufferedInputStream.read();
+		try {
+			return _read();
 		}
+		catch (IOException ioException) {
+			_ioException = ioException;
 
-		if (_readForwardByteCount > 0) {
-			_readForwardByteCount--;
-
-			return _bufferedInputStream.read();
+			throw ioException;
 		}
+	}
 
-		_bufferedInputStream.mark(_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE);
+	@Override
+	public int read(byte[] bytes, int offset, int length) throws IOException {
+		int count = 0;
 
-		long chunkLength = _readChunkLength();
+		while (count < length) {
+			int value = read();
 
-		if (chunkLength == -1) {
-			_bufferedInputStream.reset();
-
-			return _bufferedInputStream.read();
-		}
-
-		PNGChunkType pngChunkType = _getPNGChunkType();
-
-		if (pngChunkType == PNGChunkType.OTHER) {
-			return _readPreservedChunk(chunkLength);
-		}
-
-		if (pngChunkType == PNGChunkType.ITXT) {
-			byte[] data = new byte[3];
-
-			int count = _bufferedInputStream.read(data);
-
-			if ((count != 3) || (data[2] == 0)) {
-				return _readPreservedChunk(chunkLength);
-			}
-
-			chunkLength -= 3;
-		}
-
-		long bytesToSkip = chunkLength + _CRC_SIZE;
-
-		while (bytesToSkip > 0) {
-			long skipped = _bufferedInputStream.skip(bytesToSkip);
-
-			if (skipped <= 0) {
+			if (value == -1) {
 				break;
 			}
 
-			bytesToSkip -= skipped;
+			bytes[offset + count] = (byte)value;
+
+			count++;
+
+			count += _readContent(bytes, offset + count, length - count);
 		}
 
-		return read();
-	}
-
-	private void _detectPNGSignature() throws IOException {
-		_bufferedInputStream.mark(_PNG_SIGNATURE.length);
-
-		byte[] bytes = new byte[_PNG_SIGNATURE.length];
-
-		int n = _bufferedInputStream.read(bytes);
-
-		if ((n == bytes.length) && Arrays.equals(_PNG_SIGNATURE, bytes)) {
-			_png = true;
-		}
-
-		_bufferedInputStream.reset();
-	}
-
-	private PNGChunkType _getPNGChunkType() throws IOException {
-		byte[] bytes = new byte[_CHUNK_ID_SIZE];
-
-		int n = _bufferedInputStream.read(bytes);
-
-		if ((n != _CHUNK_ID_SIZE) || ((bytes[0] != 'i') && (bytes[0] != 'z'))) {
-			return PNGChunkType.OTHER;
-		}
-
-		if (Arrays.equals(bytes, _ICCP_CHUNK_ID)) {
-			return PNGChunkType.ICCP;
-		}
-
-		if (Arrays.equals(bytes, _ITXT_CHUNK_ID)) {
-			return PNGChunkType.ITXT;
-		}
-
-		if (Arrays.equals(bytes, _ZTXT_CHUNK_ID)) {
-			return PNGChunkType.ZTXT;
-		}
-
-		return PNGChunkType.OTHER;
-	}
-
-	private long _readChunkLength() throws IOException {
-		byte[] bytes = new byte[_CHUNK_LENGTH_SIZE * 2];
-
-		Arrays.fill(bytes, (byte)0);
-
-		int n = _bufferedInputStream.read(
-			bytes, bytes.length / 2, _CHUNK_LENGTH_SIZE);
-
-		if (n != _CHUNK_LENGTH_SIZE) {
+		if ((count == 0) && (length > 0)) {
 			return -1;
 		}
 
-		ByteBuffer byteBuffer = ByteBuffer.wrap(bytes);
-
-		byteBuffer.order(ByteOrder.BIG_ENDIAN);
-
-		return byteBuffer.getLong();
+		return count;
 	}
 
-	private int _readPreservedChunk(long chunkLength) throws IOException {
-		_bufferedInputStream.reset();
+	private boolean _isFilteredChunk(int chunkType) {
+		if ((chunkType == _CHUNK_TYPE_ICCP) ||
+			(chunkType == _CHUNK_TYPE_ITXT) ||
+			(chunkType == _CHUNK_TYPE_ZTXT)) {
 
-		_readForwardByteCount =
-			_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE + chunkLength + _CRC_SIZE - 1;
+			return true;
+		}
 
-		return _bufferedInputStream.read();
+		return false;
+	}
+
+	private int _read() throws IOException {
+		if (_bytes == null) {
+			_bytes = _readBytes(_PNG_SIGNATURE.length);
+
+			_png = Arrays.equals(_bytes, _PNG_SIGNATURE);
+		}
+
+		while (true) {
+			if (_index < _bytes.length) {
+				return _bytes[_index++] & 0xFF;
+			}
+
+			if (!_png) {
+				return _bufferedInputStream.read();
+			}
+
+			if (_remainingChunkLength > 0) {
+				_remainingChunkLength--;
+
+				return _bufferedInputStream.read();
+			}
+
+			_bytes = _readBytes(_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE);
+			_index = 0;
+
+			if (_bytes.length < (_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE)) {
+				_png = false;
+
+				continue;
+			}
+
+			long chunkLength =
+				Integer.toUnsignedLong(BigEndianCodec.getInt(_bytes, 0)) +
+					_CRC_SIZE;
+
+			if (_isFilteredChunk(
+					BigEndianCodec.getInt(_bytes, _CHUNK_LENGTH_SIZE))) {
+
+				_index = _bytes.length;
+
+				_skip(chunkLength);
+			}
+			else {
+				_remainingChunkLength = chunkLength;
+			}
+		}
+	}
+
+	private byte[] _readBytes(int length) throws IOException {
+		byte[] bytes = new byte[length];
+		int count = 0;
+
+		while (count < length) {
+			int read = _bufferedInputStream.read(bytes, count, length - count);
+
+			if (read == -1) {
+				return Arrays.copyOf(bytes, count);
+			}
+
+			count += read;
+		}
+
+		return bytes;
+	}
+
+	private int _readContent(byte[] bytes, int offset, int length)
+		throws IOException {
+
+		if (_index < _bytes.length) {
+			return 0;
+		}
+
+		if (_png) {
+			length = (int)Math.min(length, _remainingChunkLength);
+		}
+
+		try {
+			int count = Math.max(
+				_bufferedInputStream.read(bytes, offset, length), 0);
+
+			if (_png) {
+				_remainingChunkLength -= count;
+			}
+
+			return count;
+		}
+		catch (IOException ioException) {
+			_ioException = ioException;
+
+			throw ioException;
+		}
+	}
+
+	private void _skip(long length) throws IOException {
+		while (length > 0) {
+			long skipped = _bufferedInputStream.skip(length);
+
+			if (skipped > 0) {
+				length -= skipped;
+
+				continue;
+			}
+
+			if (_bufferedInputStream.read() == -1) {
+				return;
+			}
+
+			length--;
+		}
 	}
 
 	private static final int _CHUNK_ID_SIZE = 4;
 
 	private static final int _CHUNK_LENGTH_SIZE = 4;
 
+	private static final int _CHUNK_TYPE_ICCP = 0x69434350;
+
+	private static final int _CHUNK_TYPE_ITXT = 0x69545874;
+
+	private static final int _CHUNK_TYPE_ZTXT = 0x7A545874;
+
 	private static final int _CRC_SIZE = 4;
-
-	private static final byte[] _ICCP_CHUNK_ID = {105, 67, 67, 80};
-
-	private static final byte[] _ITXT_CHUNK_ID = {105, 84, 88, 116};
 
 	private static final byte[] _PNG_SIGNATURE = {
 		-119, 80, 78, 71, 13, 10, 26, 10
 	};
 
-	private static final byte[] _ZTXT_CHUNK_ID = {122, 84, 88, 116};
-
 	private final BufferedInputStream _bufferedInputStream;
-	private boolean _firstRun = true;
+	private byte[] _bytes;
+	private int _index;
+	private IOException _ioException;
 	private boolean _png;
-	private long _readForwardByteCount;
-
-	private enum PNGChunkType {
-
-		ICCP, ITXT, OTHER, ZTXT
-
-	}
+	private long _remainingChunkLength;
 
 }

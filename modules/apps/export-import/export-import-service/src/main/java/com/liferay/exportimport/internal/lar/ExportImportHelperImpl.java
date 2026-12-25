@@ -115,6 +115,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -437,7 +438,7 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 			return new long[0];
 		}
 
-		List<Layout> layouts = new ArrayList<>();
+		Set<Layout> layouts = new LinkedHashSet<>();
 
 		Set<Map.Entry<Long, Boolean>> entries = layoutIdMap.entrySet();
 
@@ -465,26 +466,14 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 				continue;
 			}
 
-			if (!layouts.contains(layout)) {
-				layouts.add(layout);
-			}
+			layouts.add(layout);
 
 			if (layout.getPlid() == LayoutConstants.DEFAULT_PLID) {
 				continue;
 			}
 
-			List<Layout> parentLayouts = Collections.emptyList();
-
 			if (targetGroupId != GroupConstants.DEFAULT_LIVE_GROUP_ID) {
-				parentLayouts = getMissingParentLayouts(layout, targetGroupId);
-			}
-
-			for (Layout parentLayout : parentLayouts) {
-				if (layouts.contains(parentLayout)) {
-					continue;
-				}
-
-				layouts.add(parentLayout);
+				layouts.addAll(getMissingParentLayouts(layout, targetGroupId));
 			}
 
 			boolean includeChildren = entry.getValue();
@@ -493,16 +482,10 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 				continue;
 			}
 
-			for (Layout childLayout : layout.getAllChildren()) {
-				if (layouts.contains(childLayout)) {
-					continue;
-				}
-
-				layouts.add(childLayout);
-			}
+			layouts.addAll(layout.getAllChildren());
 		}
 
-		return getLayoutIds(layouts);
+		return getLayoutIds(new ArrayList<>(layouts));
 	}
 
 	@Override

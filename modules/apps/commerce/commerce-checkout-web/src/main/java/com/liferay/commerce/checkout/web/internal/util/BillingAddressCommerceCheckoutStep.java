@@ -34,7 +34,6 @@ import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.util.BaseCommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceCheckoutStep;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -44,6 +43,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.ListTypeLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -167,18 +167,22 @@ public class BillingAddressCommerceCheckoutStep
 				return false;
 			}
 
+			boolean viewBillingAddressPermission =
+				_hasViewBillingAddressPermission(
+					httpServletRequest, accountEntry);
+
 			if ((defaultBillingCommerceAddressId > 0) &&
 				(defaultBillingCommerceAddressId !=
-					commerceOrder.getBillingAddressId())) {
+					commerceOrder.getBillingAddressId()) &&
+				(!viewBillingAddressPermission ||
+				 (commerceOrder.getBillingAddressId() <= 0))) {
 
 				_commerceOrderService.updateBillingAddress(
 					commerceOrder.getCommerceOrderId(),
 					defaultBillingCommerceAddressId);
 			}
 
-			if (_hasViewBillingAddressPermission(
-					httpServletRequest, accountEntry)) {
-
+			if (viewBillingAddressPermission) {
 				return activeBillingAddressCommerceCheckoutStep;
 			}
 
@@ -315,7 +319,7 @@ public class BillingAddressCommerceCheckoutStep
 				_commerceCheckoutStepHttpHelper.getOrderDetailURL(
 					httpServletRequest, commerceOrder));
 
-			_jspRenderer.renderJSP(
+			RequestDispatcherUtil.include(
 				httpServletRequest, httpServletResponse, "/error.jsp");
 		}
 		else {
@@ -323,7 +327,7 @@ public class BillingAddressCommerceCheckoutStep
 				CommerceCheckoutWebKeys.COMMERCE_CHECKOUT_STEP_DISPLAY_CONTEXT,
 				billingAddressCheckoutStepDisplayContext);
 
-			_jspRenderer.renderJSP(
+			RequestDispatcherUtil.include(
 				httpServletRequest, httpServletResponse,
 				"/checkout_step/address.jsp");
 		}
@@ -465,9 +469,6 @@ public class BillingAddressCommerceCheckoutStep
 
 	@Reference
 	private CountryLocalService _countryLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private ListTypeLocalService _listTypeLocalService;

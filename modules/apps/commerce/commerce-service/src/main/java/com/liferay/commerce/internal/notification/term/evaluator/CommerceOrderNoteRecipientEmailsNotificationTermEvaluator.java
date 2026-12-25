@@ -151,7 +151,7 @@ public class CommerceOrderNoteRecipientEmailsNotificationTermEvaluator
 				commerceOrder.getUserId());
 
 			if (commerceOrderUser.getUserId() == user.getUserId()) {
-				return null;
+				return Collections.emptyList();
 			}
 
 			return Collections.singletonList(

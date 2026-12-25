@@ -58,6 +58,7 @@ public class CommercePricingClassFDSActionProvider
 				PermissionThreadLocal.getPermissionChecker(),
 				pricingClass.getPricingClassId(), ActionKeys.UPDATE),
 			dropdownItem -> {
+				dropdownItem.putData("id", "edit");
 				dropdownItem.setHref(
 					_getPricingClassEditURL(
 						pricingClass.getPricingClassId(), httpServletRequest));

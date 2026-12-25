@@ -155,13 +155,11 @@ public class ByWeightCommerceShippingEngine implements CommerceShippingEngine {
 	}
 
 	private CommerceShippingOption _getCommerceShippingOption(
-			CommerceOrder commerceOrder, Locale locale,
-			CommerceAddress commerceAddress,
-			CommerceShippingFixedOption commerceShippingFixedOption)
+			CommerceAddress commerceAddress, CommerceOrder commerceOrder,
+			CommerceShippingFixedOption commerceShippingFixedOption,
+			boolean freeShipping, Locale locale,
+			BigDecimal orderShippableSubtotal, double orderWeight)
 		throws PortalException {
-
-		double orderWeight = CommerceShippingUtil.getWeight(
-			commerceOrder.getCommerceOrderItems());
 
 		long commerceCountryId = 0;
 		long commerceRegionId = 0;
@@ -188,7 +186,7 @@ public class ByWeightCommerceShippingEngine implements CommerceShippingEngine {
 		String name = commerceShippingFixedOption.getName(locale);
 		double priority = commerceShippingFixedOption.getPriority();
 
-		if (CommerceShippingUtil.isFreeShipping(commerceOrder)) {
+		if (freeShipping) {
 			return new CommerceShippingOption(
 				BigDecimal.ZERO, KEY, key, name, priority);
 		}
@@ -206,10 +204,9 @@ public class ByWeightCommerceShippingEngine implements CommerceShippingEngine {
 		BigDecimal ratePercentage = new BigDecimal(
 			commerceShippingFixedOptionRel.getRatePercentage());
 
-		BigDecimal orderPrice = _getOrderShippableSubtotal(commerceOrder);
-
 		amount = amount.add(
-			ratePercentage.multiply(orderPrice.divide(new BigDecimal(100))));
+			ratePercentage.multiply(
+				orderShippableSubtotal.divide(new BigDecimal(100))));
 
 		CommerceChannel commerceChannel =
 			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
@@ -270,24 +267,38 @@ public class ByWeightCommerceShippingEngine implements CommerceShippingEngine {
 				commerceOrder.getGroupId());
 		}
 
+		if (commerceShippingFixedOptions.isEmpty()) {
+			return commerceShippingOptions;
+		}
+
+		CommerceShippingFixedOption firstCommerceShippingFixedOption =
+			commerceShippingFixedOptions.get(0);
+
+		if (_commerceAddressRestrictionLocalService.
+				isCommerceShippingMethodRestricted(
+					firstCommerceShippingFixedOption.
+						getCommerceShippingMethodId(),
+					commerceCountryId)) {
+
+			return commerceShippingOptions;
+		}
+
+		List<CommerceOrderItem> commerceOrderItems =
+			commerceOrder.getCommerceOrderItems();
+		boolean freeShipping = CommerceShippingUtil.isFreeShipping(
+			commerceOrder);
+
+		BigDecimal orderShippableSubtotal = _getOrderShippableSubtotal(
+			commerceOrderItems);
+		double orderWeight = CommerceShippingUtil.getWeight(commerceOrderItems);
+
 		for (CommerceShippingFixedOption commerceShippingFixedOption :
 				commerceShippingFixedOptions) {
 
-			boolean restricted =
-				_commerceAddressRestrictionLocalService.
-					isCommerceShippingMethodRestricted(
-						commerceShippingFixedOption.
-							getCommerceShippingMethodId(),
-						commerceCountryId);
-
-			if (restricted) {
-				continue;
-			}
-
 			CommerceShippingOption commerceShippingOption =
 				_getCommerceShippingOption(
-					commerceOrder, locale, commerceAddress,
-					commerceShippingFixedOption);
+					commerceAddress, commerceOrder, commerceShippingFixedOption,
+					freeShipping, locale, orderShippableSubtotal, orderWeight);
 
 			if (commerceShippingOption == null) {
 				continue;
@@ -301,10 +312,10 @@ public class ByWeightCommerceShippingEngine implements CommerceShippingEngine {
 			new CommerceShippingOptionPriorityComparator());
 	}
 
-	private BigDecimal _getOrderShippableSubtotal(CommerceOrder commerceOrder) {
+	private BigDecimal _getOrderShippableSubtotal(
+		List<CommerceOrderItem> commerceOrderItems) {
+
 		BigDecimal subtotal = BigDecimal.ZERO;
-		List<CommerceOrderItem> commerceOrderItems =
-			commerceOrder.getCommerceOrderItems();
 
 		for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
 			if (!commerceOrderItem.isShippable()) {

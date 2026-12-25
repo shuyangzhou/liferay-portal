@@ -67,7 +67,7 @@ public class DLSizeLimitConfigurationProviderImpl
 		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
 			_getCompanyEntry(companyId);
 
-		return Collections.unmodifiableMap(entry.getValue());
+		return entry.getValue();
 	}
 
 	@Override
@@ -99,7 +99,7 @@ public class DLSizeLimitConfigurationProviderImpl
 		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
 			_getGroupEntry(groupId);
 
-		return Collections.unmodifiableMap(entry.getValue());
+		return entry.getValue();
 	}
 
 	@Override
@@ -137,7 +137,7 @@ public class DLSizeLimitConfigurationProviderImpl
 		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
 			_configurationTrackerMap.getSystemService();
 
-		return Collections.unmodifiableMap(entry.getValue());
+		return entry.getValue();
 	}
 
 	@Override
@@ -238,7 +238,9 @@ public class DLSizeLimitConfigurationProviderImpl
 				mimeTypeSizeLimit, mimeTypeSizeLimits::put);
 		}
 
-		return Map.entry(dlSizeLimitConfiguration, mimeTypeSizeLimits);
+		return Map.entry(
+			dlSizeLimitConfiguration,
+			Collections.unmodifiableMap(mimeTypeSizeLimits));
 	}
 
 	private DLSizeLimitConfiguration _getCompanyDLSizeLimitConfiguration(
@@ -290,24 +292,17 @@ public class DLSizeLimitConfigurationProviderImpl
 		Dictionary<String, Object> properties,
 		Map<String, Long> mimeTypeSizeLimit) {
 
-		if (mimeTypeSizeLimit.isEmpty()) {
-			properties.put("mimeTypeSizeLimit", new String[0]);
+		int i = 0;
+		String[] mimeTypeSizeLimitArray = new String[mimeTypeSizeLimit.size()];
+
+		for (Map.Entry<String, Long> entry : mimeTypeSizeLimit.entrySet()) {
+			mimeTypeSizeLimitArray[i] =
+				entry.getKey() + StringPool.COLON + entry.getValue();
+
+			i++;
 		}
-		else {
-			String[] mimeTypeSizeLimitArray =
-				new String[mimeTypeSizeLimit.size()];
 
-			int i = 0;
-
-			for (Map.Entry<String, Long> entry : mimeTypeSizeLimit.entrySet()) {
-				mimeTypeSizeLimitArray[i] =
-					entry.getKey() + StringPool.COLON + entry.getValue();
-
-				i++;
-			}
-
-			properties.put("mimeTypeSizeLimit", mimeTypeSizeLimitArray);
-		}
+		properties.put("mimeTypeSizeLimit", mimeTypeSizeLimitArray);
 	}
 
 	@Reference

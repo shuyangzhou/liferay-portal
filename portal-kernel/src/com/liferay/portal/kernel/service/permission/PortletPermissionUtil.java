@@ -236,10 +236,12 @@ public class PortletPermissionUtil {
 		throws PortalException {
 
 		long plid = -1;
+		long layoutGroupId = -1;
 		long layoutMvccVersion = -1;
 
 		if (layout != null) {
 			plid = layout.getPlid();
+			layoutGroupId = layout.getGroupId();
 			layoutMvccVersion = layout.getMvccVersion();
 		}
 
@@ -247,8 +249,9 @@ public class PortletPermissionUtil {
 			permissionChecker.getPermissionChecksMap();
 
 		CacheKey cacheKey = new CacheKey(
-			groupId, plid, layoutMvccVersion, portlet.getPortletId(),
-			portlet.getMvccVersion(), actionId, strict, checkStagingPermission);
+			groupId, plid, layoutGroupId, layoutMvccVersion,
+			portlet.getPortletId(), portlet.getMvccVersion(), actionId, strict,
+			checkStagingPermission);
 
 		Boolean contains = (Boolean)permissionChecksMap.get(cacheKey);
 
@@ -667,6 +670,7 @@ public class PortletPermissionUtil {
 			CacheKey cacheKey = (CacheKey)object;
 
 			if ((_groupId == cacheKey._groupId) && (_plid == cacheKey._plid) &&
+				(_layoutGroupId == cacheKey._layoutGroupId) &&
 				(_layoutMvccVersion == cacheKey._layoutMvccVersion) &&
 				Objects.equals(_portletId, cacheKey._portletId) &&
 				(_portletMvccVersion == cacheKey._portletMvccVersion) &&
@@ -685,6 +689,7 @@ public class PortletPermissionUtil {
 			int hash = HashUtil.hash(0, _groupId);
 
 			hash = HashUtil.hash(hash, _plid);
+			hash = HashUtil.hash(hash, _layoutGroupId);
 			hash = HashUtil.hash(hash, _layoutMvccVersion);
 			hash = HashUtil.hash(hash, _portletId);
 			hash = HashUtil.hash(hash, _portletMvccVersion);
@@ -695,12 +700,13 @@ public class PortletPermissionUtil {
 		}
 
 		private CacheKey(
-			long groupId, long plid, long layoutMvccVersion, String portletId,
-			long portletMvccVersion, String actionId, boolean strict,
-			boolean checkStagingPermission) {
+			long groupId, long plid, long layoutGroupId, long layoutMvccVersion,
+			String portletId, long portletMvccVersion, String actionId,
+			boolean strict, boolean checkStagingPermission) {
 
 			_groupId = groupId;
 			_plid = plid;
+			_layoutGroupId = layoutGroupId;
 			_layoutMvccVersion = layoutMvccVersion;
 			_portletId = portletId;
 			_portletMvccVersion = portletMvccVersion;
@@ -712,6 +718,7 @@ public class PortletPermissionUtil {
 		private final String _actionId;
 		private final boolean _checkStagingPermission;
 		private final long _groupId;
+		private final long _layoutGroupId;
 		private final long _layoutMvccVersion;
 		private final long _plid;
 		private final String _portletId;

@@ -23,7 +23,6 @@ import com.liferay.commerce.product.model.CPInstanceTable;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Expression;
@@ -31,7 +30,6 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
 import com.liferay.petra.sql.dsl.query.JoinStep;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.change.tracking.CTAware;
@@ -318,18 +316,17 @@ public class CommerceDiscountRelLocalServiceImpl
 	public List<CommerceDiscountRel> getCommerceDiscountRels(
 		long classNameId, long classPK, String unitOfMeasureKey) {
 
-		return TransformUtil.transform(
-			dslQuery(
-				_getGroupByStep(
-					DSLQueryFactoryUtil.selectDistinct(
-						CommerceDiscountRelTable.INSTANCE.commerceDiscountRelId
-					).from(
-						CommerceDiscountRelTable.INSTANCE
-					),
-					classNameId, classPK, unitOfMeasureKey)),
-			commerceDiscountRelId ->
-				commerceDiscountRelPersistence.findByPrimaryKey(
-					(Long)commerceDiscountRelId));
+		return ListUtil.filter(
+			commerceDiscountRelPersistence.findByCN_CPK(classNameId, classPK),
+			commerceDiscountRel -> {
+				UnicodeProperties typeSettingsUnicodeProperties =
+					commerceDiscountRel.getTypeSettingsUnicodeProperties();
+
+				return Objects.equals(
+					typeSettingsUnicodeProperties.getProperty(
+						"unitOfMeasureKey"),
+					unitOfMeasureKey);
+			});
 	}
 
 	@Override
@@ -434,23 +431,6 @@ public class CommerceDiscountRelLocalServiceImpl
 			).where(
 				CommerceDiscountRelTable.INSTANCE.commerceDiscountRelId.in(
 					commerceDiscountRelIds.toArray(new Long[0]))
-			));
-	}
-
-	private GroupByStep _getGroupByStep(
-		JoinStep joinStep, long classNameId, long classPK,
-		String unitOfMeasureKey) {
-
-		return joinStep.where(
-			CommerceDiscountRelTable.INSTANCE.classNameId.eq(
-				classNameId
-			).and(
-				CommerceDiscountRelTable.INSTANCE.classPK.eq(classPK)
-			).and(
-				CommerceDiscountRelTable.INSTANCE.typeSettings.like(
-					StringBundler.concat(
-						"%unitOfMeasureKey=", unitOfMeasureKey,
-						StringPool.PERCENT))
 			));
 	}
 

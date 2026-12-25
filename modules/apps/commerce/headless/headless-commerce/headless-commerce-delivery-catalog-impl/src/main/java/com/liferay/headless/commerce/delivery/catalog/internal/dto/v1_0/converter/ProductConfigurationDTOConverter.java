@@ -15,6 +15,7 @@ import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.service.CPDAvailabilityEstimateLocalService;
 import com.liferay.headless.commerce.delivery.catalog.dto.v1_0.ProductConfiguration;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -50,10 +51,11 @@ public class ProductConfigurationDTOConverter
 		CommerceContext commerceContext =
 			productConfigurationDTOConverterContext.getCommerceContext();
 
-		CPConfigurationEntry cpConfigurationEntry =
+		CPConfigurationEntry cpConfigurationEntry = GetterUtil.getObject(
 			cpDefinition.fetchCPConfigurationEntry(
 				commerceContext.getCPConfigurationListId(
-					cpDefinition.getGroupId()));
+					cpDefinition.getGroupId())),
+			cpDefinition::fetchMasterCPConfigurationEntry);
 
 		return new ProductConfiguration() {
 			{
@@ -67,19 +69,11 @@ public class ProductConfigurationDTOConverter
 					});
 				setAllowedOrderQuantities(
 					() -> {
-						if (cpConfigurationEntry != null) {
-							return cpConfigurationEntry.
-								getAllowedOrderQuantitiesArray();
-						}
-
-						CPConfigurationEntry masterCPConfigurationEntry =
-							cpDefinition.fetchMasterCPConfigurationEntry();
-
-						if (masterCPConfigurationEntry == null) {
+						if (cpConfigurationEntry == null) {
 							return null;
 						}
 
-						return masterCPConfigurationEntry.
+						return cpConfigurationEntry.
 							getAllowedOrderQuantitiesArray();
 					});
 				setAvailabilityEstimateId(
@@ -129,56 +123,30 @@ public class ProductConfigurationDTOConverter
 					});
 				setMaxOrderQuantity(
 					() -> {
-						if (cpConfigurationEntry != null) {
-							return BigDecimalUtil.stripTrailingZeros(
-								cpConfigurationEntry.getMaxOrderQuantity());
-						}
-
-						CPConfigurationEntry masterCPConfigurationEntry =
-							cpDefinition.fetchMasterCPConfigurationEntry();
-
-						if (masterCPConfigurationEntry == null) {
+						if (cpConfigurationEntry == null) {
 							return null;
 						}
 
 						return BigDecimalUtil.stripTrailingZeros(
-							masterCPConfigurationEntry.getMaxOrderQuantity());
+							cpConfigurationEntry.getMaxOrderQuantity());
 					});
 				setMinOrderQuantity(
 					() -> {
-						if (cpConfigurationEntry != null) {
-							return BigDecimalUtil.stripTrailingZeros(
-								cpConfigurationEntry.getMinOrderQuantity());
-						}
-
-						CPConfigurationEntry masterCPConfigurationEntry =
-							cpDefinition.fetchMasterCPConfigurationEntry();
-
-						if (masterCPConfigurationEntry == null) {
+						if (cpConfigurationEntry == null) {
 							return null;
 						}
 
 						return BigDecimalUtil.stripTrailingZeros(
-							masterCPConfigurationEntry.getMinOrderQuantity());
+							cpConfigurationEntry.getMinOrderQuantity());
 					});
 				setMultipleOrderQuantity(
 					() -> {
-						if (cpConfigurationEntry != null) {
-							return BigDecimalUtil.stripTrailingZeros(
-								cpConfigurationEntry.
-									getMultipleOrderQuantity());
-						}
-
-						CPConfigurationEntry masterCPConfigurationEntry =
-							cpDefinition.fetchMasterCPConfigurationEntry();
-
-						if (masterCPConfigurationEntry == null) {
+						if (cpConfigurationEntry == null) {
 							return null;
 						}
 
 						return BigDecimalUtil.stripTrailingZeros(
-							masterCPConfigurationEntry.
-								getMultipleOrderQuantity());
+							cpConfigurationEntry.getMultipleOrderQuantity());
 					});
 			}
 		};

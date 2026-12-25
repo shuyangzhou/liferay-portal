@@ -19,12 +19,13 @@ import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.product.catalog.CPCatalogEntry;
-import com.liferay.commerce.product.catalog.CPSku;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
+import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalService;
+import com.liferay.commerce.product.service.CPInstanceLocalServiceUtil;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.util.CPJSONUtil;
@@ -116,10 +117,10 @@ public class AddToCartTag extends IncludeTag {
 				_commerceOrderId = commerceOrder.getCommerceOrderId();
 			}
 
-			CPSku cpSku = null;
+			CPInstance cpInstance = null;
 
 			if (_cpCatalogEntry != null) {
-				cpSku = _cpContentHelper.getDefaultCPSku(_cpCatalogEntry);
+				cpInstance = _getCPInstance();
 
 				_productId = _cpCatalogEntry.getCProductId();
 
@@ -145,17 +146,17 @@ public class AddToCartTag extends IncludeTag {
 
 			String sku = null;
 
-			if (cpSku != null) {
-				_cpInstanceId = cpSku.getCPInstanceId();
-				_published = cpSku.isPublished();
-				_purchasable = cpSku.isPurchasable();
-				sku = cpSku.getSku();
+			if (cpInstance != null) {
+				_cpInstanceId = cpInstance.getCPInstanceId();
+				_published = cpInstance.isPublished();
+				_purchasable = cpInstance.isPurchasable();
+				sku = cpInstance.getSku();
 
 				if (commerceOrder != null) {
 					List<CommerceOrderItem> commerceOrderItems =
 						_commerceOrderItemLocalService.getCommerceOrderItems(
 							commerceOrder.getCommerceOrderId(),
-							cpSku.getCPInstanceId(), 0, 1);
+							cpInstance.getCPInstanceId(), 0, 1);
 
 					if (!commerceOrderItems.isEmpty()) {
 						_inCart = true;
@@ -185,7 +186,7 @@ public class AddToCartTag extends IncludeTag {
 					JSONArray jsonArray = CPJSONUtil.toJSONArray(
 						_cpDefinitionOptionRelLocalService.
 							getCPDefinitionOptionRelKeysCPDefinitionOptionValueRelKeys(
-								cpSku.getCPInstanceId()));
+								cpInstance.getCPInstanceId()));
 
 					_skuOptions = jsonArray.toString();
 				}
@@ -461,7 +462,7 @@ public class AddToCartTag extends IncludeTag {
 		_cpInstanceUnitOfMeasure = null;
 		_cpInstanceUnitOfMeasureLocalService = null;
 		_disabled = false;
-		_guestBrowsingEnabled = true;
+		_guestBrowsingEnabled = false;
 		_guestOrderEnabled = false;
 		_iconOnly = false;
 		_inCart = false;
@@ -482,6 +483,21 @@ public class AddToCartTag extends IncludeTag {
 	@Override
 	protected String getPage() {
 		return _PAGE;
+	}
+
+	private CPInstance _getCPInstance() throws Exception {
+		if (_cpInstanceId == 0) {
+			return _cpContentHelper.getDefaultCPInstance(_cpCatalogEntry);
+		}
+
+		CPInstance cpInstance = CPInstanceLocalServiceUtil.fetchCPInstance(
+			_cpInstanceId);
+
+		if ((cpInstance != null) && cpInstance.isApproved()) {
+			return cpInstance;
+		}
+
+		return null;
 	}
 
 	private boolean _isGuestOrderEnabled(
@@ -526,7 +542,7 @@ public class AddToCartTag extends IncludeTag {
 	private CPInstanceUnitOfMeasureLocalService
 		_cpInstanceUnitOfMeasureLocalService;
 	private boolean _disabled;
-	private boolean _guestBrowsingEnabled = true;
+	private boolean _guestBrowsingEnabled;
 	private boolean _guestOrderEnabled;
 	private boolean _iconOnly;
 	private boolean _inCart;

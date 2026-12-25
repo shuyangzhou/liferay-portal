@@ -12,7 +12,7 @@ import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.Catalog;
-import com.liferay.headless.commerce.admin.catalog.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -51,7 +51,7 @@ public class CatalogDTOConverter
 		AccountEntry accountEntry = _accountEntryLocalService.fetchAccountEntry(
 			commerceCatalog.getAccountEntryId());
 		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
+			_commerceCurrencyLocalService.fetchCommerceCurrency(
 				commerceCatalog.getCompanyId(),
 				commerceCatalog.getCommerceCurrencyCode());
 
@@ -82,10 +82,23 @@ public class CatalogDTOConverter
 							_portal,
 							_userLocalService.fetchUser(
 								commerceCatalog.getUserId()))));
-				setCurrencyCode(commerceCurrency::getCode);
+				setCurrencyCode(commerceCatalog::getCommerceCurrencyCode);
 				setCurrencyExternalReferenceCode(
-					commerceCurrency::getExternalReferenceCode);
-				setCurrencyId(commerceCurrency::getCommerceCurrencyId);
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getExternalReferenceCode();
+					});
+				setCurrencyId(
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getCommerceCurrencyId();
+					});
 				setDateCreated(commerceCatalog::getCreateDate);
 				setDateModified(commerceCatalog::getModifiedDate);
 				setDefaultLanguageId(

@@ -5,6 +5,7 @@
 
 package com.liferay.adaptive.media.image.internal.media.query;
 
+import com.liferay.adaptive.media.AMAttribute;
 import com.liferay.adaptive.media.AdaptiveMedia;
 import com.liferay.adaptive.media.image.configuration.AMImageConfigurationEntry;
 import com.liferay.adaptive.media.image.configuration.AMImageConfigurationHelper;
@@ -36,6 +37,7 @@ import java.net.URI;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -55,31 +57,48 @@ public class MediaQueryProviderImpl implements MediaQueryProvider {
 
 		List<MediaQuery> mediaQueries = new ArrayList<>();
 
+		Collection<AMImageConfigurationEntry> amImageConfigurationEntries =
+			_amImageConfigurationHelper.getAMImageConfigurationEntries(
+				fileEntry.getCompanyId());
+
+		if (amImageConfigurationEntries.isEmpty()) {
+			return mediaQueries;
+		}
+
+		try {
+			ModelResourcePermission<?> fileEntryModelResourcePermission =
+				ModelResourcePermissionRegistryUtil.getModelResourcePermission(
+					FileEntry.class.getName());
+
+			fileEntryModelResourcePermission.check(
+				PermissionThreadLocal.getPermissionChecker(),
+				fileEntry.getFileEntryId(), ActionKeys.DOWNLOAD);
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(principalException);
+			}
+
+			return mediaQueries;
+		}
+
+		List<AdaptiveMedia<AMProcessor<FileVersion>>> fileAdaptiveMedias =
+			_getAdaptiveMedias(fileEntry);
+
 		List<AdaptiveMedia<AMProcessor<FileVersion>>> adaptiveMedias =
 			TransformUtil.transform(
-				_amImageConfigurationHelper.getAMImageConfigurationEntries(
-					fileEntry.getCompanyId()),
+				amImageConfigurationEntries,
 				amImageConfigurationEntry -> {
-					try {
-						AdaptiveMedia<AMProcessor<FileVersion>> adaptiveMedia =
-							_getAdaptiveMediaFromConfigurationEntry(
-								fileEntry, amImageConfigurationEntry);
+					AdaptiveMedia<AMProcessor<FileVersion>> adaptiveMedia =
+						_getAdaptiveMediaFromConfigurationEntry(
+							fileAdaptiveMedias, amImageConfigurationEntry,
+							fileEntry);
 
-						if (_getWidth(adaptiveMedia) <= 0) {
-							return null;
-						}
-
-						return adaptiveMedia;
-					}
-					catch (PrincipalException.MustHavePermission
-								principalException) {
-
-						if (_log.isWarnEnabled()) {
-							_log.warn(principalException);
-						}
-
+					if (_getWidth(adaptiveMedia) <= 0) {
 						return null;
 					}
+
+					return adaptiveMedia;
 				});
 
 		adaptiveMedias.sort(_comparator);
@@ -102,53 +121,23 @@ public class MediaQueryProviderImpl implements MediaQueryProvider {
 		return mediaQueries;
 	}
 
-	private AdaptiveMedia<AMProcessor<FileVersion>> _findAdaptiveMedia(
-		FileEntry fileEntry,
-		AMImageConfigurationEntry amImageConfigurationEntry) {
-
-		try {
-			List<AdaptiveMedia<AMProcessor<FileVersion>>> adaptiveMedias =
-				_amImageFinder.getAdaptiveMedias(
-					amImageQueryBuilder -> amImageQueryBuilder.forFileEntry(
-						fileEntry
-					).forConfiguration(
-						amImageConfigurationEntry.getUUID()
-					).done());
-
-			if (adaptiveMedias.isEmpty()) {
-				return null;
-			}
-
-			return adaptiveMedias.get(0);
-		}
-		catch (PortalException portalException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(portalException);
-			}
-
-			return null;
-		}
-	}
-
 	private AdaptiveMedia<AMProcessor<FileVersion>>
-			_getAdaptiveMediaFromConfigurationEntry(
-				FileEntry fileEntry,
-				AMImageConfigurationEntry amImageConfigurationEntry)
-		throws PortalException {
+		_getAdaptiveMediaFromConfigurationEntry(
+			List<AdaptiveMedia<AMProcessor<FileVersion>>> adaptiveMedias,
+			AMImageConfigurationEntry amImageConfigurationEntry,
+			FileEntry fileEntry) {
 
-		ModelResourcePermission<?> fileEntryModelResourcePermission =
-			ModelResourcePermissionRegistryUtil.getModelResourcePermission(
-				FileEntry.class.getName());
+		for (AdaptiveMedia<AMProcessor<FileVersion>> adaptiveMedia :
+				adaptiveMedias) {
 
-		fileEntryModelResourcePermission.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			fileEntry.getFileEntryId(), ActionKeys.DOWNLOAD);
+			String configurationUuid = adaptiveMedia.getValue(
+				AMAttribute.getConfigurationUuidAMAttribute());
 
-		AdaptiveMedia<AMProcessor<FileVersion>> adaptiveMedia =
-			_findAdaptiveMedia(fileEntry, amImageConfigurationEntry);
+			if ((configurationUuid == null) ||
+				configurationUuid.equals(amImageConfigurationEntry.getUUID())) {
 
-		if (adaptiveMedia != null) {
-			return adaptiveMedia;
+				return adaptiveMedia;
+			}
 		}
 
 		Map<String, String> properties = HashMapBuilder.put(
@@ -168,6 +157,24 @@ public class MediaQueryProviderImpl implements MediaQueryProvider {
 		return new AMImage(
 			() -> null, AMImageAttributeMapping.fromProperties(properties),
 			_getFileEntryURL(fileEntry, amImageConfigurationEntry));
+	}
+
+	private List<AdaptiveMedia<AMProcessor<FileVersion>>> _getAdaptiveMedias(
+		FileEntry fileEntry) {
+
+		try {
+			return _amImageFinder.getAdaptiveMedias(
+				amImageQueryBuilder -> amImageQueryBuilder.forFileEntry(
+					fileEntry
+				).done());
+		}
+		catch (PortalException portalException) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(portalException);
+			}
+
+			return Collections.emptyList();
+		}
 	}
 
 	private List<Condition> _getConditions(

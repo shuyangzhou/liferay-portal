@@ -25,6 +25,7 @@ import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
+import com.liferay.layout.seo.canonical.url.LayoutSEOCanonicalURLProvider;
 import com.liferay.layout.seo.kernel.LayoutSEOLink;
 import com.liferay.layout.seo.kernel.LayoutSEOLinkManager;
 import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
@@ -38,6 +39,8 @@ import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.model.VirtualLayoutConstants;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
@@ -55,6 +58,8 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -208,109 +213,29 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 	}
 
 	@Test
-	public void testGetCanonicalAssetDisplayPageURL() throws Exception {
-		JournalArticle journalArticle = _addJournalArticle();
-
-		AssetDisplayPageEntry assetDisplayPageEntry =
-			_addJournalArticleAssetDisplayPageEntry(
-				journalArticle, AssetDisplayPageConstants.TYPE_SPECIFIC);
-
-		Layout layout = _layoutLocalService.getLayout(
-			assetDisplayPageEntry.getPlid());
-
-		ThemeDisplay themeDisplay = _getThemeDisplay(journalArticle, layout);
-
-		String url = _assetDisplayPageFriendlyURLProvider.getFriendlyURL(
-			new InfoItemReference(
-				JournalArticle.class.getName(),
-				journalArticle.getResourcePrimKey()),
-			journalArticle, themeDisplay);
-
-		_pushServiceContext(themeDisplay, url);
-
-		_withLayoutSEOCompanyConfiguration(
-			() -> {
-				LayoutSEOLink canonicalLayoutSEOLink =
-					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-						layout, LocaleUtil.getSiteDefault(), url, themeDisplay);
-
-				Assert.assertEquals(url, canonicalLayoutSEOLink.getHref());
-			});
-	}
-
-	@Test
-	public void testGetCanonicalAssetDisplayPageURLCustomAssetDisplayPage()
-		throws Exception {
-
-		JournalArticle journalArticle = _addJournalArticle();
-
-		AssetDisplayPageEntry assetDisplayPageEntry =
-			_addJournalArticleAssetDisplayPageEntry(
-				journalArticle, AssetDisplayPageConstants.TYPE_SPECIFIC);
-
-		Layout layout = _layoutLocalService.getLayout(
-			assetDisplayPageEntry.getPlid());
-
-		ThemeDisplay themeDisplay = _getThemeDisplay(journalArticle, layout);
-
-		String url = _getCustomAssetDisplayPageURL(
-			journalArticle, layout, themeDisplay);
-
-		_pushServiceContext(themeDisplay, url);
-
-		_withLayoutSEOCompanyConfiguration(
-			() -> {
-				LayoutSEOLink canonicalLayoutSEOLink =
-					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-						layout, LocaleUtil.getSiteDefault(), url, themeDisplay);
-
-				Assert.assertEquals(
-					_assetDisplayPageFriendlyURLProvider.getFriendlyURL(
-						new InfoItemReference(
-							JournalArticle.class.getName(),
-							journalArticle.getResourcePrimKey()),
-						journalArticle, themeDisplay),
-					canonicalLayoutSEOLink.getHref());
-			});
-	}
-
-	@Test
-	public void testGetCanonicalAssetDisplayPageURLCustomAssetDisplayPageNoneAssetDisplayPageEntry()
-		throws Exception {
-
-		JournalArticle journalArticle = _addJournalArticle();
-
-		AssetDisplayPageEntry assetDisplayPageEntry =
-			_addJournalArticleAssetDisplayPageEntry(
-				journalArticle, AssetDisplayPageConstants.TYPE_NONE);
-
-		Layout layout = _layoutLocalService.getLayout(
-			assetDisplayPageEntry.getPlid());
-
-		ThemeDisplay themeDisplay = _getThemeDisplay(journalArticle, layout);
-
-		String url = _getCustomAssetDisplayPageURL(
-			journalArticle, layout, themeDisplay);
-
-		_pushServiceContext(themeDisplay, url);
-
-		_withLayoutSEOCompanyConfiguration(
-			() -> {
-				LayoutSEOLink canonicalLayoutSEOLink =
-					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-						layout, LocaleUtil.getSiteDefault(), url, themeDisplay);
-
-				Assert.assertEquals(url, canonicalLayoutSEOLink.getHref());
-			});
+	public void testGetCanonicalLayoutSEOLink() throws Exception {
+		_testGetCanonicalLayoutSEOLink();
+		_testGetCanonicalLayoutSEOLinkWithAssetDisplayPageEntry();
+		_testGetCanonicalLayoutSEOLinkWithCustomAssetDisplayPage();
+		_testGetCanonicalLayoutSEOLinkWithCustomAssetDisplayPageNoneAssetDisplayPageEntry();
+		_testGetCanonicalLayoutSEOLinkWithCustomCanonicalURLDisabled();
+		_testGetCanonicalLayoutSEOLinkWithCustomCanonicalURLEnabled();
+		_testGetCanonicalLayoutSEOLinkWithLocalizedURL();
+		_testGetCanonicalLayoutSEOLinkWithUserGroupLayout(false, false);
+		_testGetCanonicalLayoutSEOLinkWithUserGroupLayout(false, true);
+		_testGetCanonicalLayoutSEOLinkWithUserGroupLayout(true, false);
+		_testGetCanonicalLayoutSEOLinkWithUserGroupLayout(true, true);
 	}
 
 	@FeatureFlag("LPD-57283")
 	@Test
 	@TestInfo("LPD-108942")
-	public void testGetCanonicalLayoutSEOLink() throws Exception {
+	public void testGetCanonicalLayoutSEOLinkWithAssetDisplayPage()
+		throws Exception {
+
 		_withLayoutSEOCompanyConfiguration(
 			() -> {
-				_testGetCanonicalLayoutSEOLink(
+				_testGetCanonicalLayoutSEOLinkWithAssetDisplayPage(
 					true, _group,
 					_addJournalArticle(
 						ServiceContextTestUtil.getServiceContext(
@@ -318,7 +243,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 								DepotConstants.TYPE_ASSET_LIBRARY),
 							TestPropsValues.getUserId())),
 					false);
-				_testGetCanonicalLayoutSEOLink(
+				_testGetCanonicalLayoutSEOLinkWithAssetDisplayPage(
 					true, _group,
 					_addJournalArticle(
 						ServiceContextTestUtil.getServiceContext(
@@ -332,176 +257,23 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 						_addConnectedDepotGroup(DepotConstants.TYPE_SPACE),
 						TestPropsValues.getUserId()));
 
-				_testGetCanonicalLayoutSEOLink(
+				_testGetCanonicalLayoutSEOLinkWithAssetDisplayPage(
 					false, _group, journalArticle, false);
-				_testGetCanonicalLayoutSEOLink(
+				_testGetCanonicalLayoutSEOLinkWithAssetDisplayPage(
 					true, _group, journalArticle, false);
-				_testGetCanonicalLayoutSEOLink(
+				_testGetCanonicalLayoutSEOLinkWithAssetDisplayPage(
 					true, _addConnectedDesignLibraryGroup(), journalArticle,
 					true);
 			});
 	}
 
-	@Test
-	public void testGetCanonicalLayoutURL() throws Exception {
-		String canonicalURL = _portal.getCanonicalURL(
-			RandomTestUtil.randomString(), _themeDisplay, _layout, false,
-			false);
-
-		LayoutSEOLink canonicalLayoutSEOLink =
-			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-				_layout, LocaleUtil.getDefault(), canonicalURL, _themeDisplay);
-
-		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
-	}
-
-	@Test
-	public void testGetCanonicalLayoutURLCustomCanonicalURLDisabled()
-		throws Exception {
-
-		String canonicalURL = _portal.getCanonicalURL(
-			RandomTestUtil.randomString(), _themeDisplay, _layout, false,
-			false);
-
-		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
-			TestPropsValues.getUserId(), _group.getGroupId(), false,
-			_layout.getLayoutId(), false,
-			Collections.singletonMap(LocaleUtil.getDefault(), _CANONICAL_URL),
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		LayoutSEOLink canonicalLayoutSEOLink =
-			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-				_layout, LocaleUtil.getDefault(), canonicalURL, _themeDisplay);
-
-		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
-	}
-
-	@Test
-	public void testGetCanonicalLayoutURLCustomCanonicalURLEnabled()
-		throws Exception {
-
-		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
-			TestPropsValues.getUserId(), _group.getGroupId(), false,
-			_layout.getLayoutId(), true,
-			Collections.singletonMap(LocaleUtil.getDefault(), _CANONICAL_URL),
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		String canonicalURL = _portal.getCanonicalURL(
-			RandomTestUtil.randomString(), _themeDisplay, _layout, true, false);
-
-		LayoutSEOLink canonicalLayoutSEOLink =
-			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-				_layout, LocaleUtil.getDefault(), canonicalURL, _themeDisplay);
-
-		Assert.assertEquals(_CANONICAL_URL, canonicalLayoutSEOLink.getHref());
-	}
-
 	@FeatureFlag("LPD-57283")
 	@Test
-	public void testGetCanonicalLayoutURLDesignLibraryCustomCanonicalURLNotApplied()
+	public void testGetCanonicalLayoutSEOLinkWithDesignLibrary()
 		throws Exception {
 
-		Group designLibraryGroup = _addConnectedDesignLibraryGroup();
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
-				designLibraryGroup.getGroupId(), _classNameId, null, true,
-				WorkflowConstants.STATUS_APPROVED);
-
-		Layout layout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
-			TestPropsValues.getUserId(), _group.getGroupId(),
-			layout.isPrivateLayout(), layout.getLayoutId(), true,
-			Collections.singletonMap(LocaleUtil.getDefault(), _CANONICAL_URL),
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		Layout virtualLayout = new VirtualLayout(layout, _group);
-
-		String canonicalURL = _portal.getCanonicalURL(
-			RandomTestUtil.randomString(), _themeDisplay, virtualLayout, false,
-			false);
-
-		LayoutSEOLink canonicalLayoutSEOLink =
-			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-				virtualLayout, LocaleUtil.getDefault(), canonicalURL,
-				_themeDisplay);
-
-		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
-
-		for (LayoutSEOLink layoutSEOLink :
-				_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
-					virtualLayout, LocaleUtil.getDefault(), canonicalURL,
-					Collections.singleton(LocaleUtil.getDefault()))) {
-
-			Assert.assertNotEquals(_CANONICAL_URL, layoutSEOLink.getHref());
-		}
-	}
-
-	@Test
-	public void testGetCanonicalLayoutURLLocalizedURL() throws Exception {
-		String canonicalURL = _portal.getCanonicalURL(
-			RandomTestUtil.randomString(), _themeDisplay, _layout, false,
-			false);
-
-		Map<Locale, String> alternateURLs = _portal.getAlternateURLs(
-			canonicalURL, _themeDisplay, _layout);
-
-		_withLayoutSEOCompanyConfiguration(
-			() -> {
-				LayoutSEOLink canonicalLayoutSEOLink =
-					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-						_layout, LocaleUtil.CHINA, canonicalURL, _themeDisplay);
-
-				Assert.assertEquals(
-					alternateURLs.getOrDefault(LocaleUtil.CHINA, canonicalURL),
-					canonicalLayoutSEOLink.getHref());
-			});
-	}
-
-	@FeatureFlag("LPD-57283")
-	@Test
-	public void testGetCanonicalLayoutURLSharedTemplateCustomCanonicalURLNotApplied()
-		throws Exception {
-
-		Group designLibraryGroup = _addConnectedDesignLibraryGroup();
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
-				designLibraryGroup.getGroupId(), _classNameId, null, true,
-				WorkflowConstants.STATUS_APPROVED);
-
-		Layout layout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
-			TestPropsValues.getUserId(), designLibraryGroup.getGroupId(),
-			layout.isPrivateLayout(), layout.getLayoutId(), true,
-			Collections.singletonMap(LocaleUtil.getDefault(), _CANONICAL_URL),
-			ServiceContextTestUtil.getServiceContext(
-				designLibraryGroup.getGroupId()));
-
-		Layout virtualLayout = new VirtualLayout(layout, _group);
-
-		String canonicalURL = _portal.getCanonicalURL(
-			RandomTestUtil.randomString(), _themeDisplay, virtualLayout, false,
-			false);
-
-		LayoutSEOLink canonicalLayoutSEOLink =
-			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-				virtualLayout, LocaleUtil.getDefault(), canonicalURL,
-				_themeDisplay);
-
-		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
-
-		for (LayoutSEOLink layoutSEOLink :
-				_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
-					virtualLayout, LocaleUtil.getDefault(), canonicalURL,
-					Collections.singleton(LocaleUtil.getDefault()))) {
-
-			Assert.assertNotEquals(_CANONICAL_URL, layoutSEOLink.getHref());
-		}
+		_testGetCanonicalLayoutSEOLinkWithDesignLibrary();
+		_testGetCanonicalLayoutSEOLinkWithDesignLibrarySharedTemplate();
 	}
 
 	@Test
@@ -538,10 +310,6 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 
 		_pushServiceContext(themeDisplay, url);
 
-		String customAssetDisplayPageFriendlyURL =
-			FriendlyURLResolverConstants.URL_SEPARATOR_X_CUSTOM_ASSET +
-				layout.getFriendlyURL(LocaleUtil.US);
-
 		_withLayoutSEOCompanyConfiguration(
 			() -> {
 				List<LayoutSEOLink> layoutSEOLinks =
@@ -549,6 +317,10 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 						layout, LocaleUtil.US, url,
 						new HashSet<>(
 							Arrays.asList(LocaleUtil.SPAIN, LocaleUtil.US)));
+
+				String customAssetDisplayPageFriendlyURL =
+					FriendlyURLResolverConstants.URL_SEPARATOR_X_CUSTOM_ASSET +
+						layout.getFriendlyURL(LocaleUtil.US);
 
 				for (LayoutSEOLink layoutSEOLink : layoutSEOLinks) {
 					String href = layoutSEOLink.getHref();
@@ -564,7 +336,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 
 	private Group _addConnectedDepotGroup(int type) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), type,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -668,13 +440,8 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 			_companyLocalService.getCompany(_group.getCompanyId()), _group,
 			layout);
 
-		themeDisplay.setPortalURL(
-			"http://localhost:" + PortalUtil.getPortalServerPort(false));
-
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
-
-		mockHttpServletRequest.setAttribute(WebKeys.LAYOUT, layout);
 
 		LayoutDisplayPageObjectProvider<JournalArticle>
 			layoutDisplayPageObjectProvider =
@@ -688,10 +455,13 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 			LayoutDisplayPageWebKeys.LAYOUT_DISPLAY_PAGE_OBJECT_PROVIDER,
 			layoutDisplayPageObjectProvider);
 
-		themeDisplay.setRequest(mockHttpServletRequest);
-
+		mockHttpServletRequest.setAttribute(WebKeys.LAYOUT, layout);
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		themeDisplay.setPortalURL(
+			"http://localhost:" + PortalUtil.getPortalServerPort(false));
+		themeDisplay.setRequest(mockHttpServletRequest);
 
 		return themeDisplay;
 	}
@@ -704,7 +474,19 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 		ServiceContextThreadLocal.pushServiceContext(_serviceContext);
 	}
 
-	private void _testGetCanonicalLayoutSEOLink(
+	private void _testGetCanonicalLayoutSEOLink() throws Exception {
+		String canonicalURL = _portal.getCanonicalURL(
+			RandomTestUtil.randomString(), _themeDisplay, _layout, false,
+			false);
+
+		LayoutSEOLink canonicalLayoutSEOLink =
+			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+				_layout, LocaleUtil.getDefault(), canonicalURL, _themeDisplay);
+
+		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithAssetDisplayPage(
 			boolean addDefaultTemplate, Group group,
 			JournalArticle journalArticle, boolean virtualLayout)
 		throws Exception {
@@ -759,6 +541,302 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 			_layoutPageTemplateEntryLocalService.updateLayoutPageTemplateEntry(
 				defaultLayoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
 				false);
+		}
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithAssetDisplayPageEntry()
+		throws Exception {
+
+		JournalArticle journalArticle = _addJournalArticle();
+
+		AssetDisplayPageEntry assetDisplayPageEntry =
+			_addJournalArticleAssetDisplayPageEntry(
+				journalArticle, AssetDisplayPageConstants.TYPE_SPECIFIC);
+
+		Layout layout = _layoutLocalService.getLayout(
+			assetDisplayPageEntry.getPlid());
+
+		ThemeDisplay themeDisplay = _getThemeDisplay(journalArticle, layout);
+
+		String url = _assetDisplayPageFriendlyURLProvider.getFriendlyURL(
+			new InfoItemReference(
+				JournalArticle.class.getName(),
+				journalArticle.getResourcePrimKey()),
+			journalArticle, themeDisplay);
+
+		_pushServiceContext(themeDisplay, url);
+
+		_withLayoutSEOCompanyConfiguration(
+			() -> {
+				LayoutSEOLink canonicalLayoutSEOLink =
+					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+						layout, LocaleUtil.getSiteDefault(), url, themeDisplay);
+
+				Assert.assertEquals(url, canonicalLayoutSEOLink.getHref());
+			});
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithCustomAssetDisplayPage()
+		throws Exception {
+
+		JournalArticle journalArticle = _addJournalArticle();
+
+		AssetDisplayPageEntry assetDisplayPageEntry =
+			_addJournalArticleAssetDisplayPageEntry(
+				journalArticle, AssetDisplayPageConstants.TYPE_SPECIFIC);
+
+		Layout layout = _layoutLocalService.getLayout(
+			assetDisplayPageEntry.getPlid());
+
+		ThemeDisplay themeDisplay = _getThemeDisplay(journalArticle, layout);
+
+		String url = _getCustomAssetDisplayPageURL(
+			journalArticle, layout, themeDisplay);
+
+		_pushServiceContext(themeDisplay, url);
+
+		_withLayoutSEOCompanyConfiguration(
+			() -> {
+				LayoutSEOLink canonicalLayoutSEOLink =
+					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+						layout, LocaleUtil.getSiteDefault(), url, themeDisplay);
+
+				Assert.assertEquals(
+					_assetDisplayPageFriendlyURLProvider.getFriendlyURL(
+						new InfoItemReference(
+							JournalArticle.class.getName(),
+							journalArticle.getResourcePrimKey()),
+						journalArticle, themeDisplay),
+					canonicalLayoutSEOLink.getHref());
+			});
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithCustomAssetDisplayPageNoneAssetDisplayPageEntry()
+		throws Exception {
+
+		JournalArticle journalArticle = _addJournalArticle();
+
+		AssetDisplayPageEntry assetDisplayPageEntry =
+			_addJournalArticleAssetDisplayPageEntry(
+				journalArticle, AssetDisplayPageConstants.TYPE_NONE);
+
+		Layout layout = _layoutLocalService.getLayout(
+			assetDisplayPageEntry.getPlid());
+
+		ThemeDisplay themeDisplay = _getThemeDisplay(journalArticle, layout);
+
+		String url = _getCustomAssetDisplayPageURL(
+			journalArticle, layout, themeDisplay);
+
+		_pushServiceContext(themeDisplay, url);
+
+		_withLayoutSEOCompanyConfiguration(
+			() -> {
+				LayoutSEOLink canonicalLayoutSEOLink =
+					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+						layout, LocaleUtil.getSiteDefault(), url, themeDisplay);
+
+				Assert.assertEquals(url, canonicalLayoutSEOLink.getHref());
+			});
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithCustomCanonicalURLDisabled()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
+			TestPropsValues.getUserId(), _group.getGroupId(), false,
+			layout.getLayoutId(), false,
+			Collections.singletonMap(LocaleUtil.getDefault(), _CANONICAL_URL),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		String canonicalURL = _portal.getCanonicalURL(
+			RandomTestUtil.randomString(), _themeDisplay, layout, false, false);
+
+		LayoutSEOLink canonicalLayoutSEOLink =
+			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+				layout, LocaleUtil.getDefault(), canonicalURL, _themeDisplay);
+
+		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithCustomCanonicalURLEnabled()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
+			TestPropsValues.getUserId(), _group.getGroupId(), false,
+			layout.getLayoutId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), _CANONICAL_URL),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		String canonicalURL = _portal.getCanonicalURL(
+			RandomTestUtil.randomString(), _themeDisplay, layout, true, false);
+
+		LayoutSEOLink canonicalLayoutSEOLink =
+			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+				layout, LocaleUtil.getDefault(), canonicalURL, _themeDisplay);
+
+		Assert.assertEquals(_CANONICAL_URL, canonicalLayoutSEOLink.getHref());
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithDesignLibrary()
+		throws Exception {
+
+		Group designLibraryGroup = _addConnectedDesignLibraryGroup();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
+				designLibraryGroup.getGroupId(), _classNameId, null, true,
+				WorkflowConstants.STATUS_APPROVED);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			layout.isPrivateLayout(), layout.getLayoutId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), _CANONICAL_URL),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		Layout virtualLayout = new VirtualLayout(layout, _group);
+
+		String canonicalURL = _portal.getCanonicalURL(
+			RandomTestUtil.randomString(), _themeDisplay, virtualLayout, false,
+			false);
+
+		LayoutSEOLink canonicalLayoutSEOLink =
+			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+				virtualLayout, LocaleUtil.getDefault(), canonicalURL,
+				_themeDisplay);
+
+		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
+
+		for (LayoutSEOLink layoutSEOLink :
+				_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
+					virtualLayout, LocaleUtil.getDefault(), canonicalURL,
+					Collections.singleton(LocaleUtil.getDefault()))) {
+
+			Assert.assertNotEquals(_CANONICAL_URL, layoutSEOLink.getHref());
+		}
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithDesignLibrarySharedTemplate()
+		throws Exception {
+
+		Group designLibraryGroup = _addConnectedDesignLibraryGroup();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
+				designLibraryGroup.getGroupId(), _classNameId, null, true,
+				WorkflowConstants.STATUS_APPROVED);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
+			TestPropsValues.getUserId(), designLibraryGroup.getGroupId(),
+			layout.isPrivateLayout(), layout.getLayoutId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), _CANONICAL_URL),
+			ServiceContextTestUtil.getServiceContext(
+				designLibraryGroup.getGroupId()));
+
+		Layout virtualLayout = new VirtualLayout(layout, _group);
+
+		String canonicalURL = _portal.getCanonicalURL(
+			RandomTestUtil.randomString(), _themeDisplay, virtualLayout, false,
+			false);
+
+		LayoutSEOLink canonicalLayoutSEOLink =
+			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+				virtualLayout, LocaleUtil.getDefault(), canonicalURL,
+				_themeDisplay);
+
+		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
+
+		for (LayoutSEOLink layoutSEOLink :
+				_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
+					virtualLayout, LocaleUtil.getDefault(), canonicalURL,
+					Collections.singleton(LocaleUtil.getDefault()))) {
+
+			Assert.assertNotEquals(_CANONICAL_URL, layoutSEOLink.getHref());
+		}
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithLocalizedURL()
+		throws Exception {
+
+		String canonicalURL = _portal.getCanonicalURL(
+			RandomTestUtil.randomString(), _themeDisplay, _layout, false,
+			false);
+
+		Map<Locale, String> alternateURLs = _portal.getAlternateURLs(
+			canonicalURL, _themeDisplay, _layout);
+
+		_withLayoutSEOCompanyConfiguration(
+			() -> {
+				LayoutSEOLink canonicalLayoutSEOLink =
+					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+						_layout, LocaleUtil.CHINA, canonicalURL, _themeDisplay);
+
+				Assert.assertEquals(
+					alternateURLs.getOrDefault(LocaleUtil.CHINA, canonicalURL),
+					canonicalLayoutSEOLink.getHref());
+			});
+	}
+
+	private void _testGetCanonicalLayoutSEOLinkWithUserGroupLayout(
+			boolean canonicalURLEnabled, boolean privateLayout)
+		throws Exception {
+
+		UserGroup userGroup = UserGroupTestUtil.addUserGroup();
+
+		String canonicalURL = "https://" + RandomTestUtil.randomString();
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			userGroup.getGroup(), privateLayout);
+
+		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
+			TestPropsValues.getUserId(), layout.getGroupId(), privateLayout,
+			layout.getLayoutId(), canonicalURLEnabled,
+			Collections.singletonMap(LocaleUtil.getDefault(), canonicalURL),
+			ServiceContextTestUtil.getServiceContext(layout.getGroupId()));
+
+		User user = UserTestUtil.addUser();
+
+		Layout virtualLayout = new VirtualLayout(layout, user.getGroup());
+
+		String url = _portal.getCanonicalURL(
+			RandomTestUtil.randomString(), _themeDisplay, virtualLayout, false,
+			false);
+
+		LayoutSEOLink canonicalLayoutSEOLink =
+			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+				virtualLayout, LocaleUtil.getDefault(), url, _themeDisplay);
+
+		String expectedCanonicalURL = url;
+
+		if (canonicalURLEnabled) {
+			expectedCanonicalURL = canonicalURL;
+		}
+
+		Assert.assertEquals(
+			expectedCanonicalURL, canonicalLayoutSEOLink.getHref());
+
+		Map<Locale, String> canonicalURLMap =
+			_layoutSEOCanonicalURLProvider.getCanonicalURLMap(
+				virtualLayout, _themeDisplay);
+
+		Assert.assertEquals(
+			expectedCanonicalURL, canonicalURLMap.get(LocaleUtil.getDefault()));
+
+		for (LayoutSEOLink layoutSEOLink :
+				_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
+					virtualLayout, LocaleUtil.getDefault(), url,
+					Collections.singleton(LocaleUtil.getDefault()))) {
+
+			Assert.assertEquals(expectedCanonicalURL, layoutSEOLink.getHref());
 		}
 	}
 
@@ -832,6 +910,9 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 	@Inject
 	private LayoutPageTemplateEntryLocalService
 		_layoutPageTemplateEntryLocalService;
+
+	@Inject
+	private LayoutSEOCanonicalURLProvider _layoutSEOCanonicalURLProvider;
 
 	@Inject
 	private LayoutSEOEntryLocalService _layoutSEOEntryLocalService;

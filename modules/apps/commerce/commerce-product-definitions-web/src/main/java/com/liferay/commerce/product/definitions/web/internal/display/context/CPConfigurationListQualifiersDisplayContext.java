@@ -129,23 +129,6 @@ public class CPConfigurationListQualifiersDisplayContext
 		return "all";
 	}
 
-	public CPConfigurationList getCPConfigurationList() throws PortalException {
-		if (_cpConfigurationList != null) {
-			return _cpConfigurationList;
-		}
-
-		long cpConfigurationListId = ParamUtil.getLong(
-			cpRequestHelper.getRenderRequest(), "cpConfigurationListId");
-
-		if (cpConfigurationListId > 0) {
-			_cpConfigurationList =
-				cpConfigurationListService.getCPConfigurationList(
-					cpConfigurationListId);
-		}
-
-		return _cpConfigurationList;
-	}
-
 	public List<FDSActionDropdownItem>
 			getCPConfigurationListAccountFDSActionDropdownItems()
 		throws PortalException {
@@ -317,7 +300,6 @@ public class CPConfigurationListQualifiersDisplayContext
 	protected final CPRequestHelper cpRequestHelper;
 
 	private final CommerceChannelRelService _commerceChannelRelService;
-	private CPConfigurationList _cpConfigurationList;
 	private final ModelResourcePermission<CPConfigurationList>
 		_cpConfigurationListModelResourcePermission;
 	private final CPConfigurationListRelService _cpConfigurationListRelService;

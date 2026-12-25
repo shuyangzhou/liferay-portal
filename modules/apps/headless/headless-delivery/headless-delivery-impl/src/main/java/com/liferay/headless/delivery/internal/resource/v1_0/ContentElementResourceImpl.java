@@ -37,6 +37,7 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -78,8 +79,6 @@ public class ContentElementResourceImpl extends BaseContentElementResourceImpl {
 		SearchContext searchContext = _getAssetSearchContext(
 			siteId, search, aggregation, filter, pagination, sorts);
 
-		Map<String, Facet> facets = searchContext.getFacets();
-
 		AssetEntryQuery assetEntryQuery = new AssetEntryQuery();
 
 		assetEntryQuery.setGroupIds(new long[] {siteId});
@@ -87,13 +86,14 @@ public class ContentElementResourceImpl extends BaseContentElementResourceImpl {
 		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
+		List<AssetEntry> assetEntries = _assetHelper.getAssetEntries(
+			baseSearcher.search(searchContext));
+
+		Map<String, Facet> facets = searchContext.getFacets();
+
 		return Page.of(
 			new HashMap<>(), transform(facets.values(), FacetUtil::toFacet),
-			transform(
-				_assetHelper.getAssetEntries(
-					baseSearcher.search(searchContext)),
-				this::_toContentElement),
-			pagination,
+			transform(assetEntries, this::_toContentElement), pagination,
 			_assetHelper.searchCount(searchContext, assetEntryQuery));
 	}
 

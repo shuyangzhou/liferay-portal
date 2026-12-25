@@ -267,11 +267,13 @@ public class CMISRepository extends BaseCmisRepository {
 				document.refresh();
 			}
 		}
+		catch (PortalException | SystemException exception) {
+			throw exception;
+		}
 		catch (Exception exception) {
-			_log.error(
-				"Unable to cancel checkout for file entry with {fileEntryId=" +
-					fileEntryId + "}",
-				exception);
+			_processException(exception);
+
+			throw new RepositoryException(exception);
 		}
 
 		if (draftDocument != null) {
@@ -283,9 +285,10 @@ public class CMISRepository extends BaseCmisRepository {
 
 	@Override
 	public void checkInFileEntry(
-		long userId, long fileEntryId,
-		DLVersionNumberIncrease dlVersionNumberIncrease, String changeLog,
-		ServiceContext serviceContext) {
+			long userId, long fileEntryId,
+			DLVersionNumberIncrease dlVersionNumberIncrease, String changeLog,
+			ServiceContext serviceContext)
+		throws PortalException {
 
 		try {
 			clearManualCheckInRequired(fileEntryId, serviceContext);
@@ -321,18 +324,21 @@ public class CMISRepository extends BaseCmisRepository {
 				document.refresh();
 			}
 		}
+		catch (PortalException | SystemException exception) {
+			throw exception;
+		}
 		catch (Exception exception) {
-			_log.error(
-				"Unable to check in file entry with {fileEntryId=" +
-					fileEntryId + "}",
-				exception);
+			_processException(exception);
+
+			throw new RepositoryException(exception);
 		}
 	}
 
 	@Override
 	public void checkInFileEntry(
-		long userId, long fileEntryId, String lockUuid,
-		ServiceContext serviceContext) {
+			long userId, long fileEntryId, String lockUuid,
+			ServiceContext serviceContext)
+		throws PortalException {
 
 		checkInFileEntry(
 			userId, fileEntryId, DLVersionNumberIncrease.MINOR,
@@ -361,11 +367,13 @@ public class CMISRepository extends BaseCmisRepository {
 
 			document.refresh();
 		}
+		catch (PortalException | SystemException exception) {
+			throw exception;
+		}
 		catch (Exception exception) {
-			_log.error(
-				"Unable checkout file entry with {fileEntryId=" + fileEntryId +
-					"}",
-				exception);
+			_processException(exception);
+
+			throw new RepositoryException(exception);
 		}
 
 		return getFileEntry(fileEntryId);

@@ -42,7 +42,7 @@ public class ShippedCommerceShipmentItemTableFDSView extends BaseTableFDSView {
 		).add(
 			"warehouse", "warehouse"
 		).add(
-			"shippedQuantity", "shipped"
+			"toSendQuantity", "shipped"
 		).add(
 			"unitOfMeasureKey", "uom"
 		).build();

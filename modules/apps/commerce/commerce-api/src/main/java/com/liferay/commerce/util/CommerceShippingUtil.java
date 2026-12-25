@@ -33,7 +33,7 @@ public class CommerceShippingUtil {
 
 			BigDecimal quantity = commerceOrderItem.getQuantity();
 
-			weight += _getWeight(commerceOrderItem) * quantity.intValue();
+			weight += commerceOrderItem.getWeight() * quantity.doubleValue();
 		}
 
 		return weight;
@@ -45,7 +45,9 @@ public class CommerceShippingUtil {
 		for (CommerceOrderItem commerceOrderItem :
 				commerceOrder.getCommerceOrderItems()) {
 
-			if (!commerceOrderItem.isFreeShipping()) {
+			if (commerceOrderItem.isShippable() &&
+				!commerceOrderItem.isFreeShipping()) {
+
 				return false;
 			}
 		}
@@ -65,14 +67,6 @@ public class CommerceShippingUtil {
 		}
 
 		return false;
-	}
-
-	private static double _getWeight(CommerceOrderItem commerceOrderItem) {
-		if (commerceOrderItem == null) {
-			return 0;
-		}
-
-		return commerceOrderItem.getWeight();
 	}
 
 }

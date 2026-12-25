@@ -160,15 +160,29 @@ public class CommerceDiscountServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		return addOrUpdateCommerceDiscount(
-			externalReferenceCode, commerceDiscountId, title, target,
-			useCouponCode, couponCode, usePercentage, maximumDiscountAmount,
-			StringPool.BLANK, level1, level2, level3, level4, limitationType,
-			limitationTimes, true, active, displayDateMonth, displayDateDay,
-			displayDateYear, displayDateHour, displayDateMinute,
-			expirationDateMonth, expirationDateDay, expirationDateYear,
-			expirationDateHour, expirationDateMinute, neverExpire,
-			serviceContext);
+		CommerceDiscount commerceDiscount = _fetchCommerceDiscount(
+			commerceDiscountId, serviceContext.getCompanyId(),
+			externalReferenceCode);
+
+		if (commerceDiscount != null) {
+			return updateCommerceDiscount(
+				commerceDiscount.getCommerceDiscountId(), title, target,
+				useCouponCode, couponCode, usePercentage, maximumDiscountAmount,
+				level1, level2, level3, level4, limitationType, limitationTimes,
+				active, displayDateMonth, displayDateDay, displayDateYear,
+				displayDateHour, displayDateMinute, expirationDateMonth,
+				expirationDateDay, expirationDateYear, expirationDateHour,
+				expirationDateMinute, neverExpire, serviceContext);
+		}
+
+		return addCommerceDiscount(
+			externalReferenceCode, title, target, useCouponCode, couponCode,
+			usePercentage, maximumDiscountAmount, StringPool.BLANK, level1,
+			level2, level3, level4, limitationType, limitationTimes, 0, true,
+			active, displayDateMonth, displayDateDay, displayDateYear,
+			displayDateHour, displayDateMinute, expirationDateMonth,
+			expirationDateDay, expirationDateYear, expirationDateHour,
+			expirationDateMinute, neverExpire, serviceContext);
 	}
 
 	@Override
@@ -186,15 +200,30 @@ public class CommerceDiscountServiceImpl
 			boolean neverExpire, ServiceContext serviceContext)
 		throws PortalException {
 
-		return addOrUpdateCommerceDiscount(
-			externalReferenceCode, commerceDiscountId, title, target,
-			useCouponCode, couponCode, usePercentage, maximumDiscountAmount,
-			level, level1, level2, level3, level4, limitationType,
-			limitationTimes, 0, rulesConjunction, active, displayDateMonth,
-			displayDateDay, displayDateYear, displayDateHour, displayDateMinute,
-			expirationDateMonth, expirationDateDay, expirationDateYear,
-			expirationDateHour, expirationDateMinute, neverExpire,
-			serviceContext);
+		CommerceDiscount commerceDiscount = _fetchCommerceDiscount(
+			commerceDiscountId, serviceContext.getCompanyId(),
+			externalReferenceCode);
+
+		if (commerceDiscount != null) {
+			return updateCommerceDiscount(
+				commerceDiscount.getCommerceDiscountId(), title, target,
+				useCouponCode, couponCode, usePercentage, maximumDiscountAmount,
+				level, level1, level2, level3, level4, limitationType,
+				limitationTimes, rulesConjunction, active, displayDateMonth,
+				displayDateDay, displayDateYear, displayDateHour,
+				displayDateMinute, expirationDateMonth, expirationDateDay,
+				expirationDateYear, expirationDateHour, expirationDateMinute,
+				neverExpire, serviceContext);
+		}
+
+		return addCommerceDiscount(
+			externalReferenceCode, title, target, useCouponCode, couponCode,
+			usePercentage, maximumDiscountAmount, level, level1, level2, level3,
+			level4, limitationType, limitationTimes, 0, rulesConjunction,
+			active, displayDateMonth, displayDateDay, displayDateYear,
+			displayDateHour, displayDateMinute, expirationDateMonth,
+			expirationDateDay, expirationDateYear, expirationDateHour,
+			expirationDateMinute, neverExpire, serviceContext);
 	}
 
 	@Override
@@ -533,6 +562,22 @@ public class CommerceDiscountServiceImpl
 		return commerceDiscountLocalService.
 			updateCommerceDiscountExternalReferenceCode(
 				externalReferenceCode, commerceDiscountId);
+	}
+
+	private CommerceDiscount _fetchCommerceDiscount(
+		long commerceDiscountId, long companyId, String externalReferenceCode) {
+
+		CommerceDiscount commerceDiscount =
+			commerceDiscountPersistence.fetchByPrimaryKey(commerceDiscountId);
+
+		if ((commerceDiscount == null) &&
+			!Validator.isBlank(externalReferenceCode)) {
+
+			return commerceDiscountPersistence.fetchByERC_C(
+				externalReferenceCode, companyId);
+		}
+
+		return commerceDiscount;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

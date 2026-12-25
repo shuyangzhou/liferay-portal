@@ -47,6 +47,7 @@ import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -213,6 +214,16 @@ public class ProductResourceImpl extends BaseProductResourceImpl {
 		cpQuery.setOrderByCol2("modifiedDate");
 		cpQuery.setOrderByType1("ASC");
 		cpQuery.setOrderByType2("DESC");
+
+		if (ArrayUtil.isNotEmpty(sorts)) {
+			cpQuery.setOrderByCol1(sorts[0].getFieldName());
+			cpQuery.setOrderByType1(sorts[0].isReverse() ? "DESC" : "ASC");
+
+			if (sorts.length > 1) {
+				cpQuery.setOrderByCol2(sorts[1].getFieldName());
+				cpQuery.setOrderByType2(sorts[1].isReverse() ? "DESC" : "ASC");
+			}
+		}
 
 		return Page.of(
 			_toProducts(

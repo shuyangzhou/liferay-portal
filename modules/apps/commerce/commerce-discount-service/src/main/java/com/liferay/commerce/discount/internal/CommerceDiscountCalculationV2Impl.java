@@ -290,7 +290,9 @@ public class CommerceDiscountCalculationV2Impl
 					commerceDiscount.isUsePercentage());
 			}
 
-			if (!commerceDiscount.isUsePercentage()) {
+			if (discountLevel.isEmpty() &&
+				!commerceDiscount.isUsePercentage()) {
+
 				continue;
 			}
 

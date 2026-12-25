@@ -17,6 +17,7 @@ import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.SearchContext;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -50,6 +51,14 @@ public abstract class BaseAssetEntryCPDataSourceImpl implements CPDataSource {
 			return new CPDataSourceResult(new ArrayList<>(), 0);
 		}
 
+		CPQuery cpQuery = getCPQuery(cpCatalogEntry.getCPDefinitionId());
+
+		if (ArrayUtil.isEmpty(cpQuery.getAnyCategoryIds()) &&
+			ArrayUtil.isEmpty(cpQuery.getAnyTagIds())) {
+
+			return new CPDataSourceResult(new ArrayList<>(), 0);
+		}
+
 		CommerceContext commerceContext =
 			(CommerceContext)httpServletRequest.getAttribute(
 				CommerceWebKeys.COMMERCE_CONTEXT);
@@ -77,8 +86,8 @@ public abstract class BaseAssetEntryCPDataSourceImpl implements CPDataSource {
 		searchContext.setCompanyId(portal.getCompanyId(httpServletRequest));
 
 		return cpDefinitionHelper.search(
-			portal.getScopeGroupId(httpServletRequest), searchContext,
-			getCPQuery(cpCatalogEntry.getCPDefinitionId()), start, end);
+			portal.getScopeGroupId(httpServletRequest), searchContext, cpQuery,
+			start, end);
 	}
 
 	protected abstract CPQuery getCPQuery(long cpDefinitionId)

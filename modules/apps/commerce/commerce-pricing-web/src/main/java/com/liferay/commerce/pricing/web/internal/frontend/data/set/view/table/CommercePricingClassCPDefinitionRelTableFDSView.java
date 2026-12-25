@@ -39,8 +39,10 @@ public class CommercePricingClassCPDefinitionRelTableFDSView
 				"image")
 		).add(
 			"name", "name",
-			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"actionLink")
+			fdsTableSchemaField -> {
+				fdsTableSchemaField.setActionId("edit");
+				fdsTableSchemaField.setContentRenderer("actionLink");
+			}
 		).add(
 			"sku", "sku"
 		).build();

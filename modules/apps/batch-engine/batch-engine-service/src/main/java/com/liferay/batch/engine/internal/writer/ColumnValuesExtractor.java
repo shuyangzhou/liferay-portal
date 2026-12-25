@@ -30,6 +30,7 @@ import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +51,7 @@ public class ColumnValuesExtractor {
 
 		_columnDescriptors = _getColumnDescriptors(
 			columnDescriptorProvider, companyId, fieldNameObjectValuePairs,
-			fieldNames, 0, null, taskItemDelegateName);
+			fieldNames, 0, Collections.emptyList(), null, taskItemDelegateName);
 	}
 
 	public List<Object[]> extractValues(Object item)
@@ -130,6 +131,7 @@ public class ColumnValuesExtractor {
 			Map<String, ObjectValuePair<Field, Method>>
 				fieldNameObjectValuePairs,
 			Collection<String> fieldNames, int masterIndex,
+			List<Class<?>> parentClasses,
 			ColumnDescriptor parentColumnDescriptor,
 			String taskItemDelegateName)
 		throws PortalException {
@@ -170,7 +172,8 @@ public class ColumnValuesExtractor {
 
 			if (ItemClassIndexUtil.isMap(fieldClass) ||
 				ItemClassIndexUtil.isSingleColumnAdoptableArray(fieldClass) ||
-				ItemClassIndexUtil.isSingleColumnAdoptableValue(fieldClass)) {
+				ItemClassIndexUtil.isSingleColumnAdoptableValue(fieldClass) ||
+				parentClasses.contains(fieldClass)) {
 
 				localIndex++;
 
@@ -181,8 +184,8 @@ public class ColumnValuesExtractor {
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						StringBundler.concat(
-							"Mapping collection of ",
-							fieldClass.getDeclaredClasses(),
+							"Mapping a collection of ", fieldClass.getName(),
+							" in field ", field.getName(),
 							" to a single column may not contain all data"));
 				}
 
@@ -194,11 +197,20 @@ public class ColumnValuesExtractor {
 			Map<String, ObjectValuePair<Field, Method>>
 				childFieldMethodPairsMap = ItemClassIndexUtil.index(fieldClass);
 
+			if (childFieldMethodPairsMap.isEmpty()) {
+				localIndex++;
+
+				continue;
+			}
+
 			ColumnDescriptor[] childFieldColumnDescriptors =
 				_getColumnDescriptors(
 					columnDescriptorProvider, companyId,
 					childFieldMethodPairsMap,
-					_sort(childFieldMethodPairsMap.keySet()), localIndex,
+					_sort(childFieldMethodPairsMap.keySet()),
+					columnDescriptors[localIndex].getIndex(),
+					ListUtil.concat(
+						parentClasses, Collections.singletonList(fieldClass)),
 					columnDescriptors[localIndex], taskItemDelegateName);
 
 			columnDescriptors = _combine(
@@ -349,11 +361,13 @@ public class ColumnValuesExtractor {
 			public Object apply(Object object)
 				throws ReflectiveOperationException {
 
-				if (_getValue(object, objectValuePair) == null) {
+				Object value = _getValue(object, objectValuePair);
+
+				if (value == null) {
 					return StringPool.BLANK;
 				}
 
-				return CSVUtil.encode(object);
+				return CSVUtil.encode(value);
 			}
 
 		};

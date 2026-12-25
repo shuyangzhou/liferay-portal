@@ -71,12 +71,15 @@ public class DDMFormValuesToFieldsConverterImpl
 
 		Fields fields = new Fields();
 
+		Map<String, Set<Locale>> availableLocalesMap = _getAvailableLocalesMap(
+			ddmFormFieldValuesListMap);
+
 		StringBundler fieldDisplayNamesSB = new StringBundler(
 			ddmFormFieldValues.size() * 4);
 
 		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {
 			_addFields(
-				ddmForm, ddmFormFieldValue, ddmFormFieldValuesListMap,
+				availableLocalesMap, ddmForm, ddmFormFieldValue,
 				ddmStructure.getStructureId(), ddmFormValues.getDefaultLocale(),
 				fieldDisplayNamesSB, fields);
 		}
@@ -94,8 +97,8 @@ public class DDMFormValuesToFieldsConverterImpl
 	}
 
 	private void _addField(
+			Map<String, Set<Locale>> availableLocalesMap,
 			DDMFormField ddmFormField, DDMFormFieldValue ddmFormFieldValue,
-			Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesListMap,
 			long ddmStructureId, Locale defaultLocale, Fields fields)
 		throws PortalException {
 
@@ -106,7 +109,7 @@ public class DDMFormValuesToFieldsConverterImpl
 		}
 
 		Field field = _createField(
-			ddmFormField, ddmFormFieldValuesListMap, ddmFormFieldValue,
+			availableLocalesMap, ddmFormField, ddmFormFieldValue,
 			ddmStructureId, defaultLocale);
 
 		Field existingField = fields.get(field.getName());
@@ -124,16 +127,16 @@ public class DDMFormValuesToFieldsConverterImpl
 	}
 
 	private void _addFields(
-			DDMForm ddmForm, DDMFormFieldValue ddmFormFieldValue,
-			Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesListMap,
-			long ddmStructureId, Locale defaultLocale,
-			StringBundler fieldDisplayNamesSB, Fields fields)
+			Map<String, Set<Locale>> availableLocalesMap, DDMForm ddmForm,
+			DDMFormFieldValue ddmFormFieldValue, long ddmStructureId,
+			Locale defaultLocale, StringBundler fieldDisplayNamesSB,
+			Fields fields)
 		throws PortalException {
 
 		_addField(
+			availableLocalesMap,
 			ddmForm.getDDMFormField(ddmFormFieldValue.getName(), true),
-			ddmFormFieldValue, ddmFormFieldValuesListMap, ddmStructureId,
-			defaultLocale, fields);
+			ddmFormFieldValue, ddmStructureId, defaultLocale, fields);
 
 		fieldDisplayNamesSB.append(ddmFormFieldValue.getName());
 		fieldDisplayNamesSB.append(DDMImpl.INSTANCE_SEPARATOR);
@@ -144,16 +147,15 @@ public class DDMFormValuesToFieldsConverterImpl
 				ddmFormFieldValue.getNestedDDMFormFieldValues()) {
 
 			_addFields(
-				ddmForm, nestedDDMFormFieldValue, ddmFormFieldValuesListMap,
+				availableLocalesMap, ddmForm, nestedDDMFormFieldValue,
 				ddmStructureId, defaultLocale, fieldDisplayNamesSB, fields);
 		}
 	}
 
 	private Field _createField(
-			DDMFormField ddmFormField,
-			Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesListMap,
-			DDMFormFieldValue ddmFormFieldValue, long ddmStructureId,
-			Locale defaultLocale)
+			Map<String, Set<Locale>> availableLocalesMap,
+			DDMFormField ddmFormField, DDMFormFieldValue ddmFormFieldValue,
+			long ddmStructureId, Locale defaultLocale)
 		throws PortalException {
 
 		Field field = new Field();
@@ -177,10 +179,11 @@ public class DDMFormValuesToFieldsConverterImpl
 
 				localizedValue.addString(defaultLocale, StringPool.BLANK);
 
-				ddmFormField.setPredefinedValue(localizedValue);
+				value = localizedValue;
 			}
-
-			value = ddmFormField.getPredefinedValue();
+			else {
+				value = predefinedValue;
+			}
 
 			addValueLocales = true;
 		}
@@ -195,8 +198,8 @@ public class DDMFormValuesToFieldsConverterImpl
 			return field;
 		}
 
-		Set<Locale> availableLocales = _getAvailableLocales(
-			ddmFormFieldValuesListMap, ddmFormField.getName());
+		Set<Locale> availableLocales = new HashSet<>(
+			availableLocalesMap.get(ddmFormField.getName()));
 
 		if (addValueLocales) {
 			availableLocales.addAll(value.getAvailableLocales());
@@ -214,45 +217,30 @@ public class DDMFormValuesToFieldsConverterImpl
 		return field;
 	}
 
-	private Set<Locale> _getAvailableLocales(
-		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesListMap,
-		String name) {
+	private Map<String, Set<Locale>> _getAvailableLocalesMap(
+		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesListMap) {
 
-		Set<Locale> availableLocales = new HashSet<>();
+		Map<String, Set<Locale>> availableLocalesMap = new HashMap<>();
 
-		List<DDMFormFieldValue> ddmFormFieldValuesList =
-			ddmFormFieldValuesListMap.get(name);
+		for (Map.Entry<String, List<DDMFormFieldValue>> entry :
+				ddmFormFieldValuesListMap.entrySet()) {
 
-		if (ddmFormFieldValuesList == null) {
-			return availableLocales;
-		}
+			Set<Locale> availableLocales = new HashSet<>();
 
-		List<DDMFormFieldValue> matchedDDMFormFieldValues = new ArrayList<>();
+			for (DDMFormFieldValue ddmFormFieldValue : entry.getValue()) {
+				Value value = ddmFormFieldValue.getValue();
 
-		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValuesList) {
-			Value value = ddmFormFieldValue.getValue();
+				if (value == null) {
+					continue;
+				}
 
-			if (value == null) {
-				continue;
+				availableLocales.addAll(value.getAvailableLocales());
 			}
 
-			availableLocales.addAll(value.getAvailableLocales());
-
-			ddmFormFieldValue.populateNestedDDMFormFieldValues(
-				name, matchedDDMFormFieldValues);
+			availableLocalesMap.put(entry.getKey(), availableLocales);
 		}
 
-		for (DDMFormFieldValue ddmFormFieldValue : matchedDDMFormFieldValues) {
-			Value value = ddmFormFieldValue.getValue();
-
-			if (value == null) {
-				continue;
-			}
-
-			availableLocales.addAll(value.getAvailableLocales());
-		}
-
-		return availableLocales;
+		return availableLocalesMap;
 	}
 
 	private boolean _isPredefinedValueEmpty(

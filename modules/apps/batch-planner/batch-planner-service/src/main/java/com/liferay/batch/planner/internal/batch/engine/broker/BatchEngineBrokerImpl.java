@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.multipart.BinaryFile;
 import com.liferay.portal.vulcan.multipart.MultipartBody;
 
+import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.io.File;
@@ -195,11 +196,13 @@ public class BatchEngineBrokerImpl implements BatchEngineBroker {
 	private void _submitImportTask(BatchPlannerPlan batchPlannerPlan)
 		throws Exception {
 
+		UriInfo uriInfo = _getUriInfo(
+			batchPlannerPlan,
+			BatchPlannerPolicyConstants.importPlanPolicyNameTypes);
+
 		ImportTaskResource importTaskResource = _factory.create(
 		).uriInfo(
-			_getUriInfo(
-				batchPlannerPlan,
-				BatchPlannerPolicyConstants.importPlanPolicyNameTypes)
+			uriInfo
 		).user(
 			_userLocalService.getUser(batchPlannerPlan.getUserId())
 		).build();
@@ -245,6 +248,15 @@ public class BatchEngineBrokerImpl implements BatchEngineBroker {
 
 				return;
 			}
+
+			MultivaluedMap<String, String> queryParameters =
+				uriInfo.getQueryParameters();
+
+			queryParameters.putSingle(
+				"fieldNameMapping",
+				_getFieldNameMapping(
+					_batchPlannerMappingLocalService.getBatchPlannerMappings(
+						batchPlannerPlan.getBatchPlannerPlanId())));
 
 			importTaskResource.putImportTask(
 				batchPlannerPlan.getInternalClassName(), null,

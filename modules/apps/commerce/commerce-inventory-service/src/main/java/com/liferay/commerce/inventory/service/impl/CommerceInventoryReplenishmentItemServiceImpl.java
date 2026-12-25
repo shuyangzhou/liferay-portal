@@ -93,9 +93,26 @@ public class CommerceInventoryReplenishmentItemServiceImpl
 				continue;
 			}
 
-			commerceInventoryReplenishmentItemLocalService.
-				deleteCommerceInventoryReplenishmentItems(
-					commerceInventoryWarehouseId);
+			for (CommerceInventoryReplenishmentItem
+					commerceInventoryReplenishmentItem :
+						commerceInventoryReplenishmentItemPersistence.
+							findByCommerceInventoryWarehouseId(
+								commerceInventoryWarehouseId)) {
+
+				String itemSku = commerceInventoryReplenishmentItem.getSku();
+				String itemUnitOfMeasureKey =
+					commerceInventoryReplenishmentItem.getUnitOfMeasureKey();
+
+				if (!itemSku.equals(sku) ||
+					!itemUnitOfMeasureKey.equals(unitOfMeasureKey)) {
+
+					continue;
+				}
+
+				commerceInventoryReplenishmentItemLocalService.
+					deleteCommerceInventoryReplenishmentItem(
+						commerceInventoryReplenishmentItem);
+			}
 		}
 	}
 

@@ -213,15 +213,18 @@ public class CPInstanceOptionValueRelLocalServiceImpl
 		for (CPInstanceOptionValueRel cpInstanceOptionValueRel :
 				cpInstanceOptionValueRels) {
 
+			long cpDefinitionOptionValueRelId =
+				cpInstanceOptionValueRel.getCPDefinitionOptionValueRelId();
+
 			for (CPInstanceOptionValueRel currCPInstanceOptionValueRel :
 					cpInstanceCPInstanceOptionValueRels) {
 
 				if ((cpInstanceOptionValueRel.getCPDefinitionOptionRelId() !=
 						currCPInstanceOptionValueRel.
 							getCPDefinitionOptionRelId()) ||
-					(cpInstanceOptionValueRel.getCPDefinitionOptionRelId() !=
+					(cpDefinitionOptionValueRelId !=
 						currCPInstanceOptionValueRel.
-							getCPDefinitionOptionRelId())) {
+							getCPDefinitionOptionValueRelId())) {
 
 					continue;
 				}

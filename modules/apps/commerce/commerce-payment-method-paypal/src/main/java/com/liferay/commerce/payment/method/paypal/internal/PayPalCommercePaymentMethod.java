@@ -22,7 +22,6 @@ import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -80,8 +79,6 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
@@ -113,16 +110,6 @@ import org.osgi.service.component.annotations.Reference;
 public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 
 	public static final String KEY = "paypal";
-
-	public PayPalCommercePaymentMethod() {
-		DecimalFormatSymbols decimalFormatSymbols =
-			_payPalDecimalFormat.getDecimalFormatSymbols();
-
-		decimalFormatSymbols.setDecimalSeparator(CharPool.PERIOD);
-		decimalFormatSymbols.setGroupingSeparator(CharPool.COMMA);
-
-		_payPalDecimalFormat.setDecimalFormatSymbols(decimalFormatSymbols);
-	}
 
 	@Override
 	public boolean activateRecurringPayment(
@@ -398,10 +385,7 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 
 			Agreement agreement = new Agreement();
 
-			PayPalCommercePaymentRequest payPalCommercePaymentRequest =
-				(PayPalCommercePaymentRequest)commercePaymentRequest;
-
-			agreement.setToken(payPalCommercePaymentRequest.getTransactionId());
+			agreement.setToken(commercePaymentRequest.getTransactionId());
 
 			CommerceOrder commerceOrder =
 				_commerceOrderLocalService.getCommerceOrder(
@@ -1056,11 +1040,12 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 		agreement.setDescription(
 			_getResource(locale, "base-agreement-description"));
 
-		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(_DATE_FORMAT);
-
 		Calendar calendar = Calendar.getInstance(_timeZone);
 
 		calendar.add(Calendar.DAY_OF_MONTH, 1);
+
+		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(
+			"yyyy-MM-dd'T'HH:mm:ss'Z'");
 
 		String date = simpleDateFormat.format(calendar.getTime());
 
@@ -1230,7 +1215,8 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 
 		Currency amountCurrency = new Currency(
 			commerceCurrency.getCode(),
-			_payPalDecimalFormat.format(commerceOrderItem.getFinalPrice()));
+			_getPlanAmountValue(
+				commerceOrderItem.getFinalPrice(), commerceCurrency));
 
 		PaymentDefinition paymentDefinition = new PaymentDefinition(
 			_getResource(locale, "payment-definition"),
@@ -1269,8 +1255,9 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 		merchantPreferences.setSetupFee(
 			new Currency(
 				commerceCurrency.getCode(),
-				_payPalDecimalFormat.format(
-					shippingAmount.add(commerceOrder.getTaxAmount()))));
+				_getPlanAmountValue(
+					shippingAmount.add(commerceOrder.getTaxAmount()),
+					commerceCurrency)));
 
 		PayPalGroupServiceConfiguration payPalGroupServiceConfiguration =
 			_getPayPalGroupServiceConfiguration(commerceOrder.getGroupId());
@@ -1296,6 +1283,13 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 		plan = plan.create(apiContext);
 
 		return _updatePlan(apiContext, plan);
+	}
+
+	private String _getPlanAmountValue(
+		BigDecimal amount, CommerceCurrency commerceCurrency) {
+
+		return StringUtils.removeEnd(
+			_getAmountValue(amount, commerceCurrency), ".00");
 	}
 
 	private String _getResource(Locale locale, String key) {
@@ -1356,13 +1350,9 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 		return plan;
 	}
 
-	private static final String _DATE_FORMAT = "yyyy-MM-dd'T'hh:mm:ss'Z'";
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		PayPalCommercePaymentMethod.class);
 
-	private static final DecimalFormat _payPalDecimalFormat = new DecimalFormat(
-		"#,###.##");
 	private static final TimeZone _timeZone = TimeZone.getTimeZone("UTC");
 
 	@Reference

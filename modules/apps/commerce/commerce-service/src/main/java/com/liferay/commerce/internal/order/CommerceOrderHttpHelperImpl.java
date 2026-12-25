@@ -44,15 +44,17 @@ import com.liferay.info.item.InfoItemReference;
 import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProviderRegistry;
+import com.liferay.object.entry.util.ObjectEntryThreadLocal;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.cookies.CookiesManagerUtil;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -76,7 +78,6 @@ import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -94,14 +95,12 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
-import java.io.Serializable;
-
 import java.math.BigDecimal;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
@@ -175,9 +174,14 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderId);
 
-		httpSession.removeAttribute(
-			CommerceOrder.class.getName() + StringPool.POUND +
-				commerceOrder.getGroupId());
+		String cookieName = getCookieName(commerceOrder.getGroupId());
+
+		if (Objects.equals(
+				commerceOrder.getUuid(),
+				httpSession.getAttribute(cookieName))) {
+
+			httpSession.removeAttribute(cookieName);
+		}
 
 		_commerceOrderService.deleteCommerceOrder(commerceOrderId);
 	}
@@ -536,13 +540,11 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 				CookiesManagerUtil.deleteCookies(
 					CookiesManagerUtil.getDomain(httpServletRequest),
 					httpServletRequest, themeDisplay.getResponse(),
-					CommerceOrder.class.getName() + StringPool.POUND +
-						commerceOrder.getGroupId());
+					getCookieName(commerceOrder.getGroupId()));
 			}
 
 			httpSession.removeAttribute(
-				CommerceOrder.class.getName() + StringPool.POUND +
-					commerceOrder.getGroupId());
+				getCookieName(commerceOrder.getGroupId()));
 
 			commerceOrder = null;
 		}
@@ -563,8 +565,7 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 						accountEntry.getAccountEntryId()) {
 
 					httpSession.removeAttribute(
-						CommerceOrder.class.getName() + StringPool.POUND +
-							commerceOrder.getGroupId());
+						getCookieName(commerceOrder.getGroupId()));
 
 					_setCurrentCommerceOrder(null);
 
@@ -573,8 +574,8 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 			}
 		}
 
-		if (((commerceOrder != null) && !commerceOrder.isOpen()) ||
-			((commerceOrder != null) &&
+		if ((commerceOrder != null) &&
+			(!commerceOrder.isOpen() ||
 			 !_commerceOrderModelResourcePermission.contains(
 				 PermissionThreadLocal.getPermissionChecker(), commerceOrder,
 				 ActionKeys.UPDATE))) {
@@ -637,43 +638,56 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 
 	@Override
 	public boolean hasCommerceOrderReturns(
-		HttpServletRequest httpServletRequest) {
+			HttpServletRequest httpServletRequest)
+		throws PortalException {
 
 		CommerceOrder commerceOrder =
 			CommerceOrderInfoItemUtil.getCommerceOrder(
 				_commerceOrderService, httpServletRequest);
 
-		if ((commerceOrder != null) && !commerceOrder.isOpen()) {
-			ObjectDefinition objectDefinition =
-				_objectDefinitionLocalService.
-					fetchObjectDefinitionByExternalReferenceCode(
-						"L_COMMERCE_RETURN", CompanyThreadLocal.getCompanyId());
-
-			if (objectDefinition == null) {
-				return false;
-			}
-
-			return ListUtil.exists(
-				_objectEntryLocalService.getObjectEntries(
-					0, objectDefinition.getObjectDefinitionId(),
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS),
-				objectEntry -> {
-					Map<String, Serializable> values = objectEntry.getValues();
-
-					if (commerceOrder.getCommerceOrderId() ==
-							GetterUtil.getLong(
-								values.get(
-									"r_commerceOrderToCommerceReturns" +
-										"_commerceOrderId"))) {
-
-						return true;
-					}
-
-					return false;
-				});
+		if ((commerceOrder == null) || commerceOrder.isOpen()) {
+			return false;
 		}
 
-		return false;
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.
+				fetchObjectDefinitionByExternalReferenceCode(
+					"L_COMMERCE_ORDER", CompanyThreadLocal.getCompanyId());
+
+		if (objectDefinition == null) {
+			return false;
+		}
+
+		ObjectRelationship objectRelationship =
+			_objectRelationshipLocalService.fetchObjectRelationship(
+				objectDefinition.getObjectDefinitionId(),
+				"commerceOrderToCommerceReturns");
+
+		if (objectRelationship == null) {
+			return false;
+		}
+
+		boolean skipObjectEntryResourcePermission =
+			ObjectEntryThreadLocal.isSkipObjectEntryResourcePermission();
+
+		try {
+			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
+
+			int relatedObjectEntriesCount =
+				_objectEntryLocalService.getRelatedObjectEntriesCount(
+					0, objectRelationship.getObjectRelationshipId(), null,
+					commerceOrder.getCommerceOrderId(), true, null);
+
+			if (relatedObjectEntriesCount > 0) {
+				return true;
+			}
+
+			return false;
+		}
+		finally {
+			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(
+				skipObjectEntryResourcePermission);
+		}
 	}
 
 	@Override
@@ -1210,6 +1224,9 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Reference
+	private ObjectRelationshipLocalService _objectRelationshipLocalService;
 
 	@Reference
 	private Portal _portal;

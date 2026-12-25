@@ -158,6 +158,16 @@ public class FunctionCommercePaymentIntegrationTest {
 		ConfigurationTestUtil.saveConfiguration(
 			_companyPid, _getProperties(companyKey, _company.getWebId()));
 
+		Assert.assertNotNull(
+			_commercePaymentMethodGroupRelLocalService.
+				fetchCommercePaymentMethodGroupRel(
+					commercePaymentMethodGroupRel1.
+						getCommercePaymentMethodGroupRelId()));
+
+		ConfigurationTestUtil.saveConfiguration(
+			_companyPid,
+			_getProperties(RandomTestUtil.randomString(), _company.getWebId()));
+
 		Assert.assertNull(
 			_commercePaymentMethodGroupRelLocalService.
 				fetchCommercePaymentMethodGroupRel(
@@ -178,6 +188,15 @@ public class FunctionCommercePaymentIntegrationTest {
 
 		ConfigurationTestUtil.saveConfiguration(
 			_systemPid, _getProperties(systemKey, null));
+
+		Assert.assertNotNull(
+			_commercePaymentMethodGroupRelLocalService.
+				fetchCommercePaymentMethodGroupRel(
+					commercePaymentMethodGroupRel3.
+						getCommercePaymentMethodGroupRelId()));
+
+		ConfigurationTestUtil.saveConfiguration(
+			_systemPid, _getProperties(RandomTestUtil.randomString(), null));
 
 		Assert.assertNull(
 			_commercePaymentMethodGroupRelLocalService.

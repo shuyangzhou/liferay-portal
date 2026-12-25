@@ -57,9 +57,6 @@ public class CommercePaymentEntryConstants {
 		if (paymentStatus == STATUS_CREATED) {
 			return "created";
 		}
-		else if (paymentStatus == STATUS_REFUNDED) {
-			return "refunded";
-		}
 
 		return CommerceOrderPaymentConstants.getOrderPaymentStatusLabel(
 			paymentStatus);
