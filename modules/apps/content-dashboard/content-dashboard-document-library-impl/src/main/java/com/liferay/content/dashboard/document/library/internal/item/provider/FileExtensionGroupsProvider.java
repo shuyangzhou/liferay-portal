@@ -18,10 +18,10 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MimeTypes;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -59,15 +59,22 @@ public class FileExtensionGroupsProvider {
 			}
 		}
 
+		String contentType = _mimeTypes.getExtensionContentType(extension);
+
+		for (String key : _MULTIMEDIA_KEYS) {
+			if (StringUtil.startsWith(contentType, key + StringPool.SLASH)) {
+				return key;
+			}
+		}
+
 		return _OTHER;
 	}
 
 	public boolean isOther(String extension) {
-		return !_extensionMimeTypes.containsKey(extension);
+		return Objects.equals(getFileGroupKey(extension), _OTHER);
 	}
 
-	public static class FileExtensionGroup
-		implements Comparable<FileExtensionGroup> {
+	public class FileExtensionGroup implements Comparable<FileExtensionGroup> {
 
 		public FileExtensionGroup(
 			String[] extensions, String key, String[] mimeTypes) {
@@ -111,8 +118,8 @@ public class FileExtensionGroupsProvider {
 				filterFileExtensions,
 				filterFileExtension -> {
 					if (!Objects.equals(_key, _OTHER)) {
-						return ArrayUtil.contains(
-							_extensions, filterFileExtension);
+						return Objects.equals(
+							_key, getFileGroupKey(filterFileExtension));
 					}
 
 					return otherFileExtensions.contains(filterFileExtension);
@@ -170,23 +177,25 @@ public class FileExtensionGroupsProvider {
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) throws Exception {
-		_extensionMimeTypes = new HashMap<>();
-
-		_dlConfiguration = ConfigurableUtil.createConfigurable(
+		DLConfiguration dlConfiguration = ConfigurableUtil.createConfigurable(
 			DLConfiguration.class, properties);
 
-		_fileExtensionGroups = TransformUtil.transform(
+		List<FileExtensionGroup> fileExtensionGroups = TransformUtil.transform(
 			_fileExtensionMimetype.entrySet(),
-			entry -> _createFileExtensionGroup(
-				entry.getKey(), entry.getValue()));
+			entry -> {
+				Function<DLConfiguration, String[]> function = entry.getValue();
 
-		_fileExtensionGroups.sort(Comparator.naturalOrder());
+				return _createFileExtensionGroup(
+					entry.getKey(), function.apply(dlConfiguration));
+			});
+
+		fileExtensionGroups.sort(Comparator.naturalOrder());
+
+		_fileExtensionGroups = fileExtensionGroups;
 	}
 
 	private FileExtensionGroup _createFileExtensionGroup(
-		String key, Function<DLConfiguration, String[]> function) {
-
-		String[] mimeTypes = function.apply(_dlConfiguration);
+		String key, String[] mimeTypes) {
 
 		List<String> extensions = new ArrayList<>();
 
@@ -197,8 +206,6 @@ public class FileExtensionGroupsProvider {
 				String extension = extensionsMimeType.replaceAll(
 					"^\\.", StringPool.BLANK);
 
-				_extensionMimeTypes.put(extension, mimeType);
-
 				extensions.add(extension);
 			}
 		}
@@ -208,6 +215,10 @@ public class FileExtensionGroupsProvider {
 		return new FileExtensionGroup(
 			extensions.toArray(new String[0]), key, mimeTypes);
 	}
+
+	private static final String[] _MULTIMEDIA_KEYS = {
+		"audio", "image", "video"
+	};
 
 	private static final String _OTHER = "other";
 
@@ -245,8 +256,6 @@ public class FileExtensionGroupsProvider {
 					PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_MIME_TYPES
 			).build();
 
-	private volatile DLConfiguration _dlConfiguration;
-	private volatile Map<String, String> _extensionMimeTypes;
 	private volatile List<FileExtensionGroup> _fileExtensionGroups =
 		new ArrayList<>();
 

@@ -20,7 +20,10 @@ page import="com.liferay.dispatch.constants.DispatchWebKeys" %><%@
 page import="com.liferay.dispatch.model.DispatchTrigger" %><%@
 page import="com.liferay.dispatch.talend.archive.exception.TalendArchiveException" %><%@
 page import="com.liferay.dispatch.talend.web.internal.display.context.TalendDispatchDisplayContext" %><%@
+page import="com.liferay.document.library.kernel.exception.FileExtensionException" %><%@
+page import="com.liferay.document.library.kernel.exception.FileSizeException" %><%@
 page import="com.liferay.petra.string.StringPool" %><%@
+page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
 page import="com.liferay.portal.kernel.util.ParamUtil" %><%@
 page import="com.liferay.portal.kernel.util.WebKeys" %>
 

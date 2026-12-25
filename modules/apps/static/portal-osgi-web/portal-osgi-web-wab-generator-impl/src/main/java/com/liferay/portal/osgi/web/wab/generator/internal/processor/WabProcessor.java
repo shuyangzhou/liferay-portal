@@ -318,23 +318,22 @@ public class WabProcessor {
 					if (name.startsWith(batchPathString)) {
 						Files.createDirectories(
 							metatInfBatchPath.resolve(
-								name.replaceFirst("^" + batchPathString, "")));
+								name.substring(batchPathString.length())));
 
 						batchDetected = true;
 					}
 					else if (name.startsWith(frontendPathString)) {
 						Files.createDirectories(
 							metatInfResourcesPath.resolve(
-								name.replaceFirst(
-									"^" + frontendPathString, "")));
+								name.substring(frontendPathString.length())));
 
 						frontendDetected = true;
 					}
 					else if (name.startsWith(siteInitializerPathString)) {
 						Files.createDirectories(
 							siteInitializerResourcesPath.resolve(
-								name.replaceFirst(
-									"^" + siteInitializerPathString, "")));
+								name.substring(
+									siteInitializerPathString.length())));
 
 						siteInitializerDetected = true;
 					}
@@ -353,7 +352,7 @@ public class WabProcessor {
 					Files.copy(
 						zipFile.getInputStream(zipEntry),
 						metatInfBatchPath.resolve(
-							name.replaceFirst("^" + batchPathString, "")));
+							name.substring(batchPathString.length())));
 
 					batchDetected = true;
 				}
@@ -361,7 +360,7 @@ public class WabProcessor {
 					Files.copy(
 						zipFile.getInputStream(zipEntry),
 						metatInfResourcesPath.resolve(
-							name.replaceFirst("^" + frontendPathString, "")));
+							name.substring(frontendPathString.length())));
 
 					frontendDetected = true;
 				}
@@ -369,8 +368,8 @@ public class WabProcessor {
 					Files.copy(
 						zipFile.getInputStream(zipEntry),
 						siteInitializerResourcesPath.resolve(
-							name.replaceFirst(
-								"^" + siteInitializerPathString, "")));
+							name.substring(
+								siteInitializerPathString.length())));
 
 					siteInitializerDetected = true;
 				}
@@ -562,6 +561,25 @@ public class WabProcessor {
 				return _pluginPackageProperties;
 			}
 		}
+	}
+
+	private File _getStoreFile(String infix) {
+		File dir = new File(
+			PropsValues.
+				MODULE_FRAMEWORK_WEB_GENERATOR_GENERATED_WABS_STORE_DIR);
+
+		dir.mkdirs();
+
+		Format format = FastDateFormatFactoryUtil.getSimpleDateFormat(
+			PropsValues.INDEX_DATE_FORMAT_PATTERN);
+		String name = _file.getName();
+
+		return new File(
+			dir,
+			StringBundler.concat(
+				name.substring(0, name.lastIndexOf(StringPool.PERIOD)),
+				StringPool.DASH, format.format(new Date()), infix,
+				FileUtil.getExtension(name)));
 	}
 
 	private String _getVersionedServicePackageName(String partialPackageName) {
@@ -777,7 +795,6 @@ public class WabProcessor {
 
 		_processPropertiesDependencies(
 			analyzer, classes, ".properties", _KNOWN_PROPERTY_KEYS);
-		_processXMLDependencies(analyzer, classes, ".xml");
 		_processXMLDependencies(analyzer, classes, ".xml");
 	}
 
@@ -1594,31 +1611,8 @@ public class WabProcessor {
 	}
 
 	private void _writeAutoDeployedWar(File pluginDir) {
-		File dir = new File(
-			PropsValues.
-				MODULE_FRAMEWORK_WEB_GENERATOR_GENERATED_WABS_STORE_DIR);
-
-		dir.mkdirs();
-
-		StringBundler sb = new StringBundler(5);
-
-		String name = _file.getName();
-
-		sb.append(name.substring(0, name.lastIndexOf(StringPool.PERIOD)));
-
-		sb.append(StringPool.DASH);
-
-		Format format = FastDateFormatFactoryUtil.getSimpleDateFormat(
-			PropsValues.INDEX_DATE_FORMAT_PATTERN);
-
-		sb.append(format.format(new Date()));
-
-		sb.append(".autodeployed.");
-
-		sb.append(FileUtil.getExtension(name));
-
 		try (Jar jar = new Jar(pluginDir)) {
-			jar.write(new File(dir, sb.toString()));
+			jar.write(_getStoreFile(".autodeployed."));
 		}
 		catch (Exception exception) {
 			_log.error("Unable to write JAR file for " + pluginDir, exception);
@@ -1626,30 +1620,7 @@ public class WabProcessor {
 	}
 
 	private void _writeGeneratedWab(File file) throws IOException {
-		File dir = new File(
-			PropsValues.
-				MODULE_FRAMEWORK_WEB_GENERATOR_GENERATED_WABS_STORE_DIR);
-
-		dir.mkdirs();
-
-		StringBundler sb = new StringBundler(5);
-
-		String name = _file.getName();
-
-		sb.append(name.substring(0, name.lastIndexOf(StringPool.PERIOD)));
-
-		sb.append(StringPool.DASH);
-
-		Format format = FastDateFormatFactoryUtil.getSimpleDateFormat(
-			PropsValues.INDEX_DATE_FORMAT_PATTERN);
-
-		sb.append(format.format(new Date()));
-
-		sb.append(".wab.");
-
-		sb.append(FileUtil.getExtension(name));
-
-		FileUtil.copyFile(file, new File(dir, sb.toString()));
+		FileUtil.copyFile(file, _getStoreFile(".wab."));
 	}
 
 	/**

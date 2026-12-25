@@ -41,12 +41,12 @@ public class BlogsExportImportPortletPreferencesProcessor
 
 	@Override
 	public List<Capability> getExportCapabilities() {
-		return ListUtil.fromArray(_blogsPortletDisplayTemplateExportCapability);
+		return ListUtil.fromArray(_exportCapability);
 	}
 
 	@Override
 	public List<Capability> getImportCapabilities() {
-		return ListUtil.fromArray(_blogsPortletDisplayTemplateImportCapability);
+		return ListUtil.fromArray(_importCapability);
 	}
 
 	@Override
@@ -163,13 +163,13 @@ public class BlogsExportImportPortletPreferencesProcessor
 	@Reference(target = "(jakarta.portlet.name=" + BlogsPortletKeys.BLOGS + ")")
 	private PortletDataHandler _blogsPortletDataHandler;
 
-	@Reference(target = "(name=BlogsExportCapability)")
-	private Capability _blogsPortletDisplayTemplateExportCapability;
-
-	@Reference(target = "(name=BlogsImportCapability)")
-	private Capability _blogsPortletDisplayTemplateImportCapability;
+	@Reference(target = "(name=PortletDisplayTemplateExporter)")
+	private Capability _exportCapability;
 
 	@Reference
 	private ExportImportHelper _exportImportHelper;
+
+	@Reference(target = "(name=PortletDisplayTemplateImporter)")
+	private Capability _importCapability;
 
 }

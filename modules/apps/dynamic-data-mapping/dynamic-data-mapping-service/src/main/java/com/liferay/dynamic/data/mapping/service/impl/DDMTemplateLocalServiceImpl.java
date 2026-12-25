@@ -1017,6 +1017,7 @@ public class DDMTemplateLocalServiceImpl
 
 		template.setVersionUserId(user.getUserId());
 		template.setVersionUserName(user.getFullName());
+		template.setModifiedDate(serviceContext.getModifiedDate(null));
 		template.setNameMap(
 			nameMap,
 			LocaleUtil.fromLanguageId(template.getDefaultLanguageId()));

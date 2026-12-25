@@ -72,12 +72,6 @@ public class BreadcrumbDisplayContext {
 			WebKeys.THEME_DISPLAY);
 	}
 
-	public String getAPIURL() {
-		return "/o/headless-asset-library/v1.0/asset-libraries?filter=type " +
-			"eq 'Space'&nestedFields=numberOfConnectedSites" +
-				",numberOfUserAccounts,numberOfUserGroups";
-	}
-
 	public Map<String, Object> getProps() throws Exception {
 		Group group = _getGroup();
 

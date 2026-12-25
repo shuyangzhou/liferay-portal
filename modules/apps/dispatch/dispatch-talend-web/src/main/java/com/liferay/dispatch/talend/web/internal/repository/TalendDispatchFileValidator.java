@@ -9,9 +9,12 @@ import com.liferay.dispatch.repository.BaseDispatchFileValidator;
 import com.liferay.dispatch.repository.DispatchFileValidator;
 import com.liferay.dispatch.repository.exception.DispatchRepositoryException;
 import com.liferay.dispatch.talend.web.internal.configuration.DispatchTalendConfiguration;
+import com.liferay.document.library.kernel.exception.FileExtensionException;
+import com.liferay.document.library.kernel.exception.FileSizeException;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Map;
 
@@ -42,7 +45,11 @@ public class TalendDispatchFileValidator extends BaseDispatchFileValidator {
 		}
 
 		throw new DispatchRepositoryException(
-			"Invalid file extension for " + fileName);
+			"Invalid file extension for " + fileName,
+			new FileExtensionException.InvalidExtension(
+				StringUtil.merge(
+					_dispatchTalendConfiguration.fileExtensions(),
+					StringPool.COMMA_AND_SPACE)));
 	}
 
 	@Override
@@ -54,7 +61,8 @@ public class TalendDispatchFileValidator extends BaseDispatchFileValidator {
 		throw new DispatchRepositoryException(
 			String.format(
 				"File size exceeds %d bytes limit",
-				_dispatchTalendConfiguration.fileMaxSize()));
+				_dispatchTalendConfiguration.fileMaxSize()),
+			new FileSizeException(_dispatchTalendConfiguration.fileMaxSize()));
 	}
 
 	@Activate

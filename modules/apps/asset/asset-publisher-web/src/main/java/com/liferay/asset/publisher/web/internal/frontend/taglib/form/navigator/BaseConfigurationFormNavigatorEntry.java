@@ -9,7 +9,6 @@ import com.liferay.asset.publisher.constants.AssetPublisherConstants;
 import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherSelectionStyleConfigurationUtil;
 import com.liferay.asset.publisher.web.internal.constants.AssetPublisherSelectionStyleConstants;
 import com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
@@ -29,11 +28,6 @@ public abstract class BaseConfigurationFormNavigatorEntry
 	extends BaseJSPFormNavigatorEntry<Object> {
 
 	@Override
-	public String getCategoryKey() {
-		return StringPool.BLANK;
-	}
-
-	@Override
 	public String getFormNavigatorId() {
 		return AssetPublisherConstants.FORM_NAVIGATOR_ID_CONFIGURATION;
 	}
@@ -43,7 +37,36 @@ public abstract class BaseConfigurationFormNavigatorEntry
 		return LanguageUtil.get(locale, getKey());
 	}
 
-	protected String getSelectionStyle() {
+	protected boolean isAssetListSelection() {
+		String selectionStyle = _getSelectionStyle();
+
+		if (Objects.equals(
+				selectionStyle,
+				AssetPublisherSelectionStyleConstants.TYPE_ASSET_LIST) ||
+			Objects.equals(
+				selectionStyle,
+				AssetPublisherSelectionStyleConstants.
+					TYPE_ASSET_LIST_PROVIDER)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	protected boolean isDynamicAssetSelection() {
+		return Objects.equals(
+			_getSelectionStyle(),
+			AssetPublisherSelectionStyleConstants.TYPE_DYNAMIC);
+	}
+
+	protected boolean isManualSelection() {
+		return Objects.equals(
+			_getSelectionStyle(),
+			AssetPublisherSelectionStyleConstants.TYPE_MANUAL);
+	}
+
+	private String _getSelectionStyle() {
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
 
@@ -59,24 +82,6 @@ public abstract class BaseConfigurationFormNavigatorEntry
 			portletPreferences.getValue("selectionStyle", null),
 			AssetPublisherSelectionStyleConfigurationUtil.
 				defaultSelectionStyle());
-	}
-
-	protected boolean isAssetListSelection() {
-		return Objects.equals(
-			getSelectionStyle(),
-			AssetPublisherSelectionStyleConstants.TYPE_ASSET_LIST);
-	}
-
-	protected boolean isDynamicAssetSelection() {
-		return Objects.equals(
-			getSelectionStyle(),
-			AssetPublisherSelectionStyleConstants.TYPE_DYNAMIC);
-	}
-
-	protected boolean isManualSelection() {
-		return Objects.equals(
-			getSelectionStyle(),
-			AssetPublisherSelectionStyleConstants.TYPE_MANUAL);
 	}
 
 }

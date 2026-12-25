@@ -82,13 +82,6 @@ public class StagedGroupStagedModelRepositoryUtil {
 	}
 
 	public static Group fetchExistingGroup(
-		PortletDataContext portletDataContext, long groupId, long liveGroupId) {
-
-		return fetchExistingGroup(
-			portletDataContext, groupId, liveGroupId, null);
-	}
-
-	public static Group fetchExistingGroup(
 		PortletDataContext portletDataContext, long groupId, long liveGroupId,
 		String groupKey) {
 

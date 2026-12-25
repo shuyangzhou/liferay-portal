@@ -67,8 +67,6 @@ import com.liferay.headless.commerce.core.util.CommerceCurrencyUtil;
 import com.liferay.headless.commerce.core.util.DateConfig;
 import com.liferay.headless.commerce.core.util.ExpandoUtil;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
@@ -730,19 +728,19 @@ public class PriceListResourceImpl
 			CommercePriceList commercePriceList, PriceList priceList)
 		throws Exception {
 
-		CommerceCurrency commerceCurrency =
-			commercePriceList.getCommerceCurrency();
+		CommerceCurrency commerceCurrency = null;
 
-		try {
+		if ((GetterUtil.getLong(priceList.getCurrencyId()) > 0) ||
+			Validator.isNotNull(priceList.getCurrencyCode()) ||
+			Validator.isNotNull(priceList.getCurrencyExternalReferenceCode())) {
+
 			commerceCurrency = CommerceCurrencyUtil.getCommerceCurrency(
 				contextCompany.getCompanyId(), priceList.getCurrencyCode(),
 				priceList.getCurrencyExternalReferenceCode(),
 				GetterUtil.getLong(priceList.getCurrencyId()));
 		}
-		catch (NoSuchCurrencyException noSuchCurrencyException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchCurrencyException);
-			}
+		else {
+			commerceCurrency = commercePriceList.getCommerceCurrency();
 		}
 
 		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
@@ -787,9 +785,6 @@ public class PriceListResourceImpl
 		return _updateNestedResources(
 			priceList, commercePriceList, serviceContext);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		PriceListResourceImpl.class);
 
 	private static final EntityModel _entityModel = new PriceListEntityModel();
 

@@ -20,19 +20,6 @@ import java.util.HashMap;
 public class PortletStagingBackgroundTaskStatusMessageTranslator
 	extends DefaultExportImportBackgroundTaskStatusMessageTranslator {
 
-	protected long getAllModelAdditionCountersTotal(
-		BackgroundTaskStatus backgroundTaskStatus) {
-
-		long allModelAdditionCountersTotal = GetterUtil.getLong(
-			backgroundTaskStatus.getAttribute("allModelAdditionCountersTotal"));
-		long currentModelAdditionCountersTotal = GetterUtil.getLong(
-			backgroundTaskStatus.getAttribute(
-				"currentModelAdditionCountersTotal"));
-
-		return allModelAdditionCountersTotal +
-			currentModelAdditionCountersTotal;
-	}
-
 	@Override
 	protected synchronized void translatePortletMessage(
 		BackgroundTaskStatus backgroundTaskStatus, Message message) {

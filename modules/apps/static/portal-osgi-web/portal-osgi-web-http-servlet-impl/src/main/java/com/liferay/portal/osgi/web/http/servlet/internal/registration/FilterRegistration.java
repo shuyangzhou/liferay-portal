@@ -12,7 +12,6 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.osgi.web.http.servlet.internal.HttpServletEndpointController;
-import com.liferay.portal.osgi.web.http.servlet.internal.Match;
 import com.liferay.portal.osgi.web.http.servlet.internal.constants.HttpServletConstants;
 import com.liferay.portal.osgi.web.http.servlet.internal.context.LiferayContextController;
 import com.liferay.portal.osgi.web.http.servlet.internal.servlet.FilterChainImpl;
@@ -42,7 +41,7 @@ import org.osgi.service.http.runtime.dto.FilterDTO;
  * @author Dante Wang
  */
 public class FilterRegistration
-	extends MatchableRegistration<Filter, FilterDTO>
+	extends Registration<Filter, FilterDTO>
 	implements Comparable<FilterRegistration> {
 
 	public FilterRegistration(
@@ -111,8 +110,7 @@ public class FilterRegistration
 
 		FilterDTO otherFilterDTO = filterRegistration.getDTO();
 
-		return Long.compare(
-			Math.abs(filterDTO.serviceId), Math.abs(otherFilterDTO.serviceId));
+		return Long.compare(filterDTO.serviceId, otherFilterDTO.serviceId);
 	}
 
 	@Override
@@ -197,16 +195,8 @@ public class FilterRegistration
 		}
 	}
 
-	@Override
-	public String match(
-		String extension, Match match, String name, String pathInfo,
-		String servletPath) {
-
-		throw new UnsupportedOperationException();
-	}
-
 	public String match(String extension, String name, String requestURI) {
-		if ((name != null) && (getDTO().servletNames != null)) {
+		if (name != null) {
 			for (String servletName : getDTO().servletNames) {
 				if (servletName.equals(name)) {
 					return name;
@@ -300,10 +290,6 @@ public class FilterRegistration
 	}
 
 	private Pattern[] _getPatterns(FilterDTO filterDTO) {
-		if (filterDTO.regexs == null) {
-			return new Pattern[0];
-		}
-
 		return TransformUtil.transform(
 			filterDTO.regexs, Pattern::compile, Pattern.class);
 	}

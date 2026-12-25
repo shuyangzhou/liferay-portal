@@ -29,6 +29,28 @@ import java.util.Map;
  */
 public class PermissionUtil {
 
+	public static Map<String, Object>[] getActions(
+		String className, HttpServletRequest httpServletRequest) {
+
+		List<String> guestUnsupportedActions =
+			ResourceActionsUtil.getResourceGuestUnsupportedActions(
+				null, className);
+
+		return TransformUtil.transformToArray(
+			ResourceActionsUtil.getResourceActions(className),
+			resourceAction -> HashMapBuilder.<String, Object>put(
+				"guestUnsupported",
+				guestUnsupportedActions.contains(resourceAction)
+			).put(
+				"key", resourceAction
+			).put(
+				"label",
+				ResourceActionsUtil.getAction(
+					httpServletRequest, resourceAction)
+			).build(),
+			Map.class);
+	}
+
 	public static Map<String, Map<String, Object>[]> getActionsMap(
 		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
 
@@ -41,7 +63,7 @@ public class PermissionUtil {
 							"L_CMS_BASIC_WEB_CONTENT",
 							themeDisplay.getCompanyId());
 
-				return _getActions(
+				return getActions(
 					objectDefinition.getClassName(), httpServletRequest);
 			}
 		).put(
@@ -53,12 +75,12 @@ public class PermissionUtil {
 							"L_CMS_BASIC_DOCUMENT",
 							themeDisplay.getCompanyId());
 
-				return _getActions(
+				return getActions(
 					objectDefinition.getClassName(), httpServletRequest);
 			}
 		).put(
 			"OBJECT_ENTRY_FOLDERS",
-			() -> _getActions(
+			() -> getActions(
 				ObjectEntryFolder.class.getName(), httpServletRequest)
 		).build();
 	}
@@ -102,28 +124,6 @@ public class PermissionUtil {
 				"name", role.getTitle(themeDisplay.getLocale())
 			).put(
 				"type", String.valueOf(role.getType())
-			).build(),
-			Map.class);
-	}
-
-	private static Map<String, Object>[] _getActions(
-		String className, HttpServletRequest httpServletRequest) {
-
-		List<String> guestUnsupportedActions =
-			ResourceActionsUtil.getResourceGuestUnsupportedActions(
-				null, className);
-
-		return TransformUtil.transformToArray(
-			ResourceActionsUtil.getResourceActions(className),
-			resourceAction -> HashMapBuilder.<String, Object>put(
-				"guestUnsupported",
-				guestUnsupportedActions.contains(resourceAction)
-			).put(
-				"key", resourceAction
-			).put(
-				"label",
-				ResourceActionsUtil.getAction(
-					httpServletRequest, resourceAction)
 			).build(),
 			Map.class);
 	}

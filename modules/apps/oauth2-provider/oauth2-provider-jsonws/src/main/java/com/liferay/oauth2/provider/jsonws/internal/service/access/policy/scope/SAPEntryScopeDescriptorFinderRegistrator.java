@@ -27,6 +27,7 @@ import com.liferay.portal.security.service.access.policy.model.SAPEntry;
 import com.liferay.portal.security.service.access.policy.service.SAPEntryLocalService;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Dictionary;
 import java.util.List;
@@ -56,11 +57,13 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 		return _jaxRsApplicationNames.contains(jaxRsApplicationName);
 	}
 
-	public List<SAPEntryScope> getRegisteredSAPEntryScopes(long companyId) {
+	public Collection<SAPEntryScope> getRegisteredSAPEntryScopes(
+		long companyId) {
+
 		SAPEntryScopeFinder sapEntryScopeFinder =
 			_registeredSAPEntryScopeFinders.get(companyId);
 
-		return new ArrayList<>(sapEntryScopeFinder.getSAPEntryScopes());
+		return sapEntryScopeFinder.getSAPEntryScopes();
 	}
 
 	public void register(long companyId) {

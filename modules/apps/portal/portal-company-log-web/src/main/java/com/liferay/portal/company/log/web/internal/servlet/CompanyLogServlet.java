@@ -108,7 +108,7 @@ public class CompanyLogServlet extends HttpServlet {
 				String action = ParamUtil.getString(
 					httpServletRequest, "action");
 
-				if (Validator.isNotNull(action) && action.equals("read")) {
+				if (action.equals("read")) {
 					_read(httpServletResponse, file);
 
 					return;

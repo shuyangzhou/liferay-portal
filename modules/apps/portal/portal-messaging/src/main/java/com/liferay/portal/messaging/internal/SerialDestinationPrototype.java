@@ -48,14 +48,9 @@ public class SerialDestinationPrototype implements DestinationPrototype {
 		serialDestination.setRejectedExecutionHandler(
 			destinationConfiguration.getRejectedExecutionHandler());
 		serialDestination.setUserLocalService(_userLocalService);
-		serialDestination.setWorkersSize(_WORKERS_CORE_SIZE, _WORKERS_MAX_SIZE);
 
 		return serialDestination;
 	}
-
-	private static final int _WORKERS_CORE_SIZE = 1;
-
-	private static final int _WORKERS_MAX_SIZE = 1;
 
 	private final MessageListenerRegistry _messageListenerRegistry;
 	private final PermissionCheckerFactory _permissionCheckerFactory;

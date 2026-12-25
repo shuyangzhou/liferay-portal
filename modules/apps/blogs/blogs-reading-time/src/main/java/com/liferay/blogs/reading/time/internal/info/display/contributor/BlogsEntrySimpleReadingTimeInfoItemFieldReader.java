@@ -5,14 +5,8 @@
 
 package com.liferay.blogs.reading.time.internal.info.display.contributor;
 
-import com.liferay.blogs.model.BlogsEntry;
-import com.liferay.info.field.InfoField;
-import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.info.item.field.reader.InfoItemFieldReader;
-import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.reading.time.message.ReadingTimeMessageProvider;
-import com.liferay.reading.time.model.ReadingTimeEntry;
-import com.liferay.reading.time.service.ReadingTimeEntryLocalService;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -22,37 +16,22 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = InfoItemFieldReader.class)
 public class BlogsEntrySimpleReadingTimeInfoItemFieldReader
-	implements InfoItemFieldReader<BlogsEntry> {
+	extends BaseBlogsEntryReadingTimeInfoItemFieldReader {
 
 	@Override
-	public InfoField getInfoField() {
-		return InfoField.builder(
-		).infoFieldType(
-			TextInfoFieldType.INSTANCE
-		).namespace(
-			BlogsEntry.class.getSimpleName()
-		).name(
-			"simpleReadingTime"
-		).labelInfoLocalizedValue(
-			InfoLocalizedValue.localize(getClass(), "simple-reading-time")
-		).build();
+	protected String getLabelKey() {
+		return "simple-reading-time";
 	}
 
 	@Override
-	public Object getValue(BlogsEntry blogsEntry) {
-		return InfoLocalizedValue.function(
-			locale -> {
-				ReadingTimeEntry readingTimeEntry =
-					_readingTimeEntryLocalService.fetchOrAddReadingTimeEntry(
-						blogsEntry);
-
-				return _readingTimeMessageProvider.provide(
-					readingTimeEntry, locale);
-			});
+	protected String getName() {
+		return "simpleReadingTime";
 	}
 
-	@Reference
-	private ReadingTimeEntryLocalService _readingTimeEntryLocalService;
+	@Override
+	protected ReadingTimeMessageProvider getReadingTimeMessageProvider() {
+		return _readingTimeMessageProvider;
+	}
 
 	@Reference(target = "(display.style=simple)")
 	private ReadingTimeMessageProvider _readingTimeMessageProvider;

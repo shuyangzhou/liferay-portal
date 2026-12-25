@@ -21,8 +21,6 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
-import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexRequest;
-import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexResponse;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.hits.SearchHit;
@@ -31,6 +29,7 @@ import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.workflow.metrics.internal.configuration.WorkflowMetricsConfiguration;
+import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
 import com.liferay.portal.workflow.metrics.internal.sla.transformer.WorkflowMetricsSLADefinitionTransformer;
 import com.liferay.portal.workflow.metrics.search.index.constants.WorkflowMetricsIndexNameConstants;
 
@@ -88,32 +87,24 @@ public class WorkflowMetricsSLADefinitionTransformerSchedulerJobConfiguration
 			QueriesUtil.term("deleted", Boolean.FALSE));
 	}
 
-	private boolean _hasIndex(long companyId) {
+	private void _transform(long companyId) {
 		if (!_searchCapabilities.isWorkflowMetricsSupported()) {
-			return false;
+			return;
 		}
 
-		IndicesExistsIndexRequest indicesExistsIndexRequest =
-			new IndicesExistsIndexRequest(
-				_indexNameBuilder.getIndexName(companyId) +
-					WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS);
+		String indexName = WorkflowMetricsIndexUtil.getIndexName(
+			companyId, _indexNameBuilder,
+			WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS);
 
-		IndicesExistsIndexResponse indicesExistsIndexResponse =
-			_searchEngineAdapter.execute(indicesExistsIndexRequest);
+		if (!WorkflowMetricsIndexUtil.hasIndex(
+				indexName, _searchEngineAdapter)) {
 
-		return indicesExistsIndexResponse.isExists();
-	}
-
-	private void _transform(long companyId) {
-		if (!_hasIndex(companyId)) {
 			return;
 		}
 
 		SearchSearchRequest searchSearchRequest = new SearchSearchRequest();
 
-		searchSearchRequest.setIndexNames(
-			_indexNameBuilder.getIndexName(companyId) +
-				WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS);
+		searchSearchRequest.setIndexNames(indexName);
 
 		BooleanQuery booleanQuery = QueriesUtil.booleanQuery();
 

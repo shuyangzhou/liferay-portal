@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
@@ -114,7 +113,9 @@ public class ViewAllSpacesDisplayContext {
 	public Map<String, Object> getBreadcrumbProps() throws PortalException {
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
-		_addBreadcrumbItem(jsonArray, false, null, _getLayoutName());
+		_addBreadcrumbItem(
+			jsonArray, false, null,
+			SectionDisplayContextUtil.getLayoutName(_themeDisplay));
 
 		return HashMapBuilder.<String, Object>put(
 			"breadcrumbItems", jsonArray
@@ -226,16 +227,6 @@ public class ViewAllSpacesDisplayContext {
 			));
 	}
 
-	private String _getLayoutName() {
-		Layout layout = _themeDisplay.getLayout();
-
-		if (layout == null) {
-			return null;
-		}
-
-		return layout.getName(_themeDisplay.getLocale(), true);
-	}
-
 	private String _getNewSpaceCreationURL() {
 		return StringBundler.concat(
 			_themeDisplay.getPathFriendlyURLPublic(),
@@ -323,26 +314,8 @@ public class ViewAllSpacesDisplayContext {
 	private Map<String, Object> _getSpacePermissionAdditionalProps() {
 		return HashMapBuilder.<String, Object>put(
 			"actions",
-			() -> {
-				List<String> guestUnsupportedActions =
-					ResourceActionsUtil.getResourceGuestUnsupportedActions(
-						null, DepotEntry.class.getName());
-
-				return TransformUtil.transformToArray(
-					ResourceActionsUtil.getResourceActions(
-						DepotEntry.class.getName()),
-					resourceAction -> HashMapBuilder.<String, Object>put(
-						"guestUnsupported",
-						guestUnsupportedActions.contains(resourceAction)
-					).put(
-						"key", resourceAction
-					).put(
-						"label",
-						ResourceActionsUtil.getAction(
-							_httpServletRequest, resourceAction)
-					).build(),
-					Map.class);
-			}
+			() -> PermissionUtil.getActions(
+				DepotEntry.class.getName(), _httpServletRequest)
 		).put(
 			"roles",
 			() -> {

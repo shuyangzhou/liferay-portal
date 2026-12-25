@@ -11,7 +11,6 @@ import com.liferay.oauth2.provider.scope.liferay.ScopeLocator;
 import com.liferay.oauth2.provider.scope.liferay.spi.ApplicationDescriptorLocator;
 import com.liferay.oauth2.provider.scope.liferay.spi.ScopeDescriptorLocator;
 import com.liferay.oauth2.provider.scope.spi.scope.matcher.ScopeMatcherFactory;
-import com.liferay.oauth2.provider.service.OAuth2ApplicationScopeAliasesLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationService;
 import com.liferay.oauth2.provider.service.OAuth2ScopeGrantLocalService;
 import com.liferay.oauth2.provider.web.internal.constants.OAuth2ProviderPortletKeys;
@@ -29,7 +28,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
@@ -60,14 +58,14 @@ public class AssignScopesMVCRenderCommand implements MVCRenderCommand {
 	public String render(
 		RenderRequest renderRequest, RenderResponse renderResponse) {
 
-		ThemeDisplay themeDisplay = getThemeDisplay(renderRequest);
-
 		try {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
 			renderRequest.setAttribute(
 				OAuth2ProviderWebKeys.OAUTH2_ADMIN_PORTLET_DISPLAY_CONTEXT,
 				new AssignScopesDisplayContext(
 					_applicationDescriptorLocator, _dlURLHelper,
-					_oAuth2ApplicationScopeAliasesLocalService,
 					_oAuth2ApplicationService, _oAuth2ProviderConfiguration,
 					_oAuth2ScopeGrantLocalService, renderRequest,
 					_scopeDescriptorLocator, _scopeLocator, themeDisplay));
@@ -79,9 +77,8 @@ public class AssignScopesMVCRenderCommand implements MVCRenderCommand {
 				renderRequest.setAttribute(
 					OAuth2ProviderWebKeys.ASSIGN_SCOPES_TREE_DISPLAY_CONTEXT,
 					new AssignScopesTreeDisplayContext(
-						_dlURLHelper,
-						_oAuth2ApplicationScopeAliasesLocalService,
-						_oAuth2ApplicationService, _oAuth2ProviderConfiguration,
+						_dlURLHelper, _oAuth2ApplicationService,
+						_oAuth2ProviderConfiguration,
 						_oAuth2ScopeGrantLocalService, renderRequest,
 						_scopeDescriptorLocator, _scopeLocator,
 						_getScopeMatcherFactory(themeDisplay.getCompanyId()),
@@ -112,10 +109,6 @@ public class AssignScopesMVCRenderCommand implements MVCRenderCommand {
 		_serviceTrackerMap.close();
 	}
 
-	protected ThemeDisplay getThemeDisplay(PortletRequest portletRequest) {
-		return (ThemeDisplay)portletRequest.getAttribute(WebKeys.THEME_DISPLAY);
-	}
-
 	private ScopeMatcherFactory _getScopeMatcherFactory(long companyId) {
 		ScopeMatcherFactory scopeMatcherFactory = _serviceTrackerMap.getService(
 			String.valueOf(companyId));
@@ -138,10 +131,6 @@ public class AssignScopesMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private DLURLHelper _dlURLHelper;
-
-	@Reference
-	private OAuth2ApplicationScopeAliasesLocalService
-		_oAuth2ApplicationScopeAliasesLocalService;
 
 	@Reference
 	private OAuth2ApplicationService _oAuth2ApplicationService;

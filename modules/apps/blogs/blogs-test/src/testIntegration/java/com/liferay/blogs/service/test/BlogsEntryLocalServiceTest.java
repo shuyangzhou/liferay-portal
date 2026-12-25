@@ -12,7 +12,6 @@ import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
-import com.liferay.blogs.attachments.test.BlogsEntryAttachmentFileEntryHelperTest;
 import com.liferay.blogs.constants.BlogsConstants;
 import com.liferay.blogs.exception.EntryContentException;
 import com.liferay.blogs.exception.EntrySmallImageNameException;
@@ -45,7 +44,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.module.util.BundleUtil;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
@@ -94,8 +92,6 @@ import com.liferay.subscription.service.SubscriptionLocalServiceUtil;
 import java.io.InputStream;
 import java.io.Serializable;
 
-import java.lang.reflect.Method;
-
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -106,14 +102,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
 
 /**
  * @author Cristina González
@@ -127,21 +119,6 @@ public class BlogsEntryLocalServiceTest {
 	public static final AggregateTestRule aggregateTestRule =
 		new AggregateTestRule(
 			new LiferayIntegrationTestRule(), SynchronousMailTestRule.INSTANCE);
-
-	@BeforeClass
-	public static void setUpClass() throws Exception {
-		Bundle bundle = FrameworkUtil.getBundle(
-			BlogsEntryAttachmentFileEntryHelperTest.class);
-
-		bundle = BundleUtil.getBundle(
-			bundle.getBundleContext(), "com.liferay.blogs.web");
-
-		Class<?> clazz = bundle.loadClass(
-			"com.liferay.blogs.web.internal.util.BlogsUtil");
-
-		_getUrlTitleMethod = clazz.getMethod(
-			"getUrlTitle", Long.TYPE, String.class);
-	}
 
 	@Before
 	public void setUp() throws Exception {
@@ -1195,9 +1172,7 @@ public class BlogsEntryLocalServiceTest {
 			ServiceContextTestUtil.getServiceContext(
 				_group, _user.getUserId()));
 
-		Assert.assertEquals(
-			_getUrlTitleMethod.invoke(null, entry.getEntryId(), title),
-			entry.getUrlTitle());
+		Assert.assertEquals(StringUtil.toLowerCase(title), entry.getUrlTitle());
 	}
 
 	@Test
@@ -1211,9 +1186,7 @@ public class BlogsEntryLocalServiceTest {
 			ServiceContextTestUtil.getServiceContext(
 				_group, _user.getUserId()));
 
-		Assert.assertEquals(
-			_getUrlTitleMethod.invoke(null, entry.getEntryId(), title),
-			entry.getUrlTitle());
+		Assert.assertEquals(StringUtil.toLowerCase(title), entry.getUrlTitle());
 	}
 
 	@Test
@@ -1655,8 +1628,6 @@ public class BlogsEntryLocalServiceTest {
 			unsafeRunnable.run();
 		}
 	}
-
-	private static Method _getUrlTitleMethod;
 
 	@Inject
 	private AssetCategoryLocalService _assetCategoryLocalService;

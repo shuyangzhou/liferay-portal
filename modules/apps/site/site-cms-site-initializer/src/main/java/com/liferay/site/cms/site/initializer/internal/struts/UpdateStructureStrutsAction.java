@@ -92,8 +92,6 @@ public class UpdateStructureStrutsAction implements StrutsAction {
 					repeatableGroupObjectDefinitionsJSONArray));
 		}
 		catch (Exception exception) {
-			jsonObject = _jsonFactory.createJSONObject();
-
 			jsonObject.put(
 				"error",
 				_language.get(

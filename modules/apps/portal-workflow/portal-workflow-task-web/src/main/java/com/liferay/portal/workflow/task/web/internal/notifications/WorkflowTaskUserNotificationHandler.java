@@ -111,19 +111,9 @@ public class WorkflowTaskUserNotificationHandler
 			return false;
 		}
 
-		long ctCollectionId = jsonObject.getLong(
-			WorkflowConstants.CONTEXT_CT_COLLECTION_ID);
+		if (_getCTCollectionId(jsonObject) ==
+				CTCollectionThreadLocal.getCTCollectionId()) {
 
-		CTCollection ctCollection = _ctCollectionLocalService.fetchCTCollection(
-			ctCollectionId);
-
-		if ((ctCollection != null) &&
-			(ctCollection.getStatus() == WorkflowConstants.STATUS_APPROVED)) {
-
-			ctCollectionId = CTConstants.CT_COLLECTION_ID_PRODUCTION;
-		}
-
-		if (ctCollectionId == CTCollectionThreadLocal.getCTCollectionId()) {
 			return true;
 		}
 
@@ -231,6 +221,22 @@ public class WorkflowTaskUserNotificationHandler
 		return StringPool.BLANK;
 	}
 
+	private long _getCTCollectionId(JSONObject jsonObject) {
+		long ctCollectionId = jsonObject.getLong(
+			WorkflowConstants.CONTEXT_CT_COLLECTION_ID);
+
+		CTCollection ctCollection = _ctCollectionLocalService.fetchCTCollection(
+			ctCollectionId);
+
+		if ((ctCollection != null) &&
+			(ctCollection.getStatus() == WorkflowConstants.STATUS_APPROVED)) {
+
+			return CTConstants.CT_COLLECTION_ID_PRODUCTION;
+		}
+
+		return ctCollectionId;
+	}
+
 	private String _getMessage(
 			UserNotificationEvent userNotificationEvent,
 			ServiceContext serviceContext)
@@ -245,18 +251,7 @@ public class WorkflowTaskUserNotificationHandler
 		long workflowTaskId = jsonObject.getLong("workflowTaskId");
 
 		if (workflowTaskId > 0) {
-			long ctCollectionId = jsonObject.getLong(
-				WorkflowConstants.CONTEXT_CT_COLLECTION_ID);
-
-			CTCollection ctCollection =
-				_ctCollectionLocalService.fetchCTCollection(ctCollectionId);
-
-			if ((ctCollection != null) &&
-				(ctCollection.getStatus() ==
-					WorkflowConstants.STATUS_APPROVED)) {
-
-				ctCollectionId = CTConstants.CT_COLLECTION_ID_PRODUCTION;
-			}
+			long ctCollectionId = _getCTCollectionId(jsonObject);
 
 			WorkflowTask workflowTask = _fetchWorkflowTask(
 				ctCollectionId, workflowTaskId);
@@ -316,22 +311,9 @@ public class WorkflowTaskUserNotificationHandler
 				return false;
 			}
 
-			long ctCollectionId = jsonObject.getLong(
-				WorkflowConstants.CONTEXT_CT_COLLECTION_ID);
-
-			CTCollection ctCollection =
-				_ctCollectionLocalService.fetchCTCollection(ctCollectionId);
-
-			if ((ctCollection != null) &&
-				(ctCollection.getStatus() ==
-					WorkflowConstants.STATUS_APPROVED)) {
-
-				ctCollectionId = CTConstants.CT_COLLECTION_ID_PRODUCTION;
-			}
-
 			try (SafeCloseable safeCloseable =
 					CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
-						ctCollectionId)) {
+						_getCTCollectionId(jsonObject))) {
 
 				return WorkflowTaskManagerUtil.isNotifiableUser(
 					serviceContext.getUserId(),

@@ -6,7 +6,6 @@
 package com.liferay.portal.osgi.web.http.servlet.internal.context.osgi.util.tracker;
 
 import com.liferay.osgi.util.StringPlus;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
@@ -46,8 +45,7 @@ import org.osgi.service.http.whiteboard.HttpWhiteboardConstants;
  * @author Dante Wang
  */
 public class ServletServiceTrackerCustomizer
-	extends BaseServiceTrackerCustomizer
-		<Servlet, ServletRegistration, AtomicReference<ServletRegistration>> {
+	extends BaseServiceTrackerCustomizer<Servlet, ServletRegistration> {
 
 	public ServletServiceTrackerCustomizer(
 		BundleContext bundleContext,
@@ -252,15 +250,14 @@ public class ServletServiceTrackerCustomizer
 				}
 			}
 
-			errorPageDTO.errorCodes = TransformUtil.transformToLongArray(
-				httpErrorCodes, errorCode -> errorCode);
+			errorPageDTO.errorCodes = ArrayUtil.toLongArray(httpErrorCodes);
 			errorPageDTO.exceptions = exceptionErrorPages.toArray(
 				new String[0]);
 			errorPageDTO.initParams = servletDTO.initParams;
 			errorPageDTO.name = servletDTO.name;
 			errorPageDTO.serviceId = servletDTO.serviceId;
 			errorPageDTO.servletContextId = servletContextHelperServiceId;
-			errorPageDTO.servletInfo = servlet.getServletInfo();
+			errorPageDTO.servletInfo = servletDTO.servletInfo;
 		}
 
 		return new ObjectValuePair<>(servletDTO, errorPageDTO);

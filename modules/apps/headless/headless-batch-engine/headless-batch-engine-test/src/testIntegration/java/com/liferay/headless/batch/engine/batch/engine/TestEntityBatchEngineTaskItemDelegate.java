@@ -34,6 +34,13 @@ import org.osgi.service.component.annotations.Component;
 public class TestEntityBatchEngineTaskItemDelegate
 	extends BaseBatchEngineTaskItemDelegate<TestEntity> {
 
+	@Override
+	public TestEntity createItem(
+		TestEntity testEntity, Map<String, Serializable> parameters) {
+
+		return testEntity;
+	}
+
 	public void generate(int testEntitiesCount) {
 		for (int i = 0; i < testEntitiesCount; i++) {
 			TestEntity testEntity = new TestEntity();

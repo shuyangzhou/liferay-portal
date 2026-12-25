@@ -57,8 +57,6 @@ public class WorkflowInstanceViewDisplayContext
 
 		super(liferayPortletRequest, liferayPortletResponse);
 
-		_liferayPortletRequest = liferayPortletRequest;
-
 		_workflowComparatorFactory = workflowComparatorFactory;
 		_workflowLogManager = workflowLogManager;
 	}
@@ -263,7 +261,7 @@ public class WorkflowInstanceViewDisplayContext
 		}
 
 		if (Objects.equals(
-				ParamUtil.getString(_liferayPortletRequest, "type"),
+				ParamUtil.getString(liferayPortletRequest, "type"),
 				"document")) {
 
 			_showExtraInfo = true;
@@ -376,7 +374,6 @@ public class WorkflowInstanceViewDisplayContext
 
 	private String _displayStyle;
 	private String _keywords;
-	private final LiferayPortletRequest _liferayPortletRequest;
 	private String _navigation;
 	private String _orderByCol;
 	private String _orderByType;

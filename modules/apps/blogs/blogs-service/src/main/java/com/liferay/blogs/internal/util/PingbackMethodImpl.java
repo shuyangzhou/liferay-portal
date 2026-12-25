@@ -38,9 +38,7 @@ import com.liferay.portal.kernel.xmlrpc.Response;
 import com.liferay.portal.kernel.xmlrpc.XmlRpcConstants;
 import com.liferay.portal.xmlrpc.XmlRpcUtil;
 
-import java.net.InetAddress;
 import java.net.URL;
-import java.net.UnknownHostException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -130,41 +128,8 @@ public class PingbackMethodImpl implements Method {
 		}
 	}
 
-	public void setInetAddressLookup(InetAddressLookup inetAddressLookup) {
-		_inetAddressLookup = inetAddressLookup;
-	}
-
-	public void setPingbackProperties(PingbackProperties pingbackProperties) {
-		_pingbackProperties = pingbackProperties;
-	}
-
-	public void setPortletIdLookup(PortletIdLookup portletIdLookup) {
-		_portletIdLookup = portletIdLookup;
-	}
-
-	public interface InetAddressLookup {
-
-		public InetAddress getInetAddressByName(String domain);
-
-	}
-
-	public interface PingbackProperties {
-
-		public int getLinkbackExcerptLength();
-
-		public boolean isPingbackEnabled();
-
-	}
-
-	public interface PortletIdLookup {
-
-		public String getPortletId(
-			String className, PortletProvider.Action action);
-
-	}
-
 	private Response _addPingback(long companyId) throws Exception {
-		if (!_isPingbackEnabled()) {
+		if (!PropsValues.BLOGS_PINGBACK_ENABLED) {
 			return XmlRpcUtil.createFault(
 				XmlRpcConstants.REQUESTED_METHOD_NOT_FOUND,
 				"Pingbacks are disabled");
@@ -227,7 +192,7 @@ public class PingbackMethodImpl implements Method {
 
 		serviceContext.setAttribute("pingbackUserName", pingbackUserName);
 
-		String portletId = _getPortletId(
+		String portletId = PortletProviderUtil.getPortletId(
 			BlogsEntry.class.getName(), PortletProvider.Action.VIEW);
 
 		if (Validator.isNull(portletId)) {
@@ -274,7 +239,7 @@ public class PingbackMethodImpl implements Method {
 		Map<String, String[]> params = new HashMap<>();
 
 		Portlet portlet = _portletLocalService.getPortletById(
-			_getPortletId(
+			PortletProviderUtil.getPortletId(
 				BlogsEntry.class.getName(), PortletProvider.Action.VIEW));
 
 		FriendlyURLMapper friendlyURLMapper =
@@ -334,7 +299,7 @@ public class PingbackMethodImpl implements Method {
 
 				String body = textExtractor.toString();
 
-				if (body.length() < _getLinkbackExcerptLength()) {
+				if (body.length() < PropsValues.BLOGS_LINKBACK_EXCERPT_LENGTH) {
 					element = element.getParentElement();
 
 					if (element != null) {
@@ -344,29 +309,12 @@ public class PingbackMethodImpl implements Method {
 					}
 				}
 
-				return StringUtil.shorten(body, _getLinkbackExcerptLength());
+				return StringUtil.shorten(
+					body, PropsValues.BLOGS_LINKBACK_EXCERPT_LENGTH);
 			}
 		}
 
 		return StringPool.BLANK;
-	}
-
-	private InetAddress _getInetAddressByName(String domain)
-		throws UnknownHostException {
-
-		if (_inetAddressLookup != null) {
-			return _inetAddressLookup.getInetAddressByName(domain);
-		}
-
-		return InetAddressUtil.getInetAddressByName(domain);
-	}
-
-	private int _getLinkbackExcerptLength() {
-		if (_pingbackProperties != null) {
-			return _pingbackProperties.getLinkbackExcerptLength();
-		}
-
-		return PropsValues.BLOGS_LINKBACK_EXCERPT_LENGTH;
 	}
 
 	private Http.Options _getOptions() {
@@ -383,7 +331,7 @@ public class PingbackMethodImpl implements Method {
 
 		if (paramArray == null) {
 			String namespace = _portal.getPortletNamespace(
-				_getPortletId(
+				PortletProviderUtil.getPortletId(
 					BlogsEntry.class.getName(), PortletProvider.Action.VIEW));
 
 			paramArray = params.get(namespace + name);
@@ -394,16 +342,6 @@ public class PingbackMethodImpl implements Method {
 		}
 
 		return null;
-	}
-
-	private String _getPortletId(
-		String className, PortletProvider.Action action) {
-
-		if (_portletIdLookup != null) {
-			return _portletIdLookup.getPortletId(className, action);
-		}
-
-		return PortletProviderUtil.getPortletId(className, action);
 	}
 
 	private String _getSourceHTML() {
@@ -430,7 +368,7 @@ public class PingbackMethodImpl implements Method {
 			}
 
 			return !InetAddressUtil.isLocalInetAddress(
-				_getInetAddressByName(url.getHost()));
+				InetAddressUtil.getInetAddressByName(url.getHost()));
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
@@ -439,14 +377,6 @@ public class PingbackMethodImpl implements Method {
 		}
 
 		return false;
-	}
-
-	private boolean _isPingbackEnabled() {
-		if (_pingbackProperties != null) {
-			return _pingbackProperties.isPingbackEnabled();
-		}
-
-		return PropsValues.BLOGS_PINGBACK_ENABLED;
 	}
 
 	private Response _validateSource(String html) {
@@ -479,17 +409,11 @@ public class PingbackMethodImpl implements Method {
 	@Reference
 	private Http _http;
 
-	private InetAddressLookup _inetAddressLookup;
-
 	@Reference
 	private Language _language;
 
-	private PingbackProperties _pingbackProperties;
-
 	@Reference
 	private Portal _portal;
-
-	private PortletIdLookup _portletIdLookup;
 
 	@Reference
 	private PortletLocalService _portletLocalService;

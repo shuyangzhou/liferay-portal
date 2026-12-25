@@ -81,11 +81,11 @@ public class SpaceSettingsComponentSectionFragmentRendererTest {
 			"_depotEntryModelResourcePermission",
 			_depotEntryModelResourcePermission);
 		ReflectionTestUtil.setFieldValue(
-			_spaceSettingsComponentSectionFragmentRenderer,
-			"_groupLocalService", _groupLocalService);
-		ReflectionTestUtil.setFieldValue(
 			_spaceSettingsComponentSectionFragmentRenderer, "_jsonFactory",
 			_jsonFactory);
+		ReflectionTestUtil.setFieldValue(
+			_spaceSettingsComponentSectionFragmentRenderer, "groupLocalService",
+			_groupLocalService);
 	}
 
 	@Test(expected = PrincipalException.class)

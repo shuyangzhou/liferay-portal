@@ -33,8 +33,13 @@ public class PatcherFixSchedulerJobConfiguration
 	public UnsafeRunnable<Exception> getJobExecutorUnsafeRunnable() {
 		return () -> _companyLocalService.forEachCompanyId(
 			companyId -> {
+				String patcherStatusPath =
+					_patcherConfiguration.patcherStatusPath();
+
 				PatcherUtil.processOSBPatcherStatusFiles(
-					companyId, _patcherConfiguration.patcherStatusFixPath());
+					companyId,
+					patcherStatusPath +
+						_patcherConfiguration.patcherStatusFixPath());
 
 				PatcherUtil.notifyUsersInactivePatcherBaseModels();
 			});

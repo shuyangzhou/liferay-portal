@@ -92,44 +92,21 @@ public class PluginPackageUtil {
 	public static PluginPackage readPluginPackageProperties(
 		String displayName, Properties properties) {
 
-		int pos = displayName.indexOf("-portlet");
+		String pluginType = null;
+		int pos = -1;
 
-		String pluginType = Plugin.TYPE_PORTLET;
+		String delimitedDisplayName = displayName + "-";
 
-		if (pos == -1) {
-			pos = displayName.indexOf("-client-extension");
+		for (int i = 0; (pos == -1) && (i < _PLUGIN_TYPES.length); i++) {
+			pluginType = _PLUGIN_TYPES[i];
 
-			pluginType = _TYPE_CLIENT_EXTENSION;
+			pos = delimitedDisplayName.indexOf("-" + pluginType + "-");
 		}
 
-		if (pos == -1) {
-			pos = displayName.indexOf("-ext");
+		for (int i = 0; (pos == -1) && (i < _PLUGIN_TYPES.length); i++) {
+			pluginType = _PLUGIN_TYPES[i];
 
-			pluginType = _TYPE_EXT;
-		}
-
-		if (pos == -1) {
-			pos = displayName.indexOf("-hook");
-
-			pluginType = Plugin.TYPE_HOOK;
-		}
-
-		if (pos == -1) {
-			pos = displayName.indexOf("-layouttpl");
-
-			pluginType = Plugin.TYPE_LAYOUT_TEMPLATE;
-		}
-
-		if (pos == -1) {
-			pos = displayName.indexOf("-theme");
-
-			pluginType = Plugin.TYPE_THEME;
-		}
-
-		if (pos == -1) {
-			pos = displayName.indexOf("-web");
-
-			pluginType = Plugin.TYPE_WEB;
+			pos = displayName.indexOf("-" + pluginType);
 		}
 
 		if (pos == -1) {
@@ -147,6 +124,10 @@ public class PluginPackageUtil {
 
 		if (Validator.isNull(moduleVersion)) {
 			int moduleVersionPos = pos + pluginType.length() + 2;
+
+			if (displayName.startsWith("-", moduleVersionPos)) {
+				moduleVersionPos++;
+			}
 
 			if (displayName.length() > moduleVersionPos) {
 				moduleVersion = displayName.substring(moduleVersionPos);
@@ -605,9 +586,10 @@ public class PluginPackageUtil {
 		return screenshots;
 	}
 
-	private static final String _TYPE_CLIENT_EXTENSION = "client-extension";
-
-	private static final String _TYPE_EXT = "ext";
+	private static final String[] _PLUGIN_TYPES = {
+		Plugin.TYPE_PORTLET, "client-extension", "ext", Plugin.TYPE_HOOK,
+		Plugin.TYPE_LAYOUT_TEMPLATE, Plugin.TYPE_THEME, Plugin.TYPE_WEB
+	};
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		PluginPackageUtil.class);

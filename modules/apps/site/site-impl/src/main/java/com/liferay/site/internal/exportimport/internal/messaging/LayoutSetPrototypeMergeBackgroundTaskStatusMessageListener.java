@@ -110,10 +110,10 @@ public class LayoutSetPrototypeMergeBackgroundTaskStatusMessageListener
 			return;
 		}
 
-		BackgroundTask[] incompletedBackgroundTasks = _getBackgroundTasks(
+		List<BackgroundTask> incompletedBackgroundTasks = _getBackgroundTasks(
 			false, layoutSetGroupIds, sessionId);
 
-		if (incompletedBackgroundTasks.length > 0) {
+		if (!incompletedBackgroundTasks.isEmpty()) {
 			return;
 		}
 
@@ -124,10 +124,10 @@ public class LayoutSetPrototypeMergeBackgroundTaskStatusMessageListener
 		}
 
 		try {
-			BackgroundTask[] completedBackgroundTasks = _getBackgroundTasks(
+			List<BackgroundTask> completedBackgroundTasks = _getBackgroundTasks(
 				true, layoutSetGroupIds, sessionId);
 
-			if (completedBackgroundTasks.length < layoutSetGroupIds.length) {
+			if (completedBackgroundTasks.size() < layoutSetGroupIds.length) {
 				return;
 			}
 
@@ -141,7 +141,7 @@ public class LayoutSetPrototypeMergeBackgroundTaskStatusMessageListener
 			}
 
 			Set<Integer> backgroundTaskStatuses = new HashSet<>(
-				TransformUtil.transformToList(
+				TransformUtil.transform(
 					completedBackgroundTasks, BackgroundTask::getStatus));
 
 			if (LayoutSetPrototypeNotificationUtil.hasPreValidationErrors(
@@ -237,7 +237,7 @@ public class LayoutSetPrototypeMergeBackgroundTaskStatusMessageListener
 		}
 	}
 
-	private BackgroundTask[] _getBackgroundTasks(
+	private List<BackgroundTask> _getBackgroundTasks(
 		boolean completed, Long[] layoutSetGroupIds, String sessionId) {
 
 		List<BackgroundTask> backgroundTasks =
@@ -258,7 +258,7 @@ public class LayoutSetPrototypeMergeBackgroundTaskStatusMessageListener
 					)
 				));
 
-		return TransformUtil.transformToArray(
+		return TransformUtil.transform(
 			backgroundTasks,
 			backgroundTask -> {
 				Map<String, Serializable> taskContextMap =
@@ -277,8 +277,7 @@ public class LayoutSetPrototypeMergeBackgroundTaskStatusMessageListener
 				}
 
 				return backgroundTask;
-			},
-			BackgroundTask.class);
+			});
 	}
 
 	private void _markNotificationProcessed(BackgroundTask backgroundTask) {

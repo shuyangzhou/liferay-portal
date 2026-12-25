@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
 import com.liferay.site.cms.site.initializer.internal.display.context.ViewDashboardDisplayContext;
-import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporterRegistry;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -61,7 +60,7 @@ public class ViewDashboardJSPSectionFragmentRenderer
 			httpServletRequest, _objectDefinitionService, _roleLocalService,
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY),
-			_translationInfoItemFieldValuesExporterRegistry,
+			translationInfoItemFieldValuesExporterRegistry,
 			_viewBrokenLinksSectionFDSItemsActions,
 			_viewMissingRequiredFieldsSectionFDSItemsActions,
 			_viewUnlinkedContentSectionFDSItemsActions);
@@ -88,10 +87,6 @@ public class ViewDashboardJSPSectionFragmentRenderer
 
 	@Reference
 	private RoleLocalService _roleLocalService;
-
-	@Reference
-	private TranslationInfoItemFieldValuesExporterRegistry
-		_translationInfoItemFieldValuesExporterRegistry;
 
 	@Reference(
 		target = "(frontend.data.set.name=" + CMSSiteInitializerFDSNames.BROKEN_LINKS_SECTION + ")"

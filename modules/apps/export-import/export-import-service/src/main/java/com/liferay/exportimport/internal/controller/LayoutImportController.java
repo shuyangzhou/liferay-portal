@@ -14,6 +14,7 @@ import com.liferay.exportimport.internal.lar.GroupImporter;
 import com.liferay.exportimport.internal.lar.PortletLayoutListenerHelper;
 import com.liferay.exportimport.internal.util.GroupExportImportParameterUtil;
 import com.liferay.exportimport.internal.util.ManifestXMLFilePathUtil;
+import com.liferay.exportimport.internal.util.SchemaVersionUtil;
 import com.liferay.exportimport.kernel.controller.ExportImportController;
 import com.liferay.exportimport.kernel.controller.ImportController;
 import com.liferay.exportimport.kernel.exception.LARFileException;
@@ -59,7 +60,6 @@ import com.liferay.portal.kernel.model.LayoutPrototype;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.portal.kernel.plugin.Version;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -99,8 +99,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.function.BiPredicate;
 
 import org.apache.commons.lang.time.StopWatch;
 
@@ -518,44 +516,10 @@ public class LayoutImportController implements ImportController {
 			}
 		}
 		else {
-			BiPredicate<Version, Version> majorVersionBiPredicate =
-				(currentVersion, importVersion) -> Objects.equals(
-					currentVersion.getMajor(), importVersion.getMajor());
-
-			BiPredicate<Version, Version> minorVersionBiPredicate =
-				(currentVersion, importVersion) -> {
-					int currentMinorVersion = GetterUtil.getInteger(
-						currentVersion.getMinor(), -1);
-					int importedMinorVersion = GetterUtil.getInteger(
-						importVersion.getMinor(), -1);
-
-					if (((currentMinorVersion == -1) &&
-						 (importedMinorVersion == -1)) ||
-						(currentMinorVersion < importedMinorVersion)) {
-
-						return false;
-					}
-
-					return true;
-				};
-
-			BiPredicate<Version, Version> manifestVersionBiPredicate =
-				(currentVersion, importVersion) -> {
-					BiPredicate<Version, Version> versionBiPredicate =
-						majorVersionBiPredicate.and(minorVersionBiPredicate);
-
-					return versionBiPredicate.test(
-						currentVersion, importVersion);
-				};
-
 			String importSchemaVersion = GetterUtil.getString(
 				headerElement.attributeValue("schema-version"), "1.0.0");
 
-			if (!manifestVersionBiPredicate.test(
-					Version.getInstance(
-						ExportImportConstants.EXPORT_IMPORT_SCHEMA_VERSION),
-					Version.getInstance(importSchemaVersion))) {
-
+			if (!SchemaVersionUtil.isCompatible(importSchemaVersion)) {
 				throw new LayoutImportException(
 					LayoutImportException.TYPE_WRONG_LAR_SCHEMA_VERSION,
 					new Object[] {

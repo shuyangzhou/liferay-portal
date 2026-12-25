@@ -304,7 +304,13 @@ public class AuthorizationCodeGrantServiceRegistrator {
 			HttpServletRequest httpServletRequest =
 				messageContext.getHttpServletRequest();
 
-			for (Cookie cookie : httpServletRequest.getCookies()) {
+			Cookie[] cookies = httpServletRequest.getCookies();
+
+			if (cookies == null) {
+				return null;
+			}
+
+			for (Cookie cookie : cookies) {
 				if (Objects.equals(cookieName, cookie.getName())) {
 					return cookie.getValue();
 				}

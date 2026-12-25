@@ -40,7 +40,6 @@ PortletURL portletURL = entriesSearchContainer.getIteratorURL();
 		<aui:input name="<%= Constants.CMD %>" type="hidden" />
 		<aui:input name="redirect" type="hidden" value="<%= portletURL.toString() %>" />
 		<aui:input name="deleteEntryIds" type="hidden" />
-		<aui:input name="selectAll" type="hidden" value="<%= false %>" />
 
 		<c:if test="<%= (assetCategoryId != 0) || Validator.isNotNull(assetTagName) %>">
 			<liferay-asset:categorization-filter

@@ -44,8 +44,6 @@ import jakarta.portlet.ActionResponse;
 
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.concurrent.Callable;
-
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -83,14 +81,12 @@ public class EditSegmentsExperimentStatusMVCActionCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		Callable<JSONObject> callable =
-			new EditSegmentsExperimentStatusCallable(actionRequest);
-
 		JSONObject jsonObject = null;
 
 		try {
 			jsonObject = TransactionInvokerUtil.invoke(
-				_transactionConfig, callable);
+				_transactionConfig,
+				() -> _editSegmentsExperimentStatus(actionRequest));
 		}
 		catch (Throwable throwable) {
 			_log.error(throwable, throwable);
@@ -211,23 +207,5 @@ public class EditSegmentsExperimentStatusMVCActionCommand
 
 	@Reference
 	private SegmentsExperimentService _segmentsExperimentService;
-
-	private class EditSegmentsExperimentStatusCallable
-		implements Callable<JSONObject> {
-
-		@Override
-		public JSONObject call() throws Exception {
-			return _editSegmentsExperimentStatus(_actionRequest);
-		}
-
-		private EditSegmentsExperimentStatusCallable(
-			ActionRequest actionRequest) {
-
-			_actionRequest = actionRequest;
-		}
-
-		private final ActionRequest _actionRequest;
-
-	}
 
 }

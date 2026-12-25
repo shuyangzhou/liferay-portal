@@ -14,12 +14,14 @@ import com.liferay.object.service.ObjectEntryLocalServiceUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.comment.Comment;
+import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.comment.CommentManagerUtil;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -39,6 +41,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.ratings.kernel.model.RatingsEntry;
 import com.liferay.ratings.kernel.model.RatingsStats;
 import com.liferay.ratings.kernel.service.RatingsEntryLocalServiceUtil;
@@ -154,6 +157,33 @@ public class CommentUtil {
 		);
 	}
 
+	public static JSONArray getCommentsJSONArray(
+			String className, long classPK, CommentManager commentManager,
+			DiscussionPermission discussionPermission,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		return JSONUtil.toJSONArray(
+			commentManager.getRootComments(
+				className, classPK, WorkflowConstants.STATUS_ANY,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+			rootComment -> {
+				JSONObject commentJSONObject = getCommentJSONObject(
+					rootComment, discussionPermission, httpServletRequest);
+
+				return commentJSONObject.put(
+					"children",
+					JSONUtil.toJSONArray(
+						commentManager.getChildComments(
+							rootComment.getCommentId(),
+							WorkflowConstants.STATUS_APPROVED,
+							QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+						childComment -> getCommentJSONObject(
+							childComment, discussionPermission,
+							httpServletRequest)));
+			});
+	}
+
 	public static Map<String, Object> getCommentsProps(
 		HttpServletRequest httpServletRequest) {
 
@@ -198,19 +228,51 @@ public class CommentUtil {
 				GroupConstants.CMS_FRIENDLY_URL, "/get_asset_comments")
 		).put(
 			"getMentionUsersURL",
-			() -> {
-				if (FeatureFlagManagerUtil.isEnabled(
-						themeDisplay.getCompanyId(), "LPD-104086")) {
-
-					return StringBundler.concat(
-						themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
-						GroupConstants.CMS_FRIENDLY_URL,
-						"/get_content_item_mention_users");
-				}
-
-				return null;
-			}
+			StringBundler.concat(
+				themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
+				GroupConstants.CMS_FRIENDLY_URL,
+				"/get_content_item_mention_users")
 		).build();
+	}
+
+	public static String getContentURL(
+		long objectEntryId, ThemeDisplay themeDisplay) {
+
+		ObjectEntry objectEntry = ObjectEntryLocalServiceUtil.fetchObjectEntry(
+			objectEntryId);
+
+		if (objectEntry != null) {
+			DepotEntry depotEntry =
+				DepotEntryLocalServiceUtil.fetchGroupDepotEntry(
+					objectEntry.getGroupId());
+
+			if ((depotEntry != null) &&
+				(depotEntry.getType() == DepotConstants.TYPE_SPACE)) {
+
+				return StringBundler.concat(
+					themeDisplay.getPortalURL(),
+					themeDisplay.getPathFriendlyURLPublic(),
+					GroupConstants.CMS_FRIENDLY_URL,
+					"/view-asset?objectEntryId=", objectEntryId);
+			}
+
+			Group group = GroupLocalServiceUtil.fetchGroup(
+				objectEntry.getCompanyId(),
+				PortalUtil.getClassNameId(objectEntry.getModelClassName()),
+				objectEntryId);
+
+			if (group != null) {
+				return StringBundler.concat(
+					themeDisplay.getPortalURL(),
+					themeDisplay.getPathFriendlyURLPublic(),
+					group.getFriendlyURL());
+			}
+		}
+
+		return StringBundler.concat(
+			themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
+			GroupConstants.CMS_FRIENDLY_URL,
+			"/edit_content_item?objectEntryId=", objectEntryId);
 	}
 
 	public static String getSanitizedBody(
@@ -218,12 +280,6 @@ public class CommentUtil {
 			DiscussionPermission discussionPermission,
 			ThemeDisplay themeDisplay)
 		throws PortalException {
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-104086")) {
-
-			return body;
-		}
 
 		StringBundler sb = new StringBundler();
 
@@ -289,16 +345,10 @@ public class CommentUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
+		String contentURL = getContentURL(classPK, themeDisplay);
+
 		Function<String, ServiceContext> serviceContextFunction =
 			new ServiceContextFunction(httpServletRequest);
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-104086")) {
-
-			return serviceContextFunction;
-		}
-
-		String contentURL = _getContentURL(classPK, themeDisplay);
 
 		return serviceContextFunction.andThen(
 			serviceContext -> {
@@ -347,46 +397,6 @@ public class CommentUtil {
 		).put(
 			"userId", commentUser.getUserId()
 		);
-	}
-
-	private static String _getContentURL(
-		long objectEntryId, ThemeDisplay themeDisplay) {
-
-		ObjectEntry objectEntry = ObjectEntryLocalServiceUtil.fetchObjectEntry(
-			objectEntryId);
-
-		if (objectEntry != null) {
-			DepotEntry depotEntry =
-				DepotEntryLocalServiceUtil.fetchGroupDepotEntry(
-					objectEntry.getGroupId());
-
-			if ((depotEntry != null) &&
-				(depotEntry.getType() == DepotConstants.TYPE_SPACE)) {
-
-				return StringBundler.concat(
-					themeDisplay.getPortalURL(),
-					themeDisplay.getPathFriendlyURLPublic(),
-					GroupConstants.CMS_FRIENDLY_URL,
-					"/view-asset?objectEntryId=", objectEntryId);
-			}
-
-			Group group = GroupLocalServiceUtil.fetchGroup(
-				objectEntry.getCompanyId(),
-				PortalUtil.getClassNameId(objectEntry.getModelClassName()),
-				objectEntryId);
-
-			if (group != null) {
-				return StringBundler.concat(
-					themeDisplay.getPortalURL(),
-					themeDisplay.getPathFriendlyURLPublic(),
-					group.getFriendlyURL());
-			}
-		}
-
-		return StringBundler.concat(
-			themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
-			GroupConstants.CMS_FRIENDLY_URL,
-			"/edit_content_item?objectEntryId=", objectEntryId);
 	}
 
 	private static long _getGroupId(

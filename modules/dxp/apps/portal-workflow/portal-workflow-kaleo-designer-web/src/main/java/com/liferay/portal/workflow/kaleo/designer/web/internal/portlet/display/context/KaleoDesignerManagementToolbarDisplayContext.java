@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.workflow.kaleo.designer.web.constants.KaleoDesignerPortletKeys;
 
@@ -69,12 +68,6 @@ public class KaleoDesignerManagementToolbarDisplayContext
 					LanguageUtil.get(httpServletRequest, "new-workflow"));
 			}
 		).build();
-	}
-
-	@Override
-	public String getOrderByCol() {
-		return ParamUtil.getString(
-			httpServletRequest, "orderByCol", "last-modified");
 	}
 
 	@Override

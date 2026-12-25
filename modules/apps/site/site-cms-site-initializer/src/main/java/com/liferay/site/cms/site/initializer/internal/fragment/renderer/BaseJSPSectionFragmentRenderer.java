@@ -9,18 +9,12 @@ import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 
 import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-
-import java.util.Locale;
-
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Adolfo Pérez
@@ -31,11 +25,6 @@ public abstract class BaseJSPSectionFragmentRenderer<T>
 	@Override
 	public String getCollectionKey() {
 		return getLabelKey();
-	}
-
-	@Override
-	public String getLabel(Locale locale) {
-		return language.get(locale, getLabelKey());
 	}
 
 	@Override
@@ -79,15 +68,5 @@ public abstract class BaseJSPSectionFragmentRenderer<T>
 		return StringBundler.concat(
 			"/", StringUtil.replace(getLabelKey(), '-', '_'), ".jsp");
 	}
-
-	protected abstract String getLabelKey();
-
-	@Reference
-	protected Language language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.site.cms.site.initializer)"
-	)
-	protected ServletContext servletContext;
 
 }

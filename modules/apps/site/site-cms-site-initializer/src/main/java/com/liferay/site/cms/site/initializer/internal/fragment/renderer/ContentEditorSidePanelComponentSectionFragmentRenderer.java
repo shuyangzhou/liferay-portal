@@ -15,18 +15,13 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
@@ -35,12 +30,10 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.site.cms.site.initializer.internal.util.CommentUtil;
 import com.liferay.site.cms.site.initializer.internal.util.InfoItemUtil;
 import com.liferay.subscription.service.SubscriptionLocalService;
@@ -51,8 +44,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 import java.util.Collections;
-import java.util.Date;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -160,7 +151,7 @@ public class ContentEditorSidePanelComponentSectionFragmentRenderer
 		).put(
 			"assetType", classNameId
 		).put(
-			"cmpEnabled", LicenseManagerUtil.isAppEnabled(App.CMP)
+			"cmpEnabled", EntitlementManagerUtil.isAppEnabled(App.CMP)
 		).put(
 			"cmpProjectLinkObjectDefinitionId",
 			() -> {
@@ -202,49 +193,17 @@ public class ContentEditorSidePanelComponentSectionFragmentRenderer
 		).put(
 			"comments",
 			() -> {
-				JSONArray jsonArray = _jsonFactory.createJSONArray();
-
 				if (!_commentManager.hasDiscussion(
 						objectEntry.getModelClassName(),
 						objectEntry.getObjectEntryId())) {
 
-					return jsonArray;
+					return _jsonFactory.createJSONArray();
 				}
 
-				List<Comment> rootComments = _commentManager.getRootComments(
+				return CommentUtil.getCommentsJSONArray(
 					objectEntry.getModelClassName(),
-					objectEntry.getObjectEntryId(),
-					WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS);
-
-				for (Comment rootComment : rootComments) {
-					JSONObject commentJSONObject =
-						CommentUtil.getCommentJSONObject(
-							rootComment, _discussionPermission,
-							httpServletRequest);
-
-					List<Comment> childComments =
-						_commentManager.getChildComments(
-							rootComment.getCommentId(),
-							WorkflowConstants.STATUS_APPROVED,
-							QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-
-					JSONArray childCommentsJSONArray =
-						_jsonFactory.createJSONArray();
-
-					for (Comment childComment : childComments) {
-						childCommentsJSONArray.put(
-							CommentUtil.getCommentJSONObject(
-								childComment, _discussionPermission,
-								httpServletRequest));
-					}
-
-					commentJSONObject.put("children", childCommentsJSONArray);
-
-					jsonArray.put(commentJSONObject);
-				}
-
-				return jsonArray;
+					objectEntry.getObjectEntryId(), _commentManager,
+					_discussionPermission, httpServletRequest);
 			}
 		).put(
 			"contentAPIURL",
@@ -297,41 +256,16 @@ public class ContentEditorSidePanelComponentSectionFragmentRenderer
 			}
 		).put(
 			"expirationDate",
-			() -> {
-				String restoredExpirationDate =
-					InfoItemUtil.getRestoredInfoFieldValue(
-						httpServletRequest, "ObjectEntry_expirationDate");
-
-				if (restoredExpirationDate != null) {
-					return restoredExpirationDate;
-				}
-
-				Date expirationDate = objectEntry.getExpirationDate();
-
-				if (expirationDate == null) {
-					return null;
-				}
-
-				return DateUtil.getDate(
-					expirationDate, "yyyy-MM-dd'T'HH:mm",
-					themeDisplay.getLocale(), themeDisplay.getTimeZone());
-			}
+			() -> InfoItemUtil.getDateValue(
+				objectEntry.getExpirationDate(), httpServletRequest,
+				"ObjectEntry_expirationDate", themeDisplay)
 		).put(
 			"getMentionUsersURL",
-			() -> {
-				if (FeatureFlagManagerUtil.isEnabled(
-						themeDisplay.getCompanyId(), "LPD-104086")) {
-
-					return StringBundler.concat(
-						themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
-						GroupConstants.CMS_FRIENDLY_URL,
-						"/get_content_item_mention_users?classNameId=",
-						classNameId, "&classPK=",
-						objectEntry.getObjectEntryId());
-				}
-
-				return null;
-			}
+			StringBundler.concat(
+				themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
+				GroupConstants.CMS_FRIENDLY_URL,
+				"/get_content_item_mention_users?classNameId=", classNameId,
+				"&classPK=", objectEntry.getObjectEntryId())
 		).put(
 			"hasUpdatePermission",
 			() -> {
@@ -352,25 +286,9 @@ public class ContentEditorSidePanelComponentSectionFragmentRenderer
 				objectEntry.getModelClassName(), objectEntry.getObjectEntryId())
 		).put(
 			"reviewDate",
-			() -> {
-				String restoredReviewDate =
-					InfoItemUtil.getRestoredInfoFieldValue(
-						httpServletRequest, "ObjectEntry_reviewDate");
-
-				if (restoredReviewDate != null) {
-					return restoredReviewDate;
-				}
-
-				Date reviewDate = objectEntry.getReviewDate();
-
-				if (reviewDate == null) {
-					return null;
-				}
-
-				return DateUtil.getDate(
-					reviewDate, "yyyy-MM-dd'T'HH:mm", themeDisplay.getLocale(),
-					themeDisplay.getTimeZone());
-			}
+			() -> InfoItemUtil.getDateValue(
+				objectEntry.getReviewDate(), httpServletRequest,
+				"ObjectEntry_reviewDate", themeDisplay)
 		).put(
 			"subscribeURL",
 			StringBundler.concat(

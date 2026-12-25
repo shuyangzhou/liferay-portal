@@ -155,13 +155,6 @@ public class AnalyticsConfigurationRegistryImpl
 
 	@Override
 	public boolean isActive() {
-		if (!_active && _hasConfiguration()) {
-			_active = true;
-		}
-		else if (_active && !_hasConfiguration()) {
-			_active = false;
-		}
-
 		return _active;
 	}
 
@@ -210,6 +203,8 @@ public class AnalyticsConfigurationRegistryImpl
 	protected void modified(Map<String, Object> properties) {
 		_systemAnalyticsConfiguration = ConfigurableUtil.createConfigurable(
 			AnalyticsConfiguration.class, properties);
+
+		_active = _hasConfiguration();
 	}
 
 	private void _addAnalyticsAdministratorUser(long companyId)
@@ -342,10 +337,6 @@ public class AnalyticsConfigurationRegistryImpl
 						}
 					});
 			}
-
-			if (_active && !_hasConfiguration()) {
-				_active = false;
-			}
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -354,8 +345,6 @@ public class AnalyticsConfigurationRegistryImpl
 
 	private void _enable(long companyId) {
 		try {
-			_active = true;
-
 			if (!_clusterMasterExecutor.isMaster()) {
 				return;
 			}
@@ -979,7 +968,7 @@ public class AnalyticsConfigurationRegistryImpl
 
 	private final Map<Long, Boolean> _activatedCompanyIds =
 		new ConcurrentHashMap<>();
-	private boolean _active;
+	private volatile boolean _active;
 
 	@Reference
 	private AnalyticsAssociationLocalService _analyticsAssociationLocalService;
@@ -1054,6 +1043,8 @@ public class AnalyticsConfigurationRegistryImpl
 
 		@Override
 		protected void doDeleted(long companyId, String pid) {
+			_active = _hasConfiguration();
+
 			_unmapPid(companyId);
 
 			_disable(companyId);
@@ -1064,6 +1055,8 @@ public class AnalyticsConfigurationRegistryImpl
 		@Override
 		protected void doUpdated(
 			long companyId, Dictionary<String, ?> dictionary, String pid) {
+
+			_active = _hasConfiguration();
 
 			_unmapPid(companyId);
 

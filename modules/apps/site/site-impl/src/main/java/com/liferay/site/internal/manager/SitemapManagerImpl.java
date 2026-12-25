@@ -1508,12 +1508,6 @@ public class SitemapManagerImpl implements SitemapManager {
 		return sitemapLayouts;
 	}
 
-	private List<SitemapURLProvider> _getSitemapURLProviders() {
-		return TransformUtil.transform(
-			_serviceTrackerMap.keySet(),
-			classNameId -> _serviceTrackerMap.getService(classNameId));
-	}
-
 	private int _getSize(Element element) {
 		String string = element.asXML();
 
@@ -2170,7 +2164,7 @@ public class SitemapManagerImpl implements SitemapManager {
 		}
 
 		for (SitemapURLProvider sitemapURLProvider :
-				_getSitemapURLProviders()) {
+				_serviceTrackerMap.values()) {
 
 			if (!sitemapURLProvider.isInclude(
 					themeDisplay.getCompanyId(),

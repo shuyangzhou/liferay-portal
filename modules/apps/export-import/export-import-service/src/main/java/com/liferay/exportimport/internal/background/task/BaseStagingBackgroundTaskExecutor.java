@@ -54,8 +54,6 @@ public abstract class BaseStagingBackgroundTaskExecutor
 	extends BaseExportImportBackgroundTaskExecutor {
 
 	public BaseStagingBackgroundTaskExecutor() {
-		setBackgroundTaskStatusMessageTranslator(
-			new DefaultExportImportBackgroundTaskStatusMessageTranslator());
 
 		// Isolation level guarantees this will be serial in a group
 

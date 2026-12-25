@@ -37,9 +37,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -113,24 +116,26 @@ public class OAuth2JSONWSAuthVerifier implements AuthVerifier {
 				return authVerifierResult;
 			}
 
-			List<String> scopes = TransformUtil.transform(
-				_oAuth2ScopeGrantLocalService.
-					getOAuth2AuthorizationOAuth2ScopeGrants(
-						oAuth2Authorization.getOAuth2AuthorizationId()),
-				oAuth2ScopeGrant -> {
-					if (!_sapEntryScopeDescriptorFinderRegistrator.contains(
-							oAuth2ScopeGrant.getApplicationName())) {
-
-						return null;
-					}
-
-					return oAuth2ScopeGrant.getScope();
-				});
-
 			Map<String, Object> settings = authVerifierResult.getSettings();
 
 			settings.put(
 				BearerTokenProvider.AccessToken.class.getName(), accessToken);
+
+			Set<String> scopes = new HashSet<>(
+				TransformUtil.transform(
+					_oAuth2ScopeGrantLocalService.
+						getOAuth2AuthorizationOAuth2ScopeGrants(
+							oAuth2Authorization.getOAuth2AuthorizationId()),
+					oAuth2ScopeGrant -> {
+						if (!_sapEntryScopeDescriptorFinderRegistrator.contains(
+								oAuth2ScopeGrant.getApplicationName())) {
+
+							return null;
+						}
+
+						return oAuth2ScopeGrant.getScope();
+					}));
+
 			settings.put(
 				ServiceAccessPolicy.SERVICE_ACCESS_POLICY_NAMES,
 				TransformUtil.transform(
@@ -216,7 +221,7 @@ public class OAuth2JSONWSAuthVerifier implements AuthVerifier {
 			return null;
 		}
 
-		String[] authorizationParts = authorization.split("\\s");
+		String[] authorizationParts = _pattern.split(authorization);
 
 		String scheme = authorizationParts[0];
 
@@ -235,6 +240,8 @@ public class OAuth2JSONWSAuthVerifier implements AuthVerifier {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		OAuth2JSONWSAuthVerifier.class);
+
+	private static final Pattern _pattern = Pattern.compile("\\s");
 
 	@Reference(
 		policy = ReferencePolicy.DYNAMIC,

@@ -35,7 +35,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -222,7 +222,7 @@ public class SectionDisplayContextUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		ObjectEntryFolder objectEntryFolder = _getObjectEntryFolder(
+		ObjectEntryFolder objectEntryFolder = getObjectEntryFolder(
 			themeDisplay.getCompanyId(),
 			httpServletRequest.getAttribute(InfoDisplayWebKeys.INFO_ITEM),
 			rootObjectEntryFolderExternalReferenceCode);
@@ -492,7 +492,7 @@ public class SectionDisplayContextUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		ObjectEntryFolder objectEntryFolder = _getObjectEntryFolder(
+		ObjectEntryFolder objectEntryFolder = getObjectEntryFolder(
 			themeDisplay.getCompanyId(),
 			httpServletRequest.getAttribute(InfoDisplayWebKeys.INFO_ITEM),
 			rootObjectEntryFolderExternalReferenceCode);
@@ -588,7 +588,7 @@ public class SectionDisplayContextUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		ObjectEntryFolder objectEntryFolder = _getObjectEntryFolder(
+		ObjectEntryFolder objectEntryFolder = getObjectEntryFolder(
 			themeDisplay.getCompanyId(),
 			httpServletRequest.getAttribute(InfoDisplayWebKeys.INFO_ITEM),
 			rootObjectEntryFolderExternalReferenceCode);
@@ -1083,6 +1083,25 @@ public class SectionDisplayContextUtil {
 		).build();
 	}
 
+	public static ObjectEntryFolder getObjectEntryFolder(
+		long companyId, Object object,
+		String rootObjectEntryFolderExternalReferenceCode) {
+
+		if (object instanceof DepotEntry) {
+			DepotEntry depotEntry = (DepotEntry)object;
+
+			return ObjectEntryFolderLocalServiceUtil.
+				fetchObjectEntryFolderByExternalReferenceCode(
+					rootObjectEntryFolderExternalReferenceCode,
+					depotEntry.getGroupId(), companyId);
+		}
+		else if (object instanceof ObjectEntryFolder) {
+			return (ObjectEntryFolder)object;
+		}
+
+		return null;
+	}
+
 	public static Map<Long, List<Long>> getObjectEntryFolderIdsMap(
 		long companyId, String rootObjectEntryFolderExternalReferenceCode,
 		long userId) {
@@ -1139,7 +1158,7 @@ public class SectionDisplayContextUtil {
 		List<DropdownItem> bulkActionDropdownItems,
 		HttpServletRequest httpServletRequest) {
 
-		if (!LicenseManagerUtil.isAppEnabled(App.CMP)) {
+		if (!EntitlementManagerUtil.isAppEnabled(App.CMP)) {
 			return;
 		}
 
@@ -1565,25 +1584,6 @@ public class SectionDisplayContextUtil {
 		).put(
 			"name", group.getName(locale)
 		);
-	}
-
-	private static ObjectEntryFolder _getObjectEntryFolder(
-		long companyId, Object object,
-		String rootObjectEntryFolderExternalReferenceCode) {
-
-		if (object instanceof DepotEntry) {
-			DepotEntry depotEntry = (DepotEntry)object;
-
-			return ObjectEntryFolderLocalServiceUtil.
-				fetchObjectEntryFolderByExternalReferenceCode(
-					rootObjectEntryFolderExternalReferenceCode,
-					depotEntry.getGroupId(), companyId);
-		}
-		else if (object instanceof ObjectEntryFolder) {
-			return (ObjectEntryFolder)object;
-		}
-
-		return null;
 	}
 
 	private static FDSActionDropdownItem _getPermissionsFDSActionDropdownItem(

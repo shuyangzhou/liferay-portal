@@ -59,11 +59,6 @@ public class TaskSLAStatusSelectionFDSFilter extends BaseSelectionFDSFilter {
 	}
 
 	@Override
-	public boolean isAutocompleteEnabled() {
-		return false;
-	}
-
-	@Override
 	public boolean isEnabled() {
 		if (_workflowMetricsSLATaskResultProviderSnapshot.get() != null) {
 			return true;

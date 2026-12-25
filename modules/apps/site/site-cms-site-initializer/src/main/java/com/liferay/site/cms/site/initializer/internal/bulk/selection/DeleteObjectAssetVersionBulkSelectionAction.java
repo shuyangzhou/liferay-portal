@@ -15,8 +15,6 @@ import com.liferay.object.scope.ObjectScopeProvider;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectEntryVersionLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -112,24 +110,14 @@ public class DeleteObjectAssetVersionBulkSelectionAction
 	private Set<Integer> _toIntegerSet(
 		Map<String, Serializable> map, String key) {
 
-		try {
-			Serializable values = map.get(key);
+		Serializable values = map.get(key);
 
-			if (values instanceof Integer[]) {
-				return SetUtil.fromArray((Integer[])values);
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+		if (values instanceof Integer[]) {
+			return SetUtil.fromArray((Integer[])values);
 		}
 
 		return SetUtil.fromArray(new Integer[0]);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DeleteObjectAssetVersionBulkSelectionAction.class);
 
 	@Reference
 	private GroupLocalService _groupLocalService;

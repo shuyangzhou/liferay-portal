@@ -5,7 +5,6 @@
 
 package com.liferay.asset.publisher.web.internal.item.selector;
 
-import com.liferay.asset.publisher.util.AssetPublisherHelper;
 import com.liferay.asset.publisher.web.internal.display.context.LayoutScopesItemSelectorViewDisplayContext;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorView;
@@ -92,8 +91,8 @@ public class LayoutScopesItemSelectorView
 		LayoutScopesItemSelectorViewDisplayContext
 			layoutScopesItemSelectorViewDisplayContext =
 				new LayoutScopesItemSelectorViewDisplayContext(
-					(HttpServletRequest)servletRequest, _assetPublisherHelper,
-					groupItemSelectorCriterion, portletURL);
+					groupItemSelectorCriterion,
+					(HttpServletRequest)servletRequest, portletURL);
 
 		_itemSelectorViewDescriptorRenderer.renderHTML(
 			servletRequest, servletResponse, groupItemSelectorCriterion,
@@ -106,9 +105,6 @@ public class LayoutScopesItemSelectorView
 	private static final List<ItemSelectorReturnType>
 		_supportedItemSelectorReturnTypes = Collections.singletonList(
 			new GroupItemSelectorReturnType());
-
-	@Reference
-	private AssetPublisherHelper _assetPublisherHelper;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

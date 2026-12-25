@@ -11,7 +11,6 @@ import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.headless.asset.library.resource.v1_0.AssetLibraryResource;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSpaceConstants;
 import com.liferay.site.cms.site.initializer.internal.display.context.BreadcrumbDisplayContext;
 import com.liferay.site.cms.site.initializer.internal.util.InfoItemUtil;
@@ -54,7 +53,7 @@ public class BreadcrumbComponentSectionFragmentRenderer
 		BreadcrumbDisplayContext breadcrumbDisplayContext =
 			new BreadcrumbDisplayContext(
 				_assetLibraryResourceFactory, _depotEntryPinLocalService,
-				InfoItemUtil.getGroupId(httpServletRequest), _groupLocalService,
+				InfoItemUtil.getGroupId(httpServletRequest), groupLocalService,
 				_groupModelResourcePermission, httpServletRequest,
 				CMSSpaceConstants.SPACE_STICKER_MD);
 
@@ -66,9 +65,6 @@ public class BreadcrumbComponentSectionFragmentRenderer
 
 	@Reference
 	private DepotEntryPinLocalService _depotEntryPinLocalService;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.portal.kernel.model.Group)"

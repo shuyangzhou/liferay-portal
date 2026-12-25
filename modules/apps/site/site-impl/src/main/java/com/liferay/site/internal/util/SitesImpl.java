@@ -62,7 +62,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
-import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -71,7 +70,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.ScopeUtil;
-import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
@@ -92,7 +90,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -182,6 +179,8 @@ public class SitesImpl implements Sites {
 				layoutPrototypeLayout.isIconImage(), iconBytes, null, null,
 				null, null,
 				layoutPrototypeLayout.getMasterLayoutPageTemplateEntryERC(),
+				layoutPrototypeLayout.
+					getMasterLayoutPageTemplateEntryScopeERC(),
 				serviceContext);
 		}
 		finally {
@@ -429,10 +428,8 @@ public class SitesImpl implements Sites {
 				Layout targetLayout = _layoutLocalService.getLayout(
 					layout.getPlid());
 
-				if (targetLayout != null) {
-					lastMergeTime = GetterUtil.getLong(
-						targetLayout.getTypeSettingsProperty(LAST_MERGE_TIME));
-				}
+				lastMergeTime = GetterUtil.getLong(
+					targetLayout.getTypeSettingsProperty(LAST_MERGE_TIME));
 			}
 			finally {
 				MergeLayoutPrototypesThreadLocal.setInProgress(false);
@@ -584,13 +581,6 @@ public class SitesImpl implements Sites {
 			LayoutSetPrototype layoutSetPrototype, long userId,
 			long[] layoutIds, Map<String, String[]> parameterMap)
 		throws Exception {
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				layoutSetPrototype.getCompanyId(), "LPD-82107")) {
-
-			throw new UnsupportedOperationException(
-				"The site template merge is not available");
-		}
 
 		if (ExportImportThreadLocal.isExportInProcess() ||
 			ExportImportThreadLocal.isImportInProcess() ||
@@ -754,23 +744,7 @@ public class SitesImpl implements Sites {
 
 	protected File exportLayoutSetPrototype(
 		User user, LayoutSetPrototype layoutSetPrototype,
-		Map<String, String[]> parameterMap, String cacheFileName) {
-
-		File cacheFile = null;
-
-		if (cacheFileName != null) {
-			cacheFile = new File(cacheFileName);
-
-			if (cacheFile.exists()) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(
-						"Using cached layout set prototype LAR file " +
-							cacheFile.getAbsolutePath());
-				}
-
-				return cacheFile;
-			}
-		}
+		Map<String, String[]> parameterMap) {
 
 		long layoutSetPrototypeGroupId = 0;
 
@@ -814,10 +788,8 @@ public class SitesImpl implements Sites {
 			return null;
 		}
 
-		File file = null;
-
 		try {
-			file = _exportImportLocalService.exportLayoutsAsFile(
+			return _exportImportLocalService.exportLayoutsAsFile(
 				exportImportConfiguration);
 		}
 		catch (PortalException portalException) {
@@ -828,30 +800,6 @@ public class SitesImpl implements Sites {
 
 			return null;
 		}
-
-		if (cacheFile == null) {
-			return file;
-		}
-
-		try {
-			FileUtil.copyFile(file, cacheFile);
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					StringBundler.concat(
-						"Copied ", file.getAbsolutePath(), " to ",
-						cacheFile.getAbsolutePath()));
-			}
-		}
-		catch (Exception exception) {
-			_log.error(
-				StringBundler.concat(
-					"Unable to copy file ", file.getAbsolutePath(), " to ",
-					cacheFile.getAbsolutePath()),
-				exception);
-		}
-
-		return cacheFile;
 	}
 
 	protected Map<String, String[]> getLayoutSetPrototypesParameters(
@@ -863,43 +811,23 @@ public class SitesImpl implements Sites {
 
 	protected void importLayoutSetPrototype(
 			LayoutSetPrototype layoutSetPrototype, long groupId,
-			boolean privateLayout, Map<String, String[]> parameterMap,
-			boolean importData)
+			boolean privateLayout, Map<String, String[]> parameterMap)
 		throws PortalException {
-
-		File file = null;
-
-		User user = _userLocalService.getGuestUser(
-			layoutSetPrototype.getCompanyId());
-
-		long lastMergeVersion = layoutSetPrototype.getMvccVersion();
 
 		parameterMap.put(
 			"lastMergeVersion",
-			new String[] {String.valueOf(lastMergeVersion)});
-
+			new String[] {String.valueOf(layoutSetPrototype.getMvccVersion())});
 		parameterMap.put(
 			"layoutSetPrototypeId",
 			new String[] {
 				String.valueOf(layoutSetPrototype.getLayoutSetPrototypeId())
 			});
 
-		if (importData) {
-			file = exportLayoutSetPrototype(
-				user, layoutSetPrototype, parameterMap, null);
-		}
-		else {
-			String cacheFileName = StringBundler.concat(
-				_TEMP_DIR, layoutSetPrototype.getUuid(), ".v", lastMergeVersion,
-				".lar");
+		User user = _userLocalService.getGuestUser(
+			layoutSetPrototype.getCompanyId());
 
-			file = _exportInProgressMap.computeIfAbsent(
-				cacheFileName,
-				fileName -> exportLayoutSetPrototype(
-					user, layoutSetPrototype, parameterMap, fileName));
-
-			_exportInProgressMap.remove(cacheFileName);
-		}
+		File file = exportLayoutSetPrototype(
+			user, layoutSetPrototype, parameterMap);
 
 		LayoutSet layoutSet = _layoutSetLocalService.getLayoutSet(
 			groupId, privateLayout);
@@ -964,7 +892,7 @@ public class SitesImpl implements Sites {
 
 						importLayoutSetPrototype(
 							layoutSetPrototype, groupId, privateLayout,
-							getLayoutSetPrototypesParameters(true), true);
+							getLayoutSetPrototypesParameters(true));
 					}
 					finally {
 						MergeLayoutPrototypesThreadLocal.setInProgress(
@@ -1182,16 +1110,11 @@ public class SitesImpl implements Sites {
 		String scopeType = GetterUtil.getString(
 			sourcePortletPreferences.getValue("lfrScopeType", null));
 
-		if (Validator.isNull(scopeType) || !scopeType.equals("layout")) {
+		if (!scopeType.equals("layout")) {
 			return;
 		}
 
-		Layout targetScopeLayout =
-			_layoutLocalService.getLayoutByUuidAndGroupId(
-				targetLayout.getUuid(), targetLayout.getGroupId(),
-				targetLayout.isPrivateLayout());
-
-		if (!targetScopeLayout.hasScopeGroup()) {
+		if (!targetLayout.hasScopeGroup()) {
 			_groupLocalService.addGroup(
 				StringPool.BLANK, userId,
 				GroupConstants.DEFAULT_PARENT_GROUP_ID, Layout.class.getName(),
@@ -1220,10 +1143,6 @@ public class SitesImpl implements Sites {
 		targetPortletPreferences.store();
 	}
 
-	private static final String _TEMP_DIR =
-		SystemProperties.get(SystemProperties.TMP_DIR) +
-			"/liferay/layout_set_prototype/";
-
 	private static final Log _log = LogFactoryUtil.getLog(SitesImpl.class);
 
 	private static final Snapshot<CTSettingsConfigurationHelper>
@@ -1242,9 +1161,6 @@ public class SitesImpl implements Sites {
 
 	@Reference
 	private ExportImportLocalService _exportImportLocalService;
-
-	private final ConcurrentHashMap<String, File> _exportInProgressMap =
-		new ConcurrentHashMap<>();
 
 	@Reference
 	private GroupLocalService _groupLocalService;

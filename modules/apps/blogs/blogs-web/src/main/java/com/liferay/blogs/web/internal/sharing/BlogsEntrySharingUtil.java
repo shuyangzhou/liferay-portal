@@ -12,12 +12,10 @@ import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.servlet.taglib.ui.MenuItem;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.sharing.configuration.SharingConfiguration;
 import com.liferay.sharing.configuration.SharingConfigurationFactory;
 import com.liferay.sharing.display.context.util.SharingDropdownItemFactory;
-import com.liferay.sharing.display.context.util.SharingMenuItemFactory;
 import com.liferay.sharing.security.permission.SharingPermission;
 import com.liferay.sharing.service.SharingEntryLocalService;
 
@@ -89,22 +87,6 @@ public class BlogsEntrySharingUtil {
 		}
 	}
 
-	public static MenuItem createManageCollaboratorsMenuItem(
-		BlogsEntry blogsEntry, HttpServletRequest httpServletRequest) {
-
-		try {
-			SharingMenuItemFactory sharingMenuItemFactory =
-				_sharingMenuItemFactorySnapshot.get();
-
-			return sharingMenuItemFactory.createManageCollaboratorsMenuItem(
-				BlogsEntry.class.getName(), blogsEntry.getEntryId(),
-				httpServletRequest);
-		}
-		catch (PortalException portalException) {
-			throw new SystemException(portalException);
-		}
-	}
-
 	public static DropdownItem createShareDropdownItem(
 		BlogsEntry blogsEntry, HttpServletRequest httpServletRequest) {
 
@@ -113,22 +95,6 @@ public class BlogsEntrySharingUtil {
 				_sharingDropdownItemFactorySnapshot.get();
 
 			return sharingDropdownItemFactory.createShareDropdownItem(
-				BlogsEntry.class.getName(), blogsEntry.getEntryId(),
-				httpServletRequest);
-		}
-		catch (PortalException portalException) {
-			throw new SystemException(portalException);
-		}
-	}
-
-	public static MenuItem createShareMenuItem(
-		BlogsEntry blogsEntry, HttpServletRequest httpServletRequest) {
-
-		try {
-			SharingMenuItemFactory sharingMenuItemFactory =
-				_sharingMenuItemFactorySnapshot.get();
-
-			return sharingMenuItemFactory.createShareMenuItem(
 				BlogsEntry.class.getName(), blogsEntry.getEntryId(),
 				httpServletRequest);
 		}
@@ -164,9 +130,6 @@ public class BlogsEntrySharingUtil {
 	private static final Snapshot<SharingEntryLocalService>
 		_sharingEntryLocalServiceSnapshot = new Snapshot<>(
 			BlogsEntrySharingUtil.class, SharingEntryLocalService.class);
-	private static final Snapshot<SharingMenuItemFactory>
-		_sharingMenuItemFactorySnapshot = new Snapshot<>(
-			BlogsEntrySharingUtil.class, SharingMenuItemFactory.class);
 	private static final Snapshot<SharingPermission>
 		_sharingPermissionSnapshot = new Snapshot<>(
 			BlogsEntrySharingUtil.class, SharingPermission.class);

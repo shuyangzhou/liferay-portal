@@ -22,20 +22,6 @@ public class KaleoDesignerWebKeys {
 	public static final String KALEO_DRAFT_DEFINITION =
 		"KALEO_DRAFT_DEFINITION";
 
-	/**
-	 * {@value #KALEO_DRAFT_DEFINITION_CONTENT} is used to retrieve the Kaleo
-	 * draft definition's content from the request attribute.
-	 */
-	public static final String KALEO_DRAFT_DEFINITION_CONTENT =
-		"KALEO_DRAFT_DEFINITION_CONTENT";
-
-	/**
-	 * {@value #KALEO_DRAFT_DEFINITION_ID} is used to retrieve the Kaleo draft
-	 * definition's primary key from the request attribute.
-	 */
-	public static final String KALEO_DRAFT_DEFINITION_ID =
-		"KALEO_DRAFT_DEFINITION_ID";
-
 	public static final String PUBLISH_DEFINITION_ACTION =
 		"PUBLISH_DEFINITION_ACTION";
 

@@ -48,9 +48,7 @@ import org.osgi.service.http.whiteboard.HttpWhiteboardConstants;
  * @author Dante Wang
  */
 public class EventListenerServiceTrackerCustomizer<S extends EventListener>
-	extends BaseServiceTrackerCustomizer
-		<S, EventListenerRegistration,
-		 AtomicReference<EventListenerRegistration>> {
+	extends BaseServiceTrackerCustomizer<S, EventListenerRegistration> {
 
 	public EventListenerServiceTrackerCustomizer(
 		BundleContext bundleContext,

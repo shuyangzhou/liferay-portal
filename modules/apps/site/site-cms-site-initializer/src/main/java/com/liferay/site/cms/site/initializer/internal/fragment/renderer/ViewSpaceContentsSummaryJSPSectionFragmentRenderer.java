@@ -9,8 +9,6 @@ import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.site.cms.site.initializer.internal.display.context.ViewSpaceContentsSummarySectionDisplayContext;
 import com.liferay.site.cms.site.initializer.internal.util.InfoItemUtil;
@@ -43,8 +41,8 @@ public class ViewSpaceContentsSummaryJSPSectionFragmentRenderer
 
 		return new ViewSpaceContentsSummarySectionDisplayContext(
 			_depotEntryLocalService,
-			InfoItemUtil.getGroupId(httpServletRequest), _groupLocalService,
-			httpServletRequest, _language, _objectDefinitionService,
+			InfoItemUtil.getGroupId(httpServletRequest), groupLocalService,
+			httpServletRequest, language, _objectDefinitionService,
 			_objectEntryFolderLocalService, _portal,
 			translationInfoItemFieldValuesExporterRegistry);
 	}
@@ -56,12 +54,6 @@ public class ViewSpaceContentsSummaryJSPSectionFragmentRenderer
 
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private ObjectDefinitionService _objectDefinitionService;

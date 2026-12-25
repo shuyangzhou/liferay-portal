@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -59,12 +58,7 @@ public class ViewSharedWithMeSectionDisplayContext {
 
 	public Map<String, Object> getAdditionalProps() {
 		return HashMapBuilder.<String, Object>put(
-			"autocompleteURL",
-			() -> StringBundler.concat(
-				"/o/search/v1.0/search?emptySearch=",
-				"true&entryClassNames=com.liferay.portal.kernel.model.User,",
-				"com.liferay.portal.kernel.model.UserGroup&nestedFields=",
-				"embedded")
+			"autocompleteURL", SectionDisplayContextUtil.getAutocompleteURL()
 		).put(
 			"collaboratorURLs",
 			() -> {
@@ -93,19 +87,16 @@ public class ViewSharedWithMeSectionDisplayContext {
 			"commentsProps", CommentUtil.getCommentsProps(_httpServletRequest)
 		).put(
 			"contentViewURL",
-			StringBundler.concat(
-				_themeDisplay.getPortalURL(), _themeDisplay.getPathMain(),
-				GroupConstants.CMS_FRIENDLY_URL,
-				"/edit_content_item?p_l_mode=read&p_p_state=",
-				LiferayWindowState.POP_UP, "&redirect=",
-				_themeDisplay.getURLCurrent(), "&objectEntryId={embedded.id}")
+			SectionDisplayContextUtil.getContentViewURL(_themeDisplay)
 		).build();
 	}
 
 	public Map<String, Object> getBreadcrumbProps() throws PortalException {
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
-		_addBreadcrumbItem(jsonArray, false, null, _getLayoutName());
+		_addBreadcrumbItem(
+			jsonArray, false, null,
+			SectionDisplayContextUtil.getLayoutName(_themeDisplay));
 
 		return HashMapBuilder.<String, Object>put(
 			"breadcrumbItems", jsonArray
@@ -218,16 +209,6 @@ public class ViewSharedWithMeSectionDisplayContext {
 			).put(
 				"label", label
 			));
-	}
-
-	private String _getLayoutName() {
-		Layout layout = _themeDisplay.getLayout();
-
-		if (layout == null) {
-			return null;
-		}
-
-		return layout.getName(_themeDisplay.getLocale(), true);
 	}
 
 	private String[] _getObjectFolderExternalReferenceCodes() {

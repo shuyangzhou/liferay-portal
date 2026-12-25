@@ -10,12 +10,13 @@ import com.liferay.oauth2.provider.scope.spi.scope.matcher.ScopeMatcherFactory;
 import com.liferay.oauth2.provider.web.internal.tree.Tree;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -34,12 +35,12 @@ public class ScopeTreeUtilTest {
 
 	@Test
 	public void testMultipleLevelsScopeTree() {
-		List<String> scopeAliasesList = Arrays.asList(
+		Set<String> scopeAliases = SetUtil.fromArray(
 			"everything.read", "everything.write", "everything",
 			"everything.read.user", "everything.read.user.documents");
 
 		Tree.Node<String> node = ScopeTreeUtil.getScopeAliasTreeNode(
-			scopeAliasesList, _scopeMatcherFactory);
+			scopeAliases, _scopeMatcherFactory);
 
 		Assert.assertEquals(StringPool.BLANK, node.getValue());
 
@@ -74,12 +75,12 @@ public class ScopeTreeUtilTest {
 
 	@Test
 	public void testMultipleParentsScopeTree() {
-		List<String> scopeAliasesList = Arrays.asList(
+		Set<String> scopeAliases = SetUtil.fromArray(
 			"everything.read", "everything.write", "everything",
 			"everything.read.user", "analytics.read", "analytics");
 
 		Tree.Node<String> node = ScopeTreeUtil.getScopeAliasTreeNode(
-			scopeAliasesList, _scopeMatcherFactory);
+			scopeAliases, _scopeMatcherFactory);
 
 		Assert.assertEquals(StringPool.BLANK, node.getValue());
 
@@ -106,11 +107,11 @@ public class ScopeTreeUtilTest {
 
 	@Test
 	public void testOneLevelScopeTree() {
-		List<String> scopeAliasesList = Arrays.asList(
+		Set<String> scopeAliases = SetUtil.fromArray(
 			"everything.read", "everything.write", "everything");
 
 		Tree.Node<String> node = ScopeTreeUtil.getScopeAliasTreeNode(
-			scopeAliasesList, _scopeMatcherFactory);
+			scopeAliases, _scopeMatcherFactory);
 
 		Assert.assertEquals(StringPool.BLANK, node.getValue());
 

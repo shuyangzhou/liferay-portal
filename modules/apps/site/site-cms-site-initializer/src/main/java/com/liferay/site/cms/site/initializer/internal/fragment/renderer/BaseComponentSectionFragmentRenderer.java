@@ -6,29 +6,19 @@
 package com.liferay.site.cms.site.initializer.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.portal.kernel.language.Language;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-import java.util.Locale;
 import java.util.Map;
-
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Adolfo Pérez
  */
 public abstract class BaseComponentSectionFragmentRenderer
 	extends BaseSectionFragmentRenderer {
-
-	@Override
-	public String getLabel(Locale locale) {
-		return language.get(locale, getLabelKey());
-	}
 
 	@Override
 	public void render(
@@ -58,8 +48,6 @@ public abstract class BaseComponentSectionFragmentRenderer
 
 	protected abstract String getComponentName();
 
-	protected abstract String getLabelKey();
-
 	protected String getModuleName() {
 		return "site-cms-site-initializer";
 	}
@@ -68,13 +56,5 @@ public abstract class BaseComponentSectionFragmentRenderer
 			FragmentRendererContext fragmentRendererContext,
 			HttpServletRequest httpServletRequest)
 		throws Exception;
-
-	@Reference
-	protected Language language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.site.cms.site.initializer)"
-	)
-	protected ServletContext servletContext;
 
 }

@@ -37,6 +37,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Pattern;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -191,7 +192,7 @@ public class OAuth2RESTAuthVerifier implements AuthVerifier {
 			return null;
 		}
 
-		String[] authorizationParts = authorization.split("\\s");
+		String[] authorizationParts = _pattern.split(authorization);
 
 		String scheme = authorizationParts[0];
 
@@ -210,6 +211,8 @@ public class OAuth2RESTAuthVerifier implements AuthVerifier {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		OAuth2RESTAuthVerifier.class);
+
+	private static final Pattern _pattern = Pattern.compile("\\s");
 
 	@Reference(
 		policy = ReferencePolicy.DYNAMIC,

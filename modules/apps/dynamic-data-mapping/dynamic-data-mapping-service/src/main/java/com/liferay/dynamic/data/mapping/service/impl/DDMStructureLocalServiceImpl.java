@@ -2076,6 +2076,7 @@ public class DDMStructureLocalServiceImpl
 		_validate(nameMap, parentDDMForm, ddmForm);
 
 		structure.setUserId(userId);
+		structure.setModifiedDate(serviceContext.getModifiedDate(null));
 		structure.setParentStructureId(parentStructureId);
 
 		DDMStructureVersion latestStructureVersion =

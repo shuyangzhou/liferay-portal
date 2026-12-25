@@ -192,49 +192,18 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 		}
 	}
 
-	private BigDecimal _calculateSubtotalDiscountAmount(
-		CommerceOrder customerCommerceOrder, RoundingMode roundingMode,
-		BigDecimal subtotal) {
+	private BigDecimal _calculateDiscountAmount(
+		BigDecimal customerAmount, BigDecimal customerDiscountAmount,
+		RoundingMode roundingMode, BigDecimal supplierAmount) {
 
-		BigDecimal newSubtotalDiscountAmount = BigDecimal.ZERO;
-		BigDecimal customerSubtotalDiscountAmount =
-			customerCommerceOrder.getSubtotalDiscountAmount();
-
-		if (customerSubtotalDiscountAmount.signum() > 0) {
-			BigDecimal customerCommerceOrderSubtotal =
-				customerCommerceOrder.getSubtotal();
-
-			newSubtotalDiscountAmount = customerSubtotalDiscountAmount.multiply(
-				subtotal);
-			newSubtotalDiscountAmount = newSubtotalDiscountAmount.divide(
-				customerCommerceOrderSubtotal, roundingMode);
+		if (customerDiscountAmount.signum() <= 0) {
+			return BigDecimal.ZERO;
 		}
 
-		return newSubtotalDiscountAmount;
-	}
+		BigDecimal discountAmount = customerDiscountAmount.multiply(
+			supplierAmount);
 
-	private BigDecimal _calculateTotalDiscountAmount(
-		CommerceOrder customerCommerceOrder, RoundingMode roundingMode,
-		BigDecimal supplierTotal) {
-
-		BigDecimal newTotalDiscountAmount = BigDecimal.ZERO;
-		BigDecimal customerTotalDiscountAmount =
-			customerCommerceOrder.getTotalDiscountAmount();
-
-		if (customerTotalDiscountAmount.signum() > 0) {
-			BigDecimal customerCommerceOrderTotal =
-				customerCommerceOrder.getTotal();
-
-			newTotalDiscountAmount = customerTotalDiscountAmount.multiply(
-				supplierTotal);
-			BigDecimal add = customerCommerceOrderTotal.add(
-				customerTotalDiscountAmount);
-
-			newTotalDiscountAmount = newTotalDiscountAmount.divide(
-				add, roundingMode);
-		}
-
-		return newTotalDiscountAmount;
+		return discountAmount.divide(customerAmount, roundingMode);
 	}
 
 	private void _createSupplierOrder(
@@ -260,9 +229,11 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 		supplierCommerceOrder.setManuallyAdjusted(true);
 		supplierCommerceOrder.setShippingAmount(BigDecimal.ZERO);
 		supplierCommerceOrder.setShippingDiscountAmount(BigDecimal.ZERO);
+		supplierCommerceOrder.setShippingDiscountWithTaxAmount(BigDecimal.ZERO);
+		supplierCommerceOrder.setShippingWithTaxAmount(BigDecimal.ZERO);
 
 		BigDecimal subtotal = BigDecimal.ZERO;
-		BigDecimal taxAmount = BigDecimal.ZERO;
+		BigDecimal subtotalWithTaxAmount = BigDecimal.ZERO;
 
 		for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
 			CommerceOrderItem newCommerceOrderItem =
@@ -294,39 +265,58 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 			_commerceOrderItemLocalService.addCommerceOrderItem(
 				newCommerceOrderItem);
 
-			BigDecimal finalPrice = newCommerceOrderItem.getFinalPrice();
-
-			subtotal = subtotal.add(finalPrice);
-
-			BigDecimal finalPriceWithTaxAmount =
-				newCommerceOrderItem.getFinalPriceWithTaxAmount();
-
-			BigDecimal tax = finalPriceWithTaxAmount.subtract(finalPrice);
-
-			taxAmount = taxAmount.add(tax);
+			subtotal = subtotal.add(newCommerceOrderItem.getFinalPrice());
+			subtotalWithTaxAmount = subtotalWithTaxAmount.add(
+				newCommerceOrderItem.getFinalPriceWithTaxAmount());
 		}
 
 		supplierCommerceOrder.setSubtotal(subtotal);
 
-		BigDecimal newSubtotalDiscountAmount = _calculateSubtotalDiscountAmount(
-			customerCommerceOrder, roundingMode, subtotal);
+		BigDecimal newSubtotalDiscountAmount = _calculateDiscountAmount(
+			customerCommerceOrder.getSubtotal(),
+			customerCommerceOrder.getSubtotalDiscountAmount(), roundingMode,
+			subtotal);
 
 		supplierCommerceOrder.setSubtotalDiscountAmount(
 			newSubtotalDiscountAmount);
+
+		supplierCommerceOrder.setSubtotalDiscountWithTaxAmount(
+			_calculateDiscountAmount(
+				customerCommerceOrder.getSubtotalWithTaxAmount(),
+				customerCommerceOrder.getSubtotalDiscountWithTaxAmount(),
+				roundingMode, subtotalWithTaxAmount));
+		supplierCommerceOrder.setSubtotalWithTaxAmount(subtotalWithTaxAmount);
+
+		BigDecimal taxAmount = subtotalWithTaxAmount.subtract(subtotal);
+
+		taxAmount = taxAmount.subtract(
+			_calculateDiscountAmount(
+				customerCommerceOrder.getSubtotal(),
+				customerCommerceOrder.getSubtotalDiscountAmount(), roundingMode,
+				taxAmount));
 
 		supplierCommerceOrder.setTaxAmount(taxAmount);
 
 		BigDecimal supplierTotal = subtotal.add(taxAmount);
 
-		BigDecimal newTotalDiscountAmount = _calculateTotalDiscountAmount(
-			customerCommerceOrder, roundingMode, supplierTotal);
+		supplierTotal = supplierTotal.subtract(newSubtotalDiscountAmount);
+
+		BigDecimal customerTotal = customerCommerceOrder.getTotal();
+		BigDecimal customerTotalDiscountAmount =
+			customerCommerceOrder.getTotalDiscountAmount();
+
+		BigDecimal newTotalDiscountAmount = _calculateDiscountAmount(
+			customerTotal.add(customerTotalDiscountAmount),
+			customerTotalDiscountAmount, roundingMode, supplierTotal);
 
 		supplierCommerceOrder.setTotalDiscountAmount(newTotalDiscountAmount);
+		supplierCommerceOrder.setTotalDiscountWithTaxAmount(
+			newTotalDiscountAmount);
 
-		supplierTotal = supplierTotal.subtract(newSubtotalDiscountAmount);
 		supplierTotal = supplierTotal.subtract(newTotalDiscountAmount);
 
 		supplierCommerceOrder.setTotal(supplierTotal);
+		supplierCommerceOrder.setTotalWithTaxAmount(supplierTotal);
 
 		_commerceOrderLocalService.addCommerceOrder(supplierCommerceOrder);
 	}

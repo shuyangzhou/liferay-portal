@@ -7,10 +7,12 @@ package com.liferay.portal.workflow.web.internal.portlet;
 
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.workflow.constants.WorkflowWebKeys;
 import com.liferay.portal.workflow.portlet.tab.WorkflowPortletTab;
 import com.liferay.portal.workflow.portlet.tab.WorkflowPortletTabRegistry;
+import com.liferay.portal.workflow.web.internal.display.context.WorkflowNavigationDisplayContext;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -28,12 +30,6 @@ import org.osgi.service.component.annotations.Reference;
  * @author Adam Brandizzi
  */
 public abstract class BaseWorkflowPortlet extends MVCPortlet {
-
-	public String getDefaultWorkflowPortletTabName() {
-		List<String> workflowPortletTabNames = getWorkflowPortletTabNames();
-
-		return workflowPortletTabNames.get(0);
-	}
 
 	public abstract List<String> getWorkflowPortletTabNames();
 
@@ -61,21 +57,22 @@ public abstract class BaseWorkflowPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
 
-		addRenderRequestAttributes(renderRequest);
+		renderRequest.setAttribute(
+			WorkflowWebKeys.SELECTED_WORKFLOW_PORTLET_TAB,
+			_getSelectedWorkflowPortletTab(renderRequest));
+		renderRequest.setAttribute(
+			WorkflowWebKeys.WORKFLOW_NAVIGATION_DISPLAY_CONTEXT,
+			new WorkflowNavigationDisplayContext(
+				renderRequest,
+				ResourceBundleLoaderUtil.getPortalResourceBundleLoader()));
+		renderRequest.setAttribute(
+			WorkflowWebKeys.WORKFLOW_PORTLET_TABS, getWorkflowPortletTabs());
 
 		for (WorkflowPortletTab workflowPortletTab : getWorkflowPortletTabs()) {
 			workflowPortletTab.prepareRender(renderRequest, renderResponse);
 		}
 
 		super.render(renderRequest, renderResponse);
-	}
-
-	protected void addRenderRequestAttributes(RenderRequest renderRequest) {
-		renderRequest.setAttribute(
-			WorkflowWebKeys.SELECTED_WORKFLOW_PORTLET_TAB,
-			_getSelectedWorkflowPortletTab(renderRequest));
-		renderRequest.setAttribute(
-			WorkflowWebKeys.WORKFLOW_PORTLET_TABS, getWorkflowPortletTabs());
 	}
 
 	@Override
@@ -96,11 +93,11 @@ public abstract class BaseWorkflowPortlet extends MVCPortlet {
 	private WorkflowPortletTab _getSelectedWorkflowPortletTab(
 		RenderRequest renderRequest) {
 
-		String workflowPortletTabName = ParamUtil.get(
-			renderRequest, "tab", getDefaultWorkflowPortletTabName());
+		List<String> workflowPortletTabNames = getWorkflowPortletTabNames();
 
 		return workflowPortletTabRegistry.getWorkflowPortletTab(
-			workflowPortletTabName);
+			ParamUtil.get(
+				renderRequest, "tab", workflowPortletTabNames.get(0)));
 	}
 
 }

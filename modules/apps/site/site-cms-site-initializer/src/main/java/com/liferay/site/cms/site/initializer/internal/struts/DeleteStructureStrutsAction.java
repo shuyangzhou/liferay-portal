@@ -69,8 +69,6 @@ public class DeleteStructureStrutsAction implements StrutsAction {
 			_deleteStructures(objectDefinitionId);
 		}
 		catch (Exception exception) {
-			jsonObject = _jsonFactory.createJSONObject();
-
 			jsonObject.put(
 				"error",
 				_language.get(

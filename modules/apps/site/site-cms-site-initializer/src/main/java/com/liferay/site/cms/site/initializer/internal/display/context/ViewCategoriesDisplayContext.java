@@ -21,13 +21,11 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.cms.site.initializer.internal.util.CategorizationBreadcrumbUtil;
 import com.liferay.taglib.security.PermissionsURLTag;
@@ -98,40 +96,27 @@ public class ViewCategoriesDisplayContext {
 	}
 
 	public CreationMenu getCreationMenu() {
-		long parentCategoryId = getCategoryId();
-
-		if (parentCategoryId == 0) {
-			return CreationMenuBuilder.addPrimaryDropdownItem(
-				item -> {
-					item.setHref(
-						HttpComponentsUtil.addParameter(
-							_portal.getLayoutFullURL(
-								_layoutLocalService.getLayoutByFriendlyURL(
-									_themeDisplay.getScopeGroupId(), false,
-									"/categorization/new-category"),
-								_themeDisplay),
-							"vocabularyId", getVocabularyId()));
-
-					item.setLabel(
-						_language.get(_httpServletRequest, "new-category"));
-				}
-			).build();
-		}
-
 		return CreationMenuBuilder.addPrimaryDropdownItem(
 			item -> {
-				item.setHref(
-					HttpComponentsUtil.addParameters(
-						_portal.getLayoutFullURL(
-							_layoutLocalService.getLayoutByFriendlyURL(
-								_themeDisplay.getScopeGroupId(), false,
-								"/categorization/new-category"),
-							_themeDisplay),
-						"parentCategoryId", parentCategoryId, "vocabularyId",
-						getVocabularyId()));
+				String labelKey = "new-category";
+				String url = _portal.getLayoutFullURL(
+					_layoutLocalService.getLayoutByFriendlyURL(
+						_themeDisplay.getScopeGroupId(), false,
+						"/categorization/new-category"),
+					_themeDisplay);
 
-				item.setLabel(
-					_language.get(_httpServletRequest, "new-subcategory"));
+				long parentCategoryId = getCategoryId();
+
+				if (parentCategoryId != 0) {
+					labelKey = "new-subcategory";
+					url = HttpComponentsUtil.addParameter(
+						url, "parentCategoryId", parentCategoryId);
+				}
+
+				item.setHref(
+					HttpComponentsUtil.addParameter(
+						url, "vocabularyId", getVocabularyId()));
+				item.setLabel(_language.get(_httpServletRequest, labelKey));
 			}
 		).build();
 	}
@@ -151,38 +136,34 @@ public class ViewCategoriesDisplayContext {
 	public List<FDSActionDropdownItem> getFDSActionDropdownItems()
 		throws PortalException {
 
+		String editCategoryURL = _portal.getLayoutFullURL(
+			_layoutLocalService.getLayoutByFriendlyURL(
+				_themeDisplay.getScopeGroupId(), false,
+				"/categorization/edit-category"),
+			_themeDisplay);
+
 		return FDSActionDropdownItemList.of(
 			FDSActionDropdownItemBuilder.setFDSActionDropdownItems(
 				FDSActionDropdownItemList.of(
 					new FDSActionDropdownItem(
 						HttpComponentsUtil.addParameters(
-							_portal.getLayoutFullURL(
-								_layoutLocalService.getLayoutByFriendlyURL(
-									_themeDisplay.getScopeGroupId(), false,
-									"/categorization/edit-category"),
-								_themeDisplay),
-							"categoryId", "{id}", "parentCategoryId",
-							getCategoryId(), "vocabularyId",
+							editCategoryURL, "categoryId", "{id}",
+							"parentCategoryId", getCategoryId(), "vocabularyId",
 							"{taxonomyVocabularyId}"),
 						"pencil", "edit",
 						_language.get(_httpServletRequest, "edit"), "get",
 						"update", null),
 					new FDSActionDropdownItem(
 						HttpComponentsUtil.addParameters(
-							_portal.getLayoutFullURL(
-								_layoutLocalService.getLayoutByFriendlyURL(
-									_themeDisplay.getScopeGroupId(), false,
-									"/categorization/edit-category"),
-								_themeDisplay),
-							"parentCategoryId", "{id}", "vocabularyId",
-							"{taxonomyVocabularyId}"),
+							editCategoryURL, "parentCategoryId", "{id}",
+							"vocabularyId", "{taxonomyVocabularyId}"),
 						null, "add-subcategory",
 						_language.get(_httpServletRequest, "add-subcategory"),
 						"get", "add-category", null),
 					new FDSActionDropdownItem(
 						HttpComponentsUtil.addParameters(
-							PortalUtil.getLayoutFullURL(
-								LayoutLocalServiceUtil.getLayoutByFriendlyURL(
+							_portal.getLayoutFullURL(
+								_layoutLocalService.getLayoutByFriendlyURL(
 									_themeDisplay.getScopeGroupId(), false,
 									"/categorization/view-categories"),
 								_themeDisplay),
@@ -194,7 +175,7 @@ public class ViewCategoriesDisplayContext {
 						"get", null, null),
 					new FDSActionDropdownItem(
 						HttpComponentsUtil.addParameter(
-							PortalUtil.getLayoutFullURL(
+							_portal.getLayoutFullURL(
 								_layoutLocalService.getLayoutByFriendlyURL(
 									_themeDisplay.getScopeGroupId(), false,
 									"/categorization/view-category-usages"),

@@ -10,9 +10,6 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionService;
-import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
@@ -61,14 +58,15 @@ public class ResetStructureDisplayPageStrutsAction implements StrutsAction {
 			themeDisplay.getPermissionChecker(), objectDefinitionId,
 			ActionKeys.UPDATE);
 
-		_write(
-			httpServletResponse, _jsonFactory.createJSONObject(),
-			HttpServletResponse.SC_OK);
+		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
+		httpServletResponse.setStatus(HttpServletResponse.SC_OK);
+
+		ServletResponseUtil.write(httpServletResponse, "{}");
 
 		ObjectDefinition objectDefinition =
 			_objectDefinitionService.getObjectDefinition(objectDefinitionId);
 
-		if ((objectDefinition == null) || !objectDefinition.isApproved()) {
+		if (!objectDefinition.isApproved()) {
 			return null;
 		}
 
@@ -102,23 +100,8 @@ public class ResetStructureDisplayPageStrutsAction implements StrutsAction {
 		return null;
 	}
 
-	private void _write(
-			HttpServletResponse httpServletResponse, JSONObject jsonObject,
-			int status)
-		throws Exception {
-
-		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
-		httpServletResponse.setStatus(status);
-
-		ServletResponseUtil.write(
-			httpServletResponse, JSONUtil.toString(jsonObject));
-	}
-
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

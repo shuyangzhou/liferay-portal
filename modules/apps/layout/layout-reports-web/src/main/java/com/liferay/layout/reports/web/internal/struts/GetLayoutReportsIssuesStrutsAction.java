@@ -5,6 +5,8 @@
 
 package com.liferay.layout.reports.web.internal.struts;
 
+import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
+import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.admin.constants.LayoutScreenNavigationEntryConstants;
 import com.liferay.layout.reports.web.internal.configuration.provider.LayoutReportsGooglePageSpeedConfigurationProvider;
 import com.liferay.layout.reports.web.internal.data.provider.LayoutReportsDataProvider;
@@ -19,6 +21,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -28,11 +31,12 @@ import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
-import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+
+import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -63,18 +67,17 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
+		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
+		Layout layout = themeDisplay.getLayout();
 		Locale locale = themeDisplay.getLocale();
 
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			locale, getClass());
-
-		if (!_hasViewPermission(
-				themeDisplay.getLayout(),
-				themeDisplay.getPermissionChecker())) {
+		if ((groupId != layout.getGroupId()) ||
+			!_hasViewPermission(layout, themeDisplay.getPermissionChecker())) {
 
 			_log.error("You do not have permissions to access this app");
 
@@ -88,9 +91,10 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 			return null;
 		}
 
-		try {
-			long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
+			locale, getClass());
 
+		try {
 			Group group = _groupLocalService.fetchGroup(groupId);
 
 			if (group == null) {
@@ -190,14 +194,27 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 
 				String completeURL = _getCompleteURL(themeDisplay);
 
-				return HttpComponentsUtil.addParameters(
-					themeDisplay.getPortalURL() + themeDisplay.getPathMain() +
-						"/layout_reports/get_layout_reports_issues",
-					"redirect", completeURL, "backURL", completeURL, "groupId",
-					layout.getGroupId(), "privateLayout",
-					layout.isPrivateLayout(), "screenNavigationEntryKey",
-					LayoutScreenNavigationEntryConstants.ENTRY_KEY_SEO,
-					"selPlid", layout.getPlid());
+				return PortletURLBuilder.create(
+					_portal.getControlPanelPortletURL(
+						themeDisplay.getRequest(),
+						LayoutAdminPortletKeys.GROUP_PAGES,
+						PortletRequest.RENDER_PHASE)
+				).setMVCRenderCommandName(
+					"/layout_admin/edit_layout"
+				).setRedirect(
+					completeURL
+				).setBackURL(
+					completeURL
+				).setParameter(
+					"groupId", layout.getGroupId()
+				).setParameter(
+					"privateLayout", layout.isPrivateLayout()
+				).setParameter(
+					"screenNavigationEntryKey",
+					LayoutScreenNavigationEntryConstants.ENTRY_KEY_SEO
+				).setParameter(
+					"selPlid", layout.getPlid()
+				).buildString();
 			}
 		}
 		catch (PortalException portalException) {
@@ -219,11 +236,20 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 			"com.liferay.layout.seo.internal.configuration." +
 				"LayoutSEOCompanyConfiguration";
 
-		return HttpComponentsUtil.addParameters(
-			themeDisplay.getPortalURL() + themeDisplay.getPathMain() +
-				"/layout_reports/get_layout_reports_issues",
-			"redirect", _getCompleteURL(themeDisplay), "factoryPid",
-			configurationPid, "pid", configurationPid);
+		return PortletURLBuilder.create(
+			_portal.getControlPanelPortletURL(
+				themeDisplay.getRequest(),
+				ConfigurationAdminPortletKeys.INSTANCE_SETTINGS,
+				PortletRequest.RENDER_PHASE)
+		).setMVCRenderCommandName(
+			"/configuration_admin/edit_configuration"
+		).setRedirect(
+			_getCompleteURL(themeDisplay)
+		).setParameter(
+			"factoryPid", configurationPid
+		).setParameter(
+			"pid", configurationPid
+		).buildString();
 	}
 
 	private JSONObject _getLayoutReportIssuesResponseJSONObject(

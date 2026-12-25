@@ -72,8 +72,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 
 	@Override
 	public void clearInstalledAppsCache() {
-		_installedApps = null;
-		_prepackagedApps = null;
 	}
 
 	@Override
@@ -81,8 +79,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 	public App deleteApp(App app) {
 
 		// App
-
-		clearInstalledAppsCache();
 
 		appPersistence.remove(app);
 
@@ -113,7 +109,7 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 	public App deleteApp(long appId) throws PortalException {
 		App app = appPersistence.findByPrimaryKey(appId);
 
-		return deleteApp(app);
+		return appLocalService.deleteApp(app);
 	}
 
 	@Override
@@ -128,10 +124,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 
 	@Override
 	public List<App> getInstalledApps() {
-		if (_installedApps != null) {
-			return _installedApps;
-		}
-
 		List<App> installedApps = new ArrayList<>();
 
 		// Core app
@@ -194,20 +186,12 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 			installedApps.add(app);
 		}
 
-		installedApps = ListUtil.sort(
+		return ListUtil.sort(
 			installedApps, AppTitleComparator.getInstance(true));
-
-		_installedApps = installedApps;
-
-		return _installedApps;
 	}
 
 	@Override
 	public Map<String, String> getPrepackagedApps() {
-		if (_prepackagedApps != null) {
-			return _prepackagedApps;
-		}
-
 		Map<String, String> prepackagedApps = new HashMap<>();
 
 		List<Bundle> bundles = BundleManagerUtil.getInstalledBundles();
@@ -227,9 +211,7 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 				bundle.getSymbolicName(), String.valueOf(bundle.getVersion()));
 		}
 
-		_prepackagedApps = prepackagedApps;
-
-		return _prepackagedApps;
+		return prepackagedApps;
 	}
 
 	@Override
@@ -269,9 +251,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 		catch (Exception exception) {
 			_log.error(exception);
 		}
-		finally {
-			clearInstalledAppsCache();
-		}
 	}
 
 	@Override
@@ -283,8 +262,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 
 	@Override
 	public void uninstallApp(long remoteAppId) throws PortalException {
-		clearInstalledAppsCache();
-
 		App app = appPersistence.findByRemoteAppId(remoteAppId);
 
 		List<Module> modules = _modulePersistence.findByAppId(app.getAppId());
@@ -345,6 +322,8 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 			long appId = counterLocalService.increment();
 
 			app = appPersistence.create(appId);
+
+			app.setCreateDate(date);
 		}
 
 		if (user != null) {
@@ -353,7 +332,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 			app.setUserName(user.getFullName());
 		}
 
-		app.setCreateDate(date);
 		app.setModifiedDate(date);
 		app.setRemoteAppId(remoteAppId);
 		app.setTitle(title);
@@ -383,8 +361,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 				}
 			}
 		}
-
-		clearInstalledAppsCache();
 
 		return app;
 	}
@@ -477,8 +453,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 	private static final Log _log = LogFactoryUtil.getLog(
 		AppLocalServiceImpl.class);
 
-	private List<App> _installedApps;
-
 	@Reference
 	private ModuleLocalService _moduleLocalService;
 
@@ -487,8 +461,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 
 	@Reference
 	private Portal _portal;
-
-	private Map<String, String> _prepackagedApps;
 
 	@Reference(target = "(default=true)")
 	private Store _store;

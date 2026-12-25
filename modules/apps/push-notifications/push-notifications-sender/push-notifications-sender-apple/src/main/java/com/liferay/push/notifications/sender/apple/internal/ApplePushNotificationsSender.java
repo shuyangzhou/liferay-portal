@@ -306,29 +306,30 @@ public class ApplePushNotificationsSender implements PushNotificationsSender {
 					return;
 				}
 
-				if (!simpleApnsPushNotification.isAccepted() &&
-					_log.isWarnEnabled()) {
+				if (simpleApnsPushNotification.isAccepted()) {
+					_sendResponse(
+						new AppleResponse(
+							simpleApnsPushNotification.getPushNotification(),
+							false));
 
-					String timestamp = String.valueOf(Instant.parse(""));
+					return;
+				}
 
-					Optional<Instant> optional =
-						simpleApnsPushNotification.
-							getTokenInvalidationTimestamp();
+				Optional<Instant> optional =
+					simpleApnsPushNotification.getTokenInvalidationTimestamp();
 
-					if (optional.isPresent()) {
-						timestamp = String.valueOf(optional.get());
-					}
-
+				if (optional.isPresent() && _log.isWarnEnabled()) {
 					_log.warn(
 						StringBundler.concat(
-							"The token is invalid as of ", timestamp, ": ",
+							"The token is invalid as of ", optional.get(), ": ",
 							simpleApnsPushNotification.getRejectionReason()));
 				}
 
 				_sendResponse(
 					new AppleResponse(
 						simpleApnsPushNotification.getPushNotification(),
-						false));
+						new PushNotificationsException(
+							simpleApnsPushNotification.getRejectionReason())));
 			});
 	}
 

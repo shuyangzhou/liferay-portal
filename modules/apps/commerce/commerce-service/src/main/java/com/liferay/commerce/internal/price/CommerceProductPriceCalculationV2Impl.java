@@ -1282,8 +1282,7 @@ public class CommerceProductPriceCalculationV2Impl
 			commercePriceEntry.getPrice());
 
 		pricingQuantityUnitPrice = pricingQuantityUnitPrice.divide(
-			commercePriceEntry.getQuantity(),
-			commerceCurrency.getMaxFractionDigits(),
+			commercePriceEntry.getQuantity(), _SCALE,
 			RoundingMode.valueOf(commerceCurrency.getRoundingMode()));
 
 		CommercePriceList commercePriceList =
@@ -1303,9 +1302,17 @@ public class CommerceProductPriceCalculationV2Impl
 			}
 		}
 
-		return _getCommerceMoney(
-			commercePriceEntry.getCommercePriceListId(),
-			commerceContext.getCommerceCurrency(), pricingQuantityUnitPrice);
+		CommerceMoney commerceMoney = _getCommerceMoney(
+			commercePriceEntry.getCommercePriceListId(), commerceCurrency,
+			pricingQuantityUnitPrice);
+
+		pricingQuantityUnitPrice = commerceMoney.getPrice();
+
+		return commerceMoneyFactory.create(
+			commerceCurrency,
+			pricingQuantityUnitPrice.setScale(
+				commerceCurrency.getMaxFractionDigits(),
+				RoundingMode.valueOf(commerceCurrency.getRoundingMode())));
 	}
 
 	private CommerceMoney _getPromoPriceCommerceMoney(

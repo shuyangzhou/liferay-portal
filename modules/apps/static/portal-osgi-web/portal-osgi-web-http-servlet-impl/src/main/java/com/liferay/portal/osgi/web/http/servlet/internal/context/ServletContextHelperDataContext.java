@@ -12,9 +12,6 @@ import jakarta.servlet.ServletContext;
 
 import java.io.File;
 
-import java.util.Collections;
-import java.util.Dictionary;
-import java.util.Enumeration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -38,7 +35,7 @@ public class ServletContextHelperDataContext {
 		_servletContextTempDir = new File(
 			parentServletContextTempDir, contextName + hashCode());
 
-		_attributesDictionary.put(
+		_attributesMap.put(
 			JavaConstants.JAKARTA_SERVLET_CONTEXT_TEMPDIR,
 			_servletContextTempDir);
 	}
@@ -49,57 +46,16 @@ public class ServletContextHelperDataContext {
 		}
 	}
 
-	public Dictionary<String, Object> getContextAttributes() {
-		return _attributesDictionary;
+	public Map<String, Object> getContextAttributesMap() {
+		return _attributesMap;
 	}
 
 	public ServletContext getServletContext() {
 		return _parentServletContext;
 	}
 
-	private final Dictionary<String, Object> _attributesDictionary =
-		new Dictionary<String, Object>() {
-
-			@Override
-			public Enumeration<Object> elements() {
-				return Collections.enumeration(_attributesMap.values());
-			}
-
-			@Override
-			public Object get(Object key) {
-				return _attributesMap.get(key);
-			}
-
-			@Override
-			public boolean isEmpty() {
-				return _attributesMap.isEmpty();
-			}
-
-			@Override
-			public Enumeration<String> keys() {
-				return Collections.enumeration(_attributesMap.keySet());
-			}
-
-			@Override
-			public Object put(String key, Object value) {
-				return _attributesMap.put(key, value);
-			}
-
-			@Override
-			public Object remove(Object key) {
-				return _attributesMap.remove(key);
-			}
-
-			@Override
-			public int size() {
-				return _attributesMap.size();
-			}
-
-			private final Map<String, Object> _attributesMap =
-				new ConcurrentHashMap<>();
-
-		};
-
+	private final Map<String, Object> _attributesMap =
+		new ConcurrentHashMap<>();
 	private final ServletContext _parentServletContext;
 	private final File _servletContextTempDir;
 

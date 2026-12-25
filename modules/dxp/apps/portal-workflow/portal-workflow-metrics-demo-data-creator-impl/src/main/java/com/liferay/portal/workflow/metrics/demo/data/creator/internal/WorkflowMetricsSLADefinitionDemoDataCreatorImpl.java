@@ -5,8 +5,7 @@
 
 package com.liferay.portal.workflow.metrics.demo.data.creator.internal;
 
-import com.liferay.petra.string.CharPool;
-import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -23,10 +22,10 @@ import com.liferay.portal.workflow.metrics.rest.dto.v1_0.util.NodeUtil;
 import com.liferay.portal.workflow.metrics.rest.spi.resource.SPINodeResource;
 import com.liferay.portal.workflow.metrics.service.WorkflowMetricsSLADefinitionLocalService;
 
-import java.util.Collection;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.osgi.service.component.annotations.Component;
@@ -45,89 +44,50 @@ public class WorkflowMetricsSLADefinitionDemoDataCreatorImpl
 			long workflowDefinitionId)
 		throws Exception {
 
+		Map<String, Long> nodeIdsMap = _getNodeIdsMap(
+			companyId, workflowDefinitionId);
+
 		_create(
 			companyId, userId, createDate, 172800000, "Review",
 			workflowDefinitionId,
-			_toStringArray(
-				_getNodeKey(
-					"enter",
-					_getNodeId(
-						companyId, "underwriter-final-review",
-						workflowDefinitionId)),
-				_getNodeKey(
-					"enter",
-					_getNodeId(
-						companyId, "underwriter-review",
-						workflowDefinitionId))),
-			_toStringArray(
-				_getNodeKey(
-					"leave",
-					_getNodeId(
-						companyId, "underwriter-final-review",
-						workflowDefinitionId)),
-				_getNodeKey(
-					"leave",
-					_getNodeId(
-						companyId, "underwriter-review",
-						workflowDefinitionId))));
+			new String[] {
+				_getNodeKey("enter", nodeIdsMap, "underwriter-final-review"),
+				_getNodeKey("enter", nodeIdsMap, "underwriter-review")
+			},
+			new String[] {
+				_getNodeKey("leave", nodeIdsMap, "underwriter-final-review"),
+				_getNodeKey("leave", nodeIdsMap, "underwriter-review")
+			});
 		_create(
 			companyId, userId, createDate, 259200000, "Payment",
 			workflowDefinitionId,
-			_toStringArray(
-				_getNodeKey(
-					"enter",
-					_getNodeId(
-						companyId, "insurance-payment", workflowDefinitionId)),
-				_getNodeKey(
-					"enter",
-					_getNodeId(
-						companyId, "manual-billing-process",
-						workflowDefinitionId))),
-			_toStringArray(
-				_getNodeKey(
-					"leave",
-					_getNodeId(
-						companyId, "insurance-payment", workflowDefinitionId)),
-				_getNodeKey(
-					"leave",
-					_getNodeId(
-						companyId, "manual-billing-process",
-						workflowDefinitionId))));
+			new String[] {
+				_getNodeKey("enter", nodeIdsMap, "insurance-payment"),
+				_getNodeKey("enter", nodeIdsMap, "manual-billing-process")
+			},
+			new String[] {
+				_getNodeKey("leave", nodeIdsMap, "insurance-payment"),
+				_getNodeKey("leave", nodeIdsMap, "manual-billing-process")
+			});
 		_create(
 			companyId, userId, createDate, 86400000, "Questions",
 			workflowDefinitionId,
-			_toStringArray(
-				_getNodeKey(
-					"enter",
-					_getNodeId(
-						companyId, "additional-rating-questions",
-						workflowDefinitionId))),
-			_toStringArray(
-				_getNodeKey(
-					"leave",
-					_getNodeId(
-						companyId, "additional-rating-questions",
-						workflowDefinitionId))));
+			new String[] {
+				_getNodeKey("enter", nodeIdsMap, "additional-rating-questions")
+			},
+			new String[] {
+				_getNodeKey("leave", nodeIdsMap, "additional-rating-questions")
+			});
 		_create(
 			companyId, userId, createDate, 604800000, "Application",
 			workflowDefinitionId,
-			_toStringArray(
-				_getNodeKey(
-					"begin",
-					_getNodeId(
-						companyId, "start-online-application",
-						workflowDefinitionId))),
-			_toStringArray(
-				_getNodeKey(
-					"end",
-					_getNodeId(
-						companyId, "application-completed",
-						workflowDefinitionId)),
-				_getNodeKey(
-					"end",
-					_getNodeId(
-						companyId, "application-canceled",
-						workflowDefinitionId))));
+			new String[] {
+				_getNodeKey("begin", nodeIdsMap, "start-online-application")
+			},
+			new String[] {
+				_getNodeKey("end", nodeIdsMap, "application-canceled"),
+				_getNodeKey("end", nodeIdsMap, "application-completed")
+			});
 	}
 
 	@Override
@@ -172,28 +132,28 @@ public class WorkflowMetricsSLADefinitionDemoDataCreatorImpl
 			workflowMetricsSLADefinition.getWorkflowMetricsSLADefinitionId());
 	}
 
-	private long _getNodeId(
-			long companyId, String name, long workflowDefinitionId)
+	private Map<String, Long> _getNodeIdsMap(
+			long companyId, long workflowDefinitionId)
 		throws Exception {
+
+		Map<String, Long> nodeIdsMap = new HashMap<>();
 
 		SPINodeResource<Node> spiNodeResource = _getSPINodeResource(companyId);
 
 		Page<Node> nodePage = spiNodeResource.getProcessNodesPage(
 			workflowDefinitionId);
 
-		Collection<Node> nodes = nodePage.getItems();
-
-		for (Node node : nodes) {
-			if (Objects.equals(node.getName(), name)) {
-				return node.getId();
-			}
+		for (Node node : nodePage.getItems()) {
+			nodeIdsMap.putIfAbsent(node.getName(), node.getId());
 		}
 
-		return 0L;
+		return nodeIdsMap;
 	}
 
-	private String _getNodeKey(String action, long nodeId) {
-		return StringBundler.concat(nodeId, CharPool.COLON, action);
+	private String _getNodeKey(
+		String action, Map<String, Long> nodeIdsMap, String name) {
+
+		return nodeIdsMap.getOrDefault(name, 0L) + StringPool.COLON + action;
 	}
 
 	private SPINodeResource<Node> _getSPINodeResource(long companyId) {
@@ -229,14 +189,6 @@ public class WorkflowMetricsSLADefinitionDemoDataCreatorImpl
 						setUserId(userId);
 					}
 				});
-	}
-
-	private String[] _toStringArray(String... nodeKeys) {
-		if (nodeKeys == null) {
-			return new String[0];
-		}
-
-		return nodeKeys;
 	}
 
 	@Reference

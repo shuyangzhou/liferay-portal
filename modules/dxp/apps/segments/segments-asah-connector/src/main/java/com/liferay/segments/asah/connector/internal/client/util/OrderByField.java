@@ -11,20 +11,8 @@ package com.liferay.segments.asah.connector.internal.client.util;
  */
 public class OrderByField {
 
-	public static OrderByField asc(String fieldName) {
-		return new OrderByField(fieldName, "asc", true);
-	}
-
-	public static OrderByField asc(String fieldName, boolean system) {
-		return new OrderByField(fieldName, "asc", system);
-	}
-
 	public static OrderByField desc(String fieldName) {
-		return new OrderByField(fieldName, "desc", true);
-	}
-
-	public static OrderByField desc(String fieldName, boolean system) {
-		return new OrderByField(fieldName, "desc", system);
+		return new OrderByField(fieldName, "desc");
 	}
 
 	public String getFieldName() {
@@ -35,18 +23,12 @@ public class OrderByField {
 		return _orderBy;
 	}
 
-	public boolean isSystem() {
-		return _system;
-	}
-
-	private OrderByField(String fieldName, String orderBy, boolean system) {
+	private OrderByField(String fieldName, String orderBy) {
 		_fieldName = fieldName;
 		_orderBy = orderBy;
-		_system = system;
 	}
 
 	private final String _fieldName;
 	private final String _orderBy;
-	private final boolean _system;
 
 }

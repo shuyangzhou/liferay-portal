@@ -43,21 +43,17 @@ public class CMSFileTypeObjectEntryLocalServiceWrapper
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
-		ObjectDefinition objectDefinition = _fetchFileTypeObjectDefinition(
-			objectDefinitionId);
-
-		if (objectDefinition == null) {
-			return super.addObjectEntry(
-				groupId, userId, objectDefinitionId, objectEntryFolderId,
-				defaultLanguageId, values, serviceContext);
-		}
-
 		ObjectEntry objectEntry = super.addObjectEntry(
 			groupId, userId, objectDefinitionId, objectEntryFolderId,
 			defaultLanguageId, values, serviceContext);
 
-		CMSFileTypeUtil.updateFileEntryFriendlyURL(
-			objectDefinition, objectEntry);
+		ObjectDefinition objectDefinition = _fetchFileTypeObjectDefinition(
+			objectDefinitionId);
+
+		if (objectDefinition != null) {
+			CMSFileTypeUtil.updateFileEntryFriendlyURL(
+				objectDefinition, objectEntry);
+		}
 
 		return objectEntry;
 	}

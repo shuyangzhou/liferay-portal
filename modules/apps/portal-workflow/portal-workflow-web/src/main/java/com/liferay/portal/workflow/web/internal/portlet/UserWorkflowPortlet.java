@@ -6,7 +6,6 @@
 package com.liferay.portal.workflow.web.internal.portlet;
 
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -18,7 +17,6 @@ import com.liferay.portal.kernel.workflow.WorkflowInstance;
 import com.liferay.portal.kernel.workflow.WorkflowInstanceManagerUtil;
 import com.liferay.portal.workflow.constants.WorkflowPortletKeys;
 import com.liferay.portal.workflow.constants.WorkflowWebKeys;
-import com.liferay.portal.workflow.web.internal.display.context.WorkflowNavigationDisplayContext;
 
 import jakarta.portlet.Portlet;
 import jakarta.portlet.PortletException;
@@ -86,20 +84,6 @@ public class UserWorkflowPortlet extends BaseWorkflowPortlet {
 		}
 
 		super.render(renderRequest, renderResponse);
-	}
-
-	@Override
-	protected void addRenderRequestAttributes(RenderRequest renderRequest) {
-		super.addRenderRequestAttributes(renderRequest);
-
-		WorkflowNavigationDisplayContext workflowNavigationDisplayContext =
-			new WorkflowNavigationDisplayContext(
-				renderRequest,
-				ResourceBundleLoaderUtil.getPortalResourceBundleLoader());
-
-		renderRequest.setAttribute(
-			WorkflowWebKeys.WORKFLOW_NAVIGATION_DISPLAY_CONTEXT,
-			workflowNavigationDisplayContext);
 	}
 
 	@Override

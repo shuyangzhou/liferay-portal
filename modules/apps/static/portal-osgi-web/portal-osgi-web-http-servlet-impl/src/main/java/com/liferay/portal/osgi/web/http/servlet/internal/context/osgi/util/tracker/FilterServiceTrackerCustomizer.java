@@ -37,8 +37,7 @@ import org.osgi.service.http.whiteboard.HttpWhiteboardConstants;
  * @author Raymond Augé
  */
 public class FilterServiceTrackerCustomizer
-	extends BaseServiceTrackerCustomizer
-		<Filter, FilterRegistration, AtomicReference<FilterRegistration>> {
+	extends BaseServiceTrackerCustomizer<Filter, FilterRegistration> {
 
 	public FilterServiceTrackerCustomizer(
 		BundleContext bundleContext,

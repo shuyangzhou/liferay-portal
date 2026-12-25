@@ -52,25 +52,13 @@ public class WorkflowTaskPortletUtil {
 			String orderByCol, String orderByType,
 			WorkflowComparatorFactory workflowComparatorFactory) {
 
-		boolean orderByAsc = false;
-
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
-		}
-
-		OrderByComparator<WorkflowTask> orderByComparator = null;
-
 		if (orderByCol.equals("due-date")) {
-			orderByComparator =
-				workflowComparatorFactory.getTaskDueDateComparator(orderByAsc);
-		}
-		else {
-			orderByComparator =
-				workflowComparatorFactory.getTaskModifiedDateComparator(
-					orderByAsc);
+			return workflowComparatorFactory.getTaskDueDateComparator(
+				orderByType.equals("asc"));
 		}
 
-		return orderByComparator;
+		return workflowComparatorFactory.getTaskModifiedDateComparator(
+			orderByType.equals("asc"));
 	}
 
 }

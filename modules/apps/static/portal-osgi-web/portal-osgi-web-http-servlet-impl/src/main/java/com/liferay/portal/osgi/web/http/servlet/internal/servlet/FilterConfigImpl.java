@@ -11,7 +11,6 @@ import jakarta.servlet.ServletContext;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * @author Dante Wang
@@ -23,8 +22,7 @@ public class FilterConfigImpl implements FilterConfig {
 		ServletContext servletContext) {
 
 		_filterName = filterName;
-		_initParameters = Objects.requireNonNullElse(
-			initParameters, Collections.emptyMap());
+		_initParameters = initParameters;
 		_servletContext = servletContext;
 	}
 

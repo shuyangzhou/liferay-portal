@@ -51,7 +51,6 @@ import jakarta.portlet.ActionResponse;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -90,14 +89,12 @@ public class AddSegmentsExperimentMVCActionCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		Callable<JSONObject> callable = new AddSegmentsExperimentCallable(
-			actionRequest);
-
 		JSONObject jsonObject = null;
 
 		try {
 			jsonObject = TransactionInvokerUtil.invoke(
-				_transactionConfig, callable);
+				_transactionConfig,
+				() -> _addSegmentsExperiment(actionRequest));
 		}
 		catch (Throwable throwable) {
 			_log.error(throwable, throwable);
@@ -139,7 +136,16 @@ public class AddSegmentsExperimentMVCActionCommand
 			_segmentsExperienceLocalService.fetchSegmentsExperience(
 				segmentsExperienceId);
 
-		if (segmentsExperience != null) {
+		if (segmentsExperience == null) {
+			List<SegmentsExperience> segmentsExperiences =
+				_segmentsExperienceLocalService.getSegmentsExperiences(
+					serviceContext.getScopeGroupId(), plid, true, 0, 1, null);
+
+			segmentsExperience = segmentsExperiences.get(0);
+
+			segmentsExperienceId = segmentsExperience.getSegmentsExperienceId();
+		}
+		else {
 			segmentsExperiment =
 				_segmentsExperimentService.fetchSegmentsExperiment(
 					serviceContext.getScopeGroupId(),
@@ -168,18 +174,10 @@ public class AddSegmentsExperimentMVCActionCommand
 
 				_segmentsExperimentService.deleteSegmentsExperiment(
 					segmentsExperiment, false);
-
-				segmentsExperienceId = _getActiveSegmentsExperienceId(
-					serviceContext.getScopeGroupId(), plid,
-					segmentsExperienceId);
 			}
 			else {
 				throw new DuplicateSegmentsExperimentException();
 			}
-		}
-		else {
-			segmentsExperienceId = _getActiveSegmentsExperienceId(
-				serviceContext.getScopeGroupId(), plid, segmentsExperienceId);
 		}
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
@@ -209,27 +207,6 @@ public class AddSegmentsExperimentMVCActionCommand
 			SegmentsExperimentUtil.toSegmentsExperimentRelJSONObject(
 				themeDisplay.getLocale(), segmentsExperimentRel)
 		);
-	}
-
-	private long _getActiveSegmentsExperienceId(
-			long groupId, long plid, long segmentsExperienceId)
-		throws Exception {
-
-		SegmentsExperience segmentsExperience =
-			_segmentsExperienceLocalService.fetchSegmentsExperience(
-				segmentsExperienceId);
-
-		if (segmentsExperience != null) {
-			return segmentsExperienceId;
-		}
-
-		List<SegmentsExperience> segmentsExperiences =
-			_segmentsExperienceLocalService.getSegmentsExperiences(
-				groupId, plid, true, 0, 1, null);
-
-		segmentsExperience = segmentsExperiences.get(0);
-
-		return segmentsExperience.getSegmentsExperienceId();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -273,21 +250,5 @@ public class AddSegmentsExperimentMVCActionCommand
 
 	@Reference
 	private SegmentsExperimentService _segmentsExperimentService;
-
-	private class AddSegmentsExperimentCallable
-		implements Callable<JSONObject> {
-
-		@Override
-		public JSONObject call() throws Exception {
-			return _addSegmentsExperiment(_actionRequest);
-		}
-
-		private AddSegmentsExperimentCallable(ActionRequest actionRequest) {
-			_actionRequest = actionRequest;
-		}
-
-		private final ActionRequest _actionRequest;
-
-	}
 
 }

@@ -5,15 +5,9 @@
 
 package com.liferay.asset.publisher.web.internal.display.context;
 
-import com.liferay.asset.publisher.util.AssetPublisherHelper;
-import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
@@ -26,10 +20,7 @@ public abstract class BaseItemSelectorViewDisplayContext
 	implements ItemSelectorViewDisplayContext {
 
 	public BaseItemSelectorViewDisplayContext(
-		HttpServletRequest httpServletRequest,
-		AssetPublisherHelper assetPublisherHelper, PortletURL portletURL) {
-
-		_assetPublisherHelper = assetPublisherHelper;
+		HttpServletRequest httpServletRequest, PortletURL portletURL) {
 
 		this.httpServletRequest = httpServletRequest;
 		this.portletURL = portletURL;
@@ -46,31 +37,6 @@ public abstract class BaseItemSelectorViewDisplayContext
 	}
 
 	@Override
-	public long[] getSelectedGroupIds() {
-		long plid = ParamUtil.getLong(httpServletRequest, "plid");
-
-		Layout layout = LayoutLocalServiceUtil.fetchLayout(plid);
-
-		if (layout == null) {
-			return new long[0];
-		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		String portletResource = ParamUtil.getString(
-			httpServletRequest, "portletResource");
-
-		PortletPreferences portletPreferences =
-			themeDisplay.getStrictLayoutPortletSetup(layout, portletResource);
-
-		return _assetPublisherHelper.getGroupIds(
-			portletPreferences, themeDisplay.getScopeGroupId(),
-			themeDisplay.getLayout());
-	}
-
-	@Override
 	public boolean isShowSearch() {
 		return true;
 	}
@@ -83,7 +49,6 @@ public abstract class BaseItemSelectorViewDisplayContext
 	protected final HttpServletRequest httpServletRequest;
 	protected final PortletURL portletURL;
 
-	private final AssetPublisherHelper _assetPublisherHelper;
 	private Long _groupId;
 
 }

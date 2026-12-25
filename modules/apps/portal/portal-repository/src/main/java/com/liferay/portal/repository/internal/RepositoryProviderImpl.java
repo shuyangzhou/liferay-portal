@@ -426,22 +426,14 @@ public class RepositoryProviderImpl implements RepositoryProvider {
 	}
 
 	protected long getFileEntryRepositoryId(long fileEntryId) {
-		DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
-			fileEntryId);
+		long repositoryId = fetchFileEntryRepositoryId(fileEntryId);
 
-		if (dlFileEntry != null) {
-			return dlFileEntry.getRepositoryId();
+		if (repositoryId == -1) {
+			throw new InvalidRepositoryIdException(
+				"No repository associated with file entry " + fileEntryId);
 		}
 
-		RepositoryEntry repositoryEntry =
-			_repositoryEntryLocalService.fetchRepositoryEntry(fileEntryId);
-
-		if (repositoryEntry != null) {
-			return repositoryEntry.getRepositoryId();
-		}
-
-		throw new InvalidRepositoryIdException(
-			"No repository associated with file entry " + fileEntryId);
+		return repositoryId;
 	}
 
 	protected long getFileShortcutRepositoryId(long fileShortcutId) {

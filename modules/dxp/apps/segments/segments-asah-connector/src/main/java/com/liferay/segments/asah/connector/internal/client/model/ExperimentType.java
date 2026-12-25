@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.util.StringUtil;
  */
 public enum ExperimentType {
 
-	AB("ab"), MAB("mab");
+	AB, MAB;
 
 	public static ExperimentType parse(String type) {
 		for (ExperimentType experimentType : values()) {
@@ -25,15 +25,5 @@ public enum ExperimentType {
 
 		return null;
 	}
-
-	public String getLabel() {
-		return _label;
-	}
-
-	private ExperimentType(String label) {
-		_label = label;
-	}
-
-	private final String _label;
 
 }

@@ -152,16 +152,8 @@ public class HttpServletEndpointController {
 				HttpServiceRuntimeConstants.HTTP_SERVICE_ENDPOINT));
 	}
 
-	public ServletContext getParentServletContext() {
-		return _parentServletContext;
-	}
-
 	public Set<Object> getRegisteredObjects() {
 		return _registeredObjects;
-	}
-
-	public void log(String message, Throwable throwable) {
-		_log.error(message, throwable);
 	}
 
 	public boolean matches(ServiceReference<?> serviceReference) {

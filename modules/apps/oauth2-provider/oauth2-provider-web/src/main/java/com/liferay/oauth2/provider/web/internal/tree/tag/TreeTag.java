@@ -57,10 +57,6 @@ public class TreeTag extends SimpleTagSupport {
 		return nodeJspFragment;
 	}
 
-	public Collection<Tree<?>> getTrees() {
-		return _trees;
-	}
-
 	public void setLeafJspFragment(JspFragment leafJspFragment) {
 		this.leafJspFragment = leafJspFragment;
 	}

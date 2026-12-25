@@ -30,15 +30,14 @@ public class CMSAssetVocabularyLocalServiceWrapper
 	public List<AssetVocabulary> getGroupsVocabularies(
 		long[] groupIds, String className, long classTypePK) {
 
+		List<AssetVocabulary> assetVocabularies = super.getGroupsVocabularies(
+			groupIds, className, classTypePK);
+
 		long companyId = CMSAssetVocabularyUtil.getCompanyId(groupIds);
 
 		if (companyId == CompanyConstants.SYSTEM) {
-			return super.getGroupsVocabularies(
-				groupIds, className, classTypePK);
+			return assetVocabularies;
 		}
-
-		List<AssetVocabulary> assetVocabularies = super.getGroupsVocabularies(
-			groupIds, className, classTypePK);
 
 		List<AssetVocabulary> cmsAssetVocabularies =
 			CMSAssetVocabularyUtil.getCMSAssetVocabularies(groupIds);

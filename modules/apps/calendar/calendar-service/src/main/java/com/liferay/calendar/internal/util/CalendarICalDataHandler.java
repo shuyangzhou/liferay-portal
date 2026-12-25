@@ -83,6 +83,7 @@ import net.fortuna.ical4j.model.parameter.CuType;
 import net.fortuna.ical4j.model.parameter.PartStat;
 import net.fortuna.ical4j.model.parameter.Role;
 import net.fortuna.ical4j.model.parameter.Rsvp;
+import net.fortuna.ical4j.model.parameter.Value;
 import net.fortuna.ical4j.model.parameter.XParameter;
 import net.fortuna.ical4j.model.property.Action;
 import net.fortuna.ical4j.model.property.Attendee;
@@ -168,31 +169,38 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 	private void _addHourMinuteFromTimeInMillis(
 		long sourceTimeInMillis, java.util.Calendar targetJCalendar) {
 
-		java.util.Calendar jCalendar = java.util.Calendar.getInstance();
+		java.util.Calendar jCalendar = java.util.Calendar.getInstance(
+			targetJCalendar.getTimeZone());
 
 		jCalendar.setTimeInMillis(sourceTimeInMillis);
 
-		targetJCalendar.add(
+		targetJCalendar.set(
 			java.util.Calendar.HOUR_OF_DAY,
 			jCalendar.get(java.util.Calendar.HOUR_OF_DAY));
-		targetJCalendar.add(
+		targetJCalendar.set(
 			java.util.Calendar.MINUTE,
 			jCalendar.get(java.util.Calendar.MINUTE));
 	}
 
-	private void _addHourMinuteToUntilDate(Recur recur) {
-		if (recur.getUntil() == null) {
+	private void _addHourMinuteToUntilDate(RRule rRule, TimeZone timeZone)
+		throws Exception {
+
+		Recur recur = rRule.getRecur();
+
+		Date untilDate = recur.getUntil();
+
+		if ((untilDate == null) || (untilDate instanceof DateTime)) {
 			return;
 		}
 
-		java.util.Calendar jCalendar = java.util.Calendar.getInstance();
+		DateTime dateTime = new DateTime(
+			untilDate + "T235900", _toICalTimeZone(timeZone));
 
-		jCalendar.setTime(recur.getUntil());
+		dateTime.setUtc(true);
 
-		jCalendar.add(java.util.Calendar.HOUR_OF_DAY, 23);
-		jCalendar.add(java.util.Calendar.MINUTE, 59);
-
-		recur.setUntil(new DateTime(jCalendar.getTimeInMillis()));
+		rRule.setValue(
+			StringUtil.replace(
+				rRule.getValue(), "UNTIL=" + untilDate, "UNTIL=" + dateTime));
 	}
 
 	private String _getDescription(VEvent vEvent) {
@@ -763,12 +771,14 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 
 			RRule rRule = new RRule(recurrence);
 
-			_addHourMinuteToUntilDate(rRule.getRecur());
+			if (!calendarBooking.isAllDay()) {
+				_addHourMinuteToUntilDate(rRule, calendarBooking.getTimeZone());
+			}
 
 			propertyList.add(rRule);
 
 			ExDate exDate = _toICalExDate(
-				calendarBooking.getRecurrenceObj(),
+				calendarBooking.isAllDay(), calendarBooking.getRecurrenceObj(),
 				calendarBooking.getStartTime(), calendarBooking.getTimeZone());
 
 			if (exDate != null) {
@@ -831,13 +841,24 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 	}
 
 	private ExDate _toICalExDate(
-		Recurrence recurrence, long startTime, TimeZone timeZone) {
+		boolean allDay, Recurrence recurrence, long startTime,
+		TimeZone timeZone) {
 
 		List<java.util.Calendar> exceptionJCalendars =
 			recurrence.getExceptionJCalendars();
 
 		if (exceptionJCalendars.isEmpty()) {
 			return null;
+		}
+
+		if (allDay) {
+			DateList dateList = new DateList(Value.DATE);
+
+			for (java.util.Calendar exceptionJCalendar : exceptionJCalendars) {
+				dateList.add(new Date(exceptionJCalendar.getTimeInMillis()));
+			}
+
+			return new ExDate(dateList);
 		}
 
 		DateList dateList = new DateList();

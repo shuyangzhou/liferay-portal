@@ -67,8 +67,11 @@ public class CommerceOrderPriceCalculationV2Impl
 			_commerceTaxCalculation.getShippingTaxValue(
 				commerceOrder, commerceCurrency);
 
+		BigDecimal shippingTaxAmount =
+			shippingTaxAmountCommerceMoney.getPrice();
+
 		BigDecimal shippingWithTaxAmount = shippingAmount.add(
-			shippingTaxAmountCommerceMoney.getPrice());
+			shippingTaxAmount);
 
 		CommerceMoney subtotalCommerceMoney = getSubtotal(
 			commerceOrder, secure, commerceContext);
@@ -80,13 +83,12 @@ public class CommerceOrderPriceCalculationV2Impl
 		CommerceMoney taxValueCommerceMoney = getTaxValue(
 			commerceOrder, secure, commerceContext);
 
+		BigDecimal subtotalTaxAmount = taxValueCommerceMoney.getPrice();
+
 		BigDecimal subtotalWithTaxAmount = subtotalAmount.add(
-			taxValueCommerceMoney.getPrice());
+			subtotalTaxAmount);
 
-		BigDecimal totalTaxValue = taxValueCommerceMoney.getPrice();
-
-		totalTaxValue = totalTaxValue.add(
-			shippingTaxAmountCommerceMoney.getPrice());
+		BigDecimal totalTaxValue = subtotalTaxAmount.add(shippingTaxAmount);
 
 		BigDecimal totalWithTaxAmount = totalAmount.add(totalTaxValue);
 
@@ -129,18 +131,8 @@ public class CommerceOrderPriceCalculationV2Impl
 				subtotalDiscounted = subtotalDiscounted.subtract(
 					discountAmountCommerceMoney.getPrice());
 
-				BigDecimal subtotalTaxAmount = taxValueCommerceMoney.getPrice();
-
-				BigDecimal subtotalTaxValueDifference =
-					subtotalTaxAmount.multiply(
-						orderSubtotalCommerceDiscountValue.
-							getDiscountPercentage());
-
-				subtotalTaxValueDifference = subtotalTaxValueDifference.divide(
-					_ONE_HUNDRED);
-
-				totalTaxValue = totalTaxValue.subtract(
-					subtotalTaxValueDifference);
+				subtotalTaxAmount = _getDiscountedTaxAmount(
+					orderSubtotalCommerceDiscountValue, subtotalTaxAmount);
 			}
 
 			totalAmount = totalAmount.add(shippingAmount);
@@ -155,20 +147,8 @@ public class CommerceOrderPriceCalculationV2Impl
 				shippingDiscounted = shippingDiscounted.subtract(
 					discountAmountCommerceMoney.getPrice());
 
-				BigDecimal discountPercentage =
-					orderShippingCommerceDiscountValue.getDiscountPercentage();
-
-				BigDecimal shippingTaxAmount =
-					shippingTaxAmountCommerceMoney.getPrice();
-
-				BigDecimal shippingTaxValueDifference =
-					shippingTaxAmount.multiply(discountPercentage);
-
-				shippingTaxValueDifference = shippingTaxValueDifference.divide(
-					_ONE_HUNDRED);
-
-				totalTaxValue = totalTaxValue.subtract(
-					shippingTaxValueDifference);
+				shippingTaxAmount = _getDiscountedTaxAmount(
+					orderShippingCommerceDiscountValue, shippingTaxAmount);
 			}
 
 			totalDiscounted = totalAmount;
@@ -185,10 +165,12 @@ public class CommerceOrderPriceCalculationV2Impl
 					discountAmountCommerceMoney.getPrice());
 			}
 
-			subtotalDiscountedWithTaxAmount = subtotalDiscounted.add(
-				taxValueCommerceMoney.getPrice());
+			totalTaxValue = subtotalTaxAmount.add(shippingTaxAmount);
+
 			shippingDiscountedWithTaxAmount = shippingDiscounted.add(
-				shippingTaxAmountCommerceMoney.getPrice());
+				shippingTaxAmount);
+			subtotalDiscountedWithTaxAmount = subtotalDiscounted.add(
+				subtotalTaxAmount);
 			totalDiscountedWithTaxAmount = totalDiscounted.add(totalTaxValue);
 
 			totalWithTaxAmount = totalAmount.add(totalTaxValue);
@@ -214,6 +196,9 @@ public class CommerceOrderPriceCalculationV2Impl
 				subtotalDiscountedWithTaxAmount =
 					subtotalDiscountedWithTaxAmount.subtract(
 						discountAmountCommerceMoney.getPrice());
+
+				subtotalTaxAmount = _getDiscountedTaxAmount(
+					orderSubtotalCommerceDiscountValue, subtotalTaxAmount);
 			}
 
 			totalWithTaxAmount = totalWithTaxAmount.add(shippingAmount);
@@ -229,29 +214,8 @@ public class CommerceOrderPriceCalculationV2Impl
 					shippingDiscountedWithTaxAmount.subtract(
 						discountAmountCommerceMoney.getPrice());
 
-				CommerceDiscountValue
-					orderShippingWithoutTaxCommerceDiscountValue =
-						_commerceDiscountCalculation.
-							getOrderShippingCommerceDiscountValue(
-								commerceOrder, shippingAmount, commerceContext);
-
-				if (orderShippingWithoutTaxCommerceDiscountValue != null) {
-					CommerceMoney discountWithoutTaxAmountCommerceMoney =
-						orderShippingWithoutTaxCommerceDiscountValue.
-							getDiscountAmount();
-
-					BigDecimal discountWithoutTax =
-						discountWithoutTaxAmountCommerceMoney.getPrice();
-
-					BigDecimal discountWithTax =
-						discountAmountCommerceMoney.getPrice();
-
-					BigDecimal shippingTaxValueDifference =
-						discountWithTax.subtract(discountWithoutTax);
-
-					totalTaxValue = totalTaxValue.subtract(
-						shippingTaxValueDifference);
-				}
+				shippingTaxAmount = _getDiscountedTaxAmount(
+					orderShippingCommerceDiscountValue, shippingTaxAmount);
 			}
 
 			totalDiscountedWithTaxAmount = totalWithTaxAmount;
@@ -269,10 +233,12 @@ public class CommerceOrderPriceCalculationV2Impl
 						discountAmountCommerceMoney.getPrice());
 			}
 
+			totalTaxValue = subtotalTaxAmount.add(shippingTaxAmount);
+
 			shippingDiscounted = shippingDiscountedWithTaxAmount.subtract(
-				shippingTaxAmountCommerceMoney.getPrice());
+				shippingTaxAmount);
 			subtotalDiscounted = subtotalDiscountedWithTaxAmount.subtract(
-				taxValueCommerceMoney.getPrice());
+				subtotalTaxAmount);
 			totalDiscounted = totalDiscountedWithTaxAmount.subtract(
 				totalTaxValue);
 
@@ -423,7 +389,15 @@ public class CommerceOrderPriceCalculationV2Impl
 		return getTotal(commerceOrder, true, commerceContext);
 	}
 
-	private static final BigDecimal _ONE_HUNDRED = BigDecimal.valueOf(100);
+	private BigDecimal _getDiscountedTaxAmount(
+		CommerceDiscountValue commerceDiscountValue, BigDecimal taxAmount) {
+
+		BigDecimal taxDiscountAmount = taxAmount.multiply(
+			commerceDiscountValue.getDiscountPercentage());
+
+		return taxAmount.subtract(
+			taxDiscountAmount.divide(BigDecimal.valueOf(100)));
+	}
 
 	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;

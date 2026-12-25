@@ -13,6 +13,7 @@ import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.related.models.ObjectRelatedModelsProvider;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
+import com.liferay.object.service.ObjectRelationshipServiceUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -89,7 +90,7 @@ public class ObjectEntryMtoMObjectRelatedModelsProviderImpl
 			long primaryKey2)
 		throws PortalException {
 
-		_objectRelationshipLocalService.
+		ObjectRelationshipServiceUtil.
 			deleteObjectRelationshipMappingTableValues(
 				objectRelationshipId, primaryKey1, primaryKey2);
 	}
@@ -115,13 +116,9 @@ public class ObjectEntryMtoMObjectRelatedModelsProviderImpl
 			int end, Sort[] sorts)
 		throws PortalException {
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.getObjectRelationship(
-				objectRelationshipId);
-
-		return _objectEntryService.getManyToManyObjectEntries(
-			groupId, objectRelationship.getObjectRelationshipId(), primaryKey,
-			true, objectRelationship.isReverse(), search, start, end);
+		return _objectEntryService.getRelatedObjectEntries(
+			groupId, objectRelationshipId, predicate, false, primaryKey, true,
+			search, start, end, sorts);
 	}
 
 	@Override
@@ -130,13 +127,8 @@ public class ObjectEntryMtoMObjectRelatedModelsProviderImpl
 			long primaryKey, String search)
 		throws PortalException {
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.getObjectRelationship(
-				objectRelationshipId);
-
-		return _objectEntryService.getManyToManyObjectEntriesCount(
-			groupId, objectRelationship.getObjectRelationshipId(), primaryKey,
-			true, objectRelationship.isReverse(), search);
+		return _objectEntryService.getRelatedObjectEntriesCount(
+			groupId, objectRelationshipId, predicate, primaryKey, true, search);
 	}
 
 	@Override

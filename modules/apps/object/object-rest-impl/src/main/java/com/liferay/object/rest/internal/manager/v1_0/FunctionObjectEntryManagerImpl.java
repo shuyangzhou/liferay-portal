@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.aggregation.Aggregation;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -104,7 +105,7 @@ public class FunctionObjectEntryManagerImpl
 			StringPool.SLASH,
 			HttpComponentsUtil.encodePath(
 				objectDefinition.getExternalReferenceCode()),
-			StringPool.SLASH, externalReferenceCode);
+			StringPool.SLASH, URLCodec.encodeURL(externalReferenceCode, true));
 
 		_launch(
 			Http.Method.DELETE, null,
@@ -168,7 +169,7 @@ public class FunctionObjectEntryManagerImpl
 			StringPool.SLASH,
 			HttpComponentsUtil.encodePath(
 				objectDefinition.getExternalReferenceCode()),
-			StringPool.SLASH, externalReferenceCode);
+			StringPool.SLASH, URLCodec.encodeURL(externalReferenceCode, true));
 
 		return _toObjectEntry(
 			_launch(
@@ -213,7 +214,8 @@ public class FunctionObjectEntryManagerImpl
 					StringPool.SLASH,
 					HttpComponentsUtil.encodePath(
 						objectDefinition.getExternalReferenceCode()),
-					StringPool.SLASH, externalReferenceCode),
+					StringPool.SLASH,
+					URLCodec.encodeURL(externalReferenceCode, true)),
 				dtoConverterContext.getUserId()),
 			dtoConverterContext, objectDefinition, scopeKey);
 	}

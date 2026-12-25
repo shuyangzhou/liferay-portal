@@ -76,6 +76,15 @@ public class FileExtensionGroupsProviderTest {
 
 		Assert.assertEquals(
 			"image", fileExtensionGroupsProvider.getFileGroupKey("png"));
+
+		Mockito.when(
+			mimeTypes.getExtensionContentType("webp")
+		).thenReturn(
+			"image/webp"
+		);
+
+		Assert.assertEquals(
+			"image", fileExtensionGroupsProvider.getFileGroupKey("webp"));
 	}
 
 	@Test
