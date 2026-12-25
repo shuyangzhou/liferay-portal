@@ -25,6 +25,10 @@ public class AddressImpl extends AddressBaseImpl {
 
 	@Override
 	public Country getCountry() {
+		if (getCountryId() == 0) {
+			return new CountryImpl();
+		}
+
 		Country country = null;
 
 		try {

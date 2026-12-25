@@ -230,6 +230,11 @@ public class MeasurementUnitResourceImpl
 					externalReferenceCode, contextCompany.getCompanyId());
 
 		if (cpMeasurementUnit == null) {
+			if (Validator.isNull(measurementUnit.getExternalReferenceCode())) {
+				measurementUnit.setExternalReferenceCode(
+					() -> externalReferenceCode);
+			}
+
 			return postMeasurementUnit(measurementUnit);
 		}
 

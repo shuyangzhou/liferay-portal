@@ -44,9 +44,9 @@ import jakarta.portlet.ValidatorException;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -141,7 +141,7 @@ public abstract class SettingsConfigurationAction
 
 				String[] oldValues = settings.getValues(name, null);
 
-				if (Objects.equals(values, oldValues)) {
+				if (Arrays.equals(values, oldValues)) {
 					continue;
 				}
 

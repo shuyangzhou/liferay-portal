@@ -14,9 +14,11 @@ import com.liferay.notifications.web.internal.util.comparator.UserNotificationEv
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.interval.IntervalActionProcessor;
+import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.OrderByComparator;
 
 import jakarta.portlet.ActionRequest;
 
@@ -37,6 +39,16 @@ public class UserUserNotificationEventBulkSelection
 
 		_userId = userId;
 		_userNotificationEventLocalService = userNotificationEventLocalService;
+
+		String actionName = MapUtil.getString(
+			parameterMap, ActionRequest.ACTION_NAME);
+
+		if (actionName.equals("markAllNotificationsAsRead")) {
+			_navigation = "unread";
+		}
+		else {
+			_navigation = MapUtil.getString(parameterMap, "navigation", "all");
+		}
 	}
 
 	@Override
@@ -44,40 +56,20 @@ public class UserUserNotificationEventBulkSelection
 			UnsafeConsumer<UserNotificationEvent, E> unsafeConsumer)
 		throws PortalException {
 
-		IntervalActionProcessor<UserNotificationEvent>
-			userNotificationEventIntervalActionProcessor =
-				new IntervalActionProcessor<>((int)getSize());
+		int end = (int)getSize();
 
-		userNotificationEventIntervalActionProcessor.
-			setPerformIntervalActionMethod(
-				(start, end) -> {
-					List<UserNotificationEvent> userNotificationEvents =
-						_userNotificationEventLocalService.
-							getUserNotificationEvents(
-								_userId, start, end,
-								UserNotificationEventUserNotificationEventIdOrderByComparator.
-									getInstance(true));
+		while (end > 0) {
+			int start = Math.max(
+				0, end - IntervalActionProcessor.INTERVAL_DEFAULT);
 
-					for (UserNotificationEvent userNotificationEvent :
-							userNotificationEvents) {
+			for (UserNotificationEvent userNotificationEvent :
+					_getUserNotificationEvents(start, end)) {
 
-						unsafeConsumer.accept(userNotificationEvent);
-					}
+				unsafeConsumer.accept(userNotificationEvent);
+			}
 
-					String actionName = MapUtil.getString(
-						getParameterMap(), ActionRequest.ACTION_NAME);
-
-					if (!actionName.equals("deleteNotifications") &&
-						!actionName.equals("deleteUserNotificationEvent")) {
-
-						userNotificationEventIntervalActionProcessor.
-							incrementStart(userNotificationEvents.size());
-					}
-
-					return null;
-				});
-
-		userNotificationEventIntervalActionProcessor.performIntervalActions();
+			end = start;
+		}
 	}
 
 	@Override
@@ -89,8 +81,17 @@ public class UserUserNotificationEventBulkSelection
 
 	@Override
 	public long getSize() throws PortalException {
+		if (_navigation.equals("all")) {
+			return _userNotificationEventLocalService.
+				getDeliveredUserNotificationEventsCount(
+					_userId, UserNotificationDeliveryConstants.TYPE_WEBSITE,
+					true, false);
+		}
+
 		return _userNotificationEventLocalService.
-			getUserNotificationEventsCount(_userId);
+			getArchivedUserNotificationEventsCount(
+				_userId, UserNotificationDeliveryConstants.TYPE_WEBSITE, true,
+				false, _navigation.equals("read"));
 	}
 
 	@Override
@@ -98,6 +99,28 @@ public class UserUserNotificationEventBulkSelection
 		return new EmptyBulkSelection<>();
 	}
 
+	private List<UserNotificationEvent> _getUserNotificationEvents(
+		int start, int end) {
+
+		OrderByComparator<UserNotificationEvent> orderByComparator =
+			UserNotificationEventUserNotificationEventIdOrderByComparator.
+				getInstance(true);
+
+		if (_navigation.equals("all")) {
+			return _userNotificationEventLocalService.
+				getDeliveredUserNotificationEvents(
+					_userId, UserNotificationDeliveryConstants.TYPE_WEBSITE,
+					true, false, start, end, orderByComparator);
+		}
+
+		return _userNotificationEventLocalService.
+			getArchivedUserNotificationEvents(
+				_userId, UserNotificationDeliveryConstants.TYPE_WEBSITE, true,
+				false, _navigation.equals("read"), start, end,
+				orderByComparator);
+	}
+
+	private final String _navigation;
 	private final long _userId;
 	private final UserNotificationEventLocalService
 		_userNotificationEventLocalService;

@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -146,8 +147,7 @@ public class PageExperienceResourceImpl extends BasePageExperienceResourceImpl {
 			contextCompany.getCompanyId(), siteExternalReferenceCode);
 
 		Layout layout = _layoutService.getLayoutByExternalReferenceCode(
-			pageExperience.getPageSpecificationExternalReferenceCode(),
-			groupId);
+			pageSpecificationExternalReferenceCode, groupId);
 
 		if (!layout.isDraftLayout()) {
 			throw new IllegalArgumentException(
@@ -184,6 +184,11 @@ public class PageExperienceResourceImpl extends BasePageExperienceResourceImpl {
 					pageExperienceExternalReferenceCode, groupId);
 
 		if (segmentsExperience == null) {
+			if (Validator.isNull(pageExperience.getExternalReferenceCode())) {
+				pageExperience.setExternalReferenceCode(
+					() -> pageExperienceExternalReferenceCode);
+			}
+
 			return _addPageExperience(layout, groupId, pageExperience);
 		}
 

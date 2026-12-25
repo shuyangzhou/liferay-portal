@@ -47,6 +47,7 @@ import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.math.BigDecimal;
 
+import java.util.Date;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -251,6 +252,15 @@ public class PriceEntryResourceImpl extends BasePriceEntryResourceImpl {
 				priceEntry.getPriceListExternalReferenceCode(), priceEntry);
 		}
 
+		if (priceEntry.getDisplayDate() == null) {
+			priceEntry.setDisplayDate(Date::new);
+		}
+
+		if (priceEntry.getNeverExpire() == null) {
+			priceEntry.setNeverExpire(
+				() -> priceEntry.getExpirationDate() == null);
+		}
+
 		return _toPriceEntry(_updatePriceEntry(commercePriceEntry, priceEntry));
 	}
 
@@ -306,7 +316,9 @@ public class PriceEntryResourceImpl extends BasePriceEntryResourceImpl {
 				expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
-				GetterUtil.getBoolean(priceEntry.getNeverExpire(), true),
+				GetterUtil.getBoolean(
+					priceEntry.getNeverExpire(),
+					priceEntry.getExpirationDate() == null),
 				BigDecimal.valueOf(priceEntry.getPrice()),
 				GetterUtil.getBoolean(priceEntry.getPriceOnApplication()),
 				priceEntry.getSkuExternalReferenceCode(),
@@ -388,9 +400,17 @@ public class PriceEntryResourceImpl extends BasePriceEntryResourceImpl {
 			_serviceContextHelper.getServiceContext();
 
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			priceEntry.getDisplayDate(), serviceContext.getTimeZone());
+			GetterUtil.getObject(
+				priceEntry.getDisplayDate(),
+				commercePriceEntry::getDisplayDate),
+			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			priceEntry.getExpirationDate(),
+			commercePriceEntry::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			priceEntry.getExpirationDate(), serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		commercePriceEntry =
 			_commercePriceEntryService.updateCommercePriceEntry(
@@ -419,7 +439,8 @@ public class PriceEntryResourceImpl extends BasePriceEntryResourceImpl {
 				expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
-				GetterUtil.getBoolean(priceEntry.getNeverExpire(), true),
+				GetterUtil.getBoolean(
+					priceEntry.getNeverExpire(), expirationDate == null),
 				BigDecimalUtil.get(
 					priceEntry.getPrice(), commercePriceEntry.getPrice()),
 				GetterUtil.getBoolean(

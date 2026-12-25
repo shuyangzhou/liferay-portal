@@ -105,6 +105,23 @@ public class PendingCommerceOrderFDSAPIURLResolverTest {
 	public void testResolve() throws PortalException {
 		Assert.assertEquals(
 			_pendingCommerceOrderFDSAPIURLResolver.resolve(
+				"/o/headless-commerce-delivery-cart/v1.0/carts" +
+					"/by-externalReferenceCode/{externalReferenceCode}",
+				_mockHttpServletRequest),
+			"/o/headless-commerce-delivery-cart/v1.0/carts" +
+				"/by-externalReferenceCode/" +
+					_commerceOrder.getExternalReferenceCode());
+		Assert.assertEquals(
+			_pendingCommerceOrderFDSAPIURLResolver.resolve(
+				"/o/headless-commerce-delivery-cart/v1.0/channels" +
+					"/by-externalReferenceCode/{externalReferenceCode}/carts",
+				_mockHttpServletRequest),
+			StringBundler.concat(
+				"/o/headless-commerce-delivery-cart/v1.0/channels",
+				"/by-externalReferenceCode/",
+				_commerceChannel.getExternalReferenceCode(), "/carts"));
+		Assert.assertEquals(
+			_pendingCommerceOrderFDSAPIURLResolver.resolve(
 				StringBundler.concat(
 					"/v1.0/channels/by-externalReferenceCode",
 					"/{accountExternalReferenceCode}/{accountId}/{cartId}",
@@ -118,7 +135,7 @@ public class PendingCommerceOrderFDSAPIURLResolverTest {
 				_commerceOrder.getCommerceOrderId(), "/",
 				_commerceChannel.getExternalReferenceCode(), "/",
 				_commerceChannel.getCommerceChannelId(), "/",
-				_commerceOrder.getExternalReferenceCode()));
+				_commerceChannel.getExternalReferenceCode()));
 	}
 
 	@Mock

@@ -163,6 +163,33 @@ public class AgentPortalK8sConfigMapModifier
 	public Result modifyConfigMap(
 		Consumer<ConfigMapModel> configMapModelConsumer, String configMapName) {
 
+		if (_clusterMasterExecutor.isEnabled()) {
+			if (_log.isDebugEnabled()) {
+				ClusterNode localClusterNode =
+					_clusterExecutor.getLocalClusterNode();
+
+				_log.debug(
+					StringBundler.concat(
+						"Current node ", localClusterNode.getClusterNodeId(),
+						" is ",
+						!_clusterMasterExecutor.isMaster() ? "not " : "",
+						"master"));
+			}
+
+			if (AgentPortalK8sThreadLocal.isExecuteOnCurrentNode()) {
+				if (_log.isDebugEnabled()) {
+					_log.debug("Execute on current node");
+				}
+			}
+			else if (!_clusterMasterExecutor.isMaster()) {
+				if (_log.isDebugEnabled()) {
+					_log.debug("Execute on master only");
+				}
+
+				return Result.UNCHANGED;
+			}
+		}
+
 		if (_portalK8sAgentConfiguration.debounceDelayMillis() <= 0) {
 			return _modifyConfigMap(configMapModelConsumer, configMapName);
 		}
@@ -337,33 +364,6 @@ public class AgentPortalK8sConfigMapModifier
 
 		if (_log.isInfoEnabled()) {
 			_log.info("Modify config map " + configMapName);
-		}
-
-		if (_clusterMasterExecutor.isEnabled()) {
-			if (_log.isDebugEnabled()) {
-				ClusterNode localClusterNode =
-					_clusterExecutor.getLocalClusterNode();
-
-				_log.debug(
-					StringBundler.concat(
-						"Current node ", localClusterNode.getClusterNodeId(),
-						" is ",
-						!_clusterMasterExecutor.isMaster() ? "not " : "",
-						"master"));
-			}
-
-			if (AgentPortalK8sThreadLocal.isExecuteOnCurrentNode()) {
-				if (_log.isDebugEnabled()) {
-					_log.debug("Execute on current node");
-				}
-			}
-			else if (!_clusterMasterExecutor.isMaster()) {
-				if (_log.isDebugEnabled()) {
-					_log.debug("Execute on master only");
-				}
-
-				return Result.UNCHANGED;
-			}
 		}
 
 		Objects.requireNonNull(

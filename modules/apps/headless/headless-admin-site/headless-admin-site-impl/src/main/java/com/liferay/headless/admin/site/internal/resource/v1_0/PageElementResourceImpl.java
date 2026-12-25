@@ -88,7 +88,7 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 			layoutPageTemplateStructure.getData(
 				segmentsExperience.getSegmentsExperienceKey()));
 
-		_getLayoutStructureItem(
+		_getPageElementLayoutStructureItem(
 			layoutStructure, pageElementExternalReferenceCode);
 
 		layoutStructure.deleteLayoutStructureItem(
@@ -300,6 +300,20 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 		_segmentsExperienceResourcePermission.check(
 			PermissionThreadLocal.getPermissionChecker(), segmentsExperience,
 			ActionKeys.UPDATE);
+
+		if (Validator.isNull(pageElement.getExternalReferenceCode())) {
+			pageElement.setExternalReferenceCode(
+				() -> pageElementExternalReferenceCode);
+		}
+
+		if (!Objects.equals(
+				pageElementExternalReferenceCode,
+				pageElement.getExternalReferenceCode())) {
+
+			throw new IllegalArgumentException(
+				"The external reference code does not match the target page " +
+					"element's external reference code");
+		}
 
 		LayoutPageTemplateStructure layoutPageTemplateStructure =
 			_layoutPageTemplateStructureLocalService.

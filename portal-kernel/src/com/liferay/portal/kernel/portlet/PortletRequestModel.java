@@ -32,6 +32,7 @@ import jakarta.portlet.WindowStateException;
 import java.io.Serializable;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Locale;
@@ -737,6 +738,9 @@ public class PortletRequestModel implements Serializable {
 				PortletSession.APPLICATION_SCOPE);
 		}
 		catch (IllegalStateException illegalStateException) {
+			_applicationScopeSessionAttributes = Collections.emptyMap();
+			_portletScopeSessioAttributes = Collections.emptyMap();
+
 			if (_log.isWarnEnabled()) {
 				_log.warn(illegalStateException);
 			}

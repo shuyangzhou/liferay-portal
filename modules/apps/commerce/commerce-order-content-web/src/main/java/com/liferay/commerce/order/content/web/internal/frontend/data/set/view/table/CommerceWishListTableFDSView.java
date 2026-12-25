@@ -41,8 +41,6 @@ public class CommerceWishListTableFDSView extends BaseTableFDSView {
 			"author", "created-by"
 		).add(
 			"itemsNumber", "number-of-items"
-		).add(
-			"amount", "amount"
 		).build();
 	}
 

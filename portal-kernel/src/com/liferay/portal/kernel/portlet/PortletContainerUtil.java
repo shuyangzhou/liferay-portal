@@ -137,9 +137,9 @@ public class PortletContainerUtil {
 				PortletRequest.RENDER_PHASE, MimeResponse.Copy.ALL);
 
 			try {
-				URL locationURL = new URL(location);
-
 				URL renderURL = new URL(liferayPortletURL.toString());
+
+				URL locationURL = new URL(renderURL, location);
 
 				String protocol = locationURL.getProtocol();
 				String host = locationURL.getHost();

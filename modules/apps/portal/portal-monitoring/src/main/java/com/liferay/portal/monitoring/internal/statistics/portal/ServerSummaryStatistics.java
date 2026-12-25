@@ -134,11 +134,15 @@ public class ServerSummaryStatistics implements SummaryStatistics {
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {
 
-			if (companyStatistics.getMinTime() >= minTime) {
+			long curMinTime = companyStatistics.getMinTime();
+
+			if ((curMinTime == 0) ||
+				((minTime != 0) && (curMinTime >= minTime))) {
+
 				continue;
 			}
 
-			minTime = companyStatistics.getMinTime();
+			minTime = curMinTime;
 		}
 
 		return minTime;

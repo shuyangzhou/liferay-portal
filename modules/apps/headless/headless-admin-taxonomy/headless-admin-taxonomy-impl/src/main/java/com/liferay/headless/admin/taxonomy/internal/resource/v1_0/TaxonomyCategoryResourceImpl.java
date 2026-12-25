@@ -11,6 +11,7 @@ import com.liferay.asset.category.property.service.AssetCategoryPropertyLocalSer
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.model.AssetVocabularyConstants;
 import com.liferay.asset.kernel.model.AssetVocabularyGroupRel;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetCategoryService;
@@ -735,6 +736,24 @@ public class TaxonomyCategoryResourceImpl
 			true, LocaleUtil.fromLanguageId(languageId), "Taxonomy category",
 			titleMap, new HashSet<>(descriptionMap.keySet()));
 
+		if (parentTaxonomyCategoryId >
+				AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) {
+
+			AssetCategory parentAssetCategory =
+				_assetCategoryLocalService.getAssetCategory(
+					parentTaxonomyCategoryId);
+
+			if ((parentAssetCategory.getVocabularyId() !=
+					AssetVocabularyConstants.EMPTY_VOCABULARY_ID) &&
+				(parentAssetCategory.getVocabularyId() !=
+					taxonomyVocabularyId)) {
+
+				throw new BadRequestException(
+					"A taxonomy category and its parent taxonomy category " +
+						"must belong to the same taxonomy vocabulary");
+			}
+		}
+
 		AssetCategory assetCategory = _assetCategoryService.addCategory(
 			externalReferenceCode, groupId, parentTaxonomyCategoryId, titleMap,
 			descriptionMap, taxonomyVocabularyId,
@@ -906,18 +925,20 @@ public class TaxonomyCategoryResourceImpl
 			long groupId, TaxonomyCategory taxonomyCategory)
 		throws Exception {
 
-		String parentTaxonomyCategoryExternalReferenceCode = null;
-
 		ParentTaxonomyCategory parentTaxonomyCategory =
 			taxonomyCategory.getParentTaxonomyCategory();
 
-		if (parentTaxonomyCategory != null) {
-			parentTaxonomyCategoryExternalReferenceCode =
-				parentTaxonomyCategory.getExternalReferenceCode();
+		if (parentTaxonomyCategory == null) {
+			return AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID;
 		}
 
+		String parentTaxonomyCategoryExternalReferenceCode =
+			parentTaxonomyCategory.getExternalReferenceCode();
+
 		if (Validator.isBlank(parentTaxonomyCategoryExternalReferenceCode)) {
-			return AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID;
+			return Math.max(
+				AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+				GetterUtil.getLong(parentTaxonomyCategory.getId()));
 		}
 
 		AssetCategory parentAssetCategory =

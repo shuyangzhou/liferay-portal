@@ -526,7 +526,8 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 
 			customFileItemSelectorCriterion.setExtensions(
 				StringUtil.split(allowedFileExtensions));
-			customFileItemSelectorCriterion.setMaxFileSize(maximumFileSize);
+			customFileItemSelectorCriterion.setMaxFileSize(
+				maximumFileSize * 1024 * 1024);
 
 			customFileItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
 				new FileEntryItemSelectorReturnType());
@@ -711,7 +712,15 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 		String googleMapsAPIKey = companyPortletPreferences.getValue(
 			"googleMapsAPIKey", null);
 
+		long mapsGroupId = groupId;
+
 		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if ((group != null) && group.isDepot()) {
+			mapsGroupId = themeDisplay.getScopeGroupId();
+
+			group = _groupLocalService.fetchGroup(mapsGroupId);
+		}
 
 		if ((group != null) && !group.isControlPanel()) {
 			googleMapsAPIKey = GetterUtil.getString(
@@ -727,7 +736,8 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 			"mapProviderKey",
 			GetterUtil.getString(
 				MapProviderHelperUtil.getMapProviderKey(
-					_groupLocalService, themeDisplay.getCompanyId(), groupId),
+					_groupLocalService, themeDisplay.getCompanyId(),
+					mapsGroupId),
 				"OpenStreetMap"));
 	}
 

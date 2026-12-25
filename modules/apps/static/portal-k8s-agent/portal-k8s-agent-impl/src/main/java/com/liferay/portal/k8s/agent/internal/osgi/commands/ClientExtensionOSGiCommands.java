@@ -239,6 +239,9 @@ public class ClientExtensionOSGiCommands implements OSGiCommands {
 
 			configuration.update(properties);
 
+			configuration.addAttributes(
+				Configuration.ConfigurationAttribute.READ_ONLY);
+
 			return configuration;
 		}
 	}

@@ -10,7 +10,9 @@ import com.liferay.item.selector.ItemSelectorReturnTypeResolverHandler;
 import com.liferay.item.selector.criteria.upload.criterion.UploadItemSelectorCriterion;
 import com.liferay.item.selector.upload.web.internal.ItemSelectorUploadView;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -74,6 +76,12 @@ public class ItemSelectorUploadViewDisplayContext {
 	}
 
 	public String getTitle(Locale locale) {
+		if (ArrayUtil.isEmpty(getExtensions()) &&
+			Validator.isNull(getMimeTypeRestriction())) {
+
+			return LanguageUtil.get(locale, "upload-file");
+		}
+
 		return _itemSelectorUploadView.getTitle(locale);
 	}
 

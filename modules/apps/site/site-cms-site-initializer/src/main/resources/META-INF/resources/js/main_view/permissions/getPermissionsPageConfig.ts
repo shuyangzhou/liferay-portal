@@ -10,34 +10,50 @@ import {
 	OWN_PERMISSIONS,
 	PermissionsPageConfig,
 	PermissionsSection,
+	PermissionsSource,
 } from './PermissionsPageConfig';
+import getDefaultPermissionsSource from './getDefaultPermissionsSource';
 import ContentsDefaultPermissionSection from './sections/ContentsDefaultPermissionSection';
 import FilesDefaultPermissionSection from './sections/FilesDefaultPermissionSection';
 import FolderOwnPermissionSection from './sections/FolderOwnPermissionSection';
 import SubfoldersDefaultPermissionSection from './sections/SubfoldersDefaultPermissionSection';
 
-function getDefaultSection(
-	actions: ActionsMap,
-	defaultSection: DefaultSection
-): PermissionsSection {
+function getDefaultSection({
+	actions,
+	defaultSection,
+	source,
+}: {
+	actions: ActionsMap;
+	defaultSection: DefaultSection;
+	source: PermissionsSource;
+}): PermissionsSection {
+	const params = {actions, source};
+
 	if (defaultSection === 'contents') {
-		return new ContentsDefaultPermissionSection(actions);
+		return new ContentsDefaultPermissionSection(params);
 	}
 
 	if (defaultSection === 'files') {
-		return new FilesDefaultPermissionSection(actions);
+		return new FilesDefaultPermissionSection(params);
 	}
 
-	return new SubfoldersDefaultPermissionSection(actions);
+	return new SubfoldersDefaultPermissionSection(params);
 }
 
-function getOwnSection(
-	actions: ActionsMap,
-	className: string,
-	classPK: number
-): PermissionsSection {
+function getOwnSection({
+	actions,
+	className,
+	classPK,
+}: {
+	actions: ActionsMap;
+	className: string;
+	classPK: number;
+}): PermissionsSection {
 	if (className === OBJECT_ENTRY_FOLDER_CLASS_NAME) {
-		return new FolderOwnPermissionSection(actions, classPK);
+		return new FolderOwnPermissionSection({
+			actions,
+			objectEntryFolderId: classPK,
+		});
 	}
 
 	return {
@@ -49,20 +65,31 @@ function getOwnSection(
 
 export default function getPermissionsPageConfig({
 	actions,
+	classExternalReferenceCode,
 	className,
 	classPK,
 	defaultSections,
 }: {
 	actions: ActionsMap;
+	classExternalReferenceCode: string;
 	className: string;
 	classPK: number;
 	defaultSections: DefaultSection[];
 }): PermissionsPageConfig {
+	const defaultPermissionsSource = getDefaultPermissionsSource({
+		classExternalReferenceCode,
+		className,
+	});
+
 	return {
 		sections: [
-			getOwnSection(actions, className, classPK),
+			getOwnSection({actions, className, classPK}),
 			...defaultSections.map((defaultSection) =>
-				getDefaultSection(actions, defaultSection)
+				getDefaultSection({
+					actions,
+					defaultSection,
+					source: defaultPermissionsSource,
+				})
 			),
 		],
 	};

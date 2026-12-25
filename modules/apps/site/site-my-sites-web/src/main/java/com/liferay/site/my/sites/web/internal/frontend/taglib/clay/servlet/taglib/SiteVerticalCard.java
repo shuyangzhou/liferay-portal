@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.site.my.sites.web.internal.constants.MySitesWebKeys;
 import com.liferay.site.my.sites.web.internal.servlet.taglib.util.SiteActionDropdownItemsProvider;
 
 import jakarta.portlet.RenderRequest;
@@ -69,11 +68,6 @@ public class SiteVerticalCard implements VerticalCard {
 		}
 
 		return Collections.emptyList();
-	}
-
-	@Override
-	public String getDefaultEventHandler() {
-		return MySitesWebKeys.SITES_DROPDOWN_DEFAULT_EVENT_HANDLER;
 	}
 
 	@Override

@@ -6,9 +6,12 @@
 package com.liferay.commerce.product.content.web.internal.info.item.renderer;
 
 import com.liferay.commerce.product.constants.CPWebKeys;
+import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.info.item.renderer.InfoItemRenderer;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
@@ -49,6 +52,12 @@ public class CPDefinitionLinkInfoItemRenderer
 
 			httpServletRequest.setAttribute(
 				CPWebKeys.CP_DEFINITION, cpDefinition);
+			httpServletRequest.setAttribute(
+				"liferay-commerce:cp-definition-link:friendlyURL",
+				_cpDefinitionHelper.getFriendlyURL(
+					cpDefinition.getCPDefinitionId(),
+					(ThemeDisplay)httpServletRequest.getAttribute(
+						WebKeys.THEME_DISPLAY)));
 
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}
@@ -56,6 +65,9 @@ public class CPDefinitionLinkInfoItemRenderer
 			throw new RuntimeException(exception);
 		}
 	}
+
+	@Reference
+	private CPDefinitionHelper _cpDefinitionHelper;
 
 	@Reference
 	private Language _language;

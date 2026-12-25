@@ -13,9 +13,6 @@ import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.framework.ThrowableCollector;
@@ -23,9 +20,6 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ModuleFrameworkPropsValues;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.xml.Document;
-import com.liferay.portal.kernel.xml.Element;
-import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.portal.lpkg.deployer.LPKGDeployer;
 import com.liferay.portal.lpkg.deployer.LPKGVerifier;
 import com.liferay.portal.lpkg.deployer.LPKGVerifyException;
@@ -37,6 +31,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
+import java.net.URI;
 import java.net.URL;
 
 import java.nio.file.DirectoryStream;
@@ -48,7 +43,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -117,7 +111,8 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 				String location = LPKGLocationUtil.getLPKGLocation(lpkgFile);
 
 				if (!location.equals(bundle.getLocation()) &&
-					Files.deleteIfExists(Paths.get(bundle.getLocation())) &&
+					Files.deleteIfExists(
+						Paths.get(URI.create(bundle.getLocation()))) &&
 					_log.isInfoEnabled()) {
 
 					_log.info(
@@ -141,8 +136,6 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 			if (lpkgBundle != null) {
 				return Collections.emptyList();
 			}
-
-			_deployLicense(lpkgFile);
 
 			List<Bundle> bundles = new ArrayList<>();
 
@@ -239,6 +232,15 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 					zipFile.getInputStream(zipEntry), jarOutputStream, false);
 
 				jarOutputStream.closeEntry();
+
+				zipEntry = zipFile.getEntry(".lfr-outdated");
+
+				if (zipEntry != null) {
+					jarOutputStream.putNextEntry(
+						new ZipEntry(zipEntry.getName()));
+
+					jarOutputStream.closeEntry();
+				}
 			}
 
 			return new UnsyncByteArrayInputStream(
@@ -363,52 +365,6 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 		_installOverrideJars(bundleContext, jarFiles);
 
 		_installOverrideWars(bundleContext, warFiles);
-	}
-
-	private void _deployLicense(File file) {
-		try (ZipFile zipFile = new ZipFile(file)) {
-			Enumeration<? extends ZipEntry> enumeration = zipFile.entries();
-
-			while (enumeration.hasMoreElements()) {
-				ZipEntry zipEntry = enumeration.nextElement();
-
-				String zipEntryName = zipEntry.getName();
-
-				if (!zipEntryName.endsWith(".xml")) {
-					continue;
-				}
-
-				try (InputStream inputStream = zipFile.getInputStream(
-						zipEntry)) {
-
-					String content = StreamUtil.toString(inputStream);
-
-					Document document = SAXReaderUtil.read(content);
-
-					Element rootElement = document.getRootElement();
-
-					String rootElementName = rootElement.getName();
-
-					if (!rootElementName.equals("license") &&
-						!rootElementName.equals("licenses")) {
-
-						continue;
-					}
-
-					JSONObject jsonObject = JSONUtil.put("licenseXML", content);
-
-					LicenseManagerUtil.registerLicense(jsonObject);
-				}
-				catch (Exception exception) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(exception);
-					}
-				}
-			}
-		}
-		catch (Exception exception) {
-			_log.error("Unable to register license", exception);
-		}
 	}
 
 	private Path _getDeploymentDirPath() throws Exception {

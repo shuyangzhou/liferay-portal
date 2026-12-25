@@ -11,14 +11,12 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder;
 import com.liferay.journal.model.JournalArticle;
-import com.liferay.journal.web.internal.constants.JournalWebConstants;
 import com.liferay.journal.web.internal.servlet.taglib.util.JournalArticleActionDropdownItemsProvider;
 import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.trash.TrashHelper;
 
@@ -76,18 +74,13 @@ public class JournalArticleVersionVerticalCard extends BaseVerticalCard {
 	}
 
 	@Override
-	public String getDefaultEventHandler() {
-		return JournalWebConstants.JOURNAL_ELEMENTS_DEFAULT_EVENT_HANDLER;
-	}
-
-	@Override
 	public String getIcon() {
 		return "web-content";
 	}
 
 	@Override
 	public String getImageSrc() {
-		return HtmlUtil.escape(_article.getArticleImageURL(themeDisplay));
+		return _article.getArticleImageURL(themeDisplay);
 	}
 
 	@Override

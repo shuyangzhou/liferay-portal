@@ -1195,7 +1195,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 				_emptyModelManager.solveEmptyModel(
 					cpInstance.getExternalReferenceCode(),
 					cpInstance.getModelClassName(), cpInstance.getCompanyId(),
-					cpInstance.getGroupId(), cpInstance.getStatus(),
+					0, cpInstance.getStatus(),
 					() -> {
 						if ((serviceContext != null) &&
 							_isWorkflowActionPublish(serviceContext)) {

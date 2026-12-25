@@ -587,7 +587,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 		if (commerceOrder.getBillingAddressId() > 0) {
 			_updateCommerceOrderAddress(
-				commerceOrder, address, type, serviceContext);
+				address, commerceOrder.getBillingAddressId(), type,
+				serviceContext);
 		}
 		else {
 			CommerceAddress commerceAddress = _addCommerceAddress(
@@ -807,7 +808,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 		if (commerceOrder.getShippingAddressId() > 0) {
 			_updateCommerceOrderAddress(
-				commerceOrder, address, type, serviceContext);
+				address, commerceOrder.getShippingAddressId(), type,
+				serviceContext);
 		}
 		else {
 			CommerceAddress commerceAddress = _addCommerceAddress(
@@ -1092,7 +1094,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 		throws Exception {
 
 		if (Validator.isNull(address.getRegionISOCode()) &&
-			(commerceAddress != null)) {
+			(commerceAddress != null) &&
+			(commerceAddress.getCountryId() == country.getCountryId())) {
 
 			return commerceAddress.getRegionId();
 		}
@@ -1305,26 +1308,34 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 	}
 
 	private void _updateCommerceOrderAddress(
-			CommerceOrder commerceOrder, Address address, int type,
+			Address address, long commerceAddressId, int type,
 			ServiceContext serviceContext)
 		throws Exception {
 
 		CommerceAddress commerceAddress =
-			_commerceAddressService.getCommerceAddress(
-				commerceOrder.getShippingAddressId());
+			_commerceAddressService.getCommerceAddress(commerceAddressId);
 
-		Country country = commerceAddress.getCountry();
+		Country country = null;
+
+		if (Validator.isNull(address.getCountryISOCode())) {
+			country = commerceAddress.getCountry();
+		}
+		else {
+			country = _countryService.getCountryByA2(
+				commerceAddress.getCompanyId(), address.getCountryISOCode());
+		}
 
 		_commerceAddressService.updateCommerceAddress(
 			commerceAddress.getExternalReferenceCode(),
 			commerceAddress.getCommerceAddressId(), country.getCountryId(),
-			_getRegionId(commerceAddress, country, address), address.getCity(),
+			_getRegionId(commerceAddress, country, address),
+			GetterUtil.get(address.getCity(), commerceAddress.getCity()),
 			GetterUtil.get(
 				address.getDescription(), commerceAddress.getDescription()),
-			address.getName(),
+			GetterUtil.get(address.getName(), commerceAddress.getName()),
 			GetterUtil.get(
 				address.getPhoneNumber(), commerceAddress.getPhoneNumber()),
-			address.getStreet1(),
+			GetterUtil.get(address.getStreet1(), commerceAddress.getStreet1()),
 			GetterUtil.get(address.getStreet2(), commerceAddress.getStreet2()),
 			GetterUtil.get(address.getStreet3(), commerceAddress.getStreet3()),
 			GetterUtil.get(address.getSubtype(), commerceAddress.getSubtype()),

@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
 import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.provider.SegmentsEntryProviderRegistry;
@@ -66,16 +65,12 @@ public class SegmentsEntryDisplayUtil {
 		SegmentsEntryProviderRegistry segmentsEntryProviderRegistry =
 			_segmentsEntryProviderRegistrySnapshot.get();
 
-		return TransformUtil.transformToList(
-			ArrayUtil.toLongArray(
-				segmentsEntryProviderRegistry.getSegmentsEntryClassPKs(
-					segmentsEntryId, start, end)),
-			userId -> {
-				UserLocalService userLocalService =
-					_userLocalServiceSnapshot.get();
+		UserLocalService userLocalService = _userLocalServiceSnapshot.get();
 
-				return userLocalService.fetchUser(userId);
-			});
+		return TransformUtil.transformToList(
+			segmentsEntryProviderRegistry.getSegmentsEntryClassPKs(
+				segmentsEntryId, start, end),
+			userLocalService::fetchUser);
 	}
 
 	public static int getSegmentsEntryUsersCount(long segmentsEntryId)

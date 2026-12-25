@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.upgrade.BaseTemplateUpgradeProcess;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -53,11 +54,16 @@ public class BrowserSnifferFragmentEntryTemplateUpgradeProcess
 
 			try (ResultSet resultSet = selectPreparedStatement.executeQuery()) {
 				while (resultSet.next()) {
-					updatePreparedStatement.setString(
-						1,
-						replaceDeprecatedClass(
-							Pattern.compile("\\[\\#assign\\s*\\/?\\]"),
-							resultSet.getString("html")));
+					String oldHTML = resultSet.getString("html");
+
+					String newHTML = replaceDeprecatedClass(
+						_emptyAssignPattern, oldHTML);
+
+					if (Objects.equals(newHTML, oldHTML)) {
+						continue;
+					}
+
+					updatePreparedStatement.setString(1, newHTML);
 					updatePreparedStatement.setLong(
 						2, resultSet.getLong("ctCollectionId"));
 					updatePreparedStatement.setLong(
@@ -69,5 +75,8 @@ public class BrowserSnifferFragmentEntryTemplateUpgradeProcess
 			}
 		}
 	}
+
+	private static final Pattern _emptyAssignPattern = Pattern.compile(
+		"\\[\\#assign\\s*\\/?\\]");
 
 }

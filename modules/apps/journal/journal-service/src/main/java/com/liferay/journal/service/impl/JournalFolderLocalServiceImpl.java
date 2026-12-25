@@ -674,8 +674,8 @@ public class JournalFolderLocalServiceImpl
 		throws PortalException {
 
 		JournalTreePathUtil.rebuildTree(
-			companyId, parentFolderId, parentTreePath, journalFolderPersistence,
-			_journalArticleLocalService);
+			companyId, parentFolderId, parentTreePath, reindex,
+			journalFolderPersistence, _journalArticleLocalService);
 	}
 
 	@Override
@@ -925,7 +925,10 @@ public class JournalFolderLocalServiceImpl
 	}
 
 	private long _getParentFolderId(JournalFolder folder, long parentFolderId) {
-		if (parentFolderId == JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+		if ((parentFolderId ==
+				JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID) ||
+			(parentFolderId == folder.getParentFolderId())) {
+
 			return parentFolderId;
 		}
 

@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
@@ -42,6 +43,7 @@ import com.liferay.portal.vulcan.pagination.Pagination;
 
 import jakarta.ws.rs.core.Response;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -270,7 +272,9 @@ public class PriceModifierResourceImpl extends BasePriceModifierResourceImpl {
 				expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
-				GetterUtil.getBoolean(priceModifier.getNeverExpire(), true),
+				GetterUtil.getBoolean(
+					priceModifier.getNeverExpire(),
+					priceModifier.getExpirationDate() == null),
 				serviceContext);
 
 		// Update nested resources
@@ -354,25 +358,51 @@ public class PriceModifierResourceImpl extends BasePriceModifierResourceImpl {
 			_serviceContextHelper.getServiceContext();
 
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			priceModifier.getDisplayDate(), serviceContext.getTimeZone());
+			GetterUtil.getObject(
+				priceModifier.getDisplayDate(),
+				commercePriceModifier::getDisplayDate),
+			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			priceModifier.getExpirationDate(),
+			commercePriceModifier::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			priceModifier.getExpirationDate(), serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		commercePriceModifier =
 			_commercePriceModifierService.updateCommercePriceModifier(
 				commercePriceModifier.getCommercePriceModifierId(),
 				commercePriceModifier.getGroupId(),
-				priceModifier.getPriceListId(), priceModifier.getTitle(),
-				priceModifier.getTarget(), priceModifier.getModifierAmount(),
-				priceModifier.getModifierType(), priceModifier.getPriority(),
-				GetterUtil.getBoolean(priceModifier.getActive(), true),
+				GetterUtil.getLong(
+					priceModifier.getPriceListId(),
+					commercePriceModifier.getCommercePriceListId()),
+				GetterUtil.get(
+					priceModifier.getTitle(), commercePriceModifier.getTitle()),
+				GetterUtil.get(
+					priceModifier.getTarget(),
+					commercePriceModifier.getTarget()),
+				BigDecimalUtil.get(
+					priceModifier.getModifierAmount(),
+					commercePriceModifier.getModifierAmount()),
+				GetterUtil.get(
+					priceModifier.getModifierType(),
+					commercePriceModifier.getModifierType()),
+				GetterUtil.get(
+					priceModifier.getPriority(),
+					commercePriceModifier.getPriority()),
+				GetterUtil.getBoolean(
+					priceModifier.getActive(),
+					commercePriceModifier.isActive()),
 				displayDateConfig.getMonth(), displayDateConfig.getDay(),
 				displayDateConfig.getYear(), displayDateConfig.getHour(),
 				displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 				expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
-				GetterUtil.getBoolean(priceModifier, true), serviceContext);
+				GetterUtil.getBoolean(
+					priceModifier.getNeverExpire(), expirationDate == null),
+				serviceContext);
 
 		// Update nested resources
 

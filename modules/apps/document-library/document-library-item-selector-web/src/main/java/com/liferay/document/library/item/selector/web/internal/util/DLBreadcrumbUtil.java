@@ -7,14 +7,12 @@ package com.liferay.document.library.item.selector.web.internal.util;
 
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.item.selector.taglib.GroupSelectorBreadcrumbUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupServiceUtil;
 import com.liferay.portal.kernel.service.RepositoryServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -91,17 +89,14 @@ public class DLBreadcrumbUtil {
 	}
 
 	private static Group _getGroup(long repositoryId) throws Exception {
-		try {
+		if (GroupLocalServiceUtil.fetchGroup(repositoryId) != null) {
 			return GroupServiceUtil.getGroup(repositoryId);
 		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
 
-			Repository repository = RepositoryServiceUtil.getRepository(
-				repositoryId);
+		Repository repository = RepositoryServiceUtil.getRepository(
+			repositoryId);
 
-			return GroupServiceUtil.getGroup(repository.getGroupId());
-		}
+		return GroupServiceUtil.getGroup(repository.getGroupId());
 	}
 
 	private static long _getRepositoryId(
@@ -126,8 +121,5 @@ public class DLBreadcrumbUtil {
 
 		return themeDisplay.getScopeGroupId();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DLBreadcrumbUtil.class);
 
 }

@@ -311,15 +311,17 @@ public class CPDefinitionHelperImpl implements CPDefinitionHelper {
 				_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
 					groupId);
 
-			CPDisplayLayoutConfiguration cpDisplayLayoutConfiguration =
-				_configurationProvider.getConfiguration(
-					CPDisplayLayoutConfiguration.class,
-					new GroupServiceSettingsLocator(
-						commerceChannel.getGroupId(),
-						CPConstants.RESOURCE_NAME_CP_DISPLAY_LAYOUT));
+			if (commerceChannel != null) {
+				CPDisplayLayoutConfiguration cpDisplayLayoutConfiguration =
+					_configurationProvider.getConfiguration(
+						CPDisplayLayoutConfiguration.class,
+						new GroupServiceSettingsLocator(
+							commerceChannel.getGroupId(),
+							CPConstants.RESOURCE_NAME_CP_DISPLAY_LAYOUT));
 
-			layout = _getLayout(
-				groupId, cpDisplayLayoutConfiguration.productLayoutUuid());
+				layout = _getLayout(
+					groupId, cpDisplayLayoutConfiguration.productLayoutUuid());
+			}
 		}
 
 		if (layout == null) {

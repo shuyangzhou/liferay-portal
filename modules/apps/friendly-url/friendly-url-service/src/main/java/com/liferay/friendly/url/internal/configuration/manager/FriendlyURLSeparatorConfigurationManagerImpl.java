@@ -11,6 +11,7 @@ import com.liferay.friendly.url.provider.FriendlyURLSeparatorProvider;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.cache.PortalCache;
+import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -18,6 +19,12 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 
+import java.util.Dictionary;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.Constants;
+import org.osgi.framework.ServiceRegistration;
+import org.osgi.service.cm.ManagedServiceFactory;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -72,14 +79,27 @@ public class FriendlyURLSeparatorConfigurationManagerImpl
 	}
 
 	@Activate
-	protected void activate() {
+	protected void activate(BundleContext bundleContext) {
 		_portalCache =
 			(PortalCache<Long, JSONObject>)_multiVMPool.getPortalCache(
 				FriendlyURLSeparatorProvider.class.getName());
+
+		_serviceRegistration = bundleContext.registerService(
+			ManagedServiceFactory.class,
+			new FriendlyURLSeparatorManagedServiceFactory(),
+			HashMapDictionaryBuilder.<String, Object>put(
+				Constants.SERVICE_PID,
+				FriendlyURLSeparatorCompanyConfiguration.class.getName() +
+					".scoped"
+			).put(
+				Constants.SERVICE_RANKING, -1
+			).build());
 	}
 
 	@Deactivate
 	protected void deactivate() {
+		_serviceRegistration.unregister();
+
 		_multiVMPool.removePortalCache(
 			FriendlyURLSeparatorProvider.class.getName());
 	}
@@ -145,5 +165,26 @@ public class FriendlyURLSeparatorConfigurationManagerImpl
 	private MultiVMPool _multiVMPool;
 
 	private PortalCache<Long, JSONObject> _portalCache;
+	private ServiceRegistration<ManagedServiceFactory> _serviceRegistration;
+
+	private class FriendlyURLSeparatorManagedServiceFactory
+		implements ManagedServiceFactory {
+
+		@Override
+		public void deleted(String pid) {
+			PortalCacheHelperUtil.removeAllWithoutReplicator(_portalCache);
+		}
+
+		@Override
+		public String getName() {
+			return FriendlyURLSeparatorCompanyConfiguration.class.getName();
+		}
+
+		@Override
+		public void updated(String pid, Dictionary<String, ?> dictionary) {
+			PortalCacheHelperUtil.removeAllWithoutReplicator(_portalCache);
+		}
+
+	}
 
 }

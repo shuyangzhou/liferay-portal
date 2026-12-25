@@ -432,6 +432,19 @@ public abstract class BaseCommerceOrderPriceCalculation
 			discountAmount = discountAmountCommerceMoney.getPrice();
 		}
 
+		BigDecimal unitOfMeasureIncrementalOrderQuantity =
+			commerceOrderItem.getUnitOfMeasureIncrementalOrderQuantity();
+
+		if ((unitOfMeasureIncrementalOrderQuantity == null) ||
+			unitOfMeasureIncrementalOrderQuantity.equals(BigDecimal.ZERO)) {
+
+			unitOfMeasureIncrementalOrderQuantity = BigDecimal.ONE;
+		}
+
+		BigDecimal unitQuantity = parentQuantity.divide(
+			unitOfMeasureIncrementalOrderQuantity,
+			RoundingMode.valueOf(commerceCurrency.getRoundingMode()));
+
 		List<CommerceOrderItem> childCommerceOrderItems =
 			commerceOrderItem.getChildCommerceOrderItems();
 
@@ -471,17 +484,17 @@ public abstract class BaseCommerceOrderPriceCalculation
 						getUnitOfMeasureIncrementalOrderQuantity();
 			}
 
+			childUnitPrice = _getPricePerUnit(
+				commerceCurrency, incrementalOrderQuantity, childUnitPrice,
+				childCommerceOrderItem.getQuantity(), unitQuantity);
+
 			if (_equalsZero(promoPrice) && _greaterThanZero(childPromoPrice)) {
 				promoPrice = promoPrice.add(unitPrice);
 			}
 			else if (_equalsZero(childPromoPrice) &&
 					 _greaterThanZero(promoPrice)) {
 
-				promoPrice = promoPrice.add(
-					_getPricePerUnit(
-						commerceCurrency, incrementalOrderQuantity,
-						childUnitPrice, childCommerceOrderItem.getQuantity(),
-						parentQuantity));
+				promoPrice = promoPrice.add(childUnitPrice);
 			}
 
 			unitPrice = unitPrice.add(childUnitPrice);
@@ -489,27 +502,16 @@ public abstract class BaseCommerceOrderPriceCalculation
 			promoPrice = promoPrice.add(
 				_getPricePerUnit(
 					commerceCurrency, incrementalOrderQuantity, childPromoPrice,
-					childCommerceOrderItem.getQuantity(), parentQuantity));
+					childCommerceOrderItem.getQuantity(), unitQuantity));
 
 			discountAmount = discountAmount.add(childDiscountAmount);
 
 			finalPrice = finalPrice.add(childFinalPrice);
 		}
 
-		BigDecimal unitOfMeasureIncrementalOrderQuantity =
-			commerceOrderItem.getUnitOfMeasureIncrementalOrderQuantity();
-
-		if ((unitOfMeasureIncrementalOrderQuantity == null) ||
-			unitOfMeasureIncrementalOrderQuantity.equals(BigDecimal.ZERO)) {
-
-			unitOfMeasureIncrementalOrderQuantity = BigDecimal.ONE;
-		}
-
 		if (unit) {
 			finalPrice = finalPrice.divide(
-				parentQuantity.divide(
-					unitOfMeasureIncrementalOrderQuantity,
-					RoundingMode.valueOf(commerceCurrency.getRoundingMode())),
+				unitQuantity,
 				RoundingMode.valueOf(commerceCurrency.getRoundingMode()));
 		}
 
@@ -527,10 +529,7 @@ public abstract class BaseCommerceOrderPriceCalculation
 		_updateDiscounts(
 			commerceCurrency, commerceOrderItemPrice, discountAmount,
 			discountPercentageLevel1, discountPercentageLevel2,
-			discountPercentageLevel3, discountPercentageLevel4,
-			parentQuantity.divide(
-				unitOfMeasureIncrementalOrderQuantity,
-				RoundingMode.valueOf(commerceCurrency.getRoundingMode())),
+			discountPercentageLevel3, discountPercentageLevel4, unitQuantity,
 			unitPrice);
 
 		return commerceOrderItemPrice;
@@ -560,7 +559,7 @@ public abstract class BaseCommerceOrderPriceCalculation
 
 	private BigDecimal _getPricePerUnit(
 		CommerceCurrency commerceCurrency, BigDecimal incrementalOrderQuantity,
-		BigDecimal price, BigDecimal quantity, BigDecimal parentQuantity) {
+		BigDecimal price, BigDecimal quantity, BigDecimal unitQuantity) {
 
 		BigDecimal pricePerUnit = price.multiply(quantity);
 
@@ -571,7 +570,7 @@ public abstract class BaseCommerceOrderPriceCalculation
 			incrementalOrderQuantity, commerceCurrency.getMaxFractionDigits(),
 			roundingMode);
 
-		return pricePerUnit.divide(parentQuantity, roundingMode);
+		return pricePerUnit.divide(unitQuantity, roundingMode);
 	}
 
 	private boolean _greaterThanZero(BigDecimal value) {

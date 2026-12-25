@@ -6,7 +6,10 @@
 package com.liferay.layout.headless.delivery.dto.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.fragment.constants.FragmentConstants;
+import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.model.FragmentEntryLink;
@@ -47,17 +50,22 @@ import com.liferay.portal.kernel.model.ColorScheme;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Theme;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -71,6 +79,7 @@ import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -317,6 +326,7 @@ public class PageDefinitionDTOConverterTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117361")
 	public void testToPageDefinitionFragmentFieldImage() throws Exception {
 		FragmentField fragmentField = _getFragmentField(
 			"editable_values_fragment_field_image.json", "my-image",
@@ -327,6 +337,8 @@ public class PageDefinitionDTOConverterTest {
 			(FragmentFieldImage)fragmentField.getValue();
 
 		_validateFragmentImage(fragmentFieldImage.getFragmentImage());
+
+		_testToPageDefinitionFragmentFieldImageWithAltFieldId();
 	}
 
 	@Test
@@ -581,14 +593,24 @@ public class PageDefinitionDTOConverterTest {
 			String editableValuesFileName, String fragmentFieldId, String html)
 		throws Exception {
 
-		String fragmentName = RandomTestUtil.randomString();
+		return _getFragmentField(
+			editableValuesFileName, fragmentFieldId, html,
+			Collections.emptyMap());
+	}
 
-		String fragmentEntryKey = "my-fragment-entry-key";
+	private FragmentField _getFragmentField(
+			String editableValuesFileName, String fragmentFieldId, String html,
+			Map<String, String> valuesMap)
+		throws Exception {
+
+		String fragmentEntryKey = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+		String fragmentName = RandomTestUtil.randomString();
 
 		PageFragmentInstanceDefinition pageFragmentInstanceDefinition =
 			_getPageFragmentInstanceDefinition(
 				StringPool.BLANK, editableValuesFileName, fragmentEntryKey,
-				fragmentName, html);
+				fragmentName, html, valuesMap);
 
 		Fragment fragment = pageFragmentInstanceDefinition.getFragment();
 
@@ -653,6 +675,17 @@ public class PageDefinitionDTOConverterTest {
 			String fragmentEntryKey, String fragmentName, String html)
 		throws Exception {
 
+		return _getPageFragmentInstanceDefinition(
+			configuration, editableValuesFileName, fragmentEntryKey,
+			fragmentName, html, Collections.emptyMap());
+	}
+
+	private PageFragmentInstanceDefinition _getPageFragmentInstanceDefinition(
+			String configuration, String editableValuesFileName,
+			String fragmentEntryKey, String fragmentName, String html,
+			Map<String, String> valuesMap)
+		throws Exception {
+
 		Layout layout = _layoutLocalService.fetchLayout(
 			_layoutPageTemplateEntry.getPlid());
 
@@ -675,8 +708,11 @@ public class PageDefinitionDTOConverterTest {
 					fetchDefaultSegmentsExperienceId(
 						_layoutPageTemplateEntry.getPlid()),
 				layout.getPlid(), StringPool.BLANK, html, StringPool.BLANK,
-				configuration, _read(editableValuesFileName), StringPool.BLANK,
-				0, null, fragmentEntry.getType(), _serviceContext);
+				configuration,
+				StringUtil.replace(
+					_read(editableValuesFileName), "${", "}", valuesMap),
+				StringPool.BLANK, 0, null, fragmentEntry.getType(),
+				_serviceContext);
 
 		PageDefinition pageDefinition = _getPageDefinition(
 			layout,
@@ -709,6 +745,107 @@ public class PageDefinitionDTOConverterTest {
 	private String _read(String fileName) throws Exception {
 		return new String(
 			FileUtil.getBytes(getClass(), "dependencies/" + fileName));
+	}
+
+	private void _testToPageDefinitionFragmentFieldImageWithAltFieldId()
+		throws Exception {
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
+			RandomTestUtil.randomString(), null, null, null,
+			RandomTestUtil.randomBytes(), null, null, null, _serviceContext);
+
+		String title = fileEntry.getTitle();
+
+		Map<String, String> valuesMap = HashMapBuilder.put(
+			"CLASS_NAME_ID",
+			String.valueOf(_portal.getClassNameId(FileEntry.class))
+		).put(
+			"FILE_ENTRY_ID", String.valueOf(fileEntry.getFileEntryId())
+		).build();
+
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id.json",
+			HashMapBuilder.put(
+				"de_DE", title
+			).put(
+				"en_US", title
+			).put(
+				"es_ES", "Esta es mi descripción de ejemplo."
+			).build(),
+			valuesMap);
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id_mapped.json",
+			HashMapBuilder.put(
+				"en_US", title
+			).put(
+				"es_ES", title
+			).build(),
+			valuesMap);
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id_plain_alt.json",
+			HashMapBuilder.put(
+				"en_US", title
+			).put(
+				"es_ES", "This is my example description."
+			).build(),
+			valuesMap);
+
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id_date.json",
+			HashMapBuilder.put(
+				"en_US",
+				_fragmentEntryProcessorHelper.getImageFieldValue(
+					"createDate", fileEntry.getFileEntryId(), LocaleUtil.US)
+			).put(
+				"es_ES", "Esta es mi descripción de ejemplo."
+			).build(),
+			valuesMap);
+
+		_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id.json",
+			HashMapBuilder.put(
+				"en_US", "This is my example description."
+			).put(
+				"es_ES", "Esta es mi descripción de ejemplo."
+			).build(),
+			valuesMap);
+	}
+
+	private void _validateDescriptionI18nMap(
+			String editableValuesFileName,
+			Map<String, String> expectedDescriptionI18nMap,
+			Map<String, String> valuesMap)
+		throws Exception {
+
+		FragmentField fragmentField = _getFragmentField(
+			editableValuesFileName, "my-image",
+			"<lfr-editable id=\"my-image\" type=\"image\"><img/>" +
+				"</lfr-editable>",
+			valuesMap);
+
+		FragmentFieldImage fragmentFieldImage =
+			(FragmentFieldImage)fragmentField.getValue();
+
+		FragmentImage fragmentImage = fragmentFieldImage.getFragmentImage();
+
+		FragmentInlineValue descriptionFragmentInlineValue =
+			(FragmentInlineValue)fragmentImage.getDescription();
+
+		Map<String, String> descriptionI18nMap =
+			descriptionFragmentInlineValue.getValue_i18n();
+
+		for (Map.Entry<String, String> entry :
+				expectedDescriptionI18nMap.entrySet()) {
+
+			Assert.assertEquals(
+				entry.getKey(), entry.getValue(),
+				descriptionI18nMap.get(entry.getKey()));
+		}
 	}
 
 	private void _validateFragmentBackgroundImage(FragmentImage fragmentImage) {
@@ -799,7 +936,7 @@ public class PageDefinitionDTOConverterTest {
 			(FragmentInlineValue)fragmentImage.getDescription();
 
 		Assert.assertEquals(
-			"My example description",
+			"This is my example description.",
 			descriptionFragmentInlineValue.getValue());
 
 		FragmentInlineValue urlFragmentInlineValue =
@@ -839,6 +976,9 @@ public class PageDefinitionDTOConverterTest {
 	private BundleContext _bundleContext;
 
 	@Inject
+	private DLAppLocalService _dlAppLocalService;
+
+	@Inject
 	private DTOConverterRegistry _dtoConverterRegistry;
 
 	private FragmentCollection _fragmentCollection;
@@ -851,6 +991,9 @@ public class PageDefinitionDTOConverterTest {
 
 	@Inject
 	private FragmentEntryLocalService _fragmentEntryLocalService;
+
+	@Inject
+	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
 
 	@DeleteAfterTestRun
 	private Group _group;
@@ -871,6 +1014,9 @@ public class PageDefinitionDTOConverterTest {
 	@Inject
 	private LayoutPageTemplateStructureLocalService
 		_layoutPageTemplateStructureLocalService;
+
+	@Inject
+	private Portal _portal;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;

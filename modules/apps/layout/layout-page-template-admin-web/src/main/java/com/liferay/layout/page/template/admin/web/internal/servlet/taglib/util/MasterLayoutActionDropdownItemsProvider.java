@@ -14,11 +14,13 @@ import com.liferay.item.selector.criteria.FileEntryItemSelectorReturnType;
 import com.liferay.item.selector.criteria.upload.criterion.UploadItemSelectorCriterion;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminPortletKeys;
+import com.liferay.layout.page.template.admin.web.internal.configuration.LayoutPageTemplateAdminWebConfiguration;
 import com.liferay.layout.page.template.admin.web.internal.constants.LayoutPageTemplateAdminWebKeys;
 import com.liferay.layout.page.template.admin.web.internal.security.permission.resource.LayoutPageTemplateEntryPermission;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryServiceUtil;
+import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -69,6 +71,10 @@ public class MasterLayoutActionDropdownItemsProvider {
 			LayoutPageTemplateAdminWebKeys.ITEM_SELECTOR);
 		_layout = LayoutLocalServiceUtil.fetchLayout(
 			layoutPageTemplateEntry.getPlid());
+		_layoutPageTemplateAdminWebConfiguration =
+			(LayoutPageTemplateAdminWebConfiguration)
+				_httpServletRequest.getAttribute(
+					LayoutPageTemplateAdminWebConfiguration.class.getName());
 		_themeDisplay = (ThemeDisplay)_httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 	}
@@ -382,6 +388,8 @@ public class MasterLayoutActionDropdownItemsProvider {
 			UploadItemSelectorCriterion.builder(
 			).desiredItemSelectorReturnTypes(
 				new FileEntryItemSelectorReturnType()
+			).extensions(
+				_layoutPageTemplateAdminWebConfiguration.thumbnailExtensions()
 			).maxFileSize(
 				UploadServletRequestConfigurationProviderUtil.getMaxSize()
 			).portletId(
@@ -472,15 +480,14 @@ public class MasterLayoutActionDropdownItemsProvider {
 
 			String name = "Blank";
 
-			LayoutPageTemplateEntry defaultLayoutPageTemplateEntry =
-				LayoutPageTemplateEntryServiceUtil.
-					fetchDefaultLayoutPageTemplateEntry(
-						_layoutPageTemplateEntry.getGroupId(),
-						LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
-						WorkflowConstants.STATUS_APPROVED);
+			LayoutPageTemplateEntry defaultMasterLayoutPageTemplateEntry =
+				LayoutPageTemplateEntryUtil.
+					fetchDefaultMasterLayoutPageTemplateEntry(
+						_layoutPageTemplateEntry.getCompanyId(),
+						_layoutPageTemplateEntry.getGroupId());
 
-			if (defaultLayoutPageTemplateEntry != null) {
-				name = defaultLayoutPageTemplateEntry.getName();
+			if (defaultMasterLayoutPageTemplateEntry != null) {
+				name = defaultMasterLayoutPageTemplateEntry.getName();
 			}
 
 			dropdownItem.putData(
@@ -578,6 +585,8 @@ public class MasterLayoutActionDropdownItemsProvider {
 	private final HttpServletRequest _httpServletRequest;
 	private final ItemSelector _itemSelector;
 	private final Layout _layout;
+	private final LayoutPageTemplateAdminWebConfiguration
+		_layoutPageTemplateAdminWebConfiguration;
 	private final LayoutPageTemplateEntry _layoutPageTemplateEntry;
 	private final RenderResponse _renderResponse;
 	private final ThemeDisplay _themeDisplay;

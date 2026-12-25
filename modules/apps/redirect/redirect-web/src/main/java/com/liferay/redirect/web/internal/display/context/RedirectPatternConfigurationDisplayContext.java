@@ -57,14 +57,10 @@ public class RedirectPatternConfigurationDisplayContext {
 			() -> {
 				List<Map<String, Object>> list = new ArrayList<>();
 
-				ThemeDisplay themeDisplay =
-					(ThemeDisplay)_httpServletRequest.getAttribute(
-						WebKeys.THEME_DISPLAY);
-
 				List<RedirectPatternEntry> redirectPatternEntries =
 					_redirectPatternConfigurationProvider.
 						getRedirectPatternEntries(
-							themeDisplay.getScopeGroupId());
+							_themeDisplay.getScopeGroupId());
 
 				redirectPatternEntries.forEach(
 					redirectPatternEntry -> list.add(
@@ -128,13 +124,8 @@ public class RedirectPatternConfigurationDisplayContext {
 			return _liveGroup;
 		}
 
-		boolean liveGroup = false;
-
-		if (_stagingGroupHelper.isLiveGroup(_themeDisplay.getScopeGroupId())) {
-			liveGroup = true;
-		}
-
-		_liveGroup = liveGroup;
+		_liveGroup = _stagingGroupHelper.isLiveGroup(
+			_themeDisplay.getScopeGroupId());
 
 		return _liveGroup;
 	}
@@ -144,17 +135,11 @@ public class RedirectPatternConfigurationDisplayContext {
 			return _stagingGroup;
 		}
 
-		boolean stagingGroup = false;
-
-		if (_stagingGroupHelper.isLocalStagingGroup(
+		_stagingGroup =
+			_stagingGroupHelper.isLocalStagingGroup(
 				_themeDisplay.getScopeGroup()) ||
 			_stagingGroupHelper.isRemoteStagingGroup(
-				_themeDisplay.getScopeGroup())) {
-
-			stagingGroup = true;
-		}
-
-		_stagingGroup = stagingGroup;
+				_themeDisplay.getScopeGroup());
 
 		return _stagingGroup;
 	}

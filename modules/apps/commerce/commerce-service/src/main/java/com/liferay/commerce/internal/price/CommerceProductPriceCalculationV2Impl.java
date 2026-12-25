@@ -999,8 +999,13 @@ public class CommerceProductPriceCalculationV2Impl
 		if ((commerceChannelAccountEntryRel != null) &&
 			commerceChannelAccountEntryRel.isOverrideEligibility()) {
 
-			return _commercePriceListLocalService.getCommercePriceList(
-				commerceChannelAccountEntryRel.getClassPK());
+			CommercePriceList defaultCommercePriceList =
+				_commercePriceListLocalService.getCommercePriceList(
+					commerceChannelAccountEntryRel.getClassPK());
+
+			if (defaultCommercePriceList.isApproved()) {
+				return defaultCommercePriceList;
+			}
 		}
 
 		CommercePriceListDiscovery commercePriceListDiscovery =

@@ -206,6 +206,9 @@
 		},
 		"totalAmount": {
 			"type": "double"
+		},
+		"unitOfMeasureKey": {
+			"type": "keyword"
 		}
 	}
 }

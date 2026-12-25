@@ -99,6 +99,16 @@ public class PlacedCommerceOrderFDSAPIURLResolverTest {
 	public void testResolve() throws PortalException {
 		Assert.assertEquals(
 			_placedCommerceOrderFDSAPIURLResolver.resolve(
+				"/o/headless-commerce-delivery-order/v1.0/channels" +
+					"/by-externalReferenceCode/{externalReferenceCode}" +
+						"/placed-orders",
+				_mockHttpServletRequest),
+			StringBundler.concat(
+				"/o/headless-commerce-delivery-order/v1.0/channels",
+				"/by-externalReferenceCode/",
+				_commerceChannel.getExternalReferenceCode(), "/placed-orders"));
+		Assert.assertEquals(
+			_placedCommerceOrderFDSAPIURLResolver.resolve(
 				"/v1.0/accounts/by-externalReferenceCode" +
 					"/{accountExternalReferenceCode}/{accountId}" +
 						"/{channelExternalReferenceCode}/{channelId}",

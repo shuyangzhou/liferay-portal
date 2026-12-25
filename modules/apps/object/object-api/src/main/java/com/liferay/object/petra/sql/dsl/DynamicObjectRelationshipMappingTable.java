@@ -23,7 +23,10 @@ public class DynamicObjectRelationshipMappingTable
 		String primaryKeyColumnName1, String primaryKeyColumnName2,
 		String tableName) {
 
-		super(tableName, () -> null);
+		super(
+			tableName,
+			() -> new DynamicObjectRelationshipMappingTable(
+				primaryKeyColumnName1, primaryKeyColumnName2, tableName));
 
 		_primaryKeyColumnName1 = primaryKeyColumnName1;
 		_primaryKeyColumnName2 = primaryKeyColumnName2;

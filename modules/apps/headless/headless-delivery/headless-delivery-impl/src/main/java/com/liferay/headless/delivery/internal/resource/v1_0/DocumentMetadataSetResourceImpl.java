@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -204,6 +205,11 @@ public class DocumentMetadataSetResourceImpl
 		if (ddmStructure != null) {
 			return _updateDocumentMetadataSet(
 				ddmStructure, documentMetadataSet);
+		}
+
+		if (Validator.isNull(documentMetadataSet.getExternalReferenceCode())) {
+			documentMetadataSet.setExternalReferenceCode(
+				() -> externalReferenceCode);
 		}
 
 		return _addDocumentMetadataSet(siteId, documentMetadataSet);

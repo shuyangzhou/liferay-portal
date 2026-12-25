@@ -511,7 +511,8 @@ public class SegmentsEntryLocalServiceImpl
 
 			booleanQuery.addTerm(
 				"source",
-				StringUtil.toLowerCase(SegmentsEntryConstants.SOURCE_AUDIENCE));
+				StringUtil.toLowerCase(
+					SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY));
 
 			searchContext.setBooleanClauses(
 				new BooleanClause[] {
@@ -623,7 +624,7 @@ public class SegmentsEntryLocalServiceImpl
 	private boolean _isActive(boolean active, String source) {
 		if (!active ||
 			SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND.equals(source) ||
-			SegmentsEntryConstants.SOURCE_AUDIENCE.equals(source) ||
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY.equals(source) ||
 			ExportImportThreadLocal.isImportInProcess() ||
 			FeatureFlagManagerUtil.isEnabled(
 				CompanyConstants.SYSTEM, "LPD-78863")) {
@@ -638,8 +639,14 @@ public class SegmentsEntryLocalServiceImpl
 		throws PortalException {
 
 		List<SegmentsEntry> referredSegmentsEntries =
-			segmentsEntryPersistence.findBySource(
-				SegmentsEntryConstants.SOURCE_REFERRED);
+			segmentsEntryPersistence.findByC_SRC_T(
+				segmentsEntry.getCompanyId(),
+				new String[] {SegmentsEntryConstants.SOURCE_REFERRED},
+				new int[] {
+					SegmentsEntryConstants.TYPE_BATCH,
+					SegmentsEntryConstants.TYPE_DEFAULT,
+					SegmentsEntryConstants.TYPE_REAL_TIME
+				});
 
 		for (SegmentsEntry referredSegmentsEntry : referredSegmentsEntries) {
 			Criteria criteria = referredSegmentsEntry.getCriteriaObj();
@@ -655,7 +662,8 @@ public class SegmentsEntryLocalServiceImpl
 
 			if (Validator.isNull(filterString) ||
 				!filterString.contains(
-					String.valueOf(segmentsEntry.getSegmentsEntryId()))) {
+					StringUtil.quote(
+						String.valueOf(segmentsEntry.getSegmentsEntryId())))) {
 
 				continue;
 			}

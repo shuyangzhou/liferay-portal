@@ -977,9 +977,6 @@ public class KaleoTaskInstanceTokenLocalServiceImpl
 				String fieldName = _fieldNameOrderByCols.getOrDefault(
 					orderByFieldName, orderByFieldName);
 
-				int sortType = _fieldNameSortTypes.getOrDefault(
-					fieldName, Sort.STRING_TYPE);
-
 				boolean ascending = orderByComparator.isAscending();
 
 				if (Objects.equals(
@@ -989,7 +986,7 @@ public class KaleoTaskInstanceTokenLocalServiceImpl
 					ascending = true;
 				}
 
-				return new Sort(fieldName, sortType, !ascending);
+				return new Sort(fieldName, Sort.STRING_TYPE, !ascending);
 			},
 			Sort.class);
 	}
@@ -1119,16 +1116,6 @@ public class KaleoTaskInstanceTokenLocalServiceImpl
 			"name",
 			_getSortableFieldName(
 				KaleoTaskInstanceTokenField.TASK_NAME, "String")
-		).build();
-	private static final Map<String, Integer> _fieldNameSortTypes =
-		HashMapBuilder.put(
-			Field.CREATE_DATE, Sort.LONG_TYPE
-		).put(
-			Field.MODIFIED_DATE, Sort.LONG_TYPE
-		).put(
-			KaleoTaskInstanceTokenField.COMPLETION_DATE, Sort.LONG_TYPE
-		).put(
-			KaleoTaskInstanceTokenField.DUE_DATE, Sort.LONG_TYPE
 		).build();
 
 	@Reference

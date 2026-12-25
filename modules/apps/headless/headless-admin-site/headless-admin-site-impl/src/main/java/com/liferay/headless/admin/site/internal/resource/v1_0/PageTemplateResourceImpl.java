@@ -276,7 +276,7 @@ public class PageTemplateResourceImpl
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryService.
-				fetchLayoutPageTemplateEntryByExternalReferenceCode(
+				getLayoutPageTemplateEntryByExternalReferenceCode(
 					pageTemplateExternalReferenceCode,
 					GroupUtil.getStagingAwareGroupId(
 						contextCompany.getCompanyId(),
@@ -427,6 +427,17 @@ public class PageTemplateResourceImpl
 
 		if (layoutPageTemplateEntry == null) {
 			return _addPageTemplate(groupId, pageTemplate);
+		}
+
+		if (!Objects.equals(
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				layoutPageTemplateEntry.getType()) &&
+			!Objects.equals(
+				LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
+				layoutPageTemplateEntry.getType())) {
+
+			throw new IllegalArgumentException(
+				"The page template must be of type basic or widget");
 		}
 
 		if ((Objects.equals(

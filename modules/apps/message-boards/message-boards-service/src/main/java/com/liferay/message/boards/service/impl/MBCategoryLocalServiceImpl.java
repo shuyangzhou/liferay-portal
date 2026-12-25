@@ -752,7 +752,8 @@ public class MBCategoryLocalServiceImpl extends MBCategoryLocalServiceBaseImpl {
 
 		if ((parentCategoryId ==
 				MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) ||
-			(parentCategoryId == MBCategoryConstants.DISCUSSION_CATEGORY_ID)) {
+			(parentCategoryId == MBCategoryConstants.DISCUSSION_CATEGORY_ID) ||
+			(parentCategoryId == category.getParentCategoryId())) {
 
 			return parentCategoryId;
 		}

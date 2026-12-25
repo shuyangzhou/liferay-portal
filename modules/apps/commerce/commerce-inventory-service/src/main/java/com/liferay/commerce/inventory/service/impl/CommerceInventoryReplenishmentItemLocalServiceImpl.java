@@ -16,7 +16,9 @@ import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseTable;
 import com.liferay.commerce.inventory.service.base.CommerceInventoryReplenishmentItemLocalServiceBaseImpl;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.ProjectionFactoryUtil;
@@ -31,6 +33,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -104,8 +107,55 @@ public class CommerceInventoryReplenishmentItemLocalServiceImpl
 			OrderByComparator<CommerceInventoryReplenishmentItem>
 				orderByComparator) {
 
-		return commerceInventoryReplenishmentItemPersistence.fetchByC_S_U_First(
-			companyId, sku, unitOfMeasureKey, orderByComparator);
+		Calendar calendar = Calendar.getInstance();
+
+		calendar.set(Calendar.HOUR_OF_DAY, 0);
+		calendar.set(Calendar.MILLISECOND, 0);
+		calendar.set(Calendar.MINUTE, 0);
+		calendar.set(Calendar.SECOND, 0);
+
+		DSLQuery dslQuery = DSLQueryFactoryUtil.select(
+			CommerceInventoryReplenishmentItemTable.INSTANCE
+		).from(
+			CommerceInventoryReplenishmentItemTable.INSTANCE
+		).where(
+			CommerceInventoryReplenishmentItemTable.INSTANCE.companyId.eq(
+				companyId
+			).and(
+				CommerceInventoryReplenishmentItemTable.INSTANCE.sku.eq(sku)
+			).and(
+				() -> {
+					if (Validator.isNull(unitOfMeasureKey)) {
+						return Predicate.withParentheses(
+							Predicate.or(
+								CommerceInventoryReplenishmentItemTable.
+									INSTANCE.unitOfMeasureKey.eq(
+										StringPool.BLANK),
+								CommerceInventoryReplenishmentItemTable.
+									INSTANCE.unitOfMeasureKey.isNull()));
+					}
+
+					return CommerceInventoryReplenishmentItemTable.INSTANCE.
+						unitOfMeasureKey.eq(unitOfMeasureKey);
+				}
+			).and(
+				CommerceInventoryReplenishmentItemTable.INSTANCE.
+					availabilityDate.gte(calendar.getTime())
+			)
+		).orderBy(
+			CommerceInventoryReplenishmentItemTable.INSTANCE, orderByComparator
+		).limit(
+			0, 1
+		);
+
+		List<CommerceInventoryReplenishmentItem>
+			commerceInventoryReplenishmentItems = dslQuery(dslQuery);
+
+		if (commerceInventoryReplenishmentItems.isEmpty()) {
+			return null;
+		}
+
+		return commerceInventoryReplenishmentItems.get(0);
 	}
 
 	@Override

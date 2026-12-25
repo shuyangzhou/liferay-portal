@@ -11,6 +11,7 @@ import com.liferay.asset.link.constants.AssetLinkConstants;
 import com.liferay.asset.link.service.AssetLinkLocalService;
 import com.liferay.bookmarks.constants.BookmarksFolderConstants;
 import com.liferay.bookmarks.exception.FolderNameException;
+import com.liferay.bookmarks.exception.NoSuchFolderException;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksEntryLocalService;
@@ -85,9 +86,8 @@ public class BookmarksFolderLocalServiceImpl
 
 		long groupId = serviceContext.getScopeGroupId();
 
-		parentFolderId = _getParentFolderId(groupId, parentFolderId);
-
 		_validate(name);
+		_validateParentFolder(groupId, parentFolderId);
 
 		long folderId = counterLocalService.increment();
 
@@ -501,7 +501,7 @@ public class BookmarksFolderLocalServiceImpl
 					throws PortalException {
 
 					_bookmarksEntryLocalService.setTreePaths(
-						parentPrimaryKey, treePath, false);
+						parentPrimaryKey, treePath, reindex);
 				}
 
 			});
@@ -675,11 +675,12 @@ public class BookmarksFolderLocalServiceImpl
 		return folder;
 	}
 
-	private long _getParentFolderId(
-		BookmarksFolder folder, long parentFolderId) {
+	private long _getParentFolderId(BookmarksFolder folder, long parentFolderId)
+		throws PortalException {
 
-		if (parentFolderId ==
-				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+		if ((parentFolderId ==
+				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) ||
+			(parentFolderId == folder.getParentFolderId())) {
 
 			return parentFolderId;
 		}
@@ -688,14 +689,7 @@ public class BookmarksFolderLocalServiceImpl
 			return folder.getParentFolderId();
 		}
 
-		BookmarksFolder parentFolder =
-			bookmarksFolderPersistence.fetchByPrimaryKey(parentFolderId);
-
-		if ((parentFolder == null) ||
-			(folder.getGroupId() != parentFolder.getGroupId())) {
-
-			return folder.getParentFolderId();
-		}
+		_validateParentFolder(folder.getGroupId(), parentFolderId);
 
 		List<Long> subfolderIds = new ArrayList<>();
 
@@ -704,24 +698,6 @@ public class BookmarksFolderLocalServiceImpl
 
 		if (subfolderIds.contains(parentFolderId)) {
 			return folder.getParentFolderId();
-		}
-
-		return parentFolderId;
-	}
-
-	private long _getParentFolderId(long groupId, long parentFolderId) {
-		if (parentFolderId !=
-				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-
-			BookmarksFolder parentFolder =
-				bookmarksFolderPersistence.fetchByPrimaryKey(parentFolderId);
-
-			if ((parentFolder == null) ||
-				(groupId != parentFolder.getGroupId())) {
-
-				parentFolderId =
-					BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID;
-			}
 		}
 
 		return parentFolderId;
@@ -961,6 +937,23 @@ public class BookmarksFolderLocalServiceImpl
 			name.contains("//")) {
 
 			throw new FolderNameException();
+		}
+	}
+
+	private void _validateParentFolder(long groupId, long parentFolderId)
+		throws PortalException {
+
+		if (parentFolderId ==
+				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+
+			return;
+		}
+
+		BookmarksFolder parentFolder =
+			bookmarksFolderPersistence.fetchByPrimaryKey(parentFolderId);
+
+		if ((parentFolder == null) || (parentFolder.getGroupId() != groupId)) {
+			throw new NoSuchFolderException();
 		}
 	}
 

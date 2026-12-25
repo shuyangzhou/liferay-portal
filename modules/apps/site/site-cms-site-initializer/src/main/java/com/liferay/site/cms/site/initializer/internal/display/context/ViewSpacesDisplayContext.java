@@ -98,12 +98,15 @@ public class ViewSpacesDisplayContext {
 			return Collections.emptyList();
 		}
 
-		if (pinnedByMeAssetLibrariesPage.getTotalCount() == 5) {
-			return pinnedByMeAssetLibrariesPage.getItems();
+		Collection<AssetLibrary> pinnedByMeAssetLibraries =
+			pinnedByMeAssetLibrariesPage.getItems();
+
+		if (pinnedByMeAssetLibraries.size() == 5) {
+			return pinnedByMeAssetLibraries;
 		}
 
 		List<AssetLibrary> assetLibraries = new ArrayList<>(
-			pinnedByMeAssetLibrariesPage.getItems());
+			pinnedByMeAssetLibraries);
 
 		List<Long> assetLibraryIds = ListUtil.toList(
 			assetLibraries, AssetLibrary::getId);

@@ -11,18 +11,21 @@ import com.liferay.asset.link.constants.AssetLinkConstants;
 import com.liferay.asset.link.service.AssetLinkLocalService;
 import com.liferay.bookmarks.configuration.BookmarksGroupServiceConfiguration;
 import com.liferay.bookmarks.constants.BookmarksConstants;
+import com.liferay.bookmarks.constants.BookmarksFolderConstants;
 import com.liferay.bookmarks.constants.BookmarksPortletKeys;
 import com.liferay.bookmarks.exception.EntryURLException;
+import com.liferay.bookmarks.exception.NoSuchFolderException;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.base.BookmarksEntryLocalServiceBaseImpl;
+import com.liferay.bookmarks.service.persistence.BookmarksFolderPersistence;
 import com.liferay.bookmarks.social.BookmarksActivityKeys;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
@@ -113,6 +116,8 @@ public class BookmarksEntryLocalServiceImpl
 		}
 
 		_validate(url);
+
+		_validateFolder(groupId, folderId);
 
 		long entryId = counterLocalService.increment();
 
@@ -274,6 +279,8 @@ public class BookmarksEntryLocalServiceImpl
 		throws PortalException {
 
 		BookmarksEntry entry = getBookmarksEntry(entryId);
+
+		_validateFolder(entry.getGroupId(), parentFolderId);
 
 		entry.setFolderId(parentFolderId);
 		entry.setTreePath(entry.buildTreePath());
@@ -440,10 +447,10 @@ public class BookmarksEntryLocalServiceImpl
 			throw new IllegalArgumentException("Tree path is null");
 		}
 
-		IndexableActionableDynamicQuery indexableActionableDynamicQuery =
-			getIndexableActionableDynamicQuery();
+		ActionableDynamicQuery actionableDynamicQuery =
+			getActionableDynamicQuery();
 
-		indexableActionableDynamicQuery.setAddCriteriaMethod(
+		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
 				Property folderIdProperty = PropertyFactoryUtil.forName(
 					"folderId");
@@ -462,20 +469,18 @@ public class BookmarksEntryLocalServiceImpl
 		Indexer<BookmarksEntry> indexer = IndexerRegistryUtil.getIndexer(
 			BookmarksEntry.class);
 
-		indexableActionableDynamicQuery.setPerformActionMethod(
+		actionableDynamicQuery.setPerformActionMethod(
 			(BookmarksEntry entry) -> {
 				entry.setTreePath(treePath);
 
 				updateBookmarksEntry(entry);
 
-				if (!reindex) {
-					return null;
+				if (reindex) {
+					indexer.reindex(entry, false);
 				}
-
-				return indexer.getDocument(entry);
 			});
 
-		indexableActionableDynamicQuery.performActions();
+		actionableDynamicQuery.performActions();
 	}
 
 	@Override
@@ -534,6 +539,8 @@ public class BookmarksEntryLocalServiceImpl
 		}
 
 		_validate(url);
+
+		_validateFolder(entry.getGroupId(), folderId);
 
 		User user = _userLocalService.getUser(userId);
 
@@ -789,6 +796,21 @@ public class BookmarksEntryLocalServiceImpl
 		}
 	}
 
+	private void _validateFolder(long groupId, long folderId)
+		throws PortalException {
+
+		if (folderId == BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+			return;
+		}
+
+		BookmarksFolder folder = _bookmarksFolderPersistence.fetchByPrimaryKey(
+			folderId);
+
+		if ((folder == null) || (folder.getGroupId() != groupId)) {
+			throw new NoSuchFolderException();
+		}
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		BookmarksEntryLocalServiceImpl.class);
 
@@ -797,6 +819,9 @@ public class BookmarksEntryLocalServiceImpl
 
 	@Reference
 	private AssetLinkLocalService _assetLinkLocalService;
+
+	@Reference
+	private BookmarksFolderPersistence _bookmarksFolderPersistence;
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;

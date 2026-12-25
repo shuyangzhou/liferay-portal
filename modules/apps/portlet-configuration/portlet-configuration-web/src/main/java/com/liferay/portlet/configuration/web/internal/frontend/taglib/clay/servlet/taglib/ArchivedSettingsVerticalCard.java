@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portlet.configuration.web.internal.constants.PortletConfigurationWebKeys;
 import com.liferay.portlet.configuration.web.internal.servlet.taglib.util.ArchivedSettingsActionDropdownItemsProvider;
 
 import jakarta.portlet.RenderRequest;
@@ -51,12 +50,6 @@ public class ArchivedSettingsVerticalCard implements VerticalCard {
 
 		return archivedSettingsActionDropdownItemsProvider.
 			getActionDropdownItems();
-	}
-
-	@Override
-	public String getDefaultEventHandler() {
-		return PortletConfigurationWebKeys.
-			ARCHIVED_SETUPS_DROPDOWN_DEFAULT_EVENT_HANDLER;
 	}
 
 	@Override

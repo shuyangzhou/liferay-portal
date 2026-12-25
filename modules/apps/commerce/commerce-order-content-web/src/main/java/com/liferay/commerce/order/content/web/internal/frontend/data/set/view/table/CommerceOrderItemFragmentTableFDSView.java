@@ -57,7 +57,7 @@ public class CommerceOrderItemFragmentTableFDSView extends BaseTableFDSView {
 		).add(
 			"quantity", "quantity"
 		).add(
-			"skuUnitOfMeasure.name", "uom"
+			"unitOfMeasure", "uom"
 		).add(
 			"price.finalPriceFormatted", "total"
 		).build();

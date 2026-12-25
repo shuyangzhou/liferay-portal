@@ -332,7 +332,13 @@ public class UserAttributes {
 			return _user.getFullName();
 		}
 		else if (name.equals(USER_BDATE)) {
-			return String.valueOf(_user.getBirthday());
+			Date birthday = _user.getBirthday();
+
+			if (birthday != null) {
+				return String.valueOf(birthday.getTime());
+			}
+
+			return null;
 		}
 		else if (name.equals(USER_BDATE_DAY)) {
 			Date birthday = _user.getBirthday();

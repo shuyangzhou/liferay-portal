@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -155,23 +154,6 @@ public class RedirectEntriesDisplayContext {
 		return StringPool.BLANK;
 	}
 
-	public String getExpirationDateInputValue(RedirectEntry redirectEntry) {
-		if (redirectEntry == null) {
-			return null;
-		}
-
-		Date expirationDate = redirectEntry.getExpirationDate();
-
-		if (expirationDate == null) {
-			return null;
-		}
-
-		DateFormat simpleDateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-			"yyyy-MM-dd", _themeDisplay.getLocale());
-
-		return simpleDateFormat.format(expirationDate);
-	}
-
 	public RedirectEntriesManagementToolbarDisplayContext
 			getRedirectManagementToolbarDisplayContext()
 		throws Exception {
@@ -225,13 +207,8 @@ public class RedirectEntriesDisplayContext {
 			return _liveGroup;
 		}
 
-		boolean liveGroup = false;
-
-		if (_stagingGroupHelper.isLiveGroup(_themeDisplay.getScopeGroupId())) {
-			liveGroup = true;
-		}
-
-		_liveGroup = liveGroup;
+		_liveGroup = _stagingGroupHelper.isLiveGroup(
+			_themeDisplay.getScopeGroupId());
 
 		return _liveGroup;
 	}
@@ -241,17 +218,11 @@ public class RedirectEntriesDisplayContext {
 			return _stagingGroup;
 		}
 
-		boolean stagingGroup = false;
-
-		if (_stagingGroupHelper.isLocalStagingGroup(
+		_stagingGroup =
+			_stagingGroupHelper.isLocalStagingGroup(
 				_themeDisplay.getScopeGroup()) ||
 			_stagingGroupHelper.isRemoteStagingGroup(
-				_themeDisplay.getScopeGroup())) {
-
-			stagingGroup = true;
-		}
-
-		_stagingGroup = stagingGroup;
+				_themeDisplay.getScopeGroup());
 
 		return _stagingGroup;
 	}
@@ -346,16 +317,13 @@ public class RedirectEntriesDisplayContext {
 	private void _populateWithDatabase(RedirectEntrySearch redirectEntrySearch)
 		throws Exception {
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		redirectEntrySearch.setResultsAndTotal(
 			() -> _redirectEntryService.getRedirectEntries(
-				themeDisplay.getScopeGroupId(), _redirectEntrySearch.getStart(),
-				_redirectEntrySearch.getEnd(), _getOrderByComparator()),
+				_themeDisplay.getScopeGroupId(),
+				_redirectEntrySearch.getStart(), _redirectEntrySearch.getEnd(),
+				_getOrderByComparator()),
 			_redirectEntryService.getRedirectEntriesCount(
-				themeDisplay.getScopeGroupId()));
+				_themeDisplay.getScopeGroupId()));
 	}
 
 	private void _populateWithSearchIndex(

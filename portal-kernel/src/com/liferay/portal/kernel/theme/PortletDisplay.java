@@ -61,6 +61,7 @@ public class PortletDisplay implements Cloneable, Serializable {
 
 	public void copyFrom(PortletDisplay master) {
 		_active = master.isActive();
+		_beta = master.isBeta();
 		_columnCount = master.getColumnCount();
 		_columnId = master.getColumnId();
 		_columnPos = master.getColumnPos();
@@ -110,6 +111,7 @@ public class PortletDisplay implements Cloneable, Serializable {
 		_themeDisplay = master.getThemeDisplay();
 		_title = master.getTitle();
 		_urlBack = master.getURLBack();
+		_urlBackTitle = master.getURLBackTitle();
 		_urlClose = master.getURLClose();
 		_urlConfiguration = master.getURLConfiguration();
 		_urlConfigurationJS = master.getURLConfigurationJS();
@@ -131,6 +133,7 @@ public class PortletDisplay implements Cloneable, Serializable {
 
 	public void copyTo(PortletDisplay slave) {
 		slave.setActive(_active);
+		slave.setBeta(_beta);
 		slave.setColumnCount(_columnCount);
 		slave.setColumnId(_columnId);
 		slave.setColumnPos(_columnPos);
@@ -179,6 +182,7 @@ public class PortletDisplay implements Cloneable, Serializable {
 		slave.setStatePopUp(_statePopUp);
 		slave.setThemeDisplay(_themeDisplay);
 		slave.setURLBack(_urlBack);
+		slave.setURLBackTitle(_urlBackTitle);
 		slave.setURLClose(_urlClose);
 		slave.setURLConfiguration(_urlConfiguration);
 		slave.setURLConfigurationJS(_urlConfigurationJS);
@@ -544,6 +548,7 @@ public class PortletDisplay implements Cloneable, Serializable {
 		}
 
 		_active = false;
+		_beta = false;
 		_columnCount = 0;
 		_columnId = StringPool.BLANK;
 		_columnPos = 0;
@@ -589,6 +594,7 @@ public class PortletDisplay implements Cloneable, Serializable {
 		_statePopUp = false;
 		_title = StringPool.BLANK;
 		_urlBack = StringPool.BLANK;
+		_urlBackTitle = StringPool.BLANK;
 		_urlClose = StringPool.BLANK;
 		_urlConfiguration = StringPool.BLANK;
 		_urlEdit = StringPool.BLANK;

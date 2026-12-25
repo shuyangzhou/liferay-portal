@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,11 +45,13 @@ public class DDMFormFieldSerializerUtil {
 		jsonObject.put(
 			"fields",
 			_fieldsToJSONArray(
-				ddmFormFields, ddmFormFieldTypeServicesRegistry, jsonFactory));
+				ddmFormFields, ddmFormFieldTypeServicesRegistry,
+				new HashMap<>(), jsonFactory));
 	}
 
 	private static void _addNestedFields(
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
+		Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms,
 		JSONFactory jsonFactory, JSONObject jsonObject,
 		List<DDMFormField> nestedDDMFormFields) {
 
@@ -60,17 +63,19 @@ public class DDMFormFieldSerializerUtil {
 			"nestedFields",
 			_fieldsToJSONArray(
 				nestedDDMFormFields, ddmFormFieldTypeServicesRegistry,
-				jsonFactory));
+				ddmFormFieldTypeSettingsDDMForms, jsonFactory));
 	}
 
 	private static void _addProperties(
 		DDMFormField ddmFormField,
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
+		Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms,
 		JSONFactory jsonFactory, JSONObject jsonObject) {
 
 		DDMForm ddmFormFieldTypeSettingsDDMForm =
 			_getDDMFormFieldTypeSettingsDDMForm(
-				ddmFormFieldTypeServicesRegistry, ddmFormField.getType());
+				ddmFormFieldTypeServicesRegistry,
+				ddmFormFieldTypeSettingsDDMForms, ddmFormField.getType());
 
 		for (DDMFormField ddmFormFieldTypeSetting :
 				ddmFormFieldTypeSettingsDDMForm.getDDMFormFields()) {
@@ -110,6 +115,7 @@ public class DDMFormFieldSerializerUtil {
 	private static JSONArray _fieldsToJSONArray(
 		List<DDMFormField> ddmFormFields,
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
+		Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms,
 		JSONFactory jsonFactory) {
 
 		_trim(ddmFormFields);
@@ -120,7 +126,7 @@ public class DDMFormFieldSerializerUtil {
 			jsonArray.put(
 				_toJSONObject(
 					ddmFormField, ddmFormFieldTypeServicesRegistry,
-					jsonFactory));
+					ddmFormFieldTypeSettingsDDMForms, jsonFactory));
 		}
 
 		return jsonArray;
@@ -128,7 +134,7 @@ public class DDMFormFieldSerializerUtil {
 
 	private static DDMForm _getDDMFormFieldTypeSettingsDDMForm(
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
-		String type) {
+		Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms, String type) {
 
 		DDMFormFieldType ddmFormFieldType =
 			ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(type);
@@ -141,7 +147,8 @@ public class DDMFormFieldSerializerUtil {
 				ddmFormFieldType.getDDMFormFieldTypeSettings();
 		}
 
-		return DDMFormFactory.create(ddmFormFieldTypeSettings);
+		return ddmFormFieldTypeSettingsDDMForms.computeIfAbsent(
+			ddmFormFieldTypeSettings, DDMFormFactory::create);
 	}
 
 	private static boolean _isArray(Object value) {
@@ -223,17 +230,18 @@ public class DDMFormFieldSerializerUtil {
 	private static JSONObject _toJSONObject(
 		DDMFormField ddmFormField,
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
+		Map<Class<?>, DDMForm> ddmFormFieldTypeSettingsDDMForms,
 		JSONFactory jsonFactory) {
 
 		JSONObject jsonObject = jsonFactory.createJSONObject();
 
 		_addProperties(
-			ddmFormField, ddmFormFieldTypeServicesRegistry, jsonFactory,
-			jsonObject);
+			ddmFormField, ddmFormFieldTypeServicesRegistry,
+			ddmFormFieldTypeSettingsDDMForms, jsonFactory, jsonObject);
 
 		_addNestedFields(
-			ddmFormFieldTypeServicesRegistry, jsonFactory, jsonObject,
-			ddmFormField.getNestedDDMFormFields());
+			ddmFormFieldTypeServicesRegistry, ddmFormFieldTypeSettingsDDMForms,
+			jsonFactory, jsonObject, ddmFormField.getNestedDDMFormFields());
 
 		return jsonObject;
 	}

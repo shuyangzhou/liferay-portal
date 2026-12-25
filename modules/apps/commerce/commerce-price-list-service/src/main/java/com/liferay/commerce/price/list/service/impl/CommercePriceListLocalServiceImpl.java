@@ -1148,8 +1148,7 @@ public class CommercePriceListLocalServiceImpl
 				_emptyModelManager.solveEmptyModel(
 					commercePriceList.getExternalReferenceCode(),
 					commercePriceList.getModelClassName(),
-					commercePriceList.getCompanyId(),
-					commercePriceList.getGroupId(),
+					commercePriceList.getCompanyId(), 0,
 					commercePriceList.getStatus(),
 					() -> WorkflowConstants.STATUS_DRAFT));
 		}

@@ -507,9 +507,7 @@ public class JournalDisplayContext {
 	public VerticalNavItemList getDDMStructureVerticalNavItemList() {
 		VerticalNavItemList verticalNavItemList = new VerticalNavItemList();
 
-		for (DDMStructure ddmStructure :
-				DDMStructureUtil.getHighlightedDDMStructures(_themeDisplay)) {
-
+		for (DDMStructure ddmStructure : _getHighlightedDDMStructures()) {
 			verticalNavItemList.add(
 				verticalNavItem -> {
 					verticalNavItem.setActive(
@@ -1225,8 +1223,7 @@ public class JournalDisplayContext {
 	}
 
 	public boolean hasHighlightedDDMStructure() {
-		return ListUtil.isNotEmpty(
-			DDMStructureUtil.getHighlightedDDMStructures(_themeDisplay));
+		return ListUtil.isNotEmpty(_getHighlightedDDMStructures());
 	}
 
 	public boolean hasResults() throws PortalException {
@@ -1770,8 +1767,18 @@ public class JournalDisplayContext {
 	private SearchContainer<MBMessage> _getCommentsSearchContainer()
 		throws PortalException {
 
+		if (_commentsSearchContainer != null) {
+			return _commentsSearchContainer;
+		}
+
 		SearchContainer<MBMessage> searchContainer = new SearchContainer<>(
-			_liferayPortletRequest, getPortletURL("comments"), null, null);
+			_liferayPortletRequest,
+			PortletURLBuilder.create(
+				getPortletURL("comments")
+			).setParameter(
+				"searchIn", "comments"
+			).buildPortletURL(),
+			null, null);
 
 		SearchContext searchContext = SearchContextFactory.getInstance(
 			_liferayPortletRequest.getHttpServletRequest());
@@ -1798,7 +1805,9 @@ public class JournalDisplayContext {
 
 		searchContainer.setResultsAndTotal(() -> mbMessages, hits.getLength());
 
-		return searchContainer;
+		_commentsSearchContainer = searchContainer;
+
+		return _commentsSearchContainer;
 	}
 
 	private Filter _getCurrentFolderFilter() {
@@ -1897,6 +1906,17 @@ public class JournalDisplayContext {
 		}
 
 		return jsonArray;
+	}
+
+	private List<DDMStructure> _getHighlightedDDMStructures() {
+		if (_highlightedDDMStructures != null) {
+			return _highlightedDDMStructures;
+		}
+
+		_highlightedDDMStructures =
+			DDMStructureUtil.getHighlightedDDMStructures(_themeDisplay);
+
+		return _highlightedDDMStructures;
 	}
 
 	private SearchResponse _getJournalArticleSearchResponse(
@@ -2209,6 +2229,7 @@ public class JournalDisplayContext {
 	private final AssetDisplayPageFriendlyURLProvider
 		_assetDisplayPageFriendlyURLProvider;
 	private String[] _assetTagNames;
+	private SearchContainer<MBMessage> _commentsSearchContainer;
 	private final Format _dateTimeFormat;
 	private Long _ddmStructureId;
 	private String _ddmStructureName;
@@ -2218,6 +2239,7 @@ public class JournalDisplayContext {
 	private Long _folderId;
 	private Role _guestRole;
 	private Long _highlightedDDMStructureId;
+	private List<DDMStructure> _highlightedDDMStructures;
 	private final HttpServletRequest _httpServletRequest;
 	private final ItemSelector _itemSelector;
 	private final JournalHelper _journalHelper;

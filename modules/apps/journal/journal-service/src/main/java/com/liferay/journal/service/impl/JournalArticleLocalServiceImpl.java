@@ -108,6 +108,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.comment.CommentManager;
+import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
@@ -3742,7 +3743,7 @@ public class JournalArticleLocalServiceImpl
 	public void rebuildTree(long companyId) throws PortalException {
 		JournalTreePathUtil.rebuildTree(
 			companyId, JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			StringPool.SLASH, _journalFolderPersistence, this);
+			StringPool.SLASH, false, _journalFolderPersistence, this);
 	}
 
 	/**
@@ -3942,10 +3943,10 @@ public class JournalArticleLocalServiceImpl
 			throw new IllegalArgumentException("Tree path is null");
 		}
 
-		IndexableActionableDynamicQuery indexableActionableDynamicQuery =
-			getIndexableActionableDynamicQuery();
+		ActionableDynamicQuery actionableDynamicQuery =
+			getActionableDynamicQuery();
 
-		indexableActionableDynamicQuery.setAddCriteriaMethod(
+		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
 				Property folderIdProperty = PropertyFactoryUtil.forName(
 					"folderId");
@@ -3964,23 +3965,18 @@ public class JournalArticleLocalServiceImpl
 		Indexer<JournalArticle> indexer = IndexerRegistryUtil.getIndexer(
 			JournalArticle.class.getName());
 
-		indexableActionableDynamicQuery.setPerformActionMethod(
+		actionableDynamicQuery.setPerformActionMethod(
 			(JournalArticle article) -> {
 				article.setTreePath(treePath);
 
 				updateJournalArticle(article);
 
-				if (!reindex) {
-					return null;
+				if (reindex) {
+					indexer.reindex(article, false);
 				}
-
-				indexableActionableDynamicQuery.setCompanyId(
-					article.getCompanyId());
-
-				return indexer.getDocument(article);
 			});
 
-		indexableActionableDynamicQuery.performActions();
+		actionableDynamicQuery.performActions();
 	}
 
 	/**

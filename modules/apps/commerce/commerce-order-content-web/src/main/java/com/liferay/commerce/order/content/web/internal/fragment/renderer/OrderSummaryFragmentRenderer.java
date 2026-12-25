@@ -34,7 +34,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-import java.util.Iterator;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -118,10 +117,6 @@ public class OrderSummaryFragmentRenderer implements FragmentRenderer {
 			httpServletRequest.setAttribute(
 				"liferay-commerce:order-summary:field", field);
 
-			httpServletRequest.setAttribute(
-				"liferay-commerce:order-summary:fieldLabel",
-				_getFieldLabel(fragmentEntryLink));
-
 			if (commerceOrder != null) {
 				httpServletRequest.setAttribute(
 					"liferay-commerce:order-summary:fieldValue",
@@ -157,23 +152,6 @@ public class OrderSummaryFragmentRenderer implements FragmentRenderer {
 				getConfigurationJSONObject(fragmentRendererContext),
 				fragmentEntryLink.getEditableValuesJSONObject(),
 				fragmentRendererContext.getLocale(), name));
-	}
-
-	private String _getFieldLabel(FragmentEntryLink fragmentEntryLink) {
-		JSONObject configurationJSONObject =
-			fragmentEntryLink.getEditableValuesJSONObject();
-
-		if (configurationJSONObject == null) {
-			return StringPool.BLANK;
-		}
-
-		Iterator<String> configurationJSONObjectKeysIterator =
-			configurationJSONObject.keys();
-
-		JSONObject jsonObject = (JSONObject)configurationJSONObject.get(
-			configurationJSONObjectKeysIterator.next());
-
-		return jsonObject.getString("label");
 	}
 
 	private String _getFieldValue(

@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -44,11 +43,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = DynamicInclude.class
 )
 public class ClickToChatBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -174,11 +168,6 @@ public class ClickToChatBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/view.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		ClickToChatBottomJSPDynamicInclude.class);
 
@@ -187,8 +176,5 @@ public class ClickToChatBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	@Reference
 	private SecretResolver _secretResolver;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.click.to.chat.web)")
-	private ServletContext _servletContext;
 
 }

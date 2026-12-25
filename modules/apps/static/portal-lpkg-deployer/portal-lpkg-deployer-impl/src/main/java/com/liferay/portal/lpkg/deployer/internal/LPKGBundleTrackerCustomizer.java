@@ -613,7 +613,7 @@ public class LPKGBundleTrackerCustomizer
 	}
 
 	private void _processOutdatedBundle(Bundle bundle) throws Exception {
-		Path path = Paths.get(bundle.getLocation());
+		Path path = Paths.get(URI.create(bundle.getLocation()));
 
 		try (FileSystem fileSystem = FileSystems.newFileSystem(
 				path, (ClassLoader)null)) {

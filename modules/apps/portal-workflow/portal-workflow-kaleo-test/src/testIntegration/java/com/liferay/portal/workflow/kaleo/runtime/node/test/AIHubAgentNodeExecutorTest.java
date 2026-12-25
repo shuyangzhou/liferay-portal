@@ -5,26 +5,21 @@
 
 package com.liferay.portal.workflow.kaleo.runtime.node.test;
 
-import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.concurrent.NoticeableExecutorService;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.WorkflowInstanceLink;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
-import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ProxyUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowDefinition;
 import com.liferay.portal.kernel.workflow.WorkflowHandler;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
@@ -136,25 +131,25 @@ public class AIHubAgentNodeExecutorTest {
 
 	@Test
 	public void testDoExecute() throws Exception {
+		List<Object[]> argsList = new ArrayList<>();
 		List<Callable<?>> callables = new ArrayList<>();
 		Class<?> clazz = getClass();
-		List<Http.Options> optionsList = new ArrayList<>();
 
 		try (AutoCloseable autoCloseable1 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_nodeExecutor, "_aiHubCellAuthorizationTokenProvider",
-					_getAIHubCellAuthorizationTokenProvider());
+					_nodeExecutor, "_aiHubClient", _getAIHubClient(argsList));
 			AutoCloseable autoCloseable2 =
-				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_nodeExecutor, "_http", _getHttp(optionsList));
-			AutoCloseable autoCloseable3 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
 					_nodeExecutor, "_noticeableExecutorService",
 					_getNoticeableExecutorService(callables))) {
 
+			ServiceContext serviceContext = new ServiceContext();
+
+			serviceContext.setPortalURL(RandomTestUtil.randomString());
+
 			WorkflowHandlerRegistryUtil.startWorkflowInstance(
 				TestPropsValues.getCompanyId(), 0, TestPropsValues.getUserId(),
-				clazz.getName(), 1, null, new ServiceContext());
+				clazz.getName(), 1, null, serviceContext);
 
 			WorkflowInstanceLink workflowInstanceLink =
 				_workflowInstanceLinkLocalService.getWorkflowInstanceLink(
@@ -184,75 +179,30 @@ public class AIHubAgentNodeExecutorTest {
 
 			Assert.assertEquals(_OUTPUT, workflowContext.get("output"));
 
-			Http.Options options = optionsList.get(0);
+			Object[] args = argsList.get(0);
 
-			Assert.assertEquals(
-				"Bearer " + _ACCESS_TOKEN,
-				options.getHeader(HttpHeaders.AUTHORIZATION));
-			Assert.assertEquals(
-				_USER_TOKEN,
-				options.getHeader("Liferay-AI-Hub-Cell-On-Behalf-Of"));
+			Assert.assertEquals("L_FIX_SPELLING_AND_GRAMMAR", args[0]);
+			Assert.assertEquals(TestPropsValues.getCompanyId(), args[1]);
+			Assert.assertNotNull(args[2]);
+			Assert.assertEquals(serviceContext.getPortalURL(), args[3]);
+			Assert.assertEquals(120000, args[4]);
+			Assert.assertEquals(TestPropsValues.getUserId(), args[5]);
 
-			Http.Body body = options.getBody();
-
-			JSONObject bodyJSONObject = JSONFactoryUtil.createJSONObject(
-				body.getContent());
-
-			Assert.assertEquals(
-				"L_FIX_SPELLING_AND_GRAMMAR",
-				bodyJSONObject.getString(
-					"agentDefinitionExternalReferenceCode"));
-			Assert.assertFalse(bodyJSONObject.getBoolean("asynchronous"));
-			Assert.assertTrue(bodyJSONObject.has("context"));
+			Assert.assertEquals(argsList.toString(), 1, argsList.size());
 		}
 	}
 
-	private AIHubCellAuthorizationTokenProvider
-		_getAIHubCellAuthorizationTokenProvider() {
-
-		return (AIHubCellAuthorizationTokenProvider)ProxyUtil.newProxyInstance(
-			AIHubCellAuthorizationTokenProvider.class.getClassLoader(),
-			new Class<?>[] {AIHubCellAuthorizationTokenProvider.class},
+	private AIHubClient _getAIHubClient(List<Object[]> argsList) {
+		return (AIHubClient)ProxyUtil.newProxyInstance(
+			AIHubClient.class.getClassLoader(),
+			new Class<?>[] {AIHubClient.class},
 			(proxy, method, args) -> {
 				if (Objects.equals(
-						method.getName(), "getAuthorizationTokenJSONObject")) {
+						method.getName(), "postAIHubAgentInstanceAsUser")) {
 
-					return JSONUtil.put(
-						"accessToken", _ACCESS_TOKEN
-					).put(
-						"serviceURL", _SERVICE_URL
-					).put(
-						"userToken", _USER_TOKEN
-					);
-				}
+					argsList.add(args);
 
-				return null;
-			});
-	}
-
-	private Http _getHttp(List<Http.Options> optionsList) {
-		return (Http)ProxyUtil.newProxyInstance(
-			Http.class.getClassLoader(), new Class<?>[] {Http.class},
-			(proxy, method, args) -> {
-				if (!Objects.equals(method.getName(), "URLtoString")) {
-					return null;
-				}
-
-				Http.Options options = (Http.Options)args[0];
-
-				Http.Response response = options.getResponse();
-
-				response.setResponseCode(200);
-
-				if (StringUtil.endsWith(
-						options.getLocation(),
-						_SERVICE_URL + "/o/ai-hub/v1.0/agent-instances")) {
-
-					optionsList.add(options);
-
-					return JSONUtil.put(
-						"output", _OUTPUT
-					).toString();
+					return JSONUtil.put("output", _OUTPUT);
 				}
 
 				return null;
@@ -274,13 +224,7 @@ public class AIHubAgentNodeExecutorTest {
 			});
 	}
 
-	private static final String _ACCESS_TOKEN = RandomTestUtil.randomString();
-
 	private static final String _OUTPUT = RandomTestUtil.randomString();
-
-	private static final String _SERVICE_URL = RandomTestUtil.randomString();
-
-	private static final String _USER_TOKEN = RandomTestUtil.randomString();
 
 	@Inject(
 		filter = "component.name=com.liferay.portal.workflow.kaleo.runtime.internal.node.AIHubAgentNodeExecutor"

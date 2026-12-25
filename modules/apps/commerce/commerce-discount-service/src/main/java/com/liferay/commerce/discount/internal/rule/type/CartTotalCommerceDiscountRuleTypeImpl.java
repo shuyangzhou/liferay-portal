@@ -6,6 +6,7 @@
 package com.liferay.commerce.discount.internal.rule.type;
 
 import com.liferay.commerce.context.CommerceContext;
+import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.discount.constants.CommerceDiscountRuleConstants;
 import com.liferay.commerce.discount.model.CommerceDiscountRule;
@@ -61,14 +62,21 @@ public class CartTotalCommerceDiscountRuleTypeImpl
 			return false;
 		}
 
-		BigDecimal orderPrice = orderPriceCommerceMoney.getPrice();
-
 		String settingsProperty = commerceDiscountRule.getSettingsProperty(
 			commerceDiscountRule.getType());
 
 		BigDecimal cartTotal = new BigDecimal(settingsProperty);
 
-		return BigDecimalUtil.gt(orderPrice, cartTotal);
+		CommerceCurrency commerceCurrency =
+			orderPriceCommerceMoney.getCommerceCurrency();
+
+		if (!commerceCurrency.isPrimary()) {
+			cartTotal = commerceCurrency.round(
+				cartTotal.multiply(commerceCurrency.getRate()));
+		}
+
+		return BigDecimalUtil.gte(
+			orderPriceCommerceMoney.getPrice(), cartTotal);
 	}
 
 	@Override

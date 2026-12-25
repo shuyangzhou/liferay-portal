@@ -29,7 +29,10 @@ public class DynamicObjectDefinitionLocalizationTable
 	public DynamicObjectDefinitionLocalizationTable(
 		ObjectDefinition objectDefinition, List<ObjectField> objectFields) {
 
-		super(objectDefinition.getLocalizationDBTableName(), () -> null);
+		super(
+			objectDefinition.getLocalizationDBTableName(),
+			() -> new DynamicObjectDefinitionLocalizationTable(
+				objectDefinition, objectFields));
 
 		_objectDefinition = objectDefinition;
 		_objectFields = objectFields;

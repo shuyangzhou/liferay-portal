@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.messaging.DestinationNames;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.scheduler.SchedulerEngineHelperUtil;
 import com.liferay.portal.kernel.scheduler.StorageType;
 import com.liferay.portal.kernel.scheduler.messaging.SchedulerResponse;
@@ -61,11 +62,15 @@ public class SchedulerResponsesDisplayContext {
 		_searchContainer = new SearchContainer(
 			(PortletRequest)_httpServletRequest.getAttribute(
 				JavaConstants.JAKARTA_PORTLET_REQUEST),
-			_liferayPortletResponse.createRenderURL(), null,
-			"no-scheduled-publish-processes-were-found");
+			PortletURLBuilder.createRenderURL(
+				_liferayPortletResponse
+			).setTabs1(
+				"scheduled"
+			).buildPortletURL(),
+			null, "no-scheduled-publish-processes-were-found");
 
 		_searchContainer.setOrderByCol(_getOrderByCol());
-		_searchContainer.setOrderByCol(_getOrderByType());
+		_searchContainer.setOrderByType(_getOrderByType());
 		_searchContainer.setResultsAndTotal(
 			SchedulerEngineHelperUtil.getScheduledJobs(
 				StagingUtil.getSchedulerGroupName(

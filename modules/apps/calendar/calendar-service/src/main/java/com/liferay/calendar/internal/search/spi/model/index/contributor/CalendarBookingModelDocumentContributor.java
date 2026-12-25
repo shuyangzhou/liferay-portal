@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
-import com.liferay.trash.TrashHelper;
 
 import java.util.Locale;
 
@@ -70,16 +69,9 @@ public class CalendarBookingModelDocumentContributor
 
 		document.addKeyword(
 			Field.VIEW_ACTION_ID, CalendarActionKeys.VIEW_BOOKING_DETAILS);
-
-		String calendarBookingId = String.valueOf(
-			calendarBooking.getCalendarBookingId());
-
-		if (calendarBooking.isInTrash()) {
-			calendarBookingId = trashHelper.getOriginalTitle(calendarBookingId);
-		}
-
-		document.addKeyword("calendarBookingId", calendarBookingId);
-
+		document.addKeyword(
+			"calendarBookingId",
+			String.valueOf(calendarBooking.getCalendarBookingId()));
 		document.addText("defaultLanguageId", defaultLanguageId);
 		document.addNumber("endTime", calendarBooking.getEndTime());
 		document.addText("location", calendarBooking.getLocation());
@@ -88,9 +80,6 @@ public class CalendarBookingModelDocumentContributor
 
 	@Reference
 	protected ClassNameLocalService classNameLocalService;
-
-	@Reference
-	protected TrashHelper trashHelper;
 
 	private String[] _getLanguageIds(String defaultLanguageId, String content) {
 		String[] languageIds = _localization.getAvailableLanguageIds(content);

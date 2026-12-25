@@ -19,7 +19,7 @@ if ((commerceDiscount != null) && (commerceDiscount.getExpirationDate() != null)
 	neverExpire = false;
 }
 
-boolean usePercentage = ParamUtil.getBoolean(request, "usePercentage");
+boolean usePercentage = ParamUtil.getBoolean(request, "usePercentage", commerceDiscount.isUsePercentage());
 
 String target = ParamUtil.getString(request, "target");
 

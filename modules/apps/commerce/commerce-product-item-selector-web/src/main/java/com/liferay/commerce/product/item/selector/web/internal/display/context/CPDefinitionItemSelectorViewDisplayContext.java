@@ -12,6 +12,7 @@ import com.liferay.commerce.product.item.selector.web.internal.util.CPItemSelect
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.service.CPDefinitionService;
+import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
 import com.liferay.petra.string.StringPool;
@@ -44,6 +45,7 @@ public class CPDefinitionItemSelectorViewDisplayContext
 	public CPDefinitionItemSelectorViewDisplayContext(
 		HttpServletRequest httpServletRequest, PortletURL portletURL,
 		String itemSelectedEventName, CPDefinitionService cpDefinitionService,
+		CPInstanceLocalService cpInstanceLocalService,
 		CPTypeRegistry cpTypeRegistry) {
 
 		super(
@@ -51,6 +53,7 @@ public class CPDefinitionItemSelectorViewDisplayContext
 			CPDefinitionItemSelectorView.class.getSimpleName());
 
 		_cpDefinitionService = cpDefinitionService;
+		_cpInstanceLocalService = cpInstanceLocalService;
 		_cpTypeRegistry = cpTypeRegistry;
 
 		setDefaultOrderByCol("name");
@@ -166,7 +169,10 @@ public class CPDefinitionItemSelectorViewDisplayContext
 	}
 
 	public String getSku(CPDefinition cpDefinition, Locale locale) {
-		List<CPInstance> cpInstances = cpDefinition.getCPInstances();
+		List<CPInstance> cpInstances =
+			_cpInstanceLocalService.getCPDefinitionInstances(
+				cpDefinition.getCPDefinitionId(), WorkflowConstants.STATUS_ANY,
+				0, 2, null);
 
 		if (cpInstances.size() > 1) {
 			return LanguageUtil.get(locale, "multiple-skus");
@@ -191,6 +197,7 @@ public class CPDefinitionItemSelectorViewDisplayContext
 	}
 
 	private final CPDefinitionService _cpDefinitionService;
+	private final CPInstanceLocalService _cpInstanceLocalService;
 	private final CPTypeRegistry _cpTypeRegistry;
 
 }

@@ -31,8 +31,6 @@ import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Objects;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -55,20 +53,24 @@ public class CommerceSubscriptionEngineImpl
 			_commerceSubscriptionEntryLocalService.getCommerceSubscriptionEntry(
 				commerceSubscriptionEntryId);
 
-		if (Objects.equals(
-				CommerceSubscriptionEntryConstants.SUBSCRIPTION_STATUS_ACTIVE,
-				commerceSubscriptionEntry.getSubscriptionStatus())) {
+		int deliverySubscriptionStatus =
+			commerceSubscriptionEntry.getDeliverySubscriptionStatus();
 
-			_commerceSubscriptionEntryLocalService.
-				updateDeliverySubscriptionStatus(
-					commerceSubscriptionEntryId,
-					CommerceSubscriptionEntryConstants.
-						SUBSCRIPTION_STATUS_ACTIVE);
+		if ((deliverySubscriptionStatus ==
+				CommerceSubscriptionEntryConstants.
+					SUBSCRIPTION_STATUS_CANCELLED) ||
+			(deliverySubscriptionStatus ==
+				CommerceSubscriptionEntryConstants.
+					SUBSCRIPTION_STATUS_COMPLETED)) {
 
-			return true;
+			return false;
 		}
 
-		return false;
+		_commerceSubscriptionEntryLocalService.updateDeliverySubscriptionStatus(
+			commerceSubscriptionEntryId,
+			CommerceSubscriptionEntryConstants.SUBSCRIPTION_STATUS_ACTIVE);
+
+		return true;
 	}
 
 	@Override
@@ -313,13 +315,15 @@ public class CommerceSubscriptionEngineImpl
 			_commerceSubscriptionEntryLocalService.getCommerceSubscriptionEntry(
 				commerceSubscriptionEntryId);
 
-		if (Objects.equals(
-				CommerceSubscriptionEntryConstants.SUBSCRIPTION_STATUS_ACTIVE,
-				commerceSubscriptionEntry.getSubscriptionStatus()) ||
-			Objects.equals(
+		int deliverySubscriptionStatus =
+			commerceSubscriptionEntry.getDeliverySubscriptionStatus();
+
+		if ((deliverySubscriptionStatus ==
 				CommerceSubscriptionEntryConstants.
-					SUBSCRIPTION_STATUS_SUSPENDED,
-				commerceSubscriptionEntry.getSubscriptionStatus())) {
+					SUBSCRIPTION_STATUS_ACTIVE) ||
+			(deliverySubscriptionStatus ==
+				CommerceSubscriptionEntryConstants.
+					SUBSCRIPTION_STATUS_SUSPENDED)) {
 
 			_commerceSubscriptionEntryLocalService.
 				updateDeliverySubscriptionStatus(

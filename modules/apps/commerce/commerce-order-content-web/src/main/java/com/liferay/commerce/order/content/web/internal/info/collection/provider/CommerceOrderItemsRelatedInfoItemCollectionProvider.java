@@ -12,14 +12,11 @@ import com.liferay.info.collection.provider.CollectionQuery;
 import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
 import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -48,18 +45,13 @@ public class CommerceOrderItemsRelatedInfoItemCollectionProvider
 		CommerceOrder commerceOrder = (CommerceOrder)relatedItem;
 
 		try {
-			List<CommerceOrderItem> commerceOrderItems =
+			return InfoPage.of(
 				_commerceOrderItemLocalService.getCommerceOrderItems(
-					commerceOrder.getCommerceOrderId(), QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS);
-
-			if (!commerceOrderItems.isEmpty()) {
-				return InfoPage.of(
-					ListUtil.subList(
-						commerceOrderItems, pagination.getStart(),
-						pagination.getEnd()),
-					pagination, commerceOrderItems.size());
-			}
+					commerceOrder.getCommerceOrderId(), pagination.getStart(),
+					pagination.getEnd()),
+				pagination,
+				_commerceOrderItemLocalService.getCommerceOrderItemsCount(
+					commerceOrder.getCommerceOrderId()));
 		}
 		catch (Exception exception) {
 			_log.error(exception);

@@ -78,6 +78,7 @@ import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.math.BigDecimal;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -323,7 +324,9 @@ public class DiscountResourceImpl
 				expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
-				GetterUtil.getBoolean(discount.getNeverExpire(), true),
+				GetterUtil.getBoolean(
+					discount.getNeverExpire(),
+					discount.getExpirationDate() == null),
 				serviceContext);
 
 		// Expando
@@ -405,13 +408,23 @@ public class DiscountResourceImpl
 			_serviceContextHelper.getServiceContext();
 
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			discount.getDisplayDate(), serviceContext.getTimeZone());
+			GetterUtil.getObject(
+				discount.getDisplayDate(), commerceDiscount::getDisplayDate),
+			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			discount.getExpirationDate(), commerceDiscount::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			discount.getExpirationDate(), serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		commerceDiscount = _commerceDiscountService.updateCommerceDiscount(
-			commerceDiscount.getCommerceDiscountId(), discount.getTitle(),
-			GetterUtil.get(discount.getTargetKey(), discount.getTarget()),
+			commerceDiscount.getCommerceDiscountId(),
+			GetterUtil.get(discount.getTitle(), commerceDiscount.getTitle()),
+			GetterUtil.get(
+				discount.getTargetKey(),
+				GetterUtil.get(
+					discount.getTarget(), commerceDiscount.getTarget())),
 			GetterUtil.get(
 				discount.getUseCouponCode(),
 				commerceDiscount.isUseCouponCode()),
@@ -432,7 +445,9 @@ public class DiscountResourceImpl
 				discount.getPercentageLevel3(), commerceDiscount.getLevel3()),
 			(BigDecimal)GetterUtil.get(
 				discount.getPercentageLevel4(), commerceDiscount.getLevel4()),
-			discount.getLimitationType(),
+			GetterUtil.get(
+				discount.getLimitationType(),
+				commerceDiscount.getLimitationType()),
 			GetterUtil.get(
 				discount.getLimitationTimes(),
 				commerceDiscount.getLimitationTimes()),
@@ -448,7 +463,8 @@ public class DiscountResourceImpl
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(discount.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				discount.getNeverExpire(), expirationDate == null),
 			serviceContext);
 
 		// Expando

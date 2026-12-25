@@ -51,6 +51,10 @@ public class LayoutStructureUtil {
 			}
 		}
 
+		if (pageElement.getPosition() == null) {
+			pageElement.setPosition(() -> -1);
+		}
+
 		LayoutStructureItemImporter layoutStructureItemImporter =
 			LayoutStructureItemImporterUtil.getLayoutStructureItemImporter(
 				pageElementDefinition);
