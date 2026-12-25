@@ -147,7 +147,6 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		throws PortalException {
 
 		_validate(cost, depth, height, price, promoPrice, weight, width);
-		_validateSku(cpDefinitionId, 0, sku);
 
 		User user = _userLocalService.getUser(serviceContext.getUserId());
 
@@ -193,6 +192,8 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 
 			cpDefinitionId = newCPDefinition.getCPDefinitionId();
 		}
+
+		_validateSku(cpDefinitionId, 0, sku);
 
 		cpInstance.setExternalReferenceCode(externalReferenceCode);
 		cpInstance.setGroupId(groupId);
@@ -280,12 +281,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
 			cpDefinitionId);
 
-		if (cpDefinition.isIgnoreSKUCombinations()) {
-			_expireApprovedSiblingCPInstances(
-				cpDefinition.getCPDefinitionId(), cpInstance.getCPInstanceId(),
-				serviceContext);
-		}
-		else {
+		if (!cpDefinition.isIgnoreSKUCombinations()) {
 			if (!_cpInstanceOptionValueRelLocalService.
 					hasCPInstanceOptionValueRel(cpInstanceId)) {
 
@@ -293,11 +289,6 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 					user.getUserId(), cpInstance.getCPInstanceId(),
 					WorkflowConstants.STATUS_INACTIVE);
 			}
-
-			_expireApprovedSiblingMatchingCPInstances(
-				cpDefinitionId,
-				cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds,
-				serviceContext);
 
 			_inactivateNoOptionSiblingCPInstances(
 				cpDefinitionId, serviceContext);
@@ -518,28 +509,6 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			long userId = _portal.getValidUserId(
 				cpInstance.getCompanyId(), cpInstance.getUserId());
 
-			ServiceContext serviceContext = new ServiceContext();
-
-			serviceContext.setCommand(Constants.UPDATE);
-			serviceContext.setScopeGroupId(cpInstance.getGroupId());
-			serviceContext.setUserId(userId);
-			serviceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
-
-			CPDefinition cpDefinition =
-				_cpDefinitionPersistence.findByPrimaryKey(
-					cpInstance.getCPDefinitionId());
-
-			if (cpDefinition.isIgnoreSKUCombinations()) {
-				_expireApprovedSiblingCPInstances(
-					cpInstance.getCPDefinitionId(),
-					cpInstance.getCPInstanceId(), serviceContext);
-			}
-			else {
-				_expireApprovedSiblingMatchingCPInstances(
-					cpInstance.getCPDefinitionId(),
-					cpInstance.getCPInstanceId(), serviceContext);
-			}
-
 			cpInstanceLocalService.updateStatus(
 				userId, cpInstance.getCPInstanceId(),
 				WorkflowConstants.STATUS_APPROVED);
@@ -563,8 +532,13 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			CPDefinitionLocalServiceCircularDependencyUtil.isVersionable(
 				cpInstance.getCPDefinitionId())) {
 
-			CPDefinitionLocalServiceCircularDependencyUtil.copyCPDefinition(
-				cpInstance.getCPDefinitionId());
+			CPDefinition newCPDefinition =
+				CPDefinitionLocalServiceCircularDependencyUtil.copyCPDefinition(
+					cpInstance.getCPDefinitionId());
+
+			cpInstance = cpInstancePersistence.findByC_C(
+				newCPDefinition.getCPDefinitionId(),
+				cpInstance.getCPInstanceUuid());
 		}
 
 		// Commerce product instance
@@ -574,13 +548,15 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		_cpInstanceOptionValueRelPersistence.removeByCPInstanceId(
 			cpInstance.getCPInstanceId());
 
-		CPDefinitionOptionValueRelLocalService
-			cpDefinitionOptionValueRelLocalService =
-				_cpDefinitionOptionValueRelLocalServiceSnapshot.get();
+		if (!_hasPublishedCPInstance(cpInstance)) {
+			CPDefinitionOptionValueRelLocalService
+				cpDefinitionOptionValueRelLocalService =
+					_cpDefinitionOptionValueRelLocalServiceSnapshot.get();
 
-		cpDefinitionOptionValueRelLocalService.
-			resetCPInstanceCPDefinitionOptionValueRels(
-				cpInstance.getCPInstanceUuid());
+			cpDefinitionOptionValueRelLocalService.
+				resetCPInstanceCPDefinitionOptionValueRels(
+					cpInstance.getCPInstanceUuid());
+		}
 
 		_cpInstanceUnitOfMeasurePersistence.removeByCPInstanceId(
 			cpInstance.getCPInstanceId());
@@ -1087,7 +1063,6 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		CPInstance cpInstance = cpInstancePersistence.findByPrimaryKey(
 			cpInstanceId);
 
-		_validateSku(cpInstance.getCPDefinitionId(), cpInstanceId, sku);
 		_validateReplacementCPInstance(
 			cpInstance, replacementCPInstanceUuid, replacementCProductId);
 
@@ -1151,6 +1126,9 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		else {
 			cpInstance.setExternalReferenceCode(externalReferenceCode);
 		}
+
+		_validateSku(
+			cpInstance.getCPDefinitionId(), cpInstance.getCPInstanceId(), sku);
 
 		cpInstance.setSku(sku);
 		cpInstance.setGtin(gtin);
@@ -1225,11 +1203,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
 			cpInstance.getCPDefinitionId());
 
-		if (cpDefinition.isIgnoreSKUCombinations()) {
-			_expireApprovedSiblingCPInstances(
-				cpDefinition.getCPDefinitionId(), cpInstanceId, serviceContext);
-		}
-		else {
+		if (!cpDefinition.isIgnoreSKUCombinations()) {
 			if (!_cpInstanceOptionValueRelLocalService.
 					hasCPInstanceOptionValueRel(cpInstanceId)) {
 
@@ -1393,12 +1367,27 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 					cpInstance.getCPInstanceUuid());
 		}
 
+		int oldStatus = cpInstance.getStatus();
+
 		cpInstance.setStatus(status);
 		cpInstance.setStatusByUserId(user.getUserId());
 		cpInstance.setStatusByUserName(user.getFullName());
 		cpInstance.setStatusDate(date);
 
-		return cpInstancePersistence.update(cpInstance);
+		cpInstance = cpInstancePersistence.update(cpInstance);
+
+		if (status == WorkflowConstants.STATUS_APPROVED) {
+			if (cpDefinition.isIgnoreSKUCombinations()) {
+				_expireApprovedSiblingCPInstances(
+					userId, cpDefinition.getCPDefinitionId(), cpInstanceId);
+			}
+			else if (oldStatus != WorkflowConstants.STATUS_APPROVED) {
+				_expireApprovedSiblingMatchingCPInstances(
+					userId, cpDefinition.getCPDefinitionId(), cpInstanceId);
+			}
+		}
+
+		return cpInstance;
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -1694,8 +1683,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 	}
 
 	private void _expireApprovedSiblingCPInstances(
-			long cpDefinitionId, long siblingCPInstanceId,
-			ServiceContext serviceContext)
+			long userId, long cpDefinitionId, long siblingCPInstanceId)
 		throws PortalException {
 
 		List<CPInstance> cpInstances = cpInstancePersistence.findByC_ST(
@@ -1707,14 +1695,13 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			}
 
 			cpInstanceLocalService.updateStatus(
-				serviceContext.getUserId(), cpInstance.getCPInstanceId(),
+				userId, cpInstance.getCPInstanceId(),
 				WorkflowConstants.STATUS_EXPIRED);
 		}
 	}
 
 	private void _expireApprovedSiblingMatchingCPInstances(
-			long cpDefinitionId, long cpInstanceId,
-			ServiceContext serviceContext)
+			long userId, long cpDefinitionId, long cpInstanceId)
 		throws PortalException {
 
 		List<CPInstance> cpInstances = cpInstancePersistence.findByC_ST(
@@ -1725,7 +1712,8 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 				cpInstanceId);
 
 		for (CPInstance curCPInstance : cpInstances) {
-			if (!_cpInstanceOptionValueRelLocalService.
+			if ((curCPInstance.getCPInstanceId() == cpInstanceId) ||
+				!_cpInstanceOptionValueRelLocalService.
 					matchesCPInstanceOptionValueRels(
 						curCPInstance.getCPInstanceId(),
 						cpInstanceCPInstanceOptionValueRels)) {
@@ -1734,32 +1722,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			}
 
 			cpInstanceLocalService.updateStatus(
-				serviceContext.getUserId(), curCPInstance.getCPInstanceId(),
-				WorkflowConstants.STATUS_EXPIRED);
-		}
-	}
-
-	private void _expireApprovedSiblingMatchingCPInstances(
-			long cpDefinitionId,
-			Map<Long, List<Long>>
-				cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds,
-			ServiceContext serviceContext)
-		throws PortalException {
-
-		List<CPInstance> cpInstances = cpInstancePersistence.findByC_ST(
-			cpDefinitionId, WorkflowConstants.STATUS_APPROVED);
-
-		for (CPInstance curCPInstance : cpInstances) {
-			if (!_cpInstanceOptionValueRelLocalService.
-					matchesCPInstanceOptionValueRels(
-						curCPInstance.getCPInstanceId(),
-						cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds)) {
-
-				continue;
-			}
-
-			cpInstanceLocalService.updateStatus(
-				serviceContext.getUserId(), curCPInstance.getCPInstanceId(),
+				userId, curCPInstance.getCPInstanceId(),
 				WorkflowConstants.STATUS_EXPIRED);
 		}
 	}
@@ -1849,6 +1812,24 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		}
 
 		return new SKUCombinationsIterator(combinationGeneratorMap);
+	}
+
+	private boolean _hasPublishedCPInstance(CPInstance cpInstance) {
+		CPDefinition cpDefinition = _cpDefinitionPersistence.fetchByPrimaryKey(
+			cpInstance.getCPDefinitionId());
+
+		if (cpDefinition == null) {
+			return false;
+		}
+
+		CPInstance publishedCPInstance = fetchCPInstance(
+			cpDefinition.getCProductId(), cpInstance.getCPInstanceUuid());
+
+		if (publishedCPInstance == null) {
+			return false;
+		}
+
+		return true;
 	}
 
 	private void _inactivateCPDefinitionOptionRelCPInstances(

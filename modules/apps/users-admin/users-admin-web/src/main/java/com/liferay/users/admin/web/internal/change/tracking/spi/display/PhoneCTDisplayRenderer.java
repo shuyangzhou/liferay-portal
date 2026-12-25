@@ -5,11 +5,15 @@
 
 package com.liferay.users.admin.web.internal.change.tracking.spi.display;
 
+import com.liferay.account.constants.AccountPortletKeys;
+import com.liferay.account.model.AccountEntry;
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Phone;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -36,12 +40,28 @@ public class PhoneCTDisplayRenderer extends BaseCTDisplayRenderer<Phone> {
 	public String getEditURL(HttpServletRequest httpServletRequest, Phone phone)
 		throws PortalException {
 
+		String className = phone.getClassName();
+		String mvcPath = "/common/edit_phone_number.jsp";
+		String portletId = UsersAdminPortletKeys.USERS_ADMIN;
+
+		if (className.equals(AccountEntry.class.getName())) {
+			mvcPath =
+				"/account_entries_admin/account_entry/account_contact" +
+					"/edit_phone_number.jsp";
+			portletId = AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN;
+		}
+		else if (!className.equals(Contact.class.getName()) &&
+				 !className.equals(Organization.class.getName())) {
+
+			return null;
+		}
+
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
-				httpServletRequest, null, UsersAdminPortletKeys.USERS_ADMIN, 0,
-				0, PortletRequest.RENDER_PHASE)
+				httpServletRequest, null, portletId, 0, 0,
+				PortletRequest.RENDER_PHASE)
 		).setMVCPath(
-			"/common/edit_phone_number.jsp"
+			mvcPath
 		).setRedirect(
 			_portal.getCurrentURL(httpServletRequest)
 		).setBackURL(

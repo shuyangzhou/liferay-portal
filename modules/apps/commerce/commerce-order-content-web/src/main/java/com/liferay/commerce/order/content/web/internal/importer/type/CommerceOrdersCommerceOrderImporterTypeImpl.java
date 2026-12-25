@@ -109,8 +109,8 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 
 		CommerceOrder commerceOrder = (CommerceOrder)object;
 
-		return _commerceOrderItemService.getCommerceOrderItemsCount(
-			commerceOrder.getCommerceOrderId());
+		return _commerceOrderItemService.getParentCommerceOrderItemsCount(
+			commerceOrder.getCommerceOrderId(), 0);
 	}
 
 	@Override
@@ -162,8 +162,8 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 		}
 
 		return TransformUtil.transformToArray(
-			_commerceOrderItemService.getCommerceOrderItems(
-				commerceOrder.getCommerceOrderId(), start, end),
+			_commerceOrderItemService.getParentCommerceOrderItems(
+				commerceOrder.getCommerceOrderId(), 0, start, end, null),
 			commerceOrderItem -> _toCommerceOrderImporterItemImpl(
 				commerceOrder.getCommerceAccountId(), commerceChannelGroupId,
 				commerceOrder.getCommerceOrderTypeId(), commerceOrderItem),

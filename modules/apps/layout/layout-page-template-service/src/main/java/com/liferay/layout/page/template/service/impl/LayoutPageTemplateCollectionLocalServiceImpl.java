@@ -140,6 +140,10 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 			layoutPageTemplateCollectionPersistence.findByPrimaryKey(
 				sourceLayoutPageTemplateCollectionId);
 
+		_validateParentLayoutPageTemplateCollectionAncestors(
+			sourceLayoutPageTemplateCollection,
+			layoutParentPageTemplateCollectionId);
+
 		LayoutPageTemplateCollection targetLayoutPageTemplateCollection =
 			addLayoutPageTemplateCollection(
 				null, userId, groupId, layoutParentPageTemplateCollectionId,
@@ -426,6 +430,17 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 			return layoutPageTemplateCollection;
 		}
 
+		_validate(
+			layoutPageTemplateCollection.getGroupId(),
+			layoutPageTemplateCollection.getName(),
+			parentLayoutPageTemplateCollectionId,
+			layoutPageTemplateCollection.getType());
+		_validateParentLayoutPageTemplateCollectionAncestors(
+			layoutPageTemplateCollection, parentLayoutPageTemplateCollectionId);
+		_validateParentLayoutPageTemplateCollectionType(
+			parentLayoutPageTemplateCollectionId,
+			layoutPageTemplateCollection.getType());
+
 		layoutPageTemplateCollection.setParentLayoutPageTemplateCollectionId(
 			parentLayoutPageTemplateCollectionId);
 
@@ -578,6 +593,31 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 		if (layoutPageTemplateCollection != null) {
 			throw new LayoutPageTemplateCollectionLayoutPageTemplateCollectionKeyException.MustNotBeDuplicate(
 				groupId, layoutPageTemplateCollectionKey, type);
+		}
+	}
+
+	private void _validateParentLayoutPageTemplateCollectionAncestors(
+		LayoutPageTemplateCollection layoutPageTemplateCollection,
+		long parentLayoutPageTemplateCollectionId) {
+
+		LayoutPageTemplateCollection parentLayoutPageTemplateCollection =
+			layoutPageTemplateCollectionPersistence.fetchByPrimaryKey(
+				parentLayoutPageTemplateCollectionId);
+
+		if (parentLayoutPageTemplateCollection == null) {
+			return;
+		}
+
+		List<LayoutPageTemplateCollection> layoutPageTemplateCollections =
+			parentLayoutPageTemplateCollection.getAncestors();
+
+		if (layoutPageTemplateCollections.contains(
+				layoutPageTemplateCollection)) {
+
+			throw new IllegalArgumentException(
+				"The parent layout page template collection " +
+					parentLayoutPageTemplateCollectionId +
+						" must not be inside the moved collection");
 		}
 	}
 

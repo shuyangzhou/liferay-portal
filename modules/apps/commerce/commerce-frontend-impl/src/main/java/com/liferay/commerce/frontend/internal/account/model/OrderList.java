@@ -13,16 +13,11 @@ import java.util.List;
 public class OrderList {
 
 	public OrderList(List<Order> orders, int count) {
-		_orders = orders;
-		_count = count;
-
-		_success = true;
+		this(count, null, orders, true);
 	}
 
 	public OrderList(String[] errorMessages) {
-		_errorMessages = errorMessages;
-
-		_success = false;
+		this(0, errorMessages, null, false);
 	}
 
 	public int getCount() {
@@ -41,25 +36,19 @@ public class OrderList {
 		return _success;
 	}
 
-	public void setCount(int count) {
+	private OrderList(
+		int count, String[] errorMessages, List<Order> orders,
+		boolean success) {
+
 		_count = count;
-	}
-
-	public void setErrorMessages(String[] errorMessages) {
 		_errorMessages = errorMessages;
-	}
-
-	public void setOrders(List<Order> orders) {
 		_orders = orders;
-	}
-
-	public void setSuccess(boolean success) {
 		_success = success;
 	}
 
-	private int _count;
-	private String[] _errorMessages;
-	private List<Order> _orders;
-	private boolean _success;
+	private final int _count;
+	private final String[] _errorMessages;
+	private final List<Order> _orders;
+	private final boolean _success;
 
 }

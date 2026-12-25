@@ -30,6 +30,7 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -51,12 +52,16 @@ public class CommerceSubscriptionEntryFDSActionProvider
 			long groupId, HttpServletRequest httpServletRequest, Object model)
 		throws PortalException {
 
+		if (!_portletResourcePermission.contains(
+				PermissionThreadLocal.getPermissionChecker(), null,
+				CommerceActionKeys.MANAGE_COMMERCE_SUBSCRIPTIONS)) {
+
+			return Collections.emptyList();
+		}
+
 		SubscriptionEntry subscriptionEntry = (SubscriptionEntry)model;
 
 		return DropdownItemListBuilder.add(
-			() -> _portletResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(), null,
-				CommerceActionKeys.MANAGE_COMMERCE_SUBSCRIPTIONS),
 			dropdownItem -> {
 				dropdownItem.setHref(
 					_getSubscriptionEntryEditURL(
@@ -66,9 +71,6 @@ public class CommerceSubscriptionEntryFDSActionProvider
 					_language.get(httpServletRequest, "edit"));
 			}
 		).add(
-			() -> _portletResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(), null,
-				CommerceActionKeys.MANAGE_COMMERCE_SUBSCRIPTIONS),
 			dropdownItem -> {
 				dropdownItem.setHref(
 					_getSubscriptionEntryDeleteURL(

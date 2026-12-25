@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.service.ListTypeLocalServiceUtil;
 import com.liferay.portal.kernel.service.ListTypeServiceUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Locale;
 
@@ -18,7 +19,19 @@ import java.util.Locale;
 public class ServiceBuilderListTypeUtil {
 
 	public static long getServiceBuilderListTypeId(
-		long companyId, String type, String value) {
+			long companyId, long listTypeId, Locale locale, String type,
+			String value)
+		throws Exception {
+
+		if (Validator.isNull(value)) {
+			return 0;
+		}
+
+		if (value.equals(
+				getServiceBuilderListTypeMessage(listTypeId, locale))) {
+
+			return listTypeId;
+		}
 
 		ListType listType = ListTypeLocalServiceUtil.addListType(
 			companyId, value, type);

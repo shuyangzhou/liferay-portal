@@ -587,7 +587,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 		if (commerceOrder.getBillingAddressId() > 0) {
 			_updateCommerceOrderAddress(
-				commerceOrder, address, type, serviceContext);
+				address, commerceOrder.getBillingAddressId(), type,
+				serviceContext);
 		}
 		else {
 			CommerceAddress commerceAddress = _addCommerceAddress(
@@ -744,11 +745,6 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 				commerceOrder.getCommerceOrderId(), commerceContext);
 		}
 
-		commerceOrder.setBillingAddressId(
-			GetterUtil.get(cart.getBillingAddressId(), 0));
-		commerceOrder.setShippingAddressId(
-			GetterUtil.get(cart.getShippingAddressId(), 0));
-
 		boolean useAsBilling = GetterUtil.get(cart.getUseAsBilling(), false);
 		int type = CommerceAddressConstants.ADDRESS_TYPE_SHIPPING;
 
@@ -761,6 +757,10 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 		Address shippingAddress = cart.getShippingAddress();
 
 		if (shippingAddress != null) {
+			if (GetterUtil.getLong(cart.getShippingAddressId()) == 0) {
+				commerceOrder.setShippingAddressId(0);
+			}
+
 			commerceOrder = _addOrUpdateShippingAddress(
 				commerceOrder, shippingAddress, type, commerceContext,
 				serviceContext);
@@ -770,7 +770,7 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 			_commerceOrderEngine.updateCommerceOrder(
 				commerceOrder.getExternalReferenceCode(),
 				commerceOrder.getCommerceOrderId(),
-				commerceOrder.getBillingAddressId(),
+				commerceOrder.getShippingAddressId(),
 				commerceOrder.getCommerceShippingMethodId(),
 				commerceOrder.getShippingAddressId(),
 				commerceOrder.getAdvanceStatus(),
@@ -792,6 +792,10 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 			Address billingAddress = cart.getBillingAddress();
 
 			if (billingAddress != null) {
+				if (GetterUtil.getLong(cart.getBillingAddressId()) == 0) {
+					commerceOrder.setBillingAddressId(0);
+				}
+
 				_addOrUpdateBillingAddress(
 					commerceOrder, billingAddress,
 					CommerceAddressConstants.ADDRESS_TYPE_BILLING,
@@ -807,7 +811,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 		if (commerceOrder.getShippingAddressId() > 0) {
 			_updateCommerceOrderAddress(
-				commerceOrder, address, type, serviceContext);
+				address, commerceOrder.getShippingAddressId(), type,
+				serviceContext);
 		}
 		else {
 			CommerceAddress commerceAddress = _addCommerceAddress(
@@ -1305,13 +1310,12 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 	}
 
 	private void _updateCommerceOrderAddress(
-			CommerceOrder commerceOrder, Address address, int type,
+			Address address, long commerceAddressId, int type,
 			ServiceContext serviceContext)
 		throws Exception {
 
 		CommerceAddress commerceAddress =
-			_commerceAddressService.getCommerceAddress(
-				commerceOrder.getShippingAddressId());
+			_commerceAddressService.getCommerceAddress(commerceAddressId);
 
 		Country country = commerceAddress.getCountry();
 

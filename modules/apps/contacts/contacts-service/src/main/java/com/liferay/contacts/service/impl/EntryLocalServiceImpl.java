@@ -47,6 +47,8 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 		User user = _userLocalService.getUser(userId);
 		Date date = new Date();
 
+		emailAddress = StringUtil.toLowerCase(StringUtil.trim(emailAddress));
+
 		_validate(user.getCompanyId(), 0, userId, fullName, emailAddress);
 
 		long contactId = counterLocalService.increment();
@@ -121,6 +123,8 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 		throws PortalException {
 
 		Entry entry = entryPersistence.findByPrimaryKey(entryId);
+
+		emailAddress = StringUtil.toLowerCase(StringUtil.trim(emailAddress));
 
 		_validate(
 			entry.getCompanyId(), entryId, entry.getUserId(), fullName,

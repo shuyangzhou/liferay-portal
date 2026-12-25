@@ -155,13 +155,6 @@ public class DDMFormValuesToPropertiesConverter {
 			}
 		}
 
-		if (valueString.equals(StringPool.BLANK)) {
-			String dataType = getDDMFormFieldDataType(
-				ddmFormFieldValue.getName());
-
-			valueString = _getDataTypeDefaultValue(dataType);
-		}
-
 		return valueString;
 	}
 
@@ -245,6 +238,10 @@ public class DDMFormValuesToPropertiesConverter {
 
 		String valueString = _getDDMFormFieldValueString(ddmFormFieldValue);
 
+		if (valueString.equals(StringPool.BLANK)) {
+			valueString = _getDataTypeDefaultValue(dataType);
+		}
+
 		return FieldConstants.getSerializable(dataType, valueString);
 	}
 
@@ -254,8 +251,10 @@ public class DDMFormValuesToPropertiesConverter {
 		Vector<Serializable> values = new Vector<>();
 
 		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {
-			Serializable simpleDDMFormFieldValue = _toSimpleValue(
-				ddmFormFieldValue);
+			Serializable simpleDDMFormFieldValue =
+				FieldConstants.getSerializable(
+					getDDMFormFieldDataType(ddmFormFieldValue.getName()),
+					_getDDMFormFieldValueString(ddmFormFieldValue));
 
 			if (Validator.isBlank(simpleDDMFormFieldValue.toString())) {
 				continue;

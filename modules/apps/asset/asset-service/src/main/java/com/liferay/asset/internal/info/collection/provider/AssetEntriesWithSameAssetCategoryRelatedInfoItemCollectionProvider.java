@@ -299,7 +299,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 						assetEntry.getCategoryIds(), categoryId)));
 		}
 
-		List<BooleanFilter> booleanFilters = new ArrayList<>();
+		BooleanFilter assetCategoryIdsBooleanFilter = new BooleanFilter();
 
 		for (Map.Entry<Long, List<Long>> entry :
 				assetEntryAssetVocabulariesMap.entrySet()) {
@@ -313,18 +313,19 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 				continue;
 			}
 
-			for (long assetCategoryId : entry.getValue()) {
-				booleanFilters.add(
-					_getAssetSearcherPreBooleanFilter(
-						new long[] {assetCategoryId},
-						ArrayUtil.toLongArray(otherAssetCategoryIds),
-						searchContext));
-			}
-		}
+			BooleanFilter booleanFilter = new BooleanFilter();
 
-		BooleanFilter assetCategoryIdsBooleanFilter = new BooleanFilter();
+			booleanFilter.add(
+				_getAssetSearcherPreBooleanFilter(
+					new long[0], ArrayUtil.toLongArray(entry.getValue()),
+					searchContext),
+				BooleanClauseOccur.MUST);
+			booleanFilter.add(
+				_getAssetSearcherPreBooleanFilter(
+					new long[0], ArrayUtil.toLongArray(otherAssetCategoryIds),
+					searchContext),
+				BooleanClauseOccur.MUST);
 
-		for (BooleanFilter booleanFilter : booleanFilters) {
 			assetCategoryIdsBooleanFilter.add(
 				booleanFilter, BooleanClauseOccur.SHOULD);
 		}

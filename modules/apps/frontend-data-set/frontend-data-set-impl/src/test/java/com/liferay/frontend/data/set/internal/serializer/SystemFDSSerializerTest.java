@@ -478,6 +478,8 @@ public class SystemFDSSerializerTest extends BaseFDSSerializerTestCase {
 						).put(
 							"month", 11
 						).put(
+							"now", false
+						).put(
 							"year", 1985
 						)
 					).put(
@@ -486,6 +488,8 @@ public class SystemFDSSerializerTest extends BaseFDSSerializerTestCase {
 							"day", 27
 						).put(
 							"month", 5
+						).put(
+							"now", false
 						).put(
 							"year", 1995
 						)

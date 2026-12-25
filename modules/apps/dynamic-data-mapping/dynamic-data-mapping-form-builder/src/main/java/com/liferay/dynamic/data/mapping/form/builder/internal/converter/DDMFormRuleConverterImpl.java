@@ -11,6 +11,7 @@ import com.liferay.dynamic.data.mapping.expression.DDMExpressionException;
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFactory;
 import com.liferay.dynamic.data.mapping.expression.constants.DDMExpressionConstants;
 import com.liferay.dynamic.data.mapping.expression.model.Expression;
+import com.liferay.dynamic.data.mapping.expression.model.StringLiteral;
 import com.liferay.dynamic.data.mapping.form.builder.internal.converter.visitor.ActionExpressionVisitor;
 import com.liferay.dynamic.data.mapping.form.builder.internal.converter.visitor.ConditionExpressionVisitor;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
@@ -198,7 +199,7 @@ public class DDMFormRuleConverterImpl implements SPIDDMFormRuleConverter {
 		}
 
 		if (Objects.equals(operand.getType(), "string")) {
-			return StringUtil.quote(value);
+			return String.valueOf(new StringLiteral(value));
 		}
 
 		String operandType = operand.getType();
@@ -206,7 +207,7 @@ public class DDMFormRuleConverterImpl implements SPIDDMFormRuleConverter {
 		String string = StringUtil.merge(
 			TransformUtil.transformToList(
 				StringUtil.split(value),
-				curVal -> StringUtil.quote(StringUtil.trim(curVal))),
+				curVal -> new StringLiteral(StringUtil.trim(curVal))),
 			StringPool.COMMA_AND_SPACE);
 
 		if (!operandType.equals("list")) {
@@ -256,7 +257,7 @@ public class DDMFormRuleConverterImpl implements SPIDDMFormRuleConverter {
 						_FUNCTION_CALL_BINARY_EXPRESSION_FORMAT,
 						"getOptionLabel",
 						StringUtil.quote(previousOperand.getValue()),
-						StringUtil.quote(operand.getValue())));
+						new StringLiteral(operand.getValue())));
 
 				continue;
 			}

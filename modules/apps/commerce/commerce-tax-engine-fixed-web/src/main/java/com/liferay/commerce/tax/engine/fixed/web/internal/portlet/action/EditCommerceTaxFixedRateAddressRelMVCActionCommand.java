@@ -8,6 +8,7 @@ package com.liferay.commerce.tax.engine.fixed.web.internal.portlet.action;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.product.exception.NoSuchCPTaxCategoryException;
 import com.liferay.commerce.tax.engine.fixed.configuration.CommerceTaxByAddressTypeConfiguration;
+import com.liferay.commerce.tax.engine.fixed.exception.DuplicateCommerceTaxFixedRateException;
 import com.liferay.commerce.tax.engine.fixed.exception.NoSuchTaxFixedRateAddressRelException;
 import com.liferay.commerce.tax.engine.fixed.service.CommerceTaxFixedRateAddressRelService;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
@@ -66,7 +67,8 @@ public class EditCommerceTaxFixedRateAddressRelMVCActionCommand
 			}
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchCPTaxCategoryException ||
+			if (exception instanceof DuplicateCommerceTaxFixedRateException ||
+				exception instanceof NoSuchCPTaxCategoryException ||
 				exception instanceof NoSuchTaxFixedRateAddressRelException ||
 				exception instanceof PrincipalException) {
 

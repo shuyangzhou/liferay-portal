@@ -10,6 +10,7 @@ import com.liferay.commerce.configuration.CommerceOrderItemDecimalQuantityConfig
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.exception.NoSuchOrderException;
+import com.liferay.commerce.exception.NoSuchOrderItemException;
 import com.liferay.commerce.frontend.helper.CommerceOrderStepTrackerHelper;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.notification.service.CommerceNotificationQueueEntryLocalService;
@@ -78,12 +79,15 @@ public class EditCommerceOrderItemMVCRenderCommand implements MVCRenderCommand {
 					_cpMeasurementUnitService, _modelResourcePermission,
 					renderRequest);
 
+			commerceOrderEditDisplayContext.getCommerceOrderItem();
+
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				commerceOrderEditDisplayContext);
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchOrderException ||
+				exception instanceof NoSuchOrderItemException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(renderRequest, exception.getClass());

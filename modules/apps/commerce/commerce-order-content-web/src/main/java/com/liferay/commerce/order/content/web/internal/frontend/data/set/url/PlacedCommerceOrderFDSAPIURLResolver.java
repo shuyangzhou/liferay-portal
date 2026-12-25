@@ -67,7 +67,7 @@ public class PlacedCommerceOrderFDSAPIURLResolver implements FDSAPIURLResolver {
 
 		String externalReferenceCode = StringPool.BLANK;
 
-		if (baseURL.startsWith("/v1.0/channels/by-externalReferenceCode")) {
+		if (baseURL.contains("/v1.0/channels/by-externalReferenceCode")) {
 			externalReferenceCode = commerceChannel.getExternalReferenceCode();
 		}
 

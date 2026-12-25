@@ -16,12 +16,6 @@ import com.liferay.portal.kernel.language.Language;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -149,14 +143,7 @@ public interface ContentDashboardItem<T> {
 		}
 
 		private String _toString(Date date) {
-			Instant instant = date.toInstant();
-
-			ZonedDateTime zonedDateTime = instant.atZone(
-				ZoneId.systemDefault());
-
-			LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
-
-			return localDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+			return String.valueOf(date.toInstant());
 		}
 
 		private String _toString(Object object) {

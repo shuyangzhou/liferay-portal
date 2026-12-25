@@ -1099,8 +1099,11 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 				userAccount.getLanguageId(), user.getLanguageId()),
 			user.getTimeZoneId(), user.getGreeting(), user.getComments(),
 			userAccount.getGivenName(), userAccount.getAdditionalName(),
-			userAccount.getFamilyName(), _getPrefixId(null, userAccount),
-			_getSuffixId(null, userAccount),
+			userAccount.getFamilyName(),
+			(userAccount.getHonorificPrefix() == null) ? 0 :
+				_getPrefixId(user.getContact(), userAccount),
+			(userAccount.getHonorificSuffix() == null) ? 0 :
+				_getSuffixId(user.getContact(), userAccount),
 			_isMale(true, userAccount.getGender()),
 			_getBirthdayMonth(Calendar.JANUARY, userAccount),
 			_getBirthdayDay(1, userAccount),
@@ -1490,20 +1493,25 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 		return _file.getBytes(fileEntry.getContentStream());
 	}
 
-	private long _getPrefixId(Contact contact, UserAccount userAccount) {
+	private long _getPrefixId(Contact contact, UserAccount userAccount)
+		throws Exception {
+
+		long prefixListTypeId = 0;
+
+		if (contact != null) {
+			prefixListTypeId = contact.getPrefixListTypeId();
+		}
+
 		String prefix = userAccount.getHonorificPrefix();
 
 		if (prefix == null) {
-			if (contact != null) {
-				return contact.getPrefixListTypeId();
-			}
-
-			return 0;
+			return prefixListTypeId;
 		}
 
 		return ServiceBuilderListTypeUtil.getServiceBuilderListTypeId(
-			contextCompany.getCompanyId(), ListTypeConstants.CONTACT_PREFIX,
-			prefix);
+			contextCompany.getCompanyId(), prefixListTypeId,
+			contextAcceptLanguage.getPreferredLocale(),
+			ListTypeConstants.CONTACT_PREFIX, prefix);
 	}
 
 	private List<com.liferay.portal.kernel.model.EmailAddress>
@@ -1574,20 +1582,25 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 			Objects::nonNull);
 	}
 
-	private long _getSuffixId(Contact contact, UserAccount userAccount) {
+	private long _getSuffixId(Contact contact, UserAccount userAccount)
+		throws Exception {
+
+		long suffixListTypeId = 0;
+
+		if (contact != null) {
+			suffixListTypeId = contact.getSuffixListTypeId();
+		}
+
 		String honorificSuffix = userAccount.getHonorificSuffix();
 
 		if (honorificSuffix == null) {
-			if (contact != null) {
-				return contact.getSuffixListTypeId();
-			}
-
-			return 0;
+			return suffixListTypeId;
 		}
 
 		return ServiceBuilderListTypeUtil.getServiceBuilderListTypeId(
-			contextCompany.getCompanyId(), ListTypeConstants.CONTACT_SUFFIX,
-			honorificSuffix);
+			contextCompany.getCompanyId(), suffixListTypeId,
+			contextAcceptLanguage.getPreferredLocale(),
+			ListTypeConstants.CONTACT_SUFFIX, honorificSuffix);
 	}
 
 	private Page<UserAccount> _getUserAccountsPage(

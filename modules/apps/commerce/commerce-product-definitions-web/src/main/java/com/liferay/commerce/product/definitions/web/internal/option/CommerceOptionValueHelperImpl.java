@@ -198,9 +198,6 @@ public class CommerceOptionValueHelperImpl
 			jsonArray.put(_jsonFactory.createJSONObject(json));
 		}
 
-		CommerceOptionValue.Builder commerceOptionValueBuilder =
-			new CommerceOptionValue.Builder();
-
 		for (Map.Entry<CPDefinitionOptionRel, List<CPDefinitionOptionValueRel>>
 				entry : cpDefinitionOptionValueRelMap.entrySet()) {
 
@@ -229,6 +226,9 @@ public class CommerceOptionValueHelperImpl
 							continue;
 						}
 
+						CommerceOptionValue.Builder commerceOptionValueBuilder =
+							new CommerceOptionValue.Builder();
+
 						commerceOptionValueBuilder.optionKey(
 							cpDefinitionOptionRel.getKey());
 						commerceOptionValueBuilder.optionValueKey(
@@ -245,29 +245,28 @@ public class CommerceOptionValueHelperImpl
 						CPInstance cpDefinitionOptionValueRelCPInstance =
 							cpDefinitionOptionValueRel.fetchCPInstance();
 
-						if (cpDefinitionOptionValueRelCPInstance == null) {
-							continue;
+						if (cpDefinitionOptionValueRelCPInstance != null) {
+							commerceOptionValueBuilder.cpInstanceId(
+								cpDefinitionOptionValueRelCPInstance.
+									getCPInstanceId());
+
+							if (cpDefinitionOptionRel.isPriceTypeDynamic()) {
+								commerceOptionValueBuilder.price(
+									cpDefinitionOptionValueRelCPInstance.
+										getPrice());
+							}
+
+							commerceOptionValueBuilder.unitOfMeasureKey(
+								cpDefinitionOptionValueRel.
+									getUnitOfMeasureKey());
 						}
 
-						commerceOptionValueBuilder.cpInstanceId(
-							cpDefinitionOptionValueRelCPInstance.
-								getCPInstanceId());
-
-						commerceOptionValueBuilder.unitOfMeasureKey(
-							cpDefinitionOptionValueRel.getUnitOfMeasureKey());
-
-						if (!cpDefinitionOptionRel.isPriceTypeDynamic()) {
-							continue;
-						}
-
-						commerceOptionValueBuilder.price(
-							cpDefinitionOptionValueRelCPInstance.getPrice());
+						commerceOptionValues.add(
+							commerceOptionValueBuilder.build());
 					}
 				}
 			}
 		}
-
-		commerceOptionValues.add(commerceOptionValueBuilder.build());
 	}
 
 	private Map<CPDefinitionOptionRel, List<CPDefinitionOptionValueRel>>

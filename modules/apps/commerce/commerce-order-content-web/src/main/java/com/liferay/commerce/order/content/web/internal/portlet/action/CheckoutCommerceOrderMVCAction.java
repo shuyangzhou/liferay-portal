@@ -7,14 +7,18 @@ package com.liferay.commerce.order.content.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.order.CommerceOrderHttpHelper;
+import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletURL;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -36,16 +40,30 @@ public class CheckoutCommerceOrderMVCAction extends BaseMVCActionCommand {
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
+		long commerceOrderId = ParamUtil.getLong(
+			actionRequest, "commerceOrderId");
+
+		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
+			actionRequest);
+
+		if (commerceOrderId > 0) {
+			_commerceOrderHttpHelper.setCurrentCommerceOrder(
+				httpServletRequest,
+				_commerceOrderService.getCommerceOrder(commerceOrderId));
+		}
+
 		PortletURL checkoutURL =
 			_commerceOrderHttpHelper.getCommerceCheckoutPortletURL(
-				_portal.getOriginalServletRequest(
-					_portal.getHttpServletRequest(actionRequest)));
+				_portal.getOriginalServletRequest(httpServletRequest));
 
 		actionRequest.setAttribute(WebKeys.REDIRECT, checkoutURL.toString());
 	}
 
 	@Reference
 	private CommerceOrderHttpHelper _commerceOrderHttpHelper;
+
+	@Reference
+	private CommerceOrderService _commerceOrderService;
 
 	@Reference
 	private Portal _portal;

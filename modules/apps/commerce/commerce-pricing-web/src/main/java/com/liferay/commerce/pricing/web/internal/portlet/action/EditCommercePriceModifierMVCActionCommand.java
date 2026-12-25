@@ -16,6 +16,7 @@ import com.liferay.commerce.pricing.service.CommercePriceModifierService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
@@ -25,6 +26,8 @@ import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+
+import java.math.BigDecimal;
 
 import java.util.Calendar;
 
@@ -118,39 +121,59 @@ public class EditCommercePriceModifierMVCActionCommand
 			expirationDateHour += 12;
 		}
 
-		return _commercePriceModifierService.addOrUpdateCommercePriceModifier(
-			null, commercePriceModifierId,
-			ParamUtil.getLong(actionRequest, "commercePriceListGroupId"),
-			ParamUtil.getLong(actionRequest, "commercePriceListId"),
-			ParamUtil.getString(actionRequest, "title"),
-			ParamUtil.getString(actionRequest, "target"),
-			_commercePriceFormatter.parse(
-				actionRequest,
-				!modifierType.equals(
-					CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE),
-				CommercePriceModifier.class.getName(), "modifierAmount"),
-			modifierType, ParamUtil.getDouble(actionRequest, "priority"),
-			ParamUtil.getBoolean(actionRequest, "active"),
-			ParamUtil.getInteger(
-				actionRequest, "displayDateMonth",
-				calendar.get(Calendar.MONTH)),
-			ParamUtil.getInteger(
-				actionRequest, "displayDateDay",
-				calendar.get(Calendar.DAY_OF_MONTH)),
-			ParamUtil.getInteger(
-				actionRequest, "displayDateYear", calendar.get(Calendar.YEAR)),
-			displayDateHour,
-			ParamUtil.getInteger(
-				actionRequest, "displayDateMinute",
-				calendar.get(Calendar.MINUTE)),
-			ParamUtil.getInteger(actionRequest, "expirationDateMonth"),
-			ParamUtil.getInteger(actionRequest, "expirationDateDay"),
-			ParamUtil.getInteger(actionRequest, "expirationDateYear"),
-			expirationDateHour,
-			ParamUtil.getInteger(actionRequest, "expirationDateMinute"),
-			ParamUtil.getBoolean(actionRequest, "neverExpire", true),
-			ServiceContextFactory.getInstance(
-				CommercePriceModifier.class.getName(), actionRequest));
+		long commercePriceListGroupId = ParamUtil.getLong(
+			actionRequest, "commercePriceListGroupId");
+		long commercePriceListId = ParamUtil.getLong(
+			actionRequest, "commercePriceListId");
+		String title = ParamUtil.getString(actionRequest, "title");
+		String target = ParamUtil.getString(actionRequest, "target");
+		BigDecimal modifierAmount = _commercePriceFormatter.parse(
+			actionRequest,
+			!modifierType.equals(
+				CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE),
+			CommercePriceModifier.class.getName(), "modifierAmount");
+		double priority = ParamUtil.getDouble(actionRequest, "priority");
+		boolean active = ParamUtil.getBoolean(actionRequest, "active");
+		int displayDateMonth = ParamUtil.getInteger(
+			actionRequest, "displayDateMonth", calendar.get(Calendar.MONTH));
+		int displayDateDay = ParamUtil.getInteger(
+			actionRequest, "displayDateDay",
+			calendar.get(Calendar.DAY_OF_MONTH));
+		int displayDateYear = ParamUtil.getInteger(
+			actionRequest, "displayDateYear", calendar.get(Calendar.YEAR));
+		int displayDateMinute = ParamUtil.getInteger(
+			actionRequest, "displayDateMinute", calendar.get(Calendar.MINUTE));
+		int expirationDateMonth = ParamUtil.getInteger(
+			actionRequest, "expirationDateMonth");
+		int expirationDateDay = ParamUtil.getInteger(
+			actionRequest, "expirationDateDay");
+		int expirationDateYear = ParamUtil.getInteger(
+			actionRequest, "expirationDateYear");
+		int expirationDateMinute = ParamUtil.getInteger(
+			actionRequest, "expirationDateMinute");
+		boolean neverExpire = ParamUtil.getBoolean(
+			actionRequest, "neverExpire", true);
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			CommercePriceModifier.class.getName(), actionRequest);
+
+		if (commercePriceModifierId > 0) {
+			return _commercePriceModifierService.updateCommercePriceModifier(
+				commercePriceModifierId, commercePriceListGroupId,
+				commercePriceListId, title, target, modifierAmount,
+				modifierType, priority, active, displayDateMonth,
+				displayDateDay, displayDateYear, displayDateHour,
+				displayDateMinute, expirationDateMonth, expirationDateDay,
+				expirationDateYear, expirationDateHour, expirationDateMinute,
+				neverExpire, serviceContext);
+		}
+
+		return _commercePriceModifierService.addCommercePriceModifier(
+			null, commercePriceListGroupId, commercePriceListId, title, target,
+			modifierAmount, modifierType, priority, active, displayDateMonth,
+			displayDateDay, displayDateYear, displayDateHour, displayDateMinute,
+			expirationDateMonth, expirationDateDay, expirationDateYear,
+			expirationDateHour, expirationDateMinute, neverExpire,
+			serviceContext);
 	}
 
 	private void _deleteCommercePriceModifiers(

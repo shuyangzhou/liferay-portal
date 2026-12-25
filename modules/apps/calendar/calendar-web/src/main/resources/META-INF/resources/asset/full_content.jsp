@@ -127,10 +127,10 @@ String languageId = LanguageUtil.getLanguageId(request);
 		<%
 		java.util.Calendar nowJCalendar = CalendarFactoryUtil.getCalendar(timeZone);
 
-		CalendarBooking nextCalendarBooking = RecurrenceUtil.getCalendarBookingInstance(calendarBooking, RecurrenceUtil.getIndexOfInstance(calendarBooking.getRecurrence(), startTimeJCalendar.getTimeInMillis(), nowJCalendar.getTimeInMillis()));
+		List<CalendarBooking> nextCalendarBookings = RecurrenceUtil.expandCalendarBooking(calendarBooking, nowJCalendar.getTimeInMillis(), Long.MAX_VALUE, 1);
 		%>
 
-		<c:if test="<%= nextCalendarBooking != null %>">
+		<c:if test="<%= !nextCalendarBookings.isEmpty() %>">
 			<br /><br />
 
 			<liferay-ui:icon
@@ -140,6 +140,8 @@ String languageId = LanguageUtil.getLanguageId(request);
 			/>
 
 			<%
+			CalendarBooking nextCalendarBooking = nextCalendarBookings.get(0);
+
 			java.util.Calendar nextEventStartTimeJCalendar = JCalendarUtil.getJCalendar(nextCalendarBooking.getStartTime(), user.getTimeZone());
 			%>
 

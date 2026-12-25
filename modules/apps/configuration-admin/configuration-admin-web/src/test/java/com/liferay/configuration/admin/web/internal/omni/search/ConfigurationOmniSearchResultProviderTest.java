@@ -116,6 +116,13 @@ public class ConfigurationOmniSearchResultProviderTest {
 			_configurationOmniSearchResultProvider, "_portal", _portal);
 
 		Mockito.when(
+			_configurationEntryRetriever.isShowConfigurationCategory(
+				Mockito.anyString())
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
 			_portal.getControlPanelPlid(_COMPANY_ID)
 		).thenReturn(
 			_CONTROL_PANEL_PLID
@@ -366,6 +373,34 @@ public class ConfigurationOmniSearchResultProviderTest {
 
 		Assert.assertTrue(
 			omniSearchResults.toString(), omniSearchResults.isEmpty());
+	}
+
+	@Test
+	public void testGetOmniSearchResultsSkipsHiddenCategories()
+		throws Exception {
+
+		_setUpCompanyAdmin();
+
+		Mockito.when(
+			_configurationEntryRetriever.isShowConfigurationCategory("blogs")
+		).thenReturn(
+			false
+		);
+
+		_setUpConfigurationModels(
+			ExtendedObjectClassDefinition.Scope.COMPANY, _COMPANY_ID,
+			_setUpConfigurationModel("blogs", true, "Virtual Blogs"));
+
+		_setUpConfigurationScreens(
+			_setUpConfigurationScreen(
+				"blogs", "screen-key", "Virtual Screen",
+				ExtendedObjectClassDefinition.Scope.COMPANY, true));
+
+		List<OmniSearchResult> omniSearchResults = _getOmniSearchResults(
+			"virtual");
+
+		Assert.assertEquals(
+			omniSearchResults.toString(), 0, omniSearchResults.size());
 	}
 
 	@Test

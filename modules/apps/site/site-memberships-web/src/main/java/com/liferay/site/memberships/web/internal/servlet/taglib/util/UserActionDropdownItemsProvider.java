@@ -109,17 +109,6 @@ public class UserActionDropdownItemsProvider {
 					"groupId", _themeDisplay.getSiteGroupIdOrLiveGroupId()
 				).setParameter(
 					"p_u_i_d", _user.getUserId()
-				).setParameter(
-					"roleType",
-					() -> {
-						Group group = _themeDisplay.getScopeGroup();
-
-						if (!group.isSite() && group.isDepot()) {
-							return RoleConstants.TYPE_DEPOT;
-						}
-
-						return null;
-					}
 				).setWindowState(
 					LiferayWindowState.POP_UP
 				).buildString());

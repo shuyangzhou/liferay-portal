@@ -103,7 +103,6 @@ import com.liferay.portal.kernel.search.IndexerRegistry;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -1627,11 +1626,10 @@ public class CommerceOrderItemLocalServiceImpl
 				commerceOrderItemId);
 
 			if (commerceOrderItem == null) {
-				commerceOrderItems = null;
+				continue;
 			}
-			else if (commerceOrderItems != null) {
-				commerceOrderItems.add(commerceOrderItem);
-			}
+
+			commerceOrderItems.add(commerceOrderItem);
 		}
 
 		return commerceOrderItems;
@@ -2302,20 +2300,10 @@ public class CommerceOrderItemLocalServiceImpl
 		Indexer<CommerceOrderItem> indexer =
 			_indexerRegistry.nullSafeGetIndexer(CommerceOrderItem.class);
 
-		for (int i = 0; i < 10; i++) {
-			Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
+		Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
 
-			List<CommerceOrderItem> commerceOrderItems = _getCommerceOrderItems(
-				hits);
-
-			if (commerceOrderItems != null) {
-				return new BaseModelSearchResult<>(
-					commerceOrderItems, hits.getLength());
-			}
-		}
-
-		throw new SearchException(
-			"Unable to fix the search index after 10 attempts");
+		return new BaseModelSearchResult<>(
+			_getCommerceOrderItems(hits), hits.getLength());
 	}
 
 	private void _setCommerceOrderItemDiscountValue(

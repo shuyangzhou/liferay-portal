@@ -7,16 +7,13 @@ package com.liferay.site.memberships.web.internal.display.context;
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBuilder;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletURL;
@@ -79,16 +76,6 @@ public class SiteMembershipsDisplayContext {
 		).buildPortletURL();
 	}
 
-	public User getSelUser() throws PortalException {
-		if (_selUser != null) {
-			return _selUser;
-		}
-
-		_selUser = PortalUtil.getSelectedUser(_httpServletRequest, false);
-
-		return _selUser;
-	}
-
 	public String getTabs1() {
 		if (_tabs1 != null) {
 			return _tabs1;
@@ -97,16 +84,6 @@ public class SiteMembershipsDisplayContext {
 		_tabs1 = ParamUtil.getString(_httpServletRequest, "tabs1", "users");
 
 		return _tabs1;
-	}
-
-	public long getUserId() throws PortalException {
-		User selUser = getSelUser();
-
-		if (selUser != null) {
-			return selUser.getUserId();
-		}
-
-		return 0;
 	}
 
 	public List<NavigationItem> getViewNavigationItems() {
@@ -140,7 +117,6 @@ public class SiteMembershipsDisplayContext {
 	private Group _group;
 	private final HttpServletRequest _httpServletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private User _selUser;
 	private String _tabs1;
 
 }

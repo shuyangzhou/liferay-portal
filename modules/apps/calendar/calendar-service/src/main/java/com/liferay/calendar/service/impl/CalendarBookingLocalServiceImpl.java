@@ -833,11 +833,9 @@ public class CalendarBookingLocalServiceImpl
 					int count = recurrenceObj.getCount();
 
 					if (count > 0) {
-						int instanceIndex = RecurrenceUtil.getIndexOfInstance(
-							calendarBooking.getRecurrence(),
-							calendarBooking.getStartTime(), startTime);
-
-						recurrenceObj.setCount(count - instanceIndex);
+						recurrenceObj.setCount(
+							count -
+								_getInstanceIndex(calendarBooking, startTime));
 					}
 				}
 
@@ -1846,6 +1844,17 @@ public class CalendarBookingLocalServiceImpl
 		return jsonObject.toString();
 	}
 
+	private int _getInstanceIndex(
+		CalendarBooking calendarBooking, long startTime) {
+
+		List<CalendarBooking> calendarBookings =
+			RecurrenceUtil.expandCalendarBooking(
+				calendarBooking, calendarBooking.getStartTime(), startTime - 1,
+				0);
+
+		return calendarBookings.size();
+	}
+
 	private int _getNewChildStatus(
 		int newParentStatus, int oldParentStatus, int oldChildStatus,
 		boolean parentStaged) {
@@ -1967,6 +1976,16 @@ public class CalendarBookingLocalServiceImpl
 		return dynamicQuery(dynamicQuery);
 	}
 
+	private long _getTimeOnDay(
+		long dayTime, TimeZone dayTimeZone, long time, TimeZone timeZone) {
+
+		java.util.Calendar jCalendar = JCalendarUtil.mergeJCalendar(
+			JCalendarUtil.getJCalendar(dayTime, dayTimeZone),
+			JCalendarUtil.getJCalendar(time, timeZone), timeZone);
+
+		return jCalendar.getTimeInMillis();
+	}
+
 	private TimeZone _getTimeZone(Calendar calendar, boolean allDay) {
 		if (allDay) {
 			return TimeZoneUtil.getTimeZone(StringPool.UTC);
@@ -2026,11 +2045,12 @@ public class CalendarBookingLocalServiceImpl
 			unmodifiedAttributesNames.add("location");
 		}
 
-		long newStartTime = JCalendarUtil.convertTimeToNewDay(
-			calendarBooking.getStartTime(), startTime);
+		TimeZone timeZone = calendarBooking.getTimeZone();
 
-		long newEndTime = JCalendarUtil.convertTimeToNewDay(
-			calendarBooking.getEndTime(), endTime);
+		long newEndTime = _getTimeOnDay(
+			endTime, timeZone, calendarBooking.getEndTime(), timeZone);
+		long newStartTime = _getTimeOnDay(
+			startTime, timeZone, calendarBooking.getStartTime(), timeZone);
 
 		if ((startTime == newStartTime) && (endTime == newEndTime)) {
 			unmodifiedAttributesNames.add("time");
@@ -2068,13 +2088,10 @@ public class CalendarBookingLocalServiceImpl
 
 		boolean followingInstances = false;
 
-		int instanceIndex = RecurrenceUtil.getIndexOfInstance(
-			calendarBooking.getRecurrence(), calendarBooking.getStartTime(),
-			startTime);
-
 		CalendarBooking calendarBookingInstance =
 			RecurrenceUtil.getCalendarBookingInstance(
-				calendarBooking, instanceIndex + 1);
+				calendarBooking,
+				_getInstanceIndex(calendarBooking, startTime) + 1);
 
 		if (calendarBookingInstance != null) {
 			followingInstances = true;
@@ -2469,20 +2486,22 @@ public class CalendarBookingLocalServiceImpl
 				location = calendarBooking.getLocation();
 			}
 
-			if (unmodifiedAttributeNames.contains("time")) {
-				startTime = calendarBooking.getStartTime();
-				endTime = calendarBooking.getEndTime();
-			}
-			else {
-				startTime = JCalendarUtil.convertTimeToNewDay(
-					startTime, calendarBooking.getStartTime());
-
-				endTime = JCalendarUtil.convertTimeToNewDay(
-					endTime, calendarBooking.getEndTime());
-			}
-
 			if (unmodifiedAttributeNames.contains("allDay")) {
 				allDay = calendarBooking.isAllDay();
+			}
+
+			long newEndTime = calendarBooking.getEndTime();
+			long newStartTime = calendarBooking.getStartTime();
+
+			if (!unmodifiedAttributeNames.contains("time")) {
+				CalendarBooking parentCalendarBooking =
+					calendarBooking.getParentCalendarBooking();
+
+				newStartTime = _getTimeOnDay(
+					newStartTime, calendarBooking.getTimeZone(), startTime,
+					_getTimeZone(parentCalendarBooking.getCalendar(), allDay));
+
+				newEndTime = newStartTime + endTime - startTime;
 			}
 
 			if (unmodifiedAttributeNames.contains("firstReminder")) {
@@ -2503,8 +2522,8 @@ public class CalendarBookingLocalServiceImpl
 
 			updateCalendarBooking(
 				userId, calendarBookingId, calendarId, childCalendarIds,
-				titleMap, descriptionMap, location, startTime, endTime, allDay,
-				calendarBooking.getRecurrence(), firstReminder,
+				titleMap, descriptionMap, location, newStartTime, newEndTime,
+				allDay, calendarBooking.getRecurrence(), firstReminder,
 				firstReminderType, secondReminder, secondReminderType,
 				serviceContext);
 		}

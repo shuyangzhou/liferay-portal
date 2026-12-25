@@ -885,14 +885,14 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 	}
 
 	private void _updateLatestObjectEntryVersion(
-			java.sql.Date createDate, ObjectEntry objectEntry)
+			java.sql.Date modifiedDate, ObjectEntry objectEntry)
 		throws Exception {
 
 		ObjectEntryVersion objectEntryVersion =
 			_objectEntryVersionLocalService.getObjectEntryVersion(
 				objectEntry.getObjectEntryId(), objectEntry.getVersion());
 
-		objectEntryVersion.setCreateDate(createDate);
+		objectEntryVersion.setModifiedDate(modifiedDate);
 
 		_objectEntryVersionLocalService.updateObjectEntryVersion(
 			objectEntryVersion);

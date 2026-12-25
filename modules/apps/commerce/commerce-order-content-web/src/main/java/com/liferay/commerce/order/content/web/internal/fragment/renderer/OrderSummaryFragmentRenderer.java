@@ -7,6 +7,9 @@ package com.liferay.commerce.order.content.web.internal.fragment.renderer;
 
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.model.CommerceOrder;
+import com.liferay.commerce.pricing.constants.CommercePricingConstants;
+import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.util.CommerceOrderInfoItemUtil;
 import com.liferay.fragment.model.FragmentEntryLink;
@@ -34,8 +37,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-import java.util.Iterator;
+import java.math.BigDecimal;
+
 import java.util.Locale;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -115,19 +120,31 @@ public class OrderSummaryFragmentRenderer implements FragmentRenderer {
 			String field = _getConfigurationValue(
 				fragmentRendererContext, fragmentEntryLink, "field");
 
-			httpServletRequest.setAttribute(
-				"liferay-commerce:order-summary:field", field);
-
-			httpServletRequest.setAttribute(
-				"liferay-commerce:order-summary:fieldLabel",
-				_getFieldLabel(fragmentEntryLink));
-
 			if (commerceOrder != null) {
+				CommerceChannel commerceChannel =
+					_commerceChannelLocalService.
+						getCommerceChannelByOrderGroupId(
+							commerceOrder.getGroupId());
+
+				boolean taxIncludedInPrice = Objects.equals(
+					commerceChannel.getPriceDisplayType(),
+					CommercePricingConstants.TAX_INCLUDED_IN_PRICE);
+
+				if (taxIncludedInPrice &&
+					field.equals("shippingValueFormatted")) {
+
+					field = "shippingValueWithTaxAmountFormatted";
+				}
+
 				httpServletRequest.setAttribute(
 					"liferay-commerce:order-summary:fieldValue",
 					_getFieldValue(
-						commerceOrder, field, themeDisplay.getLocale()));
+						commerceOrder, field, themeDisplay.getLocale(),
+						taxIncludedInPrice));
 			}
+
+			httpServletRequest.setAttribute(
+				"liferay-commerce:order-summary:field", field);
 
 			httpServletRequest.setAttribute(
 				"liferay-commerce:order-summary:label",
@@ -148,6 +165,17 @@ public class OrderSummaryFragmentRenderer implements FragmentRenderer {
 		}
 	}
 
+	private BigDecimal _getAmount(
+		BigDecimal amount, BigDecimal amountWithTax,
+		boolean taxIncludedInPrice) {
+
+		if (taxIncludedInPrice && (amountWithTax != null)) {
+			return amountWithTax;
+		}
+
+		return amount;
+	}
+
 	private String _getConfigurationValue(
 		FragmentRendererContext fragmentRendererContext,
 		FragmentEntryLink fragmentEntryLink, String name) {
@@ -159,25 +187,9 @@ public class OrderSummaryFragmentRenderer implements FragmentRenderer {
 				fragmentRendererContext.getLocale(), name));
 	}
 
-	private String _getFieldLabel(FragmentEntryLink fragmentEntryLink) {
-		JSONObject configurationJSONObject =
-			fragmentEntryLink.getEditableValuesJSONObject();
-
-		if (configurationJSONObject == null) {
-			return StringPool.BLANK;
-		}
-
-		Iterator<String> configurationJSONObjectKeysIterator =
-			configurationJSONObject.keys();
-
-		JSONObject jsonObject = (JSONObject)configurationJSONObject.get(
-			configurationJSONObjectKeysIterator.next());
-
-		return jsonObject.getString("label");
-	}
-
 	private String _getFieldValue(
-			CommerceOrder commerceOrder, String field, Locale locale)
+			CommerceOrder commerceOrder, String field, Locale locale,
+			boolean taxIncludedInPrice)
 		throws PortalException {
 
 		if (field.equals("couponCode")) {
@@ -186,22 +198,36 @@ public class OrderSummaryFragmentRenderer implements FragmentRenderer {
 		else if (field.equals("shippingDiscountValueFormatted")) {
 			return _commercePriceFormatter.format(
 				commerceOrder.getCommerceCurrency(), true, locale,
-				commerceOrder.getShippingDiscountAmount());
+				_getAmount(
+					commerceOrder.getShippingDiscountAmount(),
+					commerceOrder.getShippingDiscountWithTaxAmount(),
+					taxIncludedInPrice));
 		}
-		else if (field.equals("shippingValueFormatted")) {
+		else if (field.equals("shippingValueFormatted") ||
+				 field.equals("shippingValueWithTaxAmountFormatted")) {
+
 			return _commercePriceFormatter.format(
 				commerceOrder.getCommerceCurrency(), true, locale,
-				commerceOrder.getShippingAmount());
+				_getAmount(
+					commerceOrder.getShippingAmount(),
+					commerceOrder.getShippingWithTaxAmount(),
+					taxIncludedInPrice));
 		}
 		else if (field.equals("subtotalDiscountValueFormatted")) {
 			return _commercePriceFormatter.format(
 				commerceOrder.getCommerceCurrency(), true, locale,
-				commerceOrder.getSubtotalDiscountAmount());
+				_getAmount(
+					commerceOrder.getSubtotalDiscountAmount(),
+					commerceOrder.getSubtotalDiscountWithTaxAmount(),
+					taxIncludedInPrice));
 		}
 		else if (field.equals("subtotalFormatted")) {
 			return _commercePriceFormatter.format(
 				commerceOrder.getCommerceCurrency(), true, locale,
-				commerceOrder.getSubtotal());
+				_getAmount(
+					commerceOrder.getSubtotal(),
+					commerceOrder.getSubtotalWithTaxAmount(),
+					taxIncludedInPrice));
 		}
 		else if (field.equals("taxValueFormatted")) {
 			return _commercePriceFormatter.format(
@@ -211,7 +237,10 @@ public class OrderSummaryFragmentRenderer implements FragmentRenderer {
 		else if (field.equals("totalDiscountValueFormatted")) {
 			return _commercePriceFormatter.format(
 				commerceOrder.getCommerceCurrency(), true, locale,
-				commerceOrder.getTotalDiscountAmount());
+				_getAmount(
+					commerceOrder.getTotalDiscountAmount(),
+					commerceOrder.getTotalDiscountWithTaxAmount(),
+					taxIncludedInPrice));
 		}
 		else if (field.equals("totalFormatted")) {
 			return _commercePriceFormatter.format(
@@ -224,6 +253,9 @@ public class OrderSummaryFragmentRenderer implements FragmentRenderer {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		OrderSummaryFragmentRenderer.class);
+
+	@Reference
+	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CommerceOrderService _commerceOrderService;

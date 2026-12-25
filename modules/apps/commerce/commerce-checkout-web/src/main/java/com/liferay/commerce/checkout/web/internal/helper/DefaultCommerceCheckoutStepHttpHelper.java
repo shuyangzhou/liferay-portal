@@ -51,7 +51,6 @@ import com.liferay.commerce.util.comparator.CommerceShippingMethodPriorityCompar
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -73,6 +72,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -210,18 +210,11 @@ public class DefaultCommerceCheckoutStepHttpHelper
 			if ((commerceChannelAccountEntryRel != null) &&
 				commerceChannelAccountEntryRel.isOverrideEligibility()) {
 
-				CommerceTermEntry commerceTermEntry =
+				_updateCommerceOrderDeliveryCommerceTermEntry(
+					commerceOrder,
 					_commerceTermEntryLocalService.getCommerceTermEntry(
-						commerceChannelAccountEntryRel.getClassPK());
-
-				commerceOrder =
-					_commerceOrderLocalService.updateTermsAndConditions(
-						commerceOrder.getCommerceOrderId(),
-						commerceTermEntry.getCommerceTermEntryId(), 0,
-						languageId);
-
-				httpServletRequest.setAttribute(
-					CommerceCheckoutWebKeys.COMMERCE_ORDER, commerceOrder);
+						commerceChannelAccountEntryRel.getClassPK()),
+					httpServletRequest, languageId);
 
 				return false;
 			}
@@ -306,27 +299,14 @@ public class DefaultCommerceCheckoutStepHttpHelper
 					commerceChannelAccountEntryRel.getClassPK());
 		}
 
-		if ((commerceTermEntry != null) && commerceTermEntry.isActive() &&
-			deliveryCommerceTermEntries.contains(commerceTermEntry)) {
+		if ((commerceTermEntry == null) || !commerceTermEntry.isActive() ||
+			!deliveryCommerceTermEntries.contains(commerceTermEntry)) {
 
-			commerceOrder = _commerceOrderLocalService.updateTermsAndConditions(
-				commerceOrder.getCommerceOrderId(),
-				commerceTermEntry.getCommerceTermEntryId(), 0,
-				_language.getLanguageId(_portal.getLocale(httpServletRequest)));
-
-			httpServletRequest.setAttribute(
-				CommerceCheckoutWebKeys.COMMERCE_ORDER, commerceOrder);
-		}
-		else {
 			commerceTermEntry = deliveryCommerceTermEntries.get(0);
-
-			commerceOrder = _commerceOrderLocalService.updateTermsAndConditions(
-				commerceOrder.getCommerceOrderId(),
-				commerceTermEntry.getCommerceTermEntryId(), 0, languageId);
-
-			httpServletRequest.setAttribute(
-				CommerceCheckoutWebKeys.COMMERCE_ORDER, commerceOrder);
 		}
+
+		_updateCommerceOrderDeliveryCommerceTermEntry(
+			commerceOrder, commerceTermEntry, httpServletRequest, languageId);
 
 		return true;
 	}
@@ -482,17 +462,11 @@ public class DefaultCommerceCheckoutStepHttpHelper
 			if ((commerceChannelAccountEntryRel != null) &&
 				commerceChannelAccountEntryRel.isOverrideEligibility()) {
 
-				CommerceTermEntry commerceTermEntry =
+				_updateCommerceOrderPaymentCommerceTermEntry(
+					commerceOrder,
 					_commerceTermEntryLocalService.getCommerceTermEntry(
-						commerceChannelAccountEntryRel.getClassPK());
-
-				commerceOrder =
-					_commerceOrderLocalService.updateTermsAndConditions(
-						commerceOrder.getCommerceOrderId(), 0,
-						commerceTermEntry.getCommerceTermEntryId(), languageId);
-
-				httpServletRequest.setAttribute(
-					CommerceCheckoutWebKeys.COMMERCE_ORDER, commerceOrder);
+						commerceChannelAccountEntryRel.getClassPK()),
+					httpServletRequest, languageId);
 
 				return false;
 			}
@@ -544,23 +518,14 @@ public class DefaultCommerceCheckoutStepHttpHelper
 					commerceChannelAccountEntryRel.getClassPK());
 		}
 
-		if ((commerceTermEntry != null) && commerceTermEntry.isActive() &&
-			paymentCommerceTermEntries.contains(commerceTermEntry)) {
+		if ((commerceTermEntry == null) || !commerceTermEntry.isActive() ||
+			!paymentCommerceTermEntries.contains(commerceTermEntry)) {
 
-			commerceOrder = _commerceOrderLocalService.updateTermsAndConditions(
-				commerceOrder.getCommerceOrderId(), 0,
-				commerceTermEntry.getCommerceTermEntryId(), languageId);
-		}
-		else {
 			commerceTermEntry = paymentCommerceTermEntries.get(0);
-
-			commerceOrder = _commerceOrderLocalService.updateTermsAndConditions(
-				commerceOrder.getCommerceOrderId(), 0,
-				commerceTermEntry.getCommerceTermEntryId(), languageId);
 		}
 
-		httpServletRequest.setAttribute(
-			CommerceCheckoutWebKeys.COMMERCE_ORDER, commerceOrder);
+		_updateCommerceOrderPaymentCommerceTermEntry(
+			commerceOrder, commerceTermEntry, httpServletRequest, languageId);
 
 		return true;
 	}
@@ -1015,6 +980,54 @@ public class DefaultCommerceCheckoutStepHttpHelper
 		return commerceOrder;
 	}
 
+	private void _updateCommerceOrderDeliveryCommerceTermEntry(
+			CommerceOrder commerceOrder, CommerceTermEntry commerceTermEntry,
+			HttpServletRequest httpServletRequest, String languageId)
+		throws PortalException {
+
+		if ((commerceTermEntry.getCommerceTermEntryId() ==
+				commerceOrder.getDeliveryCommerceTermEntryId()) &&
+			Objects.equals(
+				commerceTermEntry.getDescription(languageId, true),
+				commerceOrder.getDeliveryCommerceTermEntryDescription()) &&
+			Objects.equals(
+				commerceTermEntry.getLabel(languageId, true),
+				commerceOrder.getDeliveryCommerceTermEntryName())) {
+
+			return;
+		}
+
+		httpServletRequest.setAttribute(
+			CommerceCheckoutWebKeys.COMMERCE_ORDER,
+			_commerceOrderLocalService.updateTermsAndConditions(
+				commerceOrder.getCommerceOrderId(),
+				commerceTermEntry.getCommerceTermEntryId(), 0, languageId));
+	}
+
+	private void _updateCommerceOrderPaymentCommerceTermEntry(
+			CommerceOrder commerceOrder, CommerceTermEntry commerceTermEntry,
+			HttpServletRequest httpServletRequest, String languageId)
+		throws PortalException {
+
+		if ((commerceTermEntry.getCommerceTermEntryId() ==
+				commerceOrder.getPaymentCommerceTermEntryId()) &&
+			Objects.equals(
+				commerceTermEntry.getDescription(languageId, true),
+				commerceOrder.getPaymentCommerceTermEntryDescription()) &&
+			Objects.equals(
+				commerceTermEntry.getLabel(languageId, true),
+				commerceOrder.getPaymentCommerceTermEntryName())) {
+
+			return;
+		}
+
+		httpServletRequest.setAttribute(
+			CommerceCheckoutWebKeys.COMMERCE_ORDER,
+			_commerceOrderLocalService.updateTermsAndConditions(
+				commerceOrder.getCommerceOrderId(), 0,
+				commerceTermEntry.getCommerceTermEntryId(), languageId));
+	}
+
 	private static final TransactionConfig _transactionConfig =
 		TransactionConfig.Factory.create(
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
@@ -1075,9 +1088,6 @@ public class DefaultCommerceCheckoutStepHttpHelper
 
 	@Reference
 	private CommerceTermEntryLocalService _commerceTermEntryLocalService;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private Portal _portal;

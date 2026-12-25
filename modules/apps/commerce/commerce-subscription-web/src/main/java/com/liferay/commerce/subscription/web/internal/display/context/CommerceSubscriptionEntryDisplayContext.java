@@ -23,18 +23,13 @@ import com.liferay.commerce.service.CommerceSubscriptionEntryService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.webserver.WebServerServletTokenUtil;
 
 import jakarta.portlet.PortletURL;
@@ -84,11 +79,7 @@ public class CommerceSubscriptionEntryDisplayContext {
 			return StringPool.BLANK;
 		}
 
-		CommerceOrderItem commerceOrderItem =
-			_commerceOrderItemLocalService.getCommerceOrderItem(
-				_commerceSubscriptionEntry.getCommerceOrderItemId());
-
-		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
+		CommerceOrder commerceOrder = _getCommerceOrder();
 
 		AccountEntry accountEntry = commerceOrder.getAccountEntry();
 
@@ -126,14 +117,9 @@ public class CommerceSubscriptionEntryDisplayContext {
 	}
 
 	public long getCommerceOrderId() throws PortalException {
-		CommerceSubscriptionEntry commerceSubscriptionEntry =
-			getCommerceSubscriptionEntry();
+		CommerceOrder commerceOrder = _getCommerceOrder();
 
-		CommerceOrderItem commerceOrderItem =
-			_commerceOrderItemLocalService.getCommerceOrderItem(
-				commerceSubscriptionEntry.getCommerceOrderItemId());
-
-		return commerceOrderItem.getCommerceOrderId();
+		return commerceOrder.getCommerceOrderId();
 	}
 
 	public CommerceSubscriptionEntry getCommerceSubscriptionEntry()
@@ -249,33 +235,15 @@ public class CommerceSubscriptionEntryDisplayContext {
 
 		headerActionModels.add(
 			new HeaderActionModel(
-				"btn-primary", renderResponse.getNamespace() + "fm",
-				PortletURLBuilder.create(
-					getTransitionOrderPortletURL()
-				).setParameter(
-					"transitionName", "save"
-				).buildString(),
-				null, "save"));
+				"btn-primary", renderResponse.getNamespace() + "fm", null, null,
+				"save"));
 
 		return headerActionModels;
 	}
 
 	public String getOrderPaymentMethodImage() throws PortalException {
-		CommerceSubscriptionEntry commerceSubscriptionEntry =
-			getCommerceSubscriptionEntry();
-
-		CommerceOrderItem commerceOrderItem =
-			_commerceOrderItemLocalService.getCommerceOrderItem(
-				commerceSubscriptionEntry.getCommerceOrderItemId());
-
-		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
-
-		String paymentMethodKey = commerceOrder.getCommercePaymentMethodKey();
-
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
-			_commercePaymentMethodGroupRelLocalService.
-				fetchCommercePaymentMethodGroupRel(
-					commerceOrder.getGroupId(), paymentMethodKey);
+			_fetchCommercePaymentMethodGroupRel();
 
 		if (commercePaymentMethodGroupRel == null) {
 			return StringPool.BLANK;
@@ -286,21 +254,8 @@ public class CommerceSubscriptionEntryDisplayContext {
 	}
 
 	public String getOrderPaymentMethodName() throws PortalException {
-		CommerceSubscriptionEntry commerceSubscriptionEntry =
-			getCommerceSubscriptionEntry();
-
-		CommerceOrderItem commerceOrderItem =
-			_commerceOrderItemLocalService.getCommerceOrderItem(
-				commerceSubscriptionEntry.getCommerceOrderItemId());
-
-		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
-
-		String paymentMethodKey = commerceOrder.getCommercePaymentMethodKey();
-
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
-			_commercePaymentMethodGroupRelLocalService.
-				fetchCommercePaymentMethodGroupRel(
-					commerceOrder.getGroupId(), paymentMethodKey);
+			_fetchCommercePaymentMethodGroupRel();
 
 		if (commercePaymentMethodGroupRel == null) {
 			return StringPool.BLANK;
@@ -311,76 +266,9 @@ public class CommerceSubscriptionEntryDisplayContext {
 	}
 
 	public int getOrderPaymentStatus() throws PortalException {
-		CommerceSubscriptionEntry commerceSubscriptionEntry =
-			getCommerceSubscriptionEntry();
-
-		CommerceOrderItem commerceOrderItem =
-			_commerceOrderItemLocalService.getCommerceOrderItem(
-				commerceSubscriptionEntry.getCommerceOrderItemId());
-
-		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
+		CommerceOrder commerceOrder = _getCommerceOrder();
 
 		return commerceOrder.getPaymentStatus();
-	}
-
-	public PortletURL getPortletURL() {
-		LiferayPortletResponse liferayPortletResponse =
-			_cpRequestHelper.getLiferayPortletResponse();
-
-		PortletURL portletURL = liferayPortletResponse.createRenderURL();
-
-		String redirect = ParamUtil.getString(_httpServletRequest, "redirect");
-
-		if (Validator.isNotNull(redirect)) {
-			portletURL.setParameter("redirect", redirect);
-		}
-
-		long commerceSubscriptionEntryId = ParamUtil.getLong(
-			_httpServletRequest, "commerceSubscriptionEntryId");
-
-		if (commerceSubscriptionEntryId > 0) {
-			portletURL.setParameter(
-				"commerceSubscriptionEntryId",
-				String.valueOf(commerceSubscriptionEntryId));
-		}
-
-		String delta = ParamUtil.getString(_httpServletRequest, "delta");
-
-		if (Validator.isNotNull(delta)) {
-			portletURL.setParameter("delta", delta);
-		}
-
-		String deltaEntry = ParamUtil.getString(
-			_httpServletRequest, "deltaEntry");
-
-		if (Validator.isNotNull(deltaEntry)) {
-			portletURL.setParameter("deltaEntry", deltaEntry);
-		}
-
-		String keywords = ParamUtil.getString(_httpServletRequest, "keywords");
-
-		if (Validator.isNotNull(keywords)) {
-			portletURL.setParameter("keywords", keywords);
-		}
-
-		portletURL.setParameter("navigation", _getNavigation());
-
-		return portletURL;
-	}
-
-	public PortletURL getTransitionOrderPortletURL() {
-		return PortletURLBuilder.createActionURL(
-			_cpRequestHelper.getLiferayPortletResponse()
-		).setActionName(
-			"/commerce_open_order_content/edit_commerce_order"
-		).setCMD(
-			ActionKeys.UPDATE
-		).setRedirect(
-			_cpRequestHelper.getCurrentURL()
-		).setParameter(
-			"commerceSubscriptionEntryId",
-			_commerceSubscriptionEntry.getCommerceSubscriptionEntryId()
-		).buildPortletURL();
 	}
 
 	public boolean hasManageCommerceSubscriptionEntryPermission() {
@@ -389,34 +277,35 @@ public class CommerceSubscriptionEntryDisplayContext {
 			CommerceActionKeys.MANAGE_COMMERCE_SUBSCRIPTIONS);
 	}
 
-	public boolean isPaymentMethodActive(String engineKey) {
-		try {
-			CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
-				_commercePaymentMethodGroupRelLocalService.
-					fetchCommercePaymentMethodGroupRel(
-						_cpRequestHelper.getCommerceChannelGroupId(),
-						engineKey);
+	private CommercePaymentMethodGroupRel _fetchCommercePaymentMethodGroupRel()
+		throws PortalException {
 
-			if (commercePaymentMethodGroupRel == null) {
-				return false;
-			}
+		CommerceOrder commerceOrder = _getCommerceOrder();
 
-			return commercePaymentMethodGroupRel.isActive();
-		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
-		}
-
-		return false;
+		return _commercePaymentMethodGroupRelLocalService.
+			fetchCommercePaymentMethodGroupRel(
+				commerceOrder.getGroupId(),
+				commerceOrder.getCommercePaymentMethodKey());
 	}
 
-	private String _getNavigation() {
-		return ParamUtil.getString(_httpServletRequest, "navigation", "all");
+	private CommerceOrder _getCommerceOrder() throws PortalException {
+		if (_commerceOrder != null) {
+			return _commerceOrder;
+		}
+
+		CommerceSubscriptionEntry commerceSubscriptionEntry =
+			getCommerceSubscriptionEntry();
+
+		CommerceOrderItem commerceOrderItem =
+			_commerceOrderItemLocalService.getCommerceOrderItem(
+				commerceSubscriptionEntry.getCommerceOrderItemId());
+
+		_commerceOrder = commerceOrderItem.getCommerceOrder();
+
+		return _commerceOrder;
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		CommerceSubscriptionEntryDisplayContext.class);
-
+	private CommerceOrder _commerceOrder;
 	private final CommerceOrderItemLocalService _commerceOrderItemLocalService;
 	private final CommercePaymentMethodGroupRelLocalService
 		_commercePaymentMethodGroupRelLocalService;

@@ -230,12 +230,34 @@ public class KBArchiveFactoryUtil {
 		public Collection<KBArchive.Folder> getFolders() {
 			_saveCurrentFolderState();
 
+			for (Map.Entry<Path, KBArchive.Folder> entry :
+					_folders.entrySet()) {
+
+				Path folderPath = entry.getKey();
+
+				Path parentFolderPath = folderPath.getParent();
+
+				if (parentFolderPath == null) {
+					continue;
+				}
+
+				KBArchive.Folder folder = entry.getValue();
+
+				entry.setValue(
+					new FolderImpl(
+						folder.getName(), _folders.get(parentFolderPath),
+						folder.getIntroFile(), folder.getFiles()));
+			}
+
 			return _folders.values();
 		}
 
 		public void setCurrentFolder(Path folderPath) {
 			if (folderPath == null) {
 				folderPath = _ROOT_FOLDER_PATH;
+			}
+			else {
+				folderPath = _ROOT_FOLDER_PATH.resolve(folderPath);
 			}
 
 			if (folderPath.equals(_currentFolderPath)) {
@@ -273,17 +295,9 @@ public class KBArchiveFactoryUtil {
 				return;
 			}
 
-			Path currentFolderParentPath = _currentFolderPath.getParent();
-
-			KBArchive.Folder parentFolder = null;
-
-			if (currentFolderParentPath != null) {
-				parentFolder = _folders.get(currentFolderParentPath);
-			}
-
 			KBArchive.Folder folder = new FolderImpl(
-				_currentFolderPath.toString(), parentFolder,
-				_currentFolderIntroFile, _currentFolderFiles);
+				_currentFolderPath.toString(), null, _currentFolderIntroFile,
+				_currentFolderFiles);
 
 			_folders.put(_currentFolderPath, folder);
 		}

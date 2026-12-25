@@ -39,6 +39,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -156,11 +157,24 @@ public class AssetLibraryResourceImpl
 				contextUser.getUserId(), pagination.getStartPosition(),
 				pagination.getEndPosition());
 
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
 		for (DepotEntryPin depotEntryPin : depotEntryPins) {
+			long depotEntryId = depotEntryPin.getDepotEntryId();
+
+			if (!_depotEntryModelResourcePermission.contains(
+					permissionChecker, depotEntryId, ActionKeys.VIEW) &&
+				!_depotEntryModelResourcePermission.contains(
+					permissionChecker, depotEntryId,
+					ActionKeys.VIEW_SITE_ADMINISTRATION)) {
+
+				continue;
+			}
+
 			assetLibraries.add(
 				_toAssetLibrary(
-					_depotEntryService.getDepotEntry(
-						depotEntryPin.getDepotEntryId())));
+					_depotEntryService.getDepotEntry(depotEntryId)));
 		}
 
 		return Page.of(

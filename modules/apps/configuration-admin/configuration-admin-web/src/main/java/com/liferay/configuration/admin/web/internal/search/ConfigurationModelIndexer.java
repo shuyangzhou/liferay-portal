@@ -5,10 +5,8 @@
 
 package com.liferay.configuration.admin.web.internal.search;
 
-import com.liferay.configuration.admin.category.ConfigurationCategory;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.configuration.admin.web.internal.model.ConfigurationModel;
-import com.liferay.configuration.admin.web.internal.util.ConfigurationEntryRetriever;
 import com.liferay.configuration.admin.web.internal.util.ConfigurationModelRetriever;
 import com.liferay.configuration.admin.web.internal.util.ResourceBundleLoaderProviderUtil;
 import com.liferay.petra.concurrent.NoticeableFuture;
@@ -307,8 +305,11 @@ public class ConfigurationModelIndexer
 				StringPool.UNDERLINE, locale.getLanguage(),
 				StringPool.UNDERLINE, locale.getCountry());
 
+			ResourceBundle resourceBundle = _getResourceBundle(
+				locale, resourceBundleLoader);
+
 			List<String> descriptionValues = _getLocalizedValues(
-				attributeDescriptions, resourceBundleLoader, locale);
+				attributeDescriptions, resourceBundle);
 
 			document.addText(
 				FieldNames.CONFIGURATION_MODEL_ATTRIBUTE_DESCRIPTION +
@@ -316,7 +317,7 @@ public class ConfigurationModelIndexer
 				descriptionValues.toArray(new String[0]));
 
 			List<String> nameValues = _getLocalizedValues(
-				attributeNames, resourceBundleLoader, locale);
+				attributeNames, resourceBundle);
 
 			document.addKeyword(
 				FieldNames.CONFIGURATION_MODEL_ATTRIBUTE_NAME + fieldNameSuffix,
@@ -325,17 +326,10 @@ public class ConfigurationModelIndexer
 
 		List<TranslationHelper> translationHelpers = new ArrayList<>(3);
 
-		ConfigurationCategory configurationCategory =
-			_configurationEntryRetriever.getConfigurationCategory(
-				configurationModel.getCategory());
-
-		if (configurationCategory != null) {
-			translationHelpers.add(
-				new TranslationHelper(
-					"category." + configurationModel.getCategory(),
-					FieldNames.CONFIGURATION_CATEGORY));
-		}
-
+		translationHelpers.add(
+			new TranslationHelper(
+				"category." + configurationModel.getCategory(),
+				FieldNames.CONFIGURATION_CATEGORY));
 		translationHelpers.add(
 			new TranslationHelper(
 				configurationModel.getDescription(), Field.DESCRIPTION));
@@ -415,14 +409,14 @@ public class ConfigurationModelIndexer
 		List<TranslationHelper> translationHelpers) {
 
 		for (Locale locale : _language.getAvailableLocales()) {
+			ResourceBundle resourceBundle = _getResourceBundle(
+				locale, resourceBundleLoader);
+
+			if (resourceBundle == null) {
+				continue;
+			}
+
 			for (TranslationHelper translationHelper : translationHelpers) {
-				ResourceBundle resourceBundle = _getResourceBundle(
-					locale, resourceBundleLoader);
-
-				if (resourceBundle == null) {
-					continue;
-				}
-
 				translationHelper.accept(resourceBundle, locale);
 			}
 		}
@@ -463,20 +457,14 @@ public class ConfigurationModelIndexer
 	}
 
 	private List<String> _getLocalizedValues(
-		List<String> attributeDescriptions,
-		ResourceBundleLoader resourceBundleLoader, Locale locale) {
+		List<String> attributeDescriptions, ResourceBundle resourceBundle) {
 
 		return TransformUtil.transform(
 			attributeDescriptions,
 			attributeDescription -> {
-				if (Validator.isNull(attributeDescription)) {
-					return null;
-				}
+				if (Validator.isNull(attributeDescription) ||
+					(resourceBundle == null)) {
 
-				ResourceBundle resourceBundle = _getResourceBundle(
-					locale, resourceBundleLoader);
-
-				if (resourceBundle == null) {
 					return null;
 				}
 
@@ -610,9 +598,6 @@ public class ConfigurationModelIndexer
 
 	@Reference
 	private ClusterMasterExecutor _clusterMasterExecutor;
-
-	@Reference
-	private ConfigurationEntryRetriever _configurationEntryRetriever;
 
 	@Reference(target = "(!(filter.visibility=*))")
 	private ConfigurationModelRetriever _configurationModelRetriever;

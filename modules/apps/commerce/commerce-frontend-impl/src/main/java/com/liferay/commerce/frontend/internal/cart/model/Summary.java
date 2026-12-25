@@ -36,21 +36,9 @@ public class Summary {
 		_discount = discount;
 	}
 
-	public void setItemsQuantity(int itemsQuantity) {
-		_itemsQuantity = itemsQuantity;
-	}
-
-	public void setSubtotal(String subtotal) {
-		_subtotal = subtotal;
-	}
-
-	public void setTotal(String total) {
-		_total = total;
-	}
-
 	private String _discount;
-	private int _itemsQuantity;
-	private String _subtotal;
-	private String _total;
+	private final int _itemsQuantity;
+	private final String _subtotal;
+	private final String _total;
 
 }

@@ -43,7 +43,7 @@ public class ThumbnailConfiguration {
 		int maxWidth = GetterUtil.getInteger(properties.get("max-width"));
 		int maxHeight = GetterUtil.getInteger(properties.get("max-height"));
 
-		if ((_width != 0) && (_height != 0) && (_width == maxWidth) &&
+		if (((_width != 0) || (_height != 0)) && (_width == maxWidth) &&
 			(_height == maxHeight)) {
 
 			return true;

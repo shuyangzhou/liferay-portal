@@ -9,7 +9,6 @@ import com.liferay.frontend.data.set.filter.BaseDateRangeFDSFilter;
 import com.liferay.frontend.data.set.filter.DateFDSFilterItem;
 import com.liferay.frontend.data.set.filter.FDSFilter;
 import com.liferay.frontend.data.set.filter.FDSFilterContextContributor;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
@@ -40,7 +39,21 @@ public class DateRangeFDSFilterContextContributor
 		return Collections.emptyMap();
 	}
 
-	private JSONObject _getJSONObject(DateFDSFilterItem dateFDSFilterItem) {
+	private Map<String, Object> _serialize(
+		BaseDateRangeFDSFilter baseDateRangeFDSFilter) {
+
+		return HashMapBuilder.<String, Object>put(
+			"max", _serialize(baseDateRangeFDSFilter.getMaxDateFDSFilterItem())
+		).put(
+			"min", _serialize(baseDateRangeFDSFilter.getMinDateFDSFilterItem())
+		).build();
+	}
+
+	private Object _serialize(DateFDSFilterItem dateFDSFilterItem) {
+		if (dateFDSFilterItem.isNow()) {
+			return "now";
+		}
+
 		return JSONUtil.put(
 			"day", dateFDSFilterItem.getDay()
 		).put(
@@ -48,18 +61,6 @@ public class DateRangeFDSFilterContextContributor
 		).put(
 			"year", dateFDSFilterItem.getYear()
 		);
-	}
-
-	private Map<String, Object> _serialize(
-		BaseDateRangeFDSFilter baseDateRangeFDSFilter) {
-
-		return HashMapBuilder.<String, Object>put(
-			"max",
-			_getJSONObject(baseDateRangeFDSFilter.getMaxDateFDSFilterItem())
-		).put(
-			"min",
-			_getJSONObject(baseDateRangeFDSFilter.getMinDateFDSFilterItem())
-		).build();
 	}
 
 }

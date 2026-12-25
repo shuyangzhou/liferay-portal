@@ -114,8 +114,18 @@ public class CommerceShippingMethodServiceImpl
 			_commerceAddressRestrictionPersistence.findByPrimaryKey(
 				commerceAddressRestrictionId);
 
-		_checkCommerceChannel(
-			ActionKeys.UPDATE, commerceAddressRestriction.getGroupId());
+		CommerceShippingMethod commerceShippingMethod =
+			commerceShippingMethodPersistence.fetchByPrimaryKey(
+				commerceAddressRestriction.getClassPK());
+
+		if (commerceShippingMethod == null) {
+			_checkCommerceChannel(
+				ActionKeys.UPDATE, commerceAddressRestriction.getGroupId());
+		}
+		else {
+			_checkCommerceChannel(
+				ActionKeys.UPDATE, commerceShippingMethod.getGroupId());
+		}
 
 		commerceShippingMethodLocalService.deleteCommerceAddressRestriction(
 			commerceAddressRestrictionId);

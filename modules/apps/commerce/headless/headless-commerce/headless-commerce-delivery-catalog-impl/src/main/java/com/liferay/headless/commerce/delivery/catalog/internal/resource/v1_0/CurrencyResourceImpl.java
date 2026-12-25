@@ -77,6 +77,8 @@ public class CurrencyResourceImpl extends BaseCurrencyResourceImpl {
 			queryConfig -> queryConfig.setSelectedFieldNames(
 				Field.ENTRY_CLASS_PK),
 			searchContext -> {
+				searchContext.setAttribute(CPField.ACTIVE, Boolean.TRUE);
+
 				int count =
 					_commerceChannelRelLocalService.
 						getCommerceCurrencyCommerceChannelRelsCount(

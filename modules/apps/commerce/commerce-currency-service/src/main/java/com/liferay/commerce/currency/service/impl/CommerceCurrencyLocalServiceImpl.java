@@ -83,6 +83,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
@@ -281,6 +282,12 @@ public class CommerceCurrencyLocalServiceImpl
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray(countriesJSON);
 
+		CommerceCurrency primaryCommerceCurrency = fetchPrimaryCommerceCurrency(
+			serviceContext.getCompanyId());
+
+		double primaryRate = _getPrimaryRate(
+			jsonArray, primaryCommerceCurrency);
+
 		for (int i = 0; i < jsonArray.length(); i++) {
 			JSONObject jsonObject = jsonArray.getJSONObject(i);
 
@@ -296,9 +303,8 @@ public class CommerceCurrencyLocalServiceImpl
 
 			String externalReferenceCode = jsonObject.getString(
 				"externalReferenceCode");
-			boolean primary = jsonObject.getBoolean("primary");
 			double priority = jsonObject.getDouble("priority");
-			double rate = jsonObject.getDouble("rate");
+			double rate = jsonObject.getDouble("rate") / primaryRate;
 			String symbol = jsonObject.getString("symbol");
 
 			RoundingTypeConfiguration roundingTypeConfiguration =
@@ -324,10 +330,28 @@ public class CommerceCurrencyLocalServiceImpl
 				nameMap, symbol, BigDecimal.valueOf(rate), formatPatternMap,
 				roundingTypeConfiguration.maximumFractionDigits(),
 				roundingTypeConfiguration.minimumFractionDigits(),
-				roundingMode.name(), primary, priority, true);
+				roundingMode.name(),
+				(primaryCommerceCurrency == null) &&
+				jsonObject.getBoolean("primary"),
+				priority, true);
 		}
 
 		if (updateExchangeRate) {
+			CommerceCurrencyConfiguration commerceCurrencyConfiguration =
+				_getCommerceCurrencyConfiguration(
+					serviceContext.getCompanyId());
+
+			String defaultExchangeRateProviderKey =
+				commerceCurrencyConfiguration.defaultExchangeRateProviderKey();
+
+			if (Validator.isNotNull(defaultExchangeRateProviderKey)) {
+				_updateExchangeRates(
+					serviceContext.getCompanyId(),
+					defaultExchangeRateProviderKey);
+
+				return;
+			}
+
 			for (String exchangeRateProviderKey :
 					_exchangeRateProviderRegistry.
 						getExchangeRateProviderKeys()) {
@@ -532,12 +556,7 @@ public class CommerceCurrencyLocalServiceImpl
 		_companyLocalService.forEachCompanyId(
 			companyId -> {
 				CommerceCurrencyConfiguration commerceCurrencyConfiguration =
-					_configurationProvider.getConfiguration(
-						CommerceCurrencyConfiguration.class,
-						new CompanyServiceSettingsLocator(
-							companyId,
-							CommerceCurrencyExchangeRateConstants.
-								SERVICE_NAME));
+					_getCommerceCurrencyConfiguration(companyId);
 
 				if (commerceCurrencyConfiguration.enableAutoUpdate()) {
 					String defaultExchangeRateProviderKey =
@@ -559,6 +578,37 @@ public class CommerceCurrencyLocalServiceImpl
 		if (_serviceRegistration != null) {
 			_serviceRegistration.unregister();
 		}
+	}
+
+	private CommerceCurrencyConfiguration _getCommerceCurrencyConfiguration(
+			long companyId)
+		throws PortalException {
+
+		return _configurationProvider.getConfiguration(
+			CommerceCurrencyConfiguration.class,
+			new CompanyServiceSettingsLocator(
+				companyId, CommerceCurrencyExchangeRateConstants.SERVICE_NAME));
+	}
+
+	private double _getPrimaryRate(
+		JSONArray jsonArray, CommerceCurrency primaryCommerceCurrency) {
+
+		if (primaryCommerceCurrency == null) {
+			return 1;
+		}
+
+		for (int i = 0; i < jsonArray.length(); i++) {
+			JSONObject jsonObject = jsonArray.getJSONObject(i);
+
+			if (Objects.equals(
+					jsonObject.getString("code"),
+					primaryCommerceCurrency.getCode())) {
+
+				return jsonObject.getDouble("rate");
+			}
+		}
+
+		return 1;
 	}
 
 	private SearchRequest _getSearchRequest(

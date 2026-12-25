@@ -974,6 +974,8 @@ public class EditAssetListDisplayContext {
 		segmentsEntryItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
 			Collections.singletonList(
 				new SegmentsEntryItemSelectorReturnType()));
+		segmentsEntryItemSelectorCriterion.setExcludedSegmentsEntryIds(
+			getSelectedSegmentsEntryIds());
 
 		StagingGroupHelper stagingGroupHelper =
 			StagingGroupHelperUtil.getStagingGroupHelper();

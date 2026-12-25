@@ -67,13 +67,16 @@ public class AdaptedImagesPercentageMVCResourceCommand
 
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse,
-			_getJSONObject(entryUuid, entriesCount, expectedEntriesCount));
+			_getJSONObject(
+				themeDisplay.getCompanyId(), entriesCount, entryUuid,
+				expectedEntriesCount));
 	}
 
 	private JSONObject _getJSONObject(
-		String entryUuid, int entriesCount, int expectedEntriesCount) {
+		long companyId, int entriesCount, String entryUuid,
+		int expectedEntriesCount) {
 
-		if (_isTaskInProgress(entryUuid)) {
+		if (_isTaskInProgress(companyId, entryUuid)) {
 			return JSONUtil.put(
 				"adaptedImages", entriesCount
 			).put(
@@ -92,7 +95,7 @@ public class AdaptedImagesPercentageMVCResourceCommand
 		);
 	}
 
-	private boolean _isTaskInProgress(String entryUuid) {
+	private boolean _isTaskInProgress(long companyId, String entryUuid) {
 		List<BackgroundTask> backgroundTasks =
 			_backgroundTaskManager.getBackgroundTasks(
 				CompanyConstants.SYSTEM,
@@ -104,7 +107,8 @@ public class AdaptedImagesPercentageMVCResourceCommand
 			Map<String, Serializable> taskContextMap =
 				backgroundTask.getTaskContextMap();
 
-			if (entryUuid.equals(
+			if ((backgroundTask.getCompanyId() == companyId) &&
+				entryUuid.equals(
 					taskContextMap.get(
 						AMOptimizeImagesBackgroundTaskConstants.
 							CONFIGURATION_ENTRY_UUID))) {
@@ -119,7 +123,14 @@ public class AdaptedImagesPercentageMVCResourceCommand
 				getName(),
 			BackgroundTaskConstants.STATUS_IN_PROGRESS);
 
-		return ListUtil.isNotEmpty(backgroundTasks);
+		if (ListUtil.exists(
+				backgroundTasks,
+				backgroundTask -> backgroundTask.getCompanyId() == companyId)) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference

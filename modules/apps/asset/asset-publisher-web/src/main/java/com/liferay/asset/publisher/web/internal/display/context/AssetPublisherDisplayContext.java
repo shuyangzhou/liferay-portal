@@ -2428,8 +2428,9 @@ public class AssetPublisherDisplayContext {
 		int totalCount = Integer.MAX_VALUE;
 
 		for (int start = 0;
-			 (filteredAssetEntries.size() < searchContainer.getDelta()) &&
-			 ((start + _INFO_COLLECTION_PROVIDER_DELTA) <= totalCount);
+			 (start < totalCount) &&
+			 (!isPaginationTypeNone() ||
+			  (filteredAssetEntries.size() < searchContainer.getDelta()));
 			 start += _INFO_COLLECTION_PROVIDER_DELTA) {
 
 			CollectionQuery collectionQuery = new CollectionQuery();
@@ -2464,9 +2465,10 @@ public class AssetPublisherDisplayContext {
 
 		return InfoPage.of(
 			ListUtil.subList(
-				filteredAssetEntries, 0, searchContainer.getDelta()),
+				filteredAssetEntries, searchContainer.getStart(),
+				searchContainer.getEnd()),
 			Pagination.of(searchContainer.getEnd(), searchContainer.getStart()),
-			totalCount);
+			filteredAssetEntries.size());
 	}
 
 	private String _getSegmentsAnonymousUserId() {

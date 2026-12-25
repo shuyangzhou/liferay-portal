@@ -52,6 +52,8 @@ public class AssetCategoryLocalServiceWrapper
 		return _assetCategoryLocalService.dslQuery(
 			_getGroupByStep(
 				classNameId, classPK, joinStep
+			).orderBy(
+				AssetCategoryTable.INSTANCE.categoryId.ascending()
 			).limit(
 				start, end
 			));
@@ -140,6 +142,9 @@ public class AssetCategoryLocalServiceWrapper
 
 					return predicate;
 				}
+			).orderBy(
+				AssetCategoryTable.INSTANCE.name.ascending(),
+				AssetCategoryTable.INSTANCE.categoryId.ascending()
 			).limit(
 				start, end
 			));

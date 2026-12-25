@@ -35,10 +35,6 @@ import org.osgi.service.metatype.ObjectClassDefinition;
  */
 public class ConfigurationModel implements ExtendedObjectClassDefinition {
 
-	public static final String PROPERTY_KEY_COMPANY_ID = "companyId";
-
-	public static final String PROPERTY_VALUE_COMPANY_ID_DEFAULT = "0";
-
 	public ConfigurationModel(
 		Configuration configuration, ConfigurationModel configurationModel) {
 
@@ -201,11 +197,6 @@ public class ConfigurationModel implements ExtendedObjectClassDefinition {
 		return _extensionAttributes.get("feature.flag.key");
 	}
 
-	public Map<String, String> getHintAttributes() {
-		return _extendedObjectClassDefinition.getExtensionAttributes(
-			"http://www.liferay.com/xsd/meta-type-hints_7_0_0");
-	}
-
 	@Override
 	public String getID() {
 		if (_configuration != null) {
@@ -321,20 +312,6 @@ public class ConfigurationModel implements ExtendedObjectClassDefinition {
 	@Override
 	public int hashCode() {
 		return HashUtil.hash(0, getID());
-	}
-
-	public boolean isCompanyFactory() {
-		if (!isFactory()) {
-			return false;
-		}
-
-		if (Objects.equals(getScope(), Scope.COMPANY.toString()) &&
-			Objects.equals(getLabelAttribute(), PROPERTY_KEY_COMPANY_ID)) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	public boolean isCompanyScope() {

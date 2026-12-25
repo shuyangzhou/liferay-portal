@@ -8,6 +8,7 @@ package com.liferay.batch.engine.internal.reader;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.core.io.JsonEOFException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -52,15 +53,35 @@ public class JSONBatchEngineImportTaskItemReaderImpl
 
 	@Override
 	public Map<String, Object> read() throws Exception {
-		if (_jsonParser.nextToken() != JsonToken.START_OBJECT) {
+		if (_jsonParser.isClosed()) {
 			return null;
 		}
 
-		return _fieldNameFilter.apply(
-			_objectMapper.readValue(
-				_jsonParser,
-				new TypeReference<Map<String, Object>>() {
-				}));
+		try {
+			JsonToken jsonToken = _jsonParser.nextToken();
+
+			if ((jsonToken == null) || (jsonToken == JsonToken.END_ARRAY)) {
+				return null;
+			}
+
+			if (jsonToken != JsonToken.START_OBJECT) {
+				_jsonParser.skipChildren();
+
+				throw new IllegalArgumentException(
+					"Provided item is not a JSON object");
+			}
+
+			return _fieldNameFilter.apply(
+				_objectMapper.readValue(
+					_jsonParser,
+					new TypeReference<Map<String, Object>>() {
+					}));
+		}
+		catch (JsonEOFException jsonEOFException) {
+			_jsonParser.close();
+
+			throw jsonEOFException;
+		}
 	}
 
 	private static final JsonFactory _jsonFactory = new JsonFactory();

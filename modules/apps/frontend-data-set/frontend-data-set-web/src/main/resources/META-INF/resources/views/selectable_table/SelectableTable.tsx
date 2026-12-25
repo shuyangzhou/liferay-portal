@@ -73,6 +73,20 @@ function SelectableTable({
 
 	return (
 		<div className={`table-style-${style}`}>
+			<input
+				name={`${namespace}itemIds`}
+				readOnly
+				type="hidden"
+				value={items
+					.map((item) =>
+						getObjectValueFromPath({
+							object: item,
+							path: selectedItemsKey,
+						})
+					)
+					.join(',')}
+			/>
+
 			<ClayTable borderless hover={false} responsive={false}>
 				<ClayTable.Head>
 					<ClayTable.Row>

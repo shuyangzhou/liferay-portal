@@ -502,8 +502,6 @@ public class ObjectEntryVersionLocalServiceTest {
 				companyConfigurationTemporarySwapper =
 					_getCompanyConfigurationTemporarySwapper(0, 3)) {
 
-			_updateLatestObjectEntryVersion(_getPastDate(3), objectEntry);
-
 			objectEntry = _objectEntryLocalService.updateObjectEntry(
 				TestPropsValues.getUserId(), objectEntry.getObjectEntryId(),
 				objectEntry.getObjectEntryFolderId(),
@@ -511,8 +509,6 @@ public class ObjectEntryVersionLocalServiceTest {
 					"textObjectFieldName", RandomTestUtil.randomString()
 				).build(),
 				ServiceContextTestUtil.getServiceContext());
-
-			_updateLatestObjectEntryVersion(_getPastDate(2), objectEntry);
 
 			objectEntry = _objectEntryLocalService.updateObjectEntry(
 				TestPropsValues.getUserId(), objectEntry.getObjectEntryId(),
@@ -1530,14 +1526,14 @@ public class ObjectEntryVersionLocalServiceTest {
 	}
 
 	private void _updateLatestObjectEntryVersion(
-			Date createDate, ObjectEntry objectEntry)
+			Date modifiedDate, ObjectEntry objectEntry)
 		throws Exception {
 
 		ObjectEntryVersion objectEntryVersion =
 			_objectEntryVersionLocalService.getObjectEntryVersion(
 				objectEntry.getObjectEntryId(), objectEntry.getVersion());
 
-		objectEntryVersion.setCreateDate(createDate);
+		objectEntryVersion.setModifiedDate(modifiedDate);
 
 		_objectEntryVersionLocalService.updateObjectEntryVersion(
 			objectEntryVersion);

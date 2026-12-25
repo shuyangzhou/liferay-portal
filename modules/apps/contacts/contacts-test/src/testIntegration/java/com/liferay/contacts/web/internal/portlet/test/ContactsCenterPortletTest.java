@@ -61,6 +61,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
@@ -455,7 +456,8 @@ public class ContactsCenterPortletTest {
 				user, PermissionCheckerFactoryUtil.create(user))) {
 
 			String emailAddress =
-				RandomTestUtil.randomString() + "@liferay.com";
+				StringUtil.toLowerCase(RandomTestUtil.randomString()) +
+					"@liferay.com";
 
 			JSONObject jsonObject = _updateEntry(emailAddress, entry1, user);
 

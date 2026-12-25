@@ -149,33 +149,33 @@ public class CPMeasurementUnitLocalServiceImpl
 		throws PortalException {
 
 		_addCPMeasurementUnit(
-			"inches", "in", 1, true, 1,
-			CPMeasurementUnitConstants.TYPE_DIMENSION, serviceContext);
-		_addCPMeasurementUnit(
-			"feet", "ft", 0.08333333, false, 2,
-			CPMeasurementUnitConstants.TYPE_DIMENSION, serviceContext);
-		_addCPMeasurementUnit(
-			"meters", "m", 0.0254, false, 3,
-			CPMeasurementUnitConstants.TYPE_DIMENSION, serviceContext);
-		_addCPMeasurementUnit(
-			"millimeters", "mm", 25.4, false, 4,
-			CPMeasurementUnitConstants.TYPE_DIMENSION, serviceContext);
-
-		_addCPMeasurementUnit(
-			"ounces", "oz", 16, false, 1,
-			CPMeasurementUnitConstants.TYPE_WEIGHT, serviceContext);
-		_addCPMeasurementUnit(
-			"pounds", "lb", 1, true, 2, CPMeasurementUnitConstants.TYPE_WEIGHT,
+			"inches", "in", true, 1, CPMeasurementUnitConstants.TYPE_DIMENSION,
 			serviceContext);
 		_addCPMeasurementUnit(
-			"kilograms", "kg", 0.45359237, false, 3,
-			CPMeasurementUnitConstants.TYPE_WEIGHT, serviceContext);
+			"feet", "ft", false, 2, CPMeasurementUnitConstants.TYPE_DIMENSION,
+			serviceContext);
 		_addCPMeasurementUnit(
-			"grams", "g", 453.59237, false, 4,
-			CPMeasurementUnitConstants.TYPE_WEIGHT, serviceContext);
+			"meters", "m", false, 3, CPMeasurementUnitConstants.TYPE_DIMENSION,
+			serviceContext);
+		_addCPMeasurementUnit(
+			"millimeters", "mm", false, 4,
+			CPMeasurementUnitConstants.TYPE_DIMENSION, serviceContext);
 
 		_addCPMeasurementUnit(
-			"piece(s)", "pc", 1, true, 1, CPMeasurementUnitConstants.TYPE_UNIT,
+			"ounces", "oz", false, 1, CPMeasurementUnitConstants.TYPE_WEIGHT,
+			serviceContext);
+		_addCPMeasurementUnit(
+			"pounds", "lb", true, 2, CPMeasurementUnitConstants.TYPE_WEIGHT,
+			serviceContext);
+		_addCPMeasurementUnit(
+			"kilograms", "kg", false, 3, CPMeasurementUnitConstants.TYPE_WEIGHT,
+			serviceContext);
+		_addCPMeasurementUnit(
+			"grams", "g", false, 4, CPMeasurementUnitConstants.TYPE_WEIGHT,
+			serviceContext);
+
+		_addCPMeasurementUnit(
+			"piece(s)", "pc", true, 1, CPMeasurementUnitConstants.TYPE_UNIT,
 			serviceContext);
 	}
 
@@ -238,8 +238,8 @@ public class CPMeasurementUnitLocalServiceImpl
 	}
 
 	private void _addCPMeasurementUnit(
-			String name, String key, double rate, boolean primary,
-			double priority, int type, ServiceContext serviceContext)
+			String name, String key, boolean primary, double priority, int type,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		Map<Locale, String> nameMap = HashMapBuilder.put(
@@ -250,11 +250,22 @@ public class CPMeasurementUnitLocalServiceImpl
 			cpMeasurementUnitPersistence.fetchByC_K(
 				serviceContext.getCompanyId(), key);
 
-		if (cpMeasurementUnit == null) {
-			cpMeasurementUnitLocalService.addCPMeasurementUnit(
-				null, nameMap, key, rate, primary, priority, type,
-				serviceContext);
+		if (cpMeasurementUnit != null) {
+			return;
 		}
+
+		double rate = _rates.get(key);
+
+		CPMeasurementUnit primaryCPMeasurementUnit =
+			fetchPrimaryCPMeasurementUnit(serviceContext.getCompanyId(), type);
+
+		if (primaryCPMeasurementUnit != null) {
+			primary = false;
+			rate /= _rates.getOrDefault(primaryCPMeasurementUnit.getKey(), 1D);
+		}
+
+		cpMeasurementUnitLocalService.addCPMeasurementUnit(
+			null, nameMap, key, rate, primary, priority, type, serviceContext);
 	}
 
 	private void _validate(
@@ -309,6 +320,26 @@ public class CPMeasurementUnitLocalServiceImpl
 			}
 		}
 	}
+
+	private static final Map<String, Double> _rates = HashMapBuilder.put(
+		"ft", 0.08333333
+	).put(
+		"g", 453.59237
+	).put(
+		"in", 1D
+	).put(
+		"kg", 0.45359237
+	).put(
+		"lb", 1D
+	).put(
+		"m", 0.0254
+	).put(
+		"mm", 25.4
+	).put(
+		"oz", 16D
+	).put(
+		"pc", 1D
+	).build();
 
 	@Reference
 	private EmptyModelManager _emptyModelManager;

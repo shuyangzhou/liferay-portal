@@ -17,10 +17,12 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.settings.LocationVariableProtocol;
 import com.liferay.portal.kernel.settings.LocationVariableResolver;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 
+import java.util.Collection;
 import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.Locale;
@@ -62,9 +64,6 @@ public class ConfigurationModelToDDMFormValuesConverter {
 			_configurationModel.getAttributeDefinitions(ConfigurationModel.ALL),
 			ddmFormValues);
 
-		_validateDDMFormValuesWithConfigurationOverrideProperties(
-			ddmFormValues);
-
 		return ddmFormValues;
 	}
 
@@ -101,6 +100,16 @@ public class ConfigurationModelToDDMFormValuesConverter {
 
 		if (attributeDefinition.getType() == AttributeDefinition.PASSWORD) {
 			values = _PASSWORD_TYPE_VALUES;
+		}
+		else if (_configurationModel.hasConfigurationOverrideProperty(
+					attributeDefinition.getID()) &&
+				 !DDMFormFieldType.PASSWORD.equals(
+					 getDDMFormFieldType(
+						 DDMFormFieldNameUtil.normalizeFieldName(
+							 attributeDefinition.getID())))) {
+
+			values = _getConfigurationOverridePropertyValues(
+				attributeDefinition.getID());
 		}
 		else {
 			Configuration configuration =
@@ -141,6 +150,25 @@ public class ConfigurationModelToDDMFormValuesConverter {
 		for (String value : values) {
 			addDDMFormFieldValue(name, value, ddmFormValues);
 		}
+	}
+
+	private String[] _getConfigurationOverridePropertyValues(String name) {
+		Map<String, Object> configurationOverrideProperties =
+			_configurationModel.getConfigurationOverrideProperties();
+
+		Object value = configurationOverrideProperties.get(name);
+
+		if (value instanceof Collection<?> collection) {
+			return ArrayUtil.toStringArray(collection.toArray());
+		}
+
+		if (value instanceof Object[] array) {
+			return ArrayUtil.toStringArray(array);
+		}
+
+		return new String[] {
+			MapUtil.getString(configurationOverrideProperties, name)
+		};
 	}
 
 	private boolean _hasConfigurationAttribute(
@@ -201,33 +229,6 @@ public class ConfigurationModelToDDMFormValuesConverter {
 		localizedValue.addString(_locale, value);
 
 		ddmFormFieldValue.setValue(localizedValue);
-	}
-
-	private void _validateDDMFormValuesWithConfigurationOverrideProperties(
-		DDMFormValues ddmFormValues) {
-
-		Map<String, Object> configurationOverrideProperties =
-			_configurationModel.getConfigurationOverrideProperties();
-
-		for (DDMFormFieldValue ddmFormFieldValue :
-				ddmFormValues.getDDMFormFieldValues()) {
-
-			if (!configurationOverrideProperties.containsKey(
-					ddmFormFieldValue.getName())) {
-
-				continue;
-			}
-
-			LocalizedValue localizedValue = new LocalizedValue();
-
-			localizedValue.addString(
-				ddmFormValues.getDefaultLocale(),
-				MapUtil.getString(
-					configurationOverrideProperties,
-					ddmFormFieldValue.getName()));
-
-			ddmFormFieldValue.setValue(localizedValue);
-		}
 	}
 
 	private static final String[] _PASSWORD_TYPE_VALUES = {

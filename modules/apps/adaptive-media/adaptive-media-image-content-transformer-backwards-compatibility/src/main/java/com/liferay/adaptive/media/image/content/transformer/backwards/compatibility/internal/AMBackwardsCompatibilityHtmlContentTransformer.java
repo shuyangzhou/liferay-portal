@@ -10,12 +10,16 @@ import com.liferay.adaptive.media.image.content.transformer.backwards.compatibil
 import com.liferay.adaptive.media.image.html.AMImageHTMLTagFactory;
 import com.liferay.adaptive.media.image.html.constants.AMImageHTMLConstants;
 import com.liferay.adaptive.media.image.mime.type.AMImageMimeTypeProvider;
+import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
@@ -26,39 +30,41 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 
-import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Adolfo Pérez
  */
-@Component(
-	configurationPid = "com.liferay.adaptive.media.image.content.transformer.backwards.compatibility.internal.configuration.AMBackwardsCompatibilityHtmlContentTransformerConfiguration",
-	service = ContentTransformer.class
-)
+@Component(service = ContentTransformer.class)
 public class AMBackwardsCompatibilityHtmlContentTransformer
 	implements ContentTransformer {
 
 	@Override
 	public String transform(String html) throws PortalException {
-		if (!_amBackwardsCompatibilityHtmlContentTransformerConfiguration.
-				enabled()) {
-
-			return html;
-		}
-
 		if (html == null) {
 			return null;
 		}
 
 		if (!html.contains("/documents/") ||
 			!html.contains(_OPEN_TAG_TOKEN_IMG)) {
+
+			return html;
+		}
+
+		AMBackwardsCompatibilityHtmlContentTransformerConfiguration
+			amBackwardsCompatibilityHtmlContentTransformerConfiguration =
+				_configurationProvider.getCompanyConfiguration(
+					AMBackwardsCompatibilityHtmlContentTransformerConfiguration.
+						class,
+					CompanyThreadLocal.getCompanyId());
+
+		if (!amBackwardsCompatibilityHtmlContentTransformerConfiguration.
+				enabled()) {
 
 			return html;
 		}
@@ -100,13 +106,17 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 		return sb.toString();
 	}
 
-	@Activate
-	protected void activate(Map<String, Object> properties) {
-		_amBackwardsCompatibilityHtmlContentTransformerConfiguration =
-			ConfigurableUtil.createConfigurable(
-				AMBackwardsCompatibilityHtmlContentTransformerConfiguration.
-					class,
-				properties);
+	private FileEntry _fetchFileEntry(Matcher matcher) throws PortalException {
+		try {
+			return _getFileEntry(matcher);
+		}
+		catch (NoSuchModelException noSuchModelException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchModelException);
+			}
+		}
+
+		return null;
 	}
 
 	private FileEntry _getFileEntry(Matcher matcher) throws PortalException {
@@ -118,7 +128,7 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 				matcher.group(9), matcher.group(8));
 
 			if (fileEntry == null) {
-				throw new PortalException(
+				throw new NoSuchFileEntryException(
 					"No file entry found for friendly URL " + matcher.group(0));
 			}
 
@@ -224,7 +234,7 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 			if (!imgElementString.contains(
 					AMImageHTMLConstants.ATTRIBUTE_NAME_FILE_ENTRY_ID)) {
 
-				fileEntry = _getFileEntry(matcher);
+				fileEntry = _fetchFileEntry(matcher);
 			}
 
 			replacement = _getReplacement(imgElementString, fileEntry);
@@ -261,6 +271,12 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 
 			int imgEnd = html.indexOf(CharPool.GREATER_THAN, imgStart) + 1;
 
+			if (imgEnd == 0) {
+				sb.append(html.substring(imgStart, end));
+
+				return;
+			}
+
 			int attributeListPos = imgStart + _OPEN_TAG_TOKEN_IMG.length();
 
 			int srcStart = html.indexOf(_ATTRIBUTE_TOKEN_SRC, attributeListPos);
@@ -276,6 +292,14 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 			int quotePos = srcStart + _ATTRIBUTE_TOKEN_SRC.length();
 
 			int srcEnd = html.indexOf(html.charAt(quotePos), quotePos + 1);
+
+			if ((srcEnd == -1) || (srcEnd >= imgEnd)) {
+				sb.append(html.substring(imgStart, imgEnd));
+
+				lastIndex = imgEnd;
+
+				continue;
+			}
 
 			sb.append(
 				_transform(
@@ -294,19 +318,22 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 
 	private static final String _OPEN_TAG_TOKEN_PICTURE = "<picture";
 
+	private static final Log _log = LogFactoryUtil.getLog(
+		AMBackwardsCompatibilityHtmlContentTransformer.class);
+
 	private static final Pattern _pattern = Pattern.compile(
 		"((?:/?[^\\s]*)/documents/(\\d+)/(\\d+)/([^/?]+)(?:/([-0-9a-fA-F]+))?" +
 			"(?:\\?.*$)?)|((?:/?[^\\s]*)/documents/(d)/(.*)/" +
 				"([_A-Za-z0-9-]+)?(?:\\?.*$)?)");
-
-	private AMBackwardsCompatibilityHtmlContentTransformerConfiguration
-		_amBackwardsCompatibilityHtmlContentTransformerConfiguration;
 
 	@Reference
 	private AMImageHTMLTagFactory _amImageHTMLTagFactory;
 
 	@Reference
 	private AMImageMimeTypeProvider _amImageMimeTypeProvider;
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

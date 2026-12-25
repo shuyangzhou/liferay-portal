@@ -5,6 +5,7 @@
 
 import {FrameLocator, Locator, Page, expect} from '@playwright/test';
 
+import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden';
 import {waitForAlert} from '../../../utils/waitForAlert';
 import {GlobalMenuPage} from '../../product-navigation-applications-menu/GlobalMenuPage';
 import {searchTableRowByValue} from '../commerceDNDTablePage';
@@ -40,6 +41,7 @@ export class CommerceAdminChannelsPage {
 	readonly shippingMethodOptionsLink: Locator;
 	readonly shippingMethodSaveButton: Locator;
 	readonly shippingOptionAmountField: Locator;
+	readonly shippingOptionCloseButton: Locator;
 	readonly shippingOptionKeyField: Locator;
 	readonly shippingOptionNameField: Locator;
 	readonly shippingOptionSaveButton: Locator;
@@ -135,6 +137,9 @@ export class CommerceAdminChannelsPage {
 
 		this.shippingOptionAmountField =
 			this.shippingOptionsPanel.getByLabel('Amount');
+		this.shippingOptionCloseButton = this.shippingOptionsPanel.locator(
+			'.side-panel-iframe-close'
+		);
 		this.shippingOptionKeyField =
 			this.shippingOptionsPanel.getByLabel('Key');
 		this.shippingOptionNameField =
@@ -333,13 +338,13 @@ export class CommerceAdminChannelsPage {
 
 		let shippingPrice = 10;
 
-		await this.shippingMethodOptionsAddButton.click();
-
-		await expect(this.shippingOptionNameField).toBeVisible({
-			timeout: 15000,
-		});
-
 		for (const shippingOption of shippingOptions) {
+			await this.shippingMethodOptionsAddButton.click();
+
+			await expect(this.shippingOptionNameField).toBeVisible({
+				timeout: 15000,
+			});
+
 			await this.shippingOptionNameField.fill(shippingOption);
 			if (amount) {
 				await this.shippingOptionAmountField.fill(
@@ -350,6 +355,11 @@ export class CommerceAdminChannelsPage {
 			await this.shippingOptionSaveButton.click();
 
 			await waitForAlert(this.shippingOptionsPanel);
+
+			await clickAndExpectToBeHidden({
+				target: this.shippingOptionSaveButton,
+				trigger: this.shippingOptionCloseButton,
+			});
 
 			await expect(
 				this.sidePanelFrameLocator.getByText(shippingOption, {

@@ -15,10 +15,12 @@ import com.liferay.portal.configuration.metatype.definitions.ExtendedAttributeDe
 import com.liferay.portal.configuration.metatype.definitions.ExtendedObjectClassDefinition;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.language.LanguageImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -147,6 +149,45 @@ public class ConfigurationModelToDDMFormValuesConverterTest extends Mockito {
 
 		ConfigurationModel configurationModel = new ConfigurationModel(
 			null, null, configuration, extendedObjectClassDefinition, false);
+
+		DDMFormValues ddmFormValues = getDDMFormValues(
+			configurationModel, getDDMForm(configurationModel));
+
+		List<DDMFormFieldValue> ddmFormFieldValues =
+			ddmFormValues.getDDMFormFieldValues();
+
+		Assert.assertEquals(
+			"Joe Bloggs", _getValueString(ddmFormFieldValues.get(0)));
+		Assert.assertEquals(
+			"Ella Fitzgerald", _getValueString(ddmFormFieldValues.get(1)));
+
+		Assert.assertEquals(
+			ddmFormFieldValues.toString(), 2, ddmFormFieldValues.size());
+	}
+
+	@Test
+	public void testGetValuesByConfigurationOverridePropertiesWithTextField() {
+		ExtendedObjectClassDefinition extendedObjectClassDefinition = mock(
+			ExtendedObjectClassDefinition.class);
+
+		ExtendedAttributeDefinition extendedAttributeDefinition = mock(
+			ExtendedAttributeDefinition.class);
+
+		whenGetAttributeDefinitions(
+			extendedObjectClassDefinition,
+			new ExtendedAttributeDefinition[] {extendedAttributeDefinition});
+
+		whenGetCardinality(extendedAttributeDefinition, 2);
+		_whenGetDefaultValue(extendedAttributeDefinition, null);
+		whenGetID(extendedAttributeDefinition, "Text");
+
+		ConfigurationModel configurationModel = new ConfigurationModel(
+			null, null, null, extendedObjectClassDefinition, false);
+
+		ReflectionTestUtil.setFieldValue(
+			configurationModel, "_configurationOverrideProperties",
+			Collections.singletonMap(
+				"Text", new String[] {"Joe Bloggs", "Ella Fitzgerald"}));
 
 		DDMFormValues ddmFormValues = getDDMFormValues(
 			configurationModel, getDDMForm(configurationModel));

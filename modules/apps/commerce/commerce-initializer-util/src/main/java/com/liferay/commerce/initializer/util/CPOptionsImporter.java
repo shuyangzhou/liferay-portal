@@ -95,13 +95,17 @@ public class CPOptionsImporter {
 			locale, jsonObject.getString("description"));
 
 		String commerceOptionTypeKey = jsonObject.getString(
-			"commerceOptionTypeKey", "select");
+			"fieldType",
+			jsonObject.getString(
+				"commerceOptionTypeKey",
+				jsonObject.getString("ddmFormFieldTypeName", "select")));
 		boolean facetable = jsonObject.getBoolean("facetable");
 		boolean required = jsonObject.getBoolean("required");
 		boolean skuContributor = jsonObject.getBoolean("skuContributor");
 
 		cpOption = _cpOptionLocalService.addCPOption(
-			null, serviceContext.getUserId(), nameMap, descriptionMap,
+			jsonObject.getString("externalReferenceCode"),
+			serviceContext.getUserId(), nameMap, descriptionMap,
 			commerceOptionTypeKey, facetable, required, skuContributor, key,
 			serviceContext);
 
@@ -143,6 +147,7 @@ public class CPOptionsImporter {
 		double priority = jsonObject.getDouble("priority", defaultPriority);
 
 		return _cpOptionValueLocalService.addCPOptionValue(
+			jsonObject.getString("externalReferenceCode"),
 			cpOption.getCPOptionId(), nameMap, priority, key, serviceContext);
 	}
 

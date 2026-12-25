@@ -93,7 +93,7 @@ public class KBArchiveFactoryUtilTest {
 		Mockito.when(
 			_zipReader.getEntries()
 		).thenReturn(
-			Arrays.asList("/intro.md")
+			Arrays.asList("intro.md")
 		);
 
 		KBArchive kbArchive = KBArchiveFactoryUtil.createKBArchive(
@@ -109,7 +109,36 @@ public class KBArchiveFactoryUtilTest {
 
 		KBArchive.File introFile = folder.getIntroFile();
 
-		Assert.assertEquals("/intro.md", introFile.getName());
+		Assert.assertEquals("intro.md", introFile.getName());
+	}
+
+	@Test
+	public void testZipReaderWithIntroFileAfterSubfolder() throws Exception {
+		Mockito.when(
+			_zipReader.getEntries()
+		).thenReturn(
+			Arrays.asList("x/a/intro.md", "x/intro.md")
+		);
+
+		KBArchive kbArchive = KBArchiveFactoryUtil.createKBArchive(
+			_configurationProvider, 1234, _zipReader);
+
+		Collection<KBArchive.Folder> folders = kbArchive.getFolders();
+
+		Assert.assertEquals(folders.toString(), 2, folders.size());
+
+		Iterator<KBArchive.Folder> iterator = folders.iterator();
+
+		KBArchive.Folder folder0 = iterator.next();
+
+		Assert.assertEquals("/x", folder0.getName());
+		Assert.assertNull(folder0.getParentFolderIntroFile());
+
+		KBArchive.Folder folder1 = iterator.next();
+
+		Assert.assertEquals("/x/a", folder1.getName());
+		Assert.assertEquals(
+			folder0.getIntroFile(), folder1.getParentFolderIntroFile());
 	}
 
 	@Test
@@ -117,7 +146,7 @@ public class KBArchiveFactoryUtilTest {
 		Mockito.when(
 			_zipReader.getEntries()
 		).thenReturn(
-			Arrays.asList("/intro.md", "/x/a.md", "/y/z/b.md", "/y/z/c.md")
+			Arrays.asList("intro.md", "x/a.md", "y/z/b.md", "y/z/c.md")
 		);
 
 		KBArchive kbArchive = KBArchiveFactoryUtil.createKBArchive(
@@ -135,7 +164,7 @@ public class KBArchiveFactoryUtilTest {
 
 		KBArchive.File introFile0 = folder0.getIntroFile();
 
-		Assert.assertEquals("/intro.md", introFile0.getName());
+		Assert.assertEquals("intro.md", introFile0.getName());
 
 		Assert.assertNull(folder0.getParentFolderIntroFile());
 

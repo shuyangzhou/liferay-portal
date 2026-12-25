@@ -94,7 +94,17 @@ public class CommercePaymentMethodGroupRelServiceImpl
 				fetchCommerceAddressRestriction(commerceAddressRestrictionId);
 
 		if (commerceAddressRestriction != null) {
-			_checkCommerceChannel(commerceAddressRestriction.getGroupId());
+			CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
+				commercePaymentMethodGroupRelPersistence.fetchByPrimaryKey(
+					commerceAddressRestriction.getClassPK());
+
+			if (commercePaymentMethodGroupRel == null) {
+				_checkCommerceChannel(commerceAddressRestriction.getGroupId());
+			}
+			else {
+				_checkCommerceChannel(
+					commercePaymentMethodGroupRel.getGroupId());
+			}
 		}
 
 		commercePaymentMethodGroupRelLocalService.

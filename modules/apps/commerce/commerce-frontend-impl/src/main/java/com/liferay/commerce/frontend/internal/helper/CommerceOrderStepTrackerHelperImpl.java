@@ -48,9 +48,7 @@ public class CommerceOrderStepTrackerHelperImpl
 			return stepModels;
 		}
 
-		if ((currentCommerceOrderStatus != null) &&
-			currentCommerceOrderStatus.isWorkflowEnabled(commerceOrder)) {
-
+		if (currentCommerceOrderStatus.isWorkflowEnabled(commerceOrder)) {
 			return _getWorkflowSteps(commerceOrder, locale);
 		}
 
@@ -102,9 +100,8 @@ public class CommerceOrderStepTrackerHelperImpl
 
 				stepModel.setState("active");
 			}
-			else if ((currentCommerceOrderStatus != null) &&
-					 (commerceOrderStatus.getPriority() <=
-						 currentCommerceOrderStatus.getPriority()) &&
+			else if ((commerceOrderStatus.getPriority() <=
+						currentCommerceOrderStatus.getPriority()) &&
 					 commerceOrderStatus.isComplete(commerceOrder)) {
 
 				stepModel.setState("completed");

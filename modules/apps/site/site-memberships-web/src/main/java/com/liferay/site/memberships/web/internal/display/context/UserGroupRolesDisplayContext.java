@@ -68,18 +68,6 @@ public class UserGroupRolesDisplayContext {
 		return _displayStyle;
 	}
 
-	public String getEventName() {
-		if (Validator.isNotNull(_eventName)) {
-			return _eventName;
-		}
-
-		_eventName = ParamUtil.getString(
-			_httpServletRequest, "eventName",
-			_renderResponse.getNamespace() + "selectUserGroupsRoles");
-
-		return _eventName;
-	}
-
 	public long getGroupId() {
 		if (_groupId != null) {
 			return _groupId;
@@ -286,7 +274,6 @@ public class UserGroupRolesDisplayContext {
 
 	private Boolean _assignRoles;
 	private String _displayStyle;
-	private String _eventName;
 	private Long _groupId;
 	private final HttpServletRequest _httpServletRequest;
 	private String _keywords;
