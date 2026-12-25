@@ -7,12 +7,10 @@ package com.liferay.dynamic.data.mapping.form.web.internal.portlet.action;
 
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.form.web.internal.display.context.util.DDMFormInstanceExpirationStatusUtil;
-import com.liferay.dynamic.data.mapping.form.web.internal.portlet.action.helper.SaveFormInstanceMVCCommandHelper;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.UnlocalizedValue;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceService;
-import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.kernel.language.Language;
@@ -126,13 +124,7 @@ public class CopyFormInstanceMVCActionCommand
 	protected DDMFormInstanceService ddmFormInstanceService;
 
 	@Reference
-	protected DDMStructureService ddmStructureService;
-
-	@Reference
 	protected Portal portal;
-
-	@Reference
-	protected SaveFormInstanceMVCCommandHelper saveFormInstanceMVCCommandHelper;
 
 	private void _setDefaultDDMFormFieldValues(
 			DDMFormInstance ddmFormInstance, DDMFormValues ddmFormValues,

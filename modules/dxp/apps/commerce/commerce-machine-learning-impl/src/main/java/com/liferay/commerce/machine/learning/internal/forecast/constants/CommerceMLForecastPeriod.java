@@ -10,7 +10,7 @@ package com.liferay.commerce.machine.learning.internal.forecast.constants;
  */
 public enum CommerceMLForecastPeriod {
 
-	MONTH("month"), WEEK("week");
+	MONTH("month");
 
 	public String getLabel() {
 		return _label;

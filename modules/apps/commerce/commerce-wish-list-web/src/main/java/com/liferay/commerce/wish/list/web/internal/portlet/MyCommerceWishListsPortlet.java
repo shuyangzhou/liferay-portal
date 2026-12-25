@@ -9,14 +9,12 @@ import com.liferay.commerce.price.CommerceProductPriceCalculation;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.permission.CommerceProductViewPermission;
-import com.liferay.commerce.wish.list.constants.CommerceWishListConstants;
 import com.liferay.commerce.wish.list.constants.CommerceWishListPortletKeys;
 import com.liferay.commerce.wish.list.helper.CommerceWishListHttpHelper;
 import com.liferay.commerce.wish.list.service.CommerceWishListItemService;
 import com.liferay.commerce.wish.list.service.CommerceWishListService;
 import com.liferay.commerce.wish.list.web.internal.display.context.CommerceWishListDisplayContext;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -67,8 +65,7 @@ public class MyCommerceWishListsPortlet extends MVCPortlet {
 				commerceProductPriceCalculation, _commerceProductViewPermission,
 				commerceWishListHttpHelper, commerceWishListItemService,
 				commerceWishListService, cpDefinitionHelper, cpInstanceHelper,
-				portal.getHttpServletRequest(renderRequest),
-				_portletResourcePermission);
+				portal.getHttpServletRequest(renderRequest));
 
 		renderRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, commerceWishListDisplayContext);
@@ -99,10 +96,5 @@ public class MyCommerceWishListsPortlet extends MVCPortlet {
 
 	@Reference
 	private CommerceProductViewPermission _commerceProductViewPermission;
-
-	@Reference(
-		target = "(resource.name=" + CommerceWishListConstants.RESOURCE_NAME + ")"
-	)
-	private PortletResourcePermission _portletResourcePermission;
 
 }

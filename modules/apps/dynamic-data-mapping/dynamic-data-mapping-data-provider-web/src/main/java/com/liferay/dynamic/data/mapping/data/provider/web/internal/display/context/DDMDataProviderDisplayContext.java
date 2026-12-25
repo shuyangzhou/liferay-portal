@@ -47,7 +47,6 @@ import com.liferay.portal.kernel.bean.BeanParamUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
@@ -646,18 +645,7 @@ public class DDMDataProviderDisplayContext {
 	}
 
 	private long[] _getGroupIds() {
-		long scopeGroupId = _ddmDataProviderRequestHelper.getScopeGroupId();
-
-		ThemeDisplay themeDisplay =
-			_ddmDataProviderRequestHelper.getThemeDisplay();
-
-		Group scopeGroup = themeDisplay.getScopeGroup();
-
-		if (scopeGroup.isStagingGroup()) {
-			scopeGroupId = scopeGroup.getGroupId();
-		}
-
-		return new long[] {scopeGroupId};
+		return new long[] {_ddmDataProviderRequestHelper.getScopeGroupId()};
 	}
 
 	private String _getKeywords() {

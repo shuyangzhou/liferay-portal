@@ -22,15 +22,6 @@ import org.osgi.service.component.annotations.Reference;
 public class LayoutSetModelListener extends BaseModelListener<LayoutSet> {
 
 	@Override
-	public void onAfterRemove(LayoutSet layoutSet) {
-	}
-
-	@Override
-	public void onAfterUpdate(
-		LayoutSet originalLayoutSet, LayoutSet layoutSet) {
-	}
-
-	@Override
 	public void onBeforeRemove(LayoutSet layoutSet)
 		throws ModelListenerException {
 

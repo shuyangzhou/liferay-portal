@@ -40,6 +40,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
+import com.liferay.portal.kernel.dao.search.SearchPaginationUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -171,14 +172,12 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 				return null;
 			}
 
-			int end = _searchContainer.getEnd();
-
-			if (end > catalogEntries.size()) {
-				end = catalogEntries.size();
-			}
+			int[] startAndEnd = SearchPaginationUtil.calculateStartAndEnd(
+				_searchContainer.getStart(), _searchContainer.getEnd(),
+				catalogEntries.size());
 
 			cpDataSourceResult = new CPDataSourceResult(
-				catalogEntries.subList(_searchContainer.getStart(), end),
+				catalogEntries.subList(startAndEnd[0], startAndEnd[1]),
 				catalogEntries.size());
 		}
 

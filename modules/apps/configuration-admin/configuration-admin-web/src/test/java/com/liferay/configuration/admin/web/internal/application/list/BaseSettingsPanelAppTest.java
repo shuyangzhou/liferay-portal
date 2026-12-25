@@ -251,9 +251,9 @@ public class BaseSettingsPanelAppTest {
 		);
 
 		Mockito.when(
-			configurationCategoryMenuDisplay.getConfigurationScopeDisplays()
+			configurationCategoryMenuDisplay.getConfigurationScopeDisplay()
 		).thenReturn(
-			Arrays.asList(configurationScopeDisplay)
+			configurationScopeDisplay
 		);
 
 		Mockito.when(

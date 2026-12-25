@@ -5,7 +5,6 @@
 
 package com.liferay.dispatch.web.internal.display.context;
 
-import com.liferay.dispatch.constants.DispatchPortletKeys;
 import com.liferay.dispatch.executor.DispatchTaskExecutorRegistry;
 import com.liferay.dispatch.metadata.DispatchTriggerMetadata;
 import com.liferay.dispatch.metadata.DispatchTriggerMetadataProvider;
@@ -20,7 +19,6 @@ import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.FastDateFormatConstants;
@@ -155,30 +153,6 @@ public class DispatchTriggerDisplayContext extends BaseDisplayContext {
 		return fastDateTimeFormat.format(dispatchTrigger.getNextFireDate());
 	}
 
-	public String getOrderByCol() {
-		if (Validator.isNotNull(_orderByCol)) {
-			return _orderByCol;
-		}
-
-		_orderByCol = SearchOrderByUtil.getOrderByCol(
-			dispatchRequestHelper.getRequest(), DispatchPortletKeys.DISPATCH,
-			"trigger-order-by-col", "modified-date");
-
-		return _orderByCol;
-	}
-
-	public String getOrderByType() {
-		if (Validator.isNotNull(_orderByType)) {
-			return _orderByType;
-		}
-
-		_orderByType = SearchOrderByUtil.getOrderByType(
-			dispatchRequestHelper.getRequest(), DispatchPortletKeys.DISPATCH,
-			"trigger-order-by-type", "desc");
-
-		return _orderByType;
-	}
-
 	public PortletURL getPortletURL() {
 		LiferayPortletResponse liferayPortletResponse =
 			dispatchRequestHelper.getLiferayPortletResponse();
@@ -221,9 +195,6 @@ public class DispatchTriggerDisplayContext extends BaseDisplayContext {
 			null, null);
 
 		_searchContainer.setEmptyResultsMessage("no-items-were-found");
-		_searchContainer.setOrderByCol(getOrderByCol());
-		_searchContainer.setOrderByComparator(null);
-		_searchContainer.setOrderByType(getOrderByType());
 		_searchContainer.setResultsAndTotal(
 			() -> _dispatchTriggerLocalService.getDispatchTriggers(
 				dispatchRequestHelper.getCompanyId(),
@@ -257,8 +228,6 @@ public class DispatchTriggerDisplayContext extends BaseDisplayContext {
 	private final DispatchTriggerLocalService _dispatchTriggerLocalService;
 	private final DispatchTriggerMetadataProvider
 		_dispatchTriggerMetadataProvider;
-	private String _orderByCol;
-	private String _orderByType;
 	private RowChecker _rowChecker;
 	private SearchContainer<DispatchTrigger> _searchContainer;
 

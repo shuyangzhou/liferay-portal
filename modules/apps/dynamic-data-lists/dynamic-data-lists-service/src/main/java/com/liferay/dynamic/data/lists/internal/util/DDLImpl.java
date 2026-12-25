@@ -76,10 +76,13 @@ public class DDLImpl implements DDL {
 			"recordId", record.getRecordId()
 		);
 
-		DDLRecordVersion recordVersion = record.getRecordVersion();
+		DDLRecordVersion recordVersion = null;
 
 		if (latestRecordVersion) {
 			recordVersion = record.getLatestRecordVersion();
+		}
+		else {
+			recordVersion = record.getRecordVersion();
 		}
 
 		for (Field field :

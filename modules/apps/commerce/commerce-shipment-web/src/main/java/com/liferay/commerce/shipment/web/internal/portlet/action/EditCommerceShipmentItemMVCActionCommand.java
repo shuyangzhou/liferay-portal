@@ -41,7 +41,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -79,7 +78,7 @@ public class EditCommerceShipmentItemMVCActionCommand
 
 		try {
 			if (cmd.equals(Constants.DELETE)) {
-				_deleteCommerceShipmentItems(actionRequest);
+				_deleteCommerceShipmentItem(actionRequest);
 			}
 			else if (cmd.equals(Constants.UPDATE)) {
 				try {
@@ -131,33 +130,12 @@ public class EditCommerceShipmentItemMVCActionCommand
 		}
 	}
 
-	private void _deleteCommerceShipmentItems(ActionRequest actionRequest)
+	private void _deleteCommerceShipmentItem(ActionRequest actionRequest)
 		throws PortalException {
 
-		long[] deleteCommerceShipmentItemIds = null;
-
-		long commerceShipmentItemId = ParamUtil.getLong(
-			actionRequest, "commerceShipmentItemId");
-
-		if (commerceShipmentItemId > 0) {
-			deleteCommerceShipmentItemIds = new long[] {commerceShipmentItemId};
-		}
-		else {
-			deleteCommerceShipmentItemIds = StringUtil.split(
-				ParamUtil.getString(
-					actionRequest, "deleteCommerceShipmentItemIds"),
-				0L);
-		}
-
-		boolean restoreStockQuantity = ParamUtil.getBoolean(
-			actionRequest, "restoreStockQuantity");
-
-		for (long deleteCommerceShipmentItemId :
-				deleteCommerceShipmentItemIds) {
-
-			_commerceShipmentItemService.deleteCommerceShipmentItem(
-				deleteCommerceShipmentItemId, restoreStockQuantity);
-		}
+		_commerceShipmentItemService.deleteCommerceShipmentItem(
+			ParamUtil.getLong(actionRequest, "commerceShipmentItemId"),
+			ParamUtil.getBoolean(actionRequest, "restoreStockQuantity"));
 	}
 
 	private String _getSaveAndContinueRedirect(ActionRequest actionRequest)

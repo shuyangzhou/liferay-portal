@@ -16,7 +16,6 @@ import org.osgi.service.component.annotations.Component;
  */
 @Component(
 	property = {
-		"dynamic.data.mapping.form.builder.servlet=true",
 		"filter.init.auth.verifier.PortalSessionAuthVerifier.check.csrf.token=false",
 		"filter.init.auth.verifier.PortalSessionAuthVerifier.urls.includes=/dynamic-data-mapping-form-builder-provider-instance-parameter-settings/*",
 		"osgi.http.whiteboard.filter.name=com.liferay.dynamic.data.mapping.form.builder.internal.servlet.filter.DDMDataProviderInstanceParameterSettingsAuthVerifierFilter",

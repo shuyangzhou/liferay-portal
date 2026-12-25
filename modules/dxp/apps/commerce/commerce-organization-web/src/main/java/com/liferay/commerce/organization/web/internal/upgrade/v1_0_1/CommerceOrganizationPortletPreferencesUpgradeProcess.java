@@ -33,8 +33,7 @@ public class CommerceOrganizationPortletPreferencesUpgradeProcess
 		try (PreparedStatement selectPreparedStatement =
 				connection.prepareStatement(
 					StringBundler.concat(
-						"select PortletPreferenceValue.name, ",
-						"PortletPreferenceValue.smallValue from ",
+						"select PortletPreferenceValue.smallValue from ",
 						"PortletPreferenceValue inner join PortletPreferences ",
 						"on PortletPreferenceValue.portletPreferencesId = ",
 						"PortletPreferences.portletPreferencesId where ",
@@ -52,27 +51,24 @@ public class CommerceOrganizationPortletPreferencesUpgradeProcess
 
 			try (ResultSet resultSet = selectPreparedStatement.executeQuery()) {
 				while (resultSet.next()) {
-					String name = resultSet.getString("name");
+					updatePreparedStatement.setString(
+						1, "rootOrganizationExternalReferenceCode");
+
 					String smallValue = resultSet.getString("smallValue");
 
-					if (name.equals("rootOrganizationId")) {
+					Organization organization =
+						_organizationLocalService.fetchOrganization(
+							GetterUtil.getLong(smallValue));
+
+					if (organization == null) {
+						updatePreparedStatement.setString(2, null);
+					}
+					else {
 						updatePreparedStatement.setString(
-							1, "rootOrganizationExternalReferenceCode");
-
-						Organization organization =
-							_organizationLocalService.fetchOrganization(
-								GetterUtil.getLong(smallValue));
-
-						if (organization == null) {
-							updatePreparedStatement.setString(2, null);
-						}
-						else {
-							updatePreparedStatement.setString(
-								2, organization.getExternalReferenceCode());
-						}
+							2, organization.getExternalReferenceCode());
 					}
 
-					updatePreparedStatement.setString(3, name);
+					updatePreparedStatement.setString(3, "rootOrganizationId");
 					updatePreparedStatement.setString(4, smallValue);
 
 					updatePreparedStatement.addBatch();

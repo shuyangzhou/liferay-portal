@@ -9,8 +9,6 @@ import com.liferay.oauth2.provider.scope.liferay.OAuth2ProviderScopeLiferayAcces
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.url.pattern.mapper.URLPatternMapper;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
@@ -21,6 +19,7 @@ import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -42,6 +41,7 @@ import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Arthur Chan
@@ -98,11 +98,6 @@ public class PortalCORSServletFilter extends BaseFilter {
 	}
 
 	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	@Override
 	protected void processFilter(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, FilterChain filterChain)
@@ -142,7 +137,7 @@ public class PortalCORSServletFilter extends BaseFilter {
 					(PropsValues.CORS_DISABLE_AUTHORIZATION_CONTEXT_CHECK ||
 					 OAuth2ProviderScopeLiferayAccessControlContext.
 						 isOAuth2AuthVerified() ||
-					 _isGuest())) {
+					 _isGuest(httpServletRequest))) {
 
 					corsSupport.writeResponseHeaders(
 						httpServletRequest::getHeader,
@@ -185,23 +180,33 @@ public class PortalCORSServletFilter extends BaseFilter {
 		return null;
 	}
 
-	private boolean _isGuest() {
+	private boolean _isGuest(HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		User user = null;
+
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
 		if (permissionChecker == null) {
-			return true;
-		}
+			user = _portal.getUser(httpServletRequest);
 
-		User user = permissionChecker.getUser();
+			if (user == null) {
+				return true;
+			}
+		}
+		else {
+			user = permissionChecker.getUser();
+		}
 
 		return user.isGuestUser();
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		PortalCORSServletFilter.class);
-
 	private String _contextPath;
+
+	@Reference
+	private Portal _portal;
+
 	private ServiceRegistration<ConfigurationModelListener>
 		_serviceRegistration;
 

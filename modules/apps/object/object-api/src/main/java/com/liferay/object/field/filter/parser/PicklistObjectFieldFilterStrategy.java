@@ -78,6 +78,10 @@ public class PicklistObjectFieldFilterStrategy
 				_listTypeEntryLocalService.fetchListTypeEntry(
 					_listTypeDefinitionId, jsonArray.getString(i));
 
+			if (listTypeEntry == null) {
+				continue;
+			}
+
 			selectionFDSFilterItems.add(
 				new SelectionFDSFilterItem(
 					listTypeEntry.getName(locale), jsonArray.getString(i)));

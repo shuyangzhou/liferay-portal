@@ -233,15 +233,7 @@ public class TalendArchiveParserUtil {
 			StringUtil.replace(jobVersion, CharPool.PERIOD, CharPool.UNDERLINE),
 			".jar");
 
-		Path jobJarPath = jobDirectoryPath.resolve(
-			StringUtil.toLowerCase(jarName));
-
-		if (jobJarPath != null) {
-			return jobJarPath;
-		}
-
-		throw new IllegalArgumentException(
-			"Unable to determine job JAR directory for " + jobName);
+		return jobDirectoryPath.resolve(StringUtil.toLowerCase(jarName));
 	}
 
 	private static List<String> _getJobLibEntries(Path jobDirectoryPath)

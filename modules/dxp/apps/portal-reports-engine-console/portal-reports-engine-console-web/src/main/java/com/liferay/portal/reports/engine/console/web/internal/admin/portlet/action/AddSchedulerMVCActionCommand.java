@@ -85,6 +85,9 @@ public class AddSchedulerMVCActionCommand extends BaseMVCActionCommand {
 		JSONArray reportParametersJSONArray = _jsonFactory.createJSONArray(
 			definition.getReportParameters());
 
+		DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
+			"yyyy-MM-dd", themeDisplay.getTimeZone());
+
 		for (int i = 0; i < reportParametersJSONArray.length(); i++) {
 			JSONObject definitionReportParameterJSONObject =
 				reportParametersJSONArray.getJSONObject(i);
@@ -95,7 +98,8 @@ public class AddSchedulerMVCActionCommand extends BaseMVCActionCommand {
 				).put(
 					"value",
 					_getEntryReportParameterValue(
-						actionRequest, definitionReportParameterJSONObject)
+						actionRequest, dateFormat,
+						definitionReportParameterJSONObject)
 				));
 		}
 
@@ -117,7 +121,7 @@ public class AddSchedulerMVCActionCommand extends BaseMVCActionCommand {
 	}
 
 	private String _getEntryReportParameterValue(
-		ActionRequest actionRequest,
+		ActionRequest actionRequest, DateFormat dateFormat,
 		JSONObject definitionReportParameterJSONObject) {
 
 		String key = definitionReportParameterJSONObject.getString("key");
@@ -140,27 +144,24 @@ public class AddSchedulerMVCActionCommand extends BaseMVCActionCommand {
 			Calendar calendar = ReportsEngineConsoleUtil.getDate(
 				actionRequest, "schedulerEndDate", true);
 
-			return _dateFormat.format(calendar.getTime());
+			return dateFormat.format(calendar.getTime());
 		}
 		else if (variable.equals("startDate")) {
 			Calendar calendar = ReportsEngineConsoleUtil.getDate(
 				actionRequest, "schedulerStartDate", true);
 
-			return _dateFormat.format(calendar.getTime());
+			return dateFormat.format(calendar.getTime());
 		}
 
 		Calendar calendar = ReportsEngineConsoleUtil.getDate(
-			actionRequest, key, false);
+			actionRequest, key, true);
 
-		return _dateFormat.format(calendar.getTime());
+		return dateFormat.format(calendar.getTime());
 	}
 
 	private static final int _END_DATE_TYPE_END_BY = 1;
 
 	private static final int _END_DATE_TYPE_NO_END_DATE = 0;
-
-	private final DateFormat _dateFormat =
-		DateFormatFactoryUtil.getSimpleDateFormat("yyyy-MM-dd");
 
 	@Reference
 	private DefinitionService _definitionService;

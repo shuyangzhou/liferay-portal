@@ -14,9 +14,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.journal.constants.JournalPortletKeys;
-import com.liferay.journal.model.JournalArticle;
-import com.liferay.journal.service.JournalArticleLocalService;
-import com.liferay.journal.service.persistence.JournalArticleUtil;
 import com.liferay.journal.web.internal.exception.DDMStructureValidationModelListenerException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -28,7 +25,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -105,13 +101,6 @@ public class UpdateDataDefinitionMVCActionCommand
 
 			throw ddmStructureValidationModelListenerException;
 		}
-
-		List<JournalArticle> journalArticles =
-			_journalArticleLocalService.getStructureArticles(dataDefinitionId);
-
-		for (JournalArticle journalArticle : journalArticles) {
-			JournalArticleUtil.clearCache(journalArticle);
-		}
 	}
 
 	private void _restoreDefaultValues(
@@ -146,9 +135,6 @@ public class UpdateDataDefinitionMVCActionCommand
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;
-
-	@Reference
-	private JournalArticleLocalService _journalArticleLocalService;
 
 	@Reference
 	private Localization _localization;

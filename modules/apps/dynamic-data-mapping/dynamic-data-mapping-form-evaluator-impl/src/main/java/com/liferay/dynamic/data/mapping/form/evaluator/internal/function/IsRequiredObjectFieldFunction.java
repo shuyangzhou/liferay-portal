@@ -10,7 +10,6 @@ import com.liferay.dynamic.data.mapping.expression.DDMExpressionParameterAccesso
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionParameterAccessorAware;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 
 import java.util.Objects;
@@ -23,10 +22,6 @@ public class IsRequiredObjectFieldFunction
 			   DDMExpressionParameterAccessorAware {
 
 	public static final String NAME = "isRequiredObjectField";
-
-	public IsRequiredObjectFieldFunction(JSONFactory jsonFactory) {
-		this.jsonFactory = jsonFactory;
-	}
 
 	@Override
 	public Boolean apply(String fieldName) {
@@ -57,8 +52,6 @@ public class IsRequiredObjectFieldFunction
 
 		_ddmExpressionParameterAccessor = ddmExpressionParameterAccessor;
 	}
-
-	protected JSONFactory jsonFactory;
 
 	private DDMExpressionParameterAccessor _ddmExpressionParameterAccessor;
 

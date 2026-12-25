@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.service.impl;
 
+import com.liferay.dynamic.data.mapping.constants.DDMFormInstanceConstants;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.exception.FormInstanceNameException;
 import com.liferay.dynamic.data.mapping.exception.FormInstanceStructureIdException;
@@ -103,7 +104,7 @@ public class DDMFormInstanceLocalServiceImpl
 		ddmFormInstance.setUserId(user.getUserId());
 		ddmFormInstance.setUserName(user.getFullName());
 		ddmFormInstance.setStructureId(ddmStructureId);
-		ddmFormInstance.setVersion(_VERSION_DEFAULT);
+		ddmFormInstance.setVersion(DDMFormInstanceConstants.VERSION_DEFAULT);
 		ddmFormInstance.setNameMap(nameMap, defaultLocale);
 		ddmFormInstance.setDescriptionMap(descriptionMap, defaultLocale);
 		ddmFormInstance.setSettings(_serialize(settingsDDMFormValues));
@@ -132,7 +133,7 @@ public class DDMFormInstanceLocalServiceImpl
 
 		_addFormInstanceVersion(
 			_getStructureVersionId(ddmStructureId), user, ddmFormInstance,
-			_VERSION_DEFAULT, serviceContext);
+			DDMFormInstanceConstants.VERSION_DEFAULT, serviceContext);
 
 		return updatedDDMFormInstance;
 	}
@@ -711,8 +712,6 @@ public class DDMFormInstanceLocalServiceImpl
 					ddmStructureId);
 		}
 	}
-
-	private static final String _VERSION_DEFAULT = "1.0";
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;

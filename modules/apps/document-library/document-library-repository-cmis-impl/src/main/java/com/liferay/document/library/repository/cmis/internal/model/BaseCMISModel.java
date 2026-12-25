@@ -9,7 +9,6 @@ import com.liferay.document.library.repository.cmis.internal.CMISRepository;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.util.ExpandoBridgeFactoryUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
@@ -83,12 +82,11 @@ public abstract class BaseCMISModel {
 		return actions.contains(action);
 	}
 
-	protected abstract CMISRepository getCmisRepository();
-
-	@SuppressWarnings("unused")
-	protected Folder getParentFolder() throws PortalException {
+	protected Folder getCachedParentFolder() {
 		return _parentFolder;
 	}
+
+	protected abstract CMISRepository getCmisRepository();
 
 	protected User getUser(String createdBy) {
 		User user = null;

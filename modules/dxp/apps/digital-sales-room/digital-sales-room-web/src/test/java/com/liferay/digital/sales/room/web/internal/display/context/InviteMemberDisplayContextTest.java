@@ -107,8 +107,8 @@ public class InviteMemberDisplayContextTest {
 		InviteMemberDisplayContext inviteMemberDisplayContext =
 			new InviteMemberDisplayContext(
 				RandomTestUtil.randomString() + "@liferay.com", _group,
-				_getMockHttpServletRequest(), RandomTestUtil.randomLong(),
-				_themeDisplay, RandomTestUtil.randomString());
+				_getMockHttpServletRequest(), _themeDisplay,
+				RandomTestUtil.randomString());
 
 		Assert.assertEquals(
 			_PORTAL_URL, inviteMemberDisplayContext.getBackURL());
@@ -121,8 +121,7 @@ public class InviteMemberDisplayContextTest {
 		InviteMemberDisplayContext inviteMemberDisplayContext =
 			new InviteMemberDisplayContext(
 				emailAddress, _group, _getMockHttpServletRequest(),
-				RandomTestUtil.randomLong(), _themeDisplay,
-				RandomTestUtil.randomString());
+				_themeDisplay, RandomTestUtil.randomString());
 
 		Assert.assertEquals(
 			emailAddress, inviteMemberDisplayContext.getEmailAddress());
@@ -133,8 +132,8 @@ public class InviteMemberDisplayContextTest {
 		InviteMemberDisplayContext inviteMemberDisplayContext =
 			new InviteMemberDisplayContext(
 				RandomTestUtil.randomString() + "@liferay.com", _group,
-				_getMockHttpServletRequest(), RandomTestUtil.randomLong(),
-				_themeDisplay, RandomTestUtil.randomString());
+				_getMockHttpServletRequest(), _themeDisplay,
+				RandomTestUtil.randomString());
 
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -144,27 +143,13 @@ public class InviteMemberDisplayContextTest {
 	}
 
 	@Test
-	public void testGetRoomId() {
-		long roomId = RandomTestUtil.randomLong();
-
-		InviteMemberDisplayContext inviteMemberDisplayContext =
-			new InviteMemberDisplayContext(
-				RandomTestUtil.randomString() + "@liferay.com", _group,
-				_getMockHttpServletRequest(), roomId, _themeDisplay,
-				RandomTestUtil.randomString());
-
-		Assert.assertEquals(roomId, inviteMemberDisplayContext.getRoomId());
-	}
-
-	@Test
 	public void testGetTicketKey() {
 		String ticketKey = RandomTestUtil.randomString();
 
 		InviteMemberDisplayContext inviteMemberDisplayContext =
 			new InviteMemberDisplayContext(
 				RandomTestUtil.randomString() + "@liferay.com", _group,
-				_getMockHttpServletRequest(), RandomTestUtil.randomLong(),
-				_themeDisplay, ticketKey);
+				_getMockHttpServletRequest(), _themeDisplay, ticketKey);
 
 		Assert.assertEquals(
 			ticketKey, inviteMemberDisplayContext.getTicketKey());

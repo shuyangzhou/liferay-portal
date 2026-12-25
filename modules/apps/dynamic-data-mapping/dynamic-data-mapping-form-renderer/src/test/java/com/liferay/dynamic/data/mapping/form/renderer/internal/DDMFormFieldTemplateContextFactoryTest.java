@@ -100,7 +100,7 @@ public class DDMFormFieldTemplateContextFactoryTest {
 
 		DDMFormFieldTemplateContextFactory ddmFormFieldTemplateContextFactory =
 			_createDDMFormFieldTemplateContextFactory(
-				ddmForm, ddmFormField.getName(), Collections.emptyMap(),
+				ddmForm, Collections.emptyMap(),
 				Collections.singletonList(ddmFormFieldValue), false,
 				_getTextDDMFormFieldTemplateContextContributor());
 
@@ -175,8 +175,7 @@ public class DDMFormFieldTemplateContextFactoryTest {
 
 		DDMFormFieldTemplateContextFactory ddmFormFieldTemplateContextFactory =
 			_createDDMFormFieldTemplateContextFactory(
-				ddmForm, ddmFormField.getName(), ddmFormFieldsPropertyChanges,
-				ddmFormFieldValues, true,
+				ddmForm, ddmFormFieldsPropertyChanges, ddmFormFieldValues, true,
 				_getTextDDMFormFieldTemplateContextContributor());
 
 		List<Object> fields = ddmFormFieldTemplateContextFactory.create();
@@ -234,9 +233,8 @@ public class DDMFormFieldTemplateContextFactoryTest {
 
 		DDMFormFieldTemplateContextFactory ddmFormFieldTemplateContextFactory =
 			_createDDMFormFieldTemplateContextFactory(
-				ddmForm, ddmFormField.getName(), ddmFormFieldsPropertyChanges,
-				ddmFormFieldValues, false,
-				_getTextDDMFormFieldTemplateContextContributor());
+				ddmForm, ddmFormFieldsPropertyChanges, ddmFormFieldValues,
+				false, _getTextDDMFormFieldTemplateContextContributor());
 
 		List<Object> fields = ddmFormFieldTemplateContextFactory.create();
 
@@ -304,9 +302,8 @@ public class DDMFormFieldTemplateContextFactoryTest {
 
 		DDMFormFieldTemplateContextFactory ddmFormFieldTemplateContextFactory =
 			_createDDMFormFieldTemplateContextFactory(
-				ddmForm, ddmFormField.getName(), ddmFormFieldsPropertyChanges,
-				ddmFormFieldValues, false,
-				_getTextDDMFormFieldTemplateContextContributor());
+				ddmForm, ddmFormFieldsPropertyChanges, ddmFormFieldValues,
+				false, _getTextDDMFormFieldTemplateContextContributor());
 
 		List<Object> fields = ddmFormFieldTemplateContextFactory.create();
 
@@ -401,7 +398,7 @@ public class DDMFormFieldTemplateContextFactoryTest {
 
 	private DDMFormFieldTemplateContextFactory
 		_createDDMFormFieldTemplateContextFactory(
-			DDMForm ddmForm, String ddmFormFieldName,
+			DDMForm ddmForm,
 			Map<DDMFormEvaluatorFieldContextKey, Map<String, Object>>
 				ddmFormFieldsPropertyChanges,
 			List<DDMFormFieldValue> ddmFormFieldValues, boolean ddmFormReadOnly,
@@ -418,12 +415,11 @@ public class DDMFormFieldTemplateContextFactoryTest {
 
 		DDMFormFieldTemplateContextFactory ddmFormFieldTemplateContextFactory =
 			new DDMFormFieldTemplateContextFactory(
-				_ddmFormEvaluator, ddmFormFieldName,
-				ddmForm.getDDMFormFieldsMap(true), ddmFormFieldsPropertyChanges,
-				ddmFormFieldValues, ddmFormRenderingContext,
-				_ddmStructureLayoutLocalService, _ddmStructureLocalService,
-				_groupLocalService, _htmlParser, new JSONFactoryImpl(), true,
-				new DDMFormLayout());
+				_ddmFormEvaluator, ddmForm.getDDMFormFieldsMap(true),
+				ddmFormFieldsPropertyChanges, ddmFormFieldValues,
+				ddmFormRenderingContext, _ddmStructureLayoutLocalService,
+				_ddmStructureLocalService, _groupLocalService, _htmlParser,
+				new JSONFactoryImpl(), true, new DDMFormLayout());
 
 		ddmFormFieldTemplateContextFactory.setDDMFormFieldTypeServicesRegistry(
 			mockDDMFormFieldTypeServicesRegistry(

@@ -7,7 +7,6 @@ package com.liferay.commerce.machine.learning.internal.forecast;
 
 import com.liferay.commerce.machine.learning.forecast.CommerceMLForecast;
 import com.liferay.commerce.machine.learning.internal.forecast.constants.CommerceMLForecastField;
-import com.liferay.commerce.machine.learning.internal.forecast.constants.CommerceMLForecastPeriod;
 import com.liferay.commerce.machine.learning.internal.search.constants.IndexNamePatterns;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.HashUtil;
@@ -83,16 +82,6 @@ public abstract class BaseCommerceMLForecastServiceImpl
 		}
 
 		return model;
-	}
-
-	protected BooleanQuery getBooleanQuery(
-		String scope, String period, String target) {
-
-		return new BooleanQuery() {
-			{
-				setPreBooleanFilter(_getBooleanFilter(scope, period, target));
-			}
-		};
 	}
 
 	protected BooleanQuery getBooleanQuery(
@@ -247,29 +236,15 @@ public abstract class BaseCommerceMLForecastServiceImpl
 		return document;
 	}
 
-	protected Date getEndDate(
-		Date endDate, CommerceMLForecastPeriod commerceMLForecastPeriod,
-		int stepCount) {
-
+	protected Date getEndDate(Date endDate, int stepCount) {
 		LocalDateTime endLocalDateTime = LocalDateTime.ofInstant(
 			endDate.toInstant(), DEFAULT_ZONE_OFFSET);
 
 		endLocalDateTime = endLocalDateTime.truncatedTo(ChronoUnit.DAYS);
 
-		if (commerceMLForecastPeriod.equals(CommerceMLForecastPeriod.MONTH)) {
-			endLocalDateTime = endLocalDateTime.with(
-				ChronoField.DAY_OF_MONTH, 1);
+		endLocalDateTime = endLocalDateTime.with(ChronoField.DAY_OF_MONTH, 1);
 
-			endLocalDateTime = endLocalDateTime.plusMonths(stepCount);
-		}
-		else {
-			endLocalDateTime = endLocalDateTime.with(
-				ChronoField.DAY_OF_WEEK, 1);
-
-			endLocalDateTime = endLocalDateTime.plusWeeks(stepCount);
-		}
-
-		return _toDate(endLocalDateTime);
+		return _toDate(endLocalDateTime.plusMonths(stepCount));
 	}
 
 	protected long getHash(Object... values) {
@@ -313,29 +288,16 @@ public abstract class BaseCommerceMLForecastServiceImpl
 		};
 	}
 
-	protected Date getStartDate(
-		Date startDate, CommerceMLForecastPeriod commerceMLForecastPeriod,
-		int stepCount) {
-
+	protected Date getStartDate(Date startDate, int stepCount) {
 		LocalDateTime startLocalDateTime = LocalDateTime.ofInstant(
 			startDate.toInstant(), DEFAULT_ZONE_OFFSET);
 
 		startLocalDateTime = startLocalDateTime.truncatedTo(ChronoUnit.DAYS);
 
-		if (commerceMLForecastPeriod.equals(CommerceMLForecastPeriod.MONTH)) {
-			startLocalDateTime = startLocalDateTime.with(
-				ChronoField.DAY_OF_MONTH, 1);
+		startLocalDateTime = startLocalDateTime.with(
+			ChronoField.DAY_OF_MONTH, 1);
 
-			startLocalDateTime = startLocalDateTime.minusMonths(stepCount);
-		}
-		else {
-			startLocalDateTime = startLocalDateTime.with(
-				ChronoField.DAY_OF_WEEK, 1);
-
-			startLocalDateTime = startLocalDateTime.minusWeeks(stepCount);
-		}
-
-		return _toDate(startLocalDateTime);
+		return _toDate(startLocalDateTime.minusMonths(stepCount));
 	}
 
 	protected abstract Document toDocumentModel(T model);

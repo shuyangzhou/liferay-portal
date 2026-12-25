@@ -195,7 +195,7 @@ public class GetCollaboratorsMVCResourceCommand extends BaseMVCResourceCommand {
 			User roleUser = users.get(userGroupRole.getUserId());
 
 			if ((role == null) || (roleUser == null) ||
-				(roleUser.getUserId() == user.getUserId())) {
+				(roleUser.getUserId() == ctCollection.getUserId())) {
 
 				continue;
 			}

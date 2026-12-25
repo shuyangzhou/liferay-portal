@@ -280,9 +280,13 @@ public class UserGroupResourceImpl
 		}
 
 		com.liferay.portal.kernel.model.UserGroup serviceBuilderUserGroup =
-			_userGroupService.updateUserGroup(
-				userGroup.getExternalReferenceCode(), userGroupId,
-				userGroup.getName(), userGroup.getDescription(), null);
+			_userGroupService.getUserGroup(userGroupId);
+
+		serviceBuilderUserGroup = _userGroupService.updateUserGroup(
+			GetterUtil.getString(
+				userGroup.getExternalReferenceCode(),
+				serviceBuilderUserGroup.getExternalReferenceCode()),
+			userGroupId, userGroup.getName(), userGroup.getDescription(), null);
 
 		return _toUserGroup(
 			_updateNestedResources(userGroup, serviceBuilderUserGroup));

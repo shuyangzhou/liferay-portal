@@ -835,8 +835,15 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 
 			if (assertEntryAssetTagIds != null) {
 				for (Object[] assetEntryAssetTag : assertEntryAssetTagIds) {
-					assetTagPersistence.remove((Long)assetEntryAssetTag[1]);
+					if (!entry.isVisible()) {
+						continue;
+					}
+
+					_assetTagLocalService.decrementAssetCount(
+						(Long)assetEntryAssetTag[1], entry.getClassNameId());
 				}
+
+				assetEntryPersistence.clearAssetTags(entry.getEntryId());
 			}
 
 			// Entry

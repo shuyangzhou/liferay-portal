@@ -52,10 +52,6 @@ public class DDMFormValuesFilter {
 		return filteredDDMFormFieldValues;
 	}
 
-	public boolean isGreedy() {
-		return _greedy;
-	}
-
 	public void setDDMFormFieldValueMatcher(
 		DDMFormFieldValueMatcher ddmFormFieldValueMatcher) {
 

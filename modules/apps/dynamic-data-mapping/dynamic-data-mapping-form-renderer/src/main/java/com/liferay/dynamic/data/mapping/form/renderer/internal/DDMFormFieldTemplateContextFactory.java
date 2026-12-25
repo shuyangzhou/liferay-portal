@@ -73,7 +73,7 @@ import java.util.Set;
 public class DDMFormFieldTemplateContextFactory {
 
 	public DDMFormFieldTemplateContextFactory(
-		DDMFormEvaluator ddmFormEvaluator, String ddmFormFieldName,
+		DDMFormEvaluator ddmFormEvaluator,
 		Map<String, DDMFormField> ddmFormFieldsMap,
 		Map<DDMFormEvaluatorFieldContextKey, Map<String, Object>>
 			ddmFormFieldsPropertyChanges,
@@ -86,7 +86,6 @@ public class DDMFormFieldTemplateContextFactory {
 		DDMFormLayout parentDDMFormLayout) {
 
 		_ddmFormEvaluator = ddmFormEvaluator;
-		_ddmFormFieldName = ddmFormFieldName;
 		_ddmFormFieldsMap = ddmFormFieldsMap;
 		_ddmFormFieldsPropertyChanges = ddmFormFieldsPropertyChanges;
 		_ddmFormFieldValues = ddmFormFieldValues;
@@ -765,12 +764,6 @@ public class DDMFormFieldTemplateContextFactory {
 		ddmFormFieldTemplateContext.put("transient", isTransient);
 	}
 
-	private void _setDDMFormFieldTemplateContextType(
-		Map<String, Object> ddmFormFieldTemplateContext, String type) {
-
-		ddmFormFieldTemplateContext.put("type", type);
-	}
-
 	private void _setDDMFormFieldTemplateContextValid(
 		Map<String, Object> changedProperties,
 		Map<String, Object> ddmFormFieldTemplateContext, boolean defaultValue) {
@@ -997,8 +990,6 @@ public class DDMFormFieldTemplateContextFactory {
 			ddmFormFieldTemplateContext, ddmFormField.isShowLabel());
 		_setDDMFormFieldTemplateContextTransient(
 			ddmFormFieldTemplateContext, ddmFormField.isTransient());
-		_setDDMFormFieldTemplateContextType(
-			ddmFormFieldTemplateContext, ddmFormField.getType());
 		_setDDMFormFieldTemplateContextVisibilityExpression(
 			ddmFormFieldTemplateContext,
 			ddmFormField.getVisibilityExpression());
@@ -1116,7 +1107,6 @@ public class DDMFormFieldTemplateContextFactory {
 		DDMFormFieldTemplateContextFactory.class);
 
 	private final DDMFormEvaluator _ddmFormEvaluator;
-	private final String _ddmFormFieldName;
 	private DDMFormFieldTypeServicesRegistry _ddmFormFieldTypeServicesRegistry;
 	private final List<DDMFormFieldValue> _ddmFormFieldValues;
 	private final Map<String, DDMFormField> _ddmFormFieldsMap;

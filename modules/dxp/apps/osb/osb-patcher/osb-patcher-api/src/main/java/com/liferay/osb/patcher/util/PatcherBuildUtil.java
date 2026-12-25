@@ -2112,7 +2112,7 @@ public class PatcherBuildUtil {
 		if (isMergeOnly(patcherBuild)) {
 			patcherBuild = PatcherBuildLocalServiceUtil.updateStatus(
 				user.getUserId(), patcherBuild.getPatcherBuildId(),
-				WorkflowConstants.STATUS_BUILD_CONFLICT_MERGING_ONLY);
+				WorkflowConstants.STATUS_BUILD_COMPLETE_MERGING_ONLY);
 
 			workflowParentPatcherBuild(user, patcherBuild);
 		}

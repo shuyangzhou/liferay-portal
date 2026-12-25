@@ -168,7 +168,7 @@ public class SearchResultsMVCRenderCommandTest {
 		Assert.assertEquals(1, configurationEntryIterator.getTotal());
 
 		List<ConfigurationEntry> results =
-			configurationEntryIterator.getResults();
+			configurationEntryIterator.getResults(0, 1);
 
 		ConfigurationEntry configurationEntry = results.get(0);
 

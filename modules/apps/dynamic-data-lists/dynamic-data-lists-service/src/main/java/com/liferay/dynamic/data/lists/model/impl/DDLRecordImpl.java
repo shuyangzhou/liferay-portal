@@ -30,12 +30,19 @@ public class DDLRecordImpl extends DDLRecordBaseImpl {
 	public List<DDMFormFieldValue> getDDMFormFieldValues(String fieldName)
 		throws PortalException {
 
-		DDMFormValues ddmFormValues = getDDMFormValues();
+		long ddmStorageId = getDDMStorageId();
 
-		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
-			ddmFormValues.getDDMFormFieldValuesMap();
+		if ((_ddmFormFieldValuesMap == null) ||
+			(_ddmFormFieldValuesStorageId != ddmStorageId)) {
 
-		return ddmFormFieldValuesMap.get(fieldName);
+			DDMFormValues ddmFormValues = getDDMFormValues();
+
+			_ddmFormFieldValuesMap = ddmFormValues.getDDMFormFieldValuesMap();
+
+			_ddmFormFieldValuesStorageId = ddmStorageId;
+		}
+
+		return _ddmFormFieldValuesMap.get(fieldName);
 	}
 
 	@Override
@@ -93,5 +100,8 @@ public class DDLRecordImpl extends DDLRecordBaseImpl {
 
 		return recordVersion.getStatus();
 	}
+
+	private Map<String, List<DDMFormFieldValue>> _ddmFormFieldValuesMap;
+	private long _ddmFormFieldValuesStorageId;
 
 }

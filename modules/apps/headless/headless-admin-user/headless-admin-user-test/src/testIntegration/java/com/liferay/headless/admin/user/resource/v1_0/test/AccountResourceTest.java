@@ -1433,7 +1433,8 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 			ArrayUtil.exists(
 				getAccount.getAccountRoles(),
 				innerAccountRole ->
-					innerAccountRole.getId() == accountRole.getRoleId()));
+					innerAccountRole.getId() ==
+						accountRole.getAccountRoleId()));
 		Assert.assertTrue(
 			ArrayUtil.exists(
 				getAccount.getAccountUserAccounts(),

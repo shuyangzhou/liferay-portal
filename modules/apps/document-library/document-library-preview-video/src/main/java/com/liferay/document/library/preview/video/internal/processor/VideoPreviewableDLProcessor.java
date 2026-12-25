@@ -432,8 +432,6 @@ public class VideoPreviewableDLProcessor
 			_fileVersionPreviewEventListener.onSuccess(fileVersion);
 		}
 		catch (Exception exception) {
-			_fileVersionPreviewEventListener.onFailure(fileVersion);
-
 			if (_log.isWarnEnabled()) {
 				_log.warn(
 					StringBundler.concat(
@@ -536,17 +534,8 @@ public class VideoPreviewableDLProcessor
 						tempFileId, _PREVIEW_TYPES[i]);
 				}
 
-				try {
-					_generateVideo(
-						destinationFileVersion, videoTempFile,
-						previewTempFiles);
-				}
-				catch (Exception exception) {
-					_fileVersionPreviewEventListener.onFailure(
-						destinationFileVersion);
-
-					_log.error(exception);
-				}
+				_generateVideo(
+					destinationFileVersion, videoTempFile, previewTempFiles);
 			}
 
 			if (!hasThumbnails(destinationFileVersion)) {

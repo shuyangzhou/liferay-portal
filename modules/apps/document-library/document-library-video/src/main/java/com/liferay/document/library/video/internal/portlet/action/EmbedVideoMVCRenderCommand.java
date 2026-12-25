@@ -10,7 +10,7 @@ import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLProcessorConstants;
 import com.liferay.document.library.kernel.processor.DLProcessor;
 import com.liferay.document.library.kernel.processor.VideoProcessor;
-import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.preview.exception.DLFileEntryPreviewGenerationException;
 import com.liferay.document.library.service.DLFileVersionPreviewLocalService;
 import com.liferay.document.library.video.internal.constants.DLVideoPortletKeys;
@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.repository.model.FileVersion;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -53,35 +54,38 @@ public class EmbedVideoMVCRenderCommand implements MVCRenderCommand {
 		RenderRequest renderRequest, RenderResponse renderResponse) {
 
 		try {
-			FileVersion fileVersion = _dlAppLocalService.getFileVersion(
+			FileVersion fileVersion = _dlAppService.getFileVersion(
 				ParamUtil.getLong(renderRequest, "fileVersionId"));
 
-			if (fileVersion != null) {
+			renderRequest.setAttribute(
+				FileVersion.class.getName(), fileVersion);
+
+			VideoProcessor videoProcessor = (VideoProcessor)_dlProcessor;
+
+			if (videoProcessor.hasVideo(fileVersion)) {
+				String videoPosterURL = _getVideoPosterURL(
+					fileVersion,
+					(ThemeDisplay)renderRequest.getAttribute(
+						WebKeys.THEME_DISPLAY));
+
 				renderRequest.setAttribute(
-					FileVersion.class.getName(), fileVersion);
+					DLVideoWebKeys.PREVIEW_FILE_URLS,
+					_getPreviewFileURLs(
+						fileVersion, videoPosterURL, renderRequest));
+				renderRequest.setAttribute(
+					DLVideoWebKeys.VIDEO_POSTER_URL, videoPosterURL);
 
-				VideoProcessor videoProcessor = (VideoProcessor)_dlProcessor;
+				return "/embed/video.jsp";
+			}
+			else if (_isPreviewFailure(fileVersion)) {
+				return "/embed/error.jsp";
+			}
 
-				if (videoProcessor.hasVideo(fileVersion)) {
-					String videoPosterURL = _getVideoPosterURL(
-						fileVersion,
-						(ThemeDisplay)renderRequest.getAttribute(
-							WebKeys.THEME_DISPLAY));
-
-					renderRequest.setAttribute(
-						DLVideoWebKeys.PREVIEW_FILE_URLS,
-						_getPreviewFileURLs(
-							fileVersion, videoPosterURL, renderRequest));
-					renderRequest.setAttribute(
-						DLVideoWebKeys.VIDEO_POSTER_URL, videoPosterURL);
-
-					return "/embed/video.jsp";
-				}
-				else if (_isPreviewFailure(fileVersion)) {
-					return "/embed/error.jsp";
-				}
-
-				return "/embed/generating.jsp";
+			return "/embed/generating.jsp";
+		}
+		catch (PrincipalException principalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(principalException);
 			}
 		}
 		catch (PortalException portalException) {
@@ -166,7 +170,7 @@ public class EmbedVideoMVCRenderCommand implements MVCRenderCommand {
 		EmbedVideoMVCRenderCommand.class);
 
 	@Reference
-	private DLAppLocalService _dlAppLocalService;
+	private DLAppService _dlAppService;
 
 	@Reference
 	private DLFileVersionPreviewLocalService _dlFileVersionPreviewLocalService;

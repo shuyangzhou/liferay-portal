@@ -34,13 +34,6 @@ public class LiferayDocumentFormatRegistry implements DocumentFormatRegistry {
 
 	@Override
 	public DocumentFormat getFormatByMimeType(String mimeType) {
-		DocumentFormat documentFormat = _documentFormatsByMimeType.get(
-			mimeType);
-
-		if (documentFormat != null) {
-			return documentFormat;
-		}
-
 		return _documentFormatRegistry.getFormatByMimeType(mimeType);
 	}
 
@@ -75,31 +68,6 @@ public class LiferayDocumentFormatRegistry implements DocumentFormatRegistry {
 					"Shell Script", DocumentFamily.TEXT,
 					ContentTypes.APPLICATION_X_SH, "sh")
 			).build();
-	private static final Map<String, DocumentFormat>
-		_documentFormatsByMimeType = HashMapBuilder.<String, DocumentFormat>put(
-			ContentTypes.APPLICATION_JAVASCRIPT,
-			new DocumentFormat(
-				"Javascript", DocumentFamily.TEXT,
-				ContentTypes.APPLICATION_JAVASCRIPT, "js")
-		).put(
-			ContentTypes.APPLICATION_X_SH,
-			new DocumentFormat(
-				"Shell Script", DocumentFamily.TEXT,
-				ContentTypes.APPLICATION_X_SH, "sh")
-		).put(
-			ContentTypes.TEXT_CSS,
-			new DocumentFormat(
-				"CSS", DocumentFamily.TEXT, ContentTypes.TEXT_CSS, "css")
-		).put(
-			ContentTypes.TEXT_X_JAVA_SOURCE,
-			new DocumentFormat(
-				"Java", DocumentFamily.TEXT, ContentTypes.TEXT_X_JAVA_SOURCE,
-				"java")
-		).put(
-			ContentTypes.TEXT_X_JSP,
-			new DocumentFormat(
-				"JSP", DocumentFamily.TEXT, ContentTypes.TEXT_X_JSP, "jsp")
-		).build();
 
 	private final DocumentFormatRegistry _documentFormatRegistry =
 		new DefaultDocumentFormatRegistry();

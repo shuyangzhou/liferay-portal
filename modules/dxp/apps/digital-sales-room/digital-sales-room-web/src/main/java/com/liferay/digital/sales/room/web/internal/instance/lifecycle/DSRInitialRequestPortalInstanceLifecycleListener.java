@@ -7,7 +7,6 @@ package com.liferay.digital.sales.room.web.internal.instance.lifecycle;
 
 import com.liferay.digital.sales.room.constants.DSRFragmentRendererConstants;
 import com.liferay.digital.sales.room.web.internal.constants.DSRConstants;
-import com.liferay.digital.sales.room.web.internal.constants.DSRSiteInitializerConstants;
 import com.liferay.digital.sales.room.web.internal.util.SiteInitializerUtil;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.petra.lang.SafeCloseable;
@@ -15,7 +14,7 @@ import com.liferay.portal.instance.lifecycle.InitialRequestPortalInstanceLifecyc
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
@@ -26,8 +25,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.site.initializer.SiteInitializer;
-
-import jakarta.servlet.ServletContext;
 
 import java.util.Objects;
 
@@ -54,7 +51,7 @@ public class DSRInitialRequestPortalInstanceLifecycleListener
 
 	@Override
 	protected void doPortalInstanceRegistered(long companyId) throws Exception {
-		if (!LicenseManagerUtil.isAppEnabled(App.DSR)) {
+		if (!EntitlementManagerUtil.isAppEnabled(App.DSR)) {
 			return;
 		}
 
@@ -105,11 +102,6 @@ public class DSRInitialRequestPortalInstanceLifecycleListener
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=" + DSRSiteInitializerConstants.BUNDLE_SYMBOLIC_NAME + ")"
-	)
-	private ServletContext _servletContext;
 
 	@Reference(
 		target = "(site.initializer.key=com.liferay.digital.sales.room.site.initializer)"

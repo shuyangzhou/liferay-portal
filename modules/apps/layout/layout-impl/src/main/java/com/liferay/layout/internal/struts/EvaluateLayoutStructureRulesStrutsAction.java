@@ -71,6 +71,10 @@ public class EvaluateLayoutStructureRulesStrutsAction implements StrutsAction {
 					_segmentsExperienceLocalService.
 						fetchDefaultSegmentsExperienceId(plid)));
 
+		if (layoutStructure == null) {
+			layoutStructure = new LayoutStructure();
+		}
+
 		String[] layoutStructureRuleIds = ParamUtil.getStringValues(
 			httpServletRequest, "layoutStructureRuleIds");
 

@@ -116,15 +116,8 @@ public class DLFileVersionLocalServiceImpl
 	public List<DLFileVersion> getFileVersions(
 		long fileEntryId, int status, int start, int end) {
 
-		if (status == WorkflowConstants.STATUS_ANY) {
-			return dlFileVersionPersistence.findByFileEntryId(
-				fileEntryId, start, end,
-				DLFileVersionVersionComparator.getInstance(false));
-		}
-
-		return dlFileVersionPersistence.findByF_S(
-			fileEntryId, status, start, end,
-			DLFileVersionVersionComparator.getInstance(false));
+		return ListUtil.subList(
+			getFileVersions(fileEntryId, status), start, end);
 	}
 
 	@Override

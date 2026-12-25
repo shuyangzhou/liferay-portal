@@ -365,19 +365,6 @@ public class MiniumSiteInitializer implements SiteInitializer {
 	private void _createLayouts(ServiceContext serviceContext)
 		throws Exception {
 
-		SiteInitializerDependencyResolver siteInitializerDependencyResolver =
-			SiteInitializerDependencyResolverThreadLocal.
-				getSiteInitializerDependencyResolver();
-
-		if (siteInitializerDependencyResolver != null) {
-			_siteInitializerDependencyResolver =
-				siteInitializerDependencyResolver;
-		}
-		else {
-			_siteInitializerDependencyResolver =
-				_defaultSiteInitializerDependencyResolver;
-		}
-
 		_cpFileImporter.cleanLayouts(serviceContext);
 
 		_cpFileImporter.createLayouts(
@@ -538,39 +525,36 @@ public class MiniumSiteInitializer implements SiteInitializer {
 
 		JSONArray jsonArray = _getJSONArray("products.json");
 
-		if (_siteInitializerDependencyResolver != null) {
-			for (int i = 0; i < jsonArray.length(); i++) {
-				JSONObject jsonObject = jsonArray.getJSONObject(i);
+		for (int i = 0; i < jsonArray.length(); i++) {
+			JSONObject jsonObject = jsonArray.getJSONObject(i);
 
-				String externalReferenceCode = jsonObject.getString(
+			String externalReferenceCode = jsonObject.getString(
+				"externalReferenceCode");
+
+			String newExternalReferenceCode =
+				externalReferenceCode +
+					_siteInitializerDependencyResolver.getKey();
+
+			jsonObject.put("externalReferenceCode", newExternalReferenceCode);
+
+			JSONArray skusJSONArray = jsonObject.getJSONArray("skus");
+
+			if (skusJSONArray == null) {
+				continue;
+			}
+
+			for (int j = 0; j < skusJSONArray.length(); j++) {
+				JSONObject skuJSONObject = skusJSONArray.getJSONObject(j);
+
+				String skuExternalReferenceCode = skuJSONObject.getString(
 					"externalReferenceCode");
 
-				String newExternalReferenceCode =
-					externalReferenceCode +
+				String newSkuExternalReferenceCode =
+					skuExternalReferenceCode +
 						_siteInitializerDependencyResolver.getKey();
 
-				jsonObject.put(
-					"externalReferenceCode", newExternalReferenceCode);
-
-				JSONArray skusJSONArray = jsonObject.getJSONArray("skus");
-
-				if (skusJSONArray == null) {
-					continue;
-				}
-
-				for (int j = 0; j < skusJSONArray.length(); j++) {
-					JSONObject skuJSONObject = skusJSONArray.getJSONObject(j);
-
-					String skuExternalReferenceCode = skuJSONObject.getString(
-						"externalReferenceCode");
-
-					String newSkuExternalReferenceCode =
-						skuExternalReferenceCode +
-							_siteInitializerDependencyResolver.getKey();
-
-					skuJSONObject.put(
-						"externalReferenceCode", newSkuExternalReferenceCode);
-				}
+				skuJSONObject.put(
+					"externalReferenceCode", newSkuExternalReferenceCode);
 			}
 		}
 

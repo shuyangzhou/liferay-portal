@@ -64,7 +64,13 @@ public class EditCommerceOrderMVCRenderCommand implements MVCRenderCommand {
 			CommerceOrder commerceOrder =
 				commerceOrderContentDisplayContext.getCommerceOrder();
 
-			if ((commerceOrder != null) && commerceOrder.isOpen()) {
+			if (commerceOrder == null) {
+				SessionErrors.add(renderRequest, NoSuchOrderException.class);
+
+				return "/error.jsp";
+			}
+
+			if (commerceOrder.isOpen()) {
 				ThemeDisplay themeDisplay =
 					(ThemeDisplay)renderRequest.getAttribute(
 						WebKeys.THEME_DISPLAY);

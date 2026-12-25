@@ -35,7 +35,9 @@ public class ScreenNavigationTag extends IncludeTag {
 	@Override
 	public int doEndTag() throws JspException {
 		if (ListUtil.isEmpty(_screenNavigationCategories)) {
-			return SKIP_PAGE;
+			doClearTag();
+
+			return EVAL_PAGE;
 		}
 
 		return super.doEndTag();

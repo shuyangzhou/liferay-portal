@@ -302,11 +302,8 @@ public class DDMValueUtil {
 		return valueString;
 	}
 
-	private static Value _toGeolocationValue(
-			ContentFieldValue contentFieldValue, DDMFormField ddmFormField,
-			Map<String, ContentFieldValue> localizedContentFieldValues,
-			Locale preferredLocale)
-		throws Exception {
+	private static String _toGeolocationString(
+		ContentFieldValue contentFieldValue) {
 
 		Geo geo = contentFieldValue.getGeo();
 
@@ -316,23 +313,28 @@ public class DDMValueUtil {
 			throw new BadRequestException("Invalid geo " + geo);
 		}
 
+		return JSONUtil.put(
+			"lat", geo.getLatitude()
+		).put(
+			"lng", geo.getLongitude()
+		).toString();
+	}
+
+	private static Value _toGeolocationValue(
+			ContentFieldValue contentFieldValue, DDMFormField ddmFormField,
+			Map<String, ContentFieldValue> localizedContentFieldValues,
+			Locale preferredLocale)
+		throws Exception {
+
 		if (ddmFormField.isLocalizable()) {
 			return _toLocalizedValue(
 				contentFieldValue, localizedContentFieldValues,
-				(localizedContentFieldValue, locale) -> JSONUtil.put(
-					"lat", geo.getLatitude()
-				).put(
-					"lng", geo.getLongitude()
-				).toString(),
+				(localizedContentFieldValue, locale) -> _toGeolocationString(
+					localizedContentFieldValue),
 				preferredLocale);
 		}
 
-		return new UnlocalizedValue(
-			JSONUtil.put(
-				"lat", geo.getLatitude()
-			).put(
-				"lng", geo.getLongitude()
-			).toString());
+		return new UnlocalizedValue(_toGeolocationString(contentFieldValue));
 	}
 
 	private static String _toImageString(

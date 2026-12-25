@@ -975,13 +975,6 @@ public class FileEntryStagedModelDataHandler
 			portletDataContext.getReferenceDataElements(
 				fileEntry, AssetDisplayPageEntry.class);
 
-		Map<Long, Long> fileEntryNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				DLFileEntry.class);
-
-		fileEntryNewPrimaryKeys.put(
-			fileEntry.getFileEntryId(), importedFileEntry.getFileEntryId());
-
 		if (ListUtil.isEmpty(assetDisplayPageEntryElements)) {
 			AssetDisplayPageEntry existingAssetDisplayPageEntry =
 				_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
@@ -1022,7 +1015,12 @@ public class FileEntryStagedModelDataHandler
 				_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
 					assetDisplayPageEntryId);
 
-			if (existingAssetDisplayPageEntry == null) {
+			if ((existingAssetDisplayPageEntry == null) ||
+				(existingAssetDisplayPageEntry.getGroupId() !=
+					portletDataContext.getScopeGroupId()) ||
+				(existingAssetDisplayPageEntry.getClassNameId() !=
+					_portal.getClassNameId(FileEntry.class))) {
+
 				continue;
 			}
 
@@ -1042,13 +1040,6 @@ public class FileEntryStagedModelDataHandler
 		List<Element> friendlyURLEntryElements =
 			portletDataContext.getReferenceDataElements(
 				fileEntry, FriendlyURLEntry.class);
-
-		Map<Long, Long> fileEntryNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				FileEntry.class);
-
-		fileEntryNewPrimaryKeys.put(
-			fileEntry.getFileEntryId(), importedFileEntry.getFileEntryId());
 
 		for (Element friendlyURLEntryElement : friendlyURLEntryElements) {
 			String path = friendlyURLEntryElement.attributeValue("path");
@@ -1071,7 +1062,12 @@ public class FileEntryStagedModelDataHandler
 				_friendlyURLEntryLocalService.fetchFriendlyURLEntry(
 					friendlyURLEntryId);
 
-			if (existingFriendlyURLEntry == null) {
+			if ((existingFriendlyURLEntry == null) ||
+				(existingFriendlyURLEntry.getGroupId() !=
+					portletDataContext.getScopeGroupId()) ||
+				(existingFriendlyURLEntry.getClassNameId() !=
+					_portal.getClassNameId(FileEntry.class))) {
+
 				continue;
 			}
 

@@ -6,9 +6,7 @@
 package com.liferay.commerce.wish.list.web.internal.display.context;
 
 import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.model.CommerceMoney;
-import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.price.CommerceProductPriceCalculation;
 import com.liferay.commerce.product.catalog.CPCatalogEntry;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
@@ -33,12 +31,9 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.PortalPreferences;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -68,8 +63,7 @@ public class CommerceWishListDisplayContext {
 		CommerceWishListService commerceWishListService,
 		CPDefinitionHelper cpDefinitionHelper,
 		CPInstanceHelper cpInstanceHelper,
-		HttpServletRequest httpServletRequest,
-		PortletResourcePermission portletResourcePermission) {
+		HttpServletRequest httpServletRequest) {
 
 		_commerceProductPriceCalculation = commerceProductPriceCalculation;
 		_commerceProductViewPermission = commerceProductViewPermission;
@@ -78,11 +72,8 @@ public class CommerceWishListDisplayContext {
 		_commerceWishListService = commerceWishListService;
 		_cpDefinitionHelper = cpDefinitionHelper;
 		_cpInstanceHelper = cpInstanceHelper;
-		_portletResourcePermission = portletResourcePermission;
 
 		_commerceWishListRequestHelper = new CommerceWishListRequestHelper(
-			httpServletRequest);
-		_portalPreferences = PortletPreferencesFactoryUtil.getPortalPreferences(
 			httpServletRequest);
 	}
 
@@ -119,36 +110,6 @@ public class CommerceWishListDisplayContext {
 	public long getCommerceAccountId() throws PortalException {
 		return CommerceUtil.getCommerceAccountId(
 			_commerceWishListRequestHelper.getCommerceContext());
-	}
-
-	public long getCommerceChannelId() throws PortalException {
-		CommerceContext commerceContext =
-			_commerceWishListRequestHelper.getCommerceContext();
-
-		return commerceContext.getCommerceChannelId();
-	}
-
-	public String getCommerceCurrencyCode() throws PortalException {
-		CommerceContext commerceContext =
-			_commerceWishListRequestHelper.getCommerceContext();
-
-		CommerceCurrency commerceCurrency =
-			commerceContext.getCommerceCurrency();
-
-		return commerceCurrency.getCode();
-	}
-
-	public long getCommerceOrderId() throws PortalException {
-		CommerceContext commerceContext =
-			_commerceWishListRequestHelper.getCommerceContext();
-
-		CommerceOrder commerceOrder = commerceContext.getCommerceOrder();
-
-		if (commerceOrder != null) {
-			return commerceOrder.getCommerceOrderId();
-		}
-
-		return 0;
 	}
 
 	public CommerceWishList getCommerceWishList() throws PortalException {
@@ -439,8 +400,6 @@ public class CommerceWishListDisplayContext {
 	private final CPInstanceHelper _cpInstanceHelper;
 	private String _orderByCol;
 	private String _orderByType;
-	private final PortalPreferences _portalPreferences;
-	private final PortletResourcePermission _portletResourcePermission;
 	private SearchContainer<CommerceWishList> _searchContainer;
 
 }

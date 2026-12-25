@@ -12,7 +12,6 @@ import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolver;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.events.EventsProcessorUtil;
-import com.liferay.portal.json.JSONObjectImpl;
 import com.liferay.portal.kernel.events.ActionException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -34,9 +33,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-
-import java.util.Collections;
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -97,8 +93,7 @@ public class DDMFormFieldTypesServlet extends HttpServlet {
 			jsonArray = JSONUtil.toJSONArray(
 				_ddmFormFieldTypeServicesRegistry.getDDMFormFieldTypeNames(),
 				ddmFormFieldTypeName -> _getFieldTypeMetadataJSONObject(
-					ddmFormFieldTypeName, Collections.emptyMap(),
-					httpServletRequest));
+					ddmFormFieldTypeName, httpServletRequest));
 		}
 		catch (Exception exception) {
 			throw new RuntimeException(exception);
@@ -111,28 +106,16 @@ public class DDMFormFieldTypesServlet extends HttpServlet {
 	protected NPMResolver npmResolver;
 
 	private JSONObject _getFieldTypeMetadataJSONObject(
-		String ddmFormFieldName, Map<String, Object> configuration,
-		HttpServletRequest httpServletRequest) {
+		String ddmFormFieldTypeName, HttpServletRequest httpServletRequest) {
 
-		JSONObject jsonObject = new JSONObjectImpl();
-
-		return jsonObject.put(
-			"configuration",
-			() -> {
-				if (!configuration.isEmpty()) {
-					return configuration;
-				}
-
-				return null;
-			}
-		).put(
+		return JSONUtil.put(
 			"javaScriptModule",
 			_resolveModuleName(
 				_ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(
-					ddmFormFieldName),
+					ddmFormFieldTypeName),
 				httpServletRequest)
 		).put(
-			"name", ddmFormFieldName
+			"name", ddmFormFieldTypeName
 		);
 	}
 

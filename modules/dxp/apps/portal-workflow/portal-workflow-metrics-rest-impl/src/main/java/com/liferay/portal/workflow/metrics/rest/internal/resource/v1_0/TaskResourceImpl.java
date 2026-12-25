@@ -168,7 +168,7 @@ public class TaskResourceImpl extends BaseTaskResourceImpl {
 			).modifiedDate(
 				task.getDateModified()
 			).taskId(
-				task.getId()
+				taskId
 			).userId(
 				contextUser.getUserId()
 			).build());

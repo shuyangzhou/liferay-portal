@@ -20,8 +20,6 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = OpenSearch.class)
 public class DLOpenSearchImpl extends HitsOpenSearchImpl {
 
-	public static final String TITLE = "Liferay Documents and Media Search: ";
-
 	@Override
 	public String getClassName() {
 		return DLFileEntry.class.getName();
@@ -39,7 +37,7 @@ public class DLOpenSearchImpl extends HitsOpenSearchImpl {
 
 	@Override
 	public String getTitle(String keywords) {
-		return TITLE + keywords;
+		return "Liferay Documents and Media Search: " + keywords;
 	}
 
 }

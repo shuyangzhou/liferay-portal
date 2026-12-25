@@ -8,7 +8,6 @@ package com.liferay.dynamic.data.lists.internal.search.spi.model.index.contribut
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
@@ -57,9 +56,6 @@ public class DDLRecordSetModelDocumentContributor
 		document.addKeyword("DDMStructureId", ddlRecordSet.getDDMStructureId());
 		document.addKeyword("scope", ddlRecordSet.getScope());
 	}
-
-	@Reference
-	protected ClassNameLocalService classNameLocalService;
 
 	private String[] _getLanguageIds(String defaultLanguageId, String content) {
 		String[] languageIds = _localization.getAvailableLanguageIds(content);

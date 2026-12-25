@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.KeyValuePair;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 
@@ -81,36 +80,27 @@ public class SetOptionsFunction
 	private List<KeyValuePair> _createKeyValuePairList(
 		String value, Locale locale) {
 
-		String languageId = LanguageUtil.getLanguageId(locale);
-
 		List<KeyValuePair> keyValuePairs = new ArrayList<>();
 
 		try {
 			JSONObject jsonObject = jsonFactory.createJSONObject(
 				String.valueOf(value));
 
-			Iterator<String> iterator = jsonObject.keys();
+			JSONArray jsonArray = jsonObject.getJSONArray(
+				LanguageUtil.getLanguageId(locale));
 
-			while (iterator.hasNext()) {
-				String currentLanguageId = iterator.next();
+			if (jsonArray == null) {
+				return keyValuePairs;
+			}
 
-				if (currentLanguageId.equals(languageId)) {
-					JSONArray jsonArray = jsonObject.getJSONArray(
-						currentLanguageId);
+			for (int i = 0; i < jsonArray.length(); i++) {
+				JSONObject optionJSONObject = jsonArray.getJSONObject(i);
 
-					for (int i = 0; i < jsonArray.length(); i++) {
-						JSONObject optionJSONObject = jsonArray.getJSONObject(
-							i);
+				KeyValuePair keyValuePair = new KeyValuePair(
+					optionJSONObject.getString("value"),
+					optionJSONObject.getString("label"));
 
-						KeyValuePair keyValuePair = new KeyValuePair(
-							optionJSONObject.getString("value"),
-							optionJSONObject.getString("label"));
-
-						keyValuePairs.add(keyValuePair);
-					}
-
-					break;
-				}
+				keyValuePairs.add(keyValuePair);
 			}
 		}
 		catch (JSONException jsonException) {

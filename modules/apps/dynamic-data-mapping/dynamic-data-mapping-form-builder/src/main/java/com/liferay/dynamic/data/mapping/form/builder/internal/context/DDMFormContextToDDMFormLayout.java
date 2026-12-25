@@ -86,10 +86,6 @@ public class DDMFormContextToDDMFormLayout
 		return availableLocales;
 	}
 
-	protected Locale getDefaultLocale(String defaultLanguageId) {
-		return LocaleUtil.fromLanguageId(defaultLanguageId);
-	}
-
 	protected LocalizedValue getLocalizedValue(
 		JSONObject jsonObject, Set<Locale> availableLocales,
 		Locale defaultLocale) {

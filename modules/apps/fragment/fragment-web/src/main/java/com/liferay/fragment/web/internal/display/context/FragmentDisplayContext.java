@@ -16,7 +16,6 @@ import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentCollectionLocalServiceUtil;
 import com.liferay.fragment.service.FragmentEntryLocalServiceUtil;
 import com.liferay.fragment.util.comparator.FragmentCollectionContributorNameComparator;
-import com.liferay.fragment.util.comparator.FragmentCompositionFragmentEntryNameComparator;
 import com.liferay.fragment.validator.FragmentEntryValidator;
 import com.liferay.fragment.web.internal.constants.FragmentTypeConstants;
 import com.liferay.fragment.web.internal.security.permission.resource.FragmentPermission;
@@ -27,8 +26,10 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.IconItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.VerticalNavItemList;
+import com.liferay.headless.admin.fragment.constant.v1_0.FieldType;
 import com.liferay.marketplace.constants.MarketplaceActionKeys;
 import com.liferay.marketplace.constants.MarketplacePortletKeys;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
@@ -50,6 +51,7 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.CollatorUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -68,6 +70,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -105,6 +108,12 @@ public class FragmentDisplayContext {
 
 				return fragmentEntryValidator.getConfigurationJSONSchemaJSON();
 			}
+		).put(
+			"fieldTypes",
+			() -> StringUtil.merge(
+				TransformUtil.transformToList(
+					FieldType.values(), FieldType::getValue),
+				StringPool.COMMA_AND_SPACE)
 		).put(
 			"fragmentPortletNamespace", _renderResponse.getNamespace()
 		).put(
@@ -148,9 +157,6 @@ public class FragmentDisplayContext {
 		).add(
 			dropdownItem -> {
 				dropdownItem.putData("action", "openImportView");
-				dropdownItem.putData(
-					"importURL",
-					(String)fragmentCollectionsViewContext.get("importURL"));
 				dropdownItem.putData(
 					"viewImportURL",
 					(String)fragmentCollectionsViewContext.get(
@@ -216,6 +222,7 @@ public class FragmentDisplayContext {
 
 			if (!marketplace && (object instanceof FragmentEntry)) {
 				availableActions.add("copySelectedFragmentEntries");
+				availableActions.add("copyToSelectedFragmentEntries");
 			}
 
 			availableActions.add(
@@ -295,7 +302,7 @@ public class FragmentDisplayContext {
 			"fragmentEntries" + getFragmentCollectionKey());
 
 		FragmentCollectionContributor fragmentCollectionContributor =
-			_getFragmentCollectionContributor();
+			getFragmentCollectionContributor();
 
 		List<Object> contributedEntries = new ArrayList<>();
 
@@ -307,7 +314,9 @@ public class FragmentDisplayContext {
 				_themeDisplay.getLocale()));
 
 		contributedEntries.sort(
-			FragmentCompositionFragmentEntryNameComparator.getInstance(true));
+			Comparator.comparing(
+				this::_getName,
+				CollatorUtil.getInstance(_themeDisplay.getLocale())));
 
 		if (isSearch()) {
 			contributedEntries = ListUtil.filter(
@@ -401,7 +410,7 @@ public class FragmentDisplayContext {
 	}
 
 	public long getFragmentCollectionId() {
-		if (Validator.isNotNull(_fragmentCollectionId)) {
+		if (_fragmentCollectionId != null) {
 			return _fragmentCollectionId;
 		}
 
@@ -431,7 +440,7 @@ public class FragmentDisplayContext {
 	public String getFragmentCollectionName() throws PortalException {
 		if (isSelectedFragmentCollectionContributor()) {
 			FragmentCollectionContributor fragmentCollectionContributor =
-				_getFragmentCollectionContributor();
+				getFragmentCollectionContributor();
 
 			return fragmentCollectionContributor.getName(
 				_themeDisplay.getLocale());
@@ -493,22 +502,6 @@ public class FragmentDisplayContext {
 
 				return exportFragmentCollectionsURL.toString();
 			}
-		).put(
-			"importURL",
-			() -> PortletURLBuilder.createActionURL(
-				_renderResponse
-			).setActionName(
-				"/fragment/import"
-			).setRedirect(
-				_themeDisplay.getURLCurrent()
-			).setPortletResource(
-				() -> {
-					PortletDisplay portletDisplay =
-						_themeDisplay.getPortletDisplay();
-
-					return portletDisplay.getId();
-				}
-			).buildString()
 		).put(
 			"viewDeleteFragmentCollectionsURL",
 			() -> PortletURLBuilder.createRenderURL(
@@ -976,11 +969,6 @@ public class FragmentDisplayContext {
 			fragmentCollectionContributors.get(0);
 
 		return fragmentCollectionContributor.getFragmentCollectionKey();
-	}
-
-	private FragmentCollectionContributor _getFragmentCollectionContributor() {
-		return _fragmentCollectionContributorRegistry.
-			getFragmentCollectionContributor(getFragmentCollectionKey());
 	}
 
 	private String _getKeywords() {

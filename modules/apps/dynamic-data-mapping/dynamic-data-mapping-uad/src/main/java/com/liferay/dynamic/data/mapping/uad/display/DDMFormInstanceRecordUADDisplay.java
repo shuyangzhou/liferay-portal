@@ -36,7 +36,6 @@ import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -197,92 +196,24 @@ public class DDMFormInstanceRecordUADDisplay
 			});
 	}
 
-	private List<DDMFormInstanceRecord> _getDDMFormInstanceRecords(
-		long formInstanceId, long userId) {
-
-		DDMFormInstanceRecordUADUserCache ddmFormInstanceRecordUADUserCache =
-			_ddmFormInstanceRecordUADUserCacheMap.get(formInstanceId);
-
-		if (ddmFormInstanceRecordUADUserCache == null) {
-			ddmFormInstanceRecordUADUserCache =
-				new DDMFormInstanceRecordUADUserCache(formInstanceId);
-
-			ddmFormInstanceRecordUADUserCache.putDDMFormInstanceRecords(userId);
-
-			_ddmFormInstanceRecordUADUserCacheMap.put(
-				formInstanceId, ddmFormInstanceRecordUADUserCache);
-		}
-
-		return ddmFormInstanceRecordUADUserCache.getDDMFormInstanceRecords(
-			userId);
-	}
-
 	private int _getIndex(DDMFormInstanceRecord ddmFormInstanceRecord) {
-		int index = 0;
-
-		List<DDMFormInstanceRecord> ddmFormInstanceRecords =
-			_getDDMFormInstanceRecords(
+		List<DDMFormInstanceRecord> ddmFormInstanceRecords = ListUtil.sort(
+			ddmFormInstanceRecordLocalService.getFormInstanceRecords(
 				ddmFormInstanceRecord.getFormInstanceId(),
-				ddmFormInstanceRecord.getUserId());
+				ddmFormInstanceRecord.getUserId(), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null),
+			Comparator.comparing(DDMFormInstanceRecord::getCreateDate));
 
-		for (DDMFormInstanceRecord currentDDMFormInstanceRecord :
-				ddmFormInstanceRecords) {
-
-			if (currentDDMFormInstanceRecord.getFormInstanceRecordId() ==
-					ddmFormInstanceRecord.getFormInstanceRecordId()) {
-
-				return index;
-			}
-
-			index++;
-		}
-
-		return -1;
+		return ddmFormInstanceRecords.indexOf(ddmFormInstanceRecord);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DDMFormInstanceRecordUADDisplay.class);
-
-	private final Map<Long, DDMFormInstanceRecordUADUserCache>
-		_ddmFormInstanceRecordUADUserCacheMap = new HashMap<>();
 
 	@Reference
 	private Language _language;
 
 	@Reference
 	private Portal _portal;
-
-	private class DDMFormInstanceRecordUADUserCache {
-
-		public DDMFormInstanceRecordUADUserCache(long formInstanceId) {
-			_formInstanceId = formInstanceId;
-		}
-
-		public List<DDMFormInstanceRecord> getDDMFormInstanceRecords(
-			long userId) {
-
-			if (_ddmFormInstanceRecordUADUserMap.get(userId) == null) {
-				putDDMFormInstanceRecords(userId);
-			}
-
-			return _ddmFormInstanceRecordUADUserMap.get(userId);
-		}
-
-		public void putDDMFormInstanceRecords(long userId) {
-			_ddmFormInstanceRecordUADUserMap.put(
-				userId,
-				ListUtil.sort(
-					ddmFormInstanceRecordLocalService.getFormInstanceRecords(
-						_formInstanceId, userId, QueryUtil.ALL_POS,
-						QueryUtil.ALL_POS, null),
-					Comparator.comparing(
-						DDMFormInstanceRecord::getCreateDate)));
-		}
-
-		private final Map<Long, List<DDMFormInstanceRecord>>
-			_ddmFormInstanceRecordUADUserMap = new HashMap<>();
-		private final long _formInstanceId;
-
-	}
 
 }

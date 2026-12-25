@@ -20,13 +20,13 @@ import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -49,9 +49,6 @@ public class CommerceInventoryWarehouseQualifiersDisplayContext
 			commerceChannelRelService, commerceInventoryWarehouseService,
 			httpServletRequest, portal,
 			commerceInventoryWarehouseModelResourcePermission);
-
-		this.commerceChannelRelService = commerceChannelRelService;
-		this.portal = portal;
 
 		_commerceInventoryWarehouseRelService =
 			commerceInventoryWarehouseRelService;
@@ -104,7 +101,7 @@ public class CommerceInventoryWarehouseQualifiersDisplayContext
 			getWarehouseAccountFDSActionDropdownItems()
 		throws PortalException {
 
-		return getFDSActionTemplates(
+		return _getFDSActionTemplates(
 			PortletURLBuilder.create(
 				portal.getControlPanelPortletURL(
 					httpServletRequest,
@@ -116,15 +113,14 @@ public class CommerceInventoryWarehouseQualifiersDisplayContext
 				cpRequestHelper.getCurrentURL()
 			).setParameter(
 				"accountEntryId", "{account.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public List<FDSActionDropdownItem>
 			getWarehouseAccountGroupFDSActionDropdownItems()
 		throws PortalException {
 
-		return getFDSActionTemplates(
+		return _getFDSActionTemplates(
 			PortletURLBuilder.create(
 				portal.getControlPanelPortletURL(
 					httpServletRequest, AccountPortletKeys.ACCOUNT_GROUPS_ADMIN,
@@ -135,8 +131,7 @@ public class CommerceInventoryWarehouseQualifiersDisplayContext
 				cpRequestHelper.getCurrentURL()
 			).setParameter(
 				"accountGroupId", "{accountGroup.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public String getWarehouseAccountGroupsAPIURL() throws PortalException {
@@ -161,7 +156,7 @@ public class CommerceInventoryWarehouseQualifiersDisplayContext
 			getWarehouseChannelFDSActionDropdownItems()
 		throws PortalException {
 
-		return getFDSActionTemplates(
+		return _getFDSActionTemplates(
 			PortletURLBuilder.create(
 				PortletProviderUtil.getPortletURL(
 					httpServletRequest, CommerceChannel.class.getName(),
@@ -172,8 +167,7 @@ public class CommerceInventoryWarehouseQualifiersDisplayContext
 				cpRequestHelper.getCurrentURL()
 			).setParameter(
 				"commerceChannelId", "{channel.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public String getWarehouseChannelsAPIURL() throws PortalException {
@@ -185,28 +179,18 @@ public class CommerceInventoryWarehouseQualifiersDisplayContext
 				"/warehouse-channels?nestedFields=channel";
 	}
 
-	protected List<FDSActionDropdownItem> getFDSActionTemplates(
-		String portletURL, boolean sidePanel) {
+	private List<FDSActionDropdownItem> _getFDSActionTemplates(
+		String portletURL) {
 
-		List<FDSActionDropdownItem> fdsActionDropdownItems = new ArrayList<>();
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			portletURL, "pencil", "edit",
-			LanguageUtil.get(httpServletRequest, "edit"), "get", null, null);
-
-		if (sidePanel) {
-			fdsActionDropdownItem.setTarget("sidePanel");
-		}
-
-		fdsActionDropdownItems.add(fdsActionDropdownItem);
-
-		fdsActionDropdownItems.add(
+		return ListUtil.fromArray(
+			new FDSActionDropdownItem(
+				portletURL, "pencil", "edit",
+				LanguageUtil.get(httpServletRequest, "edit"), "get", null,
+				null),
 			new FDSActionDropdownItem(
 				null, "trash", "remove",
 				LanguageUtil.get(httpServletRequest, "remove"), "delete",
 				"delete", "headless"));
-
-		return fdsActionDropdownItems;
 	}
 
 	private final CommerceInventoryWarehouseRelService

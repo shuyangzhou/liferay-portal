@@ -162,8 +162,8 @@ public class AssetCategoryCommerceMLForecastManagerImpl
 			_commerceMLForecastScope.getLabel(),
 			commerceMLForecastPeriod.getLabel(),
 			commerceMLForecastTarget.getLabel(),
-			getStartDate(actualDate, commerceMLForecastPeriod, historyLength),
-			getEndDate(actualDate, commerceMLForecastPeriod, forecastLength));
+			getStartDate(actualDate, historyLength),
+			getEndDate(actualDate, forecastLength));
 
 		BooleanFilter preBooleanFilter = booleanQuery.getPreBooleanFilter();
 

@@ -9,10 +9,6 @@ import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.product.data.source.CPDataSource;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
-
-import java.util.Locale;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Reference;
 
@@ -21,11 +17,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 public abstract class BaseCommerceMLRecommendationCPDataSource
 	implements CPDataSource {
-
-	protected ResourceBundle getResourceBundle(Locale locale) {
-		return ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-	}
 
 	@Reference(unbind = "-")
 	protected CommerceAccountHelper commerceAccountHelper;

@@ -307,8 +307,11 @@ public class ConfigurationModelIndexer
 				StringPool.UNDERLINE, locale.getLanguage(),
 				StringPool.UNDERLINE, locale.getCountry());
 
+			ResourceBundle resourceBundle = _getResourceBundle(
+				locale, resourceBundleLoader);
+
 			List<String> descriptionValues = _getLocalizedValues(
-				attributeDescriptions, resourceBundleLoader, locale);
+				attributeDescriptions, resourceBundle);
 
 			document.addText(
 				FieldNames.CONFIGURATION_MODEL_ATTRIBUTE_DESCRIPTION +
@@ -316,7 +319,7 @@ public class ConfigurationModelIndexer
 				descriptionValues.toArray(new String[0]));
 
 			List<String> nameValues = _getLocalizedValues(
-				attributeNames, resourceBundleLoader, locale);
+				attributeNames, resourceBundle);
 
 			document.addKeyword(
 				FieldNames.CONFIGURATION_MODEL_ATTRIBUTE_NAME + fieldNameSuffix,
@@ -415,14 +418,14 @@ public class ConfigurationModelIndexer
 		List<TranslationHelper> translationHelpers) {
 
 		for (Locale locale : _language.getAvailableLocales()) {
+			ResourceBundle resourceBundle = _getResourceBundle(
+				locale, resourceBundleLoader);
+
+			if (resourceBundle == null) {
+				continue;
+			}
+
 			for (TranslationHelper translationHelper : translationHelpers) {
-				ResourceBundle resourceBundle = _getResourceBundle(
-					locale, resourceBundleLoader);
-
-				if (resourceBundle == null) {
-					continue;
-				}
-
 				translationHelper.accept(resourceBundle, locale);
 			}
 		}
@@ -463,20 +466,14 @@ public class ConfigurationModelIndexer
 	}
 
 	private List<String> _getLocalizedValues(
-		List<String> attributeDescriptions,
-		ResourceBundleLoader resourceBundleLoader, Locale locale) {
+		List<String> attributeDescriptions, ResourceBundle resourceBundle) {
 
 		return TransformUtil.transform(
 			attributeDescriptions,
 			attributeDescription -> {
-				if (Validator.isNull(attributeDescription)) {
-					return null;
-				}
+				if (Validator.isNull(attributeDescription) ||
+					(resourceBundle == null)) {
 
-				ResourceBundle resourceBundle = _getResourceBundle(
-					locale, resourceBundleLoader);
-
-				if (resourceBundle == null) {
 					return null;
 				}
 

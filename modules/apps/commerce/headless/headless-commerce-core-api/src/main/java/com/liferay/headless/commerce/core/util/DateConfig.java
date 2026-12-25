@@ -49,18 +49,8 @@ public class DateConfig {
 		_month = calendar.get(Calendar.MONTH);
 		_day = calendar.get(Calendar.DAY_OF_MONTH);
 		_year = calendar.get(Calendar.YEAR);
-
-		int hour = calendar.get(Calendar.HOUR);
-
+		_hour = calendar.get(Calendar.HOUR_OF_DAY);
 		_minute = calendar.get(Calendar.MINUTE);
-
-		int expirationDateAmPm = calendar.get(Calendar.AM_PM);
-
-		if (expirationDateAmPm == Calendar.PM) {
-			hour += 12;
-		}
-
-		_hour = hour;
 	}
 
 	public int getDay() {

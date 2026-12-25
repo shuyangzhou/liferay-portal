@@ -46,8 +46,7 @@ public class ProductInteractionCommerceMLRecommendationCPDataSourceImpl
 	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(
-			getResourceBundle(locale),
-			"product-interaction-based-recommendations");
+			locale, "product-interaction-based-recommendations");
 	}
 
 	@Override

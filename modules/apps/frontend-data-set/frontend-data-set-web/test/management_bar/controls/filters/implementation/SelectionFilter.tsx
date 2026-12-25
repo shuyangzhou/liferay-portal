@@ -210,6 +210,20 @@ describe('SelectionFilter.getOdataString', () => {
 
 			expect(result).toBe("not (testField in ('123', '456'))");
 		});
+
+		it('doubles an apostrophe in the value', () => {
+			const result = getOdataString({
+				entityFieldType: EEntityFieldType.STRING,
+				id: 'testField',
+				multiple: false,
+				selectedData: {
+					exclude: false,
+					selectedItems: [{label: 'Item 1', value: "O'Connor"}],
+				},
+			} as any);
+
+			expect(result).toBe("testField eq 'O''Connor'");
+		});
 	});
 
 	describe('with entityFieldType="integer"', () => {

@@ -8,7 +8,6 @@ package com.liferay.dynamic.data.mapping.data.provider.web.internal.change.track
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
-import com.liferay.dynamic.data.mapping.data.provider.DDMDataProviderRegistry;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -132,9 +131,6 @@ public class DDMDataProviderInstanceCTDisplayRenderer
 			"type", ddmDataProviderInstance.getType()
 		);
 	}
-
-	@Reference
-	protected DDMDataProviderRegistry ddmDataProviderRegistry;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

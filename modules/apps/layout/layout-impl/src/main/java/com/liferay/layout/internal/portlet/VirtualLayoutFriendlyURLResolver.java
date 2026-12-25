@@ -53,18 +53,12 @@ public class VirtualLayoutFriendlyURLResolver implements FriendlyURLResolver {
 			return mainPath;
 		}
 
-		String layoutFriendlyURL = _getLayoutFriendlyURL(
-			friendlyURL, groupFriendlyURL);
-
-		if (Validator.isNull(layoutFriendlyURL)) {
-			return mainPath;
-		}
-
 		return HttpComponentsUtil.addParameter(
 			HttpComponentsUtil.removeParameter(
 				_portal.getActualURL(
 					group.getGroupId(), privateLayout, mainPath,
-					layoutFriendlyURL, params, requestContext),
+					_getLayoutFriendlyURL(friendlyURL, groupFriendlyURL),
+					params, requestContext),
 				"p_v_l_s_g_id"),
 			"p_v_l_s_g_id", groupId);
 	}
@@ -152,13 +146,8 @@ public class VirtualLayoutFriendlyURLResolver implements FriendlyURLResolver {
 
 		String urlSeparator = getURLSeparator();
 
-		int pos = urlSeparator.length() + groupFriendlyURL.length();
-
-		if (pos < friendlyURL.length()) {
-			return friendlyURL.substring(pos);
-		}
-
-		return null;
+		return friendlyURL.substring(
+			urlSeparator.length() + groupFriendlyURL.length());
 	}
 
 	@Reference

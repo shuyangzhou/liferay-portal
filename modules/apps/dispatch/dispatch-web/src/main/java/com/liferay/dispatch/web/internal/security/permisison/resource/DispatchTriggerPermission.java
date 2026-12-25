@@ -25,8 +25,7 @@ public class DispatchTriggerPermission {
 			_dispatchTriggerModelResourcePermissionSnapshot.get();
 
 		return modelResourcePermission.contains(
-			permissionChecker, dispatchTrigger.getDispatchTriggerId(),
-			actionId);
+			permissionChecker, dispatchTrigger, actionId);
 	}
 
 	public static boolean contains(

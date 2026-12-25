@@ -5,6 +5,7 @@
 
 import {AIAssistant} from '@liferay/ai-hub-cell-js-components-web';
 import {render} from '@liferay/frontend-js-react-web';
+import {FragmentSetModal} from '@liferay/layout-js-components-web';
 import {openSelectionModal} from 'frontend-js-components-web';
 import {getCheckedCheckboxes} from 'frontend-js-web';
 
@@ -17,12 +18,14 @@ import openDeleteFragmentModal from './openDeleteFragmentModal';
 
 export default function propsTransformer({
 	additionalProps: {
+		addFragmentCollectionURL,
 		addFragmentEntryURL,
 		copyFragmentEntryURL,
 		deleteFragmentCompositionsAndFragmentEntriesURL,
 		exportFragmentCompositionsAndFragmentEntriesURL,
 		fieldTypes,
 		fragmentCollectionId,
+		fragmentCollections,
 		fragmentTypes,
 		moveFragmentCompositionsAndFragmentEntriesURL,
 		selectFragmentCollectionURL,
@@ -68,6 +71,31 @@ export default function propsTransformer({
 		if (fragmentEntryForm) {
 			submitForm(fragmentEntryForm, copyFragmentEntryURL);
 		}
+	};
+
+	const copyToSelectedFragmentEntries = () => {
+		const form = document.getElementById(`${portletNamespace}fm`);
+
+		if (!form) {
+			return;
+		}
+
+		const fragmentEntryIds = getCheckedCheckboxes(
+			form,
+			`${portletNamespace}allRowIds`
+		);
+
+		render(
+			FragmentSetModal,
+			{
+				addFragmentCollectionURL,
+				copyFragmentEntriesURL: copyFragmentEntryURL,
+				fragmentCollections,
+				fragmentEntryIds: fragmentEntryIds.split(','),
+				portletNamespace,
+			},
+			document.createElement('div')
+		);
 	};
 
 	const deleteFragmentCompositionsAndFragmentEntries = () => {
@@ -217,6 +245,9 @@ export default function propsTransformer({
 
 			if (action === 'copySelectedFragmentEntries') {
 				copySelectedFragmentEntries();
+			}
+			else if (action === 'copyToSelectedFragmentEntries') {
+				copyToSelectedFragmentEntries();
 			}
 			else if (
 				action === 'deleteFragmentCompositionsAndFragmentEntries'

@@ -29,28 +29,4 @@ public class KeywordsUtil {
 		return text;
 	}
 
-	public static String toFuzzy(String keywords) {
-		if (keywords == null) {
-			return null;
-		}
-
-		if (!keywords.endsWith(StringPool.TILDE)) {
-			keywords = keywords + StringPool.TILDE;
-		}
-
-		return keywords;
-	}
-
-	public static String toWildcard(String keywords) {
-		if (keywords == null) {
-			return null;
-		}
-
-		if (!keywords.endsWith(StringPool.STAR)) {
-			keywords = keywords + StringPool.STAR;
-		}
-
-		return keywords;
-	}
-
 }

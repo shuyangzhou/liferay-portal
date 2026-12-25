@@ -6,7 +6,6 @@
 package com.liferay.dynamic.data.mapping.web.internal.context.helper;
 
 import com.liferay.dynamic.data.mapping.configuration.DDMGroupServiceConfiguration;
-import com.liferay.dynamic.data.mapping.configuration.DDMWebConfiguration;
 import com.liferay.dynamic.data.mapping.constants.DDMConstants;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.display.context.helper.BaseRequestHelper;
@@ -31,8 +30,8 @@ public class DDMWebRequestHelper extends BaseRequestHelper {
 	public DDMGroupServiceConfiguration getDDMGroupServiceConfiguration() {
 		try {
 			if (_ddmGroupServiceConfiguration == null) {
-				_ddmGroupServiceConfiguration = _getConfiguration(
-					DDMGroupServiceConfiguration.class);
+				_ddmGroupServiceConfiguration =
+					_getDDMGroupServiceConfiguration();
 			}
 
 			return _ddmGroupServiceConfiguration;
@@ -42,41 +41,26 @@ public class DDMWebRequestHelper extends BaseRequestHelper {
 		}
 	}
 
-	public DDMWebConfiguration getDDMWebConfiguration() {
-		try {
-			if (_ddmWebConfiguration == null) {
-				_ddmWebConfiguration = _getConfiguration(
-					DDMWebConfiguration.class);
-			}
-
-			return _ddmWebConfiguration;
-		}
-		catch (PortalException portalException) {
-			throw new SystemException(portalException);
-		}
-	}
-
-	private <T> T _getConfiguration(Class<T> clazz)
+	private DDMGroupServiceConfiguration _getDDMGroupServiceConfiguration()
 		throws ConfigurationException {
 
 		if (Validator.isNotNull(getPortletResource())) {
 			HttpServletRequest httpServletRequest = getRequest();
 
-			return (T)ConfigurationProviderUtil.getConfiguration(
-				clazz,
+			return ConfigurationProviderUtil.getConfiguration(
+				DDMGroupServiceConfiguration.class,
 				new ParameterMapSettingsLocator(
 					httpServletRequest.getParameterMap(),
 					new GroupServiceSettingsLocator(
 						getSiteGroupId(), DDMConstants.SERVICE_NAME)));
 		}
 
-		return (T)ConfigurationProviderUtil.getConfiguration(
-			clazz,
+		return ConfigurationProviderUtil.getConfiguration(
+			DDMGroupServiceConfiguration.class,
 			new GroupServiceSettingsLocator(
 				getSiteGroupId(), DDMConstants.SERVICE_NAME));
 	}
 
 	private DDMGroupServiceConfiguration _ddmGroupServiceConfiguration;
-	private DDMWebConfiguration _ddmWebConfiguration;
 
 }

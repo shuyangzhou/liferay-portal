@@ -70,10 +70,6 @@ public class FileAspectRatioContentDashboardItemFilter
 
 		TermsFilter termsFilter = new TermsFilter("aspectRatio");
 
-		if (ListUtil.isEmpty(parameterValues)) {
-			return termsFilter;
-		}
-
 		ContentDashboardConstants.AspectRatio aspectRatio =
 			ContentDashboardConstants.AspectRatio.parse(parameterValues.get(0));
 

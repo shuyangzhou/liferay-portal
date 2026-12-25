@@ -52,7 +52,7 @@ public class SaveFormInstanceMVCResourceCommand
 				SaveFormInstanceMVCResourceCommand.class.getName());
 
 			DDMFormInstance formInstance = _saveFormInstanceInTransaction(
-				resourceRequest, resourceResponse);
+				resourceRequest);
 
 			writeResponse(resourceRequest, resourceResponse, formInstance);
 		}
@@ -71,13 +71,13 @@ public class SaveFormInstanceMVCResourceCommand
 	protected SaveFormInstanceMVCCommandHelper saveFormInstanceMVCCommandHelper;
 
 	private DDMFormInstance _saveFormInstanceInTransaction(
-			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
+			ResourceRequest resourceRequest)
 		throws Throwable {
 
 		return TransactionInvokerUtil.invoke(
 			_transactionConfig,
 			() -> saveFormInstanceMVCCommandHelper.saveFormInstance(
-				resourceRequest, resourceResponse));
+				resourceRequest, false));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

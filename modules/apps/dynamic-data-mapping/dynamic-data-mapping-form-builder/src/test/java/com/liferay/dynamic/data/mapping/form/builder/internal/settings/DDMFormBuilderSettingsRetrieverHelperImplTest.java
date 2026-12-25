@@ -90,7 +90,7 @@ public class DDMFormBuilderSettingsRetrieverHelperImplTest {
 
 		Assert.assertEquals(
 			new DDMExpressionFunctionMetadata(
-				"binaryFunction", "Binary Function", "boolean",
+				"binaryFunction", "Binary Function",
 				new String[] {"number", "number"}),
 			ddmExpressionFunctionMetadatas.get(0));
 
@@ -103,7 +103,7 @@ public class DDMFormBuilderSettingsRetrieverHelperImplTest {
 
 		Assert.assertEquals(
 			new DDMExpressionFunctionMetadata(
-				"binaryFunction", "Binary Function", "boolean",
+				"binaryFunction", "Binary Function",
 				new String[] {"text", "text"}),
 			ddmExpressionFunctionMetadatas.get(0));
 

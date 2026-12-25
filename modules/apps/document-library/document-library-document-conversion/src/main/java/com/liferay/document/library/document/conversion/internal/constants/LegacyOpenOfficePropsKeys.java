@@ -13,13 +13,6 @@ public class LegacyOpenOfficePropsKeys {
 	public static final String OPENOFFICE_CACHE_ENABLED =
 		"openoffice.cache.enabled";
 
-	public static final String[] OPENOFFICE_KEYS = {
-		OPENOFFICE_CACHE_ENABLED,
-		LegacyOpenOfficePropsKeys.OPENOFFICE_SERVER_ENABLED,
-		LegacyOpenOfficePropsKeys.OPENOFFICE_SERVER_HOST,
-		LegacyOpenOfficePropsKeys.OPENOFFICE_SERVER_PORT
-	};
-
 	public static final String OPENOFFICE_SERVER_ENABLED =
 		"openoffice.server.enabled";
 

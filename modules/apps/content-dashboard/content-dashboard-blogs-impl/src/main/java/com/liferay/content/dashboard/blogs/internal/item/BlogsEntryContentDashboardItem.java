@@ -160,15 +160,8 @@ public class BlogsEntryContentDashboardItem
 				return null;
 			}
 
-			ContentDashboardItemAction contentDashboardItemAction =
-				_toContentDashboardItemAction(
-					contentDashboardItemActionProvider, httpServletRequest);
-
-			if (contentDashboardItemAction == null) {
-				return null;
-			}
-
-			return contentDashboardItemAction;
+			return _toContentDashboardItemAction(
+				contentDashboardItemActionProvider, httpServletRequest);
 		}
 
 		ContentDashboardItemActionProvider
@@ -323,15 +316,8 @@ public class BlogsEntryContentDashboardItem
 			return null;
 		}
 
-		ContentDashboardItemAction contentDashboardItemAction =
-			_toContentDashboardItemAction(
-				editContentDashboardItemActionProvider, httpServletRequest);
-
-		if (contentDashboardItemAction == null) {
-			return null;
-		}
-
-		return contentDashboardItemAction;
+		return _toContentDashboardItemAction(
+			editContentDashboardItemActionProvider, httpServletRequest);
 	}
 
 	private ContentDashboardItemVersion _getLastContentDashboardItemVersion(

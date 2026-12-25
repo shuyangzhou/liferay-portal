@@ -46,11 +46,6 @@ public class DLInfoItemItemSelectorView
 	}
 
 	@Override
-	public String[] getMimeTypes() {
-		return new String[0];
-	}
-
-	@Override
 	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
 		return _supportedItemSelectorReturnTypes;
 	}

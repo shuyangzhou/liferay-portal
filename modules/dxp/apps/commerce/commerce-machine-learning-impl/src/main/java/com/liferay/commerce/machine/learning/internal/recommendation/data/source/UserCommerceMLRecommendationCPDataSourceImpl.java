@@ -48,8 +48,7 @@ public class UserCommerceMLRecommendationCPDataSourceImpl
 	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(
-			getResourceBundle(locale),
-			"user-interaction-based-product-recommendations");
+			locale, "user-interaction-based-product-recommendations");
 	}
 
 	@Override

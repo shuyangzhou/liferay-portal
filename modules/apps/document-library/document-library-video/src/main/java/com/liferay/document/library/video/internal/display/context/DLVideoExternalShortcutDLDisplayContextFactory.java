@@ -72,9 +72,7 @@ public class DLVideoExternalShortcutDLDisplayContextFactory
 				_dlVideoExternalShortcutMetadataHelperFactory.
 					getDLVideoExternalShortcutMetadataHelper(fileEntry);
 
-		if ((dlVideoExternalShortcutMetadataHelper != null) &&
-			dlVideoExternalShortcutMetadataHelper.isExternalShortcut()) {
-
+		if (dlVideoExternalShortcutMetadataHelper != null) {
 			return new DLVideoExternalShortcutDLEditFileEntryDisplayContext(
 				parentDLEditFileEntryDisplayContext, httpServletRequest,
 				httpServletResponse,
@@ -120,9 +118,7 @@ public class DLVideoExternalShortcutDLDisplayContextFactory
 				_dlVideoExternalShortcutMetadataHelperFactory.
 					getDLVideoExternalShortcutMetadataHelper(fileVersion);
 
-		if ((dlVideoExternalShortcutMetadataHelper != null) &&
-			dlVideoExternalShortcutMetadataHelper.isExternalShortcut()) {
-
+		if (dlVideoExternalShortcutMetadataHelper != null) {
 			return new DLVideoExternalShortcutDLViewFileVersionDisplayContext(
 				parentDLViewFileVersionDisplayContext, httpServletRequest,
 				httpServletResponse, fileVersion);

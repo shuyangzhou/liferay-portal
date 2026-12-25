@@ -420,21 +420,10 @@ public class DDMFormFieldFactoryHelper {
 
 		LocalizedValue localizedValue = new LocalizedValue(_defaultLocale);
 
-		if (Validator.isNull(value)) {
-			return localizedValue;
-		}
-
-		String valueString = (String)value;
-
-		if (isLocalizableValue(valueString)) {
-			String languageKey = extractLanguageKey(valueString);
-
-			localizedValue.addString(
-				_defaultLocale, getLocalizedValue(_defaultLocale, languageKey));
-		}
-		else {
-			localizedValue.addString(_defaultLocale, valueString);
-		}
+		localizedValue.addString(
+			_defaultLocale,
+			getLocalizedValue(
+				_defaultLocale, extractLanguageKey((String)value)));
 
 		return localizedValue;
 	}

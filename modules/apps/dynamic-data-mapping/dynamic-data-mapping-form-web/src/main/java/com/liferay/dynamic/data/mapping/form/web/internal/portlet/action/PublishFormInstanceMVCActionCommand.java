@@ -58,7 +58,7 @@ public class PublishFormInstanceMVCActionCommand
 
 		DDMFormInstance ddmFormInstance =
 			saveFormInstanceMVCCommandHelper.saveFormInstance(
-				actionRequest, actionResponse, true);
+				actionRequest, true);
 
 		boolean published = !_isFormInstancePublished(ddmFormInstance);
 

@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
@@ -75,18 +74,6 @@ public class GetTemplateCollaboratorsMVCResourceCommand
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
 
-		User ctCollectionTemplateUser = _userLocalService.fetchUser(
-			ctCollectionTemplate.getUserId());
-
-		Group group = ctCollectionTemplateUser.getGroup();
-
-		if (group == null) {
-			JSONPortletResponseUtil.writeJSON(
-				resourceRequest, resourceResponse, jsonArray);
-
-			return;
-		}
-
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
@@ -102,7 +89,7 @@ public class GetTemplateCollaboratorsMVCResourceCommand
 		for (int i = 0; i < userIdsJSONArray.length(); i++) {
 			long userId = userIdsJSONArray.getLong(i);
 
-			User user = _userLocalService.getUser(userId);
+			User user = _userLocalService.fetchUser(userId);
 
 			if (user == null) {
 				continue;

@@ -86,7 +86,7 @@ public class GraphBuilder {
 	}
 
 	public Output<Float> div(Output<Float> output1, Output<Float> output2) {
-		return _binaryOp("Div", output1, output2);
+		return _binaryOp3("Div", output1, output2);
 	}
 
 	public <T> Output<T> expandDims(
@@ -125,22 +125,7 @@ public class GraphBuilder {
 	}
 
 	public <T> Output<T> sub(Output<T> output1, Output<T> output2) {
-		return _binaryOp("Sub", output1, output2);
-	}
-
-	private <T> Output<T> _binaryOp(
-		String type, Output<T> output1, Output<T> output2) {
-
-		OperationBuilder operationBuilder = _graph.opBuilder(type, type);
-
-		return operationBuilder.addInput(
-			output1
-		).addInput(
-			output2
-		).build(
-		).output(
-			0
-		);
+		return _binaryOp3("Sub", output1, output2);
 	}
 
 	private <T, U, V> Output<T> _binaryOp3(

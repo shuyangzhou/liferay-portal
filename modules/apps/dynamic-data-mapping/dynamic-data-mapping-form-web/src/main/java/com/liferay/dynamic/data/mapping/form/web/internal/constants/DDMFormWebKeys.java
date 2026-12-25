@@ -10,9 +10,6 @@ package com.liferay.dynamic.data.mapping.form.web.internal.constants;
  */
 public class DDMFormWebKeys {
 
-	public static final String DYNAMIC_DATA_MAPPING_FORM_INSTANCE =
-		"DYNAMIC_DATA_MAPPING_FORM_INSTANCE";
-
 	public static final String DYNAMIC_DATA_MAPPING_FORM_INSTANCE_ID =
 		"DYNAMIC_DATA_MAPPING_FORM_INSTANCE_ID";
 

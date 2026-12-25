@@ -578,7 +578,10 @@ public class AccountResourceImpl
 		}
 
 		accountEntry = _accountEntryService.updateAccountEntry(
-			account.getExternalReferenceCode(), accountId,
+			GetterUtil.getString(
+				account.getExternalReferenceCode(),
+				accountEntry.getExternalReferenceCode()),
+			accountId,
 			_getParentAccountId(
 				account,
 				GetterUtil.getLong(

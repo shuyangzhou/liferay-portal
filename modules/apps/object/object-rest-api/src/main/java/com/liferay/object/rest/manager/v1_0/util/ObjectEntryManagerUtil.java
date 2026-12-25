@@ -12,6 +12,8 @@ import com.liferay.object.model.ObjectField;
 import com.liferay.object.rest.dto.v1_0.ObjectEntry;
 import com.liferay.object.rest.dto.v1_0.SystemProperties;
 import com.liferay.object.service.ObjectFieldLocalServiceUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 
 import java.util.Map;
 
@@ -71,6 +73,15 @@ public class ObjectEntryManagerUtil {
 		if (objectEntry.getFriendlyUrlPath() != null) {
 			existingObjectEntry.setFriendlyUrlPath(
 				objectEntry::getFriendlyUrlPath);
+
+			Map<String, String> friendlyUrlPathI18n =
+				existingObjectEntry.getFriendlyUrlPath_i18n();
+
+			if (MapUtil.isNotEmpty(friendlyUrlPathI18n)) {
+				friendlyUrlPathI18n.put(
+					LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()),
+					objectEntry.getFriendlyUrlPath());
+			}
 		}
 
 		if (objectEntry.getFriendlyUrlPath_i18n() != null) {
@@ -82,12 +93,11 @@ public class ObjectEntryManagerUtil {
 			existingObjectEntry.setKeywords(objectEntry::getKeywords);
 		}
 
-		if (objectEntry.getObjectEntryFolderExternalReferenceCode() != null) {
+		if ((objectEntry.getObjectEntryFolderExternalReferenceCode() != null) ||
+			(objectEntry.getObjectEntryFolderId() != null)) {
+
 			existingObjectEntry.setObjectEntryFolderExternalReferenceCode(
 				objectEntry::getObjectEntryFolderExternalReferenceCode);
-		}
-
-		if (objectEntry.getObjectEntryFolderId() != null) {
 			existingObjectEntry.setObjectEntryFolderId(
 				objectEntry::getObjectEntryFolderId);
 		}

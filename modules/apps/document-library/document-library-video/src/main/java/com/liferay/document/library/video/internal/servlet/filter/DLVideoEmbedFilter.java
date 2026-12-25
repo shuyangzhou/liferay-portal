@@ -287,10 +287,6 @@ public class DLVideoEmbedFilter extends BasePortalFilter {
 			HttpServletRequest httpServletRequest, List<String> pathParts)
 		throws PortalException {
 
-		if (_fileEntryFriendlyURLResolver == null) {
-			return null;
-		}
-
 		User user = _getUser(httpServletRequest);
 
 		Group group = _getGroup(user.getCompanyId(), pathParts.get(2));

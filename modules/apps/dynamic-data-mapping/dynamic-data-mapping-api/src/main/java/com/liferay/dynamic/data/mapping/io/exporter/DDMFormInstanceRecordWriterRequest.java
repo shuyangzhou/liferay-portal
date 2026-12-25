@@ -71,32 +71,22 @@ public final class DDMFormInstanceRecordWriterRequest {
 				StringPool.CLOSE_PARENTHESIS);
 		}
 
-		private Map<String, String> _formatLabels(
-			Map<String, String> ddmFormFieldsLabel) {
-
+		private void _formatLabels(Map<String, String> ddmFormFieldsLabel) {
 			Map<String, String> currentDDMFormFieldsLabel = new HashMap<>();
 
 			ddmFormFieldsLabel.forEach(
 				(fieldName, label) -> {
-					if (!currentDDMFormFieldsLabel.containsKey(label)) {
-						ddmFormFieldsLabel.put(fieldName, label);
-					}
-					else {
-						String previousFieldName =
-							currentDDMFormFieldsLabel.get(label);
+					String previousFieldName = currentDDMFormFieldsLabel.put(
+						label, fieldName);
 
+					if (previousFieldName != null) {
+						ddmFormFieldsLabel.put(
+							fieldName, _formatLabelString(fieldName, label));
 						ddmFormFieldsLabel.put(
 							previousFieldName,
 							_formatLabelString(previousFieldName, label));
-
-						ddmFormFieldsLabel.put(
-							fieldName, _formatLabelString(fieldName, label));
 					}
-
-					currentDDMFormFieldsLabel.put(label, fieldName);
 				});
-
-			return ddmFormFieldsLabel;
 		}
 
 		private final DDMFormInstanceRecordWriterRequest

@@ -23,8 +23,8 @@ import com.liferay.headless.commerce.admin.catalog.dto.v1_0.Sku;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.SkuOption;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.SkuUnitOfMeasure;
 import com.liferay.headless.commerce.admin.catalog.internal.dto.v1_0.converter.constants.DTOConverterConstants;
-import com.liferay.headless.commerce.admin.catalog.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -286,18 +286,10 @@ public class SkuDTOConverter implements DTOConverter<CPInstance, Sku> {
 		return TransformUtil.transformToArray(
 			cpInstance.getCPInstanceUnitOfMeasures(
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
-			cpInstanceUnitOfMeasure -> {
-				DefaultDTOConverterContext defaultDTOConverterContext =
-					new DefaultDTOConverterContext(
-						cpInstanceUnitOfMeasure.getCPInstanceUnitOfMeasureId(),
-						dtoConverterContext.getLocale());
-
-				defaultDTOConverterContext.setAttribute(
-					"id", cpInstance.getCPInstanceId());
-
-				return _skuUnitOfMeasureDTOConverter.toDTO(
-					defaultDTOConverterContext);
-			},
+			cpInstanceUnitOfMeasure -> _skuUnitOfMeasureDTOConverter.toDTO(
+				new DefaultDTOConverterContext(
+					cpInstanceUnitOfMeasure.getCPInstanceUnitOfMeasureId(),
+					dtoConverterContext.getLocale())),
 			SkuUnitOfMeasure.class);
 	}
 

@@ -241,7 +241,7 @@ public class UpdateLayoutStrutsAction implements StrutsAction {
 			layoutTypePortlet.resetModes();
 			layoutTypePortlet.resetStates();
 
-			layout = _layoutService.updateTypeSettings(
+			_layoutService.updateTypeSettings(
 				layout.getGroupId(), layout.isPrivateLayout(),
 				layout.getLayoutId(), layout.getTypeSettings());
 		}

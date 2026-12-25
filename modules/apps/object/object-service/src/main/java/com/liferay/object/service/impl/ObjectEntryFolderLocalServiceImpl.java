@@ -268,11 +268,6 @@ public class ObjectEntryFolderLocalServiceImpl
 			objectEntryFolder.getObjectEntryFolderId(),
 			ObjectDefinitionConstants.OBJECT_DEFINITION_ID_ALL);
 
-		_resourceLocalService.deleteResource(
-			objectEntryFolder.getCompanyId(), ObjectEntryFolder.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			objectEntryFolder.getObjectEntryFolderId());
-
 		return super.deleteObjectEntryFolder(objectEntryFolder);
 	}
 
@@ -565,7 +560,6 @@ public class ObjectEntryFolderLocalServiceImpl
 		objectEntryFolder.setDescription(description);
 		objectEntryFolder.setLabelMap(_getLabelMap(labelMap, name));
 		objectEntryFolder.setName(name);
-		objectEntryFolder.setTreePath(objectEntryFolder.buildTreePath());
 		objectEntryFolder.setStatus(
 			EmptyModelManagerUtil.solveEmptyModel(
 				objectEntryFolder.getExternalReferenceCode(),
@@ -576,8 +570,17 @@ public class ObjectEntryFolderLocalServiceImpl
 
 		_updateWorkflowDefinitionLinks(objectEntryFolderId, serviceContext);
 
-		objectEntryFolder = objectEntryFolderPersistence.update(
-			objectEntryFolder);
+		String treePath = objectEntryFolder.buildTreePath();
+
+		if (treePath.equals(objectEntryFolder.getTreePath())) {
+			objectEntryFolder = objectEntryFolderPersistence.update(
+				objectEntryFolder);
+		}
+		else {
+			objectEntryFolder = _moveObjectEntryFolder(
+				userId, objectEntryFolder, parentObjectEntryFolderId,
+				serviceContext);
+		}
 
 		_updateAsset(objectEntryFolder, serviceContext);
 
@@ -826,11 +829,12 @@ public class ObjectEntryFolderLocalServiceImpl
 
 		long groupId = objectEntryFolder.getGroupId();
 
-		ObjectEntryFolder parentObjectEntryFolder = getObjectEntryFolder(
-			parentObjectEntryFolderId);
+		if (parentObjectEntryFolderId !=
+				ObjectEntryFolderConstants.
+					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT) {
 
-		if (objectEntryFolder.getGroupId() !=
-				parentObjectEntryFolder.getGroupId()) {
+			ObjectEntryFolder parentObjectEntryFolder = getObjectEntryFolder(
+				parentObjectEntryFolderId);
 
 			objectEntryFolder.setGroupId(parentObjectEntryFolder.getGroupId());
 		}
@@ -850,7 +854,7 @@ public class ObjectEntryFolderLocalServiceImpl
 
 			objectEntry = _objectEntryPersistence.update(objectEntry);
 
-			if (groupId != parentObjectEntryFolder.getGroupId()) {
+			if (groupId != objectEntryFolder.getGroupId()) {
 				objectEntry = _objectEntryLocalService.moveObjectEntry(
 					userId, objectEntry.getObjectEntryId(),
 					objectEntry.getObjectEntryFolderId(),

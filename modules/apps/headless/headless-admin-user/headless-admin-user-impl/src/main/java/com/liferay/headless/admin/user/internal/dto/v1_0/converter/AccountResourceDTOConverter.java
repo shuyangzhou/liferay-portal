@@ -428,7 +428,7 @@ public class AccountResourceDTOConverter
 			{
 				setAccountId(accountRole::getAccountEntryId);
 				setExternalReferenceCode(accountRole::getExternalReferenceCode);
-				setId(accountRole::getRoleId);
+				setId(accountRole::getAccountRoleId);
 				setName(accountRole::getRoleName);
 				setRoleId(accountRole::getRoleId);
 				setRoleType(

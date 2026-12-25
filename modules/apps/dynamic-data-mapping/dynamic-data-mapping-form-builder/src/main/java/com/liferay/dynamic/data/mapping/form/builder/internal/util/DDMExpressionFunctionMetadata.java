@@ -16,12 +16,10 @@ import java.util.Objects;
 public class DDMExpressionFunctionMetadata {
 
 	public DDMExpressionFunctionMetadata(
-		String name, String label, String returnClassName,
-		String[] parameterClassNames) {
+		String name, String label, String[] parameterClassNames) {
 
 		_name = name;
 		_label = label;
-		_returnClassName = returnClassName;
 		_parameterClassNames = parameterClassNames;
 	}
 
@@ -42,10 +40,7 @@ public class DDMExpressionFunctionMetadata {
 			Objects.equals(_name, ddmExpressionFunctionMetadata._name) &&
 			Arrays.equals(
 				_parameterClassNames,
-				ddmExpressionFunctionMetadata._parameterClassNames) &&
-			Objects.equals(
-				_returnClassName,
-				ddmExpressionFunctionMetadata._returnClassName)) {
+				ddmExpressionFunctionMetadata._parameterClassNames)) {
 
 			return true;
 		}
@@ -65,10 +60,6 @@ public class DDMExpressionFunctionMetadata {
 		return _parameterClassNames;
 	}
 
-	public String getReturnClassName() {
-		return _returnClassName;
-	}
-
 	@Override
 	public int hashCode() {
 		int hash = HashUtil.hash(0, _label);
@@ -79,12 +70,11 @@ public class DDMExpressionFunctionMetadata {
 			hash = HashUtil.hash(hash, parameterClassName);
 		}
 
-		return HashUtil.hash(hash, _returnClassName);
+		return hash;
 	}
 
 	private final String _label;
 	private final String _name;
 	private final String[] _parameterClassNames;
-	private final String _returnClassName;
 
 }

@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
@@ -273,7 +274,8 @@ public class ObjectRelationshipExtensionProvider
 						objectDefinition.getCompanyId(),
 						relatedObjectDefinition.isEnableCategorization(),
 						_getGroupId(
-							objectDefinition, nestedObjectEntry.getScopeKey()),
+							relatedObjectDefinition,
+							nestedObjectEntry.getScopeKey()),
 						nestedObjectEntry, userId));
 			}
 
@@ -372,7 +374,8 @@ public class ObjectRelationshipExtensionProvider
 				objectDefinition.getStorageType());
 
 		String externalReferenceCode = objectEntry.getExternalReferenceCode();
-		String scopeKey = objectDefinition.getScope();
+		String scopeKey = MapUtil.getString(
+			objectEntry.getProperties(), "scopeKey", null);
 
 		if (partialUpdate && objectDefinition.isDefaultStorageType()) {
 			DefaultObjectEntryManager defaultObjectEntryManager =

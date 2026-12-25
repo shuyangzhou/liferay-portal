@@ -231,9 +231,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	public KBArticle fetchFirstChildKBArticle(
 		long groupId, long parentResourcePrimKey, int status) {
 
-		List<KBArticle> kbArticles = kbArticlePersistence.filterFindByG_P_L_S(
-			groupId, parentResourcePrimKey, true,
-			WorkflowConstants.STATUS_APPROVED, 0, 1,
+		List<KBArticle> kbArticles = getKBArticles(
+			groupId, parentResourcePrimKey, status, 0, 1,
 			KBArticlePriorityComparator.getInstance(true));
 
 		if (kbArticles.isEmpty()) {
@@ -980,6 +979,20 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 		_adminPortletResourcePermission.check(
 			getPermissionChecker(), groupId,
 			KBActionKeys.UPDATE_KB_ARTICLES_PRIORITIES);
+
+		for (KBArticle kbArticle :
+				kbArticleLocalService.getKBArticles(
+					ArrayUtil.toLongArray(
+						resourcePrimKeyToPriorityMap.keySet()),
+					WorkflowConstants.STATUS_ANY, null)) {
+
+			if (kbArticle.getGroupId() == groupId) {
+				continue;
+			}
+
+			_kbArticleModelResourcePermission.check(
+				getPermissionChecker(), kbArticle, KBActionKeys.UPDATE);
+		}
 
 		kbArticleLocalService.updateKBArticlesPriorities(
 			resourcePrimKeyToPriorityMap);

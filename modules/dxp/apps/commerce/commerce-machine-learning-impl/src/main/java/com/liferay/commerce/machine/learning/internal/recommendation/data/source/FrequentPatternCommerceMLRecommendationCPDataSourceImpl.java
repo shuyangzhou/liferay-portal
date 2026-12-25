@@ -45,8 +45,7 @@ public class FrequentPatternCommerceMLRecommendationCPDataSourceImpl
 
 	@Override
 	public String getLabel(Locale locale) {
-		return _language.get(
-			getResourceBundle(locale), "frequent-pattern-recommendations");
+		return _language.get(locale, "frequent-pattern-recommendations");
 	}
 
 	@Override

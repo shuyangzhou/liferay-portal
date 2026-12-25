@@ -47,7 +47,7 @@ public class SaveFormInstanceMVCActionCommand
 
 		DDMFormInstance ddmFormInstance =
 			saveFormInstanceMVCCommandHelper.saveFormInstance(
-				actionRequest, actionResponse, true);
+				actionRequest, true);
 
 		portletURL.setParameter(
 			"formInstanceId",

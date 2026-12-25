@@ -17,7 +17,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -248,7 +247,7 @@ public class DDMFormEvaluatorExpressionFieldAccessor
 		Object[] values = list.toArray(
 			ddmFormFieldValueAccessor.getArrayGenericType());
 
-		if (ArrayUtil.isNotEmpty(values) && (values.length == 1)) {
+		if (values.length == 1) {
 			return values[0];
 		}
 

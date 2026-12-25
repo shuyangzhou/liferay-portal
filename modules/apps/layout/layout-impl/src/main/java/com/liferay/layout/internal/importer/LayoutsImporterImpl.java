@@ -93,6 +93,7 @@ import com.liferay.layout.util.constants.LayoutStructureConstants;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
+import com.liferay.layout.utility.page.constants.LayoutUtilityPageActionKeys;
 import com.liferay.layout.utility.page.constants.LayoutUtilityPageExportImportConstants;
 import com.liferay.layout.utility.page.converter.LayoutUtilityPageEntryTypeConverter;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
@@ -114,6 +115,7 @@ import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.Theme;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
@@ -122,6 +124,7 @@ import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.ThemeLocalService;
+import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
@@ -566,12 +569,6 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 						getLayoutPageTemplateCollectionId(),
 					pageTemplateCollection.getName(),
 					pageTemplateCollection.getDescription());
-		}
-
-		if (layoutPageTemplateCollection == null) {
-			throw new PortalException(
-				"Invalid layout page template collection ID: " +
-					layoutPageTemplateCollectionId);
 		}
 
 		return layoutPageTemplateCollection;
@@ -1798,7 +1795,7 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 	}
 
 	private void _processLayoutUtilityPageTemplateEntry(
-			String externalReferenceCode, long groupId,
+			boolean defaultTemplate, String externalReferenceCode, long groupId,
 			List<LayoutsImporterResultEntry> layoutsImporterResultEntries,
 			LayoutsImportStrategy layoutsImportStrategy,
 			LayoutUtilityPageEntry layoutUtilityPageEntry, String name,
@@ -1820,7 +1817,7 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 				layoutUtilityPageEntry =
 					_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 						externalReferenceCode, groupId, 0, 0, false, name, type,
-						null, serviceContext);
+						null, null, serviceContext);
 
 				added = true;
 			}
@@ -1852,6 +1849,18 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 					_layoutUtilityPageEntryService.updateLayoutUtilityPageEntry(
 						layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
 						previewFileEntryId, serviceContext);
+				}
+
+				if (defaultTemplate &&
+					GroupPermissionUtil.contains(
+						PermissionThreadLocal.getPermissionChecker(), groupId,
+						LayoutUtilityPageActionKeys.
+							ASSIGN_DEFAULT_LAYOUT_UTILITY_PAGE_ENTRY)) {
+
+					_layoutUtilityPageEntryService.
+						setDefaultLayoutUtilityPageEntry(
+							layoutUtilityPageEntry.
+								getLayoutUtilityPageEntryId());
 				}
 
 				layoutsImporterResultEntries.add(
@@ -2914,6 +2923,8 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 						_groupId);
 
 			_processLayoutUtilityPageTemplateEntry(
+				GetterUtil.getBoolean(
+					_utilityPageTemplate.getDefaultTemplate()),
 				_utilityPageTemplate.getExternalReferenceCode(), _groupId,
 				_layoutsImporterResultEntries, _layoutsImportStrategy,
 				layoutUtilityPageEntry, _utilityPageTemplate.getName(),

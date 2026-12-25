@@ -8,6 +8,7 @@ package com.liferay.headless.admin.user.internal.resource.v1_0;
 import com.liferay.headless.admin.user.dto.v1_0.Site;
 import com.liferay.headless.admin.user.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.user.resource.v1_0.SiteResource;
+import com.liferay.portal.kernel.exception.NoSuchGroupException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -21,8 +22,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
-
-import jakarta.validation.ValidationException;
 
 import java.util.Locale;
 import java.util.Set;
@@ -64,7 +63,7 @@ public class SiteResourceImpl extends BaseSiteResourceImpl {
 			contextCompany.getCompanyId(), "/" + url);
 
 		if (group == null) {
-			throw new ValidationException(
+			throw new NoSuchGroupException(
 				"No site exists with friendly URL " + url);
 		}
 

@@ -16,7 +16,6 @@ import com.liferay.commerce.product.service.CPInstanceService;
 import com.liferay.commerce.product.servlet.taglib.ui.constants.CPDefinitionScreenNavigationConstants;
 import com.liferay.commerce.util.CommerceQuantityFormatter;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -26,7 +25,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -164,21 +162,6 @@ public class CommerceInventoryWarehouseItemsDisplayContext {
 				commerceInventoryWarehouseItem.getUnitOfMeasureKey());
 
 		return formattedReservedQuantity.toPlainString();
-	}
-
-	public String getUpdateCommerceInventoryWarehouseItemTaglibOnClick(
-		long commerceInventoryWarehouseId,
-		long commerceInventoryWarehouseItemId, long mvccVersion, int index) {
-
-		RenderResponse renderResponse = _cpRequestHelper.getRenderResponse();
-
-		return StringBundler.concat(
-			renderResponse.getNamespace(),
-			"updateCommerceInventoryWarehouseItem(",
-			commerceInventoryWarehouseId, StringPool.COMMA_AND_SPACE,
-			commerceInventoryWarehouseItemId, StringPool.COMMA_AND_SPACE,
-			mvccVersion, StringPool.COMMA_AND_SPACE, index,
-			StringPool.CLOSE_PARENTHESIS, StringPool.SEMICOLON);
 	}
 
 	public boolean hasManageCommerceInventoryWarehousePermission() {

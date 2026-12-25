@@ -32,7 +32,6 @@ import com.liferay.petra.sql.dsl.spi.expression.DSLFunction;
 import com.liferay.petra.sql.dsl.spi.expression.NullExpression;
 import com.liferay.petra.sql.dsl.spi.expression.Scalar;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
@@ -365,24 +364,6 @@ public class DDMExpressionDSLExpressionVisitor
 		return (T)parseTree.accept(this);
 	}
 
-	private BigDecimal _getBigDecimal(Comparable<?> comparable) {
-		if (comparable == null) {
-			return BigDecimal.ZERO;
-		}
-
-		if (comparable instanceof BigDecimal) {
-			return (BigDecimal)comparable;
-		}
-
-		String value = comparable.toString();
-
-		if (Validator.isNull(value)) {
-			return BigDecimal.ZERO;
-		}
-
-		return new BigDecimal(value);
-	}
-
 	private BigDecimal[] _getBigDecimalArray(List<TerminalNode> terminalNodes) {
 		BigDecimal[] values = new BigDecimal[terminalNodes.size()];
 
@@ -396,11 +377,8 @@ public class DDMExpressionDSLExpressionVisitor
 	}
 
 	private Expression<?> _getExpression(Object object) {
-		if (object instanceof BigDecimal) {
-			object = _getBigDecimal((Comparable<?>)object);
-		}
-		else if (object instanceof Expression) {
-			return (Expression<?>)object;
+		if (object instanceof Expression<?> expression) {
+			return expression;
 		}
 
 		return new Scalar<>(object);

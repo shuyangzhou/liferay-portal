@@ -9,7 +9,6 @@ import com.liferay.configuration.admin.category.ConfigurationCategory;
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.web.internal.display.ConfigurationCategoryMenuDisplay;
 import com.liferay.configuration.admin.web.internal.display.ConfigurationCategorySectionDisplay;
-import com.liferay.configuration.admin.web.internal.display.ConfigurationEntry;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 import java.io.Serializable;
@@ -17,7 +16,6 @@ import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * @author Michael C. Han
@@ -41,10 +39,6 @@ public interface ConfigurationEntryRetriever {
 	public List<ConfigurationCategorySectionDisplay>
 		getConfigurationCategorySectionDisplays(
 			ExtendedObjectClassDefinition.Scope scope, Serializable scopePK);
-
-	public Set<ConfigurationEntry> getConfigurationEntries(
-		String configurationCategory, String languageId,
-		ExtendedObjectClassDefinition.Scope scope, Serializable scopePK);
 
 	public ConfigurationScreen getConfigurationScreen(
 		String configurationScreenKey);

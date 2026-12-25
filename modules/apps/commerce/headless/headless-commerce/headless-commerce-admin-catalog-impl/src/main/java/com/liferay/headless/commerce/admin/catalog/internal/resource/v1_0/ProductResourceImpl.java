@@ -150,6 +150,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.service.RepositoryLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
@@ -162,6 +163,7 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.custom.field.CustomField;
 import com.liferay.portal.vulcan.custom.field.CustomFieldsUtil;
@@ -1045,6 +1047,28 @@ public class ProductResourceImpl
 		return cpDefinition;
 	}
 
+	private Map<String, String> _createActionMap(
+		String actionName, CPDefinition cpDefinition, String methodName) {
+
+		Map<String, String> action = addAction(
+			actionName, cpDefinition.getCPDefinitionId(), methodName,
+			_cpDefinitionModelResourcePermission);
+
+		if (action == null) {
+			return null;
+		}
+
+		String href = action.get("href");
+
+		action.put(
+			"href",
+			StringUtil.replace(
+				href, String.valueOf(cpDefinition.getCPDefinitionId()),
+				String.valueOf(cpDefinition.getCProductId())));
+
+		return action;
+	}
+
 	private CommerceCatalog _fetchCommerceCatalog(
 			String catalogExternalReferenceCode, Product product)
 		throws Exception {
@@ -1064,67 +1088,12 @@ public class ProductResourceImpl
 
 		return HashMapBuilder.<String, Map<String, String>>put(
 			"delete",
-			() -> {
-				Map<String, String> action = addAction(
-					"UPDATE", cpDefinition.getCPDefinitionId(), "deleteProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			() -> _createActionMap("UPDATE", cpDefinition, "deleteProduct")
 		).put(
-			"get",
-			() -> {
-				Map<String, String> action = addAction(
-					"VIEW", cpDefinition.getCPDefinitionId(), "getProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			"get", () -> _createActionMap("VIEW", cpDefinition, "getProduct")
 		).put(
 			"update",
-			() -> {
-				Map<String, String> action = addAction(
-					"UPDATE", cpDefinition.getCPDefinitionId(), "patchProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			() -> _createActionMap("UPDATE", cpDefinition, "patchProduct")
 		).build();
 	}
 
@@ -1136,9 +1105,16 @@ public class ProductResourceImpl
 			(serviceContext.getWorkflowAction() ==
 				WorkflowConstants.ACTION_SAVE_DRAFT)) {
 
-			return _cpDefinitionService.copyCPDefinition(
-				cpDefinition.getCPDefinitionId(), cpDefinition.getGroupId(),
-				WorkflowConstants.STATUS_DRAFT);
+			ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+			try {
+				return _cpDefinitionService.copyCPDefinition(
+					cpDefinition.getCPDefinitionId(), cpDefinition.getGroupId(),
+					WorkflowConstants.STATUS_DRAFT);
+			}
+			finally {
+				ServiceContextThreadLocal.popServiceContext();
+			}
 		}
 
 		return cpDefinition;
@@ -1548,11 +1524,6 @@ public class ProductResourceImpl
 
 		if (productOptions != null) {
 			for (ProductOption productOption : productOptions) {
-				serviceContext.setExpandoBridgeAttributes(
-					_getExpandoBridgeAttributes(
-						CPDefinitionOptionRel.class.getName(),
-						productOption.getCustomFields()));
-
 				CPDefinitionOptionRel cpDefinitionOptionRel =
 					ProductOptionUtil.addOrUpdateCPDefinitionOptionRel(
 						_cpDefinitionOptionRelService, _cpOptionService,
@@ -2151,14 +2122,13 @@ public class ProductResourceImpl
 				workflowContext);
 		}
 		else if (publish && (productStatus != WorkflowConstants.STATUS_DRAFT)) {
-			Map<String, Serializable> workflowContext = new HashMap<>();
-
 			serviceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
 
-			cpDefinition = _cpDefinitionService.updateStatus(
-				cpDefinition.getCPDefinitionId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				workflowContext);
+			cpDefinition = WorkflowHandlerRegistryUtil.startWorkflowInstance(
+				cpDefinition.getCompanyId(), cpDefinition.getGroupId(),
+				contextUser.getUserId(), CPDefinition.class.getName(),
+				cpDefinition.getCPDefinitionId(), cpDefinition, serviceContext,
+				new HashMap<>());
 		}
 
 		return cpDefinition;

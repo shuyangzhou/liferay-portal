@@ -17,10 +17,9 @@ import com.liferay.document.library.display.context.DLDisplayContextProvider;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
-import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.service.DLFileEntryMetadataLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMFieldLocalService;
-import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -47,7 +46,7 @@ public class FileEntryContentDashboardItemFactory
 	public ContentDashboardItem<FileEntry> create(long classPK)
 		throws PortalException {
 
-		FileEntry fileEntry = _dlAppLocalService.getFileEntry(classPK);
+		FileEntry fileEntry = _dlAppService.getFileEntry(classPK);
 
 		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
 			DLFileEntry.class.getName(), fileEntry.getFileEntryId());
@@ -88,9 +87,6 @@ public class FileEntryContentDashboardItemFactory
 				DLFileEntryType.class.getName());
 	}
 
-	@Reference
-	protected InfoItemServiceRegistry infoItemServiceRegistry;
-
 	private FileVersion _getLatestApprovedFileVersion(FileEntry fileEntry) {
 		List<FileVersion> approvedFileVersions = fileEntry.getFileVersions(
 			WorkflowConstants.STATUS_APPROVED, 0, 1);
@@ -121,7 +117,7 @@ public class FileEntryContentDashboardItemFactory
 	private DDMFieldLocalService _ddmFieldLocalService;
 
 	@Reference
-	private DLAppLocalService _dlAppLocalService;
+	private DLAppService _dlAppService;
 
 	@Reference
 	private DLDisplayContextProvider _dlDisplayContextProvider;

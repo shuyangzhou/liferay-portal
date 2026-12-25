@@ -53,7 +53,8 @@ public class DSEnvelopeResourceImpl extends BaseDSEnvelopeResourceImpl {
 		return Page.of(
 			transform(
 				page.getItems(),
-				dsEnvelope -> DSEnvelopeUtil.toDSEnvelope(dsEnvelope)));
+				dsEnvelope -> DSEnvelopeUtil.toDSEnvelope(dsEnvelope)),
+			pagination, page.getTotalCount());
 	}
 
 	@Override
@@ -70,6 +71,10 @@ public class DSEnvelopeResourceImpl extends BaseDSEnvelopeResourceImpl {
 			Long siteId, DSEnvelope dsEnvelope)
 		throws Exception {
 
+		if (dsEnvelope.getDsDocument() == null) {
+			return DSEnvelopeUtil.toDSEnvelope(dsEnvelope);
+		}
+
 		for (DSDocument document : dsEnvelope.getDsDocument()) {
 			if (Validator.isNull(
 					document.getFileEntryExternalReferenceCode())) {
@@ -78,12 +83,8 @@ public class DSEnvelopeResourceImpl extends BaseDSEnvelopeResourceImpl {
 			}
 
 			DLFileEntry dlFileEntry =
-				_dlFileEntryLocalService.fetchFileEntryByExternalReferenceCode(
-					siteId, document.getFileEntryExternalReferenceCode());
-
-			if (dlFileEntry == null) {
-				continue;
-			}
+				_dlFileEntryLocalService.getFileEntryByExternalReferenceCode(
+					document.getFileEntryExternalReferenceCode(), siteId);
 
 			document.setData(
 				() -> Base64.encode(

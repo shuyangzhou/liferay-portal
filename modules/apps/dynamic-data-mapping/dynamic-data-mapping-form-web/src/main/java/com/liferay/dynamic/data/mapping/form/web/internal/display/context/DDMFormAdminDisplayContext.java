@@ -94,7 +94,6 @@ import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
@@ -525,16 +524,6 @@ public class DDMFormAdminDisplayContext {
 		return _ddmStructure;
 	}
 
-	public long getDDMStructureId() throws PortalException {
-		DDMStructure structure = getDDMStructure();
-
-		if (structure == null) {
-			return 0;
-		}
-
-		return structure.getStructureId();
-	}
-
 	public String getDataEngineModule() {
 		return _npmResolver.resolveModuleName("data-engine-js-components-web");
 	}
@@ -691,7 +680,7 @@ public class DDMFormAdminDisplayContext {
 				LocaleUtil.fromLanguageId(themeDisplay.getLanguageId()), true);
 
 		ddmFormBuilderContextRequest.addProperty(
-			"ddmStructureVersion", getLatestDDMStructureVersion());
+			"ddmStructureVersion", _getLatestDDMStructureVersion());
 		ddmFormBuilderContextRequest.addProperty(
 			"portletNamespace", renderResponse.getNamespace());
 
@@ -857,29 +846,6 @@ public class DDMFormAdminDisplayContext {
 		return null;
 	}
 
-	public DDMStructureVersion getLatestDDMStructureVersion()
-		throws PortalException {
-
-		DDMStructure structure = getDDMStructure();
-
-		if (structure == null) {
-			return null;
-		}
-
-		return structure.getLatestStructureVersion();
-	}
-
-	public long getLatestDDMStructureVersionId() throws PortalException {
-		DDMStructureVersion latestDDMStructureVersion =
-			getLatestDDMStructureVersion();
-
-		if (latestDDMStructureVersion == null) {
-			return 0;
-		}
-
-		return latestDDMStructureVersion.getStructureVersionId();
-	}
-
 	public String getLexiconIconsPath() {
 		ThemeDisplay themeDisplay = ddmFormAdminRequestHelper.getThemeDisplay();
 
@@ -968,10 +934,6 @@ public class DDMFormAdminDisplayContext {
 		).build();
 	}
 
-	public PermissionChecker getPermissionChecker() {
-		return ddmFormAdminRequestHelper.getPermissionChecker();
-	}
-
 	public <T> T getPermissionCheckerHelper() {
 		return (T)_formInstancePermissionCheckerHelper;
 	}
@@ -1019,27 +981,9 @@ public class DDMFormAdminDisplayContext {
 		).setParameter(
 			"groupId", getScopeGroupId()
 		).setParameter(
-			"orderByCol",
-			() -> {
-				String orderByCol = getOrderByCol();
-
-				if (Validator.isNotNull(orderByCol)) {
-					return orderByCol;
-				}
-
-				return null;
-			}
+			"orderByCol", getOrderByCol()
 		).setParameter(
-			"orderByType",
-			() -> {
-				String orderByType = getOrderByType();
-
-				if (Validator.isNotNull(orderByType)) {
-					return orderByType;
-				}
-
-				return null;
-			}
+			"orderByType", getOrderByType()
 		).buildPortletURL();
 	}
 
@@ -1133,14 +1077,7 @@ public class DDMFormAdminDisplayContext {
 		).setActionName(
 			"/admin/share_form_instance"
 		).setParameter(
-			"formInstanceId",
-			() -> {
-				if (ddmFormInstance != null) {
-					return ddmFormInstance.getFormInstanceId();
-				}
-
-				return null;
-			}
+			"formInstanceId", ddmFormInstance.getFormInstanceId()
 		).buildString();
 	}
 
@@ -1700,6 +1637,18 @@ public class DDMFormAdminDisplayContext {
 
 			return null;
 		}
+	}
+
+	private DDMStructureVersion _getLatestDDMStructureVersion()
+		throws PortalException {
+
+		DDMStructure structure = getDDMStructure();
+
+		if (structure == null) {
+			return null;
+		}
+
+		return structure.getLatestStructureVersion();
 	}
 
 	private JSONObject _getLocaleJSONObject(Locale locale) {

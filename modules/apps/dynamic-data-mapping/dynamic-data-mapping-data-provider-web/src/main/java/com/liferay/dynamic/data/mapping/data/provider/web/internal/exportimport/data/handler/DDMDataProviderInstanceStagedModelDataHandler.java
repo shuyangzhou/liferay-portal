@@ -6,28 +6,14 @@
 package com.liferay.dynamic.data.mapping.data.provider.web.internal.exportimport.data.handler;
 
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
-import com.liferay.dynamic.data.mapping.data.provider.DDMDataProvider;
-import com.liferay.dynamic.data.mapping.data.provider.DDMDataProviderRegistry;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
-import com.liferay.dynamic.data.mapping.model.DDMForm;
-import com.liferay.dynamic.data.mapping.service.DDMDataProviderInstanceLocalService;
-import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.util.DDMFormFactory;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
-import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.xml.Element;
 
-import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -46,46 +32,6 @@ public class DDMDataProviderInstanceStagedModelDataHandler
 	public static final String[] CLASS_NAMES = {
 		DDMDataProviderInstance.class.getName()
 	};
-
-	@Override
-	public void deleteStagedModel(DDMDataProviderInstance dataProviderInstance)
-		throws PortalException {
-
-		_ddmDataProviderInstanceLocalService.deleteDataProviderInstance(
-			dataProviderInstance);
-	}
-
-	@Override
-	public void deleteStagedModel(
-			String uuid, long groupId, String className, String extraData)
-		throws PortalException {
-
-		DDMDataProviderInstance dataProviderInstance =
-			fetchStagedModelByUuidAndGroupId(uuid, groupId);
-
-		if (dataProviderInstance != null) {
-			deleteStagedModel(dataProviderInstance);
-		}
-	}
-
-	@Override
-	public DDMDataProviderInstance fetchStagedModelByUuidAndGroupId(
-		String uuid, long groupId) {
-
-		return _ddmDataProviderInstanceLocalService.
-			fetchDDMDataProviderInstanceByUuidAndGroupId(uuid, groupId);
-	}
-
-	@Override
-	public List<DDMDataProviderInstance> fetchStagedModelsByUuidAndCompanyId(
-		String uuid, long companyId) {
-
-		return _ddmDataProviderInstanceLocalService.
-			getDDMDataProviderInstancesByUuidAndCompanyId(
-				uuid, companyId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				new StagedModelModifiedDateComparator
-					<DDMDataProviderInstance>());
-	}
 
 	@Override
 	public String[] getClassNames() {
@@ -139,16 +85,6 @@ public class DDMDataProviderInstanceStagedModelDataHandler
 			DDMDataProviderInstance dataProviderInstance)
 		throws Exception {
 
-		DDMDataProvider ddmDataProvider =
-			_ddmDataProviderRegistry.getDDMDataProvider(
-				dataProviderInstance.getType());
-
-		if (ddmDataProvider == null) {
-			throw new IllegalStateException(
-				"No such DataProvider of type " +
-					dataProviderInstance.getType());
-		}
-
 		DDMDataProviderInstance importedDataProviderInstance =
 			(DDMDataProviderInstance)dataProviderInstance.clone();
 
@@ -178,23 +114,6 @@ public class DDMDataProviderInstanceStagedModelDataHandler
 					portletDataContext, importedDataProviderInstance);
 		}
 
-		long userId = portletDataContext.getUserId(
-			dataProviderInstance.getUserUuid());
-
-		DDMForm ddmForm = DDMFormFactory.create(ddmDataProvider.getSettings());
-
-		DDMFormValues ddmFormValues = _deserialize(
-			dataProviderInstance.getDefinition(), ddmForm);
-
-		ServiceContext serviceContext = portletDataContext.createServiceContext(
-			dataProviderInstance);
-
-		_ddmDataProviderInstanceLocalService.updateDataProviderInstance(
-			userId, importedDataProviderInstance.getDataProviderInstanceId(),
-			dataProviderInstance.getNameMap(),
-			dataProviderInstance.getDescriptionMap(), ddmFormValues,
-			serviceContext);
-
 		portletDataContext.importClassedModel(
 			dataProviderInstance, importedDataProviderInstance);
 	}
@@ -205,28 +124,6 @@ public class DDMDataProviderInstanceStagedModelDataHandler
 
 		return _stagedModelRepository;
 	}
-
-	private DDMFormValues _deserialize(String content, DDMForm ddmForm) {
-		DDMFormValuesDeserializerDeserializeRequest.Builder builder =
-			DDMFormValuesDeserializerDeserializeRequest.Builder.newBuilder(
-				content, ddmForm);
-
-		DDMFormValuesDeserializerDeserializeResponse
-			ddmFormValuesDeserializerDeserializeResponse =
-				_jsonDDMFormValuesDeserializer.deserialize(builder.build());
-
-		return ddmFormValuesDeserializerDeserializeResponse.getDDMFormValues();
-	}
-
-	@Reference
-	private DDMDataProviderInstanceLocalService
-		_ddmDataProviderInstanceLocalService;
-
-	@Reference
-	private DDMDataProviderRegistry _ddmDataProviderRegistry;
-
-	@Reference(target = "(ddm.form.values.deserializer.type=json)")
-	private DDMFormValuesDeserializer _jsonDDMFormValuesDeserializer;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance)"

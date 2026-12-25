@@ -235,7 +235,7 @@ public class AddSchedulerMVCActionCommandTest {
 			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
 		themeDisplay.setLocale(LocaleUtil.getSiteDefault());
 		themeDisplay.setScopeGroupId(TestPropsValues.getGroupId());
-		themeDisplay.setTimeZone(TimeZoneUtil.getDefault());
+		themeDisplay.setTimeZone(TimeZoneUtil.getTimeZone("Asia/Tokyo"));
 		themeDisplay.setUser(TestPropsValues.getUser());
 
 		_mockLiferayPortletActionRequest.setAttribute(

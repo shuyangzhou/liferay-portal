@@ -40,8 +40,6 @@ public class DDMBeanTranslatorUtil {
 
 			DDMFormField translatedDDMFormField = translate(ddmFormField);
 
-			translatedDDMFormField.setDDMForm(translatedDDMForm);
-
 			translatedDDMForm.addDDMFormField(translatedDDMFormField);
 		}
 
@@ -64,8 +62,6 @@ public class DDMBeanTranslatorUtil {
 		for (DDMFormField ddmFormField : ddmForm.getDDMFormFields()) {
 			com.liferay.dynamic.data.mapping.kernel.DDMFormField
 				translatedDDMFormField = translate(ddmFormField);
-
-			translatedDDMFormField.setDDMForm(translatedDDMForm);
 
 			translatedDDMForm.addDDMFormField(translatedDDMFormField);
 		}

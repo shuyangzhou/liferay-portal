@@ -133,6 +133,8 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 		ExtRepositoryFileVersion extRepositoryFileVersion =
 			_extRepository.cancelCheckOut(extRepositoryFileEntryKey);
 
+		_clearExtRepositoryAdapterCache();
+
 		if (extRepositoryFileVersion == null) {
 			return null;
 		}
@@ -178,6 +180,8 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 		ExtRepositoryFileEntry extRepositoryFileEntry =
 			_extRepository.checkOutExtRepositoryFileEntry(
 				extRepositoryFileEntryKey);
+
+		_clearExtRepositoryAdapterCache();
 
 		return _toExtRepositoryObjectAdapter(
 			ExtRepositoryObjectAdapterType.FILE, extRepositoryFileEntry);
@@ -232,6 +236,8 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 			ExtRepositoryAdapterCache.getInstance();
 
 		extRepositoryAdapterCache.remove(extRepositoryFileEntryKey);
+
+		repositoryEntryLocalService.deleteRepositoryEntry(fileEntryId);
 	}
 
 	@Override
@@ -255,6 +261,8 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 			ExtRepositoryAdapterCache.getInstance();
 
 		extRepositoryAdapterCache.remove(extRepositoryFolderKey);
+
+		repositoryEntryLocalService.deleteRepositoryEntry(folderId);
 	}
 
 	public String getAuthType() {
@@ -873,6 +881,8 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 					}
 				}
 			}
+
+			_clearExtRepositoryAdapterCache();
 		}
 		else {
 			throw new NoSuchFileVersionException(
@@ -1034,10 +1044,7 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 					ExtRepositoryObjectType.FILE, extRepositoryFileEntryKey,
 					folder.getExtRepositoryModelKey(), title);
 
-				ExtRepositoryAdapterCache extRepositoryAdapterCache =
-					ExtRepositoryAdapterCache.getInstance();
-
-				extRepositoryAdapterCache.clear();
+				_clearExtRepositoryAdapterCache();
 
 				repositoryEntryLocalService.updateRepositoryEntry(
 					fileEntryId,
@@ -1051,7 +1058,11 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 					fileEntryId);
 
 				needsCheckIn = false;
+
+				return getFileEntry(fileEntryId);
 			}
+
+			_clearExtRepositoryAdapterCache();
 
 			return _toExtRepositoryObjectAdapter(
 				ExtRepositoryObjectAdapterType.FILE, extRepositoryFileEntry);
@@ -1224,6 +1235,8 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 			_extRepository.checkInExtRepositoryFileEntry(
 				extRepositoryFileEntryKey, dlVersionNumberIncrease, changeLog);
 
+			_clearExtRepositoryAdapterCache();
+
 			return;
 		}
 
@@ -1236,14 +1249,18 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 
 		DLProcessorHelperUtil.cleanUp(fileVersion);
 
-		ExtRepositoryAdapterCache extRepositoryAdapterCache =
-			ExtRepositoryAdapterCache.getInstance();
-
-		extRepositoryAdapterCache.remove(extRepositoryFileEntryKey);
+		_clearExtRepositoryAdapterCache();
 
 		fileEntry = getFileEntry(fileEntryId);
 
 		DLProcessorHelperUtil.cleanUp(fileEntry.getLatestFileVersion());
+	}
+
+	private void _clearExtRepositoryAdapterCache() {
+		ExtRepositoryAdapterCache extRepositoryAdapterCache =
+			ExtRepositoryAdapterCache.getInstance();
+
+		extRepositoryAdapterCache.clear();
 	}
 
 	private User _fetchGuestUser() {
@@ -1307,7 +1324,10 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 		ExtRepositoryObjectAdapter<?> extRepositoryObjectAdapter =
 			extRepositoryAdapterCache.get(extRepositoryModelKey);
 
-		if (extRepositoryObjectAdapter == null) {
+		if ((extRepositoryObjectAdapter == null) ||
+			(extRepositoryObjectAdapter.getRepositoryId() !=
+				getRepositoryId())) {
+
 			RepositoryEntry repositoryEntry = getRepositoryEntry(
 				extRepositoryModelKey);
 
@@ -1483,7 +1503,10 @@ public class ExtRepositoryAdapter extends BaseRepositoryImpl {
 		ExtRepositoryFileVersionAdapter extRepositoryVersionAdapter =
 			extRepositoryAdapterCache.get(extRepositoryModelKey);
 
-		if (extRepositoryVersionAdapter == null) {
+		if ((extRepositoryVersionAdapter == null) ||
+			(extRepositoryVersionAdapter.getRepositoryId() !=
+				getRepositoryId())) {
+
 			RepositoryEntry repositoryEntry = getRepositoryEntry(
 				extRepositoryModelKey);
 

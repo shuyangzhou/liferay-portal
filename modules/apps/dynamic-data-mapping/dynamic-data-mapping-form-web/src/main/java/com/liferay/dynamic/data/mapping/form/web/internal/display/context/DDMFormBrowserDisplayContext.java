@@ -215,45 +215,11 @@ public class DDMFormBrowserDisplayContext {
 		).setParameter(
 			"displayStyle", getDisplayStyle()
 		).setParameter(
-			"displayStyle",
-			() -> {
-				String displayStyle = ParamUtil.getString(
-					_renderRequest, "displayStyle");
-
-				if (Validator.isNotNull(displayStyle)) {
-					return getDisplayStyle();
-				}
-
-				return null;
-			}
-		).setParameter(
 			"eventName", getEventName()
 		).setParameter(
 			"orderByCol", getOrderByCol()
 		).setParameter(
-			"orderByCol",
-			() -> {
-				String orderByCol = getOrderByCol();
-
-				if (Validator.isNotNull(orderByCol)) {
-					return orderByCol;
-				}
-
-				return null;
-			}
-		).setParameter(
 			"orderByType", getOrderByType()
-		).setParameter(
-			"orderByType",
-			() -> {
-				String orderByType = getOrderByType();
-
-				if (Validator.isNotNull(orderByType)) {
-					return orderByType;
-				}
-
-				return null;
-			}
 		).buildPortletURL();
 	}
 

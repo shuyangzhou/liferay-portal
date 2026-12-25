@@ -691,7 +691,9 @@ public class OrganizationResourceImpl
 		Group group = serviceBuilderOrganization.getGroup();
 
 		serviceBuilderOrganization = _organizationService.updateOrganization(
-			organization.getExternalReferenceCode(),
+			GetterUtil.getString(
+				organization.getExternalReferenceCode(),
+				serviceBuilderOrganization.getExternalReferenceCode()),
 			serviceBuilderOrganization.getOrganizationId(),
 			_getParentOrganizationId(
 				OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID,
