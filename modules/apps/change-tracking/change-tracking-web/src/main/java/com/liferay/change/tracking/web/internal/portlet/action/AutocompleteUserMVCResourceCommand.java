@@ -75,7 +75,8 @@ public class AutocompleteUserMVCResourceCommand extends BaseMVCResourceCommand {
 	}
 
 	private List<User> _getUsers(
-			ResourceRequest resourceRequest, ThemeDisplay themeDisplay)
+			CTCollection ctCollection, ResourceRequest resourceRequest,
+			ThemeDisplay themeDisplay)
 		throws PortalException {
 
 		String keywords = ParamUtil.getString(resourceRequest, "keywords");
@@ -96,12 +97,6 @@ public class AutocompleteUserMVCResourceCommand extends BaseMVCResourceCommand {
 				WorkflowConstants.STATUS_APPROVED, new LinkedHashMap<>(), 0, 20,
 				UserScreenNameComparator.getInstance(true));
 		}
-
-		long ctCollectionId = ParamUtil.getLong(
-			resourceRequest, "ctCollectionId");
-
-		CTCollection ctCollection = _ctCollectionLocalService.fetchCTCollection(
-			ctCollectionId);
 
 		if (CTCollectionPermission.contains(
 				permissionChecker, ctCollection, CTActionKeys.INVITE_USERS)) {
@@ -148,7 +143,9 @@ public class AutocompleteUserMVCResourceCommand extends BaseMVCResourceCommand {
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		for (User user : _getUsers(resourceRequest, themeDisplay)) {
+		for (User user :
+				_getUsers(ctCollection, resourceRequest, themeDisplay)) {
+
 			if ((user.isGuestUser() ||
 				 (themeDisplay.getUserId() == user.getUserId())) &&
 				(ctCollectionId != CTConstants.CT_COLLECTION_ID_PRODUCTION)) {

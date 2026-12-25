@@ -721,13 +721,12 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 
 	@Override
 	public Folder fetchAttachmentsFolder(long userId, long groupId) {
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-
 		Repository repository = _portletFileRepository.fetchPortletRepository(
 			groupId, BlogsConstants.SERVICE_NAME);
+
+		if (repository == null) {
+			return null;
+		}
 
 		try {
 			return _portletFileRepository.getPortletFolder(

@@ -27,10 +27,6 @@ public class ClassicZipBatchEngineUnitImpl implements BatchEngineUnit {
 
 		_zipFile = zipFile;
 
-		if ((zipEntries == null) || (zipEntries.length > 2)) {
-			return;
-		}
-
 		for (ZipEntry zipEntry : zipEntries) {
 			if (_isBatchEngineConfiguration(zipEntry.getName())) {
 				_configurationZipEntry = zipEntry;

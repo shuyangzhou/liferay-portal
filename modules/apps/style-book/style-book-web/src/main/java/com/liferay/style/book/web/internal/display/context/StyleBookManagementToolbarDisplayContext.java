@@ -18,6 +18,8 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.style.book.constants.StyleBookActionKeys;
 import com.liferay.style.book.model.StyleBookEntry;
@@ -180,7 +182,9 @@ public class StyleBookManagementToolbarDisplayContext
 
 	@Override
 	public Boolean isDisabled() {
-		return getItemsTotal() == 0;
+		String keywords = ParamUtil.getString(httpServletRequest, "keywords");
+
+		return (getItemsTotal() == 0) && Validator.isNull(keywords);
 	}
 
 	@Override

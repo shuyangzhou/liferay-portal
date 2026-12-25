@@ -5,6 +5,7 @@
 
 package com.liferay.headless.admin.site.resource.v1_0.test;
 
+import com.liferay.adaptive.media.processor.AMAsyncProcessorLocator;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
@@ -82,7 +83,6 @@ import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -99,7 +99,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -858,24 +857,19 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 				expectedBytes, StreamUtil.toByteArray(inputStream));
 		}
 
+		FileEntryTestUtil.generateThumbnails(
+			_amAsyncProcessorLocator, fileEntry);
+
 		PageTemplateResource pageTemplateResource = _getPageTemplateResource();
 
-		URL url = new URL(
-			IdempotentRetryAssert.retryAssert(
-				30, TimeUnit.SECONDS, 500, TimeUnit.MILLISECONDS,
-				() -> {
-					PageTemplate getPageTemplate =
-						pageTemplateResource.getSitePageTemplate(
-							testGroup.getExternalReferenceCode(),
-							pageTemplate.getExternalReferenceCode());
+		PageTemplate getPageTemplate = pageTemplateResource.getSitePageTemplate(
+			testGroup.getExternalReferenceCode(),
+			pageTemplate.getExternalReferenceCode());
 
-					ThumbnailURLReference getThumbnailURLReference =
-						getPageTemplate.getThumbnailURLReference();
+		ThumbnailURLReference getThumbnailURLReference =
+			getPageTemplate.getThumbnailURLReference();
 
-					Assert.assertNotNull(getThumbnailURLReference);
-
-					return getThumbnailURLReference.getUrl();
-				}));
+		URL url = new URL(getThumbnailURLReference.getUrl());
 
 		HttpURLConnection httpURLConnection =
 			(HttpURLConnection)url.openConnection();
@@ -1010,8 +1004,13 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 
 						return new Creator() {
 							{
+								setAdditionalName(user::getMiddleName);
+								setContentType(() -> "UserAccount");
 								setExternalReferenceCode(
 									user::getExternalReferenceCode);
+								setFamilyName(user::getLastName);
+								setGivenName(user::getFirstName);
+								setId(user::getUserId);
 								setName(user::getFullName);
 							}
 						};
@@ -1428,21 +1427,11 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 
 		PageTemplateResource pageTemplateResource = _getPageTemplateResource();
 
-		IdempotentRetryAssert.retryAssert(
-			30, TimeUnit.SECONDS, 500, TimeUnit.MILLISECONDS,
-			() -> {
-				PageTemplate getPageTemplate =
-					pageTemplateResource.getSitePageTemplate(
-						testGroup.getExternalReferenceCode(),
-						postPageTemplate.getExternalReferenceCode());
+		PageTemplate getPageTemplate = pageTemplateResource.getSitePageTemplate(
+			testGroup.getExternalReferenceCode(),
+			postPageTemplate.getExternalReferenceCode());
 
-				ThumbnailURLReference thumbnailURLReference =
-					getPageTemplate.getThumbnailURLReference();
-
-				Assert.assertNotNull(thumbnailURLReference);
-
-				return thumbnailURLReference.getUrl();
-			});
+		Assert.assertNotNull(getPageTemplate.getThumbnailURLReference());
 
 		Page<PageTemplate> page = pageTemplateResource.getSitePageTemplatesPage(
 			testGroup.getExternalReferenceCode(), null, null, null, null, null);
@@ -1702,7 +1691,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 		}
 
 		ProblemExceptionTestUtil.assertProblemException(
-			"BAD_REQUEST", null,
+			"BAD_REQUEST",
+			"The page template set is missing or does not match the type of " +
+				"the page template",
 			() -> pageTemplateResource.patchSitePageTemplate(
 				testGroup.getExternalReferenceCode(),
 				pageTemplate.getExternalReferenceCode(), patchPageTemplate));
@@ -1965,7 +1956,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 
 		PageTemplate pageTemplate = _getPageTemplate(testGroup, type);
 
-		String expectedTitle = null;
+		String expectedTitle =
+			"The page template set is missing or does not match the type of " +
+				"the page template";
 
 		if (Objects.equals(type, PageTemplate.Type.WIDGET_PAGE_TEMPLATE)) {
 			expectedTitle =
@@ -2414,7 +2407,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 		pageTemplate.setPageTemplateSet(() -> null);
 
 		ProblemExceptionTestUtil.assertProblemException(
-			"BAD_REQUEST", null,
+			"BAD_REQUEST",
+			"The page template set is missing or does not match the type of " +
+				"the page template",
 			() -> pageTemplateResource.putSitePageTemplate(
 				testGroup.getExternalReferenceCode(),
 				pageTemplate.getExternalReferenceCode(), pageTemplate));
@@ -2427,7 +2422,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 			});
 
 		ProblemExceptionTestUtil.assertProblemException(
-			"BAD_REQUEST", null,
+			"BAD_REQUEST",
+			"The page template set is missing or does not match the type of " +
+				"the page template",
 			() -> pageTemplateResource.putSitePageTemplate(
 				testGroup.getExternalReferenceCode(),
 				pageTemplate.getExternalReferenceCode(), pageTemplate));
@@ -2622,6 +2619,7 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 		throws Exception {
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -2646,6 +2644,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 	private static byte[] _thumbnail2Bytes;
 	private static String _thumbnail2URL;
 	private static ThumbnailHttpServer _thumbnailHttpServer;
+
+	@Inject
+	private AMAsyncProcessorLocator _amAsyncProcessorLocator;
 
 	@Inject
 	private CompanyLocalService _companyLocalService;

@@ -12,6 +12,7 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizer
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -19,7 +20,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -59,43 +59,9 @@ public class CPContentListEntryRendererRegistryImpl
 			return null;
 		}
 
-		Map<String, Object> cpContentListEntryRendererServiceWrapperProperties =
-			cpContentListEntryRendererServiceWrapper.getProperties();
-
-		Object portletNameObject =
-			cpContentListEntryRendererServiceWrapperProperties.get(
-				"commerce.product.content.list.entry.renderer.portlet.name");
-
-		if (portletNameObject instanceof String[]) {
-			String[] portletNames = GetterUtil.getStringValues(
-				portletNameObject);
-
-			if (!ArrayUtil.contains(portletNames, portletName)) {
-				return null;
-			}
-		}
-		else if ((portletNameObject instanceof String) &&
-				 !portletName.equals(GetterUtil.getString(portletNameObject))) {
-
-			return null;
-		}
-
-		Object typeObject =
-			cpContentListEntryRendererServiceWrapperProperties.get(
-				"commerce.product.content.list.entry.renderer.type");
-
-		if (typeObject == null) {
-			return cpContentListEntryRendererServiceWrapper.getService();
-		}
-		else if (typeObject instanceof String[]) {
-			String[] types = GetterUtil.getStringValues(typeObject);
-
-			if ((cpType != null) && ArrayUtil.contains(types, cpType)) {
-				return cpContentListEntryRendererServiceWrapper.getService();
-			}
-		}
-		else if ((typeObject instanceof String) &&
-				 Objects.equals(cpType, GetterUtil.getString(typeObject))) {
+		if (_isMatch(
+				cpType, portletName,
+				cpContentListEntryRendererServiceWrapper.getProperties())) {
 
 			return cpContentListEntryRendererServiceWrapper.getService();
 		}
@@ -107,8 +73,9 @@ public class CPContentListEntryRendererRegistryImpl
 	public List<CPContentListEntryRenderer> getCPContentListEntryRenderers(
 		String portletName, String cpType) {
 
-		List<CPContentListEntryRenderer> cpContentListEntryRenderers =
-			new ArrayList<>();
+		if (Validator.isNull(portletName)) {
+			return Collections.emptyList();
+		}
 
 		List<ServiceWrapper<CPContentListEntryRenderer>>
 			cpContentListEntryRendererServiceWrappers = ListUtil.fromCollection(
@@ -118,64 +85,21 @@ public class CPContentListEntryRendererRegistryImpl
 			cpContentListEntryRendererServiceWrappers,
 			_cpContentListEntryRendererServiceWrapperOrderComparator);
 
-		for (ServiceWrapper<CPContentListEntryRenderer>
-				cpContentListEntryRendererServiceWrapper :
-					cpContentListEntryRendererServiceWrappers) {
+		return Collections.unmodifiableList(
+			TransformUtil.transform(
+				cpContentListEntryRendererServiceWrappers,
+				cpContentListEntryRendererServiceWrapper -> {
+					if (_isMatch(
+							cpType, portletName,
+							cpContentListEntryRendererServiceWrapper.
+								getProperties())) {
 
-			if (Validator.isNull(portletName)) {
-				continue;
-			}
+						return cpContentListEntryRendererServiceWrapper.
+							getService();
+					}
 
-			Map<String, Object>
-				cpContentListEntryRendererServiceWrapperProperties =
-					cpContentListEntryRendererServiceWrapper.getProperties();
-
-			Object portletNameObject =
-				cpContentListEntryRendererServiceWrapperProperties.get(
-					"commerce.product.content.list.entry.renderer.portlet." +
-						"name");
-
-			if (portletNameObject instanceof String[]) {
-				String[] portletNames = GetterUtil.getStringValues(
-					portletNameObject);
-
-				if (!ArrayUtil.contains(portletNames, portletName)) {
-					continue;
-				}
-			}
-			else if ((portletNameObject instanceof String) &&
-					 !portletName.equals(
-						 GetterUtil.getString(portletNameObject))) {
-
-				continue;
-			}
-
-			Object typeObject =
-				cpContentListEntryRendererServiceWrapperProperties.get(
-					"commerce.product.content.list.entry.renderer.type");
-
-			if (typeObject == null) {
-				cpContentListEntryRenderers.add(
-					cpContentListEntryRendererServiceWrapper.getService());
-			}
-
-			if (typeObject instanceof String[]) {
-				String[] types = GetterUtil.getStringValues(typeObject);
-
-				if ((cpType != null) && ArrayUtil.contains(types, cpType)) {
-					cpContentListEntryRenderers.add(
-						cpContentListEntryRendererServiceWrapper.getService());
-				}
-			}
-			else if ((typeObject instanceof String) &&
-					 Objects.equals(cpType, GetterUtil.getString(typeObject))) {
-
-				cpContentListEntryRenderers.add(
-					cpContentListEntryRendererServiceWrapper.getService());
-			}
-		}
-
-		return Collections.unmodifiableList(cpContentListEntryRenderers);
+					return null;
+				}));
 	}
 
 	@Activate
@@ -190,6 +114,48 @@ public class CPContentListEntryRendererRegistryImpl
 	@Deactivate
 	protected void deactivate() {
 		_serviceTrackerMap.close();
+	}
+
+	private boolean _isMatch(
+		String cpType, String portletName, Map<String, Object> properties) {
+
+		Object portletNameObject = properties.get(
+			"commerce.product.content.list.entry.renderer.portlet.name");
+
+		if (portletNameObject instanceof String[]) {
+			String[] portletNames = GetterUtil.getStringValues(
+				portletNameObject);
+
+			if (!ArrayUtil.contains(portletNames, portletName)) {
+				return false;
+			}
+		}
+		else if ((portletNameObject instanceof String) &&
+				 !portletName.equals(GetterUtil.getString(portletNameObject))) {
+
+			return false;
+		}
+
+		Object typeObject = properties.get(
+			"commerce.product.content.list.entry.renderer.type");
+
+		if (typeObject == null) {
+			return true;
+		}
+		else if (typeObject instanceof String[]) {
+			String[] types = GetterUtil.getStringValues(typeObject);
+
+			if ((cpType != null) && ArrayUtil.contains(types, cpType)) {
+				return true;
+			}
+		}
+		else if ((typeObject instanceof String) &&
+				 Objects.equals(cpType, GetterUtil.getString(typeObject))) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

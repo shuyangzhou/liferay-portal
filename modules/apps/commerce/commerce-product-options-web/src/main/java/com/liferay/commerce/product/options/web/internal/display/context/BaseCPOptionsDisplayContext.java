@@ -6,15 +6,12 @@
 package com.liferay.commerce.product.options.web.internal.display.context;
 
 import com.liferay.commerce.product.display.context.helper.CPRequestHelper;
-import com.liferay.commerce.product.options.web.internal.portlet.action.helper.ActionHelper;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.PortalPreferences;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.portlet.SearchDisplayStyleUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -33,17 +30,12 @@ import jakarta.servlet.http.HttpServletRequest;
 public abstract class BaseCPOptionsDisplayContext<T> {
 
 	public BaseCPOptionsDisplayContext(
-		ActionHelper actionHelper, HttpServletRequest httpServletRequest,
-		String portalPreferenceNamespace,
+		HttpServletRequest httpServletRequest, String portalPreferenceNamespace,
 		PortletResourcePermission portletResourcePermission) {
 
-		this.actionHelper = actionHelper;
 		this.httpServletRequest = httpServletRequest;
 		_portalPreferenceNamespace = portalPreferenceNamespace;
 		_portletResourcePermission = portletResourcePermission;
-
-		portalPreferences = PortletPreferencesFactoryUtil.getPortalPreferences(
-			this.httpServletRequest);
 
 		cpRequestHelper = new CPRequestHelper(httpServletRequest);
 
@@ -150,10 +142,6 @@ public abstract class BaseCPOptionsDisplayContext<T> {
 			themeDisplay.getPermissionChecker(), null, actionId);
 	}
 
-	public boolean isShowInfoPanel() {
-		return true;
-	}
-
 	protected String getKeywords() {
 		if (_keywords != null) {
 			return _keywords;
@@ -176,12 +164,10 @@ public abstract class BaseCPOptionsDisplayContext<T> {
 		_defaultOrderByCol = defaultOrderByCol;
 	}
 
-	protected final ActionHelper actionHelper;
 	protected final CPRequestHelper cpRequestHelper;
 	protected final HttpServletRequest httpServletRequest;
 	protected final LiferayPortletRequest liferayPortletRequest;
 	protected final LiferayPortletResponse liferayPortletResponse;
-	protected final PortalPreferences portalPreferences;
 	protected SearchContainer<T> searchContainer;
 
 	private String _defaultOrderByCol;

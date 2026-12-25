@@ -5,7 +5,6 @@
 
 package com.liferay.adaptive.media.image.service.impl;
 
-import com.liferay.adaptive.media.exception.AMRuntimeException;
 import com.liferay.adaptive.media.image.configuration.AMImageConfigurationEntry;
 import com.liferay.adaptive.media.image.counter.AMImageCounter;
 import com.liferay.adaptive.media.image.exception.DuplicateAMImageEntryException;
@@ -22,8 +21,6 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.cache.PortalCache;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 
 import java.io.InputStream;
@@ -150,20 +147,15 @@ public class AMImageEntryLocalServiceImpl
 				fileVersion.getFileVersionId());
 
 		for (AMImageEntry amImageEntry : amImageEntries) {
-			try {
-				amImageEntryPersistence.remove(amImageEntry);
+			amImageEntryPersistence.remove(amImageEntry);
 
-				_imageStorage.delete(
-					fileVersion, amImageEntry.getConfigurationUuid());
+			_imageStorage.delete(
+				fileVersion, amImageEntry.getConfigurationUuid());
 
-				_portalCache.remove(
-					_getKey(
-						fileVersion.getFileVersionId(),
-						amImageEntry.getConfigurationUuid()));
-			}
-			catch (AMRuntimeException.IOException ioException) {
-				_log.error(ioException);
-			}
+			_portalCache.remove(
+				_getKey(
+					fileVersion.getFileVersionId(),
+					amImageEntry.getConfigurationUuid()));
 		}
 	}
 
@@ -361,9 +353,6 @@ public class AMImageEntryLocalServiceImpl
 		return StringBundler.concat(
 			fileVersionId, StringPool.POUND, configurationUuid);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		AMImageEntryLocalServiceImpl.class);
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

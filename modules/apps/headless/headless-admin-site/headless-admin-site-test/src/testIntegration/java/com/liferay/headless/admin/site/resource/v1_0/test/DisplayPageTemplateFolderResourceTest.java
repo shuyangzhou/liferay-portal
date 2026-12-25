@@ -406,8 +406,8 @@ public class DisplayPageTemplateFolderResourceTest
 
 		ProblemExceptionTestUtil.assertProblemException(
 			"BAD_REQUEST",
-			"The parent display page template folder type does not match the " +
-				"display page type",
+			"The provided external reference code does not point to a " +
+				"display page template folder",
 			() ->
 				displayPageTemplateFolderResource.
 					postSiteDisplayPageTemplateFolder(
@@ -663,6 +663,7 @@ public class DisplayPageTemplateFolderResourceTest
 
 	private DepotEntry _addDepotEntry(int type) throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, type,
@@ -1138,8 +1139,8 @@ public class DisplayPageTemplateFolderResourceTest
 
 		ProblemExceptionTestUtil.assertProblemException(
 			"BAD_REQUEST",
-			"The parent display page template folder type does not match the " +
-				"display page type",
+			"The provided external reference code does not point to a " +
+				"display page template folder",
 			() -> _testPutSiteDisplayPageTemplateFolder(
 				randomDisplayPageTemplateFolder(),
 				RandomTestUtil.randomString()));
@@ -1173,8 +1174,8 @@ public class DisplayPageTemplateFolderResourceTest
 
 		ProblemExceptionTestUtil.assertProblemException(
 			"BAD_REQUEST",
-			"The parent display page template folder type does not match the " +
-				"display page type",
+			"The provided external reference code does not point to a " +
+				"display page template folder",
 			() ->
 				displayPageTemplateFolderResource.
 					putSiteDisplayPageTemplateFolder(

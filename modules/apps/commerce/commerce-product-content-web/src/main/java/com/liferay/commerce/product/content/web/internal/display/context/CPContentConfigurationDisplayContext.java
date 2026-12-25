@@ -28,7 +28,6 @@ public class CPContentConfigurationDisplayContext {
 			HttpServletRequest httpServletRequest)
 		throws PortalException {
 
-		_configurationProvider = configurationProvider;
 		_groupLocalService = groupLocalService;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
@@ -113,7 +112,6 @@ public class CPContentConfigurationDisplayContext {
 		return selectionStyle.equals("custom");
 	}
 
-	private final ConfigurationProvider _configurationProvider;
 	private final CPContentPortletInstanceConfiguration
 		_cpContentPortletInstanceConfiguration;
 	private Long _displayStyleGroupId;

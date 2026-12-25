@@ -33,7 +33,6 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
@@ -47,7 +46,6 @@ import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.URLCodec;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.PortletRequest;
@@ -312,43 +310,6 @@ public class CommerceCatalogDisplayContext {
 
 	public long getImageMaxSize() {
 		return _attachmentsConfiguration.imageMaxSize();
-	}
-
-	public PortletURL getPortletURL() {
-		LiferayPortletResponse liferayPortletResponse =
-			cpRequestHelper.getLiferayPortletResponse();
-
-		PortletURL portletURL = liferayPortletResponse.createRenderURL();
-
-		String redirect = ParamUtil.getString(
-			cpRequestHelper.getRequest(), "redirect");
-
-		if (Validator.isNotNull(redirect)) {
-			portletURL.setParameter("redirect", redirect);
-		}
-
-		String filterFields = ParamUtil.getString(
-			cpRequestHelper.getRequest(), "filterFields");
-
-		if (Validator.isNotNull(filterFields)) {
-			portletURL.setParameter("filterFields", filterFields);
-		}
-
-		String filtersLabels = ParamUtil.getString(
-			cpRequestHelper.getRequest(), "filtersLabels");
-
-		if (Validator.isNotNull(filtersLabels)) {
-			portletURL.setParameter("filtersLabels", filtersLabels);
-		}
-
-		String filtersValues = ParamUtil.getString(
-			cpRequestHelper.getRequest(), "filtersValues");
-
-		if (Validator.isNotNull(filtersValues)) {
-			portletURL.setParameter("filtersValues", filtersValues);
-		}
-
-		return portletURL;
 	}
 
 	public String getPriceListsAPIURL(String type) throws PortalException {

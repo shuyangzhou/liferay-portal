@@ -8,7 +8,6 @@ package com.liferay.commerce.service.persistence.impl;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.impl.CommerceOrderItemImpl;
 import com.liferay.commerce.service.persistence.CommerceOrderItemFinder;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.dao.orm.QueryPos;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -60,7 +59,8 @@ public class CommerceOrderItemFinderImpl
 
 			String sql = _customSQL.get(getClass(), COUNT_BY_G_A_O);
 
-			sql = replaceOrderStatus(sql, orderStatuses);
+			sql = StringUtil.replace(
+				sql, "[$ORDER_STATUS$]", StringUtil.merge(orderStatuses, ", "));
 
 			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
 
@@ -142,7 +142,8 @@ public class CommerceOrderItemFinderImpl
 
 			String sql = _customSQL.get(getClass(), FIND_BY_G_A_O);
 
-			sql = replaceOrderStatus(sql, orderStatuses);
+			sql = StringUtil.replace(
+				sql, "[$ORDER_STATUS$]", StringUtil.merge(orderStatuses, ", "));
 
 			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
 
@@ -201,22 +202,6 @@ public class CommerceOrderItemFinderImpl
 		finally {
 			closeSession(session);
 		}
-	}
-
-	protected String replaceOrderStatus(String sql, int[] orderStatuses) {
-		StringBundler sb = new StringBundler(orderStatuses.length);
-
-		for (int i = 0; i < orderStatuses.length; i++) {
-			sb.append(orderStatuses[i]);
-
-			if (i == (orderStatuses.length - 1)) {
-				continue;
-			}
-
-			sb.append(", ");
-		}
-
-		return StringUtil.replace(sql, "[$ORDER_STATUS$]", sb.toString());
 	}
 
 	@Reference

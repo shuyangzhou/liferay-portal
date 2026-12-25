@@ -5,7 +5,10 @@
 
 package com.liferay.change.tracking.internal;
 
+import com.liferay.petra.sql.dsl.query.DSLQuery;
+import com.liferay.petra.sql.dsl.spi.ast.DefaultASTNodeListener;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.dao.orm.common.SQLTransformer;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
@@ -30,7 +33,39 @@ import java.util.Set;
  */
 public class CTRowUtil {
 
-	public static int copyCTRows(
+	public static void appendPrimaryKeyPredicate(
+		String primaryKeyName, Iterable<? extends Serializable> primaryKeys,
+		StringBundler sb) {
+
+		sb.append("(");
+		sb.append(primaryKeyName);
+		sb.append(" in (");
+
+		int i = 0;
+
+		for (Serializable primaryKey : primaryKeys) {
+			if (i == 1000) {
+				sb.setStringAt(")", sb.index() - 1);
+
+				sb.append(" or ");
+				sb.append(primaryKeyName);
+				sb.append(" in (");
+
+				i = 0;
+			}
+
+			sb.append(primaryKey);
+			sb.append(", ");
+
+			i++;
+		}
+
+		sb.setStringAt(")", sb.index() - 1);
+
+		sb.append(")");
+	}
+
+	public static void copyCTRows(
 			Connection connection, CTPersistence<?> ctPersistence,
 			String selectSQL)
 		throws SQLException {
@@ -88,14 +123,10 @@ public class CTRowUtil {
 					preparedStatement2.addBatch();
 				}
 
-				int result = 0;
-
-				for (int count : preparedStatement2.executeBatch()) {
-					result += count;
-				}
-
-				return result;
+				preparedStatement2.executeBatch();
 			}
+
+			return;
 		}
 
 		StringBundler sb = new StringBundler((2 * tableColumnsMap.size()) + 4);
@@ -116,7 +147,7 @@ public class CTRowUtil {
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
 				sb.toString())) {
 
-			return preparedStatement.executeUpdate();
+			preparedStatement.executeUpdate();
 		}
 	}
 
@@ -186,34 +217,30 @@ public class CTRowUtil {
 		sb.append(tableName);
 		sb.append(" where ctCollectionId = ");
 		sb.append(ctCollectionId);
-		sb.append(" and (");
-		sb.append(primaryColumnName);
-		sb.append(" in (");
+		sb.append(" and ");
 
-		int i = 0;
-
-		for (Serializable primaryKey : primaryKeys) {
-			if (i == _BATCH_SIZE) {
-				sb.setStringAt(")", sb.index() - 1);
-
-				sb.append(" or ");
-				sb.append(primaryColumnName);
-				sb.append(" in (");
-
-				i = 0;
-			}
-
-			sb.append(primaryKey);
-			sb.append(", ");
-
-			i++;
-		}
-
-		sb.setStringAt(")", sb.index() - 1);
-
-		sb.append(")");
+		appendPrimaryKeyPredicate(primaryColumnName, primaryKeys, sb);
 
 		return sb.toString();
+	}
+
+	public static PreparedStatement getPreparedStatement(
+			Connection connection, DSLQuery dslQuery)
+		throws SQLException {
+
+		DefaultASTNodeListener defaultASTNodeListener =
+			new DefaultASTNodeListener();
+
+		PreparedStatement preparedStatement = connection.prepareStatement(
+			SQLTransformer.transform(dslQuery.toSQL(defaultASTNodeListener)));
+
+		List<Object> scalarValues = defaultASTNodeListener.getScalarValues();
+
+		for (int i = 0; i < scalarValues.size(); i++) {
+			preparedStatement.setObject(i + 1, scalarValues.get(i));
+		}
+
+		return preparedStatement;
 	}
 
 	public static String getUpdateMVCCVersionSQL(
@@ -228,32 +255,9 @@ public class CTRowUtil {
 		sb.append(tableName);
 		sb.append(" where ctCollectionId = ");
 		sb.append(ctCollectionId);
-		sb.append(" and (");
-		sb.append(primaryKeyName);
-		sb.append(" in (");
+		sb.append(" and ");
 
-		int i = 0;
-
-		for (Serializable serializable : primaryKeys) {
-			if (i == _BATCH_SIZE) {
-				sb.setStringAt(")", sb.index() - 1);
-
-				sb.append(" or ");
-				sb.append(primaryKeyName);
-				sb.append(" in (");
-
-				i = 0;
-			}
-
-			sb.append(serializable);
-			sb.append(", ");
-
-			i++;
-		}
-
-		sb.setStringAt(")", sb.index() - 1);
-
-		sb.append(")");
+		appendPrimaryKeyPredicate(primaryKeyName, primaryKeys, sb);
 
 		return sb.toString();
 	}
@@ -282,7 +286,5 @@ public class CTRowUtil {
 
 	private CTRowUtil() {
 	}
-
-	private static final int _BATCH_SIZE = 1000;
 
 }

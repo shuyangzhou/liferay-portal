@@ -7,8 +7,6 @@ package com.liferay.commerce.product.type.grouped.web.internal;
 
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeConstants;
-import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryLocalService;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
@@ -32,9 +30,7 @@ import org.osgi.service.component.annotations.Reference;
 public class GroupedCPType implements CPType {
 
 	@Override
-	public void deleteCPDefinition(long cpDefinitionId) throws PortalException {
-		_cpDefinitionGroupedEntryLocalService.deleteCPDefinitionGroupedEntries(
-			cpDefinitionId);
+	public void deleteCPDefinition(long cpDefinitionId) {
 	}
 
 	@Override
@@ -49,10 +45,6 @@ public class GroupedCPType implements CPType {
 	public String getName() {
 		return GroupedCPTypeConstants.NAME;
 	}
-
-	@Reference
-	private CPDefinitionGroupedEntryLocalService
-		_cpDefinitionGroupedEntryLocalService;
 
 	@Reference
 	private Language _language;

@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -140,6 +141,12 @@ public class DropZoneFragmentEntryLinkListener
 			FragmentEntryLink fragmentEntryLink,
 			FragmentEntryLink originalFragmentEntryLink)
 		throws PortalException {
+
+		String html = StringUtil.toLowerCase(fragmentEntryLink.getHtml());
+
+		if (!html.contains("lfr-drop-zone")) {
+			return;
+		}
 
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();

@@ -8,7 +8,6 @@ package com.liferay.commerce.currency.web.internal.portlet;
 import com.liferay.commerce.currency.constants.CommerceCurrencyConstants;
 import com.liferay.commerce.currency.constants.CommerceCurrencyPortletKeys;
 import com.liferay.commerce.currency.service.CommerceCurrencyService;
-import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.currency.util.ExchangeRateProviderRegistry;
 import com.liferay.commerce.currency.web.internal.display.context.CommerceCurrenciesDisplayContext;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -60,9 +59,9 @@ public class CommerceCurrencyPortlet extends MVCPortlet {
 
 		CommerceCurrenciesDisplayContext commerceCurrenciesDisplayContext =
 			new CommerceCurrenciesDisplayContext(
-				_commerceCurrencyService, _commercePriceFormatter,
-				_configurationProvider, _exchangeRateProviderRegistry,
-				_portletResourcePermission, renderRequest, renderResponse);
+				_commerceCurrencyService, _configurationProvider,
+				_exchangeRateProviderRegistry, _portletResourcePermission,
+				renderRequest, renderResponse);
 
 		renderRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, commerceCurrenciesDisplayContext);
@@ -72,9 +71,6 @@ public class CommerceCurrencyPortlet extends MVCPortlet {
 
 	@Reference
 	private CommerceCurrencyService _commerceCurrencyService;
-
-	@Reference
-	private CommercePriceFormatter _commercePriceFormatter;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

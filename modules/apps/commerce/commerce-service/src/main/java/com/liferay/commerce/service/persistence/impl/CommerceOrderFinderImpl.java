@@ -146,7 +146,8 @@ public class CommerceOrderFinderImpl
 
 			String sql = _customSQL.get(getClass(), FIND_BY_G_O);
 
-			sql = replaceOrderStatus(sql, orderStatuses);
+			sql = StringUtil.replace(
+				sql, "[$ORDER_STATUS$]", StringUtil.merge(orderStatuses, ", "));
 
 			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
 
@@ -165,22 +166,6 @@ public class CommerceOrderFinderImpl
 		finally {
 			closeSession(session);
 		}
-	}
-
-	protected String replaceOrderStatus(String sql, int[] orderStatuses) {
-		StringBundler sb = new StringBundler(orderStatuses.length);
-
-		for (int i = 0; i < orderStatuses.length; i++) {
-			sb.append(orderStatuses[i]);
-
-			if (i == (orderStatuses.length - 1)) {
-				continue;
-			}
-
-			sb.append(", ");
-		}
-
-		return StringUtil.replace(sql, "[$ORDER_STATUS$]", sb.toString());
 	}
 
 	protected String replaceStatus(long groupId, String sql, long userId) {

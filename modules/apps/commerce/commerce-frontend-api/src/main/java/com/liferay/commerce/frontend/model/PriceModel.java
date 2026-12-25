@@ -43,21 +43,15 @@ public class PriceModel {
 	}
 
 	public boolean isPriceOnApplication() {
-		boolean priceOnApplication = false;
-
-		if ((_price != null) &&
+		if ((_promoPrice == null) &&
 			Objects.equals(
 				_price,
 				CommercePriceConstants.PRICE_VALUE_PRICE_ON_APPLICATION)) {
 
-			priceOnApplication = true;
+			return true;
 		}
 
-		if (_promoPrice != null) {
-			priceOnApplication = false;
-		}
-
-		return priceOnApplication;
+		return false;
 	}
 
 	public void setDiscount(String discount) {

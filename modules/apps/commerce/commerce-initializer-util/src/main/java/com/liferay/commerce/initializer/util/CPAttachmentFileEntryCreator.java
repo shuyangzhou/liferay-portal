@@ -137,29 +137,8 @@ public class CPAttachmentFileEntryCreator {
 		int displayDateMonth = displayCalendar.get(Calendar.MONTH);
 		int displayDateDay = displayCalendar.get(Calendar.DAY_OF_MONTH);
 		int displayDateYear = displayCalendar.get(Calendar.YEAR);
-		int displayDateHour = displayCalendar.get(Calendar.HOUR);
+		int displayDateHour = displayCalendar.get(Calendar.HOUR_OF_DAY);
 		int displayDateMinute = displayCalendar.get(Calendar.MINUTE);
-		int displayDateAmPm = displayCalendar.get(Calendar.AM_PM);
-
-		if (displayDateAmPm == Calendar.PM) {
-			displayDateHour += 12;
-		}
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			user.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		int expirationDateMonth = expirationCalendar.get(Calendar.MONTH);
-		int expirationDateDay = expirationCalendar.get(Calendar.DAY_OF_MONTH);
-		int expirationDateYear = expirationCalendar.get(Calendar.YEAR);
-		int expirationDateHour = expirationCalendar.get(Calendar.HOUR);
-		int expirationDateMinute = expirationCalendar.get(Calendar.MINUTE);
-		int expirationDateAmPm = expirationCalendar.get(Calendar.AM_PM);
-
-		if (expirationDateAmPm == Calendar.PM) {
-			expirationDateHour += 12;
-		}
 
 		long classPK = GetterUtil.getLong(classedModel.getPrimaryKeyObj());
 
@@ -169,9 +148,8 @@ public class CPAttachmentFileEntryCreator {
 			_portal.getClassNameId(classedModel.getModelClass()), classPK,
 			fileEntry.getFileEntryId(), false, null, displayDateMonth,
 			displayDateDay, displayDateYear, displayDateHour, displayDateMinute,
-			expirationDateMonth, expirationDateDay, expirationDateYear,
-			expirationDateHour, expirationDateMinute, true, true, titleMap,
-			null, priority, type, serviceContext);
+			0, 0, 0, 0, 0, true, true, titleMap, null, priority, type,
+			serviceContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

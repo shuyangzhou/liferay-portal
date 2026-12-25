@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -98,16 +97,8 @@ public class EditMoneyOrderCommercePaymentMethodConfigurationMVCActionCommand
 				PropertiesParamUtil.getProperties(
 					actionRequest, "settings--messageAsLocalizedXML_");
 
-			Map<String, String> messageMap = new HashMap<>();
-
-			for (Map.Entry<String, String> entry :
-					unicodeProperties.entrySet()) {
-
-				messageMap.put(entry.getKey(), entry.getValue());
-			}
-
 			String messageAsLocalizedXML = _localization.getXml(
-				messageMap, StringPool.BLANK, "messageAsLocalizedXML");
+				unicodeProperties, StringPool.BLANK, "messageAsLocalizedXML");
 
 			modifiableSettings.setValue(
 				"messageAsLocalizedXML", messageAsLocalizedXML);

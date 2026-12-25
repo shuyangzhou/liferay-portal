@@ -28,8 +28,6 @@ import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.ScopeMetadata;
-import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.web.context.ServletContextAware;
 
 /**
@@ -82,11 +80,6 @@ public class SpringPostProcessor
 					new BeanDefinitionHolder(
 						beanDefinition, beanDefinitionName);
 
-				ScopeMetadata scopeMetadata = new ScopeMetadata();
-
-				scopeMetadata.setScopeName(beanDefinitionScope);
-				scopeMetadata.setScopedProxyMode(ScopedProxyMode.TARGET_CLASS);
-
 				BeanDefinitionHolder scopedProxy =
 					ScopedProxyUtils.createScopedProxy(
 						definitionHolder, beanDefinitionRegistry, true);
@@ -112,12 +105,6 @@ public class SpringPostProcessor
 							BeanDefinitionHolder definitionHolder =
 								new BeanDefinitionHolder(
 									beanDefinition, beanDefinitionName);
-
-							ScopeMetadata scopeMetadata = new ScopeMetadata();
-
-							scopeMetadata.setScopeName(beanDefinitionScope);
-							scopeMetadata.setScopedProxyMode(
-								ScopedProxyMode.TARGET_CLASS);
 
 							BeanDefinitionHolder scopedProxy =
 								ScopedProxyUtils.createScopedProxy(

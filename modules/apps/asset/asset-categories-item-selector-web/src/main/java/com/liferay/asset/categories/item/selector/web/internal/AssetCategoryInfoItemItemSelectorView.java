@@ -58,10 +58,6 @@ public class AssetCategoryInfoItemItemSelectorView
 		return InfoItemItemSelectorCriterion.class;
 	}
 
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
 	@Override
 	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
 		return _supportedItemSelectorReturnTypes;
@@ -79,10 +75,8 @@ public class AssetCategoryInfoItemItemSelectorView
 			PortletURL portletURL, String itemSelectedEventName, boolean search)
 		throws IOException, ServletException {
 
-		ServletContext servletContext = getServletContext();
-
 		RequestDispatcher requestDispatcher =
-			servletContext.getRequestDispatcher(
+			_servletContext.getRequestDispatcher(
 				"/select_asset_category_info_item.jsp");
 
 		servletRequest.setAttribute(

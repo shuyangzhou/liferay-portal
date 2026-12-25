@@ -104,19 +104,9 @@ public class CPDefinitionVirtualSettingActionHelper {
 		long commerceVirtualOrderItemFileEntryId = ParamUtil.getLong(
 			renderRequest, "commerceVirtualOrderItemFileEntryId");
 
-		CommerceVirtualOrderItemFileEntry commerceVirtualOrderItemFileEntry =
-			_commerceVirtualOrderItemFileEntryService.
-				fetchCommerceVirtualOrderItemFileEntry(
-					commerceVirtualOrderItemFileEntryId);
-
-		if (commerceVirtualOrderItemFileEntry != null) {
-			renderRequest.setAttribute(
-				CPDefinitionVirtualSettingWebKeys.
-					CPD_VIRTUAL_SETTING_FILE_ENTRY,
+		return _commerceVirtualOrderItemFileEntryService.
+			fetchCommerceVirtualOrderItemFileEntry(
 				commerceVirtualOrderItemFileEntryId);
-		}
-
-		return commerceVirtualOrderItemFileEntry;
 	}
 
 	@Reference

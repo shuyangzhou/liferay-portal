@@ -21,7 +21,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -49,10 +48,6 @@ public class AccountEntryDefaultCommerceShippingOptionDataSetFDSDataProvider
 			FDSKeywords fdsKeywords, FDSPagination fdsPagination,
 			HttpServletRequest httpServletRequest, Sort sort)
 		throws PortalException {
-
-		if (sort == null) {
-			sort = new Sort(Field.ENTRY_CLASS_PK, Sort.LONG_TYPE, false);
-		}
 
 		long accountEntryId = ParamUtil.getLong(
 			httpServletRequest, "accountEntryId");

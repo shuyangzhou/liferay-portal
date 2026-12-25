@@ -38,8 +38,7 @@ public class BackgroundTaskModelListener
 	public void onAfterUpdate(
 		BackgroundTask originalBackgroundTask, BackgroundTask backgroundTask) {
 
-		if ((backgroundTask == null) ||
-			!Objects.equals(
+		if (!Objects.equals(
 				backgroundTask.getTaskExecutorClassName(),
 				CTPublishBackgroundTaskExecutor.class.getName())) {
 

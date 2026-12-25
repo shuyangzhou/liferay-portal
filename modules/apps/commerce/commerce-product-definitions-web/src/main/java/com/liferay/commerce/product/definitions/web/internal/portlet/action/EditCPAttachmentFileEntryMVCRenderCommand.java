@@ -10,12 +10,9 @@ import com.liferay.commerce.product.constants.CPAttachmentFileEntryConstants;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPAttachmentFileEntriesDisplayContext;
 import com.liferay.commerce.product.exception.NoSuchCPAttachmentFileEntryException;
-import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.option.CommerceOptionTypeRegistry;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.service.CPAttachmentFileEntryService;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelService;
-import com.liferay.document.library.display.context.DLMimeTypeDisplayContext;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
@@ -60,9 +57,7 @@ public class EditCPAttachmentFileEntryMVCRenderCommand
 					new CPAttachmentFileEntriesDisplayContext(
 						_actionHelper, _attachmentsConfiguration,
 						_commerceOptionTypeRegistry,
-						_cpAttachmentFileEntryService,
-						_cpDefinitionOptionRelService, _cpInstanceHelper,
-						_dlMimeTypeDisplayContext,
+						_cpDefinitionOptionRelService,
 						_portal.getHttpServletRequest(renderRequest),
 						_itemSelector);
 
@@ -107,16 +102,7 @@ public class EditCPAttachmentFileEntryMVCRenderCommand
 	private CommerceOptionTypeRegistry _commerceOptionTypeRegistry;
 
 	@Reference
-	private CPAttachmentFileEntryService _cpAttachmentFileEntryService;
-
-	@Reference
 	private CPDefinitionOptionRelService _cpDefinitionOptionRelService;
-
-	@Reference
-	private CPInstanceHelper _cpInstanceHelper;
-
-	@Reference
-	private DLMimeTypeDisplayContext _dlMimeTypeDisplayContext;
 
 	@Reference
 	private ItemSelector _itemSelector;

@@ -36,18 +36,18 @@ public class AMMessagingConfigurator {
 	protected void activate(
 		BundleContext bundleContext, Map<String, Object> properties) {
 
-		_amConfiguration = ConfigurableUtil.createConfigurable(
-			AMConfiguration.class, properties);
-
 		DestinationConfiguration destinationConfiguration =
 			new DestinationConfiguration(
 				DestinationConfiguration.DESTINATION_TYPE_PARALLEL,
 				AMDestinationNames.ADAPTIVE_MEDIA_PROCESSOR);
 
+		AMConfiguration amConfiguration = ConfigurableUtil.createConfigurable(
+			AMConfiguration.class, properties);
+
 		destinationConfiguration.setWorkersCoreSize(
-			_amConfiguration.workersCoreSize());
+			amConfiguration.workersCoreSize());
 		destinationConfiguration.setWorkersMaxSize(
-			_amConfiguration.workersMaxSize());
+			amConfiguration.workersMaxSize());
 
 		Destination destination = _destinationFactory.createDestination(
 			destinationConfiguration);
@@ -63,12 +63,8 @@ public class AMMessagingConfigurator {
 
 	@Deactivate
 	protected void deactivate() {
-		if (_serviceRegistration != null) {
-			_serviceRegistration.unregister();
-		}
+		_serviceRegistration.unregister();
 	}
-
-	private AMConfiguration _amConfiguration;
 
 	@Reference
 	private DestinationFactory _destinationFactory;

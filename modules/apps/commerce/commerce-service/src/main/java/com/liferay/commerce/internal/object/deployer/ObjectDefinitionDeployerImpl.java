@@ -84,14 +84,14 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 				_bundleContext.registerService(
 					NotificationTermEvaluator.class,
 					new CommerceOrderAccountNotificationTermEvaluator(
-						_commerceOrderLocalService, objectDefinition),
+						_commerceOrderLocalService),
 					HashMapDictionaryBuilder.<String, Object>put(
 						"class.name", objectDefinition.getClassName()
 					).build()),
 				_bundleContext.registerService(
 					NotificationTermEvaluator.class,
 					new CommerceOrderAddressNotificationTermEvaluator(
-						_commerceOrderLocalService, objectDefinition),
+						_commerceOrderLocalService),
 					HashMapDictionaryBuilder.<String, Object>put(
 						"class.name", objectDefinition.getClassName()
 					).build()),
@@ -104,7 +104,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 						_commerceOrderPriceCalculation, _companyLocalService,
 						_cpDefinitionLocalService,
 						_cpInstanceUnitOfMeasureLocalService, _cpInstanceHelper,
-						_language, objectDefinition, _userLocalService),
+						_language, _userLocalService),
 					HashMapDictionaryBuilder.<String, Object>put(
 						"class.name", objectDefinition.getClassName()
 					).build()),
@@ -113,7 +113,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 					new CommerceOrderPaymentMethodNotificationTermEvaluator(
 						_commerceOrderLocalService,
 						_commercePaymentMethodGroupRelLocalService,
-						objectDefinition, _userLocalService),
+						_userLocalService),
 					HashMapDictionaryBuilder.<String, Object>put(
 						"class.name", objectDefinition.getClassName()
 					).build()),
@@ -121,9 +121,8 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 					NotificationTermEvaluator.class,
 					new SalesAgentNotificationTermEvaluator(
 						_accountEntryModelResourcePermission,
-						_commerceOrderLocalService, objectDefinition,
-						_permissionCheckerFactory, _roleLocalService,
-						_userLocalService),
+						_commerceOrderLocalService, _permissionCheckerFactory,
+						_roleLocalService, _userLocalService),
 					HashMapDictionaryBuilder.<String, Object>put(
 						"class.name", objectDefinition.getClassName()
 					).build()),
@@ -168,8 +167,8 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 					new CommerceOrderNoteRecipientEmailsNotificationTermEvaluator(
 						_accountEntryUserRelLocalService,
 						_accountRoleLocalService, _commerceOrderLocalService,
-						_commerceOrderNoteLocalService, objectDefinition,
-						_roleLocalService, _userLocalService),
+						_commerceOrderNoteLocalService, _roleLocalService,
+						_userLocalService),
 					HashMapDictionaryBuilder.<String, Object>put(
 						"class.name", objectDefinition.getClassName()
 					).build()),
@@ -184,8 +183,8 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 					new CommerceOrderNoteRecipientIdsNotificationTermEvaluator(
 						_accountEntryUserRelLocalService,
 						_accountRoleLocalService, _commerceOrderLocalService,
-						_commerceOrderNoteLocalService, objectDefinition,
-						_roleLocalService, _userLocalService),
+						_commerceOrderNoteLocalService, _roleLocalService,
+						_userLocalService),
 					HashMapDictionaryBuilder.<String, Object>put(
 						"class.name", objectDefinition.getClassName()
 					).build()),

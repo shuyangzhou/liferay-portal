@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.internal;
 
 import com.liferay.change.tracking.model.CTEntry;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.change.tracking.CTColumnResolutionType;
 import com.liferay.portal.kernel.dao.jdbc.CurrentConnectionUtil;
@@ -36,10 +37,6 @@ public class CTServiceCopier<T extends CTModel<T>> {
 	}
 
 	public void addCTEntry(CTEntry ctEntry) {
-		if (_ctEntries == null) {
-			_ctEntries = new ArrayList<>();
-		}
-
 		_ctEntries.add(ctEntry);
 	}
 
@@ -89,44 +86,21 @@ public class CTServiceCopier<T extends CTModel<T>> {
 
 		sb.setStringAt(" from ", sb.index() - 1);
 
-		sb.append(ctPersistence.getTableName());
+		sb.append(tableName);
 		sb.append(" t1 where t1.ctCollectionId = ");
 		sb.append(_sourceCTCollectionId);
-		sb.append(" and (t1.");
-		sb.append(primaryKeyName);
-		sb.append(" in (");
+		sb.append(" and ");
 
-		int i = 0;
-
-		for (CTEntry ctEntry : _ctEntries) {
-			if (i == _BATCH_SIZE) {
-				sb.setStringAt(")", sb.index() - 1);
-
-				sb.append(" or t1.");
-				sb.append(primaryKeyName);
-				sb.append(" in (");
-
-				i = 0;
-			}
-
-			sb.append(ctEntry.getModelClassPK());
-			sb.append(", ");
-
-			i++;
-		}
-
-		sb.setStringAt(")", sb.index() - 1);
-
-		sb.append(")");
+		CTRowUtil.appendPrimaryKeyPredicate(
+			"t1." + primaryKeyName,
+			TransformUtil.transform(_ctEntries, CTEntry::getModelClassPK), sb);
 
 		CTRowUtil.copyCTRows(connection, ctPersistence, sb.toString());
 
 		return null;
 	}
 
-	private static final int _BATCH_SIZE = 1000;
-
-	private List<CTEntry> _ctEntries;
+	private final List<CTEntry> _ctEntries = new ArrayList<>();
 	private final CTService<T> _ctService;
 	private final long _sourceCTCollectionId;
 	private final long _targetCTCollectionId;

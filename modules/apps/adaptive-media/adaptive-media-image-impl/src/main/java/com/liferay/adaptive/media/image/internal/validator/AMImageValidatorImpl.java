@@ -7,7 +7,10 @@ package com.liferay.adaptive.media.image.internal.validator;
 
 import com.liferay.adaptive.media.AMAttribute;
 import com.liferay.adaptive.media.AdaptiveMedia;
+import com.liferay.adaptive.media.image.internal.scaler.AMDefaultImageScaler;
 import com.liferay.adaptive.media.image.mime.type.AMImageMimeTypeProvider;
+import com.liferay.adaptive.media.image.scaler.AMImageScaler;
+import com.liferay.adaptive.media.image.scaler.AMImageScalerRegistry;
 import com.liferay.adaptive.media.image.service.AMImageEntryLocalService;
 import com.liferay.adaptive.media.image.validator.AMImageValidator;
 import com.liferay.document.library.configuration.DLFileEntryConfigurationProvider;
@@ -30,6 +33,7 @@ import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -37,6 +41,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -103,6 +108,16 @@ public class AMImageValidatorImpl implements AMImageValidator {
 			return false;
 		}
 
+		if (!_isScalable(fileVersion.getMimeType())) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"File " + fileVersion.getFileName() +
+						" requires ImageMagick to be scaled");
+			}
+
+			return false;
+		}
+
 		if (!_amImageMimeTypeProvider.isMimeTypeSupported(
 				fileVersion.getMimeType()) ||
 			!_isFileVersionStoredMetadataSupported(fileVersion)) {
@@ -117,12 +132,6 @@ public class AMImageValidatorImpl implements AMImageValidator {
 		}
 
 		return true;
-	}
-
-	protected void setAMImageEntryLocalService(
-		AMImageEntryLocalService amImageEntryLocalService) {
-
-		_amImageEntryLocalService = amImageEntryLocalService;
 	}
 
 	private boolean _isFileVersionStoredMetadataSupported(
@@ -218,6 +227,17 @@ public class AMImageValidatorImpl implements AMImageValidator {
 		return true;
 	}
 
+	private boolean _isScalable(String mimeType) {
+		if (!_imageMagickMimeTypes.contains(mimeType)) {
+			return true;
+		}
+
+		AMImageScaler amImageScaler = _amImageScalerRegistry.getAMImageScaler(
+			mimeType);
+
+		return !(amImageScaler instanceof AMDefaultImageScaler);
+	}
+
 	private boolean _isValidDimension(
 			List<DDMFormFieldValue> ddmFormFieldValues,
 			long imageToolImageMaxValue)
@@ -257,11 +277,17 @@ public class AMImageValidatorImpl implements AMImageValidator {
 	private static final Log _log = LogFactoryUtil.getLog(
 		AMImageValidatorImpl.class);
 
+	private static final Set<String> _imageMagickMimeTypes = SetUtil.fromArray(
+		"image/avif", "image/webp");
+
 	@Reference
 	private AMImageEntryLocalService _amImageEntryLocalService;
 
 	@Reference
 	private AMImageMimeTypeProvider _amImageMimeTypeProvider;
+
+	@Reference
+	private AMImageScalerRegistry _amImageScalerRegistry;
 
 	@Reference
 	private DDMStorageEngineManager _ddmStorageEngineManager;

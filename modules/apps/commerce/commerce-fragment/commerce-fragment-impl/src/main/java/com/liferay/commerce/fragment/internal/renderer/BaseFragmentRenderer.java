@@ -11,7 +11,6 @@ import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.fragment.util.configuration.FragmentConfigurationField;
 import com.liferay.fragment.util.configuration.FragmentEntryConfigurationParser;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -21,7 +20,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,6 +29,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Reference;
@@ -43,11 +42,6 @@ public abstract class BaseFragmentRenderer implements FragmentRenderer {
 	@Override
 	public JSONObject getConfigurationJSONObject(
 		FragmentRendererContext fragmentRendererContext) {
-
-		if (Validator.isNull(getConfigurationPath())) {
-			return FragmentRenderer.super.getConfigurationJSONObject(
-				fragmentRendererContext);
-		}
 
 		try {
 			JSONObject jsonObject = jsonFactory.createJSONObject(
@@ -67,9 +61,12 @@ public abstract class BaseFragmentRenderer implements FragmentRenderer {
 		}
 	}
 
-	protected String getConfigurationPath() {
-		return StringPool.BLANK;
+	@Override
+	public String getLabel(Locale locale) {
+		return language.get(locale, getLabelKey());
 	}
+
+	protected abstract String getConfigurationPath();
 
 	protected Map<String, Object> getConfigurationValuesMap(
 		FragmentRendererContext fragmentRendererContext) {

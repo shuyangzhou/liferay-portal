@@ -28,18 +28,6 @@ public class CalendarPermission {
 			permissionChecker, calendar, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long calendarId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<Calendar> modelResourcePermission =
-			_calendarModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, calendarId, actionId);
-	}
-
 	private static final Snapshot<ModelResourcePermission<Calendar>>
 		_calendarModelResourcePermissionSnapshot = new Snapshot<>(
 			CalendarPermission.class,

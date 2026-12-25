@@ -13,7 +13,6 @@ import com.liferay.asset.display.page.portlet.AssetDisplayPageFriendlyURLProvide
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalServiceUtil;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalServiceUtil;
 import com.liferay.asset.kernel.service.AssetVocabularyServiceUtil;
 import com.liferay.exportimport.kernel.staging.permission.StagingPermissionUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
@@ -81,7 +80,7 @@ public class AssetCategoryActionDropdownItemsProvider {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						() ->
-							!_isSystemCategory(category) &&
+							!category.isSystem() &&
 							_hasPermission(category, ActionKeys.UPDATE),
 						dropdownItem -> {
 							dropdownItem.setHref(
@@ -107,7 +106,7 @@ public class AssetCategoryActionDropdownItemsProvider {
 					DropdownItemListBuilder.add(
 						() ->
 							!_assetCategoriesLimitExceeded &&
-							!_isSystemCategory(category) &&
+							!category.isSystem() &&
 							_hasPermission(category, ActionKeys.ADD_CATEGORY),
 						dropdownItem -> {
 							dropdownItem.setHref(
@@ -145,7 +144,7 @@ public class AssetCategoryActionDropdownItemsProvider {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						() ->
-							!_isSystemCategory(category) &&
+							!category.isSystem() &&
 							_hasPermission(category, ActionKeys.UPDATE),
 						dropdownItem -> {
 							dropdownItem.putData("action", "moveCategory");
@@ -200,7 +199,7 @@ public class AssetCategoryActionDropdownItemsProvider {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						() ->
-							!_isSystemCategory(category) &&
+							!category.isSystem() &&
 							_hasPermission(category, ActionKeys.DELETE),
 						dropdownItem -> {
 							dropdownItem.putData("action", "deleteCategory");
@@ -317,12 +316,9 @@ public class AssetCategoryActionDropdownItemsProvider {
 		}
 
 		try {
-			AssetVocabulary vocabulary =
-				AssetVocabularyLocalServiceUtil.getVocabulary(vocabularyId);
-
 			int vocabularyCategoriesCount =
 				AssetCategoryLocalServiceUtil.getVocabularyCategoriesCount(
-					vocabulary.getVocabularyId());
+					vocabularyId);
 
 			AssetCategoriesCompanyConfiguration
 				assetCategoriesCompanyConfiguration =
@@ -344,14 +340,6 @@ public class AssetCategoryActionDropdownItemsProvider {
 		}
 
 		return false;
-	}
-
-	private boolean _isSystemCategory(AssetCategory category) {
-		if (category == null) {
-			return false;
-		}
-
-		return category.isSystem();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

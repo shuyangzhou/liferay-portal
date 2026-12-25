@@ -28,20 +28,8 @@ public class Field {
 		return _name;
 	}
 
-	public void setCategory(String category) {
-		_category = category;
-	}
-
-	public void setDataType(String dataType) {
-		_dataType = dataType;
-	}
-
-	public void setName(String name) {
-		_name = name;
-	}
-
-	private String _category;
-	private String _dataType;
-	private String _name;
+	private final String _category;
+	private final String _dataType;
+	private final String _name;
 
 }

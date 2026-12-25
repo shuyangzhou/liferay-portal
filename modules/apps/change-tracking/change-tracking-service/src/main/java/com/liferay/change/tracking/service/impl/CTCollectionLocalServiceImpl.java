@@ -1667,19 +1667,9 @@ public class CTCollectionLocalServiceImpl
 		}
 	}
 
-	private void _processDiscardEntriesQuery(
-		long ctCollectionId, List<CTEntry> ctEntries,
-		CTPersistence<?> ctPersistence, String primaryKeyName) {
-
-		StringBundler sb = new StringBundler(7);
-
-		sb.append("delete from ");
-		sb.append(ctPersistence.getTableName());
-		sb.append(" where ctCollectionId = ");
-		sb.append(ctCollectionId);
-		sb.append(" and ");
-		sb.append(primaryKeyName);
-		sb.append(" = ?");
+	private void _processCTEntriesQuery(
+		List<CTEntry> ctEntries, CTPersistence<?> ctPersistence,
+		StringBundler sb) {
 
 		Connection connection = _currentConnection.getConnection(
 			ctPersistence.getDataSource());
@@ -1721,6 +1711,23 @@ public class CTCollectionLocalServiceImpl
 		}
 	}
 
+	private void _processDiscardEntriesQuery(
+		long ctCollectionId, List<CTEntry> ctEntries,
+		CTPersistence<?> ctPersistence, String primaryKeyName) {
+
+		StringBundler sb = new StringBundler(7);
+
+		sb.append("delete from ");
+		sb.append(ctPersistence.getTableName());
+		sb.append(" where ctCollectionId = ");
+		sb.append(ctCollectionId);
+		sb.append(" and ");
+		sb.append(primaryKeyName);
+		sb.append(" = ?");
+
+		_processCTEntriesQuery(ctEntries, ctPersistence, sb);
+	}
+
 	private void _processMoveCTEntriesQuery(
 		long fromCTCollectionId, long toCTCollectionId, List<CTEntry> ctEntries,
 		CTPersistence<?> ctPersistence, String primaryKeyName) {
@@ -1737,44 +1744,7 @@ public class CTCollectionLocalServiceImpl
 		sb.append(primaryKeyName);
 		sb.append(" = ?");
 
-		Connection connection = _currentConnection.getConnection(
-			ctPersistence.getDataSource());
-
-		try (PreparedStatement preparedStatement =
-				AutoBatchPreparedStatementUtil.autoBatch(
-					connection, sb.toString())) {
-
-			for (CTEntry ctEntry : ctEntries) {
-				preparedStatement.setLong(1, ctEntry.getModelClassPK());
-
-				preparedStatement.addBatch();
-			}
-
-			preparedStatement.executeBatch();
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-
-		for (String mappingTableName : ctPersistence.getMappingTableNames()) {
-			sb.setStringAt(mappingTableName, 1);
-
-			try (PreparedStatement preparedStatement =
-					AutoBatchPreparedStatementUtil.autoBatch(
-						connection, sb.toString())) {
-
-				for (CTEntry ctEntry : ctEntries) {
-					preparedStatement.setLong(1, ctEntry.getModelClassPK());
-
-					preparedStatement.addBatch();
-				}
-
-				preparedStatement.executeBatch();
-			}
-			catch (Exception exception) {
-				throw new SystemException(exception);
-			}
-		}
+		_processCTEntriesQuery(ctEntries, ctPersistence, sb);
 	}
 
 	private void _validate(String name, String description)

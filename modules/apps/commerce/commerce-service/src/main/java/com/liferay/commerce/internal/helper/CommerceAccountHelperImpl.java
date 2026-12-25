@@ -457,9 +457,7 @@ public class CommerceAccountHelperImpl implements CommerceAccountHelper {
 					httpServletRequest, commerceChannelGroupId,
 					AccountConstants.ACCOUNT_ENTRY_ID_GUEST);
 
-				if (!accountEntry.isGuestAccount()) {
-					return null;
-				}
+				return null;
 			}
 		}
 		else {

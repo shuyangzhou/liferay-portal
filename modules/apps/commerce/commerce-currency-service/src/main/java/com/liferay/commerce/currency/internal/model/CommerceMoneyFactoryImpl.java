@@ -45,15 +45,12 @@ public class CommerceMoneyFactoryImpl implements CommerceMoneyFactory {
 			throw new IllegalArgumentException("Price format must not be null");
 		}
 
-		CommerceMoney commerceMoney = new CommerceMoneyImpl(
-			commerceCurrency, _commercePriceFormatter, price);
-
 		if (priceFormat == PriceFormat.RELATIVE) {
-			commerceMoney = new RelativeCommerceMoneyImpl(
+			return new RelativeCommerceMoneyImpl(
 				commerceCurrency, _commercePriceFormatter, price);
 		}
 
-		return commerceMoney;
+		return create(commerceCurrency, price);
 	}
 
 	@Override
@@ -68,49 +65,56 @@ public class CommerceMoneyFactoryImpl implements CommerceMoneyFactory {
 
 	@Override
 	public CommerceMoney emptyCommerceMoney() {
-		if (_emptyCommerceMoney != null) {
-			return _emptyCommerceMoney;
-		}
-
-		_emptyCommerceMoney = new CommerceMoney() {
-
-			@Override
-			public String format(Locale locale) throws PortalException {
-				return _commercePriceFormatter.format(BigDecimal.ZERO, locale);
-			}
-
-			@Override
-			public CommerceCurrency getCommerceCurrency() {
-				throw new UnsupportedOperationException();
-			}
-
-			@Override
-			public BigDecimal getPrice() {
-				return BigDecimal.ZERO;
-			}
-
-			@Override
-			public boolean isEmpty() {
-				return true;
-			}
-
-			@Override
-			public boolean isPriceOnApplication() {
-				return false;
-			}
-
-		};
-
 		return _emptyCommerceMoney;
 	}
 
 	@Override
 	public CommerceMoney priceOnApplicationCommerceMoney() {
-		if (_priceOnApplicationCommerceMoney != null) {
-			return _priceOnApplicationCommerceMoney;
+		return _priceOnApplicationCommerceMoney;
+	}
+
+	@Activate
+	protected void activate() {
+		CommerceMoneyFactoryUtil.setCommerceMoneyFactory(this);
+	}
+
+	@Reference
+	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
+
+	@Reference
+	private CommercePriceFormatter _commercePriceFormatter;
+
+	private final CommerceMoney _emptyCommerceMoney = new CommerceMoney() {
+
+		@Override
+		public String format(Locale locale) throws PortalException {
+			return _commercePriceFormatter.format(BigDecimal.ZERO, locale);
 		}
 
-		_priceOnApplicationCommerceMoney = new CommerceMoney() {
+		@Override
+		public CommerceCurrency getCommerceCurrency() {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public BigDecimal getPrice() {
+			return BigDecimal.ZERO;
+		}
+
+		@Override
+		public boolean isEmpty() {
+			return true;
+		}
+
+		@Override
+		public boolean isPriceOnApplication() {
+			return false;
+		}
+
+	};
+
+	private final CommerceMoney _priceOnApplicationCommerceMoney =
+		new CommerceMoney() {
 
 			@Override
 			public String format(Locale locale) throws PortalException {
@@ -138,22 +142,5 @@ public class CommerceMoneyFactoryImpl implements CommerceMoneyFactory {
 			}
 
 		};
-
-		return _priceOnApplicationCommerceMoney;
-	}
-
-	@Activate
-	protected void activate() {
-		CommerceMoneyFactoryUtil.setCommerceMoneyFactory(this);
-	}
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
-
-	@Reference
-	private CommercePriceFormatter _commercePriceFormatter;
-
-	private CommerceMoney _emptyCommerceMoney;
-	private CommerceMoney _priceOnApplicationCommerceMoney;
 
 }

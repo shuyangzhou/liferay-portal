@@ -51,11 +51,8 @@ public class BlogsStatsUserLocalServiceImpl
 	public List<BlogsStatsUser> getGroupStatsUsers(
 		long groupId, int start, int end) {
 
-		Predicate predicate = _groupIdAlias.eq(groupId);
-
 		return _getBlogsStatsUsers(
-			UnaryOperator.identity(),
-			predicate.and(_entryCountExpression.neq(0L)),
+			UnaryOperator.identity(), _groupIdAlias.eq(groupId),
 			_lastPostDateExpression.descending(), start, end);
 	}
 
@@ -93,7 +90,7 @@ public class BlogsStatsUserLocalServiceImpl
 
 		List<BlogsStatsUser> blogsStatsUsers = _getBlogsStatsUsers(
 			UnaryOperator.identity(), predicate.and(_userIdAlias.eq(userId)),
-			_groupIdExpression.descending(), 0, 1);
+			null, 0, 1);
 
 		if (blogsStatsUsers.isEmpty()) {
 			return new BlogsStatsUserImpl(0, groupId, null, 0, 0, 0, userId);
@@ -123,7 +120,7 @@ public class BlogsStatsUserLocalServiceImpl
 			).as(
 				"ratingsTotalScore"
 			),
-			_userIdAlias, _companyIdAlias, _groupIdExpression
+			_userIdAlias, _companyIdAlias
 		).from(
 			BlogsEntryTable.INSTANCE
 		);
@@ -194,12 +191,6 @@ public class BlogsStatsUserLocalServiceImpl
 		);
 	private final Alias<Long> _groupIdAlias =
 		BlogsEntryTable.INSTANCE.groupId.as("blogsEntryGroupId");
-	private final Expression<Long> _groupIdExpression =
-		DSLFunctionFactoryUtil.max(
-			BlogsEntryTable.INSTANCE.groupId
-		).as(
-			"groupId"
-		);
 	private final Expression<Date> _lastPostDateExpression =
 		DSLFunctionFactoryUtil.max(
 			BlogsEntryTable.INSTANCE.modifiedDate

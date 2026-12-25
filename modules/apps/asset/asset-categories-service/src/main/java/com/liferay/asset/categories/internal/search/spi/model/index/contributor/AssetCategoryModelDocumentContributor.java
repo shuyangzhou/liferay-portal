@@ -11,7 +11,6 @@ import com.liferay.asset.kernel.model.AssetVocabularyConstants;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -27,10 +26,6 @@ import com.liferay.portal.search.localization.SearchLocalizationHelper;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 import com.liferay.portlet.asset.util.AssetVocabularySettingsHelper;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -53,9 +48,7 @@ public class AssetCategoryModelDocumentContributor
 		document.addKeyword(
 			Field.ASSET_CATEGORY_ID, assetCategory.getCategoryId());
 
-		_addSearchAssetCategoryTitles(
-			document, Field.ASSET_CATEGORY_TITLE,
-			Collections.singletonList(assetCategory));
+		_addSearchAssetCategoryTitles(assetCategory, document);
 
 		document.addKeyword(
 			Field.ASSET_PARENT_CATEGORY_ID,
@@ -116,52 +109,29 @@ public class AssetCategoryModelDocumentContributor
 	protected Portal portal;
 
 	private void _addSearchAssetCategoryTitles(
-		Document document, String field, List<AssetCategory> assetCategories) {
-
-		Map<Locale, List<String>> assetCategoryTitles = new HashMap<>();
+		AssetCategory assetCategory, Document document) {
 
 		Locale defaultLocale = LocaleUtil.getDefault();
+		Map<Locale, String> titleMap = assetCategory.getTitleMap();
 
-		for (AssetCategory assetCategory : assetCategories) {
-			Map<Locale, String> titleMap = assetCategory.getTitleMap();
+		for (Map.Entry<Locale, String> entry : titleMap.entrySet()) {
+			String title = entry.getValue();
 
-			for (Map.Entry<Locale, String> entry : titleMap.entrySet()) {
-				String title = entry.getValue();
-
-				if (Validator.isBlank(title)) {
-					continue;
-				}
-
-				Locale locale = entry.getKey();
-
-				List<String> titles = assetCategoryTitles.get(locale);
-
-				if (titles == null) {
-					titles = new ArrayList<>();
-
-					assetCategoryTitles.put(locale, titles);
-				}
-
-				titles.add(StringUtil.toLowerCase(title));
+			if (Validator.isBlank(title)) {
+				continue;
 			}
-		}
 
-		for (Map.Entry<Locale, List<String>> entry :
-				assetCategoryTitles.entrySet()) {
+			title = StringUtil.toLowerCase(title);
 
 			Locale locale = entry.getKey();
 
-			List<String> titles = entry.getValue();
-
-			String[] titlesArray = titles.toArray(new String[0]);
-
 			if (locale.equals(defaultLocale)) {
-				document.addText(field, titlesArray);
+				document.addText(Field.ASSET_CATEGORY_TITLE, title);
 			}
 
 			document.addText(
-				StringBundler.concat(field, StringPool.UNDERLINE, locale),
-				titlesArray);
+				Field.ASSET_CATEGORY_TITLE + StringPool.UNDERLINE + locale,
+				title);
 		}
 	}
 

@@ -36,10 +36,6 @@ public class CPOptionValueDisplayContext {
 	}
 
 	public Calendar getCalendar() throws PortalException {
-		if (_cpOptionValue == null) {
-			return CalendarFactoryUtil.getCalendar();
-		}
-
 		String cpDefinitionOptionValueRelKey = _cpOptionValue.getKey();
 
 		String[] splits = cpDefinitionOptionValueRelKey.split(StringPool.DASH);
@@ -61,10 +57,6 @@ public class CPOptionValueDisplayContext {
 	}
 
 	public int getDuration() throws PortalException {
-		if (_cpOptionValue == null) {
-			return 0;
-		}
-
 		String cpDefinitionOptionValueRelKey = _cpOptionValue.getKey();
 
 		String[] splits = cpDefinitionOptionValueRelKey.split(StringPool.DASH);
@@ -73,10 +65,6 @@ public class CPOptionValueDisplayContext {
 	}
 
 	public String getDurationType() throws PortalException {
-		if (_cpOptionValue == null) {
-			return CPConstants.HOURS_DURATION_TYPE;
-		}
-
 		String cpDefinitionOptionValueRelKey = _cpOptionValue.getKey();
 
 		String[] splits = cpDefinitionOptionValueRelKey.split(StringPool.DASH);
@@ -85,10 +73,6 @@ public class CPOptionValueDisplayContext {
 	}
 
 	public TimeZone getTimeZone() throws PortalException {
-		if (_cpOptionValue == null) {
-			return TimeZoneUtil.getDefault();
-		}
-
 		String cpDefinitionOptionValueRelKey = _cpOptionValue.getKey();
 
 		String[] splits = cpDefinitionOptionValueRelKey.split(StringPool.DASH);

@@ -76,12 +76,6 @@ public class ContentTransformerHandlerImpl
 		_serviceTrackerList.close();
 	}
 
-	protected final void setServiceTrackerList(
-		ServiceTrackerList<ContentTransformer> serviceTrackerList) {
-
-		_serviceTrackerList = serviceTrackerList;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		ContentTransformerHandlerImpl.class);
 

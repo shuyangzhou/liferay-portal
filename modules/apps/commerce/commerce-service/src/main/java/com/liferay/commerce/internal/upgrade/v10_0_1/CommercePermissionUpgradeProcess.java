@@ -7,6 +7,7 @@ package com.liferay.commerce.internal.upgrade.v10_0_1;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.ResourceAction;
+import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
@@ -36,71 +37,32 @@ public class CommercePermissionUpgradeProcess extends UpgradeProcess {
 	protected void doUpgrade() throws Exception {
 		String[] newPermissions = {"MANAGE_COMMERCE_ORDER_PAYMENT_STATUSES"};
 
-		_updateCompanyRolePermissions("Operations Manager", newPermissions);
-		_updateCompanyRolePermissions("Supplier", newPermissions);
-		_updateAccountRolePermissions("Account Administrator", newPermissions);
-		_updateAccountRolePermissions("Order Manager", newPermissions);
+		_updateRolePermissions(
+			"Account Administrator", newPermissions,
+			ResourceConstants.SCOPE_GROUP_TEMPLATE);
+		_updateRolePermissions(
+			"Operations Manager", newPermissions,
+			ResourceConstants.SCOPE_COMPANY);
+		_updateRolePermissions(
+			"Order Manager", newPermissions,
+			ResourceConstants.SCOPE_GROUP_TEMPLATE);
+		_updateRolePermissions(
+			"Supplier", newPermissions, ResourceConstants.SCOPE_COMPANY);
 	}
 
-	private void _updateAccountRolePermissions(
-			String name, String[] permissions)
+	private void _updateRolePermissions(
+			String name, String[] permissions, int scope)
 		throws Exception {
 
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
 				StringBundler.concat(
 					"select companyId, resourcePermissionId, roleId from ",
 					"ResourcePermission where name = 'com.liferay.commerce.",
-					"order' and scope = 3"));
+					"order' and scope = ?"))) {
 
-			ResultSet resultSet = preparedStatement.executeQuery()) {
+			preparedStatement.setInt(1, scope);
 
-			while (resultSet.next()) {
-				long roleId = resultSet.getLong("roleId");
-
-				Role role = _roleLocalService.fetchRole(
-					resultSet.getLong("companyId"), name);
-
-				if ((role == null) || (roleId != role.getRoleId())) {
-					continue;
-				}
-
-				ResourcePermission resourcePermission =
-					_resourcePermissionLocalService.getResourcePermission(
-						resultSet.getLong("resourcePermissionId"));
-
-				for (String permission : permissions) {
-					ResourceAction resourceAction =
-						_resourceActionLocalService.fetchResourceAction(
-							"com.liferay.commerce.order", permission);
-
-					if ((resourceAction == null) ||
-						_resourcePermissionLocalService.hasActionId(
-							resourcePermission, resourceAction)) {
-
-						continue;
-					}
-
-					resourcePermission.addResourceAction(
-						resourceAction.getActionId());
-
-					_resourcePermissionLocalService.updateResourcePermission(
-						resourcePermission);
-				}
-			}
-		}
-	}
-
-	private void _updateCompanyRolePermissions(
-			String name, String[] permissions)
-		throws Exception {
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				StringBundler.concat(
-					"select companyId, resourcePermissionId, roleId from ",
-					"ResourcePermission where name = 'com.liferay.commerce.",
-					"order' and scope = 1"));
-
-			ResultSet resultSet = preparedStatement.executeQuery()) {
+			ResultSet resultSet = preparedStatement.executeQuery();
 
 			while (resultSet.next()) {
 				long roleId = resultSet.getLong("roleId");

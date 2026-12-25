@@ -42,13 +42,7 @@ public class UserGroupModelListener extends BaseModelListener<UserGroup> {
 				_unsubscribeUserFromUserGroupGroups(
 					(long)associationClassPK, (long)userGroupId);
 			}
-		}
-		catch (PortalException portalException) {
-			throw new ModelListenerException(portalException);
-		}
-
-		try {
-			if (associationClassName.equals(Group.class.getName())) {
+			else if (associationClassName.equals(Group.class.getName())) {
 				_unsubscribeUserGroupUsersFromGroup(
 					(long)associationClassPK, (long)userGroupId);
 			}

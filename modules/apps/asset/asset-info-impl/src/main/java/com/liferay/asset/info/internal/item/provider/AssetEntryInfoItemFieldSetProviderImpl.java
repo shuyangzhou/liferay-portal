@@ -37,7 +37,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.SortedArrayList;
 import com.liferay.portal.kernel.util.Validator;
@@ -108,16 +107,8 @@ public class AssetEntryInfoItemFieldSetProviderImpl
 				itemClassName);
 
 		try {
-			AssetEntry assetEntry = assetRendererFactory.getAssetEntry(
-				itemClassName, itemClassPK);
-
-			if (assetEntry.getClassNameId() == PortalUtil.getClassNameId(
-					itemClassName)) {
-
-				return _getInfoFieldValues(assetEntry, itemClassName);
-			}
-
-			return getInfoFieldValues(assetEntry);
+			return getInfoFieldValues(
+				assetRendererFactory.getAssetEntry(itemClassName, itemClassPK));
 		}
 		catch (NoSuchEntryException noSuchEntryException) {
 			throw new NoSuchInfoItemException(
@@ -181,6 +172,32 @@ public class AssetEntryInfoItemFieldSetProviderImpl
 			externalReferenceCode, "__SERC__", scopeExternalReferenceCode);
 	}
 
+	private InfoField<CategoriesInfoFieldType> _getInfoField(
+		AssetVocabulary assetVocabulary, long scopeGroupId) {
+
+		return InfoField.builder(
+		).infoFieldType(
+			CategoriesInfoFieldType.INSTANCE
+		).uniqueId(
+			AssetVocabulary.class.getSimpleName() + StringPool.UNDERLINE +
+				assetVocabulary.getVocabularyId()
+		).name(
+			assetVocabulary.getName()
+		).externalUniqueId(
+			_getExternalUniqueId(
+				assetVocabulary.getExternalReferenceCode(),
+				assetVocabulary.getGroupId(), scopeGroupId)
+		).labelInfoLocalizedValue(
+			InfoLocalizedValue.<String>builder(
+			).defaultLocale(
+				LocaleUtil.fromLanguageId(
+					assetVocabulary.getDefaultLanguageId())
+			).values(
+				assetVocabulary.getTitleMap()
+			).build()
+		).build();
+	}
+
 	private InfoFieldSet _getInfoFieldSet(
 		Collection<AssetVocabulary> assetVocabularies, long scopeGroupId) {
 
@@ -190,28 +207,7 @@ public class AssetEntryInfoItemFieldSetProviderImpl
 		).infoFieldSetEntry(
 			unsafeConsumer -> assetVocabularies.forEach(
 				assetVocabulary -> unsafeConsumer.accept(
-					InfoField.builder(
-					).infoFieldType(
-						CategoriesInfoFieldType.INSTANCE
-					).uniqueId(
-						AssetVocabulary.class.getSimpleName() +
-							StringPool.UNDERLINE +
-								assetVocabulary.getVocabularyId()
-					).name(
-						assetVocabulary.getName()
-					).externalUniqueId(
-						_getExternalUniqueId(
-							assetVocabulary.getExternalReferenceCode(),
-							assetVocabulary.getGroupId(), scopeGroupId)
-					).labelInfoLocalizedValue(
-						InfoLocalizedValue.<String>builder(
-						).defaultLocale(
-							LocaleUtil.fromLanguageId(
-								assetVocabulary.getDefaultLanguageId())
-						).values(
-							assetVocabulary.getTitleMap()
-						).build()
-					).build()))
+					_getInfoField(assetVocabulary, scopeGroupId)))
 		).infoFieldSetEntry(
 			_tagsInfoField
 		).infoFieldSetEntry(
@@ -237,28 +233,7 @@ public class AssetEntryInfoItemFieldSetProviderImpl
 		for (AssetVocabulary assetVocabulary : assetVocabularies) {
 			infoFieldValues.add(
 				new InfoFieldValue<>(
-					InfoField.builder(
-					).infoFieldType(
-						CategoriesInfoFieldType.INSTANCE
-					).uniqueId(
-						AssetVocabulary.class.getSimpleName() +
-							StringPool.UNDERLINE +
-								assetVocabulary.getVocabularyId()
-					).name(
-						assetVocabulary.getName()
-					).externalUniqueId(
-						_getExternalUniqueId(
-							assetVocabulary.getExternalReferenceCode(),
-							assetVocabulary.getGroupId(), scopeGroupId)
-					).labelInfoLocalizedValue(
-						InfoLocalizedValue.<String>builder(
-						).defaultLocale(
-							LocaleUtil.fromLanguageId(
-								assetVocabulary.getDefaultLanguageId())
-						).values(
-							assetVocabulary.getTitleMap()
-						).build()
-					).build(),
+					_getInfoField(assetVocabulary, scopeGroupId),
 					() -> _getKeyLocalizedLabelPairs(
 						_filterByVocabularyId(
 							assetEntry.getCategories(),

@@ -44,7 +44,6 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -58,7 +57,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 
-import java.util.Calendar;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
@@ -427,8 +425,7 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 	}
 
 	private Date _calculateCommerceVirtualOrderItemEndDate(
-			CommerceVirtualOrderItem commerceVirtualOrderItem)
-		throws PortalException {
+		CommerceVirtualOrderItem commerceVirtualOrderItem) {
 
 		long duration = commerceVirtualOrderItem.getDuration();
 
@@ -436,15 +433,7 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 			return new Date(Long.MIN_VALUE);
 		}
 
-		User guestUser = _userLocalService.getGuestUser(
-			commerceVirtualOrderItem.getCompanyId());
-
-		Calendar calendar = CalendarFactoryUtil.getCalendar(
-			guestUser.getTimeZone());
-
-		calendar.setTimeInMillis(calendar.getTimeInMillis() + duration);
-
-		return calendar.getTime();
+		return new Date(System.currentTimeMillis() + duration);
 	}
 
 	private Predicate _getCPDefinitionVirtualSettingPredicate(

@@ -10,7 +10,6 @@ import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.portal.search.spi.model.index.contributor.ModelIndexerWriterContributor;
 import com.liferay.portal.search.spi.model.index.contributor.helper.IndexerWriterMode;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchConfigurator;
-import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -33,11 +32,6 @@ public class CommerceOrderItemModelSearchConfigurator
 		getModelIndexerWriterContributor() {
 
 		return _modelIndexWriterContributor;
-	}
-
-	@Override
-	public ModelSummaryContributor getModelSummaryContributor() {
-		return null;
 	}
 
 	@Override

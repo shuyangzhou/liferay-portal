@@ -6,6 +6,8 @@
 package com.liferay.commerce.product.type.virtual.internal.model.listener;
 
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.type.virtual.model.CPDefinitionVirtualSetting;
+import com.liferay.commerce.product.type.virtual.service.CPDVirtualSettingFileEntryLocalService;
 import com.liferay.commerce.product.type.virtual.service.CPDefinitionVirtualSettingLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -23,11 +25,24 @@ public class CPInstanceModelListener extends BaseModelListener<CPInstance> {
 
 	@Override
 	public void onBeforeRemove(CPInstance cpInstance) {
-		try {
+		CPDefinitionVirtualSetting cpDefinitionVirtualSetting =
 			_cpDefinitionVirtualSettingLocalService.
-				deleteCPDefinitionVirtualSetting(
+				fetchCPDefinitionVirtualSetting(
 					cpInstance.getModelClassName(),
 					cpInstance.getCPInstanceId());
+
+		if (cpDefinitionVirtualSetting == null) {
+			return;
+		}
+
+		try {
+			_cpdVirtualSettingFileEntryLocalService.
+				deleteCPDVirtualSettingFileEntries(
+					cpDefinitionVirtualSetting.
+						getCPDefinitionVirtualSettingId());
+
+			_cpDefinitionVirtualSettingLocalService.
+				deleteCPDefinitionVirtualSetting(cpDefinitionVirtualSetting);
 		}
 		catch (PortalException portalException) {
 			throw new SystemException(portalException);
@@ -37,5 +52,9 @@ public class CPInstanceModelListener extends BaseModelListener<CPInstance> {
 	@Reference
 	private CPDefinitionVirtualSettingLocalService
 		_cpDefinitionVirtualSettingLocalService;
+
+	@Reference
+	private CPDVirtualSettingFileEntryLocalService
+		_cpdVirtualSettingFileEntryLocalService;
 
 }

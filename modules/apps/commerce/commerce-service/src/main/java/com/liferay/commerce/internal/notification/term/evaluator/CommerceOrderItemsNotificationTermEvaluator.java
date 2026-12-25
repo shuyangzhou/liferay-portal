@@ -22,7 +22,6 @@ import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.util.CommerceOrderItemQuantityFormatter;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluator;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.petra.string.StringPool;
@@ -68,7 +67,7 @@ public class CommerceOrderItemsNotificationTermEvaluator
 		CPDefinitionLocalService cpDefinitionLocalService,
 		CPInstanceUnitOfMeasureLocalService cpInstanceUnitOfMeasureLocalService,
 		CPInstanceHelper cpInstanceHelper, Language language,
-		ObjectDefinition objectDefinition, UserLocalService userLocalService) {
+		UserLocalService userLocalService) {
 
 		_commerceMediaResolver = commerceMediaResolver;
 		_commerceMoneyFactory = commerceMoneyFactory;
@@ -82,7 +81,6 @@ public class CommerceOrderItemsNotificationTermEvaluator
 			cpInstanceUnitOfMeasureLocalService;
 		_cpInstanceHelper = cpInstanceHelper;
 		_language = language;
-		_objectDefinition = objectDefinition;
 		_userLocalService = userLocalService;
 	}
 
@@ -91,9 +89,7 @@ public class CommerceOrderItemsNotificationTermEvaluator
 		throws PortalException {
 
 		if (!(object instanceof Map) ||
-			!termName.equals("[%COMMERCEORDER_ORDER_ITEMS%]") ||
-			!"CommerceOrder".equalsIgnoreCase(
-				_objectDefinition.getShortName())) {
+			!termName.equals("[%COMMERCEORDER_ORDER_ITEMS%]")) {
 
 			return termName;
 		}
@@ -278,7 +274,6 @@ public class CommerceOrderItemsNotificationTermEvaluator
 	private final CPInstanceUnitOfMeasureLocalService
 		_cpInstanceUnitOfMeasureLocalService;
 	private final Language _language;
-	private final ObjectDefinition _objectDefinition;
 	private final UserLocalService _userLocalService;
 
 }

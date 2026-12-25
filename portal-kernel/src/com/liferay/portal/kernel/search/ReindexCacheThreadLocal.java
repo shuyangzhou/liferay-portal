@@ -7,6 +7,7 @@ package com.liferay.portal.kernel.search;
 
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsUtil;
 
@@ -25,7 +26,7 @@ public class ReindexCacheThreadLocal {
 		Supplier<Integer> countSupplier, String ownerName,
 		IntFunction<T> reindexCacheFunction) {
 
-		Map<String, Object> reindexCacheMap = _reindexCacheMap.get();
+		Map<String, Object> reindexCacheMap = _getReindexCacheMap();
 
 		if (reindexCacheMap == null) {
 			return null;
@@ -61,7 +62,7 @@ public class ReindexCacheThreadLocal {
 		Supplier<Integer> scopeCountSupplier,
 		IntFunction<T> reindexCacheFunction) {
 
-		Map<String, Object> reindexCacheMap = _reindexCacheMap.get();
+		Map<String, Object> reindexCacheMap = _getReindexCacheMap();
 
 		if (reindexCacheMap == null) {
 			return null;
@@ -144,6 +145,14 @@ public class ReindexCacheThreadLocal {
 				return callable.call();
 			}
 		};
+	}
+
+	private static Map<String, Object> _getReindexCacheMap() {
+		if (CTCollectionThreadLocal.isProductionMode()) {
+			return _reindexCacheMap.get();
+		}
+
+		return null;
 	}
 
 	private static final Object _NULL_HOLDER = new Object();

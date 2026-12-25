@@ -9,19 +9,11 @@ import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksEntryLocalServiceUtil;
 import com.liferay.bookmarks.service.BookmarksFolderLocalServiceUtil;
-import com.liferay.document.library.kernel.model.DLFileShortcut;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.RowChecker;
-import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.repository.model.Folder;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -30,19 +22,10 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class EntriesChecker extends EmptyOnClickRowChecker {
 
-	public EntriesChecker(
-		LiferayPortletRequest liferayPortletRequest,
-		LiferayPortletResponse liferayPortletResponse) {
-
+	public EntriesChecker(LiferayPortletResponse liferayPortletResponse) {
 		super(liferayPortletResponse);
 
 		_liferayPortletResponse = liferayPortletResponse;
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)liferayPortletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		_permissionChecker = themeDisplay.getPermissionChecker();
 	}
 
 	@Override
@@ -81,26 +64,12 @@ public class EntriesChecker extends EmptyOnClickRowChecker {
 			name = BookmarksFolder.class.getSimpleName();
 		}
 
-		String checkBoxRowIds = _getEntryRowIds();
-		String checkBoxAllRowIds = "'#" + getAllRowIds() + "'";
-
 		return getRowCheckBox(
 			httpServletRequest, checked, disabled,
 			_liferayPortletResponse.getNamespace() + RowChecker.ROW_IDS + name,
-			primaryKey, checkBoxRowIds, checkBoxAllRowIds, StringPool.BLANK);
-	}
-
-	private String _getEntryRowIds() {
-		return StringBundler.concat(
-			"['", _liferayPortletResponse.getNamespace(), RowChecker.ROW_IDS,
-			Folder.class.getSimpleName(), "', '",
-			_liferayPortletResponse.getNamespace(), RowChecker.ROW_IDS,
-			DLFileShortcut.class.getSimpleName(), "', '",
-			_liferayPortletResponse.getNamespace(), RowChecker.ROW_IDS,
-			FileEntry.class.getSimpleName(), "']");
+			primaryKey, StringPool.BLANK, StringPool.BLANK, StringPool.BLANK);
 	}
 
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private final PermissionChecker _permissionChecker;
 
 }

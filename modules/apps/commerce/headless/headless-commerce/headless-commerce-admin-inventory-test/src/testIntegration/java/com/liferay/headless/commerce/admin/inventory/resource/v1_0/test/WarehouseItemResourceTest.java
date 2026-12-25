@@ -27,7 +27,6 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -67,15 +66,6 @@ public class WarehouseItemResourceTest
 				deleteCommerceInventoryWarehouseItem(
 					commerceInventoryWarehouseItem);
 		}
-	}
-
-	@Ignore
-	@Override
-	@Test
-	public void testGetWarehouseItemsUpdatedPageWithPagination()
-		throws Exception {
-
-		super.testGetWarehouseItemsUpdatedPageWithPagination();
 	}
 
 	@Override

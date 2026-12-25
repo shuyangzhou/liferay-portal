@@ -10,7 +10,6 @@ import com.liferay.account.service.AccountEntryService;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
 import com.liferay.commerce.payment.util.comparator.CommercePaymentMethodGroupRelNameOrderByComparator;
-import com.liferay.commerce.payment.web.internal.display.context.helper.CommercePaymentRequestHelper;
 import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelConstants;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
@@ -42,13 +41,11 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 			HttpServletRequest httpServletRequest, Portal portal)
 		throws PortalException {
 
-		_accountEntryService = accountEntryService;
 		_commerceChannelService = commerceChannelService;
 		_commerceChannelAccountEntryRelService =
 			commerceChannelAccountEntryRelService;
 		_commercePaymentMethodGroupRelService =
 			commercePaymentMethodGroupRelService;
-		_portal = portal;
 
 		long accountEntryId = ParamUtil.getLong(
 			httpServletRequest, "accountEntryId");
@@ -60,9 +57,6 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 
 		_commerceChannel = _commerceChannelService.fetchCommerceChannel(
 			commerceChannelId);
-
-		commercePaymentRequestHelper = new CommercePaymentRequestHelper(
-			httpServletRequest);
 
 		_locale = portal.getLocale(httpServletRequest);
 	}
@@ -138,10 +132,7 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		return false;
 	}
 
-	protected final CommercePaymentRequestHelper commercePaymentRequestHelper;
-
 	private final AccountEntry _accountEntry;
-	private final AccountEntryService _accountEntryService;
 	private final CommerceChannel _commerceChannel;
 	private final CommerceChannelAccountEntryRelService
 		_commerceChannelAccountEntryRelService;
@@ -150,6 +141,5 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 	private final CommercePaymentMethodGroupRelService
 		_commercePaymentMethodGroupRelService;
 	private final Locale _locale;
-	private final Portal _portal;
 
 }

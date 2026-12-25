@@ -23,8 +23,15 @@ public class RequiredLayoutPageTemplateEntryExceptionProblemMapper
 		RequiredLayoutPageTemplateEntryException
 			requiredLayoutPageTemplateEntryException) {
 
+		String message = requiredLayoutPageTemplateEntryException.getMessage();
+
+		if (message == null) {
+			message = "The display page template is used by one or more items";
+		}
+
 		return ProblemUtil.getProblem(
-			Problem.Status.CONFLICT, requiredLayoutPageTemplateEntryException);
+			message, Problem.Status.CONFLICT,
+			requiredLayoutPageTemplateEntryException);
 	}
 
 }

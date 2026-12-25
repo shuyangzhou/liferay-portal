@@ -9,6 +9,7 @@ import com.liferay.bookmarks.constants.BookmarksFolderConstants;
 import com.liferay.bookmarks.exception.NoSuchFolderException;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksFolderLocalServiceUtil;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import java.util.ArrayList;
@@ -21,26 +22,8 @@ public class BookmarksFolderImpl extends BookmarksFolderBaseImpl {
 
 	@Override
 	public List<Long> getAncestorFolderIds() throws PortalException {
-		List<Long> ancestorFolderIds = new ArrayList<>();
-
-		BookmarksFolder folder = this;
-
-		while (!folder.isRoot()) {
-			try {
-				folder = folder.getParentFolder();
-
-				ancestorFolderIds.add(folder.getFolderId());
-			}
-			catch (NoSuchFolderException noSuchFolderException) {
-				if (folder.isInTrash()) {
-					break;
-				}
-
-				throw noSuchFolderException;
-			}
-		}
-
-		return ancestorFolderIds;
+		return TransformUtil.transform(
+			getAncestors(), BookmarksFolder::getFolderId);
 	}
 
 	@Override

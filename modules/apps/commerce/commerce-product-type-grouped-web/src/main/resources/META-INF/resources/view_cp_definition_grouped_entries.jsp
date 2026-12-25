@@ -47,7 +47,6 @@ renderResponse.setTitle(cpDefinition.getName(themeDisplay.getLanguageId()));
 			<aui:form action="<%= editCPDefinitionGroupedEntryURL %>" cssClass="container-fluid container-fluid-max-xl" method="post" name="fm">
 				<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.DELETE %>" />
 				<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
-				<aui:input name="deleteCPDefinitionGroupedEntryIds" type="hidden" />
 
 				<div id="<portlet:namespace />entriesContainer">
 					<liferay-ui:search-container

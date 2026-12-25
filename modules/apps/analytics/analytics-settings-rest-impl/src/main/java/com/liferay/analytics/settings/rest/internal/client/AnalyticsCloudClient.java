@@ -17,7 +17,6 @@ import com.liferay.analytics.settings.rest.internal.client.exception.DataSourceC
 import com.liferay.analytics.settings.rest.internal.client.model.AnalyticsChannel;
 import com.liferay.analytics.settings.rest.internal.client.model.AnalyticsDataSource;
 import com.liferay.analytics.settings.rest.internal.client.pagination.Page;
-import com.liferay.analytics.settings.rest.internal.client.pagination.Pagination;
 import com.liferay.oauth2.provider.constants.ClientProfile;
 import com.liferay.oauth2.provider.constants.GrantType;
 import com.liferay.oauth2.provider.model.OAuth2Application;
@@ -328,8 +327,7 @@ public class AnalyticsCloudClient {
 					"totalElements");
 
 				return Page.of(
-					analyticsChannels, Pagination.of(page, size),
-					totalElementsJsonNode.asLong());
+					analyticsChannels, totalElementsJsonNode.asLong());
 			}
 
 			if (_log.isDebugEnabled()) {

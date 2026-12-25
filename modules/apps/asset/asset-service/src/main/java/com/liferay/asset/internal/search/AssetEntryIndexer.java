@@ -52,10 +52,6 @@ public class AssetEntryIndexer extends BaseIndexer<AssetEntry> {
 			SearchContext searchContext)
 		throws Exception {
 
-		if (searchContext.getAttributes() == null) {
-			return;
-		}
-
 		addSearchTerm(searchQuery, searchContext, Field.DESCRIPTION, false);
 		addSearchTerm(searchQuery, searchContext, Field.TITLE, false);
 		addSearchTerm(searchQuery, searchContext, Field.USER_NAME, false);

@@ -14,10 +14,6 @@ import java.util.Comparator;
  */
 public class DescendingPriorityComparator<T> implements Comparator<Object> {
 
-	public DescendingPriorityComparator() {
-		this(0);
-	}
-
 	public DescendingPriorityComparator(int defaultPriority) {
 		_defaultPriority = defaultPriority;
 	}

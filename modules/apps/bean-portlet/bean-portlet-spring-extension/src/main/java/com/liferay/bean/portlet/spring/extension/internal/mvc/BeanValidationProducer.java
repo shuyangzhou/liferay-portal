@@ -5,8 +5,6 @@
 
 package com.liferay.bean.portlet.spring.extension.internal.mvc;
 
-import jakarta.annotation.PostConstruct;
-
 import jakarta.validation.MessageInterpolator;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
@@ -24,23 +22,14 @@ public class BeanValidationProducer {
 	@Bean
 	@BeanValidationMessageInterpolator
 	public MessageInterpolator getMessageInterpolator() {
-		return _messageInterpolator;
+		return _validatorFactory.getMessageInterpolator();
 	}
 
 	@Bean
 	@BeanValidationValidator
 	public Validator getValidator() {
-		return _validator;
+		return _validatorFactory.getValidator();
 	}
-
-	@PostConstruct
-	public void postConstruct() {
-		_messageInterpolator = _validatorFactory.getMessageInterpolator();
-		_validator = _validatorFactory.getValidator();
-	}
-
-	private MessageInterpolator _messageInterpolator;
-	private Validator _validator;
 
 	@Autowired
 	private ValidatorFactory _validatorFactory;

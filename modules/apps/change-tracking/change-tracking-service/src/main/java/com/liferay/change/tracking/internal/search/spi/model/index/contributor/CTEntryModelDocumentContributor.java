@@ -111,7 +111,7 @@ public class CTEntryModelDocumentContributor
 		document.addKeyword("modelClassNameId", ctEntry.getModelClassNameId());
 		document.addKeyword("modelClassPK", ctEntry.getModelClassPK());
 
-		_indexModelAttributes(document, ctEntry);
+		_indexModelAttributes(ctCollection, ctEntry, document);
 	}
 
 	private <T extends BaseModel<T>> Locale[] _getAvailableLocales(
@@ -258,12 +258,9 @@ public class CTEntryModelDocumentContributor
 	}
 
 	private <T extends BaseModel<T>> void _indexModelAttributes(
-		Document document, CTEntry ctEntry) {
+		CTCollection ctCollection, CTEntry ctEntry, Document document) {
 
 		long ctCollectionId = ctEntry.getCtCollectionId();
-
-		CTCollection ctCollection = _ctCollectionLocalService.fetchCTCollection(
-			ctCollectionId);
 
 		if (ctCollection != null) {
 			try {

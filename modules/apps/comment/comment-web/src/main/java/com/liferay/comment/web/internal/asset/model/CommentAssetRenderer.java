@@ -11,8 +11,6 @@ import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.BaseJSPAssetRenderer;
 import com.liferay.comment.web.internal.constants.CommentPortletKeys;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.comment.Comment;
-import com.liferay.portal.kernel.comment.CommentManagerUtil;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.comment.WorkflowableComment;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -267,10 +265,7 @@ public class CommentAssetRenderer
 			HttpServletResponse httpServletResponse, String template)
 		throws Exception {
 
-		Comment comment = CommentManagerUtil.fetchComment(
-			_workflowableComment.getCommentId());
-
-		httpServletRequest.setAttribute(WebKeys.COMMENT, comment);
+		httpServletRequest.setAttribute(WebKeys.COMMENT, _workflowableComment);
 
 		return super.include(httpServletRequest, httpServletResponse, template);
 	}

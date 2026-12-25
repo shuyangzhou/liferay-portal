@@ -55,188 +55,35 @@ public class PortletParamProducer implements ApplicationContextAware {
 	@Bean
 	@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 	public Boolean getBooleanParam(InjectionPoint injectionPoint) {
-		String value = getStringParam(injectionPoint);
-
-		if (value == null) {
-			return null;
-		}
-
-		AnnotatedElement annotatedElement =
-			injectionPoint.getAnnotatedElement();
-
-		Annotation[] annotations = annotatedElement.getAnnotations();
-
-		ParamConverter<Boolean> paramConverter = _getParamConverter(
-			Boolean.class, Boolean.class, annotations);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					annotations, illegalArgumentException.getMessage(), value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn(
-				"Unable to find a ParamConverterProvider for type Boolean");
-		}
-
-		return null;
+		return _getParam(Boolean.class, injectionPoint);
 	}
 
 	@Bean
 	@Primary
 	@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 	public Date getDateParam(InjectionPoint injectionPoint) {
-		String value = getStringParam(injectionPoint);
-
-		if (value == null) {
-			return null;
-		}
-
-		AnnotatedElement annotatedElement =
-			injectionPoint.getAnnotatedElement();
-
-		Annotation[] annotations = annotatedElement.getAnnotations();
-
-		ParamConverter<Date> paramConverter = _getParamConverter(
-			Date.class, Date.class, annotations);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					annotations, illegalArgumentException.getMessage(), value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn("Unable to find a ParamConverterProvider for type Date");
-		}
-
-		return null;
+		return _getParam(Date.class, injectionPoint);
 	}
 
 	@Bean
 	@Primary
 	@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 	public Double getDoubleParam(InjectionPoint injectionPoint) {
-		String value = getStringParam(injectionPoint);
-
-		if (value == null) {
-			return null;
-		}
-
-		AnnotatedElement annotatedElement =
-			injectionPoint.getAnnotatedElement();
-
-		Annotation[] annotations = annotatedElement.getAnnotations();
-
-		ParamConverter<Double> paramConverter = _getParamConverter(
-			Double.class, Double.class, annotations);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					annotations, illegalArgumentException.getMessage(), value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn(
-				"Unable to find a ParamConverterProvider for type Double");
-		}
-
-		return null;
+		return _getParam(Double.class, injectionPoint);
 	}
 
 	@Bean
 	@Primary
 	@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 	public Float getFloatParam(InjectionPoint injectionPoint) {
-		String value = getStringParam(injectionPoint);
-
-		if (value == null) {
-			return null;
-		}
-
-		AnnotatedElement annotatedElement =
-			injectionPoint.getAnnotatedElement();
-
-		Annotation[] annotations = annotatedElement.getAnnotations();
-
-		ParamConverter<Float> paramConverter = _getParamConverter(
-			Float.class, Float.class, annotations);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					annotations, illegalArgumentException.getMessage(), value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn("Unable to find a ParamConverterProvider for type Float");
-		}
-
-		return null;
+		return _getParam(Float.class, injectionPoint);
 	}
 
 	@Bean
 	@Primary
 	@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 	public Integer getIntegerParam(InjectionPoint injectionPoint) {
-		String value = getStringParam(injectionPoint);
-
-		if (value == null) {
-			return null;
-		}
-
-		AnnotatedElement annotatedElement =
-			injectionPoint.getAnnotatedElement();
-
-		Annotation[] annotations = annotatedElement.getAnnotations();
-
-		ParamConverter<Integer> paramConverter = _getParamConverter(
-			Integer.class, Integer.class, annotations);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					annotations, illegalArgumentException.getMessage(), value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn(
-				"Unable to find a ParamConverterProvider for type Integer");
-		}
-
-		return null;
+		return _getParam(Integer.class, injectionPoint);
 	}
 
 	@Bean
@@ -484,6 +331,42 @@ public class PortletParamProducer implements ApplicationContextAware {
 				new BindingErrorImpl(
 					message, _getParamName(annotations), value));
 		}
+	}
+
+	private <T> T _getParam(Class<T> clazz, InjectionPoint injectionPoint) {
+		String value = getStringParam(injectionPoint);
+
+		if (value == null) {
+			return null;
+		}
+
+		AnnotatedElement annotatedElement =
+			injectionPoint.getAnnotatedElement();
+
+		Annotation[] annotations = annotatedElement.getAnnotations();
+
+		ParamConverter<T> paramConverter = _getParamConverter(
+			clazz, clazz, annotations);
+
+		if (paramConverter != null) {
+			try {
+				return paramConverter.fromString(value);
+			}
+			catch (IllegalArgumentException illegalArgumentException) {
+				_addBindingError(
+					annotations, illegalArgumentException.getMessage(), value);
+
+				return null;
+			}
+		}
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				"Unable to find a ParamConverterProvider for type " +
+					clazz.getSimpleName());
+		}
+
+		return null;
 	}
 
 	private <T> ParamConverter<T> _getParamConverter(

@@ -520,7 +520,8 @@ public class LayoutLocalServiceWrapper
 		}
 
 		Map<Long, Long> segmentsExperienceIdsMap = _getSegmentsExperienceIds(
-			sourceSegmentsExperiencesIds, targetLayout, user);
+			layoutPageTemplateStructure, sourceSegmentsExperiencesIds,
+			targetLayout, user);
 
 		_cleanDeletedSegmentsExperiences(
 			segmentsExperienceIdsMap, targetLayout);
@@ -531,9 +532,6 @@ public class LayoutLocalServiceWrapper
 			String data = layoutPageTemplateStructure.getData(entry.getKey());
 
 			if (Validator.isNull(data)) {
-				_segmentsExperienceLocalService.deleteSegmentsExperience(
-					entry.getKey());
-
 				continue;
 			}
 
@@ -1167,6 +1165,7 @@ public class LayoutLocalServiceWrapper
 	}
 
 	private Map<Long, Long> _getSegmentsExperienceIds(
+			LayoutPageTemplateStructure layoutPageTemplateStructure,
 			long[] segmentsExperiencesIds, Layout targetLayout, User user)
 		throws Exception {
 
@@ -1181,6 +1180,16 @@ public class LayoutLocalServiceWrapper
 			SegmentsExperience sourceSegmentsExperience =
 				_segmentsExperienceLocalService.fetchSegmentsExperience(
 					segmentsExperienceId);
+
+			if (!Objects.equals(
+					SegmentsExperienceConstants.KEY_DEFAULT,
+					sourceSegmentsExperience.getSegmentsExperienceKey()) &&
+				Validator.isNull(
+					layoutPageTemplateStructure.getData(
+						segmentsExperienceId))) {
+
+				continue;
+			}
 
 			SegmentsExperience targetSegmentsExperience =
 				_segmentsExperienceLocalService.fetchSegmentsExperience(
@@ -1834,7 +1843,7 @@ public class LayoutLocalServiceWrapper
 				imageBytes = image.getTextObj();
 			}
 
-			Layout layout = updateLayout(
+			return updateLayout(
 				_targetLayout.getGroupId(), _targetLayout.isPrivateLayout(),
 				_targetLayout.getLayoutId(),
 				_getTypeSettings(_sourceLayout, _targetLayout), imageBytes,
@@ -1843,23 +1852,9 @@ public class LayoutLocalServiceWrapper
 				_sourceLayout.getStyleBookEntryScopeERC(),
 				_sourceLayout.getCss(), _sourceLayout.getFaviconFileEntryERC(),
 				_sourceLayout.getFaviconFileEntryScopeERC(),
-				_sourceLayout.getMasterLayoutPageTemplateEntryERC());
-
-			String masterLayoutPageTemplateEntryScopeERC =
-				_getMasterLayoutPageTemplateEntryScopeERC();
-
-			if (StringUtil.equals(
-					GetterUtil.getString(masterLayoutPageTemplateEntryScopeERC),
-					layout.getMasterLayoutPageTemplateEntryScopeERC())) {
-
-				return layout;
-			}
-
-			return updateMasterLayoutPageTemplateEntry(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId(),
-				layout.getMasterLayoutPageTemplateEntryERC(),
-				masterLayoutPageTemplateEntryScopeERC);
+				_sourceLayout.getMasterLayoutPageTemplateEntryERC(),
+				GetterUtil.getString(
+					_getMasterLayoutPageTemplateEntryScopeERC()));
 		}
 
 		private CopyLayoutCallable(
@@ -1958,7 +1953,7 @@ public class LayoutLocalServiceWrapper
 			long masterLayoutPlid = _sourceLayout.getMasterLayoutPlid();
 
 			if (masterLayoutPlid <= 0) {
-				return null;
+				return _getSourceMasterLayoutPageTemplateEntryScopeERC();
 			}
 
 			LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
@@ -1966,7 +1961,7 @@ public class LayoutLocalServiceWrapper
 					fetchLayoutPageTemplateEntryByPlid(masterLayoutPlid);
 
 			if (masterLayoutPageTemplateEntry == null) {
-				return null;
+				return _getSourceMasterLayoutPageTemplateEntryScopeERC();
 			}
 
 			Group group = _groupLocalService.fetchGroup(
@@ -1976,6 +1971,27 @@ public class LayoutLocalServiceWrapper
 				(group.getGroupId() == _targetLayout.getGroupId())) {
 
 				return null;
+			}
+
+			return group.getExternalReferenceCode();
+		}
+
+		private String _getSourceMasterLayoutPageTemplateEntryScopeERC() {
+			String masterLayoutPageTemplateEntryScopeERC =
+				_sourceLayout.getMasterLayoutPageTemplateEntryScopeERC();
+
+			if (Validator.isNotNull(masterLayoutPageTemplateEntryScopeERC) ||
+				Validator.isNull(
+					_sourceLayout.getMasterLayoutPageTemplateEntryERC())) {
+
+				return masterLayoutPageTemplateEntryScopeERC;
+			}
+
+			Group group = _groupLocalService.fetchGroup(
+				_sourceLayout.getGroupId());
+
+			if ((group == null) || !group.isDepot()) {
+				return masterLayoutPageTemplateEntryScopeERC;
 			}
 
 			return group.getExternalReferenceCode();

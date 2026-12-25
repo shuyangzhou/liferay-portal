@@ -12,7 +12,6 @@ import com.liferay.commerce.inventory.exception.MVCCException;
 import com.liferay.commerce.inventory.model.CommerceInventoryReplenishmentItem;
 import com.liferay.commerce.inventory.model.CommerceInventoryReplenishmentItemTable;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
-import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseTable;
 import com.liferay.commerce.inventory.service.base.CommerceInventoryReplenishmentItemLocalServiceBaseImpl;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
@@ -118,12 +117,6 @@ public class CommerceInventoryReplenishmentItemLocalServiceImpl
 			CommerceInventoryReplenishmentItemTable.INSTANCE
 		).from(
 			CommerceInventoryReplenishmentItemTable.INSTANCE
-		).leftJoinOn(
-			CommerceInventoryWarehouseTable.INSTANCE,
-			CommerceInventoryReplenishmentItemTable.INSTANCE.
-				commerceInventoryWarehouseId.eq(
-					CommerceInventoryWarehouseTable.INSTANCE.
-						commerceInventoryWarehouseId)
 		).where(
 			CommerceInventoryReplenishmentItemTable.INSTANCE.companyId.eq(
 				companyId
@@ -211,12 +204,6 @@ public class CommerceInventoryReplenishmentItemLocalServiceImpl
 				commerceInventoryWarehouseId
 		).from(
 			CommerceInventoryReplenishmentItemTable.INSTANCE
-		).leftJoinOn(
-			CommerceInventoryWarehouseTable.INSTANCE,
-			CommerceInventoryReplenishmentItemTable.INSTANCE.
-				commerceInventoryWarehouseId.eq(
-					CommerceInventoryWarehouseTable.INSTANCE.
-						commerceInventoryWarehouseId)
 		).where(
 			CommerceInventoryReplenishmentItemTable.INSTANCE.companyId.eq(
 				companyId

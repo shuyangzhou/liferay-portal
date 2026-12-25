@@ -16,8 +16,6 @@
 			"commerceOrderDetailBaseURL", commerceOrderDetailBaseURL
 		).put(
 			"commerceOrderId", commerceOrderId
-		).put(
-			"commerceOrderTypes", commerceOrderTypesJSONArray
 		).build()
 	%>'
 />

@@ -84,17 +84,11 @@ public class CTEntryReindexMessageListener extends BaseMessageListener {
 
 	@Deactivate
 	protected void deactivate() {
-		if (_serviceRegistration != null) {
-			_serviceRegistration.unregister();
-		}
+		_serviceRegistration.unregister();
 	}
 
 	@Override
 	protected void doReceive(Message message) throws Exception {
-		if (_indexer == null) {
-			return;
-		}
-
 		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {
 

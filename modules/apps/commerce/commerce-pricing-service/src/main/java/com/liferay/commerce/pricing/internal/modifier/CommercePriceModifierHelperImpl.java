@@ -69,40 +69,34 @@ public class CommercePriceModifierHelperImpl
 
 		String priceModifierKey = StringPool.BLANK;
 
-		if ((commercePriceModifiers != null) &&
-			!commercePriceModifiers.isEmpty()) {
+		for (CommercePriceModifier commercePriceModifier :
+				commercePriceModifiers) {
 
-			for (CommercePriceModifier commercePriceModifier :
-					commercePriceModifiers) {
+			CommercePriceModifierType commercePriceModifierType =
+				_commercePriceModifierTypeRegistry.getCommercePriceModifierType(
+					commercePriceModifier.getModifierType());
 
-				CommercePriceModifierType commercePriceModifierType =
-					_commercePriceModifierTypeRegistry.
-						getCommercePriceModifierType(
-							commercePriceModifier.getModifierType());
+			BigDecimal actualPrice = commercePriceModifierType.evaluate(
+				priceListCurrency, originalPrice, commercePriceModifier);
 
-				BigDecimal actualPrice = commercePriceModifierType.evaluate(
-					priceListCurrency, originalPrice, commercePriceModifier);
+			if (CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE.equals(
+					commercePriceModifierType.getKey()) &&
+				!StringUtil.equals(
+					commercePriceList.getCommerceCurrencyCode(),
+					originalCommerceCurrency.getCode())) {
 
-				if (CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE.equals(
-						commercePriceModifierType.getKey()) &&
-					!StringUtil.equals(
-						commercePriceList.getCommerceCurrencyCode(),
-						originalCommerceCurrency.getCode())) {
-
-					actualPrice = _getPrice(
-						actualPrice, priceListCurrency,
-						originalCommerceCurrency);
-				}
-
-				if ((lowestPrice != null) &&
-					(actualPrice.compareTo(lowestPrice) >= 0)) {
-
-					continue;
-				}
-
-				lowestPrice = actualPrice;
-				priceModifierKey = commercePriceModifierType.getKey();
+				actualPrice = _getPrice(
+					actualPrice, priceListCurrency, originalCommerceCurrency);
 			}
+
+			if ((lowestPrice != null) &&
+				(actualPrice.compareTo(lowestPrice) >= 0)) {
+
+				continue;
+			}
+
+			lowestPrice = actualPrice;
+			priceModifierKey = commercePriceModifierType.getKey();
 		}
 
 		if (lowestPrice == null) {

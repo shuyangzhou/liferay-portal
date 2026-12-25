@@ -62,14 +62,15 @@ public class VisibilityCommerceOrderValidatorImpl
 			return new CommerceOrderValidatorResult(false);
 		}
 
-		if (!_isAccountEnabled(commerceOrder, cpInstance.getCPDefinition()) ||
-			!_isChannelEnabled(commerceOrder, cpInstance.getCPDefinition())) {
+		CPDefinition cpDefinition = cpInstance.getCPDefinition();
+
+		if (!_isAccountEnabled(commerceOrder, cpDefinition) ||
+			!_isChannelEnabled(commerceOrder, cpDefinition)) {
 
 			return new CommerceOrderValidatorResult(
 				false,
 				_getLocalizedMessage(
-					locale, "one-or-more-products-are-no-longer-available",
-					null));
+					locale, "one-or-more-products-are-no-longer-available"));
 		}
 
 		return new CommerceOrderValidatorResult(true);
@@ -87,24 +88,21 @@ public class VisibilityCommerceOrderValidatorImpl
 		}
 
 		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
+		CPDefinition cpDefinition = cpInstance.getCPDefinition();
 
-		if (!_isAccountEnabled(commerceOrder, cpInstance.getCPDefinition()) ||
-			!_isChannelEnabled(
-				commerceOrder, commerceOrderItem.getCPDefinition())) {
+		if (!_isAccountEnabled(commerceOrder, cpDefinition) ||
+			!_isChannelEnabled(commerceOrder, cpDefinition)) {
 
 			return new CommerceOrderValidatorResult(
 				commerceOrderItem.getCommerceOrderItemId(), false,
 				_getLocalizedMessage(
-					locale, "one-or-more-products-are-no-longer-available",
-					null));
+					locale, "one-or-more-products-are-no-longer-available"));
 		}
 
 		return new CommerceOrderValidatorResult(true);
 	}
 
-	private String _getLocalizedMessage(
-		Locale locale, String key, Object[] arguments) {
-
+	private String _getLocalizedMessage(Locale locale, String key) {
 		if (locale == null) {
 			return key;
 		}
@@ -112,11 +110,7 @@ public class VisibilityCommerceOrderValidatorImpl
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			"content.Language", locale, getClass());
 
-		if (arguments == null) {
-			return _language.get(resourceBundle, key);
-		}
-
-		return _language.format(resourceBundle, key, arguments);
+		return _language.get(resourceBundle, key);
 	}
 
 	private boolean _isAccountEnabled(

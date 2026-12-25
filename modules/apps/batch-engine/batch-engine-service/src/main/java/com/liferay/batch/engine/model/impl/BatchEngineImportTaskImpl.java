@@ -46,7 +46,7 @@ public class BatchEngineImportTaskImpl extends BatchEngineImportTaskBaseImpl {
 	public String getParameterValue(String name) {
 		Map<String, Serializable> parameters = getParameters();
 
-		if ((parameters == null) || !parameters.containsKey(name)) {
+		if (parameters == null) {
 			return null;
 		}
 

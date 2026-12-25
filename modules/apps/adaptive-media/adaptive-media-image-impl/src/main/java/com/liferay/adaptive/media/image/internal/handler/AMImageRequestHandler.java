@@ -185,21 +185,6 @@ public class AMImageRequestHandler
 				fileVersion.getFileVersionId(), "}"));
 	}
 
-	private AdaptiveMedia<AMProcessor<FileVersion>> _createRawAdaptiveMedia(
-		FileVersion fileVersion) {
-
-		return new AMImage(
-			() -> {
-				try {
-					return fileVersion.getContentStream(false);
-				}
-				catch (PortalException portalException) {
-					throw new AMRuntimeException.IOException(portalException);
-				}
-			},
-			AMImageAttributeMapping.fromFileVersion(fileVersion), null);
-	}
-
 	private AdaptiveMedia<AMProcessor<FileVersion>> _findAdaptiveMedia(
 			FileVersion fileVersion,
 			AMImageConfigurationEntry amImageConfigurationEntry)
@@ -226,29 +211,22 @@ public class AMImageRequestHandler
 		Integer configurationHeight = GetterUtil.getInteger(
 			properties.get("max-height"));
 
-		try {
-			adaptiveMedias = _amImageFinder.getAdaptiveMedias(
-				amImageQueryBuilder -> amImageQueryBuilder.forFileVersion(
-					fileVersion
-				).with(
-					AMImageAttribute.AM_IMAGE_ATTRIBUTE_WIDTH,
-					configurationWidth
-				).with(
-					AMImageAttribute.AM_IMAGE_ATTRIBUTE_HEIGHT,
-					configurationHeight
-				).done());
+		adaptiveMedias = _amImageFinder.getAdaptiveMedias(
+			amImageQueryBuilder -> amImageQueryBuilder.forFileVersion(
+				fileVersion
+			).with(
+				AMImageAttribute.AM_IMAGE_ATTRIBUTE_WIDTH, configurationWidth
+			).with(
+				AMImageAttribute.AM_IMAGE_ATTRIBUTE_HEIGHT, configurationHeight
+			).done());
 
-			if (adaptiveMedias.isEmpty()) {
-				return null;
-			}
-
-			adaptiveMedias.sort(_getComparator(configurationWidth));
-
-			return adaptiveMedias.get(0);
+		if (adaptiveMedias.isEmpty()) {
+			return null;
 		}
-		catch (PortalException portalException) {
-			throw new AMRuntimeException.IOException(portalException);
-		}
+
+		adaptiveMedias.sort(_getComparator(configurationWidth));
+
+		return adaptiveMedias.get(0);
 	}
 
 	private AdaptiveMedia<AMProcessor<FileVersion>> _getAdaptiveMedia(
@@ -284,7 +262,7 @@ public class AMImageRequestHandler
 				return adaptiveMedia;
 			}
 
-			return _createRawAdaptiveMedia(fileVersion);
+			return AMImage.fromFileVersion(fileVersion);
 		}
 		catch (NoSuchFileEntryException | NoSuchFileVersionException
 					exception) {

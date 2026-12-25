@@ -146,30 +146,12 @@ public class CommerceMediaServlet extends HttpServlet {
 			cpDefinition.getCPDefinitionId());
 	}
 
-	private FileEntry _getFileEntry(HttpServletRequest httpServletRequest)
+	private FileEntry _getFileEntry(long cpAttachmentFileEntryId)
 		throws PortalException {
-
-		String path = HttpComponentsUtil.fixPath(
-			httpServletRequest.getPathInfo());
-
-		String[] pathArray = StringUtil.split(path, CharPool.SLASH);
-
-		if (pathArray.length < 2) {
-			return null;
-		}
-
-		String cpAttachmentFileEntryIdParam = pathArray[3];
-
-		if (cpAttachmentFileEntryIdParam.contains(StringPool.QUESTION)) {
-			String[] cpAttachmentFileEntryIdParamArray = StringUtil.split(
-				cpAttachmentFileEntryIdParam, StringPool.QUESTION);
-
-			cpAttachmentFileEntryIdParam = cpAttachmentFileEntryIdParamArray[0];
-		}
 
 		CPAttachmentFileEntry cpAttachmentFileEntry =
 			_cpAttachmentFileEntryLocalService.getCPAttachmentFileEntry(
-				GetterUtil.getLongStrict(cpAttachmentFileEntryIdParam));
+				cpAttachmentFileEntryId);
 
 		return _dlAppLocalService.fetchFileEntry(
 			cpAttachmentFileEntry.getFileEntryId());
@@ -495,9 +477,12 @@ public class CommerceMediaServlet extends HttpServlet {
 					cpAttachmentFileEntryIdParamArray[0];
 			}
 
+			long cpAttachmentFileEntryId = GetterUtil.getLongStrict(
+				cpAttachmentFileEntryIdParam);
+
 			long groupId = _getGroupId(
 				GetterUtil.getLongStrict(pathArray[1]),
-				GetterUtil.getLongStrict(cpAttachmentFileEntryIdParam));
+				cpAttachmentFileEntryId);
 
 			if (groupId == 0) {
 				httpServletResponse.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -505,7 +490,7 @@ public class CommerceMediaServlet extends HttpServlet {
 				return;
 			}
 
-			FileEntry fileEntry = _getFileEntry(httpServletRequest);
+			FileEntry fileEntry = _getFileEntry(cpAttachmentFileEntryId);
 
 			if ((fileEntry == null) ||
 				!_fileEntryModelResourcePermission.contains(

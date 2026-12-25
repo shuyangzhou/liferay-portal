@@ -8,6 +8,7 @@ package com.liferay.commerce.internal.upgrade.v11_4_1;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -43,72 +44,49 @@ public class SupplierRoleUpgradeProcess extends UpgradeProcess {
 			});
 	}
 
+	private void _addResourcePermission(
+			String actionId, long companyId, String name, long roleId)
+		throws PortalException {
+
+		if (!_resourcePermissionLocalService.hasResourcePermission(
+				companyId, name, ResourceConstants.SCOPE_COMPANY,
+				String.valueOf(companyId), roleId, actionId)) {
+
+			_resourcePermissionLocalService.addResourcePermission(
+				companyId, name, ResourceConstants.SCOPE_COMPANY,
+				String.valueOf(companyId), roleId, actionId);
+		}
+	}
+
 	private void _updateSupplierPermissions(long companyId)
 		throws PortalException {
 
 		Role accountSupplierRole = _roleLocalService.fetchRole(
 			companyId, "Supplier");
 
-		if (accountSupplierRole != null) {
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId, "com.liferay.commerce.product.model.CPOption", 1,
-					String.valueOf(companyId), accountSupplierRole.getRoleId(),
-					ActionKeys.VIEW)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId, "com.liferay.commerce.product.model.CPOption", 1,
-					String.valueOf(companyId), accountSupplierRole.getRoleId(),
-					ActionKeys.VIEW);
-			}
-
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId,
-					"com.liferay.commerce.product.model.CPOptionCategory", 1,
-					String.valueOf(companyId), accountSupplierRole.getRoleId(),
-					ActionKeys.VIEW)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId,
-					"com.liferay.commerce.product.model.CPOptionCategory", 1,
-					String.valueOf(companyId), accountSupplierRole.getRoleId(),
-					ActionKeys.VIEW);
-			}
-
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId,
-					"com.liferay.commerce.product.model.CPSpecificationOption",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(), ActionKeys.VIEW)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId,
-					"com.liferay.commerce.product.model.CPSpecificationOption",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(), ActionKeys.VIEW);
-			}
-
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId, "com.liferay.expando.kernel.model.ExpandoColumn",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(), ActionKeys.VIEW)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId, "com.liferay.expando.kernel.model.ExpandoColumn",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(), ActionKeys.VIEW);
-			}
-
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId, "com.liferay.document.library", 1,
-					String.valueOf(companyId), accountSupplierRole.getRoleId(),
-					ActionKeys.ADD_DOCUMENT)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId, "com.liferay.document.library", 1,
-					String.valueOf(companyId), accountSupplierRole.getRoleId(),
-					ActionKeys.ADD_DOCUMENT);
-			}
+		if (accountSupplierRole == null) {
+			return;
 		}
+
+		_addResourcePermission(
+			ActionKeys.ADD_DOCUMENT, companyId, "com.liferay.document.library",
+			accountSupplierRole.getRoleId());
+		_addResourcePermission(
+			ActionKeys.VIEW, companyId,
+			"com.liferay.commerce.product.model.CPOption",
+			accountSupplierRole.getRoleId());
+		_addResourcePermission(
+			ActionKeys.VIEW, companyId,
+			"com.liferay.commerce.product.model.CPOptionCategory",
+			accountSupplierRole.getRoleId());
+		_addResourcePermission(
+			ActionKeys.VIEW, companyId,
+			"com.liferay.commerce.product.model.CPSpecificationOption",
+			accountSupplierRole.getRoleId());
+		_addResourcePermission(
+			ActionKeys.VIEW, companyId,
+			"com.liferay.expando.kernel.model.ExpandoColumn",
+			accountSupplierRole.getRoleId());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

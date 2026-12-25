@@ -7,8 +7,10 @@ package com.liferay.adaptive.media.image.internal.processor;
 
 import com.liferay.adaptive.media.AMAttribute;
 import com.liferay.adaptive.media.AdaptiveMedia;
+import com.liferay.adaptive.media.exception.AMRuntimeException;
 import com.liferay.adaptive.media.image.internal.configuration.AMImageAttributeMapping;
 import com.liferay.adaptive.media.processor.AMProcessor;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 
 import java.io.InputStream;
@@ -21,6 +23,19 @@ import java.util.function.Supplier;
  * @author Adolfo Pérez
  */
 public final class AMImage implements AdaptiveMedia<AMProcessor<FileVersion>> {
+
+	public static AMImage fromFileVersion(FileVersion fileVersion) {
+		return new AMImage(
+			() -> {
+				try {
+					return fileVersion.getContentStream(false);
+				}
+				catch (PortalException portalException) {
+					throw new AMRuntimeException.IOException(portalException);
+				}
+			},
+			AMImageAttributeMapping.fromFileVersion(fileVersion), null);
+	}
 
 	public AMImage(
 		Supplier<InputStream> supplier,

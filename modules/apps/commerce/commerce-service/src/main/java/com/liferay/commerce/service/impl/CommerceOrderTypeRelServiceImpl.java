@@ -118,8 +118,7 @@ public class CommerceOrderTypeRelServiceImpl
 			getPermissionChecker(),
 			commerceOrderTypeRel.getCommerceOrderTypeId(), ActionKeys.VIEW);
 
-		return commerceOrderTypeRelLocalService.getCommerceOrderTypeRel(
-			commerceOrderTypeRelId);
+		return commerceOrderTypeRel;
 	}
 
 	@Override

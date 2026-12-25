@@ -10,7 +10,6 @@ import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluator;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -29,12 +28,11 @@ public class CommerceOrderPaymentMethodNotificationTermEvaluator
 		CommerceOrderLocalService commerceOrderLocalService,
 		CommercePaymentMethodGroupRelLocalService
 			commercePaymentMethodGroupRelLocalService,
-		ObjectDefinition objectDefinition, UserLocalService userLocalService) {
+		UserLocalService userLocalService) {
 
 		_commerceOrderLocalService = commerceOrderLocalService;
 		_commercePaymentMethodGroupRelLocalService =
 			commercePaymentMethodGroupRelLocalService;
-		_objectDefinition = objectDefinition;
 		_userLocalService = userLocalService;
 	}
 
@@ -43,9 +41,7 @@ public class CommerceOrderPaymentMethodNotificationTermEvaluator
 		throws PortalException {
 
 		if (!(object instanceof Map) ||
-			!termName.equals("[%COMMERCEORDER_PAYMENT_METHOD_NAME%]") ||
-			!"CommerceOrder".equalsIgnoreCase(
-				_objectDefinition.getShortName())) {
+			!termName.equals("[%COMMERCEORDER_PAYMENT_METHOD_NAME%]")) {
 
 			return termName;
 		}
@@ -81,7 +77,6 @@ public class CommerceOrderPaymentMethodNotificationTermEvaluator
 	private final CommerceOrderLocalService _commerceOrderLocalService;
 	private final CommercePaymentMethodGroupRelLocalService
 		_commercePaymentMethodGroupRelLocalService;
-	private final ObjectDefinition _objectDefinition;
 	private final UserLocalService _userLocalService;
 
 }

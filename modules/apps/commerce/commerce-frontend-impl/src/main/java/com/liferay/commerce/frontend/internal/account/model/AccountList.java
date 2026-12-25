@@ -13,16 +13,11 @@ import java.util.List;
 public class AccountList {
 
 	public AccountList(List<Account> accounts, int count) {
-		_accounts = accounts;
-		_count = count;
-
-		_success = true;
+		this(accounts, count, null, true);
 	}
 
 	public AccountList(String[] errorMessages) {
-		_errorMessages = errorMessages;
-
-		_success = false;
+		this(null, 0, errorMessages, false);
 	}
 
 	public List<Account> getAccounts() {
@@ -41,25 +36,19 @@ public class AccountList {
 		return _success;
 	}
 
-	public void setAccounts(List<Account> accounts) {
+	private AccountList(
+		List<Account> accounts, int count, String[] errorMessages,
+		boolean success) {
+
 		_accounts = accounts;
-	}
-
-	public void setCount(int count) {
 		_count = count;
-	}
-
-	public void setErrorMessages(String[] errorMessages) {
 		_errorMessages = errorMessages;
-	}
-
-	public void setSuccess(boolean success) {
 		_success = success;
 	}
 
-	private List<Account> _accounts;
-	private int _count;
-	private String[] _errorMessages;
-	private boolean _success;
+	private final List<Account> _accounts;
+	private final int _count;
+	private final String[] _errorMessages;
+	private final boolean _success;
 
 }

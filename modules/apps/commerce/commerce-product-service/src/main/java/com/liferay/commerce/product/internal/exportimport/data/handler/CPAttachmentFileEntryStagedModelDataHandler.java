@@ -51,21 +51,6 @@ public class CPAttachmentFileEntryStagedModelDataHandler
 		return cpAttachmentFileEntry.getTitle();
 	}
 
-	protected ServiceContext createServiceContext(
-		PortletDataContext portletDataContext,
-		CPAttachmentFileEntry cpAttachmentFileEntry) {
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-		serviceContext.setCreateDate(cpAttachmentFileEntry.getCreateDate());
-		serviceContext.setModifiedDate(cpAttachmentFileEntry.getModifiedDate());
-		serviceContext.setScopeGroupId(portletDataContext.getScopeGroupId());
-
-		return serviceContext;
-	}
-
 	@Override
 	protected void doExportStagedModel(
 			PortletDataContext portletDataContext,

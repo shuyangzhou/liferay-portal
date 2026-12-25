@@ -135,13 +135,6 @@ public class InProgressCommerceOrderStatusImpl implements CommerceOrderStatus {
 		return false;
 	}
 
-	@Override
-	public boolean isWorkflowEnabled(CommerceOrder commerceOrder)
-		throws PortalException {
-
-		return false;
-	}
-
 	@Reference
 	private volatile CommerceOrderLocalService _commerceOrderLocalService;
 

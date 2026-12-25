@@ -14,6 +14,8 @@ import com.liferay.exportimport.content.processor.ExportImportContentProcessor;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
+import com.liferay.exportimport.kernel.lar.PortletDataException;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -22,6 +24,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Element;
@@ -50,10 +53,8 @@ public class AMImageHTMLExportImportContentProcessor
 		String content, boolean exportReferencedContent,
 		boolean escapeContent) {
 
-		AMReferenceExporter amReferenceExporter = new AMReferenceExporter(
-			portletDataContext, stagedModel, exportReferencedContent);
-
-		return _replace(content, amReferenceExporter);
+		return _replaceFileEntryIdAttributes(
+			content, exportReferencedContent, portletDataContext, stagedModel);
 	}
 
 	@Override
@@ -62,10 +63,10 @@ public class AMImageHTMLExportImportContentProcessor
 			String content)
 		throws Exception {
 
-		AMEmbeddedReferenceSet amEmbeddedReferenceSet =
-			_createAMEmbeddedReferenceSet(portletDataContext, stagedModel);
-
-		return _replace(content, amEmbeddedReferenceSet);
+		return _replaceExportImportPathAttributes(
+			content,
+			_createEmbeddedReferencesMap(portletDataContext, stagedModel),
+			portletDataContext, stagedModel);
 	}
 
 	@Override
@@ -112,7 +113,7 @@ public class AMImageHTMLExportImportContentProcessor
 		}
 	}
 
-	private AMEmbeddedReferenceSet _createAMEmbeddedReferenceSet(
+	private Map<String, Long> _createEmbeddedReferencesMap(
 		PortletDataContext portletDataContext, StagedModel stagedModel) {
 
 		Map<String, Long> embeddedReferences = new HashMap<>();
@@ -148,20 +149,49 @@ public class AMImageHTMLExportImportContentProcessor
 			embeddedReferences.put(path, classPK);
 		}
 
-		return new AMEmbeddedReferenceSet(
-			portletDataContext, stagedModel, embeddedReferences);
+		return embeddedReferences;
+	}
+
+	private void _exportReference(
+			boolean exportReferencedContent, FileEntry fileEntry,
+			PortletDataContext portletDataContext, StagedModel stagedModel)
+		throws PortletDataException {
+
+		if (exportReferencedContent) {
+			StagedModelDataHandlerUtil.exportReferenceStagedModel(
+				portletDataContext, stagedModel, fileEntry,
+				PortletDataContext.REFERENCE_TYPE_DEPENDENCY);
+		}
+		else {
+			Element element = portletDataContext.getExportDataElement(
+				stagedModel);
+
+			portletDataContext.addReferenceElement(
+				stagedModel, element, fileEntry,
+				PortletDataContext.REFERENCE_TYPE_DEPENDENCY, true);
+		}
 	}
 
 	private FileEntry _fetchFileEntry(
-			AMEmbeddedReferenceSet amEmbeddedReferenceSet, String path)
+			Map<String, Long> embeddedReferences, String path,
+			PortletDataContext portletDataContext, StagedModel stagedModel)
 		throws Exception {
 
-		if (!amEmbeddedReferenceSet.containsReference(path)) {
+		Long classPK = embeddedReferences.get(path);
+
+		if (classPK == null) {
 			return null;
 		}
 
+		StagedModelDataHandlerUtil.importReferenceStagedModel(
+			portletDataContext, stagedModel, DLFileEntry.class, classPK);
+
+		Map<Long, Long> dlFileEntryIds =
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				DLFileEntry.class);
+
 		return _dlAppLocalService.fetchFileEntry(
-			amEmbeddedReferenceSet.importReference(path));
+			MapUtil.getLong(dlFileEntryIds, classPK, classPK));
 	}
 
 	private int _getAttributeIndex(
@@ -183,8 +213,9 @@ public class AMImageHTMLExportImportContentProcessor
 		return -1;
 	}
 
-	private String _replace(
-			String content, AMEmbeddedReferenceSet amEmbeddedReferenceSet)
+	private String _replaceExportImportPathAttributes(
+			String content, Map<String, Long> embeddedReferences,
+			PortletDataContext portletDataContext, StagedModel stagedModel)
 		throws Exception {
 
 		StringBundler sb = new StringBundler();
@@ -204,8 +235,8 @@ public class AMImageHTMLExportImportContentProcessor
 			}
 
 			FileEntry fileEntry = _fetchFileEntry(
-				amEmbeddedReferenceSet,
-				content.substring(pathIndex, pathEndIndex));
+				embeddedReferences, content.substring(pathIndex, pathEndIndex),
+				portletDataContext, stagedModel);
 
 			if (fileEntry == null) {
 				index = _getAttributeIndex(
@@ -259,8 +290,9 @@ public class AMImageHTMLExportImportContentProcessor
 		return sb.toString();
 	}
 
-	private String _replace(
-		String content, AMReferenceExporter amReferenceExporter) {
+	private String _replaceFileEntryIdAttributes(
+		String content, boolean exportReferencedContent,
+		PortletDataContext portletDataContext, StagedModel stagedModel) {
 
 		StringBundler sb = new StringBundler();
 
@@ -287,7 +319,9 @@ public class AMImageHTMLExportImportContentProcessor
 					FileEntry fileEntry = _dlAppLocalService.getFileEntry(
 						fileEntryId);
 
-					amReferenceExporter.exportReference(fileEntry);
+					_exportReference(
+						exportReferencedContent, fileEntry, portletDataContext,
+						stagedModel);
 
 					sb.append(content.substring(beginIndex, index));
 					sb.append(_EXPORT_IMPORT_PATH_ATTRIBUTE_PREFIX);

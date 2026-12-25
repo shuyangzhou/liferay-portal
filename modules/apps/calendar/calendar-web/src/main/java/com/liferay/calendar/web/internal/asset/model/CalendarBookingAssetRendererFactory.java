@@ -72,11 +72,6 @@ public class CalendarBookingAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return CalendarBooking.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "calendar";
 	}

@@ -220,14 +220,8 @@ public class SpringScopedBeanManager {
 
 		String parameterName = _getParameterName(portletSerializable);
 
-		SpringScopedBeanManager springScopedBeanManager =
-			SpringScopedBeanManagerThreadLocal.getCurrentScopedBeanManager();
-
-		PortletRequest portletRequest =
-			springScopedBeanManager.getPortletRequest();
-
 		RenderParameters renderParameters =
-			portletRequest.getRenderParameters();
+			_portletRequest.getRenderParameters();
 
 		String[] parameterValues = renderParameters.getValues(parameterName);
 

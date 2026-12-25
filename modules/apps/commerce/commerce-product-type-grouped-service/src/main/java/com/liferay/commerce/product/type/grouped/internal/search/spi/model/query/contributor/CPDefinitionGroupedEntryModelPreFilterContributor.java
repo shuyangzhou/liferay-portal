@@ -5,10 +5,8 @@
 
 package com.liferay.commerce.product.type.grouped.internal.search.spi.model.query.contributor;
 
-import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
-import com.liferay.portal.kernel.search.filter.ExistsFilter;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.search.spi.model.query.contributor.ModelPreFilterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchSettings;
@@ -38,12 +36,6 @@ public class CPDefinitionGroupedEntryModelPreFilterContributor
 
 		long cpDefinitionId = GetterUtil.getLong(
 			searchContext.getAttribute("cpDefinitionId"));
-
-		if (cpDefinitionId == 0) {
-			booleanFilter.add(
-				new ExistsFilter("cpDefinitionId"),
-				BooleanClauseOccur.MUST_NOT);
-		}
 
 		booleanFilter.addRequiredTerm("cpDefinitionId", cpDefinitionId);
 	}

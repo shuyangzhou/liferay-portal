@@ -4,6 +4,7 @@ Check | File Extensions | Description
 ----- | --------------- | -----------
 [AnnotationUseStyleCheck](https://checkstyle.sourceforge.io/checks/annotation/annotationusestyle.html) | .java | Checks the style of elements in annotations. |
 AppendCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks instances where literal Strings are appended. |
+[AppendReplacementCheck](check/append_replacement_check.md#appendreplacementcheck) | .java | Finds `Matcher.appendReplacement` loops that `Matcher.replaceAll(Function)` can replace. |
 [ArrayTypeStyleCheck](https://checkstyle.sourceforge.io/checks/misc/arraytypestyle.html) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks the style of array type definitions. |
 ArrayUtilCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks for utilization of class `ArrayUtil`. |
 [AssertEqualsCheck](check/assert_equals_check.md#assertequalscheck) | .java | Checks that additional information is provided when calling `Assert.assertEquals`. |
@@ -192,7 +193,8 @@ TSSpecFileStylingCheck | .ts or .tsx | Applies rules to enforce consistency in c
 TXTEmptyLinesCheck | .txt | Finds missing and unnecessary empty lines. |
 TXTStylingCheck | .txt | Applies rules to enforce consistency in code style. |
 TernaryOperatorCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds use of ternary operator in `java` files (use if statement instead). |
-[TestClassGetterSetterCallOrderCheck](check/test_class_getter_setter_call_order_check.md#testclassgettersettercallordercheck) | .java | Checks that a variable assigned from a getter call on a `ThemeDisplay` or mock request in a test comes before the setter calls on the same object right above it. |
+[TestClassGetterSetterCallsOrderCheck](check/test_class_getter_setter_calls_order_check.md#testclassgettersettercallsordercheck) | .java | Checks that a variable assigned from a getter call on a `ThemeDisplay` or mock request in a test comes before the setter calls on the same object right above it. |
+[TestClassMockRequestAddSetCallsOrderCheck](check/test_class_mock_request_add_set_calls_order_check.md#testclassmockrequestaddsetcallsordercheck) | .java | Checks that an add call on a mock request in a test comes before the setter calls on the same object. |
 TextBlockCheck | .java | Finds usage of text block. |
 UnnecessaryMethodCallCheck | .java | Finds unnecessary method calls. |
 [WhitespaceAfterCheck](https://checkstyle.sourceforge.io/checks/whitespace/whitespaceafter.html) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that a token is followed by whitespace, with the exception that it does not check for whitespace after the semicolon of an empty for iterator. |

@@ -28,18 +28,6 @@ public class AssetListEntryPermission {
 			permissionChecker, assetListEntry, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long assetListEntryId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<AssetListEntry> modelResourcePermission =
-			_assetListEntryModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, assetListEntryId, actionId);
-	}
-
 	private static final Snapshot<ModelResourcePermission<AssetListEntry>>
 		_assetListEntryModelResourcePermissionSnapshot = new Snapshot<>(
 			AssetListEntryPermission.class,

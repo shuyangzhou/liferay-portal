@@ -103,8 +103,6 @@ public class CommerceOrderModelDocumentContributor
 				document.addKeyword("city", address.getCity());
 			}
 
-			document.addKeyword(
-				"commerceAccountId", commerceOrder.getCommerceAccountId());
 			document.addNumberSortable(
 				"commerceAccountId", commerceOrder.getCommerceAccountId());
 

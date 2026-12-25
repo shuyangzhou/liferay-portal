@@ -51,16 +51,7 @@ public class AssetCategoryUtil {
 					).setMVCPath(
 						"/view.jsp"
 					).setNavigation(
-						() -> {
-							String navigation = ParamUtil.getString(
-								httpServletRequest, "navigation");
-
-							if (Validator.isNotNull(navigation)) {
-								return navigation;
-							}
-
-							return null;
-						}
+						() -> _getNavigation(httpServletRequest)
 					).setParameter(
 						"vocabularyId", vocabulary.getVocabularyId()
 					).buildString());
@@ -81,16 +72,7 @@ public class AssetCategoryUtil {
 						).setMVCPath(
 							"/view.jsp"
 						).setNavigation(
-							() -> {
-								String navigation = ParamUtil.getString(
-									httpServletRequest, "navigation");
-
-								if (Validator.isNotNull(navigation)) {
-									return navigation;
-								}
-
-								return null;
-							}
+							() -> _getNavigation(httpServletRequest)
 						).setParameter(
 							"categoryId", curCategory.getCategoryId()
 						).setParameter(
@@ -102,6 +84,19 @@ public class AssetCategoryUtil {
 			breadcrumbEntry -> breadcrumbEntry.setTitle(
 				category.getTitle(themeDisplay.getLocale()))
 		).build();
+	}
+
+	private static String _getNavigation(
+		HttpServletRequest httpServletRequest) {
+
+		String navigation = ParamUtil.getString(
+			httpServletRequest, "navigation");
+
+		if (Validator.isNotNull(navigation)) {
+			return navigation;
+		}
+
+		return null;
 	}
 
 }

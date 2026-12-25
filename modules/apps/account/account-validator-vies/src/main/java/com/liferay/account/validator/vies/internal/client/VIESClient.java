@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import java.nio.charset.StandardCharsets;
 
 import org.apache.http.StatusLine;
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.ContentType;
@@ -88,10 +89,21 @@ public class VIESClient {
 		return httpPost;
 	}
 
+	private static final int _TIMEOUT = 10000;
+
 	private static final Log _log = LogFactoryUtil.getLog(VIESClient.class);
 
 	private static final CloseableHttpClient _closeableHttpClient =
 		HttpClientBuilder.create(
+		).setDefaultRequestConfig(
+			RequestConfig.custom(
+			).setConnectTimeout(
+				_TIMEOUT
+			).setConnectionRequestTimeout(
+				_TIMEOUT
+			).setSocketTimeout(
+				_TIMEOUT
+			).build()
 		).setRetryHandler(
 			new DefaultHttpRequestRetryHandler(1, true)
 		).build();

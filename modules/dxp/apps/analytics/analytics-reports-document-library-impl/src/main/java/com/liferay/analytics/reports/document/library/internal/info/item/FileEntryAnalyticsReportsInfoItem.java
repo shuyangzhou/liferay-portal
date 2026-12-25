@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.UserLocalService;
 
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -34,12 +33,6 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = AnalyticsReportsInfoItem.class)
 public class FileEntryAnalyticsReportsInfoItem
 	implements AnalyticsReportsInfoItem<FileEntry> {
-
-	public List<Action> getActions() {
-		return Arrays.asList(
-			Action.HISTORICAL_VIEWS, Action.TOTAL_VIEWS,
-			Action.TRAFFIC_CHANNELS);
-	}
 
 	@Override
 	public String getAuthorName(FileEntry fileEntry) {

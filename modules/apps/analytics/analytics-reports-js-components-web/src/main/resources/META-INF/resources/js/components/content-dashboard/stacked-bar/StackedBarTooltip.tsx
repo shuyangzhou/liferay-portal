@@ -27,8 +27,8 @@ export function formatStackedBarTooltipDate(
 	const dayMonthFormat = utcFormat('%b %-d');
 	const yearMonthDayFormat = utcFormat('%Y %b %-d');
 
-	const sameMonth = startDate.getMonth() === endDate.getMonth();
-	const sameYear = startDate.getFullYear() === endDate.getFullYear();
+	const sameMonth = startDate.getUTCMonth() === endDate.getUTCMonth();
+	const sameYear = startDate.getUTCFullYear() === endDate.getUTCFullYear();
 
 	if (sameMonth && sameYear) {
 		return `${yearMonthDayFormat(startDate)} - ${dayFormat(endDate)}`;

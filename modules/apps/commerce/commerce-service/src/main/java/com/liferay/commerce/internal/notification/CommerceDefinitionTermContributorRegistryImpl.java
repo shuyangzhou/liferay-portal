@@ -8,11 +8,10 @@ package com.liferay.commerce.internal.notification;
 import com.liferay.commerce.order.CommerceDefinitionTermContributor;
 import com.liferay.commerce.order.CommerceDefinitionTermContributorRegistry;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.function.transform.TransformUtil;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.osgi.framework.BundleContext;
@@ -48,18 +47,12 @@ public class CommerceDefinitionTermContributorRegistryImpl
 		_serviceTrackerMapByNotificationTypeKey = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, CommerceDefinitionTermContributor.class,
-				"commerce.notification.type.key",
-				ServiceTrackerCustomizerFactory.
-					<CommerceDefinitionTermContributor>serviceWrapper(
-						bundleContext)));
+				"commerce.notification.type.key"));
 
 		_serviceTrackerMapByTermContributorKey = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, CommerceDefinitionTermContributor.class,
-				"commerce.definition.term.contributor.key",
-				ServiceTrackerCustomizerFactory.
-					<CommerceDefinitionTermContributor>serviceWrapper(
-						bundleContext)));
+				"commerce.definition.term.contributor.key"));
 	}
 
 	@Deactivate
@@ -70,31 +63,24 @@ public class CommerceDefinitionTermContributorRegistryImpl
 	private List<CommerceDefinitionTermContributor>
 		_getCommerceDefinitionTermContributors(
 			String key,
-			ServiceTrackerMap
-				<String,
-				 List
-					 <ServiceTrackerCustomizerFactory.ServiceWrapper
-						 <CommerceDefinitionTermContributor>>>
-							serviceTrackerMap) {
+			ServiceTrackerMap<String, List<CommerceDefinitionTermContributor>>
+				serviceTrackerMap) {
 
-		return TransformUtil.transform(
-			serviceTrackerMap.getService(key),
-			tableActionProviderServiceWrapper ->
-				tableActionProviderServiceWrapper.getService());
+		List<CommerceDefinitionTermContributor>
+			commerceDefinitionTermContributors = serviceTrackerMap.getService(
+				key);
+
+		if (commerceDefinitionTermContributors == null) {
+			return Collections.emptyList();
+		}
+
+		return commerceDefinitionTermContributors;
 	}
 
 	private final ActivationScope _activationScope = new ActivationScope();
-	private ServiceTrackerMap
-		<String,
-		 List
-			 <ServiceTrackerCustomizerFactory.ServiceWrapper
-				 <CommerceDefinitionTermContributor>>>
-					_serviceTrackerMapByNotificationTypeKey;
-	private ServiceTrackerMap
-		<String,
-		 List
-			 <ServiceTrackerCustomizerFactory.ServiceWrapper
-				 <CommerceDefinitionTermContributor>>>
-					_serviceTrackerMapByTermContributorKey;
+	private ServiceTrackerMap<String, List<CommerceDefinitionTermContributor>>
+		_serviceTrackerMapByNotificationTypeKey;
+	private ServiceTrackerMap<String, List<CommerceDefinitionTermContributor>>
+		_serviceTrackerMapByTermContributorKey;
 
 }

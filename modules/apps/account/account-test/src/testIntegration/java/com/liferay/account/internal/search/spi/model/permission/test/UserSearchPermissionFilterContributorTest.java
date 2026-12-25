@@ -20,12 +20,10 @@ import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
-import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
@@ -61,20 +59,49 @@ public class UserSearchPermissionFilterContributorTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
-	public void testWhenHasOrganizationManageAccountsPermissionSearch()
+	public void testContribute() throws Exception {
+		_testContributeWithManageAccountsPermission();
+		_testContributeWithManageSuborganizationsAccountsPermission();
+	}
+
+	private User _addUser(Organization organization) throws Exception {
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.addOrganizationUser(
+			organization.getOrganizationId(), user);
+
+		return user;
+	}
+
+	private int _searchAccountUsersCount(long accountEntryId, User user)
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			BaseModelSearchResult<User> userBaseModelSearchResult =
+				_accountUserRetriever.searchAccountUsers(
+					new long[] {accountEntryId}, null, new LinkedHashMap<>(),
+					WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, "screen-name", false);
+
+			return userBaseModelSearchResult.getLength();
+		}
+	}
+
+	private void _testContributeWithManageAccountsPermission()
 		throws Exception {
 
 		Organization organization = OrganizationTestUtil.addOrganization();
 
-		User userA = _addOrganizationUser(organization);
-
 		AccountEntry accountEntry = AccountEntryTestUtil.addAccountEntry(
 			AccountEntryArgs.withOrganizations(organization),
 			AccountEntryArgs.withUsers(UserTestUtil.addUser()));
+		User user = _addUser(organization);
 
 		Assert.assertEquals(
 			0,
-			_performUserSearchCount(accountEntry.getAccountEntryId(), userA));
+			_searchAccountUsersCount(accountEntry.getAccountEntryId(), user));
 
 		Role organizationRole = RoleTestUtil.addRole(
 			RoleConstants.TYPE_ORGANIZATION);
@@ -87,36 +114,32 @@ public class UserSearchPermissionFilterContributorTest {
 			organizationRole.getRoleId(), AccountActionKeys.MANAGE_ACCOUNTS);
 
 		_userGroupRoleLocalService.addUserGroupRole(
-			userA.getUserId(), organization.getGroupId(),
+			user.getUserId(), organization.getGroupId(),
 			organizationRole.getRoleId());
 
 		Assert.assertEquals(
 			1,
-			_performUserSearchCount(accountEntry.getAccountEntryId(), userA));
+			_searchAccountUsersCount(accountEntry.getAccountEntryId(), user));
 	}
 
-	@Test
-	public void testWhenHasOrganizationManageSuborganizationPermissionSearch()
+	private void _testContributeWithManageSuborganizationsAccountsPermission()
 		throws Exception {
 
 		Organization organization = OrganizationTestUtil.addOrganization();
 
-		Organization suborganization = OrganizationTestUtil.addOrganization(
+		Organization suborganization1 = OrganizationTestUtil.addOrganization(
 			organization.getOrganizationId(), RandomTestUtil.randomString(),
 			false);
 
-		User suborganizationUser = _addOrganizationUser(suborganization);
+		AccountEntry accountEntry1 = AccountEntryTestUtil.addAccountEntry(
+			AccountEntryArgs.withOrganizations(suborganization1),
+			AccountEntryArgs.withUsers(_addUser(suborganization1)));
 
-		AccountEntry accountEntry = AccountEntryTestUtil.addAccountEntry(
-			AccountEntryArgs.withOrganizations(suborganization),
-			AccountEntryArgs.withUsers(suborganizationUser));
-
-		User organizationUser = _addOrganizationUser(organization);
+		User user = _addUser(organization);
 
 		Assert.assertEquals(
 			0,
-			_performUserSearchCount(
-				accountEntry.getAccountEntryId(), organizationUser));
+			_searchAccountUsersCount(accountEntry1.getAccountEntryId(), user));
 
 		Role organizationRole = RoleTestUtil.addRole(
 			RoleConstants.TYPE_ORGANIZATION);
@@ -133,48 +156,24 @@ public class UserSearchPermissionFilterContributorTest {
 			AccountActionKeys.MANAGE_SUBORGANIZATIONS_ACCOUNTS);
 
 		_userGroupRoleLocalService.addUserGroupRole(
-			organizationUser.getUserId(), organization.getGroupId(),
+			user.getUserId(), organization.getGroupId(),
 			organizationRole.getRoleId());
 
 		Assert.assertEquals(
 			1,
-			_performUserSearchCount(
-				accountEntry.getAccountEntryId(), organizationUser));
-	}
+			_searchAccountUsersCount(accountEntry1.getAccountEntryId(), user));
 
-	private User _addOrganizationUser(Organization organization)
-		throws Exception {
+		Organization suborganization2 = OrganizationTestUtil.addOrganization(
+			suborganization1.getOrganizationId(), RandomTestUtil.randomString(),
+			false);
 
-		User user = UserTestUtil.addUser();
+		AccountEntry accountEntry2 = AccountEntryTestUtil.addAccountEntry(
+			AccountEntryArgs.withOrganizations(suborganization2),
+			AccountEntryArgs.withUsers(UserTestUtil.addUser()));
 
-		_userLocalService.addOrganizationUser(
-			organization.getOrganizationId(), user);
-
-		return user;
-	}
-
-	private int _performUserSearchCount(long accountEntryId, User user)
-		throws Exception {
-
-		PermissionChecker originalPermissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		try {
-			PermissionThreadLocal.setPermissionChecker(
-				PermissionCheckerFactoryUtil.create(user));
-
-			BaseModelSearchResult<User> userBaseModelSearchResult =
-				_accountUserRetriever.searchAccountUsers(
-					new long[] {accountEntryId}, null, new LinkedHashMap<>(),
-					WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS, "screen-name", false);
-
-			return userBaseModelSearchResult.getLength();
-		}
-		finally {
-			PermissionThreadLocal.setPermissionChecker(
-				originalPermissionChecker);
-		}
+		Assert.assertEquals(
+			1,
+			_searchAccountUsersCount(accountEntry2.getAccountEntryId(), user));
 	}
 
 	@Inject

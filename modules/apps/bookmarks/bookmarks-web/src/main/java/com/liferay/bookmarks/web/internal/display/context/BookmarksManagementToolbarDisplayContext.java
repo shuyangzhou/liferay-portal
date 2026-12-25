@@ -36,7 +36,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.trash.TrashHelper;
 
 import jakarta.portlet.PortletException;
 import jakarta.portlet.PortletURL;
@@ -55,7 +54,7 @@ public class BookmarksManagementToolbarDisplayContext {
 		LiferayPortletRequest liferayPortletRequest,
 		LiferayPortletResponse liferayPortletResponse,
 		BookmarksGroupServiceConfiguration bookmarksGroupServiceConfiguration,
-		PortalPreferences portalPreferences, TrashHelper trashHelper) {
+		PortalPreferences portalPreferences) {
 
 		_httpServletRequest = httpServletRequest;
 		_liferayPortletRequest = liferayPortletRequest;
@@ -63,7 +62,6 @@ public class BookmarksManagementToolbarDisplayContext {
 		_bookmarksGroupServiceConfiguration =
 			bookmarksGroupServiceConfiguration;
 		_portalPreferences = portalPreferences;
-		_trashHelper = trashHelper;
 
 		_currentURLObj = PortletURLUtil.getCurrent(
 			liferayPortletRequest, liferayPortletResponse);
@@ -360,6 +358,5 @@ public class BookmarksManagementToolbarDisplayContext {
 	private final PortalPreferences _portalPreferences;
 	private final SearchContainer<Object> _searchContainer;
 	private final ThemeDisplay _themeDisplay;
-	private final TrashHelper _trashHelper;
 
 }

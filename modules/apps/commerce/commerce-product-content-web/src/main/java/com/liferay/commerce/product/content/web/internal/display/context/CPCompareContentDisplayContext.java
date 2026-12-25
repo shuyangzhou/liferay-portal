@@ -56,7 +56,6 @@ public class CPCompareContentDisplayContext {
 			HttpServletRequest httpServletRequest)
 		throws PortalException {
 
-		_configurationProvider = configurationProvider;
 		_cpContentListEntryRendererRegistry =
 			cpContentListEntryRendererRegistry;
 		_cpContentListRendererRegistry = cpContentListRendererRegistry;
@@ -304,7 +303,6 @@ public class CPCompareContentDisplayContext {
 		return selectionStyle.equals("custom");
 	}
 
-	private final ConfigurationProvider _configurationProvider;
 	private final CPCompareContentPortletInstanceConfiguration
 		_cpCompareContentPortletInstanceConfiguration;
 	private final CPContentListEntryRendererRegistry

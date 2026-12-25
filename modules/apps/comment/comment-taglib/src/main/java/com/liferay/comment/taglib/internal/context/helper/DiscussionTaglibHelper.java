@@ -5,7 +5,7 @@
 
 package com.liferay.comment.taglib.internal.context.helper;
 
-import com.liferay.petra.string.StringPool;
+import com.liferay.message.boards.util.MBUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -75,7 +75,7 @@ public class DiscussionTaglibHelper {
 	}
 
 	public String getSubscriptionClassName() {
-		return _CLASS_NAME + StringPool.UNDERLINE + getClassName();
+		return MBUtil.getSubscriptionClassName(getClassName());
 	}
 
 	public long getUserId() {
@@ -127,9 +127,6 @@ public class DiscussionTaglibHelper {
 
 		return _refreshPageOnReply;
 	}
-
-	private static final String _CLASS_NAME =
-		"com.liferay.message.boards.model.MBDiscussion";
 
 	private Boolean _assetEntryVisible;
 	private String _className;

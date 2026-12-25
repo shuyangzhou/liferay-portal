@@ -12,7 +12,6 @@ import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.model.impl.CommercePriceModifierImpl;
 import com.liferay.commerce.pricing.service.persistence.CommercePriceModifierFinder;
 import com.liferay.commerce.product.model.CPDefinition;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.dao.orm.QueryPos;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -103,19 +102,8 @@ public class CommercePriceModifierFinderImpl
 	protected String replaceQueryClassPKs(
 		String sql, String queryPlaceholder, long[] classPKs) {
 
-		StringBundler sb = new StringBundler(classPKs.length);
-
-		for (int i = 0; i < classPKs.length; i++) {
-			sb.append(classPKs[i]);
-
-			if (i == (classPKs.length - 1)) {
-				continue;
-			}
-
-			sb.append(", ");
-		}
-
-		return StringUtil.replace(sql, queryPlaceholder, sb.toString());
+		return StringUtil.replace(
+			sql, queryPlaceholder, StringUtil.merge(classPKs, ", "));
 	}
 
 	@Reference

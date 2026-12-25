@@ -8,14 +8,11 @@ package com.liferay.commerce.internal.order.importer.type;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.importer.type.CommerceOrderImporterType;
 import com.liferay.commerce.order.importer.type.CommerceOrderImporterTypeRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,21 +32,15 @@ public class CommerceOrderImporterTypeRegistryImpl
 
 	@Override
 	public CommerceOrderImporterType getCommerceOrderImporterType(String key) {
-		ServiceWrapper<CommerceOrderImporterType>
-			commerceOrderImporterTypeServiceWrapper =
-				_serviceTrackerMap.getService(key);
+		CommerceOrderImporterType commerceOrderImporterType =
+			_serviceTrackerMap.getService(key);
 
-		if (commerceOrderImporterTypeServiceWrapper == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No commerce order importer type registered with key " +
-						key);
-			}
-
-			return null;
+		if ((commerceOrderImporterType == null) && _log.isDebugEnabled()) {
+			_log.debug(
+				"No commerce order importer type registered with key " + key);
 		}
 
-		return commerceOrderImporterTypeServiceWrapper.getService();
+		return commerceOrderImporterType;
 	}
 
 	@Override
@@ -60,16 +51,8 @@ public class CommerceOrderImporterTypeRegistryImpl
 		List<CommerceOrderImporterType> commerceOrderImporterTypes =
 			new ArrayList<>();
 
-		List<ServiceWrapper<CommerceOrderImporterType>>
-			commerceOrderImporterTypeServiceWrappers = ListUtil.fromCollection(
-				_serviceTrackerMap.values());
-
-		for (ServiceWrapper<CommerceOrderImporterType>
-				commerceOrderImporterTypeServiceWrapper :
-					commerceOrderImporterTypeServiceWrappers) {
-
-			CommerceOrderImporterType commerceOrderImporterType =
-				commerceOrderImporterTypeServiceWrapper.getService();
+		for (CommerceOrderImporterType commerceOrderImporterType :
+				_serviceTrackerMap.values()) {
 
 			if (!commerceOrderImporterType.isActive(commerceOrder)) {
 				continue;
@@ -85,9 +68,7 @@ public class CommerceOrderImporterTypeRegistryImpl
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, CommerceOrderImporterType.class,
-			"commerce.order.importer.type.key",
-			ServiceTrackerCustomizerFactory.
-				<CommerceOrderImporterType>serviceWrapper(bundleContext));
+			"commerce.order.importer.type.key");
 	}
 
 	@Deactivate
@@ -98,7 +79,7 @@ public class CommerceOrderImporterTypeRegistryImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceOrderImporterTypeRegistryImpl.class);
 
-	private ServiceTrackerMap<String, ServiceWrapper<CommerceOrderImporterType>>
+	private ServiceTrackerMap<String, CommerceOrderImporterType>
 		_serviceTrackerMap;
 
 }

@@ -62,8 +62,6 @@ public class CommerceCartContentTotalDisplayContext
 
 		_commerceOrderHttpHelper = commerceOrderHttpHelper;
 		_groupLocalService = groupLocalService;
-		_httpServletRequest = httpServletRequest;
-		_portal = portal;
 
 		_commerceCartContentTotalPortletInstanceConfiguration =
 			configurationProvider.getPortletInstanceConfiguration(
@@ -150,7 +148,5 @@ public class CommerceCartContentTotalDisplayContext
 	private Long _displayStyleGroupId;
 	private String _displayStyleGroupKey;
 	private final GroupLocalService _groupLocalService;
-	private final HttpServletRequest _httpServletRequest;
-	private final Portal _portal;
 
 }

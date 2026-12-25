@@ -32,16 +32,15 @@ public class ContactAccountGroupDTOConverter
 			DTOConverterContext dtoConverterContext, AccountGroup accountGroup)
 		throws Exception {
 
-		ContactAccountGroupDTOConverterContext
-			contactAccountGroupDTOConverterContext =
-				(ContactAccountGroupDTOConverterContext)dtoConverterContext;
+		ContactDTOConverterContext contactDTOConverterContext =
+			(ContactDTOConverterContext)dtoConverterContext;
 
 		return new ContactAccountGroup() {
 			{
 				setId(accountGroup::getAccountGroupId);
 				setName(accountGroup::getName);
 				setSelected(
-					() -> contactAccountGroupDTOConverterContext.isSelected(
+					() -> contactDTOConverterContext.isSelected(
 						String.valueOf(accountGroup.getAccountGroupId())));
 			}
 		};

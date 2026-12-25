@@ -12,7 +12,7 @@ long folderId = GetterUtil.getLong((String)request.getAttribute("view.jsp-folder
 
 SearchContainer<Object> bookmarksSearchContainer = (SearchContainer)request.getAttribute("view.jsp-bookmarksSearchContainer");
 
-EntriesChecker entriesChecker = new EntriesChecker(liferayPortletRequest, liferayPortletResponse);
+EntriesChecker entriesChecker = new EntriesChecker(liferayPortletResponse);
 
 bookmarksSearchContainer.setRowChecker(entriesChecker);
 

@@ -20,7 +20,6 @@ page import="com.liferay.portal.kernel.util.PortalUtil" %>
 <%
 Long commerceChannelGroupId = (Long)request.getAttribute("liferay-commerce:compare-checkbox:commerceChannelGroupId");
 CPCatalogEntry cpCatalogEntry = (CPCatalogEntry)request.getAttribute("liferay-commerce:compare-checkbox:cpCatalogEntry");
-Boolean disabled = (Boolean)request.getAttribute("liferay-commerce:compare-checkbox:disabled");
 Boolean inCompare = (Boolean)request.getAttribute("liferay-commerce:compare-checkbox:inCompare");
 String label = (String)request.getAttribute("liferay-commerce:compare-checkbox:label");
 String pictureURL = (String)request.getAttribute("liferay-commerce:compare-checkbox:pictureURL");

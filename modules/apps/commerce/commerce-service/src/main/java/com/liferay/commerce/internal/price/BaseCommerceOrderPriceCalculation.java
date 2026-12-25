@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.math.RoundingMode;
 
 import java.util.List;
@@ -543,19 +542,8 @@ public abstract class BaseCommerceOrderPriceCalculation
 			return BigDecimal.ZERO;
 		}
 
-		BigDecimal discountedAmount = amount.subtract(discount);
-
-		double percentage =
-			discountedAmount.doubleValue() / amount.doubleValue();
-
-		BigDecimal discountPercentage = new BigDecimal(percentage);
-
-		discountPercentage = discountPercentage.multiply(_ONE_HUNDRED);
-
-		MathContext mathContext = new MathContext(
-			discountPercentage.precision(), roundingMode);
-
-		return _ONE_HUNDRED.subtract(discountPercentage, mathContext);
+		return CommercePriceConverterUtil.getDiscountPercentage(
+			amount.subtract(discount), amount, roundingMode);
 	}
 
 	private BigDecimal _getPricePerUnit(
@@ -647,7 +635,5 @@ public abstract class BaseCommerceOrderPriceCalculation
 		commerceOrderItemPrice.setPromoPrice(
 			commerceMoneyFactory.create(commerceCurrency, promoPrice));
 	}
-
-	private static final BigDecimal _ONE_HUNDRED = BigDecimal.valueOf(100);
 
 }

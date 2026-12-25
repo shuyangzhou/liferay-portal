@@ -17,15 +17,23 @@ import {
 	RoleSelectedActions,
 } from '../default_permission/DefaultPermissionTypes';
 import PermissionsMatrix from './PermissionsMatrix';
-import {DefaultSection, OWN_PERMISSIONS} from './PermissionsPageConfig';
+import {
+	DefaultSection,
+	OWN_PERMISSIONS,
+	PermissionsSection,
+	PermissionsSource,
+} from './PermissionsPageConfig';
 import PermissionsSectionHeader from './PermissionsSectionHeader';
+import getPermissionChanges from './getPermissionChanges';
 import getPermissionsPageConfig from './getPermissionsPageConfig';
+import savePermissionsSource from './savePermissionsSource';
 
 import './Permissions.scss';
 
 interface PermissionsProps {
 	actions: ActionsMap;
 	backURL: string;
+	classExternalReferenceCode: string;
 	className: string;
 	classPK: number;
 	defaultSections: DefaultSection[];
@@ -35,61 +43,84 @@ interface PermissionsProps {
 export default function Permissions({
 	actions,
 	backURL,
+	classExternalReferenceCode,
 	className,
 	classPK,
 	defaultSections,
 	roles,
 }: PermissionsProps) {
-	const [activeSectionKey, setActiveSectionKey] =
-		useState<string>(OWN_PERMISSIONS);
+	const [activeSectionKey, setActiveSectionKey] = useState(OWN_PERMISSIONS);
 	const [failedSectionKeys, setFailedSectionKeys] = useState<string[]>([]);
-	const [values, setValues] = useState<Record<string, RoleSelectedActions>>(
-		{}
-	);
+	const [saving, setSaving] = useState(false);
+
+	const [draftPermissions, setDraftPermissions] = useState<
+		Record<string, RoleSelectedActions>
+	>({});
+	const [persistedPermissions, setPersistedPermissions] = useState<
+		Record<string, RoleSelectedActions>
+	>({});
 
 	const requestedSectionKeysRef = useRef<Set<string>>(new Set());
 
-	const {sections} = useMemo(
-		() =>
-			getPermissionsPageConfig({
-				actions,
-				className,
-				classPK,
-				defaultSections,
-			}),
-		[actions, className, classPK, defaultSections]
-	);
+	const {sections} = useMemo(() => {
+		return getPermissionsPageConfig({
+			actions,
+			classExternalReferenceCode,
+			className,
+			classPK,
+			defaultSections,
+		});
+	}, [
+		actions,
+		classExternalReferenceCode,
+		className,
+		classPK,
+		defaultSections,
+	]);
 
 	const activeSection =
 		sections.find((section) => section.key === activeSectionKey) ||
 		sections[0];
 
-	useEffect(() => {
-		const {key} = activeSection;
+	const changedSections = sections.filter(({key}) => {
+		return (
+			draftPermissions[key] &&
+			getPermissionChanges(
+				persistedPermissions[key],
+				draftPermissions[key]
+			).length
+		);
+	});
 
-		if (
-			!activeSection.loadValues ||
-			requestedSectionKeysRef.current.has(key)
-		) {
+	useEffect(() => {
+		const {key, source} = activeSection;
+
+		if (!source || requestedSectionKeysRef.current.has(key)) {
 			return;
 		}
 
 		requestedSectionKeysRef.current.add(key);
 
-		setFailedSectionKeys((previousFailedSectionKeys) =>
-			previousFailedSectionKeys.filter(
+		setFailedSectionKeys((previousFailedSectionKeys) => {
+			return previousFailedSectionKeys.filter(
 				(failedSectionKey) => failedSectionKey !== key
-			)
-		);
+			);
+		});
 
-		activeSection
-			.loadValues()
-			.then((loadedValues) =>
-				setValues((previousValues) => ({
-					...previousValues,
-					[key]: loadedValues,
-				}))
-			)
+		source
+			.load()
+			.then((sourcePermissions) => {
+				const sectionPermissions = sourcePermissions[key] || {};
+
+				setPersistedPermissions((previousPersistedPermissions) => ({
+					...previousPersistedPermissions,
+					[key]: sectionPermissions,
+				}));
+				setDraftPermissions((previousDraftPermissions) => ({
+					...previousDraftPermissions,
+					[key]: sectionPermissions,
+				}));
+			})
 			.catch((error: Error) => {
 				requestedSectionKeysRef.current.delete(key);
 
@@ -101,6 +132,68 @@ export default function Permissions({
 				]);
 			});
 	}, [activeSection]);
+
+	const save = async () => {
+		setSaving(true);
+
+		try {
+			const sourceSections = new Map<
+				PermissionsSource,
+				PermissionsSection[]
+			>();
+
+			for (const section of changedSections) {
+				const {source} = section;
+
+				if (source) {
+					sourceSections.set(source, [
+						...(sourceSections.get(source) || []),
+						section,
+					]);
+				}
+			}
+
+			const failedSources: PermissionsSource[] = [];
+
+			await Promise.all(
+				Array.from(sourceSections, async ([source, sections]) => {
+					const savedPermissions = await savePermissionsSource({
+						draftPermissions,
+						sections,
+						source,
+					});
+
+					if (!savedPermissions) {
+						failedSources.push(source);
+
+						return;
+					}
+
+					setPersistedPermissions((previousPersistedPermissions) => ({
+						...previousPersistedPermissions,
+						...savedPermissions,
+					}));
+				})
+			);
+
+			if (failedSources.length) {
+				for (const {errorMessage} of failedSources) {
+					openToast({message: errorMessage, type: 'danger'});
+				}
+			}
+			else {
+				openToast({
+					message: Liferay.Language.get(
+						'permissions-were-saved.-new-items-created-inside-will-use-the-updated-defaults'
+					),
+					type: 'success',
+				});
+			}
+		}
+		finally {
+			setSaving(false);
+		}
+	};
 
 	return (
 		<>
@@ -116,6 +209,17 @@ export default function Permissions({
 						size="sm"
 					>
 						{Liferay.Language.get('cancel')}
+					</ClayButton>
+				</Toolbar.Item>
+
+				<Toolbar.Item>
+					<ClayButton
+						disabled={!changedSections.length || saving}
+						displayType="primary"
+						onClick={save}
+						size="sm"
+					>
+						{Liferay.Language.get('save')}
 					</ClayButton>
 				</Toolbar.Item>
 			</Toolbar>
@@ -152,23 +256,28 @@ export default function Permissions({
 							{!failedSectionKeys.includes(activeSection.key) && (
 								<PermissionsMatrix
 									key={activeSection.key}
-									onChange={(sectionValues) =>
-										setValues((previousValues) => ({
-											...previousValues,
-											[activeSection.key]: sectionValues,
-										}))
-									}
+									onChange={(sectionDraftPermissions) => {
+										setDraftPermissions(
+											(previousDraftPermissions) => ({
+												...previousDraftPermissions,
+												[activeSection.key]:
+													sectionDraftPermissions,
+											})
+										);
+									}}
 									roles={roles}
 									section={activeSection}
-									values={values[activeSection.key]}
+									values={draftPermissions[activeSection.key]}
 								/>
 							)}
 						</ClayLayout.ContainerFluid>
 					</ClayLayout.Col>
 
-					<aside className="cms-permissions-aside">
-						<p>{Liferay.Language.get('unsaved-changes')}</p>
-					</aside>
+					{!!changedSections.length && (
+						<aside className="cms-permissions-aside">
+							<p>{Liferay.Language.get('unsaved-changes')}</p>
+						</aside>
+					)}
 				</ClayLayout.Row>
 			</ClayLayout.ContainerFluid>
 		</>

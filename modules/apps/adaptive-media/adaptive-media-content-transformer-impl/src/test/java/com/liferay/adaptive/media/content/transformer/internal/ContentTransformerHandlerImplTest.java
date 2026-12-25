@@ -7,6 +7,7 @@ package com.liferay.adaptive.media.content.transformer.internal;
 
 import com.liferay.adaptive.media.content.transformer.ContentTransformer;
 import com.liferay.adaptive.media.exception.AMException;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceTrackerListTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -35,7 +36,8 @@ public class ContentTransformerHandlerImplTest {
 
 	@Before
 	public void setUp() {
-		_contentTransformerHandlerImpl.setServiceTrackerList(
+		ReflectionTestUtil.setFieldValue(
+			_contentTransformerHandlerImpl, "_serviceTrackerList",
 			ServiceTrackerListTestUtil.create(_contentTransformers));
 	}
 

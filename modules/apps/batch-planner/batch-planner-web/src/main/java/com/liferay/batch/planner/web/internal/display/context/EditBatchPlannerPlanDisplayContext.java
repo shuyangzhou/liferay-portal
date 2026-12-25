@@ -6,8 +6,6 @@
 package com.liferay.batch.planner.web.internal.display.context;
 
 import com.liferay.batch.engine.BatchEngineTaskContentType;
-import com.liferay.batch.engine.constants.CreateStrategy;
-import com.liferay.batch.engine.constants.UpdateStrategy;
 import com.liferay.batch.planner.batch.engine.task.TaskItemUtil;
 import com.liferay.batch.planner.model.BatchPlannerMapping;
 import com.liferay.batch.planner.model.BatchPlannerPlan;
@@ -15,20 +13,13 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.SelectOption;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.RenderRequest;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -44,7 +35,6 @@ public class EditBatchPlannerPlanDisplayContext {
 			BatchPlannerPlan selectedBatchPlannerPlan)
 		throws PortalException {
 
-		_httpServletRequest = PortalUtil.getHttpServletRequest(renderRequest);
 		_internalClassNameKeySelectOptions =
 			_getInternalClassNameKeySelectOptions(
 				internalClassNameKeyCategories);
@@ -52,7 +42,6 @@ public class EditBatchPlannerPlanDisplayContext {
 		if (selectedBatchPlannerPlan == null) {
 			_selectedBatchPlannerMappings = new HashMap<>();
 			_selectedBatchPlannerPlanId = 0;
-			_selectedBatchPlannerPlanName = StringPool.BLANK;
 			_selectedExternalType = StringPool.BLANK;
 			_selectedInternalClassNameKey = StringPool.BLANK;
 		}
@@ -61,7 +50,6 @@ public class EditBatchPlannerPlanDisplayContext {
 				selectedBatchPlannerPlan);
 			_selectedBatchPlannerPlanId =
 				selectedBatchPlannerPlan.getBatchPlannerPlanId();
-			_selectedBatchPlannerPlanName = selectedBatchPlannerPlan.getName();
 			_selectedExternalType = selectedBatchPlannerPlan.getExternalType();
 			_selectedInternalClassNameKey =
 				TaskItemUtil.getInternalClassNameKey(
@@ -70,19 +58,6 @@ public class EditBatchPlannerPlanDisplayContext {
 		}
 
 		_templateSelectOptions = _getTemplateSelectOptions(batchPlannerPlans);
-	}
-
-	public List<SelectOption> getCreateStrategySelectOptions() {
-		List<SelectOption> selectOptions = new ArrayList<>();
-
-		for (CreateStrategy createStrategy : CreateStrategy.values()) {
-			selectOptions.add(
-				new SelectOption(
-					LanguageUtil.get(getLocale(), createStrategy.getLabel()),
-					createStrategy.name(), createStrategy.isDefaultStrategy()));
-		}
-
-		return selectOptions;
 	}
 
 	public List<SelectOption> getExternalTypeSelectOptions() {
@@ -112,26 +87,8 @@ public class EditBatchPlannerPlanDisplayContext {
 		return _internalClassNameKeySelectOptions;
 	}
 
-	public Locale getLocale() {
-		if (_locale == null) {
-			ThemeDisplay themeDisplay = getThemeDisplay();
-
-			_locale = themeDisplay.getLocale();
-		}
-
-		return _locale;
-	}
-
-	public long getSelectedBatchPlannerPlanId() {
-		return _selectedBatchPlannerPlanId;
-	}
-
 	public Map<String, String> getSelectedBatchPlannerPlanMappings() {
 		return _selectedBatchPlannerMappings;
-	}
-
-	public String getSelectedBatchPlannerPlanName() {
-		return _selectedBatchPlannerPlanName;
 	}
 
 	public String getSelectedExternalType() {
@@ -144,28 +101,6 @@ public class EditBatchPlannerPlanDisplayContext {
 
 	public List<SelectOption> getTemplateSelectOptions() {
 		return _templateSelectOptions;
-	}
-
-	public ThemeDisplay getThemeDisplay() {
-		if (_themeDisplay == null) {
-			_themeDisplay = (ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-		}
-
-		return _themeDisplay;
-	}
-
-	public List<SelectOption> getUpdateStrategySelectOptions() {
-		List<SelectOption> selectOptions = new ArrayList<>();
-
-		for (UpdateStrategy updateStrategy : UpdateStrategy.values()) {
-			selectOptions.add(
-				new SelectOption(
-					LanguageUtil.get(getLocale(), updateStrategy.getLabel()),
-					updateStrategy.name(), updateStrategy.isDefaultStrategy()));
-		}
-
-		return selectOptions;
 	}
 
 	private List<SelectOption> _getInternalClassNameKeySelectOptions(
@@ -218,15 +153,11 @@ public class EditBatchPlannerPlanDisplayContext {
 					_selectedBatchPlannerPlanId));
 	}
 
-	private final HttpServletRequest _httpServletRequest;
 	private final List<SelectOption> _internalClassNameKeySelectOptions;
-	private Locale _locale;
 	private final Map<String, String> _selectedBatchPlannerMappings;
 	private final long _selectedBatchPlannerPlanId;
-	private final String _selectedBatchPlannerPlanName;
 	private final String _selectedExternalType;
 	private final String _selectedInternalClassNameKey;
 	private final List<SelectOption> _templateSelectOptions;
-	private ThemeDisplay _themeDisplay;
 
 }

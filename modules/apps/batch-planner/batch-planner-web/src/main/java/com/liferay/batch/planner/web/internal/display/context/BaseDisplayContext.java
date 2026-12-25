@@ -44,9 +44,7 @@ public abstract class BaseDisplayContext {
 					renderResponse.createRenderURL(), "tabs1",
 					"batch-planner-plans");
 				navigationItem.setLabel(
-					LanguageUtil.get(
-						PortalUtil.getHttpServletRequest(renderRequest),
-						"import-and-export"));
+					LanguageUtil.get(httpServletRequest, "import-and-export"));
 			}
 		).add(
 			navigationItem -> {
@@ -57,9 +55,7 @@ public abstract class BaseDisplayContext {
 					"batch-planner-plan-templates", "mvcRenderCommandName",
 					"/batch_planner/view_batch_planner_plan_templates");
 				navigationItem.setLabel(
-					LanguageUtil.get(
-						PortalUtil.getHttpServletRequest(renderRequest),
-						"templates"));
+					LanguageUtil.get(httpServletRequest, "templates"));
 			}
 		).build();
 	}

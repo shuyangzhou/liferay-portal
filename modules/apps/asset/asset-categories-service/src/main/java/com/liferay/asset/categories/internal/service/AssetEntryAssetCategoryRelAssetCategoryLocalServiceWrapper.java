@@ -51,8 +51,6 @@ public class AssetEntryAssetCategoryRelAssetCategoryLocalServiceWrapper
 			deleteAssetEntryAssetCategoryRelByAssetCategoryId(
 				category.getCategoryId());
 
-		_reindexAssetCategoryAssetEntries(category.getCategoryId());
-
 		return super.deleteCategory(category, skipRebuildTree);
 	}
 
@@ -119,16 +117,8 @@ public class AssetEntryAssetCategoryRelAssetCategoryLocalServiceWrapper
 
 		return TransformUtil.transform(
 			assetEntryAssetCategoryRels,
-			assetEntryAssetCategoryRel -> {
-				AssetCategory category = fetchAssetCategory(
-					assetEntryAssetCategoryRel.getAssetCategoryId());
-
-				if (category != null) {
-					return category;
-				}
-
-				return null;
-			});
+			assetEntryAssetCategoryRel -> fetchAssetCategory(
+				assetEntryAssetCategoryRel.getAssetCategoryId()));
 	}
 
 	private void _reindexAssetCategoryAssetEntries(long assetCategoryId) {

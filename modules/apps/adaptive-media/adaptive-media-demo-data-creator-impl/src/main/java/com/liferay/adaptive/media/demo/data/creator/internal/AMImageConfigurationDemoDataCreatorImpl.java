@@ -97,10 +97,8 @@ public class AMImageConfigurationDemoDataCreatorImpl
 	}
 
 	private void _addConfigurationUuid(long companyId, String uuid) {
-		_configurationUuids.computeIfAbsent(
+		List<String> uuids = _configurationUuids.computeIfAbsent(
 			companyId, k -> new CopyOnWriteArrayList<>());
-
-		List<String> uuids = _configurationUuids.get(companyId);
 
 		uuids.add(uuid);
 	}

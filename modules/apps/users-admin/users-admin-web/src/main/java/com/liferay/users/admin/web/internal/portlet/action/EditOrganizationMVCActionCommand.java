@@ -161,7 +161,7 @@ public class EditOrganizationMVCActionCommand
 					if (Validator.isNotNull(redirect)) {
 						sendRedirect(actionRequest, actionResponse, redirect);
 
-						return;
+						throw exception;
 					}
 				}
 			}

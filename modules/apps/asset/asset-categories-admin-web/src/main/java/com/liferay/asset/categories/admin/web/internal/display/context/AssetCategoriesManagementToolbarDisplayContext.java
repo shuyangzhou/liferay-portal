@@ -20,7 +20,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
@@ -63,7 +62,8 @@ public class AssetCategoriesManagementToolbarDisplayContext
 			dropdownGroupItem -> {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
-						this::_isSetDisplayPageTemplateEnabled,
+						_assetCategoriesDisplayContext::
+							isShowSelectAssetDisplayPage,
 						dropdownItem -> {
 							dropdownItem.putData(
 								"action", "setCategoryDisplayPageTemplate");
@@ -355,29 +355,6 @@ public class AssetCategoriesManagementToolbarDisplayContext
 		return false;
 	}
 
-	private boolean _isSetDisplayPageTemplateEnabled() {
-		if (_setDisplayPageTemplateEnabled != null) {
-			return _setDisplayPageTemplateEnabled;
-		}
-
-		boolean setDisplayPageTemplateEnabled = true;
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		Group group = themeDisplay.getScopeGroup();
-
-		if (group.isCompany() || group.isDepot()) {
-			setDisplayPageTemplateEnabled = false;
-		}
-
-		_setDisplayPageTemplateEnabled = setDisplayPageTemplateEnabled;
-
-		return _setDisplayPageTemplateEnabled;
-	}
-
 	private final AssetCategoriesDisplayContext _assetCategoriesDisplayContext;
-	private Boolean _setDisplayPageTemplateEnabled;
 
 }

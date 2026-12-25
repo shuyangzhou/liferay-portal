@@ -9,7 +9,6 @@ import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluator;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
@@ -25,21 +24,16 @@ public class CommerceOrderAddressNotificationTermEvaluator
 	implements NotificationTermEvaluator {
 
 	public CommerceOrderAddressNotificationTermEvaluator(
-		CommerceOrderLocalService commerceOrderLocalService,
-		ObjectDefinition objectDefinition) {
+		CommerceOrderLocalService commerceOrderLocalService) {
 
 		_commerceOrderLocalService = commerceOrderLocalService;
-		_objectDefinition = objectDefinition;
 	}
 
 	@Override
 	public String evaluate(Context context, Object object, String termName)
 		throws PortalException {
 
-		if (!(object instanceof Map) ||
-			!StringUtil.equalsIgnoreCase(
-				"CommerceOrder", _objectDefinition.getShortName())) {
-
+		if (!(object instanceof Map)) {
 			return termName;
 		}
 
@@ -130,6 +124,5 @@ public class CommerceOrderAddressNotificationTermEvaluator
 	}
 
 	private final CommerceOrderLocalService _commerceOrderLocalService;
-	private final ObjectDefinition _objectDefinition;
 
 }

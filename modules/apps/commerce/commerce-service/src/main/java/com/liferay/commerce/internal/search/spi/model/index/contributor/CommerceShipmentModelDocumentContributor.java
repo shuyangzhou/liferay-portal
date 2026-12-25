@@ -30,6 +30,7 @@ import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContri
 
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
@@ -70,8 +71,13 @@ public class CommerceShipmentModelDocumentContributor
 			document.addKeyword(
 				"commerceChannelName", commerceChannel.getName(), true);
 
+			List<CommerceShipmentItem> commerceShipmentItems =
+				_commerceShipmentItemLocalService.getCommerceShipmentItems(
+					commerceShipment.getCommerceShipmentId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null);
+
 			Set<Long> commerceOrderIds = _getCommerceOrderIds(
-				commerceShipment.getCommerceShipmentId());
+				commerceShipmentItems);
 
 			document.addKeyword(
 				"commerceOrderIds", ArrayUtil.toStringArray(commerceOrderIds));
@@ -107,10 +113,7 @@ public class CommerceShipmentModelDocumentContributor
 			document.addKeyword(
 				"externalReferenceCode",
 				commerceShipment.getExternalReferenceCode(), true);
-			document.addNumber(
-				"itemsCount",
-				_commerceShipmentItemLocalService.getCommerceShipmentItemsCount(
-					commerceShipment.getCommerceShipmentId()));
+			document.addNumber("itemsCount", commerceShipmentItems.size());
 
 			CommerceAddress commerceAddress =
 				_commerceAddressLocalService.fetchCommerceAddress(
@@ -143,13 +146,13 @@ public class CommerceShipmentModelDocumentContributor
 		}
 	}
 
-	private Set<Long> _getCommerceOrderIds(long commerceShipmentId) {
+	private Set<Long> _getCommerceOrderIds(
+		List<CommerceShipmentItem> commerceShipmentItems) {
+
 		Set<Long> commerceOrderIds = new HashSet<>();
 
 		for (CommerceShipmentItem commerceShipmentItem :
-				_commerceShipmentItemLocalService.getCommerceShipmentItems(
-					commerceShipmentId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					null)) {
+				commerceShipmentItems) {
 
 			CommerceOrderItem commerceOrderItem =
 				_commerceOrderItemLocalService.fetchCommerceOrderItem(

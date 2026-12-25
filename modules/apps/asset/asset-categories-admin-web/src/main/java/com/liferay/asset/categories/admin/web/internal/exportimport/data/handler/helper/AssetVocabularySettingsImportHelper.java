@@ -84,7 +84,7 @@ public class AssetVocabularySettingsImportHelper
 
 			long newClassNameId = _getNewClassNameId(oldClassNameId);
 
-			classNameIds.add(_getNewClassNameId(oldClassNameId));
+			classNameIds.add(newClassNameId);
 
 			long oldClassTypePK = getClassTypePK(classNameIdAndClassTypePK);
 

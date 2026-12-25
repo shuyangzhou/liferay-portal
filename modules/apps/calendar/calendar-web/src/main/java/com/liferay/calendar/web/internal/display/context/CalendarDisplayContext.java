@@ -489,11 +489,6 @@ public class CalendarDisplayContext {
 		).setParameter(
 			"active", ParamUtil.getString(_renderRequest, "active")
 		).setParameter(
-			"order-by-col", ParamUtil.getString(_renderRequest, "order-by-col")
-		).setParameter(
-			"order-by-type",
-			ParamUtil.getString(_renderRequest, "order-by-type")
-		).setParameter(
 			"scope", ParamUtil.getString(_renderRequest, "scope")
 		).buildPortletURL();
 	}

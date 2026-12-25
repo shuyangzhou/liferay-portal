@@ -57,7 +57,7 @@ public class EditCOREntryMVCActionCommand extends BaseMVCActionCommand {
 		try {
 			long corEntryId = ParamUtil.getLong(actionRequest, "corEntryId");
 
-			if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
+			if (cmd.equals(Constants.UPDATE)) {
 				boolean active = ParamUtil.getBoolean(actionRequest, "active");
 				String description = ParamUtil.getString(
 					actionRequest, "description");
@@ -106,28 +106,13 @@ public class EditCOREntryMVCActionCommand extends BaseMVCActionCommand {
 					ServiceContextFactory.getInstance(
 						COREntry.class.getName(), actionRequest);
 
-				if (corEntryId <= 0) {
-					_corEntryService.addCOREntry(
-						ParamUtil.getString(
-							actionRequest, "externalReferenceCode"),
-						active, description, displayDateMonth, displayDateDay,
-						displayDateYear, displayDateHour, displayDateMinute,
-						expirationDateMonth, expirationDateDay,
-						expirationDateYear, expirationDateHour,
-						expirationDateMinute, neverExpire, name, priority,
-						ParamUtil.getString(actionRequest, "type"),
-						_getTypeSettings(actionRequest), serviceContext);
-				}
-				else {
-					_corEntryService.updateCOREntry(
-						corEntryId, active, description, displayDateMonth,
-						displayDateDay, displayDateYear, displayDateHour,
-						displayDateMinute, expirationDateMonth,
-						expirationDateDay, expirationDateYear,
-						expirationDateHour, expirationDateMinute, neverExpire,
-						name, priority, _getTypeSettings(actionRequest),
-						serviceContext);
-				}
+				_corEntryService.updateCOREntry(
+					corEntryId, active, description, displayDateMonth,
+					displayDateDay, displayDateYear, displayDateHour,
+					displayDateMinute, expirationDateMonth, expirationDateDay,
+					expirationDateYear, expirationDateHour,
+					expirationDateMinute, neverExpire, name, priority,
+					_getTypeSettings(actionRequest), serviceContext);
 			}
 			else if (cmd.equals("deleteProduct")) {
 				COREntry corEntry = _corEntryService.getCOREntry(corEntryId);

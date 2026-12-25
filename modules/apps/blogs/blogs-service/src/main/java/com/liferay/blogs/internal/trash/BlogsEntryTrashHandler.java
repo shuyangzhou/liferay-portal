@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.trash.TrashHandler;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.trash.BaseTrashHandler;
-import com.liferay.trash.TrashHelper;
 import com.liferay.trash.constants.TrashActionKeys;
 
 import jakarta.portlet.PortletRequest;
@@ -102,14 +101,9 @@ public class BlogsEntryTrashHandler extends BaseTrashHandler {
 	public boolean isRestorable(long classPK) throws PortalException {
 		BlogsEntry entry = _blogsEntryLocalService.getEntry(classPK);
 
-		if (!hasTrashPermission(
-				PermissionThreadLocal.getPermissionChecker(),
-				entry.getGroupId(), classPK, TrashActionKeys.RESTORE)) {
-
-			return false;
-		}
-
-		return !_trashHelper.isInTrashContainer(entry);
+		return hasTrashPermission(
+			PermissionThreadLocal.getPermissionChecker(), entry.getGroupId(),
+			classPK, TrashActionKeys.RESTORE);
 	}
 
 	@Override
@@ -169,8 +163,5 @@ public class BlogsEntryTrashHandler extends BaseTrashHandler {
 
 	@Reference
 	private Portal _portal;
-
-	@Reference
-	private TrashHelper _trashHelper;
 
 }

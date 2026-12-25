@@ -16,19 +16,16 @@ import java.util.Date;
 @JSON(strict = true)
 public class CommentJSONWS {
 
-	public CommentJSONWS() {
-	}
-
 	public CommentJSONWS(DiscussionComment discussionComment) {
-		setBody(discussionComment.getBody());
-		setCommentId(discussionComment.getCommentId());
-		setCreateDate(discussionComment.getCreateDate());
-		setDescendantCommentsCount(
-			discussionComment.getDescendantCommentsCount());
-		setModifiedDate(discussionComment.getModifiedDate());
-		setParentCommentId(discussionComment.getParentCommentId());
-		setUserId(discussionComment.getUserId());
-		setUserName(discussionComment.getUserName());
+		_body = discussionComment.getBody();
+		_commentId = discussionComment.getCommentId();
+		_createDate = discussionComment.getCreateDate();
+		_descendantCommentsCount =
+			discussionComment.getDescendantCommentsCount();
+		_modifiedDate = discussionComment.getModifiedDate();
+		_parentCommentId = discussionComment.getParentCommentId();
+		_userId = discussionComment.getUserId();
+		_userName = discussionComment.getUserName();
 	}
 
 	@JSON
@@ -71,45 +68,13 @@ public class CommentJSONWS {
 		return _userName;
 	}
 
-	public void setBody(String body) {
-		_body = body;
-	}
-
-	public void setCommentId(long commentId) {
-		_commentId = commentId;
-	}
-
-	public void setCreateDate(Date createDate) {
-		_createDate = createDate;
-	}
-
-	public void setDescendantCommentsCount(int descendantCommentsCount) {
-		_descendantCommentsCount = descendantCommentsCount;
-	}
-
-	public void setModifiedDate(Date modifiedDate) {
-		_modifiedDate = modifiedDate;
-	}
-
-	public void setParentCommentId(long parentCommentId) {
-		_parentCommentId = parentCommentId;
-	}
-
-	public void setUserId(long userId) {
-		_userId = userId;
-	}
-
-	public void setUserName(String userName) {
-		_userName = userName;
-	}
-
-	private String _body;
-	private long _commentId;
-	private Date _createDate;
-	private int _descendantCommentsCount;
-	private Date _modifiedDate;
-	private long _parentCommentId;
-	private long _userId;
-	private String _userName;
+	private final String _body;
+	private final long _commentId;
+	private final Date _createDate;
+	private final int _descendantCommentsCount;
+	private final Date _modifiedDate;
+	private final long _parentCommentId;
+	private final long _userId;
+	private final String _userName;
 
 }

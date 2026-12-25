@@ -32,10 +32,7 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Alejandro Tardín
  */
-@Component(
-	configurationPid = "com.liferay.asset.auto.tagger.configuration.AssetAutoTaggerConfiguration",
-	service = AssetAutoTagger.class
-)
+@Component(service = AssetAutoTagger.class)
 public class AssetAutoTaggerImpl implements AssetAutoTagger {
 
 	@Override

@@ -9,23 +9,20 @@ import com.liferay.commerce.product.configuration.AttachmentsConfiguration;
 import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPAttachmentFileEntriesDisplayContext;
-import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.option.CommerceOptionTypeRegistry;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.service.CPAttachmentFileEntryService;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelService;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
-import com.liferay.document.library.display.context.DLMimeTypeDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,11 +47,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CPDefinitionAttachmentsScreenNavigationEntry
 	extends CPDefinitionAttachmentsScreenNavigationCategory
 	implements ScreenNavigationEntry<CPDefinition> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, CPDefinition cpDefinition) {
@@ -92,16 +84,14 @@ public class CPDefinitionAttachmentsScreenNavigationEntry
 			cpAttachmentFileEntriesDisplayContext =
 				new CPAttachmentFileEntriesDisplayContext(
 					_actionHelper, _attachmentsConfiguration,
-					_commerceOptionTypeRegistry, _cpAttachmentFileEntryService,
-					_cpDefinitionOptionRelService, _cpInstanceHelper,
-					_dlMimeTypeDisplayContext, httpServletRequest,
-					_itemSelector);
+					_commerceOptionTypeRegistry, _cpDefinitionOptionRelService,
+					httpServletRequest, _itemSelector);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			cpAttachmentFileEntriesDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/attachment_file_entries.jsp");
 	}
@@ -121,25 +111,13 @@ public class CPDefinitionAttachmentsScreenNavigationEntry
 	private CommerceOptionTypeRegistry _commerceOptionTypeRegistry;
 
 	@Reference
-	private CPAttachmentFileEntryService _cpAttachmentFileEntryService;
-
-	@Reference
 	private CPDefinitionOptionRelService _cpDefinitionOptionRelService;
-
-	@Reference
-	private CPInstanceHelper _cpInstanceHelper;
 
 	@Reference
 	private CPTypeRegistry _cpTypeRegistry;
 
 	@Reference
-	private DLMimeTypeDisplayContext _dlMimeTypeDisplayContext;
-
-	@Reference
 	private ItemSelector _itemSelector;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(resource.name=" + CPConstants.RESOURCE_NAME_PRODUCT + ")"

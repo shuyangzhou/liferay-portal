@@ -13,7 +13,6 @@ import com.liferay.commerce.currency.constants.CommerceCurrencyExchangeRateConst
 import com.liferay.commerce.currency.constants.CommerceCurrencyPortletKeys;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyService;
-import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.currency.util.ExchangeRateProviderRegistry;
 import com.liferay.commerce.currency.web.internal.util.CommerceCurrencyUtil;
 import com.liferay.commerce.product.constants.CPField;
@@ -51,7 +50,6 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 import java.util.LinkedHashMap;
@@ -67,14 +65,12 @@ public class CommerceCurrenciesDisplayContext {
 
 	public CommerceCurrenciesDisplayContext(
 		CommerceCurrencyService commerceCurrencyService,
-		CommercePriceFormatter commercePriceFormatter,
 		ConfigurationProvider configurationProvider,
 		ExchangeRateProviderRegistry exchangeRateProviderRegistry,
 		PortletResourcePermission portletResourcePermission,
 		RenderRequest renderRequest, RenderResponse renderResponse) {
 
 		_commerceCurrencyService = commerceCurrencyService;
-		_commercePriceFormatter = commercePriceFormatter;
 		_configurationProvider = configurationProvider;
 		_exchangeRateProviderRegistry = exchangeRateProviderRegistry;
 		_portletResourcePermission = portletResourcePermission;
@@ -87,11 +83,6 @@ public class CommerceCurrenciesDisplayContext {
 			renderResponse);
 
 		_httpServletRequest = _liferayPortletRequest.getHttpServletRequest();
-	}
-
-	public String format(BigDecimal rate) throws PortalException {
-		return _commercePriceFormatter.format(
-			rate, PortalUtil.getLocale(_renderRequest));
 	}
 
 	public List<DropdownItem> getBulkActionDropdownItems() {
@@ -450,7 +441,6 @@ public class CommerceCurrenciesDisplayContext {
 
 	private CommerceCurrency _commerceCurrency;
 	private final CommerceCurrencyService _commerceCurrencyService;
-	private final CommercePriceFormatter _commercePriceFormatter;
 	private final ConfigurationProvider _configurationProvider;
 	private final ExchangeRateProviderRegistry _exchangeRateProviderRegistry;
 	private final HttpServletRequest _httpServletRequest;

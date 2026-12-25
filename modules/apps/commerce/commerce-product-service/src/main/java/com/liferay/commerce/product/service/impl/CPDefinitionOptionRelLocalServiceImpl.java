@@ -536,14 +536,7 @@ public class CPDefinitionOptionRelLocalServiceImpl
 			cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds =
 				new LinkedHashMap<>();
 
-		JSONArray jsonArray = _jsonFactory.createJSONArray();
-
-		if (JSONUtil.isJSONArray(json)) {
-			jsonArray = _jsonFactory.createJSONArray(json);
-		}
-		else {
-			jsonArray.put(_jsonFactory.createJSONObject(json));
-		}
+		JSONArray jsonArray = CPJSONUtil.toJSONArray(json);
 
 		for (int i = 0; i < jsonArray.length(); i++) {
 			JSONObject jsonObject = jsonArray.getJSONObject(i);

@@ -227,17 +227,8 @@ public class CPDefinitionVirtualSettingDisplayContext
 			return null;
 		}
 
-		long fileEntryId = cpDefinitionVirtualSetting.getSampleFileEntryId();
-
-		FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		return DLURLHelperUtil.getDownloadURL(
-			fileEntry, fileEntry.getLatestFileVersion(), themeDisplay,
-			StringPool.BLANK, true, false, true);
+		return getDownloadFileEntryURL(
+			cpDefinitionVirtualSetting.getSampleFileEntryId());
 	}
 
 	public FileEntry getFileEntry(long fileEntryId) throws PortalException {
@@ -303,13 +294,7 @@ public class CPDefinitionVirtualSettingDisplayContext
 			return null;
 		}
 
-		long fileEntryId = cpDefinitionVirtualSetting.getSampleFileEntryId();
-
-		if (fileEntryId > 0) {
-			return _dlAppService.getFileEntry(fileEntryId);
-		}
-
-		return null;
+		return getFileEntry(cpDefinitionVirtualSetting.getSampleFileEntryId());
 	}
 
 	public String getSampleItemSelctorURL() throws PortalException {

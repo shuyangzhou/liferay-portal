@@ -29,11 +29,7 @@ public abstract class BaseAssetsInfoCollectionProvider {
 			AssetRendererFactoryRegistryUtil.getIndexableClassNameIds(
 				companyId, true));
 		assetEntryQuery.setEnablePermissions(true);
-
-		if (pagination != null) {
-			assetEntryQuery.setEnd(pagination.getEnd());
-		}
-
+		assetEntryQuery.setEnd(pagination.getEnd());
 		assetEntryQuery.setGroupIds(new long[] {groupId});
 		assetEntryQuery.setListable(null);
 
@@ -45,10 +41,7 @@ public abstract class BaseAssetsInfoCollectionProvider {
 			(sort1 != null) ? _getOrderByType(sort1) : "DESC");
 		assetEntryQuery.setOrderByType1(
 			(sort2 != null) ? _getOrderByType(sort2) : "DESC");
-
-		if (pagination != null) {
-			assetEntryQuery.setStart(pagination.getStart());
-		}
+		assetEntryQuery.setStart(pagination.getStart());
 
 		return assetEntryQuery;
 	}

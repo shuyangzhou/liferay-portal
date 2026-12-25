@@ -32,10 +32,6 @@ public class ModelsImpl implements Models, Serializable {
 		return Collections.unmodifiableMap(_modelsMap);
 	}
 
-	public void clear() {
-		_modelsMap.clear();
-	}
-
 	@Override
 	public Object get(String name) {
 		return get(name, Object.class);

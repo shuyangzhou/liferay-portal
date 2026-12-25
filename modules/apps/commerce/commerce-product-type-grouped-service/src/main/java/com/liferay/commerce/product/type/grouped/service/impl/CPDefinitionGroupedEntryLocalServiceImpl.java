@@ -364,8 +364,7 @@ public class CPDefinitionGroupedEntryLocalServiceImpl
 			_cpDefinitionLocalService.getCPDefinition(
 				entryCProduct.getPublishedCPDefinitionId());
 
-		if ((cpDefinitionId == entryCProduct.getPublishedCPDefinitionId()) ||
-			GroupedCPTypeConstants.NAME.equals(
+		if (GroupedCPTypeConstants.NAME.equals(
 				entryCPDefinition.getProductTypeName())) {
 
 			throw new NoSuchCPDefinitionException();

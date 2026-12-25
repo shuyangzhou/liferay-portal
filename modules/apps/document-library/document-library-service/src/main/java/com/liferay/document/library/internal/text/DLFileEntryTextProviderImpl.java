@@ -17,7 +17,7 @@ import com.liferay.document.library.security.io.InputStreamSanitizer;
 import com.liferay.document.library.text.DLFileEntryTextProvider;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -33,20 +33,13 @@ import java.io.IOException;
 
 import java.nio.charset.StandardCharsets;
 
-import java.util.Map;
-
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Jhosseph Gonzalez
  */
-@Component(
-	configurationPid = "com.liferay.document.library.internal.configuration.DLIndexerConfiguration",
-	service = DLFileEntryTextProvider.class
-)
+@Component(service = DLFileEntryTextProvider.class)
 public class DLFileEntryTextProviderImpl implements DLFileEntryTextProvider {
 
 	@Override
@@ -75,13 +68,6 @@ public class DLFileEntryTextProviderImpl implements DLFileEntryTextProvider {
 		}
 	}
 
-	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_dlIndexerConfiguration = ConfigurableUtil.createConfigurable(
-			DLIndexerConfiguration.class, properties);
-	}
-
 	private String _getText(
 			DLFileEntry dlFileEntry, DLFileVersion dlFileVersion)
 		throws IOException, PortalException {
@@ -91,7 +77,11 @@ public class DLFileEntryTextProviderImpl implements DLFileEntryTextProvider {
 
 		String indexVersionLabel = dlFileVersion.getStoreFileName() + ".index";
 
-		if (_dlIndexerConfiguration.cacheTextExtraction()) {
+		DLIndexerConfiguration dlIndexerConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				DLIndexerConfiguration.class, dlFileEntry.getCompanyId());
+
+		if (dlIndexerConfiguration.cacheTextExtraction()) {
 			try {
 				String string = StreamUtil.toString(
 					_dlStore.getFileAsStream(
@@ -135,7 +125,7 @@ public class DLFileEntryTextProviderImpl implements DLFileEntryTextProvider {
 			}
 		}
 
-		if (_dlIndexerConfiguration.cacheTextExtraction() &&
+		if (dlIndexerConfiguration.cacheTextExtraction() &&
 			!_isReadOnlyCtCollection()) {
 
 			byte[] bytes = null;
@@ -189,9 +179,10 @@ public class DLFileEntryTextProviderImpl implements DLFileEntryTextProvider {
 		DLFileEntryTextProviderImpl.class);
 
 	@Reference
-	private CTCollectionLocalService _ctCollectionLocalService;
+	private ConfigurationProvider _configurationProvider;
 
-	private volatile DLIndexerConfiguration _dlIndexerConfiguration;
+	@Reference
+	private CTCollectionLocalService _ctCollectionLocalService;
 
 	@Reference
 	private DLStore _dlStore;

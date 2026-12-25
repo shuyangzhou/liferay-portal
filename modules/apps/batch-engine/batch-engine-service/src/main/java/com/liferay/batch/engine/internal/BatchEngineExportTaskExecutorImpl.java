@@ -299,9 +299,10 @@ public class BatchEngineExportTaskExecutorImpl
 			Sort[] sorts = _getSorts(
 				batchEngineTaskItemDelegate, parameters, user);
 
-			Page<?> page = batchEngineTaskItemDelegate.read(
-				filter, Pagination.of(1, exportBatchSize), sorts,
-				filteredParameters, (String)parameters.get("search"));
+			Page<?> page = _readPage(
+				batchEngineTaskItemDelegate, filter,
+				Pagination.of(1, exportBatchSize), filteredParameters,
+				(String)parameters.get("search"), sorts);
 
 			batchEngineExportTask.setTotalItemsCount(
 				Math.toIntExact(page.getTotalCount()));
@@ -363,11 +364,11 @@ public class BatchEngineExportTaskExecutorImpl
 					break;
 				}
 
-				page = batchEngineTaskItemDelegate.read(
-					filter,
+				page = _readPage(
+					batchEngineTaskItemDelegate, filter,
 					Pagination.of((int)page.getPage() + 1, exportBatchSize),
-					sorts, filteredParameters,
-					(String)parameters.get("search"));
+					filteredParameters, (String)parameters.get("search"),
+					sorts);
 
 				items = page.getItems();
 			}
@@ -598,6 +599,30 @@ public class BatchEngineExportTaskExecutorImpl
 		zipOutputStream.putNextEntry(zipEntry);
 
 		return zipOutputStream;
+	}
+
+	private Page<?> _readPage(
+			BatchEngineTaskItemDelegate<?> batchEngineTaskItemDelegate,
+			Filter filter, Pagination pagination,
+			Map<String, Serializable> parameters, String search, Sort[] sorts)
+		throws Exception {
+
+		Page<?> page = batchEngineTaskItemDelegate.read(
+			filter, pagination, sorts, parameters, search);
+
+		Collection<?> items = page.getItems();
+
+		while (items.isEmpty() && page.hasNext()) {
+			page = batchEngineTaskItemDelegate.read(
+				filter,
+				Pagination.of(
+					(int)page.getPage() + 1, pagination.getPageSize()),
+				sorts, parameters, search);
+
+			items = page.getItems();
+		}
+
+		return page;
 	}
 
 	private Map<String, List<String>> _toMultivaluedMap(

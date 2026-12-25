@@ -78,10 +78,6 @@ public class AssetBrowserDisplayContext {
 		assetEntrySearchContainer.setOrderByCol(getOrderByCol());
 		assetEntrySearchContainer.setOrderByType(getOrderByType());
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		Sort sort = null;
 
 		boolean orderByAsc = false;
@@ -96,14 +92,14 @@ public class AssetBrowserDisplayContext {
 		else if (Objects.equals(getOrderByCol(), "title")) {
 			sort = new Sort(
 				Field.getSortableFieldName(
-					"localized_title_".concat(themeDisplay.getLanguageId())),
+					"localized_title_".concat(_themeDisplay.getLanguageId())),
 				Sort.STRING_TYPE, !orderByAsc);
 		}
 
 		Hits hits = _search(
-			themeDisplay.getCompanyId(), assetEntrySearchContainer.getEnd(),
+			_themeDisplay.getCompanyId(), assetEntrySearchContainer.getEnd(),
 			sort, assetEntrySearchContainer.getStart(),
-			themeDisplay.getUserId());
+			_themeDisplay.getUserId());
 
 		assetEntrySearchContainer.setResultsAndTotal(
 			() -> _assetHelper.getAssetEntries(hits), hits.getLength());

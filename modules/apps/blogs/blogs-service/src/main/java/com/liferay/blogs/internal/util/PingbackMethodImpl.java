@@ -62,17 +62,11 @@ public class PingbackMethodImpl implements Method {
 
 	public static final int ACCESS_DENIED = 49;
 
-	public static final int GENERIC_FAULT = 0;
-
 	public static final int PINGBACK_ALREADY_REGISTERED = 48;
-
-	public static final int SERVER_ERROR = 50;
 
 	public static final int SOURCE_URI_DOES_NOT_EXIST = 16;
 
 	public static final int SOURCE_URI_INVALID = 17;
-
-	public static final int TARGET_URI_DOES_NOT_EXIST = 32;
 
 	public static final int TARGET_URI_INVALID = 33;
 

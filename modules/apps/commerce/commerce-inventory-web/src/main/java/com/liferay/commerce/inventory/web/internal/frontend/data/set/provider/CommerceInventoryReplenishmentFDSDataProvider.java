@@ -97,8 +97,7 @@ public class CommerceInventoryReplenishmentFDSDataProvider
 						commerceInventoryReplenishmentItem.getCompanyId(),
 						quantity, commerceInventoryReplenishmentItem.getSku(),
 						commerceInventoryReplenishmentItem.
-							getUnitOfMeasureKey()),
-					commerceInventoryReplenishmentItem.getUnitOfMeasureKey());
+							getUnitOfMeasureKey()));
 			});
 	}
 

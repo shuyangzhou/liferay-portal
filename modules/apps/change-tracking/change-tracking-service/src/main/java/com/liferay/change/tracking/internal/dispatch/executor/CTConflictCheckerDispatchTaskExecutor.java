@@ -81,7 +81,7 @@ public class CTConflictCheckerDispatchTaskExecutor
 						"showConflicts", true
 					),
 					_ctUserNotificationSender.getPublicationRoleUserIds(
-						ctCollection, true, PublicationRoleConstants.NAME_ADMIN,
+						ctCollection, PublicationRoleConstants.NAME_ADMIN,
 						PublicationRoleConstants.NAME_EDITOR,
 						PublicationRoleConstants.NAME_PUBLISHER));
 			});

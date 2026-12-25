@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.RenderRequest;
@@ -71,17 +70,8 @@ public class AssetListItemDescriptor
 
 	@Override
 	public String getSubtitle(Locale locale) {
-		String type = _assetListEntryItemSelectorDisplayContext.getType(
-			_assetListEntry, _themeDisplay.getLocale());
-
-		String subtype = _assetListEntryItemSelectorDisplayContext.getSubtype(
-			_assetListEntry);
-
-		if (Validator.isNull(subtype)) {
-			return type;
-		}
-
-		return type + " - " + subtype;
+		return _assetListEntryItemSelectorDisplayContext.getSubtitle(
+			_assetListEntry, locale);
 	}
 
 	@Override

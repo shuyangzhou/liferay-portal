@@ -31,11 +31,7 @@ public class BlogsEntryModelIndexerWriterContributor
 			return IndexerWriterMode.UPDATE;
 		}
 
-		if (!blogsEntry.isApproved() && !blogsEntry.isInTrash()) {
-			return IndexerWriterMode.SKIP;
-		}
-
-		return IndexerWriterMode.DELETE;
+		return IndexerWriterMode.SKIP;
 	}
 
 }

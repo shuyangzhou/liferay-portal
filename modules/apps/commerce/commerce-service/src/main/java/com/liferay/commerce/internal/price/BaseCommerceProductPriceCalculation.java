@@ -6,7 +6,6 @@
 package com.liferay.commerce.internal.price;
 
 import com.liferay.account.model.AccountEntry;
-import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.model.CommerceMoney;
@@ -432,9 +431,6 @@ public abstract class BaseCommerceProductPriceCalculation
 				commerceContext.getCommerceCurrency(),
 				finalPriceWithTaxAmount));
 	}
-
-	@Reference
-	protected AccountEntryLocalService accountEntryLocalService;
 
 	@Reference
 	protected CommerceChannelAccountEntryRelLocalService

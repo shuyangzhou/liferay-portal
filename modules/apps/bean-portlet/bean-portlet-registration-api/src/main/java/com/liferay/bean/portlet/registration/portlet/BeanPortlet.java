@@ -577,12 +577,6 @@ public class BeanPortlet {
 				supportedPublishingEvents);
 		}
 
-		if (!supportedProcessingEvents.isEmpty()) {
-			dictionary.put(
-				"jakarta.portlet.supported-processing-event",
-				supportedProcessingEvents);
-		}
-
 		// jakarta.portlet.version
 
 		dictionary.put("jakarta.portlet.version", beanApp.getSpecVersion());

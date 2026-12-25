@@ -22,11 +22,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Queue;
 import java.util.function.Supplier;
 
 /**
@@ -38,15 +36,14 @@ public class ItemClassIndexUtil {
 	public static Map<String, ObjectValuePair<Field, Method>> index(
 		Class<?> itemClass) {
 
-		Queue<Class<?>> queue = new LinkedList<>();
-
 		Map<String, ObjectValuePair<Field, Method>> fieldNameObjectValuePairs =
-			_fieldNameObjectValuePairs.computeIfAbsent(
-				itemClass, clazz -> _index(clazz, queue));
+			_fieldNameObjectValuePairs.get(itemClass);
 
-		while ((itemClass = queue.poll()) != null) {
-			_fieldNameObjectValuePairs.computeIfAbsent(
-				itemClass, clazz -> _index(clazz, queue));
+		if (fieldNameObjectValuePairs == null) {
+			fieldNameObjectValuePairs = _index(itemClass);
+
+			_fieldNameObjectValuePairs.putIfAbsent(
+				itemClass, fieldNameObjectValuePairs);
 		}
 
 		return fieldNameObjectValuePairs;
@@ -125,7 +122,7 @@ public class ItemClassIndexUtil {
 	}
 
 	private static Map<String, ObjectValuePair<Field, Method>> _index(
-		Class<?> clazz, Queue<Class<?>> queue) {
+		Class<?> clazz) {
 
 		Map<String, ObjectValuePair<Field, Method>> fieldNameObjectValuePairs =
 			new HashMap<>();
@@ -154,18 +151,6 @@ public class ItemClassIndexUtil {
 					name,
 					new ObjectValuePair<>(
 						field, _getGetterMethod(clazz, field, name)));
-
-				Class<?> fieldClass = field.getType();
-
-				if (isIterable(fieldClass) || isMap(fieldClass) ||
-					isSingleColumnAdoptableArray(fieldClass) ||
-					isSingleColumnAdoptableValue(fieldClass) ||
-					Objects.equals(clazz, fieldClass)) {
-
-					continue;
-				}
-
-				queue.add(clazz);
 			}
 
 			if (Objects.equals(

@@ -75,17 +75,30 @@ public class SelectAssetVocabularyDisplayContext {
 	}
 
 	public String getAssetVocabularyTitle(AssetVocabulary assetVocabulary) {
-		if (assetVocabulary == null) {
-			return null;
-		}
-
 		return assetVocabulary.getTitle(_themeDisplay.getLocale());
 	}
 
 	public String getAssetVocabularyURL(long assetVocabularyId)
 		throws PortletException {
 
-		return _getAssetVocabularyURL(assetVocabularyId);
+		PortletResponse portletResponse =
+			(PortletResponse)_httpServletRequest.getAttribute(
+				JavaConstants.JAKARTA_PORTLET_RESPONSE);
+
+		return PortletURLBuilder.create(
+			PortletURLUtil.clone(
+				_portletURL,
+				PortalUtil.getLiferayPortletResponse(portletResponse))
+		).setBackURL(
+			ParamUtil.getString(
+				_httpServletRequest, "backURL",
+				PortalUtil.getCurrentURL(_httpServletRequest))
+		).setParameter(
+			"assetCategoryTreeNodeId", assetVocabularyId
+		).setParameter(
+			"assetCategoryTreeNodeType",
+			AssetCategoryTreeNodeConstants.TYPE_ASSET_VOCABULARY
+		).buildString();
 	}
 
 	public List<BreadcrumbEntry> getBreadcrumbEntries() {
@@ -113,29 +126,6 @@ public class SelectAssetVocabularyDisplayContext {
 				getCurrentAndAncestorSiteAndDepotGroupIds(
 					_themeDisplay.getScopeGroupId()),
 			new int[] {AssetVocabularyConstants.VISIBILITY_TYPE_PUBLIC});
-	}
-
-	private String _getAssetVocabularyURL(long assetVocabularyId)
-		throws PortletException {
-
-		PortletResponse portletResponse =
-			(PortletResponse)_httpServletRequest.getAttribute(
-				JavaConstants.JAKARTA_PORTLET_RESPONSE);
-
-		return PortletURLBuilder.create(
-			PortletURLUtil.clone(
-				_portletURL,
-				PortalUtil.getLiferayPortletResponse(portletResponse))
-		).setBackURL(
-			ParamUtil.getString(
-				_httpServletRequest, "backURL",
-				PortalUtil.getCurrentURL(_httpServletRequest))
-		).setParameter(
-			"assetCategoryTreeNodeId", assetVocabularyId
-		).setParameter(
-			"assetCategoryTreeNodeType",
-			AssetCategoryTreeNodeConstants.TYPE_ASSET_VOCABULARY
-		).buildString();
 	}
 
 	private PortletRequest _getPortletRequest() {

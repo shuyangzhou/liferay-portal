@@ -30,15 +30,7 @@ public class CPJSONUtil {
 			return jsonArray;
 		}
 
-		jsonArray = JSONFactoryUtil.createJSONArray();
-
-		String string = jsonObject.getString(key);
-
-		if (string != null) {
-			jsonArray.put(string);
-		}
-
-		return jsonArray;
+		return JSONUtil.put(jsonObject.getString(key));
 	}
 
 	public static boolean isEmpty(String json) {

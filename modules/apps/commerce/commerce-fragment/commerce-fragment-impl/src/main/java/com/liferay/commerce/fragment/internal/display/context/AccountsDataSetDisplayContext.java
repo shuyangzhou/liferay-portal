@@ -14,7 +14,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -29,13 +28,11 @@ public class AccountsDataSetDisplayContext extends BaseDisplayContext {
 
 	public AccountsDataSetDisplayContext(
 		Map<String, Object> configurationValues,
-		HttpServletRequest httpServletRequest, Language language,
-		Portal portal) {
+		HttpServletRequest httpServletRequest, Language language) {
 
 		super(configurationValues, httpServletRequest);
 
 		_language = language;
-		_portal = portal;
 
 		_commerceContext = (CommerceContext)httpServletRequest.getAttribute(
 			CommerceWebKeys.COMMERCE_CONTEXT);
@@ -63,6 +60,5 @@ public class AccountsDataSetDisplayContext extends BaseDisplayContext {
 
 	private final CommerceContext _commerceContext;
 	private final Language _language;
-	private final Portal _portal;
 
 }

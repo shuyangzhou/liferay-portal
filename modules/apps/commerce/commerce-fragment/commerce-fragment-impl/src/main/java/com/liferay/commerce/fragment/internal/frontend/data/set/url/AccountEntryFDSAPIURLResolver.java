@@ -8,7 +8,6 @@ package com.liferay.commerce.fragment.internal.frontend.data.set.url;
 import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.frontend.data.set.url.FDSAPIURLResolver;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -43,47 +42,16 @@ public class AccountEntryFDSAPIURLResolver implements FDSAPIURLResolver {
 			return StringPool.BLANK;
 		}
 
+		String accountEntryAllowedTypes = StringUtil.merge(
+			commerceContext.getAccountEntryAllowedTypes(), "', '");
+
 		return StringUtil.replace(
 			baseURL, new String[] {"{channelId}", "{filter}"},
 			new String[] {
 				String.valueOf(commerceContext.getCommerceChannelId()),
-				_getFilterString(commerceContext.getAccountEntryAllowedTypes())
+				StringPool.APOSTROPHE + accountEntryAllowedTypes +
+					StringPool.APOSTROPHE
 			});
-	}
-
-	private String _getFilterString(String[] accountEntryAllowedTypes) {
-		if (accountEntryAllowedTypes == null) {
-			return null;
-		}
-
-		if (accountEntryAllowedTypes.length == 0) {
-			return StringPool.BLANK;
-		}
-
-		if (accountEntryAllowedTypes.length == 1) {
-			return StringBundler.concat(
-				StringPool.APOSTROPHE, accountEntryAllowedTypes[0],
-				StringPool.APOSTROPHE);
-		}
-
-		StringBundler sb = new StringBundler(
-			(4 * accountEntryAllowedTypes.length) - 1);
-
-		for (int i = 0; i < accountEntryAllowedTypes.length; i++) {
-			if (i != 0) {
-				sb.append(", ");
-			}
-
-			sb.append(StringPool.APOSTROPHE);
-
-			String value = String.valueOf(accountEntryAllowedTypes[i]);
-
-			sb.append(value.trim());
-
-			sb.append(StringPool.APOSTROPHE);
-		}
-
-		return sb.toString();
 	}
 
 }

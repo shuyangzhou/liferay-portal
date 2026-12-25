@@ -363,9 +363,7 @@ public class AssetSearcher extends BaseSearcher {
 
 		booleanFilter.addRequiredTerm("visible", true);
 
-		if (booleanFilter.hasClauses() && !showInvisible) {
-			fullQuery.setPreBooleanFilter(booleanFilter);
-		}
+		fullQuery.setPreBooleanFilter(booleanFilter);
 	}
 
 	private void _addSearchAllCategories(

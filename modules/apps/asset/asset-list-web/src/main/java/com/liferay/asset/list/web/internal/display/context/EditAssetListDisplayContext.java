@@ -1030,15 +1030,8 @@ public class EditAssetListDisplayContext {
 			return _selectedSegmentsEntryIds;
 		}
 
-		List<AssetListEntrySegmentsEntryRel> assetListEntrySegmentsEntryRels =
-			getAssetListEntrySegmentsEntryRels();
-
-		if (assetListEntrySegmentsEntryRels == null) {
-			return null;
-		}
-
 		_selectedSegmentsEntryIds = TransformUtil.transformToLongArray(
-			assetListEntrySegmentsEntryRels,
+			getAssetListEntrySegmentsEntryRels(),
 			AssetListEntrySegmentsEntryRel::getSegmentsEntryId);
 
 		return _selectedSegmentsEntryIds;
@@ -1281,18 +1274,7 @@ public class EditAssetListDisplayContext {
 
 	private List<AssetCategory> _filterAssetCategories(long[] categoryIds) {
 		return TransformUtil.transformToList(
-			categoryIds,
-			categoryId -> {
-				AssetCategory category =
-					AssetCategoryLocalServiceUtil.fetchAssetCategory(
-						categoryId);
-
-				if (category == null) {
-					return null;
-				}
-
-				return category;
-			});
+			categoryIds, AssetCategoryLocalServiceUtil::fetchAssetCategory);
 	}
 
 	private List<Map<String, Object>> _getAssetCategorySelectedItems(

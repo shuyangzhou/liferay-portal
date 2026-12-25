@@ -46,6 +46,20 @@ public class DLStorageQuotaDLFileVersionModelListener
 	}
 
 	@Override
+	public void onAfterUpdate(
+			DLFileVersion originalDLFileVersion, DLFileVersion dlFileVersion)
+		throws ModelListenerException {
+
+		long increment =
+			dlFileVersion.getSize() - originalDLFileVersion.getSize();
+
+		if (increment != 0) {
+			_dlStorageQuotaLocalService.incrementStorageSize(
+				dlFileVersion.getCompanyId(), increment);
+		}
+	}
+
+	@Override
 	public void onBeforeCreate(DLFileVersion dlFileVersion)
 		throws ModelListenerException {
 

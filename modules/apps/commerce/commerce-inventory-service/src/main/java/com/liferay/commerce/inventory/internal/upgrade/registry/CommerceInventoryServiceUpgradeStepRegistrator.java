@@ -8,7 +8,6 @@ package com.liferay.commerce.inventory.internal.upgrade.registry;
 import com.liferay.commerce.inventory.internal.upgrade.v2_0_0.CommerceInventoryAuditUpgradeProcess;
 import com.liferay.commerce.inventory.internal.upgrade.v2_11_5.CommercePermissionUpgradeProcess;
 import com.liferay.commerce.inventory.internal.upgrade.v2_11_6.CommerceInventoryWarehouseUpgradeProcess;
-import com.liferay.commerce.inventory.internal.upgrade.v2_1_0.MVCCUpgradeProcess;
 import com.liferay.commerce.inventory.internal.upgrade.v2_6_0.util.CommerceInventoryWarehouseRelTable;
 import com.liferay.commerce.inventory.model.impl.CommerceInventoryAuditModelImpl;
 import com.liferay.commerce.inventory.model.impl.CommerceInventoryBookedQuantityModelImpl;
@@ -55,7 +54,7 @@ public class CommerceInventoryServiceUpgradeStepRegistrator
 		registry.register(
 			"1.2.0", "2.0.0", new CommerceInventoryAuditUpgradeProcess());
 
-		registry.register("2.0.0", "2.1.0", new MVCCUpgradeProcess());
+		registry.register("2.0.0", "2.1.0", new DummyUpgradeStep());
 
 		registry.register(
 			"2.1.0", "2.2.0",

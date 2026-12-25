@@ -144,18 +144,13 @@ public class CommerceChannelLocalServiceImpl
 		Map<Locale, String> nameMap = Collections.singletonMap(
 			serviceContext.getLocale(), name);
 
-		String typeSettings = null;
-
-		if (CommerceChannelConstants.CHANNEL_TYPE_SITE.equals(type)) {
-			typeSettings = _getGroupTypeSettings(null, siteGroupId);
-		}
-
 		Group group = _groupLocalService.addGroup(
 			StringPool.BLANK, user.getUserId(),
 			GroupConstants.DEFAULT_PARENT_GROUP_ID,
 			CommerceChannel.class.getName(), commerceChannelId,
 			GroupConstants.DEFAULT_LIVE_GROUP_ID, nameMap, null,
-			GroupConstants.TYPE_SITE_PRIVATE, typeSettings, false,
+			GroupConstants.TYPE_SITE_PRIVATE,
+			_getGroupTypeSettings(null, siteGroupId), false,
 			GroupConstants.DEFAULT_MEMBERSHIP_RESTRICTION, null, false, false,
 			true, null);
 
@@ -506,13 +501,13 @@ public class CommerceChannelLocalServiceImpl
 
 		commerceChannel = commerceChannelPersistence.update(commerceChannel);
 
-		if (CommerceChannelConstants.CHANNEL_TYPE_SITE.equals(type) &&
-			(siteGroupId != oldSiteGroupId)) {
-
+		if (siteGroupId != oldSiteGroupId) {
 			Group group = commerceChannel.getGroup();
 
-			_groupLocalService.updateGroup(
-				group.getGroupId(), _getGroupTypeSettings(group, siteGroupId));
+			String groupTypeSettings = _getGroupTypeSettings(
+				group, siteGroupId);
+
+			_groupLocalService.updateGroup(group, groupTypeSettings);
 		}
 
 		return commerceChannel;

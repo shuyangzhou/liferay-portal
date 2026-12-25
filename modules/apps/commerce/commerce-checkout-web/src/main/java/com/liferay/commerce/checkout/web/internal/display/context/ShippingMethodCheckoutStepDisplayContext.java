@@ -168,8 +168,7 @@ public class ShippingMethodCheckoutStepDisplayContext {
 			getCommerceShippingOptions(commerceShippingMethod);
 
 		if (!Objects.equals(
-				commerceShippingMethod.getEngineKey(), "by-weight") ||
-			Objects.equals(commerceShippingMethod.getEngineKey(), "fixed")) {
+				commerceShippingMethod.getEngineKey(), "by-weight")) {
 
 			return commerceShippingOptions;
 		}

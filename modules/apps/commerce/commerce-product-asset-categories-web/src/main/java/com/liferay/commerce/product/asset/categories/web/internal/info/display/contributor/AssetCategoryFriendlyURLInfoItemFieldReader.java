@@ -49,20 +49,16 @@ public class AssetCategoryFriendlyURLInfoItemFieldReader
 	@Override
 	public Object getValue(AssetCategory assetCategory) {
 		try {
-			FriendlyURLEntry friendlyURLEntry =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
-					_portal.getClassNameId(AssetCategory.class),
-					assetCategory.getCategoryId());
-
-			if (friendlyURLEntry == null) {
-				return null;
-			}
-
 			ThemeDisplay themeDisplay = _getThemeDisplay();
 
 			if (themeDisplay == null) {
 				return null;
 			}
+
+			FriendlyURLEntry friendlyURLEntry =
+				_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
+					_portal.getClassNameId(AssetCategory.class),
+					assetCategory.getCategoryId());
 
 			String groupFriendlyURL = _portal.getGroupFriendlyURL(
 				themeDisplay.getLayoutSet(), themeDisplay, false, false);

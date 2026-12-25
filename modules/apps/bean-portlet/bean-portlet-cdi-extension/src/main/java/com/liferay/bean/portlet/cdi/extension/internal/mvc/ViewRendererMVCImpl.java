@@ -98,6 +98,8 @@ public class ViewRendererMVCImpl implements ViewRenderer {
 
 				viewName = StringBundler.concat(
 					viewName, ".", defaultViewExtension);
+
+				portletRequest.setAttribute(VIEW_NAME, viewName);
 			}
 
 			ViewEngine supportingViewEngine = null;

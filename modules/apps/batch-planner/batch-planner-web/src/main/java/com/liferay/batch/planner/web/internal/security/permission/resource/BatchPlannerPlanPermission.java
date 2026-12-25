@@ -17,18 +17,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 public class BatchPlannerPlanPermission {
 
 	public static boolean contains(
-			PermissionChecker permissionChecker,
-			BatchPlannerPlan batchPlannerPlan, String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<BatchPlannerPlan> modelResourcePermission =
-			_batchPlannerPlanModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, batchPlannerPlan, actionId);
-	}
-
-	public static boolean contains(
 			PermissionChecker permissionChecker, long batchPlannerPlanId,
 			String actionId)
 		throws PortalException {

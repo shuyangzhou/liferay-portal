@@ -29,8 +29,8 @@ describe('date utils', () => {
 		const dateRange = getDateRange(RangeSelectors.Last30Days, new Date(0));
 
 		expect(dateRange).toEqual({
-			endDate: new Date('1969-12-01T00:00:00.000Z'),
-			startDate: new Date('1969-12-31T00:00:00.000Z'),
+			endDate: new Date('1969-12-31T00:00:00.000Z'),
+			startDate: new Date('1969-12-02T00:00:00.000Z'),
 		});
 	});
 

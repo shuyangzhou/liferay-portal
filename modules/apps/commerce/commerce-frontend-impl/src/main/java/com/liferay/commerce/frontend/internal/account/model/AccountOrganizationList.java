@@ -15,16 +15,11 @@ public class AccountOrganizationList {
 	public AccountOrganizationList(
 		List<AccountOrganization> organizations, int count) {
 
-		_organizations = organizations;
-		_count = count;
-
-		_success = true;
+		this(count, null, organizations, true);
 	}
 
 	public AccountOrganizationList(String[] errorMessages) {
-		_errorMessages = errorMessages;
-
-		_success = false;
+		this(0, errorMessages, null, false);
 	}
 
 	public int getCount() {
@@ -43,25 +38,19 @@ public class AccountOrganizationList {
 		return _success;
 	}
 
-	public void setCount(int count) {
+	private AccountOrganizationList(
+		int count, String[] errorMessages,
+		List<AccountOrganization> organizations, boolean success) {
+
 		_count = count;
-	}
-
-	public void setErrorMessages(String[] errorMessages) {
 		_errorMessages = errorMessages;
-	}
-
-	public void setOrganizations(List<AccountOrganization> organizations) {
 		_organizations = organizations;
-	}
-
-	public void setSuccess(boolean success) {
 		_success = success;
 	}
 
-	private int _count;
-	private String[] _errorMessages;
-	private List<AccountOrganization> _organizations;
-	private boolean _success;
+	private final int _count;
+	private final String[] _errorMessages;
+	private final List<AccountOrganization> _organizations;
+	private final boolean _success;
 
 }

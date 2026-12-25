@@ -9,12 +9,10 @@ import com.liferay.client.extension.type.CommerceCheckoutStepCET;
 import com.liferay.commerce.constants.CommerceCheckoutWebKeys;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.oauth.client.LocalOAuthClient;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.portal.catapult.PortalCatapult;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -57,8 +55,8 @@ public class ClientExtensionCommerceCheckoutStepTest {
 		_clientExtensionCommerceCheckoutStep =
 			new ClientExtensionCommerceCheckoutStep(
 				_commerceCheckoutStepCET,
-				_commercePaymentMethodGroupRelLocalService, _http, _jsonFactory,
-				_jspRenderer, _localOAuthClient, _oAuth2ApplicationLocalService,
+				_commercePaymentMethodGroupRelLocalService, _http,
+				_localOAuthClient, _oAuth2ApplicationLocalService,
 				_portalCatapult, _servletContext, _userService);
 	}
 
@@ -80,9 +78,8 @@ public class ClientExtensionCommerceCheckoutStepTest {
 				new ClientExtensionCommerceCheckoutStep(
 					_commerceCheckoutStepCET,
 					_commercePaymentMethodGroupRelLocalService, _http,
-					_jsonFactory, _jspRenderer, _localOAuthClient,
-					_oAuth2ApplicationLocalService, _portalCatapult,
-					_servletContext, _userService);
+					_localOAuthClient, _oAuth2ApplicationLocalService,
+					_portalCatapult, _servletContext, _userService);
 
 		Assert.assertFalse(
 			inactiveClientExtensionCommerceCheckoutStep.isActive(
@@ -131,9 +128,8 @@ public class ClientExtensionCommerceCheckoutStepTest {
 				new ClientExtensionCommerceCheckoutStep(
 					_commerceCheckoutStepCET,
 					_commercePaymentMethodGroupRelLocalService, _http,
-					_jsonFactory, _jspRenderer, _localOAuthClient,
-					_oAuth2ApplicationLocalService, _portalCatapult,
-					_servletContext, _userService);
+					_localOAuthClient, _oAuth2ApplicationLocalService,
+					_portalCatapult, _servletContext, _userService);
 
 		Assert.assertTrue(
 			clientExtensionCommerceCheckoutStep.isContinueAfterPayment());
@@ -241,8 +237,6 @@ public class ClientExtensionCommerceCheckoutStepTest {
 		_commercePaymentMethodGroupRelLocalService = Mockito.mock(
 			CommercePaymentMethodGroupRelLocalService.class);
 	private final Http _http = Mockito.mock(Http.class);
-	private final JSONFactory _jsonFactory = Mockito.mock(JSONFactory.class);
-	private final JSPRenderer _jspRenderer = Mockito.mock(JSPRenderer.class);
 	private final LocalOAuthClient _localOAuthClient = Mockito.mock(
 		LocalOAuthClient.class);
 	private final OAuth2ApplicationLocalService _oAuth2ApplicationLocalService =

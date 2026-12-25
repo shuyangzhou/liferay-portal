@@ -12,11 +12,11 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.service.AddressLocalService;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -52,10 +52,13 @@ public class AccountAddressQualifiersDisplayContext {
 	}
 
 	public List<FDSActionDropdownItem>
-			getAccountAddressChannelFDSActionDropdownItems()
-		throws PortalException {
+		getAccountAddressChannelFDSActionDropdownItems() {
 
-		return getFDSActionTemplates();
+		return ListUtil.fromArray(
+			new FDSActionDropdownItem(
+				null, "trash", "remove",
+				LanguageUtil.get(_httpServletRequest, "remove"), "delete",
+				"delete", "headless"));
 	}
 
 	public String getAccountAddressChannelsAPIURL() throws PortalException {
@@ -84,19 +87,6 @@ public class AccountAddressQualifiersDisplayContext {
 		}
 
 		return "all";
-	}
-
-	protected List<FDSActionDropdownItem> getFDSActionTemplates() {
-		List<FDSActionDropdownItem> fdsActionDropdownItems = new ArrayList<>();
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			null, "trash", "remove",
-			LanguageUtil.get(_httpServletRequest, "remove"), "delete", "delete",
-			"headless");
-
-		fdsActionDropdownItems.add(fdsActionDropdownItem);
-
-		return fdsActionDropdownItems;
 	}
 
 	private Address _address;

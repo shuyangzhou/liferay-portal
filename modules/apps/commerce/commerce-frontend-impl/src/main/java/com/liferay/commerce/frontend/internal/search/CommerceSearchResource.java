@@ -54,7 +54,6 @@ import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -77,7 +76,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -529,9 +527,6 @@ public class CommerceSearchResource {
 
 		List<SearchItemModel> searchItemModels = new ArrayList<>();
 
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", themeDisplay.getLocale(), getClass());
-
 		SearchContext searchContext = new SearchContext();
 
 		Map<String, Serializable> attributes =
@@ -581,7 +576,8 @@ public class CommerceSearchResource {
 		if (cpDataSourceResult.getLength() > 0) {
 			searchItemModels.add(
 				new SearchItemModel(
-					"label", _language.get(resourceBundle, "catalog[noun]")));
+					"label",
+					_language.get(themeDisplay.getLocale(), "catalog[noun]")));
 		}
 
 		for (CPCatalogEntry cpCatalogEntry :
@@ -598,7 +594,8 @@ public class CommerceSearchResource {
 			url = HttpComponentsUtil.addParameter(url, "q", queryString);
 
 			SearchItemModel searchItemModel = new SearchItemModel(
-				"category", _language.get(resourceBundle, "catalog[noun]"));
+				"category",
+				_language.get(themeDisplay.getLocale(), "catalog[noun]"));
 
 			searchItemModel.setUrl(url);
 

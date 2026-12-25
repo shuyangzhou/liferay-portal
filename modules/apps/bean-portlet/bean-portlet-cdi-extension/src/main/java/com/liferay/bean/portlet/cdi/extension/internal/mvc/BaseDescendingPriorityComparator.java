@@ -15,10 +15,6 @@ import java.util.Comparator;
 public abstract class BaseDescendingPriorityComparator<T>
 	implements Comparator<T> {
 
-	public BaseDescendingPriorityComparator() {
-		this(0);
-	}
-
 	public BaseDescendingPriorityComparator(int defaultPriority) {
 		_defaultPriority = defaultPriority;
 	}

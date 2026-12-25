@@ -8,7 +8,6 @@ package com.liferay.commerce.internal.order.status;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.status.CommerceOrderStatus;
-import com.liferay.commerce.order.status.CommerceOrderStatusRegistry;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -76,15 +75,11 @@ public class CancelledCommerceOrderStatusImpl implements CommerceOrderStatus {
 	public boolean isTransitionCriteriaMet(CommerceOrder commerceOrder)
 		throws PortalException {
 
-		CommerceOrderStatus currentCommerceOrderStatus =
-			_commerceOrderStatusRegistry.getCommerceOrderStatus(
-				commerceOrder.getOrderStatus());
-
-		if ((currentCommerceOrderStatus.getKey() !=
+		if ((commerceOrder.getOrderStatus() !=
 				CommerceOrderConstants.ORDER_STATUS_CANCELLED) &&
-			(currentCommerceOrderStatus.getKey() !=
+			(commerceOrder.getOrderStatus() !=
 				CommerceOrderConstants.ORDER_STATUS_COMPLETED) &&
-			(currentCommerceOrderStatus.getKey() !=
+			(commerceOrder.getOrderStatus() !=
 				CommerceOrderConstants.ORDER_STATUS_OPEN)) {
 
 			return true;
@@ -101,9 +96,6 @@ public class CancelledCommerceOrderStatusImpl implements CommerceOrderStatus {
 		policyOption = ReferencePolicyOption.GREEDY
 	)
 	private volatile CommerceOrderService _commerceOrderService;
-
-	@Reference
-	private CommerceOrderStatusRegistry _commerceOrderStatusRegistry;
 
 	@Reference
 	private Language _language;

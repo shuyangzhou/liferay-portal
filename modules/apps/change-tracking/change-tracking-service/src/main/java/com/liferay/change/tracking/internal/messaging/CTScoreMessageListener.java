@@ -24,12 +24,9 @@ import com.liferay.portal.kernel.messaging.DestinationFactory;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageListener;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.kernel.util.SetUtil;
 
 import java.util.Objects;
-import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
@@ -100,11 +97,6 @@ public class CTScoreMessageListener extends BaseMessageListener {
 		_ctScoreSizeClassificationCache.put(ctCollectionId, sizeClassification);
 
 		try {
-			Set<Long> userIds = SetUtil.fromArray(
-				_ctUserNotificationSender.getPublicationRoleUserIds(
-					ctCollection, true, PublicationRoleConstants.NAME_ADMIN,
-					PublicationRoleConstants.NAME_PUBLISHER));
-
 			_ctUserNotificationSender.sendUserNotificationEvents(
 				JSONUtil.put(
 					"ctCollectionId", ctCollectionId
@@ -116,7 +108,9 @@ public class CTScoreMessageListener extends BaseMessageListener {
 				).put(
 					"sizeClassification", sizeClassification
 				),
-				ArrayUtil.toLongArray(userIds));
+				_ctUserNotificationSender.getPublicationRoleUserIds(
+					ctCollection, PublicationRoleConstants.NAME_ADMIN,
+					PublicationRoleConstants.NAME_PUBLISHER));
 		}
 		catch (PortalException portalException) {
 			_log.error(

@@ -153,10 +153,8 @@ public class AddDefaultAccountRolesPortalInstanceLifecycleListener
 
 			_roleLocalService.addRole(
 				RoleConstants.toSystemRoleExternalReferenceCode(roleName),
-				guestUser.getUserId(), null, 0,
-				AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_MANAGER, null,
-				AccountRoleConstants.roleDescriptionsMap.get(
-					AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_MANAGER),
+				guestUser.getUserId(), null, 0, roleName, null,
+				AccountRoleConstants.roleDescriptionsMap.get(roleName),
 				RoleConstants.TYPE_ORGANIZATION, null, null);
 
 			return true;

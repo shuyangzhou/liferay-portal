@@ -55,197 +55,14 @@ public class CORCommerceOrderValidator implements CommerceOrderValidator {
 			Locale locale, CommerceOrder commerceOrder)
 		throws PortalException {
 
-		AccountEntry accountEntry = commerceOrder.getAccountEntry();
+		String errorMessage = _validate(
+			commerceOrder, _getCOREntries(commerceOrder), locale);
 
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
-				commerceOrder.getGroupId());
-
-		List<COREntry> corEntries =
-			_corEntryLocalService.
-				getAccountEntryAndCommerceChannelAndCommerceOrderTypeCOREntries(
-					commerceOrder.getCompanyId(),
-					accountEntry.getAccountEntryId(),
-					commerceChannel.getCommerceChannelId(),
-					commerceOrder.getCommerceOrderTypeId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
+		if (Validator.isBlank(errorMessage)) {
+			return new CommerceOrderValidatorResult(true);
 		}
 
-		corEntries =
-			_corEntryLocalService.getAccountEntryAndCommerceOrderTypeCOREntries(
-				commerceOrder.getCompanyId(), accountEntry.getAccountEntryId(),
-				commerceOrder.getCommerceOrderTypeId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries =
-			_corEntryLocalService.getAccountEntryAndCommerceChannelCOREntries(
-				commerceOrder.getCompanyId(), accountEntry.getAccountEntryId(),
-				commerceChannel.getCommerceChannelId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries = _corEntryLocalService.getAccountEntryCOREntries(
-			commerceOrder.getCompanyId(), accountEntry.getAccountEntryId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		long[] commerceAccountGroupIds =
-			_accountGroupLocalService.getAccountGroupIds(
-				accountEntry.getAccountEntryId());
-
-		corEntries =
-			_corEntryLocalService.
-				getAccountGroupsAndCommerceChannelAndCommerceOrderTypeCOREntries(
-					commerceOrder.getCompanyId(), commerceAccountGroupIds,
-					commerceChannel.getCommerceChannelId(),
-					commerceOrder.getCommerceOrderTypeId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries =
-			_corEntryLocalService.
-				getAccountGroupsAndCommerceOrderTypeCOREntries(
-					commerceOrder.getCompanyId(), commerceAccountGroupIds,
-					commerceOrder.getCommerceOrderTypeId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries =
-			_corEntryLocalService.getAccountGroupsAndCommerceChannelCOREntries(
-				commerceOrder.getCompanyId(), commerceAccountGroupIds,
-				commerceChannel.getCommerceChannelId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries = _corEntryLocalService.getAccountGroupsCOREntries(
-			commerceOrder.getCompanyId(), commerceAccountGroupIds);
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries =
-			_corEntryLocalService.
-				getCommerceChannelAndCommerceOrderTypeCOREntries(
-					commerceOrder.getCompanyId(),
-					commerceChannel.getCommerceChannelId(),
-					commerceOrder.getCommerceOrderTypeId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries = _corEntryLocalService.getCommerceOrderTypeCOREntries(
-			commerceOrder.getCompanyId(),
-			commerceOrder.getCommerceOrderTypeId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries = _corEntryLocalService.getCommerceChannelCOREntries(
-			commerceOrder.getCompanyId(),
-			commerceChannel.getCommerceChannelId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		corEntries = _corEntryLocalService.getUnqualifiedCOREntries(
-			commerceOrder.getCompanyId());
-
-		if (!corEntries.isEmpty()) {
-			String errorMessage = _validate(commerceOrder, corEntries, locale);
-
-			if (Validator.isBlank(errorMessage)) {
-				return new CommerceOrderValidatorResult(true);
-			}
-
-			return new CommerceOrderValidatorResult(false, errorMessage);
-		}
-
-		return new CommerceOrderValidatorResult(true);
+		return new CommerceOrderValidatorResult(false, errorMessage);
 	}
 
 	@Override
@@ -263,6 +80,124 @@ public class CORCommerceOrderValidator implements CommerceOrderValidator {
 		throws PortalException {
 
 		return new CommerceOrderValidatorResult(true);
+	}
+
+	private List<COREntry> _getCOREntries(CommerceOrder commerceOrder)
+		throws PortalException {
+
+		AccountEntry accountEntry = commerceOrder.getAccountEntry();
+
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
+				commerceOrder.getGroupId());
+
+		List<COREntry> corEntries =
+			_corEntryLocalService.
+				getAccountEntryAndCommerceChannelAndCommerceOrderTypeCOREntries(
+					commerceOrder.getCompanyId(),
+					accountEntry.getAccountEntryId(),
+					commerceChannel.getCommerceChannelId(),
+					commerceOrder.getCommerceOrderTypeId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries =
+			_corEntryLocalService.getAccountEntryAndCommerceOrderTypeCOREntries(
+				commerceOrder.getCompanyId(), accountEntry.getAccountEntryId(),
+				commerceOrder.getCommerceOrderTypeId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries =
+			_corEntryLocalService.getAccountEntryAndCommerceChannelCOREntries(
+				commerceOrder.getCompanyId(), accountEntry.getAccountEntryId(),
+				commerceChannel.getCommerceChannelId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries = _corEntryLocalService.getAccountEntryCOREntries(
+			commerceOrder.getCompanyId(), accountEntry.getAccountEntryId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		long[] commerceAccountGroupIds =
+			_accountGroupLocalService.getAccountGroupIds(
+				accountEntry.getAccountEntryId());
+
+		corEntries =
+			_corEntryLocalService.
+				getAccountGroupsAndCommerceChannelAndCommerceOrderTypeCOREntries(
+					commerceOrder.getCompanyId(), commerceAccountGroupIds,
+					commerceChannel.getCommerceChannelId(),
+					commerceOrder.getCommerceOrderTypeId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries =
+			_corEntryLocalService.
+				getAccountGroupsAndCommerceOrderTypeCOREntries(
+					commerceOrder.getCompanyId(), commerceAccountGroupIds,
+					commerceOrder.getCommerceOrderTypeId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries =
+			_corEntryLocalService.getAccountGroupsAndCommerceChannelCOREntries(
+				commerceOrder.getCompanyId(), commerceAccountGroupIds,
+				commerceChannel.getCommerceChannelId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries = _corEntryLocalService.getAccountGroupsCOREntries(
+			commerceOrder.getCompanyId(), commerceAccountGroupIds);
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries =
+			_corEntryLocalService.
+				getCommerceChannelAndCommerceOrderTypeCOREntries(
+					commerceOrder.getCompanyId(),
+					commerceChannel.getCommerceChannelId(),
+					commerceOrder.getCommerceOrderTypeId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries = _corEntryLocalService.getCommerceOrderTypeCOREntries(
+			commerceOrder.getCompanyId(),
+			commerceOrder.getCommerceOrderTypeId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		corEntries = _corEntryLocalService.getCommerceChannelCOREntries(
+			commerceOrder.getCompanyId(),
+			commerceChannel.getCommerceChannelId());
+
+		if (!corEntries.isEmpty()) {
+			return corEntries;
+		}
+
+		return _corEntryLocalService.getUnqualifiedCOREntries(
+			commerceOrder.getCompanyId());
 	}
 
 	private String _validate(

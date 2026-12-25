@@ -112,8 +112,7 @@ public class CommercePricingClassCPDefinitionRelServiceImpl
 			commercePricingClassCPDefinitionRel.getCommercePricingClassId(),
 			ActionKeys.VIEW);
 
-		return commercePricingClassCPDefinitionRelPersistence.fetchByPrimaryKey(
-			commercePricingClassCPDefinitionRelId);
+		return commercePricingClassCPDefinitionRel;
 	}
 
 	@Override
