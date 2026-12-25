@@ -29,7 +29,7 @@ import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -58,7 +58,7 @@ public class OverviewResourceImpl extends BaseOverviewResourceImpl {
 			Integer rangeKey, String rangeStart)
 		throws Exception {
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
 		List<DepotEntry> depotEntries = DepotEntryUtil.getDepotEntries(
 			ActionKeys.VIEW, contextCompany.getCompanyId(), depotEntryId);
@@ -84,7 +84,7 @@ public class OverviewResourceImpl extends BaseOverviewResourceImpl {
 			Integer rangeKey, String rangeStart)
 		throws Exception {
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
 		List<DepotEntry> depotEntries = DepotEntryUtil.getDepotEntries(
 			ActionKeys.VIEW, contextCompany.getCompanyId(), depotEntryId);
@@ -262,10 +262,11 @@ public class OverviewResourceImpl extends BaseOverviewResourceImpl {
 			predicate = predicate.and(
 				ObjectEntryTable.INSTANCE.createDate.gte(startDate));
 
-			if (Validator.isNotNull(rangeEnd)) {
+			Date endDate = DateRangeUtil.getEndDate(rangeEnd, rangeKey);
+
+			if (endDate != null) {
 				predicate = predicate.and(
-					ObjectEntryTable.INSTANCE.createDate.lte(
-						DateRangeUtil.getEndDate(rangeEnd)));
+					ObjectEntryTable.INSTANCE.createDate.lte(endDate));
 			}
 		}
 		else {

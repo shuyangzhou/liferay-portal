@@ -25,10 +25,6 @@ public class CPConfigurationListModelListener
 	public void onAfterRemove(CPConfigurationList cpConfigurationList)
 		throws ModelListenerException {
 
-		if (cpConfigurationList == null) {
-			return;
-		}
-
 		try {
 			_cpConfigurationListLocalService.deleteCPConfigurationListRels(
 				cpConfigurationList.getCPConfigurationListId());

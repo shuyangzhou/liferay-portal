@@ -114,10 +114,12 @@ public interface CommerceOptionValue {
 
 				@Override
 				public String toJSON() {
+					BigDecimal quantity = _quantity.stripTrailingZeros();
+
 					return String.format(
 						_JSON_SERIALIZED_PATTERN, _cpInstanceId, _optionKey,
-						_price, _priceType, _quantity, _unitOfMeasureKey,
-						_optionValueKey);
+						_price, _priceType, quantity.toPlainString(),
+						_unitOfMeasureKey, _optionValueKey);
 				}
 
 				private final long _cpInstanceId = Builder.this._cpInstanceId;
@@ -177,7 +179,7 @@ public interface CommerceOptionValue {
 
 		private static final String _JSON_SERIALIZED_PATTERN =
 			"{\"cpInstanceId\":%d, \"key\":\"%s\", \"price\":\"%s\", " +
-				"\"priceType\":\"%s\", \"quantity\":%.0f, " +
+				"\"priceType\":\"%s\", \"quantity\":%s, " +
 					"\"unitOfMeasureKey\":\"%s\", \"value\":\"%s\"}";
 
 		private long _cpInstanceId;

@@ -262,6 +262,8 @@ public class CPDefinitionOptionRelLocalServiceImpl
 		CPDefinitionOptionRel cpDefinitionOptionRel =
 			cpDefinitionOptionRelPersistence.create(cpDefinitionOptionRelId);
 
+		priceType = _getPriceType(definedExternally, priceType);
+
 		_validatePriceType(cpDefinitionOptionRel, definedExternally, priceType);
 
 		if (!_emptyModelManager.isEmptyModel() &&
@@ -898,6 +900,8 @@ public class CPDefinitionOptionRelLocalServiceImpl
 			cpDefinitionOptionRelPersistence.findByPrimaryKey(
 				cpDefinitionOptionRelId);
 
+		priceType = _getPriceType(definedExternally, priceType);
+
 		_validatePriceType(cpDefinitionOptionRel, definedExternally, priceType);
 
 		if (!_emptyModelManager.isEmptyModel() &&
@@ -1052,6 +1056,14 @@ public class CPDefinitionOptionRelLocalServiceImpl
 
 		return _configurationProvider.getSystemConfiguration(
 			CPOptionConfiguration.class);
+	}
+
+	private String _getPriceType(boolean definedExternally, String priceType) {
+		if (definedExternally && Validator.isNull(priceType)) {
+			return CPConstants.PRODUCT_OPTION_PRICE_TYPE_DYNAMIC;
+		}
+
+		return priceType;
 	}
 
 	private boolean _hasCPDefinitionSKUContributorCPDefinitionOptionRel(

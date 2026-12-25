@@ -66,13 +66,12 @@ public class
 	@Test
 	public void testGetResourceLastModifiedDate() {
 		DispatchLog dispatchLog = Mockito.mock(DispatchLog.class);
-
-		Date endDate = RandomTestUtil.nextDate();
+		Date startDate = RandomTestUtil.nextDate();
 
 		Mockito.when(
-			dispatchLog.getEndDate()
+			dispatchLog.getStartDate()
 		).thenReturn(
-			endDate
+			startDate
 		);
 
 		long dispatchTriggerId = RandomTestUtil.randomLong();
@@ -102,7 +101,7 @@ public class
 			);
 
 			Assert.assertEquals(
-				endDate,
+				startDate,
 				_analyticsDownloadMostViewedContentRecommendationDispatchTaskExecutor.
 					getResourceLastModifiedDate(companyId, dispatchTriggerId));
 
@@ -123,7 +122,7 @@ public class
 			);
 
 			Assert.assertEquals(
-				endDate,
+				startDate,
 				_analyticsDownloadMostViewedContentRecommendationDispatchTaskExecutor.
 					getResourceLastModifiedDate(companyId, dispatchTriggerId));
 		}

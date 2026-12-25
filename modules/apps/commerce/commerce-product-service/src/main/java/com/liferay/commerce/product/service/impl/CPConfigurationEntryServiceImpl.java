@@ -5,7 +5,10 @@
 
 package com.liferay.commerce.product.service.impl;
 
+import com.liferay.commerce.product.exception.CPConfigurationEntryQuantityException;
 import com.liferay.commerce.product.model.CPConfigurationEntry;
+import com.liferay.commerce.product.model.CPConfigurationList;
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPConfigurationEntryServiceBaseImpl;
@@ -13,7 +16,10 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 
 import java.math.BigDecimal;
 
@@ -50,6 +56,20 @@ public class CPConfigurationEntryServiceImpl
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.UPDATE);
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		_cpConfigurationListModelResourcePermission.check(
+			permissionChecker, cpConfigurationListId, ActionKeys.UPDATE);
+
+		if (classNameId == _classNameLocalService.getClassNameId(
+				CPDefinition.class)) {
+
+			_cpDefinitionModelResourcePermission.check(
+				permissionChecker, classPK, ActionKeys.UPDATE);
+		}
+
+		_validateOrderQuantity(maxOrderQuantity, minOrderQuantity);
 
 		return cpConfigurationEntryLocalService.addCPConfigurationEntry(
 			externalReferenceCode, getUserId(), groupId, classNameId, classPK,
@@ -144,6 +164,8 @@ public class CPConfigurationEntryServiceImpl
 		_checkCommerceCatalog(
 			cpConfigurationEntry.getGroupId(), ActionKeys.UPDATE);
 
+		_validateOrderQuantity(maxOrderQuantity, minOrderQuantity);
+
 		return cpConfigurationEntryLocalService.updateCPConfigurationEntry(
 			externalReferenceCode, cpConfigurationEntryId, cpTaxCategoryId,
 			allowedOrderQuantities, backOrders, commerceAvailabilityEstimateId,
@@ -168,6 +190,22 @@ public class CPConfigurationEntryServiceImpl
 			getPermissionChecker(), commerceCatalog, actionId);
 	}
 
+	private void _validateOrderQuantity(
+			BigDecimal maxOrderQuantity, BigDecimal minOrderQuantity)
+		throws PortalException {
+
+		if (BigDecimalUtil.gt(maxOrderQuantity, BigDecimal.ZERO) &&
+			BigDecimalUtil.lt(maxOrderQuantity, minOrderQuantity)) {
+
+			throw new CPConfigurationEntryQuantityException(
+				"Maximum order quantity must not be less than the minimum " +
+					"order quantity");
+		}
+	}
+
+	@Reference
+	private ClassNameLocalService _classNameLocalService;
+
 	@Reference
 	private CommerceCatalogLocalService _commerceCatalogLocalService;
 
@@ -176,5 +214,17 @@ public class CPConfigurationEntryServiceImpl
 	)
 	private ModelResourcePermission<CommerceCatalog>
 		_commerceCatalogModelResourcePermission;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.commerce.product.model.CPConfigurationList)"
+	)
+	private ModelResourcePermission<CPConfigurationList>
+		_cpConfigurationListModelResourcePermission;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.commerce.product.model.CPDefinition)"
+	)
+	private ModelResourcePermission<CPDefinition>
+		_cpDefinitionModelResourcePermission;
 
 }

@@ -8,6 +8,7 @@ package com.liferay.headless.delivery.internal.dto.v1_0.mapper;
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
 import com.liferay.fragment.entry.processor.editable.element.constants.ActionEditableElementConstants;
+import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.entry.processor.util.EditableFragmentEntryProcessorUtil;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.model.FragmentEntryLink;
@@ -54,6 +55,7 @@ import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONDeserializer;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -78,6 +80,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -95,6 +98,7 @@ public class PageFragmentInstanceDefinitionMapper {
 		FragmentEntryConfigurationParser fragmentEntryConfigurationParser,
 		FragmentEntryLinkLocalService fragmentEntryLinkLocalService,
 		FragmentEntryLocalService fragmentEntryLocalService,
+		FragmentEntryProcessorHelper fragmentEntryProcessorHelper,
 		GroupLocalService groupLocalService,
 		InfoItemServiceRegistry infoItemServiceRegistry,
 		JSONFactory jsonFactory, Portal portal, PortletRegistry portletRegistry,
@@ -105,6 +109,7 @@ public class PageFragmentInstanceDefinitionMapper {
 		_fragmentEntryConfigurationParser = fragmentEntryConfigurationParser;
 		_fragmentEntryLinkLocalService = fragmentEntryLinkLocalService;
 		_fragmentEntryLocalService = fragmentEntryLocalService;
+		_fragmentEntryProcessorHelper = fragmentEntryProcessorHelper;
 		_groupLocalService = groupLocalService;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_jsonFactory = jsonFactory;
@@ -212,6 +217,25 @@ public class PageFragmentInstanceDefinitionMapper {
 					}
 				};
 			});
+	}
+
+	private long _getFileEntryId(JSONObject jsonObject, Locale locale) {
+		String fieldId = jsonObject.getString("fieldId");
+
+		if (Validator.isNotNull(fieldId)) {
+			return _fragmentEntryProcessorHelper.getFileEntryId(
+				fieldId, 0, jsonObject, locale);
+		}
+
+		String editableValue = _fragmentEntryProcessorHelper.getEditableValue(
+			jsonObject, locale);
+
+		if (!JSONUtil.isJSONObject(editableValue)) {
+			return 0;
+		}
+
+		return _fragmentEntryProcessorHelper.getFileEntryId(
+			0, _jsonFactory.safeCreateJSONObject(editableValue));
 	}
 
 	private Map<String, Object> _getFragmentConfig(
@@ -418,6 +442,39 @@ public class PageFragmentInstanceDefinitionMapper {
 		}
 
 		return value;
+	}
+
+	private Map<String, String> _getImageFieldValues(
+			String altFieldId, JSONObject jsonObject)
+		throws PortalException {
+
+		Map<String, String> imageFieldValues = new HashMap<>();
+
+		if (Validator.isNull(altFieldId)) {
+			return imageFieldValues;
+		}
+
+		for (String languageId : LocalizedValueUtil.getAvailableLanguageIds()) {
+			Locale locale = LocaleUtil.fromLanguageId(languageId);
+
+			long fileEntryId = _getFileEntryId(jsonObject, locale);
+
+			if (fileEntryId <= 0) {
+				continue;
+			}
+
+			String imageFieldValue =
+				_fragmentEntryProcessorHelper.getImageFieldValue(
+					altFieldId, fileEntryId, locale);
+
+			if (imageFieldValue == null) {
+				continue;
+			}
+
+			imageFieldValues.put(languageId, imageFieldValue);
+		}
+
+		return imageFieldValues;
 	}
 
 	private Function<Object, String> _getImageURLTransformerFunction() {
@@ -724,7 +781,8 @@ public class PageFragmentInstanceDefinitionMapper {
 	}
 
 	private FragmentInlineValue _toDescriptionFragmentInlineValue(
-		JSONObject jsonObject) {
+			JSONObject jsonObject)
+		throws PortalException {
 
 		JSONObject configJSONObject = jsonObject.getJSONObject("config");
 
@@ -734,30 +792,44 @@ public class PageFragmentInstanceDefinitionMapper {
 
 		String alt = configJSONObject.getString("alt");
 
-		if (Validator.isNull(alt)) {
+		Map<String, String> imageFieldValues = _getImageFieldValues(
+			configJSONObject.getString("altFieldId"), jsonObject);
+
+		if (Validator.isNull(alt) && imageFieldValues.isEmpty()) {
 			return null;
 		}
+
+		if (!JSONUtil.isJSONObject(alt) && imageFieldValues.isEmpty()) {
+			return new FragmentInlineValue() {
+				{
+					setValue(() -> alt);
+				}
+			};
+		}
+
+		Map<String, String> localizedValues = new HashMap<>();
 
 		if (JSONUtil.isJSONObject(alt)) {
 			JSONObject localizedJSONObject = configJSONObject.getJSONObject(
 				"alt");
 
-			Map<String, String> localizedValues = new HashMap<>();
-
 			for (String key : localizedJSONObject.keySet()) {
 				localizedValues.put(key, localizedJSONObject.getString(key));
 			}
-
-			return new FragmentInlineValue() {
-				{
-					setValue_i18n(() -> localizedValues);
-				}
-			};
 		}
+		else if (Validator.isNotNull(alt)) {
+			for (String languageId :
+					LocalizedValueUtil.getAvailableLanguageIds()) {
+
+				localizedValues.put(languageId, alt);
+			}
+		}
+
+		localizedValues.putAll(imageFieldValues);
 
 		return new FragmentInlineValue() {
 			{
-				setValue(() -> alt);
+				setValue_i18n(() -> localizedValues);
 			}
 		};
 	}
@@ -1399,6 +1471,7 @@ public class PageFragmentInstanceDefinitionMapper {
 		_fragmentEntryConfigurationParser;
 	private final FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 	private final FragmentEntryLocalService _fragmentEntryLocalService;
+	private final FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
 	private final GroupLocalService _groupLocalService;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final JSONFactory _jsonFactory;

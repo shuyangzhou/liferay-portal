@@ -35,7 +35,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.FromStep;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -73,7 +73,7 @@ public class InventoryAnalysisResourceImpl
 
 		InventoryAnalysis inventoryAnalysis = new InventoryAnalysis();
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
 		List<DepotEntry> depotEntries = DepotEntryUtil.getDepotEntries(
 			ActionKeys.VIEW, contextCompany.getCompanyId(), depotEntryId);
@@ -336,10 +336,11 @@ public class InventoryAnalysisResourceImpl
 				ObjectEntryTable.INSTANCE.createDate.gte(startDate));
 		}
 
-		if (Validator.isNotNull(rangeEnd)) {
+		Date endDate = DateRangeUtil.getEndDate(rangeEnd, rangeKey);
+
+		if (endDate != null) {
 			predicate = predicate.and(
-				ObjectEntryTable.INSTANCE.createDate.lte(
-					DateRangeUtil.getEndDate(rangeEnd)));
+				ObjectEntryTable.INSTANCE.createDate.lte(endDate));
 		}
 
 		if (structureId != null) {

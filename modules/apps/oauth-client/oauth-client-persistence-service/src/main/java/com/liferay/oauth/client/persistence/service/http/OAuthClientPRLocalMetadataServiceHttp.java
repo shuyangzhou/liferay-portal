@@ -362,8 +362,9 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 
 	public static java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getCompanyOAuthClientPRLocalMetadata(
-				HttpPrincipal httpPrincipal, long companyId) {
+				getCompanyOAuthClientPRLocalMetadata(
+					HttpPrincipal httpPrincipal, long companyId)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
@@ -380,6 +381,13 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
 			}
 			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
 				throw new com.liferay.portal.kernel.exception.SystemException(
 					exception);
 			}
@@ -399,9 +407,10 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 
 	public static java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getCompanyOAuthClientPRLocalMetadata(
-				HttpPrincipal httpPrincipal, long companyId, int start,
-				int end) {
+				getCompanyOAuthClientPRLocalMetadata(
+					HttpPrincipal httpPrincipal, long companyId, int start,
+					int end)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
@@ -418,6 +427,13 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
 			}
 			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
 				throw new com.liferay.portal.kernel.exception.SystemException(
 					exception);
 			}
@@ -425,6 +441,47 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 			return (java.util.List
 				<com.liferay.oauth.client.persistence.model.
 					OAuthClientPRLocalMetadata>)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
+	public static int getCompanyOAuthClientPRLocalMetadatasCount(
+			HttpPrincipal httpPrincipal, long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				OAuthClientPRLocalMetadataServiceUtil.class,
+				"getCompanyOAuthClientPRLocalMetadatasCount",
+				_getCompanyOAuthClientPRLocalMetadatasCountParameterTypes9);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, companyId);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return ((Integer)returnObj).intValue();
 		}
 		catch (com.liferay.portal.kernel.exception.SystemException
 					systemException) {
@@ -449,7 +506,7 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				OAuthClientPRLocalMetadataServiceUtil.class,
 				"getOAuthClientPRLocalMetadata",
-				_getOAuthClientPRLocalMetadataParameterTypes9);
+				_getOAuthClientPRLocalMetadataParameterTypes10);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, localWellKnownEnabled, orderByComparator);
@@ -494,7 +551,7 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				OAuthClientPRLocalMetadataServiceUtil.class,
 				"getOAuthClientPRLocalMetadata",
-				_getOAuthClientPRLocalMetadataParameterTypes10);
+				_getOAuthClientPRLocalMetadataParameterTypes11);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, protectedResourceURI);
@@ -539,7 +596,7 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				OAuthClientPRLocalMetadataServiceUtil.class,
 				"getOAuthClientPRLocalMetadataByExternalReferenceCode",
-				_getOAuthClientPRLocalMetadataByExternalReferenceCodeParameterTypes11);
+				_getOAuthClientPRLocalMetadataByExternalReferenceCodeParameterTypes12);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, externalReferenceCode, companyId);
@@ -584,7 +641,7 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				OAuthClientPRLocalMetadataServiceUtil.class,
 				"getOAuthClientPRLocalMetadataByLocalWellKnownURI",
-				_getOAuthClientPRLocalMetadataByLocalWellKnownURIParameterTypes12);
+				_getOAuthClientPRLocalMetadataByLocalWellKnownURIParameterTypes13);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, localWellKnownURI);
@@ -620,14 +677,15 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 
 	public static java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getUserOAuthClientPRLocalMetadata(
-				HttpPrincipal httpPrincipal, long userId) {
+				getUserOAuthClientPRLocalMetadata(
+					HttpPrincipal httpPrincipal, long userId)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
 				OAuthClientPRLocalMetadataServiceUtil.class,
 				"getUserOAuthClientPRLocalMetadata",
-				_getUserOAuthClientPRLocalMetadataParameterTypes13);
+				_getUserOAuthClientPRLocalMetadataParameterTypes14);
 
 			MethodHandler methodHandler = new MethodHandler(methodKey, userId);
 
@@ -637,6 +695,13 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
 			}
 			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
 				throw new com.liferay.portal.kernel.exception.SystemException(
 					exception);
 			}
@@ -656,14 +721,16 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 
 	public static java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getUserOAuthClientPRLocalMetadata(
-				HttpPrincipal httpPrincipal, long userId, int start, int end) {
+				getUserOAuthClientPRLocalMetadata(
+					HttpPrincipal httpPrincipal, long userId, int start,
+					int end)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
 				OAuthClientPRLocalMetadataServiceUtil.class,
 				"getUserOAuthClientPRLocalMetadata",
-				_getUserOAuthClientPRLocalMetadataParameterTypes14);
+				_getUserOAuthClientPRLocalMetadataParameterTypes15);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, userId, start, end);
@@ -674,6 +741,13 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
 			}
 			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
 				throw new com.liferay.portal.kernel.exception.SystemException(
 					exception);
 			}
@@ -702,7 +776,7 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				OAuthClientPRLocalMetadataServiceUtil.class,
 				"updateOAuthClientPRLocalMetadata",
-				_updateOAuthClientPRLocalMetadataParameterTypes15);
+				_updateOAuthClientPRLocalMetadataParameterTypes16);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, oAuthClientPRLocalMetadataId, metadataJSON);
@@ -751,7 +825,7 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				OAuthClientPRLocalMetadataServiceUtil.class,
 				"updateOAuthClientPRLocalMetadata",
-				_updateOAuthClientPRLocalMetadataParameterTypes16);
+				_updateOAuthClientPRLocalMetadataParameterTypes17);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, oAuthClientPRLocalMetadataId, authorizationServers,
@@ -827,37 +901,40 @@ public class OAuthClientPRLocalMetadataServiceHttp {
 			long.class, int.class, int.class
 		};
 	private static final Class<?>[]
-		_getOAuthClientPRLocalMetadataParameterTypes9 = new Class[] {
+		_getCompanyOAuthClientPRLocalMetadatasCountParameterTypes9 =
+			new Class[] {long.class};
+	private static final Class<?>[]
+		_getOAuthClientPRLocalMetadataParameterTypes10 = new Class[] {
 			long.class, boolean.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[]
-		_getOAuthClientPRLocalMetadataParameterTypes10 = new Class[] {
+		_getOAuthClientPRLocalMetadataParameterTypes11 = new Class[] {
 			long.class, String.class
 		};
 	private static final Class<?>[]
-		_getOAuthClientPRLocalMetadataByExternalReferenceCodeParameterTypes11 =
+		_getOAuthClientPRLocalMetadataByExternalReferenceCodeParameterTypes12 =
 			new Class[] {String.class, long.class};
 	private static final Class<?>[]
-		_getOAuthClientPRLocalMetadataByLocalWellKnownURIParameterTypes12 =
+		_getOAuthClientPRLocalMetadataByLocalWellKnownURIParameterTypes13 =
 			new Class[] {long.class, String.class};
 	private static final Class<?>[]
-		_getUserOAuthClientPRLocalMetadataParameterTypes13 = new Class[] {
+		_getUserOAuthClientPRLocalMetadataParameterTypes14 = new Class[] {
 			long.class
 		};
 	private static final Class<?>[]
-		_getUserOAuthClientPRLocalMetadataParameterTypes14 = new Class[] {
+		_getUserOAuthClientPRLocalMetadataParameterTypes15 = new Class[] {
 			long.class, int.class, int.class
 		};
 	private static final Class<?>[]
-		_updateOAuthClientPRLocalMetadataParameterTypes15 = new Class[] {
+		_updateOAuthClientPRLocalMetadataParameterTypes16 = new Class[] {
 			long.class, String.class
 		};
 	private static final Class<?>[]
-		_updateOAuthClientPRLocalMetadataParameterTypes16 = new Class[] {
+		_updateOAuthClientPRLocalMetadataParameterTypes17 = new Class[] {
 			long.class, String[].class, String[].class, boolean.class,
 			String.class, String.class, String[].class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-404384554
+// LIFERAY-SERVICE-BUILDER-HASH:-1504522160

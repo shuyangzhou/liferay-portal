@@ -12,6 +12,7 @@ import com.liferay.commerce.order.rule.model.COREntryRel;
 import com.liferay.commerce.order.rule.service.COREntryLocalService;
 import com.liferay.commerce.order.rule.service.COREntryRelLocalService;
 import com.liferay.commerce.service.CommerceOrderTypeLocalService;
+import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.model.CommerceTermEntryRel;
 import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
@@ -65,7 +66,7 @@ public class OrderTypeResourceTest extends BaseOrderTypeResourceTestCase {
 				RandomTestUtil.randomLocaleStringMap(), 1, 1, 2022, 12, 0, 0, 0,
 				0, 0, 0, true, RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomString(), RandomTestUtil.nextDouble(),
-				RandomTestUtil.randomString(), StringPool.BLANK,
+				CommerceTermEntryConstants.TYPE_PAYMENT_TERMS, StringPool.BLANK,
 				_serviceContext);
 		_corEntry = _corEntryLocalService.addCOREntry(
 			RandomTestUtil.randomString(), _user.getUserId(),

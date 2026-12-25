@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.product.asset.categories.web.internal.portlet.action;
 
-import com.liferay.asset.kernel.service.AssetCategoryService;
 import com.liferay.commerce.product.asset.categories.web.internal.constants.CommerceProductAssetCategoriesPortletKeys;
 import com.liferay.commerce.product.configuration.AttachmentsConfiguration;
 import com.liferay.commerce.product.exception.CPAttachmentFileEntryNameException;
@@ -76,9 +75,6 @@ public class UploadTempAssetCategoryAttachmentMVCActionCommand
 			_assetCategoryAttachmentsUploadResponseHandler, actionRequest,
 			actionResponse);
 	}
-
-	@Reference
-	protected AssetCategoryService assetCategoryService;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		UploadTempAssetCategoryAttachmentMVCActionCommand.class);

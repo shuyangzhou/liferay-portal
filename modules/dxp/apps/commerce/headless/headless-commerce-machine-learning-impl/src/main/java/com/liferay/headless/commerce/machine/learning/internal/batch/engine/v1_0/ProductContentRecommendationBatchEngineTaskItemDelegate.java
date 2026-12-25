@@ -26,6 +26,7 @@ import org.osgi.service.component.annotations.ServiceScope;
  * @author Riccardo Ferrari
  */
 @Component(
+	property = "batch.engine.entity.class.name=com.liferay.headless.commerce.machine.learning.dto.v1_0.ProductContentRecommendation",
 	scope = ServiceScope.PROTOTYPE, service = BatchEngineTaskItemDelegate.class
 )
 public class ProductContentRecommendationBatchEngineTaskItemDelegate

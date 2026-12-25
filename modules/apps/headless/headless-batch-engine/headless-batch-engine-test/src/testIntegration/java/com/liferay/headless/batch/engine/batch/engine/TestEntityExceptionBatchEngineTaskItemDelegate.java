@@ -24,7 +24,10 @@ import org.osgi.service.component.annotations.Component;
  * @author Alberto Javier Moreno Lage
  */
 @Component(
-	property = "batch.engine.task.item.delegate.name=export-import-task-resource-exception",
+	property = {
+		"batch.engine.entity.class.name=com.liferay.headless.batch.engine.entity.TestEntity",
+		"batch.engine.task.item.delegate.name=export-import-task-resource-exception"
+	},
 	service = BatchEngineTaskItemDelegate.class
 )
 public class TestEntityExceptionBatchEngineTaskItemDelegate

@@ -42,6 +42,7 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -271,7 +272,8 @@ public class OrderTypeResourceImpl
 			orderType.getExpirationDate(), serviceContext.getTimeZone());
 
 		commerceOrderType = _commerceOrderTypeService.updateCommerceOrderType(
-			GetterUtil.getString(orderType.getExternalReferenceCode()),
+			GetterUtil.getString(
+				orderType.getExternalReferenceCode(), externalReferenceCode),
 			commerceOrderType.getCommerceOrderTypeId(),
 			LanguageUtils.getLocalizedMap(orderType.getName()),
 			LanguageUtils.getLocalizedMap(orderType.getDescription()),
@@ -283,7 +285,10 @@ public class OrderTypeResourceImpl
 			expirationDateConfig.getMonth(), expirationDateConfig.getDay(),
 			expirationDateConfig.getYear(), expirationDateConfig.getHour(),
 			expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(orderType.getNeverExpire()), serviceContext);
+			GetterUtil.getBoolean(
+				orderType.getNeverExpire(),
+				orderType.getExpirationDate() == null),
+			serviceContext);
 
 		Map<String, ?> customFields = orderType.getCustomFields();
 
@@ -330,7 +335,9 @@ public class OrderTypeResourceImpl
 			expirationDateConfig.getMonth(), expirationDateConfig.getDay(),
 			expirationDateConfig.getYear(), expirationDateConfig.getHour(),
 			expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(orderType.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				orderType.getNeverExpire(),
+				orderType.getExpirationDate() == null),
 			serviceContext);
 	}
 
@@ -387,16 +394,25 @@ public class OrderTypeResourceImpl
 			_serviceContextHelper.getServiceContext();
 
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			orderType.getDisplayDate(), serviceContext.getTimeZone());
+			GetterUtil.getObject(
+				orderType.getDisplayDate(), commerceOrderType::getDisplayDate),
+			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			orderType.getExpirationDate(),
+			commerceOrderType::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			orderType.getExpirationDate(), serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		commerceOrderType = _commerceOrderTypeService.updateCommerceOrderType(
 			GetterUtil.getString(
 				orderType.getExternalReferenceCode(),
 				commerceOrderType.getExternalReferenceCode()),
 			commerceOrderType.getCommerceOrderTypeId(),
-			LanguageUtils.getLocalizedMap(orderType.getName()),
+			GetterUtil.getObject(
+				LanguageUtils.getLocalizedMap(orderType.getName()),
+				commerceOrderType::getNameMap),
 			LanguageUtils.getLocalizedMap(orderType.getDescription()),
 			GetterUtil.get(orderType.getActive(), commerceOrderType.isActive()),
 			displayDateConfig.getMonth(), displayDateConfig.getDay(),
@@ -408,7 +424,8 @@ public class OrderTypeResourceImpl
 			expirationDateConfig.getMonth(), expirationDateConfig.getDay(),
 			expirationDateConfig.getYear(), expirationDateConfig.getHour(),
 			expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(orderType.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				orderType.getNeverExpire(), expirationDate == null),
 			serviceContext);
 
 		Map<String, ?> customFields = orderType.getCustomFields();

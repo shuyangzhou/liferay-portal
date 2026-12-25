@@ -103,7 +103,7 @@ public class CommerceProductOptionValueFDSActionProvider
 				PermissionThreadLocal.getPermissionChecker(),
 				cpDefinitionOptionRel.getCPDefinition(), ActionKeys.UPDATE),
 			dropdownItem -> {
-				dropdownItem.put("id", "updatePreselected");
+				dropdownItem.putData("id", "updatePreselected");
 				dropdownItem.setHref(
 					_getProductOptionValueUpdatePreselectedURL(
 						cpDefinitionOptionValueRel.

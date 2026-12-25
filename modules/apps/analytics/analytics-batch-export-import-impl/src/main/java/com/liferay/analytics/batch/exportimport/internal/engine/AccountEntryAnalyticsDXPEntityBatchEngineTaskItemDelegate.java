@@ -45,7 +45,10 @@ import org.osgi.service.component.annotations.ServiceScope;
  * @author Marcos Martins
  */
 @Component(
-	property = "batch.engine.task.item.delegate.name=account-entry-analytics-dxp-entities",
+	property = {
+		"batch.engine.entity.class.name=com.liferay.analytics.dxp.entity.rest.dto.v1_0.DXPEntity",
+		"batch.engine.task.item.delegate.name=account-entry-analytics-dxp-entities"
+	},
 	scope = ServiceScope.PROTOTYPE, service = BatchEngineTaskItemDelegate.class
 )
 public class AccountEntryAnalyticsDXPEntityBatchEngineTaskItemDelegate

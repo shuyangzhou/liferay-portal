@@ -9,13 +9,11 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
-import com.liferay.commerce.pricing.constants.CommercePriceModifierConstants;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.modifier.CommercePriceModifierHelper;
 import com.liferay.commerce.pricing.service.CommercePriceModifierLocalService;
 import com.liferay.commerce.pricing.type.CommercePriceModifierType;
 import com.liferay.commerce.pricing.type.CommercePriceModifierTypeRegistry;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -64,59 +62,38 @@ public class CommercePriceModifierHelperImpl
 				originalCommerceCurrency.getCode())) {
 
 			originalPrice = _getPrice(
-				originalPrice, priceListCurrency, originalCommerceCurrency);
+				originalPrice, originalCommerceCurrency, priceListCurrency);
 		}
 
-		String priceModifierKey = StringPool.BLANK;
+		for (CommercePriceModifier commercePriceModifier :
+				commercePriceModifiers) {
 
-		if ((commercePriceModifiers != null) &&
-			!commercePriceModifiers.isEmpty()) {
+			CommercePriceModifierType commercePriceModifierType =
+				_commercePriceModifierTypeRegistry.getCommercePriceModifierType(
+					commercePriceModifier.getModifierType());
 
-			for (CommercePriceModifier commercePriceModifier :
-					commercePriceModifiers) {
+			BigDecimal actualPrice = commercePriceModifierType.evaluate(
+				priceListCurrency, originalPrice, commercePriceModifier);
 
-				CommercePriceModifierType commercePriceModifierType =
-					_commercePriceModifierTypeRegistry.
-						getCommercePriceModifierType(
-							commercePriceModifier.getModifierType());
+			if ((lowestPrice != null) &&
+				(actualPrice.compareTo(lowestPrice) >= 0)) {
 
-				BigDecimal actualPrice = commercePriceModifierType.evaluate(
-					priceListCurrency, originalPrice, commercePriceModifier);
-
-				if (CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE.equals(
-						commercePriceModifierType.getKey()) &&
-					!StringUtil.equals(
-						commercePriceList.getCommerceCurrencyCode(),
-						originalCommerceCurrency.getCode())) {
-
-					actualPrice = _getPrice(
-						actualPrice, priceListCurrency,
-						originalCommerceCurrency);
-				}
-
-				if ((lowestPrice != null) &&
-					(actualPrice.compareTo(lowestPrice) >= 0)) {
-
-					continue;
-				}
-
-				lowestPrice = actualPrice;
-				priceModifierKey = commercePriceModifierType.getKey();
+				continue;
 			}
+
+			lowestPrice = actualPrice;
 		}
 
 		if (lowestPrice == null) {
 			return originalCommerceMoney.getPrice();
 		}
 
-		if (!CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE.equals(
-				priceModifierKey) &&
-			!StringUtil.equals(
+		if (!StringUtil.equals(
 				commercePriceList.getCommerceCurrencyCode(),
 				originalCommerceCurrency.getCode())) {
 
 			lowestPrice = _getPrice(
-				lowestPrice, originalCommerceCurrency, priceListCurrency);
+				lowestPrice, priceListCurrency, originalCommerceCurrency);
 		}
 
 		RoundingMode roundingMode = RoundingMode.valueOf(
@@ -143,7 +120,7 @@ public class CommercePriceModifierHelperImpl
 		CommerceCurrency commerceCurrency2) {
 
 		price = price.divide(
-			commerceCurrency1.getRate(),
+			commerceCurrency1.getRate(), _SCALE,
 			RoundingMode.valueOf(commerceCurrency1.getRoundingMode()));
 		price = price.multiply(commerceCurrency2.getRate());
 

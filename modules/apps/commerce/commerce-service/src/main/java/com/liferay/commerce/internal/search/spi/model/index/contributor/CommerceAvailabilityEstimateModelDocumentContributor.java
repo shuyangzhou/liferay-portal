@@ -9,7 +9,10 @@ import com.liferay.commerce.model.CommerceAvailabilityEstimate;
 import com.liferay.commerce.product.constants.CPField;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Localization;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 
 import org.osgi.service.component.annotations.Component;
@@ -29,6 +32,11 @@ public class CommerceAvailabilityEstimateModelDocumentContributor
 	public void contribute(
 		Document document,
 		CommerceAvailabilityEstimate commerceAvailabilityEstimate) {
+
+		document.setSortableTextFields(
+			ArrayUtil.append(
+				PropsUtil.getArray(PropsKeys.INDEX_SORTABLE_TEXT_FIELDS),
+				CPField.EXTERNAL_REFERENCE_CODE));
 
 		document.addKeyword(
 			CPField.EXTERNAL_REFERENCE_CODE,

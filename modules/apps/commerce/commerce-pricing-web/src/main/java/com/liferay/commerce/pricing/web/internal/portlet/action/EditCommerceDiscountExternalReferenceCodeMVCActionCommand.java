@@ -10,8 +10,6 @@ import com.liferay.commerce.discount.exception.NoSuchDiscountException;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -56,12 +54,7 @@ public class EditCommerceDiscountExternalReferenceCodeMVCActionCommand
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
@@ -82,9 +75,6 @@ public class EditCommerceDiscountExternalReferenceCodeMVCActionCommand
 		_commerceDiscountService.updateCommerceDiscountExternalReferenceCode(
 			externalReferenceCode, commerceDiscount.getCommerceDiscountId());
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCommerceDiscountExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
 	private CommerceDiscountService _commerceDiscountService;

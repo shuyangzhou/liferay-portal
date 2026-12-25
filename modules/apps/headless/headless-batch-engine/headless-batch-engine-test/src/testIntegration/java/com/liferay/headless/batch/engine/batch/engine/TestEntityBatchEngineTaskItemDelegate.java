@@ -28,7 +28,10 @@ import org.osgi.service.component.annotations.Component;
  * @author Vendel Toreki
  */
 @Component(
-	property = "batch.engine.task.item.delegate.name=export-import-task-resource-performance-test-entities",
+	property = {
+		"batch.engine.entity.class.name=com.liferay.headless.batch.engine.entity.TestEntity",
+		"batch.engine.task.item.delegate.name=export-import-task-resource-performance-test-entities"
+	},
 	service = BatchEngineTaskItemDelegate.class
 )
 public class TestEntityBatchEngineTaskItemDelegate

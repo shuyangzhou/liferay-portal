@@ -26,7 +26,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -51,11 +50,14 @@ public class AccountsCommerceHealthStatus implements CommerceHealthStatus {
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				httpServletRequest);
 
-			Callable<Object> accountRoleCallable = new AccountRoleCallable(
-				serviceContext);
-
 			TransactionInvokerUtil.invoke(
-				_transactionConfig, accountRoleCallable);
+				_transactionConfig,
+				() -> {
+					_commerceRoleHelper.checkCommerceAccountRoles(
+						serviceContext);
+
+					return null;
+				});
 		}
 		catch (Throwable throwable) {
 			_log.error(throwable, throwable);
@@ -140,22 +142,5 @@ public class AccountsCommerceHealthStatus implements CommerceHealthStatus {
 
 	@Reference
 	private RoleLocalService _roleLocalService;
-
-	private class AccountRoleCallable implements Callable<Object> {
-
-		@Override
-		public Object call() throws Exception {
-			_commerceRoleHelper.checkCommerceAccountRoles(_serviceContext);
-
-			return null;
-		}
-
-		private AccountRoleCallable(ServiceContext serviceContext) {
-			_serviceContext = serviceContext;
-		}
-
-		private final ServiceContext _serviceContext;
-
-	}
 
 }

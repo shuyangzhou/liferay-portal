@@ -237,7 +237,9 @@ public class CommercePriceListLocalServiceImpl
 
 		// Workflow
 
-		if (!_emptyModelManager.isEmptyModel()) {
+		if (!commercePriceList.isExpired() &&
+			!_emptyModelManager.isEmptyModel()) {
+
 			commercePriceList = _startWorkflowInstance(
 				user.getUserId(), commercePriceList, serviceContext);
 		}
@@ -1169,10 +1171,12 @@ public class CommercePriceListLocalServiceImpl
 
 		// Workflow
 
-		commercePriceList = _startWorkflowInstance(
-			user.getUserId(), commercePriceList, serviceContext);
+		if (commercePriceList.isExpired()) {
+			return commercePriceList;
+		}
 
-		return commercePriceList;
+		return _startWorkflowInstance(
+			user.getUserId(), commercePriceList, serviceContext);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)

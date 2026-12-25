@@ -10,6 +10,7 @@ import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRelQualifier
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionQualifierTable;
 import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
+import com.liferay.commerce.term.entry.type.CommerceTermEntryTypeRegistry;
 import com.liferay.commerce.term.exception.CommerceTermEntryDisplayDateException;
 import com.liferay.commerce.term.exception.CommerceTermEntryExpirationDateException;
 import com.liferay.commerce.term.exception.CommerceTermEntryNameException;
@@ -361,6 +362,10 @@ public class CommerceTermEntryLocalServiceImpl
 
 		CommerceTermEntry commerceTermEntry =
 			commerceTermEntryPersistence.findByPrimaryKey(commerceTermEntryId);
+
+		if (!name.equals(commerceTermEntry.getName())) {
+			name = FriendlyURLNormalizerUtil.normalize(name);
+		}
 
 		_validate(
 			commerceTermEntry, serviceContext.getCompanyId(), name, priority,
@@ -778,7 +783,11 @@ public class CommerceTermEntryLocalServiceImpl
 			throw new CommerceTermEntryNameException();
 		}
 
-		if (Validator.isNull(type)) {
+		if (Validator.isNull(type) ||
+			((commerceTermEntry == null) &&
+			 (_commerceTermEntryTypeRegistry.getCommerceTermEntryType(type) ==
+				 null))) {
+
 			throw new CommerceTermEntryTypeException();
 		}
 
@@ -805,6 +814,9 @@ public class CommerceTermEntryLocalServiceImpl
 
 	@Reference
 	private CommerceTermEntryRelLocalService _commerceTermEntryRelLocalService;
+
+	@Reference
+	private CommerceTermEntryTypeRegistry _commerceTermEntryTypeRegistry;
 
 	@Reference
 	private Portal _portal;

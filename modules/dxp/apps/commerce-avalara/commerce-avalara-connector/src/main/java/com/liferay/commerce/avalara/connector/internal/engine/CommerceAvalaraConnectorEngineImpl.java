@@ -17,9 +17,11 @@ import com.liferay.commerce.tax.service.CommerceTaxMethodLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.RegionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -51,7 +53,18 @@ public class CommerceAvalaraConnectorEngineImpl
 
 		serviceContext.setUserId(userId);
 
+		User user = _userLocalService.getUser(userId);
+
 		for (TaxCodeModel taxCodeModel : taxCodeModels) {
+			CPTaxCategory cpTaxCategory =
+				_cpTaxCategoryLocalService.
+					fetchCPTaxCategoryByExternalReferenceCode(
+						taxCodeModel.getTaxCode(), user.getCompanyId());
+
+			if (cpTaxCategory != null) {
+				continue;
+			}
+
 			Map<Locale, String> nameMap = Collections.singletonMap(
 				LocaleUtil.getSiteDefault(), taxCodeModel.getDescription());
 
@@ -193,5 +206,8 @@ public class CommerceAvalaraConnectorEngineImpl
 
 	@Reference
 	private RegionLocalService _regionLocalService;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }

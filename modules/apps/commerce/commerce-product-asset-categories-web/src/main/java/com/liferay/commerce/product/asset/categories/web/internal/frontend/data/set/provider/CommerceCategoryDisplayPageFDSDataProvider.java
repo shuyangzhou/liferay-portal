@@ -77,7 +77,8 @@ public class CommerceCategoryDisplayPageFDSDataProvider
 			categoryDisplayPages.add(
 				new CategoryDisplayPage(
 					cpDisplayLayout.getCPDisplayLayoutId(),
-					_getCategoryName(cpDisplayLayout),
+					_getCategoryName(
+						cpDisplayLayout, themeDisplay.getLanguageId()),
 					_getLayout(cpDisplayLayout, themeDisplay.getLanguageId())));
 		}
 
@@ -107,14 +108,16 @@ public class CommerceCategoryDisplayPageFDSDataProvider
 		return cpDisplayLayoutBaseModelSearchResult.getLength();
 	}
 
-	private String _getCategoryName(CPDisplayLayout cpDisplayLayout) {
+	private String _getCategoryName(
+		CPDisplayLayout cpDisplayLayout, String languageId) {
+
 		AssetCategory assetCategory = cpDisplayLayout.fetchAssetCategory();
 
 		if (assetCategory == null) {
 			return StringPool.BLANK;
 		}
 
-		return assetCategory.getName();
+		return assetCategory.getTitle(languageId);
 	}
 
 	private String _getLayout(

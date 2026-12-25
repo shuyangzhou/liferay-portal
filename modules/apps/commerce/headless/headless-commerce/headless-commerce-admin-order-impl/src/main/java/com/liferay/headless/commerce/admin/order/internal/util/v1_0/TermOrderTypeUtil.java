@@ -8,9 +8,6 @@ package com.liferay.headless.commerce.admin.order.internal.util.v1_0;
 import com.liferay.commerce.exception.NoSuchOrderTypeException;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.service.CommerceOrderTypeService;
-import com.liferay.commerce.term.model.CommerceTermEntry;
-import com.liferay.commerce.term.model.CommerceTermEntryRel;
-import com.liferay.commerce.term.service.CommerceTermEntryRelService;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.TermOrderType;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.Validator;
@@ -20,42 +17,34 @@ import com.liferay.portal.kernel.util.Validator;
  */
 public class TermOrderTypeUtil {
 
-	public static CommerceTermEntryRel addCommerceTermEntryCommerceOrderTypeRel(
-			CommerceOrderTypeService commerceOrderTypeService,
-			CommerceTermEntry commerceTermEntry,
-			CommerceTermEntryRelService commerceTermEntryRelService,
+	public static CommerceOrderType getCommerceOrderType(
+			CommerceOrderTypeService commerceOrderTypeService, long companyId,
 			TermOrderType termOrderType)
 		throws PortalException {
-
-		CommerceOrderType commerceOrderType = null;
 
 		if (Validator.isNull(
 				termOrderType.getOrderTypeExternalReferenceCode())) {
 
-			commerceOrderType = commerceOrderTypeService.getCommerceOrderType(
+			return commerceOrderTypeService.getCommerceOrderType(
 				termOrderType.getOrderTypeId());
 		}
-		else {
-			commerceOrderType =
-				commerceOrderTypeService.
-					fetchCommerceOrderTypeByExternalReferenceCode(
-						termOrderType.getOrderTypeExternalReferenceCode(),
-						commerceTermEntry.getCompanyId());
 
-			if (commerceOrderType == null) {
-				String orderTypeExternalReferenceCode =
-					termOrderType.getOrderTypeExternalReferenceCode();
+		CommerceOrderType commerceOrderType =
+			commerceOrderTypeService.
+				fetchCommerceOrderTypeByExternalReferenceCode(
+					termOrderType.getOrderTypeExternalReferenceCode(),
+					companyId);
 
-				throw new NoSuchOrderTypeException(
-					"Unable to find order type with external reference code " +
-						orderTypeExternalReferenceCode);
-			}
+		if (commerceOrderType == null) {
+			String orderTypeExternalReferenceCode =
+				termOrderType.getOrderTypeExternalReferenceCode();
+
+			throw new NoSuchOrderTypeException(
+				"Unable to find order type with external reference code " +
+					orderTypeExternalReferenceCode);
 		}
 
-		return commerceTermEntryRelService.addCommerceTermEntryRel(
-			CommerceOrderType.class.getName(),
-			commerceOrderType.getCommerceOrderTypeId(),
-			commerceTermEntry.getCommerceTermEntryId());
+		return commerceOrderType;
 	}
 
 }

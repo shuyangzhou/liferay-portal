@@ -30,7 +30,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBu
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -40,6 +39,7 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchContextFactory;
+import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.PortletDisplay;
@@ -64,6 +64,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -420,7 +421,9 @@ public class DDMFormViewFormInstanceRecordsDisplayContext {
 		else {
 			ddmFormInstanceRecordSearch.setResultsAndTotal(
 				_ddmFormInstanceRecordLocalService.searchFormInstanceRecords(
-					_getSearchContext(WorkflowConstants.STATUS_ANY)));
+					_getSearchContext(
+						ddmFormInstanceRecordSearch,
+						WorkflowConstants.STATUS_ANY)));
 		}
 
 		return ddmFormInstanceRecordSearch;
@@ -565,16 +568,22 @@ public class DDMFormViewFormInstanceRecordsDisplayContext {
 			});
 	}
 
-	private SearchContext _getSearchContext(int status) {
+	private SearchContext _getSearchContext(
+		DDMFormInstanceRecordSearch ddmFormInstanceRecordSearch, int status) {
+
 		SearchContext searchContext = SearchContextFactory.getInstance(
 			PortalUtil.getHttpServletRequest(_renderRequest));
 
 		searchContext.setAttribute(Field.STATUS, status);
 		searchContext.setAttribute(
 			"formInstanceId", _ddmFormInstance.getFormInstanceId());
-		searchContext.setEnd(QueryUtil.ALL_POS);
+		searchContext.setEnd(ddmFormInstanceRecordSearch.getEnd());
 		searchContext.setKeywords(getKeywords());
-		searchContext.setStart(QueryUtil.ALL_POS);
+		searchContext.setSorts(
+			new Sort(
+				Field.MODIFIED_DATE, Sort.LONG_TYPE,
+				!Objects.equals(getOrderByType(), "asc")));
+		searchContext.setStart(ddmFormInstanceRecordSearch.getStart());
 
 		return searchContext;
 	}

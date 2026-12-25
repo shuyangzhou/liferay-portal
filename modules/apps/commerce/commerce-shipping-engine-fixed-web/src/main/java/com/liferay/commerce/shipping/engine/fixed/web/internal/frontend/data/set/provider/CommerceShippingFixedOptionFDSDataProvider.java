@@ -58,17 +58,21 @@ public class CommerceShippingFixedOptionFDSDataProvider
 			_commerceShippingMethodLocalService.getCommerceShippingMethod(
 				commerceShippingMethodId);
 
-		return TransformUtil.transform(
+		List<CommerceShippingFixedOption> commerceShippingFixedOptions =
 			ListUtil.sort(
 				_commerceShippingFixedOptionService.
 					getCommerceShippingFixedOptions(
 						themeDisplay.getCompanyId(),
 						commerceShippingMethod.getGroupId(),
 						commerceShippingMethodId, fdsKeywords.getKeywords(),
-						fdsPagination.getStartPosition(),
-						fdsPagination.getEndPosition()),
+						QueryUtil.ALL_POS, QueryUtil.ALL_POS),
 				CommerceShippingFixedOptionPriorityComparator.getInstance(
-					sort.isReverse())),
+					!sort.isReverse()));
+
+		return TransformUtil.transform(
+			ListUtil.subList(
+				commerceShippingFixedOptions, fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition()),
 			commerceShippingFixedOption -> new ShippingFixedOption(
 				commerceShippingFixedOption.getDescription(
 					themeDisplay.getLocale()),

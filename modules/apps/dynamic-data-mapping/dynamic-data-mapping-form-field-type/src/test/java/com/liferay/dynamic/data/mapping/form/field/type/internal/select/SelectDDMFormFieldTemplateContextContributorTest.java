@@ -661,6 +661,12 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 		);
 
 		Mockito.when(
+			listTypeEntry.getName(LocaleUtil.US)
+		).thenReturn(
+			name
+		);
+
+		Mockito.when(
 			listTypeEntry.getNameMap()
 		).thenReturn(
 			HashMapBuilder.put(

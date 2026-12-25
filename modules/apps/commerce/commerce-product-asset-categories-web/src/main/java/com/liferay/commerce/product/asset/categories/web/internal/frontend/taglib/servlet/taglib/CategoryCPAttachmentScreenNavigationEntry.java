@@ -7,12 +7,11 @@ package com.liferay.commerce.product.asset.categories.web.internal.frontend.tagl
 
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.service.AssetCategoryService;
-import com.liferay.commerce.product.service.CPAttachmentFileEntryService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -35,11 +34,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CategoryCPAttachmentScreenNavigationEntry
 	extends CategoryCPAttachmentScreenNavigationCategory
 	implements ScreenNavigationEntry<AssetCategory> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, AssetCategory assetCategory) {
@@ -68,25 +62,17 @@ public class CategoryCPAttachmentScreenNavigationEntry
 		}
 
 		httpServletRequest.setAttribute(WebKeys.ASSET_CATEGORY, assetCategory);
-		httpServletRequest.setAttribute(
-			"cpAttachmentFileEntryService", cpAttachmentFileEntryService);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/images.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/images.jsp",
+			_servletContext);
 	}
-
-	@Reference
-	protected CPAttachmentFileEntryService cpAttachmentFileEntryService;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CategoryCPAttachmentScreenNavigationEntry.class);
 
 	@Reference
 	private AssetCategoryService _assetCategoryService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.asset.categories.web)"

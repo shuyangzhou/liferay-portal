@@ -81,7 +81,6 @@ export function addToListWish({
 
 export function compareCheckboxTag({
 	commerceChannelGroupId,
-	disabled,
 	inCompare,
 	itemId,
 	label,
@@ -91,7 +90,6 @@ export function compareCheckboxTag({
 }) {
 	compareCheckbox(rootId, rootId, {
 		commerceChannelGroupId: Number(commerceChannelGroupId),
-		disabled,
 		inCompare,
 		itemId,
 		label,

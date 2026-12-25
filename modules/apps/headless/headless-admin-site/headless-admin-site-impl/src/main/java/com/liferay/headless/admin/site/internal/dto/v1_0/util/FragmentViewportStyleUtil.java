@@ -8,7 +8,6 @@ package com.liferay.headless.admin.site.internal.dto.v1_0.util;
 import com.liferay.headless.admin.site.dto.v1_0.FragmentViewportStyle;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 /**
  * @author Mikel Lorza
@@ -47,8 +46,15 @@ public class FragmentViewportStyleUtil {
 				setFontWeight(() -> jsonObject.getString("fontWeight", null));
 				setHeight(() -> jsonObject.getString("height", null));
 				setHidden(
-					() -> StringUtil.equals(
-						jsonObject.getString("display"), "none"));
+					() -> {
+						String display = jsonObject.getString("display", null);
+
+						if (display == null) {
+							return null;
+						}
+
+						return display.equals("none");
+					});
 				setMarginBottom(
 					() -> jsonObject.getString("marginBottom", null));
 				setMarginLeft(() -> jsonObject.getString("marginLeft", null));
@@ -92,7 +98,13 @@ public class FragmentViewportStyleUtil {
 		).put(
 			"display",
 			() -> {
-				if (Boolean.TRUE.equals(fragmentViewportStyle.getHidden())) {
+				Boolean hidden = fragmentViewportStyle.getHidden();
+
+				if (hidden == null) {
+					return null;
+				}
+
+				if (hidden) {
 					return "none";
 				}
 

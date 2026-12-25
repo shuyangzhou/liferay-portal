@@ -77,9 +77,7 @@ public class StagedAssetLinkStagedModelDataHandler
 				stagedAssetLink.getEntry1Uuid(),
 				stagedAssetLink.getEntry2Uuid());
 
-		if ((existingStagedAssetLink == null) ||
-			!portletDataContext.isDataStrategyMirror()) {
-
+		if (existingStagedAssetLink == null) {
 			_stagedAssetLinkStagedModelRepository.addStagedModel(
 				portletDataContext, stagedAssetLink);
 		}

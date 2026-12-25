@@ -62,7 +62,7 @@ public abstract class BaseRecommendationDispatchTaskExecutor
 				dispatchTriggerId, DispatchTaskStatus.SUCCESSFUL);
 
 		if (dispatchLog != null) {
-			return dispatchLog.getEndDate();
+			return dispatchLog.getStartDate();
 		}
 
 		return null;

@@ -8,6 +8,7 @@ package com.liferay.headless.commerce.admin.order.resource.v1_0.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.service.CommerceOrderTypeLocalService;
+import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.model.CommerceTermEntryRel;
 import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
@@ -54,7 +55,7 @@ public class TermOrderTypeResourceTest
 				RandomTestUtil.randomLocaleStringMap(), 1, 1, 2022, 12, 0, 0, 0,
 				0, 0, 0, true, RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomString(), RandomTestUtil.nextDouble(),
-				RandomTestUtil.randomString(), StringPool.BLANK,
+				CommerceTermEntryConstants.TYPE_PAYMENT_TERMS, StringPool.BLANK,
 				_serviceContext);
 	}
 

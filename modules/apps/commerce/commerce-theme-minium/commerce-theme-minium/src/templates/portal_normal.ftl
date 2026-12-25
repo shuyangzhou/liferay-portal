@@ -16,19 +16,23 @@
 	<@liferay_util["include"] page=top_head_include />
 </head>
 
-<#if validator.isNotNull(redirect_url) && is_login_page && themeDisplay.isSignedIn()>
+<#if is_login_page && themeDisplay.isSignedIn()>
+	<#assign redirect_url = commerceThemeMiniumHttpHelper.getRedirectURL(request) />
 
-	<#-- Instant redirect, when the page is hit directly or refreshed -->
+	<#if validator.isNotNull(redirect_url)>
 
-	<script ${nonceAttribute}>
-		window.location.replace("${redirect_url}");
-	</script>
+		<#-- Instant redirect, when the page is hit directly or refreshed -->
 
-	<#-- Redirect for Senna (I.E. when you press "Go to Site"). This will cause a flash as the page has to fully load -->
+		<script ${nonceAttribute}>
+			window.location.replace("${redirect_url}");
+		</script>
 
-	<@liferay_aui.script>
-		window.location.replace("${redirect_url}");
-	</@>
+		<#-- Redirect for Senna (I.E. when you press "Go to Site"). This will cause a flash as the page has to fully load -->
+
+		<@liferay_aui.script>
+			window.location.replace("${redirect_url}");
+		</@>
+	</#if>
 </#if>
 
 <#if is_login_page && !themeDisplay.isSignedIn()>
@@ -38,11 +42,9 @@
 <body class="${css_class}">
 	<@liferay_ui["quick-access"] contentId="#minium" />
 
-	<@liferay.control_menu />
+	<@liferay_util["include"] page=body_top_include />
 
-	<div class="liferay-top">
-		<@liferay_util["include"] page=body_top_include />
-	</div>
+	<@liferay.control_menu />
 
 	<div class="position-relative" id="wrapper">
 		<main class="minium minium-frame" id="minium">

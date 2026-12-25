@@ -144,13 +144,11 @@ public class DDMExpressionImpl<T> implements DDMExpression<T> {
 				undefinedDDMExpressionFunctionNames);
 		}
 
-		for (String variableName : ddmExpressionListener.getVariableNames()) {
-			_variables.put(variableName, null);
-		}
+		_expressionVariableNames = ddmExpressionListener.getVariableNames();
 	}
 
 	protected Set<String> getExpressionVariableNames() {
-		return _variables.keySet();
+		return _expressionVariableNames;
 	}
 
 	protected void setDDMExpressionActionHandler(
@@ -184,6 +182,7 @@ public class DDMExpressionImpl<T> implements DDMExpression<T> {
 	private DDMExpressionObserver _ddmExpressionObserver;
 	private DDMExpressionParameterAccessor _ddmExpressionParameterAccessor;
 	private final DDMExpressionParser.ExpressionContext _expressionContext;
+	private final Set<String> _expressionVariableNames;
 	private final Map<String, Object> _variables = new HashMap<>();
 
 }

@@ -645,7 +645,7 @@ public class CommerceProductPriceCalculationV2Impl
 				commerceCurrency.getCommerceCurrencyId()) {
 
 			price = price.divide(
-				priceListCurrency.getRate(),
+				priceListCurrency.getRate(), _SCALE,
 				RoundingMode.valueOf(priceListCurrency.getRoundingMode()));
 
 			price = price.multiply(commerceCurrency.getRate());
@@ -803,7 +803,7 @@ public class CommerceProductPriceCalculationV2Impl
 				commerceCurrency.getCommerceCurrencyId()) {
 
 			price = price.divide(
-				priceListCurrency.getRate(),
+				priceListCurrency.getRate(), _SCALE,
 				RoundingMode.valueOf(priceListCurrency.getRoundingMode()));
 
 			price = price.multiply(commerceCurrency.getRate());
@@ -1371,9 +1371,8 @@ public class CommerceProductPriceCalculationV2Impl
 				commerceContext);
 		}
 
-		return _getCommerceMoney(
-			commercePriceListId, commerceContext.getCommerceCurrency(),
-			promoPrice);
+		return commerceMoneyFactory.create(
+			commerceContext.getCommerceCurrency(), promoPrice);
 	}
 
 	private CommerceMoney _getUnitPriceCommerceMoney(

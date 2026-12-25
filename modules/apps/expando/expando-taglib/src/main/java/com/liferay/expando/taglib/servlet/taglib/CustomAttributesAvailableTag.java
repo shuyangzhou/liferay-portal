@@ -24,8 +24,6 @@ import com.liferay.taglib.TagSupport;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.jsp.JspException;
 
-import java.io.Serializable;
-
 import java.util.Collections;
 import java.util.List;
 
@@ -74,17 +72,14 @@ public class CustomAttributesAvailableTag extends TagSupport {
 				return SKIP_BODY;
 			}
 
-			if (_classPK == 0) {
-				return EVAL_BODY_INCLUDE;
-			}
-
 			PermissionChecker permissionChecker =
 				themeDisplay.getPermissionChecker();
 
 			for (String attributeName : attributeNames) {
-				Serializable value = expandoBridge.getAttribute(attributeName);
+				if (!_editable && (_classPK != 0) &&
+					Validator.isNull(
+						expandoBridge.getAttribute(attributeName))) {
 
-				if (Validator.isNull(value)) {
 					continue;
 				}
 
@@ -100,7 +95,9 @@ public class CustomAttributesAvailableTag extends TagSupport {
 							ExpandoColumnConstants.
 								PROPERTY_VISIBLE_WITH_UPDATE_PERMISSION));
 
-				if (_editable && propertyVisibleWithUpdatePermission) {
+				if (propertyVisibleWithUpdatePermission &&
+					(_editable || ((_classPK == 0) && propertyHidden))) {
+
 					if (ExpandoColumnPermissionUtil.contains(
 							permissionChecker, companyId, _className,
 							ExpandoTableConstants.DEFAULT_TABLE_NAME,

@@ -1,11 +1,14 @@
-<#assign count = 0
+<#assign
+	accountEntryId = (renderRequest.getAttribute("COMMERCE_CONTEXT").getAccountEntry().getAccountEntryId())!0
+
+	count = 0
 />
 
 <#if entries?has_content>
 	<div class="row">
 		<#list entries as curCPCatalogEntry>
 			<#assign
-				image = curCPCatalogEntry.getDefaultImageFileUrl()
+				image = cpContentHelper.getDefaultImageFileURL(accountEntryId, curCPCatalogEntry.getCPDefinitionId())
 
 				friendlyURL = cpContentHelper.getFriendlyURL(curCPCatalogEntry, themeDisplay)
 

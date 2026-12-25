@@ -125,8 +125,24 @@ public class AddFormInstanceRecordMVCCommandUtil {
 				for (DDMFormLayoutColumn ddmFormLayoutColumn :
 						ddmFormLayoutRow.getDDMFormLayoutColumns()) {
 
-					nonevaluableFieldNames.addAll(
-						ddmFormLayoutColumn.getDDMFormFieldNames());
+					for (String ddmFormFieldName :
+							ddmFormLayoutColumn.getDDMFormFieldNames()) {
+
+						nonevaluableFieldNames.add(ddmFormFieldName);
+
+						DDMFormField ddmFormField = ddmFormFieldsMap.get(
+							ddmFormFieldName);
+
+						if (ddmFormField == null) {
+							continue;
+						}
+
+						Map<String, DDMFormField> nestedDDMFormFieldsMap =
+							ddmFormField.getNestedDDMFormFieldsMap();
+
+						nonevaluableFieldNames.addAll(
+							nestedDDMFormFieldsMap.keySet());
+					}
 				}
 			}
 		}

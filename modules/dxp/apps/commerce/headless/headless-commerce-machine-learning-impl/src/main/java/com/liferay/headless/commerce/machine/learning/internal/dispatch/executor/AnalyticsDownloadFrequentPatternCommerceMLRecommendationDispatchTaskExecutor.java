@@ -61,8 +61,7 @@ public class
 			message -> updateDispatchLog(
 				dispatchLog.getDispatchLogId(), dispatchTaskExecutorOutput,
 				message),
-			getLatestSuccessfulDispatchLogEndDate(
-				dispatchTrigger.getDispatchTriggerId()),
+			getResourceLastModifiedDate(dispatchTrigger.getDispatchTriggerId()),
 			FrequentPatternRecommendation.class.getName(),
 			dispatchTrigger.getUserId());
 	}

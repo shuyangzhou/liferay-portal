@@ -17,6 +17,7 @@ import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.exception.CommerceOrderAccountLimitException;
+import com.liferay.commerce.exception.CommerceOrderStatusException;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.helper.CommerceAccountHelper;
@@ -36,6 +37,8 @@ import com.liferay.commerce.service.CommerceOrderTypeService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
@@ -60,7 +63,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletRequest;
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -103,23 +105,9 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 			else if (cmd.equals(Constants.DELETE)) {
 				_deleteCommerceOrders(actionRequest);
 
-				String orderDetailURL = ParamUtil.getString(
-					actionRequest, "orderDetailURL");
-
-				if (Validator.isNotNull(orderDetailURL)) {
-					sendRedirect(actionRequest, actionResponse, orderDetailURL);
-
-					return;
-				}
-
-				PortletURL openOrdersPortletURL =
-					PortletProviderUtil.getPortletURL(
-						actionRequest, CommerceOrder.class.getName(),
-						PortletProvider.Action.EDIT);
-
 				sendRedirect(
 					actionRequest, actionResponse,
-					openOrdersPortletURL.toString());
+					_getOpenOrdersRedirect(actionRequest));
 			}
 			else if (cmd.equals(Constants.UPDATE)) {
 				_updateCommerceOrder(actionRequest);
@@ -478,6 +466,10 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 				orderStatus = CommerceOrderConstants.ORDER_STATUS_IN_PROGRESS;
 			}
 
+			if (orderStatus == CommerceOrderConstants.ORDER_STATUS_PENDING) {
+				throw new CommerceOrderStatusException();
+			}
+
 			_commerceOrderEngine.transitionCommerceOrder(
 				commerceOrder, orderStatus, _portal.getUserId(actionRequest),
 				true);
@@ -495,6 +487,30 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 
 		_commerceOrderService.executeWorkflowTransition(
 			commerceOrderId, workflowTaskId, transitionName, comment);
+	}
+
+	private String _getOpenOrdersRedirect(ActionRequest actionRequest)
+		throws PortalException {
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		long plid = _portal.getPlidFromPortletId(
+			themeDisplay.getScopeGroupId(),
+			CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT);
+
+		if (plid > 0) {
+			return PortletURLBuilder.create(
+				PortletProviderUtil.getPortletURL(
+					actionRequest, CommerceOrder.class.getName(),
+					PortletProvider.Action.EDIT)
+			).buildString();
+		}
+
+		Group group = themeDisplay.getScopeGroup();
+		Layout layout = themeDisplay.getLayout();
+
+		return group.getDisplayURL(themeDisplay, layout.isPrivateLayout());
 	}
 
 	private String _getOrderDetailRedirect(

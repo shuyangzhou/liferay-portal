@@ -133,10 +133,9 @@ public class KBFolderStagedModelDataHandler
 		}
 		else {
 			importedKBFolder = _kbFolderLocalService.addKBFolder(
-				kbFolder.getExternalReferenceCode(), userId,
-				portletDataContext.getScopeGroupId(), kbFolder.getClassNameId(),
-				parentFolderId, kbFolder.getName(), kbFolder.getDescription(),
-				serviceContext);
+				null, userId, portletDataContext.getScopeGroupId(),
+				kbFolder.getClassNameId(), parentFolderId, kbFolder.getName(),
+				kbFolder.getDescription(), serviceContext);
 		}
 
 		portletDataContext.importClassedModel(kbFolder, importedKBFolder);

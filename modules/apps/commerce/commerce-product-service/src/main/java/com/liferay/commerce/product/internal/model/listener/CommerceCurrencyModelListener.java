@@ -7,6 +7,7 @@ package com.liferay.commerce.product.internal.model.listener;
 
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
+import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -25,6 +26,10 @@ public class CommerceCurrencyModelListener
 
 	@Override
 	public void onBeforeRemove(CommerceCurrency commerceCurrency) {
+		_commerceChannelRelLocalService.deleteCommerceChannelRels(
+			CommerceCurrency.class.getName(),
+			commerceCurrency.getCommerceCurrencyId());
+
 		try {
 			_commerceChannelAccountEntryRelLocalService.
 				deleteCommerceChannelAccountEntryRels(
@@ -42,5 +47,8 @@ public class CommerceCurrencyModelListener
 	@Reference
 	private CommerceChannelAccountEntryRelLocalService
 		_commerceChannelAccountEntryRelLocalService;
+
+	@Reference
+	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
 
 }

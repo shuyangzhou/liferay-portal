@@ -80,7 +80,7 @@ public class AutoTranslateServlet extends HttpServlet {
 			Translator translator = _translatorRegistry.getCompanyTranslator(
 				companyId);
 
-			if (translator != null) {
+			if ((translator != null) && !translator.isAIAssisted()) {
 				TranslatorPacket translatedTranslatorPacket =
 					translator.translate(
 						new JSONTranslatorPacket(

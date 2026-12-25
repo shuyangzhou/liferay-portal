@@ -36,7 +36,9 @@ import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Andrea Sbarra
@@ -68,7 +70,7 @@ public class CPOptionsSearchFacetDisplayContextBuilder implements Serializable {
 		cpOptionsSearchFacetDisplayContext.setPaginationStartParameterName(
 			_getPaginationStartParameterName());
 		cpOptionsSearchFacetDisplayContext.setTermDisplayContexts(
-			buildTermDisplayContexts());
+			_cpOptionsSearchFacetTermDisplayContexts);
 
 		return cpOptionsSearchFacetDisplayContext;
 	}
@@ -270,6 +272,9 @@ public class CPOptionsSearchFacetDisplayContextBuilder implements Serializable {
 
 			filledFacets.add(cpOptionFacet);
 			_tuples = _getTuples(cpOption, cpOptionFacet.getFacetCollector());
+
+			_cpOptionsSearchFacetTermDisplayContexts.put(
+				cpOptionFacet.getFieldName(), buildTermDisplayContexts());
 		}
 
 		return filledFacets;
@@ -301,6 +306,8 @@ public class CPOptionsSearchFacetDisplayContextBuilder implements Serializable {
 	private CPOptionFacetsPortletInstanceConfiguration
 		_cpOptionFacetsPortletInstanceConfiguration;
 	private CPOptionLocalService _cpOptionLocalService;
+	private final Map<String, List<CPOptionsSearchFacetTermDisplayContext>>
+		_cpOptionsSearchFacetTermDisplayContexts = new HashMap<>();
 	private GroupLocalService _groupLocalService;
 	private Portal _portal;
 	private PortletSharedSearchRequest _portletSharedSearchRequest;

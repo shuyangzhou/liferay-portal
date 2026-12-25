@@ -66,6 +66,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * @author Rafael Praxedes
@@ -104,8 +105,7 @@ public class DDMFormEvaluatorHelper {
 				ddmFormEvaluatorEvaluateRequest.getLocale());
 
 		ddmFormEvaluatorExpressionActionHandler =
-			new DDMFormEvaluatorExpressionActionHandler(
-				_pageFlow, getDisabledPagesIndexes());
+			new DDMFormEvaluatorExpressionActionHandler(_pageFlow);
 
 		ddmFormEvaluatorExpressionParameterAccessor =
 			new DDMFormEvaluatorExpressionParameterAccessor(
@@ -193,6 +193,11 @@ public class DDMFormEvaluatorHelper {
 
 		for (Map.Entry<Integer, Integer> entry : _pageFlow.entrySet()) {
 			int fromPageIndex = entry.getKey();
+
+			if (disabledPagesIndexes.contains(fromPageIndex)) {
+				continue;
+			}
+
 			int toPageIndex = entry.getValue();
 
 			for (int i = fromPageIndex + 1; i < toPageIndex; i++) {
@@ -561,8 +566,24 @@ public class DDMFormEvaluatorHelper {
 				for (DDMFormLayoutColumn ddmFormLayoutColumn :
 						ddmFormLayoutRow.getDDMFormLayoutColumns()) {
 
-					nonevaluableFieldNames.addAll(
-						ddmFormLayoutColumn.getDDMFormFieldNames());
+					for (String ddmFormFieldName :
+							ddmFormLayoutColumn.getDDMFormFieldNames()) {
+
+						nonevaluableFieldNames.add(ddmFormFieldName);
+
+						DDMFormField ddmFormField = _ddmFormFieldsMap.get(
+							ddmFormFieldName);
+
+						if (ddmFormField == null) {
+							continue;
+						}
+
+						Map<String, DDMFormField> nestedDDMFormFieldsMap =
+							ddmFormField.getNestedDDMFormFieldsMap();
+
+						nonevaluableFieldNames.addAll(
+							nestedDDMFormFieldsMap.keySet());
+					}
 				}
 			}
 		}
@@ -1269,6 +1290,6 @@ public class DDMFormEvaluatorHelper {
 		_ddmFormFieldsPropertyChanges = new HashMap<>();
 	private final DDMFormLayout _ddmFormLayout;
 	private List<String> _evaluatedActions;
-	private final Map<Integer, Integer> _pageFlow = new HashMap<>();
+	private final Map<Integer, Integer> _pageFlow = new TreeMap<>();
 
 }

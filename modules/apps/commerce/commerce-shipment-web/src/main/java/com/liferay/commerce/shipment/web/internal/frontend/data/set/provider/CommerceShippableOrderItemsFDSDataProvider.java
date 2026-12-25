@@ -7,41 +7,46 @@ package com.liferay.commerce.shipment.web.internal.frontend.data.set.provider;
 
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.constants.CommerceShipmentFDSNames;
-import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.frontend.model.Icon;
 import com.liferay.commerce.frontend.model.OrderItem;
 import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
+import com.liferay.commerce.model.CommerceOrderItem;
+import com.liferay.commerce.model.CommerceOrderItemTable;
+import com.liferay.commerce.model.CommerceOrderTable;
 import com.liferay.commerce.model.CommerceShipment;
-import com.liferay.commerce.model.CommerceShipmentItem;
+import com.liferay.commerce.model.CommerceShipmentItemTable;
 import com.liferay.commerce.model.CommerceShippingEngine;
 import com.liferay.commerce.model.CommerceShippingMethod;
-import com.liferay.commerce.model.CommerceShippingOption;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
-import com.liferay.commerce.service.CommerceShipmentItemService;
 import com.liferay.commerce.service.CommerceShipmentService;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.petra.sql.dsl.query.FromStep;
+import com.liferay.petra.sql.dsl.query.JoinStep;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.math.BigDecimal;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -68,36 +73,40 @@ public class CommerceShippableOrderItemsFDSDataProvider
 		CommerceShipment commerceShipment =
 			_commerceShipmentService.getCommerceShipment(commerceShipmentId);
 
-		return TransformUtil.transform(
-			_commerceOrderItemLocalService.getCommerceOrderItems(
-				commerceShipment.getGroupId(),
-				commerceShipment.getCommerceAccountId(), orderStatuses,
-				fdsPagination.getStartPosition(),
-				fdsPagination.getEndPosition()),
-			commerceOrderItem -> {
-				if (!commerceOrderItem.isShippable()) {
-					return null;
-				}
+		Map<Long, Icon> icons = new HashMap<>();
+		Map<Long, String> shippingMethodAndOptionNames = new HashMap<>();
 
+		return TransformUtil.transform(
+			_commerceOrderItemLocalService.<List<CommerceOrderItem>>dslQuery(
+				_getJoinStep(
+					DSLQueryFactoryUtil.select(CommerceOrderItemTable.INSTANCE)
+				).where(
+					_getPredicate(commerceShipment)
+				).orderBy(
+					CommerceOrderItemTable.INSTANCE.sku.ascending(),
+					CommerceOrderItemTable.INSTANCE.commerceOrderId.ascending()
+				).limit(
+					fdsPagination.getStartPosition(),
+					fdsPagination.getEndPosition()
+				)),
+			commerceOrderItem -> {
 				CommerceOrder commerceOrder =
 					commerceOrderItem.getCommerceOrder();
 
-				String iconName = _getAddressMatchIcon(
-					commerceShipment, commerceOrder);
+				long commerceOrderId = commerceOrder.getCommerceOrderId();
 
-				Icon icon = null;
+				Icon icon = icons.get(commerceOrderId);
 
-				if (iconName != null) {
-					icon = new Icon(iconName);
-				}
+				if (icon == null) {
+					icon = new Icon(
+						_getAddressMatchIcon(commerceShipment, commerceOrder));
 
-				CommerceShipmentItem commerceShipmentItem =
-					_commerceShipmentItemService.fetchCommerceShipmentItem(
-						commerceShipmentId,
-						commerceOrderItem.getCommerceOrderItemId(), 0);
+					icons.put(commerceOrderId, icon);
 
-				if (commerceShipmentItem != null) {
-					return null;
+					shippingMethodAndOptionNames.put(
+						commerceOrderId,
+						_getShippingMethodAndOptionName(
+							commerceOrder, httpServletRequest));
 				}
 
 				long commerceCatalogGroupId = 0;
@@ -117,11 +126,10 @@ public class CommerceShippableOrderItemsFDSDataProvider
 						commerceCatalogGroupId, commerceOrderItem.getGroupId(),
 						commerceOrderItem.getSku(),
 						commerceOrderItem.getUnitOfMeasureKey()),
-					icon, commerceOrderItem.getCommerceOrderId(),
+					icon, commerceOrderId,
 					commerceOrderItem.getCommerceOrderItemId(),
 					quantity.subtract(commerceOrderItem.getShippedQuantity()),
-					_getShippingMethodAndOptionName(
-						commerceOrder, httpServletRequest),
+					shippingMethodAndOptionNames.get(commerceOrderId),
 					commerceOrderItem.getSku(),
 					commerceOrderItem.getUnitOfMeasureKey());
 			});
@@ -135,15 +143,17 @@ public class CommerceShippableOrderItemsFDSDataProvider
 		long commerceShipmentId = ParamUtil.getLong(
 			httpServletRequest, "commerceShipmentId");
 
-		CommerceShipment commerceShipment =
-			_commerceShipmentService.getCommerceShipment(commerceShipmentId);
-
-		return _commerceOrderItemLocalService.getCommerceOrderItemsCount(
-			commerceShipment.getGroupId(),
-			commerceShipment.getCommerceAccountId(), orderStatuses);
+		return _commerceOrderItemLocalService.dslQueryCount(
+			_getJoinStep(
+				DSLQueryFactoryUtil.count()
+			).where(
+				_getPredicate(
+					_commerceShipmentService.getCommerceShipment(
+						commerceShipmentId))
+			));
 	}
 
-	protected int[] orderStatuses = {
+	protected Integer[] orderStatuses = {
 		CommerceOrderConstants.ORDER_STATUS_PROCESSING,
 		CommerceOrderConstants.ORDER_STATUS_PARTIALLY_SHIPPED
 	};
@@ -170,6 +180,42 @@ public class CommerceShippableOrderItemsFDSDataProvider
 		return StringPool.BLANK;
 	}
 
+	private JoinStep _getJoinStep(FromStep fromStep) {
+		return fromStep.from(
+			CommerceOrderItemTable.INSTANCE
+		).innerJoinON(
+			CommerceOrderTable.INSTANCE,
+			CommerceOrderTable.INSTANCE.commerceOrderId.eq(
+				CommerceOrderItemTable.INSTANCE.commerceOrderId)
+		);
+	}
+
+	private Predicate _getPredicate(CommerceShipment commerceShipment) {
+		return CommerceOrderItemTable.INSTANCE.groupId.eq(
+			commerceShipment.getGroupId()
+		).and(
+			CommerceOrderItemTable.INSTANCE.shippable.eq(true)
+		).and(
+			CommerceOrderItemTable.INSTANCE.shippedQuantity.lt(
+				CommerceOrderItemTable.INSTANCE.quantity)
+		).and(
+			CommerceOrderTable.INSTANCE.commerceAccountId.eq(
+				commerceShipment.getCommerceAccountId())
+		).and(
+			CommerceOrderTable.INSTANCE.orderStatus.in(orderStatuses)
+		).and(
+			CommerceOrderItemTable.INSTANCE.commerceOrderItemId.notIn(
+				DSLQueryFactoryUtil.select(
+					CommerceShipmentItemTable.INSTANCE.commerceOrderItemId
+				).from(
+					CommerceShipmentItemTable.INSTANCE
+				).where(
+					CommerceShipmentItemTable.INSTANCE.commerceShipmentId.eq(
+						commerceShipment.getCommerceShipmentId())
+				))
+		);
+	}
+
 	private String _getShippingMethodAndOptionName(
 			CommerceOrder commerceOrder, HttpServletRequest httpServletRequest)
 		throws PortalException {
@@ -189,50 +235,31 @@ public class CommerceShippableOrderItemsFDSDataProvider
 			return StringPool.BLANK;
 		}
 
-		CommerceContext commerceContext = _commerceContextFactory.create(
-			commerceOrder.getCommerceAccountId(), commerceOrder.getGroupId(),
-			commerceOrder.getCommerceCurrencyCode(),
-			commerceOrder.getCommerceOrderId(), commerceOrder.getCompanyId());
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		List<CommerceShippingOption> commerceShippingOptions =
-			commerceShippingEngine.getCommerceShippingOptions(
-				commerceContext, commerceOrder, themeDisplay.getLocale());
+		String commerceShippingOptionLabel =
+			commerceShippingEngine.getCommerceShippingOptionLabel(
+				commerceOrder.getShippingOptionName(),
+				themeDisplay.getLocale());
 
-		for (CommerceShippingOption commerceShippingOption :
-				commerceShippingOptions) {
-
-			String commerceShippingOptionKey = commerceShippingOption.getKey();
-
-			if (commerceShippingOptionKey.equals(
-					commerceOrder.getShippingOptionName())) {
-
-				return StringBundler.concat(
-					commerceShippingMethod.getName(themeDisplay.getLocale()),
-					" - ", commerceShippingOption.getName());
-			}
+		if (Validator.isNull(commerceShippingOptionLabel)) {
+			return StringPool.BLANK;
 		}
 
-		return StringPool.BLANK;
+		return commerceShippingMethod.getName(themeDisplay.getLocale()) +
+			" - " + commerceShippingOptionLabel;
 	}
 
 	@Reference
 	private CommerceAddressLocalService _commerceAddressLocalService;
 
 	@Reference
-	private CommerceContextFactory _commerceContextFactory;
-
-	@Reference
 	private CommerceInventoryEngine _commerceInventoryEngine;
 
 	@Reference
 	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
-
-	@Reference
-	private CommerceShipmentItemService _commerceShipmentItemService;
 
 	@Reference
 	private CommerceShipmentService _commerceShipmentService;

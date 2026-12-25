@@ -26,7 +26,10 @@ import org.osgi.service.component.annotations.ServiceScope;
  * @author Riccardo Ferrari
  */
 @Component(
-	property = "batch.engine.task.item.delegate.name=" + SkuForecastBatchEngineTaskItemDelegate.KEY,
+	property = {
+		"batch.engine.entity.class.name=com.liferay.headless.commerce.machine.learning.dto.v1_0.SkuForecast",
+		"batch.engine.task.item.delegate.name=" + SkuForecastBatchEngineTaskItemDelegate.KEY
+	},
 	scope = ServiceScope.PROTOTYPE, service = BatchEngineTaskItemDelegate.class
 )
 public class SkuForecastBatchEngineTaskItemDelegate

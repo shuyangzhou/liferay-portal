@@ -419,10 +419,6 @@ public class OrderActionsFragmentRenderer implements FragmentRenderer {
 						).setParameter(
 							"commerceOrderId",
 							commerceOrder.getCommerceOrderId()
-						).setParameter(
-							"orderDetailURL",
-							commerceOrderFriendlyURL +
-								commerceOrder.getCommerceOrderId()
 						).buildString()
 					).setLabel(
 						_language.get(httpServletRequest, "delete")

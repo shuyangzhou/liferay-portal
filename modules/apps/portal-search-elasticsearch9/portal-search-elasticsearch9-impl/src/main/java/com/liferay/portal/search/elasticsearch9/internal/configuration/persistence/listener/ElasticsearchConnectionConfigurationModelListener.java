@@ -63,6 +63,15 @@ public class ElasticsearchConnectionConfigurationModelListener
 			_validateUniqueConnectionId(pid, connectionId);
 
 			_validateNetworkHostAddresses(properties);
+
+			String previousConnectionId = _getConnectionId(pid);
+
+			if ((previousConnectionId != null) &&
+				!previousConnectionId.equals(connectionId)) {
+
+				elasticsearchConnectionManager.removeElasticsearchConnection(
+					previousConnectionId);
+			}
 		}
 		catch (Exception exception) {
 			throw new ConfigurationModelListenerException(
@@ -149,22 +158,13 @@ public class ElasticsearchConnectionConfigurationModelListener
 		}
 
 		String filterString = String.format(
-			"(&(service.factoryPid=%s)(connectionId=%s))",
-			ElasticsearchConnectionConfiguration.class.getName(), connectionId);
+			"(&(connectionId=%s)(service.factoryPid=%s))", connectionId,
+			ElasticsearchConnectionConfiguration.class.getName());
 
 		Configuration[] configurations = configurationAdmin.listConfigurations(
 			filterString);
 
 		if (configurations == null) {
-			String previousConnectionId = _getConnectionId(pid);
-
-			if ((previousConnectionId != null) &&
-				!previousConnectionId.equals(connectionId)) {
-
-				elasticsearchConnectionManager.removeElasticsearchConnection(
-					previousConnectionId);
-			}
-
 			return;
 		}
 

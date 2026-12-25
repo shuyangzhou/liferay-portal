@@ -108,15 +108,18 @@ public class ShippingAddressUtil {
 			RegionService regionService, ShippingAddress shippingAddress)
 		throws Exception {
 
+		long countryId = _getCountryId(
+			commerceAddress, country, shippingAddress);
+
 		if (Validator.isNull(shippingAddress.getRegionISOCode()) &&
-			(commerceAddress != null)) {
+			(commerceAddress != null) &&
+			(commerceAddress.getCountryId() == countryId)) {
 
 			return commerceAddress.getRegionId();
 		}
 
 		Region region = regionService.fetchRegion(
-			_getCountryId(commerceAddress, country, shippingAddress),
-			shippingAddress.getRegionISOCode());
+			countryId, shippingAddress.getRegionISOCode());
 
 		if (region == null) {
 			return 0;

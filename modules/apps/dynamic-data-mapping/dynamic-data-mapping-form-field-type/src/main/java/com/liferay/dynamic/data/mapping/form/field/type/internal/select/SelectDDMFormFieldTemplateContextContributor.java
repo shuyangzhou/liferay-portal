@@ -229,17 +229,11 @@ public class SelectDDMFormFieldTemplateContextContributor
 					objectField.getListTypeDefinitionId(), QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS, orderByComparator)) {
 
-			Map<Locale, String> nameMap = listTypeEntry.getNameMap();
-
-			if (!nameMap.containsKey(locale)) {
-				continue;
-			}
-
 			options.add(
 				HashMapBuilder.<String, Object>put(
-					"label", nameMap.get(locale)
+					"label", listTypeEntry.getName(locale)
 				).put(
-					"labelMap", nameMap
+					"labelMap", listTypeEntry.getNameMap()
 				).put(
 					"reference", listTypeEntry.getKey()
 				).put(

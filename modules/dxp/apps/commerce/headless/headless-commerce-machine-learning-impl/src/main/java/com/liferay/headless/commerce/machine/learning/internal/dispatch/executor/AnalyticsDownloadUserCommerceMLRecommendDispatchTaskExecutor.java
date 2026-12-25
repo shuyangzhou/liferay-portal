@@ -45,7 +45,7 @@ public class AnalyticsDownloadUserCommerceMLRecommendDispatchTaskExecutor
 				dispatchTrigger.getDispatchTriggerId(),
 				DispatchTaskStatus.IN_PROGRESS);
 
-		Date resourceLastModifiedDate = getLatestSuccessfulDispatchLogEndDate(
+		Date resourceLastModifiedDate = getResourceLastModifiedDate(
 			dispatchTrigger.getDispatchTriggerId());
 
 		analyticsBatchExportImportManager.importFromAnalyticsCloud(

@@ -202,7 +202,7 @@ public class DDMExpressionDSLExpressionVisitor
 
 		Object variableValue = _variables.get(variable);
 
-		if ((variableValue == null) && (_variables.size() > 1)) {
+		if (!_variables.containsKey(variable)) {
 			for (Map.Entry<String, Object> entry : _variables.entrySet()) {
 				String key = entry.getKey();
 				Object value = entry.getValue();

@@ -32,6 +32,7 @@ page import="com.liferay.commerce.constants.CommerceWebKeys" %><%@
 page import="com.liferay.commerce.context.CommerceContext" %><%@
 page import="com.liferay.commerce.currency.model.CommerceCurrency" %><%@
 page import="com.liferay.commerce.exception.CPDefinitionInventoryAllowedOrderQuantitiesException" %><%@
+page import="com.liferay.commerce.exception.CPDefinitionInventoryMaxOrderQuantityException" %><%@
 page import="com.liferay.commerce.exception.CPDefinitionInventoryQuantityException" %><%@
 page import="com.liferay.commerce.inventory.CPDefinitionInventoryEngine" %><%@
 page import="com.liferay.commerce.model.CPDAvailabilityEstimate" %><%@

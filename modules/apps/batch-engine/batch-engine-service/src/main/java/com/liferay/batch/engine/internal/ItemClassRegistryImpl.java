@@ -12,9 +12,7 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.vulcan.batch.engine.VulcanBatchEngineTaskItemDelegateAdaptorFactory;
 
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-
+import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
@@ -33,41 +31,25 @@ public class ItemClassRegistryImpl implements ItemClassRegistry {
 	public Class<?> getItemClass(
 		BatchEngineTaskItemDelegate<?> batchEngineTaskItemDelegate) {
 
-		Class<?> itemClass = batchEngineTaskItemDelegate.getItemClass();
-
-		if (itemClass != null) {
-			return itemClass;
-		}
-
-		Class<?> batchEngineTaskItemDelegateClass =
-			batchEngineTaskItemDelegate.getClass();
-
-		itemClass = _getItemClassFromGenericInterfaces(
-			batchEngineTaskItemDelegateClass.getGenericInterfaces());
-
-		if (itemClass == null) {
-			itemClass = _getItemClassFromGenericSuperclass(
-				batchEngineTaskItemDelegateClass.getGenericSuperclass());
-		}
-
-		if (itemClass == null) {
-			throw new IllegalStateException(
-				BatchEngineTaskItemDelegate.class.getName() +
-					" is not implemented");
-		}
-
-		return itemClass;
+		return BatchEngineTaskItemDelegateUtil.getItemClass(
+			batchEngineTaskItemDelegate);
 	}
 
 	@Override
 	public Class<?> getItemClass(String itemClassName) {
-		Class<?> itemClass = _serviceTrackerMap.getService(itemClassName);
+		Bundle bundle = _serviceTrackerMap.getService(itemClassName);
 
-		if (itemClass == null) {
-			throw new IllegalStateException("Unknown class: " + itemClassName);
+		if (bundle == null) {
+			throw new IllegalArgumentException(
+				"Unknown class name: " + itemClassName);
 		}
 
-		return itemClass;
+		try {
+			return bundle.loadClass(itemClassName);
+		}
+		catch (ClassNotFoundException classNotFoundException) {
+			throw new IllegalStateException(classNotFoundException);
+		}
 	}
 
 	@Activate
@@ -76,42 +58,27 @@ public class ItemClassRegistryImpl implements ItemClassRegistry {
 			bundleContext, null,
 			"(|(batch.engine.task.item.delegate=true)(objectClass=" +
 				BatchEngineTaskItemDelegate.class.getName() + "))",
-			(serviceReference, emitter) -> {
-				try {
-					Class<?> itemClass = _getItemClass(
-						bundleContext, serviceReference);
-
-					emitter.emit(itemClass.getName());
-				}
-				finally {
-					bundleContext.ungetService(serviceReference);
-				}
-			},
-			new ServiceTrackerCustomizer
-				<BatchEngineTaskItemDelegate<Object>, Class<?>>() {
+			(serviceReference, emitter) -> emitter.emit(
+				BatchEngineTaskItemDelegateUtil.getItemClassName(
+					bundleContext, serviceReference,
+					_vulcanBatchEngineTaskItemDelegateAdaptorFactory)),
+			new ServiceTrackerCustomizer<Object, Bundle>() {
 
 				@Override
-				public Class<?> addingService(
-					ServiceReference<BatchEngineTaskItemDelegate<Object>>
-						serviceReference) {
+				public Bundle addingService(
+					ServiceReference<Object> serviceReference) {
 
-					return _getItemClass(bundleContext, serviceReference);
+					return serviceReference.getBundle();
 				}
 
 				@Override
 				public void modifiedService(
-					ServiceReference<BatchEngineTaskItemDelegate<Object>>
-						serviceReference,
-					Class<?> itemClass) {
+					ServiceReference<Object> serviceReference, Bundle bundle) {
 				}
 
 				@Override
 				public void removedService(
-					ServiceReference<BatchEngineTaskItemDelegate<Object>>
-						serviceReference,
-					Class<?> itemClass) {
-
-					bundleContext.ungetService(serviceReference);
+					ServiceReference<Object> serviceReference, Bundle bundle) {
 				}
 
 			});
@@ -122,56 +89,7 @@ public class ItemClassRegistryImpl implements ItemClassRegistry {
 		_serviceTrackerMap.close();
 	}
 
-	private Class<?> _getItemClass(
-		BundleContext bundleContext, ServiceReference<?> serviceReference) {
-
-		BatchEngineTaskItemDelegate<?> batchEngineTaskItemDelegate =
-			BatchEngineTaskItemDelegateUtil.toBatchEngineTaskItemDelegate(
-				bundleContext.getService(serviceReference),
-				_vulcanBatchEngineTaskItemDelegateAdaptorFactory);
-
-		return getItemClass(batchEngineTaskItemDelegate);
-	}
-
-	@SuppressWarnings("unchecked")
-	private Class<?> _getItemClass(ParameterizedType parameterizedType) {
-		Type[] genericTypes = parameterizedType.getActualTypeArguments();
-
-		return (Class<BatchEngineTaskItemDelegate<Object>>)genericTypes[0];
-	}
-
-	private Class<?> _getItemClassFromGenericInterfaces(
-		Type[] genericInterfaceTypes) {
-
-		for (Type genericInterfaceType : genericInterfaceTypes) {
-			if (genericInterfaceType instanceof ParameterizedType) {
-				ParameterizedType parameterizedType =
-					(ParameterizedType)genericInterfaceType;
-
-				if (parameterizedType.getRawType() !=
-						BatchEngineTaskItemDelegate.class) {
-
-					continue;
-				}
-
-				return _getItemClass(parameterizedType);
-			}
-		}
-
-		return null;
-	}
-
-	private Class<?> _getItemClassFromGenericSuperclass(
-		Type genericSuperclassType) {
-
-		if (genericSuperclassType == null) {
-			return null;
-		}
-
-		return _getItemClass((ParameterizedType)genericSuperclassType);
-	}
-
-	private ServiceTrackerMap<String, Class<?>> _serviceTrackerMap;
+	private ServiceTrackerMap<String, Bundle> _serviceTrackerMap;
 
 	@Reference
 	private VulcanBatchEngineTaskItemDelegateAdaptorFactory

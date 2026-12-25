@@ -35,6 +35,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -218,21 +219,20 @@ public class SelectAssetCategoryInfoItemDisplayContext {
 	}
 
 	private JSONArray _getCategoriesJSONArray(
-			long vocabularyId, long categoryId)
+			Map<Long, List<AssetCategory>> assetCategoriesMap, String nodePath,
+			long parentCategoryId)
 		throws Exception {
 
-		List<AssetCategory> assetCategories =
-			AssetCategoryServiceUtil.getVocabularyCategories(
-				categoryId, vocabularyId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				null);
-
 		return JSONUtil.toJSONArray(
-			assetCategories,
+			assetCategoriesMap.get(parentCategoryId),
 			assetCategory -> JSONUtil.put(
 				"children",
 				() -> {
 					JSONArray childrenJSONArray = _getCategoriesJSONArray(
-						vocabularyId, assetCategory.getCategoryId());
+						assetCategoriesMap,
+						nodePath + " > " +
+							assetCategory.getTitle(_themeDisplay.getLocale()),
+						assetCategory.getCategoryId());
 
 					if (childrenJSONArray.length() > 0) {
 						return childrenJSONArray;
@@ -255,8 +255,7 @@ public class SelectAssetCategoryInfoItemDisplayContext {
 			).put(
 				"name", assetCategory.getTitle(_themeDisplay.getLocale())
 			).put(
-				"nodePath",
-				assetCategory.getPath(_themeDisplay.getLocale(), true)
+				"nodePath", nodePath
 			).put(
 				"scopeExternalReferenceCode",
 				() -> {
@@ -285,9 +284,22 @@ public class SelectAssetCategoryInfoItemDisplayContext {
 			_httpServletRequest, "allowedSelectVocabularies");
 
 		for (long vocabularyId : getVocabularyIds()) {
+			Map<Long, List<AssetCategory>> assetCategoriesMap =
+				MapUtil.toPartitionMap(
+					AssetCategoryServiceUtil.getVocabularyCategories(
+						vocabularyId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+						null),
+					AssetCategory::getParentCategoryId);
+
+			AssetVocabulary assetVocabulary =
+				AssetVocabularyLocalServiceUtil.getVocabulary(vocabularyId);
+
 			jsonArray.put(
 				JSONUtil.put(
-					"children", _getCategoriesJSONArray(vocabularyId, 0)
+					"children",
+					_getCategoriesJSONArray(
+						assetCategoriesMap,
+						assetVocabulary.getTitle(_themeDisplay.getLocale()), 0)
 				).put(
 					"disabled", !allowedSelectVocabularies
 				).put(

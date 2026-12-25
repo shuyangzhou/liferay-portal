@@ -6,6 +6,7 @@
 package com.liferay.commerce.product.internal.model.listener;
 
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
+import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -28,6 +29,9 @@ public class AddressModelListener extends BaseModelListener<Address> {
 			_commerceChannelAccountEntryRelLocalService.
 				deleteCommerceChannelAccountEntryRels(
 					Address.class.getName(), address.getAddressId());
+
+			_commerceChannelRelLocalService.deleteCommerceChannelRels(
+				Address.class.getName(), address.getAddressId());
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -40,5 +44,8 @@ public class AddressModelListener extends BaseModelListener<Address> {
 	@Reference
 	private CommerceChannelAccountEntryRelLocalService
 		_commerceChannelAccountEntryRelLocalService;
+
+	@Reference
+	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
 
 }

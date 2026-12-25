@@ -67,6 +67,7 @@ boolean shippable = BeanParamUtil.getBoolean(cpDefinition, request, "shippable",
 
 					<liferay-ui:error exception="<%= CPConfigurationEntryQuantityException.class %>" message="please-enter-a-valid-quantity" />
 					<liferay-ui:error exception="<%= CPDefinitionInventoryAllowedOrderQuantitiesException.class %>" message="please-enter-valid-allowed-order-quantities" />
+					<liferay-ui:error exception="<%= CPDefinitionInventoryMaxOrderQuantityException.class %>" message="please-enter-a-valid-quantity" />
 					<liferay-ui:error exception="<%= CPDefinitionInventoryQuantityException.class %>" message="please-enter-a-valid-quantity" />
 
 					<div class="col-6">
