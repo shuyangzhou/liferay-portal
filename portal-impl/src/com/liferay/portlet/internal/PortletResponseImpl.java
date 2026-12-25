@@ -201,7 +201,7 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		PortletApp portletApp = portlet.getPortletApp();
 
-		if (portletApp.getSpecMajorVersion() == 3) {
+		if (portletApp.getSpecMajorVersion() >= 3) {
 			return (T)createActionURL(portletName, MimeResponse.Copy.PUBLIC);
 		}
 
@@ -324,7 +324,7 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		PortletApp portletApp = portlet.getPortletApp();
 
-		if (portletApp.getSpecMajorVersion() == 3) {
+		if (portletApp.getSpecMajorVersion() >= 3) {
 			return (T)createRenderURL(portletName, MimeResponse.Copy.PUBLIC);
 		}
 
@@ -381,10 +381,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 		return path;
 	}
 
-	public long getCompanyId() {
-		return _companyId;
-	}
-
 	public HttpServletRequest getHttpServletRequest() {
 		return portletRequestImpl.getHttpServletRequest();
 	}
@@ -406,17 +402,9 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 		return _namespace;
 	}
 
-	public long getPlid() {
-		return _plid;
-	}
-
 	@Override
 	public Portlet getPortlet() {
 		return _portlet;
-	}
-
-	public String getPortletName() {
-		return portletName;
 	}
 
 	public PortletRequestImpl getPortletRequest() {
@@ -487,10 +475,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 		return Collections.emptySet();
 	}
 
-	public URLEncoder getUrlEncoder() {
-		return _urlEncoder;
-	}
-
 	public void init(
 		PortletRequestImpl portletRequestImpl,
 		HttpServletResponse httpServletResponse) {
@@ -501,8 +485,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 		_portlet = portletRequestImpl.getPortlet();
 
 		portletName = _portlet.getPortletId();
-
-		_companyId = _portlet.getCompanyId();
 
 		setPlid(portletRequestImpl.getPlid());
 	}
@@ -664,7 +646,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 	private static final Log _log = LogFactoryUtil.getLog(
 		PortletResponseImpl.class);
 
-	private long _companyId;
 	private final Map<String, Constructor<? extends PortletURLImpl>>
 		_constructors = new ConcurrentHashMap<>();
 	private Document _document;

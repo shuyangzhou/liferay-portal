@@ -5,13 +5,21 @@
 
 package com.liferay.site.cms.site.initializer.internal.struts;
 
+import com.liferay.object.constants.ObjectPortletKeys;
+import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
+import com.liferay.portal.kernel.exception.NoSuchClassNameException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
+import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
@@ -20,12 +28,14 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.site.cms.site.initializer.internal.util.CommentReplySubscriptionSender;
 import com.liferay.site.cms.site.initializer.internal.util.CommentUtil;
 import com.liferay.subscription.service.SubscriptionLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.List;
 import java.util.function.Function;
 
 import org.osgi.service.component.annotations.Component;
@@ -57,6 +67,14 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 				classNameId);
 
 			className1 = className2.getClassName();
+		}
+
+		List<String> modelResourceActions =
+			_resourceActions.getModelResourceActions(className1);
+
+		if (modelResourceActions.isEmpty()) {
+			throw new NoSuchClassNameException(
+				"No model resource exists for class name " + className1);
 		}
 
 		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
@@ -97,8 +115,22 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 
 		Comment comment = _commentManager.fetchComment(commentId);
 
-		_subscribeToCommentThread(
-			comment, user.getUserId(), themeDisplay.getScopeGroupId());
+		Comment rootComment = _getRootComment(comment);
+
+		_subscriptionLocalService.addSubscription(
+			user.getUserId(), themeDisplay.getScopeGroupId(),
+			Comment.class.getName(), rootComment.getCommentId());
+
+		if (parentCommentId != 0) {
+			try {
+				_notifyCommentThreadSubscribers(
+					className1, classPK, comment, rootComment, user,
+					themeDisplay);
+			}
+			catch (Exception exception) {
+				_log.error(exception);
+			}
+		}
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
@@ -111,10 +143,7 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 		return null;
 	}
 
-	private void _subscribeToCommentThread(
-			Comment comment, long userId, long groupId)
-		throws Exception {
-
+	private Comment _getRootComment(Comment comment) throws Exception {
 		Comment rootComment = comment;
 
 		while (true) {
@@ -134,10 +163,48 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 			rootComment = parentComment;
 		}
 
-		_subscriptionLocalService.addSubscription(
-			userId, groupId, Comment.class.getName(),
-			rootComment.getCommentId());
+		return rootComment;
 	}
+
+	private void _notifyCommentThreadSubscribers(
+			String className, long classPK, Comment comment,
+			Comment rootComment, User user, ThemeDisplay themeDisplay)
+		throws Exception {
+
+		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
+			classPK);
+
+		CommentReplySubscriptionSender commentReplySubscriptionSender =
+			new CommentReplySubscriptionSender();
+
+		commentReplySubscriptionSender.setClassName(className);
+		commentReplySubscriptionSender.setClassPK(classPK);
+		commentReplySubscriptionSender.setCurrentUserId(user.getUserId());
+		commentReplySubscriptionSender.setEntryTitle(
+			objectEntry.getTitleValue(objectEntry.getDefaultLanguageId()));
+		commentReplySubscriptionSender.setEntryURL(
+			CommentUtil.getContentURL(classPK, themeDisplay));
+		commentReplySubscriptionSender.setGroupId(
+			themeDisplay.getScopeGroupId());
+		commentReplySubscriptionSender.setMailId(
+			"comment_reply", rootComment.getCommentId(),
+			comment.getCommentId());
+		commentReplySubscriptionSender.setNotificationType(
+			UserNotificationDefinition.NOTIFICATION_TYPE_ADD_ENTRY);
+		commentReplySubscriptionSender.setPortletId(
+			ObjectPortletKeys.CMS_OBJECT_ENTRY);
+		commentReplySubscriptionSender.setRootCommentUserId(
+			rootComment.getUserId());
+		commentReplySubscriptionSender.setUniqueMailId(false);
+
+		commentReplySubscriptionSender.addPersistedSubscribers(
+			Comment.class.getName(), rootComment.getCommentId());
+
+		commentReplySubscriptionSender.flushNotificationsAsync();
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AddContentItemCommentStrutsAction.class);
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;
@@ -147,6 +214,12 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 
 	@Reference
 	private DiscussionPermission _discussionPermission;
+
+	@Reference
+	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Reference
+	private ResourceActions _resourceActions;
 
 	@Reference
 	private SubscriptionLocalService _subscriptionLocalService;

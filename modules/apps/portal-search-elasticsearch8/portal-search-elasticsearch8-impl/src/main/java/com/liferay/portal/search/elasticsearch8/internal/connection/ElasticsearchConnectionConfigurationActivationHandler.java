@@ -16,6 +16,7 @@ import java.util.Map;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -34,6 +35,8 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 				ConfigurableUtil.createConfigurable(
 					ElasticsearchConnectionConfiguration.class, properties);
 
+		_connectionId = elasticsearchConnectionConfiguration.connectionId();
+
 		ElasticsearchConnection.Builder builder =
 			new ElasticsearchConnection.Builder(
 				elasticsearchConnectionConfiguration::networkHostAddresses);
@@ -45,7 +48,7 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 		).compressionEnabled(
 			elasticsearchConnectionConfiguration.compressionEnabled()
 		).connectionId(
-			elasticsearchConnectionConfiguration.connectionId()
+			_connectionId
 		).httpSSLEnabled(
 			elasticsearchConnectionConfiguration.httpSSLEnabled()
 		).maxConnections(
@@ -84,10 +87,10 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 
 		ProxyConfig.Builder proxyConfigBuilder = ProxyConfig.builder(http);
 
-		return proxyConfigBuilder.networkAddresses(
-			elasticsearchConnectionConfiguration.networkHostAddresses()
-		).host(
+		return proxyConfigBuilder.host(
 			elasticsearchConnectionConfiguration.proxyHost()
+		).networkAddresses(
+			elasticsearchConnectionConfiguration.networkHostAddresses()
 		).password(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
@@ -101,11 +104,19 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 		).build();
 	}
 
+	@Deactivate
+	protected void deactivate() {
+		elasticsearchConnectionManager.removeElasticsearchConnection(
+			_connectionId);
+	}
+
 	@Reference
 	protected ElasticsearchConnectionManager elasticsearchConnectionManager;
 
 	@Reference
 	protected Http http;
+
+	private String _connectionId;
 
 	@Reference
 	private SecretResolver _secretResolver;

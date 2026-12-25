@@ -468,9 +468,19 @@ public class TranslationManagerImpl implements TranslationManager {
 				).build());
 		}
 		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
+			if (_log.isWarnEnabled()) {
+				_log.warn(exception);
 			}
+
+			failureMessages.add(
+				HashMapBuilder.put(
+					"container", container
+				).put(
+					"errorMessage",
+					_language.get(locale, "an-unexpected-error-occurred")
+				).put(
+					"fileName", fileName
+				).build());
 		}
 	}
 

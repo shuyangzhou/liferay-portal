@@ -28,14 +28,8 @@ public class PortletConfigFactoryImpl implements PortletConfigFactory {
 	public PortletConfig create(
 		Portlet portlet, ServletContext servletContext) {
 
-		Map<String, PortletConfig> portletConfigs = _pool.get(
-			portlet.getRootPortletId());
-
-		if (portletConfigs == null) {
-			portletConfigs = new ConcurrentHashMap<>();
-
-			_pool.put(portlet.getRootPortletId(), portletConfigs);
-		}
+		Map<String, PortletConfig> portletConfigs = _pool.computeIfAbsent(
+			portlet.getRootPortletId(), key -> new ConcurrentHashMap<>());
 
 		PortletConfig portletConfig = portletConfigs.get(
 			portlet.getPortletId());

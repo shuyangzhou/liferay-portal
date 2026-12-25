@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TextFormatter;
+import com.liferay.portal.kernel.util.TimeZoneThreadLocal;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -37,6 +38,7 @@ import java.text.DateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 /**
  * @author Pavel Savinov
@@ -103,6 +105,13 @@ public class ExpandoInfoItemFieldReader implements InfoItemFieldReader {
 					DateFormat dateFormat = DateFormat.getDateTimeInstance(
 						DateFormat.FULL, DateFormat.FULL, locale);
 
+					TimeZone timeZone =
+						TimeZoneThreadLocal.getThemeDisplayTimeZone();
+
+					if (timeZone != null) {
+						dateFormat.setTimeZone(timeZone);
+					}
+
 					return dateFormat.format((Date)attributeValue);
 				}
 				else if (attributeType == ExpandoColumnConstants.DOUBLE_ARRAY) {
@@ -145,7 +154,7 @@ public class ExpandoInfoItemFieldReader implements InfoItemFieldReader {
 				}
 				else if (attributeType == ExpandoColumnConstants.NUMBER_ARRAY) {
 					return StringUtil.merge(
-						ArrayUtil.toStringArray((double[])attributeValue),
+						ArrayUtil.toStringArray((Number[])attributeValue),
 						StringPool.COMMA_AND_SPACE);
 				}
 				else if (attributeType == ExpandoColumnConstants.SHORT_ARRAY) {
@@ -161,35 +170,18 @@ public class ExpandoInfoItemFieldReader implements InfoItemFieldReader {
 				else if (attributeType ==
 							ExpandoColumnConstants.STRING_ARRAY_LOCALIZED) {
 
-					Map<Locale, String[]> values =
-						(Map<Locale, String[]>)attributeValue;
-
-					Map<Locale, String[]> defaultValues =
-						(Map<Locale, String[]>)
-							_expandoBridge.getAttributeDefault(_attributeName);
-
-					return StringUtil.merge(
-						values.getOrDefault(locale, defaultValues.get(locale)),
-						StringPool.COMMA_AND_SPACE);
+					return GetterUtil.getString(
+						StringUtil.merge(
+							_getLocalizedValue(
+								locale, (Map<Locale, String[]>)attributeValue),
+							StringPool.COMMA_AND_SPACE));
 				}
 				else if (attributeType ==
 							ExpandoColumnConstants.STRING_LOCALIZED) {
 
-					Map<Locale, String> values =
-						(Map<Locale, String>)attributeValue;
-
-					Map<Locale, String> defaultValues =
-						(Map<Locale, String>)_expandoBridge.getAttributeDefault(
-							_attributeName);
-
-					attributeValue = values.getOrDefault(
-						locale, defaultValues.get(locale));
-
-					if (attributeValue == null) {
-						return StringPool.BLANK;
-					}
-
-					return attributeValue;
+					return GetterUtil.getString(
+						_getLocalizedValue(
+							locale, (Map<Locale, String>)attributeValue));
 				}
 
 				return ExpandoConverterUtil.getStringFromAttribute(
@@ -218,6 +210,21 @@ public class ExpandoInfoItemFieldReader implements InfoItemFieldReader {
 		}
 
 		return localizedName;
+	}
+
+	private <T> T _getLocalizedValue(Locale locale, Map<Locale, T> values) {
+		T value = values.getOrDefault(
+			locale, values.get(LocaleUtil.getSiteDefault()));
+
+		if (value != null) {
+			return value;
+		}
+
+		Map<Locale, T> defaultValues =
+			(Map<Locale, T>)_expandoBridge.getAttributeDefault(_attributeName);
+
+		return defaultValues.getOrDefault(
+			locale, defaultValues.get(LocaleUtil.getDefault()));
 	}
 
 	private static final String _CUSTOM_FIELD_PREFIX = "_CUSTOM_FIELD_";

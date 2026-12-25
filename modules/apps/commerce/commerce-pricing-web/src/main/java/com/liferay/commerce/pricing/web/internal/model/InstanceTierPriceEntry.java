@@ -13,21 +13,17 @@ import java.math.BigDecimal;
 public class InstanceTierPriceEntry {
 
 	public InstanceTierPriceEntry(
-		long priceTierEntryId, String createDateString, String discountLevels,
+		long priceTierEntryId, String startDate, String discountLevels,
 		String endDateString, String override, BigDecimal minQuantity,
 		String price) {
 
 		_priceTierEntryId = priceTierEntryId;
-		_createDateString = createDateString;
+		_startDate = startDate;
 		_discountLevels = discountLevels;
 		_endDateString = endDateString;
 		_override = override;
 		_minQuantity = minQuantity;
 		_price = price;
-	}
-
-	public String getCreateDateString() {
-		return _createDateString;
 	}
 
 	public String getDiscountLevels() {
@@ -50,16 +46,20 @@ public class InstanceTierPriceEntry {
 		return _price;
 	}
 
+	public String getStartDate() {
+		return _startDate;
+	}
+
 	public long getTierPriceEntryId() {
 		return _priceTierEntryId;
 	}
 
-	private final String _createDateString;
 	private final String _discountLevels;
 	private final String _endDateString;
 	private final BigDecimal _minQuantity;
 	private final String _override;
 	private final String _price;
 	private final long _priceTierEntryId;
+	private final String _startDate;
 
 }

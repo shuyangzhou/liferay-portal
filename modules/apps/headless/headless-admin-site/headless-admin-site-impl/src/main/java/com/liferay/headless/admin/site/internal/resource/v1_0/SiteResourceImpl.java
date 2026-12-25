@@ -14,8 +14,8 @@ import com.liferay.headless.admin.site.dto.v1_0.AnalyticsConfiguration;
 import com.liferay.headless.admin.site.dto.v1_0.GoogleAnalyticsConfiguration;
 import com.liferay.headless.admin.site.dto.v1_0.RatingsTypes;
 import com.liferay.headless.admin.site.dto.v1_0.Site;
-import com.liferay.headless.admin.site.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.site.resource.v1_0.SiteResource;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.layout.util.LayoutServiceContextHelper;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.string.StringPool;
@@ -131,7 +131,7 @@ public class SiteResourceImpl
 		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
 			externalReferenceCode, contextCompany.getCompanyId());
 
-		if (group == null) {
+		if ((group == null) || !group.isSite()) {
 			throw new NoSuchGroupException(
 				"No site exists with external reference code " +
 					externalReferenceCode);

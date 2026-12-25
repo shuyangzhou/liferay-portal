@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.model.PublicRenderParameter;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayStateAwareResponse;
 import com.liferay.portal.kernel.portlet.PortletQNameUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portlet.PublicRenderParametersPool;
 
@@ -63,10 +62,6 @@ public abstract class StateAwareResponseImpl
 		return _events;
 	}
 
-	public Layout getLayout() {
-		return _layout;
-	}
-
 	@Override
 	public PortletMode getPortletMode() {
 		return _portletMode;
@@ -108,10 +103,6 @@ public abstract class StateAwareResponseImpl
 	@Override
 	public MutableRenderParameters getRenderParameters() {
 		return _mutableRenderParametersImpl;
-	}
-
-	public User getUser() {
-		return _user;
 	}
 
 	@Override
@@ -423,12 +414,6 @@ public abstract class StateAwareResponseImpl
 
 		if (publicRenderParameter == null) {
 			return false;
-		}
-
-		String[] oldValues = _publicRenderParameters.get(name);
-
-		if (oldValues != null) {
-			values = ArrayUtil.append(oldValues, values);
 		}
 
 		_publicRenderParameters.put(

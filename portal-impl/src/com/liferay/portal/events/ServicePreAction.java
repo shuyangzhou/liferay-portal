@@ -1707,18 +1707,8 @@ public class ServicePreAction extends Action {
 				}
 			}
 
-			if (hasUpdateLayoutPermission) {
-				themeDisplay.setShowPageSettingsIcon(true);
-			}
-
-			if (group.hasStagingGroup()) {
-				themeDisplay.setShowLayoutTemplatesIcon(false);
-				themeDisplay.setURLPublishToLive(null);
-			}
-
 			if (group.isControlPanel()) {
 				themeDisplay.setShowPageSettingsIcon(false);
-				themeDisplay.setURLPublishToLive(null);
 			}
 
 			// LEP-4987

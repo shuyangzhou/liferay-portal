@@ -13,6 +13,9 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.staging.StagingGroupHelper;
 
@@ -69,13 +72,26 @@ public abstract class BaseCompanyStagedModelDataHandlerTestCase
 		// Site group
 
 		try (SafeCloseable safeCloseable = initImportWithSafeCloseable(
-				stagingGroup, liveGroup)) {
+				stagingGroup, liveGroup);
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.exportimport.internal.lifecycle." +
+					"LoggerExportImportLifecycleListener",
+				LoggerTestUtil.ERROR)) {
 
 			AssertUtils.assertFailure(
 				PortletDataException.class,
 				"Unable to import a company scoped element into a site group",
 				() -> StagedModelDataHandlerUtil.importStagedModel(
 					portletDataContext, readExportedStagedModel(stagedModel)));
+
+			for (LogEntry logEntry : logCapture.getLogEntries()) {
+				Throwable throwable = logEntry.getThrowable();
+
+				Assert.assertEquals(
+					"Unable to import a company scoped element into a site " +
+						"group",
+					throwable.getMessage());
+			}
 		}
 	}
 

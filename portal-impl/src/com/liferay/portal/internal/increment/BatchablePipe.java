@@ -19,25 +19,20 @@ public class BatchablePipe<K, V> {
 		K key = increasableEntry.getKey();
 
 		while (true) {
-			IncreasableEntryWrapper<K, V> previousIncreasableEntryWrapper =
-				concurrentMap.putIfAbsent(
-					key, new IncreasableEntryWrapper<K, V>(increasableEntry));
+			IncreasableEntry<K, V> previousIncreasableEntry =
+				concurrentMap.putIfAbsent(key, increasableEntry);
 
-			if (previousIncreasableEntryWrapper == null) {
+			if (previousIncreasableEntry == null) {
 				queue.offer(increasableEntry);
 
 				return true;
 			}
 
-			IncreasableEntry<K, V> previousIncreasableEntry =
-				previousIncreasableEntryWrapper.increasableEntry;
-
 			IncreasableEntry<K, V> newIncreasableEntry =
 				increasableEntry.increase(previousIncreasableEntry.getValue());
 
 			if (concurrentMap.replace(
-					key, previousIncreasableEntryWrapper,
-					new IncreasableEntryWrapper<K, V>(newIncreasableEntry))) {
+					key, previousIncreasableEntry, newIncreasableEntry)) {
 
 				queue.offer(newIncreasableEntry);
 
@@ -55,51 +50,16 @@ public class BatchablePipe<K, V> {
 			}
 
 			if (concurrentMap.remove(
-					increasableEntry.getKey(),
-					new IncreasableEntryWrapper<K, V>(increasableEntry))) {
+					increasableEntry.getKey(), increasableEntry)) {
 
 				return increasableEntry;
 			}
 		}
 	}
 
-	protected final ConcurrentMap<K, IncreasableEntryWrapper<K, V>>
-		concurrentMap = new ConcurrentHashMap<>();
+	protected final ConcurrentMap<K, IncreasableEntry<K, V>> concurrentMap =
+		new ConcurrentHashMap<>();
 	protected final Queue<IncreasableEntry<K, V>> queue =
 		new ConcurrentLinkedQueue<>();
-
-	protected static class IncreasableEntryWrapper<K, V> {
-
-		public IncreasableEntryWrapper(
-			IncreasableEntry<K, V> increasableEntry) {
-
-			this.increasableEntry = increasableEntry;
-		}
-
-		@Override
-		public boolean equals(Object object) {
-			IncreasableEntryWrapper<K, V> increasableEntryWrapper =
-				(IncreasableEntryWrapper<K, V>)object;
-
-			if (increasableEntry == increasableEntryWrapper.increasableEntry) {
-				return true;
-			}
-
-			return false;
-		}
-
-		@Override
-		public int hashCode() {
-			return increasableEntry.hashCode();
-		}
-
-		@Override
-		public String toString() {
-			return increasableEntry.toString();
-		}
-
-		protected final IncreasableEntry<K, V> increasableEntry;
-
-	}
 
 }

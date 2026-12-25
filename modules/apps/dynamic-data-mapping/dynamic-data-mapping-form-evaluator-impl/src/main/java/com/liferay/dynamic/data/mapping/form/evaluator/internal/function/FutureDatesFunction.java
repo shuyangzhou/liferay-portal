@@ -6,10 +6,6 @@
 package com.liferay.dynamic.data.mapping.form.evaluator.internal.function;
 
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunction;
-import com.liferay.dynamic.data.mapping.form.validation.util.DateParameterUtil;
-import com.liferay.portal.kernel.util.Validator;
-
-import java.time.LocalDateTime;
 
 /**
  * @author Bruno Oliveira
@@ -22,20 +18,15 @@ public class FutureDatesFunction
 
 	@Override
 	public Boolean apply(Object object1, Object object2) {
-		if (Validator.isNull(object1) || Validator.isNull(object2)) {
-			return false;
-		}
-
-		LocalDateTime localDateTime = DateParameterUtil.getLocalDateTime(
-			object1.toString());
-
-		return !localDateTime.isBefore(
-			DateParameterUtil.getLocalDateTime(object2.toString()));
+		return _pastDatesFunction.apply(object2, object1);
 	}
 
 	@Override
 	public String getName() {
 		return NAME;
 	}
+
+	private static final PastDatesFunction _pastDatesFunction =
+		new PastDatesFunction();
 
 }

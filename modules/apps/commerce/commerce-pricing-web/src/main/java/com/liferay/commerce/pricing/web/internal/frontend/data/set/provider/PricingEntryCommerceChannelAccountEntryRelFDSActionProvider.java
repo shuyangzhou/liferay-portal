@@ -93,27 +93,12 @@ public class PricingEntryCommerceChannelAccountEntryRelFDSActionProvider
 		long commerceChannelAccountEntryRelId,
 		HttpServletRequest httpServletRequest, int type) {
 
-		String actionName = StringPool.BLANK;
-
-		if (CommerceChannelAccountEntryRelConstants.TYPE_PRICE_LIST == type) {
-			actionName =
-				"/commerce_pricing" +
-					"/edit_account_entry_default_commerce_price_list";
-		}
-		else if (CommerceChannelAccountEntryRelConstants.TYPE_DISCOUNT ==
-					type) {
-
-			actionName =
-				"/commerce_pricing" +
-					"/edit_account_entry_default_commerce_discount";
-		}
-
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
 				httpServletRequest, AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN,
 				PortletRequest.ACTION_PHASE)
 		).setActionName(
-			actionName
+			_getMVCCommandName(type)
 		).setCMD(
 			Constants.DELETE
 		).setRedirect(
@@ -129,27 +114,12 @@ public class PricingEntryCommerceChannelAccountEntryRelFDSActionProvider
 		long accountEntryId, long commerceChannelAccountEntryRelId,
 		HttpServletRequest httpServletRequest, int type) {
 
-		String mvcRenderCommandName = StringPool.BLANK;
-
-		if (CommerceChannelAccountEntryRelConstants.TYPE_PRICE_LIST == type) {
-			mvcRenderCommandName =
-				"/commerce_pricing" +
-					"/edit_account_entry_default_commerce_price_list";
-		}
-		else if (CommerceChannelAccountEntryRelConstants.TYPE_DISCOUNT ==
-					type) {
-
-			mvcRenderCommandName =
-				"/commerce_pricing" +
-					"/edit_account_entry_default_commerce_discount";
-		}
-
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
 				httpServletRequest, AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN,
 				PortletRequest.RENDER_PHASE)
 		).setMVCRenderCommandName(
-			mvcRenderCommandName
+			_getMVCCommandName(type)
 		).setParameter(
 			"accountEntryId", accountEntryId
 		).setParameter(
@@ -159,6 +129,20 @@ public class PricingEntryCommerceChannelAccountEntryRelFDSActionProvider
 		).setWindowState(
 			LiferayWindowState.POP_UP
 		).buildString();
+	}
+
+	private String _getMVCCommandName(int type) {
+		if (type == CommerceChannelAccountEntryRelConstants.TYPE_DISCOUNT) {
+			return "/commerce_pricing" +
+				"/edit_account_entry_default_commerce_discount";
+		}
+
+		if (type == CommerceChannelAccountEntryRelConstants.TYPE_PRICE_LIST) {
+			return "/commerce_pricing" +
+				"/edit_account_entry_default_commerce_price_list";
+		}
+
+		return StringPool.BLANK;
 	}
 
 	@Reference(

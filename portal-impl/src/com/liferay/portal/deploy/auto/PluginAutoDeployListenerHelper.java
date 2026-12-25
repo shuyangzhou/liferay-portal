@@ -50,12 +50,6 @@ public class PluginAutoDeployListenerHelper {
 		return false;
 	}
 
-	public boolean isLiferayPackage() {
-		String fileName = _file.getName();
-
-		return fileName.endsWith(".lpkg");
-	}
-
 	public boolean isMatchingFile(String checkXmlFile)
 		throws AutoDeployException {
 
@@ -179,10 +173,6 @@ public class PluginAutoDeployListenerHelper {
 		}
 
 		return false;
-	}
-
-	protected boolean isJarFile() {
-		return isMatchingFileExtension(".jar");
 	}
 
 	private boolean _isWarDir(File file) {

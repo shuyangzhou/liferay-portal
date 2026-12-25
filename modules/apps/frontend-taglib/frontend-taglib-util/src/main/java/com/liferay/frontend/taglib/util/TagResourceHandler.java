@@ -30,7 +30,6 @@ import java.net.URL;
 
 import java.util.Dictionary;
 import java.util.EnumMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
@@ -129,11 +128,11 @@ public class TagResourceHandler {
 		else {
 			OutputData outputData = _getOutputData();
 
-			Long key = _nextKey.getAndIncrement();
-
-			outputData.setDataSB(
-				key.toString(), _webKeysEnumMap.get(position),
-				new StringBundler(html));
+			if (outputData.addOutputKey(html)) {
+				outputData.setDataSB(
+					html, _webKeysEnumMap.get(position),
+					new StringBundler(html));
+			}
 		}
 	}
 
@@ -178,7 +177,6 @@ public class TagResourceHandler {
 
 	private final Bundle _bundle;
 	private final Log _log;
-	private final AtomicLong _nextKey = new AtomicLong();
 	private final TagAccessor _tagAccessor;
 	private final String _webContextPath;
 

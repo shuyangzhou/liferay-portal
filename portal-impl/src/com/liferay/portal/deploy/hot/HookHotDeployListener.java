@@ -656,10 +656,6 @@ public class HookHotDeployListener
 		String[] autoDeployListenerClassNames = StringUtil.split(
 			portalProperties.getProperty(PropsKeys.AUTO_DEPLOY_LISTENERS));
 
-		if (autoDeployListenerClassNames.length == 0) {
-			return;
-		}
-
 		for (String autoDeployListenerClassName :
 				autoDeployListenerClassNames) {
 
@@ -1213,57 +1209,22 @@ public class HookHotDeployListener
 			initAuthPublicPaths(servletContextName, portalProperties);
 		}
 
-		if (portalProperties.containsKey(PropsKeys.AUTH_TOKEN_IMPL)) {
-			String authTokenClassName = portalProperties.getProperty(
-				PropsKeys.AUTH_TOKEN_IMPL);
-
-			AuthToken authToken = (AuthToken)newInstance(
-				portletClassLoader, AuthToken.class, authTokenClassName);
-
-			registerService(
-				servletContextName, authTokenClassName, AuthToken.class,
-				authToken, "service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(
-				PropsKeys.CONTROL_PANEL_DEFAULT_ENTRY_CLASS)) {
-
-			String controlPanelEntryClassName = portalProperties.getProperty(
-				PropsKeys.CONTROL_PANEL_DEFAULT_ENTRY_CLASS);
-
-			ControlPanelEntry controlPanelEntry =
-				(ControlPanelEntry)newInstance(
-					portletClassLoader, ControlPanelEntry.class,
-					controlPanelEntryClassName);
-
-			registerService(
-				servletContextName, controlPanelEntryClassName,
-				ControlPanelEntry.class, controlPanelEntry, "service.ranking",
-				1000);
-		}
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.AUTH_TOKEN_IMPL, AuthToken.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.CONTROL_PANEL_DEFAULT_ENTRY_CLASS,
+			ControlPanelEntry.class);
 
 		if (portalProperties.containsKey(PropsKeys.DL_STORE_IMPL)) {
 			PropsValues.DL_STORE_IMPL = portalProperties.getProperty(
 				PropsKeys.DL_STORE_IMPL);
 		}
 
-		if (portalProperties.containsKey(
-				PropsKeys.LDAP_ATTRS_TRANSFORMER_IMPL)) {
-
-			String attributesTransformerClassName =
-				portalProperties.getProperty(
-					PropsKeys.LDAP_ATTRS_TRANSFORMER_IMPL);
-
-			AttributesTransformer attributesTransformer =
-				(AttributesTransformer)newInstance(
-					portletClassLoader, AttributesTransformer.class,
-					attributesTransformerClassName);
-
-			registerService(
-				servletContextName, attributesTransformerClassName,
-				AttributesTransformer.class, attributesTransformer,
-				"service.ranking", 1000);
-		}
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.LDAP_ATTRS_TRANSFORMER_IMPL, AttributesTransformer.class);
 
 		if (portalProperties.containsKey(LOCK_LISTENERS)) {
 			String[] lockListenerClassNames = StringUtil.split(
@@ -1280,98 +1241,26 @@ public class HookHotDeployListener
 			}
 		}
 
-		if (portalProperties.containsKey(
-				PropsKeys.MEMBERSHIP_POLICY_ORGANIZATIONS)) {
-
-			String organizationMembershipPolicyClassName =
-				portalProperties.getProperty(
-					PropsKeys.MEMBERSHIP_POLICY_ORGANIZATIONS);
-
-			OrganizationMembershipPolicy organizationMembershipPolicy =
-				(OrganizationMembershipPolicy)newInstance(
-					portletClassLoader, OrganizationMembershipPolicy.class,
-					organizationMembershipPolicyClassName);
-
-			registerService(
-				servletContextName, organizationMembershipPolicyClassName,
-				OrganizationMembershipPolicy.class,
-				organizationMembershipPolicy, "service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(PropsKeys.MEMBERSHIP_POLICY_ROLES)) {
-			String roleMembershipPolicyClassName = portalProperties.getProperty(
-				PropsKeys.MEMBERSHIP_POLICY_ROLES);
-
-			RoleMembershipPolicy roleMembershipPolicy =
-				(RoleMembershipPolicy)newInstance(
-					portletClassLoader, RoleMembershipPolicy.class,
-					roleMembershipPolicyClassName);
-
-			registerService(
-				servletContextName, roleMembershipPolicyClassName,
-				RoleMembershipPolicy.class, roleMembershipPolicy,
-				"service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(PropsKeys.MEMBERSHIP_POLICY_SITES)) {
-			String siteMembershipPolicyClassName = portalProperties.getProperty(
-				PropsKeys.MEMBERSHIP_POLICY_SITES);
-
-			SiteMembershipPolicy siteMembershipPolicy =
-				(SiteMembershipPolicy)newInstance(
-					portletClassLoader, SiteMembershipPolicy.class,
-					siteMembershipPolicyClassName);
-
-			registerService(
-				servletContextName, siteMembershipPolicyClassName,
-				SiteMembershipPolicy.class, siteMembershipPolicy,
-				"service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(
-				PropsKeys.MEMBERSHIP_POLICY_USER_GROUPS)) {
-
-			String userGroupMembershipPolicyClassName =
-				portalProperties.getProperty(
-					PropsKeys.MEMBERSHIP_POLICY_USER_GROUPS);
-
-			UserGroupMembershipPolicy userGroupMembershipPolicy =
-				(UserGroupMembershipPolicy)newInstance(
-					portletClassLoader, UserGroupMembershipPolicy.class,
-					userGroupMembershipPolicyClassName);
-
-			registerService(
-				servletContextName, userGroupMembershipPolicyClassName,
-				UserGroupMembershipPolicy.class, userGroupMembershipPolicy,
-				"service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(PropsKeys.PASSWORDS_TOOLKIT)) {
-			String toolkitClassName = portalProperties.getProperty(
-				PropsKeys.PASSWORDS_TOOLKIT);
-
-			Toolkit toolkit = (Toolkit)newInstance(
-				portletClassLoader, Toolkit.class, toolkitClassName);
-
-			registerService(
-				servletContextName, toolkitClassName, Toolkit.class, toolkit,
-				"service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(PropsKeys.PHONE_NUMBER_FORMAT_IMPL)) {
-			String phoneNumberFormatClassName = portalProperties.getProperty(
-				PropsKeys.PHONE_NUMBER_FORMAT_IMPL);
-
-			PhoneNumberFormat phoneNumberFormat =
-				(PhoneNumberFormat)newInstance(
-					portletClassLoader, PhoneNumberFormat.class,
-					phoneNumberFormatClassName);
-
-			registerService(
-				servletContextName, phoneNumberFormatClassName,
-				PhoneNumberFormat.class, phoneNumberFormat, "service.ranking",
-				1000);
-		}
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.MEMBERSHIP_POLICY_ORGANIZATIONS,
+			OrganizationMembershipPolicy.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.MEMBERSHIP_POLICY_ROLES, RoleMembershipPolicy.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.MEMBERSHIP_POLICY_SITES, SiteMembershipPolicy.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.MEMBERSHIP_POLICY_USER_GROUPS,
+			UserGroupMembershipPolicy.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.PASSWORDS_TOOLKIT, Toolkit.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.PHONE_NUMBER_FORMAT_IMPL, PhoneNumberFormat.class);
 
 		if (portalProperties.containsKey(PropsKeys.SANITIZER_IMPL)) {
 			String[] sanitizerClassNames = StringUtil.split(
@@ -1387,105 +1276,26 @@ public class HookHotDeployListener
 			}
 		}
 
-		if (portalProperties.containsKey(
-				PropsKeys.USERS_EMAIL_ADDRESS_GENERATOR)) {
-
-			String emailAddressGeneratorClassName =
-				portalProperties.getProperty(
-					PropsKeys.USERS_EMAIL_ADDRESS_GENERATOR);
-
-			EmailAddressGenerator emailAddressGenerator =
-				(EmailAddressGenerator)newInstance(
-					portletClassLoader, EmailAddressGenerator.class,
-					emailAddressGeneratorClassName);
-
-			registerService(
-				servletContextName, emailAddressGeneratorClassName,
-				EmailAddressGenerator.class, emailAddressGenerator,
-				"service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(
-				PropsKeys.USERS_EMAIL_ADDRESS_VALIDATOR)) {
-
-			String emailAddressValidatorClassName =
-				portalProperties.getProperty(
-					PropsKeys.USERS_EMAIL_ADDRESS_VALIDATOR);
-
-			EmailAddressValidator emailAddressValidator =
-				(EmailAddressValidator)newInstance(
-					portletClassLoader, EmailAddressValidator.class,
-					emailAddressValidatorClassName);
-
-			registerService(
-				servletContextName, emailAddressValidatorClassName,
-				EmailAddressValidator.class, emailAddressValidator,
-				"service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(PropsKeys.USERS_FULL_NAME_GENERATOR)) {
-			String fullNameGeneratorClassName = portalProperties.getProperty(
-				PropsKeys.USERS_FULL_NAME_GENERATOR);
-
-			FullNameGenerator fullNameGenerator =
-				(FullNameGenerator)newInstance(
-					portletClassLoader, FullNameGenerator.class,
-					fullNameGeneratorClassName);
-
-			registerService(
-				servletContextName, fullNameGeneratorClassName,
-				FullNameGenerator.class, fullNameGenerator, "service.ranking",
-				1000);
-		}
-
-		if (portalProperties.containsKey(PropsKeys.USERS_FULL_NAME_VALIDATOR)) {
-			String fullNameValidatorClassName = portalProperties.getProperty(
-				PropsKeys.USERS_FULL_NAME_VALIDATOR);
-
-			FullNameValidator fullNameValidator =
-				(FullNameValidator)newInstance(
-					portletClassLoader, FullNameValidator.class,
-					fullNameValidatorClassName);
-
-			registerService(
-				servletContextName, fullNameValidatorClassName,
-				FullNameValidator.class, fullNameValidator, "service.ranking",
-				1000);
-		}
-
-		if (portalProperties.containsKey(
-				PropsKeys.USERS_SCREEN_NAME_GENERATOR)) {
-
-			String screenNameGeneratorClassName = portalProperties.getProperty(
-				PropsKeys.USERS_SCREEN_NAME_GENERATOR);
-
-			ScreenNameGenerator screenNameGenerator =
-				(ScreenNameGenerator)newInstance(
-					portletClassLoader, ScreenNameGenerator.class,
-					screenNameGeneratorClassName);
-
-			registerService(
-				servletContextName, screenNameGeneratorClassName,
-				ScreenNameGenerator.class, screenNameGenerator,
-				"service.ranking", 1000);
-		}
-
-		if (portalProperties.containsKey(
-				PropsKeys.USERS_SCREEN_NAME_VALIDATOR)) {
-
-			String screenNameValidatorClassName = portalProperties.getProperty(
-				PropsKeys.USERS_SCREEN_NAME_VALIDATOR);
-
-			ScreenNameValidator screenNameValidator =
-				(ScreenNameValidator)newInstance(
-					portletClassLoader, ScreenNameValidator.class,
-					screenNameValidatorClassName);
-
-			registerService(
-				servletContextName, screenNameValidatorClassName,
-				ScreenNameValidator.class, screenNameValidator,
-				"service.ranking", 1000);
-		}
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.USERS_EMAIL_ADDRESS_GENERATOR,
+			EmailAddressGenerator.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.USERS_EMAIL_ADDRESS_VALIDATOR,
+			EmailAddressValidator.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.USERS_FULL_NAME_GENERATOR, FullNameGenerator.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.USERS_FULL_NAME_VALIDATOR, FullNameValidator.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.USERS_SCREEN_NAME_GENERATOR, ScreenNameGenerator.class);
+		_registerService(
+			servletContextName, portletClassLoader, portalProperties,
+			PropsKeys.USERS_SCREEN_NAME_VALIDATOR, ScreenNameValidator.class);
 
 		for (String tokenWhitelistName : _TOKEN_WHITELIST_NAMES) {
 			if (containsKey(portalProperties, tokenWhitelistName)) {
@@ -1810,31 +1620,6 @@ public class HookHotDeployListener
 			}
 		}
 
-		for (String key : _PROPS_VALUES_LONG) {
-			String fieldName = StringUtil.replace(
-				StringUtil.toUpperCase(key), CharPool.PERIOD,
-				CharPool.UNDERLINE);
-
-			if (!containsKey(portalProperties, key)) {
-				continue;
-			}
-
-			try {
-				Field field = PropsValues.class.getField(fieldName);
-
-				Long value = Long.valueOf(
-					GetterUtil.getLong(PropsUtil.get(key)));
-
-				field.setLong(null, value);
-			}
-			catch (Exception exception) {
-				_log.error(
-					StringBundler.concat(
-						"Error setting field ", fieldName, ": ",
-						exception.getMessage()));
-			}
-		}
-
 		for (String key : _PROPS_VALUES_STRING) {
 			String fieldName = StringUtil.replace(
 				StringUtil.toUpperCase(key), CharPool.PERIOD,
@@ -2013,6 +1798,23 @@ public class HookHotDeployListener
 		}
 	}
 
+	private <T> void _registerService(
+			String servletContextName, ClassLoader portletClassLoader,
+			Properties portalProperties, String key, Class<T> clazz)
+		throws Exception {
+
+		if (!portalProperties.containsKey(key)) {
+			return;
+		}
+
+		String className = portalProperties.getProperty(key);
+
+		registerService(
+			servletContextName, className, clazz,
+			clazz.cast(newInstance(portletClassLoader, clazz, className)),
+			"service.ranking", 1000);
+	}
+
 	private static final String[] _PROPS_KEYS_EVENTS = {
 		LOGIN_EVENTS_POST, LOGIN_EVENTS_PRE, LOGOUT_EVENTS_POST,
 		LOGOUT_EVENTS_PRE, SERVLET_SERVICE_EVENTS_POST,
@@ -2054,8 +1856,6 @@ public class HookHotDeployListener
 	private static final String[] _PROPS_VALUES_INTEGER = {
 		"session.max.allowed"
 	};
-
-	private static final String[] _PROPS_VALUES_LONG = {};
 
 	private static final String[] _PROPS_VALUES_MERGE_STRING_ARRAY = {
 		"auth.token.ignore.actions", "auth.token.ignore.origins",

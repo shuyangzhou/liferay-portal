@@ -5,10 +5,7 @@
 
 package com.liferay.portal.internal.increment;
 
-import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.StringBundler;
-
-import java.util.Objects;
 
 /**
  * @author Shuyang Zhou
@@ -20,41 +17,12 @@ public abstract class IncreasableEntry<K, V> {
 		this.value = value;
 	}
 
-	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof IncreasableEntry<?, ?>)) {
-			return false;
-		}
-
-		IncreasableEntry<K, V> increasableEntry =
-			(IncreasableEntry<K, V>)object;
-
-		if (Objects.equals(key, increasableEntry.key) &&
-			Objects.equals(value, increasableEntry.value)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	public K getKey() {
 		return key;
 	}
 
 	public V getValue() {
 		return value;
-	}
-
-	@Override
-	public int hashCode() {
-		int hash = HashUtil.hash(0, key);
-
-		return HashUtil.hash(hash, value);
 	}
 
 	public abstract IncreasableEntry<K, V> increase(V deltaValue);

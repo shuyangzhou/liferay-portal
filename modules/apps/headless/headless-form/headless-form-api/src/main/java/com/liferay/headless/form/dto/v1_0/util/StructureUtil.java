@@ -5,11 +5,14 @@
 
 package com.liferay.headless.form.dto.v1_0.util;
 
+import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldValidation;
+import com.liferay.dynamic.data.mapping.model.DDMFormFieldValidationExpression;
+import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayoutColumn;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayoutPage;
@@ -18,6 +21,7 @@ import com.liferay.dynamic.data.mapping.model.DDMFormRule;
 import com.liferay.dynamic.data.mapping.model.DDMFormSuccessPageSettings;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.form.dto.v1_0.FormField;
 import com.liferay.headless.form.dto.v1_0.FormFieldOption;
 import com.liferay.headless.form.dto.v1_0.FormPage;
@@ -31,6 +35,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
 import java.util.ArrayList;
@@ -49,6 +54,14 @@ public class StructureUtil {
 			boolean acceptAllLanguages, DDMStructure ddmStructure,
 			Locale locale, Portal portal, UserLocalService userLocalService)
 		throws PortalException {
+
+		long classNameId = portal.getClassNameId(DDMFormInstance.class);
+
+		if (classNameId != ddmStructure.getClassNameId()) {
+			throw new NoSuchStructureException(
+				"No form structure exists with ID " +
+					ddmStructure.getStructureId());
+		}
 
 		return new FormStructure() {
 			{
@@ -224,7 +237,9 @@ public class StructureUtil {
 
 							String condition = ddmFormRule.getCondition();
 
-							if (condition.contains(ddmFormField.getName())) {
+							if (condition.contains(
+									StringUtil.quote(ddmFormField.getName()))) {
+
 								return true;
 							}
 						}
@@ -303,6 +318,10 @@ public class StructureUtil {
 						DDMFormFieldValidation ddmFormFieldValidation =
 							(DDMFormFieldValidation)object;
 
+						DDMFormFieldValidationExpression
+							ddmFormFieldValidationExpression =
+								ddmFormFieldValidation.
+									getDDMFormFieldValidationExpression();
 						LocalizedValue errorMessageLocalizedValue =
 							ddmFormFieldValidation.
 								getErrorMessageLocalizedValue();
@@ -318,8 +337,7 @@ public class StructureUtil {
 										errorMessageLocalizedValue.
 											getValues()));
 								setExpression(
-									() ->
-										ddmFormFieldValidation.getExpression());
+									ddmFormFieldValidationExpression::getValue);
 							}
 						};
 					});

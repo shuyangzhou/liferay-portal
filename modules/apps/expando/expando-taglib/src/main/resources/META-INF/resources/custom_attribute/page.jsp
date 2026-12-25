@@ -744,7 +744,15 @@ ExpandoBridge expandoBridge = ExpandoBridgeFactoryUtil.getExpandoBridge(company.
 				else if (type == ExpandoColumnConstants.STRING_LOCALIZED) {
 					Map<Locale, String> values = (Map<Locale, String>)value;
 
-					sb.append(values.get(locale));
+					String localizedValue = values.getOrDefault(locale, values.get(LocaleUtil.getSiteDefault()));
+
+					if (localizedValue == null) {
+						Map<Locale, String> defaultValues = (Map<Locale, String>)defaultValue;
+
+						localizedValue = defaultValues.getOrDefault(locale, defaultValues.get(LocaleUtil.getDefault()));
+					}
+
+					sb.append(GetterUtil.getString(localizedValue));
 				}
 				else {
 					sb.append((String)value);

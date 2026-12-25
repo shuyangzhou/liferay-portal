@@ -17,7 +17,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,26 +34,29 @@ public abstract class BaseNotificationTemplateTermsMVCResourceCommand
 		List<ObjectField> objectFields, String partialTermName,
 		ThemeDisplay themeDisplay) {
 
-		Map<String, String> termNames = new LinkedHashMap<>();
+		Set<Map.Entry<String, String>> termNamesEntries = new LinkedHashSet<>();
 
 		for (ObjectField objectField : objectFields) {
 			if (StringUtil.equals(objectField.getName(), "creator")) {
 				authorObjectFieldNames.forEach(
-					(termLabel, objectFieldName) -> termNames.put(
-						termLabel,
-						ObjectDefinitionNotificationTermUtil.
-							getObjectFieldTermName(
-								partialTermName, objectFieldName)));
+					(termLabel, objectFieldName) -> termNamesEntries.add(
+						Map.entry(
+							termLabel,
+							ObjectDefinitionNotificationTermUtil.
+								getObjectFieldTermName(
+									partialTermName, objectFieldName))));
 			}
 			else {
-				termNames.put(
-					objectField.getLabel(themeDisplay.getLocale()),
-					ObjectDefinitionNotificationTermUtil.getObjectFieldTermName(
-						partialTermName, objectField.getName()));
+				termNamesEntries.add(
+					Map.entry(
+						objectField.getLabel(themeDisplay.getLocale()),
+						ObjectDefinitionNotificationTermUtil.
+							getObjectFieldTermName(
+								partialTermName, objectField.getName())));
 			}
 		}
 
-		return termNames.entrySet();
+		return termNamesEntries;
 	}
 
 	protected JSONArray getTermsJSONArray(

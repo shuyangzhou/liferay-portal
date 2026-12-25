@@ -50,22 +50,10 @@ public class FileData {
 		return _size;
 	}
 
-	public void setContent(String content) {
-		_content = content;
-	}
-
-	public void setName(String name) {
-		_name = name;
-	}
-
-	public void setSize(long size) {
-		_size = size;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(FileData.class);
 
-	private String _content;
-	private String _name;
-	private long _size;
+	private final String _content;
+	private final String _name;
+	private final long _size;
 
 }

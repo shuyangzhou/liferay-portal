@@ -60,6 +60,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Savepoint;
 import java.sql.Statement;
 
 import java.util.ArrayList;
@@ -1553,6 +1554,13 @@ public class DBPartitionUtil {
 		return new ConnectionWrapper(connection) {
 
 			@Override
+			public void commit() throws SQLException {
+				_partitionName = null;
+
+				super.commit();
+			}
+
+			@Override
 			public Statement createStatement() throws SQLException {
 				_setPartition();
 
@@ -1703,12 +1711,53 @@ public class DBPartitionUtil {
 				return super.prepareStatement(sql, columnNames);
 			}
 
+			@Override
+			public void rollback() throws SQLException {
+				_partitionName = null;
+
+				super.rollback();
+			}
+
+			@Override
+			public void rollback(Savepoint savepoint) throws SQLException {
+				_partitionName = null;
+
+				super.rollback(savepoint);
+			}
+
+			@Override
+			public void setAutoCommit(boolean autoCommit) throws SQLException {
+				_partitionName = null;
+
+				super.setAutoCommit(autoCommit);
+			}
+
+			@Override
+			public void setCatalog(String catalog) throws SQLException {
+				_partitionName = null;
+
+				super.setCatalog(catalog);
+			}
+
+			@Override
+			public void setSchema(String schema) throws SQLException {
+				_partitionName = null;
+
+				super.setSchema(schema);
+			}
+
 			private void _setPartition() throws SQLException {
 				long companyId = CompanyThreadLocal.getCompanyId();
 
 				String partitionName = getPartitionName(companyId);
 
+				if (partitionName.equals(_partitionName)) {
+					return;
+				}
+
 				_dbPartitionDB.setPartition(connection, partitionName);
+
+				_partitionName = partitionName;
 
 				if (_log.isDebugEnabled()) {
 					_log.debug(
@@ -1717,6 +1766,8 @@ public class DBPartitionUtil {
 							" and company ", companyId));
 				}
 			}
+
+			private String _partitionName;
 
 		};
 	}
@@ -2245,6 +2296,7 @@ public class DBPartitionUtil {
 						lowerCaseSQL, "create unique index") &&
 					 _isSkip(dbInspector, query[5], defaultCompany)) ||
 					(StringUtil.startsWith(lowerCaseSQL, "delete") &&
+					 !StringUtil.startsWith(lowerCaseSQL, "delete from") &&
 					 _isSkip(dbInspector, query[1], defaultCompany)) ||
 					(StringUtil.startsWith(lowerCaseSQL, "delete from") &&
 					 _isSkip(dbInspector, query[2], defaultCompany)) ||

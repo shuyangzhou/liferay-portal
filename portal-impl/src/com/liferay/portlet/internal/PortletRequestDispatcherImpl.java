@@ -67,9 +67,10 @@ public class PortletRequestDispatcherImpl
 		_named = named;
 		_path = path;
 
-		_liferayPortletContext = (LiferayPortletContext)portletContext;
+		LiferayPortletContext liferayPortletContext =
+			(LiferayPortletContext)portletContext;
 
-		_portlet = _liferayPortletContext.getPortlet();
+		_portlet = liferayPortletContext.getPortlet();
 	}
 
 	public PortletRequestDispatcherImpl(
@@ -79,7 +80,6 @@ public class PortletRequestDispatcherImpl
 		_path = path;
 
 		_named = false;
-		_liferayPortletContext = null;
 		_portlet = null;
 	}
 
@@ -414,7 +414,6 @@ public class PortletRequestDispatcherImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		PortletRequestDispatcherImpl.class);
 
-	private final LiferayPortletContext _liferayPortletContext;
 	private final boolean _named;
 	private final String _path;
 	private final Portlet _portlet;

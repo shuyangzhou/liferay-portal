@@ -105,16 +105,10 @@ public class LoginPostAction extends Action {
 					userId = PortalUtil.getUserId(httpServletRequest);
 				}
 
-				boolean reindex = false;
-
 				if (UserLocalServiceUtil.addDefaultGroups(userId) |
 					UserLocalServiceUtil.addDefaultRoles(userId) |
 					UserLocalServiceUtil.addDefaultUserGroups(userId)) {
 
-					reindex = true;
-				}
-
-				if (reindex) {
 					Indexer<User> userIndexer = IndexerRegistryUtil.getIndexer(
 						User.class.getName());
 

@@ -56,6 +56,7 @@ import com.liferay.portal.kernel.service.LayoutTemplateLocalServiceUtil;
 import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.servlet.InactiveRequestHandler;
+import com.liferay.portal.kernel.servlet.PersistentHttpServletRequestWrapper;
 import com.liferay.portal.kernel.servlet.PortalSessionThreadLocal;
 import com.liferay.portal.kernel.template.TemplateManager;
 import com.liferay.portal.kernel.upgrade.ReleaseManager;
@@ -115,6 +116,8 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.security.Principal;
+
 import java.sql.Connection;
 
 import java.util.ArrayList;
@@ -127,7 +130,6 @@ import java.util.TimeZone;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Brian Wing Shun Chan
@@ -523,6 +525,11 @@ public class MainServlet extends HttpServlet {
 
 		long userId = PortalUtil.getUserId(httpServletRequest);
 
+		if (userId <= 0) {
+			httpServletRequest = _hideRemoteUserOfAnotherCompany(
+				httpServletRequest, companyId);
+		}
+
 		String remoteUser = _getRemoteUser(httpServletRequest, userId);
 
 		try {
@@ -619,7 +626,7 @@ public class MainServlet extends HttpServlet {
 	}
 
 	private void _checkBuildDate() {
-		ReleaseManager releaseManager = _serviceTracker.getService();
+		ReleaseManager releaseManager = _releaseManagerSnapshot.get();
 
 		if ((releaseManager == null) || !StartupHelperUtil.isNewRelease()) {
 			return;
@@ -769,6 +776,65 @@ public class MainServlet extends HttpServlet {
 		return remoteUser;
 	}
 
+	private long _getRemoteUserId(long companyId, String remoteUser) {
+		if (!PropsValues.PORTAL_JAAS_ENABLE) {
+			return GetterUtil.getLong(remoteUser);
+		}
+
+		try {
+			return JAASHelper.getJAASUserId(companyId, remoteUser);
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to sign in ", remoteUser, " in company ",
+						companyId, " using JAAS: ", exception.getMessage()),
+					exception);
+			}
+		}
+
+		return 0;
+	}
+
+	private HttpServletRequest _hideRemoteUserOfAnotherCompany(
+		HttpServletRequest httpServletRequest, long companyId) {
+
+		String remoteUser = httpServletRequest.getRemoteUser();
+
+		if (remoteUser == null) {
+			return httpServletRequest;
+		}
+
+		User user = UserLocalServiceUtil.fetchUserById(
+			_getRemoteUserId(companyId, remoteUser));
+
+		if ((user == null) || (user.getCompanyId() == companyId)) {
+			return httpServletRequest;
+		}
+
+		if (_log.isDebugEnabled()) {
+			_log.debug(
+				StringBundler.concat(
+					"Ignoring remote user ", remoteUser, " of company ",
+					user.getCompanyId(), " in company ", companyId));
+		}
+
+		return new PersistentHttpServletRequestWrapper(httpServletRequest) {
+
+			@Override
+			public String getRemoteUser() {
+				return null;
+			}
+
+			@Override
+			public Principal getUserPrincipal() {
+				return null;
+			}
+
+		};
+	}
+
 	private ModuleConfig _init() throws ServletException {
 		try {
 			TilesUtil.loadDefinitions(getServletContext());
@@ -906,8 +972,7 @@ public class MainServlet extends HttpServlet {
 
 				if (type != null) {
 					Class<? extends Action> clazz =
-						(Class<? extends Action>)classLoader.loadClass(
-							actionElement.attributeValue("type"));
+						(Class<? extends Action>)classLoader.loadClass(type);
 
 					action = ReflectionUtil.newInstance(clazz);
 				}
@@ -1024,25 +1089,13 @@ public class MainServlet extends HttpServlet {
 			return userId;
 		}
 
-		if (PropsValues.PORTAL_JAAS_ENABLE) {
-			try {
-				userId = JAASHelper.getJAASUserId(companyId, remoteUser);
-			}
-			catch (Exception exception) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						StringBundler.concat(
-							"Unable to sign in ", remoteUser, " in company ",
-							companyId, " using JAAS: ", exception.getMessage()),
-						exception);
-				}
-			}
-		}
-		else {
-			userId = GetterUtil.getLong(remoteUser);
-		}
+		userId = _getRemoteUserId(companyId, remoteUser);
 
 		User user = UserLocalServiceUtil.getUserById(userId);
+
+		if (user.getCompanyId() != companyId) {
+			return 0;
+		}
 
 		if (!user.isGuestUser()) {
 			EventsProcessorUtil.process(
@@ -1383,19 +1436,8 @@ public class MainServlet extends HttpServlet {
 	private static final Snapshot<InactiveRequestHandler>
 		_inactiveRequestHandlerSnapshot = new Snapshot<>(
 			MainServlet.class, InactiveRequestHandler.class);
-	private static final ServiceTracker<ReleaseManager, ReleaseManager>
-		_serviceTracker;
-
-	static {
-		ServiceTracker<ReleaseManager, ReleaseManager> serviceTracker =
-			new ServiceTracker<>(
-				SystemBundleUtil.getBundleContext(), ReleaseManager.class,
-				null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static final Snapshot<ReleaseManager> _releaseManagerSnapshot =
+		new Snapshot<>(MainServlet.class, ReleaseManager.class);
 
 	private PortalRequestProcessor _portalRequestProcessor;
 	private final List<ServiceRegistration<?>> _serviceRegistrations =

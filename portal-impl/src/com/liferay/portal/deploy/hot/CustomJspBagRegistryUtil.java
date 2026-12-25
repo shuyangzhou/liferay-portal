@@ -364,12 +364,8 @@ public class CustomJspBagRegistryUtil {
 			CustomJspBag customJspBag = entry.getValue();
 
 			for (String customJsp : customJspBag.getCustomJsps()) {
-				String customJspDir = customJspBag.getCustomJspDir();
-
-				int pos = customJsp.indexOf(customJspDir);
-
-				String portalJsp = customJsp.substring(
-					pos + customJspDir.length());
+				String portalJsp = getPortalJsp(
+					customJsp, customJspBag.getCustomJspDir());
 
 				if (customJspBag.isCustomJspGlobal()) {
 					File portalJspFile = new File(_portalWebDir + portalJsp);

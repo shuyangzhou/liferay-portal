@@ -113,10 +113,6 @@ public abstract class MimeResponseImpl
 		return _calledGetPortletOutputStream;
 	}
 
-	public boolean isCalledGetWriter() {
-		return _calledGetWriter;
-	}
-
 	@Override
 	public boolean isCommitted() {
 		return httpServletResponse.isCommitted();

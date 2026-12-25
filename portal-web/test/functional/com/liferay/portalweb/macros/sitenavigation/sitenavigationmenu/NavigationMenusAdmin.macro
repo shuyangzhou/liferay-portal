@@ -203,7 +203,7 @@ definition {
 				rowEntry = ${navigationMenu});
 
 			if (isSet(oldPrimaryNavigationMenu)) {
-				AssertConfirm(value1 = "Do you want to replace ${navigationMenu} for ${oldPrimaryNavigationMenu} as primary navigation? This action will affect all the pages using primary navigation.");
+				AssertConfirm(value1 = "Do you want to replace ${oldPrimaryNavigationMenu} for ${navigationMenu} as primary navigation? This action will affect all the pages using primary navigation.");
 			}
 		}
 		else {
@@ -366,7 +366,7 @@ definition {
 			menuItem = "Primary Navigation",
 			rowEntry = ${newMenuName});
 
-		AssertConfirm(value1 = "Do you want to replace ${newMenuName} for ${oldMenuName} as primary navigation? This action will affect all the pages using primary navigation.");
+		AssertConfirm(value1 = "Do you want to replace ${oldMenuName} for ${newMenuName} as primary navigation? This action will affect all the pages using primary navigation.");
 	}
 
 	@summary = "Default summary"

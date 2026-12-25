@@ -27,14 +27,6 @@ public class BufferedIncrementProcessorUtil {
 			});
 	}
 
-	public void destroy() {
-		for (BufferedIncrementProcessor bufferedIncrementProcessor :
-				_bufferedIncrementProcessors.values()) {
-
-			bufferedIncrementProcessor.destroy();
-		}
-	}
-
 	private static final Map<String, BufferedIncrementProcessor>
 		_bufferedIncrementProcessors = new ConcurrentHashMap<>();
 

@@ -206,8 +206,8 @@ public class SiteNavigationMenuActionDropdownItemsProvider {
 							"navigation?-this-action-will-affect-all-the-" +
 								"pages-using-primary-navigation",
 						new String[] {
-							_siteNavigationMenu.getName(),
-							_primarySiteNavigationMenu.getName()
+							_primarySiteNavigationMenu.getName(),
+							_siteNavigationMenu.getName()
 						}));
 			}
 

@@ -395,8 +395,8 @@ public class LayoutUtilityPageEntryActionDropdownItemsProvider {
 						"do-you-want-to-replace-x-for-x-as-the-default-" +
 							"utility-page",
 						new String[] {
-							_layoutUtilityPageEntry.getName(),
-							defaultLayoutUtilityPageEntry.getName()
+							defaultLayoutUtilityPageEntry.getName(),
+							_layoutUtilityPageEntry.getName()
 						});
 				}
 			}

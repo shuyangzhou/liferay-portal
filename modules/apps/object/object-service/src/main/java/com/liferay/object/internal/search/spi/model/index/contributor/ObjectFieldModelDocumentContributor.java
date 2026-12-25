@@ -51,13 +51,11 @@ public class ObjectFieldModelDocumentContributor
 			"objectDefinitionId", objectField.getObjectDefinitionId());
 		document.addKeyword("objectFieldId", objectField.getObjectFieldId());
 		document.addKeyword("state", objectField.isState());
-
-		if (objectField.compareBusinessType(
+		document.addKeyword(
+			"unique",
+			objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_AUTO_INCREMENT) ||
-			_isUnique(objectField.getObjectFieldId())) {
-
-			document.addKeyword("unique", true);
-		}
+			_isUnique(objectField.getObjectFieldId()));
 
 		document.remove(Field.USER_NAME);
 	}
