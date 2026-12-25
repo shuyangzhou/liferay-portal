@@ -24,13 +24,12 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -97,8 +96,8 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 		return CommerceOrderImporterTypeUtil.getCommerceOrderImporterItems(
 			_commerceContextFactory, commerceOrder,
 			_getCommerceOrderImporterItemImpls(
-				commerceChannel.getGroupId(), selectedCommerceOrder,
-				fdsPagination),
+				commerceChannel.getGroupId(), commerceOrder, fdsPagination,
+				selectedCommerceOrder),
 			_commerceOrderItemService, _commerceOrderPriceCalculation,
 			_commerceOrderService, _userLocalService);
 	}
@@ -109,8 +108,8 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 
 		CommerceOrder commerceOrder = (CommerceOrder)object;
 
-		return _commerceOrderItemService.getCommerceOrderItemsCount(
-			commerceOrder.getCommerceOrderId());
+		return _commerceOrderItemService.getParentCommerceOrderItemsCount(
+			commerceOrder.getCommerceOrderId(), 0);
 	}
 
 	@Override
@@ -132,7 +131,7 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/pending_commerce_orders/importer_type/commerce_orders.jsp");
 	}
@@ -143,14 +142,14 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/pending_commerce_orders/importer_type/common/preview.jsp");
 	}
 
 	private CommerceOrderImporterItemImpl[] _getCommerceOrderImporterItemImpls(
 			long commerceChannelGroupId, CommerceOrder commerceOrder,
-			FDSPagination fdsPagination)
+			FDSPagination fdsPagination, CommerceOrder selectedCommerceOrder)
 		throws Exception {
 
 		int start = QueryUtil.ALL_POS;
@@ -162,8 +161,9 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 		}
 
 		return TransformUtil.transformToArray(
-			_commerceOrderItemService.getCommerceOrderItems(
-				commerceOrder.getCommerceOrderId(), start, end),
+			_commerceOrderItemService.getParentCommerceOrderItems(
+				selectedCommerceOrder.getCommerceOrderId(), 0, start, end,
+				null),
 			commerceOrderItem -> _toCommerceOrderImporterItemImpl(
 				commerceOrder.getCommerceAccountId(), commerceChannelGroupId,
 				commerceOrder.getCommerceOrderTypeId(), commerceOrderItem),
@@ -196,7 +196,8 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 			if ((firstAvailableReplacementCPInstance != null) &&
 				!_cpAvailabilityChecker.check(
 					accountEntryId, commerceChannelGroupId, cpInstance,
-					StringPool.BLANK, commerceOrderItem.getQuantity())) {
+					commerceOrderItem.getUnitOfMeasureKey(),
+					commerceOrderItem.getQuantity())) {
 
 				commerceOrderImporterItemImpl.setReplacingSKU(
 					cpInstance.getSku());
@@ -253,9 +254,6 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

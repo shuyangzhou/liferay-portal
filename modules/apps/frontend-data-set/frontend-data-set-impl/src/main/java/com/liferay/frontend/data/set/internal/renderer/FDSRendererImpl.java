@@ -69,6 +69,10 @@ public class FDSRendererImpl implements FDSRenderer {
 			fdsName, httpServletRequest, interpolate,
 			tokenResolutionsJSONObject);
 
+		if (fdsAPIURL == null) {
+			return null;
+		}
+
 		String additionalAPIURLParameters =
 			fdsSerializer.serializeAdditionalAPIURLParameters(
 				fdsName, httpServletRequest, interpolate,
@@ -86,6 +90,19 @@ public class FDSRendererImpl implements FDSRenderer {
 		}
 
 		return fdsAPIURL;
+	}
+
+	@Override
+	public Map<String, String> getSelectionFilterFDSAPIURLs(
+		String fdsName, HttpServletRequest httpServletRequest,
+		boolean interpolate, JSONObject tokenResolutionsJSONObject) {
+
+		FDSSerializer fdsSerializer = _getFDSSerializer(
+			fdsName, httpServletRequest);
+
+		return fdsSerializer.serializeSelectionFilterAPIURLs(
+			fdsName, httpServletRequest, interpolate,
+			tokenResolutionsJSONObject);
 	}
 
 	@Override
@@ -180,7 +197,9 @@ public class FDSRendererImpl implements FDSRenderer {
 				"filters",
 				() -> {
 					JSONArray filtersJSONArray = fdsSerializer.serializeFilters(
-						fdsName, httpServletRequest);
+						fdsName, httpServletRequest,
+						(JSONObject)props.get(
+							"selectionFilterTokenResolutions"));
 
 					if (JSONUtil.isEmpty(filtersJSONArray)) {
 						return null;

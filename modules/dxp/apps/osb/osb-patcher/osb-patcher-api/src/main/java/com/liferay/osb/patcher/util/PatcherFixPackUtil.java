@@ -151,9 +151,7 @@ public class PatcherFixPackUtil {
 		List<String> tokens = PatcherUtil.getTokens(name);
 
 		for (String token : tokens) {
-			Pattern pattern = Pattern.compile(PatcherConstants.FIX_PACKS_REGEX);
-
-			Matcher matcher = pattern.matcher(token);
+			Matcher matcher = _fixPacksPattern.matcher(token);
 
 			if (!matcher.find()) {
 				continue;
@@ -188,10 +186,7 @@ public class PatcherFixPackUtil {
 		}
 
 		for (String requirement : allRequirements) {
-			Pattern pattern = Pattern.compile(
-				PatcherConstants.REQUIREMENTS_REGEX);
-
-			Matcher matcher = pattern.matcher(requirement);
+			Matcher matcher = _requirementsPattern.matcher(requirement);
 
 			if (!matcher.find()) {
 				throw new Exception(
@@ -204,7 +199,8 @@ public class PatcherFixPackUtil {
 			for (String patcherFixPackRequirement :
 					patcherFixPackRequirements) {
 
-				matcher = pattern.matcher(patcherFixPackRequirement);
+				matcher = _requirementsPattern.matcher(
+					patcherFixPackRequirement);
 
 				if (!matcher.find() || !component.equals(matcher.group(1))) {
 					continue;
@@ -382,5 +378,10 @@ public class PatcherFixPackUtil {
 
 		return requirements;
 	}
+
+	private static final Pattern _fixPacksPattern = Pattern.compile(
+		PatcherConstants.FIX_PACKS_REGEX);
+	private static final Pattern _requirementsPattern = Pattern.compile(
+		PatcherConstants.REQUIREMENTS_REGEX);
 
 }

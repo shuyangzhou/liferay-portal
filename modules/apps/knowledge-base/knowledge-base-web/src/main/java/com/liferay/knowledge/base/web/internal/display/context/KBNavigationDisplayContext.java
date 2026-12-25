@@ -47,6 +47,10 @@ public class KBNavigationDisplayContext {
 	}
 
 	public List<Long> getAncestorResourcePrimaryKeys() throws PortalException {
+		if (_ancestorResourcePrimaryKeys != null) {
+			return _ancestorResourcePrimaryKeys;
+		}
+
 		if (_kbArticle == null) {
 			return Collections.singletonList(
 				KBFolderConstants.DEFAULT_PARENT_FOLDER_ID);
@@ -62,7 +66,9 @@ public class KBNavigationDisplayContext {
 
 		Collections.reverse(ancestorResourcePrimaryKeys);
 
-		return ancestorResourcePrimaryKeys;
+		_ancestorResourcePrimaryKeys = ancestorResourcePrimaryKeys;
+
+		return _ancestorResourcePrimaryKeys;
 	}
 
 	public List<KBArticle> getChildKBArticles(
@@ -261,6 +267,7 @@ public class KBNavigationDisplayContext {
 		return _resourceClassNameId;
 	}
 
+	private List<Long> _ancestorResourcePrimaryKeys;
 	private final KBArticle _kbArticle;
 	private final KBDisplayPortletInstanceConfiguration
 		_kbDisplayPortletInstanceConfiguration;

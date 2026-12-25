@@ -19,6 +19,7 @@ import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.events.EventsProcessorUtil;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.events.ActionException;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -195,8 +196,14 @@ public class DLVideoEmbedFilter extends BasePortalFilter {
 		long folderId = GetterUtil.getLong(pathParts.get(2));
 		String fileName = HttpComponentsUtil.decodeURL(pathParts.get(3));
 
-		return _dlAppLocalService.getFileEntryByFileName(
+		FileEntry fileEntry = _dlAppLocalService.fetchFileEntryByFileName(
 			groupId, folderId, fileName);
+
+		if (fileEntry != null) {
+			return fileEntry;
+		}
+
+		return _dlAppLocalService.getFileEntry(groupId, folderId, fileName);
 	}
 
 	private String _getFileVersionId(HttpServletRequest httpServletRequest) {
@@ -234,6 +241,11 @@ public class DLVideoEmbedFilter extends BasePortalFilter {
 			}
 
 			return String.valueOf(fileVersion.getFileVersionId());
+		}
+		catch (NoSuchModelException noSuchModelException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchModelException);
+			}
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);

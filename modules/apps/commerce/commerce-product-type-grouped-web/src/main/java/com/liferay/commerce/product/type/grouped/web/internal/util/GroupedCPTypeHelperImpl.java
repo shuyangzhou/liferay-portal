@@ -5,11 +5,13 @@
 
 package com.liferay.commerce.product.type.grouped.web.internal.util;
 
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.permission.CommerceProductViewPermission;
 import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntry;
 import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryLocalService;
 import com.liferay.commerce.product.type.grouped.util.GroupedCPTypeHelper;
 import com.liferay.commerce.product.type.grouped.util.comparator.CPDefinitionGroupedEntryPriorityComparator;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -36,11 +38,22 @@ public class GroupedCPTypeHelperImpl implements GroupedCPTypeHelper {
 				PermissionThreadLocal.getPermissionChecker(), commerceAccountId,
 				commerceChannelGroupId, cpDefinitionId)) {
 
-			return _cpDefinitionGroupedEntryLocalService.
-				getCPDefinitionGroupedEntries(
-					cpDefinitionId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					CPDefinitionGroupedEntryPriorityComparator.getInstance(
-						false));
+			return TransformUtil.transform(
+				_cpDefinitionGroupedEntryLocalService.
+					getCPDefinitionGroupedEntries(
+						cpDefinitionId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+						CPDefinitionGroupedEntryPriorityComparator.getInstance(
+							false)),
+				cpDefinitionGroupedEntry -> {
+					CPDefinition entryCPDefinition =
+						cpDefinitionGroupedEntry.getEntryCPDefinition();
+
+					if (entryCPDefinition == null) {
+						return null;
+					}
+
+					return cpDefinitionGroupedEntry;
+				});
 		}
 
 		return Collections.emptyList();

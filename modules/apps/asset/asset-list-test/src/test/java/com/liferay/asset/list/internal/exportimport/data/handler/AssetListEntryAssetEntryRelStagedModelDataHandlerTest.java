@@ -5,19 +5,21 @@
 
 package com.liferay.asset.list.internal.exportimport.data.handler;
 
+import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.model.AssetListEntryAssetEntryRel;
+import com.liferay.asset.list.service.AssetListEntryLocalServiceUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
-import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import org.junit.After;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
@@ -30,11 +32,16 @@ public class AssetListEntryAssetEntryRelStagedModelDataHandlerTest {
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
+	@After
+	public void tearDown() {
+		_assetListEntryLocalServiceUtilMockedStatic.close();
+	}
+
 	@Test
 	public void testDoImportStagedModelHandlesNullStagedModelCorrectly()
 		throws Exception {
 
-		_setUpGroupLocalService();
+		_setUpAssetListEntryLocalServiceUtil();
 		_setUpStagedModel();
 
 		PortletDataContext portletDataContext = Mockito.spy(
@@ -69,21 +76,13 @@ public class AssetListEntryAssetEntryRelStagedModelDataHandlerTest {
 		return assetListEntryAssetEntryRel;
 	}
 
-	private void _setUpGroupLocalService() {
-		GroupLocalService groupLocalService = Mockito.mock(
-			GroupLocalService.class);
-
-		Mockito.doReturn(
-			Mockito.mock(Group.class)
-		).when(
-			groupLocalService
-		).fetchGroup(
-			Mockito.anyLong()
+	private void _setUpAssetListEntryLocalServiceUtil() {
+		_assetListEntryLocalServiceUtilMockedStatic.when(
+			() -> AssetListEntryLocalServiceUtil.fetchAssetListEntry(
+				Mockito.anyLong())
+		).thenReturn(
+			Mockito.mock(AssetListEntry.class)
 		);
-
-		ReflectionTestUtil.setFieldValue(
-			_assetListEntryAssetEntryRelStagedModelDataHandler,
-			"_groupLocalService", groupLocalService);
 	}
 
 	private void _setUpStagedModel() throws Exception {
@@ -114,5 +113,8 @@ public class AssetListEntryAssetEntryRelStagedModelDataHandlerTest {
 	private final AssetListEntryAssetEntryRelStagedModelDataHandler
 		_assetListEntryAssetEntryRelStagedModelDataHandler =
 			new AssetListEntryAssetEntryRelStagedModelDataHandler();
+	private final MockedStatic<AssetListEntryLocalServiceUtil>
+		_assetListEntryLocalServiceUtilMockedStatic = Mockito.mockStatic(
+			AssetListEntryLocalServiceUtil.class);
 
 }

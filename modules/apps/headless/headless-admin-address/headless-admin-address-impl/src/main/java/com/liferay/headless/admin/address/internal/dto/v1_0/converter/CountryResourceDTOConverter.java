@@ -8,7 +8,7 @@ package com.liferay.headless.admin.address.internal.dto.v1_0.converter;
 import com.liferay.headless.admin.address.dto.v1_0.Country;
 import com.liferay.headless.admin.address.dto.v1_0.Region;
 import com.liferay.headless.admin.address.internal.dto.v1_0.converter.constants.DTOConverterConstants;
-import com.liferay.headless.admin.address.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.service.CountryService;
@@ -18,7 +18,7 @@ import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 import com.liferay.portal.vulcan.fields.NestedFieldsSupplier;
@@ -89,17 +89,9 @@ public class CountryResourceDTOConverter
 				setGroupFilterEnabled(
 					serviceBuilderCountry::isGroupFilterEnabled);
 				setId(serviceBuilderCountry::getCountryId);
-				setIdd(
-					() -> {
-						if (Validator.isNull(serviceBuilderCountry.getIdd())) {
-							return null;
-						}
-
-						return Integer.valueOf(serviceBuilderCountry.getIdd());
-					});
+				setIdd(() -> _toInteger(serviceBuilderCountry.getIdd()));
 				setName(serviceBuilderCountry::getName);
-				setNumber(
-					() -> Integer.valueOf(serviceBuilderCountry.getNumber()));
+				setNumber(() -> _toInteger(serviceBuilderCountry.getNumber()));
 				setPermissions(
 					() -> NestedFieldsSupplier.supply(
 						"permissions",
@@ -124,6 +116,17 @@ public class CountryResourceDTOConverter
 				setZipRequired(serviceBuilderCountry::isZipRequired);
 			}
 		};
+	}
+
+	private Integer _toInteger(String value) {
+		int integer = GetterUtil.getInteger(
+			StringUtil.extractDigits(value), -1);
+
+		if (integer < 0) {
+			return null;
+		}
+
+		return integer;
 	}
 
 	private Permission[] _toPermissions(

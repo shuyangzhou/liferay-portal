@@ -131,7 +131,7 @@ public class YearlyCPSubscriptionTypeDisplayContext {
 			_cpSubscriptionTypeRequestHelper.getLocale());
 
 		return calendar.getDisplayNames(
-			Calendar.MONTH, Calendar.LONG,
+			Calendar.MONTH, Calendar.LONG_STANDALONE,
 			_cpSubscriptionTypeRequestHelper.getLocale());
 	}
 

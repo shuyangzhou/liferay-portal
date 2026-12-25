@@ -39,7 +39,7 @@ if (Validator.isNull(name)) {
 				for (BigDecimal curQuantity : allowedOrderQuantities) {
 				%>
 
-					<aui:option label="<%= curQuantity %>" selected="<%= curQuantity == value %>" value="<%= curQuantity %>" />
+					<aui:option label="<%= curQuantity %>" selected="<%= BigDecimalUtil.eq(curQuantity, value) %>" value="<%= curQuantity %>" />
 
 				<%
 				}
@@ -58,24 +58,28 @@ if (Validator.isNull(name)) {
 				}
 
 				if (BigDecimalUtil.gt(multipleOrderQuantity, BigDecimal.ONE)) {
-					quantity = multipleOrderQuantity;
+					BigDecimal remainder = quantity.remainder(multipleOrderQuantity);
+
+					if (!BigDecimalUtil.isZero(remainder)) {
+						quantity = quantity.add(multipleOrderQuantity.subtract(remainder));
+					}
 				}
 
 				for (int i = 1; i < 10; i++) {
 				%>
 
-					<aui:option label="<%= quantity %>" selected="<%= quantity == value %>" value="<%= quantity %>" />
+					<aui:option label="<%= quantity %>" selected="<%= BigDecimalUtil.eq(quantity, value) %>" value="<%= quantity %>" />
 
 				<%
-					if (BigDecimalUtil.gt(maxOrderQuantity, BigDecimal.ZERO) && BigDecimalUtil.eq(quantity, maxOrderQuantity)) {
-						break;
-					}
-
 					if (BigDecimalUtil.gt(multipleOrderQuantity, BigDecimal.ONE)) {
 						quantity = quantity.add(multipleOrderQuantity);
 					}
 					else {
 						quantity = quantity.add(BigDecimal.ONE);
+					}
+
+					if (BigDecimalUtil.gt(maxOrderQuantity, BigDecimal.ZERO) && BigDecimalUtil.gt(quantity, maxOrderQuantity)) {
+						break;
 					}
 				}
 				%>

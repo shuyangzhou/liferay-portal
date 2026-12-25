@@ -117,7 +117,7 @@ public class ViewAccountOrganizationsManagementToolbarDisplayContext
 						"/account_entries_admin" +
 							"/select_account_organizations.jsp"
 					).setParameter(
-						"accountEntryId", accountEntry.getAccountEntryId()
+						"accountEntryId", _getAccountEntryId()
 					).setWindowState(
 						LiferayWindowState.POP_UP
 					).buildString());
@@ -150,12 +150,6 @@ public class ViewAccountOrganizationsManagementToolbarDisplayContext
 	@Override
 	public Boolean isShowCreationMenu() {
 		return _hasEditOrManageOrganizationsPermission();
-	}
-
-	@Override
-	protected String getOrderByCol() {
-		return ParamUtil.getString(
-			liferayPortletRequest, getOrderByColParam(), "name");
 	}
 
 	@Override

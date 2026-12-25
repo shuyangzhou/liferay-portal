@@ -8,7 +8,6 @@ package com.liferay.translation.web.internal.display.context;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
-import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.redirect.RedirectURLSettingsUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -78,7 +77,6 @@ public class ExportTranslationDisplayContextTest {
 				RandomTestUtil.randomLong(), mockHttpServletRequest,
 				Mockito.mock(InfoItemServiceRegistry.class),
 				Mockito.mock(LiferayPortletRequest.class),
-				Mockito.mock(LiferayPortletResponse.class),
 				Collections.emptyList(), RandomTestUtil.randomString(),
 				Mockito.mock(
 					TranslationInfoItemFieldValuesExporterRegistry.class));

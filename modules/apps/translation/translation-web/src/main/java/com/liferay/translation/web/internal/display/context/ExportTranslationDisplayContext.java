@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
-import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.url.URLBuilder;
@@ -56,8 +55,7 @@ public class ExportTranslationDisplayContext {
 		long classNameId, long[] classPKs, long groupId,
 		HttpServletRequest httpServletRequest,
 		InfoItemServiceRegistry infoItemServiceRegistry,
-		LiferayPortletRequest liferayPortletRequest,
-		LiferayPortletResponse liferayPortletResponse, List<Object> models,
+		LiferayPortletRequest liferayPortletRequest, List<Object> models,
 		String title,
 		TranslationInfoItemFieldValuesExporterRegistry
 			translationInfoItemFieldValuesExporterRegistry) {
@@ -67,7 +65,6 @@ public class ExportTranslationDisplayContext {
 		_groupId = groupId;
 		_httpServletRequest = httpServletRequest;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
-		_liferayPortletResponse = liferayPortletResponse;
 		_models = models;
 		_title = title;
 		_translationInfoItemFieldValuesExporterRegistry =
@@ -327,7 +324,6 @@ public class ExportTranslationDisplayContext {
 	private final long _groupId;
 	private final HttpServletRequest _httpServletRequest;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
-	private final LiferayPortletResponse _liferayPortletResponse;
 	private final List<Object> _models;
 	private String _redirect;
 	private final ThemeDisplay _themeDisplay;

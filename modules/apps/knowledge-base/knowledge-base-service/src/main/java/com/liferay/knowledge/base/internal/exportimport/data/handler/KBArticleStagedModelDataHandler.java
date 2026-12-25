@@ -162,7 +162,7 @@ public class KBArticleStagedModelDataHandler
 			_kbArticleExportImportContentProcessor.
 				replaceExportContentReferences(
 					portletDataContext, kbArticle, kbArticle.getContent(), true,
-					true);
+					false);
 
 		kbArticle.setContent(content);
 

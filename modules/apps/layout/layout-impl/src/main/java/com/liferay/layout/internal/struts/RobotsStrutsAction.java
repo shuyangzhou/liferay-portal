@@ -28,6 +28,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.nio.charset.StandardCharsets;
 
+import java.util.Objects;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -47,21 +49,23 @@ public class RobotsStrutsAction implements StrutsAction {
 		throws Exception {
 
 		try {
-			String host = GetterUtil.getString(
-				_portal.getForwardedHost(httpServletRequest));
-
 			LayoutSet layoutSet = null;
 
 			VirtualHost virtualHost = _virtualHostLocalService.fetchVirtualHost(
-				host);
+				GetterUtil.getString(
+					_portal.getForwardedHost(httpServletRequest)));
 
 			if ((virtualHost != null) && (virtualHost.getLayoutSetId() > 0)) {
-				layoutSet = _layoutSetLocalService.fetchLayoutSet(host);
+				layoutSet = _layoutSetLocalService.fetchLayoutSet(
+					virtualHost.getLayoutSetId());
 			}
 			else {
 				Company company = _portal.getCompany(httpServletRequest);
 
-				if (host.equals(company.getVirtualHostname()) &&
+				if ((virtualHost != null) &&
+					Objects.equals(
+						virtualHost.getHostname(),
+						company.getVirtualHostname()) &&
 					Validator.isNotNull(
 						PropsValues.VIRTUAL_HOSTS_DEFAULT_SITE_NAME)) {
 

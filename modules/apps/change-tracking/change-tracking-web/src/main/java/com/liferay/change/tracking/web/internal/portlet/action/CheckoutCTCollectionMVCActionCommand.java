@@ -6,10 +6,12 @@
 package com.liferay.change.tracking.web.internal.portlet.action;
 
 import com.liferay.change.tracking.constants.CTPortletKeys;
+import com.liferay.change.tracking.exception.CTCollectionStatusException;
 import com.liferay.change.tracking.model.CTPreferences;
 import com.liferay.change.tracking.service.CTPreferencesService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -51,14 +53,15 @@ public class CheckoutCTCollectionMVCActionCommand extends BaseMVCActionCommand {
 				ctCollectionId);
 
 		if (ctPreferences == null) {
-			return;
+			SessionErrors.add(actionRequest, CTCollectionStatusException.class);
 		}
+		else {
+			hideDefaultSuccessMessage(actionRequest);
 
-		hideDefaultSuccessMessage(actionRequest);
-
-		SessionMessages.add(
-			actionRequest, "requestProcessed",
-			ParamUtil.getString(actionRequest, "successMessage"));
+			SessionMessages.add(
+				actionRequest, "requestProcessed",
+				ParamUtil.getString(actionRequest, "successMessage"));
+		}
 
 		String redirect = ParamUtil.getString(actionRequest, "redirect");
 

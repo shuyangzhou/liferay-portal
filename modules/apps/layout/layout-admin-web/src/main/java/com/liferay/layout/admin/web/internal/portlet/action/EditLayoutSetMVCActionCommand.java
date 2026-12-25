@@ -143,10 +143,14 @@ public class EditLayoutSetMVCActionCommand extends BaseMVCActionCommand {
 		if (Validator.isNotNull(cetExternalReferenceCode)) {
 			ClientExtensionEntryRel clientExtensionEntryRel =
 				_clientExtensionEntryRelLocalService.
-					fetchClientExtensionEntryRelByExternalReferenceCode(
-						cetExternalReferenceCode, layoutSet.getCompanyId());
+					fetchClientExtensionEntryRel(
+						_portal.getClassNameId(LayoutSet.class),
+						layoutSet.getLayoutSetId(), type);
 
-			if (clientExtensionEntryRel == null) {
+			if ((clientExtensionEntryRel == null) ||
+				!cetExternalReferenceCode.equals(
+					clientExtensionEntryRel.getCETExternalReferenceCode())) {
+
 				_clientExtensionEntryRelLocalService.
 					deleteClientExtensionEntryRels(
 						_portal.getClassNameId(LayoutSet.class),

@@ -172,10 +172,11 @@ public class GroupFinderImplTest {
 
 		Assert.assertEquals(
 			StringBundler.concat(
-				"select distinct group_.groupid from group_ where group_.",
-				"companyid = ? and group_.parentgroupid = ? and group_.",
-				"livegroupid = ? and group_.groupkey != ? and (lower(",
-				"group_.name) like ?) and (lower(group_.description) like ?)"),
+				"select count(*) count_value from (select distinct group_.",
+				"groupid from group_ where group_.companyid = ? and group_.",
+				"parentgroupid = ? and group_.livegroupid = ? and group_.",
+				"groupkey != ? and (lower(group_.name) like ?) and (lower(",
+				"group_.description) like ?)) tempgroup"),
 			_capturedSQL);
 	}
 
@@ -187,11 +188,12 @@ public class GroupFinderImplTest {
 
 		Assert.assertEquals(
 			StringBundler.concat(
-				"select distinct group_.groupid from group_ where group_.",
-				"companyid = ? and group_.parentgroupid = ? and group_.",
-				"livegroupid = ? and group_.groupkey != ? and (lower(",
-				"group_.name) like ?) and (lower(group_.description) like ?) ",
-				"and (group_.classnameid = ? or group_.classnameid = ?)"),
+				"select count(*) count_value from (select distinct group_.",
+				"groupid from group_ where group_.companyid = ? and group_.",
+				"parentgroupid = ? and group_.livegroupid = ? and group_.",
+				"groupkey != ? and (lower(group_.name) like ?) and (lower(",
+				"group_.description) like ?) and (group_.classnameid = ? or ",
+				"group_.classnameid = ?)) tempgroup"),
 			_capturedSQL);
 	}
 
@@ -203,12 +205,12 @@ public class GroupFinderImplTest {
 
 		Assert.assertEquals(
 			StringBundler.concat(
-				"select distinct group_.groupid from group_ where group_.",
-				"companyid = ? and group_.parentgroupid = ? and group_.",
-				"livegroupid = ? and group_.groupkey != ? and ((lower(",
-				"group_.name) like ? or lower(group_.name) like ?) or ",
-				"(lower(group_.description) like ? or lower(group_.",
-				"description) like ?))"),
+				"select count(*) count_value from (select distinct group_.",
+				"groupid from group_ where group_.companyid = ? and group_.",
+				"parentgroupid = ? and group_.livegroupid = ? and group_.",
+				"groupkey != ? and ((lower(group_.name) like ? or lower(",
+				"group_.name) like ?) or (lower(group_.description) like ? or ",
+				"lower(group_.description) like ?))) tempgroup"),
 			_capturedSQL);
 	}
 
@@ -221,10 +223,11 @@ public class GroupFinderImplTest {
 
 		Assert.assertEquals(
 			StringBundler.concat(
-				"select distinct group_.groupid from group_ where group_.",
-				"companyid = ? and group_.parentgroupid != ? and group_.",
-				"livegroupid = ? and group_.groupkey != ? and (lower(",
-				"group_.name) like ?) and (lower(group_.description) like ?)"),
+				"select count(*) count_value from (select distinct group_.",
+				"groupid from group_ where group_.companyid = ? and group_.",
+				"parentgroupid != ? and group_.livegroupid = ? and group_.",
+				"groupkey != ? and (lower(group_.name) like ?) and (lower(",
+				"group_.description) like ?)) tempgroup"),
 			_capturedSQL);
 	}
 

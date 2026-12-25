@@ -244,6 +244,16 @@ public class RegionResourceImpl
 			GetterUtil.getString(
 				region.getRegionCode(), serviceBuilderRegion.getRegionCode()));
 
+		if (region.getTitle_i18n() != null) {
+			_regionLocalService.updateRegionLocalizations(
+				serviceBuilderRegion,
+				HashMapBuilder.putAll(
+					serviceBuilderRegion.getLanguageIdToTitleMap()
+				).putAll(
+					region.getTitle_i18n()
+				).build());
+		}
+
 		return _toRegion(serviceBuilderRegion);
 	}
 

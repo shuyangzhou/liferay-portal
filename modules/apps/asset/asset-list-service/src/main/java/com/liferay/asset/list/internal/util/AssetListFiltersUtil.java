@@ -399,6 +399,35 @@ public class AssetListFiltersUtil {
 	}
 
 	private static NestedQuery _toNestedQuery(
+		JSONObject jsonObject, ObjectField objectField, String subfield) {
+
+		Query query = _toValueQuery(
+			jsonObject, objectField,
+			jsonObject.getString("operatorName", "contains"), subfield,
+			jsonObject.getString("value"));
+
+		if (query == null) {
+			return null;
+		}
+
+		BooleanQuery booleanQuery = new BooleanQuery();
+
+		booleanQuery.add(
+			new TermQuery(
+				"nestedFieldArray.fieldName",
+				jsonObject.getString("propertyName")),
+			BooleanClauseOccur.MUST);
+		booleanQuery.add(
+			new TermQuery(
+				"nestedFieldArray.valueFieldName",
+				subfield.substring(subfield.indexOf(CharPool.PERIOD) + 1)),
+			BooleanClauseOccur.MUST);
+		booleanQuery.add(query, BooleanClauseOccur.MUST);
+
+		return new NestedQuery("nestedFieldArray", booleanQuery);
+	}
+
+	private static Query _toNestedQuery(
 		long companyId, JSONObject jsonObject, Locale locale) {
 
 		String propertyName = jsonObject.getString("propertyName");
@@ -416,31 +445,26 @@ public class AssetListFiltersUtil {
 			return null;
 		}
 
-		String operatorName = jsonObject.getString("operatorName", "contains");
+		String[] subfields = AssetListObjectFieldUtil.getFilterSubfields(
+			companyId, locale, objectField);
 
-		String subfield = AssetListObjectFieldUtil.getFilterSubfield(
-			locale, objectField);
-
-		Query query = _toValueQuery(
-			jsonObject, objectField, operatorName, subfield, value);
-
-		if (query == null) {
-			return null;
+		if (subfields.length == 1) {
+			return _toNestedQuery(jsonObject, objectField, subfields[0]);
 		}
 
 		BooleanQuery booleanQuery = new BooleanQuery();
 
-		booleanQuery.add(
-			new TermQuery("nestedFieldArray.fieldName", propertyName),
-			BooleanClauseOccur.MUST);
-		booleanQuery.add(
-			new TermQuery(
-				"nestedFieldArray.valueFieldName",
-				subfield.substring(subfield.indexOf(CharPool.PERIOD) + 1)),
-			BooleanClauseOccur.MUST);
-		booleanQuery.add(query, BooleanClauseOccur.MUST);
+		for (String subfield : subfields) {
+			Query query = _toNestedQuery(jsonObject, objectField, subfield);
 
-		return new NestedQuery("nestedFieldArray", booleanQuery);
+			if (query == null) {
+				return null;
+			}
+
+			booleanQuery.add(query, BooleanClauseOccur.SHOULD);
+		}
+
+		return booleanQuery;
 	}
 
 	private static Query _toPicklistQuery(

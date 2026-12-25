@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Http;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretContextFactory;
@@ -43,7 +42,6 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -389,15 +387,20 @@ public class AnalyticsCloudClient {
 			_user
 		).build();
 
-		Page<Channel> channelsPage = channelResource.getChannelsPage(
-			_DSR_CHANNEL_NAME, Pagination.of(1, 1), null);
+		Page<Channel> channelsPage = null;
+		int page = 1;
 
-		List<Channel> channels = ListUtil.fromCollection(
-			channelsPage.getItems());
+		do {
+			channelsPage = channelResource.getChannelsPage(
+				_DSR_CHANNEL_NAME, Pagination.of(page++, 100), null);
 
-		if (!channels.isEmpty()) {
-			return channels.get(0);
+			for (Channel channel : channelsPage.getItems()) {
+				if (_DSR_CHANNEL_NAME.equals(channel.getName())) {
+					return channel;
+				}
+			}
 		}
+		while (channelsPage.hasNext());
 
 		Channel channel = new Channel();
 

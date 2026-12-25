@@ -266,8 +266,6 @@ public class KaleoTimerInstanceTokenLocalServiceImpl
 			KaleoTimer kaleoTimer)
 		throws PortalException {
 
-		_deleteScheduledTimer(kaleoTimerInstanceToken);
-
 		String groupName = _getSchedulerGroupName(kaleoTimerInstanceToken);
 
 		DelayDuration delayDuration = new DelayDuration(

@@ -426,17 +426,17 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 			if (URLUtil.getLastModifiedTime(resourceURL) ==
 					fileLastModifiedTime) {
 
-				if (cacheContentTypeFile.exists()) {
-					httpServletResponse.setContentType(
-						FileUtil.read(cacheContentTypeFile));
-				}
-				else if (resourcePath.endsWith(_CSS_EXTENSION)) {
+				if (resourcePath.endsWith(_CSS_EXTENSION)) {
 					httpServletResponse.setContentType(
 						ContentTypes.TEXT_CSS_UTF8);
 				}
 				else if (resourcePath.endsWith(_JAVASCRIPT_EXTENSION)) {
 					httpServletResponse.setContentType(
 						ContentTypes.TEXT_JAVASCRIPT);
+				}
+				else if (cacheContentTypeFile.exists()) {
+					httpServletResponse.setContentType(
+						FileUtil.read(cacheContentTypeFile));
 				}
 
 				return cacheDataFile;
@@ -459,9 +459,6 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 				}
 
 				httpServletResponse.setContentType(ContentTypes.TEXT_CSS_UTF8);
-
-				FileUtil.write(
-					cacheContentTypeFile, ContentTypes.TEXT_CSS_UTF8);
 			}
 			else if (resourcePath.endsWith(_JAVASCRIPT_EXTENSION)) {
 				if (_log.isInfoEnabled()) {
@@ -473,9 +470,6 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 
 				httpServletResponse.setContentType(
 					ContentTypes.TEXT_JAVASCRIPT);
-
-				FileUtil.write(
-					cacheContentTypeFile, ContentTypes.TEXT_JAVASCRIPT);
 			}
 			else if (resourcePath.endsWith(_JSP_EXTENSION)) {
 				if (_log.isInfoEnabled()) {

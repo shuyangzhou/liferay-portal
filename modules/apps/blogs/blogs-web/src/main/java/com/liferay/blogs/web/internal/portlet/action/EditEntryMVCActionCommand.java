@@ -507,6 +507,10 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 		if (entryId != 0) {
 			BlogsEntry entry = _blogsEntryLocalService.getEntry(entryId);
 
+			if (actionRequest.getParameter("customAbstract") == null) {
+				description = entry.getDescription();
+			}
+
 			oldCoverImageFileEntryId = entry.getCoverImageFileEntryId();
 			oldCoverImageURL = entry.getCoverImageURL();
 			oldSmallImageFileEntryId = entry.getSmallImageFileEntryId();
@@ -533,8 +537,12 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 				oldSmallImageFileEntryId, StringPool.BLANK, smallImageURL,
 				oldSmallImageURL);
 
-		ImageSelector smallImageImageSelector =
-			blogsEntrySmallImageSelectorHelper.getImageSelector();
+		ImageSelector smallImageImageSelector = null;
+
+		if (actionRequest.getParameter("smallImageFileEntryId") != null) {
+			smallImageImageSelector =
+				blogsEntrySmallImageSelectorHelper.getImageSelector();
+		}
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			BlogsEntry.class.getName(), actionRequest);

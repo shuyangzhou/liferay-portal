@@ -4322,7 +4322,9 @@ public class PortalImpl implements Portal {
 
 		String homeURL = company.getHomeURL();
 
-		if (Validator.isNull(homeURL)) {
+		if (Validator.isNull(homeURL) ||
+			!CompanyHomeURLUtil.isValidHomeURL(homeURL)) {
+
 			homeURL = PropsValues.COMPANY_DEFAULT_HOME_URL;
 		}
 
@@ -4937,12 +4939,14 @@ public class PortalImpl implements Portal {
 
 		if (!parameterNames.contains("t") && !(timestamp < 0)) {
 			if (timestamp == 0) {
-				String portalURL = getPortalURL(httpServletRequest);
-
 				String path = uri;
 
-				if (uri.startsWith(portalURL)) {
-					path = uri.substring(portalURL.length());
+				if (!uri.startsWith(StringPool.SLASH)) {
+					String portalURL = getPortalURL(httpServletRequest);
+
+					if (uri.startsWith(portalURL)) {
+						path = uri.substring(portalURL.length());
+					}
 				}
 
 				if (path.startsWith(StrutsUtil.TEXT_HTML_DIR)) {
@@ -5214,8 +5218,8 @@ public class PortalImpl implements Portal {
 	}
 
 	@Override
-	public Date getUptime() {
-		return _upTime;
+	public Date getUptimeDate() {
+		return _uptimeDate;
 	}
 
 	@Override
@@ -5271,6 +5275,18 @@ public class PortalImpl implements Portal {
 
 		if (userId > 0) {
 			user = UserLocalServiceUtil.getUserById(userId);
+
+			if (user.getCompanyId() != getCompanyId(httpServletRequest)) {
+				httpServletRequest.removeAttribute(WebKeys.USER_ID);
+
+				HttpSession httpSession = httpServletRequest.getSession(false);
+
+				if (httpSession != null) {
+					_invalidateSession(httpSession, user);
+				}
+
+				return null;
+			}
 
 			httpServletRequest.setAttribute(WebKeys.USER, user);
 		}
@@ -5360,19 +5376,15 @@ public class PortalImpl implements Portal {
 			}
 		}
 
-		HttpSession httpSession = httpServletRequest.getSession(false);
+		userIdObj = _getSessionUserId(httpServletRequest);
 
-		if (httpSession != null) {
-			userIdObj = (Long)httpSession.getAttribute(WebKeys.USER_ID);
-
-			if (userIdObj != null) {
-				httpServletRequest.setAttribute(WebKeys.USER_ID, userIdObj);
-
-				return userIdObj.longValue();
-			}
+		if (userIdObj == null) {
+			return 0;
 		}
 
-		return 0;
+		httpServletRequest.setAttribute(WebKeys.USER_ID, userIdObj);
+
+		return userIdObj.longValue();
 	}
 
 	@Override
@@ -7030,14 +7042,24 @@ public class PortalImpl implements Portal {
 			}
 		}
 
+		User doAsUser = UserLocalServiceUtil.getUserById(doAsUserId);
+
+		if (doAsUser.getCompanyId() != getCompanyId(httpServletRequest)) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"Unable to impersonate " + doAsUserIdString +
+						" because the user belongs to another company");
+			}
+
+			return 0;
+		}
+
 		if (alwaysAllowDoAsUser) {
 			httpServletRequest.setAttribute(
 				WebKeys.USER_ID, Long.valueOf(doAsUserId));
 
 			return doAsUserId;
 		}
-
-		User doAsUser = UserLocalServiceUtil.getUserById(doAsUserId);
 
 		if (!doAsUser.isActive()) {
 			if (_log.isDebugEnabled()) {
@@ -7051,6 +7073,10 @@ public class PortalImpl implements Portal {
 
 		User realUser = UserLocalServiceUtil.getUserById(
 			realUserIdObj.longValue());
+
+		if (realUser.getCompanyId() != doAsUser.getCompanyId()) {
+			return 0;
+		}
 
 		PermissionChecker permissionChecker =
 			PermissionCheckerFactoryUtil.create(realUser);
@@ -8385,6 +8411,39 @@ public class PortalImpl implements Portal {
 			portletPreferences.getValue("lfrScopeType", null));
 	}
 
+	private Long _getSessionUserId(HttpServletRequest httpServletRequest) {
+		HttpSession httpSession = httpServletRequest.getSession(false);
+
+		if (httpSession == null) {
+			return null;
+		}
+
+		try {
+			Long userIdObj = (Long)httpSession.getAttribute(WebKeys.USER_ID);
+
+			if (userIdObj == null) {
+				return null;
+			}
+
+			User user = (User)httpSession.getAttribute(WebKeys.USER);
+
+			if ((user == null) ||
+				(user.getCompanyId() == getCompanyId(httpServletRequest))) {
+
+				return userIdObj;
+			}
+
+			_invalidateSession(httpSession, user);
+		}
+		catch (IllegalStateException illegalStateException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(illegalStateException);
+			}
+		}
+
+		return null;
+	}
+
 	private Group _getSiteGroup(long groupId) {
 		if (groupId <= 0) {
 			return null;
@@ -8503,6 +8562,25 @@ public class PortalImpl implements Portal {
 		}
 
 		return false;
+	}
+
+	private void _invalidateSession(HttpSession httpSession, User user) {
+		try {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Invalidating session ", httpSession.getId(),
+						" of user ", user.getUserId(), " from company ",
+						user.getCompanyId()));
+			}
+
+			httpSession.invalidate();
+		}
+		catch (IllegalStateException illegalStateException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(illegalStateException);
+			}
+		}
 	}
 
 	private boolean _isChangeLanguageGroupFriendlyURL(
@@ -8733,7 +8811,7 @@ public class PortalImpl implements Portal {
 	private static final MethodHandler _resetCDNHostsMethodHandler =
 		new MethodHandler(new MethodKey(PortalUtil.class, "resetCDNHosts"));
 	private static final AtomicLong _uniqueElementIdCounter = new AtomicLong();
-	private static final Date _upTime = new Date();
+	private static final Date _uptimeDate = new Date();
 	private static final Log _webServerServletLog = LogFactoryUtil.getLog(
 		WebServerServlet.class);
 

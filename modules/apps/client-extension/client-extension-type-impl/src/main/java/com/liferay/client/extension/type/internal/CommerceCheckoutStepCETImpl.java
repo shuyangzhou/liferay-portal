@@ -7,6 +7,7 @@ package com.liferay.client.extension.type.internal;
 
 import com.liferay.client.extension.constants.ClientExtensionEntryConstants;
 import com.liferay.client.extension.type.CommerceCheckoutStepCET;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import java.util.Date;
@@ -72,7 +73,13 @@ public class CommerceCheckoutStepCETImpl
 
 	@Override
 	public String getPaymentMethodKey() {
-		return getString("paymentMethodKey");
+		String paymentMethodKey = getString("paymentMethodKey");
+
+		if (paymentMethodKey.equals("false")) {
+			return StringPool.BLANK;
+		}
+
+		return paymentMethodKey;
 	}
 
 	@Override

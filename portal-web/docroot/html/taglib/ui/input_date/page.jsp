@@ -488,6 +488,15 @@ else {
 				year.val(yearVal);
 			};
 
+			A.one('#<%= nameId %>').on(
+				'change',
+				function (event) {
+					if (<%= nullable %> && !event.currentTarget.val().trim()) {
+						datePicker.updateValue('');
+					}
+				}
+			);
+
 			datePicker.after(
 				'selectionChange',
 				function () {

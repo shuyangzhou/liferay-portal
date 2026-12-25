@@ -70,7 +70,11 @@ public class TemplateEntryActionDropdownItemsProvider {
 			dropdownGroupItem -> {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
-						() -> _addButtonEnabled,
+						() ->
+							_addButtonEnabled &&
+							TemplateEntryPermission.contains(
+								_themeDisplay.getPermissionChecker(),
+								_templateEntry, ActionKeys.VIEW),
 						_getCopyTemplateEntryActionUnsafeConsumer()
 					).build());
 				dropdownGroupItem.setSeparator(true);
@@ -171,22 +175,24 @@ public class TemplateEntryActionDropdownItemsProvider {
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>
-			_getPermissionsTemplateEntryActionUnsafeConsumer()
-		throws Exception {
-
-		DDMTemplate ddmTemplate = DDMTemplateLocalServiceUtil.fetchDDMTemplate(
-			_templateEntry.getDDMTemplateId());
-
-		String permissionsDisplayPageURL = PermissionsURLTag.doTag(
-			StringPool.BLANK, DDMTemplate.class.getName(),
-			ddmTemplate.getName(_themeDisplay.getLocale()), null,
-			String.valueOf(_templateEntry.getDDMTemplateId()),
-			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
+		_getPermissionsTemplateEntryActionUnsafeConsumer() {
 
 		return dropdownItem -> {
 			dropdownItem.putData("action", "permissionsTemplateEntry");
+
+			DDMTemplate ddmTemplate =
+				DDMTemplateLocalServiceUtil.fetchDDMTemplate(
+					_templateEntry.getDDMTemplateId());
+
 			dropdownItem.putData(
-				"permissionsTemplateEntryURL", permissionsDisplayPageURL);
+				"permissionsTemplateEntryURL",
+				PermissionsURLTag.doTag(
+					StringPool.BLANK, DDMTemplate.class.getName(),
+					ddmTemplate.getName(_themeDisplay.getLocale()), null,
+					String.valueOf(_templateEntry.getDDMTemplateId()),
+					LiferayWindowState.POP_UP.toString(), null,
+					_httpServletRequest));
+
 			dropdownItem.setIcon("password-policies");
 			dropdownItem.setLabel(
 				LanguageUtil.get(_httpServletRequest, "permissions"));

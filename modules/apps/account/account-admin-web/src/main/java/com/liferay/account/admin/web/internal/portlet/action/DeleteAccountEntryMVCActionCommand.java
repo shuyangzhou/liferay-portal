@@ -7,8 +7,10 @@ package com.liferay.account.admin.web.internal.portlet.action;
 
 import com.liferay.account.constants.AccountPortletKeys;
 import com.liferay.account.service.AccountEntryService;
+import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -39,7 +41,16 @@ public class DeleteAccountEntryMVCActionCommand extends BaseMVCActionCommand {
 		long[] accountEntryIds = ParamUtil.getLongValues(
 			actionRequest, "accountEntryIds");
 
-		_accountEntryService.deleteAccountEntries(accountEntryIds);
+		try {
+			_accountEntryService.deleteAccountEntries(accountEntryIds);
+		}
+		catch (ModelListenerException modelListenerException) {
+			if (modelListenerException.getCause() != null) {
+				throw modelListenerException;
+			}
+
+			SessionErrors.add(actionRequest, modelListenerException.getClass());
+		}
 
 		String redirect = ParamUtil.getString(actionRequest, "redirect");
 

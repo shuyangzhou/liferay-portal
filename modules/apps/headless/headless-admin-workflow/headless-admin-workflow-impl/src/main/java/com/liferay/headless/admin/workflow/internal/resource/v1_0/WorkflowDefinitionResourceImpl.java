@@ -11,14 +11,16 @@ import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngin
 import com.liferay.headless.admin.workflow.dto.v1_0.Node;
 import com.liferay.headless.admin.workflow.dto.v1_0.Transition;
 import com.liferay.headless.admin.workflow.dto.v1_0.WorkflowDefinition;
-import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.NodeUtil;
 import com.liferay.headless.admin.workflow.internal.dto.v1_0.util.TransitionUtil;
 import com.liferay.headless.admin.workflow.internal.odata.entity.v1_0.WorkflowDefinitionEntityModel;
 import com.liferay.headless.admin.workflow.resource.v1_0.WorkflowDefinitionResource;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.CTAware;
+import com.liferay.portal.kernel.exception.NoSuchGroupException;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
@@ -56,6 +58,7 @@ import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionLocalService;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionLocalService;
 import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.util.Collection;
@@ -346,6 +349,19 @@ public class WorkflowDefinitionResourceImpl
 		_workflowDefinitionManager.getLatestWorkflowDefinition(
 			contextCompany.getCompanyId(), workflowDefinition.getName());
 
+		WorkflowDefinition existingWorkflowDefinition = getWorkflowDefinition(
+			workflowDefinitionId);
+
+		if (!Objects.equals(
+				existingWorkflowDefinition.getName(),
+				workflowDefinition.getName())) {
+
+			throw new BadRequestException(
+				StringBundler.concat(
+					"The name of workflow definition ", workflowDefinitionId,
+					" is ", existingWorkflowDefinition.getName()));
+		}
+
 		return postWorkflowDefinitionDeploy(workflowDefinition);
 	}
 
@@ -395,7 +411,9 @@ public class WorkflowDefinitionResourceImpl
 			groupExternalReferenceCode, contextCompany.getCompanyId());
 
 		if (group == null) {
-			return 0;
+			throw new NoSuchGroupException(
+				"No group exists with external reference code " +
+					groupExternalReferenceCode);
 		}
 
 		return group.getGroupId();

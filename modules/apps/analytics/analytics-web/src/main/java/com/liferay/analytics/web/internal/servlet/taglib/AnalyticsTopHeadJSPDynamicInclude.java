@@ -10,6 +10,7 @@ import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.web.internal.constants.AnalyticsWebKeys;
 import com.liferay.cookies.configuration.CookiesConfigurationProvider;
 import com.liferay.cookies.configuration.CookiesPreferenceHandlingConfiguration;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.cookies.CookiesManager;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -31,7 +32,6 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -51,11 +51,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = DynamicInclude.class
 )
 public class AnalyticsTopHeadJSPDynamicInclude extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -117,6 +112,10 @@ public class AnalyticsTopHeadJSPDynamicInclude extends BaseJSPDynamicInclude {
 			Boolean.toString(layout.isTypeAssetDisplay()));
 
 		httpServletRequest.setAttribute(
+			AnalyticsWebKeys.ANALYTICS_CLIENT_SCRIPT_ATTRIBUTES,
+			_serialize(
+				_getAnalyticsClientScriptAttributes(analyticsConfiguration)));
+		httpServletRequest.setAttribute(
 			AnalyticsWebKeys.ANALYTICS_EXTERNAL_REFERENCE_CODE,
 			layout.getExternalReferenceCode());
 
@@ -128,9 +127,52 @@ public class AnalyticsTopHeadJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/top_head.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
+	private Map<String, String> _getAnalyticsClientScriptAttributes(
+		AnalyticsConfiguration analyticsConfiguration) {
+
+		String analyticsClientScriptURL = _getAnalyticsClientScriptURL();
+
+		if (analyticsConfiguration == null) {
+			return HashMapBuilder.put(
+				"src", analyticsClientScriptURL
+			).build();
+		}
+
+		String sdkVersion = analyticsConfiguration.sdkVersion();
+
+		String sdkHash = _analyticsSettingsManager.getSDKHash(sdkVersion);
+
+		if (sdkHash == null) {
+			return HashMapBuilder.put(
+				"src", analyticsClientScriptURL
+			).build();
+		}
+
+		return HashMapBuilder.put(
+			"crossOrigin", "anonymous"
+		).put(
+			"integrity", "sha384-" + sdkHash
+		).put(
+			"src",
+			StringBundler.concat(
+				analyticsClientScriptURL, "/", sdkVersion,
+				"/analytics-all-min.js")
+		).build();
+	}
+
+	private String _getAnalyticsClientScriptURL() {
+		String analyticsCloudClientJSVersion = GetterUtil.getString(
+			PropsUtil.get(PropsKeys.ANALYTICS_CLOUD_CLIENT_JS_VERSION));
+
+		if (Objects.equals(analyticsCloudClientJSVersion, "DEV")) {
+			return "https://analytics-js-dev-cdn.liferay.com";
+		}
+
+		if (Objects.equals(analyticsCloudClientJSVersion, "INTERNAL")) {
+			return "https://analytics-js-internal-cdn.liferay.com";
+		}
+
+		return "https://analytics-js-cdn.liferay.com";
 	}
 
 	private Map<String, String> _getAnalyticsCloudClientConfig(
@@ -308,8 +350,5 @@ public class AnalyticsTopHeadJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.analytics.web)")
-	private ServletContext _servletContext;
 
 }

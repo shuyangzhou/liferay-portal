@@ -12,7 +12,7 @@ SearchContainer<AccountEntryDisplay> accountEntryDisplaySearchContainer = Accoun
 %>
 
 <clay:management-toolbar
-	managementToolbarDisplayContext="<%= new SelectAccountEntriesManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, accountEntryDisplaySearchContainer) %>"
+	managementToolbarDisplayContext="<%= new SelectAccountEntryManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, accountEntryDisplaySearchContainer) %>"
 />
 
 <clay:container-fluid>

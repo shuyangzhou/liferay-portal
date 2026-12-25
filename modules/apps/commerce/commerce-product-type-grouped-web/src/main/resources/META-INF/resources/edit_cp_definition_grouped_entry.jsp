@@ -14,9 +14,7 @@ CPDefinitionGroupedEntry cpDefinitionGroupedEntry = cpDefinitionGroupedEntriesDi
 
 CPDefinition cpDefinition = cpDefinitionGroupedEntry.getCPDefinition();
 
-CProduct cProduct = cpDefinitionGroupedEntry.getEntryCProduct();
-
-CPDefinition cProductCPDefinition = CPDefinitionLocalServiceUtil.getCPDefinition(cProduct.getPublishedCPDefinitionId());
+CPDefinition cProductCPDefinition = CPDefinitionLocalServiceUtil.fetchCPDefinitionByCProductId(cpDefinitionGroupedEntry.getEntryCProductId(), false);
 
 PortletURL groupedProductsURL = PortletURLBuilder.createRenderURL(
 	renderResponse

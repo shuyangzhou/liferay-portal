@@ -72,9 +72,7 @@ renderResponse.setTitle(cpDefinition.getName(themeDisplay.getLanguageId()));
 								"cpDefinitionId", cpDefinitionGroupedEntry.getCPDefinitionId()
 							).buildPortletURL();
 
-							CProduct cProduct = cpDefinitionGroupedEntry.getEntryCProduct();
-
-							CPDefinition cProductCPDefinition = CPDefinitionLocalServiceUtil.getCPDefinition(cProduct.getPublishedCPDefinitionId());
+							CPDefinition cProductCPDefinition = CPDefinitionLocalServiceUtil.fetchCPDefinitionByCProductId(cpDefinitionGroupedEntry.getEntryCProductId(), false);
 							%>
 
 							<liferay-ui:search-container-column-text

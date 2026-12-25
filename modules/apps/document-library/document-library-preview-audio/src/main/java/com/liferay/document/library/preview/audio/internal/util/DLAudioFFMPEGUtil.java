@@ -26,7 +26,9 @@ public class DLAudioFFMPEGUtil {
 			return true;
 		}
 		catch (Exception exception) {
-			_log.error(exception);
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
 
 			return false;
 		}

@@ -293,6 +293,10 @@ public class CPOptionCategoryLocalServiceImpl
 			cpOptionCategory.getCPOptionCategoryId(),
 			cpOptionCategory.getCompanyId(), key, titleMap);
 
+		if (Validator.isNull(externalReferenceCode)) {
+			externalReferenceCode = cpOptionCategory.getExternalReferenceCode();
+		}
+
 		cpOptionCategory.setExternalReferenceCode(externalReferenceCode);
 		cpOptionCategory.setTitleMap(titleMap);
 		cpOptionCategory.setDescriptionMap(descriptionMap);

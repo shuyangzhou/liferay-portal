@@ -8,6 +8,7 @@ package com.liferay.commerce.order.content.web.internal.importer.type.util;
 import com.liferay.commerce.configuration.CommerceOrderImporterTypeConfiguration;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
+import com.liferay.commerce.exception.CommerceOrderImporterTypeException;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -24,6 +25,7 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -31,11 +33,17 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
+import java.io.IOException;
+
 import java.math.BigDecimal;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.List;
 
 import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.io.input.BOMInputStream;
 
 /**
  * @author Alessio Antonio Rendina
@@ -43,25 +51,28 @@ import org.apache.commons.csv.CSVFormat;
  */
 public class CommerceOrderImporterTypeUtil {
 
-	public static CSVFormat getCSVFormat(
-		CommerceOrderImporterTypeConfiguration
-			commerceOrderImporterTypeConfiguration) {
+	public static CSVParser getCSVParser(
+			CommerceOrderImporterTypeConfiguration
+				commerceOrderImporterTypeConfiguration,
+			FileEntry fileEntry)
+		throws Exception {
 
-		CSVFormat csvFormat = CSVFormat.DEFAULT;
-
-		String csvSeparator =
-			commerceOrderImporterTypeConfiguration.csvSeparator();
-
-		if (StringPool.SEMICOLON.equals(csvSeparator)) {
-			csvFormat = csvFormat.withDelimiter(CharPool.SEMICOLON);
+		try {
+			return CSVParser.parse(
+				BOMInputStream.builder(
+				).setInputStream(
+					fileEntry.getContentStream()
+				).get(),
+				StandardCharsets.UTF_8,
+				_getCSVFormat(commerceOrderImporterTypeConfiguration));
 		}
+		catch (IOException ioException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(ioException);
+			}
 
-		csvFormat = csvFormat.withFirstRecordAsHeader();
-		csvFormat = csvFormat.withIgnoreEmptyLines();
-		csvFormat = csvFormat.withIgnoreSurroundingSpaces();
-		csvFormat = csvFormat.withNullString(StringPool.BLANK);
-
-		return csvFormat;
+			throw new CommerceOrderImporterTypeException();
+		}
 	}
 
 	public static List<CommerceOrderImporterItem> getCommerceOrderImporterItems(
@@ -156,17 +167,18 @@ public class CommerceOrderImporterTypeUtil {
 						String[] errorMessages =
 							commerceOrderImporterItemImpl.getErrorMessages();
 
-						if ((errorMessages == null) ||
-							ArrayUtil.isNotEmpty(errorMessages)) {
-
-							commerceOrderImporterItemImpl.setErrorMessages(
-								TransformUtil.transform(
-									errorMessages,
-									errorMessage -> LanguageUtil.get(
-										serviceContext.getLocale(),
-										errorMessage),
-									String.class));
+						if (ArrayUtil.isEmpty(errorMessages)) {
+							errorMessages = new String[] {
+								"an-unexpected-error-occurred"
+							};
 						}
+
+						commerceOrderImporterItemImpl.setErrorMessages(
+							TransformUtil.transform(
+								errorMessages,
+								errorMessage -> LanguageUtil.get(
+									serviceContext.getLocale(), errorMessage),
+								String.class));
 					}
 				}
 			}
@@ -190,22 +202,48 @@ public class CommerceOrderImporterTypeUtil {
 		CommerceOrderItemService commerceOrderItemService,
 		ServiceContext serviceContext) {
 
-		try {
-			for (CommerceOrderItem commerceOrderItem :
-					commerceOrder.getCommerceOrderItems()) {
+		for (CommerceOrderItem commerceOrderItem :
+				commerceOrder.getCommerceOrderItems()) {
 
+			if (commerceOrderItem.hasParentCommerceOrderItem()) {
+				continue;
+			}
+
+			try {
 				commerceOrderItemService.addCommerceOrderItem(
 					tempCommerceOrderId, commerceOrderItem.getCPInstanceId(),
 					commerceOrderItem.getJson(),
 					commerceOrderItem.getQuantity(), 0, BigDecimal.ZERO,
-					StringPool.BLANK, commerceContext, serviceContext);
+					commerceOrderItem.getUnitOfMeasureKey(), commerceContext,
+					serviceContext);
+			}
+			catch (Exception exception) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(exception);
+				}
 			}
 		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+	}
+
+	private static CSVFormat _getCSVFormat(
+		CommerceOrderImporterTypeConfiguration
+			commerceOrderImporterTypeConfiguration) {
+
+		CSVFormat csvFormat = CSVFormat.DEFAULT;
+
+		String csvSeparator =
+			commerceOrderImporterTypeConfiguration.csvSeparator();
+
+		if (StringPool.SEMICOLON.equals(csvSeparator)) {
+			csvFormat = csvFormat.withDelimiter(CharPool.SEMICOLON);
 		}
+
+		csvFormat = csvFormat.withFirstRecordAsHeader();
+		csvFormat = csvFormat.withIgnoreEmptyLines();
+		csvFormat = csvFormat.withIgnoreSurroundingSpaces();
+		csvFormat = csvFormat.withNullString(StringPool.BLANK);
+
+		return csvFormat;
 	}
 
 	private static ServiceContext _getServiceContext(

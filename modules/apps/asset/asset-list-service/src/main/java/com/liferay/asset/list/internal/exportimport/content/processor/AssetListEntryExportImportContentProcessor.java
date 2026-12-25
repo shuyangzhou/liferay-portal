@@ -120,6 +120,16 @@ public class AssetListEntryExportImportContentProcessor
 					unicodeProperties.getProperty(
 						"classTypeIds" + clazz.getSimpleName())));
 
+			long anyClassType = GetterUtil.getLong(
+				unicodeProperties.getProperty(
+					"anyClassType" + clazz.getSimpleName()));
+
+			if ((anyClassType > 0) &&
+				!ArrayUtil.contains(classTypeIds, anyClassType)) {
+
+				classTypeIds = ArrayUtil.append(classTypeIds, anyClassType);
+			}
+
 			if (ArrayUtil.isEmpty(classTypeIds)) {
 				continue;
 			}

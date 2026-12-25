@@ -65,11 +65,11 @@ public class XLIFFExporterUtil {
 	}
 
 	public static boolean isProtectedHTMLInfoField(InfoField<?> infoField) {
-		if (TranslationCompanyConfigurationUtil.
+		if (Objects.equals(
+				infoField.getInfoFieldType(), HTMLInfoFieldType.INSTANCE) &&
+			TranslationCompanyConfigurationUtil.
 				isHTMLInlineCodeProtectionEnabled(
-					CompanyThreadLocal.getCompanyId()) &&
-			Objects.equals(
-				infoField.getInfoFieldType(), HTMLInfoFieldType.INSTANCE)) {
+					CompanyThreadLocal.getCompanyId())) {
 
 			return true;
 		}

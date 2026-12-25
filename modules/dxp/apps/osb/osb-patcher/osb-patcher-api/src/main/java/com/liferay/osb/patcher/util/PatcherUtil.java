@@ -146,10 +146,7 @@ public class PatcherUtil {
 		List<String> tokens = getTokens(name);
 
 		for (String token : tokens) {
-			Pattern pattern = Pattern.compile(
-				PatcherConstants.TICKET_NAME_ALL_REGEX);
-
-			Matcher matcher = pattern.matcher(token);
+			Matcher matcher = _ticketNameAllPattern.matcher(token);
 
 			if (!matcher.find()) {
 				continue;
@@ -456,5 +453,8 @@ public class PatcherUtil {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		"jsp.osb.patcher.util.PatcherUtil");
+
+	private static final Pattern _ticketNameAllPattern = Pattern.compile(
+		PatcherConstants.TICKET_NAME_ALL_REGEX);
 
 }

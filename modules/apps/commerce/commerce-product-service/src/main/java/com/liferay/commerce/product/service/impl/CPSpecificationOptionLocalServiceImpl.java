@@ -273,6 +273,11 @@ public class CPSpecificationOptionLocalServiceImpl
 			cpSpecificationOption.getCPSpecificationOptionId(),
 			cpSpecificationOption.getCompanyId(), titleMap, key);
 
+		if (Validator.isNull(externalReferenceCode)) {
+			externalReferenceCode =
+				cpSpecificationOption.getExternalReferenceCode();
+		}
+
 		cpSpecificationOption.setExternalReferenceCode(externalReferenceCode);
 		cpSpecificationOption.setCPOptionCategoryId(cpOptionCategoryId);
 		cpSpecificationOption.setTitleMap(titleMap);

@@ -5,6 +5,7 @@
 
 package com.liferay.account.admin.web.internal.portlet.action;
 
+import com.liferay.account.admin.web.internal.portlet.action.util.AutomaticSiteMembershipUtil;
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.constants.AccountPortletKeys;
 import com.liferay.account.model.AccountEntry;
@@ -28,9 +29,6 @@ import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PortletKeys;
-import com.liferay.portal.kernel.util.PrefsParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -115,40 +113,22 @@ public class AddAccountUserMVCActionCommand
 							actionRequest));
 			}
 
-			byte[] portraitBytes = null;
-
 			long fileEntryId = ParamUtil.getLong(actionRequest, "fileEntryId");
 
 			if (fileEntryId > 0) {
 				FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
 
-				portraitBytes = _file.getBytes(fileEntry.getContentStream());
-			}
-
-			if (portraitBytes != null) {
 				_userService.updatePortrait(
-					accountEntryUserRel.getAccountUserId(), portraitBytes);
+					accountEntryUserRel.getAccountUserId(),
+					_file.getBytes(fileEntry.getContentStream()));
 			}
 
-			String portletId = _portal.getPortletId(actionRequest);
+			if (AutomaticSiteMembershipUtil.isEnabled(
+					_portletPreferencesLocalService, actionRequest)) {
 
-			if (portletId.equals(
-					AccountPortletKeys.ACCOUNT_ENTRIES_MANAGEMENT)) {
-
-				boolean enableAutomaticSiteMembership =
-					PrefsParamUtil.getBoolean(
-						_portletPreferencesLocalService.getPreferences(
-							themeDisplay.getCompanyId(),
-							PortletKeys.PREFS_OWNER_ID_DEFAULT,
-							PortletKeys.PREFS_OWNER_TYPE_LAYOUT,
-							themeDisplay.getPlid(), portletId),
-						actionRequest, "enableAutomaticSiteMembership", true);
-
-				if (enableAutomaticSiteMembership) {
-					_userLocalService.addGroupUser(
-						themeDisplay.getSiteGroupId(),
-						accountEntryUserRel.getAccountUserId());
-				}
+				_userLocalService.addGroupUser(
+					themeDisplay.getSiteGroupId(),
+					accountEntryUserRel.getAccountUserId());
 			}
 
 			String redirect = ParamUtil.getString(actionRequest, "redirect");
@@ -188,9 +168,6 @@ public class AddAccountUserMVCActionCommand
 
 	@Reference
 	private File _file;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference
 	private PortletPreferencesLocalService _portletPreferencesLocalService;

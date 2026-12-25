@@ -8,6 +8,7 @@ package com.liferay.headless.admin.workflow.internal.resource.v1_0;
 import com.liferay.headless.admin.workflow.dto.v1_0.WorkflowDefinitionLink;
 import com.liferay.headless.admin.workflow.resource.v1_0.WorkflowDefinitionLinkResource;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.NoSuchGroupException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -174,11 +175,13 @@ public class WorkflowDefinitionLinkResourceImpl
 			workflowDefinitionLink.getGroupExternalReferenceCode(),
 			contextCompany.getCompanyId());
 
-		if (group != null) {
-			return group.getGroupId();
+		if (group == null) {
+			throw new NoSuchGroupException(
+				"No group exists with external reference code " +
+					workflowDefinitionLink.getGroupExternalReferenceCode());
 		}
 
-		return 0;
+		return group.getGroupId();
 	}
 
 	private WorkflowDefinitionLink _toWorkflowDefinitionLink(
