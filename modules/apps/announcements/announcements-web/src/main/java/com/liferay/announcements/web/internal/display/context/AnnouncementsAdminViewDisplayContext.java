@@ -107,6 +107,10 @@ public class AnnouncementsAdminViewDisplayContext {
 	}
 
 	public Map<String, String> getDistributionScopes() throws Exception {
+		if (_distributionScopes != null) {
+			return _distributionScopes;
+		}
+
 		Map<String, String> distributionScopes = new LinkedHashMap<>();
 
 		ThemeDisplay themeDisplay =
@@ -168,7 +172,9 @@ public class AnnouncementsAdminViewDisplayContext {
 					userGroup.getUserGroupId());
 		}
 
-		return distributionScopes;
+		_distributionScopes = distributionScopes;
+
+		return _distributionScopes;
 	}
 
 	public String getNavigation() {
@@ -177,6 +183,10 @@ public class AnnouncementsAdminViewDisplayContext {
 	}
 
 	public SearchContainer<AnnouncementsEntry> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		SearchContainer<AnnouncementsEntry>
 			announcementsEntriesSearchContainer = new SearchContainer<>(
 				_renderRequest, null, null, SearchContainer.DEFAULT_CUR_PARAM,
@@ -229,7 +239,9 @@ public class AnnouncementsAdminViewDisplayContext {
 			new AnnouncementsEntryChecker(
 				_liferayPortletRequest, _liferayPortletResponse));
 
-		return announcementsEntriesSearchContainer;
+		_searchContainer = announcementsEntriesSearchContainer;
+
+		return _searchContainer;
 	}
 
 	public String getSearchContainerId() {
@@ -269,10 +281,12 @@ public class AnnouncementsAdminViewDisplayContext {
 	private static final UUID _UUID = UUID.fromString(
 		"14f20793-d4e2-4173-acd7-7f1c9cda9a36");
 
+	private Map<String, String> _distributionScopes;
 	private final HttpServletRequest _httpServletRequest;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private final RenderRequest _renderRequest;
+	private SearchContainer<AnnouncementsEntry> _searchContainer;
 	private final ThemeDisplay _themeDisplay;
 
 }

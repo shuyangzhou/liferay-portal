@@ -18,6 +18,7 @@ import jakarta.enterprise.inject.spi.BeanManager;
 import jakarta.enterprise.util.TypeLiteral;
 
 import jakarta.mvc.Models;
+import jakarta.mvc.MvcContext;
 import jakarta.mvc.binding.ParamError;
 import jakarta.mvc.engine.ViewEngine;
 import jakarta.mvc.engine.ViewEngineException;
@@ -127,8 +128,8 @@ public class ViewRendererMVCImpl implements ViewRenderer {
 
 				supportingViewEngine.processView(
 					new ViewEngineContextImpl(
-						configuration, portletRequest.getLocale(), mimeResponse,
-						models, portletRequest));
+						configuration, mimeResponse, models,
+						_getMvcContext(_beanManager), portletRequest));
 
 				event.fire(
 					new AfterProcessViewEventImpl(
@@ -180,6 +181,14 @@ public class ViewRendererMVCImpl implements ViewRenderer {
 
 		return (Models)beanManager.getReference(
 			bean, Models.class, beanManager.createCreationalContext(bean));
+	}
+
+	private MvcContext _getMvcContext(BeanManager beanManager) {
+		Bean<?> bean = beanManager.resolve(
+			beanManager.getBeans(MvcContext.class));
+
+		return (MvcContext)beanManager.getReference(
+			bean, MvcContext.class, beanManager.createCreationalContext(bean));
 	}
 
 	private List<ViewEngine> _getViewEngines(BeanManager beanManager) {

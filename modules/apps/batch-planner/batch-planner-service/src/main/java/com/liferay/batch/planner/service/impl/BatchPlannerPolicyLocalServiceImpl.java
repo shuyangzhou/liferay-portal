@@ -60,7 +60,7 @@ public class BatchPlannerPolicyLocalServiceImpl
 		batchPlannerPolicy.setBatchPlannerPlanId(
 			batchPlannerPlan.getBatchPlannerPlanId());
 		batchPlannerPolicy.setName(StringUtil.trim(name));
-		batchPlannerPolicy.setValue(StringUtil.trim(value));
+		batchPlannerPolicy.setValue(value);
 
 		return batchPlannerPolicyPersistence.update(batchPlannerPolicy);
 	}
@@ -121,7 +121,7 @@ public class BatchPlannerPolicyLocalServiceImpl
 			batchPlannerPolicyPersistence.findByBPPI_N(
 				batchPlannerPlanId, name);
 
-		batchPlannerPolicy.setValue(StringUtil.trim(value));
+		batchPlannerPolicy.setValue(value);
 
 		return batchPlannerPolicyPersistence.update(batchPlannerPolicy);
 	}

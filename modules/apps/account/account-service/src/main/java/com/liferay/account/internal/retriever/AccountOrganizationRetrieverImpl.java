@@ -10,6 +10,9 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
+import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
@@ -56,8 +59,19 @@ public class AccountOrganizationRetrieverImpl
 
 				long organizationId = document.getLong("organizationId");
 
-				return _organizationLocalService.getOrganization(
-					organizationId);
+				Organization organization =
+					_organizationLocalService.fetchOrganization(organizationId);
+
+				if (organization == null) {
+					Indexer<Organization> indexer =
+						IndexerRegistryUtil.getIndexer(Organization.class);
+
+					indexer.delete(
+						document.getLong(Field.COMPANY_ID),
+						document.getString(Field.UID));
+				}
+
+				return organization;
 			});
 
 		return new BaseModelSearchResult<>(

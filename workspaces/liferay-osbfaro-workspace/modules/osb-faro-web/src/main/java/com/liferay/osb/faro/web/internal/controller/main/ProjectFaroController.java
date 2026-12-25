@@ -29,12 +29,12 @@ import com.liferay.osb.faro.provisioning.client.model.OSBOfferingEntry;
 import com.liferay.osb.faro.provisioning.client.model.display.main.FaroSubscriptionDisplay;
 import com.liferay.osb.faro.service.FaroNotificationLocalService;
 import com.liferay.osb.faro.service.FaroProjectEmailDomainLocalService;
-import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.service.FaroProjectUsageLocalService;
 import com.liferay.osb.faro.service.FaroUserLocalService;
 import com.liferay.osb.faro.util.DateUtil;
 import com.liferay.osb.faro.util.FaroProjectUtil;
 import com.liferay.osb.faro.util.FaroPropsValues;
+import com.liferay.osb.faro.util.WorkspaceSiteUtil;
 import com.liferay.osb.faro.web.internal.annotations.Unauthenticated;
 import com.liferay.osb.faro.web.internal.controller.BaseFaroController;
 import com.liferay.osb.faro.web.internal.controller.contacts.DataSourceFaroController;
@@ -85,6 +85,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.site.initializer.SiteInitializer;
 
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -140,7 +141,7 @@ public class ProjectFaroController extends BaseFaroController {
 	@RolesAllowed(RoleConstants.SITE_MEMBER)
 	public void activate(@PathParam("groupId") long groupId) throws Exception {
 		FaroProject faroProject =
-			_faroProjectLocalService.getFaroProjectByGroupId(groupId);
+			faroProjectLocalService.getFaroProjectByGroupId(groupId);
 
 		if (!StringUtil.equals(
 				faroProject.getState(),
@@ -184,12 +185,12 @@ public class ProjectFaroController extends BaseFaroController {
 		throws Exception {
 
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
+			faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
 
 		faroProject.setIpAddresses(
 			JSONUtil.writeValueAsString(ipAddressesFaroParam.getValue()));
 
-		_faroProjectLocalService.updateFaroProject(faroProject);
+		faroProjectLocalService.updateFaroProject(faroProject);
 	}
 
 	@Path("/usage/backfill")
@@ -381,7 +382,7 @@ public class ProjectFaroController extends BaseFaroController {
 				ownerEmailAddress, FaroUserConstants.STATUS_PENDING, false);
 
 			if (_shouldSendCreatedWorkspaceEmail(faroProject)) {
-				_faroProjectLocalService.sendCreatedWorkspaceEmail(
+				faroProjectLocalService.sendCreatedWorkspaceEmail(
 					faroProject.getWeDeployKey());
 			}
 
@@ -467,12 +468,12 @@ public class ProjectFaroController extends BaseFaroController {
 
 		if (Validator.isNotNull(salesforceAccountId)) {
 			faroProject =
-				_faroProjectLocalService.fetchFaroProjectBySalesforceAccountId(
+				faroProjectLocalService.fetchFaroProjectBySalesforceAccountId(
 					salesforceAccountId);
 		}
 		else if (Validator.isNotNull(corpProjectUuid)) {
 			faroProject =
-				_faroProjectLocalService.fetchFaroProjectByCorpProjectUuid(
+				faroProjectLocalService.fetchFaroProjectByCorpProjectUuid(
 					corpProjectUuid);
 		}
 
@@ -525,14 +526,14 @@ public class ProjectFaroController extends BaseFaroController {
 		throws Exception {
 
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
+			faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
 
 		_validateLastSeenDate(faroProject);
 
 		contactsEngineClient.deleteProject(faroProject, deleteData);
 
 		return new ProjectDisplay(
-			_faroProjectLocalService.deleteFaroProjectByGroupId(groupId));
+			faroProjectLocalService.deleteFaroProjectByGroupId(groupId));
 	}
 
 	@DELETE
@@ -549,11 +550,11 @@ public class ProjectFaroController extends BaseFaroController {
 	@RolesAllowed(StringPool.BLANK)
 	public void disableRecommendations(@PathParam("groupId") long groupId) {
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
+			faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
 
 		faroProject.setRecommendationsEnabled(false);
 
-		_faroProjectLocalService.updateFaroProject(faroProject);
+		faroProjectLocalService.updateFaroProject(faroProject);
 	}
 
 	@Path("/{groupId}/recommendations/enable")
@@ -561,11 +562,11 @@ public class ProjectFaroController extends BaseFaroController {
 	@RolesAllowed(StringPool.BLANK)
 	public void enableRecommendations(@PathParam("groupId") long groupId) {
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
+			faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
 
 		faroProject.setRecommendationsEnabled(true);
 
-		_faroProjectLocalService.updateFaroProject(faroProject);
+		faroProjectLocalService.updateFaroProject(faroProject);
 	}
 
 	@GET
@@ -636,7 +637,7 @@ public class ProjectFaroController extends BaseFaroController {
 		throws PortalException {
 
 		return TransformUtil.transform(
-			_faroProjectLocalService.getJoinableFaroProjects(getUser()),
+			faroProjectLocalService.getJoinableFaroProjects(getUser()),
 			faroProject -> new JoinableProjectDisplay(
 				faroProject.getGroupId(), faroProject.getName(),
 				Objects.nonNull(
@@ -655,7 +656,7 @@ public class ProjectFaroController extends BaseFaroController {
 		throws Exception {
 
 		FaroProject faroProject =
-			_faroProjectLocalService.getFaroProjectByGroupId(groupId);
+			faroProjectLocalService.getFaroProjectByGroupId(groupId);
 
 		long now = System.currentTimeMillis();
 
@@ -695,7 +696,7 @@ public class ProjectFaroController extends BaseFaroController {
 				faroProject.setState(FaroProjectConstants.STATE_UNAVAILABLE);
 			}
 
-			faroProject = _faroProjectLocalService.updateFaroProject(
+			faroProject = faroProjectLocalService.updateFaroProject(
 				faroProject);
 		}
 
@@ -704,7 +705,7 @@ public class ProjectFaroController extends BaseFaroController {
 
 			faroProject.setLastAccessTime(now);
 
-			faroProject = _faroProjectLocalService.updateFaroProject(
+			faroProject = faroProjectLocalService.updateFaroProject(
 				faroProject);
 		}
 
@@ -725,7 +726,7 @@ public class ProjectFaroController extends BaseFaroController {
 		_validateCorpProjectUuid(corpProjectUuid);
 
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectByCorpProjectUuid(
+			faroProjectLocalService.fetchFaroProjectByCorpProjectUuid(
 				corpProjectUuid);
 
 		if (faroProject == null) {
@@ -743,7 +744,7 @@ public class ProjectFaroController extends BaseFaroController {
 				getUserId(), FaroUserConstants.STATUS_APPROVED),
 			faroUser -> {
 				FaroProject faroProject =
-					_faroProjectLocalService.fetchFaroProjectByGroupId(
+					faroProjectLocalService.fetchFaroProjectByGroupId(
 						faroUser.getGroupId());
 
 				try {
@@ -780,7 +781,7 @@ public class ProjectFaroController extends BaseFaroController {
 			new ArrayList<>();
 
 		for (FaroProject faroProject :
-				_faroProjectLocalService.getFaroProjects(
+				faroProjectLocalService.getFaroProjects(
 					(page - 1) * pageSize, page * pageSize)) {
 
 			Date lastAnniversaryDate = faroProject.getLastAnniversaryDate();
@@ -811,7 +812,7 @@ public class ProjectFaroController extends BaseFaroController {
 
 		return Page.of(
 			projectUsageMetricDisplays, Pagination.of(page, pageSize),
-			_faroProjectLocalService.getFaroProjectsCount());
+			faroProjectLocalService.getFaroProjectsCount());
 	}
 
 	@GET
@@ -835,6 +836,16 @@ public class ProjectFaroController extends BaseFaroController {
 			@DefaultValue(StringPool.BLANK) @FormParam("timeZoneId") String
 				timeZoneId)
 		throws Exception {
+
+		if ((!Validator.isBlank(corpProjectName) ||
+			 !Validator.isBlank(corpProjectUuid) ||
+			 !Validator.isBlank(salesforceAccountId)) &&
+			!isOmniadmin()) {
+
+			throw new FaroException(
+				"You do not have the required permissions",
+				Response.Status.FORBIDDEN);
+		}
 
 		FaroProject faroProject =
 			faroProjectLocalService.getFaroProjectByGroupId(groupId);
@@ -949,7 +960,7 @@ public class ProjectFaroController extends BaseFaroController {
 					_faroProjectUsageLocalService.deleteFaroProjectUsages();
 
 					for (FaroProject faroProject :
-							_faroProjectLocalService.getFaroProjects(
+							faroProjectLocalService.getFaroProjects(
 								QueryUtil.ALL_POS, QueryUtil.ALL_POS)) {
 
 						List<ProjectUsageMetric> projectUsages =
@@ -986,7 +997,7 @@ public class ProjectFaroController extends BaseFaroController {
 						faroSubscriptionDisplay.setCounts(
 							faroProject, _faroProjectUsageLocalService);
 
-						_faroProjectLocalService.updateSubscription(
+						faroProjectLocalService.updateSubscription(
 							faroProject.getFaroProjectId(),
 							JSONUtil.writeValueAsString(
 								faroSubscriptionDisplay));
@@ -1015,9 +1026,9 @@ public class ProjectFaroController extends BaseFaroController {
 		throws Exception {
 
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
+			faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
 
-		_faroProjectLocalService.sendCreatedWorkspaceEmail(
+		faroProjectLocalService.sendCreatedWorkspaceEmail(
 			faroProject.getWeDeployKey());
 	}
 
@@ -1101,7 +1112,7 @@ public class ProjectFaroController extends BaseFaroController {
 		}
 
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectByCorpProjectUuid(
+			faroProjectLocalService.fetchFaroProjectByCorpProjectUuid(
 				corpProjectUuid);
 
 		if (faroProject == null) {
@@ -1127,7 +1138,7 @@ public class ProjectFaroController extends BaseFaroController {
 		_validateSubscriptionPushEnabled();
 
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectBySalesforceAccountId(
+			faroProjectLocalService.fetchFaroProjectBySalesforceAccountId(
 				salesforceAccountId);
 
 		if (faroProject == null) {
@@ -1294,7 +1305,7 @@ public class ProjectFaroController extends BaseFaroController {
 		User user = getUser();
 
 		try {
-			faroProject = _faroProjectLocalService.addFaroProject(
+			faroProject = faroProjectLocalService.addFaroProject(
 				user.getUserId(), name, salesforceAccountId,
 				osbAccountEntry.getCorpEntryName(), osbAccountEntry.getName(),
 				corpProjectUuid, emailAddressDomains, friendlyURL,
@@ -1320,6 +1331,8 @@ public class ProjectFaroController extends BaseFaroController {
 					groupFriendlyURLException.getType()));
 		}
 
+		WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
+
 		if (Objects.equals(corpProjectUuid, FaroPropsValues.FARO_PROJECT_ID) ||
 			Objects.equals(
 				salesforceAccountId, FaroPropsValues.FARO_PROJECT_ID)) {
@@ -1340,7 +1353,7 @@ public class ProjectFaroController extends BaseFaroController {
 				corpProjectUuid, faroProject.getGroupId());
 		}
 
-		return _faroProjectLocalService.updateFaroProject(faroProject);
+		return faroProjectLocalService.updateFaroProject(faroProject);
 	}
 
 	private ProjectDisplay _createUnprovisioned(
@@ -1362,7 +1375,7 @@ public class ProjectFaroController extends BaseFaroController {
 		FaroProject faroProject = null;
 
 		try {
-			faroProject = _faroProjectLocalService.addFaroProject(
+			faroProject = faroProjectLocalService.addFaroProject(
 				getUserId(), name, accountKey, accountName, corpProjectName,
 				corpProjectUuid, emailAddressDomains, friendlyURL,
 				JSONUtil.writeValueAsString(incidentReportEmailAddresses),
@@ -1387,6 +1400,8 @@ public class ProjectFaroController extends BaseFaroController {
 				_getFriendlyURLErrorMessage(
 					groupFriendlyURLException.getType()));
 		}
+
+		WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
 
 		User user = getUser();
 
@@ -1414,10 +1429,10 @@ public class ProjectFaroController extends BaseFaroController {
 		faroProject.setWeDeployKey(
 			contactsEngineClient.addProject(faroProject) + ".lfr.cloud");
 
-		faroProject = _faroProjectLocalService.updateFaroProject(faroProject);
+		faroProject = faroProjectLocalService.updateFaroProject(faroProject);
 
 		if (_shouldSendCreatedWorkspaceEmail(faroProject)) {
-			_faroProjectLocalService.sendCreatedWorkspaceEmail(
+			faroProjectLocalService.sendCreatedWorkspaceEmail(
 				faroProject.getWeDeployKey());
 		}
 
@@ -1630,7 +1645,7 @@ public class ProjectFaroController extends BaseFaroController {
 
 			faroProject.setState(FaroProjectConstants.STATE_READY);
 
-			faroProject = _faroProjectLocalService.updateFaroProject(
+			faroProject = faroProjectLocalService.updateFaroProject(
 				faroProject);
 		}
 
@@ -1642,7 +1657,7 @@ public class ProjectFaroController extends BaseFaroController {
 		throws Exception {
 
 		FaroProject faroProject =
-			_faroProjectLocalService.fetchFaroProjectBySalesforceAccountId(
+			faroProjectLocalService.fetchFaroProjectBySalesforceAccountId(
 				salesforceAccountId);
 
 		if (faroProject == null) {
@@ -1825,7 +1840,7 @@ public class ProjectFaroController extends BaseFaroController {
 
 			faroProject.setState(FaroProjectConstants.STATE_READY);
 
-			return _faroProjectLocalService.updateFaroProject(faroProject);
+			return faroProjectLocalService.updateFaroProject(faroProject);
 		}
 		finally {
 			_initializingGroupIds.remove(groupId);
@@ -2030,13 +2045,16 @@ public class ProjectFaroController extends BaseFaroController {
 		}
 
 		return _getProjectDisplay(
-			_faroProjectLocalService.updateFaroProject(faroProject));
+			faroProjectLocalService.updateFaroProject(faroProject));
 	}
 
 	private void _validateCorpProjectUuid(String corpProjectUuid)
 		throws Exception {
 
-		if (isOmniadmin() || corpProjectUuid.contains("Test")) {
+		if (isOmniadmin() ||
+			(FaroPropsValues.FARO_TEST_CORP_PROJECT_UUID_ENABLED &&
+			 corpProjectUuid.contains("Test"))) {
+
 			return;
 		}
 
@@ -2174,9 +2192,6 @@ public class ProjectFaroController extends BaseFaroController {
 		_faroProjectEmailDomainLocalService;
 
 	@Reference
-	private FaroProjectLocalService _faroProjectLocalService;
-
-	@Reference
 	private FaroProjectUsageLocalService _faroProjectUsageLocalService;
 
 	@Reference
@@ -2210,5 +2225,10 @@ public class ProjectFaroController extends BaseFaroController {
 
 	@Reference
 	private RoleLocalService _roleLocalService;
+
+	@Reference(
+		target = "(site.initializer.key=com.liferay.osb.faro.workspace.site.initializer)"
+	)
+	private SiteInitializer _siteInitializer;
 
 }

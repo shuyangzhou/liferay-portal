@@ -18,18 +18,13 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.permission.PortalPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
-
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -118,20 +113,6 @@ public class ViewAccountGroupsManagementToolbarDisplayContext
 	}
 
 	@Override
-	public PortletURL getPortletURL() {
-		try {
-			return PortletURLUtil.clone(currentURLObj, liferayPortletResponse);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-
-			return liferayPortletResponse.createRenderURL();
-		}
-	}
-
-	@Override
 	public Boolean isShowCreationMenu() {
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
@@ -141,8 +122,5 @@ public class ViewAccountGroupsManagementToolbarDisplayContext
 			themeDisplay.getPermissionChecker(),
 			AccountActionKeys.ADD_ACCOUNT_GROUP);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		ViewAccountGroupsManagementToolbarDisplayContext.class);
 
 }

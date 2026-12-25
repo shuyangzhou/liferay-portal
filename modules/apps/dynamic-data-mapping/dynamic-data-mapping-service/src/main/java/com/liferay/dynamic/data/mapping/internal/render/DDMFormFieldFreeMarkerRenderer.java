@@ -704,8 +704,7 @@ public class DDMFormFieldFreeMarkerRenderer implements DDMFormFieldRenderer {
 			fieldNamespace = _DEFAULT_NAMESPACE;
 		}
 
-		TemplateResource templateResource = _getTemplateResource(
-			_TPL_PATH + "alloy/text.ftl");
+		String defaultResource = _TPL_PATH + "alloy/text.ftl";
 
 		Map<String, Object> fieldStructure =
 			(Map<String, Object>)freeMarkerContext.get("fieldStructure");
@@ -720,8 +719,7 @@ public class DDMFormFieldFreeMarkerRenderer implements DDMFormFieldRenderer {
 
 			fieldNamespace = _DEFAULT_READ_ONLY_NAMESPACE;
 
-			templateResource = _getTemplateResource(
-				_TPL_PATH + "readonly/default.ftl");
+			defaultResource = _TPL_PATH + "readonly/default.ftl";
 		}
 
 		String templateName = StringUtil.replaceFirst(
@@ -730,7 +728,7 @@ public class DDMFormFieldFreeMarkerRenderer implements DDMFormFieldRenderer {
 		Template template = TemplateManagerUtil.getTemplate(
 			TemplateConstants.LANG_TYPE_FTL,
 			_updateTemplateResource(
-				fieldNamespace, templateName, templateResource),
+				defaultResource, fieldNamespace, templateName),
 			false);
 
 		for (Map.Entry<String, Object> entry : freeMarkerContext.entrySet()) {
@@ -777,8 +775,7 @@ public class DDMFormFieldFreeMarkerRenderer implements DDMFormFieldRenderer {
 	}
 
 	private TemplateResource _updateTemplateResource(
-			String fieldNamespace, String templateName,
-			TemplateResource templateResource)
+			String defaultResource, String fieldNamespace, String templateName)
 		throws Exception {
 
 		String resource = StringBundler.concat(
@@ -792,10 +789,10 @@ public class DDMFormFieldFreeMarkerRenderer implements DDMFormFieldRenderer {
 		}
 		else if (!Objects.equals(fieldNamespace, "ddm")) {
 			return _updateTemplateResource(
-				"ddm", templateName, templateResource);
+				defaultResource, "ddm", templateName);
 		}
 
-		return templateResource;
+		return _getTemplateResource(defaultResource);
 	}
 
 	private static final String _DEFAULT_NAMESPACE = "alloy";

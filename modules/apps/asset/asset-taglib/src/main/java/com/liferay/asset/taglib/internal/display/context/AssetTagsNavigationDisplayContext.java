@@ -203,8 +203,7 @@ public class AssetTagsNavigationDisplayContext {
 	}
 
 	private int _getPopularity(double multiplier, int count) {
-		return GetterUtil.getInteger(
-			1 + ((_maxCount - (_maxCount - (count - _minCount))) * multiplier));
+		return GetterUtil.getInteger(1 + ((count - _minCount) * multiplier));
 	}
 
 	private String _getTag() {
@@ -256,8 +255,8 @@ public class AssetTagsNavigationDisplayContext {
 	private final boolean _hidePortletWhenEmpty;
 	private final HttpServletRequest _httpServletRequest;
 	private final int _maxAssetTags;
-	private int _maxCount = 1;
-	private int _minCount = 1;
+	private int _maxCount;
+	private int _minCount = Integer.MAX_VALUE;
 	private final RenderResponse _renderResponse;
 	private final boolean _showAssetCount;
 	private final boolean _showZeroAssetCount;

@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -52,12 +51,6 @@ public class AccountEntryAccountGroupManagementToolbarDisplayContext
 	@Override
 	public Boolean isSelectable() {
 		return false;
-	}
-
-	@Override
-	protected String getOrderByCol() {
-		return ParamUtil.getString(
-			liferayPortletRequest, getOrderByColParam(), "name");
 	}
 
 	@Override

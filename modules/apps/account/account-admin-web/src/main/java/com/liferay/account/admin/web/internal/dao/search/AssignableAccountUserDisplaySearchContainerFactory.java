@@ -70,7 +70,7 @@ public class AssignableAccountUserDisplaySearchContainerFactory {
 			liferayPortletRequest, "navigation");
 
 		if (Validator.isNull(navigation)) {
-			navigation = _getDefaultNavigation(liferayPortletRequest);
+			navigation = getDefaultNavigation(liferayPortletRequest);
 		}
 
 		String keywords = ParamUtil.getString(
@@ -117,7 +117,7 @@ public class AssignableAccountUserDisplaySearchContainerFactory {
 		return searchContainer;
 	}
 
-	private static String _getDefaultNavigation(
+	public static String getDefaultNavigation(
 		LiferayPortletRequest liferayPortletRequest) {
 
 		try {

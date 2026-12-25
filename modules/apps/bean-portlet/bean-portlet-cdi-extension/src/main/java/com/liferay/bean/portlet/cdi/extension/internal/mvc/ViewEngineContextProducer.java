@@ -10,6 +10,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.enterprise.inject.Produces;
 
 import jakarta.mvc.Models;
+import jakarta.mvc.MvcContext;
 import jakarta.mvc.engine.ViewEngineContext;
 
 import jakarta.portlet.MimeResponse;
@@ -27,11 +28,10 @@ public class ViewEngineContextProducer {
 	@Produces
 	public ViewEngineContext getViewEngineContext(
 		Configuration configuration, MimeResponse mimeResponse, Models models,
-		PortletRequest portletRequest) {
+		MvcContext mvcContext, PortletRequest portletRequest) {
 
 		return new ViewEngineContextImpl(
-			configuration, portletRequest.getLocale(), mimeResponse, models,
-			portletRequest);
+			configuration, mimeResponse, models, mvcContext, portletRequest);
 	}
 
 }

@@ -36,6 +36,14 @@ public class LayoutReportsTemplateContextContributor
 		Map<String, Object> contextObjects,
 		HttpServletRequest httpServletRequest) {
 
+		if (!_layoutReportsProductNavigationControlMenuEntry.isPanelStateOpen(
+				httpServletRequest,
+				ProductNavigationControlMenuEntryConstants.
+					SESSION_CLICKS_KEY)) {
+
+			return;
+		}
+
 		try {
 			if (!_layoutReportsProductNavigationControlMenuEntry.isShow(
 					httpServletRequest)) {
@@ -49,19 +57,12 @@ public class LayoutReportsTemplateContextContributor
 			return;
 		}
 
-		if (_layoutReportsProductNavigationControlMenuEntry.isPanelStateOpen(
-				httpServletRequest,
-				ProductNavigationControlMenuEntryConstants.
-					SESSION_CLICKS_KEY)) {
+		String cssClass = GetterUtil.getString(
+			contextObjects.get("bodyCssClass"));
 
-			String cssClass = GetterUtil.getString(
-				contextObjects.get("bodyCssClass"));
-
-			contextObjects.put(
-				"bodyCssClass",
-				cssClass +
-					" lfr-has-layout-reports-panel open open-admin-panel");
-		}
+		contextObjects.put(
+			"bodyCssClass",
+			cssClass + " lfr-has-layout-reports-panel open open-admin-panel");
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

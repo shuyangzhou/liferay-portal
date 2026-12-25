@@ -14,15 +14,12 @@ public class Refund {
 
 	public Refund(
 		String amount, String createDateString, String externalReferenceCode,
-		long id, long relatedItemId, String relatedItemName,
-		LabelField status) {
+		long id, LabelField status) {
 
 		_amount = amount;
 		_createDateString = createDateString;
 		_externalReferenceCode = externalReferenceCode;
 		_id = id;
-		_relatedItemId = relatedItemId;
-		_relatedItemName = relatedItemName;
 		_status = status;
 	}
 
@@ -42,14 +39,6 @@ public class Refund {
 		return _id;
 	}
 
-	public long getRelatedItemId() {
-		return _relatedItemId;
-	}
-
-	public String getRelatedItemName() {
-		return _relatedItemName;
-	}
-
 	public LabelField getStatus() {
 		return _status;
 	}
@@ -58,8 +47,6 @@ public class Refund {
 	private final String _createDateString;
 	private final String _externalReferenceCode;
 	private final long _id;
-	private final long _relatedItemId;
-	private final String _relatedItemName;
 	private final LabelField _status;
 
 }

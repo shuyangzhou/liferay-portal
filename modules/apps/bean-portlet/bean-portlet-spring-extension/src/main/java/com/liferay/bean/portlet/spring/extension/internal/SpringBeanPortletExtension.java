@@ -29,10 +29,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.ActionParameters;
 import jakarta.portlet.ActionRequest;
-import jakarta.portlet.EventPortlet;
-import jakarta.portlet.HeaderPortlet;
 import jakarta.portlet.MimeResponse;
-import jakarta.portlet.Portlet;
 import jakarta.portlet.PortletAsyncListener;
 import jakarta.portlet.PortletConfig;
 import jakarta.portlet.PortletContext;
@@ -45,24 +42,12 @@ import jakarta.portlet.PortletSession;
 import jakarta.portlet.RenderResponse;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
-import jakarta.portlet.ResourceServingPortlet;
-import jakarta.portlet.annotations.ActionMethod;
-import jakarta.portlet.annotations.DestroyMethod;
-import jakarta.portlet.annotations.EventMethod;
-import jakarta.portlet.annotations.RenderMethod;
-import jakarta.portlet.annotations.ServeResourceMethod;
-import jakarta.portlet.filter.ActionFilter;
-import jakarta.portlet.filter.EventFilter;
-import jakarta.portlet.filter.HeaderFilter;
-import jakarta.portlet.filter.RenderFilter;
-import jakarta.portlet.filter.ResourceFilter;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.PrintWriter;
 
-import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
@@ -113,8 +98,8 @@ public class SpringBeanPortletExtension {
 		try {
 			Class<?> clazz = Class.forName(className);
 
-			if (_isAnnotatedType(clazz)) {
-				_annotatedClasses.add(clazz);
+			if (_isDiscoverable(clazz)) {
+				_discoveredClasses.add(clazz);
 			}
 		}
 		catch (ClassNotFoundException classNotFoundException) {
@@ -272,7 +257,7 @@ public class SpringBeanPortletExtension {
 				new SpringBeanFilterMethodFactory(_configurableBeanFactory),
 				beanFilterMethodInvoker,
 				new SpringBeanPortletMethodFactory(_configurableBeanFactory),
-				beanPortletMethodInvoker, _annotatedClasses, servletContext));
+				beanPortletMethodInvoker, _discoveredClasses, servletContext));
 	}
 
 	public void step4SessionScopeBeforeDestroyed(HttpSession httpSession) {
@@ -478,24 +463,11 @@ public class SpringBeanPortletExtension {
 		}
 	}
 
-	private boolean _isAnnotatedType(Class<?> clazz) {
-		if (ActionFilter.class.isAssignableFrom(clazz) ||
-			EventFilter.class.isAssignableFrom(clazz) ||
-			EventPortlet.class.isAssignableFrom(clazz) ||
-			HeaderFilter.class.isAssignableFrom(clazz) ||
-			HeaderPortlet.class.isAssignableFrom(clazz) ||
-			Portlet.class.isAssignableFrom(clazz) ||
-			RenderFilter.class.isAssignableFrom(clazz) ||
-			ResourceFilter.class.isAssignableFrom(clazz) ||
-			ResourceServingPortlet.class.isAssignableFrom(clazz)) {
+	private boolean _isDiscoverable(Class<?> clazz) {
+		try {
+			clazz.getMethods();
 
 			return true;
-		}
-
-		Method[] methods = null;
-
-		try {
-			methods = clazz.getMethods();
 		}
 		catch (Throwable throwable) {
 			String className = clazz.getName();
@@ -505,27 +477,6 @@ public class SpringBeanPortletExtension {
 					"Unable to discover methods in class " + clazz.getName(),
 					throwable);
 			}
-
-			return false;
-		}
-
-		for (Method method : methods) {
-			Annotation[] annotations = method.getAnnotations();
-
-			for (Annotation annotation : annotations) {
-				Class<? extends Annotation> annotationClass =
-					annotation.getClass();
-
-				if (ActionMethod.class.isAssignableFrom(annotationClass) ||
-					DestroyMethod.class.isAssignableFrom(annotationClass) ||
-					EventMethod.class.isAssignableFrom(annotationClass) ||
-					RenderMethod.class.isAssignableFrom(annotationClass) ||
-					ServeResourceMethod.class.isAssignableFrom(
-						annotationClass)) {
-
-					return true;
-				}
-			}
 		}
 
 		return false;
@@ -534,9 +485,9 @@ public class SpringBeanPortletExtension {
 	private static final Log _log = LogFactoryUtil.getLog(
 		SpringBeanPortletExtension.class);
 
-	private final Set<Class<?>> _annotatedClasses = new HashSet<>();
 	private final ApplicationContext _applicationContext;
 	private BeanFactory _configurableBeanFactory;
+	private final Set<Class<?>> _discoveredClasses = new HashSet<>();
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();
 

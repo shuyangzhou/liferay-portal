@@ -229,7 +229,7 @@ public class BookmarksFolderFinderImpl
 		try {
 			session = openSession();
 
-			StringBundler sb = new StringBundler(5);
+			StringBundler sb = new StringBundler(6);
 
 			sb.append("SELECT * FROM (");
 
@@ -269,7 +269,8 @@ public class BookmarksFolderFinderImpl
 			}
 
 			sb.append(sql);
-			sb.append(") TEMP_TABLE ORDER BY modelName ASC");
+			sb.append(") TEMP_TABLE ORDER BY modelFolder ASC, modelName ASC, ");
+			sb.append("modelId ASC");
 
 			sql = sb.toString();
 

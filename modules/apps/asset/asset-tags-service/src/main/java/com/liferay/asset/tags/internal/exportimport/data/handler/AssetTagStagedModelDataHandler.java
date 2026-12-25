@@ -158,11 +158,20 @@ public class AssetTagStagedModelDataHandler
 		AssetTag existingAssetTag = fetchExistingStagedModel(
 			assetTag, portletDataContext.getScopeGroupId());
 
+		String uuid = assetTag.getUuid();
+
 		if (AssetTagsServiceConfigurationValues.STAGING_MERGE_TAGS_BY_NAME) {
 			AssetTag fetchedAssetTag = _assetTagLocalService.fetchTag(
 				portletDataContext.getScopeGroupId(), assetTag.getName());
 
 			if (fetchedAssetTag != null) {
+				if ((existingAssetTag != null) &&
+					(existingAssetTag.getTagId() !=
+						fetchedAssetTag.getTagId())) {
+
+					uuid = fetchedAssetTag.getUuid();
+				}
+
 				existingAssetTag = fetchedAssetTag;
 			}
 		}
@@ -199,7 +208,7 @@ public class AssetTagStagedModelDataHandler
 			}
 		}
 
-		importedAssetTag.setUuid(assetTag.getUuid());
+		importedAssetTag.setUuid(uuid);
 		importedAssetTag.setModifiedDate(assetTag.getModifiedDate());
 
 		importedAssetTag = _assetTagLocalService.updateAssetTag(

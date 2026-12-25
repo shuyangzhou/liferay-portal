@@ -68,6 +68,17 @@ public class AudiencesDefinitionProviderImpl
 			JSONObject jsonObject = _getAudiencesEntryJSONObject(
 				audiencesEntry);
 
+			if (!jsonObject.has("rules")) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						"Skipping audiences entry " +
+							audiencesEntry.getAudiencesEntryId() +
+								" because it has no rules");
+				}
+
+				continue;
+			}
+
 			if (!_hasValidAttributes(jsonObject, customAudiencesCriteriaKeys)) {
 				if (_log.isWarnEnabled()) {
 					_log.warn(

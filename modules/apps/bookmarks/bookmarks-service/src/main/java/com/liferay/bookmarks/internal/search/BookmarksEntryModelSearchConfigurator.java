@@ -8,11 +8,8 @@ package com.liferay.bookmarks.internal.search;
 import com.liferay.bookmarks.internal.search.spi.model.index.contributor.BookmarksEntryModelIndexerWriterContributor;
 import com.liferay.bookmarks.internal.search.spi.model.result.contributor.BookmarksEntryModelSummaryContributor;
 import com.liferay.bookmarks.model.BookmarksEntry;
-import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksEntryLocalService;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.search.indexer.IndexerDocumentBuilder;
-import com.liferay.portal.search.indexer.IndexerWriter;
 import com.liferay.portal.search.spi.model.index.contributor.ModelIndexerWriterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchConfigurator;
 import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
@@ -58,23 +55,11 @@ public class BookmarksEntryModelSearchConfigurator
 	protected void activate() {
 		_modelIndexWriterContributor =
 			new BookmarksEntryModelIndexerWriterContributor(
-				_bookmarksEntryLocalService,
-				new BookmarksFolderBatchReindexer(
-					_indexerDocumentBuilder, _indexerWriter));
+				_bookmarksEntryLocalService);
 	}
 
 	@Reference
 	private BookmarksEntryLocalService _bookmarksEntryLocalService;
-
-	@Reference(
-		target = "(indexer.class.name=com.liferay.bookmarks.model.BookmarksFolder)"
-	)
-	private IndexerDocumentBuilder _indexerDocumentBuilder;
-
-	@Reference(
-		target = "(indexer.class.name=com.liferay.bookmarks.model.BookmarksFolder)"
-	)
-	private IndexerWriter<BookmarksFolder> _indexerWriter;
 
 	private ModelIndexerWriterContributor<BookmarksEntry>
 		_modelIndexWriterContributor;

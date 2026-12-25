@@ -170,19 +170,34 @@ public class AddressCommerceCheckoutStepDisplayContext {
 		if (commerceOrder.isGuestOrder()) {
 			String email = ParamUtil.getString(actionRequest, "email");
 
-			AccountEntry accountEntry =
-				_accountEntryLocalService.addAccountEntry(
-					StringPool.BLANK, serviceContext.getUserId(),
-					AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT, name,
-					null, null, email, null, null,
-					AccountConstants.ACCOUNT_ENTRY_TYPE_GUEST,
-					WorkflowConstants.STATUS_APPROVED, serviceContext);
+			if (commerceOrder.getCommerceAccountId() ==
+					AccountConstants.ACCOUNT_ENTRY_ID_GUEST) {
 
-			commerceOrder.setCommerceAccountId(
-				accountEntry.getAccountEntryId());
+				AccountEntry accountEntry =
+					_accountEntryLocalService.addAccountEntry(
+						StringPool.BLANK, serviceContext.getUserId(),
+						AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT, name,
+						null, null, email, null, null,
+						AccountConstants.ACCOUNT_ENTRY_TYPE_GUEST,
+						WorkflowConstants.STATUS_APPROVED, serviceContext);
 
-			commerceOrder = _commerceOrderService.updateCommerceOrder(
-				commerceOrder);
+				commerceOrder.setCommerceAccountId(
+					accountEntry.getAccountEntryId());
+
+				commerceOrder = _commerceOrderService.updateCommerceOrder(
+					commerceOrder);
+			}
+			else {
+				AccountEntry accountEntry = commerceOrder.getAccountEntry();
+
+				_accountEntryLocalService.updateAccountEntry(
+					accountEntry.getExternalReferenceCode(),
+					accountEntry.getAccountEntryId(),
+					accountEntry.getParentAccountEntryId(), name,
+					accountEntry.getDescription(), false, null, email, null,
+					accountEntry.getTaxIdNumber(), accountEntry.getStatus(),
+					serviceContext);
+			}
 		}
 
 		return _commerceAddressService.addCommerceAddress(

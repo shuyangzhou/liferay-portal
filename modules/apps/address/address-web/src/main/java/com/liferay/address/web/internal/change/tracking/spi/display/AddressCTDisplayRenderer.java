@@ -5,11 +5,15 @@
 
 package com.liferay.address.web.internal.change.tracking.spi.display;
 
+import com.liferay.account.constants.AccountPortletKeys;
+import com.liferay.account.model.AccountEntry;
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -35,6 +39,33 @@ public class AddressCTDisplayRenderer extends BaseCTDisplayRenderer<Address> {
 	public String getEditURL(
 			HttpServletRequest httpServletRequest, Address address)
 		throws PortalException {
+
+		String className = address.getClassName();
+
+		if (className.equals(AccountEntry.class.getName())) {
+			return PortletURLBuilder.create(
+				_portal.getControlPanelPortletURL(
+					httpServletRequest, null,
+					AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN, 0, 0,
+					PortletRequest.RENDER_PHASE)
+			).setMVCRenderCommandName(
+				"/account_admin/edit_account_entry_address"
+			).setRedirect(
+				_portal.getCurrentURL(httpServletRequest)
+			).setBackURL(
+				ParamUtil.getString(httpServletRequest, "backURL")
+			).setParameter(
+				"accountEntryAddressId", address.getAddressId()
+			).setParameter(
+				"accountEntryId", address.getClassPK()
+			).buildString();
+		}
+
+		if (!className.equals(Contact.class.getName()) &&
+			!className.equals(Organization.class.getName())) {
+
+			return null;
+		}
 
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(

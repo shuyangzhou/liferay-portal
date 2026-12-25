@@ -11,13 +11,17 @@ import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.exception.NoSuchShippingMethodException;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.service.CommerceShippingMethodLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -29,6 +33,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -66,11 +71,11 @@ public class CommerceShippingMethodServiceTest {
 		_commerceShippingMethod1 = CommerceTestUtil.addCommerceShippingMethod(
 			TestPropsValues.getUserId(), _commerceChannel1.getGroupId());
 
-		CommerceChannel commerceChannel2 = CommerceTestUtil.addCommerceChannel(
+		_commerceChannel2 = CommerceTestUtil.addCommerceChannel(
 			group.getGroupId(), commerceCurrency.getCode());
 
 		_commerceShippingMethod2 = CommerceTestUtil.addCommerceShippingMethod(
-			TestPropsValues.getUserId(), commerceChannel2.getGroupId());
+			TestPropsValues.getUserId(), _commerceChannel2.getGroupId());
 
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -114,9 +119,127 @@ public class CommerceShippingMethodServiceTest {
 				_commerceShippingMethod2.getCommerceShippingMethodId()));
 	}
 
+	@Test
+	@TestInfo("LPD-123211")
+	public void testGetOrAddEmptyCommerceShippingMethod() throws Exception {
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user);
+			SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			String externalReferenceCode = RandomTestUtil.randomString();
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() ->
+						_commerceShippingMethodService.
+							getOrAddEmptyCommerceShippingMethod(
+								externalReferenceCode,
+								RandomTestUtil.randomString(),
+								_commerceChannel2.getGroupId()));
+
+			Assert.assertEquals(
+				_commerceChannel2.getCommerceChannelId(),
+				principalException.resourceId);
+
+			Assert.assertNull(
+				_commerceShippingMethodLocalService.
+					fetchCommerceShippingMethodByExternalReferenceCode(
+						externalReferenceCode, _user.getCompanyId()));
+
+			CommerceShippingMethod commerceShippingMethod =
+				_commerceShippingMethodService.
+					getOrAddEmptyCommerceShippingMethod(
+						externalReferenceCode, RandomTestUtil.randomString(),
+						_commerceChannel1.getGroupId());
+
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_EMPTY,
+				commerceShippingMethod.getStatus());
+		}
+	}
+
+	@Test
+	@TestInfo("LPD-117032")
+	public void testUpdateCommerceShippingMethod() throws Exception {
+		CommerceShippingMethod commerceShippingMethod1 =
+			_createCommerceShippingMethod(
+				_commerceShippingMethod1.getCommerceShippingMethodId(),
+				_commerceShippingMethod1.getEngineKey(),
+				_commerceChannel1.getGroupId());
+		CommerceShippingMethod commerceShippingMethod2 =
+			_createCommerceShippingMethod(
+				_commerceShippingMethod2.getCommerceShippingMethodId(),
+				RandomTestUtil.randomString(), _commerceChannel1.getGroupId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			CommerceShippingMethod updatedCommerceShippingMethod =
+				_commerceShippingMethodService.updateCommerceShippingMethod(
+					commerceShippingMethod1);
+
+			Assert.assertEquals(
+				commerceShippingMethod1.getName(),
+				updatedCommerceShippingMethod.getName());
+
+			commerceShippingMethod1.setGroupId(_commerceChannel2.getGroupId());
+
+			Assert.assertThrows(
+				NoSuchShippingMethodException.class,
+				() ->
+					_commerceShippingMethodService.updateCommerceShippingMethod(
+						commerceShippingMethod1));
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() ->
+						_commerceShippingMethodService.
+							updateCommerceShippingMethod(
+								commerceShippingMethod2));
+
+			Assert.assertEquals(
+				_commerceChannel2.getCommerceChannelId(),
+				principalException.resourceId);
+		}
+
+		CommerceShippingMethod commerceShippingMethod3 =
+			_commerceShippingMethodLocalService.getCommerceShippingMethod(
+				_commerceShippingMethod2.getCommerceShippingMethodId());
+
+		Assert.assertEquals(
+			_commerceShippingMethod2.getName(),
+			commerceShippingMethod3.getName());
+	}
+
+	private CommerceShippingMethod _createCommerceShippingMethod(
+		long commerceShippingMethodId, String engineKey, long groupId) {
+
+		CommerceShippingMethod commerceShippingMethod =
+			_commerceShippingMethodLocalService.createCommerceShippingMethod(
+				commerceShippingMethodId);
+
+		commerceShippingMethod.setGroupId(groupId);
+		commerceShippingMethod.setNameMap(
+			RandomTestUtil.randomLocaleStringMap());
+		commerceShippingMethod.setEngineKey(engineKey);
+		commerceShippingMethod.setNew(false);
+
+		commerceShippingMethod.resetOriginalValues();
+
+		return commerceShippingMethod;
+	}
+
 	private CommerceChannel _commerceChannel1;
+	private CommerceChannel _commerceChannel2;
 	private CommerceShippingMethod _commerceShippingMethod1;
 	private CommerceShippingMethod _commerceShippingMethod2;
+
+	@Inject
+	private CommerceShippingMethodLocalService
+		_commerceShippingMethodLocalService;
 
 	@Inject
 	private CommerceShippingMethodService _commerceShippingMethodService;

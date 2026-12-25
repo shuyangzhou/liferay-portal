@@ -307,7 +307,9 @@ public class ByWeightCommerceShippingEngine implements CommerceShippingEngine {
 			commerceOrder.getCommerceOrderItems();
 
 		for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
-			if (!commerceOrderItem.isShippable()) {
+			if (!commerceOrderItem.isShippable() ||
+				commerceOrderItem.isFreeShipping()) {
+
 				continue;
 			}
 

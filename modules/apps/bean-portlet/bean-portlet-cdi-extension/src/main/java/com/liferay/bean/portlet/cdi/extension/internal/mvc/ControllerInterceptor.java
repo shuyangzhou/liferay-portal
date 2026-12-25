@@ -30,9 +30,11 @@ import jakarta.portlet.BaseURL;
 import jakarta.portlet.MimeResponse;
 import jakarta.portlet.MutableRenderParameters;
 import jakarta.portlet.MutableResourceParameters;
+import jakarta.portlet.PortletParameters;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletSession;
 import jakarta.portlet.RenderParameters;
+import jakarta.portlet.ResourceParameters;
 import jakarta.portlet.ResourceResponse;
 import jakarta.portlet.annotations.ActionMethod;
 import jakarta.portlet.annotations.DestroyMethod;
@@ -77,9 +79,19 @@ public class ControllerInterceptor implements Serializable {
 		BeanPortletMethodType beanPortletMethodType = _getMethodType(
 			invocationContextMethod);
 
-		if (((beanPortletMethodType == BeanPortletMethodType.RENDER) ||
-			 (beanPortletMethodType == BeanPortletMethodType.SERVE_RESOURCE)) &&
-			(_renderParameters.getValue(ViewRenderer.REDIRECTED_VIEW) !=
+		PortletParameters portletParameters = null;
+
+		if (beanPortletMethodType == BeanPortletMethodType.RENDER) {
+			portletParameters = _renderParameters;
+		}
+		else if (beanPortletMethodType ==
+					BeanPortletMethodType.SERVE_RESOURCE) {
+
+			portletParameters = _resourceParameters;
+		}
+
+		if ((portletParameters != null) &&
+			(portletParameters.getValue(ViewRenderer.REDIRECTED_VIEW) !=
 				null)) {
 
 			PortletSession portletSession = _portletRequest.getPortletSession(
@@ -127,9 +139,6 @@ public class ControllerInterceptor implements Serializable {
 			((beanPortletMethodType == BeanPortletMethodType.ACTION) ||
 			 (beanPortletMethodType == BeanPortletMethodType.SERVE_RESOURCE))) {
 
-			PortletSession portletSession = _portletRequest.getPortletSession(
-				true);
-
 			if (viewName.startsWith(ViewRenderer.REDIRECT_PREFIX)) {
 				viewName = viewName.substring(
 					ViewRenderer.REDIRECT_PREFIX.length());
@@ -142,7 +151,14 @@ public class ControllerInterceptor implements Serializable {
 				}
 			}
 
-			portletSession.setAttribute(ViewRenderer.VIEW_NAME, viewName);
+			if ((beanPortletMethodType == BeanPortletMethodType.ACTION) ||
+				(redirectURL != null)) {
+
+				PortletSession portletSession =
+					_portletRequest.getPortletSession(true);
+
+				portletSession.setAttribute(ViewRenderer.VIEW_NAME, viewName);
+			}
 
 			if (beanPortletMethodType == BeanPortletMethodType.ACTION) {
 				if (redirectURL == null) {
@@ -252,6 +268,9 @@ public class ControllerInterceptor implements Serializable {
 
 	@Inject
 	private RenderParameters _renderParameters;
+
+	@Inject
+	private ResourceParameters _resourceParameters;
 
 	@Inject
 	private ResourceResponse _resourceResponse;

@@ -5,7 +5,9 @@
 
 package com.liferay.ai.creator.openai.web.internal.portlet.action;
 
+import com.liferay.ai.creator.openai.configuration.AICreatorOpenAIGroupConfiguration;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -16,6 +18,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import jakarta.portlet.PortletException;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Lourdes Fernández Besada
@@ -48,16 +51,48 @@ public class SaveGroupConfigurationMVCActionCommand
 	}
 
 	@Override
+	protected String getInheritedImageModel(ThemeDisplay themeDisplay)
+		throws ConfigurationException {
+
+		return aiCreatorOpenAIConfigurationManager.
+			getAICreatorOpenAICompanyImageModel(themeDisplay.getCompanyId());
+	}
+
+	@Override
 	protected void saveAICreatorOpenAIConfiguration(
 			String apiKey, boolean enableChatGPT,
 			boolean enableOpenAIImageGeneration, String imageModel,
 			String imageSizes, ThemeDisplay themeDisplay)
 		throws ConfigurationException {
 
+		AICreatorOpenAIGroupConfiguration aiCreatorOpenAIGroupConfiguration =
+			_configurationProvider.getGroupConfiguration(
+				AICreatorOpenAIGroupConfiguration.class,
+				themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId());
+
+		if (!aiCreatorOpenAIConfigurationManager.
+				isAICreatorChatGPTCompanyEnabled(themeDisplay.getCompanyId())) {
+
+			enableChatGPT =
+				aiCreatorOpenAIGroupConfiguration.
+					enableChatGPTToCreateContent();
+		}
+
+		if (!aiCreatorOpenAIConfigurationManager.
+				isAICreatorOpenAIImageGenerationCompanyEnabled(
+					themeDisplay.getCompanyId())) {
+
+			enableOpenAIImageGeneration =
+				aiCreatorOpenAIGroupConfiguration.enableOpenAIImageGeneration();
+		}
+
 		aiCreatorOpenAIConfigurationManager.
 			saveAICreatorOpenAIGroupConfiguration(
 				apiKey, themeDisplay.getScopeGroupId(), enableChatGPT,
 				enableOpenAIImageGeneration, imageModel, imageSizes);
 	}
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 }

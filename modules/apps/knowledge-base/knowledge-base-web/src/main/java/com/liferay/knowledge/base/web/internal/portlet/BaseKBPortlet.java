@@ -100,8 +100,10 @@ public abstract class BaseKBPortlet extends MVCPortlet {
 		long resourcePrimKey = ParamUtil.getLong(
 			resourceRequest, "resourcePrimKey");
 
-		int max = ParamUtil.getInteger(
-			resourceRequest, "max", SearchContainer.DEFAULT_DELTA);
+		int max = Math.min(
+			ParamUtil.getInteger(
+				resourceRequest, "max", SearchContainer.DEFAULT_DELTA),
+			SearchContainer.MAX_DELTA);
 		String type = ParamUtil.getString(
 			resourceRequest, "type", RSSUtil.FORMAT_DEFAULT);
 		double version = ParamUtil.getDouble(

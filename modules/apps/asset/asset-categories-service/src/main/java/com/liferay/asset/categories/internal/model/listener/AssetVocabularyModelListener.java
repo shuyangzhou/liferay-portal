@@ -5,11 +5,19 @@
 
 package com.liferay.asset.categories.internal.model.listener;
 
+import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyGroupRelLocalService;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.search.IndexerRegistryUtil;
+import com.liferay.portal.kernel.search.SearchException;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -29,6 +37,36 @@ public class AssetVocabularyModelListener
 			deleteAssetVocabularyGroupRelsByVocabularyId(
 				assetVocabulary.getVocabularyId());
 	}
+
+	@Override
+	public void onAfterUpdate(
+			AssetVocabulary originalAssetVocabulary,
+			AssetVocabulary assetVocabulary)
+		throws ModelListenerException {
+
+		if (Objects.equals(
+				originalAssetVocabulary.getSettings(),
+				assetVocabulary.getSettings())) {
+
+			return;
+		}
+
+		try {
+			Indexer<AssetCategory> indexer =
+				IndexerRegistryUtil.nullSafeGetIndexer(AssetCategory.class);
+
+			indexer.reindex(
+				_assetCategoryLocalService.getVocabularyCategories(
+					assetVocabulary.getVocabularyId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null));
+		}
+		catch (SearchException searchException) {
+			throw new ModelListenerException(searchException);
+		}
+	}
+
+	@Reference
+	private AssetCategoryLocalService _assetCategoryLocalService;
 
 	@Reference
 	private AssetVocabularyGroupRelLocalService

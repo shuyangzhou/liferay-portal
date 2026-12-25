@@ -13,7 +13,6 @@ import com.liferay.commerce.order.web.internal.display.context.helper.CommerceOr
 import com.liferay.commerce.service.CommerceOrderTypeService;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
@@ -24,7 +23,6 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalServiceUtil;
-import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -138,29 +136,6 @@ public class CommerceOrderTypeDisplayContext {
 		}
 
 		return creationMenu;
-	}
-
-	public String getEditCommerceOrderTypeActionURL() throws Exception {
-		CommerceOrderType commerceOrderType = getCommerceOrderType();
-
-		if (commerceOrderType == null) {
-			return StringPool.BLANK;
-		}
-
-		return PortletURLBuilder.create(
-			_portal.getControlPanelPortletURL(
-				commerceOrderRequestHelper.getRequest(),
-				CommercePortletKeys.COMMERCE_ORDER_TYPE,
-				PortletRequest.ACTION_PHASE)
-		).setActionName(
-			"/commerce_order_type/edit_commerce_order_type"
-		).setCMD(
-			Constants.UPDATE
-		).setParameter(
-			"commerceOrderTypeId", commerceOrderType.getCommerceOrderTypeId()
-		).setWindowState(
-			LiferayWindowState.POP_UP
-		).buildString();
 	}
 
 	public PortletURL getEditCommerceOrderTypeRenderURL() {

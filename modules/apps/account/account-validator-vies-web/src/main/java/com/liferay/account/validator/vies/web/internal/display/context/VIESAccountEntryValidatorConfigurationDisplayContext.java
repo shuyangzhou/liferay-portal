@@ -23,6 +23,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -73,6 +74,8 @@ public class VIESAccountEntryValidatorConfigurationDisplayContext {
 	}
 
 	public List<KeyValuePair> getCurrentCountryCodeKVPs() {
+		List<KeyValuePair> keyValuePairs = new ArrayList<>();
+
 		VIESAccountEntryValidatorConfiguration
 			viesAccountEntryValidatorConfiguration =
 				_getVIESAccountEntryValidatorConfiguration();
@@ -80,19 +83,28 @@ public class VIESAccountEntryValidatorConfigurationDisplayContext {
 		Set<String> countryCodes = SetUtil.fromArray(
 			viesAccountEntryValidatorConfiguration.countryCodes());
 
-		return ListUtil.sort(
-			TransformUtil.transform(
-				_getCompanyCountries(),
-				country -> {
-					if (!countryCodes.contains(country.getA2())) {
-						return null;
-					}
+		for (Country country : _getCompanyCountries()) {
+			if (!countryCodes.remove(country.getA2())) {
+				continue;
+			}
 
-					return new KeyValuePair(
-						country.getA2(),
-						country.getName(_themeDisplay.getLocale()));
-				}),
-			_keyValuePairComparator);
+			keyValuePairs.add(
+				new KeyValuePair(
+					country.getA2(),
+					country.getName(_themeDisplay.getLocale())));
+		}
+
+		for (String countryCode : countryCodes) {
+			Locale countryLocale = Locale.of("", countryCode);
+
+			keyValuePairs.add(
+				new KeyValuePair(
+					countryCode,
+					countryLocale.getDisplayCountry(
+						_themeDisplay.getLocale())));
+		}
+
+		return ListUtil.sort(keyValuePairs, _keyValuePairComparator);
 	}
 
 	public String getVIESEndpointURL() {

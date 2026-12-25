@@ -148,13 +148,17 @@ public class BatchPlannerPlanUtil {
 
 		User user = UserLocalServiceUtil.fetchUser(userId);
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				user.getCompanyId(), "LPD-119190")) {
+		if (Validator.isNotNull(externalURL)) {
+			if (FeatureFlagManagerUtil.isEnabled(
+					user.getCompanyId(), "LPD-119190")) {
 
-			externalURL = _getExternalURL(user.getCompanyId(), externalURL);
-		}
-		else if (!externalURL.startsWith("file://")) {
-			externalURL = "file://" + externalURL;
+				externalURL = _getExternalURL(user.getCompanyId(), externalURL);
+			}
+			else if (!externalURL.startsWith("file:")) {
+				Path path = Paths.get(externalURL);
+
+				externalURL = String.valueOf(path.toUri());
+			}
 		}
 
 		PermissionChecker permissionChecker =
@@ -197,13 +201,13 @@ public class BatchPlannerPlanUtil {
 		for (Map.Entry<String, String> entry : planPolicyNameTypes.entrySet()) {
 			String name = entry.getKey();
 
-			String value = ParamUtil.getString(portletRequest, name);
+			String value = portletRequest.getParameter(name);
 
 			if (Objects.equals(entry.getValue(), "checkbox")) {
 				value = _getCheckboxValue(portletRequest, name);
 			}
 
-			if (Validator.isNull(value)) {
+			if ((value == null) || value.isEmpty()) {
 				continue;
 			}
 
@@ -228,14 +232,27 @@ public class BatchPlannerPlanUtil {
 					" is not a template");
 		}
 
-		File file = new File(new URI(externalURL));
+		if (templateBatchPlannerPlan.isExport()) {
+			externalURL = templateBatchPlannerPlan.getExternalURL();
+		}
+		else if (Validator.isNull(externalURL)) {
+			throw new BatchPlannerPlanExternalURLException(
+				"The task setting \"external-file-url\" is missing");
+		}
+
+		int size = 0;
+
+		if (!templateBatchPlannerPlan.isExport()) {
+			File file = new File(new URI(externalURL));
+
+			size = (int)file.length();
+		}
 
 		BatchPlannerPlan batchPlannerPlan =
 			BatchPlannerPlanServiceUtil.addBatchPlannerPlan(
 				templateBatchPlannerPlan.isExport(),
 				templateBatchPlannerPlan.getExternalType(), externalURL,
-				templateBatchPlannerPlan.getInternalClassName(), name,
-				(int)file.length(),
+				templateBatchPlannerPlan.getInternalClassName(), name, size,
 				templateBatchPlannerPlan.getTaskItemDelegateName(), false);
 
 		List<BatchPlannerMapping> batchPlannerMappings =
@@ -477,7 +494,7 @@ public class BatchPlannerPlanUtil {
 		for (Map.Entry<String, String> entry : planPolicyNameTypes.entrySet()) {
 			String name = entry.getKey();
 
-			String value = ParamUtil.getString(portletRequest, name);
+			String value = portletRequest.getParameter(name);
 
 			if (Objects.equals(entry.getValue(), "checkbox")) {
 				value = _getCheckboxValue(portletRequest, name);
@@ -487,9 +504,11 @@ public class BatchPlannerPlanUtil {
 				BatchPlannerPolicyLocalServiceUtil.fetchBatchPlannerPolicy(
 					batchPlannerPlanId, name);
 
-			if (Validator.isNull(value) && (batchPlannerPolicy != null)) {
-				BatchPlannerPolicyServiceUtil.deleteBatchPlannerPolicy(
-					batchPlannerPlanId, name);
+			if ((value == null) || value.isEmpty()) {
+				if (batchPlannerPolicy != null) {
+					BatchPlannerPolicyServiceUtil.deleteBatchPlannerPolicy(
+						batchPlannerPlanId, name);
+				}
 
 				continue;
 			}

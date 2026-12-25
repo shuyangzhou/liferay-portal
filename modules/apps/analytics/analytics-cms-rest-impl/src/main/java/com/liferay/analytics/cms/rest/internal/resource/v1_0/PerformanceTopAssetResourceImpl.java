@@ -5,8 +5,8 @@
 
 package com.liferay.analytics.cms.rest.internal.resource.v1_0;
 
+import com.liferay.analytics.cms.rest.cloud.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.dto.v1_0.PerformanceTopAsset;
-import com.liferay.analytics.cms.rest.internal.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.internal.cmp.project.util.CMPProjectUtil;
 import com.liferay.analytics.cms.rest.internal.depot.entry.util.DepotEntryUtil;
 import com.liferay.analytics.cms.rest.resource.v1_0.PerformanceTopAssetResource;
@@ -15,16 +15,17 @@ import com.liferay.analytics.settings.rest.util.AnalyticsSettingsManagerUtil;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.model.ObjectEntryTable;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder;
@@ -47,6 +48,7 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -70,7 +72,7 @@ public class PerformanceTopAssetResourceImpl
 			String search, Filter filter, Sort[] sorts)
 		throws Exception {
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
 		AnalyticsSettingsManagerUtil.checkAnalyticsEnabled(
 			_analyticsSettingsManager, contextCompany.getCompanyId());
@@ -95,10 +97,7 @@ public class PerformanceTopAssetResourceImpl
 				});
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http);
-
-		InputStream inputStream = analyticsCloudClient.getInputStream(
+		InputStream inputStream = _analyticsCloudClient.getInputStream(
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId()),
 			null,
@@ -117,7 +116,7 @@ public class PerformanceTopAssetResourceImpl
 			String search, Filter filter, Pagination pagination, Sort[] sorts)
 		throws Exception {
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
 		AnalyticsSettingsManagerUtil.checkAnalyticsEnabled(
 			_analyticsSettingsManager, contextCompany.getCompanyId());
@@ -138,11 +137,8 @@ public class PerformanceTopAssetResourceImpl
 			return Page.of(Collections.emptyList(), pagination, 0);
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http);
-
 		Page<PerformanceTopAsset> page =
-			analyticsCloudClient.getPerformanceTopAssetPage(
+			_analyticsCloudClient.getPerformanceTopAssetsPage(
 				_analyticsSettingsManager.getAnalyticsConfiguration(
 					contextCompany.getCompanyId()),
 				CMPProjectUtil.getFilterString(
@@ -205,13 +201,27 @@ public class PerformanceTopAssetResourceImpl
 				objectDefinition.getObjectDefinitionId());
 		}
 
-		for (Long groupId : groupIds) {
-			ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
-				externalReferenceCode, groupId,
-				objectDefinition.getObjectDefinitionId());
+		List<ObjectEntry> objectEntries = _objectEntryLocalService.dslQuery(
+			DSLQueryFactoryUtil.select(
+				ObjectEntryTable.INSTANCE
+			).from(
+				ObjectEntryTable.INSTANCE
+			).where(
+				ObjectEntryTable.INSTANCE.externalReferenceCode.eq(
+					externalReferenceCode
+				).and(
+					ObjectEntryTable.INSTANCE.groupId.in(groupIds)
+				).and(
+					ObjectEntryTable.INSTANCE.objectDefinitionId.eq(
+						objectDefinition.getObjectDefinitionId())
+				)
+			));
 
-			if (objectEntry != null) {
-				return objectEntry;
+		for (Long groupId : groupIds) {
+			for (ObjectEntry objectEntry : objectEntries) {
+				if (groupId == objectEntry.getGroupId()) {
+					return objectEntry;
+				}
 			}
 		}
 
@@ -293,13 +303,13 @@ public class PerformanceTopAssetResourceImpl
 	}
 
 	@Reference
+	private AnalyticsCloudClient _analyticsCloudClient;
+
+	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;
-
-	@Reference
-	private Http _http;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

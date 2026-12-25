@@ -8,7 +8,6 @@ package com.liferay.account.admin.web.internal.display;
 import com.liferay.account.admin.web.internal.security.permission.resource.AccountRolePermission;
 import com.liferay.account.constants.AccountActionKeys;
 import com.liferay.account.constants.AccountConstants;
-import com.liferay.account.constants.AccountRoleConstants;
 import com.liferay.account.model.AccountRole;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Role;
@@ -53,17 +52,25 @@ public class AccountRoleDisplay {
 	}
 
 	public String getTypeLabel(Locale locale) {
-		if (_accountRole.getAccountEntryId() ==
-				AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT) {
-
+		if (isShared()) {
 			return LanguageUtil.get(locale, "shared");
 		}
 
 		return LanguageUtil.get(locale, "owned");
 	}
 
+	public boolean isShared() {
+		if (_accountRole.getAccountEntryId() ==
+				AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	public boolean isShowRowURL(PermissionChecker permissionChecker) {
-		if (AccountRoleConstants.isSharedRole(getRole()) &&
+		if (isShared() &&
 			!AccountRolePermission.contains(
 				permissionChecker, getAccountRoleId(),
 				AccountActionKeys.ASSIGN_USERS)) {

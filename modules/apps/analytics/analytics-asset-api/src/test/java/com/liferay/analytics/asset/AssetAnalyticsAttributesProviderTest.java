@@ -299,6 +299,9 @@ public class AssetAnalyticsAttributesProviderTest {
 			null
 		);
 
+		assetAnalyticsAttributesProvider = new AssetAnalyticsAttributesProvider(
+			assetEntry, null, null);
+
 		_assertObjectDefinitionLabel(assetAnalyticsAttributesProvider, null);
 		_assertObjectDefinitionName(assetAnalyticsAttributesProvider, null);
 		_assertType(assetAnalyticsAttributesProvider, "object-entry");

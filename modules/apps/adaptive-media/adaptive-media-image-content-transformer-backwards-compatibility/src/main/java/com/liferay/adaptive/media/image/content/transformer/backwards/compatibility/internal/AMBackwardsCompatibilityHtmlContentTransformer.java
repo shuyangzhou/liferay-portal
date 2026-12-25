@@ -14,7 +14,7 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
@@ -26,39 +26,41 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 
-import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Adolfo Pérez
  */
-@Component(
-	configurationPid = "com.liferay.adaptive.media.image.content.transformer.backwards.compatibility.internal.configuration.AMBackwardsCompatibilityHtmlContentTransformerConfiguration",
-	service = ContentTransformer.class
-)
+@Component(service = ContentTransformer.class)
 public class AMBackwardsCompatibilityHtmlContentTransformer
 	implements ContentTransformer {
 
 	@Override
 	public String transform(String html) throws PortalException {
-		if (!_amBackwardsCompatibilityHtmlContentTransformerConfiguration.
-				enabled()) {
-
-			return html;
-		}
-
 		if (html == null) {
 			return null;
 		}
 
 		if (!html.contains("/documents/") ||
 			!html.contains(_OPEN_TAG_TOKEN_IMG)) {
+
+			return html;
+		}
+
+		AMBackwardsCompatibilityHtmlContentTransformerConfiguration
+			amBackwardsCompatibilityHtmlContentTransformerConfiguration =
+				_configurationProvider.getCompanyConfiguration(
+					AMBackwardsCompatibilityHtmlContentTransformerConfiguration.
+						class,
+					CompanyThreadLocal.getCompanyId());
+
+		if (!amBackwardsCompatibilityHtmlContentTransformerConfiguration.
+				enabled()) {
 
 			return html;
 		}
@@ -100,29 +102,12 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 		return sb.toString();
 	}
 
-	@Activate
-	protected void activate(Map<String, Object> properties) {
-		_amBackwardsCompatibilityHtmlContentTransformerConfiguration =
-			ConfigurableUtil.createConfigurable(
-				AMBackwardsCompatibilityHtmlContentTransformerConfiguration.
-					class,
-				properties);
-	}
-
 	private FileEntry _getFileEntry(Matcher matcher) throws PortalException {
 		if (Objects.equals(
 				FriendlyURLResolverConstants.URL_SEPARATOR_Y_FILE_ENTRY,
 				matcher.group(7))) {
 
-			FileEntry fileEntry = _resolveFileEntry(
-				matcher.group(9), matcher.group(8));
-
-			if (fileEntry == null) {
-				throw new PortalException(
-					"No file entry found for friendly URL " + matcher.group(0));
-			}
-
-			return fileEntry;
+			return _resolveFileEntry(matcher.group(9), matcher.group(8));
 		}
 
 		if (matcher.group(5) != null) {
@@ -130,7 +115,7 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 
 			String uuid = matcher.group(5);
 
-			return _dlAppLocalService.getFileEntryByUuidAndGroupId(
+			return _dlAppLocalService.fetchFileEntryByUuidAndGroupId(
 				uuid, groupId);
 		}
 
@@ -145,7 +130,7 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 			return fileEntry;
 		}
 
-		return _dlAppLocalService.getFileEntryByFileName(
+		return _dlAppLocalService.fetchFileEntryByFileName(
 			groupId, folderId, title);
 	}
 
@@ -159,7 +144,11 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 			return group;
 		}
 
-		User user = _userLocalService.getUserByScreenName(companyId, name);
+		User user = _userLocalService.fetchUserByScreenName(companyId, name);
+
+		if (user == null) {
+			return null;
+		}
 
 		return user.getGroup();
 	}
@@ -181,6 +170,10 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 		throws PortalException {
 
 		Group group = _getGroup(CompanyThreadLocal.getCompanyId(), groupName);
+
+		if (group == null) {
+			return null;
+		}
 
 		return _fileEntryFriendlyURLResolver.resolveFriendlyURL(
 			group.getGroupId(), friendlyURL);
@@ -261,6 +254,12 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 
 			int imgEnd = html.indexOf(CharPool.GREATER_THAN, imgStart) + 1;
 
+			if (imgEnd == 0) {
+				sb.append(html.substring(imgStart, end));
+
+				return;
+			}
+
 			int attributeListPos = imgStart + _OPEN_TAG_TOKEN_IMG.length();
 
 			int srcStart = html.indexOf(_ATTRIBUTE_TOKEN_SRC, attributeListPos);
@@ -299,14 +298,14 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 			"(?:\\?.*$)?)|((?:/?[^\\s]*)/documents/(d)/(.*)/" +
 				"([_A-Za-z0-9-]+)?(?:\\?.*$)?)");
 
-	private AMBackwardsCompatibilityHtmlContentTransformerConfiguration
-		_amBackwardsCompatibilityHtmlContentTransformerConfiguration;
-
 	@Reference
 	private AMImageHTMLTagFactory _amImageHTMLTagFactory;
 
 	@Reference
 	private AMImageMimeTypeProvider _amImageMimeTypeProvider;
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

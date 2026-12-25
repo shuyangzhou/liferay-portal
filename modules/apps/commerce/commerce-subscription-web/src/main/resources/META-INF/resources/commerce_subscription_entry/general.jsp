@@ -53,6 +53,14 @@ boolean deliveryEnding = false;
 if (deliveryMaxSubscriptionCycles > 0) {
 	deliveryEnding = true;
 }
+
+TimeZone subscriptionTimeZone = timeZone;
+
+User subscriptionUser = UserLocalServiceUtil.fetchUser(commerceSubscriptionEntry.getUserId());
+
+if (subscriptionUser != null) {
+	subscriptionTimeZone = subscriptionUser.getTimeZone();
+}
 %>
 
 <liferay-ui:error exception="<%= CommerceSubscriptionEntryNextIterationDateException.class %>" message="please-enter-a-valid-date-for-a-non-inactive-subscription" />
@@ -179,7 +187,7 @@ if (deliveryMaxSubscriptionCycles > 0) {
 					int nextIterationDateYear = 0;
 
 					if (nextIterationDate != null) {
-						Calendar calendar = CalendarFactoryUtil.getCalendar(nextIterationDate.getTime());
+						Calendar calendar = CalendarFactoryUtil.getCalendar(nextIterationDate.getTime(), subscriptionTimeZone);
 
 						nextIterationDateDay = calendar.get(Calendar.DAY_OF_MONTH);
 						nextIterationDateMonth = calendar.get(Calendar.MONTH);
@@ -304,7 +312,7 @@ if (deliveryMaxSubscriptionCycles > 0) {
 					int deliveryNextIterationDateYear = 0;
 
 					if (deliveryNextIterationDate != null) {
-						Calendar calendar = CalendarFactoryUtil.getCalendar(deliveryNextIterationDate.getTime());
+						Calendar calendar = CalendarFactoryUtil.getCalendar(deliveryNextIterationDate.getTime(), subscriptionTimeZone);
 
 						deliveryNextIterationDateDay = calendar.get(Calendar.DAY_OF_MONTH);
 						deliveryNextIterationDateMonth = calendar.get(Calendar.MONTH);

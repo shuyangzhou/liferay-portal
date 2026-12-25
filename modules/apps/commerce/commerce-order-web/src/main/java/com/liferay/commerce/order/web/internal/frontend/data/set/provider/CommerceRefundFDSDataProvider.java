@@ -83,8 +83,6 @@ public class CommerceRefundFDSDataProvider implements FDSDataProvider<Refund> {
 				dateTimeFormat.format(commercePaymentEntry.getCreateDate()),
 				commercePaymentEntry.getExternalReferenceCode(),
 				commercePaymentEntry.getCommercePaymentEntryId(),
-				commercePaymentEntry.getClassNameId(),
-				commercePaymentEntry.getClassName(),
 				new LabelField(
 					CommerceOrderPaymentConstants.getOrderPaymentLabelStyle(
 						commercePaymentEntry.getPaymentStatus()),

@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.DocumentContributor;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.ReindexCacheThreadLocal;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -229,15 +230,27 @@ public class AssetCategoryDocumentContributor
 	private Collection<AssetCategory> _getAssetCategories(
 		long classNameId, long classPK) {
 
+		long companyId = CompanyThreadLocal.getCompanyId();
+
 		Map<Long, Map<Long, Set<Serializable>>> assetCategoryIdsMaps =
-			ReindexCacheThreadLocal.getGlobalReindexCache(
+			ReindexCacheThreadLocal.getScopeReindexCache(
+				AssetCategoryDocumentContributor.class.getName(),
+				String.valueOf(companyId),
 				() -> _assetCategoryLocalService.dslQueryCount(
 					DSLQueryFactoryUtil.count(
 					).from(
-						AssetCategoryTable.INSTANCE
+						AssetEntryAssetCategoryRelTable.INSTANCE
 					),
 					false),
-				AssetCategoryDocumentContributor.class.getName(),
+				() -> _assetCategoryLocalService.dslQueryCount(
+					DSLQueryFactoryUtil.count(
+					).from(
+						AssetEntryAssetCategoryRelTable.INSTANCE
+					).where(
+						AssetEntryAssetCategoryRelTable.INSTANCE.companyId.eq(
+							companyId)
+					),
+					false),
 				count -> {
 					Map<Long, Map<Long, Set<Serializable>>>
 						localAssetCategoryIdsMap = new HashMap<>();
@@ -261,6 +274,8 @@ public class AssetCategoryDocumentContributor
 						AssetEntryTable.INSTANCE,
 						AssetEntryAssetCategoryRelTable.INSTANCE.assetEntryId.
 							eq(AssetEntryTable.INSTANCE.entryId)
+					).where(
+						AssetCategoryTable.INSTANCE.companyId.eq(companyId)
 					);
 
 					for (Object[] values :

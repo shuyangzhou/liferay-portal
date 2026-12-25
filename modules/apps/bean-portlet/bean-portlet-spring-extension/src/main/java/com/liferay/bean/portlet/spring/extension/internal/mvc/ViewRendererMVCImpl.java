@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import jakarta.annotation.ManagedBean;
 
 import jakarta.mvc.Models;
+import jakarta.mvc.MvcContext;
 import jakarta.mvc.binding.BindingResult;
 import jakarta.mvc.binding.ParamError;
 import jakarta.mvc.engine.ViewEngine;
@@ -117,7 +118,8 @@ public class ViewRendererMVCImpl
 
 				supportingViewEngine.processView(
 					new ViewEngineContextImpl(
-						_configuration, mimeResponse, _models, portletRequest));
+						_configuration, mimeResponse, _models, _mvcContext,
+						portletRequest));
 
 				_applicationEventPublisher.publishEvent(
 					new AfterProcessViewEventImpl(
@@ -169,6 +171,9 @@ public class ViewRendererMVCImpl
 
 	@Autowired
 	private Models _models;
+
+	@Autowired
+	private MvcContext _mvcContext;
 
 	private static class ViewEnginePriorityComparator
 		extends DescendingPriorityComparator<ViewEngine> {

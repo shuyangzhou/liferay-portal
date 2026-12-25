@@ -850,7 +850,9 @@ public class AccountEntryLocalServiceImpl
 	}
 
 	private void _checkStatus(int oldStatus, int newStatus) {
-		if (oldStatus != newStatus) {
+		if ((oldStatus != newStatus) &&
+			(newStatus != WorkflowConstants.STATUS_APPROVED)) {
+
 			if (_log.isWarnEnabled()) {
 				_log.warn(
 					"Workflow is enabled for account entry. The status will " +

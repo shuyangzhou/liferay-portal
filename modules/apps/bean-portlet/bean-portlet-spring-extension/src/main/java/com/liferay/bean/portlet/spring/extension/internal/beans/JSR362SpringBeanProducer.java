@@ -261,8 +261,11 @@ public class JSR362SpringBeanProducer {
 		PortletConfig portletConfig = _getPortletConfig();
 
 		if (portletConfig == null) {
-			throw new IllegalStateException(
-				_getDependentStringErrorMessage(PortletName.class));
+			_log.error(
+				new IllegalStateException(
+					_getDependentStringErrorMessage(PortletName.class)));
+
+			return null;
 		}
 
 		return portletConfig.getPortletName();

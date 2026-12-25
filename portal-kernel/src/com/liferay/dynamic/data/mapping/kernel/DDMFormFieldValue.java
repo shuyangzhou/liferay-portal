@@ -67,10 +67,7 @@ public class DDMFormFieldValue implements Serializable {
 	public DDMFormField getDDMFormField() {
 		DDMForm ddmForm = _ddmFormValues.getDDMForm();
 
-		Map<String, DDMFormField> ddmFormFieldsMap =
-			ddmForm.getDDMFormFieldsMap(true);
-
-		return ddmFormFieldsMap.get(_name);
+		return _getDDMFormField(ddmForm.getDDMFormFields());
 	}
 
 	public DDMFormValues getDDMFormValues() {
@@ -207,6 +204,23 @@ public class DDMFormFieldValue implements Serializable {
 
 	public void setValue(Value value) {
 		_value = value;
+	}
+
+	private DDMFormField _getDDMFormField(List<DDMFormField> ddmFormFields) {
+		for (DDMFormField ddmFormField : ddmFormFields) {
+			if (Objects.equals(_name, ddmFormField.getName())) {
+				return ddmFormField;
+			}
+
+			DDMFormField nestedDDMFormField = _getDDMFormField(
+				ddmFormField.getNestedDDMFormFields());
+
+			if (nestedDDMFormField != null) {
+				return nestedDDMFormField;
+			}
+		}
+
+		return null;
 	}
 
 	private DDMFormValues _ddmFormValues;

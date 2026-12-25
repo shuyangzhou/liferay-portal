@@ -82,8 +82,10 @@ public class RSSStrutsAction implements StrutsAction {
 		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
 		long categoryId = ParamUtil.getLong(httpServletRequest, "mbCategoryId");
 		long threadId = ParamUtil.getLong(httpServletRequest, "threadId");
-		int max = ParamUtil.getInteger(
-			httpServletRequest, "max", SearchContainer.DEFAULT_DELTA);
+		int max = Math.min(
+			ParamUtil.getInteger(
+				httpServletRequest, "max", SearchContainer.DEFAULT_DELTA),
+			SearchContainer.MAX_DELTA);
 		String type = ParamUtil.getString(
 			httpServletRequest, "type", RSSUtil.FORMAT_DEFAULT);
 		double version = ParamUtil.getDouble(

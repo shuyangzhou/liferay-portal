@@ -21,7 +21,7 @@ InviteUsersDisplayContext inviteUsersDisplayContext = new InviteUsersDisplayCont
 		HashMapBuilder.<String, Object>put(
 			"accountEntryId", ParamUtil.getString(request, "accountEntryId")
 		).put(
-			"availableAccountRoles", inviteUsersDisplayContext.getAvailableAccountRolesMultiselectItems(ParamUtil.getLong(request, "accountEntryId"), themeDisplay.getCompanyId())
+			"availableAccountRoles", inviteUsersDisplayContext.getAvailableAccountRolesMultiselectItems(ParamUtil.getLong(request, "accountEntryId"), themeDisplay.getCompanyId(), locale)
 		).put(
 			"inviteAccountUsersURL", inviteAccountUsersURL
 		).put(

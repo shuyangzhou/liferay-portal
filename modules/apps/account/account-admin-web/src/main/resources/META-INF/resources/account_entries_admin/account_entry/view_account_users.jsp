@@ -14,6 +14,9 @@ SearchContainer<AccountUserDisplay> accountUserDisplaySearchContainer = AccountU
 
 ViewAccountUsersManagementToolbarDisplayContext viewAccountUsersManagementToolbarDisplayContext = new ViewAccountUsersManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, accountUserDisplaySearchContainer);
 
+boolean assignRolesPermission = AccountEntryPermission.contains(permissionChecker, accountEntryDisplay.getAccountEntryId(), AccountActionKeys.ASSIGN_USERS) && AccountEntryPermission.contains(permissionChecker, accountEntryDisplay.getAccountEntryId(), AccountActionKeys.VIEW_ACCOUNT_ROLES);
+boolean unassignUsersPermission = AccountEntryPermission.contains(permissionChecker, accountEntryDisplay.getAccountEntryId(), AccountActionKeys.UNASSIGN_USERS);
+
 portletDisplay.setShowBackIcon(true);
 portletDisplay.setURLBack(ParamUtil.getString(request, "backURL", String.valueOf(renderResponse.createRenderURL())));
 
@@ -37,6 +40,7 @@ renderResponse.setTitle(accountEntryDisplay.getName());
 		<aui:input name="accountUserIds" type="hidden" />
 
 		<liferay-ui:error exception="<%= UserEmailAddressException.MustHaveValidDomain.class %>" message="one-or-more-of-the-selected-users-have-invalid-email-address-domains" />
+		<liferay-ui:error exception="<%= UserEmailAddressException.MustNotUseBlockedDomain.class %>" message="one-or-more-of-the-selected-users-have-invalid-email-address-domains" />
 
 		<liferay-ui:search-container
 			searchContainer="<%= accountUserDisplaySearchContainer %>"
@@ -50,9 +54,9 @@ renderResponse.setTitle(accountEntryDisplay.getName());
 				<%
 				String rowURL = null;
 
-				AccountUserActionDropdownItemsProvider accountUserActionDropdownItemsProvider = new AccountUserActionDropdownItemsProvider(accountEntryDisplay, accountUser, permissionChecker, renderRequest, renderResponse);
+				AccountUserActionDropdownItemsProvider accountUserActionDropdownItemsProvider = new AccountUserActionDropdownItemsProvider(accountEntryDisplay, accountUser, assignRolesPermission, permissionChecker, renderRequest, renderResponse, unassignUsersPermission);
 
-				if (AccountUserPermission.hasEditUserPermission(permissionChecker, portletName, accountEntryDisplay, accountUser.getUser())) {
+				if (accountUserActionDropdownItemsProvider.hasEditUserPermission()) {
 					rowURL = accountUserActionDropdownItemsProvider.getEditAccountUserURL();
 				}
 				%>

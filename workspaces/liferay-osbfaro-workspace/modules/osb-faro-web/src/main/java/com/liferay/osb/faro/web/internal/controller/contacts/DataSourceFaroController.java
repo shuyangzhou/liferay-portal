@@ -39,6 +39,7 @@ import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.engine.client.util.OrderByField;
 import com.liferay.osb.faro.model.FaroProject;
+import com.liferay.osb.faro.util.FaroPermissionChecker;
 import com.liferay.osb.faro.util.FaroPropsValues;
 import com.liferay.osb.faro.web.internal.annotations.PATCH;
 import com.liferay.osb.faro.web.internal.annotations.Unauthenticated;
@@ -99,6 +100,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.io.File;
@@ -215,6 +217,8 @@ public class DataSourceFaroController extends BaseFaroController {
 	public DataSourceDisplay createDataSourceDisplay(
 			@PathParam("groupId") long groupId,
 			@FormParam("authScheme") String authScheme,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
 			@DefaultValue(StringPool.BLANK) @FormParam("entities") FaroParam
 				<List<DataSourceEntity>> entitiesFaroParam,
 			@DefaultValue(StringPool.BLANK) @FormParam("inputs") FaroParam
@@ -228,10 +232,16 @@ public class DataSourceFaroController extends BaseFaroController {
 			throw new FaroException("Provider type cannot be blank");
 		}
 
+		ConnectorProvider connectorProvider = new ConnectorProvider(
+			providerType);
+
+		connectorProvider.setChannelsConfiguration(
+			channelsConfigurationFaroParam.getValue());
+
 		return create(
-			groupId, authScheme, null, new ConnectorProvider(providerType),
-			name, null, entitiesFaroParam.getValue(), null,
-			inputsFaroParam.getValue(), status);
+			groupId, authScheme, null, connectorProvider, name, null,
+			entitiesFaroParam.getValue(), null, inputsFaroParam.getValue(),
+			status);
 	}
 
 	@Path("/demandbase")
@@ -566,6 +576,20 @@ public class DataSourceFaroController extends BaseFaroController {
 				channelDataSource);
 
 		return new FaroResultsDisplay(results, function);
+	}
+
+	@GET
+	@Path("/{id}/authorization-url")
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public Map<String, Object> getDataSourceAuthorizationURL(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@QueryParam("redirectURI") String redirectURI,
+			@QueryParam("state") String state)
+		throws Exception {
+
+		return contactsEngineClient.getDataSourceAuthorizationURL(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id,
+			redirectURI, state);
 	}
 
 	@GET
@@ -969,9 +993,10 @@ public class DataSourceFaroController extends BaseFaroController {
 			() -> {
 				Results<Individual> individualResults =
 					contactsEngineClient.getIndividuals(
-						faroProject, null, null, null, null, null, id, null,
-						null, false, null, Collections.singletonList("KNOWN"),
-						null, null, null, null, null, null, 1, 0, null);
+						faroProject, null, null, null, null, null, null, id,
+						null, null, false, null,
+						Collections.singletonList("KNOWN"), null, null, null,
+						null, null, null, 1, 0, null);
 
 				return individualResults.getTotal();
 			}
@@ -1028,6 +1053,11 @@ public class DataSourceFaroController extends BaseFaroController {
 				}
 			}
 		}
+		else if (!FaroPermissionChecker.isGroupAdmin(groupId)) {
+			throw new FaroException(
+				"You do not have the required permissions",
+				Response.Status.FORBIDDEN);
+		}
 
 		if (fileVersionId <= 0) {
 			return Collections.emptyList();
@@ -1035,7 +1065,7 @@ public class DataSourceFaroController extends BaseFaroController {
 
 		return TransformUtil.transform(
 			_contactsCSVHelper.getDataSourceFields(
-				fileVersionId, fieldName, count, true),
+				groupId, fileVersionId, fieldName, count, true),
 			dataSourceField -> {
 				if (Validator.isNotNull(fieldName) &&
 					!StringUtil.equals(dataSourceField.getName(), fieldName)) {
@@ -1472,6 +1502,31 @@ public class DataSourceFaroController extends BaseFaroController {
 			salesforceProvider, SalesforceProvider.TYPE, status, url);
 	}
 
+	@Path("/{id}/authorization-code")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public Map<String, Object> postDataSourceAuthorizationCode(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@FormParam("code") String code,
+			@FormParam("redirectURI") String redirectURI)
+		throws Exception {
+
+		return contactsEngineClient.updateDataSourceAuthorizationCode(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id, code,
+			redirectURI);
+	}
+
+	@Path("/{id}/connection-test")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public Map<String, Object> postDataSourceConnectionTest(
+			@PathParam("groupId") long groupId, @PathParam("id") String id)
+		throws Exception {
+
+		return contactsEngineClient.testDataSourceConnection(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id);
+	}
+
 	@Path("/{id}")
 	@POST
 	@Unauthenticated
@@ -1520,6 +1575,17 @@ public class DataSourceFaroController extends BaseFaroController {
 				faroProjectLocalService.getFaroProjectByGroupId(groupId), id,
 				authScheme, null, null, inputsFaroParam.getValue(), null, null,
 				DataSource.Status.ACTIVE.toString(), null, getUserId()));
+	}
+
+	@Path("/{id}/marketo-activities-import/retry")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public void retryDataSourceMarketoActivitiesImport(
+			@PathParam("groupId") long groupId, @PathParam("id") String id)
+		throws Exception {
+
+		contactsEngineClient.retryDataSourceMarketoActivitiesImport(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id);
 	}
 
 	@Override

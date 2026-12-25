@@ -19,6 +19,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.search.aggregation.Aggregations;
 import com.liferay.portal.search.aggregation.bucket.Bucket;
+import com.liferay.portal.search.aggregation.bucket.TermsAggregation;
 import com.liferay.portal.search.aggregation.bucket.TermsAggregationResult;
 import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.query.QueriesUtil;
@@ -93,10 +94,15 @@ public class ExtensionSelectionFDSFilter extends BaseSelectionFDSFilter {
 			return Collections.emptyList();
 		}
 
+		TermsAggregation termsAggregation = _aggregations.terms(
+			"extensions", "extension");
+
+		termsAggregation.setSize(10000);
+
 		SearchResponse searchResponse = _searcher.search(
 			_searchRequestBuilderFactory.builder(
 			).addAggregation(
-				_aggregations.terms("extensions", "extension")
+				termsAggregation
 			).addComplexQueryPart(
 				new ComplexQueryPart.Builder(
 				).query(

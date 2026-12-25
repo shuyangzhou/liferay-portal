@@ -11,9 +11,11 @@ import com.liferay.adaptive.media.image.mime.type.AMImageMimeTypeProvider;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.friendly.url.resolver.FileEntryFriendlyURLResolver;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -54,7 +56,7 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 		);
 
 		Mockito.when(
-			_dlAppLocalService.getFileEntryByUuidAndGroupId(
+			_dlAppLocalService.fetchFileEntryByUuidAndGroupId(
 				Mockito.anyString(), Mockito.anyLong())
 		).thenReturn(
 			_fileEntry
@@ -88,6 +90,9 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 		ReflectionTestUtil.setFieldValue(
 			_contentTransformer, "_amImageMimeTypeProvider",
 			_amImageMimeTypeProvider);
+		ReflectionTestUtil.setFieldValue(
+			_contentTransformer, "_configurationProvider",
+			_configurationProvider);
 		ReflectionTestUtil.setFieldValue(
 			_contentTransformer, "_dlAppLocalService", _dlAppLocalService);
 		ReflectionTestUtil.setFieldValue(
@@ -206,10 +211,13 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 			_contentTransformer.transform(_CONTENT_WITH_IMAGE_AND_NEWLINES));
 	}
 
-	private void _enableContentTransformer(boolean enabled) {
-		ReflectionTestUtil.setFieldValue(
-			_contentTransformer,
-			"_amBackwardsCompatibilityHtmlContentTransformerConfiguration",
+	private void _enableContentTransformer(boolean enabled) throws Exception {
+		Mockito.when(
+			_configurationProvider.getCompanyConfiguration(
+				AMBackwardsCompatibilityHtmlContentTransformerConfiguration.
+					class,
+				CompanyThreadLocal.getCompanyId())
+		).thenReturn(
 			new AMBackwardsCompatibilityHtmlContentTransformerConfiguration() {
 
 				@Override
@@ -217,7 +225,8 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 					return enabled;
 				}
 
-			});
+			}
+		);
 	}
 
 	private static final String _CONTENT_PREFIX = "<p>Prefix";
@@ -284,6 +293,8 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 		AMImageHTMLTagFactory.class);
 	private final AMImageMimeTypeProvider _amImageMimeTypeProvider =
 		Mockito.mock(AMImageMimeTypeProvider.class);
+	private final ConfigurationProvider _configurationProvider = Mockito.mock(
+		ConfigurationProvider.class);
 	private final AMBackwardsCompatibilityHtmlContentTransformer
 		_contentTransformer =
 			new AMBackwardsCompatibilityHtmlContentTransformer();

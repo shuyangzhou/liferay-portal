@@ -5,6 +5,8 @@
 
 package com.liferay.bean.portlet.spring.extension.internal.mvc;
 
+import com.liferay.petra.string.StringPool;
+
 import jakarta.annotation.ManagedBean;
 import jakarta.annotation.Priority;
 
@@ -37,16 +39,21 @@ public class ViewEngineJspImpl implements ViewEngine {
 	public void processView(ViewEngineContext viewEngineContext)
 		throws ViewEngineException {
 
-		String view = viewEngineContext.getView();
+		String viewPath = viewEngineContext.getView();
 
-		String viewFolder = (String)_configuration.getProperty(
-			ViewEngine.VIEW_FOLDER);
+		if (!viewPath.startsWith(StringPool.SLASH)) {
+			String viewFolder = (String)_configuration.getProperty(
+				ViewEngine.VIEW_FOLDER);
 
-		if (viewFolder == null) {
-			viewFolder = ViewEngine.DEFAULT_VIEW_FOLDER;
+			if (viewFolder == null) {
+				viewFolder = ViewEngine.DEFAULT_VIEW_FOLDER;
+			}
+			else if (!viewFolder.endsWith(StringPool.SLASH)) {
+				viewFolder = viewFolder.concat(StringPool.SLASH);
+			}
+
+			viewPath = viewFolder.concat(viewPath);
 		}
-
-		String viewPath = viewFolder.concat(view);
 
 		PortletRequestDispatcher requestDispatcher =
 			_portletContext.getRequestDispatcher(viewPath);

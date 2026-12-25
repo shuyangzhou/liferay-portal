@@ -83,11 +83,10 @@ public class CommerceNotificationFDSDataProvider
 					commerceNotificationQueueEntry.getUserId());
 
 				return new Notification(
-					commerceNotificationQueueEntry.
-						getCommerceNotificationQueueEntryId(),
 					new AuthorField(
 						_getUserPortraitSrc(user, httpServletRequest),
-						user.getEmailAddress(), user.getFullName()),
+						commerceNotificationQueueEntry.getTo(),
+						commerceNotificationQueueEntry.getToName()),
 					_getSentDate(
 						commerceNotificationQueueEntry, httpServletRequest),
 					new LabelField(
@@ -189,6 +188,10 @@ public class CommerceNotificationFDSDataProvider
 	private String _getUserPortraitSrc(
 			User user, HttpServletRequest httpServletRequest)
 		throws PortalException {
+
+		if ((user == null) || user.isGuestUser()) {
+			return StringPool.BLANK;
+		}
 
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(

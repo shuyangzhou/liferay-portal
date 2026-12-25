@@ -5,9 +5,9 @@
 
 package com.liferay.analytics.cms.rest.internal.resource.v1_0;
 
+import com.liferay.analytics.cms.rest.cloud.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.dto.v1_0.Metric;
 import com.liferay.analytics.cms.rest.dto.v1_0.PerformanceMetric;
-import com.liferay.analytics.cms.rest.internal.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.internal.cmp.project.util.CMPProjectUtil;
 import com.liferay.analytics.cms.rest.internal.depot.entry.util.DepotEntryUtil;
 import com.liferay.analytics.cms.rest.resource.v1_0.PerformanceMetricResource;
@@ -15,10 +15,9 @@ import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.util.AnalyticsSettingsManagerUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -53,8 +52,9 @@ public class PerformanceMetricResourceImpl
 			String metricType, Integer rangeKey)
 		throws Exception {
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
+		_validateGroupBy(groupBy);
 		_validateMetricType(metricType);
 
 		AnalyticsSettingsManagerUtil.checkAnalyticsEnabled(
@@ -76,10 +76,7 @@ public class PerformanceMetricResourceImpl
 			return _getEmptyPerformanceMetric(metricType);
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http);
-
-		return analyticsCloudClient.getPerformanceMetric(
+		return _analyticsCloudClient.getPerformanceMetric(
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId()),
 			ListUtil.fromArray(filteredCMPProjectIds), Arrays.asList(groupIds),
@@ -92,8 +89,9 @@ public class PerformanceMetricResourceImpl
 			String metricType, Integer rangeKey)
 		throws Exception {
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
+		_validateGroupBy(groupBy);
 		_validateMetricType(metricType);
 
 		AnalyticsSettingsManagerUtil.checkAnalyticsEnabled(
@@ -121,10 +119,7 @@ public class PerformanceMetricResourceImpl
 				});
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http);
-
-		InputStream inputStream = analyticsCloudClient.getInputStream(
+		InputStream inputStream = _analyticsCloudClient.getInputStream(
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId()),
 			ListUtil.fromArray(filteredCMPProjectIds), null,
@@ -150,11 +145,7 @@ public class PerformanceMetricResourceImpl
 			return "/categories";
 		}
 
-		if (StringUtil.equalsIgnoreCase(groupBy, "location")) {
-			return "/geolocation";
-		}
-
-		throw new ValidationException("Invalid group by: " + groupBy);
+		return "/geolocation";
 	}
 
 	private Response _getResponse(
@@ -170,6 +161,14 @@ public class PerformanceMetricResourceImpl
 		).build();
 	}
 
+	private void _validateGroupBy(String groupBy) {
+		if (!StringUtil.equalsIgnoreCase(groupBy, "categories") &&
+			!StringUtil.equalsIgnoreCase(groupBy, "location")) {
+
+			throw new ValidationException("Invalid group by: " + groupBy);
+		}
+	}
+
 	private void _validateMetricType(String metricType) {
 		if (!StringUtil.equalsIgnoreCase(metricType, "downloadsMetric") &&
 			!StringUtil.equalsIgnoreCase(metricType, "impressionsMetric") &&
@@ -181,9 +180,9 @@ public class PerformanceMetricResourceImpl
 	}
 
 	@Reference
-	private AnalyticsSettingsManager _analyticsSettingsManager;
+	private AnalyticsCloudClient _analyticsCloudClient;
 
 	@Reference
-	private Http _http;
+	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 }

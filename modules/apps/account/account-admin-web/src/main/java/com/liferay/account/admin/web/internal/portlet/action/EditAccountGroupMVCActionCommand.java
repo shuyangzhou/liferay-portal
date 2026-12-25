@@ -86,9 +86,6 @@ public class EditAccountGroupMVCActionCommand
 
 			throw exception;
 		}
-		catch (Throwable throwable) {
-			throw new Exception(throwable);
-		}
 	}
 
 	private AccountGroup _addAccountGroup(ActionRequest actionRequest)

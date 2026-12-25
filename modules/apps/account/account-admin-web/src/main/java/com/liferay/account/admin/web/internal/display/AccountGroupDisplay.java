@@ -30,7 +30,13 @@ public class AccountGroupDisplay {
 	}
 
 	public long getAccountEntriesCount() {
-		return _accountEntriesCount;
+		if (_accountGroup == null) {
+			return 0;
+		}
+
+		return AccountGroupRelLocalServiceUtil.
+			getAccountGroupRelsCountByClassName(
+				_accountGroupId, AccountEntry.class.getName());
 	}
 
 	public AccountGroup getAccountGroup() {
@@ -59,7 +65,6 @@ public class AccountGroupDisplay {
 
 	private AccountGroupDisplay() {
 		_accountGroup = null;
-		_accountEntriesCount = 0;
 		_accountGroupId = 0;
 		_description = StringPool.BLANK;
 		_externalReferenceCode = StringPool.BLANK;
@@ -70,7 +75,6 @@ public class AccountGroupDisplay {
 	private AccountGroupDisplay(AccountGroup accountGroup) {
 		_accountGroup = accountGroup;
 
-		_accountEntriesCount = _getAccountEntriesCount(accountGroup);
 		_accountGroupId = accountGroup.getAccountGroupId();
 		_description = accountGroup.getDescription();
 		_externalReferenceCode = accountGroup.getExternalReferenceCode();
@@ -78,16 +82,9 @@ public class AccountGroupDisplay {
 		_status = accountGroup.getStatus();
 	}
 
-	private int _getAccountEntriesCount(AccountGroup accountGroup) {
-		return AccountGroupRelLocalServiceUtil.
-			getAccountGroupRelsCountByClassName(
-				accountGroup.getAccountGroupId(), AccountEntry.class.getName());
-	}
-
 	private static final AccountGroupDisplay _EMPTY_INSTANCE =
 		new AccountGroupDisplay();
 
-	private final int _accountEntriesCount;
 	private final AccountGroup _accountGroup;
 	private final long _accountGroupId;
 	private final String _description;

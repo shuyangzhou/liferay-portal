@@ -11,13 +11,17 @@ import com.liferay.batch.planner.web.internal.util.BatchPlannerPlanUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
-import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCActionCommand;
+import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+import jakarta.portlet.PortletException;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -32,10 +36,10 @@ import org.osgi.service.component.annotations.Component;
 	service = MVCActionCommand.class
 )
 public class EditImportBatchPlannerPlanTemplateMVCActionCommand
-	extends BaseTransactionalMVCActionCommand {
+	extends BaseMVCActionCommand {
 
 	@Override
-	protected void doTransactionalCommand(
+	protected void doProcessAction(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
@@ -45,7 +49,15 @@ public class EditImportBatchPlannerPlanTemplateMVCActionCommand
 			_addBatchPlannerPlan(actionRequest, actionResponse);
 		}
 		else if (cmd.equals(Constants.UPDATE)) {
-			BatchPlannerPlanUtil.updateImportBatchPlannerPlan(actionRequest);
+			try {
+				TransactionInvokerUtil.invoke(
+					_transactionConfig,
+					() -> BatchPlannerPlanUtil.updateImportBatchPlannerPlan(
+						actionRequest));
+			}
+			catch (Throwable throwable) {
+				throw new PortletException(throwable);
+			}
 		}
 	}
 
@@ -54,11 +66,12 @@ public class EditImportBatchPlannerPlanTemplateMVCActionCommand
 		throws Exception {
 
 		try {
-			BatchPlannerPlan batchPlannerPlan =
-				BatchPlannerPlanUtil.addImportBatchPlannerPlan(
+			BatchPlannerPlan batchPlannerPlan = TransactionInvokerUtil.invoke(
+				_transactionConfig,
+				() -> BatchPlannerPlanUtil.addImportBatchPlannerPlan(
 					actionRequest,
 					ParamUtil.getString(actionRequest, "templateName"),
-					StringPool.BLANK);
+					StringPool.BLANK));
 
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse,
@@ -71,15 +84,19 @@ public class EditImportBatchPlannerPlanTemplateMVCActionCommand
 					"success", StringPool.TRUE
 				));
 		}
-		catch (Exception exception) {
+		catch (Throwable throwable) {
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse,
 				JSONUtil.put(
-					"error", exception.getMessage()
+					"error", throwable.getMessage()
 				).put(
 					"success", StringPool.FALSE
 				));
 		}
 	}
+
+	private static final TransactionConfig _transactionConfig =
+		TransactionConfig.Factory.create(
+			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
 }

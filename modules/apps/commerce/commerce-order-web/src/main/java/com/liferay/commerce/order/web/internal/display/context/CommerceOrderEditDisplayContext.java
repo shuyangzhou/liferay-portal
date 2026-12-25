@@ -250,31 +250,6 @@ public class CommerceOrderEditDisplayContext {
 		return commerceChannel.getName();
 	}
 
-	public PortletURL getCommerceNotificationQueueEntriesPortletURL() {
-		return PortletURLBuilder.createRenderURL(
-			_commerceOrderRequestHelper.getLiferayPortletResponse()
-		).setMVCRenderCommandName(
-			"/commerce_order/edit_commerce_order"
-		).setRedirect(
-			() -> {
-				String redirect = ParamUtil.getString(
-					_commerceOrderRequestHelper.getRequest(), "redirect");
-
-				if (Validator.isNotNull(redirect)) {
-					return redirect;
-				}
-
-				return null;
-			}
-		).setParameter(
-			"commerceOrderId", getCommerceOrderId()
-		).setParameter(
-			"screenNavigationCategoryKey",
-			CommerceOrderScreenNavigationConstants.
-				CATEGORY_KEY_COMMERCE_ORDER_EMAILS
-		).buildPortletURL();
-	}
-
 	public CommerceNotificationQueueEntry getCommerceNotificationQueueEntry() {
 		return _commerceNotificationQueueEntry;
 	}
@@ -372,9 +347,7 @@ public class CommerceOrderEditDisplayContext {
 			commerceOrderId, false);
 	}
 
-	public String getCommerceOrderPaymentMethodDescription()
-		throws PortalException {
-
+	public String getCommerceOrderPaymentMethodDescription() {
 		if ((_commerceOrder == null) ||
 			Validator.isNull(_commerceOrder.getCommercePaymentMethodKey())) {
 
@@ -383,12 +356,16 @@ public class CommerceOrderEditDisplayContext {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
 			getCommercePaymentMethodGroupRel();
+
+		if (commercePaymentMethodGroupRel == null) {
+			return StringPool.BLANK;
+		}
 
 		return commercePaymentMethodGroupRel.getDescription(
 			_commerceOrderRequestHelper.getLocale());
 	}
 
-	public String getCommerceOrderPaymentMethodName() throws PortalException {
+	public String getCommerceOrderPaymentMethodName() {
 		if ((_commerceOrder == null) ||
 			Validator.isNull(_commerceOrder.getCommercePaymentMethodKey())) {
 
@@ -398,33 +375,12 @@ public class CommerceOrderEditDisplayContext {
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
 			getCommercePaymentMethodGroupRel();
 
+		if (commercePaymentMethodGroupRel == null) {
+			return _commerceOrder.getCommercePaymentMethodKey();
+		}
+
 		return commercePaymentMethodGroupRel.getName(
 			_commerceOrderRequestHelper.getLocale());
-	}
-
-	public PortletURL getCommerceOrderPaymentsPortletURL() {
-		return PortletURLBuilder.createRenderURL(
-			_commerceOrderRequestHelper.getLiferayPortletResponse()
-		).setMVCRenderCommandName(
-			"/commerce_order/edit_commerce_order"
-		).setRedirect(
-			() -> {
-				String redirect = ParamUtil.getString(
-					_commerceOrderRequestHelper.getRequest(), "redirect");
-
-				if (Validator.isNotNull(redirect)) {
-					return redirect;
-				}
-
-				return null;
-			}
-		).setParameter(
-			"commerceOrderId", getCommerceOrderId()
-		).setParameter(
-			"screenNavigationCategoryKey",
-			CommerceOrderScreenNavigationConstants.
-				CATEGORY_KEY_COMMERCE_ORDER_PAYMENTS
-		).buildPortletURL();
 	}
 
 	public String getCommerceOrderTypeName(String languageId)
@@ -443,38 +399,11 @@ public class CommerceOrderEditDisplayContext {
 		return commerceOrderType.getName(languageId);
 	}
 
-	public CommercePaymentMethodGroupRel getCommercePaymentMethodGroupRel()
-		throws PortalException {
-
+	public CommercePaymentMethodGroupRel getCommercePaymentMethodGroupRel() {
 		return _commercePaymentMethodGroupRelLocalService.
-			getCommercePaymentMethodGroupRel(
+			fetchCommercePaymentMethodGroupRel(
 				_commerceOrder.getGroupId(),
 				_commerceOrder.getCommercePaymentMethodKey());
-	}
-
-	public PortletURL getCommerceShipmentsPortletURL() {
-		return PortletURLBuilder.createRenderURL(
-			_commerceOrderRequestHelper.getLiferayPortletResponse()
-		).setMVCRenderCommandName(
-			"/commerce_order/edit_commerce_order"
-		).setRedirect(
-			() -> {
-				String redirect = ParamUtil.getString(
-					_commerceOrderRequestHelper.getRequest(), "redirect");
-
-				if (Validator.isNotNull(redirect)) {
-					return redirect;
-				}
-
-				return null;
-			}
-		).setParameter(
-			"commerceOrderId", getCommerceOrderId()
-		).setParameter(
-			"screenNavigationCategoryKey",
-			CommerceOrderScreenNavigationConstants.
-				CATEGORY_KEY_COMMERCE_ORDER_SHIPMENTS
-		).buildPortletURL();
 	}
 
 	public List<CommerceTermEntry> getDeliveryTermsEntries() {
@@ -504,25 +433,6 @@ public class CommerceOrderEditDisplayContext {
 		}
 
 		sb.append(HtmlUtil.escape(commerceAddress.getZip()));
-
-		return sb.toString();
-	}
-
-	public String getDescriptiveStreetAddress(CommerceAddress commerceAddress) {
-		StringBundler sb = new StringBundler(6);
-
-		sb.append(HtmlUtil.escape(commerceAddress.getStreet1()));
-		sb.append(StringPool.COMMA_AND_SPACE);
-
-		if (!Validator.isBlank(commerceAddress.getStreet2())) {
-			sb.append(commerceAddress.getStreet2());
-			sb.append(StringPool.COMMA_AND_SPACE);
-		}
-
-		if (!Validator.isBlank(commerceAddress.getStreet3())) {
-			sb.append(commerceAddress.getStreet3());
-			sb.append(StringPool.COMMA_AND_SPACE);
-		}
 
 		return sb.toString();
 	}

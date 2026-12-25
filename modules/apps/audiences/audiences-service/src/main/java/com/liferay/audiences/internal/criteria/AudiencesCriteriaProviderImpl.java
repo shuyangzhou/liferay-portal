@@ -336,8 +336,25 @@ public class AudiencesCriteriaProviderImpl
 					audiencesCustomAttributesCET.getTypes(), CharPool.NEW_LINE);
 
 				for (int i = 0; i < symbols.length; i++) {
-					AudiencesCriteria.Type type = AudiencesCriteria.Type.parse(
-						types[i]);
+					AudiencesCriteria.Type type = null;
+
+					if ((i < names.length) && (i < types.length)) {
+						type = AudiencesCriteria.Type.parse(types[i]);
+					}
+
+					if (type == null) {
+						if (_log.isWarnEnabled()) {
+							_log.warn(
+								StringBundler.concat(
+									"Skipping custom attribute ", symbols[i],
+									" of client extension ",
+									cet.getExternalReferenceCode(),
+									" because it has no name or no valid ",
+									"type"));
+						}
+
+						continue;
+					}
 
 					audiencesCriterias.add(
 						AudiencesCriteriaBuilder.setIcon(

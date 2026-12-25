@@ -49,9 +49,12 @@ import com.liferay.portal.model.adapter.util.ModelAdapterUtil;
 
 import jakarta.portlet.PortletPreferences;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -93,7 +96,14 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 				String.valueOf(stagedModelTypesStrings[i]));
 		}
 
-		setDeletionSystemEventStagedModelTypes(stagedModelTypes);
+		Set<StagedModelType> deletionSystemEventStagedModelTypes =
+			_getDeletionSystemEventStagedModelTypes(
+				portletDataContext.getCompanyId());
+
+		setDeletionSystemEventStagedModelTypes(
+			ArrayUtil.filter(
+				stagedModelTypes,
+				deletionSystemEventStagedModelTypes::contains));
 
 		return super.exportData(
 			portletDataContext, portletId, portletPreferences);
@@ -264,17 +274,20 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 				RestrictionsFactoryUtil.eq(
 					"changesetCollectionId",
 					changesetCollection.getChangesetCollectionId())));
+
+		Map<String, String> portletIds = new HashMap<>();
+
 		actionableDynamicQuery.setPerformActionMethod(
 			(ActionableDynamicQuery.PerformActionMethod<ChangesetEntry>)
 				changesetEntry -> _exportStagedModel(
-					portletDataContext, changesetEntry));
+					portletDataContext, changesetEntry, portletIds));
 
 		actionableDynamicQuery.performActions();
 	}
 
 	private boolean _exportStagedModel(
 			PortletDataContext portletDataContext,
-			ChangesetEntry changesetEntry)
+			ChangesetEntry changesetEntry, Map<String, String> portletIds)
 		throws PortalException {
 
 		ClassName className = _classNameLocalService.getClassName(
@@ -324,8 +337,9 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 		String originalPortletId = portletDataContext.getPortletId();
 
 		try {
-			String portletId = _getPortletId(
-				ExportImportClassedModelUtil.getClassName(stagedModel));
+			String portletId = portletIds.computeIfAbsent(
+				ExportImportClassedModelUtil.getClassName(stagedModel),
+				this::_getPortletId);
 
 			if (Validator.isNotNull(portletId)) {
 				portletDataContext.setPortletId(portletId);
@@ -341,13 +355,45 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 		return true;
 	}
 
+	private Set<StagedModelType> _getDeletionSystemEventStagedModelTypes(
+			long companyId)
+		throws PortletDataException {
+
+		Set<StagedModelType> deletionSystemEventStagedModelTypes =
+			new HashSet<>();
+
+		try {
+			for (Portlet portlet :
+					_exportImportHelper.getDataSiteAndInstanceLevelPortlets(
+						companyId)) {
+
+				PortletDataHandler portletDataHandler =
+					portlet.getPortletDataHandlerInstance();
+
+				if (portletDataHandler == this) {
+					continue;
+				}
+
+				Collections.addAll(
+					deletionSystemEventStagedModelTypes,
+					portletDataHandler.
+						getDeletionSystemEventStagedModelTypes());
+			}
+		}
+		catch (Exception exception) {
+			throw new PortletDataException(exception);
+		}
+
+		return deletionSystemEventStagedModelTypes;
+	}
+
 	private String _getPortletId(String className) {
 		Portlet dataSiteLevelPortlet =
 			_exportImportHelper.getDataSiteLevelPortlet(
 				className, CompanyThreadLocal.getCompanyId(), true);
 
 		if (dataSiteLevelPortlet == null) {
-			return null;
+			return StringPool.BLANK;
 		}
 
 		return dataSiteLevelPortlet.getRootPortletId();

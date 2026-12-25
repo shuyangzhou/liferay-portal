@@ -46,12 +46,9 @@ public class SpringScopedBeanManagerThreadLocal {
 					"Unable to destroy scoped beans when scopes are inactive");
 			}
 			else {
-				SpringScopedBeanManager closingScopedBeanManager =
-					scopedBeanManagerStack.pop();
+				_destroyScopedBeansAndPop(scopedBeanManagerStack);
 
 				if (scopedBeanManagerStack.isEmpty()) {
-					closingScopedBeanManager.destroyScopedBeans();
-
 					_instance.remove();
 				}
 			}
@@ -71,17 +68,28 @@ public class SpringScopedBeanManagerThreadLocal {
 			unsafeRunnable.run();
 		}
 		finally {
-			SpringScopedBeanManager springScopedBeanManager =
-				scopedBeanManagers.pop();
-
-			if (scopedBeanManagers.isEmpty()) {
-				springScopedBeanManager.destroyScopedBeans();
-			}
+			_destroyScopedBeansAndPop(scopedBeanManagers);
 		}
 	}
 
 	public static void remove() {
 		_instance.remove();
+	}
+
+	private static void _destroyScopedBeansAndPop(
+		Deque<SpringScopedBeanManager> scopedBeanManagers) {
+
+		try {
+			if (scopedBeanManagers.size() == 1) {
+				SpringScopedBeanManager springScopedBeanManager =
+					scopedBeanManagers.peek();
+
+				springScopedBeanManager.destroyScopedBeans();
+			}
+		}
+		finally {
+			scopedBeanManagers.pop();
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

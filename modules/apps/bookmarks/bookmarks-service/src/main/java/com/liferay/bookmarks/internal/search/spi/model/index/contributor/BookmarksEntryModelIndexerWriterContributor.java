@@ -5,7 +5,6 @@
 
 package com.liferay.bookmarks.internal.search.spi.model.index.contributor;
 
-import com.liferay.bookmarks.internal.search.BookmarksFolderBatchReindexer;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.service.BookmarksEntryLocalService;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
@@ -22,12 +21,9 @@ public class BookmarksEntryModelIndexerWriterContributor
 	extends ModelIndexerWriterContributor<BookmarksEntry> {
 
 	public BookmarksEntryModelIndexerWriterContributor(
-		BookmarksEntryLocalService bookmarksEntryLocalService,
-		BookmarksFolderBatchReindexer bookmarksFolderBatchReindexer) {
+		BookmarksEntryLocalService bookmarksEntryLocalService) {
 
 		super(bookmarksEntryLocalService::getIndexableActionableDynamicQuery);
-
-		_bookmarksFolderBatchReindexer = bookmarksFolderBatchReindexer;
 	}
 
 	@Override
@@ -47,21 +43,7 @@ public class BookmarksEntryModelIndexerWriterContributor
 						}));
 			});
 		indexableActionableDynamicQuery.setPerformActionMethod(
-			(BookmarksEntry bookmarksEntry) -> {
-				_bookmarksFolderBatchReindexer.reindex(
-					bookmarksEntry.getFolderId(),
-					bookmarksEntry.getCompanyId());
-
-				return indexerDocumentBuilder.getDocument(bookmarksEntry);
-			});
+			indexerDocumentBuilder::getDocument);
 	}
-
-	@Override
-	public void modelIndexed(BookmarksEntry bookmarksEntry) {
-		_bookmarksFolderBatchReindexer.reindex(
-			bookmarksEntry.getFolderId(), bookmarksEntry.getCompanyId());
-	}
-
-	private final BookmarksFolderBatchReindexer _bookmarksFolderBatchReindexer;
 
 }

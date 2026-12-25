@@ -195,12 +195,34 @@ public class ToolsUtil {
 
 		int level = startLevel;
 
-		for (String increaseLevelString : increaseLevelStrings) {
-			level = _adjustLevel(level, s, increaseLevelString, 1);
-		}
+		boolean multiLineComment = false;
 
-		for (String decreaseLevelString : decreaseLevelStrings) {
-			level = _adjustLevel(level, s, decreaseLevelString, -1);
+		for (String line : StringUtil.splitLines(s)) {
+			line = StringUtil.trim(line);
+
+			if (line.startsWith("/*")) {
+				multiLineComment = true;
+			}
+
+			if (multiLineComment) {
+				if (line.endsWith("*/")) {
+					multiLineComment = false;
+				}
+
+				continue;
+			}
+
+			if (line.startsWith("//") || line.startsWith("*")) {
+				continue;
+			}
+
+			for (String increaseLevelString : increaseLevelStrings) {
+				level += _getCount(line, increaseLevelString);
+			}
+
+			for (String decreaseLevelString : decreaseLevelStrings) {
+				level -= _getCount(line, decreaseLevelString);
+			}
 		}
 
 		return level;
@@ -592,51 +614,6 @@ public class ToolsUtil {
 		}
 	}
 
-	private static int _adjustLevel(
-		int level, String text, String s, int diff) {
-
-		boolean multiLineComment = false;
-
-		forLoop:
-		for (String line : StringUtil.splitLines(text)) {
-			line = StringUtil.trim(line);
-
-			if (line.startsWith("/*")) {
-				multiLineComment = true;
-			}
-
-			if (multiLineComment) {
-				if (line.endsWith("*/")) {
-					multiLineComment = false;
-				}
-
-				continue;
-			}
-
-			if (line.startsWith("//") || line.startsWith("*")) {
-				continue;
-			}
-
-			int x = -1;
-
-			while (true) {
-				x = line.indexOf(s, x + 1);
-
-				if (x == -1) {
-					continue forLoop;
-				}
-
-				if (isInsideQuotes(line, x)) {
-					continue;
-				}
-
-				level += diff;
-			}
-		}
-
-		return level;
-	}
-
 	private static Document _getContentDocument(String fileName)
 		throws Exception {
 
@@ -681,6 +658,22 @@ public class ToolsUtil {
 		}
 
 		return document;
+	}
+
+	private static int _getCount(String line, String s) {
+		int count = 0;
+
+		int x = line.indexOf(s);
+
+		while (x != -1) {
+			if (!isInsideQuotes(line, x)) {
+				count++;
+			}
+
+			x = line.indexOf(s, x + 1);
+		}
+
+		return count;
 	}
 
 	private static SAXReader _getSAXReader() {

@@ -132,11 +132,21 @@ public class AssetAnalyticsAttributesProvider {
 	}
 
 	private Map<String, Object> _getAttributes(String action, String field) {
-		return TreeMapBuilder.<String, Object>put(
+		return TreeMapBuilder.<String, Object>create(
+			_getCommonAttributes()
+		).put(
 			"analytics-asset-action", () -> action
 		).put(
 			"analytics-asset-field", () -> field
-		).put(
+		).build();
+	}
+
+	private Map<String, Object> _getCommonAttributes() {
+		if (_commonAttributes != null) {
+			return _commonAttributes;
+		}
+
+		_commonAttributes = TreeMapBuilder.<String, Object>put(
 			"analytics-asset-id", () -> String.valueOf(_assetEntry.getClassPK())
 		).put(
 			"analytics-asset-subtype", () -> _getAnalyticsSubtype()
@@ -156,6 +166,8 @@ public class AssetAnalyticsAttributesProvider {
 			"analytics-object-definition-name",
 			() -> _getAnalyticsObjectDefinitionName()
 		).build();
+
+		return _commonAttributes;
 	}
 
 	private ObjectDefinition _getObjectDefinition() {
@@ -177,6 +189,14 @@ public class AssetAnalyticsAttributesProvider {
 	}
 
 	private boolean _isAnalyticsEnabled() {
+		if (_analyticsEnabled == null) {
+			_analyticsEnabled = _isCompanyAnalyticsEnabled();
+		}
+
+		return _analyticsEnabled;
+	}
+
+	private boolean _isCompanyAnalyticsEnabled() {
 		AnalyticsSettingsManager analyticsSettingsManager =
 			_analyticsSettingsManagerSnapshot.get();
 
@@ -215,8 +235,10 @@ public class AssetAnalyticsAttributesProvider {
 		JournalArticle.class.getName(), "web-content"
 	).build();
 
+	private Boolean _analyticsEnabled;
 	private final AssetEntry _assetEntry;
 	private final AssetRenderer<?> _assetRenderer;
+	private Map<String, Object> _commonAttributes;
 	private final Locale _locale;
 	private ObjectDefinition _objectDefinition;
 

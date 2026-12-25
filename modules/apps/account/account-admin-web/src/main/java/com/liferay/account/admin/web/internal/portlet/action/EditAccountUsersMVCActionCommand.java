@@ -8,7 +8,7 @@ package com.liferay.account.admin.web.internal.portlet.action;
 import com.liferay.account.constants.AccountPortletKeys;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
+import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -39,10 +39,11 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = MVCActionCommand.class
 )
-public class EditAccountUsersMVCActionCommand extends BaseMVCActionCommand {
+public class EditAccountUsersMVCActionCommand
+	extends BaseTransactionalMVCActionCommand {
 
 	@Override
-	protected void doProcessAction(
+	protected void doTransactionalCommand(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
@@ -79,20 +80,16 @@ public class EditAccountUsersMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 		catch (Exception exception) {
-			String mvcPath = "/account_users_admin/view.jsp";
-
 			if (exception instanceof NoSuchUserException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(actionRequest, exception.getClass());
 
-				mvcPath = "/account_users_admin/error.jsp";
-			}
-			else {
-				throw exception;
+				actionResponse.setRenderParameter(
+					"mvcPath", "/account_users_admin/error.jsp");
 			}
 
-			actionResponse.setRenderParameter("mvcPath", mvcPath);
+			throw exception;
 		}
 	}
 

@@ -1426,15 +1426,20 @@ public class CommerceOrderContentDisplayContext {
 	}
 
 	private boolean _isCommercePaymentMethodActive(
-			String commercePaymentMethodKey, long groupId)
-		throws PortalException {
+		String commercePaymentMethodKey, long groupId) {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
 			_commercePaymentMethodGroupRelLocalService.
-				getCommercePaymentMethodGroupRel(
+				fetchCommercePaymentMethodGroupRel(
 					groupId, commercePaymentMethodKey);
 
-		return commercePaymentMethodGroupRel.isActive();
+		if ((commercePaymentMethodGroupRel != null) &&
+			commercePaymentMethodGroupRel.isActive()) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private boolean _isCommercePaymentMethodOnline(

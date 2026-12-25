@@ -5,12 +5,20 @@
 
 package com.liferay.account.admin.web.internal.display;
 
+import com.liferay.account.admin.web.internal.util.AccountEntryEmailAddressValidatorFactoryUtil;
+import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.manager.CurrentAccountEntryManager;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountEntryWrapper;
+import com.liferay.account.validator.AccountEntryEmailAddressValidator;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ListUtil;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * @author Drew Brokke
@@ -35,7 +43,19 @@ public class AccountEntryDisplay extends AccountEntryWrapper {
 	}
 
 	public User getPersonAccountEntryUser() {
-		return _personAccountEntryUser;
+		if (!Objects.equals(
+				AccountConstants.ACCOUNT_ENTRY_TYPE_PERSON, getType())) {
+
+			return null;
+		}
+
+		List<User> users = fetchUsers();
+
+		if (ListUtil.isNotEmpty(users)) {
+			return users.get(0);
+		}
+
+		return null;
 	}
 
 	public String getStatusLabel() {
@@ -47,6 +67,17 @@ public class AccountEntryDisplay extends AccountEntryWrapper {
 	}
 
 	public boolean isEmailAddressDomainValidationEnabled() {
+		if (_emailAddressDomainValidationEnabled == null) {
+			AccountEntryEmailAddressValidator
+				accountEntryEmailAddressValidator =
+					AccountEntryEmailAddressValidatorFactoryUtil.create(
+						getCompanyId(), new String[0]);
+
+			_emailAddressDomainValidationEnabled =
+				accountEntryEmailAddressValidator.
+					isEmailAddressDomainValidationEnabled();
+		}
+
 		return _emailAddressDomainValidationEnabled;
 	}
 
@@ -77,18 +108,17 @@ public class AccountEntryDisplay extends AccountEntryWrapper {
 	}
 
 	public boolean isValidateUserEmailAddress() {
-		return _validateUserEmailAddress;
+		if (isEmailAddressDomainValidationEnabled() &&
+			ArrayUtil.isNotEmpty(getDomainsArray())) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	public void setDefaultLogoURL(String defaultLogoURL) {
 		_defaultLogoURL = defaultLogoURL;
-	}
-
-	public void setEmailAddressDomainValidationEnabled(
-		boolean emailAddressDomainValidationEnabled) {
-
-		_emailAddressDomainValidationEnabled =
-			emailAddressDomainValidationEnabled;
 	}
 
 	public void setLogoURL(String logoURL) {
@@ -99,10 +129,6 @@ public class AccountEntryDisplay extends AccountEntryWrapper {
 		_organizationNames = organizationNames;
 	}
 
-	public void setPersonAccountEntryUser(User personAccountEntryUser) {
-		_personAccountEntryUser = personAccountEntryUser;
-	}
-
 	public void setStatusLabel(String statusLabel) {
 		_statusLabel = statusLabel;
 	}
@@ -111,21 +137,15 @@ public class AccountEntryDisplay extends AccountEntryWrapper {
 		_statusLabelStyle = statusLabelStyle;
 	}
 
-	public void setValidateUserEmailAddress(boolean validateUserEmailAddress) {
-		_validateUserEmailAddress = validateUserEmailAddress;
-	}
-
 	private static final Snapshot<CurrentAccountEntryManager>
 		_currentAccountEntryManagerSnapshot = new Snapshot<>(
 			AccountEntryDisplay.class, CurrentAccountEntryManager.class);
 
 	private String _defaultLogoURL;
-	private boolean _emailAddressDomainValidationEnabled = true;
+	private Boolean _emailAddressDomainValidationEnabled;
 	private String _logoURL;
 	private String _organizationNames;
-	private User _personAccountEntryUser;
 	private String _statusLabel;
 	private String _statusLabelStyle;
-	private boolean _validateUserEmailAddress;
 
 }

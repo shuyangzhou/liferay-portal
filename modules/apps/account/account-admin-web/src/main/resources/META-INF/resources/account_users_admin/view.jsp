@@ -11,6 +11,10 @@
 SearchContainer<AccountUserDisplay> accountUsersDisplaySearchContainer = AccountUserDisplaySearchContainerFactory.create(liferayPortletRequest, liferayPortletResponse);
 
 AccountUsersAdminManagementToolbarDisplayContext accountUsersAdminManagementToolbarDisplayContext = new AccountUsersAdminManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, accountUsersDisplaySearchContainer);
+
+boolean assignAccountsPermission = AccountPermission.contains(permissionChecker, AccountPortletKeys.ACCOUNT_USERS_ADMIN, AccountActionKeys.ASSIGN_ACCOUNTS);
+
+request.setAttribute("view.jsp-assignAccountsPermission", assignAccountsPermission);
 %>
 
 <aui:style type="text/css">
@@ -56,7 +60,7 @@ AccountUsersAdminManagementToolbarDisplayContext accountUsersAdminManagementTool
 				</portlet:renderURL>
 
 				<%
-				if (!UserPermissionUtil.contains(permissionChecker, accountUserDisplay.getUserId(), ActionKeys.UPDATE) && !AccountPermission.contains(permissionChecker, AccountPortletKeys.ACCOUNT_USERS_ADMIN, AccountActionKeys.ASSIGN_ACCOUNTS)) {
+				if (!UserPermissionUtil.contains(permissionChecker, accountUserDisplay.getUserId(), ActionKeys.UPDATE) && !assignAccountsPermission) {
 					rowURL = null;
 				}
 				%>

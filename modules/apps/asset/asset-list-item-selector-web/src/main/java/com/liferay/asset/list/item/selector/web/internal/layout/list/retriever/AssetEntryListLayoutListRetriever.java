@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.segments.constants.SegmentsEntryConstants;
 
@@ -64,26 +65,9 @@ public class AssetEntryListLayoutListRetriever
 		ClassedModelListObjectReference classedModelListObjectReference,
 		LayoutListRetrieverContext layoutListRetrieverContext) {
 
-		AssetListEntry assetListEntry = null;
-
-		if (classedModelListObjectReference.getClassPK() > 0) {
-			assetListEntry = _assetListEntryLocalService.fetchAssetListEntry(
-				classedModelListObjectReference.getClassPK());
-		}
-		else if (Validator.isNotNull(
-					classedModelListObjectReference.
-						getExternalReferenceCode())) {
-
-			assetListEntry =
-				_assetListEntryLocalService.
-					fetchAssetListEntryByExternalReferenceCode(
-						classedModelListObjectReference.
-							getExternalReferenceCode(),
-						_getGroupId(
-							classedModelListObjectReference.
-								getScopeExternalReferenceCode(),
-							layoutListRetrieverContext.getScopeGroupId()));
-		}
+		AssetListEntry assetListEntry = _fetchAssetListEntry(
+			classedModelListObjectReference,
+			layoutListRetrieverContext.getScopeGroupId());
 
 		if (assetListEntry == null) {
 			return InfoPage.of(
@@ -119,9 +103,8 @@ public class AssetEntryListLayoutListRetriever
 		ClassedModelListObjectReference classedModelListObjectReference,
 		long segmentsEntryId) {
 
-		AssetListEntry assetListEntry =
-			_assetListEntryLocalService.fetchAssetListEntry(
-				classedModelListObjectReference.getClassPK());
+		AssetListEntry assetListEntry = _fetchAssetListEntry(
+			classedModelListObjectReference, ScopeUtil.getScopeGroupId(0));
 
 		if ((assetListEntry != null) &&
 			Validator.isNotNull(
@@ -134,6 +117,30 @@ public class AssetEntryListLayoutListRetriever
 		}
 
 		return false;
+	}
+
+	private AssetListEntry _fetchAssetListEntry(
+		ClassedModelListObjectReference classedModelListObjectReference,
+		long scopeGroupId) {
+
+		if (classedModelListObjectReference.getClassPK() > 0) {
+			return _assetListEntryLocalService.fetchAssetListEntry(
+				classedModelListObjectReference.getClassPK());
+		}
+
+		if (Validator.isNull(
+				classedModelListObjectReference.getExternalReferenceCode())) {
+
+			return null;
+		}
+
+		return _assetListEntryLocalService.
+			fetchAssetListEntryByExternalReferenceCode(
+				classedModelListObjectReference.getExternalReferenceCode(),
+				_getGroupId(
+					classedModelListObjectReference.
+						getScopeExternalReferenceCode(),
+					scopeGroupId));
 	}
 
 	private long[][] _getAssetCategoryIds(
