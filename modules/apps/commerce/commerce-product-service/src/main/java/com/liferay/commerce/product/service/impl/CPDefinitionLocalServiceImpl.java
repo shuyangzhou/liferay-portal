@@ -2206,7 +2206,15 @@ public class CPDefinitionLocalServiceImpl
 				cProductId, WorkflowConstants.STATUS_APPROVED, threshold,
 				threshold + Short.MAX_VALUE, orderByComparator);
 
+		CProduct cProduct = _cProductPersistence.findByPrimaryKey(cProductId);
+
 		for (CPDefinition cpDefinition : deletableCPDefinitions) {
+			if (cpDefinition.getCPDefinitionId() ==
+					cProduct.getPublishedCPDefinitionId()) {
+
+				continue;
+			}
+
 			cpDefinitionLocalService.deleteCPDefinition(cpDefinition);
 		}
 	}
@@ -2632,9 +2640,8 @@ public class CPDefinitionLocalServiceImpl
 			if (_isVersioningEnabled(cpDefinition.getCompanyId())) {
 				CProduct cProduct = cpDefinition.getCProduct();
 
-				if ((status == WorkflowConstants.STATUS_APPROVED) &&
-					(cpDefinition.getCPDefinitionId() !=
-						cProduct.getPublishedCPDefinitionId())) {
+				if (cpDefinition.getCPDefinitionId() !=
+						cProduct.getPublishedCPDefinitionId()) {
 
 					CPDefinition publishedCPDefinition =
 						cpDefinitionPersistence.fetchByPrimaryKey(
@@ -2645,10 +2652,6 @@ public class CPDefinitionLocalServiceImpl
 
 						cpDefinitionPersistence.update(publishedCPDefinition);
 					}
-
-					_cProductLocalService.updatePublishedCPDefinitionId(
-						cProduct.getCProductId(),
-						cpDefinition.getCPDefinitionId());
 
 					TransactionCallbackUtil.registerCommitCallback(
 						() -> {

@@ -119,10 +119,8 @@ public class VIESAccountEntryValidator extends BaseAccountEntryValidator {
 			).build();
 		}
 
-		String countryA2 = country.getA2();
-
 		JSONObject requestJSONObject = JSONUtil.put(
-			"countryCode", countryA2
+			"countryCode", _getVIESCountryCode(country.getA2())
 		).put(
 			"vatNumber", taxIdNumber
 		);
@@ -169,7 +167,7 @@ public class VIESAccountEntryValidator extends BaseAccountEntryValidator {
 		).additionalProps(
 			additionalPropsJSONObject
 		).resultMessage(
-			"vies-unexpected-error"
+			"vies-invalid-input-error"
 		).resultStatus(
 			AccountEntryValidatorConstants.RESULT_FAILURE
 		).build();
@@ -313,6 +311,14 @@ public class VIESAccountEntryValidator extends BaseAccountEntryValidator {
 		}
 
 		return viesAccountEntryValidatorConfiguration;
+	}
+
+	private String _getVIESCountryCode(String countryA2) {
+		if (countryA2.equals("GR")) {
+			return "EL";
+		}
+
+		return countryA2;
 	}
 
 	private boolean _isAccountEntryAddress(

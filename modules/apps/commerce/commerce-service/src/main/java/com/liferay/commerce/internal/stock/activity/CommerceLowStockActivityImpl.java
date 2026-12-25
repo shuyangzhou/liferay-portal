@@ -10,7 +10,6 @@ import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.stock.activity.CommerceLowStockActivity;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.language.LanguageUtil;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -57,7 +56,7 @@ public class CommerceLowStockActivityImpl implements CommerceLowStockActivity {
 	public Map<Locale, String> getLabelMap() {
 		Map<Locale, String> labelMap = new HashMap<>();
 
-		for (Locale locale : _languageUtil.getAvailableLocales()) {
+		for (Locale locale : _language.getAvailableLocales()) {
 			labelMap.put(locale, getLabel(locale));
 		}
 
@@ -69,8 +68,5 @@ public class CommerceLowStockActivityImpl implements CommerceLowStockActivity {
 
 	@Reference
 	private Language _language;
-
-	@Reference
-	private LanguageUtil _languageUtil;
 
 }

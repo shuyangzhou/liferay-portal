@@ -6,9 +6,9 @@
 package com.liferay.bookmarks.internal.exportimport.data.handler;
 
 import com.liferay.bookmarks.constants.BookmarksFolderConstants;
-import com.liferay.bookmarks.internal.exportimport.staged.model.repository.BookmarksEntryStagedModelRepositoryUtil;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
+import com.liferay.bookmarks.service.BookmarksEntryLocalService;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
@@ -110,10 +110,12 @@ public class BookmarksEntryStagedModelDataHandler
 				portletDataContext, importedEntry);
 		}
 		else {
-			importedEntry =
-				BookmarksEntryStagedModelRepositoryUtil.updateStagedModel(
-					portletDataContext, importedEntry,
-					existingEntry.getEntryId());
+			importedEntry = _bookmarksEntryLocalService.updateEntry(
+				portletDataContext.getUserId(importedEntry.getUserUuid()),
+				existingEntry.getEntryId(), importedEntry.getGroupId(),
+				importedEntry.getFolderId(), importedEntry.getName(),
+				importedEntry.getUrl(), importedEntry.getDescription(),
+				portletDataContext.createServiceContext(importedEntry));
 		}
 
 		portletDataContext.importClassedModel(entry, importedEntry);
@@ -123,6 +125,9 @@ public class BookmarksEntryStagedModelDataHandler
 	protected StagedModelRepository<BookmarksEntry> getStagedModelRepository() {
 		return _bookmarksEntryStagedModelRepository;
 	}
+
+	@Reference
+	private BookmarksEntryLocalService _bookmarksEntryLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.bookmarks.model.BookmarksEntry)"

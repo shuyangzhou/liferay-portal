@@ -280,8 +280,10 @@ public class CommerceNotificationQueueEntryLocalServiceImpl
 		for (CommerceNotificationQueueEntry commerceNotificationQueueEntry :
 				commerceNotificationQueueEntries) {
 
-			updateCommerceNotificationQueueEntry(
-				commerceNotificationQueueEntry, 0);
+			commerceNotificationQueueEntry.setCommerceNotificationTemplateId(0);
+
+			commerceNotificationQueueEntryPersistence.update(
+				commerceNotificationQueueEntry);
 		}
 	}
 
@@ -303,19 +305,6 @@ public class CommerceNotificationQueueEntryLocalServiceImpl
 		else {
 			commerceNotificationQueueEntry.setSentDate(null);
 		}
-
-		return commerceNotificationQueueEntryPersistence.update(
-			commerceNotificationQueueEntry);
-	}
-
-	@Indexable(type = IndexableType.REINDEX)
-	protected CommerceNotificationQueueEntry
-		updateCommerceNotificationQueueEntry(
-			CommerceNotificationQueueEntry commerceNotificationQueueEntry,
-			long commerceNotificationTemplateId) {
-
-		commerceNotificationQueueEntry.setCommerceNotificationTemplateId(
-			commerceNotificationTemplateId);
 
 		return commerceNotificationQueueEntryPersistence.update(
 			commerceNotificationQueueEntry);

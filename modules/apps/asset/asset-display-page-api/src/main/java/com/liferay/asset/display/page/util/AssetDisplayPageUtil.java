@@ -6,7 +6,6 @@
 package com.liferay.asset.display.page.util;
 
 import com.liferay.asset.display.page.constants.AssetDisplayPageConstants;
-import com.liferay.asset.display.page.info.display.contributor.LayoutDisplayPageProviderRegistryUtil;
 import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
 import com.liferay.asset.display.page.service.AssetDisplayPageEntryLocalServiceUtil;
 import com.liferay.asset.kernel.model.AssetEntry;
@@ -18,6 +17,7 @@ import com.liferay.layout.display.page.LayoutDisplayPageProviderRegistry;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
 import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.PortalUtil;
 
@@ -31,8 +31,7 @@ public class AssetDisplayPageUtil {
 			long groupId, InfoItemReference infoItemReference) {
 
 		LayoutDisplayPageProviderRegistry layoutDisplayPageProviderRegistry =
-			LayoutDisplayPageProviderRegistryUtil.
-				getLayoutDisplayPageProviderRegistry();
+			_layoutDisplayPageProviderRegistrySnapshot.get();
 
 		LayoutDisplayPageProvider<?> layoutDisplayPageProvider =
 			layoutDisplayPageProviderRegistry.
@@ -76,8 +75,7 @@ public class AssetDisplayPageUtil {
 				groupId);
 
 		LayoutDisplayPageProviderRegistry layoutDisplayPageProviderRegistry =
-			LayoutDisplayPageProviderRegistryUtil.
-				getLayoutDisplayPageProviderRegistry();
+			_layoutDisplayPageProviderRegistrySnapshot.get();
 
 		return _getAssetDisplayPage(
 			groupId, classNameId, classPK, defaultLayoutPageTemplateEntry,
@@ -106,8 +104,7 @@ public class AssetDisplayPageUtil {
 		long groupId, InfoItemReference infoItemReference) {
 
 		LayoutDisplayPageProviderRegistry layoutDisplayPageProviderRegistry =
-			LayoutDisplayPageProviderRegistryUtil.
-				getLayoutDisplayPageProviderRegistry();
+			_layoutDisplayPageProviderRegistrySnapshot.get();
 
 		LayoutDisplayPageProvider<?> layoutDisplayPageProvider =
 			layoutDisplayPageProviderRegistry.
@@ -207,5 +204,10 @@ public class AssetDisplayPageUtil {
 
 		return defaultLayoutPageTemplateEntry;
 	}
+
+	private static final Snapshot<LayoutDisplayPageProviderRegistry>
+		_layoutDisplayPageProviderRegistrySnapshot = new Snapshot<>(
+			AssetDisplayPageUtil.class,
+			LayoutDisplayPageProviderRegistry.class);
 
 }

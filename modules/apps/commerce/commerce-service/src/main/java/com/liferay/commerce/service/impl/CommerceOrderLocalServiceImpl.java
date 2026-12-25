@@ -596,21 +596,15 @@ public class CommerceOrderLocalServiceImpl
 		CommerceOrder commerceOrder = commerceOrderPersistence.findByPrimaryKey(
 			commerceOrderId);
 
-		boolean hasDiscounts = false;
-
-		int count =
-			_commerceDiscountLocalService.getActiveCommerceDiscountsCount(
-				commerceOrder.getCompanyId(), couponCode, true);
-
-		if (count == 0) {
-			hasDiscounts = true;
-		}
-
-		if (hasDiscounts && Validator.isNotNull(couponCode)) {
-			throw new CommerceDiscountCouponCodeException();
-		}
-
 		if (Validator.isNotNull(couponCode)) {
+			int count =
+				_commerceDiscountLocalService.getActiveCommerceDiscountsCount(
+					commerceOrder.getCompanyId(), couponCode, true);
+
+			if (count == 0) {
+				throw new CommerceDiscountCouponCodeException();
+			}
+
 			CommerceDiscount commerceDiscount =
 				_commerceDiscountLocalService.getActiveCommerceDiscount(
 					commerceOrder.getCompanyId(), couponCode, true);

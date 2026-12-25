@@ -50,9 +50,6 @@ public class CPInstanceModelDocumentContributor
 				CPField.CP_DEFINITION_STATUS, cpDefinition.getStatus());
 			document.addDateSortable(
 				CPField.DISPLAY_DATE, cpInstance.getDisplayDate());
-			document.addKeyword(
-				CPField.EXTERNAL_REFERENCE_CODE,
-				cpInstance.getExternalReferenceCode(), true);
 			document.addText(
 				CPField.EXTERNAL_REFERENCE_CODE,
 				cpInstance.getExternalReferenceCode());

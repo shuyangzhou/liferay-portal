@@ -17,10 +17,8 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ClassedModel;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.RandomUtil;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.IdentityServiceContextFunction;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -51,13 +49,11 @@ public class CommentDemoDataCreatorImpl implements CommentDemoDataCreator {
 		AssetEntry assetEntry = _assetEntryLocalService.getEntry(
 			className, classPK);
 
-		Group group = _groupLocalService.getGroup(assetEntry.getGroupId());
-
 		IdentityServiceContextFunction identityServiceContextFunction =
 			new IdentityServiceContextFunction(new ServiceContext());
 
 		long commentId = _commentManager.addComment(
-			null, user.getUserId(), group.getGroupId(), className, classPK,
+			null, user.getUserId(), assetEntry.getGroupId(), className, classPK,
 			user.getFullName(), StringPool.BLANK, _getRandomBody(),
 			identityServiceContextFunction);
 
@@ -128,9 +124,6 @@ public class CommentDemoDataCreatorImpl implements CommentDemoDataCreator {
 
 	@Reference
 	private CommentManager _commentManager;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

@@ -18,7 +18,6 @@ import java.beans.BeanInfo;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 
-import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 
 import java.util.List;
@@ -29,14 +28,10 @@ import java.util.List;
 public class BeanUtil {
 
 	public static <T> List<T> getBeanInstances(
-		BeanManager beanManager, Class<T> clazz, Annotation... qualifiers) {
-
-		if (qualifiers == null) {
-			qualifiers = new Annotation[0];
-		}
+		BeanManager beanManager, Class<T> clazz) {
 
 		return TransformUtil.transform(
-			beanManager.getBeans(clazz, qualifiers),
+			beanManager.getBeans(clazz),
 			bean -> clazz.cast(
 				beanManager.getReference(
 					bean, clazz, beanManager.createCreationalContext(bean))));

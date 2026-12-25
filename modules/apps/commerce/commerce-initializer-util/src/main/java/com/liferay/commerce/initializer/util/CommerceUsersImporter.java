@@ -175,25 +175,16 @@ public class CommerceUsersImporter {
 			groupIds = ArrayUtil.append(user.getGroupIds(), groupIds);
 		}
 
-		if (Validator.isNotNull(comments) ||
-			!groupIds.equals(user.getGroupIds())) {
-
-			user = _userLocalService.updateUser(
-				user.getUserId(), StringPool.BLANK, StringPool.BLANK,
-				StringPool.BLANK, false, userReminderQueryQuestion,
-				userReminderQueryAnswer, screenName, emailAddress, portrait,
-				portraitBytes, LocaleUtil.toLanguageId(locale), timeZoneId,
-				greeting, comments, firstName, middleName, lastName,
-				prefixListTypeId, suffixListTypeId, male, birthdayMonth,
-				birthdayDay, birthdayYear, smsSn, facebookSn, jabberSn, skypeSn,
-				twitterSn, jobTitle, groupIds, organizationIds, roleIds, null,
-				userGroupIds, serviceContext);
-		}
-		else if (portrait) {
-			_userLocalService.updatePortrait(user.getUserId(), portraitBytes);
-		}
-
-		return user;
+		return _userLocalService.updateUser(
+			user.getUserId(), StringPool.BLANK, StringPool.BLANK,
+			StringPool.BLANK, false, userReminderQueryQuestion,
+			userReminderQueryAnswer, screenName, emailAddress, portrait,
+			portraitBytes, LocaleUtil.toLanguageId(locale), timeZoneId,
+			greeting, comments, firstName, middleName, lastName,
+			prefixListTypeId, suffixListTypeId, male, birthdayMonth,
+			birthdayDay, birthdayYear, smsSn, facebookSn, jabberSn, skypeSn,
+			twitterSn, jobTitle, groupIds, organizationIds, roleIds, null,
+			userGroupIds, serviceContext);
 	}
 
 	protected ServiceContext getServiceContext(long scopeGroupId, long userId)

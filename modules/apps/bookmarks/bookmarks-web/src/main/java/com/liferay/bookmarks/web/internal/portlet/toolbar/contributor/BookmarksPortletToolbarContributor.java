@@ -12,7 +12,6 @@ import com.liferay.bookmarks.exception.NoSuchFolderException;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksFolderService;
 import com.liferay.bookmarks.web.internal.portlet.util.BookmarksUtil;
-import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -241,7 +240,7 @@ public class BookmarksPortletToolbarContributor
 	}
 
 	private long _getFolderId(BookmarksFolder folder) {
-		long folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
+		long folderId = BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID;
 
 		if (folder != null) {
 			folderId = folder.getFolderId();

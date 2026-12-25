@@ -127,16 +127,8 @@ public class CommercePriceListAccountRelLocalServiceImpl
 			long commercePriceListId)
 		throws PortalException {
 
-		List<CommercePriceListAccountRel> commercePriceListAccountRels =
-			commercePriceListAccountRelPersistence.findByCommercePriceListId(
-				commercePriceListId);
-
-		for (CommercePriceListAccountRel commercePriceListAccountRel :
-				commercePriceListAccountRels) {
-
-			commercePriceListAccountRelLocalService.
-				deleteCommercePriceListAccountRel(commercePriceListAccountRel);
-		}
+		commercePriceListAccountRelLocalService.
+			deleteCommercePriceListAccountRels(commercePriceListId);
 	}
 
 	@Override

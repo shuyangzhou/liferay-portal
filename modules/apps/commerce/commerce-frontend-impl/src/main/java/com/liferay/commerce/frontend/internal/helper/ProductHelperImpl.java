@@ -32,7 +32,6 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
@@ -40,7 +39,6 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -68,12 +66,9 @@ public class ProductHelperImpl implements ProductHelper {
 				CommercePriceConstants.PRICE_VALUE_PRICE_ON_APPLICATION);
 		}
 		else {
-			ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-				"content.Language", locale, getClass());
-
 			priceModel = new PriceModel(
 				_language.format(
-					resourceBundle, "from-x",
+					locale, "from-x",
 					cpDefinitionMinimumPriceCommerceMoney.format(locale),
 					false));
 		}

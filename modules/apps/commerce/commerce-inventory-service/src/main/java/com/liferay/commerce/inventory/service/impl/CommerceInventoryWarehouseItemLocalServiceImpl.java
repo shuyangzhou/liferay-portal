@@ -39,10 +39,8 @@ import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.base.BaseTable;
-import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
-import com.liferay.petra.sql.dsl.spi.expression.Scalar;
 import com.liferay.petra.sql.dsl.spi.query.QueryTable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
@@ -177,12 +175,6 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			CommerceInventoryWarehouseItemTable.INSTANCE.unitOfMeasureKey
 		).from(
 			CommerceInventoryWarehouseItemTable.INSTANCE
-		).leftJoinOn(
-			CommerceInventoryWarehouseTable.INSTANCE,
-			CommerceInventoryWarehouseItemTable.INSTANCE.
-				commerceInventoryWarehouseId.eq(
-					CommerceInventoryWarehouseTable.INSTANCE.
-						commerceInventoryWarehouseId)
 		).where(
 			CommerceInventoryWarehouseItemTable.INSTANCE.companyId.eq(
 				companyId
@@ -277,12 +269,6 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				commerceInventoryWarehouseId
 		).from(
 			CommerceInventoryWarehouseItemTable.INSTANCE
-		).leftJoinOn(
-			CommerceInventoryWarehouseTable.INSTANCE,
-			CommerceInventoryWarehouseItemTable.INSTANCE.
-				commerceInventoryWarehouseId.eq(
-					CommerceInventoryWarehouseTable.INSTANCE.
-						commerceInventoryWarehouseId)
 		).where(
 			CommerceInventoryWarehouseItemTable.INSTANCE.companyId.eq(
 				companyId
@@ -323,12 +309,6 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			CommerceInventoryWarehouseItemTable.INSTANCE
 		).from(
 			CommerceInventoryWarehouseItemTable.INSTANCE
-		).leftJoinOn(
-			CommerceInventoryWarehouseTable.INSTANCE,
-			CommerceInventoryWarehouseItemTable.INSTANCE.
-				commerceInventoryWarehouseId.eq(
-					CommerceInventoryWarehouseTable.INSTANCE.
-						commerceInventoryWarehouseId)
 		).where(
 			CommerceInventoryWarehouseItemTable.INSTANCE.companyId.eq(
 				companyId
@@ -384,7 +364,11 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			).orderBy(
 				CommerceInventoryWarehouseItemTable.INSTANCE.sku.ascending(),
 				CommerceInventoryWarehouseItemTable.INSTANCE.unitOfMeasureKey.
-					ascending()
+					ascending(),
+				CommerceInventoryWarehouseItemTable.INSTANCE.
+					commerceInventoryWarehouseItemId.ascending()
+			).limit(
+				start, end
 			));
 	}
 
@@ -493,12 +477,6 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				commerceInventoryWarehouseItemId
 		).from(
 			CommerceInventoryWarehouseItemTable.INSTANCE
-		).leftJoinOn(
-			CommerceInventoryWarehouseTable.INSTANCE,
-			CommerceInventoryWarehouseItemTable.INSTANCE.
-				commerceInventoryWarehouseId.eq(
-					CommerceInventoryWarehouseTable.INSTANCE.
-						commerceInventoryWarehouseId)
 		).where(
 			CommerceInventoryWarehouseItemTable.INSTANCE.companyId.eq(
 				companyId
@@ -596,12 +574,6 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			)
 		).from(
 			CommerceInventoryWarehouseItemTable.INSTANCE
-		).leftJoinOn(
-			CommerceInventoryWarehouseTable.INSTANCE,
-			CommerceInventoryWarehouseItemTable.INSTANCE.
-				commerceInventoryWarehouseId.eq(
-					CommerceInventoryWarehouseTable.INSTANCE.
-						commerceInventoryWarehouseId)
 		).leftJoinOn(
 			BookedQuantityTable.INSTANCE.getQueryTable(companyId),
 			CommerceInventoryWarehouseItemTable.INSTANCE.sku.eq(
@@ -737,12 +709,9 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			DSLQueryFactoryUtil.select(
 				DSLFunctionFactoryUtil.sum(
 					DSLFunctionFactoryUtil.subtract(
-						(Expression<Number>)_getExpression(
-							CommerceInventoryWarehouseItemTable.INSTANCE.
-								quantity),
-						(Expression<Number>)_getExpression(
-							CommerceInventoryWarehouseItemTable.INSTANCE.
-								reservedQuantity))
+						CommerceInventoryWarehouseItemTable.INSTANCE.quantity,
+						CommerceInventoryWarehouseItemTable.INSTANCE.
+							reservedQuantity)
 				).as(
 					"SUM_VALUE"
 				)
@@ -850,12 +819,9 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			DSLQueryFactoryUtil.select(
 				DSLFunctionFactoryUtil.sum(
 					DSLFunctionFactoryUtil.subtract(
-						(Expression<Number>)_getExpression(
-							CommerceInventoryWarehouseItemTable.INSTANCE.
-								quantity),
-						(Expression<Number>)_getExpression(
-							CommerceInventoryWarehouseItemTable.INSTANCE.
-								reservedQuantity))
+						CommerceInventoryWarehouseItemTable.INSTANCE.quantity,
+						CommerceInventoryWarehouseItemTable.INSTANCE.
+							reservedQuantity)
 				).as(
 					"SUM_VALUE"
 				)
@@ -1053,35 +1019,6 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			commerceInventoryWarehouseItem.getUnitOfMeasureKey());
 
 		return commerceInventoryWarehouseItem;
-	}
-
-	private BigDecimal _getBigDecimal(Comparable<?> comparable) {
-		if (comparable == null) {
-			return BigDecimal.ZERO;
-		}
-
-		if (comparable instanceof BigDecimal) {
-			return (BigDecimal)comparable;
-		}
-
-		String value = comparable.toString();
-
-		if (Validator.isNull(value)) {
-			return BigDecimal.ZERO;
-		}
-
-		return new BigDecimal(value);
-	}
-
-	private Expression<?> _getExpression(Object object) {
-		if (object instanceof BigDecimal) {
-			object = _getBigDecimal((Comparable<?>)object);
-		}
-		else if (object instanceof Expression) {
-			return (Expression<?>)object;
-		}
-
-		return new Scalar<>(object);
 	}
 
 	private String _normalizeUnitOfMeasureKey(

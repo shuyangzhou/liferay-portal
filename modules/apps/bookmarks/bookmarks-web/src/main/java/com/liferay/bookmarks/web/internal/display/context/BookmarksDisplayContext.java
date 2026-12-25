@@ -191,12 +191,6 @@ public class BookmarksDisplayContext {
 
 			assetEntryQuery.setEnablePermissions(true);
 			assetEntryQuery.setExcludeZeroViewCount(false);
-			assetEntryQuery.setEnd(searchContainer.getEnd());
-			assetEntryQuery.setStart(searchContainer.getStart());
-
-			if (Validator.isNotNull(keywords)) {
-				assetEntryQuery.setKeywords(keywords);
-			}
 
 			searchContainer.setResultsAndTotal(
 				() -> new ArrayList<>(

@@ -9,7 +9,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluator;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Role;
@@ -34,14 +33,12 @@ public class SalesAgentNotificationTermEvaluator
 		ModelResourcePermission<AccountEntry>
 			accountEntryModelResourcePermission,
 		CommerceOrderLocalService commerceOrderLocalService,
-		ObjectDefinition objectDefinition,
 		PermissionCheckerFactory permissionCheckerFactory,
 		RoleLocalService roleLocalService, UserLocalService userLocalService) {
 
 		_accountEntryModelResourcePermission =
 			accountEntryModelResourcePermission;
 		_commerceOrderLocalService = commerceOrderLocalService;
-		_objectDefinition = objectDefinition;
 		_permissionCheckerFactory = permissionCheckerFactory;
 		_roleLocalService = roleLocalService;
 		_userLocalService = userLocalService;
@@ -51,10 +48,7 @@ public class SalesAgentNotificationTermEvaluator
 	public String evaluate(Context context, Object object, String termName)
 		throws PortalException {
 
-		if (!(object instanceof Map) || !termName.equals("[%SALES_AGENT%]") ||
-			!"CommerceOrder".equalsIgnoreCase(
-				_objectDefinition.getShortName())) {
-
+		if (!(object instanceof Map) || !termName.equals("[%SALES_AGENT%]")) {
 			return termName;
 		}
 
@@ -91,7 +85,6 @@ public class SalesAgentNotificationTermEvaluator
 	private final ModelResourcePermission<AccountEntry>
 		_accountEntryModelResourcePermission;
 	private final CommerceOrderLocalService _commerceOrderLocalService;
-	private final ObjectDefinition _objectDefinition;
 	private final PermissionCheckerFactory _permissionCheckerFactory;
 	private final RoleLocalService _roleLocalService;
 	private final UserLocalService _userLocalService;

@@ -84,6 +84,8 @@ public class ViewRendererMVCImpl
 
 				viewName = StringBundler.concat(
 					viewName, ".", defaultViewExtension);
+
+				portletRequest.setAttribute(VIEW_NAME, viewName);
 			}
 
 			Map<String, ViewEngine> beansOfType =

@@ -11,8 +11,8 @@ import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntry;
 import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryService;
-import com.liferay.commerce.product.type.grouped.web.internal.util.GroupedCPTypeUtil;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -154,9 +154,6 @@ public class CPDefinitionGroupedEntriesDisplayContext
 			"no-grouped-entries-were-found");
 
 		searchContainer.setOrderByCol(getOrderByCol());
-		searchContainer.setOrderByComparator(
-			GroupedCPTypeUtil.getCPDefinitionGroupedEntryOrderByComparator(
-				getOrderByCol(), getOrderByType()));
 		searchContainer.setOrderByType(getOrderByType());
 		searchContainer.setResultsAndTotal(
 			() ->
@@ -178,12 +175,8 @@ public class CPDefinitionGroupedEntriesDisplayContext
 			long cpDefinitionId)
 		throws PortalException {
 
-		int total =
-			_cpDefinitionGroupedEntryService.getCPDefinitionGroupedEntriesCount(
-				cpDefinitionId);
-
 		return _cpDefinitionGroupedEntryService.getCPDefinitionGroupedEntries(
-			cpDefinitionId, 0, total, null);
+			cpDefinitionId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}
 
 	private ResourceBundle _getResourceBundle(Locale locale) {

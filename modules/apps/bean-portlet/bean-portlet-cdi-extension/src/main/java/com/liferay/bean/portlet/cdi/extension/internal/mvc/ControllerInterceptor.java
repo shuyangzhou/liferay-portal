@@ -35,9 +35,6 @@ import jakarta.portlet.PortletSession;
 import jakarta.portlet.RenderParameters;
 import jakarta.portlet.ResourceResponse;
 import jakarta.portlet.annotations.ActionMethod;
-import jakarta.portlet.annotations.DestroyMethod;
-import jakarta.portlet.annotations.EventMethod;
-import jakarta.portlet.annotations.InitMethod;
 import jakarta.portlet.annotations.RenderMethod;
 import jakarta.portlet.filter.RenderURLWrapper;
 import jakarta.portlet.filter.ResourceURLWrapper;
@@ -183,8 +180,6 @@ public class ControllerInterceptor implements Serializable {
 			}
 		}
 
-		target = invocationContext.getTarget();
-
 		_mvcEvent.fire(
 			new AfterControllerEventImpl(
 				new ResourceInfoImpl(
@@ -215,18 +210,6 @@ public class ControllerInterceptor implements Serializable {
 
 		if (invocationContextMethod.isAnnotationPresent(ActionMethod.class)) {
 			return BeanPortletMethodType.ACTION;
-		}
-
-		if (invocationContextMethod.isAnnotationPresent(DestroyMethod.class)) {
-			return BeanPortletMethodType.DESTROY;
-		}
-
-		if (invocationContextMethod.isAnnotationPresent(EventMethod.class)) {
-			return BeanPortletMethodType.EVENT;
-		}
-
-		if (invocationContextMethod.isAnnotationPresent(InitMethod.class)) {
-			return BeanPortletMethodType.INIT;
 		}
 
 		if (invocationContextMethod.isAnnotationPresent(RenderMethod.class)) {

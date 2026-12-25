@@ -99,7 +99,7 @@ public class AssetVocabularyActionDropdownItemsProvider {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						() ->
-							!_isSystemVocabulary(vocabulary) &&
+							!vocabulary.isSystem() &&
 							_hasPermission(vocabulary, ActionKeys.DELETE),
 						dropdownItem -> {
 							dropdownItem.putData("action", "deleteVocabulary");
@@ -153,14 +153,6 @@ public class AssetVocabularyActionDropdownItemsProvider {
 
 		return AssetVocabularyPermission.contains(
 			_themeDisplay.getPermissionChecker(), vocabulary, actionId);
-	}
-
-	private boolean _isSystemVocabulary(AssetVocabulary vocabulary) {
-		if (vocabulary == null) {
-			return false;
-		}
-
-		return vocabulary.isSystem();
 	}
 
 	private final HttpServletRequest _httpServletRequest;

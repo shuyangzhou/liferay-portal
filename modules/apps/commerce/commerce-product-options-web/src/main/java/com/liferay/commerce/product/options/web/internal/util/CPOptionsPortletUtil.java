@@ -5,17 +5,9 @@
 
 package com.liferay.commerce.product.options.web.internal.util;
 
-import com.liferay.commerce.product.model.CPOptionCategory;
-import com.liferay.commerce.product.model.CPSpecificationOption;
-import com.liferay.commerce.product.util.comparator.CPOptionCategoryModifiedDateComparator;
-import com.liferay.commerce.product.util.comparator.CPOptionCategoryPriorityComparator;
-import com.liferay.commerce.product.util.comparator.CPOptionCategoryTitleComparator;
-import com.liferay.commerce.product.util.comparator.CPSpecificationOptionModifiedDateComparator;
-import com.liferay.commerce.product.util.comparator.CPSpecificationOptionTitleComparator;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.SortFactoryUtil;
-import com.liferay.portal.kernel.util.OrderByComparator;
 
 import java.util.Objects;
 
@@ -24,34 +16,6 @@ import java.util.Objects;
  * @author Andrea Di Giorgi
  */
 public class CPOptionsPortletUtil {
-
-	public static OrderByComparator<CPOptionCategory>
-		getCPOptionCategoryOrderByComparator(
-			String orderByCol, String orderByType) {
-
-		boolean orderByAsc = false;
-
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
-		}
-
-		OrderByComparator<CPOptionCategory> orderByComparator = null;
-
-		if (orderByCol.equals("modified-date")) {
-			orderByComparator =
-				CPOptionCategoryModifiedDateComparator.getInstance(orderByAsc);
-		}
-		else if (orderByCol.equals("group")) {
-			orderByComparator = CPOptionCategoryTitleComparator.getInstance(
-				orderByAsc);
-		}
-		else if (orderByCol.equals("priority")) {
-			orderByComparator = CPOptionCategoryPriorityComparator.getInstance(
-				orderByAsc);
-		}
-
-		return orderByComparator;
-	}
 
 	public static Sort getCPOptionCategorySort(
 		String orderByCol, String orderByType) {
@@ -78,31 +42,6 @@ public class CPOptionsPortletUtil {
 		}
 
 		return sort;
-	}
-
-	public static OrderByComparator<CPSpecificationOption>
-		getCPSpecificationOptionOrderByComparator(
-			String orderByCol, String orderByType) {
-
-		boolean orderByAsc = false;
-
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
-		}
-
-		OrderByComparator<CPSpecificationOption> orderByComparator = null;
-
-		if (orderByCol.equals("label")) {
-			orderByComparator =
-				CPSpecificationOptionTitleComparator.getInstance(orderByAsc);
-		}
-		else if (orderByCol.equals("modified-date")) {
-			orderByComparator =
-				CPSpecificationOptionModifiedDateComparator.getInstance(
-					orderByAsc);
-		}
-
-		return orderByComparator;
 	}
 
 	public static Sort getCPSpecificationOptionSort(

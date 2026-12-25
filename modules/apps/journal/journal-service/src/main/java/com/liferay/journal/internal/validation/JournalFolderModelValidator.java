@@ -5,6 +5,7 @@
 
 package com.liferay.journal.internal.validation;
 
+import com.liferay.depot.group.provider.SiteConnectedGroupGroupProvider;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.journal.configuration.JournalServiceConfiguration;
@@ -25,7 +26,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.validation.ModelValidationResults;
 import com.liferay.portal.validation.ModelValidator;
@@ -110,6 +110,13 @@ public class JournalFolderModelValidator
 
 		JournalFolder folder = _journalFolderLocalService.fetchFolder(folderId);
 
+		if (folder.getRestrictionType() ==
+				JournalFolderConstants.
+					RESTRICTION_TYPE_DDM_STRUCTURES_AND_WORKFLOW) {
+
+			return;
+		}
+
 		int restrictionType =
 			JournalFolderConstants.RESTRICTION_TYPE_DDM_STRUCTURES_AND_WORKFLOW;
 
@@ -124,8 +131,9 @@ public class JournalFolderModelValidator
 			folderId,
 			TransformUtil.transformToLongArray(
 				_journalFolderLocalService.getDDMStructures(
-					_portal.getCurrentAndAncestorSiteGroupIds(
-						folder.getGroupId()),
+					_siteConnectedGroupGroupProvider.
+						getCurrentAndAncestorSiteAndDepotGroupIds(
+							folder.getGroupId(), false, true),
 					parentFolderId, restrictionType),
 				DDMStructure::getStructureId));
 	}
@@ -274,6 +282,6 @@ public class JournalFolderModelValidator
 	private JournalFolderPersistence _journalFolderPersistence;
 
 	@Reference
-	private Portal _portal;
+	private SiteConnectedGroupGroupProvider _siteConnectedGroupGroupProvider;
 
 }

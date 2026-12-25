@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -50,7 +49,7 @@ public class AssetHistogramMetricResourceImpl
 		AnalyticsSettingsManagerUtil.checkSiteIdSynced(
 			_analyticsSettingsManager, group);
 
-		List<Long> analyticsCloudChannelIds = new ArrayList<>();
+		List<Long> analyticsCloudChannelIds = null;
 
 		DepotEntry depotEntry = _depotEntryLocalService.fetchGroupDepotEntry(
 			groupId);

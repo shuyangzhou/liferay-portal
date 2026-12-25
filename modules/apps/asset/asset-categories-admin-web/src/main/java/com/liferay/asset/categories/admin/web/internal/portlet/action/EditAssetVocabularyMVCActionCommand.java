@@ -83,7 +83,8 @@ public class EditAssetVocabularyMVCActionCommand extends BaseMVCActionCommand {
 			vocabulary = _assetVocabularyService.addVocabulary(
 				externalReferenceCode, serviceContext.getScopeGroupId(),
 				StringPool.BLANK, StringPool.BLANK, titleMap, descriptionMap,
-				_getSettings(actionRequest), visibilityType, serviceContext);
+				_getSettings(actionRequest, null), visibilityType,
+				serviceContext);
 		}
 		else {
 
@@ -102,8 +103,8 @@ public class EditAssetVocabularyMVCActionCommand extends BaseMVCActionCommand {
 
 			vocabulary = _assetVocabularyService.updateVocabulary(
 				externalReferenceCode, vocabularyId, StringPool.BLANK, titleMap,
-				descriptionMap, _getSettings(actionRequest), visibilityType,
-				serviceContext);
+				descriptionMap, _getSettings(actionRequest, vocabulary),
+				visibilityType, serviceContext);
 		}
 
 		actionRequest.setAttribute(
@@ -122,7 +123,10 @@ public class EditAssetVocabularyMVCActionCommand extends BaseMVCActionCommand {
 		).buildString();
 	}
 
-	private String _getSettings(ActionRequest actionRequest) throws Exception {
+	private String _getSettings(
+			ActionRequest actionRequest, AssetVocabulary vocabulary)
+		throws Exception {
+
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
@@ -193,17 +197,12 @@ public class EditAssetVocabularyMVCActionCommand extends BaseMVCActionCommand {
 
 		AssetVocabularySettingsHelper assetVocabularySettingsHelper = null;
 
-		long vocabularyId = ParamUtil.getLong(actionRequest, "vocabularyId");
-
-		AssetVocabulary assetVocabulary =
-			_assetVocabularyService.fetchVocabulary(vocabularyId);
-
-		if (assetVocabulary != null) {
-			assetVocabularySettingsHelper = new AssetVocabularySettingsHelper(
-				assetVocabulary.getSettings());
+		if (vocabulary == null) {
+			assetVocabularySettingsHelper = new AssetVocabularySettingsHelper();
 		}
 		else {
-			assetVocabularySettingsHelper = new AssetVocabularySettingsHelper();
+			assetVocabularySettingsHelper = new AssetVocabularySettingsHelper(
+				vocabulary.getSettings());
 		}
 
 		assetVocabularySettingsHelper.setClassNameIdsAndClassTypePKs(

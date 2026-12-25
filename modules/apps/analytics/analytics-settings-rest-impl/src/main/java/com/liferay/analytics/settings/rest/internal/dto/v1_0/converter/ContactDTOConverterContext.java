@@ -14,21 +14,20 @@ import java.util.Locale;
 /**
  * @author Riccardo Ferrari
  */
-public class ContactAccountGroupDTOConverterContext
-	extends DefaultDTOConverterContext {
+public class ContactDTOConverterContext extends DefaultDTOConverterContext {
 
-	public ContactAccountGroupDTOConverterContext(
-		Object id, Locale locale, String[] syncedAccountGroupIds) {
+	public ContactDTOConverterContext(
+		Object id, Locale locale, String[] selectedIds) {
 
 		super(false, new HashMap<>(), null, id, locale, null, null);
 
-		_syncedAccountGroupIds = syncedAccountGroupIds;
+		_selectedIds = selectedIds;
 	}
 
-	public boolean isSelected(String accountGroupId) {
-		return ArrayUtil.contains(_syncedAccountGroupIds, accountGroupId);
+	public boolean isSelected(String id) {
+		return ArrayUtil.contains(_selectedIds, id);
 	}
 
-	private final String[] _syncedAccountGroupIds;
+	private final String[] _selectedIds;
 
 }

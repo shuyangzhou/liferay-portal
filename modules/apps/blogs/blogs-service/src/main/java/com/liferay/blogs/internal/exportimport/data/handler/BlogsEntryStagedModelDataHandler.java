@@ -477,13 +477,6 @@ public class BlogsEntryStagedModelDataHandler
 			portletDataContext.getReferenceDataElements(
 				entry, AssetDisplayPageEntry.class);
 
-		Map<Long, Long> articleNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				BlogsEntry.class);
-
-		articleNewPrimaryKeys.put(
-			entry.getEntryId(), importedEntry.getEntryId());
-
 		if (ListUtil.isEmpty(assetDisplayPageEntryElements)) {
 			AssetDisplayPageEntry existingAssetDisplayPageEntry =
 				_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
@@ -544,13 +537,6 @@ public class BlogsEntryStagedModelDataHandler
 		List<Element> friendlyURLEntryElements =
 			portletDataContext.getReferenceDataElements(
 				entry, FriendlyURLEntry.class);
-
-		Map<Long, Long> articleNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				BlogsEntry.class);
-
-		articleNewPrimaryKeys.put(
-			entry.getEntryId(), importedEntry.getEntryId());
 
 		Set<Long> importedFriendlyURLEntryIds = new HashSet<>();
 

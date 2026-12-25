@@ -16,7 +16,6 @@ import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderNoteLocalService;
 import com.liferay.commerce.util.CommerceChannelConfigurationUtil;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluator;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -42,14 +41,12 @@ public class CommerceOrderNoteRecipientIdsNotificationTermEvaluator
 		AccountRoleLocalService accountRoleLocalService,
 		CommerceOrderLocalService commerceOrderLocalService,
 		CommerceOrderNoteLocalService commerceOrderNoteLocalService,
-		ObjectDefinition objectDefinition, RoleLocalService roleLocalService,
-		UserLocalService userLocalService) {
+		RoleLocalService roleLocalService, UserLocalService userLocalService) {
 
 		_accountEntryUserRelLocalService = accountEntryUserRelLocalService;
 		_accountRoleLocalService = accountRoleLocalService;
 		_commerceOrderLocalService = commerceOrderLocalService;
 		_commerceOrderNoteLocalService = commerceOrderNoteLocalService;
-		_objectDefinition = objectDefinition;
 		_roleLocalService = roleLocalService;
 		_userLocalService = userLocalService;
 	}
@@ -59,9 +56,7 @@ public class CommerceOrderNoteRecipientIdsNotificationTermEvaluator
 		throws PortalException {
 
 		if (!(object instanceof Map) ||
-			!termName.equals("[%COMMERCEORDERNOTE_RECIPIENT_IDS%]") ||
-			!"CommerceOrderNote".equalsIgnoreCase(
-				_objectDefinition.getShortName())) {
+			!termName.equals("[%COMMERCEORDERNOTE_RECIPIENT_IDS%]")) {
 
 			return termName;
 		}
@@ -167,7 +162,6 @@ public class CommerceOrderNoteRecipientIdsNotificationTermEvaluator
 	private final AccountRoleLocalService _accountRoleLocalService;
 	private final CommerceOrderLocalService _commerceOrderLocalService;
 	private final CommerceOrderNoteLocalService _commerceOrderNoteLocalService;
-	private final ObjectDefinition _objectDefinition;
 	private final RoleLocalService _roleLocalService;
 	private final UserLocalService _userLocalService;
 

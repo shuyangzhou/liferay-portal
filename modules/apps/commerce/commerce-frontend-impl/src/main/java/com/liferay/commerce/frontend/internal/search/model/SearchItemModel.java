@@ -27,10 +27,6 @@ public class SearchItemModel {
 		return _subtitle;
 	}
 
-	public String getThumbnailUrl() {
-		return _thumbnailUrl;
-	}
-
 	public String getTitle() {
 		return _title;
 	}
@@ -55,10 +51,6 @@ public class SearchItemModel {
 		_subtitle = subtitle;
 	}
 
-	public void setThumbnailUrl(String thumbnailUrl) {
-		_thumbnailUrl = thumbnailUrl;
-	}
-
 	public void setUrl(String url) {
 		_url = url;
 	}
@@ -66,7 +58,6 @@ public class SearchItemModel {
 	private String _icon;
 	private String _image;
 	private String _subtitle;
-	private String _thumbnailUrl;
 	private final String _title;
 	private final String _type;
 	private String _url;

@@ -8,8 +8,6 @@ package com.liferay.commerce.currency.web.internal.portlet.action;
 import com.liferay.commerce.currency.configuration.CommerceCurrencyConfiguration;
 import com.liferay.commerce.currency.constants.CommerceCurrencyExchangeRateConstants;
 import com.liferay.commerce.currency.constants.CommerceCurrencyPortletKeys;
-import com.liferay.commerce.currency.exception.CommerceCurrencyCodeException;
-import com.liferay.commerce.currency.exception.CommerceCurrencyNameException;
 import com.liferay.commerce.currency.exception.NoSuchCurrencyException;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyService;
@@ -74,18 +72,6 @@ public class EditExchangeRateMVCActionCommand extends BaseMVCActionCommand {
 				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
-			}
-			else if (exception instanceof CommerceCurrencyCodeException ||
-					 exception instanceof CommerceCurrencyNameException) {
-
-				hideDefaultErrorMessage(actionRequest);
-				hideDefaultSuccessMessage(actionRequest);
-
-				SessionErrors.add(actionRequest, exception.getClass());
-
-				actionResponse.setRenderParameter(
-					"mvcRenderCommandName",
-					"/commerce_currency/edit_commerce_currency");
 			}
 			else {
 				throw exception;

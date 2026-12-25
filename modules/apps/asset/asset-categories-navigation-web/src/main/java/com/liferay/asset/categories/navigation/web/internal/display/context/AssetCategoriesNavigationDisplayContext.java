@@ -23,12 +23,10 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.KeyValuePairComparator;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -78,20 +76,16 @@ public class AssetCategoriesNavigationDisplayContext {
 			return _assetVocabularies;
 		}
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		long[] groupIds = new long[0];
 
 		try {
 			groupIds =
 				SiteConnectedGroupGroupProviderUtil.
 					getCurrentAndAncestorSiteAndDepotGroupIds(
-						themeDisplay.getScopeGroupId());
+						_themeDisplay.getScopeGroupId());
 		}
 		catch (PortalException portalException) {
-			groupIds = new long[] {themeDisplay.getScopeGroupId()};
+			groupIds = new long[] {_themeDisplay.getScopeGroupId()};
 
 			_log.error(portalException);
 		}
@@ -156,17 +150,14 @@ public class AssetCategoriesNavigationDisplayContext {
 			return _ddmTemplateAssetVocabularies;
 		}
 
-		String[] assetVocabularyIds = _getAssetVocabularyIds();
-
 		if (_assetCategoriesNavigationPortletInstanceConfiguration.
-				allAssetVocabularies() ||
-			(assetVocabularyIds == null)) {
+				allAssetVocabularies()) {
 
 			_ddmTemplateAssetVocabularies = getAssetVocabularies();
 		}
 		else {
-			_ddmTemplateAssetVocabularies = TransformUtil.transformToList(
-				StringUtil.split(StringUtil.merge(assetVocabularyIds), 0L),
+			_ddmTemplateAssetVocabularies = TransformUtil.transform(
+				_getAssetVocabularyIds(),
 				assetVocabularyId -> {
 					try {
 						return AssetVocabularyServiceUtil.fetchVocabulary(
@@ -217,11 +208,7 @@ public class AssetCategoriesNavigationDisplayContext {
 		}
 
 		if (displayStyleGroupId <= 0) {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)_httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			displayStyleGroupId = themeDisplay.getScopeGroupId();
+			displayStyleGroupId = _themeDisplay.getScopeGroupId();
 		}
 
 		_displayStyleGroupId = displayStyleGroupId;
@@ -257,10 +244,11 @@ public class AssetCategoriesNavigationDisplayContext {
 		return assetVocabulary.getVocabularyId();
 	}
 
-	private String[] _getAssetVocabularyIds() {
+	private List<Long> _getAssetVocabularyIds() {
+		List<Long> assetVocabularyIds = new ArrayList<>();
+
 		Map<String, Queue<String>> assetVocabularyExternalReferenceCodesMap =
 			new LinkedHashMap<>();
-		List<Long> assetVocabularyIds = new ArrayList<>();
 
 		PortletPreferences portletPreferences = _renderRequest.getPreferences();
 
@@ -350,18 +338,14 @@ public class AssetCategoriesNavigationDisplayContext {
 			}
 		}
 
-		return ArrayUtil.toStringArray(assetVocabularyIds);
+		return assetVocabularyIds;
 	}
 
 	private String _getTitle(AssetVocabulary assetVocabulary) {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		String title = HtmlUtil.escape(
-			assetVocabulary.getTitle(themeDisplay.getLanguageId()));
+			assetVocabulary.getTitle(_themeDisplay.getLanguageId()));
 
-		if (assetVocabulary.getGroupId() == themeDisplay.getCompanyGroupId()) {
+		if (assetVocabulary.getGroupId() == _themeDisplay.getCompanyGroupId()) {
 			title +=
 				" (" + LanguageUtil.get(_httpServletRequest, "global") + ")";
 		}

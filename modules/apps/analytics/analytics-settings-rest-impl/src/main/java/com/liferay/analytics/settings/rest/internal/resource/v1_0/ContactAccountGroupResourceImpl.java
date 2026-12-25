@@ -10,7 +10,7 @@ import com.liferay.account.model.AccountGroupTable;
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.dto.v1_0.ContactAccountGroup;
-import com.liferay.analytics.settings.rest.internal.dto.v1_0.converter.ContactAccountGroupDTOConverterContext;
+import com.liferay.analytics.settings.rest.internal.dto.v1_0.converter.ContactDTOConverterContext;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.ContactAccountGroupResource;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -61,7 +61,7 @@ public class ContactAccountGroupResourceImpl
 			transform(
 				accountGroupBaseModelSearchResult.getBaseModels(),
 				accountGroup -> _contactAccountGroupDTOConverter.toDTO(
-					new ContactAccountGroupDTOConverterContext(
+					new ContactDTOConverterContext(
 						accountGroup.getAccountGroupId(),
 						contextAcceptLanguage.getPreferredLocale(),
 						analyticsConfiguration.syncedAccountGroupIds()),

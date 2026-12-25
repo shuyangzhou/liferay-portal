@@ -11,22 +11,16 @@ import com.liferay.commerce.address.web.internal.display.context.helper.Commerce
 import com.liferay.commerce.constants.CommerceAccountActionKeys;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelConstants;
-import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelService;
-import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,17 +40,14 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 			CommerceAddressService commerceAddressService,
 			CommerceChannelAccountEntryRelService
 				commerceChannelAccountEntryRelService,
-			CommerceChannelService commerceChannelService,
 			HttpServletRequest httpServletRequest, Language language)
 		throws PortalException {
 
 		_accountEntryModelResourcePermission =
 			accountEntryModelResourcePermission;
-		_accountEntryService = accountEntryService;
 		_commerceAddressService = commerceAddressService;
 		_commerceChannelAccountEntryRelService =
 			commerceChannelAccountEntryRelService;
-		_commerceChannelService = commerceChannelService;
 		_language = language;
 
 		long accountEntryId = ParamUtil.getLong(
@@ -186,19 +177,6 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		return creationMenu;
 	}
 
-	public List<CommerceChannel> getFilteredCommerceChannels()
-		throws PortalException {
-
-		long[] commerceChannelIds = _getFilteredCommerceChannelIds();
-
-		return ListUtil.filter(
-			_commerceChannelService.getEligibleCommerceChannels(
-				_accountEntry.getAccountEntryId(), null, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS),
-			commerceChannel -> !ArrayUtil.contains(
-				commerceChannelIds, commerceChannel.getCommerceChannelId()));
-	}
-
 	public String getModalTitle() {
 		if (CommerceChannelAccountEntryRelConstants.TYPE_BILLING_ADDRESS ==
 				_type) {
@@ -229,77 +207,13 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 			_accountEntry.getAccountEntryId(), actionId);
 	}
 
-	public boolean isCommerceAddressSelected(long commerceAddressId)
-		throws PortalException {
-
-		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
-			fetchCommerceChannelAccountEntryRel();
-
-		if (commerceChannelAccountEntryRel == null) {
-			return false;
-		}
-
-		if (commerceChannelAccountEntryRel.getClassPK() == commerceAddressId) {
-			return true;
-		}
-
-		return false;
-	}
-
-	public boolean isCommerceChannelSelected(long commerceChannelId)
-		throws PortalException {
-
-		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
-			fetchCommerceChannelAccountEntryRel();
-
-		if (commerceChannelAccountEntryRel == null) {
-			if (commerceChannelId == 0) {
-				return true;
-			}
-
-			return false;
-		}
-
-		if (commerceChannelAccountEntryRel.getCommerceChannelId() ==
-				commerceChannelId) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private long[] _getFilteredCommerceChannelIds() throws PortalException {
-		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
-			fetchCommerceChannelAccountEntryRel();
-
-		long[] commerceChannelIds = TransformUtil.transformToLongArray(
-			_commerceChannelAccountEntryRelService.
-				getCommerceChannelAccountEntryRels(
-					_accountEntry.getAccountEntryId(), _type, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS, null),
-			CommerceChannelAccountEntryRel::getCommerceChannelId);
-
-		if (commerceChannelAccountEntryRel == null) {
-			return commerceChannelIds;
-		}
-
-		return ArrayUtil.filter(
-			commerceChannelIds,
-			commerceChannelId ->
-				commerceChannelAccountEntryRel.getCommerceChannelId() !=
-					commerceChannelId);
-	}
-
 	private final AccountEntry _accountEntry;
 	private final ModelResourcePermission<AccountEntry>
 		_accountEntryModelResourcePermission;
-	private final AccountEntryService _accountEntryService;
 	private final CommerceAddressRequestHelper _commerceAddressRequestHelper;
 	private final CommerceAddressService _commerceAddressService;
 	private final CommerceChannelAccountEntryRelService
 		_commerceChannelAccountEntryRelService;
-	private final CommerceChannelService _commerceChannelService;
 	private final Language _language;
 	private final int _type;
 

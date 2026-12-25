@@ -25,12 +25,9 @@ import jakarta.validation.Validator;
 
 import jakarta.ws.rs.core.Configuration;
 
-import java.beans.BeanInfo;
-import java.beans.Introspector;
-import java.beans.PropertyDescriptor;
-
 import java.lang.reflect.Method;
 
+import org.springframework.aop.scope.ScopedObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
@@ -72,22 +69,8 @@ public class BeanPortletMethodDecoratorMVCImpl
 		Object eventObject = _applicationContext.getBean(beanClass);
 
 		try {
-			BeanInfo beanInfo = Introspector.getBeanInfo(
-				eventObject.getClass());
-
-			PropertyDescriptor[] propertyDescriptors =
-				beanInfo.getPropertyDescriptors();
-
-			for (PropertyDescriptor propertyDescriptor : propertyDescriptors) {
-				String propertyDescriptorName = propertyDescriptor.getName();
-
-				if (propertyDescriptorName.equals("targetObject")) {
-					Method method = propertyDescriptor.getReadMethod();
-
-					eventObject = method.invoke(eventObject);
-
-					break;
-				}
+			if (eventObject instanceof ScopedObject scopedObject) {
+				eventObject = scopedObject.getTargetObject();
 			}
 		}
 		catch (Exception exception) {

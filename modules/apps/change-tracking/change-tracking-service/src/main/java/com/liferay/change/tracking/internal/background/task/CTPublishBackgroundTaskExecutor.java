@@ -337,7 +337,7 @@ public class CTPublishBackgroundTaskExecutor
 
 		Set<Long> userIds = SetUtil.fromArray(
 			_ctUserNotificationSender.getPublicationRoleUserIds(
-				ctCollection, true, PublicationRoleConstants.NAME_ADMIN,
+				ctCollection, PublicationRoleConstants.NAME_ADMIN,
 				PublicationRoleConstants.NAME_EDITOR,
 				PublicationRoleConstants.NAME_PUBLISHER));
 

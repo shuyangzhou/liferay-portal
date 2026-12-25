@@ -1184,7 +1184,7 @@ public class GetEntryRenderDataMVCResourceCommand
 		boolean assignedToUserId = Objects.equals(
 			workflowTask.getAssigneeUserId(), themeDisplay.getUserId());
 
-		if ((workflowTask.getAssigneeUserId() == -1) || !assignedToUserId) {
+		if (!assignedToUserId) {
 			jsonArray = jsonArray.put(
 				JSONUtil.put(
 					"href",

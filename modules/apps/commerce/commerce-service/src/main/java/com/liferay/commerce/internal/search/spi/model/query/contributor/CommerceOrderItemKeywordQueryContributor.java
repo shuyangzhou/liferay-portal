@@ -63,8 +63,6 @@ public class CommerceOrderItemKeywordQueryContributor
 		if (Validator.isNotNull(keywords)) {
 			keywords = StringUtil.toLowerCase(keywords);
 
-			BooleanQuery searchQuery = new BooleanQuery();
-
 			booleanQuery.add(
 				new TermQuery("sku.1_10_ngram", keywords),
 				BooleanClauseOccur.SHOULD);
@@ -77,13 +75,6 @@ public class CommerceOrderItemKeywordQueryContributor
 			multiMatchQuery.setType(MultiMatchQuery.Type.PHRASE_PREFIX);
 
 			booleanQuery.add(multiMatchQuery, BooleanClauseOccur.SHOULD);
-
-			if (searchContext.isAndSearch()) {
-				searchQuery.add(booleanQuery, BooleanClauseOccur.MUST);
-			}
-			else {
-				searchQuery.add(booleanQuery, BooleanClauseOccur.SHOULD);
-			}
 		}
 	}
 

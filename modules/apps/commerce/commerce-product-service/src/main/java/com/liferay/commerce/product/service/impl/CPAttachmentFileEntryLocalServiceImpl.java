@@ -949,27 +949,22 @@ public class CPAttachmentFileEntryLocalServiceImpl
 					" commerce product attachment file entries");
 		}
 
-		if ((cpAttachmentFileEntries != null) &&
-			!cpAttachmentFileEntries.isEmpty()) {
+		for (CPAttachmentFileEntry cpAttachmentFileEntry :
+				cpAttachmentFileEntries) {
 
-			for (CPAttachmentFileEntry cpAttachmentFileEntry :
-					cpAttachmentFileEntries) {
+			long userId = _portal.getValidUserId(
+				cpAttachmentFileEntry.getCompanyId(),
+				cpAttachmentFileEntry.getUserId());
 
-				long userId = _portal.getValidUserId(
-					cpAttachmentFileEntry.getCompanyId(),
-					cpAttachmentFileEntry.getUserId());
+			ServiceContext serviceContext = new ServiceContext();
 
-				ServiceContext serviceContext = new ServiceContext();
+			serviceContext.setCommand(Constants.UPDATE);
+			serviceContext.setScopeGroupId(cpAttachmentFileEntry.getGroupId());
 
-				serviceContext.setCommand(Constants.UPDATE);
-				serviceContext.setScopeGroupId(
-					cpAttachmentFileEntry.getGroupId());
-
-				cpAttachmentFileEntryLocalService.updateStatus(
-					userId, cpAttachmentFileEntry.getCPAttachmentFileEntryId(),
-					WorkflowConstants.STATUS_EXPIRED, serviceContext,
-					new HashMap<String, Serializable>());
-			}
+			cpAttachmentFileEntryLocalService.updateStatus(
+				userId, cpAttachmentFileEntry.getCPAttachmentFileEntryId(),
+				WorkflowConstants.STATUS_EXPIRED, serviceContext,
+				new HashMap<String, Serializable>());
 		}
 	}
 

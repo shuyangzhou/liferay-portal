@@ -58,17 +58,6 @@ public class AddAccountEntryAddressListTypesPortalInstanceLifecycleListener
 				AccountListTypeConstants.ACCOUNT_ENTRY_ADDRESS_TYPE_SHIPPING,
 				AccountListTypeConstants.ACCOUNT_ENTRY_ADDRESS);
 		}
-
-		if (!_hasListType(
-				company.getCompanyId(),
-				AccountListTypeConstants.ACCOUNT_ENTRY_ADDRESS_TYPE_BILLING,
-				AccountListTypeConstants.ACCOUNT_ENTRY_ADDRESS)) {
-
-			_listTypeLocalService.addListType(
-				company.getCompanyId(),
-				AccountListTypeConstants.ACCOUNT_ENTRY_ADDRESS_TYPE_BILLING,
-				AccountListTypeConstants.ACCOUNT_ENTRY_ADDRESS);
-		}
 	}
 
 	private boolean _hasListType(long companyId, String name, String type) {

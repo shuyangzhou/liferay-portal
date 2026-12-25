@@ -27,9 +27,7 @@ public class CPQuery {
 	};
 
 	public static String checkOrderByCol(String orderByCol) {
-		if (ArrayUtil.contains(ORDER_BY_COLUMNS, orderByCol) ||
-			(orderByCol != null)) {
-
+		if (orderByCol != null) {
 			return orderByCol;
 		}
 

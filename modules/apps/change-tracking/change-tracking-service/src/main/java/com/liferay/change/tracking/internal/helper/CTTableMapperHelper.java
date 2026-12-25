@@ -75,14 +75,6 @@ public class CTTableMapperHelper {
 			_rightModelClass, addedMappings, removedMappings);
 	}
 
-	public Class<?> getLeftModelClass() {
-		return _leftModelClass;
-	}
-
-	public Class<?> getRightModelClass() {
-		return _rightModelClass;
-	}
-
 	public void publish(
 			long ctCollectionId, PortalCacheManager<?, ?> portalCacheManager)
 		throws Exception {
@@ -272,13 +264,10 @@ public class CTTableMapperHelper {
 				StringBundler.concat(
 					"insert into ", _tableName, " (companyId, ",
 					_leftColumnName, ", ", _rightColumnName,
-					", ctCollectionId) select t1.companyId, t1.",
-					_leftColumnName, ", t1.", _rightColumnName,
-					", 0 as ctCollectionId from ", _tableName, " t1 left join ",
-					_tableName, " t2 on t2.ctCollectionId = 0 and t2.",
-					_leftColumnName, " = t1.", _leftColumnName, " and t2.",
-					_rightColumnName, " = t1.", _rightColumnName,
-					" where t1.ctCollectionId = ? and t1.ctChangeType = ?"))) {
+					", ctCollectionId) select companyId, ", _leftColumnName,
+					", ", _rightColumnName, ", 0 as ctCollectionId from ",
+					_tableName,
+					" where ctCollectionId = ? and ctChangeType = ?"))) {
 
 			preparedStatement.setLong(1, ctCollectionId);
 			preparedStatement.setBoolean(2, true);

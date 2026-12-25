@@ -16,16 +16,12 @@ import org.osgi.service.component.annotations.Component;
  */
 @Component(service = ProblemMapper.class)
 public class RequiredSiteExceptionProblemMapper
-	implements ProblemMapper
-		<RequiredGroupException.MustNotDeactivateSystemGroup> {
+	implements ProblemMapper<RequiredGroupException> {
 
 	@Override
-	public Problem getProblem(
-		RequiredGroupException.MustNotDeactivateSystemGroup
-			mustNotDeactivateSystemGroup) {
-
+	public Problem getProblem(RequiredGroupException requiredGroupException) {
 		return ProblemUtil.getProblem(
-			Problem.Status.METHOD_NOT_ALLOWED, mustNotDeactivateSystemGroup);
+			Problem.Status.METHOD_NOT_ALLOWED, requiredGroupException);
 	}
 
 }

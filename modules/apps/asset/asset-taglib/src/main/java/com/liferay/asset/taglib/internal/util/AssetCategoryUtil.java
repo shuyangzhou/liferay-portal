@@ -12,8 +12,6 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalServiceUtil;
 import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -23,6 +21,7 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -111,27 +110,6 @@ public class AssetCategoryUtil {
 			portletURL.toString(), null, portletBreadcrumbEntry);
 	}
 
-	public static long[] filterCategoryIds(
-		long vocabularyId, long[] categoryIds) {
-
-		List<Long> filteredCategoryIds = TransformUtil.transformToList(
-			categoryIds,
-			categoryId -> {
-				AssetCategory category =
-					AssetCategoryLocalServiceUtil.fetchCategory(categoryId);
-
-				if ((category == null) ||
-					(category.getVocabularyId() != vocabularyId)) {
-
-					return null;
-				}
-
-				return category.getCategoryId();
-			});
-
-		return ArrayUtil.toLongArray(filteredCategoryIds);
-	}
-
 	public static String[] getCategoryIdsTitles(
 		String categoryIds, String categoryNames, long vocabularyId,
 		ThemeDisplay themeDisplay) {
@@ -140,47 +118,30 @@ public class AssetCategoryUtil {
 			return new String[] {categoryIds, categoryNames};
 		}
 
-		long[] categoryIdsArray = GetterUtil.getLongValues(
-			StringUtil.split(categoryIds));
+		List<AssetCategory> assetCategories = TransformUtil.transformToList(
+			GetterUtil.getLongValues(StringUtil.split(categoryIds)),
+			categoryId -> {
+				AssetCategory assetCategory =
+					AssetCategoryLocalServiceUtil.fetchCategory(categoryId);
 
-		if (vocabularyId > 0) {
-			categoryIdsArray = filterCategoryIds(
-				vocabularyId, categoryIdsArray);
-		}
+				if ((assetCategory == null) ||
+					(assetCategory.getVocabularyId() != vocabularyId)) {
 
-		if (categoryIdsArray.length == 0) {
-			return new String[] {StringPool.BLANK, StringPool.BLANK};
-		}
+					return null;
+				}
 
-		StringBundler categoryIdsSB = new StringBundler(
-			categoryIdsArray.length * 2);
-		StringBundler categoryNamesSB = new StringBundler(
-			categoryIdsArray.length * 2);
+				return assetCategory;
+			});
 
-		for (long categoryId : categoryIdsArray) {
-			AssetCategory category =
-				AssetCategoryLocalServiceUtil.fetchCategory(categoryId);
-
-			if (category == null) {
-				continue;
-			}
-
-			categoryIdsSB.append(categoryId);
-			categoryIdsSB.append(StringPool.COMMA);
-
-			categoryNamesSB.append(category.getTitle(themeDisplay.getLocale()));
-			categoryNamesSB.append(CATEGORY_SEPARATOR);
-		}
-
-		if (categoryIdsSB.index() > 0) {
-			categoryIdsSB.setIndex(categoryIdsSB.index() - 1);
-			categoryNamesSB.setIndex(categoryNamesSB.index() - 1);
-
-			categoryIds = categoryIdsSB.toString();
-			categoryNames = categoryNamesSB.toString();
-		}
-
-		return new String[] {categoryIds, categoryNames};
+		return new String[] {
+			ListUtil.toString(
+				assetCategories, AssetCategory.CATEGORY_ID_ACCESSOR),
+			ListUtil.toString(
+				assetCategories,
+				assetCategory -> assetCategory.getTitle(
+					themeDisplay.getLocale()),
+				CATEGORY_SEPARATOR)
+		};
 	}
 
 	public static boolean isViewable(

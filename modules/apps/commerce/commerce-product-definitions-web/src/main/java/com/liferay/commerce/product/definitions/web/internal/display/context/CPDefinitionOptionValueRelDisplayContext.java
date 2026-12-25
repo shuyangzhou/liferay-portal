@@ -10,15 +10,12 @@ import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.display.context.BaseCPDefinitionsDisplayContext;
 import com.liferay.commerce.product.exception.CPDefinitionDisplayDateException;
-import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.service.CommerceCatalogLocalService;
-import com.liferay.commerce.product.servlet.taglib.ui.constants.CPDefinitionScreenNavigationConstants;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -48,26 +45,13 @@ public class CPDefinitionOptionValueRelDisplayContext
 
 	public CPDefinitionOptionValueRelDisplayContext(
 		ActionHelper actionHelper,
-		CommerceCatalogLocalService commerceCatalogLocalService,
 		CommerceCurrencyLocalService commerceCurrencyLocalService,
 		HttpServletRequest httpServletRequest, Portal portal) {
 
 		super(actionHelper, httpServletRequest);
 
-		_commerceCatalogLocalService = commerceCatalogLocalService;
 		_commerceCurrencyLocalService = commerceCurrencyLocalService;
 		_portal = portal;
-	}
-
-	public CPInstance fetchCPInstance() throws PortalException {
-		CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
-			getCPDefinitionOptionValueRel();
-
-		if (cpDefinitionOptionValueRel == null) {
-			return null;
-		}
-
-		return cpDefinitionOptionValueRel.fetchCPInstance();
 	}
 
 	public CPDefinitionOptionRel getCPDefinitionOptionRel()
@@ -142,11 +126,7 @@ public class CPDefinitionOptionValueRelDisplayContext
 	}
 
 	public CommerceCurrency getCommerceCurrency() throws PortalException {
-		CPDefinition cpDefinition = getCPDefinition();
-
-		CommerceCatalog commerceCatalog =
-			_commerceCatalogLocalService.fetchCommerceCatalogByGroupId(
-				cpDefinition.getGroupId());
+		CommerceCatalog commerceCatalog = getCommerceCatalog();
 
 		return _commerceCurrencyLocalService.getCommerceCurrency(
 			commerceCatalog.getCompanyId(),
@@ -216,11 +196,6 @@ public class CPDefinitionOptionValueRelDisplayContext
 		).buildString();
 	}
 
-	@Override
-	public String getScreenNavigationCategoryKey() {
-		return CPDefinitionScreenNavigationConstants.CATEGORY_KEY_OPTIONS;
-	}
-
 	public TimeZone getTimeZone() throws PortalException {
 		CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
 			getCPDefinitionOptionValueRel();
@@ -276,7 +251,6 @@ public class CPDefinitionOptionValueRelDisplayContext
 		return timeZone;
 	}
 
-	private final CommerceCatalogLocalService _commerceCatalogLocalService;
 	private final CommerceCurrencyLocalService _commerceCurrencyLocalService;
 	private CPDefinitionOptionRel _cpDefinitionOptionRel;
 	private final Portal _portal;

@@ -22,7 +22,6 @@ import jakarta.portlet.ResourceURL;
 import jakarta.servlet.ServletContext;
 
 import java.util.Map;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -79,15 +78,13 @@ public class CTNotificationsPortletConfigurationIcon
 				CTPortletKeys.PUBLICATIONS,
 				"hideContextChangeWarningExpiryTime"));
 
-		if (Objects.equals(hideContextChangeWarningExpiryTime, -1L)) {
+		if ((hideContextChangeWarningExpiryTime == -1) ||
+			(hideContextChangeWarningExpiryTime > System.currentTimeMillis())) {
+
 			return true;
 		}
 
-		if (hideContextChangeWarningExpiryTime <= System.currentTimeMillis()) {
-			return false;
-		}
-
-		return true;
+		return false;
 	}
 
 	@Override

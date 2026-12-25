@@ -217,13 +217,15 @@ public class CommercePriceListIndexer extends BaseIndexer<CommercePriceList> {
 			FIELD_EXTERNAL_REFERENCE_CODE,
 			commercePriceList.getExternalReferenceCode(), true);
 
-		long commerceCatalogId = _getCatalogId(commercePriceList);
+		long commerceCatalogId = 0;
 
 		CommerceCatalog commerceCatalog =
-			_commerceCatalogLocalService.fetchCommerceCatalog(
-				commerceCatalogId);
+			_commerceCatalogLocalService.fetchCommerceCatalogByGroupId(
+				commercePriceList.getGroupId());
 
 		if (commerceCatalog != null) {
+			commerceCatalogId = commerceCatalog.getCommerceCatalogId();
+
 			document.addKeyword(
 				"accountEntryId", commerceCatalog.getAccountEntryId());
 		}
@@ -317,20 +319,6 @@ public class CommercePriceListIndexer extends BaseIndexer<CommercePriceList> {
 
 		return _commercePriceListLocalService.
 			getIndexableActionableDynamicQuery();
-	}
-
-	private long _getCatalogId(CommercePriceList commercePriceList)
-		throws Exception {
-
-		CommerceCatalog commerceCatalog =
-			_commerceCatalogLocalService.fetchCommerceCatalogByGroupId(
-				commercePriceList.getGroupId());
-
-		if (commerceCatalog == null) {
-			return 0L;
-		}
-
-		return commerceCatalog.getCommerceCatalogId();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

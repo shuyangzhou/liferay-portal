@@ -122,8 +122,6 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 		CommerceContext commerceContext = _getCommerceContext(
 			httpServletRequest);
 
-		CommerceOrder commerceOrder = null;
-
 		String commerceCurrencyCode = null;
 
 		CommerceCurrency commerceCurrency =
@@ -135,12 +133,6 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 
 		AccountEntry accountEntry = commerceContext.getAccountEntry();
 
-		if (accountEntry != null) {
-			commerceOrder = _commerceOrderService.addCommerceOrder(
-				commerceContext.getCommerceChannelGroupId(),
-				accountEntry.getAccountEntryId(), commerceCurrencyCode, 0);
-		}
-
 		if (accountEntry == null) {
 			throw new CommerceOrderValidatorException(
 				Collections.singletonList(
@@ -150,6 +142,10 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 							_portal.getLocale(httpServletRequest),
 							"please-select-a-valid-account"))));
 		}
+
+		CommerceOrder commerceOrder = _commerceOrderService.addCommerceOrder(
+			commerceContext.getCommerceChannelGroupId(),
+			accountEntry.getAccountEntryId(), commerceCurrencyCode, 0);
 
 		setCurrentCommerceOrder(httpServletRequest, commerceOrder);
 
@@ -175,9 +171,7 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderId);
 
-		httpSession.removeAttribute(
-			CommerceOrder.class.getName() + StringPool.POUND +
-				commerceOrder.getGroupId());
+		httpSession.removeAttribute(getCookieName(commerceOrder.getGroupId()));
 
 		_commerceOrderService.deleteCommerceOrder(commerceOrderId);
 	}
@@ -272,49 +266,36 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 			groupId, CommercePortletKeys.COMMERCE_ORDER_CONTENT);
 
 		if ((plid > 0) && (commerceOrder != null) && !commerceOrder.isOpen()) {
-			PortletURL portletURL = _getPortletURL(
-				groupId, httpServletRequest,
-				CommercePortletKeys.COMMERCE_ORDER_CONTENT);
-
-			if (commerceOrder != null) {
-				portletURL.setParameter(
-					"mvcRenderCommandName",
-					"/commerce_order_content/view_commerce_order_details");
-				portletURL.setParameter(
-					"backURL",
-					ParamUtil.getString(httpServletRequest, "backURL"));
-				portletURL.setParameter(
-					"commerceOrderUuid",
-					String.valueOf(commerceOrder.getUuid()));
-				portletURL.setParameter(
-					"commerceOrderId",
-					String.valueOf(commerceOrder.getCommerceOrderId()));
-			}
-
-			return portletURL.toString();
+			return PortletURLBuilder.create(
+				_getPortletURL(
+					groupId, httpServletRequest,
+					CommercePortletKeys.COMMERCE_ORDER_CONTENT)
+			).setMVCRenderCommandName(
+				"/commerce_order_content/view_commerce_order_details"
+			).setBackURL(
+				ParamUtil.getString(httpServletRequest, "backURL")
+			).setParameter(
+				"commerceOrderId", commerceOrder.getCommerceOrderId()
+			).setParameter(
+				"commerceOrderUuid", commerceOrder.getUuid()
+			).buildString();
 		}
 
 		plid = _portal.getPlidFromPortletId(
 			groupId, CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT);
 
 		if ((plid > 0) && (commerceOrder != null) && commerceOrder.isOpen()) {
-			PortletURL portletURL = _getPortletURL(
-				groupId, httpServletRequest,
-				CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT);
-
-			if (commerceOrder != null) {
-				portletURL.setParameter(
-					"mvcRenderCommandName",
-					"/commerce_open_order_content/edit_commerce_order");
-				portletURL.setParameter(
-					"backURL",
-					ParamUtil.getString(httpServletRequest, "backURL"));
-				portletURL.setParameter(
-					"commerceOrderUuid",
-					String.valueOf(commerceOrder.getUuid()));
-			}
-
-			return portletURL.toString();
+			return PortletURLBuilder.create(
+				_getPortletURL(
+					groupId, httpServletRequest,
+					CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT)
+			).setMVCRenderCommandName(
+				"/commerce_open_order_content/edit_commerce_order"
+			).setBackURL(
+				ParamUtil.getString(httpServletRequest, "backURL")
+			).setParameter(
+				"commerceOrderUuid", commerceOrder.getUuid()
+			).buildString();
 		}
 
 		plid = _portal.getPlidFromPortletId(
@@ -536,13 +517,11 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 				CookiesManagerUtil.deleteCookies(
 					CookiesManagerUtil.getDomain(httpServletRequest),
 					httpServletRequest, themeDisplay.getResponse(),
-					CommerceOrder.class.getName() + StringPool.POUND +
-						commerceOrder.getGroupId());
+					getCookieName(commerceOrder.getGroupId()));
 			}
 
 			httpSession.removeAttribute(
-				CommerceOrder.class.getName() + StringPool.POUND +
-					commerceOrder.getGroupId());
+				getCookieName(commerceOrder.getGroupId()));
 
 			commerceOrder = null;
 		}
@@ -563,8 +542,7 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 						accountEntry.getAccountEntryId()) {
 
 					httpSession.removeAttribute(
-						CommerceOrder.class.getName() + StringPool.POUND +
-							commerceOrder.getGroupId());
+						getCookieName(commerceOrder.getGroupId()));
 
 					_setCurrentCommerceOrder(null);
 
@@ -573,8 +551,8 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 			}
 		}
 
-		if (((commerceOrder != null) && !commerceOrder.isOpen()) ||
-			((commerceOrder != null) &&
+		if ((commerceOrder != null) &&
+			(!commerceOrder.isOpen() ||
 			 !_commerceOrderModelResourcePermission.contains(
 				 PermissionThreadLocal.getPermissionChecker(), commerceOrder,
 				 ActionKeys.UPDATE))) {
@@ -805,10 +783,6 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 			CommerceContext commerceContext, CommerceOrder commerceOrder,
 			HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay)
 		throws PortalException {
-
-		if (commerceOrder == null) {
-			return null;
-		}
 
 		AccountEntry accountEntry = commerceContext.getAccountEntry();
 

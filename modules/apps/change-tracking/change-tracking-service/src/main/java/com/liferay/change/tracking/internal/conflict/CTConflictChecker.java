@@ -29,7 +29,6 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.sql.dsl.query.JoinStep;
 import com.liferay.petra.sql.dsl.query.WhereStep;
-import com.liferay.petra.sql.dsl.spi.ast.DefaultASTNodeListener;
 import com.liferay.petra.sql.dsl.spi.query.Join;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.dao.orm.common.SQLTransformer;
@@ -502,8 +501,8 @@ public class CTConflictChecker<T extends CTModel<T>> {
 		}
 
 		if (dslQuery != null) {
-			try (PreparedStatement preparedStatement = _getPreparedStatement(
-					connection, dslQuery);
+			try (PreparedStatement preparedStatement =
+					CTRowUtil.getPreparedStatement(connection, dslQuery);
 
 				ResultSet resultSet = preparedStatement.executeQuery()) {
 
@@ -995,25 +994,6 @@ public class CTConflictChecker<T extends CTModel<T>> {
 		catch (SQLException sqlException) {
 			throw new ORMException(sqlException);
 		}
-	}
-
-	private PreparedStatement _getPreparedStatement(
-			Connection connection, DSLQuery dslQuery)
-		throws SQLException {
-
-		DefaultASTNodeListener defaultASTNodeListener =
-			new DefaultASTNodeListener();
-
-		PreparedStatement preparedStatement = connection.prepareStatement(
-			SQLTransformer.transform(dslQuery.toSQL(defaultASTNodeListener)));
-
-		List<Object> scalarValues = defaultASTNodeListener.getScalarValues();
-
-		for (int i = 0; i < scalarValues.size(); i++) {
-			preparedStatement.setObject(i + 1, scalarValues.get(i));
-		}
-
-		return preparedStatement;
 	}
 
 	private void _resolveModificationConflicts(

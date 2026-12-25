@@ -17,11 +17,9 @@ import com.liferay.commerce.product.type.virtual.order.util.CommerceVirtualOrder
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.security.SecureRandomUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 
 import java.util.List;
-import java.util.UUID;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -141,11 +139,6 @@ public class CommerceVirtualOrderItemCheckerImpl
 		AccountEntry accountEntry = commerceOrder.getAccountEntry();
 
 		serviceContext.setUserId(accountEntry.getUserId());
-
-		UUID uuid = new UUID(
-			SecureRandomUtil.nextLong(), SecureRandomUtil.nextLong());
-
-		serviceContext.setUuid(uuid.toString());
 
 		return serviceContext;
 	}

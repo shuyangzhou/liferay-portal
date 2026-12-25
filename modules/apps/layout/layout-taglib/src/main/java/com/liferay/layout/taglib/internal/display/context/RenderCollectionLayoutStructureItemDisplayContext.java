@@ -111,7 +111,7 @@ public class RenderCollectionLayoutStructureItemDisplayContext {
 		if (!_collectionStyledLayoutStructureItem.isDisplayAllPages() &&
 			(_activePage > numberOfPages)) {
 
-			_activePage = numberOfPages - 1;
+			_activePage = numberOfPages;
 		}
 
 		return _activePage;

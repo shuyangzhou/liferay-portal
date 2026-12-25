@@ -34,21 +34,9 @@ public class CompanyBatchEngineUnitWrapper implements BundleBatchEngineUnit {
 		BatchEngineUnitConfiguration batchEngineUnitConfiguration =
 			_batchEngineUnit.getBatchEngineUnitConfiguration();
 
-		return new BatchEngineUnitConfiguration() {
-			{
-				setCallbackURL(batchEngineUnitConfiguration.getCallbackURL());
-				setClassName(batchEngineUnitConfiguration.getClassName());
-				setCompanyId(_company.getCompanyId());
-				setFieldNameMappingMap(
-					batchEngineUnitConfiguration.getFieldNameMappingMap());
-				setMultiCompany(batchEngineUnitConfiguration.isMultiCompany());
-				setParameters(batchEngineUnitConfiguration.getParameters());
-				setTaskItemDelegateName(
-					batchEngineUnitConfiguration.getTaskItemDelegateName());
-				setUserId(batchEngineUnitConfiguration.getUserId());
-				setVersion(batchEngineUnitConfiguration.getVersion());
-			}
-		};
+		batchEngineUnitConfiguration.setCompanyId(_company.getCompanyId());
+
+		return batchEngineUnitConfiguration;
 	}
 
 	@Override

@@ -120,8 +120,7 @@ public class EditCPMeasurementUnitMVCActionCommand
 		_cpMeasurementUnitService.setPrimary(cpMeasurementUnitId, primary);
 	}
 
-	private CPMeasurementUnit _updateCPMeasurementUnit(
-			ActionRequest actionRequest)
+	private void _updateCPMeasurementUnit(ActionRequest actionRequest)
 		throws PortalException {
 
 		long cpMeasurementUnitId = ParamUtil.getLong(
@@ -138,21 +137,16 @@ public class EditCPMeasurementUnitMVCActionCommand
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CPMeasurementUnit.class.getName(), actionRequest);
 
-		CPMeasurementUnit cpMeasurementUnit = null;
-
 		if (cpMeasurementUnitId <= 0) {
-			cpMeasurementUnit = _cpMeasurementUnitService.addCPMeasurementUnit(
+			_cpMeasurementUnitService.addCPMeasurementUnit(
 				null, nameMap, key, rate, primary, priority, type,
 				serviceContext);
 		}
 		else {
-			cpMeasurementUnit =
-				_cpMeasurementUnitService.updateCPMeasurementUnit(
-					null, cpMeasurementUnitId, nameMap, key, rate, primary,
-					priority, type, serviceContext);
+			_cpMeasurementUnitService.updateCPMeasurementUnit(
+				null, cpMeasurementUnitId, nameMap, key, rate, primary,
+				priority, type, serviceContext);
 		}
-
-		return cpMeasurementUnit;
 	}
 
 	@Reference

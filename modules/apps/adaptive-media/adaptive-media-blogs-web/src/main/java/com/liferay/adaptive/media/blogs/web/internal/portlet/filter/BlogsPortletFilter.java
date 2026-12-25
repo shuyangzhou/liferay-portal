@@ -12,7 +12,6 @@ import com.liferay.petra.io.unsync.UnsyncPrintWriter;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.servlet.BufferCacheServletResponse;
-import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 
@@ -24,8 +23,6 @@ import jakarta.portlet.filter.FilterConfig;
 import jakarta.portlet.filter.PortletFilter;
 import jakarta.portlet.filter.RenderFilter;
 import jakarta.portlet.filter.RenderResponseWrapper;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -139,14 +136,11 @@ public class BlogsPortletFilter implements RenderFilter {
 
 		filterChain.doFilter(renderRequest, renderResponse);
 
-		HttpServletResponse httpServletResponse =
-			_portal.getHttpServletResponse(renderResponse);
-
 		BufferCacheServletResponse bufferCacheServletResponse =
-			(BufferCacheServletResponse)httpServletResponse;
+			(BufferCacheServletResponse)_portal.getHttpServletResponse(
+				renderResponse);
 
-		ServletResponseUtil.write(
-			httpServletResponse,
+		bufferCacheServletResponse.setString(
 			_contentTransformerHandler.transform(
 				bufferCacheServletResponse.getString()));
 	}

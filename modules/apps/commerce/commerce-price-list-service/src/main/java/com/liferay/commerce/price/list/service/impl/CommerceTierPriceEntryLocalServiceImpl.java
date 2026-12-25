@@ -294,17 +294,8 @@ public class CommerceTierPriceEntryLocalServiceImpl
 		// Add
 
 		if (commercePriceEntryId > 0) {
-			CommercePriceEntry commercePriceEntry =
-				_commercePriceEntryPersistence.findByPrimaryKey(
-					commercePriceEntryId);
-
-			_validateMinQuantity(commercePriceEntry, minQuantity);
-			_validateCommercePriceEntryId(
-				0L, commercePriceEntry.getCommercePriceEntryId(), minQuantity);
-
 			return commerceTierPriceEntryLocalService.addCommerceTierPriceEntry(
-				externalReferenceCode,
-				commercePriceEntry.getCommercePriceEntryId(), price, promoPrice,
+				externalReferenceCode, commercePriceEntryId, price, promoPrice,
 				minQuantity, bulkPricing, discountDiscovery, discountLevel1,
 				discountLevel2, discountLevel3, discountLevel4,
 				displayDateMonth, displayDateDay, displayDateYear,
@@ -318,10 +309,6 @@ public class CommerceTierPriceEntryLocalServiceImpl
 				_commercePriceEntryPersistence.findByERC_C(
 					priceEntryExternalReferenceCode,
 					serviceContext.getCompanyId());
-
-			_validateMinQuantity(commercePriceEntry, minQuantity);
-			_validateCommercePriceEntryId(
-				0L, commercePriceEntry.getCommercePriceEntryId(), minQuantity);
 
 			return commerceTierPriceEntryLocalService.addCommerceTierPriceEntry(
 				externalReferenceCode,
@@ -796,34 +783,29 @@ public class CommerceTierPriceEntryLocalServiceImpl
 					" commerce tier price entries");
 		}
 
-		if ((commerceTierPriceEntries != null) &&
-			!commerceTierPriceEntries.isEmpty()) {
+		for (CommerceTierPriceEntry commerceTierPriceEntry :
+				commerceTierPriceEntries) {
 
-			for (CommerceTierPriceEntry commerceTierPriceEntry :
-					commerceTierPriceEntries) {
+			long userId = _portal.getValidUserId(
+				commerceTierPriceEntry.getCompanyId(),
+				commerceTierPriceEntry.getUserId());
 
-				long userId = _portal.getValidUserId(
-					commerceTierPriceEntry.getCompanyId(),
-					commerceTierPriceEntry.getUserId());
+			ServiceContext serviceContext = new ServiceContext();
 
-				ServiceContext serviceContext = new ServiceContext();
+			serviceContext.setCommand(Constants.UPDATE);
 
-				serviceContext.setCommand(Constants.UPDATE);
+			CommercePriceEntry commercePriceEntry =
+				commerceTierPriceEntry.getCommercePriceEntry();
 
-				CommercePriceEntry commercePriceEntry =
-					commerceTierPriceEntry.getCommercePriceEntry();
+			CommercePriceList commercePriceList =
+				commercePriceEntry.getCommercePriceList();
 
-				CommercePriceList commercePriceList =
-					commercePriceEntry.getCommercePriceList();
+			serviceContext.setScopeGroupId(commercePriceList.getGroupId());
 
-				serviceContext.setScopeGroupId(commercePriceList.getGroupId());
-
-				commerceTierPriceEntryLocalService.updateStatus(
-					userId,
-					commerceTierPriceEntry.getCommerceTierPriceEntryId(),
-					WorkflowConstants.STATUS_EXPIRED, serviceContext,
-					new HashMap<String, Serializable>());
-			}
+			commerceTierPriceEntryLocalService.updateStatus(
+				userId, commerceTierPriceEntry.getCommerceTierPriceEntryId(),
+				WorkflowConstants.STATUS_EXPIRED, serviceContext,
+				new HashMap<String, Serializable>());
 		}
 	}
 

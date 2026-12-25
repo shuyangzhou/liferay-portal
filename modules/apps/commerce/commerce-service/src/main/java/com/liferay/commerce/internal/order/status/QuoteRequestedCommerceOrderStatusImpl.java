@@ -12,7 +12,6 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItemModel;
 import com.liferay.commerce.order.CommerceOrderValidatorRegistry;
 import com.liferay.commerce.order.status.CommerceOrderStatus;
-import com.liferay.commerce.order.status.CommerceOrderStatusRegistry;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
@@ -99,13 +98,9 @@ public class QuoteRequestedCommerceOrderStatusImpl
 	public boolean isTransitionCriteriaMet(CommerceOrder commerceOrder)
 		throws PortalException {
 
-		CommerceOrderStatus currentCommerceOrderStatus =
-			_commerceOrderStatusRegistry.getCommerceOrderStatus(
-				commerceOrder.getOrderStatus());
-
-		if ((currentCommerceOrderStatus.getKey() ==
+		if ((commerceOrder.getOrderStatus() ==
 				CommerceOrderConstants.ORDER_STATUS_IN_PROGRESS) ||
-			(currentCommerceOrderStatus.getKey() ==
+			(commerceOrder.getOrderStatus() ==
 				CommerceOrderConstants.ORDER_STATUS_OPEN)) {
 
 			if (!_commerceOrderValidatorRegistry.isValid(
@@ -157,9 +152,6 @@ public class QuoteRequestedCommerceOrderStatusImpl
 		policyOption = ReferencePolicyOption.GREEDY
 	)
 	private volatile CommerceOrderService _commerceOrderService;
-
-	@Reference
-	private CommerceOrderStatusRegistry _commerceOrderStatusRegistry;
 
 	@Reference
 	private CommerceOrderValidatorRegistry _commerceOrderValidatorRegistry;

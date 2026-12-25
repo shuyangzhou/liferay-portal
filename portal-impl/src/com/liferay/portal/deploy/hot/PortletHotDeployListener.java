@@ -134,13 +134,10 @@ public class PortletHotDeployListener extends BaseHotDeployListener {
 
 		ServletContext servletContext = hotDeployEvent.getServletContext();
 
-		List<String> beanFilterNames =
-			(List<String>)servletContext.getAttribute(
-				WebKeys.BEAN_FILTER_NAMES);
 		List<String> beanPortletIds = (List<String>)servletContext.getAttribute(
 			WebKeys.BEAN_PORTLET_IDS);
 
-		if ((beanFilterNames != null) || (beanPortletIds != null)) {
+		if (beanPortletIds != null) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					"Detected bean portlet from servlet context attributes");

@@ -49,6 +49,8 @@ public class CommerceCurrencyModelDocumentContributor
 		document.addNumberSortable(
 			Field.PRIORITY, commerceCurrency.getPriority());
 
+		String commerceCurrencyDefaultLanguageId =
+			_localization.getDefaultLanguageId(commerceCurrency.getName());
 		String[] languageIds = _localization.getAvailableLanguageIds(
 			commerceCurrency.getName());
 
@@ -58,9 +60,6 @@ public class CommerceCurrencyModelDocumentContributor
 			document.addText(Field.CONTENT, name);
 			document.addText(
 				_localization.getLocalizedName(Field.NAME, languageId), name);
-
-			String commerceCurrencyDefaultLanguageId =
-				_localization.getDefaultLanguageId(commerceCurrency.getName());
 
 			if (!languageId.equals(commerceCurrencyDefaultLanguageId)) {
 				continue;

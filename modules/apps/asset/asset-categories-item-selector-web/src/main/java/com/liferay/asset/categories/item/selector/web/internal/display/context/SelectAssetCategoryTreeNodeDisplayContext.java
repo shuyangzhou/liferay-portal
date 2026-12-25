@@ -12,6 +12,7 @@ import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryServiceUtil;
 import com.liferay.asset.kernel.service.AssetVocabularyServiceUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -180,11 +181,9 @@ public class SelectAssetCategoryTreeNodeDisplayContext {
 		if (assetCategoryTreeNodeType.equals(
 				AssetCategoryTreeNodeConstants.TYPE_ASSET_CATEGORY)) {
 
-			int count = AssetCategoryServiceUtil.getChildCategoriesCount(
-				getAssetCategoryTreeNodeId());
-
 			return AssetCategoryServiceUtil.getChildCategories(
-				getAssetCategoryTreeNodeId(), 0, count, null);
+				getAssetCategoryTreeNodeId(), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
 		}
 		else if (assetCategoryTreeNodeType.equals(
 					AssetCategoryTreeNodeConstants.TYPE_ASSET_VOCABULARY)) {
@@ -194,14 +193,9 @@ public class SelectAssetCategoryTreeNodeDisplayContext {
 					getAssetCategoryTreeNodeId());
 
 			if (assetVocabulary != null) {
-				int count =
-					AssetCategoryServiceUtil.getVocabularyRootCategoriesCount(
-						assetVocabulary.getGroupId(),
-						getAssetCategoryTreeNodeId());
-
 				return AssetCategoryServiceUtil.getVocabularyRootCategories(
 					assetVocabulary.getGroupId(), getAssetCategoryTreeNodeId(),
-					0, count, null);
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 			}
 		}
 

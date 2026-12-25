@@ -59,8 +59,6 @@ public class MVCExtension {
 			CsrfValidationInterceptorBinding.class);
 		beforeBeanDiscovery.addQualifier(
 			BeanValidationMessageInterpolator.class);
-		beforeBeanDiscovery.addQualifier(
-			BeanValidationMessageInterpolator.class);
 		beforeBeanDiscovery.addQualifier(ParamConverterProviders.class);
 		beforeBeanDiscovery.addQualifier(PortletParam.class);
 		beforeBeanDiscovery.addQualifier(ViewEngines.class);

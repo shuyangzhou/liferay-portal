@@ -21,11 +21,13 @@ export function formatDate(date: Date, rangeSelector: RangeSelectors) {
 
 export function getDateRange(rangeSelector: RangeSelectors, date = new Date()) {
 	function getDate(value: number) {
-		return new Date(date.setDate(date.getDate() - value));
+		return new Date(new Date(date).setDate(date.getDate() - value));
 	}
 
-	const startDate = getDate(1);
-	const endDate = getDate(Number(rangeSelector));
+	const days = Number(rangeSelector);
+
+	const startDate = getDate(Math.max(days, 1));
+	const endDate = getDate(Math.min(days, 1));
 
 	return {endDate, startDate};
 }

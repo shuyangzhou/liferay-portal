@@ -110,7 +110,7 @@ public class StagedAssetLinkStagedModelRepository
 		String uuid, long companyId) {
 
 		DynamicQuery dynamicQuery = _getAssetLinkDynamicQuery(
-			companyId, 0, _parseAssetEntry1Uuid(uuid),
+			companyId, _parseAssetEntry1Uuid(uuid),
 			_parseAssetEntry2Uuid(uuid));
 
 		dynamicQuery.addOrder(OrderFactoryUtil.desc("linkId"));
@@ -169,8 +169,7 @@ public class StagedAssetLinkStagedModelRepository
 	}
 
 	private DynamicQuery _getAssetLinkDynamicQuery(
-		long companyId, long groupId, String assetEntry1Uuid,
-		String assetEntry2Uuid) {
+		long companyId, String assetEntry1Uuid, String assetEntry2Uuid) {
 
 		// Asset entry 1 dynamic query
 
@@ -218,17 +217,6 @@ public class StagedAssetLinkStagedModelRepository
 			assetEntry1DynamicQuery.add(companyIdCriterion);
 			assetEntry2DynamicQuery.add(companyIdCriterion);
 			dynamicQuery.add(companyIdCriterion);
-		}
-
-		// Group ID
-
-		if (groupId > 0) {
-			Property groupIdProperty = PropertyFactoryUtil.forName("groupId");
-
-			Criterion groupIdCriterion = groupIdProperty.eq(groupId);
-
-			assetEntry1DynamicQuery.add(groupIdCriterion);
-			assetEntry2DynamicQuery.add(groupIdCriterion);
 		}
 
 		return dynamicQuery;

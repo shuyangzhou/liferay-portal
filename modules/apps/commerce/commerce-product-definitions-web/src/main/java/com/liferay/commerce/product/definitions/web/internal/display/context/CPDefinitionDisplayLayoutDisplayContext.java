@@ -140,19 +140,11 @@ public class CPDefinitionDisplayLayoutDisplayContext
 
 		String layoutUuid = cpDisplayLayoutConfiguration.productLayoutUuid();
 
-		Layout layout = null;
-
-		if (Validator.isNotNull(layoutUuid)) {
-			layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
-				layoutUuid, commerceChannel.getSiteGroupId(), false);
-
-			if (layout == null) {
-				layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
-					layoutUuid, commerceChannel.getSiteGroupId(), true);
-			}
+		if (Validator.isNull(layoutUuid)) {
+			return null;
 		}
 
-		return layout;
+		return _fetchLayout(commerceChannel, layoutUuid);
 	}
 
 	public String getLayoutBreadcrumb(CPDisplayLayout cpDisplayLayout)
@@ -168,15 +160,7 @@ public class CPDefinitionDisplayLayoutDisplayContext
 			return StringPool.BLANK;
 		}
 
-		CommerceChannel commerceChannel = getCommerceChannel();
-
-		Layout selLayout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
-			layoutUuid, commerceChannel.getSiteGroupId(), false);
-
-		if (selLayout == null) {
-			selLayout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
-				layoutUuid, commerceChannel.getSiteGroupId(), true);
-		}
+		Layout selLayout = _fetchLayout(getCommerceChannel(), layoutUuid);
 
 		if (selLayout != null) {
 			return selLayout.getBreadcrumb(cpRequestHelper.getLocale());
@@ -258,6 +242,20 @@ public class CPDefinitionDisplayLayoutDisplayContext
 		}
 
 		return StringPool.BLANK;
+	}
+
+	private Layout _fetchLayout(
+		CommerceChannel commerceChannel, String layoutUuid) {
+
+		Layout layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
+			layoutUuid, commerceChannel.getSiteGroupId(), false);
+
+		if (layout != null) {
+			return layout;
+		}
+
+		return _layoutLocalService.fetchLayoutByUuidAndGroupId(
+			layoutUuid, commerceChannel.getSiteGroupId(), true);
 	}
 
 	private final CommerceChannelLocalService _commerceChannelLocalService;

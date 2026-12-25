@@ -102,25 +102,19 @@ public class CommerceAddressLocalServiceImpl
 		CommerceAddress sourceCommerceAddress = getCommerceAddress(
 			sourceCommerceAddressId);
 
-		CommerceAddress targetCommerceAddress =
-			commerceAddressLocalService.addCommerceAddress(
-				StringPool.BLANK, className, classPK,
-				sourceCommerceAddress.getCountryId(),
-				sourceCommerceAddress.getRegionId(),
-				sourceCommerceAddress.getCity(),
-				sourceCommerceAddress.getDescription(),
-				sourceCommerceAddress.getName(),
-				sourceCommerceAddress.getPhoneNumber(),
-				sourceCommerceAddress.getStreet1(),
-				sourceCommerceAddress.getStreet2(),
-				sourceCommerceAddress.getStreet3(),
-				sourceCommerceAddress.getSubtype(),
-				sourceCommerceAddress.getType(), sourceCommerceAddress.getZip(),
-				serviceContext);
-
-		return CommerceAddressImpl.fromAddress(
-			_addressLocalService.getAddress(
-				targetCommerceAddress.getCommerceAddressId()));
+		return commerceAddressLocalService.addCommerceAddress(
+			StringPool.BLANK, className, classPK,
+			sourceCommerceAddress.getCountryId(),
+			sourceCommerceAddress.getRegionId(),
+			sourceCommerceAddress.getCity(),
+			sourceCommerceAddress.getDescription(),
+			sourceCommerceAddress.getName(),
+			sourceCommerceAddress.getPhoneNumber(),
+			sourceCommerceAddress.getStreet1(),
+			sourceCommerceAddress.getStreet2(),
+			sourceCommerceAddress.getStreet3(),
+			sourceCommerceAddress.getSubtype(), sourceCommerceAddress.getType(),
+			sourceCommerceAddress.getZip(), serviceContext);
 	}
 
 	@Override

@@ -7,7 +7,6 @@ package com.liferay.commerce.payment.internal.entry;
 
 import com.liferay.commerce.payment.entry.CommercePaymentEntryRefundType;
 import com.liferay.commerce.payment.entry.CommercePaymentEntryRefundTypeRegistry;
-import com.liferay.commerce.payment.internal.entry.comparator.CommercePaymentEntryRefundTypeOrderComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -100,7 +99,8 @@ public class CommercePaymentEntryRefundTypeRegistryImpl
 
 	private final Comparator<CommercePaymentEntryRefundType>
 		_commercePaymentEntryRefundTypeOrderComparator =
-			new CommercePaymentEntryRefundTypeOrderComparator();
+			Comparator.comparingInt(
+				CommercePaymentEntryRefundType::getPriority);
 	private ServiceTrackerMap<ScopedKey, CommercePaymentEntryRefundType>
 		_serviceTrackerMap;
 

@@ -5,7 +5,6 @@
 
 package com.liferay.bookmarks.web.internal.portlet.configuration.icon;
 
-import com.liferay.bookmarks.constants.BookmarksFolderConstants;
 import com.liferay.bookmarks.constants.BookmarksPortletKeys;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.web.internal.portlet.action.ActionUtil;
@@ -89,9 +88,7 @@ public class MoveFolderPortletConfigurationIcon
 		try {
 			BookmarksFolder folder = ActionUtil.getFolder(portletRequest);
 
-			if (folder.getFolderId() ==
-					BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-
+			if (folder == null) {
 				return false;
 			}
 

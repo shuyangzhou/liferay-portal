@@ -9,7 +9,6 @@ import com.liferay.asset.kernel.model.BaseJSPAssetRenderer;
 import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionLink;
-import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -28,12 +27,8 @@ import java.util.Locale;
 public class CPDefinitionLinkAssetRenderer
 	extends BaseJSPAssetRenderer<CPDefinitionLink> {
 
-	public CPDefinitionLinkAssetRenderer(
-		CPDefinitionLink cpDefinitionLink,
-		CPDefinitionLocalService cpDefinitionLocalService) {
-
+	public CPDefinitionLinkAssetRenderer(CPDefinitionLink cpDefinitionLink) {
 		_cpDefinitionLink = cpDefinitionLink;
-		_cpDefinitionLocalService = cpDefinitionLocalService;
 	}
 
 	@Override
@@ -110,6 +105,5 @@ public class CPDefinitionLinkAssetRenderer
 	}
 
 	private final CPDefinitionLink _cpDefinitionLink;
-	private final CPDefinitionLocalService _cpDefinitionLocalService;
 
 }

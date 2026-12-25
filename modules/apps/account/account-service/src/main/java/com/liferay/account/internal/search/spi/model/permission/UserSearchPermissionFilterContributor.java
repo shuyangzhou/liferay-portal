@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.UserBag;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.permission.OrganizationPermissionUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.search.spi.model.permission.contributor.SearchPermissionFilterContributor;
@@ -127,9 +126,6 @@ public class UserSearchPermissionFilterContributor
 			}
 		}
 	}
-
-	@Reference
-	protected RoleLocalService roleLocalService;
 
 	private List<Long> _getSuborganizationsAccountEntryIds(
 			long companyId, long organizationId)

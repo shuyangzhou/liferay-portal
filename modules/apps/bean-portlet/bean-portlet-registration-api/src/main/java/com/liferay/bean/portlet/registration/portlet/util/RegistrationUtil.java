@@ -22,14 +22,12 @@ import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.Portlet;
 import jakarta.portlet.filter.PortletFilter;
 
 import jakarta.servlet.ServletContext;
 
-import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.List;
 import java.util.Objects;
@@ -82,20 +80,6 @@ public class RegistrationUtil {
 							servletContext.getServletContextName())));
 			}
 		}
-
-		@SuppressWarnings("unchecked")
-		List<String> beanFilterNames =
-			(List<String>)servletContext.getAttribute(
-				WebKeys.BEAN_FILTER_NAMES);
-
-		if (beanFilterNames == null) {
-			beanFilterNames = new ArrayList<>();
-
-			servletContext.setAttribute(
-				WebKeys.BEAN_FILTER_NAMES, beanFilterNames);
-		}
-
-		beanFilterNames.add(beanFilter.getFilterName());
 	}
 
 	public static ServiceRegistration<Portlet> registerBeanPortlet(

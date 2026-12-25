@@ -1530,7 +1530,7 @@ public class CommerceOrderItemLocalServiceImpl
 
 		if (cpDefinitionOptionRel.isSkuContributor()) {
 			CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
-				_cpInstanceOptionValueRelLocalService.
+				_cpDefinitionOptionValueRelLocalService.
 					fetchCPDefinitionOptionValueRel(
 						cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
 						cpInstanceId);
@@ -3134,10 +3134,6 @@ public class CommerceOrderItemLocalServiceImpl
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;
-
-	@Reference
-	private CPDefinitionOptionValueRelLocalService
-		_cpInstanceOptionValueRelLocalService;
 
 	@Reference
 	private CPInstanceUnitOfMeasureLocalService

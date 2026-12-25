@@ -52,18 +52,15 @@ public abstract class BaseBeanPortletMethod implements BeanPortletMethod {
 			return true;
 		}
 
-		if (!(object instanceof BeanPortletMethod)) {
+		if (!(object instanceof BaseBeanPortletMethod baseBeanPortletMethod)) {
 			return false;
 		}
-
-		BaseBeanPortletMethod baseBeanPortletMethod =
-			(BaseBeanPortletMethod)object;
 
 		if (Objects.equals(
 				_beanPortletMethodType,
 				baseBeanPortletMethod._beanPortletMethodType) &&
 			Objects.equals(_method, baseBeanPortletMethod._method) &&
-			Objects.equals(_ordinal, baseBeanPortletMethod._ordinal)) {
+			(_ordinal == baseBeanPortletMethod._ordinal)) {
 
 			return true;
 		}

@@ -15,10 +15,6 @@ import java.io.InputStream;
  */
 public class AMImageScaledImageImpl implements AMImageScaledImage {
 
-	public AMImageScaledImageImpl(byte[] bytes, int height, int width) {
-		this(bytes, height, null, width);
-	}
-
 	public AMImageScaledImageImpl(
 		byte[] bytes, int height, String mimeType, int width) {
 

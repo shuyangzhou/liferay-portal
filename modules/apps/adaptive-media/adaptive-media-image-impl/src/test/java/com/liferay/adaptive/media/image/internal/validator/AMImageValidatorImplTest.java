@@ -48,7 +48,8 @@ public class AMImageValidatorImplTest {
 			RandomTestUtil.randomString()
 		);
 
-		_amImageValidatorImpl.setAMImageEntryLocalService(
+		ReflectionTestUtil.setFieldValue(
+			_amImageValidatorImpl, "_amImageEntryLocalService",
 			_amImageEntryLocalService);
 	}
 

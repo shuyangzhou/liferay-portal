@@ -381,16 +381,10 @@ public class CommerceReturnObjectEntryValuesContributor
 			}
 
 			List<ObjectEntry> returnItemStatusObjectEntries =
-				returnItemStatusObjectEntriesMap.get(key);
-
-			if (returnItemStatusObjectEntries == null) {
-				returnItemStatusObjectEntries = new ArrayList<>();
-			}
+				returnItemStatusObjectEntriesMap.computeIfAbsent(
+					key, mapKey -> new ArrayList<>());
 
 			returnItemStatusObjectEntries.add(objectEntry);
-
-			returnItemStatusObjectEntriesMap.put(
-				key, returnItemStatusObjectEntries);
 		}
 
 		return returnItemStatusObjectEntriesMap;

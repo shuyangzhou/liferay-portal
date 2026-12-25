@@ -8,6 +8,7 @@ package com.liferay.commerce.internal.upgrade.v9_6_1;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -49,57 +50,32 @@ public class SupplierRoleUpgradeProcess extends UpgradeProcess {
 		Role accountSupplierRole = _roleLocalService.fetchRole(
 			companyId, "Supplier");
 
-		if (accountSupplierRole != null) {
-			if (_resourcePermissionLocalService.hasResourcePermission(
-					companyId,
-					"com_liferay_commerce_pricing_web_internal_portlet_" +
-						"CommerceDiscountPortlet",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(),
-					ActionKeys.ACCESS_IN_CONTROL_PANEL)) {
+		if (accountSupplierRole == null) {
+			return;
+		}
 
-				_resourcePermissionLocalService.removeResourcePermission(
-					companyId,
-					"com_liferay_commerce_pricing_web_internal_portlet_" +
-						"CommerceDiscountPortlet",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(),
-					ActionKeys.ACCESS_IN_CONTROL_PANEL);
-			}
-
-			if (_resourcePermissionLocalService.hasResourcePermission(
-					companyId,
+		for (String portletName :
+				new String[] {
 					"com_liferay_commerce_inventory_web_internal_portlet_" +
 						"CommerceInventoryPortlet",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(),
+					"com_liferay_commerce_pricing_web_internal_portlet_" +
+						"CommerceDiscountPortlet",
+					"com_liferay_commerce_warehouse_web_internal_portlet_" +
+						"CommerceInventoryWarehousePortlet"
+				}) {
+
+			if (!_resourcePermissionLocalService.hasResourcePermission(
+					companyId, portletName, ResourceConstants.SCOPE_COMPANY,
+					String.valueOf(companyId), accountSupplierRole.getRoleId(),
 					ActionKeys.ACCESS_IN_CONTROL_PANEL)) {
 
-				_resourcePermissionLocalService.removeResourcePermission(
-					companyId,
-					"com_liferay_commerce_inventory_web_internal_portlet_" +
-						"CommerceInventoryPortlet",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(),
-					ActionKeys.ACCESS_IN_CONTROL_PANEL);
+				continue;
 			}
 
-			if (_resourcePermissionLocalService.hasResourcePermission(
-					companyId,
-					"com_liferay_commerce_warehouse_web_internal_portlet_" +
-						"CommerceInventoryWarehousePortlet",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(),
-					ActionKeys.ACCESS_IN_CONTROL_PANEL)) {
-
-				_resourcePermissionLocalService.removeResourcePermission(
-					companyId,
-					"com_liferay_commerce_warehouse_web_internal_portlet_" +
-						"CommerceInventoryWarehousePortlet",
-					1, String.valueOf(companyId),
-					accountSupplierRole.getRoleId(),
-					ActionKeys.ACCESS_IN_CONTROL_PANEL);
-			}
+			_resourcePermissionLocalService.removeResourcePermission(
+				companyId, portletName, ResourceConstants.SCOPE_COMPANY,
+				String.valueOf(companyId), accountSupplierRole.getRoleId(),
+				ActionKeys.ACCESS_IN_CONTROL_PANEL);
 		}
 	}
 

@@ -10,7 +10,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryService;
 import com.liferay.commerce.address.web.internal.display.context.CommerceChannelAccountEntryRelDisplayContext;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelService;
-import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
@@ -65,7 +64,7 @@ public class EditAccountEntryDefaultCommerceAddressMVCRenderCommand
 						_accountEntryModelResourcePermission,
 						_accountEntryService, _commerceAddressService,
 						_commerceChannelAccountEntryRelService,
-						_commerceChannelService, httpServletRequest, _language);
+						httpServletRequest, _language);
 
 			httpServletRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -99,9 +98,6 @@ public class EditAccountEntryDefaultCommerceAddressMVCRenderCommand
 	@Reference
 	private CommerceChannelAccountEntryRelService
 		_commerceChannelAccountEntryRelService;
-
-	@Reference
-	private CommerceChannelService _commerceChannelService;
 
 	@Reference
 	private Language _language;

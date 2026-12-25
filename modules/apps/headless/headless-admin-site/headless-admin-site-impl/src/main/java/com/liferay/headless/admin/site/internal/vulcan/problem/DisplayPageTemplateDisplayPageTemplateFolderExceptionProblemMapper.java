@@ -25,6 +25,9 @@ public class DisplayPageTemplateDisplayPageTemplateFolderExceptionProblemMapper
 			layoutPageTemplateEntryLayoutPageTemplateCollectionIdException) {
 
 		return ProblemUtil.getProblem(
+			"The page template set is missing or does not match the type of " +
+				"the page template",
+			Problem.Status.BAD_REQUEST,
 			layoutPageTemplateEntryLayoutPageTemplateCollectionIdException);
 	}
 

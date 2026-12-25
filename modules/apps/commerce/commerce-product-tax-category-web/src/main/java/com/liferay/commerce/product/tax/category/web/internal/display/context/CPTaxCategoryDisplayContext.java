@@ -7,7 +7,6 @@ package com.liferay.commerce.product.tax.category.web.internal.display.context;
 
 import com.liferay.commerce.frontend.model.HeaderActionModel;
 import com.liferay.commerce.product.constants.CPPortletKeys;
-import com.liferay.commerce.product.display.context.helper.CPRequestHelper;
 import com.liferay.commerce.product.model.CPTaxCategory;
 import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.commerce.product.tax.category.web.internal.dao.search.CPTaxCategoryRowChecker;
@@ -60,8 +59,6 @@ public class CPTaxCategoryDisplayContext {
 		_renderRequest = renderRequest;
 		_renderResponse = renderResponse;
 
-		cpRequestHelper = new CPRequestHelper(
-			PortalUtil.getHttpServletRequest(renderRequest));
 		_themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 	}
@@ -139,10 +136,8 @@ public class CPTaxCategoryDisplayContext {
 	public List<HeaderActionModel> getHeaderActionModels() {
 		List<HeaderActionModel> headerActionModels = new ArrayList<>();
 
-		RenderResponse renderResponse = cpRequestHelper.getRenderResponse();
-
 		HeaderActionModel publishHeaderActionModel = new HeaderActionModel(
-			"btn-primary", renderResponse.getNamespace() + "fm", null, null,
+			"btn-primary", _renderResponse.getNamespace() + "fm", null, null,
 			"save");
 
 		headerActionModels.add(publishHeaderActionModel);
@@ -256,8 +251,6 @@ public class CPTaxCategoryDisplayContext {
 	protected String getKeywords() {
 		return ParamUtil.getString(_renderRequest, "keywords");
 	}
-
-	protected final CPRequestHelper cpRequestHelper;
 
 	private OrderByComparator<CPTaxCategory> _getCPTaxCategoryOrderByComparator(
 		String orderByCol, String orderByType) {

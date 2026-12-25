@@ -44,10 +44,6 @@ public class AssetDisplayPagesItemSelectorCustomView
 		return AssetDisplayPageItemSelectorCriterion.class;
 	}
 
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
 	@Override
 	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
 		return _supportedItemSelectorReturnTypes;
@@ -66,10 +62,8 @@ public class AssetDisplayPagesItemSelectorCustomView
 			PortletURL portletURL, String itemSelectedEventName, boolean search)
 		throws IOException, ServletException {
 
-		ServletContext servletContext = getServletContext();
-
 		RequestDispatcher requestDispatcher =
-			servletContext.getRequestDispatcher("/view.jsp");
+			_servletContext.getRequestDispatcher("/view.jsp");
 
 		AssetDisplayPagesItemSelectorCustomViewDisplayContext
 			assetDisplayPagesItemSelectorCustomViewDisplayContext =

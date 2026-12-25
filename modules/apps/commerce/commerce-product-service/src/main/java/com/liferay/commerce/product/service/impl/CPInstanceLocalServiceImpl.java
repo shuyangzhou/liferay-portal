@@ -47,6 +47,7 @@ import com.liferay.commerce.product.util.CPSubscriptionType;
 import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -898,19 +899,11 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 
 	@Override
 	public String[] getSKUs(long cpDefinitionId) {
-		List<CPInstance> cpInstances = getCPDefinitionInstances(
-			cpDefinitionId, WorkflowConstants.STATUS_APPROVED,
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-
-		String[] skusArray = new String[cpInstances.size()];
-
-		List<String> skus = new ArrayList<>();
-
-		for (CPInstance cpInstance : cpInstances) {
-			skus.add(cpInstance.getSku());
-		}
-
-		return skus.toArray(skusArray);
+		return TransformUtil.transformToArray(
+			getCPDefinitionInstances(
+				cpDefinitionId, WorkflowConstants.STATUS_APPROVED,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+			CPInstance::getSku, String.class);
 	}
 
 	@Override
@@ -1244,14 +1237,8 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 
 		// Workflow
 
-		if ((cpInstance.getStatus() == WorkflowConstants.STATUS_APPROVED) ||
-			_isWorkflowActionPublish(serviceContext)) {
-
-			cpInstance = _startWorkflowInstance(
-				user.getUserId(), cpInstance, serviceContext);
-		}
-
-		return cpInstance;
+		return _startWorkflowInstance(
+			user.getUserId(), cpInstance, serviceContext);
 	}
 
 	@Override
@@ -1650,20 +1637,13 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 					" commerce product instances");
 		}
 
-		if ((cpInstances != null) && !cpInstances.isEmpty()) {
-			for (CPInstance cpInstance : cpInstances) {
-				long userId = _portal.getValidUserId(
-					cpInstance.getCompanyId(), cpInstance.getUserId());
+		for (CPInstance cpInstance : cpInstances) {
+			long userId = _portal.getValidUserId(
+				cpInstance.getCompanyId(), cpInstance.getUserId());
 
-				ServiceContext serviceContext = new ServiceContext();
-
-				serviceContext.setCommand(Constants.UPDATE);
-				serviceContext.setScopeGroupId(cpInstance.getGroupId());
-
-				cpInstanceLocalService.updateStatus(
-					userId, cpInstance.getCPInstanceId(),
-					WorkflowConstants.STATUS_EXPIRED);
-			}
+			cpInstanceLocalService.updateStatus(
+				userId, cpInstance.getCPInstanceId(),
+				WorkflowConstants.STATUS_EXPIRED);
 		}
 	}
 

@@ -911,26 +911,24 @@ public class CommercePriceEntryLocalServiceImpl
 					" commerce price entries");
 		}
 
-		if ((commercePriceEntries != null) && !commercePriceEntries.isEmpty()) {
-			for (CommercePriceEntry commercePriceEntry : commercePriceEntries) {
-				long userId = _portal.getValidUserId(
-					commercePriceEntry.getCompanyId(),
-					commercePriceEntry.getUserId());
+		for (CommercePriceEntry commercePriceEntry : commercePriceEntries) {
+			long userId = _portal.getValidUserId(
+				commercePriceEntry.getCompanyId(),
+				commercePriceEntry.getUserId());
 
-				ServiceContext serviceContext = new ServiceContext();
+			ServiceContext serviceContext = new ServiceContext();
 
-				serviceContext.setCommand(Constants.UPDATE);
+			serviceContext.setCommand(Constants.UPDATE);
 
-				CommercePriceList commercePriceList =
-					commercePriceEntry.getCommercePriceList();
+			CommercePriceList commercePriceList =
+				commercePriceEntry.getCommercePriceList();
 
-				serviceContext.setScopeGroupId(commercePriceList.getGroupId());
+			serviceContext.setScopeGroupId(commercePriceList.getGroupId());
 
-				commercePriceEntryLocalService.updateStatus(
-					userId, commercePriceEntry.getCommercePriceEntryId(),
-					WorkflowConstants.STATUS_EXPIRED, serviceContext,
-					new HashMap<String, Serializable>());
-			}
+			commercePriceEntryLocalService.updateStatus(
+				userId, commercePriceEntry.getCommercePriceEntryId(),
+				WorkflowConstants.STATUS_EXPIRED, serviceContext,
+				new HashMap<String, Serializable>());
 		}
 	}
 

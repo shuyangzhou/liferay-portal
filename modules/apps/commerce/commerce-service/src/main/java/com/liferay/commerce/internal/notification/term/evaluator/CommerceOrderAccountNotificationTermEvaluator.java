@@ -8,7 +8,6 @@ package com.liferay.commerce.internal.notification.term.evaluator;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluator;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -22,11 +21,9 @@ public class CommerceOrderAccountNotificationTermEvaluator
 	implements NotificationTermEvaluator {
 
 	public CommerceOrderAccountNotificationTermEvaluator(
-		CommerceOrderLocalService commerceOrderLocalService,
-		ObjectDefinition objectDefinition) {
+		CommerceOrderLocalService commerceOrderLocalService) {
 
 		_commerceOrderLocalService = commerceOrderLocalService;
-		_objectDefinition = objectDefinition;
 	}
 
 	@Override
@@ -34,9 +31,7 @@ public class CommerceOrderAccountNotificationTermEvaluator
 		throws PortalException {
 
 		if (!(object instanceof Map) ||
-			!StringUtil.equals(termName, "[%COMMERCEORDER_ACCOUNT_NAME%]") ||
-			!StringUtil.equalsIgnoreCase(
-				"CommerceOrder", _objectDefinition.getShortName())) {
+			!StringUtil.equals(termName, "[%COMMERCEORDER_ACCOUNT_NAME%]")) {
 
 			return termName;
 		}
@@ -51,6 +46,5 @@ public class CommerceOrderAccountNotificationTermEvaluator
 	}
 
 	private final CommerceOrderLocalService _commerceOrderLocalService;
-	private final ObjectDefinition _objectDefinition;
 
 }

@@ -11,7 +11,6 @@ import com.liferay.asset.kernel.model.BaseAssetRendererFactory;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.model.CPDefinitionLink;
 import com.liferay.commerce.product.service.CPDefinitionLinkLocalService;
-import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import org.osgi.service.component.annotations.Component;
@@ -40,8 +39,7 @@ public class CPDefinitionLinkAssetRendererFactory
 		throws PortalException {
 
 		return new CPDefinitionLinkAssetRenderer(
-			_cpDefinitionLinkLocalService.getCPDefinitionLink(classPK),
-			_cpDefinitionLocalService);
+			_cpDefinitionLinkLocalService.getCPDefinitionLink(classPK));
 	}
 
 	@Override
@@ -56,8 +54,5 @@ public class CPDefinitionLinkAssetRendererFactory
 
 	@Reference
 	private CPDefinitionLinkLocalService _cpDefinitionLinkLocalService;
-
-	@Reference
-	private CPDefinitionLocalService _cpDefinitionLocalService;
 
 }

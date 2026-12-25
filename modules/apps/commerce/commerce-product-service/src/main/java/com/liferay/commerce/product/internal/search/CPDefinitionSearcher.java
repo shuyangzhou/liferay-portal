@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portlet.asset.util.AssetUtil;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -140,42 +139,9 @@ public class CPDefinitionSearcher extends BaseSearcher {
 			return;
 		}
 
-		BooleanFilter categoryIdsBooleanFilter = new BooleanFilter();
-
-		for (long allCategoryId : filteredAllCategoryIds) {
-			AssetCategory assetCategory =
-				AssetCategoryLocalServiceUtil.fetchAssetCategory(allCategoryId);
-
-			if (assetCategory == null) {
-				continue;
-			}
-
-			List<Long> categoryIds = new ArrayList<>();
-
-			if (AssetCategoryConfigurationProviderUtil.isSearchHierarchical(
-					CompanyThreadLocal.getCompanyId())) {
-
-				categoryIds.addAll(
-					AssetCategoryLocalServiceUtil.getSubcategoryIds(
-						allCategoryId));
-			}
-
-			if (categoryIds.isEmpty()) {
-				categoryIds.add(allCategoryId);
-			}
-
-			TermsFilter categoryIdTermsFilter = new TermsFilter(
-				Field.ASSET_CATEGORY_IDS);
-
-			categoryIdTermsFilter.addValues(
-				ArrayUtil.toStringArray(categoryIds.toArray(new Long[0])));
-
-			categoryIdsBooleanFilter.add(
-				categoryIdTermsFilter, BooleanClauseOccur.MUST);
-		}
-
 		queryBooleanFilter.add(
-			categoryIdsBooleanFilter, BooleanClauseOccur.MUST);
+			_getCategoryIdsBooleanFilter(filteredAllCategoryIds),
+			BooleanClauseOccur.MUST);
 	}
 
 	private void _addSearchAllTags(BooleanFilter queryBooleanFilter)
@@ -225,36 +191,9 @@ public class CPDefinitionSearcher extends BaseSearcher {
 			return;
 		}
 
-		TermsFilter categoryIdsTermsFilter = new TermsFilter(
-			Field.ASSET_CATEGORY_IDS);
-
-		for (long anyCategoryId : filteredAnyCategoryIds) {
-			AssetCategory assetCategory =
-				AssetCategoryLocalServiceUtil.fetchAssetCategory(anyCategoryId);
-
-			if (assetCategory == null) {
-				continue;
-			}
-
-			List<Long> categoryIds = new ArrayList<>();
-
-			if (AssetCategoryConfigurationProviderUtil.isSearchHierarchical(
-					CompanyThreadLocal.getCompanyId())) {
-
-				categoryIds.addAll(
-					AssetCategoryLocalServiceUtil.getSubcategoryIds(
-						anyCategoryId));
-			}
-
-			if (categoryIds.isEmpty()) {
-				categoryIds.add(anyCategoryId);
-			}
-
-			categoryIdsTermsFilter.addValues(
-				ArrayUtil.toStringArray(categoryIds.toArray(new Long[0])));
-		}
-
-		queryBooleanFilter.add(categoryIdsTermsFilter, BooleanClauseOccur.MUST);
+		queryBooleanFilter.add(
+			_getCategoryIdsTermsFilter(filteredAnyCategoryIds),
+			BooleanClauseOccur.MUST);
 	}
 
 	private void _addSearchAnyTags(BooleanFilter queryBooleanFilter)
@@ -282,43 +221,9 @@ public class CPDefinitionSearcher extends BaseSearcher {
 			return;
 		}
 
-		BooleanFilter categoryIdsBooleanFilter = new BooleanFilter();
-
-		for (long notAllCategoryId : notAllCategoryIds) {
-			AssetCategory assetCategory =
-				AssetCategoryLocalServiceUtil.fetchAssetCategory(
-					notAllCategoryId);
-
-			if (assetCategory == null) {
-				continue;
-			}
-
-			List<Long> categoryIds = new ArrayList<>();
-
-			if (AssetCategoryConfigurationProviderUtil.isSearchHierarchical(
-					CompanyThreadLocal.getCompanyId())) {
-
-				categoryIds.addAll(
-					AssetCategoryLocalServiceUtil.getSubcategoryIds(
-						notAllCategoryId));
-			}
-
-			if (categoryIds.isEmpty()) {
-				categoryIds.add(notAllCategoryId);
-			}
-
-			TermsFilter categoryIdTermsFilter = new TermsFilter(
-				Field.ASSET_CATEGORY_IDS);
-
-			categoryIdTermsFilter.addValues(
-				ArrayUtil.toStringArray(categoryIds.toArray(new Long[0])));
-
-			categoryIdsBooleanFilter.add(
-				categoryIdTermsFilter, BooleanClauseOccur.MUST);
-		}
-
 		queryBooleanFilter.add(
-			categoryIdsBooleanFilter, BooleanClauseOccur.MUST_NOT);
+			_getCategoryIdsBooleanFilter(notAllCategoryIds),
+			BooleanClauseOccur.MUST_NOT);
 	}
 
 	private void _addSearchNotAllTags(BooleanFilter queryBooleanFilter)
@@ -359,38 +264,9 @@ public class CPDefinitionSearcher extends BaseSearcher {
 			return;
 		}
 
-		TermsFilter categoryIdsTermsFilter = new TermsFilter(
-			Field.ASSET_CATEGORY_IDS);
-
-		for (long notAnyCategoryId : notAnyCategoryIds) {
-			AssetCategory assetCategory =
-				AssetCategoryLocalServiceUtil.fetchAssetCategory(
-					notAnyCategoryId);
-
-			if (assetCategory == null) {
-				continue;
-			}
-
-			List<Long> categoryIds = new ArrayList<>();
-
-			if (AssetCategoryConfigurationProviderUtil.isSearchHierarchical(
-					CompanyThreadLocal.getCompanyId())) {
-
-				categoryIds.addAll(
-					AssetCategoryLocalServiceUtil.getSubcategoryIds(
-						notAnyCategoryId));
-			}
-
-			if (categoryIds.isEmpty()) {
-				categoryIds.add(notAnyCategoryId);
-			}
-
-			categoryIdsTermsFilter.addValues(
-				ArrayUtil.toStringArray(categoryIds.toArray(new Long[0])));
-		}
-
 		queryBooleanFilter.add(
-			categoryIdsTermsFilter, BooleanClauseOccur.MUST_NOT);
+			_getCategoryIdsTermsFilter(notAnyCategoryIds),
+			BooleanClauseOccur.MUST_NOT);
 	}
 
 	private void _addSearchNotAnyTags(BooleanFilter queryBooleanFilter)
@@ -407,6 +283,73 @@ public class CPDefinitionSearcher extends BaseSearcher {
 		tagIgsTermsFilter.addValues(ArrayUtil.toStringArray(notAnyTagIds));
 
 		queryBooleanFilter.add(tagIgsTermsFilter, BooleanClauseOccur.MUST_NOT);
+	}
+
+	private String[] _getCategoryIdAndSubcategoryIds(
+		long categoryId, boolean searchHierarchical) {
+
+		AssetCategory assetCategory =
+			AssetCategoryLocalServiceUtil.fetchAssetCategory(categoryId);
+
+		if (assetCategory == null) {
+			return new String[0];
+		}
+
+		if (searchHierarchical) {
+			List<Long> subcategoryIds =
+				AssetCategoryLocalServiceUtil.getSubcategoryIds(categoryId);
+
+			if (!subcategoryIds.isEmpty()) {
+				return ArrayUtil.toStringArray(
+					subcategoryIds.toArray(new Long[0]));
+			}
+		}
+
+		return new String[] {String.valueOf(categoryId)};
+	}
+
+	private BooleanFilter _getCategoryIdsBooleanFilter(long[] categoryIds) {
+		BooleanFilter categoryIdsBooleanFilter = new BooleanFilter();
+
+		boolean searchHierarchical =
+			AssetCategoryConfigurationProviderUtil.isSearchHierarchical(
+				CompanyThreadLocal.getCompanyId());
+
+		for (long categoryId : categoryIds) {
+			String[] categoryIdAndSubcategoryIds =
+				_getCategoryIdAndSubcategoryIds(categoryId, searchHierarchical);
+
+			if (categoryIdAndSubcategoryIds.length == 0) {
+				continue;
+			}
+
+			TermsFilter categoryIdTermsFilter = new TermsFilter(
+				Field.ASSET_CATEGORY_IDS);
+
+			categoryIdTermsFilter.addValues(categoryIdAndSubcategoryIds);
+
+			categoryIdsBooleanFilter.add(
+				categoryIdTermsFilter, BooleanClauseOccur.MUST);
+		}
+
+		return categoryIdsBooleanFilter;
+	}
+
+	private TermsFilter _getCategoryIdsTermsFilter(long[] categoryIds) {
+		TermsFilter categoryIdsTermsFilter = new TermsFilter(
+			Field.ASSET_CATEGORY_IDS);
+
+		boolean searchHierarchical =
+			AssetCategoryConfigurationProviderUtil.isSearchHierarchical(
+				CompanyThreadLocal.getCompanyId());
+
+		for (long categoryId : categoryIds) {
+			categoryIdsTermsFilter.addValues(
+				_getCategoryIdAndSubcategoryIds(
+					categoryId, searchHierarchical));
+		}
+
+		return categoryIdsTermsFilter;
 	}
 
 	private static final String _CLASS_NAME = CPDefinition.class.getName();

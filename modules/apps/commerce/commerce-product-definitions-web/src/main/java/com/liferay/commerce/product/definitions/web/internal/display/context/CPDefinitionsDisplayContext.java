@@ -32,7 +32,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -382,14 +381,7 @@ public class CPDefinitionsDisplayContext
 
 		CPDefinition cpDefinition = getCPDefinition();
 
-		CProductVersionConfiguration cProductVersionConfiguration =
-			_configurationProvider.getCompanyConfiguration(
-				CProductVersionConfiguration.class,
-				cpDefinition.getCompanyId());
-
-		if (((cpDefinition != null) && cpDefinition.isDraft()) ||
-			cProductVersionConfiguration.enabled()) {
-
+		if (cpDefinition.isDraft() || _isVersioningEnabled()) {
 			HeaderActionModel saveAsDraftHeaderActionModel =
 				new HeaderActionModel(
 					null, liferayPortletResponse.getNamespace() + "fm",
@@ -416,7 +408,7 @@ public class CPDefinitionsDisplayContext
 
 		String additionalClasses = "btn-primary";
 
-		if ((cpDefinition != null) && cpDefinition.isPending()) {
+		if (cpDefinition.isPending()) {
 			additionalClasses = additionalClasses + " disabled";
 		}
 
@@ -514,7 +506,7 @@ public class CPDefinitionsDisplayContext
 
 	private boolean _isVersioningEnabled() throws PortalException {
 		CProductVersionConfiguration cProductVersionConfiguration =
-			ConfigurationProviderUtil.getCompanyConfiguration(
+			_configurationProvider.getCompanyConfiguration(
 				CProductVersionConfiguration.class,
 				cpRequestHelper.getCompanyId());
 

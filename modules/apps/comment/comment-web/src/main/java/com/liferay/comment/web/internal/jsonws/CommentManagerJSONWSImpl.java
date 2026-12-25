@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebServiceMode;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
@@ -204,12 +203,6 @@ public class CommentManagerJSONWSImpl
 		}
 
 		return commentJSONWSs;
-	}
-
-	protected String getUserName() throws PortalException {
-		User user = getUser();
-
-		return user.getFullName();
 	}
 
 	private Function<String, ServiceContext> _createServiceContextFunction() {

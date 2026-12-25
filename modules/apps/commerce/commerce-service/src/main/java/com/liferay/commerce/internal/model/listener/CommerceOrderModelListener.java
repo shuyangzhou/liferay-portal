@@ -123,12 +123,6 @@ public class CommerceOrderModelListener
 
 		int orderStatus = firstSupplierCommerceOrder.getOrderStatus();
 
-		if ((supplierCommerceOrderIds.size() == 1) &&
-			(orderStatus != commerceOrder.getOrderStatus())) {
-
-			return true;
-		}
-
 		for (Long supplierCommerceOrderId : supplierCommerceOrderIds) {
 			CommerceOrder supplierCommerceOrder =
 				_commerceOrderLocalService.getCommerceOrder(

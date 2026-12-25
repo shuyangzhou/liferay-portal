@@ -8,6 +8,7 @@ package com.liferay.change.tracking.internal.closure;
 import com.liferay.change.tracking.closure.CTClosure;
 import com.liferay.change.tracking.closure.CTClosureFactory;
 import com.liferay.change.tracking.constants.CTConstants;
+import com.liferay.change.tracking.internal.CTRowUtil;
 import com.liferay.change.tracking.internal.reference.TableJoinHolder;
 import com.liferay.change.tracking.internal.reference.TableReferenceDefinitionManager;
 import com.liferay.change.tracking.internal.reference.TableReferenceInfo;
@@ -24,8 +25,6 @@ import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.sql.dsl.query.FromStep;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
 import com.liferay.petra.sql.dsl.query.JoinStep;
-import com.liferay.petra.sql.dsl.spi.ast.DefaultASTNodeListener;
-import com.liferay.portal.dao.orm.common.SQLTransformer;
 import com.liferay.portal.kernel.cache.PortalCache;
 import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
@@ -148,16 +147,11 @@ public class CTClosureFactoryImpl implements CTClosureFactory {
 			ctCollectionId);
 		Map<Long, List<Long>> map = new LinkedHashMap<>();
 
-		List<CTEntry> ctEntries = new ArrayList<>(
-			_ctEntryLocalService.getCTCollectionCTEntries(ctCollectionId));
-
-		ctEntries.sort(
-			(ctEntry1, ctEntry2) ->
-				(int)(ctEntry1.getCtEntryId() - ctEntry2.getCtEntryId()));
-
 		Collection<Node> nodes = new LinkedHashSet<>();
 
-		for (CTEntry ctEntry : ctEntries) {
+		for (CTEntry ctEntry :
+				_ctEntryLocalService.getCTCollectionCTEntries(ctCollectionId)) {
+
 			if ((classNameId > 0) &&
 				!combinedTableReferenceInfos.containsKey(
 					ctEntry.getModelClassNameId())) {
@@ -271,62 +265,44 @@ public class CTClosureFactoryImpl implements CTClosureFactory {
 
 		List<Long> newParentPrimaryKeys = null;
 
-		int i = 0;
+		DSLQuery dslQuery = _getDSLQuery(
+			ctCollectionId, childPrimaryKeys, entry.getValue());
 
-		while (i < childPrimaryKeys.length) {
-			int batchSize = _sqlParameterLimit;
+		try (Connection connection = _getConnection(parentTableReferenceInfo);
 
-			if ((i + batchSize) > childPrimaryKeys.length) {
-				batchSize = childPrimaryKeys.length - i;
-			}
+			PreparedStatement preparedStatement =
+				CTRowUtil.getPreparedStatement(connection, dslQuery);
 
-			Long[] batchChildPrimaryKeys = new Long[batchSize];
+			ResultSet resultSet = preparedStatement.executeQuery()) {
 
-			System.arraycopy(
-				childPrimaryKeys, i, batchChildPrimaryKeys, 0, batchSize);
+			while (resultSet.next()) {
+				Node parentNode = new Node(
+					parentClassNameId, resultSet.getLong(1));
 
-			DSLQuery dslQuery = _getDSLQuery(
-				ctCollectionId, batchChildPrimaryKeys, entry.getValue());
-
-			try (Connection connection = _getConnection(
-					parentTableReferenceInfo);
-
-				PreparedStatement preparedStatement = _getPreparedStatement(
-					connection, dslQuery);
-
-				ResultSet resultSet = preparedStatement.executeQuery()) {
-
-				while (resultSet.next()) {
-					Node parentNode = new Node(
-						parentClassNameId, resultSet.getLong(1));
-
-					if ((classNameId > 0) && !nodes.contains(parentNode)) {
-						continue;
-					}
-
-					Node childNode = new Node(
-						childClassNameId, resultSet.getLong(2));
-
-					if (nodes.add(parentNode)) {
-						if (newParentPrimaryKeys == null) {
-							newParentPrimaryKeys = new ArrayList<>();
-						}
-
-						newParentPrimaryKeys.add(parentNode.getPrimaryKey());
-					}
-
-					Collection<Edge> edges = edgeMap.computeIfAbsent(
-						parentNode, key -> new ArrayList<>());
-
-					edges.add(new Edge(parentNode, childNode));
+				if ((classNameId > 0) && !nodes.contains(parentNode)) {
+					continue;
 				}
-			}
-			catch (SQLException sqlException) {
-				throw new ORMException(
-					"Unable to execute query: " + dslQuery, sqlException);
-			}
 
-			i += batchSize;
+				Node childNode = new Node(
+					childClassNameId, resultSet.getLong(2));
+
+				if (nodes.add(parentNode)) {
+					if (newParentPrimaryKeys == null) {
+						newParentPrimaryKeys = new ArrayList<>();
+					}
+
+					newParentPrimaryKeys.add(parentNode.getPrimaryKey());
+				}
+
+				Collection<Edge> edges = edgeMap.computeIfAbsent(
+					parentNode, key -> new ArrayList<>());
+
+				edges.add(new Edge(parentNode, childNode));
+			}
+		}
+		catch (SQLException sqlException) {
+			throw new ORMException(
+				"Unable to execute query: " + dslQuery, sqlException);
 		}
 
 		return newParentPrimaryKeys;
@@ -502,25 +478,6 @@ public class CTClosureFactoryImpl implements CTClosureFactory {
 		nodeMap.put(Node.ROOT_NODE, nodes);
 
 		return nodeMap;
-	}
-
-	private PreparedStatement _getPreparedStatement(
-			Connection connection, DSLQuery dslQuery)
-		throws SQLException {
-
-		DefaultASTNodeListener defaultASTNodeListener =
-			new DefaultASTNodeListener();
-
-		PreparedStatement preparedStatement = connection.prepareStatement(
-			SQLTransformer.transform(dslQuery.toSQL(defaultASTNodeListener)));
-
-		List<Object> scalarValues = defaultASTNodeListener.getScalarValues();
-
-		for (int i = 0; i < scalarValues.size(); i++) {
-			preparedStatement.setObject(i + 1, scalarValues.get(i));
-		}
-
-		return preparedStatement;
 	}
 
 	private static final String _CT_CLOSURES_PORTAL_CACHE_NAME =

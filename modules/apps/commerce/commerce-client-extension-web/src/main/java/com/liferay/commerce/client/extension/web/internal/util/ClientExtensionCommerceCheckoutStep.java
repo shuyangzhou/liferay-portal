@@ -20,7 +20,6 @@ import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.catapult.PortalCatapult;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -63,7 +62,7 @@ public class ClientExtensionCommerceCheckoutStep
 		CommerceCheckoutStepCET commerceCheckoutStepCET,
 		CommercePaymentMethodGroupRelLocalService
 			commercePaymentMethodGroupRelLocalService,
-		Http http, JSONFactory jsonFactory, LocalOAuthClient localOAuthClient,
+		Http http, LocalOAuthClient localOAuthClient,
 		OAuth2ApplicationLocalService oAuth2ApplicationLocalService,
 		PortalCatapult portalCatapult, ServletContext servletContext,
 		UserService userService) {
@@ -71,7 +70,6 @@ public class ClientExtensionCommerceCheckoutStep
 		_commercePaymentMethodGroupRelLocalService =
 			commercePaymentMethodGroupRelLocalService;
 		_http = http;
-		_jsonFactory = jsonFactory;
 		_localOAuthClient = localOAuthClient;
 		_oAuth2ApplicationLocalService = oAuth2ApplicationLocalService;
 		_portalCatapult = portalCatapult;
@@ -383,7 +381,6 @@ public class ClientExtensionCommerceCheckoutStep
 	private final boolean _continueAfterPayment;
 	private final Dictionary<String, Object> _dictionary;
 	private final Http _http;
-	private final JSONFactory _jsonFactory;
 	private final String _label;
 	private final LocalOAuthClient _localOAuthClient;
 	private final String _name;

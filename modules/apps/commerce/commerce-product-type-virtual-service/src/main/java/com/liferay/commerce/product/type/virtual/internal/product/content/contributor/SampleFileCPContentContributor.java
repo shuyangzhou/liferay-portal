@@ -5,11 +5,8 @@
 
 package com.liferay.commerce.product.type.virtual.internal.product.content.contributor;
 
-import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.type.virtual.helper.VirtualCPTypeHelper;
-import com.liferay.commerce.product.type.virtual.model.CPDefinitionVirtualSetting;
-import com.liferay.commerce.product.type.virtual.service.CPDefinitionVirtualSettingLocalService;
 import com.liferay.commerce.product.util.CPContentContributor;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -53,27 +50,6 @@ public class SampleFileCPContentContributor implements CPContentContributor {
 			return jsonObject;
 		}
 
-		CPDefinitionVirtualSetting cpDefinitionVirtualSetting =
-			_cpDefinitionVirtualSettingLocalService.
-				fetchCPDefinitionVirtualSetting(
-					CPInstance.class.getName(), cpInstance.getCPInstanceId());
-
-		if ((cpDefinitionVirtualSetting == null) ||
-			!cpDefinitionVirtualSetting.isOverride()) {
-
-			cpDefinitionVirtualSetting =
-				_cpDefinitionVirtualSettingLocalService.
-					fetchCPDefinitionVirtualSetting(
-						CPDefinition.class.getName(),
-						cpInstance.getCPDefinitionId());
-		}
-
-		if (cpDefinitionVirtualSetting == null) {
-			jsonObject.put(NAME, StringPool.BLANK);
-
-			return jsonObject;
-		}
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
@@ -103,10 +79,6 @@ public class SampleFileCPContentContributor implements CPContentContributor {
 			StringPool.GREATER_THAN,
 			_language.get(httpServletRequest, "download-sample-file"), "</a>");
 	}
-
-	@Reference
-	private CPDefinitionVirtualSettingLocalService
-		_cpDefinitionVirtualSettingLocalService;
 
 	@Reference
 	private JSONFactory _jsonFactory;

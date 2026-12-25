@@ -42,9 +42,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.change.tracking.sql.CTSQLModeThreadLocal;
-import com.liferay.portal.kernel.dao.orm.ORMException;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -161,8 +159,6 @@ public class ViewChangesDisplayContext {
 		_userLocalService = userLocalService;
 		_workflowInstanceLinkLocalService = workflowInstanceLinkLocalService;
 		_workflowTaskManager = workflowTaskManager;
-
-		_groupClassNameId = portal.getClassNameId(Group.class);
 
 		_httpServletRequest = portal.getHttpServletRequest(renderRequest);
 
@@ -1396,15 +1392,6 @@ public class ViewChangesDisplayContext {
 		return jsonArray;
 	}
 
-	private String _getMissingModelMessage(
-		long classPK, long modelClassNameId) {
-
-		return StringBundler.concat(
-			"Missing model from ", _ctCollection.getName(), ": {classPK=",
-			classPK, ", ctCollectionId=", _ctCollection.getCtCollectionId(),
-			", modelClassNameId=", modelClassNameId, "}");
-	}
-
 	private Map<Long, ObjectValuePair<String, Integer>> _getObjectValuePairs(
 		long ctCollectionId, long groupId, boolean showHideable,
 		ThemeDisplay themeDisplay) {
@@ -1567,35 +1554,6 @@ public class ViewChangesDisplayContext {
 			workflowInstanceLink.getWorkflowInstanceId(), null, 0, 1, null);
 	}
 
-	private boolean _isSite(CTEntry ctEntry) {
-		if (ctEntry == null) {
-			return false;
-		}
-
-		if (ctEntry.getModelClassNameId() == _groupClassNameId) {
-			Group group = _groupLocalService.fetchGroup(
-				ctEntry.getModelClassPK());
-
-			return _isSite(group);
-		}
-
-		return false;
-	}
-
-	private <T extends BaseModel<T>> boolean _isSite(T model) {
-		if (model instanceof Group) {
-			Group group = (Group)model;
-
-			if (group.isCompany()) {
-				return false;
-			}
-
-			return group.isSite();
-		}
-
-		return false;
-	}
-
 	private <T extends BaseModel<T>> boolean _isWorkflowTasksEmpty(
 			CTEntry ctEntry, long groupId, T model)
 		throws Exception {
@@ -1697,8 +1655,6 @@ public class ViewChangesDisplayContext {
 						_themeDisplay.getLocale(), model, modelClassNameId,
 						typeNameCacheMap)
 				);
-
-				modelInfo._site = _isSite(model);
 			}
 			else {
 				Document document = ctEntryDocuments.get(
@@ -1782,37 +1738,8 @@ public class ViewChangesDisplayContext {
 						_ctDisplayRendererRegistry.getCTSQLMode(
 							ctCollectionId, ctEntry);
 
-					T model = null;
-
-					try {
-						model = _ctDisplayRendererRegistry.fetchCTModel(
-							ctCollectionId, ctSQLMode, modelClassNameId,
-							classPK);
-					}
-					catch (SystemException systemException) {
-						if (systemException.getCause() instanceof
-								ORMException) {
-
-							if (_ctCollection.getStatus() !=
-									WorkflowConstants.STATUS_EXPIRED) {
-
-								_log.error(
-									_getMissingModelMessage(
-										classPK, modelClassNameId),
-									systemException.getCause());
-							}
-							else if (_log.isDebugEnabled()) {
-								_log.debug(
-									_getMissingModelMessage(
-										classPK, modelClassNameId),
-									systemException.getCause());
-							}
-
-							continue;
-						}
-
-						throw systemException;
-					}
+					T model = _ctDisplayRendererRegistry.fetchCTModel(
+						ctCollectionId, ctSQLMode, modelClassNameId, classPK);
 
 					if (_ctDisplayRendererRegistry.isWorkflowEnabled(
 							ctEntry, model) &&
@@ -1828,8 +1755,6 @@ public class ViewChangesDisplayContext {
 								model));
 					}
 				}
-
-				modelInfo._site = _isSite(ctEntry);
 			}
 		}
 	}
@@ -1853,7 +1778,6 @@ public class ViewChangesDisplayContext {
 	private final CTDisplayRendererRegistry _ctDisplayRendererRegistry;
 	private final CTEntryLocalService _ctEntryLocalService;
 	private final CTSchemaVersionLocalService _ctSchemaVersionLocalService;
-	private final long _groupClassNameId;
 	private final GroupLocalService _groupLocalService;
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
@@ -1882,7 +1806,6 @@ public class ViewChangesDisplayContext {
 		private boolean _ctEntry;
 		private JSONObject _jsonObject;
 		private final int _modelKey;
-		private boolean _site;
 
 	}
 

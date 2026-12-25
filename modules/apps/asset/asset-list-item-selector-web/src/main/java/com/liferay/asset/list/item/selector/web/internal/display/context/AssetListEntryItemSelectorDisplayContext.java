@@ -240,28 +240,18 @@ public class AssetListEntryItemSelectorDisplayContext {
 		return searchContainer;
 	}
 
+	public String getSubtitle(AssetListEntry assetListEntry, Locale locale) {
+		String subtype = getSubtype(assetListEntry);
+		String type = getType(assetListEntry, locale);
+
+		if (Validator.isNull(subtype)) {
+			return type;
+		}
+
+		return type + " - " + subtype;
+	}
+
 	public String getSubtype(AssetListEntry assetListEntry) {
-		if (Validator.isNull(assetListEntry.getAssetEntrySubtype())) {
-			return StringPool.BLANK;
-		}
-
-		String subtypeLabel = _getAssetEntrySubtypeSubtypeLabel(assetListEntry);
-
-		if (Validator.isNull(subtypeLabel)) {
-			return StringPool.BLANK;
-		}
-
-		return subtypeLabel;
-	}
-
-	public String getType(AssetListEntry assetListEntry, Locale locale) {
-		return ResourceActionsUtil.getModelResource(
-			locale, assetListEntry.getAssetEntryType());
-	}
-
-	private String _getAssetEntrySubtypeSubtypeLabel(
-		AssetListEntry assetListEntry) {
-
 		long classTypeId = GetterUtil.getLong(
 			assetListEntry.getAssetEntrySubtype(), -1);
 
@@ -299,6 +289,11 @@ public class AssetListEntryItemSelectorDisplayContext {
 		}
 
 		return StringPool.BLANK;
+	}
+
+	public String getType(AssetListEntry assetListEntry, Locale locale) {
+		return ResourceActionsUtil.getModelResource(
+			locale, assetListEntry.getAssetEntryType());
 	}
 
 	private String[] _getInfoItemClassNames() {

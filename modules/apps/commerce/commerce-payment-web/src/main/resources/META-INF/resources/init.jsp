@@ -26,7 +26,6 @@ page import="com.liferay.commerce.payment.exception.CommercePaymentEntryPaymentI
 page import="com.liferay.commerce.payment.exception.CommercePaymentEntryPaymentStatusException" %><%@
 page import="com.liferay.commerce.payment.exception.CommercePaymentEntryReasonKeyException" %><%@
 page import="com.liferay.commerce.payment.exception.CommercePaymentMethodGroupRelNameException" %><%@
-page import="com.liferay.commerce.payment.exception.DuplicateCommercePaymentMethodGroupRelQualifierException" %><%@
 page import="com.liferay.commerce.payment.exception.NoSuchPaymentEntryException" %><%@
 page import="com.liferay.commerce.payment.model.CommercePaymentEntry" %><%@
 page import="com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel" %><%@

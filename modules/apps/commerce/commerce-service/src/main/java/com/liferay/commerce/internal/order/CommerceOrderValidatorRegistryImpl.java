@@ -147,9 +147,7 @@ public class CommerceOrderValidatorRegistryImpl
 		}
 
 		List<CommerceOrderValidatorResult> commerceOrderValidatorResults =
-			new ArrayList<>();
-
-		commerceOrderValidatorResults.addAll(validate(locale, commerceOrder));
+			validate(locale, commerceOrder);
 
 		return commerceOrderValidatorResults.isEmpty();
 	}

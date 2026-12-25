@@ -9,13 +9,10 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Application;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -48,9 +45,7 @@ public class MockOSBAsahPublisherApplication extends Application {
 
 	@POST
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response mockPostAnalyticsEvent(
-		@Context HttpServletRequest httpServletRequest) {
-
+	public Response mockPostAnalyticsEvent() {
 		return Response.ok(
 		).build();
 	}
@@ -58,9 +53,7 @@ public class MockOSBAsahPublisherApplication extends Application {
 	@Path("/identity")
 	@POST
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response mockPostIdentity(
-		@Context HttpServletRequest httpServletRequest) {
-
+	public Response mockPostIdentity() {
 		return Response.ok(
 		).build();
 	}

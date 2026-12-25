@@ -10,8 +10,6 @@ import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
-import com.liferay.commerce.product.permission.CommerceProductViewPermission;
-import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.base.CommerceOrderItemServiceBaseImpl;
 import com.liferay.commerce.service.persistence.CommerceOrderPersistence;
@@ -729,12 +727,6 @@ public class CommerceOrderItemServiceImpl
 		return commerceOrderItemLocalService.updateExternalReferenceCode(
 			commerceOrderItemId, externalReferenceCode);
 	}
-
-	@Reference
-	protected CommerceProductViewPermission commerceProductViewPermission;
-
-	@Reference
-	protected CPInstanceLocalService cpInstanceLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.model.CommerceOrder)"

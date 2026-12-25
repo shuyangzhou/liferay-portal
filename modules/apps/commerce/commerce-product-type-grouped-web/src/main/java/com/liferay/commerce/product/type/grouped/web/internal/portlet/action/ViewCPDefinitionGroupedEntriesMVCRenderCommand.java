@@ -64,9 +64,6 @@ public class ViewCPDefinitionGroupedEntriesMVCRenderCommand
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				cpDefinitionGroupedEntriesDisplayContext);
 
-			renderRequest.setAttribute(
-				"cpDefinitionServletContext", _cpDefinitionServletContext);
-
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}
 		catch (Exception exception) {
@@ -81,11 +78,6 @@ public class ViewCPDefinitionGroupedEntriesMVCRenderCommand
 
 	@Reference
 	private CPDefinitionGroupedEntryService _cpDefinitionGroupedEntryService;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.product.definitions.web)"
-	)
-	private ServletContext _cpDefinitionServletContext;
 
 	@Reference
 	private Portal _portal;

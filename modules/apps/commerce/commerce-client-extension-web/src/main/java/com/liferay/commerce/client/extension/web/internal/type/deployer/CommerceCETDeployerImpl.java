@@ -14,7 +14,6 @@ import com.liferay.commerce.util.CommerceCheckoutStep;
 import com.liferay.oauth.client.LocalOAuthClient;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.portal.catapult.PortalCatapult;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.util.Http;
 
@@ -43,9 +42,8 @@ public class CommerceCETDeployerImpl implements CommerceCETDeployer {
 				new ClientExtensionCommerceCheckoutStep(
 					(CommerceCheckoutStepCET)cet,
 					_commercePaymentMethodGroupRelLocalService, _http,
-					_jsonFactory, _localOAuthClient,
-					_oAuth2ApplicationLocalService, _portalCatapult,
-					_servletContext, _userService)));
+					_localOAuthClient, _oAuth2ApplicationLocalService,
+					_portalCatapult, _servletContext, _userService)));
 	}
 
 	@Activate
@@ -68,9 +66,6 @@ public class CommerceCETDeployerImpl implements CommerceCETDeployer {
 
 	@Reference
 	private Http _http;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	@Reference
 	private LocalOAuthClient _localOAuthClient;

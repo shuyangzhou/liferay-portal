@@ -244,10 +244,6 @@ public class StagedAssetLinkImpl implements StagedAssetLink {
 		throw new UnsupportedOperationException();
 	}
 
-	public void setAssetLink(AssetLink assetLink) {
-		_assetLink = assetLink;
-	}
-
 	@Override
 	public void setCachedModel(boolean cachedModel) {
 		throw new UnsupportedOperationException();

@@ -164,24 +164,14 @@ public class CommerceAddressDisplayContext {
 			return _displayStyleGroupId;
 		}
 
-		String displayStyleGroupExternalReferenceCode =
-			_commerceAddressContentPortletInstanceConfiguration.
-				displayStyleGroupExternalReferenceCode();
-
-		ThemeDisplay themeDisplay = _cpRequestHelper.getThemeDisplay();
-
-		Group group = themeDisplay.getScopeGroup();
-
-		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-			group = _groupLocalService.fetchGroupByExternalReferenceCode(
-				displayStyleGroupExternalReferenceCode,
-				themeDisplay.getCompanyId());
-		}
+		Group group = _getDisplayStyleGroup();
 
 		if (group != null) {
 			_displayStyleGroupId = group.getGroupId();
 		}
 		else {
+			ThemeDisplay themeDisplay = _cpRequestHelper.getThemeDisplay();
+
 			_displayStyleGroupId = themeDisplay.getScopeGroupId();
 		}
 
@@ -193,19 +183,7 @@ public class CommerceAddressDisplayContext {
 			return _displayStyleGroupKey;
 		}
 
-		String displayStyleGroupExternalReferenceCode =
-			_commerceAddressContentPortletInstanceConfiguration.
-				displayStyleGroupExternalReferenceCode();
-
-		ThemeDisplay themeDisplay = _cpRequestHelper.getThemeDisplay();
-
-		Group group = themeDisplay.getScopeGroup();
-
-		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-			group = _groupLocalService.fetchGroupByExternalReferenceCode(
-				displayStyleGroupExternalReferenceCode,
-				themeDisplay.getCompanyId());
-		}
+		Group group = _getDisplayStyleGroup();
 
 		if (group != null) {
 			_displayStyleGroupKey = group.getGroupKey();
@@ -321,6 +299,22 @@ public class CommerceAddressDisplayContext {
 		}
 
 		return false;
+	}
+
+	private Group _getDisplayStyleGroup() {
+		String displayStyleGroupExternalReferenceCode =
+			_commerceAddressContentPortletInstanceConfiguration.
+				displayStyleGroupExternalReferenceCode();
+
+		ThemeDisplay themeDisplay = _cpRequestHelper.getThemeDisplay();
+
+		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
+			return _groupLocalService.fetchGroupByExternalReferenceCode(
+				displayStyleGroupExternalReferenceCode,
+				themeDisplay.getCompanyId());
+		}
+
+		return themeDisplay.getScopeGroup();
 	}
 
 	private final CommerceAccountHelper _commerceAccountHelper;

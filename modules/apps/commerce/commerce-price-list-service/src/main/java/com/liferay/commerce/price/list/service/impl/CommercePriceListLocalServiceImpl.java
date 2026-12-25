@@ -682,14 +682,10 @@ public class CommercePriceListLocalServiceImpl
 				commercePriceListLocalService.getCatalogBaseCommercePriceList(
 					groupId);
 
-			CommercePriceEntry commercePriceEntry = null;
-
-			if (actualCommercePriceList != null) {
-				commercePriceEntry =
-					_commercePriceEntryLocalService.fetchCommercePriceEntry(
-						actualCommercePriceList.getCommercePriceListId(),
-						cpInstanceUuid, unitOfMeasureKey, true);
-			}
+			CommercePriceEntry commercePriceEntry =
+				_commercePriceEntryLocalService.fetchCommercePriceEntry(
+					actualCommercePriceList.getCommercePriceListId(),
+					cpInstanceUuid, unitOfMeasureKey, true);
 
 			if (commercePriceEntry == null) {
 				List<CommercePriceList> commercePriceLists =
@@ -1356,22 +1352,20 @@ public class CommercePriceListLocalServiceImpl
 					" commerce price lists");
 		}
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
-			for (CommercePriceList commercePriceList : commercePriceLists) {
-				long userId = _portal.getValidUserId(
-					commercePriceList.getCompanyId(),
-					commercePriceList.getUserId());
+		for (CommercePriceList commercePriceList : commercePriceLists) {
+			long userId = _portal.getValidUserId(
+				commercePriceList.getCompanyId(),
+				commercePriceList.getUserId());
 
-				ServiceContext serviceContext = new ServiceContext();
+			ServiceContext serviceContext = new ServiceContext();
 
-				serviceContext.setCommand(Constants.UPDATE);
-				serviceContext.setScopeGroupId(commercePriceList.getGroupId());
+			serviceContext.setCommand(Constants.UPDATE);
+			serviceContext.setScopeGroupId(commercePriceList.getGroupId());
 
-				commercePriceListLocalService.updateStatus(
-					userId, commercePriceList.getCommercePriceListId(),
-					WorkflowConstants.STATUS_EXPIRED, serviceContext,
-					new HashMap<String, Serializable>());
-			}
+			commercePriceListLocalService.updateStatus(
+				userId, commercePriceList.getCommercePriceListId(),
+				WorkflowConstants.STATUS_EXPIRED, serviceContext,
+				new HashMap<String, Serializable>());
 		}
 	}
 

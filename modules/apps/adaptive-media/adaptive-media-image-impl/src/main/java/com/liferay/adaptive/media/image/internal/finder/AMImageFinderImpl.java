@@ -8,7 +8,6 @@ package com.liferay.adaptive.media.image.internal.finder;
 import com.liferay.adaptive.media.AMAttribute;
 import com.liferay.adaptive.media.AMDistanceComparator;
 import com.liferay.adaptive.media.AdaptiveMedia;
-import com.liferay.adaptive.media.exception.AMRuntimeException;
 import com.liferay.adaptive.media.finder.AMQuery;
 import com.liferay.adaptive.media.image.configuration.AMImageConfigurationEntry;
 import com.liferay.adaptive.media.image.configuration.AMImageConfigurationHelper;
@@ -85,7 +84,7 @@ public class AMImageFinderImpl implements AMImageFinder {
 
 		if (mimeType.equals(ContentTypes.IMAGE_SVG_XML)) {
 			return Collections.singletonList(
-				_createRawAdaptiveMedia(fileVersion));
+				AMImage.fromFileVersion(fileVersion));
 		}
 
 		BiFunction<FileVersion, AMImageConfigurationEntry, URI> uriFactory =
@@ -189,21 +188,6 @@ public class AMImageFinderImpl implements AMImageFinder {
 				amImageConfigurationEntry, fileVersion),
 			amImageAttributeMapping,
 			uriFactory.apply(fileVersion, amImageConfigurationEntry));
-	}
-
-	private AdaptiveMedia<AMProcessor<FileVersion>> _createRawAdaptiveMedia(
-		FileVersion fileVersion) {
-
-		return new AMImage(
-			() -> {
-				try {
-					return fileVersion.getContentStream(false);
-				}
-				catch (PortalException portalException) {
-					throw new AMRuntimeException.IOException(portalException);
-				}
-			},
-			AMImageAttributeMapping.fromFileVersion(fileVersion), null);
 	}
 
 	private BiFunction<FileVersion, AMImageConfigurationEntry, URI>

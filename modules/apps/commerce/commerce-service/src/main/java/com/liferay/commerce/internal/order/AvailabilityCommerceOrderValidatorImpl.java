@@ -111,23 +111,10 @@ public class AvailabilityCommerceOrderValidatorImpl
 			!BigDecimalUtil.eq(
 				quantity, commerceInventoryBookedQuantity.getQuantity())) {
 
-			BigDecimal bookedQuantity = BigDecimal.ZERO;
-
-			BigDecimal commerceInventoryWarehouseItemQuantity =
-				commerceInventoryBookedQuantity.getQuantity();
-
-			if (commerceInventoryWarehouseItemQuantity != null) {
-				bookedQuantity = commerceInventoryWarehouseItemQuantity;
-			}
-
-			if (!BigDecimalUtil.eq(
-					commerceOrderItem.getQuantity(), bookedQuantity)) {
-
-				return new CommerceOrderValidatorResult(
-					commerceOrderItem.getCommerceOrderItemId(), false,
-					_getLocalizedMessage(
-						locale, "the-specified-quantity-is-not-allowed"));
-			}
+			return new CommerceOrderValidatorResult(
+				commerceOrderItem.getCommerceOrderItemId(), false,
+				_getLocalizedMessage(
+					locale, "the-specified-quantity-is-not-allowed"));
 		}
 
 		return new CommerceOrderValidatorResult(true);

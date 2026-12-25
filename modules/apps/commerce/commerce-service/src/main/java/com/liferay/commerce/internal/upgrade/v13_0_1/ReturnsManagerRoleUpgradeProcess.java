@@ -48,74 +48,46 @@ public class ReturnsManagerRoleUpgradeProcess extends UpgradeProcess {
 			});
 	}
 
+	private void _addResourcePermission(
+			String actionId, long companyId, String name, long roleId)
+		throws PortalException {
+
+		if (!_resourcePermissionLocalService.hasResourcePermission(
+				companyId, name, ResourceConstants.SCOPE_COMPANY,
+				String.valueOf(companyId), roleId, actionId)) {
+
+			_resourcePermissionLocalService.addResourcePermission(
+				companyId, name, ResourceConstants.SCOPE_COMPANY,
+				String.valueOf(companyId), roleId, actionId);
+		}
+	}
+
 	private void _updateReturnsManagerPermissions(long companyId)
 		throws PortalException {
 
 		Role returnsManagerRole = _roleLocalService.fetchRole(
 			companyId, "Returns Manager");
 
-		if (returnsManagerRole != null) {
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId, CommerceChannel.class.getName(),
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(), ActionKeys.UPDATE)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId, CommerceChannel.class.getName(),
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(), ActionKeys.UPDATE);
-			}
-
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId, CommerceChannel.class.getName(),
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(), ActionKeys.VIEW)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId, CommerceChannel.class.getName(),
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(), ActionKeys.VIEW);
-			}
-
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId, CommercePortletKeys.COMMERCE_PAYMENT,
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(),
-					ActionKeys.ACCESS_IN_CONTROL_PANEL)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId, CommercePortletKeys.COMMERCE_PAYMENT,
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(),
-					ActionKeys.ACCESS_IN_CONTROL_PANEL);
-			}
-
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId, "com.liferay.commerce.currency",
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(),
-					CommerceCurrencyActionKeys.MANAGE_COMMERCE_CURRENCIES)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId, "com.liferay.commerce.currency",
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(),
-					CommerceCurrencyActionKeys.MANAGE_COMMERCE_CURRENCIES);
-			}
-
-			if (!_resourcePermissionLocalService.hasResourcePermission(
-					companyId, "com.liferay.commerce.payment",
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(),
-					CommercePaymentEntryActionKeys.ADD_REFUND)) {
-
-				_resourcePermissionLocalService.addResourcePermission(
-					companyId, "com.liferay.commerce.payment",
-					ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-					returnsManagerRole.getRoleId(),
-					CommercePaymentEntryActionKeys.ADD_REFUND);
-			}
+		if (returnsManagerRole == null) {
+			return;
 		}
+
+		_addResourcePermission(
+			ActionKeys.ACCESS_IN_CONTROL_PANEL, companyId,
+			CommercePortletKeys.COMMERCE_PAYMENT,
+			returnsManagerRole.getRoleId());
+		_addResourcePermission(
+			ActionKeys.UPDATE, companyId, CommerceChannel.class.getName(),
+			returnsManagerRole.getRoleId());
+		_addResourcePermission(
+			ActionKeys.VIEW, companyId, CommerceChannel.class.getName(),
+			returnsManagerRole.getRoleId());
+		_addResourcePermission(
+			CommerceCurrencyActionKeys.MANAGE_COMMERCE_CURRENCIES, companyId,
+			"com.liferay.commerce.currency", returnsManagerRole.getRoleId());
+		_addResourcePermission(
+			CommercePaymentEntryActionKeys.ADD_REFUND, companyId,
+			"com.liferay.commerce.payment", returnsManagerRole.getRoleId());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

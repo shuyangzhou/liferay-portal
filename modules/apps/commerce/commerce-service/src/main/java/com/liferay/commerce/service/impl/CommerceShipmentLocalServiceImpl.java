@@ -427,13 +427,6 @@ public class CommerceShipmentLocalServiceImpl
 		commerceShipment.setStatus(
 			CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING);
 
-		if (ArrayUtil.contains(
-				messageShipmentStatuses,
-				CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING)) {
-
-			sendShipmentStatusMessage(commerceShipment);
-		}
-
 		return commerceShipmentPersistence.update(commerceShipment);
 	}
 

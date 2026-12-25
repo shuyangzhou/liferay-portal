@@ -13,11 +13,6 @@ import com.liferay.item.selector.BaseItemSelectorCriterion;
 public class AssetDisplayPageItemSelectorCriterion
 	extends BaseItemSelectorCriterion {
 
-	public AssetDisplayPageItemSelectorCriterion() {
-		_classNameId = 0;
-		_classTypeId = 0;
-	}
-
 	public long getClassNameId() {
 		return _classNameId;
 	}

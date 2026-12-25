@@ -520,7 +520,8 @@ public class LayoutLocalServiceWrapper
 		}
 
 		Map<Long, Long> segmentsExperienceIdsMap = _getSegmentsExperienceIds(
-			sourceSegmentsExperiencesIds, targetLayout, user);
+			layoutPageTemplateStructure, sourceSegmentsExperiencesIds,
+			targetLayout, user);
 
 		_cleanDeletedSegmentsExperiences(
 			segmentsExperienceIdsMap, targetLayout);
@@ -531,9 +532,6 @@ public class LayoutLocalServiceWrapper
 			String data = layoutPageTemplateStructure.getData(entry.getKey());
 
 			if (Validator.isNull(data)) {
-				_segmentsExperienceLocalService.deleteSegmentsExperience(
-					entry.getKey());
-
 				continue;
 			}
 
@@ -1167,6 +1165,7 @@ public class LayoutLocalServiceWrapper
 	}
 
 	private Map<Long, Long> _getSegmentsExperienceIds(
+			LayoutPageTemplateStructure layoutPageTemplateStructure,
 			long[] segmentsExperiencesIds, Layout targetLayout, User user)
 		throws Exception {
 
@@ -1181,6 +1180,16 @@ public class LayoutLocalServiceWrapper
 			SegmentsExperience sourceSegmentsExperience =
 				_segmentsExperienceLocalService.fetchSegmentsExperience(
 					segmentsExperienceId);
+
+			if (!Objects.equals(
+					SegmentsExperienceConstants.KEY_DEFAULT,
+					sourceSegmentsExperience.getSegmentsExperienceKey()) &&
+				Validator.isNull(
+					layoutPageTemplateStructure.getData(
+						segmentsExperienceId))) {
+
+				continue;
+			}
 
 			SegmentsExperience targetSegmentsExperience =
 				_segmentsExperienceLocalService.fetchSegmentsExperience(

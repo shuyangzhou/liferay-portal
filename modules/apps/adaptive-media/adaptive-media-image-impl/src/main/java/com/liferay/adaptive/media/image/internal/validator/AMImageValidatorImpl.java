@@ -134,12 +134,6 @@ public class AMImageValidatorImpl implements AMImageValidator {
 		return true;
 	}
 
-	protected void setAMImageEntryLocalService(
-		AMImageEntryLocalService amImageEntryLocalService) {
-
-		_amImageEntryLocalService = amImageEntryLocalService;
-	}
-
 	private boolean _isFileVersionStoredMetadataSupported(
 		FileVersion fileVersion) {
 

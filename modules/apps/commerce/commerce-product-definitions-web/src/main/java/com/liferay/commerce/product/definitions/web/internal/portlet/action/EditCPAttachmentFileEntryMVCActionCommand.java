@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.ActionRequest;
@@ -100,29 +99,8 @@ public class EditCPAttachmentFileEntryMVCActionCommand
 	private void _deleteCPAttachmentFileEntry(ActionRequest actionRequest)
 		throws Exception {
 
-		long[] deleteCPAttachmentFileEntryIds = null;
-
-		long cpAttachmentFileEntryId = ParamUtil.getLong(
-			actionRequest, "cpAttachmentFileEntryId");
-
-		if (cpAttachmentFileEntryId > 0) {
-			deleteCPAttachmentFileEntryIds = new long[] {
-				cpAttachmentFileEntryId
-			};
-		}
-		else {
-			deleteCPAttachmentFileEntryIds = StringUtil.split(
-				ParamUtil.getString(
-					actionRequest, "deleteCPAttachmentFileEntryIds"),
-				0L);
-		}
-
-		for (long deleteCPAttachmentFileEntryId :
-				deleteCPAttachmentFileEntryIds) {
-
-			_cpAttachmentFileEntryService.deleteCPAttachmentFileEntry(
-				deleteCPAttachmentFileEntryId);
-		}
+		_cpAttachmentFileEntryService.deleteCPAttachmentFileEntry(
+			ParamUtil.getLong(actionRequest, "cpAttachmentFileEntryId"));
 	}
 
 	private void _updateCPAttachmentFileEntry(ActionRequest actionRequest)

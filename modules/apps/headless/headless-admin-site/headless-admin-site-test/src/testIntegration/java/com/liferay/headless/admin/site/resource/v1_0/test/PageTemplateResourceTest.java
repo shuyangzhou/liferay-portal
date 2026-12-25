@@ -1691,7 +1691,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 		}
 
 		ProblemExceptionTestUtil.assertProblemException(
-			"BAD_REQUEST", null,
+			"BAD_REQUEST",
+			"The page template set is missing or does not match the type of " +
+				"the page template",
 			() -> pageTemplateResource.patchSitePageTemplate(
 				testGroup.getExternalReferenceCode(),
 				pageTemplate.getExternalReferenceCode(), patchPageTemplate));
@@ -1954,7 +1956,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 
 		PageTemplate pageTemplate = _getPageTemplate(testGroup, type);
 
-		String expectedTitle = null;
+		String expectedTitle =
+			"The page template set is missing or does not match the type of " +
+				"the page template";
 
 		if (Objects.equals(type, PageTemplate.Type.WIDGET_PAGE_TEMPLATE)) {
 			expectedTitle =
@@ -2403,7 +2407,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 		pageTemplate.setPageTemplateSet(() -> null);
 
 		ProblemExceptionTestUtil.assertProblemException(
-			"BAD_REQUEST", null,
+			"BAD_REQUEST",
+			"The page template set is missing or does not match the type of " +
+				"the page template",
 			() -> pageTemplateResource.putSitePageTemplate(
 				testGroup.getExternalReferenceCode(),
 				pageTemplate.getExternalReferenceCode(), pageTemplate));
@@ -2416,7 +2422,9 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 			});
 
 		ProblemExceptionTestUtil.assertProblemException(
-			"BAD_REQUEST", null,
+			"BAD_REQUEST",
+			"The page template set is missing or does not match the type of " +
+				"the page template",
 			() -> pageTemplateResource.putSitePageTemplate(
 				testGroup.getExternalReferenceCode(),
 				pageTemplate.getExternalReferenceCode(), pageTemplate));

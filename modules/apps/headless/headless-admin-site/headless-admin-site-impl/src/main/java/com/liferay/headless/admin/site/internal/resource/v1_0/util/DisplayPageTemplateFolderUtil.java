@@ -98,8 +98,13 @@ public class DisplayPageTemplateFolderUtil {
 					groupId, httpServletRequest);
 		}
 
-		if ((parentLayoutPageTemplateCollection == null) ||
-			!Objects.equals(
+		if (parentLayoutPageTemplateCollection == null) {
+			throw new IllegalArgumentException(
+				"The provided external reference code does not point to a " +
+					"display page template folder");
+		}
+
+		if (!Objects.equals(
 				LayoutPageTemplateCollectionTypeConstants.DISPLAY_PAGE,
 				parentLayoutPageTemplateCollection.getType())) {
 

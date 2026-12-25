@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.SortFactoryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
@@ -354,37 +353,28 @@ public class AccountGroupLocalServiceImpl
 		Indexer<AccountGroup> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
 			AccountGroup.class);
 
-		for (int i = 0; i < 10; i++) {
-			Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
+		Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
 
-			List<AccountGroup> accountGroups = TransformUtil.transform(
-				hits.toList(),
-				document -> {
-					long accountGroupId = GetterUtil.getLong(
-						document.get(Field.ENTRY_CLASS_PK));
+		List<AccountGroup> accountGroups = TransformUtil.transform(
+			hits.toList(),
+			document -> {
+				long accountGroupId = GetterUtil.getLong(
+					document.get(Field.ENTRY_CLASS_PK));
 
-					AccountGroup accountGroup =
-						accountGroupPersistence.fetchByPrimaryKey(
-							accountGroupId);
+				AccountGroup accountGroup =
+					accountGroupPersistence.fetchByPrimaryKey(accountGroupId);
 
-					if (accountGroup == null) {
-						long companyId = GetterUtil.getLong(
-							document.get(Field.COMPANY_ID));
+				if (accountGroup == null) {
+					long companyId = GetterUtil.getLong(
+						document.get(Field.COMPANY_ID));
 
-						indexer.delete(companyId, document.getUID());
-					}
+					indexer.delete(companyId, document.getUID());
+				}
 
-					return accountGroup;
-				});
+				return accountGroup;
+			});
 
-			if (accountGroups != null) {
-				return new BaseModelSearchResult<>(
-					accountGroups, hits.getLength());
-			}
-		}
-
-		throw new SearchException(
-			"Unable to fix the search index after 10 attempts");
+		return new BaseModelSearchResult<>(accountGroups, hits.getLength());
 	}
 
 	private void _validateName(String name) throws PortalException {

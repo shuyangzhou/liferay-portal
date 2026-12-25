@@ -34,7 +34,6 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -387,15 +386,10 @@ public class CPOptionCategoryLocalServiceImpl
 		Indexer<CPOptionCategory> indexer =
 			IndexerRegistryUtil.nullSafeGetIndexer(CPOptionCategory.class);
 
-		for (int i = 0; i < 10; i++) {
-			Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
+		Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
 
-			return new BaseModelSearchResult<>(
-				_getCPOptionCategories(hits), hits.getLength());
-		}
-
-		throw new SearchException(
-			"Unable to fix the search index after 10 attempts");
+		return new BaseModelSearchResult<>(
+			_getCPOptionCategories(hits), hits.getLength());
 	}
 
 	private void _validate(

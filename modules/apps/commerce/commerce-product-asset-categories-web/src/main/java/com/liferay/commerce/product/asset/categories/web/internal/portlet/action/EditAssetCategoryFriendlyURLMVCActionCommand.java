@@ -99,9 +99,7 @@ public class EditAssetCategoryFriendlyURLMVCActionCommand
 		long classNameId = _portal.getClassNameId(AssetCategory.class);
 
 		for (Map.Entry<Locale, String> entry : urlTitleMap.entrySet()) {
-			Locale locale = entry.getKey();
-
-			String urlTitle = urlTitleMap.get(locale);
+			String urlTitle = entry.getValue();
 
 			if (Validator.isNull(urlTitle) &&
 				((urlTitle == null) || !urlTitle.equals(StringPool.BLANK))) {
@@ -114,7 +112,8 @@ public class EditAssetCategoryFriendlyURLMVCActionCommand
 				_getParentClassPK(assetCategory), assetCategory.getCategoryId(),
 				urlTitle);
 
-			newUrlTitleMap.put(LocaleUtil.toLanguageId(locale), urlTitle);
+			newUrlTitleMap.put(
+				LocaleUtil.toLanguageId(entry.getKey()), urlTitle);
 		}
 
 		return newUrlTitleMap;

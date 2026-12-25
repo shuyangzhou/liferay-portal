@@ -56,18 +56,11 @@ public class CPOptionsPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
 
-		try {
-			CPOptionDisplayContext cpOptionDisplayContext =
-				new CPOptionDisplayContext(
-					_commerceOptionTypeRegistry, _configurationProvider, null,
-					_portal.getHttpServletRequest(renderRequest));
-
-			renderRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT, cpOptionDisplayContext);
-		}
-		catch (Exception exception) {
-			throw new PortletException(exception);
-		}
+		renderRequest.setAttribute(
+			WebKeys.PORTLET_DISPLAY_CONTEXT,
+			new CPOptionDisplayContext(
+				_commerceOptionTypeRegistry, _configurationProvider, null,
+				_portal.getHttpServletRequest(renderRequest)));
 
 		super.render(renderRequest, renderResponse);
 	}

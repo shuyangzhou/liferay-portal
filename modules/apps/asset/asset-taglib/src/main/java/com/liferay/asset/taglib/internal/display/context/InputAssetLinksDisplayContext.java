@@ -111,11 +111,7 @@ public class InputAssetLinksDisplayContext {
 	public AssetEntry getAssetLinkEntry(AssetLink assetLink)
 		throws PortalException {
 
-		if ((_assetEntryId > 0) || (assetLink.getEntryId1() == _assetEntryId)) {
-			return AssetEntryLocalServiceUtil.getEntry(assetLink.getEntryId2());
-		}
-
-		return AssetEntryLocalServiceUtil.getEntry(assetLink.getEntryId1());
+		return AssetEntryLocalServiceUtil.getEntry(assetLink.getEntryId2());
 	}
 
 	public String getAssetLinkEntryTitle(AssetEntry assetEntry)

@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
-import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -118,7 +117,7 @@ public class PublicationsConfigurationDisplayContext {
 					else {
 						hashMapWrapper.put(
 							role.getRoleId(),
-							ResourcePermissionLocalServiceUtil.
+							_resourcePermissionLocalService.
 								getAvailableResourcePermissionActionIds(
 									_themeDisplay.getCompanyId(),
 									CTCollection.class.getName(),

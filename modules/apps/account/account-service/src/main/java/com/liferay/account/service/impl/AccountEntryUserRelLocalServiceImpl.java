@@ -485,10 +485,6 @@ public class AccountEntryUserRelLocalServiceImpl
 		}
 
 		for (long addAccountEntryId : addAccountEntryIds) {
-			if (hasAccountEntryUserRel(addAccountEntryId, accountUserId)) {
-				continue;
-			}
-
 			addAccountEntryUserRel(addAccountEntryId, accountUserId);
 		}
 

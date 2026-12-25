@@ -13,6 +13,6 @@ describe('Stacked Bar', () => {
 			new Date(0)
 		);
 
-		expect(formattedDate).toEqual('1969 Dec 31 - 1');
+		expect(formattedDate).toEqual('1969 Dec 2 - 31');
 	});
 });

@@ -36,14 +36,11 @@ import org.osgi.service.component.annotations.Reference;
 public class CTUserNotificationSender {
 
 	public long[] getPublicationRoleUserIds(
-		CTCollection ctCollection, boolean includeOwner,
-		String... publicationRoleNames) {
+		CTCollection ctCollection, String... publicationRoleNames) {
 
 		Set<Long> userIds = new HashSet<>();
 
-		if (includeOwner) {
-			userIds.add(ctCollection.getUserId());
-		}
+		userIds.add(ctCollection.getUserId());
 
 		Group group = _groupLocalService.fetchGroup(
 			ctCollection.getCompanyId(),

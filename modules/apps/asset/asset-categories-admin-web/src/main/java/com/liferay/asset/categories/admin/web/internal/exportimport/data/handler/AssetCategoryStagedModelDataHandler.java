@@ -148,8 +148,6 @@ public class AssetCategoryStagedModelDataHandler
 		Element categoryElement = portletDataContext.getExportDataElement(
 			category);
 
-		category.setUserUuid(category.getUserUuid());
-
 		List<AssetCategoryProperty> assetCategoryProperties =
 			_assetCategoryPropertyLocalService.getCategoryProperties(
 				category.getCategoryId());
@@ -381,13 +379,6 @@ public class AssetCategoryStagedModelDataHandler
 		List<Element> assetDisplayPageEntryElements =
 			portletDataContext.getReferenceDataElements(
 				category, AssetDisplayPageEntry.class);
-
-		Map<Long, Long> categoryNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				AssetCategory.class);
-
-		categoryNewPrimaryKeys.put(
-			category.getCategoryId(), importedCategory.getCategoryId());
 
 		if (ListUtil.isEmpty(assetDisplayPageEntryElements)) {
 			AssetDisplayPageEntry existingAssetDisplayPageEntry =

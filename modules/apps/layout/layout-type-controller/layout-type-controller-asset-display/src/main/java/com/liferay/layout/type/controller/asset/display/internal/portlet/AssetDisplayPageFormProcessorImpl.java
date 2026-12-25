@@ -48,10 +48,6 @@ public class AssetDisplayPageFormProcessorImpl
 		long assetDisplayPageId = ParamUtil.getLong(
 			portletRequest, "assetDisplayPageId");
 
-		if (displayPageType == AssetDisplayPageConstants.TYPE_NONE) {
-			assetDisplayPageId = 0;
-		}
-
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			portletRequest);
 
@@ -74,10 +70,6 @@ public class AssetDisplayPageFormProcessorImpl
 
 		long assetDisplayPageId = ParamUtil.getLong(
 			serviceContext, "assetDisplayPageId");
-
-		if (displayPageType == AssetDisplayPageConstants.TYPE_NONE) {
-			assetDisplayPageId = 0;
-		}
 
 		_process(
 			serviceContext.getUserId(), serviceContext.getScopeGroupId(),

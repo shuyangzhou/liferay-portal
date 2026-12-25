@@ -112,15 +112,7 @@ public class AddAssetListEntryMVCActionCommand extends BaseMVCActionCommand {
 		).setMVCPath(
 			"/edit_asset_list_entry.jsp"
 		).setBackURL(
-			() -> {
-				String backURL = ParamUtil.getString(actionRequest, "backURL");
-
-				if (backURL != null) {
-					return backURL;
-				}
-
-				return null;
-			}
+			ParamUtil.getString(actionRequest, "backURL")
 		).setParameter(
 			"assetListEntryId", assetListEntry.getAssetListEntryId()
 		).setParameter(

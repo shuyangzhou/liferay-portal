@@ -77,10 +77,6 @@ public class AMImageConfigurationHelperImpl
 		List<AMImageConfigurationEntry> updatedAMImageConfigurationEntries =
 			new ArrayList<>(amImageConfigurationEntries);
 
-		updatedAMImageConfigurationEntries.removeIf(
-			amImageConfigurationEntry -> uuid.equals(
-				amImageConfigurationEntry.getUUID()));
-
 		AMImageConfigurationEntry amImageConfigurationEntry =
 			new AMImageConfigurationEntryImpl(
 				name, description, uuid, properties, true);
@@ -116,76 +112,14 @@ public class AMImageConfigurationHelperImpl
 	public void disableAMImageConfigurationEntry(long companyId, String uuid)
 		throws IOException {
 
-		AMImageConfigurationEntry amImageConfigurationEntry =
-			getAMImageConfigurationEntry(companyId, uuid);
-
-		if ((amImageConfigurationEntry == null) ||
-			!amImageConfigurationEntry.isEnabled()) {
-
-			return;
-		}
-
-		Collection<AMImageConfigurationEntry> amImageConfigurationEntries =
-			getAMImageConfigurationEntries(
-				companyId, curConfigurationEntry -> true);
-
-		List<AMImageConfigurationEntry> updatedAMImageConfigurationEntries =
-			new ArrayList<>(amImageConfigurationEntries);
-
-		updatedAMImageConfigurationEntries.removeIf(
-			curConfigurationEntry -> uuid.equals(
-				curConfigurationEntry.getUUID()));
-
-		AMImageConfigurationEntry newAMImageConfigurationEntry =
-			new AMImageConfigurationEntryImpl(
-				amImageConfigurationEntry.getName(),
-				amImageConfigurationEntry.getDescription(),
-				amImageConfigurationEntry.getUUID(),
-				amImageConfigurationEntry.getProperties(), false);
-
-		updatedAMImageConfigurationEntries.add(newAMImageConfigurationEntry);
-
-		_updateConfiguration(companyId, updatedAMImageConfigurationEntries);
-
-		_journalContent.clearCache();
+		_setEnabled(companyId, false, uuid);
 	}
 
 	@Override
 	public void enableAMImageConfigurationEntry(long companyId, String uuid)
 		throws IOException {
 
-		AMImageConfigurationEntry amImageConfigurationEntry =
-			getAMImageConfigurationEntry(companyId, uuid);
-
-		if ((amImageConfigurationEntry == null) ||
-			amImageConfigurationEntry.isEnabled()) {
-
-			return;
-		}
-
-		Collection<AMImageConfigurationEntry> amImageConfigurationEntries =
-			getAMImageConfigurationEntries(
-				companyId, curConfigurationEntry -> true);
-
-		List<AMImageConfigurationEntry> updatedAMImageConfigurationEntries =
-			new ArrayList<>(amImageConfigurationEntries);
-
-		updatedAMImageConfigurationEntries.removeIf(
-			curConfigurationEntry -> uuid.equals(
-				curConfigurationEntry.getUUID()));
-
-		AMImageConfigurationEntry newAMImageConfigurationEntry =
-			new AMImageConfigurationEntryImpl(
-				amImageConfigurationEntry.getName(),
-				amImageConfigurationEntry.getDescription(),
-				amImageConfigurationEntry.getUUID(),
-				amImageConfigurationEntry.getProperties(), true);
-
-		updatedAMImageConfigurationEntries.add(newAMImageConfigurationEntry);
-
-		_updateConfiguration(companyId, updatedAMImageConfigurationEntries);
-
-		_journalContent.clearCache();
+		_setEnabled(companyId, true, uuid);
 	}
 
 	@Override
@@ -223,16 +157,8 @@ public class AMImageConfigurationHelperImpl
 	public Collection<AMImageConfigurationEntry> getAMImageConfigurationEntries(
 		long companyId) {
 
-		List<AMImageConfigurationEntry> amImageConfigurationEntries =
-			_getAMImageConfigurationEntries(companyId);
-
-		amImageConfigurationEntries = ListUtil.filter(
-			amImageConfigurationEntries, AMImageConfigurationEntry::isEnabled);
-
-		amImageConfigurationEntries.sort(
-			Comparator.comparing(AMImageConfigurationEntry::getName));
-
-		return amImageConfigurationEntries;
+		return getAMImageConfigurationEntries(
+			companyId, AMImageConfigurationEntry::isEnabled);
 	}
 
 	@Override
@@ -517,6 +443,43 @@ public class AMImageConfigurationHelperImpl
 		if (Validator.isNull(maxWidthString)) {
 			properties.put("max-width", "0");
 		}
+	}
+
+	private void _setEnabled(long companyId, boolean enabled, String uuid)
+		throws IOException {
+
+		AMImageConfigurationEntry amImageConfigurationEntry =
+			getAMImageConfigurationEntry(companyId, uuid);
+
+		if ((amImageConfigurationEntry == null) ||
+			(amImageConfigurationEntry.isEnabled() == enabled)) {
+
+			return;
+		}
+
+		Collection<AMImageConfigurationEntry> amImageConfigurationEntries =
+			getAMImageConfigurationEntries(
+				companyId, curConfigurationEntry -> true);
+
+		List<AMImageConfigurationEntry> updatedAMImageConfigurationEntries =
+			new ArrayList<>(amImageConfigurationEntries);
+
+		updatedAMImageConfigurationEntries.removeIf(
+			curConfigurationEntry -> uuid.equals(
+				curConfigurationEntry.getUUID()));
+
+		AMImageConfigurationEntry newAMImageConfigurationEntry =
+			new AMImageConfigurationEntryImpl(
+				amImageConfigurationEntry.getName(),
+				amImageConfigurationEntry.getDescription(),
+				amImageConfigurationEntry.getUUID(),
+				amImageConfigurationEntry.getProperties(), enabled);
+
+		updatedAMImageConfigurationEntries.add(newAMImageConfigurationEntry);
+
+		_updateConfiguration(companyId, updatedAMImageConfigurationEntries);
+
+		_journalContent.clearCache();
 	}
 
 	private void _updateConfiguration(

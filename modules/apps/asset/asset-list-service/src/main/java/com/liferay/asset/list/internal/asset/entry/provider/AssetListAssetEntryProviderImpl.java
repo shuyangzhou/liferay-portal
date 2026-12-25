@@ -440,7 +440,7 @@ public class AssetListAssetEntryProviderImpl
 				return assetCategoryId;
 			});
 
-		return ArrayUtil.toArray(filteredAssetCategoryIds.toArray(new Long[0]));
+		return ArrayUtil.toLongArray(filteredAssetCategoryIds);
 	}
 
 	private BooleanClause[] _getAssetCategoryIdsBooleanClauses(
@@ -548,14 +548,6 @@ public class AssetListAssetEntryProviderImpl
 	private long[] _getClassNameIds(
 		long[] availableClassNameIds, UnicodeProperties unicodeProperties) {
 
-		boolean anyAssetType = GetterUtil.getBoolean(
-			unicodeProperties.getProperty(
-				"anyAssetType", Boolean.TRUE.toString()));
-
-		if (anyAssetType) {
-			return availableClassNameIds;
-		}
-
 		long[] classNameIds = GetterUtil.getLongValues(
 			StringUtil.split(
 				unicodeProperties.getProperty("classNameIds", null)));
@@ -632,16 +624,10 @@ public class AssetListAssetEntryProviderImpl
 			return new long[] {anyClassTypeId};
 		}
 
-		long[] classTypeIds = StringUtil.split(
+		return StringUtil.split(
 			unicodeProperties.getProperty(
 				"classTypeIds" + clazz.getSimpleName(), null),
 			0L);
-
-		if (classTypeIds != null) {
-			return classTypeIds;
-		}
-
-		return availableClassTypeIds;
 	}
 
 	private BooleanClause[] _getClassTypeIdsBooleanClauses(

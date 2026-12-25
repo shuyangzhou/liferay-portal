@@ -5,14 +5,9 @@
 
 package com.liferay.change.tracking.web.internal.frontend.data.set.filter;
 
-import com.liferay.frontend.data.set.filter.FDSFilter;
-
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author David Truong
  */
-@Component(service = FDSFilter.class)
 public class CTCollectionStatusSelectionFDSFilter
 	extends WorkflowStatusSelectionFDSFilter {
 

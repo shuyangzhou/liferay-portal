@@ -99,7 +99,9 @@ public class LinkEditableElementParser extends BaseEditableElementParser {
 
 		String hrefValue = configJSONObject.getString("href");
 
-		if (Validator.isNotNull(hrefValue)) {
+		if (Validator.isNotNull(hrefValue) &&
+			(configJSONObject.getJSONObject("href") == null)) {
+
 			element.attr("href", hrefValue);
 		}
 

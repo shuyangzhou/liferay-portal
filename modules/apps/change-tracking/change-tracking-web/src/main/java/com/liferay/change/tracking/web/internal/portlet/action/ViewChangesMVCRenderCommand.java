@@ -104,9 +104,8 @@ public class ViewChangesMVCRenderCommand implements MVCRenderCommand {
 					_portal,
 					new PublicationsDisplayContext(
 						_ctCollectionLocalService, _ctDisplayRendererRegistry,
-						_ctPreferencesLocalService, _ctRemoteLocalService,
-						httpServletRequest, _language, _publicationHelper,
-						renderRequest, renderResponse),
+						_ctRemoteLocalService, httpServletRequest, _language,
+						_publicationHelper, renderRequest, renderResponse),
 					_publishSchedulerSnapshot.get(), renderRequest,
 					renderResponse, _userLocalService,
 					_workflowInstanceLinkLocalService, _workflowTaskManager);

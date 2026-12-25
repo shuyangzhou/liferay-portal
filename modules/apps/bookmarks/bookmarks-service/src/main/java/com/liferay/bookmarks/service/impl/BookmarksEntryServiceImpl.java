@@ -117,7 +117,7 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 		}
 
 		return bookmarksEntryPersistence.filterCountByG_F_S(
-			groupId, ArrayUtil.toArray(folderIds.toArray(new Long[0])),
+			groupId, ArrayUtil.toLongArray(folderIds),
 			WorkflowConstants.STATUS_APPROVED);
 	}
 
@@ -126,8 +126,7 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 			long groupId, int start, int end)
 		throws PortalException {
 
-		return getGroupEntries(
-			groupId, 0, WorkflowConstants.STATUS_APPROVED, start, end);
+		return getGroupEntries(groupId, 0, start, end);
 	}
 
 	@Override

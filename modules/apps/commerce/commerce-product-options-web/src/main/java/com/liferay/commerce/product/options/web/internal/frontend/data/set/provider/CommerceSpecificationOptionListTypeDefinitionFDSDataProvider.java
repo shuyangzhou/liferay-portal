@@ -15,7 +15,6 @@ import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -52,10 +51,6 @@ public class CommerceSpecificationOptionListTypeDefinitionFDSDataProvider
 		CPSpecificationOption cpSpecificationOption =
 			_cpSpecificationOptionService.getCPSpecificationOption(
 				specificationId);
-
-		if (ListUtil.isEmpty(cpSpecificationOption.getListTypeDefinitions())) {
-			return Collections.emptyList();
-		}
 
 		return TransformUtil.transform(
 			cpSpecificationOption.getListTypeDefinitions(),

@@ -54,38 +54,7 @@ public class PortletParamProducer {
 	public Boolean getBooleanParam(
 		InjectionPoint injectionPoint, PortletRequest portletRequest) {
 
-		String value = getStringParam(injectionPoint, portletRequest);
-
-		if (value == null) {
-			return null;
-		}
-
-		Annotated annotated = injectionPoint.getAnnotated();
-
-		Annotation[] fieldAnnotations = _getFieldAnnotations(annotated);
-
-		ParamConverter<Boolean> paramConverter = _getParamConverter(
-			fieldAnnotations, annotated.getBaseType(), Boolean.class);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					fieldAnnotations, illegalArgumentException.getMessage(),
-					value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn(
-				"Unable to find a ParamConverterProvider for type Boolean");
-		}
-
-		return null;
+		return _getParam(Boolean.class, injectionPoint, portletRequest);
 	}
 
 	@Dependent
@@ -94,37 +63,7 @@ public class PortletParamProducer {
 	public Date getDateParam(
 		InjectionPoint injectionPoint, PortletRequest portletRequest) {
 
-		String value = getStringParam(injectionPoint, portletRequest);
-
-		if (value == null) {
-			return null;
-		}
-
-		Annotated annotated = injectionPoint.getAnnotated();
-
-		Annotation[] fieldAnnotations = _getFieldAnnotations(annotated);
-
-		ParamConverter<Date> paramConverter = _getParamConverter(
-			fieldAnnotations, annotated.getBaseType(), Date.class);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					fieldAnnotations, illegalArgumentException.getMessage(),
-					value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn("Unable to find a ParamConverterProvider for type Date");
-		}
-
-		return null;
+		return _getParam(Date.class, injectionPoint, portletRequest);
 	}
 
 	@Dependent
@@ -133,38 +72,7 @@ public class PortletParamProducer {
 	public Double getDoubleParam(
 		InjectionPoint injectionPoint, PortletRequest portletRequest) {
 
-		String value = getStringParam(injectionPoint, portletRequest);
-
-		if (value == null) {
-			return null;
-		}
-
-		Annotated annotated = injectionPoint.getAnnotated();
-
-		Annotation[] fieldAnnotations = _getFieldAnnotations(annotated);
-
-		ParamConverter<Double> paramConverter = _getParamConverter(
-			fieldAnnotations, annotated.getBaseType(), Double.class);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					fieldAnnotations, illegalArgumentException.getMessage(),
-					value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn(
-				"Unable to find a ParamConverterProvider for type Double");
-		}
-
-		return null;
+		return _getParam(Double.class, injectionPoint, portletRequest);
 	}
 
 	@Dependent
@@ -173,37 +81,7 @@ public class PortletParamProducer {
 	public Float getFloatParam(
 		InjectionPoint injectionPoint, PortletRequest portletRequest) {
 
-		String value = getStringParam(injectionPoint, portletRequest);
-
-		if (value == null) {
-			return null;
-		}
-
-		Annotated annotated = injectionPoint.getAnnotated();
-
-		Annotation[] fieldAnnotations = _getFieldAnnotations(annotated);
-
-		ParamConverter<Float> paramConverter = _getParamConverter(
-			fieldAnnotations, annotated.getBaseType(), Float.class);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					fieldAnnotations, illegalArgumentException.getMessage(),
-					value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn("Unable to find a ParamConverterProvider for type Float");
-		}
-
-		return null;
+		return _getParam(Float.class, injectionPoint, portletRequest);
 	}
 
 	@Dependent
@@ -212,38 +90,7 @@ public class PortletParamProducer {
 	public Integer getIntegerParam(
 		InjectionPoint injectionPoint, PortletRequest portletRequest) {
 
-		String value = getStringParam(injectionPoint, portletRequest);
-
-		if (value == null) {
-			return null;
-		}
-
-		Annotated annotated = injectionPoint.getAnnotated();
-
-		Annotation[] fieldAnnotations = _getFieldAnnotations(annotated);
-
-		ParamConverter<Integer> paramConverter = _getParamConverter(
-			fieldAnnotations, annotated.getBaseType(), Integer.class);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					fieldAnnotations, illegalArgumentException.getMessage(),
-					value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn(
-				"Unable to find a ParamConverterProvider for type Integer");
-		}
-
-		return null;
+		return _getParam(Integer.class, injectionPoint, portletRequest);
 	}
 
 	@Dependent
@@ -252,37 +99,7 @@ public class PortletParamProducer {
 	public Long getLongParam(
 		InjectionPoint injectionPoint, PortletRequest portletRequest) {
 
-		String value = getStringParam(injectionPoint, portletRequest);
-
-		if (value == null) {
-			return null;
-		}
-
-		Annotated annotated = injectionPoint.getAnnotated();
-
-		Annotation[] fieldAnnotations = _getFieldAnnotations(annotated);
-
-		ParamConverter<Long> paramConverter = _getParamConverter(
-			fieldAnnotations, annotated.getBaseType(), Long.class);
-
-		if (paramConverter != null) {
-			try {
-				return paramConverter.fromString(value);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				_addBindingError(
-					fieldAnnotations, illegalArgumentException.getMessage(),
-					value);
-
-				return null;
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn("Unable to find a ParamConverterProvider for type Long");
-		}
-
-		return Long.valueOf(value);
+		return _getParam(Long.class, injectionPoint, portletRequest);
 	}
 
 	@Dependent
@@ -492,6 +309,45 @@ public class PortletParamProducer {
 		Set<Annotation> annotations = annotated.getAnnotations();
 
 		return annotations.toArray(new Annotation[0]);
+	}
+
+	private <T> T _getParam(
+		Class<T> clazz, InjectionPoint injectionPoint,
+		PortletRequest portletRequest) {
+
+		String value = getStringParam(injectionPoint, portletRequest);
+
+		if (value == null) {
+			return null;
+		}
+
+		Annotated annotated = injectionPoint.getAnnotated();
+
+		Annotation[] fieldAnnotations = _getFieldAnnotations(annotated);
+
+		ParamConverter<T> paramConverter = _getParamConverter(
+			fieldAnnotations, annotated.getBaseType(), clazz);
+
+		if (paramConverter != null) {
+			try {
+				return paramConverter.fromString(value);
+			}
+			catch (IllegalArgumentException illegalArgumentException) {
+				_addBindingError(
+					fieldAnnotations, illegalArgumentException.getMessage(),
+					value);
+
+				return null;
+			}
+		}
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				"Unable to find a ParamConverterProvider for type " +
+					clazz.getSimpleName());
+		}
+
+		return null;
 	}
 
 	private <T> ParamConverter<T> _getParamConverter(

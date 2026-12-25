@@ -62,11 +62,7 @@ public class DeleteImageConfigurationEntryMVCActionCommand
 						themeDisplay.getCompanyId(),
 						deleteAMImageConfigurationEntryUuid);
 
-					if (amImageConfigurationEntry != null) {
-						return amImageConfigurationEntry;
-					}
-
-					return null;
+					return amImageConfigurationEntry;
 				});
 
 		SessionMessages.add(

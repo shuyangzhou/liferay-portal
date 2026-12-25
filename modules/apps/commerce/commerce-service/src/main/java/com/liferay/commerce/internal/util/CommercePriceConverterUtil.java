@@ -46,7 +46,7 @@ public class CommercePriceConverterUtil {
 		BigDecimal discountPercentage = _ONE_HUNDRED;
 
 		if (BigDecimalUtil.gt(discountedPrice, BigDecimal.ZERO)) {
-			discountPercentage = _getDiscountPercentage(
+			discountPercentage = getDiscountPercentage(
 				discountedPrice, initialPrice, roundingMode);
 		}
 
@@ -93,7 +93,7 @@ public class CommercePriceConverterUtil {
 		return price.add(taxAmount);
 	}
 
-	private static BigDecimal _getDiscountPercentage(
+	public static BigDecimal getDiscountPercentage(
 		BigDecimal discountedAmount, BigDecimal amount,
 		RoundingMode roundingMode) {
 

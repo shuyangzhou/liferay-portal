@@ -46,7 +46,18 @@ public class EditTagsBulkSelectionAction
 			Map<String, Serializable> inputMap)
 		throws Exception {
 
+		boolean append = MapUtil.getBoolean(inputMap, "append");
 		Set<String> toAddTagNames = _toStringSet(inputMap, "toAddTagNames");
+
+		if (!append && !toAddTagNames.isEmpty()) {
+			toAddTagNames.removeIf(
+				tagName -> !_assetHelper.isValidWord(tagName));
+
+			if (toAddTagNames.isEmpty()) {
+				return;
+			}
+		}
+
 		Set<String> toRemoveTagNames = _toStringSet(
 			inputMap, "toRemoveTagNames");
 
@@ -60,13 +71,9 @@ public class EditTagsBulkSelectionAction
 						return;
 					}
 
-					String[] newTagNames = new String[0];
+					String[] newTagNames = toAddTagNames.toArray(new String[0]);
 
-					if (SetUtil.isNotEmpty(toAddTagNames)) {
-						newTagNames = (String[])inputMap.get("toAddTagNames");
-					}
-
-					if (MapUtil.getBoolean(inputMap, "append")) {
+					if (append) {
 						Set<String> currentTagNames = SetUtil.fromArray(
 							assetEntry.getTagNames());
 

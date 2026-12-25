@@ -9,7 +9,6 @@ import com.liferay.portal.background.task.display.BaseBackgroundTaskDisplay;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.template.TemplateResource;
 import com.liferay.portal.kernel.template.URLTemplateResource;
-import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.util.Map;
 
@@ -25,9 +24,7 @@ public class OptimizeImagesBackgroundTaskDisplay
 
 	@Override
 	public int getPercentage() {
-		return GetterUtil.getInteger(
-			getBackgroundTaskStatusAttributeLong("percentage"),
-			PERCENTAGE_NONE);
+		return (int)getBackgroundTaskStatusAttributeLong("percentage");
 	}
 
 	@Override

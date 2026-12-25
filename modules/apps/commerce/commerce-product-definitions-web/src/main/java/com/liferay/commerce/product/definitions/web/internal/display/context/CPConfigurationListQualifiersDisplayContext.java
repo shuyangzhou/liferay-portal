@@ -10,7 +10,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountGroup;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngineRegistry;
 import com.liferay.commerce.model.CommerceOrderType;
-import com.liferay.commerce.product.display.context.helper.CPRequestHelper;
 import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPConfigurationEntryService;
@@ -33,6 +32,7 @@ import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -42,7 +42,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -73,8 +72,6 @@ public class CPConfigurationListQualifiersDisplayContext
 			cpConfigurationListService, cpDefinitionInventoryEngineRegistry,
 			cpDefinitionService, cpMeasurementUnitLocalService,
 			cpTaxCategoryLocalService, httpServletRequest);
-
-		cpRequestHelper = new CPRequestHelper(httpServletRequest);
 
 		_commerceChannelRelService = commerceChannelRelService;
 		_cpConfigurationListModelResourcePermission =
@@ -150,7 +147,7 @@ public class CPConfigurationListQualifiersDisplayContext
 			getCPConfigurationListAccountFDSActionDropdownItems()
 		throws PortalException {
 
-		return getFDSActionDropdownItems(
+		return _getFDSActionDropdownItems(
 			PortletURLBuilder.create(
 				_portal.getControlPanelPortletURL(
 					httpServletRequest,
@@ -162,15 +159,14 @@ public class CPConfigurationListQualifiersDisplayContext
 				cpRequestHelper.getCurrentURL()
 			).setParameter(
 				"accountEntryId", "{account.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public List<FDSActionDropdownItem>
 			getCPConfigurationListAccountGroupFDSActionDropdownItems()
 		throws PortalException {
 
-		return getFDSActionDropdownItems(
+		return _getFDSActionDropdownItems(
 			PortletURLBuilder.create(
 				_portal.getControlPanelPortletURL(
 					httpServletRequest, AccountPortletKeys.ACCOUNT_GROUPS_ADMIN,
@@ -181,8 +177,7 @@ public class CPConfigurationListQualifiersDisplayContext
 				cpRequestHelper.getCurrentURL()
 			).setParameter(
 				"accountGroupId", "{accountGroup.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public String getCPConfigurationListAccountGroupsAPIURL()
@@ -207,7 +202,7 @@ public class CPConfigurationListQualifiersDisplayContext
 			getCPConfigurationListChannelFDSActionDropdownItems()
 		throws PortalException {
 
-		return getFDSActionDropdownItems(
+		return _getFDSActionDropdownItems(
 			PortletURLBuilder.create(
 				PortletProviderUtil.getPortletURL(
 					httpServletRequest, CommerceChannel.class.getName(),
@@ -218,8 +213,7 @@ public class CPConfigurationListQualifiersDisplayContext
 				cpRequestHelper.getCurrentURL()
 			).setParameter(
 				"commerceChannelId", "{channel.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public String getCPConfigurationListChannelsAPIURL()
@@ -235,7 +229,7 @@ public class CPConfigurationListQualifiersDisplayContext
 			getCPConfigurationListOrderTypeFDSActionDropdownItems()
 		throws PortalException {
 
-		return getFDSActionDropdownItems(
+		return _getFDSActionDropdownItems(
 			PortletURLBuilder.create(
 				PortletProviderUtil.getPortletURL(
 					httpServletRequest, CommerceOrderType.class.getName(),
@@ -246,8 +240,7 @@ public class CPConfigurationListQualifiersDisplayContext
 				cpRequestHelper.getCurrentURL()
 			).setParameter(
 				"commerceOrderTypeId", "{orderType.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public String getCPConfigurationListOrderTypesAPIURL()
@@ -290,31 +283,19 @@ public class CPConfigurationListQualifiersDisplayContext
 			cpConfigurationList.getCPConfigurationListId(), ActionKeys.UPDATE);
 	}
 
-	protected List<FDSActionDropdownItem> getFDSActionDropdownItems(
-		String portletURL, boolean sidePanel) {
+	private List<FDSActionDropdownItem> _getFDSActionDropdownItems(
+		String portletURL) {
 
-		List<FDSActionDropdownItem> fdsActionDropdownItems = new ArrayList<>();
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			portletURL, "pencil", "edit",
-			LanguageUtil.get(httpServletRequest, "edit"), "get", null, null);
-
-		if (sidePanel) {
-			fdsActionDropdownItem.setTarget("sidePanel");
-		}
-
-		fdsActionDropdownItems.add(fdsActionDropdownItem);
-
-		fdsActionDropdownItems.add(
+		return ListUtil.fromArray(
+			new FDSActionDropdownItem(
+				portletURL, "pencil", "edit",
+				LanguageUtil.get(httpServletRequest, "edit"), "get", null,
+				null),
 			new FDSActionDropdownItem(
 				null, "trash", "delete",
 				LanguageUtil.get(httpServletRequest, "delete"), "delete",
 				"delete", "headless"));
-
-		return fdsActionDropdownItems;
 	}
-
-	protected final CPRequestHelper cpRequestHelper;
 
 	private final CommerceChannelRelService _commerceChannelRelService;
 	private CPConfigurationList _cpConfigurationList;

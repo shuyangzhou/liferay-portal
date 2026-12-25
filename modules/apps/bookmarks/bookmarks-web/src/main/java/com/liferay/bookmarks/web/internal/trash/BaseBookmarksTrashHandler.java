@@ -5,7 +5,6 @@
 
 package com.liferay.bookmarks.web.internal.trash;
 
-import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksEntryLocalServiceUtil;
 import com.liferay.bookmarks.service.BookmarksFolderLocalServiceUtil;
@@ -44,10 +43,9 @@ public abstract class BaseBookmarksTrashHandler extends BaseTrashHandler {
 			long classPK, long parentContainerModelId, int start, int end)
 		throws PortalException {
 
-		return TransformUtil.transform(
+		return new ArrayList<>(
 			BookmarksFolderLocalServiceUtil.getFolders(
-				getGroupId(classPK), parentContainerModelId, start, end),
-			folder -> folder);
+				getGroupId(classPK), parentContainerModelId, start, end));
 	}
 
 	@Override
@@ -76,10 +74,6 @@ public abstract class BaseBookmarksTrashHandler extends BaseTrashHandler {
 		while (containerModel.getParentContainerModelId() > 0) {
 			containerModel = getContainerModel(
 				containerModel.getParentContainerModelId());
-
-			if (containerModel == null) {
-				break;
-			}
 
 			containerModels.add(containerModel);
 		}
@@ -142,13 +136,7 @@ public abstract class BaseBookmarksTrashHandler extends BaseTrashHandler {
 			BookmarksFolderLocalServiceUtil.getFoldersAndEntries(
 				folder.getGroupId(), classPK, WorkflowConstants.STATUS_IN_TRASH,
 				start, end, orderByComparator),
-			folderOrEntry -> {
-				if (folderOrEntry instanceof BookmarksFolder) {
-					return (BookmarksFolder)folderOrEntry;
-				}
-
-				return (BookmarksEntry)folderOrEntry;
-			});
+			folderOrEntry -> (TrashedModel)folderOrEntry);
 	}
 
 	@Override

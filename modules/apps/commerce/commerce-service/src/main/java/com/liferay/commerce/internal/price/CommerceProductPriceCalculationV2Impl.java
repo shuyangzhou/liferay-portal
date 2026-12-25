@@ -37,10 +37,6 @@ import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
-import com.liferay.commerce.product.service.CPInstanceLocalService;
-import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
-import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -57,7 +53,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.math.RoundingMode;
 
 import java.util.ArrayList;
@@ -506,7 +501,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		for (CPInstance cpInstance : cpInstances) {
 			List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
-				_cpInstanceUnitOfMeasureLocalService.
+				cpInstanceUnitOfMeasureLocalService.
 					getActiveCPInstanceUnitOfMeasures(
 						cpInstance.getCPInstanceId());
 
@@ -606,7 +601,8 @@ public class CommerceProductPriceCalculationV2Impl
 
 		return new CommerceDiscountValue(
 			0, discountAmountCommerceMoney,
-			_getDiscountPercentage(discountedAmount, finalPrice, roundingMode),
+			CommercePriceConverterUtil.getDiscountPercentage(
+				discountedAmount, finalPrice, roundingMode),
 			values);
 	}
 
@@ -840,7 +836,7 @@ public class CommerceProductPriceCalculationV2Impl
 				commercePriceList.getCompanyId(),
 				commercePriceList.getCommerceCurrencyCode());
 
-		CPInstance cpInstance = _cpInstanceLocalService.fetchCProductInstance(
+		CPInstance cpInstance = cpInstanceLocalService.fetchCProductInstance(
 			commercePriceEntry.getCProductId(),
 			commercePriceEntry.getCPInstanceUuid());
 
@@ -1041,7 +1037,7 @@ public class CommerceProductPriceCalculationV2Impl
 			if (accountEntry != null) {
 				CommerceChannelAccountEntryRel
 					currencyCommerceChannelAccountEntryRel =
-						_commerceChannelAccountEntryRelLocalService.
+						commerceChannelAccountEntryRelLocalService.
 							fetchCommerceChannelAccountEntryRel(
 								accountEntry.getAccountEntryId(),
 								commerceContext.getCommerceChannelId(),
@@ -1075,7 +1071,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		if (commercePriceList == null) {
 			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.fetchCommerceChannel(
+				commerceChannelLocalService.fetchCommerceChannel(
 					commerceContext.getCommerceChannelId());
 
 			if (commerceChannel != null) {
@@ -1234,25 +1230,6 @@ public class CommerceProductPriceCalculationV2Impl
 		return 0;
 	}
 
-	private BigDecimal _getDiscountPercentage(
-		BigDecimal discountedAmount, BigDecimal amount,
-		RoundingMode roundingMode) {
-
-		double actualPrice = discountedAmount.doubleValue();
-		double originalPrice = amount.doubleValue();
-
-		double percentage = actualPrice / originalPrice;
-
-		BigDecimal discountPercentage = new BigDecimal(percentage);
-
-		discountPercentage = discountPercentage.multiply(_ONE_HUNDRED);
-
-		MathContext mathContext = new MathContext(
-			discountPercentage.precision(), roundingMode);
-
-		return _ONE_HUNDRED.subtract(discountPercentage, mathContext);
-	}
-
 	private CommerceMoney _getPricingQuantityUnitPriceCommerceMoney(
 			CommercePriceEntry commercePriceEntry, long commercePriceListId,
 			CommerceContext commerceContext)
@@ -1292,7 +1269,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		if (!commercePriceList.isNetPrice()) {
 			CPInstance cpInstance =
-				_cpInstanceLocalService.fetchCProductInstance(
+				cpInstanceLocalService.fetchCProductInstance(
 					commercePriceEntry.getCProductId(),
 					commercePriceEntry.getCPInstanceUuid());
 
@@ -1399,7 +1376,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		if (!commercePriceList.isNetPrice()) {
 			CPInstance cpInstance =
-				_cpInstanceLocalService.fetchCProductInstance(
+				cpInstanceLocalService.fetchCProductInstance(
 					commercePriceEntry.getCProductId(),
 					commercePriceEntry.getCPInstanceUuid());
 
@@ -1477,7 +1454,7 @@ public class CommerceProductPriceCalculationV2Impl
 		throws PortalException {
 
 		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.getCommerceChannel(commerceChannelId);
+			commerceChannelLocalService.getCommerceChannel(commerceChannelId);
 
 		String priceDisplayType = commerceChannel.getPriceDisplayType();
 
@@ -1485,19 +1462,10 @@ public class CommerceProductPriceCalculationV2Impl
 			CommercePricingConstants.TAX_INCLUDED_IN_PRICE);
 	}
 
-	private static final BigDecimal _ONE_HUNDRED = BigDecimal.valueOf(100);
-
 	private static final int _SCALE = 10;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceProductPriceCalculationV2Impl.class);
-
-	@Reference
-	private CommerceChannelAccountEntryRelLocalService
-		_commerceChannelAccountEntryRelLocalService;
-
-	@Reference
-	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
@@ -1524,13 +1492,6 @@ public class CommerceProductPriceCalculationV2Impl
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private CPInstanceLocalService _cpInstanceLocalService;
-
-	@Reference
-	private CPInstanceUnitOfMeasureLocalService
-		_cpInstanceUnitOfMeasureLocalService;
 
 	private ServiceTrackerMap<String, CommercePriceListDiscovery>
 		_serviceTrackerMap;

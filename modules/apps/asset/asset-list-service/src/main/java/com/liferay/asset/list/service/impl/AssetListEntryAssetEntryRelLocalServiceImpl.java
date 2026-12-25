@@ -113,14 +113,6 @@ public class AssetListEntryAssetEntryRelLocalServiceImpl
 		int position = getAssetListEntryAssetEntryRelsCount(
 			assetListEntryId, audienceEntryERC, segmentsEntryId);
 
-		AssetListEntryAssetEntryRel assetListEntryAssetEntryRel =
-			assetListEntryAssetEntryRelPersistence.fetchByA_AEERC_S_P(
-				assetListEntryId, audienceEntryERC, segmentsEntryId, position);
-
-		if (assetListEntryAssetEntryRel != null) {
-			throw new AssetListEntryAssetEntryRelPostionException();
-		}
-
 		return addAssetListEntryAssetEntryRel(
 			assetListEntryId, assetEntryId, audienceEntryERC, segmentsEntryId,
 			position, serviceContext);

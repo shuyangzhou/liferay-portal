@@ -318,7 +318,7 @@ public class EditUserMVCActionCommand
 					if (Validator.isNotNull(redirect)) {
 						sendRedirect(actionRequest, actionResponse, redirect);
 
-						return;
+						throw exception;
 					}
 				}
 
@@ -338,6 +338,8 @@ public class EditUserMVCActionCommand
 			}
 
 			actionResponse.setRenderParameter("mvcPath", mvcPath);
+
+			throw exception;
 		}
 	}
 

@@ -21,8 +21,6 @@ public interface CTWebKeys {
 	public static final String CT_COLLECTION_TEMPLATES_DATA =
 		"CT_COLLECTION_TEMPLATES_DATA";
 
-	public static final String CT_ENTRY_DIFF_DISPLAY = "CT_ENTRY_DIFF_DISPLAY";
-
 	public static final String CT_HIDE_CMS_POPOVER = "CT_HIDE_CMS_POPOVER";
 
 	public static final String CT_LAST_GROUP_ID = "CT_LAST_GROUP_ID";
@@ -53,17 +51,11 @@ public interface CTWebKeys {
 	public static final String VIEW_CHANGES_DISPLAY_CONTEXT =
 		"VIEW_CHANGES_DISPLAY_CONTEXT";
 
-	public static final String VIEW_CHANGES_SESSION_STATE =
-		"VIEW_CHANGES_SESSION_STATE";
-
 	public static final String VIEW_CONFLICTS_DISPLAY_CONTEXT =
 		"VIEW_CONFLICTS_DISPLAY_CONTEXT";
 
 	public static final String VIEW_CT_REMOTES_DISPLAY_CONTEXT =
 		"VIEW_CT_REMOTES_DISPLAY_CONTEXT";
-
-	public static final String VIEW_ENTRY_DISPLAY_CONTEXT =
-		"VIEW_ENTRY_DISPLAY_CONTEXT";
 
 	public static final String VIEW_HISTORY_DISPLAY_CONTEXT =
 		"VIEW_HISTORY_DISPLAY_CONTEXT";

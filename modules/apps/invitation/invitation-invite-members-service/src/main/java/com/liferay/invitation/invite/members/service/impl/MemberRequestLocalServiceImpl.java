@@ -158,6 +158,15 @@ public class MemberRequestLocalServiceImpl
 				continue;
 			}
 
+			User user = _userLocalService.fetchUserByEmailAddress(
+				serviceContext.getCompanyId(), emailAddress);
+
+			if ((user != null) &&
+				hasPendingMemberRequest(groupId, user.getUserId())) {
+
+				continue;
+			}
+
 			addMemberRequest(
 				userId, groupId, 0, emailAddress, invitedRoleId, invitedTeamId,
 				serviceContext);

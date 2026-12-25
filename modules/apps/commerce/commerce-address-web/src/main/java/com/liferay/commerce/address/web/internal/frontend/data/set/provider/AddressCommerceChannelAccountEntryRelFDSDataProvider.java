@@ -9,7 +9,6 @@ import com.liferay.commerce.address.web.internal.constants.CommerceAddressFDSNam
 import com.liferay.commerce.address.web.internal.model.Address;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.commerce.service.CommerceAddressService;
@@ -19,7 +18,6 @@ import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Region;
@@ -101,24 +99,12 @@ public class AddressCommerceChannelAccountEntryRelFDSDataProvider
 			_commerceChannelService.fetchCommerceChannel(commerceChannelId);
 
 		if (commerceChannel == null) {
-			List<CommerceChannelAccountEntryRel>
-				commerceChannelAccountEntryRels =
-					_commerceChannelAccountEntryRelService.
-						getCommerceChannelAccountEntryRels(
-							accountEntryId, type, QueryUtil.ALL_POS,
-							QueryUtil.ALL_POS, null);
+			int commerceChannelAccountEntryRelsCount =
+				_commerceChannelAccountEntryRelService.
+					getCommerceChannelAccountEntryRelsCount(
+						accountEntryId, type);
 
-			if (commerceChannelAccountEntryRels.size() == 1) {
-				CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
-					commerceChannelAccountEntryRels.get(0);
-
-				if (commerceChannelAccountEntryRel.getCommerceChannelId() ==
-						0) {
-
-					return _language.get(httpServletRequest, "all-channels");
-				}
-			}
-			else if (!commerceChannelAccountEntryRels.isEmpty()) {
+			if (commerceChannelAccountEntryRelsCount > 1) {
 				return _language.get(httpServletRequest, "all-other-channels");
 			}
 
@@ -131,10 +117,6 @@ public class AddressCommerceChannelAccountEntryRelFDSDataProvider
 	private String _getDescriptiveCommerceAddress(
 			CommerceAddress commerceAddress)
 		throws PortalException {
-
-		if (commerceAddress == null) {
-			return StringPool.BLANK;
-		}
 
 		Region region = commerceAddress.getRegion();
 

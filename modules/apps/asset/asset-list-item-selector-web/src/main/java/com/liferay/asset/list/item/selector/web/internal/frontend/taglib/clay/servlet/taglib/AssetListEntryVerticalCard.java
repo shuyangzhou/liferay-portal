@@ -13,7 +13,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder;
 import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.RenderRequest;
 
@@ -91,17 +90,8 @@ public class AssetListEntryVerticalCard extends BaseVerticalCard {
 
 	@Override
 	public String getSubtitle() {
-		String type = _assetListEntryItemSelectorDisplayContext.getType(
+		return _assetListEntryItemSelectorDisplayContext.getSubtitle(
 			_assetListEntry, themeDisplay.getLocale());
-
-		String subtype = _assetListEntryItemSelectorDisplayContext.getSubtype(
-			_assetListEntry);
-
-		if (Validator.isNull(subtype)) {
-			return type;
-		}
-
-		return type + " - " + subtype;
 	}
 
 	@Override

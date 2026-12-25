@@ -169,8 +169,6 @@ public class AssetVocabularyStagedModelDataHandler
 
 		vocabularyElement.addAttribute("path", vocabularyPath);
 
-		vocabulary.setUserUuid(vocabulary.getUserUuid());
-
 		_exportSettingsMetadata(
 			portletDataContext, vocabulary, vocabularyElement, locale);
 

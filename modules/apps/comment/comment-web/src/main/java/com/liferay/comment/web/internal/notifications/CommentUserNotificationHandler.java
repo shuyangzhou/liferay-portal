@@ -87,12 +87,6 @@ public class CommentUserNotificationHandler
 		UserNotificationEvent userNotificationEvent,
 		ServiceContext serviceContext) {
 
-		MBDiscussion mbDiscussion = _fetchDiscussion(jsonObject);
-
-		if (mbDiscussion == null) {
-			return null;
-		}
-
 		String message = StringPool.BLANK;
 
 		int notificationType = jsonObject.getInt("notificationType");
@@ -100,48 +94,24 @@ public class CommentUserNotificationHandler
 		if (notificationType ==
 				UserNotificationDefinition.NOTIFICATION_TYPE_ADD_ENTRY) {
 
-			if (assetRenderer != null) {
-				message = "x-added-a-new-comment-to-x";
-			}
-			else {
-				message = "x-added-a-new-comment";
-			}
+			message = "x-added-a-new-comment-to-x";
 		}
 		else if (notificationType ==
 					UserNotificationDefinition.NOTIFICATION_TYPE_UPDATE_ENTRY) {
 
-			if (assetRenderer != null) {
-				message = "x-updated-a-comment-to-x";
-			}
-			else {
-				message = "x-updated-a-comment";
-			}
+			message = "x-updated-a-comment-to-x";
 		}
 
-		if (assetRenderer != null) {
-			message = _language.format(
-				serviceContext.getLocale(), message,
-				new String[] {
-					HtmlUtil.escape(
-						_portal.getUserName(
-							jsonObject.getLong("userId"), StringPool.BLANK)),
-					HtmlUtil.escape(
-						assetRenderer.getTitle(serviceContext.getLocale()))
-				},
-				false);
-		}
-		else {
-			message = _language.format(
-				serviceContext.getLocale(), message,
-				new String[] {
-					HtmlUtil.escape(
-						_portal.getUserName(
-							jsonObject.getLong("userId"), StringPool.BLANK))
-				},
-				false);
-		}
-
-		return message;
+		return _language.format(
+			serviceContext.getLocale(), message,
+			new String[] {
+				HtmlUtil.escape(
+					_portal.getUserName(
+						jsonObject.getLong("userId"), StringPool.BLANK)),
+				HtmlUtil.escape(
+					assetRenderer.getTitle(serviceContext.getLocale()))
+			},
+			false);
 	}
 
 	private MBDiscussion _fetchDiscussion(JSONObject jsonObject) {

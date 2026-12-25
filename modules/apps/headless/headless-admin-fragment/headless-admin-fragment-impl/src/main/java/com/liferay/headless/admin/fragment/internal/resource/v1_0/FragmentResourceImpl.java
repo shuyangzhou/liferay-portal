@@ -463,6 +463,20 @@ public class FragmentResourceImpl
 					return null;
 				}
 
+				FragmentCollection fragmentCollection =
+					_fragmentCollectionService.fetchFragmentCollection(
+						fragmentEntry.getFragmentCollectionId());
+
+				if (fragmentCollection == null) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							"Unable to find the fragment set of the fragment " +
+								fragmentEntry.getFragmentEntryKey());
+					}
+
+					return null;
+				}
+
 				Fragment fragment = _toFragment(fragmentEntry);
 
 				if (ArrayUtil.isEmpty(fragment.getFragmentVersions())) {

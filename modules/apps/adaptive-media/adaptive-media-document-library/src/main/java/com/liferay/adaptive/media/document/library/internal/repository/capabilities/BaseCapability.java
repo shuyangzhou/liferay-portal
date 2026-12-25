@@ -73,20 +73,12 @@ public abstract class BaseCapability
 				amAsyncProcessorLocator.locateForClass(FileVersion.class);
 
 			amAsyncProcessor.triggerProcess(
-				_wrap(latestFileVersion),
+				new SafeFileVersion(latestFileVersion),
 				String.valueOf(latestFileVersion.getFileVersionId()));
 		}
 		catch (PortalException portalException) {
 			throw new RuntimeException(portalException);
 		}
-	}
-
-	private FileVersion _wrap(FileVersion fileVersion) {
-		if (fileVersion == null) {
-			return null;
-		}
-
-		return new SafeFileVersion(fileVersion);
 	}
 
 	private class SafeFileEntry extends FileEntryWrapper {

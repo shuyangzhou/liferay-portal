@@ -23,15 +23,7 @@ public class Channel {
 		return _name;
 	}
 
-	public void setId(Long id) {
-		_id = id;
-	}
-
-	public void setName(String name) {
-		_name = name;
-	}
-
-	private Long _id;
-	private String _name;
+	private final Long _id;
+	private final String _name;
 
 }

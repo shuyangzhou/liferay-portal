@@ -13,10 +13,7 @@ import com.liferay.analytics.settings.rest.dto.v1_0.Field;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.FieldResource;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
-import com.liferay.expando.kernel.model.ExpandoTable;
-import com.liferay.expando.kernel.model.ExpandoTableConstants;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.expando.kernel.service.ExpandoTableLocalService;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
@@ -24,7 +21,6 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -230,32 +226,18 @@ public class FieldResourceImpl extends BaseFieldResourceImpl {
 	}
 
 	private String[] _getExpandoFieldNames(String className, long companyId) {
-		ExpandoTable expandoTable = _expandoTableLocalService.fetchTable(
-			companyId, _portal.getClassNameId(className),
-			ExpandoTableConstants.DEFAULT_TABLE_NAME);
-
-		if (expandoTable == null) {
-			return new String[0];
-		}
-
 		return transformToArray(
-			_expandoColumnLocalService.getColumns(expandoTable.getTableId()),
+			_expandoColumnLocalService.getDefaultTableColumns(
+				companyId, className),
 			expandoColumn -> expandoColumn.getName(), String.class);
 	}
 
 	private List<Field> _getExpandoFields(
 		String className, long companyId, String source, String[] syncedNames) {
 
-		ExpandoTable expandoTable = _expandoTableLocalService.fetchTable(
-			companyId, _portal.getClassNameId(className),
-			ExpandoTableConstants.DEFAULT_TABLE_NAME);
-
-		if (expandoTable == null) {
-			return Collections.emptyList();
-		}
-
 		return transform(
-			_expandoColumnLocalService.getColumns(expandoTable.getTableId()),
+			_expandoColumnLocalService.getDefaultTableColumns(
+				companyId, className),
 			expandoColumn -> {
 				Field field = new Field() {
 					{
@@ -394,11 +376,5 @@ public class FieldResourceImpl extends BaseFieldResourceImpl {
 
 	@Reference
 	private ExpandoColumnLocalService _expandoColumnLocalService;
-
-	@Reference
-	private ExpandoTableLocalService _expandoTableLocalService;
-
-	@Reference
-	private Portal _portal;
 
 }

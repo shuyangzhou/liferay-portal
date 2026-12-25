@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -27,13 +25,6 @@ public class CalendarResourceSearch extends SearchContainer<CalendarResource> {
 	public static final String EMPTY_RESULTS_MESSAGE =
 		"no-calendar-resources-were-found";
 
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("name");
-			add("description");
-			add("active");
-		}
-	};
 	public static Map<String, String> orderableHeaders = HashMapBuilder.put(
 		"name", "name"
 	).build();

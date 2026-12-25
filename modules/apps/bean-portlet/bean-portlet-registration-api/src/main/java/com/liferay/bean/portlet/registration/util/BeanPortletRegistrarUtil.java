@@ -1081,21 +1081,13 @@ public class BeanPortletRegistrarUtil {
 		for (DiscoveredBeanMethod discoveredBeanMethod :
 				discoveredBeanMethods) {
 
-			String[] portletNames = discoveredBeanMethod.getPortletNames();
-
-			if (portletNames == null) {
-				_log.error(
-					"Portlet names cannot be null for annotated method " +
-						discoveredBeanMethod);
-
-				continue;
-			}
-
 			BeanPortletMethod beanPortletMethod =
 				beanPortletMethodFactory.create(
 					discoveredBeanMethod.getBeanClass(),
 					discoveredBeanMethod.getBeanPortletMethodType(),
 					discoveredBeanMethod.getMethod());
+
+			String[] portletNames = discoveredBeanMethod.getPortletNames();
 
 			if ((portletNames.length > 0) &&
 				Objects.equals(portletNames[0], "*")) {

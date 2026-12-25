@@ -6,7 +6,6 @@
 package com.liferay.commerce.term.web.internal.frontend.data.set.provider;
 
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.commerce.term.model.CommerceTermEntry;
@@ -17,7 +16,6 @@ import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Sort;
@@ -100,24 +98,12 @@ public class TermEntryCommerceChannelAccountEntryRelFDSDataProvider
 			_commerceChannelService.fetchCommerceChannel(commerceChannelId);
 
 		if (commerceChannel == null) {
-			List<CommerceChannelAccountEntryRel>
-				commerceChannelAccountEntryRels =
-					_commerceChannelAccountEntryRelService.
-						getCommerceChannelAccountEntryRels(
-							accountEntryId, type, QueryUtil.ALL_POS,
-							QueryUtil.ALL_POS, null);
+			int commerceChannelAccountEntryRelsCount =
+				_commerceChannelAccountEntryRelService.
+					getCommerceChannelAccountEntryRelsCount(
+						accountEntryId, type);
 
-			if (commerceChannelAccountEntryRels.size() == 1) {
-				CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
-					commerceChannelAccountEntryRels.get(0);
-
-				if (commerceChannelAccountEntryRel.getCommerceChannelId() ==
-						0) {
-
-					return _language.get(httpServletRequest, "all-channels");
-				}
-			}
-			else if (!commerceChannelAccountEntryRels.isEmpty()) {
+			if (commerceChannelAccountEntryRelsCount > 1) {
 				return _language.get(httpServletRequest, "all-other-channels");
 			}
 

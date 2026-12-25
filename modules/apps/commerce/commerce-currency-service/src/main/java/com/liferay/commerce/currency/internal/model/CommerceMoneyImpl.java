@@ -28,8 +28,6 @@ public class CommerceMoneyImpl implements CommerceMoney {
 		_commerceCurrency = commerceCurrency;
 		_commercePriceFormatter = commercePriceFormatter;
 		_price = price;
-
-		_priceOnApplication = false;
 	}
 
 	@Override
@@ -101,7 +99,7 @@ public class CommerceMoneyImpl implements CommerceMoney {
 
 	@Override
 	public boolean isPriceOnApplication() {
-		return _priceOnApplication;
+		return false;
 	}
 
 	protected CommercePriceFormatter getCommercePriceFormatter() {
@@ -111,6 +109,5 @@ public class CommerceMoneyImpl implements CommerceMoney {
 	private final CommerceCurrency _commerceCurrency;
 	private final CommercePriceFormatter _commercePriceFormatter;
 	private final BigDecimal _price;
-	private final boolean _priceOnApplication;
 
 }

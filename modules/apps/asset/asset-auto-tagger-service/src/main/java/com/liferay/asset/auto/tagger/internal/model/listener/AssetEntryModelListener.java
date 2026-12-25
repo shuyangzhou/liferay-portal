@@ -13,7 +13,6 @@ import com.liferay.asset.auto.tagger.model.AssetAutoTaggerEntry;
 import com.liferay.asset.auto.tagger.service.AssetAutoTaggerEntryLocalService;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetTag;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -80,12 +79,7 @@ public class AssetEntryModelListener extends BaseModelListener<AssetEntry> {
 
 		boolean updateAutoTags = _isUpdateAutoTags();
 
-		AssetEntry assetEntryFromDatabase =
-			_assetEntryLocalService.fetchAssetEntry(assetEntry.getEntryId());
-
-		if (updateAutoTags ||
-			(assetEntryFromDatabase.getPublishDate() == null)) {
-
+		if (updateAutoTags || (originalAssetEntry.getPublishDate() == null)) {
 			TransactionCallbackUtil.registerCommitCallback(
 				(Callable<Void>)() -> {
 					if (!updateAutoTags &&
@@ -181,9 +175,6 @@ public class AssetEntryModelListener extends BaseModelListener<AssetEntry> {
 
 	@Reference
 	private AssetAutoTaggerEntryLocalService _assetAutoTaggerEntryLocalService;
-
-	@Reference
-	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
 	private DestinationFactory _destinationFactory;

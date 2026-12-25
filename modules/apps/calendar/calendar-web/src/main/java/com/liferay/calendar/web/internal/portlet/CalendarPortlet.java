@@ -288,16 +288,6 @@ public class CalendarPortlet extends MVCPortlet {
 		actionRequest.setAttribute(WebKeys.REDIRECT, redirect);
 	}
 
-	public void moveCalendarBookingToTrash(
-			ActionRequest actionRequest, ActionResponse actionResponse)
-		throws Exception {
-
-		long calendarBookingId = ParamUtil.getLong(
-			actionRequest, "calendarBookingId");
-
-		_calendarBookingService.moveCalendarBookingToTrash(calendarBookingId);
-	}
-
 	@Override
 	public void render(
 			RenderRequest renderRequest, RenderResponse renderResponse)
@@ -551,9 +541,7 @@ public class CalendarPortlet extends MVCPortlet {
 			actionRequest, "workflowAction",
 			WorkflowConstants.ACTION_SAVE_DRAFT);
 
-		if ((calendarBooking != null) &&
-			(workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT)) {
-
+		if (workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT) {
 			redirect = _getSaveAndContinueRedirect(
 				actionRequest, calendarBooking, redirect);
 		}
