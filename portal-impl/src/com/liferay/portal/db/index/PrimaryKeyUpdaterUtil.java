@@ -130,17 +130,16 @@ public class PrimaryKeyUpdaterUtil {
 	}
 
 	private static void _updatePrimaryKey(
-		String tableName, String[] primaryKeyColumnNames) {
+			String tableName, String[] primaryKeyColumnNames)
+		throws Exception {
 
 		DB db = DBManagerUtil.getDB();
 
-		CompanyLocalServiceUtil.forEachCompanyId(
+		db.process(
 			companyId -> {
-				try {
-					try (Connection connection = DataAccess.getConnection()) {
-						db.updatePrimaryKey(
-							connection, tableName, primaryKeyColumnNames);
-					}
+				try (Connection connection = DataAccess.getConnection()) {
+					db.updatePrimaryKey(
+						connection, tableName, primaryKeyColumnNames);
 				}
 				catch (Exception exception) {
 					String message = new String(

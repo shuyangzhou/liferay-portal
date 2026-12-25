@@ -75,27 +75,27 @@ public class UpdateWorkflowDefinitionLinkMVCActionCommand
 			_getClassNameAndWorkflowDefinition(actionRequest);
 
 		String className = classNameAndWorkflowDefinition[0];
-		String workflowDefinition = classNameAndWorkflowDefinition[1];
-
-		WorkflowDefinitionLinkUpdateHandler
-			workflowDefinitionLinkUpdateHandler =
-				WorkflowDefinitionLinkUpdateHandlerRegistryUtil.
-					getWorkflowDefinitionLinkUpdateHandler(className);
-
-		if (workflowDefinitionLinkUpdateHandler != null) {
-			workflowDefinitionLinkUpdateHandler.updatedWorkflowDefinitionLink(
-				workflowDefinition);
-		}
 
 		if (Validator.isNotNull(className)) {
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
 
 			long groupId = ParamUtil.getLong(actionRequest, "groupId");
+			String workflowDefinition = classNameAndWorkflowDefinition[1];
 
 			_workflowDefinitionLinkLocalService.updateWorkflowDefinitionLink(
 				themeDisplay.getUserId(), themeDisplay.getCompanyId(), groupId,
 				className, 0, 0, workflowDefinition);
+
+			WorkflowDefinitionLinkUpdateHandler
+				workflowDefinitionLinkUpdateHandler =
+					WorkflowDefinitionLinkUpdateHandlerRegistryUtil.
+						getWorkflowDefinitionLinkUpdateHandler(className);
+
+			if (workflowDefinitionLinkUpdateHandler != null) {
+				workflowDefinitionLinkUpdateHandler.
+					updatedWorkflowDefinitionLink(workflowDefinition);
+			}
 
 			actionRequest.setAttribute(
 				WorkflowWebKeys.WORKFLOW_DEFINITION_NAME, workflowDefinition);

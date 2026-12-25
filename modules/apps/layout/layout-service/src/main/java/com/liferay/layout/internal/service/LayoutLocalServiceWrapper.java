@@ -711,6 +711,8 @@ public class LayoutLocalServiceWrapper
 			List<String> portletIds, Layout sourceLayout, Layout targetLayout)
 		throws Exception {
 
+		List<Long> roleIds = null;
+
 		for (String portletId : portletIds) {
 			String resourceName = PortletIdCodec.decodePortletName(portletId);
 			String sourceResourcePrimKey = PortletPermissionUtil.getPrimaryKey(
@@ -725,13 +727,16 @@ public class LayoutLocalServiceWrapper
 				continue;
 			}
 
-			List<Long> roleIds = TransformUtil.transform(
-				ListUtil.filter(
-					_roleLocalService.getGroupRelatedRoles(
-						targetLayout.getGroupId()),
-					role -> !Objects.equals(
-						RoleConstants.ADMINISTRATOR, role.getName())),
-				Role::getRoleId);
+			if (roleIds == null) {
+				roleIds = TransformUtil.transform(
+					ListUtil.filter(
+						_roleLocalService.getGroupRelatedRoles(
+							targetLayout.getGroupId()),
+						role -> !Objects.equals(
+							RoleConstants.ADMINISTRATOR, role.getName())),
+					Role::getRoleId);
+			}
+
 			String targetResourcePrimKey = PortletPermissionUtil.getPrimaryKey(
 				targetLayout.getPlid(), portletId);
 

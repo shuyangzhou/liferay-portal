@@ -135,6 +135,10 @@ public class ViewFolderSectionDisplayContext extends BaseSectionDisplayContext {
 	}
 
 	public Map<String, Object> getBreadcrumbProps() {
+		if (_breadcrumbProps != null) {
+			return _breadcrumbProps;
+		}
+
 		if (objectEntryFolder == null) {
 			return Collections.emptyMap();
 		}
@@ -192,7 +196,7 @@ public class ViewFolderSectionDisplayContext extends BaseSectionDisplayContext {
 			jsonArray, true, null,
 			objectEntryFolder.getLabel(themeDisplay.getLocale()));
 
-		return HashMapBuilder.<String, Object>put(
+		_breadcrumbProps = HashMapBuilder.<String, Object>put(
 			"actionItems", () -> _getActionItemsJSONArray(permissionChecker)
 		).put(
 			"breadcrumbItems", jsonArray
@@ -210,6 +214,8 @@ public class ViewFolderSectionDisplayContext extends BaseSectionDisplayContext {
 		).put(
 			"size", "sm"
 		).build();
+
+		return _breadcrumbProps;
 	}
 
 	@Override
@@ -581,6 +587,7 @@ public class ViewFolderSectionDisplayContext extends BaseSectionDisplayContext {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ViewFolderSectionDisplayContext.class);
 
+	private Map<String, Object> _breadcrumbProps;
 	private final ServiceTrackerList<CMSStructureObjectFolderContributor>
 		_cmsStructureObjectFolderContributors;
 	private final ModelResourcePermission<DepotEntry>

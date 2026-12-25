@@ -6,6 +6,7 @@
 package com.liferay.multi.factor.authentication.web.internal.configuration.persistence.listener;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
+import com.liferay.multi.factor.authentication.web.internal.company.configuration.MFACompanyConfiguration;
 import com.liferay.multi.factor.authentication.web.internal.system.configuration.MFASystemConfiguration;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
@@ -73,7 +74,7 @@ public class MFACompanyConfigurationModelListener
 
 			throw new ConfigurationModelListenerException(
 				configurationException.getMessage(),
-				ConfigurationException.class,
+				MFACompanyConfiguration.class,
 				MFACompanyConfigurationModelListener.class, properties);
 		}
 		catch (PortalException portalException) {
@@ -81,7 +82,7 @@ public class MFACompanyConfigurationModelListener
 				"Unable to send user notification events", portalException);
 
 			throw new ConfigurationModelListenerException(
-				portalException.getMessage(), PortalException.class,
+				portalException.getMessage(), MFACompanyConfiguration.class,
 				MFACompanyConfigurationModelListener.class, properties);
 		}
 	}

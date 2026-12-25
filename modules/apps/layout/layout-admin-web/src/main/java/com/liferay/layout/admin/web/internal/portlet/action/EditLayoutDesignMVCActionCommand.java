@@ -89,11 +89,13 @@ public class EditLayoutDesignMVCActionCommand extends BaseMVCActionCommand {
 		}
 
 		ClientExtensionEntryRel clientExtensionEntryRel =
-			_clientExtensionEntryRelLocalService.
-				fetchClientExtensionEntryRelByExternalReferenceCode(
-					cetExternalReferenceCode, layout.getGroupId());
+			_clientExtensionEntryRelLocalService.fetchClientExtensionEntryRel(
+				_portal.getClassNameId(Layout.class), layout.getPlid(), type);
 
-		if (clientExtensionEntryRel != null) {
+		if ((clientExtensionEntryRel != null) &&
+			cetExternalReferenceCode.equals(
+				clientExtensionEntryRel.getCETExternalReferenceCode())) {
+
 			return;
 		}
 

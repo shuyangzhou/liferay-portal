@@ -16,10 +16,10 @@ import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.security.audit.AuditEvent;
 import com.liferay.portal.security.audit.constants.AuditEventConstants;
@@ -261,23 +261,23 @@ public class AuditDisplayContext {
 		else {
 			String keywords = displayTerms.getKeywords();
 
-			String number =
-				Validator.isNumber(keywords) ? keywords : String.valueOf(0);
+			int serverPort = GetterUtil.getInteger(keywords);
+			long userId = GetterUtil.getLong(keywords);
 
 			_searchContainer.setResultsAndTotal(
 				() -> AuditEventManagerUtil.getAuditEvents(
-					_themeDisplay.getCompanyId(), getGroupId(),
-					Long.valueOf(number), keywords, null, null, accountEntryIds,
-					keywords, keywords, keywords, keywords,
+					_themeDisplay.getCompanyId(), getGroupId(), userId,
+					keywords, null, null, accountEntryIds, keywords, keywords,
+					keywords, keywords,
 					AuditEventConstants.CONTEXT_NAME_INSTANCE, keywords,
-					keywords, Integer.valueOf(number), null, false, range[0],
-					range[1], new AuditEventCreateDateComparator()),
+					keywords, serverPort, null, false, range[0], range[1],
+					new AuditEventCreateDateComparator()),
 				AuditEventManagerUtil.getAuditEventsCount(
-					_themeDisplay.getCompanyId(), getGroupId(),
-					Long.valueOf(number), keywords, null, null, accountEntryIds,
-					keywords, keywords, keywords, keywords,
+					_themeDisplay.getCompanyId(), getGroupId(), userId,
+					keywords, null, null, accountEntryIds, keywords, keywords,
+					keywords, keywords,
 					AuditEventConstants.CONTEXT_NAME_INSTANCE, keywords,
-					keywords, Integer.valueOf(number), null, false));
+					keywords, serverPort, null, false));
 		}
 
 		return _searchContainer;

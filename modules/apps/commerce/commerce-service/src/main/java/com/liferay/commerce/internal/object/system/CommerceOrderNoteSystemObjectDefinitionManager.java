@@ -101,7 +101,7 @@ public class CommerceOrderNoteSystemObjectDefinitionManager
 	public JaxRsApplicationDescriptor getJaxRsApplicationDescriptor() {
 		return new JaxRsApplicationDescriptor(
 			"Liferay.Headless.Commerce.Admin.Order",
-			"headless-commerce-admin-order", "orderNote", "v1.0");
+			"headless-commerce-admin-order", "orderNotes", "v1.0");
 	}
 
 	@Override

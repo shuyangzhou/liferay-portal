@@ -174,7 +174,7 @@ public class InviteMemberMVCActionCommand
 		}
 
 		if (Validator.isNotNull(roleKey)) {
-			Role role = _roleLocalService.fetchRole(
+			Role role = _roleLocalService.getRole(
 				themeDisplay.getCompanyId(), roleKey);
 
 			if (role.getType() != RoleConstants.TYPE_SITE) {

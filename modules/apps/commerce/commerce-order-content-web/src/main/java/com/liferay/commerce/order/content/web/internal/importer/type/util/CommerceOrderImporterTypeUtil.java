@@ -37,12 +37,13 @@ import java.io.IOException;
 
 import java.math.BigDecimal;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 
 import java.util.List;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
+import org.apache.commons.io.input.BOMInputStream;
 
 /**
  * @author Alessio Antonio Rendina
@@ -58,7 +59,11 @@ public class CommerceOrderImporterTypeUtil {
 
 		try {
 			return CSVParser.parse(
-				fileEntry.getContentStream(), Charset.defaultCharset(),
+				BOMInputStream.builder(
+				).setInputStream(
+					fileEntry.getContentStream()
+				).get(),
+				StandardCharsets.UTF_8,
 				_getCSVFormat(commerceOrderImporterTypeConfiguration));
 		}
 		catch (IOException ioException) {
@@ -162,17 +167,18 @@ public class CommerceOrderImporterTypeUtil {
 						String[] errorMessages =
 							commerceOrderImporterItemImpl.getErrorMessages();
 
-						if ((errorMessages == null) ||
-							ArrayUtil.isNotEmpty(errorMessages)) {
-
-							commerceOrderImporterItemImpl.setErrorMessages(
-								TransformUtil.transform(
-									errorMessages,
-									errorMessage -> LanguageUtil.get(
-										serviceContext.getLocale(),
-										errorMessage),
-									String.class));
+						if (ArrayUtil.isEmpty(errorMessages)) {
+							errorMessages = new String[] {
+								"an-unexpected-error-occurred"
+							};
 						}
+
+						commerceOrderImporterItemImpl.setErrorMessages(
+							TransformUtil.transform(
+								errorMessages,
+								errorMessage -> LanguageUtil.get(
+									serviceContext.getLocale(), errorMessage),
+								String.class));
 					}
 				}
 			}
@@ -196,20 +202,25 @@ public class CommerceOrderImporterTypeUtil {
 		CommerceOrderItemService commerceOrderItemService,
 		ServiceContext serviceContext) {
 
-		try {
-			for (CommerceOrderItem commerceOrderItem :
-					commerceOrder.getCommerceOrderItems()) {
+		for (CommerceOrderItem commerceOrderItem :
+				commerceOrder.getCommerceOrderItems()) {
 
+			if (commerceOrderItem.hasParentCommerceOrderItem()) {
+				continue;
+			}
+
+			try {
 				commerceOrderItemService.addCommerceOrderItem(
 					tempCommerceOrderId, commerceOrderItem.getCPInstanceId(),
 					commerceOrderItem.getJson(),
 					commerceOrderItem.getQuantity(), 0, BigDecimal.ZERO,
-					StringPool.BLANK, commerceContext, serviceContext);
+					commerceOrderItem.getUnitOfMeasureKey(), commerceContext,
+					serviceContext);
 			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
+			catch (Exception exception) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(exception);
+				}
 			}
 		}
 	}

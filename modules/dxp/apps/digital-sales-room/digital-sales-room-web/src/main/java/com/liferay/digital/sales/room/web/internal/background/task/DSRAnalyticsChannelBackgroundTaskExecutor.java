@@ -22,12 +22,9 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.GroupModel;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -108,15 +105,20 @@ public class DSRAnalyticsChannelBackgroundTaskExecutor
 	private Channel _getOrAddAnalyticsChannel(ChannelResource channelResource)
 		throws Exception {
 
-		Page<Channel> channelsPage = channelResource.getChannelsPage(
-			_DSR_CHANNEL_NAME, Pagination.of(1, 1), null);
+		Page<Channel> channelsPage = null;
+		int page = 1;
 
-		List<Channel> channels = ListUtil.fromCollection(
-			channelsPage.getItems());
+		do {
+			channelsPage = channelResource.getChannelsPage(
+				_DSR_CHANNEL_NAME, Pagination.of(page++, 100), null);
 
-		if (!channels.isEmpty()) {
-			return channels.get(0);
+			for (Channel channel : channelsPage.getItems()) {
+				if (_DSR_CHANNEL_NAME.equals(channel.getName())) {
+					return channel;
+				}
+			}
 		}
+		while (channelsPage.hasNext());
 
 		Channel channel = new Channel();
 

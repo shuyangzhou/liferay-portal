@@ -212,9 +212,7 @@ public class PDFPreviewableDLProcessor
 			return false;
 		}
 
-		if (mimeType.equals(ContentTypes.APPLICATION_PDF) ||
-			mimeType.equals(ContentTypes.APPLICATION_X_PDF)) {
-
+		if (_isPDF(mimeType)) {
 			return true;
 		}
 
@@ -419,6 +417,21 @@ public class PDFPreviewableDLProcessor
 		}
 	}
 
+	private void _deletePreviewTempFiles(String tempFileId) {
+		File dir = new File(PREVIEW_TMP_PATH);
+
+		File[] files = dir.listFiles(
+			(curDir, name) -> name.startsWith(tempFileId + StringPool.DASH));
+
+		if (files == null) {
+			return;
+		}
+
+		for (File file : files) {
+			FileUtil.delete(file);
+		}
+	}
+
 	private void _generateImages(
 			FileVersion fileVersion, File file, int maxNumberOfPages)
 		throws Exception {
@@ -447,9 +460,7 @@ public class PDFPreviewableDLProcessor
 				return;
 			}
 
-			String extension = destinationFileVersion.getExtension();
-
-			if (extension.equals("pdf")) {
+			if (_isPDF(destinationFileVersion.getMimeType())) {
 				try (InputStream inputStream =
 						destinationFileVersion.getContentStream(false)) {
 
@@ -477,7 +488,8 @@ public class PDFPreviewableDLProcessor
 
 					try {
 						File file = _documentConversion.convert(
-							tempFileId, inputStream, extension, "pdf");
+							tempFileId, inputStream,
+							destinationFileVersion.getExtension(), "pdf");
 
 						_generateImages(
 							destinationFileVersion, file, maxNumberOfPages);
@@ -505,6 +517,11 @@ public class PDFPreviewableDLProcessor
 			if (_log.isDebugEnabled()) {
 				_log.debug(noSuchFileEntryException);
 			}
+		}
+		catch (Exception exception) {
+			_fileVersionPreviewEventListener.onFailure(destinationFileVersion);
+
+			throw exception;
 		}
 		finally {
 			_fileVersionIds.remove(destinationFileVersion.getFileVersionId());
@@ -549,7 +566,7 @@ public class PDFPreviewableDLProcessor
 			}
 		}
 
-		if (_isGenerateThumbnail(fileVersion)) {
+		if (!hasThumbnails(fileVersion)) {
 			long start = System.currentTimeMillis();
 
 			_generateImagesGS(fileVersion, file, maxNumberOfPages, true);
@@ -591,6 +608,8 @@ public class PDFPreviewableDLProcessor
 			arguments.add("-dLastPage=1");
 		}
 		else {
+			_deletePreviewTempFiles(tempFileId);
+
 			arguments.add(
 				"-sOutputFile=" + getPreviewTempFilePath(tempFileId, -1));
 
@@ -609,8 +628,6 @@ public class PDFPreviewableDLProcessor
 		arguments.add(file.getPath());
 
 		Future<?> future = _ghostscript.execute(arguments);
-
-		String processIdentity = String.valueOf(fileVersion.getFileVersionId());
 
 		long ghostscriptTimeout =
 			PropsValues.DL_FILE_ENTRY_PREVIEW_GENERATION_TIMEOUT_GHOSTSCRIPT;
@@ -632,8 +649,6 @@ public class PDFPreviewableDLProcessor
 
 		try {
 			future.get(ghostscriptTimeout, TimeUnit.SECONDS);
-
-			futures.put(processIdentity, future);
 		}
 		catch (TimeoutException timeoutException) {
 			String errorMessage =
@@ -648,14 +663,14 @@ public class PDFPreviewableDLProcessor
 				errorMessage += " resulted in a canceled timeout for " + future;
 			}
 
-			_fileVersionPreviewEventListener.onFailure(fileVersion);
+			_deletePreviewTempFiles(tempFileId);
 
 			_log.error(errorMessage);
 
 			throw timeoutException;
 		}
 		catch (Exception exception) {
-			_fileVersionPreviewEventListener.onFailure(fileVersion);
+			_deletePreviewTempFiles(tempFileId);
 
 			_log.error(exception);
 
@@ -685,12 +700,14 @@ public class PDFPreviewableDLProcessor
 						fileVersion.getCompanyId(),
 						getPreviewFilePath(fileVersion, i + 1),
 						previewTempFile);
-
-					_fileVersionPreviewEventListener.onSuccess(fileVersion);
 				}
 				finally {
 					FileUtil.delete(previewTempFile);
 				}
+			}
+
+			if (total > 0) {
+				_fileVersionPreviewEventListener.onSuccess(fileVersion);
 			}
 		}
 	}
@@ -725,7 +742,7 @@ public class PDFPreviewableDLProcessor
 		long start = 0;
 
 		boolean generatePreview = _isGeneratePreview(fileVersion);
-		boolean generateThumbnail = _isGenerateThumbnail(fileVersion);
+		boolean generateThumbnail = !hasThumbnails(fileVersion);
 
 		try (PDDocument pdDocument = _openPDDocument(file)) {
 			int previewFilesCount = maxNumberOfPages;
@@ -790,9 +807,6 @@ public class PDFPreviewableDLProcessor
 					Future<String> future =
 						processChannel.getProcessNoticeableFuture();
 
-					String processIdentity = String.valueOf(
-						fileVersion.getFileVersionId());
-
 					long pdfBoxTimeout =
 						PropsValues.
 							DL_FILE_ENTRY_PREVIEW_GENERATION_TIMEOUT_PDFBOX;
@@ -826,8 +840,6 @@ public class PDFPreviewableDLProcessor
 
 					try {
 						future.get(pdfBoxTimeout, TimeUnit.SECONDS);
-
-						futures.put(processIdentity, future);
 					}
 					catch (TimeoutException timeoutException) {
 						String message = null;
@@ -856,8 +868,6 @@ public class PDFPreviewableDLProcessor
 								" resulted in a canceled timeout for " + future;
 						}
 
-						_fileVersionPreviewEventListener.onFailure(fileVersion);
-
 						if (_log.isWarnEnabled()) {
 							_log.warn(message);
 						}
@@ -885,8 +895,6 @@ public class PDFPreviewableDLProcessor
 				throw timeoutException;
 			}
 			catch (Exception exception) {
-				_fileVersionPreviewEventListener.onFailure(fileVersion);
-
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						StringBundler.concat(
@@ -915,10 +923,10 @@ public class PDFPreviewableDLProcessor
 						getPreviewFilePath(fileVersion, index + 1),
 						previewFile);
 
-					_fileVersionPreviewEventListener.onSuccess(fileVersion);
-
 					index++;
 				}
+
+				_fileVersionPreviewEventListener.onSuccess(fileVersion);
 			}
 		}
 		finally {
@@ -1056,9 +1064,9 @@ public class PDFPreviewableDLProcessor
 		return false;
 	}
 
-	private boolean _isGenerateThumbnail(FileVersion fileVersion) {
-		if (PropsValues.DL_FILE_ENTRY_THUMBNAIL_ENABLED &&
-			!hasThumbnail(fileVersion, THUMBNAIL_INDEX_DEFAULT)) {
+	private boolean _isPDF(String mimeType) {
+		if (Objects.equals(mimeType, ContentTypes.APPLICATION_PDF) ||
+			Objects.equals(mimeType, ContentTypes.APPLICATION_X_PDF)) {
 
 			return true;
 		}
@@ -1095,14 +1103,12 @@ public class PDFPreviewableDLProcessor
 
 		boolean generateImages = false;
 
-		String extension = destinationFileVersion.getExtension();
-
-		if (extension.equals("pdf")) {
+		if (_isPDF(destinationFileVersion.getMimeType())) {
 			generateImages = true;
 		}
 		else if (_documentConversion.isEnabled()) {
 			String[] conversions = _documentConversion.getConversions(
-				extension);
+				destinationFileVersion.getExtension());
 
 			for (String conversion : conversions) {
 				if (conversion.equals("pdf")) {

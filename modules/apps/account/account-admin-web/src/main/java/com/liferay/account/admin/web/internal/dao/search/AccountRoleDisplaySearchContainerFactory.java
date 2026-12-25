@@ -112,15 +112,7 @@ public class AccountRoleDisplaySearchContainerFactory {
 			searchContainer.setResultsAndTotal(
 				() -> TransformUtil.transform(
 					baseModelSearchResult.getBaseModels(),
-					accountRole -> {
-						if (!AccountRoleConstants.isImpliedRole(
-								accountRole.getRole())) {
-
-							return AccountRoleDisplay.of(accountRole);
-						}
-
-						return null;
-					}),
+					AccountRoleDisplay::of),
 				baseModelSearchResult.getLength());
 		}
 

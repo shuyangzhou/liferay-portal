@@ -10,8 +10,10 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectFieldLocalServiceUtil;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -44,27 +46,30 @@ public class AssetListObjectFieldUtil {
 			objectDefinition.getObjectDefinitionId(), name);
 	}
 
-	public static String getFilterSubfield(
-		Locale locale, ObjectField objectField) {
+	public static String[] getFilterSubfields(
+		long companyId, Locale locale, ObjectField objectField) {
 
 		String subfieldSuffix = _getTypedSubfieldSuffix(objectField);
 
 		if (subfieldSuffix != null) {
-			return "nestedFieldArray." + subfieldSuffix;
+			return new String[] {"nestedFieldArray." + subfieldSuffix};
 		}
 
 		if (objectField.isLocalized()) {
-			return "nestedFieldArray." +
-				Field.getLocalizedName(locale, "value");
+			return new String[] {
+				Field.getLocalizedName(locale, "nestedFieldArray.value")
+			};
 		}
 
-		String indexedLanguageId = objectField.getIndexedLanguageId();
-
-		if (Validator.isNotNull(indexedLanguageId)) {
-			return "nestedFieldArray.value_" + indexedLanguageId;
+		if (Validator.isNull(objectField.getIndexedLanguageId())) {
+			return new String[] {"nestedFieldArray.value_text"};
 		}
 
-		return "nestedFieldArray.value_text";
+		return TransformUtil.transformToArray(
+			LanguageUtil.getCompanyAvailableLocales(companyId),
+			availableLocale -> Field.getLocalizedName(
+				availableLocale, "nestedFieldArray.value"),
+			String.class);
 	}
 
 	public static String getSortSubfield(ObjectField objectField) {

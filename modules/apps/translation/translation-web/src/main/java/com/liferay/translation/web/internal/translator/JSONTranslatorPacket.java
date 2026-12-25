@@ -6,7 +6,6 @@
 package com.liferay.translation.web.internal.translator;
 
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.translation.translator.TranslatorPacket;
 
 import java.util.LinkedHashMap;
@@ -16,15 +15,6 @@ import java.util.Map;
  * @author Adolfo Pérez
  */
 public class JSONTranslatorPacket implements TranslatorPacket {
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #JSONTranslatorPacket(long, JSONObject)}
-	 */
-	@Deprecated
-	public JSONTranslatorPacket(JSONObject jsonObject) {
-		this(CompanyThreadLocal.getCompanyId(), jsonObject);
-	}
 
 	public JSONTranslatorPacket(long companyId, JSONObject jsonObject) {
 		_companyId = companyId;

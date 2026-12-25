@@ -624,6 +624,15 @@ public class SharepointExtRepository implements ExtRepository {
 		throws PortalException {
 
 		if (extRepositoryObjectType != ExtRepositoryObjectType.FILE) {
+			if (StringUtil.equalsIgnoreCase(
+					extRepositoryObjectKey,
+					_getExtRepositoryObjectKey(
+						newExtRepositoryFolderKey, newTitle))) {
+
+				return getExtRepositoryObject(
+					extRepositoryObjectType, extRepositoryObjectKey);
+			}
+
 			ExtRepositoryFolder extRepositoryFolder = _copyExtRepositoryFolder(
 				extRepositoryObjectKey, newExtRepositoryFolderKey, newTitle);
 

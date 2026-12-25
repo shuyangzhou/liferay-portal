@@ -13,6 +13,7 @@ import com.liferay.headless.asset.library.dto.v1_0.AssetLibrary;
 import com.liferay.headless.asset.library.resource.v1_0.AssetLibraryResource;
 import com.liferay.petra.function.UnsafeBiConsumer;
 import com.liferay.petra.function.UnsafeConsumer;
+import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -91,7 +92,7 @@ public class BreadcrumbDisplayContext {
 
 					unsafeBiConsumer.accept(
 						_hasUpdatePermission() && (depotEntryPin == null),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"href",
 							StringBundler.concat(
 								"/o/headless-asset-library/v1.0",
@@ -116,7 +117,7 @@ public class BreadcrumbDisplayContext {
 						));
 					unsafeBiConsumer.accept(
 						_hasUpdatePermission() && (depotEntryPin != null),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"href",
 							StringBundler.concat(
 								"/o/headless-asset-library/v1.0",
@@ -142,7 +143,7 @@ public class BreadcrumbDisplayContext {
 
 					unsafeBiConsumer.accept(
 						_hasUpdatePermission(),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"href",
 							ActionUtil.getSpaceSettingsURL(
 								group.getClassPK(),
@@ -156,7 +157,7 @@ public class BreadcrumbDisplayContext {
 						));
 					unsafeBiConsumer.accept(
 						_hasUpdatePermission(),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"href",
 							_getControlPanelPortletURL(
 								ExportImportPortletKeys.EXPORT)
@@ -168,7 +169,7 @@ public class BreadcrumbDisplayContext {
 						));
 					unsafeBiConsumer.accept(
 						_hasUpdatePermission(),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"href",
 							_getControlPanelPortletURL(
 								ExportImportPortletKeys.IMPORT)
@@ -180,7 +181,7 @@ public class BreadcrumbDisplayContext {
 						));
 					unsafeBiConsumer.accept(
 						_hasViewPermission(),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"href", StringPool.BLANK
 						).put(
 							"label",
@@ -220,7 +221,7 @@ public class BreadcrumbDisplayContext {
 						_hasViewPermission() &&
 						(actions.containsKey("connect-sites") ||
 						 actions.containsKey("view-connected-sites")),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"href", StringPool.BLANK
 						).put(
 							"label",
@@ -245,7 +246,7 @@ public class BreadcrumbDisplayContext {
 
 					unsafeBiConsumer.accept(
 						_hasPermissionsPermission(),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"href",
 							PermissionsURLTag.doTag(
 								StringPool.BLANK, DepotEntry.class.getName(),
@@ -263,7 +264,7 @@ public class BreadcrumbDisplayContext {
 						));
 					unsafeBiConsumer.accept(
 						_hasPermissionsPermission(),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"defaultPermissionAdditionalProps",
 							HashMapBuilder.putAll(
 								PermissionUtil.
@@ -288,7 +289,7 @@ public class BreadcrumbDisplayContext {
 						));
 					unsafeBiConsumer.accept(
 						_hasPermissionsPermission(),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"defaultPermissionAdditionalProps",
 							HashMapBuilder.putAll(
 								PermissionUtil.
@@ -315,7 +316,7 @@ public class BreadcrumbDisplayContext {
 						));
 					unsafeBiConsumer.accept(
 						_hasPermission(ActionKeys.DELETE),
-						JSONUtil.put(
+						() -> JSONUtil.put(
 							"confirmationMessage",
 							LanguageUtil.get(
 								_httpServletRequest,
@@ -463,16 +464,17 @@ public class BreadcrumbDisplayContext {
 
 	private JSONArray _putAll(
 			UnsafeConsumer
-				<UnsafeBiConsumer<Boolean, JSONObject, Exception>, Exception>
-					unsafeConsumer)
+				<UnsafeBiConsumer
+					<Boolean, UnsafeSupplier<JSONObject, Exception>, Exception>,
+				 Exception> unsafeConsumer)
 		throws Exception {
 
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
 		unsafeConsumer.accept(
-			(boolean1, jsonObject) -> {
+			(boolean1, unsafeSupplier) -> {
 				if (boolean1) {
-					jsonArray.put(jsonObject);
+					jsonArray.put(unsafeSupplier.get());
 				}
 			});
 

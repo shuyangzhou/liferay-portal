@@ -525,6 +525,11 @@ public class StructuredContentResourceImpl
 			journalArticle.getDisplayDate(),
 			ZoneId.of(contextUser.getTimeZoneId()));
 
+		Date reviewDate = journalArticle.getReviewDate();
+
+		LocalDateTime reviewLocalDateTime = LocalDateTimeUtil.toLocalDateTime(
+			reviewDate, null, ZoneId.of(contextUser.getTimeZoneId()));
+
 		return _toStructuredContent(
 			_journalArticleService.updateArticle(
 				journalArticle.getGroupId(), journalArticle.getFolderId(),
@@ -556,8 +561,15 @@ public class StructuredContentResourceImpl
 				localDateTime.getHour(), localDateTime.getMinute(),
 				expirationDateArray[0], expirationDateArray[1],
 				expirationDateArray[2], expirationDateArray[3],
-				expirationDateArray[4], neverExpire, 0, 0, 0, 0, 0, true, true,
-				false, 0, 0, null, null, null, null,
+				expirationDateArray[4], neverExpire,
+				reviewLocalDateTime.getMonthValue() - 1,
+				reviewLocalDateTime.getDayOfMonth(),
+				reviewLocalDateTime.getYear(), reviewLocalDateTime.getHour(),
+				reviewLocalDateTime.getMinute(), reviewDate == null,
+				journalArticle.isIndexable(), journalArticle.isSmallImage(),
+				journalArticle.getSmallImageId(),
+				journalArticle.getSmallImageSource(),
+				journalArticle.getSmallImageURL(), null, null, null,
 				_createServiceContext(
 					_getAssetCategoryIds(journalArticle, structuredContent),
 					_getAssetLinkEntryIds(journalArticle, structuredContent),
@@ -1644,6 +1656,11 @@ public class StructuredContentResourceImpl
 		int[] expirationDateArray = _getExpirationDateArray(
 			structuredContent, journalArticle, neverExpire);
 
+		Date reviewDate = journalArticle.getReviewDate();
+
+		LocalDateTime reviewLocalDateTime = LocalDateTimeUtil.toLocalDateTime(
+			reviewDate, null, ZoneId.of(contextUser.getTimeZoneId()));
+
 		return _toStructuredContent(
 			_journalArticleService.updateArticle(
 				journalArticle.getGroupId(), journalArticle.getFolderId(),
@@ -1662,8 +1679,15 @@ public class StructuredContentResourceImpl
 				localDateTime.getHour(), localDateTime.getMinute(),
 				expirationDateArray[0], expirationDateArray[1],
 				expirationDateArray[2], expirationDateArray[3],
-				expirationDateArray[4], neverExpire, 0, 0, 0, 0, 0, true, true,
-				false, 0, 0, null, null, null, null,
+				expirationDateArray[4], neverExpire,
+				reviewLocalDateTime.getMonthValue() - 1,
+				reviewLocalDateTime.getDayOfMonth(),
+				reviewLocalDateTime.getYear(), reviewLocalDateTime.getHour(),
+				reviewLocalDateTime.getMinute(), reviewDate == null,
+				journalArticle.isIndexable(), journalArticle.isSmallImage(),
+				journalArticle.getSmallImageId(),
+				journalArticle.getSmallImageSource(),
+				journalArticle.getSmallImageURL(), null, null, null,
 				_createServiceContext(
 					_getAssetCategoryIds(journalArticle, structuredContent),
 					_getAssetLinkEntryIds(journalArticle, structuredContent),

@@ -69,7 +69,7 @@ public class CommerceCheckoutStepCETImplFactoryImpl
 			"order", ParamUtil.getBoolean(portletRequest, "order")
 		).put(
 			"paymentMethodKey",
-			ParamUtil.getBoolean(portletRequest, "paymentMethodKey")
+			ParamUtil.getString(portletRequest, "paymentMethodKey")
 		).put(
 			"sennaDisabled",
 			ParamUtil.getBoolean(portletRequest, "sennaDisabled")

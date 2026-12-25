@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -40,12 +39,6 @@ public class SelectAccountOrganizationsManagementToolbarDisplayContext
 		).setKeywords(
 			StringPool.BLANK
 		).buildString();
-	}
-
-	@Override
-	protected String getOrderByCol() {
-		return ParamUtil.getString(
-			liferayPortletRequest, getOrderByColParam(), "name");
 	}
 
 	@Override

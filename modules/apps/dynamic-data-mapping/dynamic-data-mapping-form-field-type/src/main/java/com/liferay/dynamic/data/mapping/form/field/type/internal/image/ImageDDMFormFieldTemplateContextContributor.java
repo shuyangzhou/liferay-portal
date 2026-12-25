@@ -64,6 +64,12 @@ public class ImageDDMFormFieldTemplateContextContributor
 		DDMFormField ddmFormField,
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
 
+		String value = ddmFormFieldRenderingContext.getValue();
+
+		JSONObject valueJSONObject = _getValueJSONObject(value);
+
+		FileEntry fileEntry = _getFileEntry(valueJSONObject);
+
 		return HashMapBuilder.<String, Object>put(
 			"itemSelectorURL",
 			_getItemSelectorURL(
@@ -72,8 +78,8 @@ public class ImageDDMFormFieldTemplateContextContributor
 		).put(
 			"message",
 			_getMessage(
-				ddmFormFieldRenderingContext.getLocale(),
-				ddmFormFieldRenderingContext.getValue())
+				ddmFormFieldRenderingContext.getLocale(), fileEntry,
+				valueJSONObject)
 		).put(
 			"portletNamespace",
 			ddmFormFieldRenderingContext.getPortletNamespace()
@@ -87,10 +93,7 @@ public class ImageDDMFormFieldTemplateContextContributor
 			GetterUtil.getBoolean(
 				ddmFormField.getProperty("requiredDescription"), true)
 		).put(
-			"value",
-			getValue(
-				DDMFormFieldTypeUtil.getPropertyValue(
-					ddmFormFieldRenderingContext, "value"))
+			"value", _getValue(fileEntry, value, valueJSONObject)
 		).build();
 	}
 
@@ -104,40 +107,6 @@ public class ImageDDMFormFieldTemplateContextContributor
 	@Deactivate
 	protected void deactivate() {
 		_serviceTrackerList.close();
-	}
-
-	protected String getValue(String value) {
-		try {
-			JSONObject valueJSONObject = _getValueJSONObject(value);
-
-			if ((valueJSONObject == null) || (valueJSONObject.length() <= 0)) {
-				return value;
-			}
-
-			FileEntry fileEntry = _getFileEntry(valueJSONObject);
-
-			if (fileEntry == null) {
-				return value;
-			}
-
-			valueJSONObject.put(
-				"description", valueJSONObject.getString("alt")
-			).put(
-				"url",
-				_dlURLHelper.getDownloadURL(
-					fileEntry, fileEntry.getFileVersion(), null,
-					StringPool.BLANK)
-			);
-
-			return valueJSONObject.toString();
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return value;
 	}
 
 	private FileEntry _getFileEntry(JSONObject valueJSONObject) {
@@ -217,12 +186,8 @@ public class ImageDDMFormFieldTemplateContextContributor
 				itemSelectorCriteria.toArray(new ItemSelectorCriterion[0])));
 	}
 
-	private String _getMessage(Locale defaultLocale, String value) {
-		if (Validator.isNull(value)) {
-			return StringPool.BLANK;
-		}
-
-		JSONObject valueJSONObject = _getValueJSONObject(value);
+	private String _getMessage(
+		Locale defaultLocale, FileEntry fileEntry, JSONObject valueJSONObject) {
 
 		if ((valueJSONObject == null) || (valueJSONObject.length() <= 0) ||
 			Validator.isNull(valueJSONObject.getString("uuid")) ||
@@ -230,8 +195,6 @@ public class ImageDDMFormFieldTemplateContextContributor
 
 			return StringPool.BLANK;
 		}
-
-		FileEntry fileEntry = _getFileEntry(valueJSONObject);
 
 		if (fileEntry == null) {
 			return _language.get(
@@ -256,6 +219,34 @@ public class ImageDDMFormFieldTemplateContextContributor
 
 		return new AggregateResourceBundle(
 			moduleResourceBundle, portalResourceBundle);
+	}
+
+	private String _getValue(
+		FileEntry fileEntry, String value, JSONObject valueJSONObject) {
+
+		if (fileEntry == null) {
+			return value;
+		}
+
+		try {
+			valueJSONObject.put(
+				"description", valueJSONObject.getString("alt")
+			).put(
+				"url",
+				_dlURLHelper.getDownloadURL(
+					fileEntry, fileEntry.getFileVersion(), null,
+					StringPool.BLANK)
+			);
+
+			return valueJSONObject.toString();
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+		}
+
+		return value;
 	}
 
 	private JSONObject _getValueJSONObject(String value) {

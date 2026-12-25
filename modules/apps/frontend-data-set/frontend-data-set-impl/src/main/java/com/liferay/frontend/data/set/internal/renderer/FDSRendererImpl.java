@@ -69,6 +69,10 @@ public class FDSRendererImpl implements FDSRenderer {
 			fdsName, httpServletRequest, interpolate,
 			tokenResolutionsJSONObject);
 
+		if (fdsAPIURL == null) {
+			return null;
+		}
+
 		String additionalAPIURLParameters =
 			fdsSerializer.serializeAdditionalAPIURLParameters(
 				fdsName, httpServletRequest, interpolate,

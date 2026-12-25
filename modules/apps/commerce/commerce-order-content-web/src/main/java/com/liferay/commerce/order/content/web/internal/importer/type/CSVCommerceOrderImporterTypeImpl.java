@@ -264,8 +264,6 @@ public class CSVCommerceOrderImporterTypeImpl
 		throws Exception {
 
 		String sku = GetterUtil.getString(csvRecord.get("sku"));
-		BigDecimal quantity = BigDecimal.valueOf(
-			GetterUtil.getInteger(csvRecord.get("quantity")));
 
 		CPInstance cpInstance = null;
 
@@ -286,6 +284,9 @@ public class CSVCommerceOrderImporterTypeImpl
 
 		CommerceOrderImporterItemImpl commerceOrderImporterItemImpl =
 			new CommerceOrderImporterItemImpl();
+
+		BigDecimal quantity = (BigDecimal)GetterUtil.get(
+			csvRecord.get("quantity"), BigDecimal.ZERO);
 
 		if (cpInstance == null) {
 			Company company = _companyLocalService.getCompany(companyId);

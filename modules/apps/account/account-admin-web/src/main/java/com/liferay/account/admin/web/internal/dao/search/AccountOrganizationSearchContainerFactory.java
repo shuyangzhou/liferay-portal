@@ -18,9 +18,9 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
-import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import java.util.Objects;
 
@@ -83,10 +83,12 @@ public class AccountOrganizationSearchContainerFactory {
 				searchContainer.getDelta(), searchContainer.getOrderByCol(),
 				Objects.equals(searchContainer.getOrderByType(), "desc")));
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)liferayPortletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
 		if (AccountEntryPermission.hasEditOrManageOrganizationsPermission(
-				PermissionCheckerFactoryUtil.create(
-					PortalUtil.getUser(liferayPortletRequest)),
-				accountEntryId)) {
+				themeDisplay.getPermissionChecker(), accountEntryId)) {
 
 			searchContainer.setRowChecker(
 				new EmptyOnClickRowChecker(liferayPortletResponse));

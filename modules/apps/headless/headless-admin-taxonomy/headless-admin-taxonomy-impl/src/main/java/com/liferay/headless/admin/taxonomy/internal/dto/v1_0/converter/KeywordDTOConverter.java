@@ -19,7 +19,6 @@ import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseSearcher;
-import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -151,9 +150,7 @@ public class KeywordDTOConverter implements DTOConverter<AssetTag, Keyword> {
 				WorkflowConstants.STATUS_SCHEDULED
 			});
 		searchContext.setCompanyId(assetTag.getCompanyId());
-		searchContext.setEnd(1);
 		searchContext.setGroupIds(groupIds);
-		searchContext.setStart(0);
 		searchContext.setUserId(assetTag.getUserId());
 
 		QueryConfig queryConfig = searchContext.getQueryConfig();
@@ -164,9 +161,7 @@ public class KeywordDTOConverter implements DTOConverter<AssetTag, Keyword> {
 		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
-		Hits hits = baseSearcher.search(searchContext);
-
-		return hits.getLength();
+		return (int)baseSearcher.searchCount(searchContext);
 	}
 
 	private AssetLibrary _toAssetLibrary(

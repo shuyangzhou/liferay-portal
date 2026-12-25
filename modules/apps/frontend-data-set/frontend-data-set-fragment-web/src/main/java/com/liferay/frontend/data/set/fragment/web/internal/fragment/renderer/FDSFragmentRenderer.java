@@ -137,14 +137,8 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 				externalReferenceCode, fragmentRendererContext);
 
 			if (dataSetObjectEntry == null) {
-				if (fragmentRendererContext.isEditMode()) {
-					printWriter.write(
-						StringBundler.concat(
-							"<div class=\"portlet-msg-info\">",
-							_language.get(
-								httpServletRequest, "select-a-data-set"),
-							"</div>"));
-				}
+				_writeSelectDataSetMessage(
+					fragmentRendererContext, httpServletRequest, printWriter);
 
 				return;
 			}
@@ -168,6 +162,13 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 
 			String autoResolvedFDSAPIURL = _fdsRenderer.getFDSAPIURL(
 				externalReferenceCode, httpServletRequest, true, null);
+
+			if (autoResolvedFDSAPIURL == null) {
+				_writeSelectDataSetMessage(
+					fragmentRendererContext, httpServletRequest, printWriter);
+
+				return;
+			}
 
 			String fdsAPIURL = _fdsRenderer.getFDSAPIURL(
 				externalReferenceCode, httpServletRequest, false, null);
@@ -756,6 +757,20 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 			null, ScriptData.ModulesType.ES6);
 
 		scriptData.writeTo(printWriter);
+	}
+
+	private void _writeSelectDataSetMessage(
+		FragmentRendererContext fragmentRendererContext,
+		HttpServletRequest httpServletRequest, PrintWriter printWriter) {
+
+		if (!fragmentRendererContext.isEditMode()) {
+			return;
+		}
+
+		printWriter.write("<div class=\"portlet-msg-info\">");
+		printWriter.write(
+			_language.get(httpServletRequest, "select-a-data-set"));
+		printWriter.write("</div>");
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

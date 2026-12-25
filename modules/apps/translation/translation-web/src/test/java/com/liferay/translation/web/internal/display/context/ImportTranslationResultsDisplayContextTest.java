@@ -6,7 +6,6 @@
 package com.liferay.translation.web.internal.display.context;
 
 import com.liferay.portal.kernel.redirect.RedirectURLSettingsUtil;
-import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -69,11 +68,10 @@ public class ImportTranslationResultsDisplayContextTest {
 			importTranslationResultsDisplayContext =
 				new ImportTranslationResultsDisplayContext(
 					RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
-					RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
-					Collections.emptyList(), RandomTestUtil.randomString(),
+					RandomTestUtil.randomLong(), Collections.emptyList(),
 					Collections.emptyList(), RandomTestUtil.randomString(),
 					WorkflowConstants.ACTION_PUBLISH,
-					Mockito.mock(WorkflowDefinitionLinkLocalService.class));
+					RandomTestUtil.randomBoolean());
 
 		return importTranslationResultsDisplayContext.getRedirect(
 			mockHttpServletRequest);

@@ -138,6 +138,15 @@ public class ResourceFolderUtil {
 					parentResourceFolderExternalReferenceCode));
 		}
 
+		if (fragmentCollection.getFragmentCollectionId() !=
+				parentFragmentCollection.getFragmentCollectionId()) {
+
+			throw new IllegalArgumentException(
+				LanguageUtil.get(
+					locale,
+					"the-fragment-set-external-reference-codes-do-not-match"));
+		}
+
 		return parentDLFolder;
 	}
 

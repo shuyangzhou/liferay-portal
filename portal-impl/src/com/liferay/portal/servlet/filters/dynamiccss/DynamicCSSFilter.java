@@ -109,7 +109,10 @@ public class DynamicCSSFilter extends IgnoreModuleRequestFilter {
 		if (cacheDataFile.exists() &&
 			(cacheDataFile.lastModified() == lastModified)) {
 
-			if (cacheContentTypeFile.exists()) {
+			if (originalRequestPath.endsWith(_CSS_EXTENSION)) {
+				httpServletResponse.setContentType(ContentTypes.TEXT_CSS_UTF8);
+			}
+			else if (cacheContentTypeFile.exists()) {
 				httpServletResponse.setContentType(
 					FileUtil.read(cacheContentTypeFile));
 			}
@@ -135,9 +138,6 @@ public class DynamicCSSFilter extends IgnoreModuleRequestFilter {
 					servletContext, httpServletRequest, content);
 
 				httpServletResponse.setContentType(ContentTypes.TEXT_CSS_UTF8);
-
-				FileUtil.write(
-					cacheContentTypeFile, ContentTypes.TEXT_CSS_UTF8);
 			}
 			else if (originalRequestPath.endsWith(_JSP_EXTENSION)) {
 				if (_log.isInfoEnabled()) {

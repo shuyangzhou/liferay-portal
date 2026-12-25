@@ -4939,12 +4939,14 @@ public class PortalImpl implements Portal {
 
 		if (!parameterNames.contains("t") && !(timestamp < 0)) {
 			if (timestamp == 0) {
-				String portalURL = getPortalURL(httpServletRequest);
-
 				String path = uri;
 
-				if (uri.startsWith(portalURL)) {
-					path = uri.substring(portalURL.length());
+				if (!uri.startsWith(StringPool.SLASH)) {
+					String portalURL = getPortalURL(httpServletRequest);
+
+					if (uri.startsWith(portalURL)) {
+						path = uri.substring(portalURL.length());
+					}
 				}
 
 				if (path.startsWith(StrutsUtil.TEXT_HTML_DIR)) {

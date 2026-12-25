@@ -19,13 +19,14 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
+
+import jakarta.ws.rs.BadRequestException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -72,11 +73,12 @@ public class DisplayPageTemplateResourceImpl
 
 		if (sorts != null) {
 			for (Sort sort : sorts) {
-				String fieldName = sort.getFieldName();
+				String fieldName = _fieldNames.get(sort.getFieldName());
 
-				fieldName = StringUtil.removeSubstring(fieldName, "_sortable");
-
-				fieldName = _fieldNames.getOrDefault(fieldName, fieldName);
+				if (fieldName == null) {
+					throw new BadRequestException(
+						"Unable to sort by property: " + sort.getFieldName());
+				}
 
 				if (sort.isReverse()) {
 					dynamicQuery.addOrder(OrderFactoryUtil.desc(fieldName));

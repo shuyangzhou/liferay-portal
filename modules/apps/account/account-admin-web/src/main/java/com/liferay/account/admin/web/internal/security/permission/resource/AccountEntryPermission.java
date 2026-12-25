@@ -20,26 +20,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 public class AccountEntryPermission {
 
 	public static boolean contains(
-		PermissionChecker permissionChecker, AccountEntry accountEntry,
-		String actionId) {
-
-		try {
-			ModelResourcePermission<AccountEntry> modelResourcePermission =
-				_accountEntryModelResourcePermissionSnapshot.get();
-
-			return modelResourcePermission.contains(
-				permissionChecker, accountEntry, actionId);
-		}
-		catch (PortalException portalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
-			}
-		}
-
-		return false;
-	}
-
-	public static boolean contains(
 		PermissionChecker permissionChecker, long accountEntryId,
 		String actionId) {
 

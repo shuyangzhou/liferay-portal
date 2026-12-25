@@ -101,20 +101,17 @@ public class JournalArticleInfoItemFieldValuesUpdater
 
 			InfoField infoField = infoFieldValue.getInfoField();
 
+			String fieldName = infoField.getName();
+			String fieldUniqueId = infoField.getUniqueId();
+
 			for (Locale locale : infoLocalizedValue.getAvailableLocales()) {
-				if ((infoFieldValue.getValue(locale) == null) ||
-					!(infoFieldValue.getValue(locale) instanceof String)) {
+				if (!(infoFieldValue.getValue(locale) instanceof
+						String valueString)) {
 
 					continue;
 				}
 
 				translatedLocales.add(locale);
-
-				String fieldName = infoField.getName();
-				String fieldUniqueId = infoField.getUniqueId();
-
-				String valueString = String.valueOf(
-					infoFieldValue.getValue(locale));
 
 				if (Objects.equals(fieldName, "description") &&
 					fieldUniqueId.startsWith(
@@ -254,12 +251,8 @@ public class JournalArticleInfoItemFieldValuesUpdater
 		dateArray[0] = calendar.get(Calendar.MONTH);
 		dateArray[1] = calendar.get(Calendar.DATE);
 		dateArray[2] = calendar.get(Calendar.YEAR);
-		dateArray[3] = calendar.get(Calendar.HOUR);
+		dateArray[3] = calendar.get(Calendar.HOUR_OF_DAY);
 		dateArray[4] = calendar.get(Calendar.MINUTE);
-
-		if (calendar.get(Calendar.AM_PM) == Calendar.PM) {
-			dateArray[3] += 12;
-		}
 
 		return dateArray;
 	}

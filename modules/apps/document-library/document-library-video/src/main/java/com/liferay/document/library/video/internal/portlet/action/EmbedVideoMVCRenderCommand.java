@@ -16,6 +16,7 @@ import com.liferay.document.library.service.DLFileVersionPreviewLocalService;
 import com.liferay.document.library.video.internal.constants.DLVideoPortletKeys;
 import com.liferay.document.library.video.internal.constants.DLVideoWebKeys;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -85,9 +86,9 @@ public class EmbedVideoMVCRenderCommand implements MVCRenderCommand {
 				return "/embed/generating.jsp";
 			}
 		}
-		catch (PrincipalException principalException) {
+		catch (NoSuchModelException | PrincipalException exception) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(principalException);
+				_log.debug(exception);
 			}
 		}
 		catch (PortalException portalException) {

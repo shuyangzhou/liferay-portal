@@ -46,7 +46,11 @@ public class SelectAccountEntryManagementToolbarDisplayContext
 
 	@Override
 	public Boolean isSelectable() {
-		return !isSingleSelect();
+		if (isSingleSelect()) {
+			return false;
+		}
+
+		return super.isSelectable();
 	}
 
 	@Override

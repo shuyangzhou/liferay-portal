@@ -9,12 +9,10 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.translation.model.TranslationEntry;
 import com.liferay.util.JS;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,22 +35,18 @@ import org.apache.commons.csv.CSVPrinter;
 public class ImportTranslationResultsDisplayContext implements Serializable {
 
 	public ImportTranslationResultsDisplayContext(
-		long classNameId, long classPK, long companyId, long groupId,
-		List<Map<String, String>> failureMessages, String fileName,
-		List<String> successMessages, String title, int workflowAction,
-		WorkflowDefinitionLinkLocalService workflowDefinitionLinkLocalService) {
+		long classNameId, long classPK, long groupId,
+		List<Map<String, String>> failureMessages, List<String> successMessages,
+		String title, int workflowAction, boolean workflowEnabled) {
 
 		_classNameId = classNameId;
 		_classPK = classPK;
-		_companyId = companyId;
 		_groupId = groupId;
 		_failureMessages = failureMessages;
-		_fileName = fileName;
 		_successMessages = successMessages;
 		_title = title;
 		_workflowAction = workflowAction;
-		_workflowDefinitionLinkLocalService =
-			workflowDefinitionLinkLocalService;
+		_workflowEnabled = workflowEnabled;
 	}
 
 	public String getFailureMessageKey() {
@@ -105,10 +99,6 @@ public class ImportTranslationResultsDisplayContext implements Serializable {
 		return _failureMessages.size();
 	}
 
-	public String getFileName() {
-		return _fileName;
-	}
-
 	public String getImportTranslationURL(
 		HttpServletRequest httpServletRequest,
 		LiferayPortletResponse liferayPortletResponse) {
@@ -147,11 +137,7 @@ public class ImportTranslationResultsDisplayContext implements Serializable {
 			return _getLayoutSuccessMessageLabel(locale);
 		}
 
-		boolean workflowEnabled =
-			_workflowDefinitionLinkLocalService.hasWorkflowDefinitionLink(
-				_companyId, _groupId, TranslationEntry.class.getName());
-
-		if (workflowEnabled) {
+		if (_workflowEnabled) {
 			return _getWorkflowSuccessMessageLabel(locale);
 		}
 
@@ -229,15 +215,12 @@ public class ImportTranslationResultsDisplayContext implements Serializable {
 
 	private final long _classNameId;
 	private final long _classPK;
-	private final long _companyId;
 	private final List<Map<String, String>> _failureMessages;
-	private final String _fileName;
 	private final long _groupId;
 	private String _redirect;
 	private final List<String> _successMessages;
 	private final String _title;
 	private final int _workflowAction;
-	private final WorkflowDefinitionLinkLocalService
-		_workflowDefinitionLinkLocalService;
+	private final boolean _workflowEnabled;
 
 }

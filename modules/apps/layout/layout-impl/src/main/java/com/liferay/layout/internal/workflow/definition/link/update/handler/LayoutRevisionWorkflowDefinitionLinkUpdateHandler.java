@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.LayoutRevision;
 import com.liferay.portal.kernel.service.LayoutRevisionLocalService;
+import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -40,6 +41,13 @@ public class LayoutRevisionWorkflowDefinitionLinkUpdateHandler
 				_layoutRevisionLocalService.getLayoutRevisionsByStatus(
 					WorkflowConstants.STATUS_PENDING)) {
 
+			if (_workflowDefinitionLinkLocalService.hasWorkflowDefinitionLink(
+					layoutRevision.getCompanyId(), layoutRevision.getGroupId(),
+					layoutRevision.getModelClassName())) {
+
+				continue;
+			}
+
 			layoutRevision.setStatus(WorkflowConstants.STATUS_DRAFT);
 
 			layoutRevision = _layoutRevisionLocalService.updateLayoutRevision(
@@ -67,6 +75,10 @@ public class LayoutRevisionWorkflowDefinitionLinkUpdateHandler
 
 	@Reference
 	private LayoutRevisionLocalService _layoutRevisionLocalService;
+
+	@Reference
+	private WorkflowDefinitionLinkLocalService
+		_workflowDefinitionLinkLocalService;
 
 	@Reference
 	private WorkflowInstanceLinkLocalService _workflowInstanceLinkLocalService;

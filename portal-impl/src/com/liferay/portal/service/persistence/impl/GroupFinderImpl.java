@@ -332,13 +332,25 @@ public class GroupFinderImpl
 		try {
 			session = openSession();
 
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(dslQuery);
+			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(
+				DSLQueryFactoryUtil.count(
+				).from(
+					dslQuery.as("tempGroup")
+				));
 
-			sqlQuery.addScalar("groupId", Type.LONG);
+			sqlQuery.addScalar(COUNT_COLUMN_NAME, Type.LONG);
 
-			Set<Long> groupIds = new HashSet<>(sqlQuery.list(true));
+			Iterator<Long> iterator = sqlQuery.iterate();
 
-			return groupIds.size();
+			if (iterator.hasNext()) {
+				Long count = iterator.next();
+
+				if (count != null) {
+					return count.intValue();
+				}
+			}
+
+			return 0;
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);

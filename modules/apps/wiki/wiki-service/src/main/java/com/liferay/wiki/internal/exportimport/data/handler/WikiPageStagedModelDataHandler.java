@@ -133,7 +133,7 @@ public class WikiPageStagedModelDataHandler
 					portletDataContext, page, page.getContent(),
 					portletDataContext.getBooleanParameter(
 						"wiki", "referenced-content"),
-					true);
+					false);
 
 		page.setContent(content);
 

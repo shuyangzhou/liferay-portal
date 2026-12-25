@@ -2245,6 +2245,7 @@ public class DBPartitionUtil {
 						lowerCaseSQL, "create unique index") &&
 					 _isSkip(dbInspector, query[5], defaultCompany)) ||
 					(StringUtil.startsWith(lowerCaseSQL, "delete") &&
+					 !StringUtil.startsWith(lowerCaseSQL, "delete from") &&
 					 _isSkip(dbInspector, query[1], defaultCompany)) ||
 					(StringUtil.startsWith(lowerCaseSQL, "delete from") &&
 					 _isSkip(dbInspector, query[2], defaultCompany)) ||

@@ -34,6 +34,7 @@ import com.liferay.translation.constants.TranslationPortletKeys;
 import com.liferay.translation.exception.XLIFFFileException;
 import com.liferay.translation.manager.Translation;
 import com.liferay.translation.manager.TranslationManager;
+import com.liferay.translation.model.TranslationEntry;
 import com.liferay.translation.url.provider.TranslationURLProvider;
 import com.liferay.translation.web.internal.display.context.ImportTranslationResultsDisplayContext;
 import com.liferay.translation.web.internal.helper.TranslationRequestHelper;
@@ -91,7 +92,6 @@ public class ImportTranslationMVCActionCommand extends BaseMVCActionCommand {
 					_segmentsExperienceLocalService);
 			List<Map<String, String>> failureMessages = new LinkedList<>();
 			List<String> successMessages = new ArrayList<>();
-			String fileName = uploadPortletRequest.getFileName("file");
 
 			_processUploadedFiles(
 				actionRequest, uploadPortletRequest,
@@ -125,8 +125,6 @@ public class ImportTranslationMVCActionCommand extends BaseMVCActionCommand {
 				).setParameter(
 					"classPK", translationRequestHelper.getModelClassPK()
 				).setParameter(
-					"fileName", fileName
-				).setParameter(
 					"groupId", translationRequestHelper.getGroupId()
 				).setParameter(
 					"title", title
@@ -141,16 +139,19 @@ public class ImportTranslationMVCActionCommand extends BaseMVCActionCommand {
 			int workflowAction = ParamUtil.getInteger(
 				actionRequest, "workflowAction",
 				WorkflowConstants.ACTION_PUBLISH);
+			boolean workflowEnabled =
+				_workflowDefinitionLinkLocalService.hasWorkflowDefinitionLink(
+					themeDisplay.getCompanyId(),
+					translationRequestHelper.getGroupId(),
+					TranslationEntry.class.getName());
 
 			httpSession.setAttribute(
 				ImportTranslationResultsDisplayContext.class.getName(),
 				new ImportTranslationResultsDisplayContext(
 					translationRequestHelper.getClassNameId(),
 					translationRequestHelper.getModelClassPK(),
-					themeDisplay.getCompanyId(),
 					translationRequestHelper.getGroupId(), failureMessages,
-					fileName, successMessages, title, workflowAction,
-					_workflowDefinitionLinkLocalService));
+					successMessages, title, workflowAction, workflowEnabled));
 		}
 		catch (Exception exception) {
 			try {

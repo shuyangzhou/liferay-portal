@@ -112,7 +112,7 @@ public class CalendarNotificationTemplateStagedModelDataHandler
 					calendarNotificationTemplate.getBody(),
 					portletDataContext.getBooleanParameter(
 						"calendar", "referenced-content"),
-					true);
+					false);
 
 		calendarNotificationTemplate.setBody(body);
 

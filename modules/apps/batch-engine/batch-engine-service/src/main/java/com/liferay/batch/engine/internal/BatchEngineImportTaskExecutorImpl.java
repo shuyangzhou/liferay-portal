@@ -83,6 +83,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -157,6 +158,10 @@ public class BatchEngineImportTaskExecutorImpl
 			return;
 		}
 
+		AtomicReference<BatchEngineImportTask>
+			batchEngineImportTaskAtomicReference = new AtomicReference<>(
+				batchEngineImportTask);
+
 		try (SafeCloseable safeCloseable2 =
 				BatchEngineThreadLocal.setBatchImportInProcessWithSafeCloseable(
 					true)) {
@@ -175,27 +180,25 @@ public class BatchEngineImportTaskExecutorImpl
 					batchEngineTaskProgress.getTotalItemsCount(inputStream));
 			}
 
-			batchEngineImportTask =
+			batchEngineImportTaskAtomicReference.set(
 				_batchEngineImportTaskLocalService.updateBatchEngineImportTask(
-					batchEngineImportTask, batchEngineTaskItemDelegate);
+					batchEngineImportTask, batchEngineTaskItemDelegate));
 
 			User user = _userLocalService.getUser(
 				batchEngineImportTask.getUserId());
 
-			BatchEngineImportTask finalBatchEngineImportTask =
-				batchEngineImportTask;
-
 			try (SafeCloseable safeCloseable3 = SearchContext.openBatchMode()) {
-				batchEngineImportTask = BatchEngineTaskExecutorUtil.execute(
+				BatchEngineTaskExecutorUtil.execute(
 					checkPermissions,
 					() -> _importFile(
-						finalBatchEngineImportTask, batchEngineTaskItemDelegate,
-						file, user),
+						batchEngineImportTaskAtomicReference,
+						batchEngineTaskItemDelegate, file, user),
 					user);
 			}
 
 			_updateBatchEngineImportTask(
-				BatchEngineTaskExecuteStatus.COMPLETED, batchEngineImportTask,
+				BatchEngineTaskExecuteStatus.COMPLETED,
+				batchEngineImportTaskAtomicReference.get(),
 				batchEngineTaskItemDelegate, null);
 		}
 		catch (Throwable throwable) {
@@ -205,7 +208,8 @@ public class BatchEngineImportTaskExecutorImpl
 				throwable);
 
 			_updateBatchEngineImportTask(
-				BatchEngineTaskExecuteStatus.FAILED, batchEngineImportTask,
+				BatchEngineTaskExecuteStatus.FAILED,
+				batchEngineImportTaskAtomicReference.get(),
 				batchEngineTaskItemDelegate, throwable);
 		}
 		finally {
@@ -311,12 +315,16 @@ public class BatchEngineImportTaskExecutorImpl
 		_activationScope.close();
 	}
 
-	private <T> BatchEngineImportTask _commitItems(
-			BatchEngineImportTask batchEngineImportTask,
+	private <T> void _commitItems(
+			AtomicReference<BatchEngineImportTask>
+				batchEngineImportTaskAtomicReference,
 			BatchEngineTaskItemDelegate<T> batchEngineTaskItemDelegate,
 			List<T> items, Map<String, Serializable> parameters,
 			int processedItemsCount)
 		throws Throwable {
+
+		BatchEngineImportTask batchEngineImportTask =
+			batchEngineImportTaskAtomicReference.get();
 
 		BatchEngineTaskOperation batchEngineTaskOperation =
 			BatchEngineTaskOperation.valueOf(
@@ -334,8 +342,9 @@ public class BatchEngineImportTaskExecutorImpl
 
 		batchEngineImportTask.setProcessedItemsCount(processedItemsCount);
 
-		return _batchEngineImportTaskLocalService.updateBatchEngineImportTask(
-			batchEngineImportTask, batchEngineTaskItemDelegate);
+		batchEngineImportTaskAtomicReference.set(
+			_batchEngineImportTaskLocalService.updateBatchEngineImportTask(
+				batchEngineImportTask, batchEngineTaskItemDelegate));
 	}
 
 	private BatchEngineImportTaskItemReader _getBatchEngineImportTaskItemReader(
@@ -483,11 +492,15 @@ public class BatchEngineImportTaskExecutorImpl
 		}
 	}
 
-	private <T> BatchEngineImportTask _importFile(
-			BatchEngineImportTask batchEngineImportTask,
+	private <T> Void _importFile(
+			AtomicReference<BatchEngineImportTask>
+				batchEngineImportTaskAtomicReference,
 			BatchEngineTaskItemDelegate<T> batchEngineTaskItemDelegate,
 			File file, User user)
 		throws Throwable {
+
+		BatchEngineImportTask batchEngineImportTask =
+			batchEngineImportTaskAtomicReference.get();
 
 		Map<String, Serializable> parameters = _getParameters(
 			batchEngineImportTask);
@@ -502,13 +515,10 @@ public class BatchEngineImportTaskExecutorImpl
 				batchEngineImportTask.getCompanyId(),
 				batchEngineTaskItemDelegate, parameters, user);
 
-			BatchEngineImportTask finalBatchEngineImportTask =
-				batchEngineImportTask;
-
 			batchEngineTaskItemDelegate.setImportItemUnsafeBiConsumer(
 				(item, unsafeFunction) -> _importItem(
-					finalBatchEngineImportTask, batchEngineTaskItemDelegate,
-					item, unsafeFunction));
+					batchEngineImportTask, batchEngineTaskItemDelegate, item,
+					unsafeFunction));
 
 			List<T> items = new ArrayList<>();
 
@@ -557,9 +567,10 @@ public class BatchEngineImportTaskExecutorImpl
 					continue;
 				}
 
-				batchEngineImportTask = _commitItems(
-					batchEngineImportTask, batchEngineTaskItemDelegate, items,
-					parameters, processedItemsCount);
+				_commitItems(
+					batchEngineImportTaskAtomicReference,
+					batchEngineTaskItemDelegate, items, parameters,
+					processedItemsCount);
 
 				BatchEngineTaskExecutorUtil.sendBatchProgressMessage(
 					_backgroundTaskStatusMessageSender, processedItemsCount);
@@ -570,9 +581,10 @@ public class BatchEngineImportTaskExecutorImpl
 			}
 
 			if (!items.isEmpty()) {
-				batchEngineImportTask = _commitItems(
-					batchEngineImportTask, batchEngineTaskItemDelegate, items,
-					parameters, processedItemsCount);
+				_commitItems(
+					batchEngineImportTaskAtomicReference,
+					batchEngineTaskItemDelegate, items, parameters,
+					processedItemsCount);
 			}
 
 			if (processedItemsCount > 0) {
@@ -581,7 +593,7 @@ public class BatchEngineImportTaskExecutorImpl
 			}
 		}
 
-		return batchEngineImportTask;
+		return null;
 	}
 
 	private <T> void _importItem(

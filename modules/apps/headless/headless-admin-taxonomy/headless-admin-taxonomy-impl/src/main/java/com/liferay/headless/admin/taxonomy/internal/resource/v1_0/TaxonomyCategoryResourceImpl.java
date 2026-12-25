@@ -8,6 +8,7 @@ package com.liferay.headless.admin.taxonomy.internal.resource.v1_0;
 import com.liferay.asset.categories.admin.web.constants.AssetCategoriesAdminPortletKeys;
 import com.liferay.asset.category.property.model.AssetCategoryProperty;
 import com.liferay.asset.category.property.service.AssetCategoryPropertyLocalService;
+import com.liferay.asset.kernel.exception.NoSuchCategoryException;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetVocabulary;
@@ -140,6 +141,8 @@ public class TaxonomyCategoryResourceImpl
 		AssetCategory assetCategory =
 			_assetCategoryLocalService.getAssetCategoryByExternalReferenceCode(
 				externalReferenceCode, assetVocabulary.getGroupId());
+
+		_checkAssetVocabularyId(assetCategory, taxonomyVocabularyId);
 
 		_assetCategoryService.deleteCategory(assetCategory.getCategoryId());
 	}
@@ -600,9 +603,13 @@ public class TaxonomyCategoryResourceImpl
 		AssetVocabulary assetVocabulary = _assetVocabularyService.getVocabulary(
 			taxonomyVocabularyId);
 
-		return _toTaxonomyCategory(
+		AssetCategory assetCategory =
 			_assetCategoryService.getAssetCategoryByExternalReferenceCode(
-				assetVocabulary.getGroupId(), externalReferenceCode));
+				assetVocabulary.getGroupId(), externalReferenceCode);
+
+		_checkAssetVocabularyId(assetCategory, taxonomyVocabularyId);
+
+		return _toTaxonomyCategory(assetCategory);
 	}
 
 	@Override
@@ -688,7 +695,9 @@ public class TaxonomyCategoryResourceImpl
 				fetchAssetCategoryByExternalReferenceCode(
 					externalReferenceCode, assetVocabulary.getGroupId());
 
-		if (assetCategory != null) {
+		if ((assetCategory != null) &&
+			(assetCategory.getVocabularyId() == taxonomyVocabularyId)) {
+
 			return _toTaxonomyCategory(
 				_updateAssetCategory(assetCategory, taxonomyCategory));
 		}
@@ -745,6 +754,19 @@ public class TaxonomyCategoryResourceImpl
 		_updateFriendlyURLEntry(assetCategory, taxonomyCategory);
 
 		return _toTaxonomyCategory(assetCategory);
+	}
+
+	private void _checkAssetVocabularyId(
+			AssetCategory assetCategory, long assetVocabularyId)
+		throws Exception {
+
+		if (assetCategory.getVocabularyId() != assetVocabularyId) {
+			throw new NoSuchCategoryException(
+				StringBundler.concat(
+					"No taxonomy category exists with external reference code ",
+					assetCategory.getExternalReferenceCode(),
+					" in taxonomy vocabulary ", assetVocabularyId));
+		}
 	}
 
 	private AssetCategory _getAssetCategory(String taxonomyCategoryId)

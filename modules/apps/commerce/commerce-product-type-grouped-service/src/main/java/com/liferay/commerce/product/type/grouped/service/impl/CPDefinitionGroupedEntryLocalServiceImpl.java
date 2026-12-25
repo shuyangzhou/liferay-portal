@@ -271,9 +271,9 @@ public class CPDefinitionGroupedEntryLocalServiceImpl
 					cpDefinitionGroupedEntry.getEntryCProductId());
 		}
 
-		_validate(
-			cpDefinitionGroupedEntry.getCPDefinitionId(),
-			cpDefinitionGroupedEntry.getEntryCProductId(), quantity);
+		if (quantity <= 0) {
+			throw new CPDefinitionGroupedEntryQuantityException();
+		}
 
 		cpDefinitionGroupedEntry.setPriority(priority);
 		cpDefinitionGroupedEntry.setQuantity(quantity);

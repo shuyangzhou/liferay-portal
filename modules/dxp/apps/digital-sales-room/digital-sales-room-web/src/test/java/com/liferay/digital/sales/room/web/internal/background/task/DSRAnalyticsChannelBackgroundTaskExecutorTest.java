@@ -159,11 +159,16 @@ public class DSRAnalyticsChannelBackgroundTaskExecutorTest {
 
 		channel.setChannelId(_CHANNEL_ID);
 
+		Channel otherChannel = new Channel();
+
+		otherChannel.setChannelId(RandomTestUtil.randomString());
+		otherChannel.setName("DSR " + RandomTestUtil.randomString());
+
 		Mockito.when(
 			_channelResource.getChannelsPage(
 				Mockito.eq("DSR"), Mockito.any(), Mockito.any())
 		).thenReturn(
-			Page.of(Collections.singletonList(channel))
+			Page.of(Arrays.asList(otherChannel, channel))
 		);
 
 		String className = RandomTestUtil.randomString();

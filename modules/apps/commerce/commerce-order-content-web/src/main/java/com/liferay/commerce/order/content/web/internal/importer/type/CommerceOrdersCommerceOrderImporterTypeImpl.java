@@ -25,7 +25,6 @@ import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -97,8 +96,8 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 		return CommerceOrderImporterTypeUtil.getCommerceOrderImporterItems(
 			_commerceContextFactory, commerceOrder,
 			_getCommerceOrderImporterItemImpls(
-				commerceChannel.getGroupId(), selectedCommerceOrder,
-				fdsPagination),
+				commerceChannel.getGroupId(), commerceOrder, fdsPagination,
+				selectedCommerceOrder),
 			_commerceOrderItemService, _commerceOrderPriceCalculation,
 			_commerceOrderService, _userLocalService);
 	}
@@ -109,8 +108,8 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 
 		CommerceOrder commerceOrder = (CommerceOrder)object;
 
-		return _commerceOrderItemService.getCommerceOrderItemsCount(
-			commerceOrder.getCommerceOrderId());
+		return _commerceOrderItemService.getParentCommerceOrderItemsCount(
+			commerceOrder.getCommerceOrderId(), 0);
 	}
 
 	@Override
@@ -150,7 +149,7 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 
 	private CommerceOrderImporterItemImpl[] _getCommerceOrderImporterItemImpls(
 			long commerceChannelGroupId, CommerceOrder commerceOrder,
-			FDSPagination fdsPagination)
+			FDSPagination fdsPagination, CommerceOrder selectedCommerceOrder)
 		throws Exception {
 
 		int start = QueryUtil.ALL_POS;
@@ -162,8 +161,9 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 		}
 
 		return TransformUtil.transformToArray(
-			_commerceOrderItemService.getCommerceOrderItems(
-				commerceOrder.getCommerceOrderId(), start, end),
+			_commerceOrderItemService.getParentCommerceOrderItems(
+				selectedCommerceOrder.getCommerceOrderId(), 0, start, end,
+				null),
 			commerceOrderItem -> _toCommerceOrderImporterItemImpl(
 				commerceOrder.getCommerceAccountId(), commerceChannelGroupId,
 				commerceOrder.getCommerceOrderTypeId(), commerceOrderItem),
@@ -196,7 +196,8 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 			if ((firstAvailableReplacementCPInstance != null) &&
 				!_cpAvailabilityChecker.check(
 					accountEntryId, commerceChannelGroupId, cpInstance,
-					StringPool.BLANK, commerceOrderItem.getQuantity())) {
+					commerceOrderItem.getUnitOfMeasureKey(),
+					commerceOrderItem.getQuantity())) {
 
 				commerceOrderImporterItemImpl.setReplacingSKU(
 					cpInstance.getSku());

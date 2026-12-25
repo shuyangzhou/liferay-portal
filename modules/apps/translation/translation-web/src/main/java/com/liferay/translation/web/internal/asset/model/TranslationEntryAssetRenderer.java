@@ -169,8 +169,7 @@ public class TranslationEntryAssetRenderer
 	}
 
 	private AssetRenderer<?> _getAssetRenderer(
-			AssetRendererFactory<?> assetRendererFactory)
-		throws PortalException {
+		AssetRendererFactory<?> assetRendererFactory) {
 
 		try {
 			return assetRendererFactory.getAssetRenderer(
@@ -186,30 +185,22 @@ public class TranslationEntryAssetRenderer
 	}
 
 	private String _getAssetRendererTitle(Locale locale) {
-		try {
-			AssetRendererFactory<?> assetRendererFactory =
-				AssetRendererFactoryRegistryUtil.
-					getAssetRendererFactoryByClassName(
-						_translationEntry.getClassName());
+		AssetRendererFactory<?> assetRendererFactory =
+			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClassName(
+				_translationEntry.getClassName());
 
-			if (assetRendererFactory == null) {
-				return LanguageUtil.get(locale, "translation");
-			}
-
-			AssetRenderer<?> assetRenderer = _getAssetRenderer(
-				assetRendererFactory);
-
-			if (assetRenderer == null) {
-				return LanguageUtil.get(locale, "translation");
-			}
-
-			return assetRenderer.getTitle(locale);
-		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
-
+		if (assetRendererFactory == null) {
 			return LanguageUtil.get(locale, "translation");
 		}
+
+		AssetRenderer<?> assetRenderer = _getAssetRenderer(
+			assetRendererFactory);
+
+		if (assetRenderer == null) {
+			return LanguageUtil.get(locale, "translation");
+		}
+
+		return assetRenderer.getTitle(locale);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

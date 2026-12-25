@@ -65,15 +65,6 @@ public class CPInstanceUnitOfMeasureModelListener
 			return;
 		}
 
-		int cpInstanceUnitOfMeasuresCount =
-			_cpInstanceUnitOfMeasureLocalService.
-				getCPInstanceUnitOfMeasuresCount(
-					cpInstanceUnitOfMeasure.getCPInstanceId());
-
-		if (cpInstanceUnitOfMeasuresCount != 1) {
-			return;
-		}
-
 		_updateUnitOfMeasureKey(
 			originalCPInstanceUnitOfMeasure.getCPInstanceId(),
 			cpInstanceUnitOfMeasure.getIncrementalOrderQuantity(),
@@ -108,6 +99,8 @@ public class CPInstanceUnitOfMeasureModelListener
 
 			commerceOrderItem.setQuantity(
 				quantity.multiply(incrementalOrderQuantity));
+			commerceOrderItem.setUnitOfMeasureIncrementalOrderQuantity(
+				incrementalOrderQuantity);
 			commerceOrderItem.setUnitOfMeasureKey(key);
 
 			_commerceOrderItemLocalService.updateCommerceOrderItem(

@@ -283,17 +283,17 @@ public class UserActionDropdownItems {
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>
-			_getPermissionsActionUnsafeConsumer()
-		throws Exception {
-
-		String permissionsURL = PermissionsURLTag.doTag(
-			StringPool.BLANK, User.class.getName(), _user.getFullName(), null,
-			String.valueOf(_user.getUserId()),
-			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
+		_getPermissionsActionUnsafeConsumer() {
 
 		return dropdownItem -> {
 			dropdownItem.putData("action", "permissions");
-			dropdownItem.putData("permissionsURL", permissionsURL);
+			dropdownItem.putData(
+				"permissionsURL",
+				PermissionsURLTag.doTag(
+					StringPool.BLANK, User.class.getName(), _user.getFullName(),
+					null, String.valueOf(_user.getUserId()),
+					LiferayWindowState.POP_UP.toString(), null,
+					_httpServletRequest));
 			dropdownItem.setLabel(
 				LanguageUtil.get(_httpServletRequest, "permissions"));
 		};

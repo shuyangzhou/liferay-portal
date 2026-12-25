@@ -20,18 +20,13 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
-import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -122,8 +117,7 @@ public class ViewAccountUsersManagementToolbarDisplayContext
 						"accountEntryId", _getAccountEntryId()
 					).setParameter(
 						"showCreateButton",
-						_hasPermission(AccountActionKeys.ADD_USER) &&
-						_hasPermission(AccountActionKeys.ASSIGN_USERS)
+						_hasPermission(AccountActionKeys.ADD_USER)
 					).setWindowState(
 						LiferayWindowState.POP_UP
 					).buildString());
@@ -181,20 +175,6 @@ public class ViewAccountUsersManagementToolbarDisplayContext
 	}
 
 	@Override
-	public PortletURL getPortletURL() {
-		try {
-			return PortletURLUtil.clone(currentURLObj, liferayPortletResponse);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-
-			return liferayPortletResponse.createRenderURL();
-		}
-	}
-
-	@Override
 	public Boolean isDisabled() {
 		long count =
 			AccountEntryUserRelLocalServiceUtil.
@@ -231,12 +211,6 @@ public class ViewAccountUsersManagementToolbarDisplayContext
 	}
 
 	@Override
-	protected String getOrderByCol() {
-		return ParamUtil.getString(
-			liferayPortletRequest, getOrderByColParam(), "last-name");
-	}
-
-	@Override
 	protected String[] getOrderByKeys() {
 		return new String[] {"first-name", "last-name", "email-address"};
 	}
@@ -254,8 +228,5 @@ public class ViewAccountUsersManagementToolbarDisplayContext
 			themeDisplay.getPermissionChecker(), _getAccountEntryId(),
 			actionId);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		ViewAccountUsersManagementToolbarDisplayContext.class);
 
 }

@@ -13,6 +13,8 @@ import com.liferay.portal.kernel.notifications.BaseModelUserNotificationHandler;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -74,8 +76,9 @@ public class AssetPublisherUserNotificationHandler
 			(Map)_jsonFactory.looseDeserialize(
 				String.valueOf(jsonObject.get("localizedSubjectMap")));
 
-		String subject = localizedJsonSubjectMap.get(
-			serviceContext.getLanguageId());
+		String subject = MapUtil.getWithFallbackKey(
+			localizedJsonSubjectMap, serviceContext.getLanguageId(),
+			LocaleUtil.toLanguageId(LocaleUtil.getDefault()));
 
 		return StringUtil.replace(
 			subject, new String[] {"[$PORTLET_TITLE$]"},

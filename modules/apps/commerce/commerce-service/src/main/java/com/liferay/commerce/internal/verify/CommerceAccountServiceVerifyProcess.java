@@ -7,13 +7,7 @@ package com.liferay.commerce.internal.verify;
 
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.commerce.helper.CommerceRoleHelper;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.exception.NoSuchUserException;
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.Role;
-import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.LoggingTimer;
@@ -46,7 +40,8 @@ public class CommerceAccountServiceVerifyProcess extends VerifyProcess {
 					serviceContext.setAttribute(
 						"forceReloadPermissions", Boolean.TRUE);
 					serviceContext.setCompanyId(companyId);
-					serviceContext.setUserId(_getAdminUserId(companyId));
+					serviceContext.setUserId(
+						_userLocalService.getGuestUserId(companyId));
 					serviceContext.setUuid(PortalUUIDUtil.generate());
 
 					_commerceRoleHelper.checkCommerceAccountRoles(
@@ -61,22 +56,6 @@ public class CommerceAccountServiceVerifyProcess extends VerifyProcess {
 		verifyAccountGroup();
 	}
 
-	private long _getAdminUserId(long companyId) throws PortalException {
-		Role role = _roleLocalService.getRole(
-			companyId, RoleConstants.ADMINISTRATOR);
-
-		long[] userIds = _userLocalService.getRoleUserIds(role.getRoleId());
-
-		if (userIds.length == 0) {
-			throw new NoSuchUserException(
-				StringBundler.concat(
-					"No user exists in company ", companyId, " with role ",
-					role.getName()));
-		}
-
-		return userIds[0];
-	}
-
 	@Reference
 	private AccountGroupLocalService _accountGroupLocalService;
 
@@ -85,9 +64,6 @@ public class CommerceAccountServiceVerifyProcess extends VerifyProcess {
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private RoleLocalService _roleLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

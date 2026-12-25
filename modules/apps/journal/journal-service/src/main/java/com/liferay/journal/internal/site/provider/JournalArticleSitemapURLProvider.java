@@ -157,8 +157,12 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 			_journalArticleLocalService.getActionableDynamicQuery();
 
 		actionableDynamicQuery.setAddCriteriaMethod(
-			dynamicQuery -> dynamicQuery.add(
-				RestrictionsFactoryUtil.eq("classNameId", 0L)));
+			dynamicQuery -> {
+				dynamicQuery.add(RestrictionsFactoryUtil.eq("classNameId", 0L));
+				dynamicQuery.add(
+					RestrictionsFactoryUtil.eq(
+						"status", WorkflowConstants.STATUS_APPROVED));
+			});
 		actionableDynamicQuery.setGroupId(layoutSet.getGroupId());
 
 		long[] designLibraryGroupIds =
@@ -472,8 +476,13 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 			_journalArticleLocalService.getActionableDynamicQuery();
 
 		actionableDynamicQuery.setAddCriteriaMethod(
-			dynamicQuery -> dynamicQuery.add(
-				RestrictionsFactoryUtil.eq("layoutUuid", layoutUuid)));
+			dynamicQuery -> {
+				dynamicQuery.add(
+					RestrictionsFactoryUtil.eq("layoutUuid", layoutUuid));
+				dynamicQuery.add(
+					RestrictionsFactoryUtil.eq(
+						"status", WorkflowConstants.STATUS_APPROVED));
+			});
 		actionableDynamicQuery.setGroupId(layoutSet.getGroupId());
 
 		long[] designLibraryGroupIds =

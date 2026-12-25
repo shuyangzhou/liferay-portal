@@ -172,7 +172,7 @@ public class CommerceReturnItemObjectEntryValuesContributor
 					CommerceReturnConstants.RETURN_STATUS_PENDING)) {
 
 				BigDecimal quantity = BigDecimal.valueOf(
-					GetterUtil.getLong(values.get("quantity")));
+					GetterUtil.getDouble(values.get("quantity")));
 
 				if (BigDecimalUtil.lt(authorized, quantity)) {
 					return CommerceReturnConstants.

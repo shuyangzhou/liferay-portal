@@ -190,7 +190,7 @@ public class BlogsEntryStagedModelDataHandler
 				portletDataContext, entry, entry.getContent(),
 				portletDataContext.getBooleanParameter(
 					"blogs", "referenced-content"),
-				true);
+				false);
 
 		entry.setContent(content);
 

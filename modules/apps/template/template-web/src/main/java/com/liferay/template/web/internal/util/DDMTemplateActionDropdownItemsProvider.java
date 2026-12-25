@@ -186,19 +186,18 @@ public class DDMTemplateActionDropdownItemsProvider {
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>
-			_getPermissionsDDMTemplateActionUnsafeConsumer()
-		throws Exception {
-
-		String permissionsDisplayPageURL = PermissionsURLTag.doTag(
-			StringPool.BLANK, DDMTemplate.class.getName(),
-			_ddmTemplate.getName(), null,
-			String.valueOf(_ddmTemplate.getTemplateId()),
-			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
+		_getPermissionsDDMTemplateActionUnsafeConsumer() {
 
 		return dropdownItem -> {
 			dropdownItem.putData("action", "permissionsDDMTemplate");
 			dropdownItem.putData(
-				"permissionsDDMTemplateURL", permissionsDisplayPageURL);
+				"permissionsDDMTemplateURL",
+				PermissionsURLTag.doTag(
+					StringPool.BLANK, DDMTemplate.class.getName(),
+					_ddmTemplate.getName(_themeDisplay.getLocale()), null,
+					String.valueOf(_ddmTemplate.getTemplateId()),
+					LiferayWindowState.POP_UP.toString(), null,
+					_httpServletRequest));
 			dropdownItem.setIcon("password-policies");
 			dropdownItem.setLabel(
 				LanguageUtil.get(_httpServletRequest, "permissions"));
@@ -206,11 +205,16 @@ public class DDMTemplateActionDropdownItemsProvider {
 	}
 
 	private int _getUsagesCount() {
-		return PortletPreferenceValueLocalServiceUtil.
-			getPortletPreferenceValuesCount(
-				_ddmTemplate.getCompanyId(), "displayStyle",
-				PortletDisplayTemplate.DISPLAY_STYLE_PREFIX +
-					HtmlUtil.escape(_ddmTemplate.getTemplateKey()));
+		if (_usagesCount == null) {
+			_usagesCount =
+				PortletPreferenceValueLocalServiceUtil.
+					getPortletPreferenceValuesCount(
+						_ddmTemplate.getCompanyId(), "displayStyle",
+						PortletDisplayTemplate.DISPLAY_STYLE_PREFIX +
+							HtmlUtil.escape(_ddmTemplate.getTemplateKey()));
+		}
+
+		return _usagesCount;
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>
@@ -240,5 +244,6 @@ public class DDMTemplateActionDropdownItemsProvider {
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private final String _tabs1;
 	private final ThemeDisplay _themeDisplay;
+	private Integer _usagesCount;
 
 }

@@ -19,6 +19,8 @@ ViewAccountEntriesManagementToolbarDisplayContext viewAccountEntriesManagementTo
 />
 
 <clay:container-fluid>
+	<liferay-ui:error key="com.liferay.commerce.exception.CommerceAccountOrdersException" message="accounts-with-orders-cannot-be-deleted" />
+
 	<aui:form method="post" name="fm">
 		<aui:input name="accountEntryIds" type="hidden" />
 

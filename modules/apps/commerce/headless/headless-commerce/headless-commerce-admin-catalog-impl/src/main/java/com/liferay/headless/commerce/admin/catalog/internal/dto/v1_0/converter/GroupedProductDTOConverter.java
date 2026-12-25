@@ -49,8 +49,9 @@ public class GroupedProductDTOConverter
 
 		CProduct cProduct = cpDefinition.getCProduct();
 
-		CPDefinition entryCPDefinition = _cpDefinitionService.getCPDefinition(
-			cpDefinitionGroupedEntry.getEntryCPDefinitionId());
+		CPDefinition entryCPDefinition =
+			_cpDefinitionService.fetchCPDefinitionByCProductId(
+				cpDefinitionGroupedEntry.getEntryCProductId(), false);
 
 		CProduct entryCProduct = entryCPDefinition.getCProduct();
 
