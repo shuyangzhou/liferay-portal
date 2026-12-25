@@ -38,6 +38,15 @@ import org.osgi.service.component.annotations.ServiceScope;
 public class OrderNoteResourceImpl extends BaseOrderNoteResourceImpl {
 
 	@Override
+	public Response deleteOrderNote(Long id) throws Exception {
+		_commerceOrderNoteService.deleteCommerceOrderNote(id);
+
+		Response.ResponseBuilder responseBuilder = Response.noContent();
+
+		return responseBuilder.build();
+	}
+
+	@Override
 	public Response deleteOrderNoteByExternalReferenceCode(
 			String externalReferenceCode)
 		throws Exception {
@@ -53,7 +62,10 @@ public class OrderNoteResourceImpl extends BaseOrderNoteResourceImpl {
 					externalReferenceCode);
 		}
 
-		Response.ResponseBuilder responseBuilder = Response.ok();
+		_commerceOrderNoteService.deleteCommerceOrderNote(
+			commerceOrderNote.getCommerceOrderNoteId());
+
+		Response.ResponseBuilder responseBuilder = Response.noContent();
 
 		return responseBuilder.build();
 	}

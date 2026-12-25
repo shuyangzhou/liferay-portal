@@ -177,6 +177,7 @@ public class DDMFormViewFormInstanceRecordDisplayContext {
 		ddmFormRenderingContext.setDDMFormInstanceId(
 			ddmFormInstanceRecord.getFormInstanceId());
 		ddmFormRenderingContext.setDDMFormValues(ddmFormValues);
+		ddmFormRenderingContext.setGroupId(ddmFormInstanceRecord.getGroupId());
 		ddmFormRenderingContext.setHttpServletRequest(
 			_ddmFormAdminRequestHelper.getRequest());
 		ddmFormRenderingContext.setHttpServletResponse(_httpServletResponse);

@@ -120,6 +120,8 @@ public class AssetEntityAnalyticsBatchEngineTaskItemDelegate
 			AssetEntryTable.INSTANCE
 		).where(
 			_buildPredicate(companyId, parameters)
+		).orderBy(
+			AssetEntryTable.INSTANCE.entryId.ascending()
 		).limit(
 			(pagination.getPage() - 1) * pagination.getPageSize(),
 			pagination.getPage() * pagination.getPageSize()

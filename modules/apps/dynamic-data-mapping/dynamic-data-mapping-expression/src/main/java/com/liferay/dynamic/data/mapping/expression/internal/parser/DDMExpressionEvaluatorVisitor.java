@@ -39,6 +39,7 @@ import com.liferay.dynamic.data.mapping.expression.internal.parser.generated.DDM
 import com.liferay.dynamic.data.mapping.expression.internal.parser.generated.DDMExpressionParser.NumericVariableContext;
 import com.liferay.dynamic.data.mapping.expression.internal.parser.generated.DDMExpressionParser.SubtractionExpressionContext;
 import com.liferay.dynamic.data.mapping.expression.internal.parser.generated.DDMExpressionParser.ToFloatingPointArrayContext;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
@@ -241,13 +242,10 @@ public class DDMExpressionEvaluatorVisitor
 			if ((parameterTypes.length == 1) &&
 				(parameterTypes[0] == new Object[0].getClass())) {
 
-				Class<? extends Object> functionParameterClass =
-					functionParameters[0].getClass();
-
 				if ((functionParameters.length == 1) &&
-					functionParameterClass.isArray()) {
+					(functionParameters[0] instanceof Object[] array)) {
 
-					functionParameters = (Object[])functionParameters[0];
+					functionParameters = array;
 				}
 
 				return method.invoke(
@@ -547,6 +545,15 @@ public class DDMExpressionEvaluatorVisitor
 	private Method _getApplyMethod(
 			Class<?> ddmExpressionFunctionClass, int parametersTotal)
 		throws NoSuchMethodException {
+
+		if (parametersTotal == 1) {
+			Method method = ReflectionUtil.fetchMethod(
+				ddmExpressionFunctionClass, "apply", Object[].class);
+
+			if (method != null) {
+				return method;
+			}
+		}
 
 		for (Class<?> clazz : _getInterfaces(ddmExpressionFunctionClass)) {
 			if (_isDDMExpressionFunctionNestedFunction(

@@ -185,18 +185,22 @@ public class PhoneResourceImpl extends BasePhoneResourceImpl {
 					serviceBuilderPhone.getClassPK());
 
 			for (com.liferay.portal.kernel.model.Phone
-					currentServiceBuilderPhone : serviceBuilderPhones) {
+					serviceBuilderCurrentPhone : serviceBuilderPhones) {
 
 				if ((serviceBuilderPhones.size() == 1) ||
-					(currentServiceBuilderPhone.getPhoneId() !=
+					(serviceBuilderCurrentPhone.getPhoneId() !=
 						serviceBuilderPhone.getPhoneId())) {
 
-					_phoneService.updatePhone(
-						currentServiceBuilderPhone.getExternalReferenceCode(),
-						currentServiceBuilderPhone.getPhoneId(),
-						currentServiceBuilderPhone.getNumber(),
-						currentServiceBuilderPhone.getExtension(),
-						currentServiceBuilderPhone.getListTypeId(), true);
+					serviceBuilderCurrentPhone = _phoneService.updatePhone(
+						serviceBuilderCurrentPhone.getExternalReferenceCode(),
+						serviceBuilderCurrentPhone.getPhoneId(),
+						serviceBuilderCurrentPhone.getNumber(),
+						serviceBuilderCurrentPhone.getExtension(),
+						serviceBuilderCurrentPhone.getListTypeId(), true);
+
+					if (serviceBuilderPhones.size() == 1) {
+						serviceBuilderPhone = serviceBuilderCurrentPhone;
+					}
 
 					break;
 				}

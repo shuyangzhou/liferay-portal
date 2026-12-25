@@ -89,6 +89,8 @@ public class AccountGroupAnalyticsDXPEntityBatchEngineTaskItemDelegate
 			AccountGroupTable.INSTANCE
 		).where(
 			buildPredicate(AccountGroupTable.INSTANCE, companyId, parameters)
+		).orderBy(
+			AccountGroupTable.INSTANCE.accountGroupId.ascending()
 		).limit(
 			(pagination.getPage() - 1) * pagination.getPageSize(),
 			pagination.getPage() * pagination.getPageSize()

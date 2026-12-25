@@ -146,11 +146,10 @@ public class CreateLayoutPageTemplateEntryMVCActionCommandTest {
 				WorkflowConstants.STATUS_APPROVED,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		draftLayout =
-			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
-				draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
-				draftLayout.getLayoutId(),
-				masterLayoutPageTemplateEntry.getExternalReferenceCode());
+		draftLayout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
+			draftLayout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		StyleBookEntry styleBookEntry =
 			_styleBookEntryLocalService.addStyleBookEntry(
@@ -266,22 +265,21 @@ public class CreateLayoutPageTemplateEntryMVCActionCommandTest {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
-		mockLiferayPortletActionRequest.setAttribute(WebKeys.LAYOUT, _layout);
-		mockLiferayPortletActionRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, _getThemeDisplay());
-
 		mockLiferayPortletActionRequest.addParameter(
 			"groupId", String.valueOf(_group.getGroupId()));
-		mockLiferayPortletActionRequest.setParameter(
-			"layoutPageTemplateCollectionId",
-			String.valueOf(
-				_layoutPageTemplateCollection.
-					getLayoutPageTemplateCollectionId()));
 		mockLiferayPortletActionRequest.addParameter(
 			"segmentsExperienceId",
 			String.valueOf(
 				_segmentsExperienceLocalService.
 					fetchDefaultSegmentsExperienceId(_layout.getPlid())));
+		mockLiferayPortletActionRequest.setAttribute(WebKeys.LAYOUT, _layout);
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, _getThemeDisplay());
+		mockLiferayPortletActionRequest.setParameter(
+			"layoutPageTemplateCollectionId",
+			String.valueOf(
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId()));
 
 		return mockLiferayPortletActionRequest;
 	}

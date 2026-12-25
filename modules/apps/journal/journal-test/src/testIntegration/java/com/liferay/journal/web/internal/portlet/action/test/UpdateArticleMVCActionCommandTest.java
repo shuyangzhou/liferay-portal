@@ -39,6 +39,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -92,6 +93,7 @@ public class UpdateArticleMVCActionCommandTest {
 	}
 
 	@Test
+	@TestInfo("LPD-120169")
 	public void testProcessAction() throws Exception {
 		_processAction(_getMockLiferayPortletActionRequest());
 
@@ -134,12 +136,23 @@ public class UpdateArticleMVCActionCommandTest {
 
 		_processAction(mockLiferayPortletActionRequest);
 
+		Assert.assertTrue(
+			SessionMessages.contains(
+				mockLiferayPortletActionRequest.getHttpServletRequest(),
+				portletResource + "requestProcessed"));
+		Assert.assertFalse(
+			SessionMessages.contains(
+				mockLiferayPortletActionRequest,
+				portletResource + "requestProcessed"));
+
 		JournalArticle journalArticle2 =
 			_journalArticleLocalService.fetchArticleByUrlTitle(
 				_group1.getGroupId(), "title");
 
-		Assert.assertEquals(
-			journalArticle1.getDisplayDate(), journalArticle2.getDisplayDate());
+		Assert.assertTrue(
+			DateUtil.equals(
+				journalArticle1.getDisplayDate(),
+				journalArticle2.getDisplayDate()));
 		Assert.assertEquals(
 			WorkflowConstants.STATUS_APPROVED, journalArticle2.getStatus());
 		Assert.assertEquals(1.1, journalArticle2.getVersion(), 0.01);

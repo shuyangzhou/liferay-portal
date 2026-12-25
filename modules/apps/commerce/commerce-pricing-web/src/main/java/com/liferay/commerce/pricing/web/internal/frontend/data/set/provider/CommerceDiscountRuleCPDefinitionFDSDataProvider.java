@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Sort;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -56,8 +57,10 @@ public class CommerceDiscountRuleCPDefinitionFDSDataProvider
 		throws PortalException {
 
 		try {
-			return _getDiscountRuleCPDefinitions(
-				fdsKeywords, httpServletRequest);
+			return ListUtil.subList(
+				_getDiscountRuleCPDefinitions(fdsKeywords, httpServletRequest),
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition());
 		}
 		catch (Exception exception) {
 			_log.error(exception);

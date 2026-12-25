@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
 import java.util.Collections;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -32,13 +33,34 @@ public class DataSourceEntityTest {
 	}
 
 	@Test
+	public void testReadValue() throws Exception {
+		String entityType = RandomTestUtil.randomString();
+		String label = RandomTestUtil.randomString();
+
+		DataSourceEntity dataSourceEntity = _objectMapper.readValue(
+			JSONUtil.put(
+				"entityType", entityType
+			).put(
+				"label", label
+			).toString(),
+			DataSourceEntity.class);
+
+		Assert.assertEquals(entityType, dataSourceEntity.getEntityType());
+		Assert.assertEquals(label, dataSourceEntity.getLabel());
+
+		_testReadValueWithMarketoActivitiesImport();
+	}
+
+	@Test
 	public void testWriteValueAsString() throws Exception {
 		DataSourceEntity dataSourceEntity = new DataSourceEntity();
 
 		String entityType = RandomTestUtil.randomString();
+		String label = RandomTestUtil.randomString();
 
 		dataSourceEntity.setEnabled(true);
 		dataSourceEntity.setEntityType(entityType);
+		dataSourceEntity.setLabel(label);
 		dataSourceEntity.setRequiredEntityTypes(Collections.emptyList());
 
 		JSONAssert.assertEquals(
@@ -47,9 +69,40 @@ public class DataSourceEntityTest {
 			).put(
 				"entityType", entityType
 			).put(
+				"label", label
+			).put(
 				"requiredEntityTypes", JSONFactoryUtil.createJSONArray()
 			).toString(),
 			_objectMapper.writeValueAsString(dataSourceEntity), true);
+	}
+
+	private void _testReadValueWithMarketoActivitiesImport() throws Exception {
+		String errorMessage = RandomTestUtil.randomString();
+		String status = RandomTestUtil.randomString();
+
+		String json = JSONUtil.put(
+			"enabled", RandomTestUtil.randomBoolean()
+		).put(
+			"marketoActivitiesImport",
+			JSONUtil.put(
+				"errorMessage", errorMessage
+			).put(
+				"status", status
+			)
+		).toString();
+
+		DataSourceEntity dataSourceEntity = _objectMapper.readValue(
+			json, DataSourceEntity.class);
+
+		MarketoActivitiesImport marketoActivitiesImport =
+			dataSourceEntity.getMarketoActivitiesImport();
+
+		Assert.assertEquals(
+			errorMessage, marketoActivitiesImport.getErrorMessage());
+		Assert.assertEquals(status, marketoActivitiesImport.getStatus());
+
+		JSONAssert.assertEquals(
+			json, _objectMapper.writeValueAsString(dataSourceEntity), true);
 	}
 
 	private static final ObjectMapper _objectMapper = new ObjectMapper();

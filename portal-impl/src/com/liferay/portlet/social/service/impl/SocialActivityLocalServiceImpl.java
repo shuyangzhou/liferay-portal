@@ -12,6 +12,7 @@ import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.dao.orm.OrderFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -474,7 +475,9 @@ public class SocialActivityLocalServiceImpl
 
 		dynamicQuery.add(classNameIdProperty.eq(classNameId));
 
-		return dynamicQuery(dynamicQuery);
+		dynamicQuery.addOrder(OrderFactoryUtil.desc("createDate"));
+
+		return dynamicQuery(dynamicQuery, start, end);
 	}
 
 	/**

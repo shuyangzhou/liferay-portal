@@ -78,7 +78,7 @@ public class SubscriptionInfoCPContentContributor
 
 	private String _getPeriodKey(long count, String period) {
 		if (count != 1) {
-			return StringUtil.toLowerCase(period + CharPool.LOWER_CASE_S);
+			return period + CharPool.LOWER_CASE_S;
 		}
 
 		return period;
@@ -103,7 +103,8 @@ public class SubscriptionInfoCPContentContributor
 				cpSubscriptionInfo.getSubscriptionType());
 
 		if (cpSubscriptionType != null) {
-			period = cpSubscriptionType.getLabel(LocaleUtil.US);
+			period = StringUtil.toLowerCase(
+				cpSubscriptionType.getLabel(LocaleUtil.US));
 		}
 
 		StringBundler sb = new StringBundler(

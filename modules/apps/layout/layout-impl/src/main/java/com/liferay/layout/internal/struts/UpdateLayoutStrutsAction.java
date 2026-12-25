@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.model.LayoutRevision;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.PortletCategory;
+import com.liferay.portal.kernel.model.PortletCategoryConstants;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.portlet.render.PortletRenderParts;
 import com.liferay.portal.kernel.portlet.render.PortletRenderUtil;
@@ -59,6 +60,8 @@ import jakarta.portlet.PortletPreferences;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -422,13 +425,13 @@ public class UpdateLayoutStrutsAction implements StrutsAction {
 		PortletCategory rootPortletCategory = (PortletCategory)WebAppPool.get(
 			themeDisplay.getCompanyId(), WebKeys.PORTLET_CATEGORY);
 
-		for (String categoryName : portlet.getCategoryNames()) {
-			PortletCategory portletCategory = rootPortletCategory.getCategory(
-				categoryName);
+		PortletCategory hiddenPortletCategory = rootPortletCategory.getCategory(
+			PortletCategoryConstants.NAME_HIDDEN);
 
-			if ((portletCategory != null) && !portletCategory.isHidden()) {
-				return;
-			}
+		Set<String> portletIds = hiddenPortletCategory.getPortletIds();
+
+		if (!portletIds.contains(portlet.getRootPortletId())) {
+			return;
 		}
 
 		throw new PrincipalException.MustHavePermission(

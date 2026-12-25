@@ -34,11 +34,11 @@
 			</h2>
 
 			<%
-			UnicodeProperties unicodeProperties = (UnicodeProperties)session.getAttribute(WebKeys.SETUP_WIZARD_PROPERTIES);
+			String setupWizardPropertiesString = (String)session.getAttribute(WebKeys.SETUP_WIZARD_PROPERTIES);
 			%>
 
 			<c:choose>
-				<c:when test="<%= unicodeProperties == null %>">
+				<c:when test="<%= setupWizardPropertiesString == null %>">
 
 					<%
 					boolean defaultDatabase = SetupWizardUtil.isDefaultDatabase(request);
@@ -461,7 +461,7 @@
 								</div>
 							</p>
 
-							<aui:input cssClass="properties-text" label="" name="portal-ext" type="textarea" value="<%= unicodeProperties.toString() %>" wrap="soft" />
+							<aui:input cssClass="properties-text" label="" name="portal-ext" type="textarea" value="<%= setupWizardPropertiesString %>" wrap="soft" />
 						</c:otherwise>
 					</c:choose>
 				</c:otherwise>

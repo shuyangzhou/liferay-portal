@@ -161,8 +161,8 @@ public class ChangeTrackingIndicatorDynamicInclude extends BaseDynamicInclude {
 									"/ChangeTrackingIndicator.css")));
 						writer.write(StringPool.QUOTE);
 						writer.write(
-							ContentSecurityPolicyNonceProviderUtil.getNonce(
-								httpServletRequest));
+							ContentSecurityPolicyNonceProviderUtil.
+								getNonceAttribute(httpServletRequest));
 						writer.write(" rel=\"stylesheet\" type=\"text/css\"/>");
 					}
 					catch (IOException ioException) {

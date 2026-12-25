@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TextFormatter;
@@ -77,7 +78,7 @@ public class DeliverySubscriptionInfoCPContentContributor
 
 	private String _getPeriodKey(long count, String period) {
 		if (count != 1) {
-			return StringUtil.toLowerCase(TextFormatter.formatPlural(period));
+			return TextFormatter.formatPlural(period);
 		}
 
 		return period;
@@ -103,8 +104,8 @@ public class DeliverySubscriptionInfoCPContentContributor
 				cpSubscriptionInfo.getDeliverySubscriptionType());
 
 		if (cpSubscriptionType != null) {
-			period = cpSubscriptionType.getLabel(
-				_portal.getLocale(httpServletRequest));
+			period = StringUtil.toLowerCase(
+				cpSubscriptionType.getLabel(LocaleUtil.US));
 		}
 
 		StringBundler sb = new StringBundler(

@@ -459,7 +459,10 @@ public class DLAppHelperLocalServiceImpl
 				visible = true;
 			}
 
-			if (!dlFileVersion.isApproved() && !dlFileVersion.isScheduled()) {
+			if (!dlFileVersion.isApproved() &&
+				(!dlFileVersion.isScheduled() ||
+				 _hasAssetEntry(dlFileVersion))) {
+
 				String version = dlFileVersion.getVersion();
 
 				if (!version.equals(DLFileEntryConstants.VERSION_DEFAULT)) {
@@ -713,7 +716,7 @@ public class DLAppHelperLocalServiceImpl
 
 						AssetLinkManagerUtil.updateLinks(
 							AssetLinkManagerUtil.getRelatedDirectLinksIds(
-								assetEntry.getEntryId()),
+								draftAssetEntry.getEntryId()),
 							assetEntry.getEntryId(), userId);
 
 						_assetEntryLocalService.deleteEntry(draftAssetEntry);
@@ -900,6 +903,18 @@ public class DLAppHelperLocalServiceImpl
 		}
 
 		return displayDate;
+	}
+
+	private boolean _hasAssetEntry(DLFileVersion dlFileVersion) {
+		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+			DLFileEntryConstants.getClassName(),
+			dlFileVersion.getFileVersionId());
+
+		if (assetEntry == null) {
+			return false;
+		}
+
+		return true;
 	}
 
 	@BeanReference(type = AssetCategoryLocalService.class)

@@ -195,10 +195,14 @@ public class WebUrlResourceImpl extends BaseWebUrlResourceImpl {
 				if ((websites.size() == 1) ||
 					(currentWebsite.getWebsiteId() != website.getWebsiteId())) {
 
-					_websiteService.updateWebsite(
+					currentWebsite = _websiteService.updateWebsite(
 						currentWebsite.getExternalReferenceCode(),
 						currentWebsite.getWebsiteId(), currentWebsite.getUrl(),
 						currentWebsite.getListTypeId(), true);
+
+					if (websites.size() == 1) {
+						website = currentWebsite;
+					}
 
 					break;
 				}

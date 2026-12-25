@@ -48,6 +48,10 @@ public class BuiltInJSModuleServlet extends BaseBuiltInJSModuleServlet {
 
 		identifier = identifier.substring(i + 1);
 
+		if (identifier.isEmpty()) {
+			return null;
+		}
+
 		String packageName = ModuleNameUtil.getPackageName(identifier);
 
 		JSPackage jsPackage = _npmRegistry.getJSPackage(

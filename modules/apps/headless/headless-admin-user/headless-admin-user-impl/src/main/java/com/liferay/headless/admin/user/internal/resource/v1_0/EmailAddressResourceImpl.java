@@ -249,20 +249,27 @@ public class EmailAddressResourceImpl extends BaseEmailAddressResourceImpl {
 						serviceBuilderEmailAddress.getClassPK());
 
 			for (com.liferay.portal.kernel.model.EmailAddress
-					currentServiceBuilderEmailAddress :
+					serviceBuilderCurrentEmailAddress :
 						serviceBuilderEmailAddresses) {
 
 				if ((serviceBuilderEmailAddresses.size() == 1) ||
-					(currentServiceBuilderEmailAddress.getEmailAddressId() !=
+					(serviceBuilderCurrentEmailAddress.getEmailAddressId() !=
 						serviceBuilderEmailAddress.getEmailAddressId())) {
 
-					_emailAddressService.updateEmailAddress(
-						currentServiceBuilderEmailAddress.
-							getExternalReferenceCode(),
-						currentServiceBuilderEmailAddress.getEmailAddressId(),
-						currentServiceBuilderEmailAddress.getAddress(),
-						currentServiceBuilderEmailAddress.getListTypeId(),
-						true);
+					serviceBuilderCurrentEmailAddress =
+						_emailAddressService.updateEmailAddress(
+							serviceBuilderCurrentEmailAddress.
+								getExternalReferenceCode(),
+							serviceBuilderCurrentEmailAddress.
+								getEmailAddressId(),
+							serviceBuilderCurrentEmailAddress.getAddress(),
+							serviceBuilderCurrentEmailAddress.getListTypeId(),
+							true);
+
+					if (serviceBuilderEmailAddresses.size() == 1) {
+						serviceBuilderEmailAddress =
+							serviceBuilderCurrentEmailAddress;
+					}
 
 					break;
 				}

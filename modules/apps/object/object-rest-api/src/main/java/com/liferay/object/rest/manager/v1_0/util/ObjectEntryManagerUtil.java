@@ -82,12 +82,11 @@ public class ObjectEntryManagerUtil {
 			existingObjectEntry.setKeywords(objectEntry::getKeywords);
 		}
 
-		if (objectEntry.getObjectEntryFolderExternalReferenceCode() != null) {
+		if ((objectEntry.getObjectEntryFolderExternalReferenceCode() != null) ||
+			(objectEntry.getObjectEntryFolderId() != null)) {
+
 			existingObjectEntry.setObjectEntryFolderExternalReferenceCode(
 				objectEntry::getObjectEntryFolderExternalReferenceCode);
-		}
-
-		if (objectEntry.getObjectEntryFolderId() != null) {
 			existingObjectEntry.setObjectEntryFolderId(
 				objectEntry::getObjectEntryFolderId);
 		}

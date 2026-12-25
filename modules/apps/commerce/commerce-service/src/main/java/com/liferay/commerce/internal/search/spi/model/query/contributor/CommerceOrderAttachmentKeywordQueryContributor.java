@@ -5,8 +5,12 @@
 
 package com.liferay.commerce.internal.search.spi.model.query.contributor;
 
+import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.SearchContext;
+import com.liferay.portal.kernel.search.TermQuery;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.query.QueryHelper;
 import com.liferay.portal.search.spi.model.query.contributor.KeywordQueryContributor;
 import com.liferay.portal.search.spi.model.query.contributor.helper.KeywordQueryContributorHelper;
@@ -32,10 +36,15 @@ public class CommerceOrderAttachmentKeywordQueryContributor
 		SearchContext searchContext =
 			keywordQueryContributorHelper.getSearchContext();
 
-		_queryHelper.addSearchTerm(
-			booleanQuery, searchContext, "externalReferenceCode", false);
 		_queryHelper.addSearchTerm(booleanQuery, searchContext, "title", false);
 		_queryHelper.addSearchTerm(booleanQuery, searchContext, "type", false);
+
+		if (Validator.isNotNull(keywords)) {
+			booleanQuery.add(
+				new TermQuery(
+					"externalReferenceCode", StringUtil.toLowerCase(keywords)),
+				BooleanClauseOccur.SHOULD);
+		}
 	}
 
 	@Reference

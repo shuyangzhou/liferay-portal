@@ -574,8 +574,8 @@ public class HookHotDeployListener
 				portletClassLoader, AuthFailure.class, authFailureClassName);
 
 			registerService(
-				servletContextName, authFailureClassName, AuthFailure.class,
-				authFailure, "key", key);
+				servletContextName, key + authFailureClassName,
+				AuthFailure.class, authFailure, "key", key);
 		}
 	}
 
@@ -643,8 +643,8 @@ public class HookHotDeployListener
 				authenticatorClassName);
 
 			registerService(
-				servletContextName, authenticatorClassName, Authenticator.class,
-				authenticator, "key", key);
+				servletContextName, key + authenticatorClassName,
+				Authenticator.class, authenticator, "key", key);
 		}
 	}
 
@@ -745,8 +745,8 @@ public class HookHotDeployListener
 			action = new InvokerAction(action, portletClassLoader);
 
 			registerService(
-				servletContextName, eventClassName, LifecycleAction.class,
-				action, "key", eventName);
+				servletContextName, eventName + eventClassName,
+				LifecycleAction.class, action, "key", eventName);
 		}
 
 		if (_propsKeysSessionEvents.contains(eventName)) {
@@ -759,8 +759,8 @@ public class HookHotDeployListener
 				sessionAction, portletClassLoader);
 
 			registerService(
-				servletContextName, eventClassName, LifecycleAction.class,
-				sessionAction, "key", eventName);
+				servletContextName, eventName + eventClassName,
+				LifecycleAction.class, sessionAction, "key", eventName);
 		}
 	}
 
@@ -1026,7 +1026,7 @@ public class HookHotDeployListener
 					portletClassLoader, indexerPostProcessorImpl);
 
 			registerService(
-				servletContextName, indexerPostProcessorImpl,
+				servletContextName, indexerClassName + indexerPostProcessorImpl,
 				IndexerPostProcessor.class, indexerPostProcessor,
 				"indexer.class.name", indexerClassName);
 		}
@@ -1708,8 +1708,8 @@ public class HookHotDeployListener
 						strutsActionObject, portletClassLoader));
 
 			registerService(
-				servletContextName, strutsActionClassName, StrutsAction.class,
-				strutsAction, "path", strutsActionPath);
+				servletContextName, strutsActionPath + strutsActionClassName,
+				StrutsAction.class, strutsAction, "path", strutsActionPath);
 		}
 	}
 

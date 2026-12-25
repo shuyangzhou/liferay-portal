@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MimeTypes;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -65,7 +66,8 @@ public abstract class BaseBuiltInJSModuleServlet extends HttpServlet {
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		String pathInfo = httpServletRequest.getPathInfo();
+		String pathInfo = GetterUtil.getString(
+			httpServletRequest.getPathInfo(), StringPool.SLASH);
 
 		ResourceDescriptor resourceDescriptor = getResourceDescriptor(pathInfo);
 
@@ -100,11 +102,13 @@ public abstract class BaseBuiltInJSModuleServlet extends HttpServlet {
 
 		if (moduleName != null) {
 			if (extension.equals("map")) {
-				JSModule jsModule = jsPackage.getJSModule(
-					moduleName.substring(0, moduleName.length() - 7));
+				if (moduleName.endsWith(".js.map")) {
+					JSModule jsModule = jsPackage.getJSModule(
+						moduleName.substring(0, moduleName.length() - 7));
 
-				if (jsModule != null) {
-					inputStream = jsModule.getSourceMapInputStream();
+					if (jsModule != null) {
+						inputStream = jsModule.getSourceMapInputStream();
+					}
 				}
 			}
 			else {

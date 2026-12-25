@@ -74,6 +74,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.GroupThreadLocal;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -704,6 +705,9 @@ public class FragmentEntryLocalServiceImpl
 
 		_validatePreviewFileEntryId(draftFragmentEntry);
 
+		long draftPreviewFileEntryId =
+			draftFragmentEntry.getPreviewFileEntryId();
+
 		FragmentEntry publishedFragmentEntry = fetchFragmentEntry(
 			draftFragmentEntry.getHeadId());
 
@@ -714,7 +718,13 @@ public class FragmentEntryLocalServiceImpl
 				publishedFragmentEntry.getPreviewFileEntryId());
 		}
 
-		return _publishDraft(draftFragmentEntry);
+		FragmentEntry updatedPublishedFragmentEntry = _publishDraft(
+			draftFragmentEntry);
+
+		_deleteUnusedPreviewFileEntries(
+			updatedPublishedFragmentEntry, draftPreviewFileEntryId);
+
+		return updatedPublishedFragmentEntry;
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -726,7 +736,19 @@ public class FragmentEntryLocalServiceImpl
 
 		_validatePreviewFileEntryId(draftFragmentEntry);
 
-		return super.updateDraft(draftFragmentEntry);
+		FragmentEntry previousDraftFragmentEntry = fetchFragmentEntry(
+			draftFragmentEntry.getFragmentEntryId());
+
+		FragmentEntry updatedDraftFragmentEntry = super.updateDraft(
+			draftFragmentEntry);
+
+		if (previousDraftFragmentEntry != null) {
+			_deleteUnusedPreviewFileEntries(
+				updatedDraftFragmentEntry,
+				previousDraftFragmentEntry.getPreviewFileEntryId());
+		}
+
+		return updatedDraftFragmentEntry;
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -837,6 +859,10 @@ public class FragmentEntryLocalServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
+		fragmentEntry = getDraft(fragmentEntry);
+
+		long previousPreviewFileEntryId = fragmentEntry.getPreviewFileEntryId();
+
 		fragmentEntry.setModifiedDate(new Date());
 		fragmentEntry.setFragmentCollectionId(fragmentCollectionId);
 		fragmentEntry.setName(name);
@@ -854,17 +880,28 @@ public class FragmentEntryLocalServiceImpl
 		fragmentEntry.setStatusByUserName(user.getFullName());
 		fragmentEntry.setStatusDate(new Date());
 
-		fragmentEntry = getDraft(fragmentEntry);
-
-		if (!Objects.equals(name, fragmentEntry.getName())) {
-			fragmentEntry.setName(name);
-		}
-
 		if (status != WorkflowConstants.STATUS_APPROVED) {
+			fragmentEntry = fragmentEntryPersistence.update(fragmentEntry);
+
+			_deleteUnusedPreviewFileEntries(
+				fragmentEntry, previousPreviewFileEntryId);
+
 			return fragmentEntry;
 		}
 
-		return _publishDraft(fragmentEntry);
+		FragmentEntry publishedFragmentEntry = fetchFragmentEntry(
+			fragmentEntry.getHeadId());
+
+		long publishedPreviewFileEntryId = (publishedFragmentEntry != null) ?
+			publishedFragmentEntry.getPreviewFileEntryId() : 0;
+
+		fragmentEntry = _publishDraft(fragmentEntry);
+
+		_deleteUnusedPreviewFileEntries(
+			fragmentEntry, previousPreviewFileEntryId,
+			publishedPreviewFileEntryId);
+
+		return fragmentEntry;
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -1053,6 +1090,19 @@ public class FragmentEntryLocalServiceImpl
 		}
 
 		_portletFileRepository.deletePortletFileEntry(previewFileEntryId);
+	}
+
+	private void _deleteUnusedPreviewFileEntries(
+			FragmentEntry fragmentEntry, long... previewFileEntryIds)
+		throws PortalException {
+
+		for (long previewFileEntryId : ArrayUtil.unique(previewFileEntryIds)) {
+			if (previewFileEntryId == fragmentEntry.getPreviewFileEntryId()) {
+				continue;
+			}
+
+			_deletePreviewFileEntry(fragmentEntry, previewFileEntryId);
+		}
 	}
 
 	private DepotEntry _fetchGroupDepotEntry(Group group) {

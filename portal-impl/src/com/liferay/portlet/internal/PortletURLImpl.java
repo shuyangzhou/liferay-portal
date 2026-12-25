@@ -395,6 +395,8 @@ public class PortletURLImpl
 		_removePublicRenderParameters.add(
 			PortletQNameUtil.getRemovePublicRenderParameterName(
 				publicRenderParameter.getQName()));
+
+		clearCache();
 	}
 
 	@Override
@@ -504,6 +506,8 @@ public class PortletURLImpl
 		if (_portletSpecMajorVersion < 3) {
 			_copyCurrentRenderParameters = copyCurrentRenderParameters;
 
+			clearCache();
+
 			return;
 		}
 
@@ -593,6 +597,8 @@ public class PortletURLImpl
 		if (_portletSpecMajorVersion < 3) {
 			if (value == null) {
 				_portletURLParameterMap.remove(name);
+
+				clearCache();
 
 				return;
 			}
@@ -840,6 +846,8 @@ public class PortletURLImpl
 		boolean windowStateRestoreCurrentView) {
 
 		_windowStateRestoreCurrentView = windowStateRestoreCurrentView;
+
+		clearCache();
 	}
 
 	@Override

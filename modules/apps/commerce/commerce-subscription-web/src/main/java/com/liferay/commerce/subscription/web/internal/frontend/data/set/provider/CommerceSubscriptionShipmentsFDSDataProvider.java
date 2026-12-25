@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -87,7 +88,9 @@ public class CommerceSubscriptionShipmentsFDSDataProvider
 					commerceSubscriptionEntry.getCommerceOrderItemId());
 
 		return TransformUtil.transform(
-			commerceShipmentItems,
+			ListUtil.subList(
+				commerceShipmentItems, fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition()),
 			commerceShipmentItem -> {
 				CommerceShipment commerceShipment =
 					_commerceShipmentService.getCommerceShipment(

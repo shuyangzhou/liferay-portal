@@ -60,18 +60,18 @@ public class CommerceOrderUpgradeProcess extends UpgradeProcess {
 		throws Exception {
 
 		PreparedStatement preparedStatement = connection.prepareStatement(
-			"select shippedQuantity, quantity from CommerceOrderItem where " +
-				"commerceOrderId = ?");
+			"select quantity, shippable, shippedQuantity from " +
+				"CommerceOrderItem where commerceOrderId = ?");
 
 		preparedStatement.setLong(1, commerceOrderId);
 
 		try (ResultSet resultSet = preparedStatement.executeQuery()) {
 			while (resultSet.next()) {
-				int quantity = resultSet.getInt("shippedQuantity");
-				int shippedQuantity = resultSet.getInt("quantity");
+				int quantity = resultSet.getInt("quantity");
+				int shippedQuantity = resultSet.getInt("shippedQuantity");
 
-				if ((shippedQuantity < quantity) &&
-					_isShippable(connection, commerceOrderId)) {
+				if (resultSet.getBoolean("shippable") &&
+					(shippedQuantity < quantity)) {
 
 					return false;
 				}

@@ -232,7 +232,7 @@ public class LiferayMethodDataFetchingProcessor {
 
 							return new BinaryFile(
 								part.getContentType(),
-								MultipartUtil.getFileName(part),
+								part.getSubmittedFileName(),
 								part.getInputStream(), part.getSize());
 						}
 					).build();

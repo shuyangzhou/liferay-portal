@@ -5,34 +5,12 @@
 
 package com.liferay.portal.vulcan.internal.multipart;
 
-import jakarta.servlet.http.Part;
-
-import jakarta.ws.rs.core.HttpHeaders;
-
 import java.lang.reflect.Parameter;
 
 /**
  * @author Javier Gamarra
  */
 public class MultipartUtil {
-
-	public static String getFileName(Part part) {
-		String header = part.getHeader(HttpHeaders.CONTENT_DISPOSITION);
-
-		if (header == null) {
-			return part.getName();
-		}
-
-		String string = "filename=\"";
-
-		int index = header.indexOf(string);
-
-		if (index == -1) {
-			return null;
-		}
-
-		return header.substring(index + string.length(), header.length() - 1);
-	}
 
 	public static boolean isMultipartBody(Parameter parameter) {
 		Class<?> clazz = parameter.getType();

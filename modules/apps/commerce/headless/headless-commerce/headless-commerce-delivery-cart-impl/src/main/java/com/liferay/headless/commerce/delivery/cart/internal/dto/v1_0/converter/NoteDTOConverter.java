@@ -53,6 +53,10 @@ public class NoteDTOConverter
 					() -> {
 						User user = commerceOrderNote.getUser();
 
+						if (user == null) {
+							return null;
+						}
+
 						return UserConstants.getPortraitURL(
 							_portal.getPathImage(), user.isMale(),
 							user.getPortraitId(), user.getUserUuid());

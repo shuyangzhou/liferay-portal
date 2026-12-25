@@ -65,8 +65,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		return filterActivities(
 			socialActivityLocalService.getActivities(
-				classNameId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT),
+				classNameId, QueryUtil.ALL_POS, _getSearchEnd(end)),
 			start, end);
 	}
 
@@ -99,8 +98,8 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		return filterActivities(
 			socialActivityLocalService.getActivities(
-				mirrorActivityId, classNameId, classPK, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT),
+				mirrorActivityId, classNameId, classPK, QueryUtil.ALL_POS,
+				_getSearchEnd(end)),
 			start, end);
 	}
 
@@ -134,8 +133,8 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 		return filterActivities(
 			socialActivityLocalService.getActivities(
 				mirrorActivityId,
-				_classNameLocalService.getClassNameId(className), classPK, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT),
+				_classNameLocalService.getClassNameId(className), classPK,
+				QueryUtil.ALL_POS, _getSearchEnd(end)),
 			start, end);
 	}
 
@@ -164,8 +163,8 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		return filterActivities(
 			socialActivityLocalService.getActivities(
-				_classNameLocalService.getClassNameId(className), 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT),
+				_classNameLocalService.getClassNameId(className),
+				QueryUtil.ALL_POS, _getSearchEnd(end)),
 			start, end);
 	}
 
@@ -297,8 +296,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getGroupActivities(
-				groupId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				groupId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -351,8 +349,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getGroupUsersActivities(
-				groupId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				groupId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -427,8 +424,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getOrganizationActivities(
-				organizationId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				organizationId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -475,8 +471,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getOrganizationUsersActivities(
-				organizationId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				organizationId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -523,8 +518,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getRelationActivities(
-				userId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				userId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -556,8 +550,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getRelationActivities(
-				userId, type, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				userId, type, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -621,8 +614,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityPersistence.findByUserId(
-				userId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				userId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -667,8 +659,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getUserGroupsActivities(
-				userId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				userId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -714,8 +705,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getUserGroupsAndOrganizationsActivities(
-				userId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				userId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -762,8 +752,7 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 
 		List<SocialActivity> activities =
 			socialActivityLocalService.getUserOrganizationsActivities(
-				userId, 0,
-				end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT);
+				userId, QueryUtil.ALL_POS, _getSearchEnd(end));
 
 		return filterActivities(activities, start, end);
 	}
@@ -858,6 +847,16 @@ public class SocialActivityServiceImpl extends SocialActivityServiceBaseImpl {
 		}
 
 		return false;
+	}
+
+	private int _getSearchEnd(int end) {
+		int searchEnd = end + PropsValues.SOCIAL_ACTIVITY_FILTER_SEARCH_LIMIT;
+
+		if ((end == QueryUtil.ALL_POS) || (searchEnd < end)) {
+			return QueryUtil.ALL_POS;
+		}
+
+		return searchEnd;
 	}
 
 	private boolean _hasAssetPermission(long classNameId, long classPK) {

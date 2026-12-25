@@ -84,34 +84,6 @@ public class OrderNoteResourceTest extends BaseOrderNoteResourceTestCase {
 			CommerceOrderConstants.TYPE_PK_FULFILLMENT);
 	}
 
-	@Ignore
-	@Override
-	@Test
-	public void testBatchEngineDeleteImportTask() throws Exception {
-		super.testBatchEngineDeleteImportTask();
-	}
-
-	@Ignore
-	@Override
-	@Test
-	public void testDeleteOrderNote() throws Exception {
-		super.testDeleteOrderNote();
-	}
-
-	@Ignore
-	@Override
-	@Test
-	public void testDeleteOrderNoteBatch() throws Exception {
-		super.testDeleteOrderNoteBatch();
-	}
-
-	@Ignore
-	@Override
-	@Test
-	public void testDeleteOrderNoteByExternalReferenceCode() throws Exception {
-		super.testDeleteOrderNoteByExternalReferenceCode();
-	}
-
 	@Override
 	@Test
 	public void testGetOrderNote() throws Exception {

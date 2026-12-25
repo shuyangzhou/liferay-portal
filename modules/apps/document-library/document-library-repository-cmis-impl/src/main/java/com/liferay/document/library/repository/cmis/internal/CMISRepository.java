@@ -62,6 +62,7 @@ import com.liferay.portal.kernel.servlet.PortalSessionThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
@@ -633,8 +634,8 @@ public class CMISRepository extends BaseCmisRepository {
 		catch (NoSuchRepositoryEntryException noSuchRepositoryEntryException) {
 			throw new NoSuchFileEntryException(noSuchRepositoryEntryException);
 		}
-		catch (SystemException systemException) {
-			throw systemException;
+		catch (PortalException | SystemException exception) {
+			throw exception;
 		}
 		catch (Exception exception) {
 			_processException(exception);
@@ -917,15 +918,17 @@ public class CMISRepository extends BaseCmisRepository {
 	}
 
 	@Override
-	public void getSubfolderIds(List<Long> folderIds, long folderId) {
+	public void getSubfolderIds(List<Long> folderIds, long folderId)
+		throws PortalException {
+
 		try {
 			List<Folder> subfolders = getFolders(
 				folderId, false, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 			getSubfolderIds(folderIds, subfolders, true);
 		}
-		catch (SystemException systemException) {
-			throw systemException;
+		catch (PortalException | SystemException exception) {
+			throw exception;
 		}
 		catch (Exception exception) {
 			throw new RepositoryException(exception);
@@ -933,7 +936,9 @@ public class CMISRepository extends BaseCmisRepository {
 	}
 
 	@Override
-	public List<Long> getSubfolderIds(long folderId, boolean recurse) {
+	public List<Long> getSubfolderIds(long folderId, boolean recurse)
+		throws PortalException {
+
 		try {
 			List<Long> subfolderIds = new ArrayList<>();
 
@@ -944,8 +949,8 @@ public class CMISRepository extends BaseCmisRepository {
 
 			return subfolderIds;
 		}
-		catch (SystemException systemException) {
-			throw systemException;
+		catch (PortalException | SystemException exception) {
+			throw exception;
 		}
 		catch (Exception exception) {
 			throw new RepositoryException(exception);
@@ -1203,6 +1208,14 @@ public class CMISRepository extends BaseCmisRepository {
 			String title = oldVersion.getName();
 			ContentStream contentStream = oldVersion.getContentStream();
 
+			if (contentStream == null) {
+				mimeType = MimeTypesUtil.getContentType(title);
+
+				contentStream = new ContentStreamImpl(
+					title, BigInteger.ZERO, mimeType,
+					InputStream.nullInputStream());
+			}
+
 			updateFileEntry(
 				userId, fileEntryId, contentStream.getFileName(), mimeType,
 				title, StringPool.BLANK, StringPool.BLANK, changeLog,
@@ -1295,8 +1308,8 @@ public class CMISRepository extends BaseCmisRepository {
 				"No CMIS folder with {objectId=" + objectId + "}",
 				cmisObjectNotFoundException);
 		}
-		catch (SystemException systemException) {
-			throw systemException;
+		catch (PortalException | SystemException exception) {
+			throw exception;
 		}
 		catch (Exception exception) {
 			_processException(exception);
@@ -1678,8 +1691,8 @@ public class CMISRepository extends BaseCmisRepository {
 				"No CMIS file entry with {objectId=" + objectId + "}",
 				cmisObjectNotFoundException);
 		}
-		catch (SystemException systemException) {
-			throw systemException;
+		catch (PortalException | SystemException exception) {
+			throw exception;
 		}
 		catch (Exception exception) {
 			_processException(exception);

@@ -230,7 +230,7 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 		}
 		catch (PortalException portalException) {
 			throw new PortletDataException(
-				"Unable to export portlet permissions", portalException);
+				"Unable to import portlet permissions", portalException);
 		}
 
 		long groupId = GetterUtil.getLong(

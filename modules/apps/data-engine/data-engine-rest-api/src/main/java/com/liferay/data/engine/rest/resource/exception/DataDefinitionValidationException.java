@@ -394,7 +394,7 @@ public class DataDefinitionValidationException extends PortalException {
 		public MustSetValidValidationExpression(
 			String fieldName, String expression) {
 
-			super(fieldName, "validation", expression);
+			super(expression, "validation", fieldName);
 		}
 
 		public String getValidationExpression() {
@@ -422,7 +422,7 @@ public class DataDefinitionValidationException extends PortalException {
 		public MustSetValidVisibilityExpression(
 			String fieldName, String expression) {
 
-			super(fieldName, "visibility", expression);
+			super(expression, "visibility", fieldName);
 		}
 
 		public String getVisibilityExpression() {
@@ -435,12 +435,15 @@ public class DataDefinitionValidationException extends PortalException {
 		extends DataDefinitionValidationException {
 
 		public MustSetValidFieldExpression(
-			String fieldName, String expression, String message) {
+			String expression, String expressionType, String fieldName) {
 
-			super(message);
+			super(
+				String.format(
+					"Invalid %s expression set for field %s: %s",
+					expressionType, fieldName, expression));
 
-			this.fieldName = fieldName;
 			this.expression = expression;
+			this.fieldName = fieldName;
 		}
 
 		public String getExpression() {

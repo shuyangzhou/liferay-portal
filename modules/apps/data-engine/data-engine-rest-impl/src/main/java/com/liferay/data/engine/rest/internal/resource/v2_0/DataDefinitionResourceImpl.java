@@ -646,6 +646,44 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			DDMStructure.class.getName());
 	}
 
+	@Override
+	protected void preparePatch(
+		DataDefinition dataDefinition, DataDefinition existingDataDefinition) {
+
+		if (dataDefinition.getDataDefinitionFields() != null) {
+			existingDataDefinition.setDataDefinitionFields(
+				dataDefinition::getDataDefinitionFields);
+		}
+
+		DataLayout dataLayout = dataDefinition.getDefaultDataLayout();
+
+		if (dataLayout != null) {
+			existingDataDefinition.setDefaultDataLayout(() -> dataLayout);
+
+			return;
+		}
+
+		DataLayout existingDataLayout =
+			existingDataDefinition.getDefaultDataLayout();
+
+		if ((dataDefinition.getDataDefinitionFields() == null) ||
+			(existingDataLayout == null)) {
+
+			return;
+		}
+
+		existingDataDefinition.setDefaultDataLayout(
+			() -> {
+				_removeFieldsFromDataLayout(
+					existingDataLayout,
+					_getRemovedFieldNames(
+						existingDataDefinition,
+						existingDataDefinition.getId()));
+
+				return existingDataLayout;
+			});
+	}
+
 	private void _addDataDefinitionFieldLinks(
 			String contentType, long dataDefinitionId,
 			List<DDMFormField> ddmFormFields, long groupId)
@@ -667,6 +705,26 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 				contentType, dataDefinitionId,
 				ddmFormField.getNestedDDMFormFields(), groupId);
 		}
+	}
+
+	private void _addDataLayout(
+			DataDefinition dataDefinition, DataLayout dataLayout,
+			DDMStructure ddmStructure)
+		throws Exception {
+
+		dataLayout.setDataLayoutKey(ddmStructure::getStructureKey);
+
+		if (Validator.isNull(dataLayout.getName())) {
+			dataLayout.setName(dataDefinition::getName);
+		}
+
+		DataLayoutResource dataLayoutResource = _getDataLayoutResource(false);
+
+		DataLayout postDataLayout =
+			dataLayoutResource.postDataDefinitionDataLayout(
+				ddmStructure.getStructureId(), dataLayout);
+
+		dataDefinition.setDefaultDataLayout(() -> postDataLayout);
 	}
 
 	private void _createDataDefinitionFieldsMap(
@@ -1357,21 +1415,8 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 		DataLayout dataLayout = dataDefinition.getDefaultDataLayout();
 
 		if (dataLayout != null) {
-			dataLayout.setDataLayoutKey(ddmStructure::getStructureKey);
-
-			if (Validator.isNull(dataLayout.getName())) {
-				dataLayout.setName(dataDefinition::getName);
-			}
-
-			DataLayoutResource dataLayoutResource = _getDataLayoutResource(
-				false);
-
 			try {
-				DataLayout postDataLayout =
-					dataLayoutResource.postDataDefinitionDataLayout(
-						ddmStructure.getStructureId(), dataLayout);
-
-				dataDefinition.setDefaultDataLayout(() -> postDataLayout);
+				_addDataLayout(dataDefinition, dataLayout, ddmStructure);
 			}
 			catch (Exception exception) {
 				_ddmStructureLocalService.deleteStructure(ddmStructure);
@@ -1475,11 +1520,21 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			return;
 		}
 
+		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
+			dataDefinition.getId());
+
+		long dataLayoutId = ddmStructure.getDefaultDDMStructureLayoutId();
+
+		if (dataLayoutId == 0) {
+			_addDataLayout(dataDefinition, dataLayout, ddmStructure);
+
+			return;
+		}
+
 		DataLayoutResource dataLayoutResource = _getDataLayoutResource(false);
 
 		DataLayout putDataLayout = dataLayoutResource.putDataLayout(
-			_getDefaultDataLayoutId(dataDefinition.getId(), dataLayout),
-			dataLayout);
+			dataLayoutId, dataLayout);
 
 		dataDefinition.setDefaultDataLayout(() -> putDataLayout);
 	}

@@ -187,7 +187,7 @@ public class DDMFormExportImportPortletPreferencesProcessor
 		}
 		catch (PortalException portalException) {
 			throw new PortletDataException(
-				"Unable to export portlet permissions", portalException);
+				"Unable to import portlet permissions", portalException);
 		}
 
 		_exportImportPortletPreferencesProcessorHelper.

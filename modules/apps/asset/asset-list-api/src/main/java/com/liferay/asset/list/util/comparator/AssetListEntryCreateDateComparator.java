@@ -15,9 +15,9 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class AssetListEntryCreateDateComparator
 	extends OrderByComparator<AssetListEntry> {
 
-	public static final String ORDER_BY_ASC = "AssetListEntry.name ASC";
+	public static final String ORDER_BY_ASC = "AssetListEntry.createDate ASC";
 
-	public static final String ORDER_BY_DESC = "AssetListEntry.name DESC";
+	public static final String ORDER_BY_DESC = "AssetListEntry.createDate DESC";
 
 	public static final String[] ORDER_BY_FIELDS = {"createDate"};
 

@@ -18,14 +18,15 @@ import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -53,37 +54,9 @@ public class ProductsLimitCOREntryFDSDataProvider
 			HttpServletRequest httpServletRequest, Sort sort)
 		throws PortalException {
 
-		long corEntryId = ParamUtil.getLong(httpServletRequest, "corEntryId");
-
-		COREntry corEntry = _corEntryService.getCOREntry(corEntryId);
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			UnicodePropertiesBuilder.fastLoad(
-				corEntry.getTypeSettings()
-			).build();
-
-		return TransformUtil.transform(
-			ListUtil.filter(
-				TransformUtil.transform(
-					StringUtil.split(
-						typeSettingsUnicodeProperties.getProperty(
-							COREntryConstants.
-								TYPE_PRODUCTS_LIMIT_FIELD_PRODUCT_EXTERNAL_REFERENCE_CODES)),
-					cProductExternalReferenceCode -> _fetchCPDefinition(
-						cProductExternalReferenceCode,
-						corEntry.getCompanyId())),
-				cpDefinition -> cpDefinition != null),
-			filteredCPDefinition -> {
-				ThemeDisplay themeDisplay =
-					(ThemeDisplay)httpServletRequest.getAttribute(
-						WebKeys.THEME_DISPLAY);
-
-				CProduct cProduct = filteredCPDefinition.getCProduct();
-
-				return new Product(
-					cProduct.getExternalReferenceCode(),
-					filteredCPDefinition.getName(themeDisplay.getLanguageId()));
-			});
+		return ListUtil.subList(
+			_getProducts(fdsKeywords, httpServletRequest),
+			fdsPagination.getStartPosition(), fdsPagination.getEndPosition());
 	}
 
 	@Override
@@ -91,28 +64,9 @@ public class ProductsLimitCOREntryFDSDataProvider
 			FDSKeywords fdsKeywords, HttpServletRequest httpServletRequest)
 		throws PortalException {
 
-		long corEntryId = ParamUtil.getLong(httpServletRequest, "corEntryId");
+		List<Product> products = _getProducts(fdsKeywords, httpServletRequest);
 
-		COREntry corEntry = _corEntryService.getCOREntry(corEntryId);
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			UnicodePropertiesBuilder.fastLoad(
-				corEntry.getTypeSettings()
-			).build();
-
-		List<String> cProductExternalReferenceCodes = ListUtil.filter(
-			StringUtil.split(
-				typeSettingsUnicodeProperties.getProperty(
-					COREntryConstants.
-						TYPE_PRODUCTS_LIMIT_FIELD_PRODUCT_EXTERNAL_REFERENCE_CODES)),
-			cProductExternalReferenceCode -> {
-				CPDefinition cpDefinition = _fetchCPDefinition(
-					cProductExternalReferenceCode, corEntry.getCompanyId());
-
-				return cpDefinition != null;
-			});
-
-		return cProductExternalReferenceCodes.size();
+		return products.size();
 	}
 
 	private CPDefinition _fetchCPDefinition(
@@ -135,6 +89,52 @@ public class ProductsLimitCOREntryFDSDataProvider
 		}
 
 		return null;
+	}
+
+	private List<Product> _getProducts(
+			FDSKeywords fdsKeywords, HttpServletRequest httpServletRequest)
+		throws PortalException {
+
+		COREntry corEntry = _corEntryService.getCOREntry(
+			ParamUtil.getLong(httpServletRequest, "corEntryId"));
+
+		String keywords = StringUtil.toLowerCase(
+			GetterUtil.getString(fdsKeywords.getKeywords()));
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		UnicodeProperties typeSettingsUnicodeProperties =
+			UnicodePropertiesBuilder.fastLoad(
+				corEntry.getTypeSettings()
+			).build();
+
+		return TransformUtil.transformToList(
+			StringUtil.split(
+				typeSettingsUnicodeProperties.getProperty(
+					COREntryConstants.
+						TYPE_PRODUCTS_LIMIT_FIELD_PRODUCT_EXTERNAL_REFERENCE_CODES)),
+			cProductExternalReferenceCode -> {
+				CPDefinition cpDefinition = _fetchCPDefinition(
+					cProductExternalReferenceCode, corEntry.getCompanyId());
+
+				if (cpDefinition == null) {
+					return null;
+				}
+
+				String name = cpDefinition.getName(
+					themeDisplay.getLanguageId());
+
+				String lowerCaseName = StringUtil.toLowerCase(name);
+
+				if (!lowerCaseName.contains(keywords)) {
+					return null;
+				}
+
+				CProduct cProduct = cpDefinition.getCProduct();
+
+				return new Product(cProduct.getExternalReferenceCode(), name);
+			});
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

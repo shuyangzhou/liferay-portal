@@ -444,7 +444,13 @@ public class LiferayHttpServletRequestWrapper
 			specialOverrides.remove(name);
 		}
 
+		Object value = _httpServletRequest.getAttribute(name);
+
 		_httpServletRequest.removeAttribute(name);
+
+		if (value == null) {
+			return;
+		}
 
 		LiferayContextController liferayContextController =
 			liferayDispatchTargets.getContextController();
@@ -459,7 +465,7 @@ public class LiferayHttpServletRequestWrapper
 			ServletRequestAttributeEvent servletRequestAttributeEvent =
 				new ServletRequestAttributeEvent(
 					_getServletContext(liferayDispatchTargets), this, name,
-					null);
+					value);
 
 			for (ServletRequestAttributeListener
 					servletRequestAttributeListener :
@@ -482,11 +488,17 @@ public class LiferayHttpServletRequestWrapper
 		LiferayDispatchTargets liferayDispatchTargets =
 			_liferayDispatchTargetsDeque.peek();
 
-		if ((value == null) && _dispatcherAttributes.contains(name)) {
-			Map<String, Object> specialOverrides =
-				liferayDispatchTargets.getSpecialOverides();
+		if (value == null) {
+			removeAttribute(name);
 
-			specialOverrides.put(name, _NULL_PLACEHOLDER);
+			if (_dispatcherAttributes.contains(name)) {
+				Map<String, Object> specialOverrides =
+					liferayDispatchTargets.getSpecialOverides();
+
+				specialOverrides.put(name, _NULL_PLACEHOLDER);
+			}
+
+			return;
 		}
 
 		_httpServletRequest.setAttribute(name, value);
