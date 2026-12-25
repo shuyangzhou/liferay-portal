@@ -34,7 +34,9 @@ public class OpenSearchConfigurationModelListener
 		throws ConfigurationModelListenerException {
 
 		try {
-			if (!GetterUtil.getBoolean(properties.get("trackTotalHits"))) {
+			if (!GetterUtil.getBoolean(
+					properties.get("trackTotalHits"), true)) {
+
 				_log.error(
 					"The track total hits configuration is deprecated, use " +
 						"the track total hits limit instead");
@@ -75,7 +77,7 @@ public class OpenSearchConfigurationModelListener
 		int indexMaxResultWindow = GetterUtil.getInteger(
 			properties.get("indexMaxResultWindow"));
 		int trackTotalHitsLimit = GetterUtil.getInteger(
-			properties.get("trackTotalHitsLimit"));
+			properties.get("trackTotalHitsLimit"), 2147483647);
 
 		if (trackTotalHitsLimit >= indexMaxResultWindow) {
 			return;
