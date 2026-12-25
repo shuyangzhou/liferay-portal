@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
 
 import jakarta.portlet.PortletRequest;
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -46,22 +45,21 @@ public class UserCTDisplayRenderer extends BaseCTDisplayRenderer<User> {
 			return null;
 		}
 
-		PortletURL portletURL = PortletURLBuilder.create(
+		String currentURL = _portal.getCurrentURL(httpServletRequest);
+
+		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
 				httpServletRequest, UsersAdminPortletKeys.USERS_ADMIN,
 				PortletRequest.RENDER_PHASE)
 		).setMVCRenderCommandName(
 			"/users_admin/edit_user"
+		).setRedirect(
+			currentURL
+		).setBackURL(
+			currentURL
 		).setParameter(
 			"p_u_i_d", user.getUserId()
-		).buildPortletURL();
-
-		String currentURL = _portal.getCurrentURL(httpServletRequest);
-
-		portletURL.setParameter("redirect", currentURL);
-		portletURL.setParameter("backURL", currentURL);
-
-		return portletURL.toString();
+		).buildString();
 	}
 
 	@Override

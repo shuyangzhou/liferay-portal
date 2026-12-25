@@ -180,10 +180,6 @@ public class ImageDDMFormFieldTemplateContextContributor
 		HttpServletRequest httpServletRequest,
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
 
-		if (_itemSelector == null) {
-			return null;
-		}
-
 		List<ItemSelectorCriterion> itemSelectorCriteria = new ArrayList<>();
 
 		ImageItemSelectorCriterion imageItemSelectorCriterion =

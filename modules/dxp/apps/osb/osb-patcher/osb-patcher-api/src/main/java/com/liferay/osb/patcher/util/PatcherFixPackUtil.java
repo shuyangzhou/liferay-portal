@@ -177,8 +177,7 @@ public class PatcherFixPackUtil {
 
 		List<String> patcherFixPackRequirements = new ArrayList<>();
 
-		Set<String> allRequirements = new HashSet<>(
-			getRequirements(patcherFixPack));
+		Set<String> allRequirements = getRequirements(patcherFixPack);
 
 		List<PatcherFixPack> patcherFixPackVersions = getPatcherFixPackVersions(
 			patcherFixPack, true);
@@ -328,9 +327,8 @@ public class PatcherFixPackUtil {
 			PatcherFixPack patcherFixPack)
 		throws Exception {
 
-		Set<String> requirements = new HashSet<>(
-			SetUtil.fromArray(
-				StringUtil.split(patcherFixPack.getRequirements())));
+		Set<String> requirements = SetUtil.fromArray(
+			StringUtil.split(patcherFixPack.getRequirements()));
 
 		PatcherFixComponent patcherFixComponent =
 			PatcherFixComponentLocalServiceUtil.getPatcherFixComponent(
@@ -361,8 +359,7 @@ public class PatcherFixPackUtil {
 	protected static Set<String> getRequirements(PatcherFixPack patcherFixPack)
 		throws Exception {
 
-		Set<String> requirements = new HashSet<>(
-			getRequirementFields(patcherFixPack));
+		Set<String> requirements = getRequirementFields(patcherFixPack);
 
 		Set<PatcherFixPack> prerequisitePatcherFixPacks =
 			getPrerequisitePatcherFixPacks(patcherFixPack);

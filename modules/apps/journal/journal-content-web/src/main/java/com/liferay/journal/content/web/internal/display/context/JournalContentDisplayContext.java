@@ -297,9 +297,7 @@ public class JournalContentDisplayContext {
 			}
 		}
 
-		if (_articleGroupId <= 0) {
-			_articleGroupId = _themeDisplay.getScopeGroupId();
-		}
+		_articleGroupId = _themeDisplay.getScopeGroupId();
 
 		return _articleGroupId;
 	}
@@ -455,14 +453,6 @@ public class JournalContentDisplayContext {
 		_defaultDDMTemplate = _getDDMTemplate(article.getDDMTemplateKey());
 
 		return _defaultDDMTemplate;
-	}
-
-	public long getGroupId() {
-		StagingGroupHelper stagingGroupHelper =
-			StagingGroupHelperUtil.getStagingGroupHelper();
-
-		return stagingGroupHelper.getStagedPortletGroupId(
-			_themeDisplay.getScopeGroupId(), JournalPortletKeys.JOURNAL);
 	}
 
 	public PortletURL getItemSelectorURL() {

@@ -16,7 +16,6 @@ import com.liferay.sharepoint.soap.repository.connector.internal.util.RemoteExce
 import com.liferay.sharepoint.soap.repository.connector.operation.constants.SharepointConstants;
 import com.liferay.sharepoint.soap.repository.connector.schema.XMLUtil;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.Query;
-import com.liferay.sharepoint.soap.repository.connector.schema.query.QueryField;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.QueryOptionsList;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.option.ExpandUserFieldQueryOption;
 
@@ -56,16 +55,14 @@ public final class GetSharepointObjectsByQueryOperation extends BaseOperation {
 	}
 
 	public List<SharepointObject> execute(
-			Query query, QueryOptionsList queryOptionsList,
-			String... queryFieldNames)
+			Query query, QueryOptionsList queryOptionsList)
 		throws SharepointException {
 
 		try {
 			GetListItemsResponseDocument getListItemsResponseDocument =
 				listsSoap12Stub.getListItems(
 					getGetListItemsDocument(
-						query, _getQueryOptionsList(queryOptionsList),
-						queryFieldNames));
+						query, _getQueryOptionsList(queryOptionsList)));
 
 			log(query, queryOptionsList, getListItemsResponseDocument);
 
@@ -78,8 +75,7 @@ public final class GetSharepointObjectsByQueryOperation extends BaseOperation {
 	}
 
 	protected GetListItemsDocument getGetListItemsDocument(
-		Query query, QueryOptionsList queryOptionsList,
-		String... queryFieldNames) {
+		Query query, QueryOptionsList queryOptionsList) {
 
 		GetListItemsDocument getListItemsDocument =
 			GetListItemsDocument.Factory.newInstance();
@@ -90,7 +86,9 @@ public final class GetSharepointObjectsByQueryOperation extends BaseOperation {
 		getListItems.setListName(sharepointConnectionInfo.getLibraryName());
 		getListItems.setQuery(getQuery(query));
 		getListItems.setQueryOptions(getQueryOptions(queryOptionsList));
-		getListItems.setViewFields(getViewFields(queryFieldNames));
+		getListItems.setViewFields(
+			GetListItemsDocumentImpl.GetListItems.ViewFields.Factory.
+				newInstance());
 		getListItems.setViewName(SharepointConstants.VIEW_DEFAULT);
 		getListItems.setRowLimit(SharepointConstants.ROW_LIMIT_DEFAULT);
 
@@ -247,25 +245,6 @@ public final class GetSharepointObjectsByQueryOperation extends BaseOperation {
 		return sharepointObjects;
 	}
 
-	protected GetListItemsDocument.GetListItems.ViewFields getViewFields(
-		String... queryFieldNames) {
-
-		GetListItemsDocument.GetListItems.ViewFields viewFields =
-			GetListItemsDocumentImpl.GetListItems.ViewFields.Factory.
-				newInstance();
-
-		Node node = viewFields.getDomNode();
-
-		for (Node childNode :
-				XMLUtil.toNodes(
-					node.getOwnerDocument(), toQueryFields(queryFieldNames))) {
-
-			node.appendChild(childNode);
-		}
-
-		return viewFields;
-	}
-
 	protected void log(
 		Query query, QueryOptionsList queryOptionsList,
 		GetListItemsResponseDocument getListItemsResponseDocument) {
@@ -302,22 +281,11 @@ public final class GetSharepointObjectsByQueryOperation extends BaseOperation {
 		}
 	}
 
-	protected QueryField[] toQueryFields(String[] queryFieldNames) {
-		QueryField[] queryFields = new QueryField[queryFieldNames.length];
-
-		for (int i = 0; i < queryFieldNames.length; i++) {
-			queryFields[i] = new QueryField(queryFieldNames[i]);
-		}
-
-		return queryFields;
-	}
-
 	private QueryOptionsList _getQueryOptionsList(
 		QueryOptionsList queryOptionsList) {
 
 		if (!queryOptionsList.contains(ExpandUserFieldQueryOption.class)) {
-			return queryOptionsList.append(
-				new ExpandUserFieldQueryOption(true));
+			return queryOptionsList.append(new ExpandUserFieldQueryOption());
 		}
 
 		return queryOptionsList;

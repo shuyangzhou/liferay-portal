@@ -7,22 +7,12 @@ package com.liferay.frontend.taglib.clay.servlet.taglib;
 
 import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag;
 
-import jakarta.servlet.jsp.JspException;
-
-import java.util.Map;
 import java.util.Set;
 
 /**
  * @author Eduardo Allegrini
  */
 public class PanelGroupTag extends BaseContainerTag {
-
-	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
 
 	public Boolean getFluid() {
 		return _fluid;
@@ -76,17 +66,6 @@ public class PanelGroupTag extends BaseContainerTag {
 	}
 
 	@Override
-	protected Map<String, Object> prepareProps(Map<String, Object> props) {
-		props.put("fluid", _fluid);
-		props.put("fluidFirst", _fluidFirst);
-		props.put("fluidLast", _fluidLast);
-		props.put("flush", _flush);
-		props.put("small", _small);
-
-		return super.prepareProps(props);
-	}
-
-	@Override
 	protected String processCssClasses(Set<String> cssClasses) {
 		cssClasses.add("panel-group");
 
@@ -112,8 +91,6 @@ public class PanelGroupTag extends BaseContainerTag {
 
 		return super.processCssClasses(cssClasses);
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:panel-group:";
 
 	private boolean _fluid;
 	private boolean _fluidFirst;

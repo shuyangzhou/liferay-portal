@@ -107,7 +107,7 @@ public class UpgradeRecorder {
 		Map<String, Integer> messages = _dataCleanUpMessages.computeIfAbsent(
 			loggerName, key -> new ConcurrentSkipListMap<>());
 
-		messages.put(message, messages.getOrDefault(message, 0) + 1);
+		messages.merge(message, 1, Integer::sum);
 	}
 
 	public void recordErrorMessage(
@@ -116,11 +116,7 @@ public class UpgradeRecorder {
 		Map<String, Integer> messages = _errorMessages.computeIfAbsent(
 			loggerName, key -> new ConcurrentHashMap<>());
 
-		int occurrences = messages.computeIfAbsent(message, key -> 0);
-
-		occurrences++;
-
-		messages.put(message, occurrences);
+		messages.merge(message, 1, Integer::sum);
 
 		if (!_verifyProcessError &&
 			(message.contains(VerifyException.class.getName()) ||
@@ -141,11 +137,7 @@ public class UpgradeRecorder {
 		Map<String, Integer> messages = _warningMessages.computeIfAbsent(
 			loggerName, key -> new ConcurrentHashMap<>());
 
-		int occurrences = messages.computeIfAbsent(message, key -> 0);
-
-		occurrences++;
-
-		messages.put(message, occurrences);
+		messages.merge(message, 1, Integer::sum);
 	}
 
 	public void start() {
@@ -290,14 +282,10 @@ public class UpgradeRecorder {
 		return type;
 	}
 
-	private Map<String, Map<String, Integer>> _filter(
-		Map<String, Map<String, Integer>> messages) {
-
+	private void _filter(Map<String, Map<String, Integer>> messages) {
 		for (String filteredClassName : _FILTERED_CLASS_NAMES) {
 			messages.remove(filteredClassName);
 		}
-
-		return messages;
 	}
 
 	private void _processRelease(
@@ -325,7 +313,7 @@ public class UpgradeRecorder {
 					servletContextName);
 
 				if (moduleSchemaVersions == null) {
-					moduleSchemaVersions = new SchemaVersions(null);
+					moduleSchemaVersions = new SchemaVersions();
 
 					_schemaVersionsMap.put(
 						servletContextName, moduleSchemaVersions);
@@ -378,10 +366,6 @@ public class UpgradeRecorder {
 	private ServiceTracker<ReleaseManager, ReleaseManager> _serviceTracker;
 
 	private class SchemaVersions {
-
-		public SchemaVersions(String initial) {
-			_initial = initial;
-		}
 
 		private String _getFinal() {
 			return _final;

@@ -21,7 +21,6 @@ import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
-import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.IOException;
 
@@ -52,10 +51,6 @@ public class FDSFragmentItemSelectorView
 		return InfoItemItemSelectorCriterion.class;
 	}
 
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
 	@Override
 	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
 		return _supportedItemSelectorReturnTypes;
@@ -73,15 +68,12 @@ public class FDSFragmentItemSelectorView
 			PortletURL portletURL, String itemSelectedEventName, boolean search)
 		throws IOException, ServletException {
 
-		ServletContext servletContext = getServletContext();
-
 		servletRequest.setAttribute(
 			FDSFragmentWebKeys.FDS_FRAGMENT_ITEM_SELECTOR_DISPLAY_CONTEXT,
-			new FDSFragmentItemSelectorDisplayContext(
-				(HttpServletRequest)servletRequest));
+			new FDSFragmentItemSelectorDisplayContext());
 
 		RequestDispatcher requestDispatcher =
-			servletContext.getRequestDispatcher(
+			_servletContext.getRequestDispatcher(
 				"/item/selector/fds_fragment_item_selector.jsp");
 
 		requestDispatcher.include(servletRequest, servletResponse);

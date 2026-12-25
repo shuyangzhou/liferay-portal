@@ -108,12 +108,6 @@ public class AddDefaultLayoutInitialRequestPortalInstanceLifecycleListener
 				portletPreferences.store();
 			}
 		}
-		catch (PortalException | RuntimeException exception) {
-			throw exception;
-		}
-		catch (Exception exception) {
-			throw new PortalException(exception);
-		}
 		finally {
 			PrincipalThreadLocal.setName(name);
 

@@ -19,8 +19,6 @@ public class BadgeTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		if (getContainerElement() == null) {
 			setContainerElement("span");
 		}
@@ -87,8 +85,6 @@ public class BadgeTag extends BaseContainerTag {
 
 		return SKIP_BODY;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:badge:";
 
 	private String _displayType = "primary";
 	private String _label;

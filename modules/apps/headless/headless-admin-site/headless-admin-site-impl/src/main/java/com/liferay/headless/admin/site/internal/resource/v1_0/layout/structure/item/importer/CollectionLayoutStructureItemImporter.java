@@ -94,10 +94,6 @@ public class CollectionLayoutStructureItemImporter
 				(CollectionDisplayPageElementDefinition)
 					pageElement.getPageElementDefinition();
 
-		if (collectionDisplayPageElementDefinition == null) {
-			return collectionStyledLayoutStructureItem;
-		}
-
 		collectionStyledLayoutStructureItem.setCollectionJSONObject(
 			_getCollectionJSONObject(
 				collectionDisplayPageElementDefinition.getCollectionSettings(),

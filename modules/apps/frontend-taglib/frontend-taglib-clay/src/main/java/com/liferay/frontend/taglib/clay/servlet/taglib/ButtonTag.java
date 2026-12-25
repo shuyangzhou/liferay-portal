@@ -30,8 +30,6 @@ public class ButtonTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		setContainerElement("button");
 
 		Map<String, Object> dynamicAttributes = getDynamicAttributes();
@@ -281,8 +279,6 @@ public class ButtonTag extends BaseContainerTag {
 					TagResourceBundleUtil.getResourceBundle(pageContext),
 					_label)));
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:button:";
 
 	private boolean _alert;
 	private boolean _block;

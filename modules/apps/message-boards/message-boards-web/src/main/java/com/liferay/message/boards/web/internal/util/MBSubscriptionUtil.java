@@ -11,7 +11,6 @@ import com.liferay.subscription.model.Subscription;
 import com.liferay.subscription.service.SubscriptionLocalServiceUtil;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -20,27 +19,22 @@ import java.util.Set;
 public class MBSubscriptionUtil {
 
 	public static Set<Long> getCategorySubscriptionClassPKs(long userId) {
-		List<Subscription> subscriptions =
-			SubscriptionLocalServiceUtil.getUserSubscriptions(
-				userId, MBCategory.class.getName());
-
-		Set<Long> classPKs = new HashSet<>();
-
-		for (Subscription subscription : subscriptions) {
-			classPKs.add(subscription.getClassPK());
-		}
-
-		return classPKs;
+		return _getSubscriptionClassPKs(MBCategory.class.getName(), userId);
 	}
 
 	public static Set<Long> getThreadSubscriptionClassPKs(long userId) {
-		List<Subscription> subscriptions =
-			SubscriptionLocalServiceUtil.getUserSubscriptions(
-				userId, MBThread.class.getName());
+		return _getSubscriptionClassPKs(MBThread.class.getName(), userId);
+	}
+
+	private static Set<Long> _getSubscriptionClassPKs(
+		String className, long userId) {
 
 		Set<Long> classPKs = new HashSet<>();
 
-		for (Subscription subscription : subscriptions) {
+		for (Subscription subscription :
+				SubscriptionLocalServiceUtil.getUserSubscriptions(
+					userId, className)) {
+
 			classPKs.add(subscription.getClassPK());
 		}
 

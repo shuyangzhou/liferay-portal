@@ -152,7 +152,7 @@ public class VerticalNavTag extends BaseContainerTag {
 		String active = getActive();
 
 		if (active != null) {
-			props.put("active", getActive());
+			props.put("active", active);
 		}
 
 		props.put("collapse", _collapse);
@@ -383,7 +383,7 @@ public class VerticalNavTag extends BaseContainerTag {
 				}
 
 				jspWriter.write("\" href=\"");
-				jspWriter.write((String)verticalNavItem.get("href"));
+				jspWriter.write(href);
 				jspWriter.write("\" role=\"menuitem\" tabindex=\"-1\">");
 			}
 

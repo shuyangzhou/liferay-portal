@@ -16,7 +16,6 @@ import com.liferay.osb.patcher.model.PatcherFixPack;
 import com.liferay.osb.patcher.model.PatcherProductVersion;
 import com.liferay.osb.patcher.model.PatcherProjectVersion;
 import com.liferay.osb.patcher.service.PatcherBuildLocalServiceUtil;
-import com.liferay.osb.patcher.service.PatcherFixPackLocalServiceUtil;
 import com.liferay.osb.patcher.service.PatcherProductVersionLocalServiceUtil;
 import com.liferay.osb.patcher.service.PatcherProjectVersionLocalServiceUtil;
 import com.liferay.osb.patcher.util.HelpCenterUtil;
@@ -119,11 +118,6 @@ public class PatcherBuildValidator {
 		validateType();
 	}
 
-	public void validateAddByName() throws Exception {
-		validatePatcherBuildTypeLabel();
-		validatePatcherProjectVersionName();
-	}
-
 	public void validateBuild(PatcherBuild patcherBuild) throws Exception {
 		validatePatcherBuild(patcherBuild);
 
@@ -162,57 +156,6 @@ public class PatcherBuildValidator {
 			throw new PortalException(
 				"the-action-cannot-be-performed-on-child-builds");
 		}
-	}
-
-	public void validateContent(PatcherBuild patcherBuild) throws Exception {
-		validatePatcherBuild(patcherBuild);
-
-		validateChildPatcherBuild(patcherBuild);
-	}
-
-	public void validateDelete(PatcherBuild patcherBuild) throws Exception {
-		validatePatcherBuild(patcherBuild);
-
-		if (!patcherBuild.isLatestKeyBuild()) {
-			throw new PortalException(
-				"the-build-cannot-be-deleted-because-the-current-build-is-" +
-					"not-the-latest");
-		}
-
-		PatcherFixPack patcherFixPack =
-			PatcherFixPackLocalServiceUtil.fetchPatcherFixPackByPatcherBuildId(
-				patcherBuild.getPatcherBuildId());
-
-		if (patcherFixPack != null) {
-			throw new PortalException(
-				LanguageUtil.format(
-					_httpServletRequest,
-					"the-build-cannot-be-deleted-because-fix-pack-x-depends-" +
-						"on-it",
-					patcherFixPack.getName()));
-		}
-	}
-
-	public void validateEdit(PatcherBuild patcherBuild) throws Exception {
-		validatePatcherBuild(patcherBuild);
-
-		validateChildPatcherBuild(patcherBuild);
-	}
-
-	public void validateEditCommentsField(PatcherBuild patcherBuild)
-		throws Exception {
-
-		validatePatcherBuild(patcherBuild);
-
-		validateChildPatcherBuild(patcherBuild);
-	}
-
-	public void validateEditQAFields(PatcherBuild patcherBuild)
-		throws Exception {
-
-		validatePatcherBuild(patcherBuild);
-
-		validateChildPatcherBuild(patcherBuild);
 	}
 
 	public void validateKey(PatcherBuild patcherBuild) throws Exception {
@@ -347,15 +290,6 @@ public class PatcherBuildValidator {
 		}
 	}
 
-	public void validatePatcherBuildTypeLabel() throws Exception {
-		String typeLabel = ParamUtil.getString(
-			_httpServletRequest, "typeLabel");
-
-		if (Validator.isNull(typeLabel)) {
-			throw new PortalException("the-type-label-is-invalid");
-		}
-	}
-
 	public void validatePatcherFixPack(PatcherBuild patcherBuild)
 		throws Exception {
 
@@ -404,39 +338,14 @@ public class PatcherBuildValidator {
 						"version-is-6x");
 			}
 
-			Pattern pattern = Pattern.compile(
-				PatcherConstants.LIFERAY_PORTAL_REPOSITORY_REGEX);
-
-			Matcher matcher = pattern.matcher(
+			Matcher matcher = _liferayPortalRepositoryPattern.matcher(
 				patcherProjectVersion.getRepositoryName());
 
-			if (!matcher.find() ||
-				(patcherProjectVersion.getPatcherProductVersionId() ==
-					PatcherProductVersionUtil.getPatcherProductVersionId(
-						PatcherProductVersionConstants.
-							LABEL_PRODUCT_VERSION_PORTAL_6X))) {
-
+			if (!matcher.find()) {
 				throw new PortalException(
 					"the-project-version-is-invalid-because-its-repository-" +
 						"is-not-portal");
 			}
-		}
-	}
-
-	public void validatePatcherProjectVersionName() throws Exception {
-		String patcherProjectVersionName = ParamUtil.getString(
-			_httpServletRequest, "patcherProjectVersionName");
-
-		if (Validator.isNull(patcherProjectVersionName)) {
-			throw new PortalException("the-project-version-name-is-invalid");
-		}
-
-		PatcherProjectVersion patcherProjectVersion =
-			PatcherProjectVersionLocalServiceUtil.
-				fetchPatcherProjectVersionByName(patcherProjectVersionName);
-
-		if (patcherProjectVersion == null) {
-			throw new PortalException("the-project-version-name-is-invalid");
 		}
 	}
 
@@ -461,21 +370,6 @@ public class PatcherBuildValidator {
 		}
 
 		validateSupportTicket(patcherBuild.getSupportTicket());
-	}
-
-	public void validateSmokeTest(PatcherBuild patcherBuild) throws Exception {
-		if (patcherBuild.getStatus() !=
-				WorkflowConstants.STATUS_BUILD_COMPLETE) {
-
-			throw new PortalException(
-				"the-build-cannot-be-tested-because-its-status-is-not-" +
-					"complete");
-		}
-
-		if (Validator.isNull(patcherBuild.getFileName())) {
-			throw new PortalException(
-				"the-build-cannot-be-tested-because-its-filename-is-not-set");
-		}
 	}
 
 	public void validateSupportTicket() throws PortalException {
@@ -558,43 +452,13 @@ public class PatcherBuildValidator {
 		validateType();
 	}
 
-	public void validateUpdateCommentsField(PatcherBuild patcherBuild)
-		throws Exception {
-
-		validatePatcherBuild(patcherBuild);
-	}
-
-	public void validateUpdateQAFields(PatcherBuild patcherBuild)
-		throws Exception {
-
-		validatePatcherBuild(patcherBuild);
-	}
-
-	public void validateView(PatcherBuild patcherBuild) throws Exception {
-		validatePatcherBuild(patcherBuild);
-	}
-
-	public void validateViewBuilds(PatcherBuild patcherBuild) throws Exception {
-		validatePatcherBuild(patcherBuild);
-	}
-
-	public void validateViewFixes(PatcherBuild patcherBuild) throws Exception {
-		validatePatcherBuild(patcherBuild);
-	}
-
-	public void validateViewMostRecent() throws Exception {
-		int limit = ParamUtil.getInteger(_httpServletRequest, "limit");
-
-		if (limit < 1) {
-			throw new PortalException("the-limit-is-invalid");
-		}
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		PatcherBuildValidator.class);
 
 	private static final Pattern _jsmSupportTicketNamePattern = Pattern.compile(
 		PatcherConstants.JSM_SUPPORT_TICKET_NAME_REGEX);
+	private static final Pattern _liferayPortalRepositoryPattern =
+		Pattern.compile(PatcherConstants.LIFERAY_PORTAL_REPOSITORY_REGEX);
 	private static final Pattern _patcherFixPackNamePattern = Pattern.compile(
 		PatcherConstants.FIX_PACKS_REGEX);
 	private static final Pattern _patcherTicketName6xPattern = Pattern.compile(

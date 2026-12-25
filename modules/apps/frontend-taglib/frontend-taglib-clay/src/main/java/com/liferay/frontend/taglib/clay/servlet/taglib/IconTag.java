@@ -23,7 +23,6 @@ public class IconTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
 		setContainerElement("svg");
 		setDynamicAttribute(StringPool.BLANK, "role", "presentation");
 
@@ -76,8 +75,6 @@ public class IconTag extends BaseContainerTag {
 
 		return SKIP_BODY;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:icon:";
 
 	private String _spritemap;
 	private String _symbol;

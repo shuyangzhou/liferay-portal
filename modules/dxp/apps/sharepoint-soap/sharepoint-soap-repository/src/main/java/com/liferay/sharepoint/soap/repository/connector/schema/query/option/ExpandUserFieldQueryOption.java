@@ -5,16 +5,10 @@
 
 package com.liferay.sharepoint.soap.repository.connector.schema.query.option;
 
-import com.liferay.portal.kernel.util.StringUtil;
-
 /**
  * @author Adorjan Nagy
  */
 public class ExpandUserFieldQueryOption extends BaseQueryOption {
-
-	public ExpandUserFieldQueryOption(boolean expand) {
-		_expand = expand;
-	}
 
 	@Override
 	protected String getNodeName() {
@@ -23,9 +17,7 @@ public class ExpandUserFieldQueryOption extends BaseQueryOption {
 
 	@Override
 	protected String getNodeText() {
-		return StringUtil.toUpperCase(String.valueOf(_expand));
+		return "TRUE";
 	}
-
-	private final boolean _expand;
 
 }

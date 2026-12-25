@@ -41,7 +41,6 @@ import com.liferay.learn.LearnMessage;
 import com.liferay.learn.LearnMessageUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -109,7 +108,7 @@ public class EditFragmentEntryDisplayContext {
 	}
 
 	public long getFragmentCollectionId() {
-		if (Validator.isNotNull(_fragmentCollectionId)) {
+		if (_fragmentCollectionId != null) {
 			return _fragmentCollectionId;
 		}
 
@@ -173,7 +172,7 @@ public class EditFragmentEntryDisplayContext {
 	}
 
 	public long getFragmentEntryId() {
-		if (Validator.isNotNull(_fragmentEntryId)) {
+		if (_fragmentEntryId != null) {
 			return _fragmentEntryId;
 		}
 
@@ -207,10 +206,6 @@ public class EditFragmentEntryDisplayContext {
 	public String getFragmentEntryTitle() {
 		FragmentEntry fragmentEntry = getFragmentEntry();
 
-		if (fragmentEntry == null) {
-			return LanguageUtil.get(_httpServletRequest, "add-fragment");
-		}
-
 		return fragmentEntry.getName();
 	}
 
@@ -221,9 +216,9 @@ public class EditFragmentEntryDisplayContext {
 
 		_name = ParamUtil.getString(_httpServletRequest, "name");
 
-		FragmentEntry fragmentEntry = getFragmentEntry();
+		if (Validator.isNull(_name)) {
+			FragmentEntry fragmentEntry = getFragmentEntry();
 
-		if ((fragmentEntry != null) && Validator.isNull(_name)) {
 			_name = fragmentEntry.getName();
 		}
 
@@ -259,10 +254,8 @@ public class EditFragmentEntryDisplayContext {
 		_configurationContent = ParamUtil.getString(
 			_httpServletRequest, "configurationContent");
 
-		FragmentEntry fragmentEntry = getFragmentEntry();
-
-		if ((fragmentEntry != null) &&
-			Validator.isNull(_configurationContent)) {
+		if (Validator.isNull(_configurationContent)) {
+			FragmentEntry fragmentEntry = getFragmentEntry();
 
 			_configurationContent = fragmentEntry.getConfiguration();
 
@@ -281,9 +274,7 @@ public class EditFragmentEntryDisplayContext {
 
 		FragmentEntry fragmentEntry = getFragmentEntry();
 
-		if (fragmentEntry != null) {
-			_cssContent = fragmentEntry.getCss();
-		}
+		_cssContent = fragmentEntry.getCss();
 
 		return _cssContent;
 	}
@@ -293,18 +284,11 @@ public class EditFragmentEntryDisplayContext {
 
 		FragmentEntry fragmentEntry = getFragmentEntry();
 
-		if ((fragmentEntry == null) || !fragmentEntry.isTypeInput()) {
+		if (!fragmentEntry.isTypeInput()) {
 			return jsonArray;
 		}
 
 		for (InfoFieldType infoFieldType : _INFO_FIELD_TYPES) {
-			if ((infoFieldType == LocationInfoFieldType.INSTANCE) &&
-				!FeatureFlagManagerUtil.isEnabled(
-					_themeDisplay.getCompanyId(), "LPD-70668")) {
-
-				continue;
-			}
-
 			jsonArray.put(
 				JSONUtil.put(
 					"key", infoFieldType.getName()
@@ -343,9 +327,7 @@ public class EditFragmentEntryDisplayContext {
 
 		FragmentEntry fragmentEntry = getFragmentEntry();
 
-		if (fragmentEntry != null) {
-			_htmlContent = fragmentEntry.getHtml();
-		}
+		_htmlContent = fragmentEntry.getHtml();
 
 		return _htmlContent;
 	}
@@ -355,7 +337,7 @@ public class EditFragmentEntryDisplayContext {
 
 		FragmentEntry fragmentEntry = getFragmentEntry();
 
-		if ((fragmentEntry == null) || !fragmentEntry.isTypeInput()) {
+		if (!fragmentEntry.isTypeInput()) {
 			return jsonArray;
 		}
 
@@ -379,10 +361,7 @@ public class EditFragmentEntryDisplayContext {
 		}
 
 		for (InfoFieldType infoFieldType : _INFO_FIELD_TYPES) {
-			if (((infoFieldType == LocationInfoFieldType.INSTANCE) &&
-				 !FeatureFlagManagerUtil.isEnabled(
-					 _themeDisplay.getCompanyId(), "LPD-70668")) ||
-				!JSONUtil.hasValue(
+			if (!JSONUtil.hasValue(
 					fieldTypesJSONArray, infoFieldType.getName())) {
 
 				continue;
@@ -401,9 +380,7 @@ public class EditFragmentEntryDisplayContext {
 
 		FragmentEntry fragmentEntry = getFragmentEntry();
 
-		if (fragmentEntry != null) {
-			_jsContent = fragmentEntry.getJs();
-		}
+		_jsContent = fragmentEntry.getJs();
 
 		return _jsContent;
 	}
@@ -655,11 +632,7 @@ public class EditFragmentEntryDisplayContext {
 	private boolean _isShowFieldTypes() {
 		FragmentEntry fragmentEntry = getFragmentEntry();
 
-		if ((fragmentEntry == null) || !fragmentEntry.isTypeInput()) {
-			return false;
-		}
-
-		return true;
+		return fragmentEntry.isTypeInput();
 	}
 
 	private void _updatePortletDisplay() {

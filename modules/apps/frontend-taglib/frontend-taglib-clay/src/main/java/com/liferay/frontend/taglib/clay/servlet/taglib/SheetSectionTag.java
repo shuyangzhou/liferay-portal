@@ -7,8 +7,6 @@ package com.liferay.frontend.taglib.clay.servlet.taglib;
 
 import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag;
 
-import jakarta.servlet.jsp.JspException;
-
 import java.util.Set;
 
 /**
@@ -17,19 +15,10 @@ import java.util.Set;
 public class SheetSectionTag extends BaseContainerTag {
 
 	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
-
-	@Override
 	protected String processCssClasses(Set<String> cssClasses) {
 		cssClasses.add("sheet-section");
 
 		return super.processCssClasses(cssClasses);
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:sheet-section:";
 
 }

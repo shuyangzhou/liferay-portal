@@ -6,6 +6,7 @@
 package com.liferay.message.boards.internal.util;
 
 import com.liferay.mail.kernel.model.SMTPAccount;
+import com.liferay.message.boards.constants.MBConstants;
 import com.liferay.message.boards.model.MBMailingList;
 import com.liferay.message.boards.service.MBMailingListLocalService;
 import com.liferay.message.boards.service.MBMailingListLocalServiceUtil;
@@ -142,7 +143,8 @@ public class MBSubscriptionSenderTest {
 			resolvedPassword
 		);
 
-		MBSubscriptionSender mbSubscriptionSender = new MBSubscriptionSender();
+		MBSubscriptionSender mbSubscriptionSender = new MBSubscriptionSender(
+			MBConstants.RESOURCE_NAME);
 
 		mbSubscriptionSender.addMailingListSubscriber(groupId, categoryId);
 
@@ -161,7 +163,8 @@ public class MBSubscriptionSenderTest {
 			}
 		);
 
-		mbSubscriptionSender = new MBSubscriptionSender();
+		mbSubscriptionSender = new MBSubscriptionSender(
+			MBConstants.RESOURCE_NAME);
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				MBSubscriptionSender.class.getName(), LoggerTestUtil.ERROR)) {

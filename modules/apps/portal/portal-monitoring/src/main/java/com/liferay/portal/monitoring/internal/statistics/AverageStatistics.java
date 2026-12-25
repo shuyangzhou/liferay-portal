@@ -11,16 +11,8 @@ package com.liferay.portal.monitoring.internal.statistics;
  */
 public class AverageStatistics extends BaseStatistics {
 
-	public AverageStatistics(String name) {
-		super(name);
-
-		_countStatistics = new CountStatistics(name);
-	}
-
 	public void addDuration(long duration) {
 		_countStatistics.incrementCount();
-
-		setLastTime(duration);
 
 		if (getMaxTime() < duration) {
 			setMaxTime(duration);
@@ -47,8 +39,6 @@ public class AverageStatistics extends BaseStatistics {
 
 			_averageTime = ((_averageTime * span) + duration) / (span + 1);
 		}
-
-		setLastSampleTime(System.currentTimeMillis());
 	}
 
 	public long getAverageTime() {
@@ -67,6 +57,6 @@ public class AverageStatistics extends BaseStatistics {
 	}
 
 	private long _averageTime;
-	private final CountStatistics _countStatistics;
+	private final CountStatistics _countStatistics = new CountStatistics();
 
 }

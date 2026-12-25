@@ -242,7 +242,7 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 			if ((segmentsEntry != null) &&
 				Objects.equals(
 					segmentsEntry.getSource(),
-					SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+					SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 				return false;
 			}
@@ -304,9 +304,7 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 			HashMapBuilder.<String, Object>put(
 				"isPanelStateOpen", panelStateOpen
 			).put(
-				"namespace",
-				_portal.getPortletNamespace(
-					SegmentsPortletKeys.SEGMENTS_EXPERIMENT)
+				"namespace", _portletNamespace
 			).put(
 				"segmentExperimentDataURL",
 				_getSegmentExperimentDataURL(httpServletRequest)

@@ -140,8 +140,6 @@ public class GetEditCollectionConfigurationURLMVCResourceCommand
 				).setParameter(
 					"segmentsExperienceId",
 					ParamUtil.getLong(resourceRequest, "segmentsExperienceId")
-				).setParameter(
-					"type", ParamUtil.getLong(resourceRequest, "type")
 				).buildString()));
 	}
 

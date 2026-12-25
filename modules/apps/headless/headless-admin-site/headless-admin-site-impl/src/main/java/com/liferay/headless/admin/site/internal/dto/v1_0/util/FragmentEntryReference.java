@@ -11,21 +11,16 @@ package com.liferay.headless.admin.site.internal.dto.v1_0.util;
 public class FragmentEntryReference {
 
 	public FragmentEntryReference(
-		String fragmentEntryERC, String fragmentEntryKey,
-		String fragmentEntryScopeERC, String rendererKey) {
+		String fragmentEntryERC, String fragmentEntryScopeERC,
+		String rendererKey) {
 
 		_fragmentEntryERC = fragmentEntryERC;
-		_fragmentEntryKey = fragmentEntryKey;
 		_fragmentEntryScopeERC = fragmentEntryScopeERC;
 		_rendererKey = rendererKey;
 	}
 
 	public String getFragmentEntryERC() {
 		return _fragmentEntryERC;
-	}
-
-	public String getFragmentEntryKey() {
-		return _fragmentEntryKey;
 	}
 
 	public String getFragmentEntryScopeERC() {
@@ -37,7 +32,6 @@ public class FragmentEntryReference {
 	}
 
 	private final String _fragmentEntryERC;
-	private final String _fragmentEntryKey;
 	private final String _fragmentEntryScopeERC;
 	private final String _rendererKey;
 

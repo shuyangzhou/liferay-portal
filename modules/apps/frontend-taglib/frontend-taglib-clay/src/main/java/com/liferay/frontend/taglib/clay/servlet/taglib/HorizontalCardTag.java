@@ -24,8 +24,6 @@ public class HorizontalCardTag extends BaseCardTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		Map<String, String> data = getData();
 
 		if (data != null) {
@@ -261,8 +259,6 @@ public class HorizontalCardTag extends BaseCardTag {
 
 		jspWriter.write("</div></div></div>");
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:horizontal-card:";
 
 	private String _title;
 	private Boolean _translated;

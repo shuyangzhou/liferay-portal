@@ -193,15 +193,15 @@ public class PageSpecificationDTOConverter
 			DTOConverterContext dtoConverterContext, Layout layout)
 		throws Exception {
 
+		LayoutPageTemplateStructure layoutPageTemplateStructure =
+			_layoutPageTemplateStructureLocalService.
+				fetchLayoutPageTemplateStructure(
+					layout.getGroupId(), layout.getPlid());
+
 		return TransformUtil.transformToArray(
 			_segmentsExperienceService.getSegmentsExperiences(
 				layout.getGroupId(), layout.getPlid(), true),
 			segmentsExperience -> {
-				LayoutPageTemplateStructure layoutPageTemplateStructure =
-					_layoutPageTemplateStructureLocalService.
-						fetchLayoutPageTemplateStructure(
-							segmentsExperience.getGroupId(), layout.getPlid());
-
 				LayoutPageTemplateStructureRel layoutPageTemplateStructureRel =
 					_layoutPageTemplateStructureRelLocalService.
 						fetchLayoutPageTemplateStructureRel(

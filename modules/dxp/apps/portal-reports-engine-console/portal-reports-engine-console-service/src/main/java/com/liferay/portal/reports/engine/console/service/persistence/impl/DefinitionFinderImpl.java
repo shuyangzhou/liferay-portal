@@ -45,25 +45,6 @@ public class DefinitionFinderImpl
 		long groupId, String name, String description, long sourceId,
 		String reportName, boolean andOperator) {
 
-		return _countByG_S_N_D_RN(
-			groupId, name, description, sourceId, reportName, andOperator);
-	}
-
-	@Override
-	public List<Definition> filterFindByG_S_N_D_RN(
-		long groupId, String name, String description, long sourceId,
-		String reportName, boolean andOperator, int start, int end,
-		OrderByComparator<Definition> orderByComparator) {
-
-		return _findByG_S_N_D_RN(
-			groupId, name, description, sourceId, reportName, andOperator,
-			start, end, orderByComparator);
-	}
-
-	private int _countByG_S_N_D_RN(
-		long groupId, String name, String description, long sourceId,
-		String reportName, boolean andOperator) {
-
 		if (Validator.isNull(name) || Validator.isNull(description) ||
 			Validator.isNull(reportName)) {
 
@@ -146,7 +127,8 @@ public class DefinitionFinderImpl
 		}
 	}
 
-	private List<Definition> _findByG_S_N_D_RN(
+	@Override
+	public List<Definition> filterFindByG_S_N_D_RN(
 		long groupId, String name, String description, long sourceId,
 		String reportName, boolean andOperator, int start, int end,
 		OrderByComparator<Definition> orderByComparator) {

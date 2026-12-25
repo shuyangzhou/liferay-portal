@@ -1,6 +1,8 @@
 Bundle-Name: Liferay AI Hub Cell API
 Bundle-SymbolicName: com.liferay.ai.hub.cell.api
-Bundle-Version: 3.1.2
+Bundle-Version: 3.2.0
 Export-Package:\
 	com.liferay.ai.hub.cell.authorization,\
-	com.liferay.ai.hub.cell.configuration
+	com.liferay.ai.hub.cell.client,\
+	com.liferay.ai.hub.cell.configuration,\
+	com.liferay.ai.hub.cell.util

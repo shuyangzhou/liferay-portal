@@ -7,7 +7,7 @@ package com.liferay.headless.admin.site.internal.dto.v1_0.converter;
 
 import com.liferay.headless.admin.site.dto.v1_0.NavigationMenu;
 import com.liferay.headless.admin.site.dto.v1_0.NavigationMenuItem;
-import com.liferay.headless.admin.site.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
@@ -140,35 +140,12 @@ public class NavigationMenuDTOConverter
 		for (SiteNavigationMenuItem siteNavigationMenuItem :
 				siteNavigationMenuItems) {
 
-			long parentSiteNavigationMenuItemId =
-				siteNavigationMenuItem.getParentSiteNavigationMenuItemId();
+			List<SiteNavigationMenuItem> childSiteNavigationMenuItems =
+				siteNavigationMenuItemsMap.computeIfAbsent(
+					siteNavigationMenuItem.getParentSiteNavigationMenuItemId(),
+					parentSiteNavigationMenuItemId -> new ArrayList<>());
 
-			if (siteNavigationMenuItemsMap.containsKey(
-					parentSiteNavigationMenuItemId)) {
-
-				continue;
-			}
-
-			for (SiteNavigationMenuItem childSiteNavigationMenuItem :
-					siteNavigationMenuItems) {
-
-				if (parentSiteNavigationMenuItemId !=
-						childSiteNavigationMenuItem.
-							getParentSiteNavigationMenuItemId()) {
-
-					continue;
-				}
-
-				List<SiteNavigationMenuItem> parentSiteNavigationMenuItems =
-					siteNavigationMenuItemsMap.getOrDefault(
-						parentSiteNavigationMenuItemId, new ArrayList<>());
-
-				parentSiteNavigationMenuItems.add(childSiteNavigationMenuItem);
-
-				siteNavigationMenuItemsMap.put(
-					parentSiteNavigationMenuItemId,
-					parentSiteNavigationMenuItems);
-			}
+			childSiteNavigationMenuItems.add(siteNavigationMenuItem);
 		}
 
 		return siteNavigationMenuItemsMap;

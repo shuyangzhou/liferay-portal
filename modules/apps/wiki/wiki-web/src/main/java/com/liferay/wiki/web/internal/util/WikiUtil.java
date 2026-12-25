@@ -146,10 +146,9 @@ public class WikiUtil {
 		PortletURL curEditPageURL = PortletURLUtil.clone(
 			editPageURL, renderResponse);
 
-		String attachmentURLPrefix = StringBundler.concat(
-			themeDisplay.getPathMain(), "/wiki/get_page_attachment?p_l_id=",
-			themeDisplay.getPlid(), "&nodeId=", page.getNodeId(), "&title=",
-			URLCodec.encodeURL(page.getTitle()), "&fileName=");
+		String attachmentURLPrefix = getAttachmentURLPrefix(
+			themeDisplay.getPathMain(), themeDisplay.getPlid(),
+			page.getNodeId(), page.getTitle());
 
 		if (!preview && (version == 0)) {
 			WikiPageLocalService wikiPageLocalService =

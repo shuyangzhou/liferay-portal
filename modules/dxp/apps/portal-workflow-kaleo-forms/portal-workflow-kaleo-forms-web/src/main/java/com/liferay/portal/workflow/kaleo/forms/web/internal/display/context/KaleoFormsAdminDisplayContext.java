@@ -481,18 +481,6 @@ public class KaleoFormsAdminDisplayContext {
 		return ParamUtil.getString(_renderRequest, "keywords");
 	}
 
-	protected boolean hasResults() {
-		if (getTotalItems() > 0) {
-			return true;
-		}
-
-		return false;
-	}
-
-	protected boolean isSearch() {
-		return Validator.isNotNull(getKeywords());
-	}
-
 	private PortletURL _getIteratorURL() {
 		return PortletURLBuilder.createRenderURL(
 			_renderResponse

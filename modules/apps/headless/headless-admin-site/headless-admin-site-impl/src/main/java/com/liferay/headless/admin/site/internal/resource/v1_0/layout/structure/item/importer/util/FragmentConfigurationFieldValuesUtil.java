@@ -175,7 +175,7 @@ public class FragmentConfigurationFieldValuesUtil {
 					(CategoryFragmentConfigurationFieldValue)
 						fragmentConfigurationFieldValue;
 
-			return _getConfigurationJSONObject(
+			return _getConfigurationObject(
 				fragmentConfigurationField.isLocalizable(),
 				itemExternalReference -> _getCategoryTreeNodeJSONObject(
 					itemExternalReference, layoutStructureItemImporterContext),
@@ -207,7 +207,7 @@ public class FragmentConfigurationFieldValuesUtil {
 					(CollectionFragmentConfigurationFieldValue)
 						fragmentConfigurationFieldValue;
 
-			return _getConfigurationJSONObject(
+			return _getConfigurationObject(
 				fragmentConfigurationField.isLocalizable(),
 				collectionReference -> CollectionUtil.getCollectionJSONObject(
 					collectionReference,
@@ -228,7 +228,7 @@ public class FragmentConfigurationFieldValuesUtil {
 					(ColorPaletteFragmentConfigurationFieldValue)
 						fragmentConfigurationFieldValue;
 
-			return _getConfigurationJSONObject(
+			return _getConfigurationObject(
 				fragmentConfigurationField.isLocalizable(),
 				colorPaletteValue -> _getColorPaletteJSONObject(
 					colorPaletteValue),
@@ -260,7 +260,7 @@ public class FragmentConfigurationFieldValuesUtil {
 					(ItemFragmentConfigurationFieldValue)
 						fragmentConfigurationFieldValue;
 
-			return _getConfigurationJSONObject(
+			return _getConfigurationObject(
 				fragmentConfigurationField.isLocalizable(),
 				itemValue -> _getItemJSONObject(
 					itemValue, layoutStructureItemImporterContext),
@@ -292,7 +292,7 @@ public class FragmentConfigurationFieldValuesUtil {
 					(NavigationMenuFragmentConfigurationFieldValue)
 						fragmentConfigurationFieldValue;
 
-			return _getConfigurationJSONObject(
+			return _getConfigurationObject(
 				fragmentConfigurationField.isLocalizable(),
 				navigationMenuValue -> _getNavigationMenuJSONObject(
 					layoutStructureItemImporterContext, navigationMenuValue),
@@ -377,7 +377,7 @@ public class FragmentConfigurationFieldValuesUtil {
 					(URLFragmentConfigurationFieldValue)
 						fragmentConfigurationFieldValue;
 
-			return _getConfigurationJSONObject(
+			return _getConfigurationObject(
 				fragmentConfigurationField.isLocalizable(),
 				urlValue -> _getURLJSONObject(
 					layoutStructureItemImporterContext, urlValue),
@@ -394,7 +394,7 @@ public class FragmentConfigurationFieldValuesUtil {
 					(VideoFragmentConfigurationFieldValue)
 						fragmentConfigurationFieldValue;
 
-			return _getConfigurationJSONObject(
+			return _getConfigurationObject(
 				fragmentConfigurationField.isLocalizable(),
 				videoValue -> _getVideoJSONObject(videoValue),
 				videoFragmentConfigurationFieldValue.getValue(),
@@ -580,20 +580,6 @@ public class FragmentConfigurationFieldValuesUtil {
 		}
 
 		return fragmentInstance.getConfiguration();
-	}
-
-	private static <T> JSONObject _getConfigurationJSONObject(
-			boolean localizable,
-			UnsafeFunction<T, JSONObject, Exception> unsafeFunction, T value,
-			Map<String, T> valuesMap)
-		throws Exception {
-
-		if (!localizable) {
-			return unsafeFunction.apply(value);
-		}
-
-		return LocalizedValueUtil.toJSONObject(
-			valuesMap, curValue -> unsafeFunction.apply(curValue));
 	}
 
 	private static <T> Object _getConfigurationObject(

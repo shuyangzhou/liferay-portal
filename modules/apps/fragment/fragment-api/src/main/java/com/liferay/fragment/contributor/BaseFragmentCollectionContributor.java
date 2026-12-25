@@ -310,7 +310,7 @@ public abstract class BaseFragmentCollectionContributor
 
 		fragmentCompositionKey = StringBundler.concat(
 			getFragmentCollectionKey(), "-composition-",
-			jsonObject.getString("fragmentCompositionKey"));
+			fragmentCompositionKey);
 
 		Map<Locale, String> names = _fragmentCompositionNames.getOrDefault(
 			fragmentCompositionKey, new HashMap<>());
@@ -501,25 +501,20 @@ public abstract class BaseFragmentCollectionContributor
 		String name, Map<Locale, String> names,
 		ResourceBundleLoader resourceBundleLoader) {
 
+		if (Validator.isNull(name)) {
+			return;
+		}
+
 		Set<Locale> availableLocales = new HashSet<>(
 			LanguageUtil.getAvailableLocales());
 
 		availableLocales.add(LocaleUtil.getDefault());
 
 		for (Locale locale : availableLocales) {
-			if (Validator.isNull(name)) {
-				continue;
-			}
-
-			String languageId = LocaleUtil.toLanguageId(locale);
-
 			ResourceBundle resourceBundle =
-				resourceBundleLoader.loadResourceBundle(
-					LocaleUtil.fromLanguageId(languageId));
+				resourceBundleLoader.loadResourceBundle(locale);
 
-			names.put(
-				LocaleUtil.fromLanguageId(languageId),
-				LanguageUtil.get(resourceBundle, name, name));
+			names.put(locale, LanguageUtil.get(resourceBundle, name, name));
 		}
 	}
 

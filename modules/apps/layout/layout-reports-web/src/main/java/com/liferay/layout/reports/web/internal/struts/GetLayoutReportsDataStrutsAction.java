@@ -217,17 +217,16 @@ public class GetLayoutReportsDataStrutsAction implements StrutsAction {
 			long segmentsExperienceId, ThemeDisplay themeDisplay)
 		throws Exception {
 
-		JSONArray segmentsExperiencesJSONArray =
-			_getSegmentsExperiencesJSONArray(themeDisplay);
+		List<SegmentsExperience> segmentsExperiences =
+			_segmentsExperienceLocalService.getSegmentsExperiences(
+				themeDisplay.getScopeGroupId(), themeDisplay.getPlid(), true);
 
-		for (int i = 0; i < segmentsExperiencesJSONArray.length(); i++) {
-			JSONObject segmentsExperiencesJSONObject =
-				segmentsExperiencesJSONArray.getJSONObject(i);
+		for (SegmentsExperience segmentsExperience : segmentsExperiences) {
+			if (segmentsExperienceId ==
+					segmentsExperience.getSegmentsExperienceId()) {
 
-			if (segmentsExperienceId == segmentsExperiencesJSONObject.getLong(
-					"segmentsExperienceId")) {
-
-				return segmentsExperiencesJSONObject;
+				return _getSegmentsExperienceJSONObject(
+					segmentsExperience, segmentsExperiences, themeDisplay);
 			}
 		}
 

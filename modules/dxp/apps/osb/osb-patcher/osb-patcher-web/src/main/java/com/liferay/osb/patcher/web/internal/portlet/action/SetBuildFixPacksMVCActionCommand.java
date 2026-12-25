@@ -19,6 +19,7 @@ import com.liferay.osb.patcher.util.PatcherBuildUtil;
 import com.liferay.osb.patcher.util.PatcherFixUtil;
 import com.liferay.osb.patcher.util.PatcherScanUtil;
 import com.liferay.osb.patcher.web.internal.validator.PatcherFixPackValidator;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -30,7 +31,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -76,18 +76,12 @@ public class SetBuildFixPacksMVCActionCommand extends BaseMVCActionCommand {
 
 		patcherFixPackValidator.validateSetBuild(patcherFixPack);
 
-		List<Long> patcherFixPackPatcherFixIds = new ArrayList<>();
-
 		List<PatcherFix> patcherFixPackPatcherFixes =
 			_patcherFixLocalService.getPatcherFixPackPatcherFixes(
 				patcherFixPack.getPatcherFixPackId());
 
-		for (PatcherFix patcherFixPackPatcherFix : patcherFixPackPatcherFixes) {
-			patcherFixPackPatcherFixIds.add(
-				patcherFixPackPatcherFix.getPatcherFixId());
-		}
-
-		List<Long> patcherFixIds = new ArrayList<>(patcherFixPackPatcherFixIds);
+		List<Long> patcherFixIds = TransformUtil.transform(
+			patcherFixPackPatcherFixes, PatcherFix::getPatcherFixId);
 
 		List<PatcherFix> previousFixPackBuildFixes =
 			PatcherFixUtil.getPreviousFixPackBuildFixes(patcherFixPack);

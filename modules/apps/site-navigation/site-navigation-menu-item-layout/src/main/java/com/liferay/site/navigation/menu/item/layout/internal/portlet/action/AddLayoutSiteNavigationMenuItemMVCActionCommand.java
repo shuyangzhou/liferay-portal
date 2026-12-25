@@ -81,6 +81,12 @@ public class AddLayoutSiteNavigationMenuItemMVCActionCommand
 			JSONArray jsonArray = _jsonFactory.createJSONArray(
 				ParamUtil.getString(actionRequest, "items"));
 
+			long parentSiteNavigationMenuItemId = ParamUtil.getLong(
+				actionRequest, "parentSiteNavigationMenuItemId");
+			SiteNavigationMenu siteNavigationMenu =
+				_siteNavigationMenuLocalService.getSiteNavigationMenu(
+					siteNavigationMenuId);
+
 			Iterator<JSONObject> iterator = jsonArray.iterator();
 
 			while (iterator.hasNext()) {
@@ -89,10 +95,6 @@ public class AddLayoutSiteNavigationMenuItemMVCActionCommand
 				String externalReferenceCode = itemJSONObject.getString(
 					"externalReferenceCode");
 
-				SiteNavigationMenu siteNavigationMenu =
-					_siteNavigationMenuLocalService.getSiteNavigationMenu(
-						siteNavigationMenuId);
-
 				Layout layout =
 					_layoutLocalService.fetchLayoutByExternalReferenceCode(
 						externalReferenceCode, siteNavigationMenu.getGroupId());
@@ -100,9 +102,6 @@ public class AddLayoutSiteNavigationMenuItemMVCActionCommand
 				if (layout == null) {
 					continue;
 				}
-
-				long parentSiteNavigationMenuItemId = ParamUtil.getLong(
-					actionRequest, "parentSiteNavigationMenuItemId");
 
 				SiteNavigationMenuItem siteNavigationMenuItem =
 					_siteNavigationMenuItemService.addSiteNavigationMenuItem(

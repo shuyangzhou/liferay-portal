@@ -14,6 +14,4 @@ public class LayoutSEOScreenNavigationEntryConstants {
 
 	public static final String ENTRY_KEY_OPEN_GRAPH = "open-graph";
 
-	public static final String ENTRY_KEY_SEO = "seo";
-
 }

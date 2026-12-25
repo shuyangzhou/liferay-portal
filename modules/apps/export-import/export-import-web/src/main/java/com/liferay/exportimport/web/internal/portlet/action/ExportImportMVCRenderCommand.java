@@ -52,8 +52,7 @@ public class ExportImportMVCRenderCommand implements MVCRenderCommand {
 			renderResponse.setTitle(
 				ActionUtil.getTitle(portlet, renderRequest));
 
-			renderRequest = ActionUtil.getWrappedRenderRequest(
-				renderRequest, null);
+			ActionUtil.getWrappedRenderRequest(renderRequest);
 
 			return "/export_import.jsp";
 		}

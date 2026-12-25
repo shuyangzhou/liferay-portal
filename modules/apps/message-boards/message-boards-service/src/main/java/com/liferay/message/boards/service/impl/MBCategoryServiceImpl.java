@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -41,8 +40,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public MBCategory addCategory(
-			String externalReferenceCode, long userId, long parentCategoryId,
-			String name, String description, ServiceContext serviceContext)
+			String externalReferenceCode, long parentCategoryId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -51,8 +50,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 			ActionKeys.ADD_CATEGORY);
 
 		return mbCategoryLocalService.addCategory(
-			externalReferenceCode, userId, parentCategoryId, name, description,
-			serviceContext);
+			externalReferenceCode, getUserId(), parentCategoryId, name,
+			description, serviceContext);
 	}
 
 	@Override
@@ -473,10 +472,6 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 		long[] categoryIds = getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
 
-		if (categoryIds.length == 0) {
-			return Collections.emptyList();
-		}
-
 		QueryDefinition<MBCategory> queryDefinition = new QueryDefinition<>(
 			WorkflowConstants.STATUS_ANY, start, end, null);
 
@@ -488,10 +483,6 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	public int getSubscribedCategoriesCount(long groupId, long userId) {
 		long[] categoryIds = getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
-
-		if (categoryIds.length == 0) {
-			return 0;
-		}
 
 		QueryDefinition<MBCategory> queryDefinition = new QueryDefinition<>(
 			WorkflowConstants.STATUS_ANY);

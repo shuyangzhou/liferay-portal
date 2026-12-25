@@ -24,7 +24,6 @@ import com.liferay.layout.converter.WidthTypeConverter;
 import com.liferay.layout.util.structure.ContainerStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -57,10 +56,6 @@ public class ContainerLayoutStructureItemImporter
 		ContainerPageElementDefinition containerPageElementDefinition =
 			(ContainerPageElementDefinition)
 				pageElement.getPageElementDefinition();
-
-		if (containerPageElementDefinition == null) {
-			return containerStyledLayoutStructureItem;
-		}
 
 		JSONObject backgroundImageValueJSONObject =
 			ImageValueUtil.toBackgroundImageValueJSONObject(
@@ -147,22 +142,15 @@ public class ContainerLayoutStructureItemImporter
 		containerStyledLayoutStructureItem.setName(
 			containerPageElementDefinition.getName());
 
-		JSONObject fragmentLinkJSONObject = JSONUtil.put(
-			"link",
-			FragmentLinkUtil.toJSONObject(
-				layoutStructureItemImporterContext.getCompanyId(),
-				containerPageElementDefinition.getFragmentLink(),
-				layoutStructureItemImporterContext.getInfoItemServiceRegistry(),
-				layoutStructureItemImporterContext.getGroupId()));
-
-		if (fragmentLinkJSONObject != null) {
-			containerStyledLayoutStructureItem.updateItemConfig(
-				fragmentLinkJSONObject);
-		}
-		else {
-			containerStyledLayoutStructureItem.updateItemConfig(
-				JSONUtil.put("link", JSONFactoryUtil.createJSONObject()));
-		}
+		containerStyledLayoutStructureItem.updateItemConfig(
+			JSONUtil.put(
+				"link",
+				FragmentLinkUtil.toJSONObject(
+					layoutStructureItemImporterContext.getCompanyId(),
+					containerPageElementDefinition.getFragmentLink(),
+					layoutStructureItemImporterContext.
+						getInfoItemServiceRegistry(),
+					layoutStructureItemImporterContext.getGroupId())));
 
 		JSONObject fragmentViewportsJSONObject =
 			FragmentViewportUtil.toFragmentViewportsJSONObject(

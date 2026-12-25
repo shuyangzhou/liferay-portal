@@ -5,17 +5,25 @@
 
 package com.liferay.template.web.internal.util;
 
+import com.liferay.info.item.InfoItemClassDetails;
+import com.liferay.info.item.InfoItemFormVariation;
+import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.item.provider.InfoItemDetailsProvider;
+import com.liferay.info.item.provider.InfoItemFormVariationsProvider;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.template.TemplateVariableDefinition;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.template.model.TemplateEntry;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -138,6 +146,73 @@ public class TemplateDDMTemplateUtil {
 		}
 
 		return sb.toString();
+	}
+
+	public static String getTemplateSubtypeLabel(
+		InfoItemServiceRegistry infoItemServiceRegistry,
+		TemplateEntry templateEntry, ThemeDisplay themeDisplay) {
+
+		if (Validator.isNull(templateEntry.getInfoItemFormVariationKey())) {
+			return StringPool.BLANK;
+		}
+
+		InfoItemFormVariationsProvider infoItemFormVariationsProvider =
+			infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFormVariationsProvider.class,
+				templateEntry.getInfoItemClassName());
+
+		if (infoItemFormVariationsProvider == null) {
+			return StringPool.BLANK;
+		}
+
+		InfoItemFormVariation infoItemFormVariation =
+			infoItemFormVariationsProvider.getInfoItemFormVariation(
+				themeDisplay.getScopeGroupId(),
+				templateEntry.getInfoItemFormVariationKey());
+
+		if (infoItemFormVariation == null) {
+			return StringPool.BLANK;
+		}
+
+		String label = infoItemFormVariation.getLabel(themeDisplay.getLocale());
+
+		if (label == null) {
+			return StringPool.BLANK;
+		}
+
+		return label;
+	}
+
+	public static String getTemplateTypeLabel(
+		InfoItemServiceRegistry infoItemServiceRegistry,
+		TemplateEntry templateEntry, ThemeDisplay themeDisplay) {
+
+		String defaultValue = ResourceActionsUtil.getModelResource(
+			themeDisplay.getLocale(), templateEntry.getInfoItemClassName());
+
+		InfoItemDetailsProvider infoItemDetailsProvider =
+			infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemDetailsProvider.class,
+				templateEntry.getInfoItemClassName());
+
+		if (infoItemDetailsProvider == null) {
+			return defaultValue;
+		}
+
+		InfoItemClassDetails infoItemClassDetails =
+			infoItemDetailsProvider.getInfoItemClassDetails();
+
+		if (infoItemClassDetails == null) {
+			return defaultValue;
+		}
+
+		String label = infoItemClassDetails.getLabel(themeDisplay.getLocale());
+
+		if (label == null) {
+			return defaultValue;
+		}
+
+		return label;
 	}
 
 	private static String _getListCode(

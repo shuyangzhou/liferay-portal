@@ -68,17 +68,6 @@ public class PatcherCreateBuildsDisplayContext {
 		return patcherBuild;
 	}
 
-	public long getPatcherProductVersionId() {
-		if (_patcherProductVersionId != null) {
-			return _patcherProductVersionId;
-		}
-
-		_patcherProductVersionId = ParamUtil.getLong(
-			_httpServletRequest, "patcherProductVersionId");
-
-		return _patcherProductVersionId;
-	}
-
 	public long getPatcherProjectVersionId() {
 		PatcherBuild templatePatcherBuild = _getTemplatePatcherBuild();
 
@@ -124,7 +113,6 @@ public class PatcherCreateBuildsDisplayContext {
 	}
 
 	private final HttpServletRequest _httpServletRequest;
-	private Long _patcherProductVersionId;
 	private String _redirect;
 	private PatcherBuild _templatePatcherBuild;
 

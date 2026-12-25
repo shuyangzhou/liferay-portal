@@ -46,11 +46,6 @@ public class NodesChecker extends EmptyOnClickRowChecker {
 	}
 
 	@Override
-	public String getAllRowsCheckBox() {
-		return null;
-	}
-
-	@Override
 	public String getAllRowsCheckBox(HttpServletRequest httpServletRequest) {
 		return null;
 	}
@@ -97,27 +92,12 @@ public class NodesChecker extends EmptyOnClickRowChecker {
 			return StringPool.BLANK;
 		}
 
-		StringBundler sb = new StringBundler(5);
-
-		sb.append("['");
-		sb.append(_liferayPortletResponse.getNamespace());
-		sb.append(RowChecker.ROW_IDS);
-
-		String name = WikiNode.class.getSimpleName();
-
-		sb.append(name);
-
-		sb.append("']");
-
-		String checkBoxRowIds = sb.toString();
-
 		return getRowCheckBox(
 			httpServletRequest, checked, disabled,
 			StringBundler.concat(
 				_liferayPortletResponse.getNamespace(), RowChecker.ROW_IDS,
-				name, ""),
-			primaryKey, checkBoxRowIds, "'#" + getAllRowIds() + "'",
-			StringPool.BLANK);
+				WikiNode.class.getSimpleName()),
+			primaryKey, StringPool.BLANK, StringPool.BLANK, StringPool.BLANK);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(NodesChecker.class);

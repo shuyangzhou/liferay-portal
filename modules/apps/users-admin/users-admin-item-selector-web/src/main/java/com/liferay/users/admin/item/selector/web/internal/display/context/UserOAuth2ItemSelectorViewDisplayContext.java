@@ -41,7 +41,6 @@ public class UserOAuth2ItemSelectorViewDisplayContext {
 		HttpServletRequest httpServletRequest, PortletURL portletURL,
 		RenderRequest renderRequest) {
 
-		_httpServletRequest = httpServletRequest;
 		_portletURL = portletURL;
 		_renderRequest = renderRequest;
 
@@ -53,10 +52,6 @@ public class UserOAuth2ItemSelectorViewDisplayContext {
 		if (_userSearch != null) {
 			return _userSearch;
 		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
 
 		UserSearch userSearch = new UserSearch(_renderRequest, _portletURL);
 
@@ -75,7 +70,7 @@ public class UserOAuth2ItemSelectorViewDisplayContext {
 				"inheritUsersGroups",
 				() -> {
 					Group group = GroupLocalServiceUtil.fetchGroup(
-						themeDisplay.getSiteGroupIdOrLiveGroupId());
+						_themeDisplay.getSiteGroupIdOrLiveGroupId());
 
 					if (group.isLimitedToParentSiteMembers()) {
 						return group.getParentGroupId();
@@ -86,7 +81,7 @@ public class UserOAuth2ItemSelectorViewDisplayContext {
 			).build();
 
 		List<User> users = UserLocalServiceUtil.search(
-			themeDisplay.getCompanyId(), searchTerms.getKeywords(),
+			_themeDisplay.getCompanyId(), searchTerms.getKeywords(),
 			searchTerms.getStatus(), userParams, userSearch.getStart(),
 			userSearch.getEnd(), userSearch.getOrderByComparator());
 
@@ -112,7 +107,7 @@ public class UserOAuth2ItemSelectorViewDisplayContext {
 		userSearch.setResultsAndTotal(
 			() -> users,
 			UserLocalServiceUtil.searchCount(
-				themeDisplay.getCompanyId(), searchTerms.getKeywords(),
+				_themeDisplay.getCompanyId(), searchTerms.getKeywords(),
 				searchTerms.getStatus(), userParams));
 
 		_userSearch = userSearch;
@@ -123,7 +118,6 @@ public class UserOAuth2ItemSelectorViewDisplayContext {
 	private static final Log _log = LogFactoryUtil.getLog(
 		UserOAuth2ItemSelectorViewDisplayContext.class);
 
-	private final HttpServletRequest _httpServletRequest;
 	private final PortletURL _portletURL;
 	private final RenderRequest _renderRequest;
 	private final ThemeDisplay _themeDisplay;

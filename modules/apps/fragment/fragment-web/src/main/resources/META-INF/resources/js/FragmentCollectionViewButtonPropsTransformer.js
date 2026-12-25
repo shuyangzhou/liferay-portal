@@ -6,7 +6,7 @@
 import {ACTIONS} from './actions';
 
 export default function propsTransformer({
-	additionalProps: {action, importURL, viewImportURL},
+	additionalProps: {action, viewImportURL},
 	portletNamespace,
 	...props
 }) {
@@ -14,7 +14,6 @@ export default function propsTransformer({
 		...props,
 		onClick() {
 			ACTIONS[action]({
-				importURL,
 				portletNamespace,
 				viewImportURL,
 			});

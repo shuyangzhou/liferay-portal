@@ -5,7 +5,6 @@
 
 package com.liferay.headless.admin.workflow.internal.jaxrs.exception.mapper;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
@@ -60,10 +59,7 @@ public class RequiredWorkflowDefinitionExceptionMapper
 		List<WorkflowDefinitionLink> workflowDefinitionLinks =
 			requiredWorkflowDefinitionException.getWorkflowDefinitionLinks();
 
-		if (workflowDefinitionLinks.isEmpty()) {
-			return new Object[0];
-		}
-		else if (workflowDefinitionLinks.size() == 1) {
+		if (workflowDefinitionLinks.size() == 1) {
 			WorkflowDefinitionLink workflowDefinitionLink =
 				workflowDefinitionLinks.get(0);
 
@@ -102,10 +98,7 @@ public class RequiredWorkflowDefinitionExceptionMapper
 		List<WorkflowDefinitionLink> workflowDefinitionLinks =
 			requiredWorkflowDefinitionException.getWorkflowDefinitionLinks();
 
-		if (workflowDefinitionLinks.isEmpty()) {
-			return StringPool.BLANK;
-		}
-		else if (workflowDefinitionLinks.size() == 1) {
+		if (workflowDefinitionLinks.size() == 1) {
 			return "workflow-is-in-use.-remove-its-assignment-to-x";
 		}
 		else if (workflowDefinitionLinks.size() == 2) {

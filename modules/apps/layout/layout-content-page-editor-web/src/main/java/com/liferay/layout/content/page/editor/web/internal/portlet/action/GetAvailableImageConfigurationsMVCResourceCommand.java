@@ -150,7 +150,7 @@ public class GetAvailableImageConfigurationsMVCResourceCommand
 
 			if (amImageConfigurationEntry != null) {
 				URI uri = _amImageURLFactory.createFileEntryURL(
-					fileEntry.getFileVersion(), amImageConfigurationEntry);
+					fileVersion, amImageConfigurationEntry);
 
 				jsonObject.put(
 					"mediaQuery", mediaQueriesMap.get(uri.toString())

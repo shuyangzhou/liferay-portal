@@ -38,14 +38,7 @@ public class DefaultLayoutListRetrieverContext
 			return null;
 		}
 
-		InfoFilter infoFilter = _infoFilters.getOrDefault(
-			clazz.getName(), null);
-
-		if (infoFilter != null) {
-			return (T)infoFilter;
-		}
-
-		return null;
+		return (T)_infoFilters.get(clazz.getName());
 	}
 
 	@Override

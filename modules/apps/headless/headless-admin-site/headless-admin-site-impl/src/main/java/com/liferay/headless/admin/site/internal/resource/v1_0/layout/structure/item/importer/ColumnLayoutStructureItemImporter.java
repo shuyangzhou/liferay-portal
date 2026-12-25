@@ -48,10 +48,6 @@ public class ColumnLayoutStructureItemImporter
 		ModulePageElementDefinition modulePageElementDefinition =
 			(ModulePageElementDefinition)pageElement.getPageElementDefinition();
 
-		if (modulePageElementDefinition == null) {
-			return columnLayoutStructureItem;
-		}
-
 		ModuleViewport[] moduleViewports =
 			modulePageElementDefinition.getModuleViewports();
 
@@ -91,10 +87,6 @@ public class ColumnLayoutStructureItemImporter
 	}
 
 	private JSONObject _toViewportJSONObject(ModuleViewport moduleViewport) {
-		if (moduleViewport == null) {
-			return JSONFactoryUtil.createJSONObject();
-		}
-
 		ModuleViewportDefinition moduleViewportDefinition =
 			moduleViewport.getModuleViewportDefinition();
 

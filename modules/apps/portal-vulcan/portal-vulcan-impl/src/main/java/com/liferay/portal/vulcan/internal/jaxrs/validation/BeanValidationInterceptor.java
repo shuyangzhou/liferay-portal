@@ -36,10 +36,6 @@ public class BeanValidationInterceptor
 		super("pre-invoke");
 	}
 
-	public BeanValidationInterceptor(String phase) {
-		super(phase);
-	}
-
 	@Override
 	public void filter(ContainerRequestContext containerRequestContext)
 		throws IOException {

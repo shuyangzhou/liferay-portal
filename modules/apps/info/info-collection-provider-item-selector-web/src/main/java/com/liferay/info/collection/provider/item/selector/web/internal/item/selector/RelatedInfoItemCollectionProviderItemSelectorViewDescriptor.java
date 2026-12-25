@@ -20,7 +20,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -67,8 +66,8 @@ public class RelatedInfoItemCollectionProviderItemSelectorViewDescriptor
 				"there-are-no-related-items-collection-providers");
 
 		List<RelatedInfoItemCollectionProvider<?, ?>>
-			filteredRelatedInfoItemCollectionProviders = new ArrayList<>(
-				infoCollectionProviders);
+			filteredRelatedInfoItemCollectionProviders =
+				infoCollectionProviders;
 
 		if (Validator.isNotNull(getSelectedItemType())) {
 			filteredRelatedInfoItemCollectionProviders = ListUtil.filter(

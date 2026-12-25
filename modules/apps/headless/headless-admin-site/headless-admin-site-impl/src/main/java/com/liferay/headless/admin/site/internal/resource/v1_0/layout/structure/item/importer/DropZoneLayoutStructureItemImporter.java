@@ -72,10 +72,6 @@ public class DropZoneLayoutStructureItemImporter
 			(DropZonePageElementDefinition)
 				pageElement.getPageElementDefinition();
 
-		if (dropZonePageElementDefinition == null) {
-			return dropZoneLayoutStructureItem;
-		}
-
 		dropZoneLayoutStructureItem.setAllowNewFragmentEntries(
 			dropZonePageElementDefinition.getAddNewFragmentEntries());
 

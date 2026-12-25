@@ -78,7 +78,7 @@ public class ImportStyleBookEntriesMVCActionCommand
 		try {
 			List<StyleBookEntryZipProcessorImportResultEntry>
 				styleBookEntryZipProcessorImportResultEntries =
-					_importStyleBookEntries(
+					_styleBookEntryZipProcessor.importStyleBookEntries(
 						themeDisplay.getUserId(),
 						themeDisplay.getScopeGroupId(), file, overwrite);
 
@@ -123,15 +123,6 @@ public class ImportStyleBookEntriesMVCActionCommand
 		}
 
 		sendRedirect(actionRequest, actionResponse);
-	}
-
-	private List<StyleBookEntryZipProcessorImportResultEntry>
-			_importStyleBookEntries(
-				long userId, long groupId, File file, boolean overwrite)
-		throws Exception {
-
-		return _styleBookEntryZipProcessor.importStyleBookEntries(
-			userId, groupId, file, overwrite);
 	}
 
 	private boolean _isValidFrontendTokensValues(

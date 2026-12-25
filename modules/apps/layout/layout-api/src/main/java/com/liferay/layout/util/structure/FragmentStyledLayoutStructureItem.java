@@ -11,7 +11,6 @@ import com.liferay.layout.util.constants.LayoutDataItemTypeConstants;
 import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.util.Validator;
@@ -72,12 +71,6 @@ public class FragmentStyledLayoutStructureItem
 	public JSONObject getItemConfigJSONObject() {
 		JSONObject jsonObject = super.getItemConfigJSONObject();
 
-		JSONObject stylesJSONObject = jsonObject.getJSONObject("styles");
-
-		if (stylesJSONObject == null) {
-			stylesJSONObject = JSONFactoryUtil.createJSONObject();
-		}
-
 		return jsonObject.put(
 			"fragmentEntryLinkId", String.valueOf(_fragmentEntryLinkId)
 		).put(
@@ -89,8 +82,6 @@ public class FragmentStyledLayoutStructureItem
 
 				return false;
 			}
-		).put(
-			"styles", stylesJSONObject
 		);
 	}
 

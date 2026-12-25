@@ -108,13 +108,9 @@ public abstract class BaseContentPageEditorTransactionalMVCActionCommand
 		else if (exception instanceof
 					FormContainerParentItemRequiredException) {
 
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
-
-			errorMessage = LanguageUtil.get(
-				themeDisplay.getLocale(),
+			errorMessage =
 				"this-form-component-can-only-be-placed-inside-a-mapped-form-" +
-					"container");
+					"container";
 		}
 		else if (exception instanceof FragmentCompositionDescriptionException) {
 			errorMessage =
@@ -123,9 +119,8 @@ public abstract class BaseContentPageEditorTransactionalMVCActionCommand
 		else if (exception instanceof FragmentCompositionNameException) {
 			errorMessage = "please-enter-a-valid-fragment-composition-name";
 		}
-		else if ((exception instanceof NoninstanceablePortletException) ||
-				 (exception.getCause() instanceof
-					 NoninstanceablePortletException) ||
+		else if ((exception.getCause() instanceof
+					NoninstanceablePortletException) ||
 				 (exception instanceof PortletIdException)) {
 
 			errorMessage =

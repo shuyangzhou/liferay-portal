@@ -8,11 +8,9 @@ package com.liferay.knowledge.base.web.internal.portlet;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.exception.NoSuchArticleException;
-import com.liferay.knowledge.base.exception.NoSuchCommentException;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.web.internal.constants.KBWebKeys;
-import com.liferay.portal.kernel.exception.NoSuchSubscriptionException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -63,27 +61,6 @@ import org.osgi.service.component.annotations.Reference;
 public class SectionPortlet extends BaseKBPortlet {
 
 	@Override
-	protected void doDispatch(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		if (SessionErrors.contains(
-				renderRequest, NoSuchArticleException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchCommentException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchSubscriptionException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, PrincipalException.getNestedClasses())) {
-
-			include("/admin/common/error.jsp", renderRequest, renderResponse);
-		}
-		else {
-			super.doDispatch(renderRequest, renderResponse);
-		}
-	}
-
-	@Override
 	protected void doRender(
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
@@ -110,29 +87,44 @@ public class SectionPortlet extends BaseKBPortlet {
 		long resourcePrimKey = ParamUtil.getLong(
 			renderRequest, "resourcePrimKey");
 
-		if (resourcePrimKey > 0) {
-			return kbArticleService.getLatestKBArticle(
-				resourcePrimKey, WorkflowConstants.STATUS_APPROVED);
+		if (resourcePrimKey <= 0) {
+			resourcePrimKey = _getResourcePrimKeyFromURLTitle(renderRequest);
 		}
+
+		if (resourcePrimKey <= 0) {
+			return null;
+		}
+
+		return kbArticleService.getLatestKBArticle(
+			resourcePrimKey, WorkflowConstants.STATUS_APPROVED);
+	}
+
+	private long _getResourcePrimKeyFromURLTitle(RenderRequest renderRequest)
+		throws PortalException {
 
 		String urlTitle = ParamUtil.getString(renderRequest, "urlTitle");
 
 		if (Validator.isNull(urlTitle)) {
-			return null;
+			return 0;
 		}
+
+		KBArticle kbArticle = null;
 
 		long groupId = portal.getScopeGroupId(renderRequest);
 
-		String kbFolderUrlTitle = ParamUtil.getString(
+		String kbFolderURLTitle = ParamUtil.getString(
 			renderRequest, "kbFolderUrlTitle");
 
-		if (Validator.isNotNull(kbFolderUrlTitle)) {
-			return _kbArticleLocalService.getKBArticleByUrlTitle(
-				groupId, kbFolderUrlTitle, urlTitle);
+		if (Validator.isNotNull(kbFolderURLTitle)) {
+			kbArticle = _kbArticleLocalService.getKBArticleByUrlTitle(
+				groupId, kbFolderURLTitle, urlTitle);
+		}
+		else {
+			kbArticle = _kbArticleLocalService.getKBArticleByUrlTitle(
+				groupId, KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, urlTitle);
 		}
 
-		return _kbArticleLocalService.getKBArticleByUrlTitle(
-			groupId, KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, urlTitle);
+		return kbArticle.getResourcePrimKey();
 	}
 
 	@Reference

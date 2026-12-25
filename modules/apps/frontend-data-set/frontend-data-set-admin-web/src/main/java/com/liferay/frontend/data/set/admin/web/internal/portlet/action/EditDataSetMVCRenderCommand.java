@@ -7,7 +7,6 @@ package com.liferay.frontend.data.set.admin.web.internal.portlet.action;
 
 import com.liferay.frontend.data.set.constants.FDSAdminPortletKeys;
 import com.liferay.object.constants.ObjectDefinitionConstants;
-import com.liferay.object.exception.NoSuchObjectDefinitionException;
 import com.liferay.object.exception.NoSuchObjectEntryException;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
@@ -58,10 +57,6 @@ public class EditDataSetMVCRenderCommand implements MVCRenderCommand {
 				_objectDefinitionLocalService.
 					getObjectDefinitionByExternalReferenceCode(
 						"L_DATA_SET", _portal.getCompanyId(renderRequest));
-
-			if (objectDefinition == null) {
-				throw new NoSuchObjectDefinitionException();
-			}
 
 			ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
 				dataSetERC, ObjectDefinitionConstants.GROUP_ID_DEFAULT,

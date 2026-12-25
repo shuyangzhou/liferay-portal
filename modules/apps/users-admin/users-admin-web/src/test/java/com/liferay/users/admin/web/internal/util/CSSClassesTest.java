@@ -72,11 +72,11 @@ public class CSSClassesTest {
 			CSSClasses.builder(
 				"hello"
 			).add(
-				"hello"
+				"hello", true
 			).add(
-				"world"
+				"world", true
 			).add(
-				"world"
+				"world", true
 			).build());
 	}
 
@@ -92,9 +92,9 @@ public class CSSClassesTest {
 			CSSClasses.builder(
 				"beta"
 			).add(
-				"gamma"
+				"gamma", true
 			).add(
-				"alpha"
+				"alpha", true
 			).build());
 	}
 

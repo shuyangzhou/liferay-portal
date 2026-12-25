@@ -30,8 +30,6 @@ public class TabsPanelTag extends BaseContainerTag implements BodyTag {
 
 		_tabsTag.setPanelsCount(_tabsTag.getPanelsCount() + 1);
 
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		setDynamicAttribute(StringPool.BLANK, "role", "tabpanel");
 		setDynamicAttribute(StringPool.BLANK, "tabindex", "0");
 
@@ -67,8 +65,6 @@ public class TabsPanelTag extends BaseContainerTag implements BodyTag {
 
 		return false;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:tabs:panel:";
 
 	private TabsTag _tabsTag;
 

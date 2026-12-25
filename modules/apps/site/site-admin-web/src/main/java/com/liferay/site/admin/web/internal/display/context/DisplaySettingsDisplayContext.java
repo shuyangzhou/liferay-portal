@@ -43,17 +43,10 @@ public class DisplaySettingsDisplayContext {
 		HttpServletRequest httpServletRequest,
 		LiferayPortletResponse liferayPortletResponse) {
 
-		_httpServletRequest = httpServletRequest;
 		_liferayPortletResponse = liferayPortletResponse;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-	}
-
-	public long getLiveGroupId() {
-		Group liveGroup = _getLiveGroup();
-
-		return liveGroup.getGroupId();
 	}
 
 	public Map<String, Object> getPropsMap() {
@@ -213,7 +206,6 @@ public class DisplaySettingsDisplayContext {
 		return _typeSettingsUnicodeProperties;
 	}
 
-	private final HttpServletRequest _httpServletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private Group _liveGroup;
 	private Set<Locale> _siteAvailableLocales;

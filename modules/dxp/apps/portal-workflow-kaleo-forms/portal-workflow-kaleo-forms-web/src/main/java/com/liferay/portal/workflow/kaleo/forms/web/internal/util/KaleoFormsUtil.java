@@ -36,7 +36,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Predicate;
 
 /**
  * @author Marcellus Tavares
@@ -118,17 +117,8 @@ public class KaleoFormsUtil {
 			return StringPool.BLANK;
 		}
 
-		String[] workflowDefinitionParts = StringUtil.split(
-			workflowDefinition, CharPool.AT);
-
-		String workflowDefinitionName = workflowDefinitionParts[0];
-		int workflowDefinitionVersion = GetterUtil.getInteger(
-			workflowDefinitionParts[1]);
-
 		List<String> nodeNames = _getNodeNames(
-			companyId, workflowDefinitionName, workflowDefinitionVersion,
-			workflowNode -> Objects.equals(
-				workflowNode.getType(), WorkflowNode.Type.INITIAL_STATE));
+			companyId, workflowDefinition, WorkflowNode.Type.INITIAL_STATE);
 
 		return nodeNames.get(0);
 	}
@@ -445,19 +435,22 @@ public class KaleoFormsUtil {
 	}
 
 	private static List<String> _getNodeNames(
-			long companyId, String workflowDefinitionName,
-			int workflowDefinitionVersion,
-			Predicate<WorkflowNode> workflowNodePredicate)
+			long companyId, String workflowDefinitionString,
+			WorkflowNode.Type workflowNodeType)
 		throws Exception {
+
+		String[] workflowDefinitionParts = StringUtil.split(
+			workflowDefinitionString, CharPool.AT);
 
 		WorkflowDefinition workflowDefinition =
 			WorkflowDefinitionManagerUtil.liberalGetWorkflowDefinition(
-				companyId, workflowDefinitionName, workflowDefinitionVersion);
+				companyId, workflowDefinitionParts[0],
+				GetterUtil.getInteger(workflowDefinitionParts[1]));
 
 		return TransformUtil.transform(
 			workflowDefinition.getWorkflowNodes(),
 			workflowNode -> {
-				if (workflowNodePredicate.test(workflowNode)) {
+				if (Objects.equals(workflowNode.getType(), workflowNodeType)) {
 					return workflowNode.getName();
 				}
 
@@ -473,17 +466,8 @@ public class KaleoFormsUtil {
 			return Collections.emptyList();
 		}
 
-		String[] workflowDefinitionParts = StringUtil.split(
-			workflowDefinition, CharPool.AT);
-
-		String workflowDefinitionName = workflowDefinitionParts[0];
-		int workflowDefinitionVersion = GetterUtil.getInteger(
-			workflowDefinitionParts[1]);
-
 		return _getNodeNames(
-			companyId, workflowDefinitionName, workflowDefinitionVersion,
-			workflowNode -> Objects.equals(
-				workflowNode.getType(), WorkflowNode.Type.TASK));
+			companyId, workflowDefinition, WorkflowNode.Type.TASK);
 	}
 
 	private static String _getTaskSessionKey(

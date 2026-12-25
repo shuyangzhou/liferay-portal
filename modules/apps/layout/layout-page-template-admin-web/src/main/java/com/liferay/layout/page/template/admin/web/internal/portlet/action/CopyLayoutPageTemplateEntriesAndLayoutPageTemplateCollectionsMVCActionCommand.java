@@ -26,8 +26,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.concurrent.Callable;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -65,18 +63,34 @@ public class
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			actionRequest);
 
-		Callable<Void>
-			copyLayoutPageTemplateEntryAndLayoutPageTemplateCollectionCallable =
-				new CopyLayoutPageTemplateEntriesAndLayoutPageTemplateCollectionsMVCActionCommand.CopyLayoutPageTemplateEntryAndLayoutPageTemplateCollectionCallable(
-					copyPermissions, layoutPageTemplateCollectionsId,
-					layoutPageTemplateEntriesId,
-					layoutParentPageTemplateCollectionId, serviceContext,
-					themeDisplay);
-
 		try {
 			TransactionInvokerUtil.invoke(
 				_transactionConfig,
-				copyLayoutPageTemplateEntryAndLayoutPageTemplateCollectionCallable);
+				() -> {
+					for (long layoutPageTemplateCollectionId :
+							layoutPageTemplateCollectionsId) {
+
+						_layoutPageTemplateCollectionService.
+							copyLayoutPageTemplateCollection(
+								themeDisplay.getScopeGroupId(),
+								layoutPageTemplateCollectionId,
+								layoutParentPageTemplateCollectionId,
+								copyPermissions, serviceContext);
+					}
+
+					for (long layoutPageTemplateEntryId :
+							layoutPageTemplateEntriesId) {
+
+						_layoutPageTemplateEntryService.
+							copyLayoutPageTemplateEntry(
+								themeDisplay.getScopeGroupId(),
+								layoutParentPageTemplateCollectionId,
+								layoutPageTemplateEntryId, copyPermissions,
+								serviceContext);
+					}
+
+					return null;
+				});
 		}
 		catch (Throwable throwable) {
 			if (_log.isDebugEnabled()) {
@@ -93,34 +107,6 @@ public class
 		}
 	}
 
-	private Void _copyLayoutPageTemplateEntryAndLayoutPageTemplateCollection(
-			boolean copyPermissions, long[] layoutPageTemplateCollectionsId,
-			long[] layoutPageTemplateEntriesId,
-			long layoutParentPageTemplateCollectionId,
-			ServiceContext serviceContext, ThemeDisplay themeDisplay)
-		throws Exception {
-
-		for (long layoutPageTemplateCollectionId :
-				layoutPageTemplateCollectionsId) {
-
-			_layoutPageTemplateCollectionService.
-				copyLayoutPageTemplateCollection(
-					themeDisplay.getScopeGroupId(),
-					layoutPageTemplateCollectionId,
-					layoutParentPageTemplateCollectionId, copyPermissions,
-					serviceContext);
-		}
-
-		for (long layoutPageTemplateEntryId : layoutPageTemplateEntriesId) {
-			_layoutPageTemplateEntryService.copyLayoutPageTemplateEntry(
-				themeDisplay.getScopeGroupId(),
-				layoutParentPageTemplateCollectionId, layoutPageTemplateEntryId,
-				copyPermissions, serviceContext);
-		}
-
-		return null;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		CopyLayoutPageTemplateEntriesAndLayoutPageTemplateCollectionsMVCActionCommand.class);
 
@@ -134,42 +120,5 @@ public class
 
 	@Reference
 	private LayoutPageTemplateEntryService _layoutPageTemplateEntryService;
-
-	private class
-		CopyLayoutPageTemplateEntryAndLayoutPageTemplateCollectionCallable
-			implements Callable<Void> {
-
-		@Override
-		public Void call() throws Exception {
-			return _copyLayoutPageTemplateEntryAndLayoutPageTemplateCollection(
-				_copyPermissions, _layoutPageTemplateCollectionsId,
-				_layoutPageTemplateEntriesId,
-				_layoutParentPageTemplateCollectionId, _serviceContext,
-				_themeDisplay);
-		}
-
-		private CopyLayoutPageTemplateEntryAndLayoutPageTemplateCollectionCallable(
-			boolean copyPermissions, long[] layoutPageTemplateCollectionsId,
-			long[] layoutPageTemplateEntriesId,
-			long layoutParentPageTemplateCollectionId,
-			ServiceContext serviceContext, ThemeDisplay themeDisplay) {
-
-			_copyPermissions = copyPermissions;
-			_layoutPageTemplateCollectionsId = layoutPageTemplateCollectionsId;
-			_layoutPageTemplateEntriesId = layoutPageTemplateEntriesId;
-			_layoutParentPageTemplateCollectionId =
-				layoutParentPageTemplateCollectionId;
-			_serviceContext = serviceContext;
-			_themeDisplay = themeDisplay;
-		}
-
-		private final boolean _copyPermissions;
-		private final long[] _layoutPageTemplateCollectionsId;
-		private final long[] _layoutPageTemplateEntriesId;
-		private final long _layoutParentPageTemplateCollectionId;
-		private final ServiceContext _serviceContext;
-		private final ThemeDisplay _themeDisplay;
-
-	}
 
 }

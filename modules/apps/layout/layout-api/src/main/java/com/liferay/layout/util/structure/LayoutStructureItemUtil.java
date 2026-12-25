@@ -152,30 +152,14 @@ public class LayoutStructureItemUtil {
 	public static boolean hasAncestor(
 		String itemId, String itemType, LayoutStructure layoutStructure) {
 
-		LayoutStructureItem layoutStructureItem =
-			layoutStructure.getLayoutStructureItem(itemId);
+		LayoutStructureItem ancestorLayoutStructureItem = getAncestor(
+			itemId, itemType, layoutStructure);
 
-		LayoutStructureItem parentLayoutStructureItem =
-			layoutStructure.getLayoutStructureItem(
-				layoutStructureItem.getParentItemId());
-
-		if (parentLayoutStructureItem == null) {
-			return false;
-		}
-
-		if (Objects.equals(parentLayoutStructureItem.getItemType(), itemType)) {
+		if (ancestorLayoutStructureItem != null) {
 			return true;
 		}
 
-		if (Objects.equals(
-				parentLayoutStructureItem.getItemType(),
-				LayoutDataItemTypeConstants.TYPE_ROOT)) {
-
-			return false;
-		}
-
-		return hasAncestor(
-			parentLayoutStructureItem.getItemId(), itemType, layoutStructure);
+		return false;
 	}
 
 }

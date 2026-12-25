@@ -13,6 +13,7 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionLocalServiceUtil;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryServiceUtil;
+import com.liferay.layout.page.template.util.comparator.LayoutPageTemplateEntryNameComparator;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
@@ -79,22 +80,6 @@ public class SelectLayoutPageTemplateEntryDisplayContext {
 		return _backURL;
 	}
 
-	public Map<String, Object> getComponentContext() {
-		return HashMapBuilder.<String, Object>put(
-			"eventName",
-			() -> {
-				String eventName = ParamUtil.getString(
-					_httpServletRequest, "eventName",
-					_liferayPortletResponse.getNamespace() +
-						"selectMasterLayout");
-
-				return HtmlUtil.escape(eventName);
-			}
-		).put(
-			"selector", ".select-master-layout-option"
-		).build();
-	}
-
 	public Group getDesignLibraryGroup() throws PortalException {
 		long groupId = _getGroupId();
 
@@ -107,8 +92,7 @@ public class SelectLayoutPageTemplateEntryDisplayContext {
 
 	public List<LayoutPageTemplateEntry> getGlobalLayoutPageTemplateEntries() {
 		OrderByComparator<LayoutPageTemplateEntry> orderByComparator =
-			LayoutPageTemplatePortletUtil.
-				getLayoutPageTemplateEntryOrderByComparator("name", "asc");
+			LayoutPageTemplateEntryNameComparator.getInstance(true);
 
 		return LayoutPageTemplateEntryServiceUtil.getLayoutPageTemplateEntries(
 			_themeDisplay.getCompanyGroupId(),
@@ -297,17 +281,6 @@ public class SelectLayoutPageTemplateEntryDisplayContext {
 		return masterLayoutPageTemplateEntries;
 	}
 
-	public long getMasterLayoutPlid() {
-		if (_masterLayoutPlid != null) {
-			return _masterLayoutPlid;
-		}
-
-		_masterLayoutPlid = ParamUtil.getLong(
-			_httpServletRequest, "masterLayoutPlid");
-
-		return _masterLayoutPlid;
-	}
-
 	public String getRedirect() {
 		if (_redirect != null) {
 			return _redirect;
@@ -489,7 +462,6 @@ public class SelectLayoutPageTemplateEntryDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private Long _layoutPageTemplateCollectionId;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private Long _masterLayoutPlid;
 	private String _redirect;
 	private String _selectedTab;
 	private final ThemeDisplay _themeDisplay;

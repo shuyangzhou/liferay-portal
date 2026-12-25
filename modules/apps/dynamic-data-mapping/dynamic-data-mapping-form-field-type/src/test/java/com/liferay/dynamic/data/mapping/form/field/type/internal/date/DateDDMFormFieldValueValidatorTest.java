@@ -12,8 +12,6 @@ import com.liferay.dynamic.data.mapping.model.UnlocalizedValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
-import com.liferay.portal.json.JSONFactoryImpl;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.util.FastDateFormatFactoryImpl;
@@ -126,10 +124,6 @@ public class DateDDMFormFieldValueValidatorTest {
 
 	private static void _setUpDateDDMFormFieldValueValidator() {
 		_dateDDMFormFieldValueValidator = new DateDDMFormFieldValueValidator();
-
-		ReflectionTestUtil.setFieldValue(
-			_dateDDMFormFieldValueValidator, "jsonFactory",
-			new JSONFactoryImpl());
 	}
 
 	private static DateDDMFormFieldValueValidator

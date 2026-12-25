@@ -670,10 +670,7 @@ public class WorkflowTaskResourceImpl extends BaseWorkflowTaskResourceImpl {
 				).put(
 					"name", workflowTransition.getName()
 				).putAll(
-					addAction(
-						ActionKeys.UPDATE, workflowTask.getWorkflowTaskId(),
-						"postWorkflowTaskChangeTransition",
-						_kaleoTaskInstanceTokenModelResourcePermission)
+					actions.get("changeTransition")
 				).build());
 		}
 

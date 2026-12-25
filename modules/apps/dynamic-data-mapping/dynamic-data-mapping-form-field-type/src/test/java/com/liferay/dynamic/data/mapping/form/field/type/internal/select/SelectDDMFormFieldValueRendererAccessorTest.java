@@ -13,8 +13,6 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
-import com.liferay.portal.json.JSONFactoryImpl;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -70,38 +68,12 @@ public class SelectDDMFormFieldValueRendererAccessorTest {
 		ddmFormValues.addDDMFormFieldValue(ddmFormFieldValue);
 
 		SelectDDMFormFieldValueRenderer selectDDMFormFieldValueRenderer =
-			_createSelectDDMFormFieldValueRenderer();
+			new SelectDDMFormFieldValueRenderer();
 
 		Assert.assertEquals(
 			"option 1, option 2, option with &amp;",
 			selectDDMFormFieldValueRenderer.render(
 				ddmFormFieldValue, LocaleUtil.US));
 	}
-
-	private SelectDDMFormFieldValueAccessor
-		_createSelectDDMFormFieldValueAccessor() {
-
-		SelectDDMFormFieldValueAccessor selectDDMFormFieldValueAccessor =
-			new SelectDDMFormFieldValueAccessor();
-
-		selectDDMFormFieldValueAccessor.jsonFactory = _jsonFactory;
-
-		return selectDDMFormFieldValueAccessor;
-	}
-
-	private SelectDDMFormFieldValueRenderer
-			_createSelectDDMFormFieldValueRenderer()
-		throws Exception {
-
-		SelectDDMFormFieldValueRenderer selectDDMFormFieldValueRenderer =
-			new SelectDDMFormFieldValueRenderer();
-
-		selectDDMFormFieldValueRenderer.selectDDMFormFieldValueAccessor =
-			_createSelectDDMFormFieldValueAccessor();
-
-		return selectDDMFormFieldValueRenderer;
-	}
-
-	private final JSONFactory _jsonFactory = new JSONFactoryImpl();
 
 }

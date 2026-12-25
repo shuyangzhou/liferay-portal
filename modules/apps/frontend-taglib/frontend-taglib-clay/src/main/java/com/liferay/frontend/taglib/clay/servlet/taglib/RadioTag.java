@@ -8,7 +8,6 @@ package com.liferay.frontend.taglib.clay.servlet.taglib;
 import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag;
 import com.liferay.portal.kernel.util.Validator;
 
-import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;
 
 import java.util.Set;
@@ -17,13 +16,6 @@ import java.util.Set;
  * @author Chema Balsas
  */
 public class RadioTag extends BaseContainerTag {
-
-	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
 
 	public boolean getChecked() {
 		return _checked;
@@ -151,8 +143,6 @@ public class RadioTag extends BaseContainerTag {
 
 		return SKIP_BODY;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:radio:";
 
 	private boolean _checked;
 	private boolean _disabled;

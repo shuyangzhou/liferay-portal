@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.OrganizationLocalServiceUtil;
 import com.liferay.portal.kernel.service.permission.OrganizationPermissionUtil;
 import com.liferay.users.admin.constants.UserScreenNavigationEntryConstants;
 
@@ -52,15 +51,6 @@ public class UsersAdminPortletURLUtil {
 		}
 
 		return String.valueOf(renderURL);
-	}
-
-	public static String createParentOrganizationViewTreeURL(
-			long organizationId, RenderResponse renderResponse)
-		throws PortalException {
-
-		return createParentOrganizationViewTreeURL(
-			OrganizationLocalServiceUtil.fetchOrganization(organizationId),
-			renderResponse);
 	}
 
 	public static String createParentOrganizationViewTreeURL(

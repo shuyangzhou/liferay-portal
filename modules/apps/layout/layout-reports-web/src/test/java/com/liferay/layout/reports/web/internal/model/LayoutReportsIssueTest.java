@@ -43,24 +43,6 @@ public class LayoutReportsIssueTest {
 	}
 
 	@Test
-	public void testEquals() {
-		LayoutReportsIssue layoutReportsIssue1 = new LayoutReportsIssue(
-			Collections.singletonList(
-				new LayoutReportsIssue.Detail(
-					LayoutReportsIssue.Detail.Key.MISSING_IMG_ALT_ATTRIBUTES,
-					_getLighthouseAuditJSONObject(100))),
-			LayoutReportsIssue.Key.SEO);
-		LayoutReportsIssue layoutReportsIssue2 = new LayoutReportsIssue(
-			Collections.singletonList(
-				new LayoutReportsIssue.Detail(
-					LayoutReportsIssue.Detail.Key.MISSING_IMG_ALT_ATTRIBUTES,
-					_getLighthouseAuditJSONObject(100))),
-			LayoutReportsIssue.Key.SEO);
-
-		Assert.assertTrue(layoutReportsIssue1.equals(layoutReportsIssue2));
-	}
-
-	@Test
 	public void testNewLayoutReportsIssue() {
 		LayoutReportsIssue layoutReportsIssue = new LayoutReportsIssue(
 			Collections.singletonList(

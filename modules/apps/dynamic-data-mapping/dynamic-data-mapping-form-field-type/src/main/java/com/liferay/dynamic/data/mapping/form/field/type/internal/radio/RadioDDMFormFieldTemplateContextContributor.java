@@ -12,11 +12,6 @@ import com.liferay.dynamic.data.mapping.form.field.type.internal.util.DDMFormFie
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldRenderingContext;
-import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONException;
-import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -26,7 +21,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marcellus Tavares
@@ -49,7 +43,7 @@ public class RadioDDMFormFieldTemplateContextContributor
 			"options", _getOptions(ddmFormField, ddmFormFieldRenderingContext)
 		).put(
 			"predefinedValue",
-			getValue(
+			DDMFormFieldTypeUtil.getValue(
 				GetterUtil.getString(
 					DDMFormFieldTypeUtil.getPropertyValue(
 						ddmFormField, ddmFormFieldRenderingContext.getLocale(),
@@ -57,7 +51,7 @@ public class RadioDDMFormFieldTemplateContextContributor
 					"[]"))
 		).put(
 			"value",
-			getValue(
+			DDMFormFieldTypeUtil.getValue(
 				GetterUtil.getString(
 					ddmFormFieldRenderingContext.getValue(), "[]"))
 		).build();
@@ -91,24 +85,6 @@ public class RadioDDMFormFieldTemplateContextContributor
 		return ddmFormFieldOptions;
 	}
 
-	protected String getValue(String valueString) {
-		try {
-			JSONArray jsonArray = jsonFactory.createJSONArray(valueString);
-
-			return GetterUtil.getString(jsonArray.get(0));
-		}
-		catch (JSONException jsonException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(jsonException);
-			}
-
-			return valueString;
-		}
-	}
-
-	@Reference
-	protected JSONFactory jsonFactory;
-
 	private List<Object> _getOptions(
 		DDMFormField ddmFormField,
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
@@ -121,8 +97,5 @@ public class RadioDDMFormFieldTemplateContextContributor
 
 		return radioDDMFormFieldContextHelper.getOptions();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		RadioDDMFormFieldTemplateContextContributor.class);
 
 }

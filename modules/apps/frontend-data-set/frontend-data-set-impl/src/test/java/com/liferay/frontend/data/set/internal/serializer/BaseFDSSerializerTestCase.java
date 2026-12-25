@@ -18,17 +18,18 @@ import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.data.set.sort.FDSSorts;
 import com.liferay.frontend.data.set.view.FDSView;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -36,6 +37,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -64,48 +66,28 @@ public abstract class BaseFDSSerializerTestCase {
 
 		systemFDSSerializer.fdsCreationMenuRegistry =
 			new FDSCreationMenuRegistryImpl(
-				(ServiceTrackerMap
-					<String,
-					 ServiceTrackerCustomizerFactory.ServiceWrapper
-						 <FDSCreationMenu>>)_registerServiceTrackerMap(
-							 ServiceTrackerMapFactory.openSingleValueMap(
-								 bundleContext, FDSCreationMenu.class,
-								 "frontend.data.set.name",
-								 ServiceTrackerCustomizerFactory.
-									 <FDSCreationMenu>serviceWrapper(
-										 bundleContext))));
+				(ServiceTrackerMap<String, FDSCreationMenu>)
+					_registerServiceTrackerMap(
+						ServiceTrackerMapFactory.openSingleValueMap(
+							bundleContext, FDSCreationMenu.class,
+							"frontend.data.set.name")));
 		systemFDSSerializer.fdsItemsActionsRegistry =
 			new FDSItemsActionsRegistryImpl(
-				(ServiceTrackerMap
-					<String,
-					 ServiceTrackerCustomizerFactory.ServiceWrapper
-						 <FDSItemsActions>>)_registerServiceTrackerMap(
-							 ServiceTrackerMapFactory.openSingleValueMap(
-								 bundleContext, FDSItemsActions.class,
-								 "frontend.data.set.name",
-								 ServiceTrackerCustomizerFactory.
-									 <FDSItemsActions>serviceWrapper(
-										 bundleContext))));
+				(ServiceTrackerMap<String, FDSItemsActions>)
+					_registerServiceTrackerMap(
+						ServiceTrackerMapFactory.openSingleValueMap(
+							bundleContext, FDSItemsActions.class,
+							"frontend.data.set.name")));
 		systemFDSSerializer.fdsSortsRegistry = new FDSSortsRegistryImpl(
-			(ServiceTrackerMap
-				<String,
-				 ServiceTrackerCustomizerFactory.ServiceWrapper<FDSSorts>>)
-					 _registerServiceTrackerMap(
-						 ServiceTrackerMapFactory.openSingleValueMap(
-							 bundleContext, FDSSorts.class,
-							 "frontend.data.set.name",
-							 ServiceTrackerCustomizerFactory.
-								 <FDSSorts>serviceWrapper(bundleContext))));
+			(ServiceTrackerMap<String, FDSSorts>)_registerServiceTrackerMap(
+				ServiceTrackerMapFactory.openSingleValueMap(
+					bundleContext, FDSSorts.class, "frontend.data.set.name")));
 		systemFDSSerializer.fdsViewRegistry = new FDSViewRegistryImpl(
-			(ServiceTrackerMap
-				<String,
-				 List<ServiceTrackerCustomizerFactory.ServiceWrapper<FDSView>>>)
-					 _registerServiceTrackerMap(
-						 ServiceTrackerMapFactory.openMultiValueMap(
-							 bundleContext, FDSView.class,
-							 "frontend.data.set.name",
-							 ServiceTrackerCustomizerFactory.
-								 <FDSView>serviceWrapper(bundleContext))));
+			(ServiceTrackerMap<String, List<FDSView>>)
+				_registerServiceTrackerMap(
+					ServiceTrackerMapFactory.openMultiValueMap(
+						bundleContext, FDSView.class,
+						"frontend.data.set.name")));
 		systemFDSSerializer.systemFDSEntryRegistry =
 			new SystemFDSEntryRegistryImpl(
 				(ServiceTrackerMap<String, SystemFDSEntry>)
@@ -113,6 +95,26 @@ public abstract class BaseFDSSerializerTestCase {
 						ServiceTrackerMapFactory.openSingleValueMap(
 							bundleContext, SystemFDSEntry.class,
 							"frontend.data.set.name")));
+
+		ThemeDisplay themeDisplay = Mockito.mock(ThemeDisplay.class);
+
+		Mockito.when(
+			themeDisplay.getScopeGroupId()
+		).thenReturn(
+			SCOPE_GROUP_ID
+		);
+
+		Mockito.when(
+			themeDisplay.getUser()
+		).thenReturn(
+			Mockito.mock(User.class)
+		);
+
+		Mockito.when(
+			httpServletRequest.getAttribute(WebKeys.THEME_DISPLAY)
+		).thenReturn(
+			themeDisplay
+		);
 	}
 
 	@After
@@ -286,6 +288,8 @@ public abstract class BaseFDSSerializerTestCase {
 	protected static final String REST_ENDPOINT = "/endpoint";
 
 	protected static final String REST_SCHEMA = "schema";
+
+	protected static final long SCOPE_GROUP_ID = RandomTestUtil.randomLong();
 
 	protected static final String[] STICKERS = RandomTestUtil.randomStrings(2);
 

@@ -12,11 +12,13 @@ import com.liferay.asset.link.service.AssetLinkLocalServiceUtil;
 import com.liferay.portal.kernel.exception.AvailableLocaleException;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.RequiredGroupException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
+import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -25,14 +27,14 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.sites.kernel.util.Sites;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.PortletRequest;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeMap;
@@ -42,45 +44,13 @@ import java.util.TreeMap;
  */
 public class ActionUtil {
 
-	public static long getRefererGroupId(ThemeDisplay themeDisplay)
-		throws Exception {
+	public static String getMergedIds(
+		String name, PortletRequest portletRequest) {
 
-		long refererGroupId = 0;
-
-		try {
-			Layout refererLayout = LayoutLocalServiceUtil.getLayout(
-				themeDisplay.getRefererPlid());
-
-			refererGroupId = refererLayout.getGroupId();
-		}
-		catch (NoSuchLayoutException noSuchLayoutException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchLayoutException);
-			}
-		}
-
-		return refererGroupId;
-	}
-
-	public static List<Long> getRoleIds(PortletRequest portletRequest) {
-		List<Long> roleIds = new ArrayList<>();
-
-		long[] siteRolesRoleIds = ArrayUtil.unique(
-			ParamUtil.getLongValues(
-				portletRequest, "siteRolesSearchContainerPrimaryKeys"));
-
-		for (long siteRolesRoleId : siteRolesRoleIds) {
-			if (siteRolesRoleId == 0) {
-				continue;
-			}
-
-			roleIds.add(siteRolesRoleId);
-		}
-
-		return roleIds;
+		return StringUtil.merge(
+			ArrayUtil.remove(
+				ArrayUtil.unique(ParamUtil.getLongValues(portletRequest, name)),
+				0));
 	}
 
 	public static ServiceContext getServiceContext(
@@ -107,24 +77,6 @@ public class ActionUtil {
 		serviceContext.setAssetTagNames(assetEntry.getTagNames());
 
 		return serviceContext;
-	}
-
-	public static List<Long> getTeamIds(PortletRequest portletRequest) {
-		List<Long> teamIds = new ArrayList<>();
-
-		long[] teamsTeamIds = ArrayUtil.unique(
-			ParamUtil.getLongValues(
-				portletRequest, "teamsSearchContainerPrimaryKeys"));
-
-		for (long teamsTeamId : teamsTeamIds) {
-			if (teamsTeamId == 0) {
-				continue;
-			}
-
-			teamIds.add(teamsTeamId);
-		}
-
-		return teamIds;
 	}
 
 	public static TreeMap<String, String> toTreeMap(
@@ -158,6 +110,38 @@ public class ActionUtil {
 		}
 
 		return treeMap;
+	}
+
+	public static void updateActive(
+			ActionRequest actionRequest, boolean active,
+			GroupService groupService)
+		throws Exception {
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		long groupId = ParamUtil.getLong(actionRequest, "groupId");
+
+		if ((groupId == themeDisplay.getDoAsGroupId()) ||
+			(groupId == themeDisplay.getScopeGroupId()) ||
+			(groupId == _getRefererGroupId(themeDisplay))) {
+
+			throw new RequiredGroupException.MustNotDeleteCurrentGroup(groupId);
+		}
+
+		Group group = groupService.getGroup(groupId);
+
+		ServiceContext serviceContext = getServiceContext(
+			actionRequest, groupId);
+
+		groupService.updateGroup(
+			groupId, group.getParentGroupId(), group.getNameMap(),
+			group.getDescriptionMap(), group.getType(), null,
+			group.isManualMembership(), group.getMembershipRestriction(),
+			group.getFriendlyURL(), group.isInheritContent(), active,
+			serviceContext);
+
+		themeDisplay.setScopeGroupId(groupId);
 	}
 
 	public static void updateLayoutSetPrototypesLinks(
@@ -228,6 +212,29 @@ public class ActionUtil {
 			group, mergeLayoutSetPrototype, publicLayoutSetPrototypeId,
 			privateLayoutSetPrototypeId, publicLayoutSetPrototypeLinkEnabled,
 			privateLayoutSetPrototypeLinkEnabled);
+	}
+
+	private static long _getRefererGroupId(ThemeDisplay themeDisplay)
+		throws Exception {
+
+		long refererGroupId = 0;
+
+		try {
+			Layout refererLayout = LayoutLocalServiceUtil.getLayout(
+				themeDisplay.getRefererPlid());
+
+			refererGroupId = refererLayout.getGroupId();
+		}
+		catch (NoSuchLayoutException noSuchLayoutException) {
+
+			// LPS-52675
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchLayoutException);
+			}
+		}
+
+		return refererGroupId;
 	}
 
 	private static final int _LAYOUT_SET_VISIBILITY_PRIVATE = 1;

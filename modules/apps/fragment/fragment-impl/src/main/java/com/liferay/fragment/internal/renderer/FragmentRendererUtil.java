@@ -45,10 +45,8 @@ public class FragmentRendererUtil {
 			}
 		}
 
-		Class<?>[] interfaces = clazz.getInterfaces();
-
-		if (interfaces.length != 0) {
-			for (Class<?> anInterface : interfaces) {
+		while (clazz != null) {
+			for (Class<?> anInterface : clazz.getInterfaces()) {
 				List<InfoItemRenderer<?>> infoItemRenderers =
 					infoItemRendererRegistry.getInfoItemRenderers(
 						anInterface.getName());
@@ -57,16 +55,11 @@ public class FragmentRendererUtil {
 					return infoItemRenderers;
 				}
 			}
+
+			clazz = clazz.getSuperclass();
 		}
 
-		Class<?> superClass = clazz.getSuperclass();
-
-		if (superClass == null) {
-			return null;
-		}
-
-		return getInfoItemRenderers(
-			className, superClass, infoItemRendererRegistry);
+		return null;
 	}
 
 	public static void printPortletMessageInfo(

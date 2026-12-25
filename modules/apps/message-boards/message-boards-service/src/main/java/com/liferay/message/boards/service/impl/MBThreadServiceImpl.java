@@ -34,7 +34,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -100,10 +99,6 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 		long[] categoryIds = _mbCategoryService.getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
 
-		if (categoryIds.length == 0) {
-			return Collections.emptyList();
-		}
-
 		List<Long> threadIds = null;
 
 		if (includeAnonymous) {
@@ -145,10 +140,6 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 		long[] categoryIds = _mbCategoryService.getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
-
-		if (categoryIds.length == 0) {
-			return Collections.emptyList();
-		}
 
 		List<Long> threadIds = null;
 
@@ -219,10 +210,6 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 		long[] categoryIds = _mbCategoryService.getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
 
-		if (categoryIds.length == 0) {
-			return 0;
-		}
-
 		if (includeAnonymous) {
 			return _mbMessageFinder.filterCountByG_U_MD_C_S(
 				groupId, userId, modifiedDate, categoryIds, status);
@@ -264,10 +251,6 @@ public class MBThreadServiceImpl extends MBThreadServiceBaseImpl {
 
 		long[] categoryIds = _mbCategoryService.getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
-
-		if (categoryIds.length == 0) {
-			return 0;
-		}
 
 		if (userId <= 0) {
 			return _mbMessageFinder.filterCountByG_U_C_S(

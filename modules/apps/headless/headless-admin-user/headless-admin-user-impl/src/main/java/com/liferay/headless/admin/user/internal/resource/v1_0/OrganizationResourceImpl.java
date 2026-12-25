@@ -792,16 +792,15 @@ public class OrganizationResourceImpl
 		}
 	}
 
-	private com.liferay.portal.kernel.model.Organization
-			_addAccountEntryOrganizationRel(
-				AccountBrief accountBrief,
-				com.liferay.portal.kernel.model.Organization organization)
+	private void _addAccountEntryOrganizationRel(
+			AccountBrief accountBrief,
+			com.liferay.portal.kernel.model.Organization organization)
 		throws Exception {
 
 		String externalReferenceCode = accountBrief.getExternalReferenceCode();
 
 		if (Validator.isNull(externalReferenceCode)) {
-			return organization;
+			return;
 		}
 
 		try {
@@ -821,11 +820,9 @@ public class OrganizationResourceImpl
 				_log.debug(duplicateAccountEntryOrganizationRelException);
 			}
 		}
-
-		return organization;
 	}
 
-	private com.liferay.portal.kernel.model.Organization _addGroupRole(
+	private void _addGroupRole(
 			com.liferay.portal.kernel.model.Organization organization,
 			RoleBrief roleBrief)
 		throws Exception {
@@ -833,7 +830,7 @@ public class OrganizationResourceImpl
 		String externalReferenceCode = roleBrief.getExternalReferenceCode();
 
 		if (Validator.isNull(externalReferenceCode)) {
-			return organization;
+			return;
 		}
 
 		Role role = _roleService.getOrAddEmptyRole(
@@ -843,8 +840,6 @@ public class OrganizationResourceImpl
 
 		_groupService.addRoleGroups(
 			role.getRoleId(), new long[] {organization.getGroupId()});
-
-		return organization;
 	}
 
 	private ServiceContext _createServiceContext(Organization organization)
@@ -1454,7 +1449,7 @@ public class OrganizationResourceImpl
 
 		if (ArrayUtil.isNotEmpty(accountBriefs)) {
 			for (AccountBrief accountBrief : accountBriefs) {
-				serviceBuilderOrganization = _addAccountEntryOrganizationRel(
+				_addAccountEntryOrganizationRel(
 					accountBrief, serviceBuilderOrganization);
 			}
 		}
@@ -1463,8 +1458,7 @@ public class OrganizationResourceImpl
 
 		if (ArrayUtil.isNotEmpty(roleBriefs)) {
 			for (RoleBrief roleBrief : roleBriefs) {
-				serviceBuilderOrganization = _addGroupRole(
-					serviceBuilderOrganization, roleBrief);
+				_addGroupRole(serviceBuilderOrganization, roleBrief);
 			}
 		}
 

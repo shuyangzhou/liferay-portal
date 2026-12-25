@@ -26,10 +26,8 @@ public class LayoutValidator {
 	}
 
 	public static boolean hasBlacklistedChar(String string) {
-		for (char c : _BLACKLIST_CHARS) {
-			if (string.indexOf(c) >= 0) {
-				return true;
-			}
+		if (getBlacklistCharacter(string) != null) {
+			return true;
 		}
 
 		return false;

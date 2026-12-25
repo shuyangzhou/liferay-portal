@@ -64,7 +64,7 @@ public class PatcherFixValidator {
 		}
 
 		validateProductVersion();
-		validatePatcherProjectVersionId();
+		_validatePatcherProjectVersionId();
 
 		long patcherProjectVersionId = ParamUtil.getLong(
 			_httpServletRequest, "patcherProjectVersionId");
@@ -78,10 +78,6 @@ public class PatcherFixValidator {
 		}
 
 		validateKey();
-	}
-
-	public void validateBuilds(PatcherFix patcherFix) throws Exception {
-		validatePatcherFix(patcherFix);
 	}
 
 	public void validateCommittish() throws Exception {
@@ -106,33 +102,7 @@ public class PatcherFixValidator {
 		}
 	}
 
-	public void validateDelete(PatcherFix patcherFix) throws Exception {
-		validatePatcherFix(patcherFix);
-
-		PatcherFixUtil.validateDelete(patcherFix);
-	}
-
-	public void validateEdit(PatcherFix patcherFix) throws Exception {
-		validatePatcherFix(patcherFix);
-	}
-
-	public void validateEditCommentsField(PatcherFix patcherFix)
-		throws Exception {
-
-		validatePatcherFix(patcherFix);
-	}
-
-	public void validateEditFixPackFields(PatcherFix patcherFix)
-		throws Exception {
-
-		validatePatcherFix(patcherFix);
-	}
-
 	public void validateExclude(PatcherFix patcherFix) throws Exception {
-		validatePatcherFix(patcherFix);
-	}
-
-	public void validateFixes(PatcherFix patcherFix) throws Exception {
 		validatePatcherFix(patcherFix);
 	}
 
@@ -140,10 +110,7 @@ public class PatcherFixValidator {
 		String gitRemoteURL = ParamUtil.getString(
 			_httpServletRequest, "gitRemoteURL");
 
-		Pattern pattern = Pattern.compile(
-			PatcherConstants.GIT_REMOTE_URL_REGEX);
-
-		Matcher matcher = pattern.matcher(gitRemoteURL);
+		Matcher matcher = _gitRemoteURLPattern.matcher(gitRemoteURL);
 
 		if (!matcher.find()) {
 			throw new PortalException("the-fix-github-url-is-invalid");
@@ -264,38 +231,6 @@ public class PatcherFixValidator {
 		}
 	}
 
-	public void validatePatcherProjectVersionId() throws Exception {
-		long patcherProjectVersionId = ParamUtil.getLong(
-			_httpServletRequest, "patcherProjectVersionId");
-
-		validatePatcherProjectVersionId(patcherProjectVersionId);
-	}
-
-	public void validatePatcherProjectVersionId(long patcherProjectVersionId)
-		throws Exception {
-
-		if (patcherProjectVersionId == 0) {
-			throw new PortalException("the-project-version-is-invalid");
-		}
-	}
-
-	public void validatePatcherProjectVersionName() throws Exception {
-		String patcherProjectVersionName = ParamUtil.getString(
-			_httpServletRequest, "patcherProjectVersionName");
-
-		if (Validator.isNull(patcherProjectVersionName)) {
-			throw new PortalException("the-project-version-name-is-invalid");
-		}
-
-		PatcherProjectVersion patcherProjectVersion =
-			PatcherProjectVersionLocalServiceUtil.
-				fetchPatcherProjectVersionByName(patcherProjectVersionName);
-
-		if (patcherProjectVersion == null) {
-			throw new PortalException("the-project-version-name-is-invalid");
-		}
-	}
-
 	public void validateProductVersion() throws Exception {
 		long patcherProductVersionId = ParamUtil.getLong(
 			_httpServletRequest, "patcherProductVersionId");
@@ -307,19 +242,6 @@ public class PatcherFixValidator {
 		if (patcherProductVersion == null) {
 			throw new PortalException("the-product-version-id-is-invalid");
 		}
-	}
-
-	public void validateSaveByName() throws Exception {
-		validatePatcherProjectVersionName();
-
-		String patcherProjectVersionName = ParamUtil.getString(
-			_httpServletRequest, "patcherProjectVersionName");
-
-		PatcherProjectVersion patcherProjectVersion =
-			PatcherProjectVersionLocalServiceUtil.
-				fetchPatcherProjectVersionByName(patcherProjectVersionName);
-
-		validateName(patcherProjectVersion.getPatcherProjectVersionId());
 	}
 
 	public void validateSetFixPackFields(PatcherFix patcherFix)
@@ -626,15 +548,17 @@ public class PatcherFixValidator {
 		}
 	}
 
-	public void validateUpdateCommentsField(PatcherFix patcherFix)
-		throws Exception {
+	private void _validatePatcherProjectVersionId() throws Exception {
+		long patcherProjectVersionId = ParamUtil.getLong(
+			_httpServletRequest, "patcherProjectVersionId");
 
-		validatePatcherFix(patcherFix);
+		if (patcherProjectVersionId == 0) {
+			throw new PortalException("the-project-version-is-invalid");
+		}
 	}
 
-	public void validateView(PatcherFix patcherFix) throws Exception {
-		validatePatcherFix(patcherFix);
-	}
+	private static final Pattern _gitRemoteURLPattern = Pattern.compile(
+		PatcherConstants.GIT_REMOTE_URL_REGEX);
 
 	private final HttpServletRequest _httpServletRequest;
 

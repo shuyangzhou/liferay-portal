@@ -17,8 +17,6 @@ public class DropdownActionsTag extends DropdownMenuTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		setDisplayType("unstyled");
 		setIcon("ellipsis-v");
 		setMonospaced(true);
@@ -39,7 +37,5 @@ public class DropdownActionsTag extends DropdownMenuTag {
 
 		return super.processCssClasses(cssClasses);
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:dropdown-actions:";
 
 }

@@ -174,7 +174,9 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 		}
 
 		try {
-			if (!portletId.equals(DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM)) {
+			if (Validator.isNotNull(portletId) &&
+				!portletId.equals(DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM)) {
+
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						"No dynamic data mapping permission checker found " +
@@ -432,10 +434,6 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 		DDMFormField ddmFormField,
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext,
 		long folderId, long repositoryId, ThemeDisplay themeDisplay) {
-
-		if (_itemSelector == null) {
-			return StringPool.BLANK;
-		}
 
 		long groupId = GetterUtil.getLong(
 			ddmFormFieldRenderingContext.getProperty("groupId"));

@@ -62,8 +62,7 @@ public class EntityExtensionContainerResponseFilter
 
 		EntityExtensionHandler entityExtensionHandler =
 			_getEntityExtensionHandler(
-				containerResponseContext.getEntityClass(), contextResolver,
-				mediaType);
+				containerResponseContext.getEntityClass(), contextResolver);
 
 		if (entityExtensionHandler == null) {
 			return;
@@ -85,8 +84,8 @@ public class EntityExtensionContainerResponseFilter
 	}
 
 	private EntityExtensionHandler _getEntityExtensionHandler(
-		Class<?> clazz, ContextResolver<EntityExtensionHandler> contextResolver,
-		MediaType mediaType) {
+		Class<?> clazz,
+		ContextResolver<EntityExtensionHandler> contextResolver) {
 
 		if (clazz == null) {
 			return null;
@@ -97,7 +96,7 @@ public class EntityExtensionContainerResponseFilter
 
 		if (entityExtensionHandler == null) {
 			entityExtensionHandler = _getEntityExtensionHandler(
-				clazz.getSuperclass(), contextResolver, mediaType);
+				clazz.getSuperclass(), contextResolver);
 		}
 
 		return entityExtensionHandler;

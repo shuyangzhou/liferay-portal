@@ -81,11 +81,6 @@ public class KaleoProcessAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return KaleoProcess.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "kaleo-process";
 	}

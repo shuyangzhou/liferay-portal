@@ -29,8 +29,6 @@ public class DropdownMenuTag extends ButtonTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		_empty = DropdownItemListUtil.isEmpty(_dropdownItems);
 
 		if (_empty) {
@@ -60,7 +58,6 @@ public class DropdownMenuTag extends ButtonTag {
 	protected void cleanUp() {
 		super.cleanUp();
 
-		_buttonType = null;
 		_dropdownItems = null;
 		_empty = null;
 		_menuProps = null;
@@ -83,9 +80,6 @@ public class DropdownMenuTag extends ButtonTag {
 		return super.prepareProps(props);
 	}
 
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:dropdown-menu:";
-
-	private String _buttonType;
 	private List<DropdownItem> _dropdownItems;
 	private Boolean _empty;
 	private Map<String, String> _menuProps;

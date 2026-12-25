@@ -73,7 +73,6 @@ public class ObjectMapperUtil {
 					SerializationFeature.WRITE_ENUMS_USING_TO_STRING, true);
 				enable(SerializationFeature.INDENT_OUTPUT);
 				setDateFormat(new VulcanISO8601DateFormat());
-				setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
 				setSerializationInclusion(JsonInclude.Include.NON_NULL);
 				setVisibility(
 					PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);

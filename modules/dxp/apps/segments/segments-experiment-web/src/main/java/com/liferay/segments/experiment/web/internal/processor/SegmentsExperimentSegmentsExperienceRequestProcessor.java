@@ -96,19 +96,22 @@ public class SegmentsExperimentSegmentsExperienceRequestProcessor
 			}
 		}
 
-		segmentsExperienceId = _getCurrentSegmentsExperienceId(
+		SegmentsExperience segmentsExperience = _fetchCurrentSegmentsExperience(
 			groupId, plid, httpServletRequest);
 
-		if (segmentsExperienceId != -1) {
+		if (segmentsExperience != null) {
 			SegmentsExperiment segmentsExperiment =
 				_segmentsExperimentLocalService.fetchSegmentsExperiment(
 					themeDisplay.getScopeGroupId(),
-					_getSegmentsExperienceKey(segmentsExperienceId), plid);
+					segmentsExperience.getSegmentsExperienceKey(), plid);
 
 			if (segmentsExperiment != null) {
 				httpServletRequest.setAttribute(
 					SegmentsExperimentWebKeys.SEGMENTS_EXPERIMENT,
 					segmentsExperiment);
+
+				segmentsExperienceId =
+					segmentsExperience.getSegmentsExperienceId();
 
 				if (_log.isDebugEnabled()) {
 					_log.debug(
@@ -192,17 +195,18 @@ public class SegmentsExperimentSegmentsExperienceRequestProcessor
 			segmentsExperienceIds);
 	}
 
-	private long _getCurrentSegmentsExperienceId(
+	private SegmentsExperience _fetchCurrentSegmentsExperience(
 		long groupId, long plid, HttpServletRequest httpServletRequest) {
 
 		Cookie cookie = SegmentsCookieManagerUtil.getCookie(
 			httpServletRequest, plid);
 
-		if (cookie == null) {
-			return -1;
+		if ((cookie == null) || Validator.isNull(cookie.getValue())) {
+			return null;
 		}
 
-		return _getSegmentsExperienceId(groupId, cookie.getValue(), plid);
+		return _segmentsExperienceLocalService.fetchSegmentsExperience(
+			groupId, cookie.getValue(), plid);
 	}
 
 	private long _getSegmentsExperienceId(

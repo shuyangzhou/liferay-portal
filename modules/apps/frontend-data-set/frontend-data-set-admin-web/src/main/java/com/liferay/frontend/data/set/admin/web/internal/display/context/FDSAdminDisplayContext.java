@@ -44,7 +44,6 @@ import jakarta.portlet.ResourceURL;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author Marko Cikos
@@ -79,19 +78,16 @@ public class FDSAdminDisplayContext {
 	public JSONArray getCellClientExtensionRenderersJSONArray()
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)_renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		return JSONUtil.toJSONArray(
 			_cetManager.getCETs(
-				themeDisplay.getCompanyId(), null,
+				_themeDisplay.getCompanyId(), null,
 				ClientExtensionEntryConstants.TYPE_FDS_CELL_RENDERER,
 				Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS), null),
 			fdsCellRendererCET -> JSONUtil.put(
 				"externalReferenceCode",
 				fdsCellRendererCET.getExternalReferenceCode()
 			).put(
-				"name", fdsCellRendererCET.getName(themeDisplay.getLocale())
+				"name", fdsCellRendererCET.getName(_themeDisplay.getLocale())
 			));
 	}
 
@@ -149,28 +145,22 @@ public class FDSAdminDisplayContext {
 	}
 
 	public JSONArray getFDSFilterCETsJSONArray() throws Exception {
-		ThemeDisplay themeDisplay = (ThemeDisplay)_renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		return JSONUtil.toJSONArray(
 			_cetManager.getCETs(
-				themeDisplay.getCompanyId(), null,
+				_themeDisplay.getCompanyId(), null,
 				ClientExtensionEntryConstants.TYPE_FDS_FILTER,
 				Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS), null),
 			fdsFilterCET -> JSONUtil.put(
 				"externalReferenceCode", fdsFilterCET.getExternalReferenceCode()
 			).put(
-				"name", fdsFilterCET.getName(themeDisplay.getLocale())
+				"name", fdsFilterCET.getName(_themeDisplay.getLocale())
 			));
 	}
 
 	public JSONArray getFDSVisualizationModeCETsJSONArray() throws Exception {
-		ThemeDisplay themeDisplay = (ThemeDisplay)_renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		return JSONUtil.toJSONArray(
 			(List<FDSVisualizationModeCET>)(List)_cetManager.getCETs(
-				themeDisplay.getCompanyId(), null,
+				_themeDisplay.getCompanyId(), null,
 				ClientExtensionEntryConstants.TYPE_FDS_VISUALIZATION_MODE,
 				Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS), null),
 			fdsVisualizationModeCET -> JSONUtil.put(
@@ -180,7 +170,7 @@ public class FDSAdminDisplayContext {
 				"icon", fdsVisualizationModeCET.getIcon()
 			).put(
 				"name",
-				fdsVisualizationModeCET.getName(themeDisplay.getLocale())
+				fdsVisualizationModeCET.getName(_themeDisplay.getLocale())
 			).put(
 				"sections", fdsVisualizationModeCET.getSections()
 			));
@@ -235,14 +225,11 @@ public class FDSAdminDisplayContext {
 		List<FDSAdminPortlet.CompanyScopedOpenAPIResource>
 			companyScopedOpenAPIResources = _serviceTrackerList.toList();
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)_renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		companyScopedOpenAPIResources = ListUtil.filter(
 			companyScopedOpenAPIResources,
 			companyScopedOpenAPIResource ->
 				companyScopedOpenAPIResource.matches(
-					themeDisplay.getCompanyId()));
+					_themeDisplay.getCompanyId()));
 
 		Collections.sort(
 			companyScopedOpenAPIResources,
@@ -288,15 +275,8 @@ public class FDSAdminDisplayContext {
 	}
 
 	public JSONArray getSystemFDSEntryJSONArray() throws Exception {
-		Set<String> systemFDSNames =
-			_systemFDSEntryRegistry.getSystemFDSNames();
-
-		if (systemFDSNames == null) {
-			return JSONFactoryUtil.createJSONArray();
-		}
-
 		return JSONUtil.toJSONArray(
-			systemFDSNames,
+			_systemFDSEntryRegistry.getSystemFDSNames(),
 			systemFDSName -> {
 				SystemFDSEntry systemFDSEntry =
 					_systemFDSEntryRegistry.getSystemFDSEntry(systemFDSName);

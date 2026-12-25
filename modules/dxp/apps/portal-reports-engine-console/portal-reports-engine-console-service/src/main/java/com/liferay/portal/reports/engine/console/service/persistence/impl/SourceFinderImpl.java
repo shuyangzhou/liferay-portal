@@ -44,22 +44,6 @@ public class SourceFinderImpl
 	public int filterCountByG_N_DU(
 		long groupId, String name, String driverUrl, boolean andOperator) {
 
-		return _countByG_N_DU(groupId, name, driverUrl, andOperator);
-	}
-
-	@Override
-	public List<Source> filterFindByG_N_DU(
-		long groupId, String name, String driverUrl, boolean andOperator,
-		int start, int end, OrderByComparator<Source> orderByComparator) {
-
-		return _findByG_N_DU(
-			groupId, name, driverUrl, andOperator, start, end,
-			orderByComparator);
-	}
-
-	private int _countByG_N_DU(
-		long groupId, String name, String driverUrl, boolean andOperator) {
-
 		if (Validator.isNull(name) || Validator.isNull(driverUrl)) {
 			andOperator = true;
 		}
@@ -125,7 +109,8 @@ public class SourceFinderImpl
 		}
 	}
 
-	private List<Source> _findByG_N_DU(
+	@Override
+	public List<Source> filterFindByG_N_DU(
 		long groupId, String name, String driverUrl, boolean andOperator,
 		int start, int end, OrderByComparator<Source> orderByComparator) {
 

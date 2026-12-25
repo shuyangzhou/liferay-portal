@@ -61,10 +61,6 @@ public class FDSAdminPortlet extends MVCPortlet {
 			_openAPIResourcePath = openAPIResourcePath;
 		}
 
-		public long getCompanyId() {
-			return _companyId;
-		}
-
 		public String getOpenAPIResourcePath() {
 			return _openAPIResourcePath;
 		}
@@ -86,8 +82,7 @@ public class FDSAdminPortlet extends MVCPortlet {
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerList = ServiceTrackerListFactory.open(
 			bundleContext, null, "(openapi.resource=true)",
-			new CompanyScopedRESTApplicationServiceTrackerCustomizer(
-				bundleContext));
+			new CompanyScopedRESTApplicationServiceTrackerCustomizer());
 	}
 
 	@Deactivate
@@ -164,17 +159,7 @@ public class FDSAdminPortlet extends MVCPortlet {
 		public void removedService(
 			ServiceReference<Object> serviceReference,
 			CompanyScopedOpenAPIResource companyScopedOpenAPIResource) {
-
-			_bundleContext.ungetService(serviceReference);
 		}
-
-		private CompanyScopedRESTApplicationServiceTrackerCustomizer(
-			BundleContext bundleContext) {
-
-			_bundleContext = bundleContext;
-		}
-
-		private final BundleContext _bundleContext;
 
 	}
 

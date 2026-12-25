@@ -130,7 +130,9 @@ public class EditLayoutMVCActionCommand extends BaseMVCActionCommand {
 				layout.getStyleBookEntryScopeERC(),
 				layout.getFaviconFileEntryERC(),
 				layout.getFaviconFileEntryScopeERC(),
-				layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+				layout.getMasterLayoutPageTemplateEntryERC(),
+				layout.getMasterLayoutPageTemplateEntryScopeERC(),
+				serviceContext);
 
 			UnicodeProperties formTypeSettingsUnicodeProperties =
 				PropertiesParamUtil.getProperties(
@@ -157,6 +159,7 @@ public class EditLayoutMVCActionCommand extends BaseMVCActionCommand {
 					draftLayout.getFaviconFileEntryERC(),
 					draftLayout.getFaviconFileEntryScopeERC(),
 					draftLayout.getMasterLayoutPageTemplateEntryERC(),
+					draftLayout.getMasterLayoutPageTemplateEntryScopeERC(),
 					serviceContext);
 			}
 
@@ -189,6 +192,9 @@ public class EditLayoutMVCActionCommand extends BaseMVCActionCommand {
 			LayoutTypePortlet layoutTypePortlet =
 				(LayoutTypePortlet)layout.getLayoutType();
 
+			layoutTypeSettingsUnicodeProperties.putAll(
+				formTypeSettingsUnicodeProperties);
+
 			if (type.equals(LayoutConstants.TYPE_PORTLET)) {
 				String layoutTemplateId = ParamUtil.getString(
 					uploadPortletRequest, "layoutTemplateId",
@@ -199,9 +205,6 @@ public class EditLayoutMVCActionCommand extends BaseMVCActionCommand {
 				layoutTypePortlet.setLayoutTemplateId(
 					themeDisplay.getUserId(), layoutTemplateId);
 
-				layoutTypeSettingsUnicodeProperties.putAll(
-					formTypeSettingsUnicodeProperties);
-
 				boolean layoutCustomizable = GetterUtil.getBoolean(
 					layoutTypeSettingsUnicodeProperties.get(
 						LayoutConstants.CUSTOMIZABLE_LAYOUT));
@@ -210,13 +213,6 @@ public class EditLayoutMVCActionCommand extends BaseMVCActionCommand {
 					layoutTypePortlet.removeCustomization(
 						layoutTypeSettingsUnicodeProperties);
 				}
-			}
-			else {
-				layoutTypeSettingsUnicodeProperties.putAll(
-					formTypeSettingsUnicodeProperties);
-
-				layoutTypeSettingsUnicodeProperties.putAll(
-					layout.getTypeSettingsProperties());
 			}
 
 			layout = _layoutService.updateTypeSettings(

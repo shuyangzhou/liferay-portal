@@ -11,7 +11,6 @@ import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.rest.dto.v1_0.ObjectEntry;
 import com.liferay.portal.kernel.util.MapUtil;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -37,13 +36,7 @@ public class ObjectEntry1to1ObjectRelationshipElementsParserImpl
 			ObjectRelationship objectRelationship, Object value)
 		throws Exception {
 
-		ObjectEntry objectEntry = parseOne(value);
-
-		if (objectEntry == null) {
-			return Collections.emptyList();
-		}
-
-		return Collections.singletonList(objectEntry);
+		return parseSingletonList(value);
 	}
 
 	@Override

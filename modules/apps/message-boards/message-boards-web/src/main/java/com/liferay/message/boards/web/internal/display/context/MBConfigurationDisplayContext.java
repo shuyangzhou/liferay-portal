@@ -85,37 +85,6 @@ public class MBConfigurationDisplayContext {
 		).build();
 	}
 
-	public PortletURL getPortletURL() {
-		if (_portletURL != null) {
-			return _portletURL;
-		}
-
-		_portletURL = PortletURLBuilder.createRenderURL(
-			_renderResponse
-		).setActionName(
-			"editConfiguration"
-		).setMVCPath(
-			"/edit_configuration.jsp"
-		).setPortletResource(
-			ParamUtil.getString(_httpServletRequest, "portletResource")
-		).setParameter(
-			"portletConfiguration", Boolean.TRUE
-		).setParameter(
-			"settingsScope",
-			PortletPreferencesFactoryConstants.SETTINGS_SCOPE_PORTLET_INSTANCE
-		).buildPortletURL();
-
-		return _portletURL;
-	}
-
-	public PortletURL getRedirect() {
-		return PortletURLBuilder.create(
-			getPortletURL()
-		).setNavigation(
-			getNavigation()
-		).buildPortletURL();
-	}
-
 	public List<SelectOption> getSelectOptions(Set<Locale> locales)
 		throws Exception {
 
@@ -179,6 +148,29 @@ public class MBConfigurationDisplayContext {
 		return LanguageUtil.get(_httpServletRequest, getNavigation());
 	}
 
+	private PortletURL _getPortletURL() {
+		if (_portletURL != null) {
+			return _portletURL;
+		}
+
+		_portletURL = PortletURLBuilder.createRenderURL(
+			_renderResponse
+		).setActionName(
+			"editConfiguration"
+		).setMVCPath(
+			"/edit_configuration.jsp"
+		).setPortletResource(
+			ParamUtil.getString(_httpServletRequest, "portletResource")
+		).setParameter(
+			"portletConfiguration", Boolean.TRUE
+		).setParameter(
+			"settingsScope",
+			PortletPreferencesFactoryConstants.SETTINGS_SCOPE_PORTLET_INSTANCE
+		).buildPortletURL();
+
+		return _portletURL;
+	}
+
 	private UnsafeConsumer<VerticalNavItem, Exception>
 		_getVerticalNavItemUnsafeConsumer(String key) {
 
@@ -186,7 +178,7 @@ public class MBConfigurationDisplayContext {
 			verticalNavItem.setActive(Objects.equals(getNavigation(), key));
 			verticalNavItem.setHref(
 				PortletURLBuilder.create(
-					getPortletURL()
+					_getPortletURL()
 				).setNavigation(
 					key
 				).buildString());

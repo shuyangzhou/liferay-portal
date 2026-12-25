@@ -6,7 +6,6 @@
 package com.liferay.object.admin.rest.internal.dto.v1_0.util;
 
 import com.liferay.list.type.model.ListTypeDefinition;
-import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.ListTypeDefinitionLocalService;
 import com.liferay.list.type.service.ListTypeEntryLocalService;
 import com.liferay.object.admin.rest.dto.v1_0.ObjectField;
@@ -29,7 +28,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -37,7 +35,6 @@ import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -90,14 +87,6 @@ public class ObjectFieldUtil {
 					GetterUtil.getBoolean(objectField.getSystem()));
 		}
 
-		Map<String, ListTypeEntry> listTypeEntries = new HashMap<>();
-
-		ListUtil.isNotEmptyForEach(
-			listTypeEntryLocalService.getListTypeEntries(
-				listTypeDefinition.getListTypeDefinitionId()),
-			listTypeEntry -> listTypeEntries.put(
-				listTypeEntry.getKey(), listTypeEntry));
-
 		ObjectFieldSetting[] stateFlowObjectFieldSettings = ArrayUtil.filter(
 			objectField.getObjectFieldSettings(),
 			objectFieldSetting -> StringUtil.equals(
@@ -118,14 +107,10 @@ public class ObjectFieldUtil {
 
 				String key = objectStateJSONObject.getString("key");
 
-				if (listTypeEntries.remove(key) != null) {
-					continue;
-				}
-
 				listTypeEntryLocalService.addListTypeEntry(
 					null, userId, listTypeDefinition.getListTypeDefinitionId(),
 					key, Collections.singletonMap(LocaleUtil.getDefault(), key),
-					listTypeDefinition.isSystem());
+					0, listTypeDefinition.isSystem());
 			}
 		}
 
@@ -146,18 +131,12 @@ public class ObjectFieldUtil {
 		String defaultObjectFieldSettingValue = GetterUtil.getString(
 			defaultObjectFieldSettings[0].getValue());
 
-		listTypeEntries.remove(defaultObjectFieldSettingValue);
-
 		listTypeEntryLocalService.addListTypeEntry(
 			null, userId, listTypeDefinition.getListTypeDefinitionId(),
 			defaultObjectFieldSettingValue,
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), defaultObjectFieldSettingValue),
-			listTypeDefinition.isSystem());
-
-		for (ListTypeEntry listTypeEntry : listTypeEntries.values()) {
-			listTypeEntryLocalService.deleteListTypeEntry(listTypeEntry);
-		}
+			0, listTypeDefinition.isSystem());
 
 		return listTypeDefinition.getListTypeDefinitionId();
 	}

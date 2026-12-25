@@ -367,11 +367,11 @@ public class JenkinsUtil {
 		JSONArray existingJenkinsResultsJSONArray =
 			JSONFactoryUtil.createJSONArray(patcherFixJenkinsResults);
 
+		String newJobName = getJobName(newJenkinsResultJSONObject);
+
 		for (int i = 0; i < existingJenkinsResultsJSONArray.length(); i++) {
 			JSONObject existingJenkinsResultJSONObject =
 				existingJenkinsResultsJSONArray.getJSONObject(i);
-
-			String newJobName = getJobName(newJenkinsResultJSONObject);
 
 			String existingJobName = getJobName(
 				existingJenkinsResultJSONObject);
@@ -450,22 +450,11 @@ public class JenkinsUtil {
 	public static String getJobName(JSONObject jenkinsResultJSONObject)
 		throws Exception {
 
-		return getJobName(jenkinsResultJSONObject.toString());
+		return parseJobName(getStatusURL(jenkinsResultJSONObject));
 	}
 
 	public static String getJobName(String jenkinsResult) throws Exception {
-		String jobName = StringPool.BLANK;
-
-		Pattern pattern = Pattern.compile(
-			JenkinsConstants.JENKINS_JOB_NAME_REGEX);
-
-		Matcher matcher = pattern.matcher(getStatusURL(jenkinsResult));
-
-		if (matcher.find()) {
-			jobName = matcher.group(1);
-		}
-
-		return jobName;
+		return parseJobName(getStatusURL(jenkinsResult));
 	}
 
 	public static String getStatusURL(JSONObject jsonObject) {

@@ -108,16 +108,6 @@ public class ServerStatisticsHelper {
 		companyStatistics.reset();
 	}
 
-	public synchronized void unregister(String webId) {
-		CompanyStatistics companyStatistics = _companyStatisticsByWebId.remove(
-			webId);
-
-		if (companyStatistics != null) {
-			_companyStatisticsByCompanyId.remove(
-				companyStatistics.getCompanyId());
-		}
-	}
-
 	@Activate
 	protected void activate() {
 		CompanyStatistics companyStatistics = new CompanyStatistics();

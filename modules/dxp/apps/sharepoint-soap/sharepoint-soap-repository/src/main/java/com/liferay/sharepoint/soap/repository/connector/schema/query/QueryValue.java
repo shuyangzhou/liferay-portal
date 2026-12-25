@@ -24,7 +24,7 @@ public class QueryValue extends BaseNode {
 
 	public enum Type {
 
-		INTEGER, LOOKUP, TEXT
+		LOOKUP, TEXT
 
 	}
 

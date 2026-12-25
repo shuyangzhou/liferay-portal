@@ -222,7 +222,6 @@ public class BaseCardTag extends BaseContainerTag {
 
 		_actionDropdownItems = null;
 		_cardModel = null;
-		_data = null;
 		_disabled = null;
 		_groupName = null;
 		_href = null;
@@ -250,7 +249,6 @@ public class BaseCardTag extends BaseContainerTag {
 
 	private List<DropdownItem> _actionDropdownItems;
 	private BaseClayCard _cardModel;
-	private Map<String, String> _data;
 	private Boolean _disabled;
 	private String _groupName;
 	private String _href;

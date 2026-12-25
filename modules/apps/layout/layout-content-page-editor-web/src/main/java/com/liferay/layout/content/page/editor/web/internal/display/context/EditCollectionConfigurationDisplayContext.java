@@ -9,7 +9,6 @@ import com.liferay.info.collection.provider.ConfigurableInfoCollectionProvider;
 import com.liferay.info.collection.provider.InfoCollectionProvider;
 import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
 import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.item.selector.ItemSelector;
 import com.liferay.layout.content.page.editor.web.internal.util.InfoFormUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.layout.structure.LayoutStructureUtil;
 import com.liferay.layout.util.structure.CollectionStyledLayoutStructureItem;
@@ -39,11 +38,10 @@ public class EditCollectionConfigurationDisplayContext {
 	public EditCollectionConfigurationDisplayContext(
 		HttpServletRequest httpServletRequest,
 		InfoItemServiceRegistry infoItemServiceRegistry,
-		ItemSelector itemSelector, RenderResponse renderResponse) {
+		RenderResponse renderResponse) {
 
 		_httpServletRequest = httpServletRequest;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
-		_itemSelector = itemSelector;
 		_renderResponse = renderResponse;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
@@ -147,16 +145,6 @@ public class EditCollectionConfigurationDisplayContext {
 			_httpServletRequest, "segmentsExperienceId");
 
 		return _segmentsExperienceId;
-	}
-
-	public String getType() {
-		if (Validator.isNotNull(_type)) {
-			return _type;
-		}
-
-		_type = ParamUtil.getString(_httpServletRequest, "type");
-
-		return _type;
 	}
 
 	private String _getCollectionItemTypeLabel() {
@@ -271,12 +259,10 @@ public class EditCollectionConfigurationDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private String _itemId;
-	private final ItemSelector _itemSelector;
 	private Long _plid;
 	private String _redirect;
 	private final RenderResponse _renderResponse;
 	private Long _segmentsExperienceId;
 	private final ThemeDisplay _themeDisplay;
-	private String _type;
 
 }

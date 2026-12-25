@@ -65,8 +65,7 @@ public class RepeatableFieldInfoCollectionProviderItemSelectorView
 
 		RepeatableFieldsInfoItemFormProvider<?>
 			repeatableFieldsInfoItemFormProvider =
-				_infoItemServiceRegistry.getFirstInfoItemService(
-					RepeatableFieldsInfoItemFormProvider.class,
+				_getRepeatableFieldsInfoItemFormProvider(
 					itemSelectorCriterion.getItemType());
 
 		if (repeatableFieldsInfoItemFormProvider != null) {

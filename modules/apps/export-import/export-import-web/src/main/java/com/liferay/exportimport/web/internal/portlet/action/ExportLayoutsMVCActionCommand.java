@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -69,8 +68,6 @@ public class ExportLayoutsMVCActionCommand extends BaseMVCActionCommand {
 				actionRequest,
 				_portal.getPortletId(actionRequest) +
 					SessionMessages.KEY_SUFFIX_FORCE_SEND_REDIRECT);
-
-			hideDefaultSuccessMessage(actionRequest);
 
 			return;
 		}
@@ -123,7 +120,7 @@ public class ExportLayoutsMVCActionCommand extends BaseMVCActionCommand {
 					buildExportLayoutSettingsMap(
 						themeDisplay.getUserId(), groupId,
 						ParamUtil.getBoolean(actionRequest, "privateLayout"),
-						_getLayoutIds(actionRequest),
+						_exportImportHelper.getLayoutIds(actionRequest),
 						actionRequest.getParameterMap(),
 						themeDisplay.getLocale(), themeDisplay.getTimeZone());
 		}
@@ -153,12 +150,6 @@ public class ExportLayoutsMVCActionCommand extends BaseMVCActionCommand {
 				groupId, privateLayout,
 				SessionTreeJSClicks.getOpenNodes(
 					httpServletRequest, treeId + "SelectedNode")));
-	}
-
-	private long[] _getLayoutIds(PortletRequest portletRequest)
-		throws Exception {
-
-		return _exportImportHelper.getLayoutIds(portletRequest);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

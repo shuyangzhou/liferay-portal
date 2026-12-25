@@ -13,7 +13,7 @@ import com.liferay.taglib.util.TagResourceBundleUtil;
 import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;
 
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
@@ -24,8 +24,6 @@ public class ProgressBarTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		_value = Math.min(Math.max(_value, 0), 100);
 
 		return super.doStartTag();
@@ -64,7 +62,7 @@ public class ProgressBarTag extends BaseContainerTag {
 		super.cleanUp();
 
 		_fillBarClassName = null;
-		_messages = new HashMap<>();
+		_messages = Collections.emptyMap();
 		_value = 0;
 		_warn = false;
 	}
@@ -98,7 +96,7 @@ public class ProgressBarTag extends BaseContainerTag {
 
 		if (Validator.isNotNull(_fillBarClassName)) {
 			jspWriter.write(" ");
-			jspWriter.write(String.valueOf(_fillBarClassName));
+			jspWriter.write(_fillBarClassName);
 		}
 
 		jspWriter.write("\" role=\"progressbar\" style=\"width: ");
@@ -157,10 +155,8 @@ public class ProgressBarTag extends BaseContainerTag {
 		return false;
 	}
 
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:progressbar:";
-
 	private String _fillBarClassName;
-	private Map<String, String> _messages = new HashMap<>();
+	private Map<String, String> _messages = Collections.emptyMap();
 	private int _value;
 	private boolean _warn;
 

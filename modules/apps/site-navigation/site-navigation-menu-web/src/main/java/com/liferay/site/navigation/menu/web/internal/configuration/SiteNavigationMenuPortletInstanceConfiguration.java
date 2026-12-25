@@ -43,7 +43,7 @@ public interface SiteNavigationMenuPortletInstanceConfiguration {
 	@Meta.AD(deflt = "auto", name = "expand-sublevels", required = false)
 	public String expandedLevels();
 
-	@Meta.AD(deflt = "preview", name = "preview", required = false)
+	@Meta.AD(deflt = "false", name = "preview", required = false)
 	public boolean preview();
 
 	@Meta.AD(name = "root-menu-item-external-reference-code", required = false)

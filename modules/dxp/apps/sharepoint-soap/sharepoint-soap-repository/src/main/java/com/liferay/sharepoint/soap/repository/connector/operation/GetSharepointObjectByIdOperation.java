@@ -36,7 +36,7 @@ public final class GetSharepointObjectByIdOperation extends BaseOperation {
 				new QueryValue(String.valueOf(sharepointObjectId))));
 		QueryOptionsList queryOptionsList = new QueryOptionsList(
 			new FolderQueryOption(StringPool.BLANK),
-			new ViewAttributesQueryOption(true));
+			new ViewAttributesQueryOption());
 
 		return getSharepointObject(
 			_getSharepointObjectsByQueryOperation.execute(

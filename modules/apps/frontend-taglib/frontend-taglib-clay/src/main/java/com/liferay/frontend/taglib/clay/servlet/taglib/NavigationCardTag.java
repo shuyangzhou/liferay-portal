@@ -25,8 +25,6 @@ public class NavigationCardTag extends BaseCardTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		String href = getHref();
 
 		if (href != null) {
@@ -368,8 +366,6 @@ public class NavigationCardTag extends BaseCardTag {
 		jspWriter.write(HtmlUtil.escape(description));
 		jspWriter.write("</span></span></p>");
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:navigation-card:";
 
 	private String _cardType;
 	private boolean _cardTypeSet;

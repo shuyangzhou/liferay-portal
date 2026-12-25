@@ -11,6 +11,7 @@ import com.liferay.layout.admin.web.internal.handler.LayoutExceptionRequestHandl
 import com.liferay.layout.admin.web.internal.security.permission.resource.LayoutPageTemplateEntryPermission;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
+import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
 import com.liferay.layout.set.prototype.helper.LayoutSetPrototypeHelper;
 import com.liferay.portal.kernel.change.tracking.CTTransactionException;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -21,7 +22,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -136,16 +135,32 @@ public class AddContentLayoutMVCActionCommand
 				}
 
 				String masterLayoutPageTemplateEntryERC = null;
+				String masterLayoutPageTemplateEntryScopeERC = null;
 
 				if (layoutPageTemplateEntry != null) {
 					Layout layoutPageTemplateEntryLayout =
-						_layoutLocalService.fetchLayout(
+						layoutLocalService.fetchLayout(
 							layoutPageTemplateEntry.getPlid());
 
 					if (layoutPageTemplateEntryLayout != null) {
 						masterLayoutPageTemplateEntryERC =
 							layoutPageTemplateEntryLayout.
 								getMasterLayoutPageTemplateEntryERC();
+
+						LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+							_layoutPageTemplateEntryLocalService.
+								fetchLayoutPageTemplateEntryByPlid(
+									layoutPageTemplateEntryLayout.
+										getMasterLayoutPlid());
+
+						if (masterLayoutPageTemplateEntry != null) {
+							masterLayoutPageTemplateEntryScopeERC =
+								LayoutPageTemplateEntryUtil.getScopeERC(
+									LayoutPageTemplateEntryUtil.
+										fetchDesignLibraryGroup(
+											groupId,
+											masterLayoutPageTemplateEntry));
+						}
 					}
 				}
 
@@ -157,7 +172,7 @@ public class AddContentLayoutMVCActionCommand
 					LayoutConstants.TYPE_CONTENT,
 					typeSettingsUnicodeProperties.toString(), false, false,
 					new HashMap<>(), masterLayoutPageTemplateEntryERC,
-					serviceContext);
+					masterLayoutPageTemplateEntryScopeERC, serviceContext);
 			}
 
 			String redirectURL = getRedirectURL(
@@ -170,7 +185,7 @@ public class AddContentLayoutMVCActionCommand
 			MultiSessionMessages.add(actionRequest, "layoutAdded", layout);
 
 			ActionUtil.addFriendlyURLWarningSessionMessages(
-				_portal.getHttpServletRequest(actionRequest), layout,
+				portal.getHttpServletRequest(actionRequest), layout,
 				_layoutSetPrototypeHelper);
 
 			JSONPortletResponseUtil.writeJSON(
@@ -201,9 +216,6 @@ public class AddContentLayoutMVCActionCommand
 	}
 
 	@Reference
-	private LayoutLocalService _layoutLocalService;
-
-	@Reference
 	private LayoutPageTemplateEntryLocalService
 		_layoutPageTemplateEntryLocalService;
 
@@ -212,9 +224,6 @@ public class AddContentLayoutMVCActionCommand
 
 	@Reference
 	private LayoutSetPrototypeHelper _layoutSetPrototypeHelper;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference
 	private Sites _sites;

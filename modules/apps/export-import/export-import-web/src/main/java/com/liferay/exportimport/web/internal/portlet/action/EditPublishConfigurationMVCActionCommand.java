@@ -11,7 +11,6 @@ import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfi
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
-import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManagerUtil;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -20,7 +19,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -50,46 +48,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class EditPublishConfigurationMVCActionCommand
 	extends EditExportConfigurationMVCActionCommand {
-
-	@Override
-	protected void addSessionMessages(ActionRequest actionRequest)
-		throws Exception {
-
-		String portletId = portal.getPortletId(actionRequest);
-		long exportImportConfigurationId = ParamUtil.getLong(
-			actionRequest, "exportImportConfigurationId");
-
-		SessionMessages.add(
-			actionRequest, portletId + "exportImportConfigurationId",
-			exportImportConfigurationId);
-
-		String name = ParamUtil.getString(actionRequest, "name");
-		String description = ParamUtil.getString(actionRequest, "description");
-
-		SessionMessages.add(actionRequest, portletId + "name", name);
-		SessionMessages.add(
-			actionRequest, portletId + "description", description);
-
-		long groupId = ParamUtil.getLong(actionRequest, "groupId");
-
-		int exportImportConfigurationType =
-			ExportImportConfigurationConstants.TYPE_PUBLISH_LAYOUT_REMOTE;
-
-		boolean localPublishing = ParamUtil.getBoolean(
-			actionRequest, "localPublishing");
-
-		if (localPublishing) {
-			exportImportConfigurationType =
-				ExportImportConfigurationConstants.TYPE_PUBLISH_LAYOUT_LOCAL;
-		}
-
-		Map<String, Serializable> settingsMap =
-			exportImportConfigurationSettingsMapFactory.buildSettingsMap(
-				actionRequest, groupId, exportImportConfigurationType);
-
-		SessionMessages.add(
-			actionRequest, portletId + "settingsMap", settingsMap);
-	}
 
 	@Override
 	protected void doProcessAction(
@@ -152,6 +110,17 @@ public class EditPublishConfigurationMVCActionCommand
 		}
 	}
 
+	@Override
+	protected int getExportImportConfigurationType(
+		ActionRequest actionRequest) {
+
+		if (ParamUtil.getBoolean(actionRequest, "localPublishing")) {
+			return ExportImportConfigurationConstants.TYPE_PUBLISH_LAYOUT_LOCAL;
+		}
+
+		return ExportImportConfigurationConstants.TYPE_PUBLISH_LAYOUT_REMOTE;
+	}
+
 	protected void setRedirect(
 		ActionRequest actionRequest, ActionResponse actionResponse,
 		long backgroundTaskId) {
@@ -175,8 +144,8 @@ public class EditPublishConfigurationMVCActionCommand
 			actionRequest,
 			BackgroundTaskConstants.MESSAGE_KEY_BACKGROUND_TASK_ID);
 
-		BackgroundTask backgroundTask =
-			BackgroundTaskManagerUtil.getBackgroundTask(backgroundTaskId);
+		BackgroundTask backgroundTask = backgroundTaskManager.getBackgroundTask(
+			backgroundTaskId);
 
 		ExportImportConfiguration exportImportConfiguration =
 			exportImportConfigurationLocalService.getExportImportConfiguration(

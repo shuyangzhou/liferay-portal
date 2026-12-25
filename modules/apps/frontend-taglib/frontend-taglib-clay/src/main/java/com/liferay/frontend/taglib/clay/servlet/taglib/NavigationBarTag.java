@@ -26,8 +26,6 @@ public class NavigationBarTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		setContainerElement("nav");
 
 		return super.doStartTag();
@@ -162,8 +160,6 @@ public class NavigationBarTag extends BaseContainerTag {
 
 		return EVAL_BODY_INCLUDE;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:navigation_bar:";
 
 	private String _activeItemAriaCurrent = "page";
 	private boolean _inverted;

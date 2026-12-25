@@ -28,8 +28,6 @@ import java.nio.charset.Charset;
 
 import java.util.Objects;
 import java.util.concurrent.Future;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.apache.tika.Tika;
 import org.apache.tika.detect.Detector;
@@ -219,11 +217,6 @@ public class TextExtractorImpl implements TextExtractor {
 			if (ArrayUtil.isEmpty(_data)) {
 				return StringPool.BLANK;
 			}
-
-			Logger logger = Logger.getLogger(
-				"org.apache.tika.parsers.PDFParser");
-
-			logger.setLevel(Level.SEVERE);
 
 			try {
 				return _parseToString(

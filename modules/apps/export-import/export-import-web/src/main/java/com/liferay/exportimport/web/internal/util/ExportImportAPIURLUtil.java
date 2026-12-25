@@ -25,26 +25,13 @@ public class ExportImportAPIURLUtil {
 	public static String getAPIURL(
 		String endpoint, Group group, long plid, String portletId) {
 
-		if (Validator.isBlank(portletId)) {
-			return ScopeUtil.getAPIURL(group, endpoint);
-		}
-
 		Layout layout = getPortletLayout(plid, portletId);
 
-		if (layout == null) {
-			return StringBundler.concat(
-				ScopeUtil.getAPIURL(group, endpoint), "?portletId=",
-				URLEncoder.encode(portletId, StandardCharsets.UTF_8));
+		if (layout != null) {
+			group = GroupLocalServiceUtil.fetchGroup(layout.getGroupId());
 		}
 
-		return StringBundler.concat(
-			ScopeUtil.getAPIURL(
-				GroupLocalServiceUtil.fetchGroup(layout.getGroupId()),
-				endpoint),
-			"?portletId=", URLEncoder.encode(portletId, StandardCharsets.UTF_8),
-			"&sitePageExternalReferenceCode=",
-			URLEncoder.encode(
-				layout.getExternalReferenceCode(), StandardCharsets.UTF_8));
+		return _getAPIURL(endpoint, group, layout, portletId);
 	}
 
 	public static Layout getPortletLayout(long plid, String portletId) {
@@ -64,24 +51,29 @@ public class ExportImportAPIURLUtil {
 	public static String getPublishAPIURL(
 		String endpoint, Group liveGroup, long plid, String portletId) {
 
-		String apiURL = ScopeUtil.getAPIURL(liveGroup, endpoint);
+		return _getAPIURL(
+			endpoint, liveGroup, getPortletLayout(plid, portletId), portletId);
+	}
+
+	private static String _getAPIURL(
+		String endpoint, Group group, Layout layout, String portletId) {
+
+		String apiURL = ScopeUtil.getAPIURL(group, endpoint);
 
 		if (Validator.isBlank(portletId)) {
 			return apiURL;
 		}
 
-		Layout layout = getPortletLayout(plid, portletId);
+		apiURL +=
+			"?portletId=" +
+				URLEncoder.encode(portletId, StandardCharsets.UTF_8);
 
 		if (layout == null) {
-			return StringBundler.concat(
-				apiURL, "?portletId=",
-				URLEncoder.encode(portletId, StandardCharsets.UTF_8));
+			return apiURL;
 		}
 
 		return StringBundler.concat(
-			apiURL, "?portletId=",
-			URLEncoder.encode(portletId, StandardCharsets.UTF_8),
-			"&sitePageExternalReferenceCode=",
+			apiURL, "&sitePageExternalReferenceCode=",
 			URLEncoder.encode(
 				layout.getExternalReferenceCode(), StandardCharsets.UTF_8));
 	}

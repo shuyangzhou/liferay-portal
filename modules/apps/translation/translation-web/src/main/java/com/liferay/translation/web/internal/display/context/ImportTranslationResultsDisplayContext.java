@@ -38,8 +38,8 @@ public class ImportTranslationResultsDisplayContext implements Serializable {
 
 	public ImportTranslationResultsDisplayContext(
 		long classNameId, long classPK, long companyId, long groupId,
-		List<Map<String, String>> failureMessages, String fileName,
-		List<String> successMessages, String title, int workflowAction,
+		List<Map<String, String>> failureMessages, List<String> successMessages,
+		String title, int workflowAction,
 		WorkflowDefinitionLinkLocalService workflowDefinitionLinkLocalService) {
 
 		_classNameId = classNameId;
@@ -47,7 +47,6 @@ public class ImportTranslationResultsDisplayContext implements Serializable {
 		_companyId = companyId;
 		_groupId = groupId;
 		_failureMessages = failureMessages;
-		_fileName = fileName;
 		_successMessages = successMessages;
 		_title = title;
 		_workflowAction = workflowAction;
@@ -103,10 +102,6 @@ public class ImportTranslationResultsDisplayContext implements Serializable {
 
 	public int getFailureMessagesCount() {
 		return _failureMessages.size();
-	}
-
-	public String getFileName() {
-		return _fileName;
 	}
 
 	public String getImportTranslationURL(
@@ -231,7 +226,6 @@ public class ImportTranslationResultsDisplayContext implements Serializable {
 	private final long _classPK;
 	private final long _companyId;
 	private final List<Map<String, String>> _failureMessages;
-	private final String _fileName;
 	private final long _groupId;
 	private String _redirect;
 	private final List<String> _successMessages;

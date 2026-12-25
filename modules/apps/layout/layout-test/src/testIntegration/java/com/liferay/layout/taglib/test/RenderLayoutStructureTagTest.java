@@ -812,10 +812,10 @@ public class RenderLayoutStructureTagTest {
 
 		ContentLayoutTestUtil.publishLayout(draftMasterLayout, masterLayout);
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
 			draftLayout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		return _layoutLocalService.getLayout(draftLayout.getPlid());
 	}
@@ -2722,7 +2722,7 @@ public class RenderLayoutStructureTagTest {
 		Layout draftLayout = layout.fetchDraftLayout();
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY, _serviceContext);
 

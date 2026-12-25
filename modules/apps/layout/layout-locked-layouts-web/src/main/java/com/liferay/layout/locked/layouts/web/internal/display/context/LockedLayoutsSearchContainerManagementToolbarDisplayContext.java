@@ -65,8 +65,8 @@ public class LockedLayoutsSearchContainerManagementToolbarDisplayContext
 			StringPool.BLANK
 		).setParameter(
 			"orderByCol",
-			LockedLayoutsDisplayContext.LockedLayoutOrder.LockedLayoutOrderType.
-				LAST_AUTOSAVE.getValue()
+			LockedLayoutsDisplayContext.LockedLayoutOrderType.LAST_AUTOSAVE.
+				getValue()
 		).setParameter(
 			"orderByType", "desc"
 		).setParameter(
@@ -103,7 +103,6 @@ public class LockedLayoutsSearchContainerManagementToolbarDisplayContext
 		}
 
 		return LabelItemListBuilder.add(
-			() -> lockedLayoutType != null,
 			labelItem -> {
 				labelItem.putData(
 					"removeLabelURL",
@@ -179,23 +178,20 @@ public class LockedLayoutsSearchContainerManagementToolbarDisplayContext
 	}
 
 	private List<DropdownItem> _getOrderDropdownItems() {
-		LockedLayoutsDisplayContext.LockedLayoutOrder lockedLayoutOrder =
-			_lockedLayoutsDisplayContext.getLockedLayoutOrder();
-
 		return new DropdownItemList() {
 			{
-				for (LockedLayoutsDisplayContext.LockedLayoutOrder.
-						LockedLayoutOrderType lockedLayoutOrderType :
-							LockedLayoutsDisplayContext.LockedLayoutOrder.
-								LockedLayoutOrderType.values()) {
+				for (LockedLayoutsDisplayContext.LockedLayoutOrderType
+						lockedLayoutOrderType :
+							LockedLayoutsDisplayContext.LockedLayoutOrderType.
+								values()) {
 
 					add(
 						dropdownItem -> {
 							dropdownItem.setActive(
 								Objects.equals(
-									lockedLayoutOrderType,
-									lockedLayoutOrder.
-										getLockedLayoutOrderType()));
+									lockedLayoutOrderType.getValue(),
+									_lockedLayoutsDisplayContext.
+										getOrderByCol()));
 							dropdownItem.setHref(
 								getPortletURL(), "orderByCol",
 								lockedLayoutOrderType.getValue(), "orderByType",

@@ -37,9 +37,6 @@ public abstract class BaseLayoutsItemSelectorView
 	implements ItemSelectorView<LayoutItemSelectorCriterion>,
 			   LayoutItemSelectorView {
 
-	public static final String LAYOUT_ITEM_SELECTOR_VIEW_DISPLAY_CONTEXT =
-		"LAYOUT_ITEM_SELECTOR_VIEW_DISPLAY_CONTEXT";
-
 	@Override
 	public Class<LayoutItemSelectorCriterion> getItemSelectorCriterionClass() {
 		return LayoutItemSelectorCriterion.class;

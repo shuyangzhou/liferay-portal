@@ -356,10 +356,6 @@ public class EditStyleBookEntryDisplayContext {
 		int fragmentCollectionsCount =
 			FragmentCollectionServiceUtil.getFragmentCollectionsCount(groupIds);
 
-		if (_fragmentCollectionContributorRegistry == null) {
-			return fragmentCollectionsCount;
-		}
-
 		List<FragmentCollectionContributor> fragmentCollectionContributors =
 			_fragmentCollectionContributorRegistry.
 				getFragmentCollectionContributors();

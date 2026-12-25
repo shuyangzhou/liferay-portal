@@ -40,14 +40,6 @@ public class SiteNavigationMenuStagedModelDataHandler
 	}
 
 	@Override
-	public SiteNavigationMenu fetchStagedModelByUuidAndGroupId(
-		String uuid, long groupId) {
-
-		return _stagedModelRepository.fetchStagedModelByUuidAndGroupId(
-			uuid, groupId);
-	}
-
-	@Override
 	public String[] getClassNames() {
 		return CLASS_NAMES;
 	}

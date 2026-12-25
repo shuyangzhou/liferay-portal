@@ -986,13 +986,7 @@ public class LayoutLocalServiceWrapper
 			return null;
 		}
 
-		Layout layout = fetchLayout(friendlyURLEntry.getClassPK());
-
-		if (layout != null) {
-			return layout;
-		}
-
-		return null;
+		return fetchLayout(friendlyURLEntry.getClassPK());
 	}
 
 	private FragmentEntryLink _fetchTargetLayoutFragmentEntryLink(
@@ -1295,13 +1289,6 @@ public class LayoutLocalServiceWrapper
 		}
 
 		if (targetLayout.isDraftLayout()) {
-			UnicodeProperties typeSettingsUnicodeProperties =
-				UnicodePropertiesBuilder.create(
-					true
-				).fastLoad(
-					sourceLayout.getTypeSettings()
-				).build();
-
 			return UnicodePropertiesBuilder.create(
 				true
 			).fastLoad(
@@ -1309,14 +1296,6 @@ public class LayoutLocalServiceWrapper
 			).setProperty(
 				LayoutTypeSettingsConstants.KEY_PUBLISHED,
 				Boolean.FALSE.toString()
-			).setProperty(
-				"query-string",
-				typeSettingsUnicodeProperties.getProperty("query-string")
-			).setProperty(
-				"target", typeSettingsUnicodeProperties.getProperty("target")
-			).setProperty(
-				"targetType",
-				typeSettingsUnicodeProperties.getProperty("targetType")
 			).buildString();
 		}
 
@@ -1834,7 +1813,7 @@ public class LayoutLocalServiceWrapper
 				imageBytes = image.getTextObj();
 			}
 
-			Layout layout = updateLayout(
+			return updateLayout(
 				_targetLayout.getGroupId(), _targetLayout.isPrivateLayout(),
 				_targetLayout.getLayoutId(),
 				_getTypeSettings(_sourceLayout, _targetLayout), imageBytes,
@@ -1843,23 +1822,9 @@ public class LayoutLocalServiceWrapper
 				_sourceLayout.getStyleBookEntryScopeERC(),
 				_sourceLayout.getCss(), _sourceLayout.getFaviconFileEntryERC(),
 				_sourceLayout.getFaviconFileEntryScopeERC(),
-				_sourceLayout.getMasterLayoutPageTemplateEntryERC());
-
-			String masterLayoutPageTemplateEntryScopeERC =
-				_getMasterLayoutPageTemplateEntryScopeERC();
-
-			if (StringUtil.equals(
-					GetterUtil.getString(masterLayoutPageTemplateEntryScopeERC),
-					layout.getMasterLayoutPageTemplateEntryScopeERC())) {
-
-				return layout;
-			}
-
-			return updateMasterLayoutPageTemplateEntry(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId(),
-				layout.getMasterLayoutPageTemplateEntryERC(),
-				masterLayoutPageTemplateEntryScopeERC);
+				_sourceLayout.getMasterLayoutPageTemplateEntryERC(),
+				GetterUtil.getString(
+					_getMasterLayoutPageTemplateEntryScopeERC()));
 		}
 
 		private CopyLayoutCallable(
@@ -1958,7 +1923,7 @@ public class LayoutLocalServiceWrapper
 			long masterLayoutPlid = _sourceLayout.getMasterLayoutPlid();
 
 			if (masterLayoutPlid <= 0) {
-				return null;
+				return _getSourceMasterLayoutPageTemplateEntryScopeERC();
 			}
 
 			LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
@@ -1966,7 +1931,7 @@ public class LayoutLocalServiceWrapper
 					fetchLayoutPageTemplateEntryByPlid(masterLayoutPlid);
 
 			if (masterLayoutPageTemplateEntry == null) {
-				return null;
+				return _getSourceMasterLayoutPageTemplateEntryScopeERC();
 			}
 
 			Group group = _groupLocalService.fetchGroup(
@@ -1976,6 +1941,27 @@ public class LayoutLocalServiceWrapper
 				(group.getGroupId() == _targetLayout.getGroupId())) {
 
 				return null;
+			}
+
+			return group.getExternalReferenceCode();
+		}
+
+		private String _getSourceMasterLayoutPageTemplateEntryScopeERC() {
+			String masterLayoutPageTemplateEntryScopeERC =
+				_sourceLayout.getMasterLayoutPageTemplateEntryScopeERC();
+
+			if (Validator.isNotNull(masterLayoutPageTemplateEntryScopeERC) ||
+				Validator.isNull(
+					_sourceLayout.getMasterLayoutPageTemplateEntryERC())) {
+
+				return masterLayoutPageTemplateEntryScopeERC;
+			}
+
+			Group group = _groupLocalService.fetchGroup(
+				_sourceLayout.getGroupId());
+
+			if ((group == null) || !group.isDepot()) {
+				return masterLayoutPageTemplateEntryScopeERC;
 			}
 
 			return group.getExternalReferenceCode();

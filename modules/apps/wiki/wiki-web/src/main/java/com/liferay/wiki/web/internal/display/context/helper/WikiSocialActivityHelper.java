@@ -92,19 +92,6 @@ public class WikiSocialActivityHelper {
 			JSONObject extraDataJSONObject, ResourceBundle resourceBundle)
 		throws PortalException {
 
-		double version = extraDataJSONObject.getDouble("version", 0);
-
-		WikiPage socialActivityWikiPage = null;
-
-		if (version == 0) {
-			socialActivityWikiPage = WikiPageLocalServiceUtil.fetchPage(
-				page.getNodeId(), page.getTitle());
-		}
-		else {
-			socialActivityWikiPage = WikiPageLocalServiceUtil.fetchPage(
-				page.getNodeId(), page.getTitle(), version);
-		}
-
 		User socialActivityUser = UserLocalServiceUtil.fetchUser(
 			socialActivity.getUserId());
 
@@ -171,11 +158,19 @@ public class WikiSocialActivityHelper {
 				 (type == WikiActivityKeys.UPDATE_PAGE)) {
 
 			String pageURL = null;
+			WikiPage socialActivityWikiPage = null;
+			double version = extraDataJSONObject.getDouble("version", 0);
 
 			if (version == 0) {
+				socialActivityWikiPage = WikiPageLocalServiceUtil.fetchPage(
+					page.getNodeId(), page.getTitle());
+
 				pageURL = _getPageURL(socialActivityWikiPage);
 			}
 			else {
+				socialActivityWikiPage = WikiPageLocalServiceUtil.fetchPage(
+					page.getNodeId(), page.getTitle(), version);
+
 				pageURL = _getPageURL(socialActivityWikiPage, version);
 			}
 

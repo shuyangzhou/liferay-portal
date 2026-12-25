@@ -8,13 +8,10 @@ package com.liferay.osb.patcher.web.internal.portlet.action;
 import com.liferay.osb.patcher.constants.PatcherFixConstants;
 import com.liferay.osb.patcher.constants.PatcherPortletKeys;
 import com.liferay.osb.patcher.constants.WorkflowConstants;
-import com.liferay.osb.patcher.model.PatcherBuild;
 import com.liferay.osb.patcher.model.PatcherFix;
 import com.liferay.osb.patcher.permission.resource.PatcherPermission;
-import com.liferay.osb.patcher.service.PatcherBuildLocalService;
 import com.liferay.osb.patcher.service.PatcherFixLocalService;
 import com.liferay.osb.patcher.util.JenkinsUtil;
-import com.liferay.osb.patcher.util.PatcherBuildUtil;
 import com.liferay.osb.patcher.util.PatcherUtil;
 import com.liferay.osb.patcher.web.internal.validator.PatcherFixValidator;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -27,8 +24,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -91,32 +86,8 @@ public class AddFixesMVCActionCommand extends BaseMVCActionCommand {
 			patcherProjectVersionId, committish, gitRemoteURL, patcherFixName,
 			type, WorkflowConstants.STATUS_FIX_ADDING);
 
-		List<PatcherBuild> patcherBuilds =
-			_patcherBuildLocalService.getPatcherFixPatcherBuilds(
-				patcherFix.getPatcherFixId());
-
-		for (PatcherBuild patcherBuild : patcherBuilds) {
-			List<PatcherFix> incompletePatcherFixes =
-				PatcherBuildUtil.getIncompletePatcherFixes(patcherBuild);
-
-			if (incompletePatcherFixes.size() > 2) {
-				continue;
-			}
-
-			patcherBuild = _patcherBuildLocalService.updateStatus(
-				themeDisplay.getUserId(), patcherBuild.getPatcherBuildId(),
-				PatcherBuildUtil.getNextPatcherBuildWorkflowStatus(
-					patcherBuild, PatcherBuildUtil.isMergeOnly(patcherBuild)));
-
-			PatcherBuildUtil.workflowParentPatcherBuild(
-				themeDisplay.getUser(), patcherBuild);
-		}
-
 		JenkinsUtil.sendAgentJenkinsRequest(themeDisplay.getUser(), patcherFix);
 	}
-
-	@Reference
-	private PatcherBuildLocalService _patcherBuildLocalService;
 
 	@Reference
 	private PatcherFixLocalService _patcherFixLocalService;

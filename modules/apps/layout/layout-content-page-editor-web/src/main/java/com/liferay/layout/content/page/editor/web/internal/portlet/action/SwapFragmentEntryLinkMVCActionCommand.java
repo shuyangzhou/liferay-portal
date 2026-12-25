@@ -161,7 +161,7 @@ public class SwapFragmentEntryLinkMVCActionCommand
 				ParamUtil.getLong(actionRequest, "groupId"), fragmentEntryKey,
 				serviceContext.getLocale());
 
-		if ((fragmentEntry == null) && (fragmentRenderer == null)) {
+		if (fragmentEntry == null) {
 			throw new NoSuchEntryException();
 		}
 
@@ -186,10 +186,6 @@ public class SwapFragmentEntryLinkMVCActionCommand
 
 		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink(
 			actionRequest);
-
-		if (fragmentEntryLink == null) {
-			return null;
-		}
 
 		JSONObject editableValuesJSONObject =
 			_fragmentEntryLinkManager.mergeEditableValuesJSONObject(
@@ -250,10 +246,6 @@ public class SwapFragmentEntryLinkMVCActionCommand
 
 			FragmentEntryLink fragmentEntryLink = _cloneFragmentEntryLink(
 				actionRequest, actionResponse);
-
-			if (fragmentEntryLink == null) {
-				return jsonObject;
-			}
 
 			long fragmentEntryLinkId = ParamUtil.getLong(
 				actionRequest, "fragmentEntryLinkId");

@@ -152,14 +152,6 @@ public class DisplayPageTypeContext {
 			return false;
 		}
 
-		InfoItemDetailsProvider<?> infoItemDetailsProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemDetailsProvider.class, _className);
-
-		if (infoItemDetailsProvider == null) {
-			return false;
-		}
-
 		InfoPermissionProvider infoPermissionProvider =
 			_infoItemServiceRegistry.getFirstInfoItemService(
 				InfoPermissionProvider.class, _className);

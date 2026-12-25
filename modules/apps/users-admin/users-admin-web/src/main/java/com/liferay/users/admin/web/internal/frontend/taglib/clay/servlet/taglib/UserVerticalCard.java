@@ -32,15 +32,6 @@ public class UserVerticalCard extends BaseUserCard {
 		_showActions = showActions;
 	}
 
-	public UserVerticalCard(
-		RenderRequest renderRequest, RowChecker rowChecker, User user) {
-
-		super(user, renderRequest, rowChecker);
-
-		_renderResponse = null;
-		_showActions = false;
-	}
-
 	@Override
 	public List<DropdownItem> getActionDropdownItems() {
 		if (!_showActions) {

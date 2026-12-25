@@ -121,12 +121,10 @@ public class OrgLaborFormDisplay {
 
 			List<SelectOptionDisplay> closeSelectOptionDisplays =
 				_buildSelectOptionDisplays(
-					locale,
 					GetterUtil.getInteger(
 						modelAttributes.get(shortDayName + "Close"), -1));
 			List<SelectOptionDisplay> openSelectOptionDisplays =
 				_buildSelectOptionDisplays(
-					locale,
 					GetterUtil.getInteger(
 						modelAttributes.get(shortDayName + "Open"), -1));
 
@@ -139,13 +137,8 @@ public class OrgLaborFormDisplay {
 		return dayRowDisplays;
 	}
 
-	private List<SelectOptionDisplay> _buildSelectOptionDisplays(
-		Locale locale, int time) {
-
+	private List<SelectOptionDisplay> _buildSelectOptionDisplays(int time) {
 		List<SelectOptionDisplay> selectOptionDisplays = new ArrayList<>();
-
-		Format timeFormat = FastDateFormatFactoryUtil.getSimpleDateFormat(
-			"HH:mm", locale);
 
 		Calendar calendar = CalendarFactoryUtil.getCalendar();
 
@@ -159,12 +152,12 @@ public class OrgLaborFormDisplay {
 		while (calendar.get(Calendar.DATE) == today) {
 			int timeOfDayValue = GetterUtil.getInteger(
 				StringUtil.replace(
-					timeFormat.format(calendar.getTime()), CharPool.COLON,
+					_timeFormat.format(calendar.getTime()), CharPool.COLON,
 					StringPool.BLANK));
 
 			selectOptionDisplays.add(
 				new SelectOptionDisplay(
-					timeFormat.format(calendar.getTime()), timeOfDayValue,
+					_timeFormat.format(calendar.getTime()), timeOfDayValue,
 					time == timeOfDayValue));
 
 			calendar.add(Calendar.MINUTE, 30);

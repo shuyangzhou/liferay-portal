@@ -58,16 +58,10 @@ public class WikiPortletInstanceSettingsHelper {
 	}
 
 	public String getDisplayStyle() {
-		if (_displayStyle != null) {
-			return _displayStyle;
-		}
-
 		WikiPortletInstanceConfiguration wikiPortletInstanceConfiguration =
 			_wikiRequestHelper.getWikiPortletInstanceConfiguration();
 
-		_displayStyle = wikiPortletInstanceConfiguration.displayStyle();
-
-		return _displayStyle;
+		return wikiPortletInstanceConfiguration.displayStyle();
 	}
 
 	public long getDisplayStyleGroupId() {
@@ -91,16 +85,10 @@ public class WikiPortletInstanceSettingsHelper {
 	}
 
 	public String[] getHiddenNodes() {
-		if (_hiddenNodes != null) {
-			return _hiddenNodes;
-		}
-
 		WikiPortletInstanceConfiguration wikiPortletInstanceConfiguration =
 			_wikiRequestHelper.getWikiPortletInstanceConfiguration();
 
-		_hiddenNodes = wikiPortletInstanceConfiguration.hiddenNodes();
-
-		return _hiddenNodes;
+		return wikiPortletInstanceConfiguration.hiddenNodes();
 	}
 
 	public String[] getVisibleNodeNames() throws PortalException {
@@ -111,73 +99,39 @@ public class WikiPortletInstanceSettingsHelper {
 		return _visibleNodeNames;
 	}
 
-	public Boolean isEnableCommentRatings() {
-		if (_enableCommentRatings != null) {
-			return _enableCommentRatings;
-		}
-
+	public boolean isEnableCommentRatings() {
 		WikiPortletInstanceConfiguration wikiPortletInstanceConfiguration =
 			_wikiRequestHelper.getWikiPortletInstanceConfiguration();
 
-		_enableCommentRatings =
-			wikiPortletInstanceConfiguration.enableCommentRatings();
-
-		return _enableCommentRatings;
+		return wikiPortletInstanceConfiguration.enableCommentRatings();
 	}
 
-	public Boolean isEnableComments() {
-		if (_enableComments != null) {
-			return _enableComments;
-		}
-
+	public boolean isEnableComments() {
 		WikiPortletInstanceConfiguration wikiPortletInstanceConfiguration =
 			_wikiRequestHelper.getWikiPortletInstanceConfiguration();
 
-		_enableComments = wikiPortletInstanceConfiguration.enableComments();
-
-		return _enableComments;
+		return wikiPortletInstanceConfiguration.enableComments();
 	}
 
-	public Boolean isEnableHighlighting() {
-		if (_enableHighlighting != null) {
-			return _enableHighlighting;
-		}
-
+	public boolean isEnableHighlighting() {
 		WikiPortletInstanceConfiguration wikiPortletInstanceConfiguration =
 			_wikiRequestHelper.getWikiPortletInstanceConfiguration();
 
-		_enableHighlighting =
-			wikiPortletInstanceConfiguration.enableHighlighting();
-
-		return _enableHighlighting;
+		return wikiPortletInstanceConfiguration.enableHighlighting();
 	}
 
-	public Boolean isEnablePageRatings() {
-		if (_enablePageRatings != null) {
-			return _enablePageRatings;
-		}
-
+	public boolean isEnablePageRatings() {
 		WikiPortletInstanceConfiguration wikiPortletInstanceConfiguration =
 			_wikiRequestHelper.getWikiPortletInstanceConfiguration();
 
-		_enablePageRatings =
-			wikiPortletInstanceConfiguration.enablePageRatings();
-
-		return _enablePageRatings;
+		return wikiPortletInstanceConfiguration.enablePageRatings();
 	}
 
 	public boolean isEnableRelatedAssets() {
-		if (_enableRelatedAssets != null) {
-			return _enableRelatedAssets;
-		}
-
 		WikiPortletInstanceConfiguration wikiPortletInstanceConfiguration =
 			_wikiRequestHelper.getWikiPortletInstanceConfiguration();
 
-		_enableRelatedAssets =
-			wikiPortletInstanceConfiguration.enableRelatedAssets();
-
-		return _enableRelatedAssets;
+		return wikiPortletInstanceConfiguration.enableRelatedAssets();
 	}
 
 	private void _populateNodes() throws PortalException {
@@ -202,14 +156,7 @@ public class WikiPortletInstanceSettingsHelper {
 	private List<String> _allNodeNames;
 	private List<WikiNode> _allNodes;
 	private List<WikiNode> _allPermittedNodes;
-	private String _displayStyle;
 	private long _displayStyleGroupId;
-	private Boolean _enableCommentRatings;
-	private Boolean _enableComments;
-	private Boolean _enableHighlighting;
-	private Boolean _enablePageRatings;
-	private Boolean _enableRelatedAssets;
-	private String[] _hiddenNodes;
 	private String[] _visibleNodeNames;
 	private final WikiRequestHelper _wikiRequestHelper;
 

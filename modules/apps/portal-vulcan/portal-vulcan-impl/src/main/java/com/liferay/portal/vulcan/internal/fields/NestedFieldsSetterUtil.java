@@ -446,24 +446,16 @@ public class NestedFieldsSetterUtil {
 			String methodName =
 				"get" + StringUtil.upperCaseFirstLetter(argumentName);
 
-			List<Class<?>> itemClasses = new ArrayList<>();
-
 			Class<?> itemClass = item.getClass();
 
-			itemClasses.add(itemClass);
+			for (Method method : itemClass.getMethods()) {
+				if (StringUtil.equals(method.getName(), methodName) &&
+					Objects.equals(
+						method.getReturnType(),
+						resourceMethodArgumentNameTypeEntry.getValue()) &&
+					(method.getParameterCount() == 0)) {
 
-			itemClasses.add(itemClass.getSuperclass());
-
-			for (Class<?> curItemClass : itemClasses) {
-				for (Method method : curItemClass.getMethods()) {
-					if (StringUtil.equals(method.getName(), methodName) &&
-						Objects.equals(
-							method.getReturnType(),
-							resourceMethodArgumentNameTypeEntry.getValue()) &&
-						(method.getParameterCount() == 0)) {
-
-						return method.invoke(item);
-					}
+					return method.invoke(item);
 				}
 			}
 

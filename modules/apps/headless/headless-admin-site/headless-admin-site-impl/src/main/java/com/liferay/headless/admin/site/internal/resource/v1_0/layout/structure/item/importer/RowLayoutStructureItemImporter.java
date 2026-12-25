@@ -57,10 +57,6 @@ public class RowLayoutStructureItemImporter
 		GridPageElementDefinition gridPageElementDefinition =
 			(GridPageElementDefinition)pageElement.getPageElementDefinition();
 
-		if (gridPageElementDefinition == null) {
-			return rowStyledLayoutStructureItem;
-		}
-
 		JSONObject backgroundImageValueJSONObject =
 			ImageValueUtil.toBackgroundImageValueJSONObject(
 				gridPageElementDefinition.getBackgroundImageValue(),
@@ -136,10 +132,6 @@ public class RowLayoutStructureItemImporter
 	}
 
 	private JSONObject _toViewportJSONObject(GridViewport gridViewport) {
-		if (gridViewport == null) {
-			return JSONFactoryUtil.createJSONObject();
-		}
-
 		GridViewportDefinition gridViewportDefinition =
 			gridViewport.getGridViewportDefinition();
 

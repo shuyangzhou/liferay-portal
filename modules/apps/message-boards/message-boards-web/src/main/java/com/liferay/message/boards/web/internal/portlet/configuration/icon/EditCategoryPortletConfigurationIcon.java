@@ -74,7 +74,7 @@ public class EditCategoryPortletConfigurationIcon
 		}
 
 		portletURL.setParameter(
-			"mbCategoryId", String.valueOf(getCategoryId(category)));
+			"mbCategoryId", String.valueOf(category.getCategoryId()));
 
 		return portletURL.toString();
 	}
@@ -113,16 +113,6 @@ public class EditCategoryPortletConfigurationIcon
 		}
 
 		return false;
-	}
-
-	protected long getCategoryId(MBCategory category) {
-		long categoryId = MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID;
-
-		if (category != null) {
-			categoryId = category.getCategoryId();
-		}
-
-		return categoryId;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

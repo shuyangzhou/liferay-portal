@@ -304,15 +304,7 @@ public class ObjectViewLocalServiceImpl extends ObjectViewLocalServiceBaseImpl {
 			List<ObjectViewColumn> objectViewColumns)
 		throws PortalException {
 
-		try {
-			_validateObjectViewColumns(objectViewId, objectViewColumns);
-		}
-		catch (ObjectViewColumnFieldNameException
-					objectViewColumnFieldNameException) {
-
-			throw new ObjectViewColumnFieldNameException(
-				objectViewColumnFieldNameException.getMessage());
-		}
+		_validateObjectViewColumns(objectViewId, objectViewColumns);
 
 		return TransformUtil.transform(
 			objectViewColumns,
@@ -340,15 +332,9 @@ public class ObjectViewLocalServiceImpl extends ObjectViewLocalServiceBaseImpl {
 			List<ObjectViewSortColumn> objectViewSortColumns)
 		throws PortalException {
 
-		try {
-			_validateObjectViewSortColumns(
-				objectView.getObjectDefinitionId(), objectViewColumns,
-				objectViewSortColumns);
-		}
-		catch (ObjectViewSortColumnException objectViewSortColumnException) {
-			throw new ObjectViewSortColumnException(
-				objectViewSortColumnException.getMessage());
-		}
+		_validateObjectViewSortColumns(
+			objectView.getObjectDefinitionId(), objectViewColumns,
+			objectViewSortColumns);
 
 		return TransformUtil.transform(
 			objectViewSortColumns,

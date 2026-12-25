@@ -22,6 +22,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -45,12 +46,12 @@ public class OrderUtil {
 	}
 
 	private static String[] _appendAndSort(String[]... namesArray) {
-		Map<String, Integer> map = new HashMap<>();
+		Set<String> set = new TreeSet<>();
 
 		if ((namesArray[0] != null) &&
 			(Arrays.binarySearch(namesArray[0], Order.OTHERS) >= 0)) {
 
-			map.put(Order.OTHERS, 1);
+			set.add(Order.OTHERS);
 		}
 
 		for (String[] names : namesArray) {
@@ -59,17 +60,11 @@ public class OrderUtil {
 					continue;
 				}
 
-				map.put(name, 1);
+				set.add(name);
 			}
 		}
 
-		Set<String> set = map.keySet();
-
-		String[] orderedNames = set.toArray(new String[0]);
-
-		Arrays.sort(orderedNames);
-
-		return orderedNames;
+		return set.toArray(new String[0]);
 	}
 
 	private static void _checkForBothBeforeAndAfter(
@@ -226,7 +221,7 @@ public class OrderUtil {
 		return webXMLDefinitionsMap;
 	}
 
-	private static int _innerSort(WebXMLDefinition[] webXMLDefinitions)
+	private static void _innerSort(WebXMLDefinition[] webXMLDefinitions)
 		throws OrderMaxAttemptsException {
 
 		boolean attempting = true;
@@ -269,8 +264,6 @@ public class OrderUtil {
 
 			attempts++;
 		}
-
-		return attempts;
 	}
 
 	private static boolean _isDisordered(

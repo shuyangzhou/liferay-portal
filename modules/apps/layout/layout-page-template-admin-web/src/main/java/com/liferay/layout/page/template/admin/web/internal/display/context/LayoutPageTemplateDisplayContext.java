@@ -14,7 +14,7 @@ import com.liferay.layout.page.template.admin.web.internal.constants.LayoutPageT
 import com.liferay.layout.page.template.admin.web.internal.security.permission.resource.LayoutPageTemplateCollectionPermission;
 import com.liferay.layout.page.template.admin.web.internal.security.permission.resource.LayoutPageTemplatePermission;
 import com.liferay.layout.page.template.admin.web.internal.util.LayoutPageTemplatePortletUtil;
-import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
+import com.liferay.layout.page.template.constants.LayoutPageTemplateCollectionTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionServiceUtil;
@@ -154,7 +154,7 @@ public class LayoutPageTemplateDisplayContext {
 			LayoutPageTemplateCollectionServiceUtil.
 				getLayoutPageTemplateCollections(
 					_themeDisplay.getScopeGroupId(),
-					LayoutPageTemplateEntryTypeConstants.BASIC);
+					LayoutPageTemplateCollectionTypeConstants.BASIC);
 
 		return _layoutPageTemplateCollections;
 	}

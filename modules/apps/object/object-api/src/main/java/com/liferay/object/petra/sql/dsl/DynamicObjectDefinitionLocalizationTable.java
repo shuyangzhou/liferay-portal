@@ -12,7 +12,6 @@ import com.liferay.petra.sql.dsl.base.BaseTable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.sql.Types;
@@ -46,27 +45,16 @@ public class DynamicObjectDefinitionLocalizationTable
 
 		for (ObjectField objectField : objectFields) {
 			for (String dbColumnName : objectField.getDBColumnNames()) {
-				createColumn(
-					dbColumnName,
-					DynamicObjectDefinitionTableUtil.getJavaClass(
-						objectField.getDBType()),
-					DynamicObjectDefinitionTableUtil.getSQLType(
-						objectField.getDBType()),
-					Column.FLAG_DEFAULT);
+				_objectFieldColumns.add(
+					createColumn(
+						dbColumnName,
+						DynamicObjectDefinitionTableUtil.getJavaClass(
+							objectField.getDBType()),
+						DynamicObjectDefinitionTableUtil.getSQLType(
+							objectField.getDBType()),
+						Column.FLAG_DEFAULT));
 			}
 		}
-
-		_objectFieldColumns = ListUtil.filter(
-			new ArrayList<>(getColumns()),
-			column -> {
-				if (column.equals(getForeignKeyColumn()) ||
-					column.equals(getLanguageIdColumn())) {
-
-					return false;
-				}
-
-				return true;
-			});
 	}
 
 	@Override
@@ -159,7 +147,7 @@ public class DynamicObjectDefinitionLocalizationTable
 
 	private final ObjectDefinition _objectDefinition;
 	private final List<Column<DynamicObjectDefinitionLocalizationTable, ?>>
-		_objectFieldColumns;
+		_objectFieldColumns = new ArrayList<>();
 	private final List<ObjectField> _objectFields;
 	private final String[] _primaryKeyColumnNames;
 

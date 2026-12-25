@@ -70,11 +70,6 @@ public class PageSpecificationUtil {
 			return WorkflowConstants.STATUS_DRAFT;
 		}
 
-		if (pageSpecifications.length != 2) {
-			throw new IllegalArgumentException(
-				"Exactly two page specifications are required");
-		}
-
 		PageSpecification[] sortedContentPageSpecifications =
 			getSortedContentPageSpecifications(pageSpecifications);
 

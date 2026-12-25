@@ -5,6 +5,13 @@
 
 package com.liferay.layout.content.page.editor.web.internal.editor.configuration;
 
+import com.liferay.item.selector.ItemSelectorCriterion;
+import com.liferay.item.selector.criteria.DownloadURLItemSelectorReturnType;
+import com.liferay.item.selector.criteria.URLItemSelectorReturnType;
+import com.liferay.item.selector.criteria.file.criterion.FileItemSelectorCriterion;
+import com.liferay.item.selector.criteria.image.criterion.ImageItemSelectorCriterion;
+import com.liferay.item.selector.criteria.url.criterion.URLItemSelectorCriterion;
+import com.liferay.layout.item.selector.LayoutItemSelectorCriterion;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.editor.configuration.BaseEditorConfigContributor;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
@@ -47,6 +54,57 @@ public class BaseFragmentEntryLinkEditorConfigContributor
 				"licenseKey", configJSONObject.getString("licenseKey")
 			);
 		}
+	}
+
+	protected String getExtraPluginsLists() {
+		return "autolink,ae_dragresize,ae_addimages,ae_imagealignment," +
+			"ae_placeholder,ae_selectionregion,ae_tableresize," +
+				"ae_tabletools,ae_uicore,itemselector,media,adaptivemedia";
+	}
+
+	protected ItemSelectorCriterion getFileItemSelectorCriterion() {
+		ItemSelectorCriterion fileItemSelectorCriterion =
+			new FileItemSelectorCriterion();
+
+		fileItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
+			new DownloadURLItemSelectorReturnType());
+
+		return fileItemSelectorCriterion;
+	}
+
+	protected ItemSelectorCriterion getImageItemSelectorCriterion() {
+		ItemSelectorCriterion itemSelectorCriterion =
+			new ImageItemSelectorCriterion();
+
+		itemSelectorCriterion.setDesiredItemSelectorReturnTypes(
+			new DownloadURLItemSelectorReturnType());
+
+		return itemSelectorCriterion;
+	}
+
+	protected ItemSelectorCriterion getLayoutItemSelectorCriterion() {
+		LayoutItemSelectorCriterion layoutItemSelectorCriterion =
+			new LayoutItemSelectorCriterion();
+
+		layoutItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
+			new URLItemSelectorReturnType());
+
+		return layoutItemSelectorCriterion;
+	}
+
+	protected String getRemovePluginsLists() {
+		return "contextmenu,elementspath,floatingspace,image,liststyle," +
+			"magicline,resize,tabletools,toolbar,ae_embed";
+	}
+
+	protected ItemSelectorCriterion getURLItemSelectorCriterion() {
+		ItemSelectorCriterion itemSelectorCriterion =
+			new URLItemSelectorCriterion();
+
+		itemSelectorCriterion.setDesiredItemSelectorReturnTypes(
+			new URLItemSelectorReturnType());
+
+		return itemSelectorCriterion;
 	}
 
 }

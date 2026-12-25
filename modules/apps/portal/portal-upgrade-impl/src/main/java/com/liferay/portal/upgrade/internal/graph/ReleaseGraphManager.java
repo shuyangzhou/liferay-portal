@@ -31,8 +31,7 @@ public class ReleaseGraphManager {
 			upgradeInfos = new ArrayList<>();
 		}
 
-		_directedGraph = new DefaultDirectedGraph<>(
-			new UpgradeProcessEdgeFactory(upgradeInfos));
+		_directedGraph = new DefaultDirectedGraph<>(UpgradeProcessEdge.class);
 
 		for (UpgradeInfo upgradeInfo : upgradeInfos) {
 			_directedGraph.addVertex(upgradeInfo.getFromSchemaVersionString());

@@ -20,10 +20,6 @@ public class NoninstanceablePortletException extends PortalException {
 		return _portletId;
 	}
 
-	public void setPortletId(String portletId) {
-		_portletId = portletId;
-	}
-
-	private String _portletId;
+	private final String _portletId;
 
 }

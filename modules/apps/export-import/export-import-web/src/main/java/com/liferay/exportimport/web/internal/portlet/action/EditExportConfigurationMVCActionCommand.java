@@ -88,7 +88,7 @@ public class EditExportConfigurationMVCActionCommand
 		Map<String, Serializable> settingsMap =
 			exportImportConfigurationSettingsMapFactory.buildSettingsMap(
 				actionRequest, groupId,
-				ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT);
+				getExportImportConfigurationType(actionRequest));
 
 		SessionMessages.add(
 			actionRequest, portletId + "settingsMap", settingsMap);
@@ -184,6 +184,12 @@ public class EditExportConfigurationMVCActionCommand
 
 			SessionErrors.add(actionRequest, exception.getClass());
 		}
+	}
+
+	protected int getExportImportConfigurationType(
+		ActionRequest actionRequest) {
+
+		return ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT;
 	}
 
 	protected void setLayoutIdMap(ActionRequest actionRequest) {

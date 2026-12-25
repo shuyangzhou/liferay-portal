@@ -37,8 +37,11 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class ActionUtil {
 
-	public static MBCategory getCategory(HttpServletRequest httpServletRequest)
+	public static MBCategory getCategory(PortletRequest portletRequest)
 		throws Exception {
+
+		HttpServletRequest httpServletRequest =
+			PortalUtil.getHttpServletRequest(portletRequest);
 
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
@@ -86,18 +89,13 @@ public class ActionUtil {
 		return category;
 	}
 
-	public static MBCategory getCategory(PortletRequest portletRequest)
-		throws Exception {
-
-		return getCategory(PortalUtil.getHttpServletRequest(portletRequest));
-	}
-
-	public static MBMessage getMessage(HttpServletRequest httpServletRequest)
+	public static MBMessage getMessage(PortletRequest portletRequest)
 		throws Exception {
 
 		MBMessage message = null;
 
-		long messageId = ParamUtil.getLong(httpServletRequest, "messageId");
+		long messageId = ParamUtil.getLong(
+			PortalUtil.getHttpServletRequest(portletRequest), "messageId");
 
 		if (messageId > 0) {
 			message = MBMessageServiceUtil.getMessage(messageId);
@@ -108,12 +106,6 @@ public class ActionUtil {
 		}
 
 		return message;
-	}
-
-	public static MBMessage getMessage(PortletRequest portletRequest)
-		throws Exception {
-
-		return getMessage(PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
 	public static MBMessageDisplay getMessageDisplay(
@@ -165,11 +157,11 @@ public class ActionUtil {
 			PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
-	public static MBMessage getThreadMessage(
-			HttpServletRequest httpServletRequest)
+	public static MBMessage getThreadMessage(PortletRequest portletRequest)
 		throws Exception {
 
-		long threadId = ParamUtil.getLong(httpServletRequest, "threadId");
+		long threadId = ParamUtil.getLong(
+			PortalUtil.getHttpServletRequest(portletRequest), "threadId");
 
 		MBMessage message = null;
 
@@ -185,13 +177,6 @@ public class ActionUtil {
 		}
 
 		return message;
-	}
-
-	public static MBMessage getThreadMessage(PortletRequest portletRequest)
-		throws Exception {
-
-		return getThreadMessage(
-			PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
 }

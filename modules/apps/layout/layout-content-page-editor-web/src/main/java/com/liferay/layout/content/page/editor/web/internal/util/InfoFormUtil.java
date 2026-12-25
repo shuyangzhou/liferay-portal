@@ -8,11 +8,9 @@ package com.liferay.layout.content.page.editor.web.internal.util;
 import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldSet;
 import com.liferay.info.field.InfoFieldSetEntry;
-import com.liferay.info.field.type.BooleanInfoFieldType;
 import com.liferay.info.field.type.CategoriesInfoFieldType;
 import com.liferay.info.field.type.InfoFieldType;
 import com.liferay.info.field.type.MultiselectInfoFieldType;
-import com.liferay.info.field.type.NumberInfoFieldType;
 import com.liferay.info.field.type.OptionInfoFieldType;
 import com.liferay.info.field.type.SelectInfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
@@ -133,22 +131,11 @@ public class InfoFormUtil {
 		return JSONUtil.put("fieldSets", fieldSetsJSONArray);
 	}
 
-	private static String _getDataType(InfoFieldType infoFieldType) {
-		if (infoFieldType instanceof BooleanInfoFieldType) {
-			return "object";
-		}
-		else if (infoFieldType instanceof NumberInfoFieldType) {
-			return "double";
-		}
-
-		return "string";
-	}
-
 	private static JSONObject _getFieldSetFieldJSONObject(
 		InfoField infoField, InfoFieldType infoFieldType, Locale locale) {
 
 		JSONObject jsonObject = JSONUtil.put(
-			"dataType", _getDataType(infoFieldType)
+			"dataType", "string"
 		).put(
 			"label", infoField.getLabel(locale)
 		).put(
@@ -302,9 +289,6 @@ public class InfoFormUtil {
 	private static String _getType(InfoFieldType infoFieldType) {
 		if (infoFieldType instanceof CategoriesInfoFieldType) {
 			return "itemSelector";
-		}
-		else if (infoFieldType instanceof BooleanInfoFieldType) {
-			return "checkbox";
 		}
 		else if (infoFieldType instanceof MultiselectInfoFieldType ||
 				 infoFieldType instanceof SelectInfoFieldType) {

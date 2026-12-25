@@ -7,13 +7,10 @@ package com.liferay.dynamic.data.mapping.form.field.type.internal.object;
 
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTemplateContextContributor;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
+import com.liferay.dynamic.data.mapping.form.field.type.internal.util.DDMFormFieldTypeUtil;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldRenderingContext;
 import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONException;
-import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -21,7 +18,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carolina Barbosa
@@ -63,30 +59,9 @@ public class ObjectFieldDDMFormFieldTemplateContextContributor
 			}
 		}
 
-		return _getValue(
+		return DDMFormFieldTypeUtil.getValue(
 			GetterUtil.getString(
 				ddmFormField.getProperty("objectDefinitionId")));
 	}
-
-	private String _getValue(String value) {
-		try {
-			JSONArray jsonArray = _jsonFactory.createJSONArray(value);
-
-			return GetterUtil.getString(jsonArray.get(0));
-		}
-		catch (JSONException jsonException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(jsonException);
-			}
-
-			return value;
-		}
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		ObjectFieldDDMFormFieldTemplateContextContributor.class);
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 }

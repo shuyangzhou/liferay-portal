@@ -108,8 +108,7 @@ public class OpenAPIUtil {
 					null, propertySchema.getDescription(), propertyName,
 					propertySchema.isReadOnly(), null,
 					requiredPropertySchemaNames.contains(propertyName),
-					propertySchema.getType(),
-					getBatchUnsupportedFormats(Collections.emptyMap()),
+					propertySchema.getType(), null,
 					propertySchema.isWriteOnly()));
 		}
 

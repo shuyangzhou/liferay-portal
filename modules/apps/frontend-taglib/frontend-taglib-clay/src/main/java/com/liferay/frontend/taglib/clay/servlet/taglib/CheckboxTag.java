@@ -24,8 +24,6 @@ public class CheckboxTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		if (Validator.isNotNull(getLabel())) {
 			setDynamicAttribute(StringPool.BLANK, "aria-label", getLabel());
 		}
@@ -206,8 +204,6 @@ public class CheckboxTag extends BaseContainerTag {
 	@Override
 	protected void writeIdAttribute() {
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:checkbox:";
 
 	private boolean _checked;
 	private boolean _disabled;

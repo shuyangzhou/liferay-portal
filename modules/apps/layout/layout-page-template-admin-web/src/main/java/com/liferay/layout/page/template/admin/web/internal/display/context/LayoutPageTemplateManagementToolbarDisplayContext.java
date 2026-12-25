@@ -257,10 +257,6 @@ public class LayoutPageTemplateManagementToolbarDisplayContext
 	}
 
 	private String _getExportLayoutPageTemplateEntryURL() {
-		String.valueOf(
-			_layoutPageTemplateDisplayContext.
-				getLayoutPageTemplateCollectionId());
-
 		LiferayPortletURL exportLayoutPageTemplateEntryURL =
 			(LiferayPortletURL)ResourceURLBuilder.createResourceURL(
 				liferayPortletResponse

@@ -27,15 +27,12 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -101,18 +98,6 @@ public class DefaultMBAdminListDisplayContext
 				WebKeys.THEME_DISPLAY);
 
 		if (isShowSearch()) {
-			long searchCategoryId = ParamUtil.getLong(
-				_httpServletRequest, "searchCategoryId");
-
-			List<Long> categoryIds = new ArrayList<Long>() {
-				{
-					add(Long.valueOf(searchCategoryId));
-				}
-			};
-
-			MBCategoryServiceUtil.getSubcategoryIds(
-				categoryIds, themeDisplay.getScopeGroupId(), searchCategoryId);
-
 			Indexer<MBMessage> indexer = IndexerRegistryUtil.getIndexer(
 				MBMessage.class);
 
@@ -121,7 +106,10 @@ public class DefaultMBAdminListDisplayContext
 
 			searchContext.setAttribute("paginationType", "more");
 			searchContext.setCategoryIds(
-				StringUtil.split(StringUtil.merge(categoryIds), 0L));
+				MBCategoryServiceUtil.getCategoryIds(
+					themeDisplay.getScopeGroupId(),
+					ParamUtil.getLong(
+						_httpServletRequest, "searchCategoryId")));
 			searchContext.setEnd(searchContainer.getEnd());
 			searchContext.setIncludeAttachments(true);
 			searchContext.setIncludeInternalAssetCategories(true);

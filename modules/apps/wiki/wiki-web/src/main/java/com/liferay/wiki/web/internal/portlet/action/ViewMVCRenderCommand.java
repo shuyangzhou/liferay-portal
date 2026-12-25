@@ -6,7 +6,6 @@
 package com.liferay.wiki.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.wiki.constants.WikiPortletKeys;
 import com.liferay.wiki.constants.WikiWebKeys;
 import com.liferay.wiki.engine.WikiEngineRenderer;
@@ -14,8 +13,6 @@ import com.liferay.wiki.engine.WikiEngineRenderer;
 import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -39,10 +36,7 @@ public class ViewMVCRenderCommand extends BaseViewPageMVCRenderCommand {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
 
-		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
-			renderRequest);
-
-		httpServletRequest.setAttribute(
+		renderRequest.setAttribute(
 			WikiWebKeys.WIKI_ENGINE_RENDERER, _wikiEngineRenderer);
 
 		return super.render(renderRequest, renderResponse);
@@ -52,9 +46,6 @@ public class ViewMVCRenderCommand extends BaseViewPageMVCRenderCommand {
 	protected String getPath() {
 		return "/wiki/view.jsp";
 	}
-
-	@Reference
-	private Portal _portal;
 
 	@Reference
 	private WikiEngineRenderer _wikiEngineRenderer;

@@ -41,7 +41,6 @@ import jakarta.portlet.ActionResponse;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -66,19 +65,10 @@ public class AddLayoutPrototypeMVCActionCommand extends BaseMVCActionCommand {
 
 		String name = ParamUtil.getString(actionRequest, "name");
 
-		Locale defaultLocale = LocaleUtil.getDefault();
-
 		Map<Locale, String> nameMap = HashMapBuilder.put(
-			themeDisplay.getSiteDefaultLocale(), name
+			LocaleUtil.getDefault(), name
 		).put(
-			defaultLocale,
-			() -> {
-				if (themeDisplay.getSiteDefaultLocale() != defaultLocale) {
-					return name;
-				}
-
-				return null;
-			}
+			themeDisplay.getSiteDefaultLocale(), name
 		).build();
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
@@ -115,12 +105,9 @@ public class AddLayoutPrototypeMVCActionCommand extends BaseMVCActionCommand {
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		Callable<LayoutPrototype> addLayoutPrototypeCallable =
-			new AddLayoutPrototypeCallable(actionRequest);
-
 		try {
 			LayoutPrototype layoutPrototype = TransactionInvokerUtil.invoke(
-				_transactionConfig, addLayoutPrototypeCallable);
+				_transactionConfig, () -> addLayoutPrototype(actionRequest));
 
 			Group layoutPrototypeGroup = layoutPrototype.getGroup();
 
@@ -193,21 +180,5 @@ public class AddLayoutPrototypeMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private LayoutPrototypeService _layoutPrototypeService;
-
-	private class AddLayoutPrototypeCallable
-		implements Callable<LayoutPrototype> {
-
-		@Override
-		public LayoutPrototype call() throws Exception {
-			return addLayoutPrototype(_actionRequest);
-		}
-
-		private AddLayoutPrototypeCallable(ActionRequest actionRequest) {
-			_actionRequest = actionRequest;
-		}
-
-		private final ActionRequest _actionRequest;
-
-	}
 
 }

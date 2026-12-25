@@ -88,56 +88,38 @@ public class AddItemMVCActionCommand
 
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
-		JSONObject layoutDataJSONObject = null;
+		return jsonObject.put(
+			"layoutData",
+			LayoutStructureUtil.updateLayoutPageTemplateData(
+				themeDisplay.getScopeGroupId(), segmentsExperienceId,
+				themeDisplay.getPlid(),
+				layoutStructure -> {
+					LayoutStructureItem layoutStructureItem = null;
 
-		if (Objects.equals(
-				itemType, LayoutDataItemTypeConstants.TYPE_COLLECTION)) {
+					if (Objects.equals(
+							itemType,
+							LayoutDataItemTypeConstants.TYPE_COLLECTION)) {
 
-			layoutDataJSONObject =
-				LayoutStructureUtil.updateLayoutPageTemplateData(
-					themeDisplay.getScopeGroupId(), segmentsExperienceId,
-					themeDisplay.getPlid(),
-					layoutStructure -> {
-						LayoutStructureItem layoutStructureItem =
+						layoutStructureItem =
 							_addCollectionStyledLayoutStructureItem(
 								layoutStructure, parentItemId, position);
+					}
+					else if (Objects.equals(
+								itemType,
+								LayoutDataItemTypeConstants.TYPE_ROW)) {
 
-						jsonObject.put(
-							"addedItemId", layoutStructureItem.getItemId());
-					});
-		}
-		else if (Objects.equals(
-					itemType, LayoutDataItemTypeConstants.TYPE_ROW)) {
-
-			layoutDataJSONObject =
-				LayoutStructureUtil.updateLayoutPageTemplateData(
-					themeDisplay.getScopeGroupId(), segmentsExperienceId,
-					themeDisplay.getPlid(),
-					layoutStructure -> {
-						LayoutStructureItem layoutStructureItem =
-							_addRowSyledLayoutStructureItem(
-								layoutStructure, parentItemId, position);
-
-						jsonObject.put(
-							"addedItemId", layoutStructureItem.getItemId());
-					});
-		}
-		else {
-			layoutDataJSONObject =
-				LayoutStructureUtil.updateLayoutPageTemplateData(
-					themeDisplay.getScopeGroupId(), segmentsExperienceId,
-					themeDisplay.getPlid(),
-					layoutStructure -> {
-						LayoutStructureItem layoutStructureItem =
+						layoutStructureItem = _addRowSyledLayoutStructureItem(
+							layoutStructure, parentItemId, position);
+					}
+					else {
+						layoutStructureItem =
 							layoutStructure.addLayoutStructureItem(
 								itemType, parentItemId, position);
+					}
 
-						jsonObject.put(
-							"addedItemId", layoutStructureItem.getItemId());
-					});
-		}
-
-		return jsonObject.put("layoutData", layoutDataJSONObject);
+					jsonObject.put(
+						"addedItemId", layoutStructureItem.getItemId());
+				}));
 	}
 
 	private LayoutStructureItem _addRowSyledLayoutStructureItem(

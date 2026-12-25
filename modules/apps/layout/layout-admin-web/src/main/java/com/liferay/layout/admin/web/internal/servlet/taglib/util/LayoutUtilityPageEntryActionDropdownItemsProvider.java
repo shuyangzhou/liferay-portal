@@ -434,21 +434,19 @@ public class LayoutUtilityPageEntryActionDropdownItemsProvider {
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>
-			_getPermissionsLayoutUtilityPageEntryActionUnsafeConsumer()
-		throws Exception {
-
-		String permissionsLayoutUtilityPageEntryURL = PermissionsURLTag.doTag(
-			StringPool.BLANK, LayoutUtilityPageEntry.class.getName(),
-			_layoutUtilityPageEntry.getName(), null,
-			String.valueOf(
-				_layoutUtilityPageEntry.getLayoutUtilityPageEntryId()),
-			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
+		_getPermissionsLayoutUtilityPageEntryActionUnsafeConsumer() {
 
 		return dropdownItem -> {
 			dropdownItem.putData("action", "permissionsLayoutUtilityPageEntry");
 			dropdownItem.putData(
 				"permissionsLayoutUtilityPageEntryURL",
-				permissionsLayoutUtilityPageEntryURL);
+				PermissionsURLTag.doTag(
+					StringPool.BLANK, LayoutUtilityPageEntry.class.getName(),
+					_layoutUtilityPageEntry.getName(), null,
+					String.valueOf(
+						_layoutUtilityPageEntry.getLayoutUtilityPageEntryId()),
+					LiferayWindowState.POP_UP.toString(), null,
+					_httpServletRequest));
 			dropdownItem.setIcon("password-policies");
 			dropdownItem.setLabel(
 				LanguageUtil.get(_httpServletRequest, "permissions"));

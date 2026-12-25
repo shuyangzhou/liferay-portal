@@ -6,7 +6,6 @@
 package com.liferay.site.admin.web.internal.portlet.action;
 
 import com.liferay.asset.kernel.exception.AssetCategoryException;
-import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.layout.seo.service.LayoutSEOSiteLocalService;
 import com.liferay.petra.string.StringBundler;
@@ -56,6 +55,7 @@ import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.liveusers.LiveUsers;
@@ -237,32 +237,8 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 			AssetCategoryException assetCategoryException =
 				(AssetCategoryException)exception;
 
-			AssetVocabulary assetVocabulary =
-				assetCategoryException.getVocabulary();
-
-			String assetVocabularyTitle = StringPool.BLANK;
-
-			if (assetVocabulary != null) {
-				assetVocabularyTitle = assetVocabulary.getTitle(
-					themeDisplay.getLocale());
-			}
-
-			if (assetCategoryException.getType() ==
-					AssetCategoryException.AT_LEAST_ONE_CATEGORY) {
-
-				errorMessage = _language.format(
-					themeDisplay.getRequest(),
-					"please-select-at-least-one-category-for-x",
-					assetVocabularyTitle);
-			}
-			else if (assetCategoryException.getType() ==
-						AssetCategoryException.TOO_MANY_CATEGORIES) {
-
-				errorMessage = _language.format(
-					themeDisplay.getRequest(),
-					"you-cannot-select-more-than-one-category-for-x",
-					assetVocabularyTitle);
-			}
+			errorMessage = assetCategoryException.getLocalizedMessage(
+				themeDisplay.getLocale());
 		}
 		else if (exception instanceof DataLimitExceededException) {
 			errorMessage = _language.get(
@@ -377,7 +353,9 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 			// Settings
 
 			UnicodeProperties typeSettingsUnicodeProperties =
-				liveGroup.getTypeSettingsProperties();
+				UnicodePropertiesBuilder.create(
+					liveGroup.getTypeSettingsProperties(), true
+				).build();
 
 			String customJspServletContextName = ParamUtil.getString(
 				actionRequest, "customJspServletContextName",
@@ -389,10 +367,12 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 
 			typeSettingsUnicodeProperties.setProperty(
 				"defaultSiteRoleIds",
-				StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
+				ActionUtil.getMergedIds(
+					"siteRolesSearchContainerPrimaryKeys", actionRequest));
 			typeSettingsUnicodeProperties.setProperty(
 				"defaultTeamIds",
-				StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
+				ActionUtil.getMergedIds(
+					"teamsSearchContainerPrimaryKeys", actionRequest));
 
 			String[] analyticsTypes = PrefsPropsUtil.getStringArray(
 				themeDisplay.getCompanyId(), PropsKeys.ADMIN_ANALYTICS_TYPES,
@@ -615,15 +595,13 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 						actionRequest, "stagingPrivateVirtualHost",
 						availableLocales));
 
-				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-					stagingGroup.getTypeSettingsProperties();
-
-				stagedGroupTypeSettingsUnicodeProperties.putAll(
-					formTypeSettingsUnicodeProperties);
-
 				_groupService.updateGroup(
 					stagingGroup.getGroupId(),
-					stagedGroupTypeSettingsUnicodeProperties.toString());
+					UnicodePropertiesBuilder.create(
+						stagingGroup.getTypeSettingsProperties(), true
+					).putAll(
+						formTypeSettingsUnicodeProperties
+					).buildString());
 			}
 
 			liveGroup = _groupService.updateGroup(

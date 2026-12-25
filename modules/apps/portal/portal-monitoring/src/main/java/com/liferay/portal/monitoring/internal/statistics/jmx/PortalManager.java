@@ -61,9 +61,7 @@ public class PortalManager extends StandardMBean implements PortalManagerMBean {
 
 	@Override
 	public long[] getCompanyIds() {
-		Set<Long> companyIds = _serverStatisticsHelper.getCompanyIds();
-
-		return ArrayUtil.toArray(companyIds.toArray(new Long[0]));
+		return ArrayUtil.toLongArray(_serverStatisticsHelper.getCompanyIds());
 	}
 
 	@Override
@@ -132,20 +130,6 @@ public class PortalManager extends StandardMBean implements PortalManagerMBean {
 		throws MonitoringException {
 
 		return _serverSummaryStatistics.getRequestCountByCompany(webId);
-	}
-
-	public long getStartTime(long companyId) throws MonitoringException {
-		CompanyStatistics companyStatistics =
-			_serverStatisticsHelper.getCompanyStatistics(companyId);
-
-		return companyStatistics.getStartTime();
-	}
-
-	public long getStartTime(String webId) throws MonitoringException {
-		CompanyStatistics companyStatistics =
-			_serverStatisticsHelper.getCompanyStatistics(webId);
-
-		return companyStatistics.getStartTime();
 	}
 
 	@Override

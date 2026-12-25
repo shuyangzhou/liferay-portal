@@ -278,18 +278,6 @@ public class WikiPageIndexer extends BaseIndexer<WikiPage> {
 	}
 
 	@Override
-	protected void doReindexCompany(long companyId) throws Exception {
-		IndexableActionableDynamicQuery indexableActionableDynamicQuery =
-			getIndexableActionableDynamicQuery();
-
-		indexableActionableDynamicQuery.setCompanyId(companyId);
-		indexableActionableDynamicQuery.setPerformActionMethod(
-			this::safeGetDocument);
-
-		indexableActionableDynamicQuery.performActions();
-	}
-
-	@Override
 	protected IndexableActionableDynamicQuery
 		getIndexableActionableDynamicQuery() {
 
@@ -308,17 +296,6 @@ public class WikiPageIndexer extends BaseIndexer<WikiPage> {
 
 	@Reference
 	protected UIDFactory uidFactory;
-
-	private void _deleteDocument(WikiPage wikiPage) {
-		try {
-			_indexWriterHelper.deleteDocument(
-				wikiPage.getCompanyId(), uidFactory.getUID(wikiPage),
-				isCommitImmediately());
-		}
-		catch (SearchException searchException) {
-			throw new RuntimeException(searchException);
-		}
-	}
 
 	private void _reindexAttachments(WikiPage wikiPage) throws Exception {
 		Indexer<DLFileEntry> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
@@ -350,7 +327,7 @@ public class WikiPageIndexer extends BaseIndexer<WikiPage> {
 				doReindex(wikiPage);
 			}
 			else {
-				_deleteDocument(wikiPage);
+				doDelete(wikiPage);
 			}
 		}
 	}

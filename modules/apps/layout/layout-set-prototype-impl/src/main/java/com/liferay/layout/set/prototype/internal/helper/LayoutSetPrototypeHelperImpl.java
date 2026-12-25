@@ -57,14 +57,9 @@ public class LayoutSetPrototypeHelperImpl implements LayoutSetPrototypeHelper {
 			return _getDuplicatedFriendlyURLSiteLayouts(layout);
 		}
 
-		LayoutSet layoutSet = layout.getLayoutSet();
-
-		if (!layoutSet.isLayoutSetPrototypeLinkActive()) {
-			return Collections.emptyList();
-		}
-
-		Layout conflictLayout = _getDuplicatedFriendlyURLPrototypeLayout(
-			layout);
+		Layout conflictLayout = _fetchDuplicatedFriendlyURLPrototypeLayout(
+			layout.getFriendlyURL(), layout.getLayoutSet(),
+			layout.getLayoutSetPrototypeLayoutERC());
 
 		if (conflictLayout != null) {
 			return Collections.singletonList(conflictLayout);
@@ -211,8 +206,16 @@ public class LayoutSetPrototypeHelperImpl implements LayoutSetPrototypeHelper {
 			return false;
 		}
 
-		return _hasDuplicatedFriendlyURLPrototypeLayout(
-			layoutExternalReferenceCode, groupId, privateLayout, friendlyURL);
+		Layout conflictLayout = _fetchDuplicatedFriendlyURLPrototypeLayout(
+			friendlyURL,
+			_layoutSetLocalService.getLayoutSet(groupId, privateLayout),
+			layoutExternalReferenceCode);
+
+		if (conflictLayout != null) {
+			return true;
+		}
+
+		return false;
 	}
 
 	/**
@@ -306,10 +309,10 @@ public class LayoutSetPrototypeHelperImpl implements LayoutSetPrototypeHelper {
 		}
 	}
 
-	private Layout _getDuplicatedFriendlyURLPrototypeLayout(Layout layout)
+	private Layout _fetchDuplicatedFriendlyURLPrototypeLayout(
+			String friendlyURL, LayoutSet layoutSet,
+			String layoutSetPrototypeLayoutERC)
 		throws PortalException {
-
-		LayoutSet layoutSet = layout.getLayoutSet();
 
 		if (!layoutSet.isLayoutSetPrototypeLinkActive()) {
 			return null;
@@ -326,7 +329,7 @@ public class LayoutSetPrototypeHelperImpl implements LayoutSetPrototypeHelper {
 		LayoutFriendlyURL layoutFriendlyURL =
 			_layoutFriendlyURLLocalService.fetchFirstLayoutFriendlyURL(
 				prototypeLayoutSet.getGroupId(),
-				prototypeLayoutSet.isPrivateLayout(), layout.getFriendlyURL());
+				prototypeLayoutSet.isPrivateLayout(), friendlyURL);
 
 		if (layoutFriendlyURL == null) {
 			return null;
@@ -335,10 +338,7 @@ public class LayoutSetPrototypeHelperImpl implements LayoutSetPrototypeHelper {
 		Layout foundLayout = _layoutLocalService.getLayout(
 			layoutFriendlyURL.getPlid());
 
-		String layoutSetPrototypeLayoutERC =
-			layout.getLayoutSetPrototypeLayoutERC();
-
-		if (Validator.isNotNull(layout.getLayoutSetPrototypeLayoutERC()) &&
+		if (Validator.isNotNull(layoutSetPrototypeLayoutERC) &&
 			layoutSetPrototypeLayoutERC.equals(
 				foundLayout.getExternalReferenceCode())) {
 
@@ -457,48 +457,6 @@ public class LayoutSetPrototypeHelperImpl implements LayoutSetPrototypeHelper {
 					layoutSetPrototypeLayoutERCPredicate
 				)
 			));
-	}
-
-	private boolean _hasDuplicatedFriendlyURLPrototypeLayout(
-			String layoutSetPrototypeLayoutERC, long groupId,
-			boolean privateLayout, String friendlyURL)
-		throws PortalException {
-
-		LayoutSet layoutSet = _layoutSetLocalService.getLayoutSet(
-			groupId, privateLayout);
-
-		if (!layoutSet.isLayoutSetPrototypeLinkActive()) {
-			return false;
-		}
-
-		LayoutSetPrototype layoutSetPrototype =
-			_layoutSetPrototypeLocalService.
-				getLayoutSetPrototypeByUuidAndCompanyId(
-					layoutSet.getLayoutSetPrototypeUuid(),
-					layoutSet.getCompanyId());
-
-		LayoutSet prototypeLayoutSet = layoutSetPrototype.getLayoutSet();
-
-		LayoutFriendlyURL layoutFriendlyURL =
-			_layoutFriendlyURLLocalService.fetchFirstLayoutFriendlyURL(
-				prototypeLayoutSet.getGroupId(),
-				prototypeLayoutSet.isPrivateLayout(), friendlyURL);
-
-		if (layoutFriendlyURL == null) {
-			return false;
-		}
-
-		Layout foundLayout = _layoutLocalService.getLayout(
-			layoutFriendlyURL.getPlid());
-
-		if (Validator.isNotNull(layoutSetPrototypeLayoutERC) &&
-			layoutSetPrototypeLayoutERC.equals(
-				foundLayout.getExternalReferenceCode())) {
-
-			return false;
-		}
-
-		return true;
 	}
 
 	/**

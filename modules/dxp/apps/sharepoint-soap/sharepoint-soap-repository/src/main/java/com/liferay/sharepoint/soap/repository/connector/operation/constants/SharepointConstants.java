@@ -34,11 +34,6 @@ public class SharepointConstants {
 	public static final TimeZone SHAREPOINT_OBJECT_TIME_ZONE =
 		TimeZone.getTimeZone("UTC");
 
-	public static final String SYMBOLIC_STATUS_NO_RESULTS_FOUND =
-		"ERROR_NO_RESULTS_FOUND";
-
-	public static final String SYMBOLIC_STATUS_SUCCESS = "SUCCESS";
-
 	public static final String URL_SOURCE_NONE = StringPool.SPACE;
 
 	public static final String VIEW_DEFAULT = StringPool.BLANK;

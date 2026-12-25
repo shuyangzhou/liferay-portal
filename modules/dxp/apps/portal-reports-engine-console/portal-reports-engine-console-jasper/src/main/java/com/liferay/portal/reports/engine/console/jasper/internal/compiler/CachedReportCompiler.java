@@ -58,11 +58,6 @@ public class CachedReportCompiler implements ReportCompiler {
 		return cachedJasperReport.getJasperReport();
 	}
 
-	@Override
-	public void flush() {
-		_cachedJasperReports.clear();
-	}
-
 	private static final int _DEFAULT_MAX_SIZE = 25;
 
 	private final Map<String, CachedJasperReport> _cachedJasperReports =

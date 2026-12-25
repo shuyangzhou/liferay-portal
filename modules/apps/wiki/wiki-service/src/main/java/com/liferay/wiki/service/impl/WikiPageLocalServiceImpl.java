@@ -345,23 +345,7 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			page.getResourcePrimKey(), WikiConstants.SERVICE_NAME,
 			folder.getFolderId(), file, fileName, mimeType, true);
 
-		if (userId == 0) {
-			userId = page.getUserId();
-		}
-
-		JSONObject extraDataJSONObject = JSONUtil.put(
-			"fileEntryId", fileEntry.getFileEntryId()
-		).put(
-			"fileEntryTitle", fileEntry.getTitle()
-		).put(
-			"title", page.getTitle()
-		).put(
-			"version", page.getVersion()
-		);
-
-		SocialActivityManagerUtil.addActivity(
-			userId, page, SocialActivityConstants.TYPE_ADD_ATTACHMENT,
-			extraDataJSONObject.toString(), 0);
+		_addAttachmentSocialActivity(userId, page, fileEntry);
 
 		return fileEntry;
 	}
@@ -384,23 +368,7 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			page.getResourcePrimKey(), WikiConstants.SERVICE_NAME,
 			folder.getFolderId(), inputStream, fileName, mimeType, true);
 
-		if (userId == 0) {
-			userId = page.getUserId();
-		}
-
-		JSONObject extraDataJSONObject = JSONUtil.put(
-			"fileEntryId", fileEntry.getFileEntryId()
-		).put(
-			"fileEntryTitle", fileEntry.getTitle()
-		).put(
-			"title", page.getTitle()
-		).put(
-			"version", page.getVersion()
-		);
-
-		SocialActivityManagerUtil.addActivity(
-			userId, page, SocialActivityConstants.TYPE_ADD_ATTACHMENT,
-			extraDataJSONObject.toString(), 0);
+		_addAttachmentSocialActivity(userId, page, fileEntry);
 
 		return fileEntry;
 	}
@@ -1149,32 +1117,20 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 	public List<WikiPage> getOrphans(List<WikiPage> pages)
 		throws PortalException {
 
-		List<Map<String, Boolean>> pageTitles = new ArrayList<>();
+		Set<String> linkedTitles = new HashSet<>();
 
 		for (WikiPage page : pages) {
-			pageTitles.add(_getOutgoingLinks(page));
-		}
+			Map<String, Boolean> links = _getOutgoingLinks(page);
 
-		Set<WikiPage> notOrphans = new HashSet<>();
-
-		for (WikiPage page : pages) {
-			for (Map<String, Boolean> pageTitle : pageTitles) {
-				String pageTitleLowerCase = page.getTitle();
-
-				pageTitleLowerCase = StringUtil.toLowerCase(pageTitleLowerCase);
-
-				if (pageTitle.get(pageTitleLowerCase) != null) {
-					notOrphans.add(page);
-
-					break;
-				}
-			}
+			linkedTitles.addAll(links.keySet());
 		}
 
 		List<WikiPage> orphans = new ArrayList<>();
 
 		for (WikiPage page : pages) {
-			if (notOrphans.contains(page)) {
+			if (linkedTitles.contains(
+					StringUtil.toLowerCase(page.getTitle()))) {
+
 				continue;
 			}
 
@@ -1872,6 +1828,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 
 		_populateServiceContext(serviceContext, oldPage);
 
+		ExpandoBridge expandoBridge = oldPage.getExpandoBridge();
+
+		serviceContext.setExpandoBridgeAttributes(
+			expandoBridge.getAttributes());
+
 		return updatePage(
 			userId, nodeId, title, 0, oldPage.getContent(),
 			WikiPageConstants.REVERTED + " to " + version, false,
@@ -2234,6 +2195,29 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		_serviceTrackerMap.close();
 
 		_portalCache.removeAll();
+	}
+
+	private void _addAttachmentSocialActivity(
+			long userId, WikiPage page, FileEntry fileEntry)
+		throws PortalException {
+
+		if (userId == 0) {
+			userId = page.getUserId();
+		}
+
+		JSONObject extraDataJSONObject = JSONUtil.put(
+			"fileEntryId", fileEntry.getFileEntryId()
+		).put(
+			"fileEntryTitle", fileEntry.getTitle()
+		).put(
+			"title", page.getTitle()
+		).put(
+			"version", page.getVersion()
+		);
+
+		SocialActivityManagerUtil.addActivity(
+			userId, page, SocialActivityConstants.TYPE_ADD_ATTACHMENT,
+			extraDataJSONObject.toString(), 0);
 	}
 
 	private void _clearPageCache() {
@@ -2922,12 +2906,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			update = true;
 		}
 
-		if (!update && wikiGroupServiceConfiguration.emailPageAddedEnabled()) {
-		}
-		else if (update &&
-				 wikiGroupServiceConfiguration.emailPageUpdatedEnabled()) {
-		}
-		else {
+		if ((update &&
+			 !wikiGroupServiceConfiguration.emailPageUpdatedEnabled()) ||
+			(!update &&
+			 !wikiGroupServiceConfiguration.emailPageAddedEnabled())) {
+
 			return;
 		}
 
@@ -3068,11 +3051,6 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		serviceContext.setAssetTagNames(
 			_assetTagLocalService.getTagNames(
 				WikiPage.class.getName(), page.getResourcePrimKey()));
-
-		ExpandoBridge expandoBridge = page.getExpandoBridge();
-
-		serviceContext.setExpandoBridgeAttributes(
-			expandoBridge.getAttributes());
 	}
 
 	private WikiPage _renamePage(
@@ -3136,6 +3114,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		serviceContext.setAddGuestPermissions(true);
 
 		_populateServiceContext(serviceContext, page);
+
+		ExpandoBridge expandoBridge = page.getExpandoBridge();
+
+		serviceContext.setExpandoBridgeAttributes(
+			expandoBridge.getAttributes());
 
 		boolean workflowEnabled = WorkflowThreadLocal.isEnabled();
 

@@ -8,7 +8,6 @@ package com.liferay.commerce.subscription.web.internal.portlet.action;
 import com.liferay.commerce.constants.CommerceSubscriptionEntryConstants;
 import com.liferay.commerce.exception.CommerceSubscriptionEntryNextIterationDateException;
 import com.liferay.commerce.exception.CommerceSubscriptionEntrySubscriptionStatusException;
-import com.liferay.commerce.exception.CommerceSubscriptionTypeException;
 import com.liferay.commerce.exception.NoSuchSubscriptionEntryException;
 import com.liferay.commerce.model.CommerceSubscriptionEntry;
 import com.liferay.commerce.payment.engine.CommerceSubscriptionEngine;
@@ -71,8 +70,7 @@ public class EditCommerceSubscriptionEntryMVCActionCommand
 			if (exception instanceof
 					CommerceSubscriptionEntryNextIterationDateException ||
 				exception instanceof
-					CommerceSubscriptionEntrySubscriptionStatusException ||
-				exception instanceof CommerceSubscriptionTypeException) {
+					CommerceSubscriptionEntrySubscriptionStatusException) {
 
 				hideDefaultErrorMessage(actionRequest);
 

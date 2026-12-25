@@ -19,7 +19,6 @@ import com.liferay.exportimport.kernel.lar.MissingReferences;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
 import com.liferay.exportimport.kernel.service.ExportImportService;
-import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.portal.kernel.exception.LayoutPrototypeException;
 import com.liferay.portal.kernel.exception.LocaleException;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -31,11 +30,8 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -170,17 +166,10 @@ public class ImportLayoutsMVCActionCommand extends BaseMVCActionCommand {
 					actionRequest.getParameterMap(), themeDisplay.getLocale(),
 					themeDisplay.getTimeZone());
 
-		String name = GetterUtil.getString(
-			importLayoutSettingsMap.get("portletId"));
-
-		if (Validator.isNull(name)) {
-			name = fileName;
-		}
-
 		ExportImportConfiguration exportImportConfiguration =
 			_exportImportConfigurationLocalService.
 				addDraftExportImportConfiguration(
-					themeDisplay.getUserId(), name,
+					themeDisplay.getUserId(), fileName,
 					ExportImportConfigurationConstants.TYPE_IMPORT_LAYOUT,
 					importLayoutSettingsMap);
 
@@ -218,14 +207,8 @@ public class ImportLayoutsMVCActionCommand extends BaseMVCActionCommand {
 				actionRequest, actionResponse,
 				JSONUtil.put(
 					"warningMessages",
-					() -> {
-						if (MapUtil.isEmpty(weakMissingReferences)) {
-							return null;
-						}
-
-						return _staging.getWarningMessagesJSONArray(
-							themeDisplay.getLocale(), weakMissingReferences);
-					}));
+					staging.getWarningMessagesJSONArray(
+						themeDisplay.getLocale(), weakMissingReferences)));
 		}
 	}
 
@@ -277,8 +260,5 @@ public class ImportLayoutsMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private ExportImportService _exportImportService;
-
-	@Reference
-	private Staging _staging;
 
 }

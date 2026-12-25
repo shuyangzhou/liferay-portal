@@ -135,7 +135,7 @@ public class EditUserMVCActionCommand
 			_userLocalService.validateMaxUsers(themeDisplay.getCompanyId());
 
 			if (_workflowDefinitionLinkLocalService.hasWorkflowDefinitionLink(
-					portal.getCompanyId(actionRequest),
+					_portal.getCompanyId(actionRequest),
 					themeDisplay.getScopeGroupId(), User.class.getName())) {
 
 				_activateUserWithWorkflow(deleteUserIds, actionRequest);
@@ -257,7 +257,7 @@ public class EditUserMVCActionCommand
 			Group scopeGroup = themeDisplay.getScopeGroup();
 
 			if (scopeGroup.isUser() &&
-				(userLocalService.fetchUserById(scopeGroup.getClassPK()) ==
+				(_userLocalService.fetchUserById(scopeGroup.getClassPK()) ==
 					null)) {
 
 				redirect = HttpComponentsUtil.setParameter(
@@ -312,7 +312,7 @@ public class EditUserMVCActionCommand
 				if (exception instanceof CompanyMaxUsersException ||
 					exception instanceof RequiredUserException) {
 
-					String redirect = portal.escapeRedirect(
+					String redirect = _portal.escapeRedirect(
 						ParamUtil.getString(actionRequest, "redirect"));
 
 					if (Validator.isNotNull(redirect)) {
@@ -348,7 +348,7 @@ public class EditUserMVCActionCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		User user = portal.getSelectedUser(actionRequest);
+		User user = _portal.getSelectedUser(actionRequest);
 
 		String oldPassword = ParamUtil.getString(actionRequest, "password");
 
@@ -367,7 +367,7 @@ public class EditUserMVCActionCommand
 		String emailAddress = ParamUtil.getString(
 			actionRequest, "emailAddress", user.getEmailAddress());
 
-		Company company = portal.getCompany(actionRequest);
+		Company company = _portal.getCompany(actionRequest);
 
 		if (company.isUpdatePasswordRequired() &&
 			((!StringUtil.endsWith(
@@ -377,7 +377,7 @@ public class EditUserMVCActionCommand
 			 !screenName.equals(oldScreenName))) {
 
 			int authResult = _userLocalService.authenticateByUserId(
-				themeDisplay.getCompanyId(), portal.getUserId(actionRequest),
+				themeDisplay.getCompanyId(), _portal.getUserId(actionRequest),
 				oldPassword, new HashMap<>(), new HashMap<>(), new HashMap<>());
 
 			if (authResult != Authenticator.SUCCESS) {
@@ -455,10 +455,10 @@ public class EditUserMVCActionCommand
 			// Reset the locale
 
 			HttpServletRequest httpServletRequest =
-				portal.getOriginalServletRequest(
-					portal.getHttpServletRequest(actionRequest));
+				_portal.getOriginalServletRequest(
+					_portal.getHttpServletRequest(actionRequest));
 			HttpServletResponse httpServletResponse =
-				portal.getHttpServletResponse(actionResponse);
+				_portal.getHttpServletResponse(actionResponse);
 
 			HttpSession httpSession = httpServletRequest.getSession();
 
@@ -487,12 +487,6 @@ public class EditUserMVCActionCommand
 
 		return new Object[] {user, oldScreenName, updateLanguageId};
 	}
-
-	@Reference
-	protected Portal portal;
-
-	@Reference
-	protected UserLocalService userLocalService;
 
 	private void _activateUserWithWorkflow(
 			long[] accountUserIds, ActionRequest actionRequest)
@@ -577,17 +571,17 @@ public class EditUserMVCActionCommand
 		}
 
 		if (portraitBytes != null) {
-			user = userLocalService.updatePortrait(
+			user = _userLocalService.updatePortrait(
 				user.getUserId(), portraitBytes);
 		}
 
 		user.setComments(comments);
 
-		return userLocalService.updateUser(user);
+		return _userLocalService.updateUser(user);
 	}
 
 	private void _deleteRole(ActionRequest actionRequest) throws Exception {
-		User user = portal.getSelectedUser(actionRequest);
+		User user = _portal.getSelectedUser(actionRequest);
 
 		long roleId = ParamUtil.getLong(actionRequest, "roleId");
 
@@ -669,7 +663,7 @@ public class EditUserMVCActionCommand
 	}
 
 	private User _updateLockout(ActionRequest actionRequest) throws Exception {
-		User user = portal.getSelectedUser(actionRequest);
+		User user = _portal.getSelectedUser(actionRequest);
 
 		_userService.updateLockoutById(user.getUserId(), false);
 

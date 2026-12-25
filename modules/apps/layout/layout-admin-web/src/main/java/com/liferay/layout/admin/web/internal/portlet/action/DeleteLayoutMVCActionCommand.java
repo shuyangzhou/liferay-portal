@@ -40,7 +40,6 @@ import com.liferay.segments.exception.RequiredSegmentsExperienceException;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletRequest;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -161,19 +160,7 @@ public class DeleteLayoutMVCActionCommand extends BaseMVCActionCommand {
 					actionRequest, actionResponse,
 					JSONUtil.put(
 						"redirectURL",
-						() -> {
-							String redirect = ParamUtil.getString(
-								actionRequest, "redirect");
-
-							if (redirect != null) {
-								return redirect;
-							}
-
-							return _portal.getControlPanelPortletURL(
-								actionRequest,
-								LayoutAdminPortletKeys.GROUP_PAGES,
-								PortletRequest.RENDER_PHASE);
-						}));
+						ParamUtil.getString(actionRequest, "redirect")));
 			}
 		}
 		catch (Exception exception) {

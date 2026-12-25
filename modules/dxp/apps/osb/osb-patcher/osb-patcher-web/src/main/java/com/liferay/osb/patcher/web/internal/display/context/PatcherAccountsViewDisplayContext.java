@@ -449,12 +449,20 @@ public class PatcherAccountsViewDisplayContext {
 
 		searchContext.setAttribute("accountEntryCode", getAccountEntryCode());
 		searchContext.setAttribute(
-			"patcherProductVersionId", _getPatcherProductVersionId());
+			"patcherProductVersionId",
+			ParamUtil.getLong(_httpServletRequest, "patcherProductVersionId"));
 		searchContext.setAttribute(
-			"patcherProjectVersionId", _getPatcherProjectVersionId());
+			"patcherProjectVersionId",
+			ParamUtil.getLong(_httpServletRequest, "patcherProjectVersionId"));
 		searchContext.setAttribute("qaStatus", WorkflowConstants.STATUS_ANY);
-		searchContext.setAttribute("status", _getStatus());
-		searchContext.setAttribute("type", _getType());
+		searchContext.setAttribute(
+			"status",
+			ParamUtil.getInteger(
+				_httpServletRequest, "status", WorkflowConstants.STATUS_ANY));
+		searchContext.setAttribute(
+			"type",
+			ParamUtil.getInteger(
+				_httpServletRequest, "type", PatcherBuildConstants.TYPE_ANY));
 		searchContext.setEnd(patcherBuildSearchContainer.getEnd());
 		searchContext.setGroupIds(null);
 
@@ -488,59 +496,11 @@ public class PatcherAccountsViewDisplayContext {
 		return _patcherBuildSearchContainer;
 	}
 
-	private long _getPatcherProductVersionId() {
-		if (_patcherProductVersionId != null) {
-			return _patcherProductVersionId;
-		}
-
-		_patcherProductVersionId = ParamUtil.getLong(
-			_httpServletRequest, "patcherProductVersionId");
-
-		return _patcherProductVersionId;
-	}
-
-	private long _getPatcherProjectVersionId() {
-		if (_patcherProjectVersionId != null) {
-			return _patcherProjectVersionId;
-		}
-
-		_patcherProjectVersionId = ParamUtil.getLong(
-			_httpServletRequest, "patcherProjectVersionId");
-
-		return _patcherProjectVersionId;
-	}
-
-	private int _getStatus() {
-		if (_status != null) {
-			return _status;
-		}
-
-		_status = ParamUtil.getInteger(
-			_httpServletRequest, "status", WorkflowConstants.STATUS_ANY);
-
-		return _status;
-	}
-
-	private int _getType() {
-		if (_type != null) {
-			return _type;
-		}
-
-		_type = ParamUtil.getInteger(
-			_httpServletRequest, "type", PatcherBuildConstants.TYPE_ANY);
-
-		return _type;
-	}
-
 	private String _accountEntryCode;
 	private final HttpServletRequest _httpServletRequest;
 	private SearchContainer<PatcherBuild> _patcherBuildSearchContainer;
-	private Long _patcherProductVersionId;
-	private Long _patcherProjectVersionId;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
-	private Integer _status;
 	private final ThemeDisplay _themeDisplay;
-	private Integer _type;
 
 }

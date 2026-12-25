@@ -6,10 +6,8 @@
 package com.liferay.journal.content.web.internal.portlet.preferences.updater;
 
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
-import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.portlet.preferences.updater.PortletPreferencesUpdater;
@@ -48,12 +46,8 @@ public class JournalContentPortletPreferencesUpdater
 			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClass(
 				JournalArticle.class);
 
-		AssetEntry assetEntry = _assetEntryLocalService.getEntry(
-			className, classPK);
-
 		AssetRenderer<JournalArticle> articleAssetRenderer =
-			articleAssetRendererFactory.getAssetRenderer(
-				assetEntry.getClassPK());
+			articleAssetRendererFactory.getAssetRenderer(classPK);
 
 		JournalArticle article = articleAssetRenderer.getAssetObject();
 
@@ -99,9 +93,6 @@ public class JournalContentPortletPreferencesUpdater
 			_portal.getClassNameId(Portlet.class), layout.getPlid(),
 			ServiceContextThreadLocal.getServiceContext());
 	}
-
-	@Reference
-	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

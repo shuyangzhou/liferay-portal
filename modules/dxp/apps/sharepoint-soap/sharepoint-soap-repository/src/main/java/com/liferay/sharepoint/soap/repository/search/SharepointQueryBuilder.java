@@ -40,21 +40,15 @@ import com.liferay.sharepoint.soap.repository.connector.schema.query.QueryValue;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.join.AndJoin;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.join.BaseJoin;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.join.OrJoin;
-import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.BaseMultiValueOperator;
-import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.BaseNoValueOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.BaseSingleValueOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.BeginsWithOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.ContainsOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.EqOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.GeqOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.GtOperator;
-import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.IncludesOperator;
-import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.IsNotNullOperator;
-import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.IsNullOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.LeqOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.LtOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.NeqOperator;
-import com.liferay.sharepoint.soap.repository.connector.schema.query.operator.NotIncludesOperator;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.option.FolderQueryOption;
 import com.liferay.sharepoint.soap.repository.connector.schema.query.option.ViewAttributesQueryOption;
 import com.liferay.sharepoint.soap.repository.model.SharepointWSFolder;
@@ -62,12 +56,9 @@ import com.liferay.sharepoint.soap.repository.model.SharepointWSFolder;
 import java.text.DateFormat;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * @author Iván Zaera
@@ -101,7 +92,7 @@ public class SharepointQueryBuilder {
 
 				_queryOptionsList = new QueryOptionsList(
 					new FolderQueryOption(StringPool.BLANK),
-					new ViewAttributesQueryOption(true));
+					new ViewAttributesQueryOption());
 			}
 			else {
 				_queryOptionsList = new QueryOptionsList(
@@ -135,32 +126,11 @@ public class SharepointQueryBuilder {
 
 		String formattedFieldValue = formatFieldValue(fieldName, fieldValue);
 
-		QueryValue queryValue = new QueryValue(formattedFieldValue);
-
-		if (sharepointQueryOperator == SharepointQueryOperator.EQ) {
-			return new EqOperator(queryField, queryValue);
-		}
-		else if (sharepointQueryOperator == SharepointQueryOperator.GEQ) {
-			return new GeqOperator(queryField, queryValue);
-		}
-		else if (sharepointQueryOperator == SharepointQueryOperator.GT) {
-			return new GtOperator(queryField, queryValue);
-		}
-		else if (sharepointQueryOperator == SharepointQueryOperator.LEQ) {
-			return new LeqOperator(queryField, queryValue);
-		}
-		else if (sharepointQueryOperator == SharepointQueryOperator.LIKE) {
+		if (sharepointQueryOperator == SharepointQueryOperator.LIKE) {
 			return buildLikeQueryClause(queryField, formattedFieldValue);
 		}
-		else if (sharepointQueryOperator == SharepointQueryOperator.LT) {
-			return new LtOperator(queryField, queryValue);
-		}
-		else if (sharepointQueryOperator == SharepointQueryOperator.NEQ) {
-			return new NeqOperator(queryField, queryValue);
-		}
 
-		throw new SearchException(
-			"Unsupported Sharepoint query operator " + sharepointQueryOperator);
+		return new EqOperator(queryField, new QueryValue(formattedFieldValue));
 	}
 
 	protected QueryClause buildLikeQueryClause(
@@ -227,13 +197,7 @@ public class SharepointQueryBuilder {
 
 				String folderPath = folderSharepointObject.getPath();
 
-				SharepointConnection sharepointConnection =
-					_sharepointWSRepository.getSharepointConnection();
-
-				SharepointConnectionInfo sharepointConnectionInfo =
-					sharepointConnection.getSharepointConnectionInfo();
-
-				String prefixPath = sharepointConnectionInfo.getLibraryPath();
+				String prefixPath = _sharepointConnectionInfo.getLibraryPath();
 
 				if (isServerVersion(
 						SharepointConnection.ServerVersion.SHAREPOINT_2013)) {
@@ -297,7 +261,7 @@ public class SharepointQueryBuilder {
 	}
 
 	protected boolean isSupportedField(String field) {
-		return _supportedFields.contains(field);
+		return _sharepointFields.containsKey(field);
 	}
 
 	protected QueryClause joinBooleanQueryClauses(
@@ -389,13 +353,6 @@ public class SharepointQueryBuilder {
 		if (queryClause instanceof BaseJoin) {
 			return negateBaseJoin((BaseJoin)queryClause);
 		}
-		else if (queryClause instanceof BaseMultiValueOperator) {
-			return negateBaseMultiValueOperator(
-				(BaseMultiValueOperator)queryClause);
-		}
-		else if (queryClause instanceof BaseNoValueOperator) {
-			return negateBaseNoValueOperator((BaseNoValueOperator)queryClause);
-		}
 		else if (queryClause instanceof BaseSingleValueOperator) {
 			return negateBaseSingleValueOperator(
 				(BaseSingleValueOperator)queryClause);
@@ -426,35 +383,6 @@ public class SharepointQueryBuilder {
 		throw new SearchException("Unable to negate base join " + baseJoin);
 	}
 
-	protected QueryClause negateBaseMultiValueOperator(
-			BaseMultiValueOperator baseMultiValueOperator)
-		throws SearchException {
-
-		throw new SearchException(
-			"Unable to negate base multi value operator " +
-				baseMultiValueOperator);
-	}
-
-	protected QueryClause negateBaseNoValueOperator(
-			BaseNoValueOperator baseNoValueOperator)
-		throws SearchException {
-
-		if (baseNoValueOperator instanceof IsNotNullOperator) {
-			IsNotNullOperator isNotNullOperator =
-				(IsNotNullOperator)baseNoValueOperator;
-
-			return new IsNullOperator(isNotNullOperator.getQueryField());
-		}
-		else if (baseNoValueOperator instanceof IsNullOperator) {
-			IsNullOperator isNullOperator = (IsNullOperator)baseNoValueOperator;
-
-			return new IsNotNullOperator(isNullOperator.getQueryField());
-		}
-
-		throw new SearchException(
-			"Unable to negate base no value operator " + baseNoValueOperator);
-	}
-
 	protected QueryClause negateBaseSingleValueOperator(
 			BaseSingleValueOperator baseSingleValueOperator)
 		throws SearchException {
@@ -477,14 +405,6 @@ public class SharepointQueryBuilder {
 			return new LeqOperator(
 				gtOperator.getQueryField(), gtOperator.getQueryValue());
 		}
-		else if (baseSingleValueOperator instanceof IncludesOperator) {
-			IncludesOperator includesOperator =
-				(IncludesOperator)baseSingleValueOperator;
-
-			return new NotIncludesOperator(
-				includesOperator.getQueryField(),
-				includesOperator.getQueryValue());
-		}
 		else if (baseSingleValueOperator instanceof LeqOperator) {
 			LeqOperator leqOperator = (LeqOperator)baseSingleValueOperator;
 
@@ -502,14 +422,6 @@ public class SharepointQueryBuilder {
 
 			return new EqOperator(
 				neqOperator.getQueryField(), neqOperator.getQueryValue());
-		}
-		else if (baseSingleValueOperator instanceof NotIncludesOperator) {
-			NotIncludesOperator notIncludesOperator =
-				(NotIncludesOperator)baseSingleValueOperator;
-
-			return new IncludesOperator(
-				notIncludesOperator.getQueryField(),
-				notIncludesOperator.getQueryValue());
 		}
 
 		throw new SearchException(
@@ -744,10 +656,6 @@ public class SharepointQueryBuilder {
 		).put(
 			Field.USER_NAME, SharepointField.MODIFIED_BY
 		).build();
-	private static final Set<String> _supportedFields = new HashSet<>(
-		Arrays.asList(
-			Field.CREATE_DATE, Field.FOLDER_ID, Field.MODIFIED_DATE, Field.NAME,
-			Field.TITLE, Field.USER_ID, Field.USER_NAME));
 
 	private final ExtRepositoryQueryMapper _extRepositoryQueryMapper;
 	private final

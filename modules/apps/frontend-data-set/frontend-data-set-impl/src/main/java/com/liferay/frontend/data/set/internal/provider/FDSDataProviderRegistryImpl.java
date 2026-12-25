@@ -7,15 +7,12 @@ package com.liferay.frontend.data.set.internal.provider;
 
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.FDSDataProviderRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -32,44 +29,28 @@ public class FDSDataProviderRegistryImpl implements FDSDataProviderRegistry {
 
 	@Override
 	public FDSDataProvider getFDSDataProvider(String fdsDataProviderKey) {
-		ServiceWrapper<FDSDataProvider> fdsDataProviderServiceWrapper =
-			_serviceTrackerMap.getService(fdsDataProviderKey);
+		FDSDataProvider fdsDataProvider = _serviceTrackerMap.getService(
+			fdsDataProviderKey);
 
-		if (fdsDataProviderServiceWrapper == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No frontend data set data provider is associated with " +
-						fdsDataProviderKey);
-			}
-
-			return null;
+		if ((fdsDataProvider == null) && _log.isDebugEnabled()) {
+			_log.debug(
+				"No frontend data set data provider is associated with " +
+					fdsDataProviderKey);
 		}
 
-		return fdsDataProviderServiceWrapper.getService();
+		return fdsDataProvider;
 	}
 
 	@Override
 	public List<FDSDataProvider> getFDSDataProviders() {
-		List<FDSDataProvider> fdsDataProviders = new ArrayList<>();
-
-		List<ServiceWrapper<FDSDataProvider>> fdsDataProviderServiceWrappers =
-			ListUtil.fromCollection(_serviceTrackerMap.values());
-
-		for (ServiceWrapper<FDSDataProvider> fdsDataProviderServiceWrapper :
-				fdsDataProviderServiceWrappers) {
-
-			fdsDataProviders.add(fdsDataProviderServiceWrapper.getService());
-		}
-
-		return Collections.unmodifiableList(fdsDataProviders);
+		return Collections.unmodifiableList(
+			ListUtil.fromCollection(_serviceTrackerMap.values()));
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, FDSDataProvider.class, "fds.data.provider.key",
-			ServiceTrackerCustomizerFactory.<FDSDataProvider>serviceWrapper(
-				bundleContext));
+			bundleContext, FDSDataProvider.class, "fds.data.provider.key");
 	}
 
 	@Deactivate
@@ -80,7 +61,6 @@ public class FDSDataProviderRegistryImpl implements FDSDataProviderRegistry {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSDataProviderRegistryImpl.class);
 
-	private ServiceTrackerMap<String, ServiceWrapper<FDSDataProvider>>
-		_serviceTrackerMap;
+	private ServiceTrackerMap<String, FDSDataProvider> _serviceTrackerMap;
 
 }

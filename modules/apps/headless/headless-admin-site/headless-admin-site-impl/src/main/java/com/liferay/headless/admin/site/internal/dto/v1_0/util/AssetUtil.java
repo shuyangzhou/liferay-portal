@@ -65,10 +65,6 @@ public class AssetUtil {
 									getAssetVocabulary(
 										assetCategory.getVocabularyId());
 
-							if (assetVocabulary == null) {
-								return null;
-							}
-
 							return new ParentTaxonomyVocabulary() {
 								{
 									setExternalReferenceCode(

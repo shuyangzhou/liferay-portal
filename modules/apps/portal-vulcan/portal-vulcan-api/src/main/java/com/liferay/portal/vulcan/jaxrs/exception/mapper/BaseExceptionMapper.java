@@ -47,10 +47,10 @@ public abstract class BaseExceptionMapper<T extends Throwable>
 
 		MediaType mediaType = mediaTypes.get(0);
 
-		if (mediaType.equals(MediaType.valueOf(MediaType.TEXT_HTML)) ||
-			mediaType.equals(MediaType.valueOf(MediaType.WILDCARD))) {
+		if (mediaType.equals(MediaType.TEXT_HTML_TYPE) ||
+			mediaType.equals(MediaType.WILDCARD_TYPE)) {
 
-			return MediaType.valueOf(MediaType.APPLICATION_JSON);
+			return MediaType.APPLICATION_JSON_TYPE;
 		}
 
 		return mediaType;

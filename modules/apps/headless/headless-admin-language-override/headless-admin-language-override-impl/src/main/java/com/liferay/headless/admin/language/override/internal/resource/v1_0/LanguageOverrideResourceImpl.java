@@ -221,17 +221,15 @@ public class LanguageOverrideResourceImpl
 	}
 
 	private OrderByComparator<PLOEntry> _toOrderByComparator(Sort[] sorts) {
+		if (ArrayUtil.isEmpty(sorts)) {
+			return null;
+		}
+
 		List<Object> objects = new ArrayList<>();
 
-		if (ArrayUtil.isEmpty(sorts)) {
-			objects.add(PLOEntryTable.INSTANCE.key.getName());
-			objects.add(true);
-		}
-		else {
-			for (Sort sort : sorts) {
-				objects.add(sort.getFieldName());
-				objects.add(!sort.isReverse());
-			}
+		for (Sort sort : sorts) {
+			objects.add(sort.getFieldName());
+			objects.add(!sort.isReverse());
 		}
 
 		return OrderByComparatorFactoryUtil.create(

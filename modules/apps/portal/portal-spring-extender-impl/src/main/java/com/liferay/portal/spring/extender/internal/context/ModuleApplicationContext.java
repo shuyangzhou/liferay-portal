@@ -19,7 +19,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.sql.DataSource;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -81,10 +80,6 @@ public class ModuleApplicationContext extends ClassPathXmlApplicationContext {
 
 		_dataSource = configurableListableBeanFactory.getBean(
 			"liferayDataSource", DataSource.class);
-	}
-
-	public BundleContext getBundleContext() {
-		return bundle.getBundleContext();
 	}
 
 	public DataSource getDataSource() {

@@ -43,9 +43,7 @@ public class LayoutObjectReferenceUtil {
 
 			Object object = configurationJSONObject.get(key);
 
-			if (object instanceof JSONArray) {
-				JSONArray jsonArray = configurationJSONObject.getJSONArray(key);
-
+			if (object instanceof JSONArray jsonArray) {
 				for (int i = 0; i < jsonArray.length(); i++) {
 					values.add(jsonArray.getString(i));
 				}

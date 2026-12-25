@@ -9,7 +9,6 @@ import com.liferay.headless.admin.site.dto.v1_0.FragmentConfigurationFieldValue;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * @author Lourdes Fernández Besada
@@ -28,27 +27,6 @@ public class FragmentConfigurationFieldValueTypeUtil {
 
 		throw new IllegalArgumentException(
 			"The fragment configuration field type \"" + internalType +
-				"\" is not supported");
-	}
-
-	public static String toInternalType(
-		FragmentConfigurationFieldValue.Type externalType) {
-
-		if (externalType == null) {
-			throw new IllegalArgumentException(
-				"A fragment configuration field value type is required");
-		}
-
-		for (Map.Entry<String, FragmentConfigurationFieldValue.Type> entry :
-				_internalToExternalValuesMap.entrySet()) {
-
-			if (Objects.equals(externalType, entry.getValue())) {
-				return entry.getKey();
-			}
-		}
-
-		throw new IllegalArgumentException(
-			"The fragment configuration field value type \"" + externalType +
 				"\" is not supported");
 	}
 

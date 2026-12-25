@@ -10,7 +10,6 @@ import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueValidat
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.Value;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.DateUtil;
@@ -21,7 +20,6 @@ import java.text.ParseException;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marcela Cunha
@@ -44,9 +42,6 @@ public class DateDDMFormFieldValueValidator
 				value.getString(availableLocale));
 		}
 	}
-
-	@Reference
-	protected JSONFactory jsonFactory;
 
 	private void _validateDateValue(
 			DDMFormField ddmFormField, Locale locale, String valueString)

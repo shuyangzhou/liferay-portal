@@ -287,18 +287,8 @@ public class ContentLayoutTypeController extends BaseLayoutTypeControllerImpl {
 	}
 
 	@Override
-	public boolean isBrowsable() {
-		return true;
-	}
-
-	@Override
 	public boolean isFirstPageable() {
 		return true;
-	}
-
-	@Override
-	public boolean isFullPageDisplayable() {
-		return false;
 	}
 
 	@Override

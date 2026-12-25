@@ -14,8 +14,6 @@ public class FileCardTag extends VerticalCardTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		if (getIcon() == null) {
 			setIcon("documents-and-media");
 		}
@@ -30,7 +28,5 @@ public class FileCardTag extends VerticalCardTag {
 	public void setFileCard(FileCard fileCard) {
 		setCardModel(fileCard);
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:filecard:";
 
 }

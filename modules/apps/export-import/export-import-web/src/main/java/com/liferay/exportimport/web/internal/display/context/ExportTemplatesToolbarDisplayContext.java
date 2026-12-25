@@ -9,11 +9,10 @@ import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfi
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalServiceUtil;
 import com.liferay.exportimport.util.comparator.ExportImportConfigurationNameComparator;
-import com.liferay.exportimport.web.internal.search.ExportImportConfigurationDisplayTerms;
-import com.liferay.exportimport.web.internal.search.ExportImportConfigurationSearchTerms;
 import com.liferay.frontend.taglib.clay.servlet.taglib.display.context.BaseManagementToolbarDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -124,17 +123,12 @@ public class ExportTemplatesToolbarDisplayContext
 	private SearchContainer<ExportImportConfiguration> _createSearchContainer(
 		long liveGroupId, Company company, PortletURL iteratorURL) {
 
-		ExportImportConfigurationSearchTerms
-			exportImportConfigurationSearchTerms =
-				new ExportImportConfigurationSearchTerms(liferayPortletRequest);
+		DisplayTerms searchTerms = new DisplayTerms(liferayPortletRequest);
 
 		SearchContainer<ExportImportConfiguration> searchContainer =
 			new SearchContainer(
-				liferayPortletRequest,
-				new ExportImportConfigurationDisplayTerms(
-					liferayPortletRequest),
-				exportImportConfigurationSearchTerms,
-				SearchContainer.DEFAULT_CUR_PARAM,
+				liferayPortletRequest, new DisplayTerms(liferayPortletRequest),
+				searchTerms, SearchContainer.DEFAULT_CUR_PARAM,
 				SearchContainer.DEFAULT_DELTA, iteratorURL, null,
 				"there-are-no-saved-export-templates");
 
@@ -148,14 +142,14 @@ public class ExportTemplatesToolbarDisplayContext
 				ExportImportConfigurationLocalServiceUtil.
 					getExportImportConfigurations(
 						company.getCompanyId(), liveGroupId,
-						exportImportConfigurationSearchTerms.getKeywords(),
+						searchTerms.getKeywords(),
 						ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT,
 						searchContainer.getStart(), searchContainer.getEnd(),
 						searchContainer.getOrderByComparator()),
 			ExportImportConfigurationLocalServiceUtil.
 				getExportImportConfigurationsCount(
 					company.getCompanyId(), liveGroupId,
-					exportImportConfigurationSearchTerms.getKeywords(),
+					searchTerms.getKeywords(),
 					ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT));
 
 		return searchContainer;

@@ -17,8 +17,6 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletConfig;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import org.osgi.service.component.annotations.Component;
 
 /**
@@ -31,11 +29,6 @@ import org.osgi.service.component.annotations.Component;
 )
 public class ReportsAdminConfigurationAction
 	extends BaseJSPSettingsConfigurationAction {
-
-	@Override
-	public String getJspPath(HttpServletRequest httpServletRequest) {
-		return "/admin/configuration.jsp";
-	}
 
 	@Override
 	public void processAction(

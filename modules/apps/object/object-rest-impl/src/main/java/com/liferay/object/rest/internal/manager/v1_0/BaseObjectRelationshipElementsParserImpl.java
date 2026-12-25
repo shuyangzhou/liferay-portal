@@ -15,6 +15,7 @@ import jakarta.ws.rs.BadRequestException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -62,6 +63,16 @@ public abstract class BaseObjectRelationshipElementsParserImpl<T>
 	}
 
 	protected abstract T parseOne(Object object);
+
+	protected List<T> parseSingletonList(Object object) {
+		T element = parseOne(object);
+
+		if (element == null) {
+			return Collections.emptyList();
+		}
+
+		return Collections.singletonList(element);
+	}
 
 	protected ObjectEntry toObjectEntry(
 		Map<String, Object> nestedObjectEntryProperties) {

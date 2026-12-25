@@ -30,8 +30,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.concurrent.Callable;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -53,12 +51,10 @@ public class CopyLayoutUtilityPageEntryMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		Callable<LayoutUtilityPageEntry> copyLayoutUtilityPageEntryCallable =
-			new CopyLayoutUtilityPageEntryCallable(actionRequest);
-
 		try {
 			TransactionInvokerUtil.invoke(
-				_transactionConfig, copyLayoutUtilityPageEntryCallable);
+				_transactionConfig,
+				() -> _copyLayoutUtilityPageEntry(actionRequest));
 		}
 		catch (Throwable throwable) {
 			if (_log.isDebugEnabled()) {
@@ -129,23 +125,5 @@ public class CopyLayoutUtilityPageEntryMVCActionCommand
 
 	@Reference
 	private LayoutUtilityPageEntryService _layoutUtilityPageEntryService;
-
-	private class CopyLayoutUtilityPageEntryCallable
-		implements Callable<LayoutUtilityPageEntry> {
-
-		@Override
-		public LayoutUtilityPageEntry call() throws Exception {
-			return _copyLayoutUtilityPageEntry(_actionRequest);
-		}
-
-		private CopyLayoutUtilityPageEntryCallable(
-			ActionRequest actionRequest) {
-
-			_actionRequest = actionRequest;
-		}
-
-		private final ActionRequest _actionRequest;
-
-	}
 
 }

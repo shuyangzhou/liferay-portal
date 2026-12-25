@@ -75,7 +75,7 @@ public class EditGroupAssignmentsMVCActionCommand extends BaseMVCActionCommand {
 			filteredUserIds.add(userId);
 		}
 
-		return ArrayUtil.toArray(filteredUserIds.toArray(new Long[0]));
+		return ArrayUtil.toLongArray(filteredUserIds);
 	}
 
 	@Reference

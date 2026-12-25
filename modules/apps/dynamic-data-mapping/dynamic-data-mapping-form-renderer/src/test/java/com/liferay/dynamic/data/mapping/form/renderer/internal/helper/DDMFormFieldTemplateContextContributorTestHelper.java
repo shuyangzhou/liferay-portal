@@ -80,15 +80,7 @@ public class DDMFormFieldTemplateContextContributorTestHelper {
 	public RadioDDMFormFieldTemplateContextContributor
 		createRadioDDMFormFieldTemplateContextContributor() {
 
-		RadioDDMFormFieldTemplateContextContributor
-			radioDDMFormFieldTemplateContextContributor =
-				new RadioDDMFormFieldTemplateContextContributor();
-
-		ReflectionTestUtil.setFieldValue(
-			radioDDMFormFieldTemplateContextContributor, "jsonFactory",
-			_jsonFactory);
-
-		return radioDDMFormFieldTemplateContextContributor;
+		return new RadioDDMFormFieldTemplateContextContributor();
 	}
 
 	public SelectDDMFormFieldTemplateContextContributor

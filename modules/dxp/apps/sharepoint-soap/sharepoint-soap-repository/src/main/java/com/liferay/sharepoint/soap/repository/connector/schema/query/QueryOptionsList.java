@@ -16,12 +16,7 @@ import com.liferay.sharepoint.soap.repository.connector.schema.query.option.Base
 public class QueryOptionsList extends BaseNode {
 
 	public QueryOptionsList(BaseQueryOption... baseQueryOptions) {
-		if (baseQueryOptions == null) {
-			_baseQueryOptions = _EMPTY_BASE_QUERY_OPTIONS;
-		}
-		else {
-			_baseQueryOptions = baseQueryOptions;
-		}
+		_baseQueryOptions = baseQueryOptions;
 	}
 
 	public QueryOptionsList append(BaseQueryOption... baseQueryOptions) {
@@ -54,9 +49,6 @@ public class QueryOptionsList extends BaseNode {
 			baseQueryOption.attach(element);
 		}
 	}
-
-	private static final BaseQueryOption[] _EMPTY_BASE_QUERY_OPTIONS =
-		new BaseQueryOption[0];
 
 	private final BaseQueryOption[] _baseQueryOptions;
 

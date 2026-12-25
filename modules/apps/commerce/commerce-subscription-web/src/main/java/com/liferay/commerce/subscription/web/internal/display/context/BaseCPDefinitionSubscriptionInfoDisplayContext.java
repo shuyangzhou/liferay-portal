@@ -64,8 +64,6 @@ public class BaseCPDefinitionSubscriptionInfoDisplayContext
 		int subscriptionLength, CPSubscriptionType cpSubscriptionType,
 		Locale locale) {
 
-		String cpSubscriptionTypeLabel = cpSubscriptionType.getLabel(locale);
-
 		if (subscriptionLength > 1) {
 			return LanguageUtil.get(
 				locale,
@@ -74,7 +72,7 @@ public class BaseCPDefinitionSubscriptionInfoDisplayContext
 						CharPool.LOWER_CASE_S));
 		}
 
-		return LanguageUtil.get(httpServletRequest, cpSubscriptionTypeLabel);
+		return cpSubscriptionType.getLabel(locale);
 	}
 
 	public List<CPSubscriptionType> getCPSubscriptionTypes() {

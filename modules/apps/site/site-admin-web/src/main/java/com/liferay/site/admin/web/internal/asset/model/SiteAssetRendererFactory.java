@@ -35,13 +35,9 @@ public class SiteAssetRendererFactory extends BaseAssetRendererFactory<Group> {
 		SiteAssetRenderer siteAssetRenderer = new SiteAssetRenderer(
 			_groupLocalService.getGroup(classPK));
 
-		if (siteAssetRenderer != null) {
-			siteAssetRenderer.setAssetRendererType(type);
+		siteAssetRenderer.setAssetRendererType(type);
 
-			return siteAssetRenderer;
-		}
-
-		return null;
+		return siteAssetRenderer;
 	}
 
 	@Override

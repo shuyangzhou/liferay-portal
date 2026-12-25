@@ -55,15 +55,6 @@ public class FragmentEntryReferenceUtilTest {
 	@TestInfo("LPD-95298")
 	public void testGetFragmentEntryReference() throws Exception {
 		String externalReferenceCode = RandomTestUtil.randomString();
-		String fragmentEntryKey = RandomTestUtil.randomString();
-
-		FragmentEntry fragmentEntry = Mockito.mock(FragmentEntry.class);
-
-		Mockito.when(
-			fragmentEntry.getFragmentEntryKey()
-		).thenReturn(
-			fragmentEntryKey
-		);
 
 		_fragmentEntryLocalServiceUtilMockedStatic.when(
 			() ->
@@ -71,7 +62,7 @@ public class FragmentEntryReferenceUtilTest {
 					fetchFragmentEntryByExternalReferenceCode(
 						externalReferenceCode, _SCOPE_GROUP_ID)
 		).thenReturn(
-			fragmentEntry
+			Mockito.mock(FragmentEntry.class)
 		);
 
 		FragmentEntryReference fragmentEntryReference =
@@ -83,8 +74,6 @@ public class FragmentEntryReferenceUtilTest {
 		Assert.assertEquals(
 			externalReferenceCode,
 			fragmentEntryReference.getFragmentEntryERC());
-		Assert.assertEquals(
-			fragmentEntryKey, fragmentEntryReference.getFragmentEntryKey());
 
 		_logUtilMockedStatic.verify(
 			() -> LogUtil.logOptionalReference(
@@ -111,7 +100,6 @@ public class FragmentEntryReferenceUtilTest {
 		Assert.assertEquals(
 			externalReferenceCode,
 			fragmentEntryReference.getFragmentEntryERC());
-		Assert.assertNull(fragmentEntryReference.getFragmentEntryKey());
 
 		_logUtilMockedStatic.verify(
 			() -> LogUtil.logOptionalReference(

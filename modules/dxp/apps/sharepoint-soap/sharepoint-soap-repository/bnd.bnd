@@ -30,5 +30,4 @@ Import-Package:\
 -includeresource:\
 	lib/copy-ws.jar;lib:=true,\
 	lib/lists-ws.jar;lib:=true,\
-	lib/search-ws.jar;lib:=true,\
 	lib/versions-ws.jar;lib:=true

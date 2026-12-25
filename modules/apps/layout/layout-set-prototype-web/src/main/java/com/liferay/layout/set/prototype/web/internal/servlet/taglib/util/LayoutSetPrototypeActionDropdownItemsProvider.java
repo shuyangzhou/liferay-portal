@@ -13,7 +13,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemList;
 import com.liferay.layout.set.prototype.web.internal.util.SiteTemplateSyncUtil;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
@@ -84,13 +83,9 @@ public class LayoutSetPrototypeActionDropdownItemsProvider {
 							add(_getDeactivateActionUnsafeConsumer());
 						}
 
-						if (FeatureFlagManagerUtil.isEnabled(
-								_themeDisplay.getCompanyId(), "LPD-82107")) {
-
-							add(_getViewSiteTemplateSyncUnsafeConsumer());
-						}
+						add(_getViewSiteTemplateSyncUnsafeConsumer());
 					}
-					else if (!_layoutSetPrototype.isActive()) {
+					else {
 						add(_getActivateActionUnsafeConsumer());
 					}
 				}

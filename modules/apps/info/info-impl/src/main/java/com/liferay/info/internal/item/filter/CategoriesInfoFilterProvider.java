@@ -7,14 +7,13 @@ package com.liferay.info.internal.item.filter;
 
 import com.liferay.info.filter.CategoriesInfoFilter;
 import com.liferay.info.filter.InfoFilterProvider;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -35,24 +34,22 @@ public class CategoriesInfoFilterProvider
 	}
 
 	private long[][] _getAssetCategoryIds(Map<String, String[]> values) {
-		Set<long[]> assetCategoryIds = new HashSet<>();
+		return TransformUtil.transformToArray(
+			values.entrySet(),
+			entry -> {
+				if (!StringUtil.startsWith(
+						entry.getKey(),
+						CategoriesInfoFilter.FILTER_TYPE_NAME +
+							StringPool.UNDERLINE)) {
 
-		for (Map.Entry<String, String[]> entry : values.entrySet()) {
-			if (!StringUtil.startsWith(
-					entry.getKey(),
-					CategoriesInfoFilter.FILTER_TYPE_NAME +
-						StringPool.UNDERLINE)) {
+					return null;
+				}
 
-				continue;
-			}
-
-			assetCategoryIds.add(
-				ArrayUtil.filter(
+				return ArrayUtil.filter(
 					GetterUtil.getLongValues(entry.getValue()),
-					categoryId -> categoryId != 0));
-		}
-
-		return assetCategoryIds.toArray(new long[assetCategoryIds.size()][]);
+					categoryId -> categoryId != 0);
+			},
+			long[].class);
 	}
 
 }

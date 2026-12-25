@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ListTypeLocalService;
-import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.xml.Element;
 
@@ -92,11 +91,6 @@ public class ListTypeStagedModelDataHandler
 			listType.getType());
 
 		if (existingListType == null) {
-			ServiceContext serviceContext =
-				portletDataContext.createServiceContext(listType);
-
-			serviceContext.setUuid(listType.getUuid());
-
 			existingListType = _listTypeLocalService.addListType(
 				portletDataContext.getCompanyId(), listType.getName(),
 				listType.getType());

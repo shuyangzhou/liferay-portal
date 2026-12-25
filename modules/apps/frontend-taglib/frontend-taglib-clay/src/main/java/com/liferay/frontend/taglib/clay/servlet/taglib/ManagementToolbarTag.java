@@ -46,8 +46,6 @@ public class ManagementToolbarTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		String searchValue = getSearchValue();
 		String searchInputName = getSearchInputName();
 
@@ -449,7 +447,6 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	 */
 	@Deprecated
 	public void setContentRenderer(String contentRenderer) {
-		_contentRenderer = contentRenderer;
 	}
 
 	public void setCreationMenu(CreationMenu creationMenu) {
@@ -555,7 +552,6 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	 */
 	@Deprecated
 	public void setShowAdvancedSearch(Boolean showAdvancedSearch) {
-		_showAdvancedSearch = showAdvancedSearch;
 	}
 
 	public void setShowCreationMenu(Boolean showCreationMenu) {
@@ -567,7 +563,6 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	 */
 	@Deprecated
 	public void setShowFiltersDoneButton(Boolean showFiltersDoneButton) {
-		_showFiltersDoneButton = showFiltersDoneButton;
 	}
 
 	public void setShowInfoButton(Boolean showInfoButton) {
@@ -599,7 +594,6 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	 */
 	@Deprecated
 	public void setSpritemap(String spritemap) {
-		_spritemap = spritemap;
 	}
 
 	public void setSupportsBulkActions(Boolean supportsBulkActions) {
@@ -618,7 +612,6 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		_checkboxStatus = "unchecked";
 		_clearResultsURL = null;
 		_clearSelectionURL = null;
-		_contentRenderer = null;
 		_creationMenu = null;
 		_disabled = null;
 		_filterDropdownItems = null;
@@ -640,16 +633,13 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		_selectAllURL = null;
 		_selectable = null;
 		_selectedItems = null;
-		_showAdvancedSearch = null;
 		_showCreationMenu = null;
-		_showFiltersDoneButton = null;
 		_showInfoButton = null;
 		_showResultsBar = false;
 		_showSearch = null;
 		_showSelectAllButton = false;
 		_sortingOrder = null;
 		_sortingURL = null;
-		_spritemap = null;
 		_supportsBulkActions = null;
 		_viewTypeItems = null;
 	}
@@ -1388,14 +1378,10 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		jspWriter.write("</div></li>");
 	}
 
-	private static final String _ATTRIBUTE_NAMESPACE =
-		"clay:management-toolbar:";
-
 	private List<DropdownItem> _actionDropdownItems;
 	private String _checkboxStatus = "unchecked";
 	private String _clearResultsURL;
 	private String _clearSelectionURL;
-	private String _contentRenderer;
 	private CreationMenu _creationMenu;
 	private Boolean _disabled;
 	private List<DropdownItem> _filterDropdownItems;
@@ -1417,16 +1403,13 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	private String _selectAllURL;
 	private Boolean _selectable;
 	private Integer _selectedItems;
-	private Boolean _showAdvancedSearch;
 	private Boolean _showCreationMenu;
-	private Boolean _showFiltersDoneButton;
 	private Boolean _showInfoButton;
 	private Boolean _showResultsBar = false;
 	private Boolean _showSearch;
 	private Boolean _showSelectAllButton = false;
 	private String _sortingOrder;
 	private String _sortingURL;
-	private String _spritemap;
 	private Boolean _supportsBulkActions;
 	private List<ViewTypeItem> _viewTypeItems;
 

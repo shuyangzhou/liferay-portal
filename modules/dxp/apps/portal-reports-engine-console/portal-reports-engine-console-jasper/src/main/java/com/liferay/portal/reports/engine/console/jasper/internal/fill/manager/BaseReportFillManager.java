@@ -25,7 +25,6 @@ import java.sql.Connection;
 import java.text.DateFormat;
 import java.text.ParseException;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -180,10 +179,7 @@ public abstract class BaseReportFillManager implements ReportFillManager {
 				}
 			}
 			else if (clazz.equals(List.class)) {
-				List<String> listValue = ListUtil.fromArray(
-					StringUtil.split(stringValue));
-
-				value = new ArrayList<>(listValue);
+				value = ListUtil.fromArray(StringUtil.split(stringValue));
 			}
 
 			if (value == null) {

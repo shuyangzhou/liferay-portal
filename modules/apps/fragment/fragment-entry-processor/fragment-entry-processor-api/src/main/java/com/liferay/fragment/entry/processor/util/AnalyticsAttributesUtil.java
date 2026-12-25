@@ -407,42 +407,9 @@ public class AnalyticsAttributesUtil {
 			"analytics-external-reference-code",
 			() -> _getAnalyticsExternalReferenceCode(
 				infoItemFieldMapped, infoItemFieldValues, locale)
-		).put(
-			"analytics-object-definition-label",
-			() -> {
-				if (infoItemFieldMapped.getObject() instanceof
-						ObjectEntry objectEntry) {
-
-					return _getAnalyticsObjectDefinitionLabel(
-						infoItemServiceRegistry, objectEntry);
-				}
-
-				return null;
-			}
-		).put(
-			"analytics-object-definition-name",
-			() -> {
-				if (infoItemFieldMapped.getObject() instanceof
-						ObjectEntry objectEntry) {
-
-					return _getAnalyticsObjectDefinitionName(
-						infoItemServiceRegistry, objectEntry);
-				}
-
-				return null;
-			}
-		).put(
-			"analytics-object-type",
-			() -> {
-				if (infoItemFieldMapped.getObject() instanceof
-						ObjectEntry objectEntry) {
-
-					return _getAnalyticsObjectType(
-						infoItemServiceRegistry, objectEntry);
-				}
-
-				return null;
-			}
+		).putAll(
+			_getObjectDefinitionAttributesMap(
+				infoItemFieldMapped, infoItemServiceRegistry)
 		).build();
 	}
 
@@ -491,114 +458,25 @@ public class AnalyticsAttributesUtil {
 		return String.valueOf(infoFieldValue.getValue(locale));
 	}
 
-	private static String _getAnalyticsObjectDefinitionLabel(
-		InfoItemServiceRegistry infoItemServiceRegistry,
-		ObjectEntry objectEntry) {
-
-		try {
-			InfoItemObjectProvider<ObjectDefinition> infoItemObjectProvider =
-				infoItemServiceRegistry.getFirstInfoItemService(
-					InfoItemObjectProvider.class,
-					ObjectDefinition.class.getName());
-
-			if (infoItemObjectProvider == null) {
-				return null;
-			}
-
-			ObjectDefinition objectDefinition =
-				infoItemObjectProvider.getInfoItem(
-					new ClassPKInfoItemIdentifier(
-						objectEntry.getObjectDefinitionId()));
-
-			if (objectDefinition == null) {
-				return null;
-			}
-
-			return objectDefinition.getLabel(
-				objectDefinition.getDefaultLocale());
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
-
-		return null;
-	}
-
-	private static String _getAnalyticsObjectDefinitionName(
-		InfoItemServiceRegistry infoItemServiceRegistry,
-		ObjectEntry objectEntry) {
-
-		try {
-			InfoItemObjectProvider<ObjectDefinition> infoItemObjectProvider =
-				infoItemServiceRegistry.getFirstInfoItemService(
-					InfoItemObjectProvider.class,
-					ObjectDefinition.class.getName());
-
-			if (infoItemObjectProvider == null) {
-				return null;
-			}
-
-			ObjectDefinition objectDefinition =
-				infoItemObjectProvider.getInfoItem(
-					new ClassPKInfoItemIdentifier(
-						objectEntry.getObjectDefinitionId()));
-
-			if (objectDefinition == null) {
-				return null;
-			}
-
-			return objectDefinition.getName();
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
-
-		return null;
-	}
-
 	private static String _getAnalyticsObjectType(
-		InfoItemServiceRegistry infoItemServiceRegistry,
-		ObjectEntry objectEntry) {
+		ObjectDefinition objectDefinition) {
 
-		try {
-			InfoItemObjectProvider<ObjectDefinition> infoItemObjectProvider =
-				infoItemServiceRegistry.getFirstInfoItemService(
-					InfoItemObjectProvider.class,
-					ObjectDefinition.class.getName());
+		String objectFolderExternalReferenceCode =
+			objectDefinition.getObjectFolderExternalReferenceCode();
 
-			if (infoItemObjectProvider == null) {
-				return null;
-			}
+		if (Objects.equals(
+				objectFolderExternalReferenceCode,
+				ObjectFolderConstants.
+					EXTERNAL_REFERENCE_CODE_CONTENT_STRUCTURES)) {
 
-			ObjectDefinition objectDefinition =
-				infoItemObjectProvider.getInfoItem(
-					new ClassPKInfoItemIdentifier(
-						objectEntry.getObjectDefinitionId()));
-
-			if (objectDefinition == null) {
-				return null;
-			}
-
-			String objectFolderExternalReferenceCode =
-				objectDefinition.getObjectFolderExternalReferenceCode();
-
-			if (Objects.equals(
-					objectFolderExternalReferenceCode,
-					ObjectFolderConstants.
-						EXTERNAL_REFERENCE_CODE_CONTENT_STRUCTURES)) {
-
-				return "content";
-			}
-
-			if (Objects.equals(
-					objectFolderExternalReferenceCode,
-					ObjectFolderConstants.EXTERNAL_REFERENCE_CODE_FILE_TYPES)) {
-
-				return "file";
-			}
+			return "content";
 		}
-		catch (Exception exception) {
-			_log.error(exception);
+
+		if (Objects.equals(
+				objectFolderExternalReferenceCode,
+				ObjectFolderConstants.EXTERNAL_REFERENCE_CODE_FILE_TYPES)) {
+
+			return "file";
 		}
 
 		return null;
@@ -684,6 +562,59 @@ public class AnalyticsAttributesUtil {
 		}
 
 		return null;
+	}
+
+	private static ObjectDefinition _getObjectDefinition(
+		InfoItemFieldMapped infoItemFieldMapped,
+		InfoItemServiceRegistry infoItemServiceRegistry) {
+
+		if (!(infoItemFieldMapped.getObject() instanceof
+				ObjectEntry objectEntry)) {
+
+			return null;
+		}
+
+		try {
+			InfoItemObjectProvider<ObjectDefinition> infoItemObjectProvider =
+				infoItemServiceRegistry.getFirstInfoItemService(
+					InfoItemObjectProvider.class,
+					ObjectDefinition.class.getName());
+
+			if (infoItemObjectProvider == null) {
+				return null;
+			}
+
+			return infoItemObjectProvider.getInfoItem(
+				new ClassPKInfoItemIdentifier(
+					objectEntry.getObjectDefinitionId()));
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+		}
+
+		return null;
+	}
+
+	private static Map<String, Object> _getObjectDefinitionAttributesMap(
+		InfoItemFieldMapped infoItemFieldMapped,
+		InfoItemServiceRegistry infoItemServiceRegistry) {
+
+		ObjectDefinition objectDefinition = _getObjectDefinition(
+			infoItemFieldMapped, infoItemServiceRegistry);
+
+		if (objectDefinition == null) {
+			return Collections.emptyMap();
+		}
+
+		return HashMapBuilder.<String, Object>put(
+			"analytics-object-definition-label",
+			() -> objectDefinition.getLabel(objectDefinition.getDefaultLocale())
+		).put(
+			"analytics-object-definition-name", objectDefinition::getName
+		).put(
+			"analytics-object-type",
+			() -> _getAnalyticsObjectType(objectDefinition)
+		).build();
 	}
 
 	private static boolean _isDownloadURL(InfoField<?> infoField) {

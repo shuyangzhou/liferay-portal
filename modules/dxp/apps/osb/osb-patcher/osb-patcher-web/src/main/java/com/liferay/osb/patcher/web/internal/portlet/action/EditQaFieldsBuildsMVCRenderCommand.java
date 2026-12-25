@@ -62,10 +62,7 @@ public class EditQaFieldsBuildsMVCRenderCommand implements MVCRenderCommand {
 					themeDisplay.getUserId());
 			}
 
-			if (PatcherBuildRelUtil.hasParentPatcherBuilds(
-					_patcherBuildLocalService.getPatcherBuild(
-						patcherBuildId))) {
-
+			if (PatcherBuildRelUtil.hasParentPatcherBuilds(patcherBuild)) {
 				throw new PortalException(
 					"the-action-cannot-be-performed-on-child-builds");
 			}

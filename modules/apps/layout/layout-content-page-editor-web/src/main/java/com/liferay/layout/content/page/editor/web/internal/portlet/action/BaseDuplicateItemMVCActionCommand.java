@@ -240,11 +240,6 @@ public abstract class BaseDuplicateItemMVCActionCommand
 				"this-form-component-can-only-be-placed-inside-a-mapped-form-" +
 					"container");
 		}
-		else if (exception instanceof NoninstanceablePortletException) {
-			errorMessage = _getNoninstanceablePortletErrorMessage(
-				actionRequest, (NoninstanceablePortletException)exception,
-				themeDisplay);
-		}
 		else if (exception.getCause() instanceof
 					NoninstanceablePortletException) {
 

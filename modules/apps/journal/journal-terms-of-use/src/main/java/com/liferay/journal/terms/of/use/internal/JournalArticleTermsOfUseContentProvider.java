@@ -24,10 +24,7 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Eduardo García
  */
-@Component(
-	configurationPid = "com.liferay.journal.configuration.JournalServiceConfiguration",
-	service = TermsOfUseContentProvider.class
-)
+@Component(service = TermsOfUseContentProvider.class)
 public class JournalArticleTermsOfUseContentProvider
 	implements TermsOfUseContentProvider {
 

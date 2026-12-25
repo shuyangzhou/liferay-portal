@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.exception.LayoutFriendlyURLException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.LayoutFriendlyURLEntryValidator;
 
 import org.osgi.service.component.annotations.Component;
@@ -44,15 +43,8 @@ public class LayoutFriendlyURLEntryValidatorImpl
 				_log.debug(duplicateFriendlyURLEntryException);
 			}
 
-			LayoutFriendlyURLException layoutFriendlyURLException =
-				new LayoutFriendlyURLException(
-					LayoutFriendlyURLException.DUPLICATE);
-
-			layoutFriendlyURLException.setDuplicateClassPK(classPK);
-			layoutFriendlyURLException.setDuplicateClassName(
-				Layout.class.getName());
-
-			throw layoutFriendlyURLException;
+			throw new LayoutFriendlyURLException(
+				LayoutFriendlyURLException.DUPLICATE);
 		}
 	}
 

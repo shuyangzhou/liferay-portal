@@ -135,9 +135,7 @@ public class AssetVocabularySiteNavigationMenuTypeDisplayContext {
 				return siteNavigationMenuItemType.hasModel(
 					_siteNavigationMenuItem.getCompanyId(),
 					_siteNavigationMenuItem.getGroupId(),
-					UnicodePropertiesBuilder.fastLoad(
-						_siteNavigationMenuItem.getTypeSettings()
-					).build());
+					_typeSettingsUnicodeProperties);
 			}
 		).put(
 			"locales",

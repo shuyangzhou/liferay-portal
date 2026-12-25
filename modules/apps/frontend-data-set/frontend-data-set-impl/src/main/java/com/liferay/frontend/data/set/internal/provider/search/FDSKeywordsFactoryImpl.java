@@ -18,13 +18,9 @@ public class FDSKeywordsFactoryImpl implements FDSKeywordsFactory {
 
 	@Override
 	public FDSKeywords create(HttpServletRequest httpServletRequest) {
-		DefaultFDSKeywordsImpl defaultFDSKeywordsImpl =
-			new DefaultFDSKeywordsImpl();
+		String keywords = ParamUtil.getString(httpServletRequest, "search");
 
-		defaultFDSKeywordsImpl.setKeywords(
-			ParamUtil.getString(httpServletRequest, "search"));
-
-		return defaultFDSKeywordsImpl;
+		return () -> keywords;
 	}
 
 }

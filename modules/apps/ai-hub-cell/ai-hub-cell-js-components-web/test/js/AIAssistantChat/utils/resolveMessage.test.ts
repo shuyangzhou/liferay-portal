@@ -50,24 +50,6 @@ describe('resolveMessage', () => {
 		).toEqual({type: 'content-drafts'});
 	});
 
-	it('resolves a content types message', () => {
-		const contentTypes = [
-			{
-				externalReferenceCode: 'L_CMS_BLOG',
-				label: 'Blog',
-				name: 'C_Blog',
-			},
-		];
-
-		expect(
-			resolveMessage({
-				contentTypes,
-				sender: 'assistant',
-				text: 'What type of content do you want to generate?',
-			})
-		).toEqual({contentTypes, type: 'content-types'});
-	});
-
 	it('resolves a field values message from the field value agent', () => {
 		expect(
 			resolveMessage({
@@ -111,15 +93,15 @@ describe('resolveMessage', () => {
 		).toEqual({fragmentCode, type: 'fragment-code'});
 	});
 
-	it('resolves a message carrying a multi-select component', () => {
+	it('resolves a message carrying a multiselect component', () => {
 		const component: AgentComponent = {
 			...SELECT_COMPONENT,
-			type: 'multi-select',
+			type: 'multiselect',
 		};
 
 		expect(
 			resolveMessage({component, sender: 'assistant', text: ''})
-		).toEqual({component, type: 'multi-select-component'});
+		).toEqual({component, type: 'multiselect-component'});
 	});
 
 	it('resolves a message carrying a quick replies component', () => {

@@ -33,7 +33,8 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + FragmentPortletKeys.FRAGMENT,
-		"mvc.command.name=/fragment/upload_fragment_composition_preview"
+		"mvc.command.name=/fragment/upload_fragment_composition_preview",
+		"mvc.command.name=/fragment/upload_fragment_entry_preview"
 	},
 	service = MVCActionCommand.class
 )
@@ -45,32 +46,32 @@ public class UploadFragmentCompositionPreviewMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		uploadHandler.upload(
+		_uploadHandler.upload(
 			_fragmentEntryPreviewImageEditorUploadFileEntryHandler,
-			itemSelectorUploadResponseHandler, actionRequest, actionResponse);
+			_itemSelectorUploadResponseHandler, actionRequest, actionResponse);
 	}
 
 	@Reference
-	protected DLAppService dlAppService;
-
-	@Reference
-	protected ItemSelectorUploadResponseHandler
-		itemSelectorUploadResponseHandler;
-
-	@Reference(
-		target = "(resource.name=" + FragmentConstants.RESOURCE_NAME + ")"
-	)
-	protected PortletResourcePermission portletResourcePermission;
-
-	@Reference
-	protected UniqueFileNameProvider uniqueFileNameProvider;
-
-	@Reference
-	protected UploadHandler uploadHandler;
+	private DLAppService _dlAppService;
 
 	private final FragmentEntryPreviewImageEditorUploadFileEntryHandler
 		_fragmentEntryPreviewImageEditorUploadFileEntryHandler =
 			new FragmentEntryPreviewImageEditorUploadFileEntryHandler();
+
+	@Reference
+	private ItemSelectorUploadResponseHandler
+		_itemSelectorUploadResponseHandler;
+
+	@Reference(
+		target = "(resource.name=" + FragmentConstants.RESOURCE_NAME + ")"
+	)
+	private PortletResourcePermission _portletResourcePermission;
+
+	@Reference
+	private UniqueFileNameProvider _uniqueFileNameProvider;
+
+	@Reference
+	private UploadHandler _uploadHandler;
 
 	private class FragmentEntryPreviewImageEditorUploadFileEntryHandler
 		extends BaseImageEditorUploadFileEntryHandler {
@@ -84,7 +85,7 @@ public class UploadFragmentCompositionPreviewMVCActionCommand
 				(ThemeDisplay)uploadPortletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
 
-			portletResourcePermission.check(
+			_portletResourcePermission.check(
 				themeDisplay.getPermissionChecker(),
 				themeDisplay.getScopeGroup(),
 				FragmentActionKeys.MANAGE_FRAGMENT_ENTRIES);
@@ -92,7 +93,7 @@ public class UploadFragmentCompositionPreviewMVCActionCommand
 
 		@Override
 		protected DLAppService getDLAppService() {
-			return dlAppService;
+			return _dlAppService;
 		}
 
 		@Override
@@ -103,7 +104,7 @@ public class UploadFragmentCompositionPreviewMVCActionCommand
 
 		@Override
 		protected UniqueFileNameProvider getUniqueFileNameProvider() {
-			return uniqueFileNameProvider;
+			return _uniqueFileNameProvider;
 		}
 
 	}

@@ -16,11 +16,12 @@ import com.liferay.info.item.InfoItemReference;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -52,12 +53,12 @@ public class CMPAnalyticsAttributesContributorTest {
 
 	@Before
 	public void setUp() throws Exception {
-		Assume.assumeTrue(LicenseManagerUtil.isAppEnabled(App.CMP));
+		Assume.assumeTrue(EntitlementManagerUtil.isAppEnabled(App.CMP));
 
 		CMPTestUtil.getOrAddGroup(CMPAnalyticsAttributesContributorTest.class);
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
 	}

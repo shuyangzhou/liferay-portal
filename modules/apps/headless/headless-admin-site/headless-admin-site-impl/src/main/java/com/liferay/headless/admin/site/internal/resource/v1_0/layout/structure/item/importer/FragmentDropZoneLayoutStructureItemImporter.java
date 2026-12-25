@@ -41,10 +41,6 @@ public class FragmentDropZoneLayoutStructureItemImporter
 				(FragmentDropZonePageElementDefinition)
 					pageElement.getPageElementDefinition();
 
-		if (fragmentDropZonePageElementDefinition == null) {
-			return fragmentDropZoneLayoutStructureItem;
-		}
-
 		fragmentDropZoneLayoutStructureItem.setFragmentDropZoneId(
 			fragmentDropZonePageElementDefinition.getFragmentDropZoneId());
 

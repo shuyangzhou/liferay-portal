@@ -23,6 +23,4 @@ public interface ReportCompiler {
 			ReportDesignRetriever reportDesignRetriever, boolean force)
 		throws JRException;
 
-	public void flush();
-
 }

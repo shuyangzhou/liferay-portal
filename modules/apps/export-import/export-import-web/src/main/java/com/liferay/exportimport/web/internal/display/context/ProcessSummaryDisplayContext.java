@@ -10,8 +10,6 @@ import com.liferay.exportimport.kernel.lar.ExportImportHelperUtil;
 import com.liferay.exportimport.kernel.staging.LayoutStagingUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -196,37 +194,6 @@ public class ProcessSummaryDisplayContext {
 		}
 
 		pageNames.add(sb.toString());
-	}
-
-	private List<String> _getChildPageNames(
-		String basePageName, JSONObject childLayoutsJSONObject) {
-
-		List<String> pageNames = new ArrayList<>();
-
-		JSONArray childLayoutsJSONArray = childLayoutsJSONObject.getJSONArray(
-			"layouts");
-
-		for (int i = 0; i < childLayoutsJSONArray.length(); ++i) {
-			JSONObject childLayoutJSONObject =
-				childLayoutsJSONArray.getJSONObject(i);
-
-			String childPageName =
-				basePageName + StringPool.FORWARD_SLASH +
-					childLayoutJSONObject.getString("name");
-
-			pageNames.add(childPageName);
-
-			if (!childLayoutJSONObject.getBoolean("hasChildren")) {
-				continue;
-			}
-
-			pageNames.addAll(
-				_getChildPageNames(
-					childPageName,
-					childLayoutJSONObject.getJSONObject("children")));
-		}
-
-		return pageNames;
 	}
 
 	private boolean _hasApprovedLayoutRevision(Layout layout) {
