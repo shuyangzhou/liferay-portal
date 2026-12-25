@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistry;
 import com.liferay.portal.kernel.search.SearchContext;
+import com.liferay.portal.kernel.search.Summary;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -30,14 +31,10 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.hits.TotalHitsRelation;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchResponse;
-import com.liferay.portal.search.summary.Summary;
-import com.liferay.portal.search.summary.SummaryBuilder;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 import com.liferay.portal.search.web.internal.display.context.PortletURLFactory;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchRequest;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchResponse;
 import com.liferay.portal.search.web.search.request.SearchSettings;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.util.PortalImpl;
 
@@ -114,7 +111,6 @@ public class SearchResultsPortletTest {
 		_assertDisplayContextDocuments(document);
 	}
 
-	@FeatureFlag("LPD-64988")
 	@Test
 	public void testGetCurWhenPastTotalHits() throws Exception {
 		SearchResultsPortletDisplayContext searchResultsPortletDisplayContext =
@@ -149,7 +145,6 @@ public class SearchResultsPortletTest {
 			String.valueOf(searchContainer.getIteratorURL()));
 	}
 
-	@FeatureFlag("LPD-64988")
 	@Test
 	public void testIsPaginationStartAdjusted() throws Exception {
 		_testIsPaginationStartAdjusted(5, false, 0, 0);
@@ -158,14 +153,6 @@ public class SearchResultsPortletTest {
 		_testIsPaginationStartAdjusted(
 			PropsValues.SEARCH_CONTAINER_PAGE_MAX_DELTA + 1, false,
 			PropsValues.SEARCH_CONTAINER_PAGE_MAX_DELTA, 2);
-	}
-
-	@FeatureFlag(enable = false, value = "LPD-64988")
-	@Test
-	public void testIsPaginationStartAdjustedWhenFeatureFlagIsDisabled()
-		throws Exception {
-
-		_testIsPaginationStartAdjusted(5, false, 15, 6);
 	}
 
 	@Test
@@ -219,7 +206,7 @@ public class SearchResultsPortletTest {
 		Indexer<?> indexer = Mockito.mock(Indexer.class);
 
 		Mockito.doReturn(
-			new com.liferay.portal.kernel.search.Summary(null, null, null)
+			new Summary(null, null, null)
 		).when(
 			indexer
 		).getSummary(
@@ -304,7 +291,6 @@ public class SearchResultsPortletTest {
 				portletSharedSearchRequest =
 					_createPortletSharedSearchRequest();
 				resourceActions = Mockito.mock(ResourceActions.class);
-				summaryBuilderFactory = _createSummaryBuilderFactory();
 				userLocalService = _userLocalService;
 			}
 
@@ -354,27 +340,6 @@ public class SearchResultsPortletTest {
 		searchResultsPortlet.init(Mockito.mock(LiferayPortletConfig.class));
 
 		return searchResultsPortlet;
-	}
-
-	private SummaryBuilderFactory _createSummaryBuilderFactory() {
-		SummaryBuilder summaryBuilder = Mockito.mock(SummaryBuilder.class);
-
-		Mockito.doReturn(
-			Mockito.mock(Summary.class)
-		).when(
-			summaryBuilder
-		).build();
-
-		SummaryBuilderFactory summaryBuilderFactory = Mockito.mock(
-			SummaryBuilderFactory.class);
-
-		Mockito.doReturn(
-			summaryBuilder
-		).when(
-			summaryBuilderFactory
-		).newInstance();
-
-		return summaryBuilderFactory;
 	}
 
 	private SearchResultsPortletDisplayContext _getDisplayContext() {

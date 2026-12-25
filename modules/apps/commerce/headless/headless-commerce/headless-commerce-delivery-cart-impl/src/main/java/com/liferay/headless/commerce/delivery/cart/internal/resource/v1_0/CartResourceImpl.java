@@ -29,6 +29,7 @@ import com.liferay.commerce.exception.CommerceOrderPriceException;
 import com.liferay.commerce.exception.CommerceOrderShippingAddressException;
 import com.liferay.commerce.exception.CommerceOrderShippingMethodException;
 import com.liferay.commerce.exception.CommerceOrderStatusException;
+import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.model.CommerceAddress;
@@ -840,13 +841,9 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 		Cart cart = _toCart(commerceOrder.getCommerceOrderId(), false);
 
 		CommerceOrder finalCommerceOrder = commerceOrder;
-		Cart finalCart = cart;
 
 		cart.setCartItems(
-			() -> _getValidatedCommerceOrderItems(
-				finalCommerceOrder, finalCart));
-
-		cart.setValid(() -> true);
+			() -> _getValidatedCommerceOrderItems(finalCommerceOrder));
 
 		CommerceAccountEntryValidationConfiguration
 			commerceAccountEntryValidationConfiguration =
@@ -907,46 +904,19 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 				commerceOrder, contextUser.getUserId());
 
 			cart = _toCart(commerceOrder.getCommerceOrderId(), false);
+
+			cart.setValid(() -> true);
 		}
-		catch (Exception exception) {
+		catch (PortalException portalException) {
+			String[] errorMessages = _getErrorMessages(
+				commerceOrder, portalException.getCause());
+
+			if (errorMessages == null) {
+				throw portalException;
+			}
+
+			cart.setErrorMessages(() -> errorMessages);
 			cart.setValid(() -> false);
-
-			if (exception.getCause() instanceof
-					CommerceOrderBillingAddressException) {
-
-				cart.setErrorMessages(
-					() -> new String[] {"Invalid billing address"});
-			}
-
-			if (exception.getCause() instanceof
-					CommerceOrderGuestCheckoutException) {
-
-				cart.setErrorMessages(
-					() -> new String[] {"Invalid guest checkout"});
-			}
-
-			if (exception.getCause() instanceof CommerceOrderPriceException) {
-				cart.setErrorMessages(() -> new String[] {"Invalid price"});
-			}
-
-			if (exception.getCause() instanceof
-					CommerceOrderShippingAddressException) {
-
-				cart.setErrorMessages(
-					() -> new String[] {"Invalid shipping address"});
-			}
-
-			if (exception.getCause() instanceof
-					CommerceOrderShippingMethodException) {
-
-				cart.setErrorMessages(
-					() -> new String[] {"Invalid shipping method"});
-			}
-
-			if (exception.getCause() instanceof CommerceOrderStatusException) {
-				cart.setErrorMessages(
-					() -> new String[] {"Invalid cart status"});
-			}
 		}
 
 		return cart;
@@ -1015,6 +985,46 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 		}
 
 		return null;
+	}
+
+	private String[] _getErrorMessages(
+			CommerceOrder commerceOrder, Throwable throwable)
+		throws Exception {
+
+		String key = null;
+
+		if (throwable instanceof CommerceOrderBillingAddressException) {
+			key = "please-select-a-valid-billing-address";
+		}
+		else if (throwable instanceof CommerceOrderGuestCheckoutException) {
+			key = "you-must-sign-in-to-complete-this-order";
+		}
+		else if (throwable instanceof CommerceOrderPriceException) {
+			key =
+				"your-cart-has-products-that-require-a-quote-to-complete-the-" +
+					"checkout";
+		}
+		else if (throwable instanceof CommerceOrderShippingAddressException) {
+			key = "please-select-a-valid-shipping-address";
+		}
+		else if (throwable instanceof CommerceOrderShippingMethodException) {
+			key = "please-select-a-valid-shipping-method";
+		}
+		else if (throwable instanceof CommerceOrderStatusException) {
+			key = "the-order-status-is-invalid";
+		}
+		else if (throwable instanceof CommerceOrderValidatorException) {
+			Cart cart = _toCart(commerceOrder.getCommerceOrderId(), true);
+
+			return cart.getErrorMessages();
+		}
+		else {
+			return null;
+		}
+
+		return new String[] {
+			_language.get(contextAcceptLanguage.getPreferredLocale(), key)
+		};
 	}
 
 	private String _getOrderConfirmationCheckoutStepURL(
@@ -1108,7 +1118,7 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 	}
 
 	private CartItem[] _getValidatedCommerceOrderItems(
-			CommerceOrder commerceOrder, Cart cart)
+			CommerceOrder commerceOrder)
 		throws Exception {
 
 		List<CartItem> cartItems = new ArrayList<>();
@@ -1116,7 +1126,9 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 		Map<Long, List<CommerceOrderValidatorResult>>
 			commerceOrderValidatorResults =
 				_commerceOrderValidatorRegistry.
-					getCommerceOrderValidatorResults(null, commerceOrder);
+					getCommerceOrderValidatorResults(
+						contextAcceptLanguage.getPreferredLocale(),
+						commerceOrder);
 
 		for (CommerceOrderItem commerceOrderItem :
 				commerceOrder.getCommerceOrderItems()) {
@@ -1146,8 +1158,6 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 				}
 
 				boolean finalCartItemValid = cartItemValid;
-
-				cart.setValid(() -> finalCartItemValid);
 
 				cartItem.setErrorMessages(
 					() -> transformToArray(

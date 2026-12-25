@@ -236,7 +236,7 @@ public class DepotGroupItemSelectorView
 
 		@Override
 		public String[] getOrderByKeys() {
-			return new String[] {"title", "display-date"};
+			return new String[] {"title"};
 		}
 
 		@Override

@@ -18,7 +18,6 @@ import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
 import com.liferay.commerce.product.url.CPFriendlyURL;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -29,6 +28,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -50,11 +50,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CPDefinitionDetailsScreenNavigationEntry
 	extends CPDefinitionDetailsScreenNavigationCategory
 	implements ScreenNavigationEntry<CPDefinition> {
-
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
 
 	@Override
 	public boolean isVisible(User user, CPDefinition cpDefinition) {
@@ -100,9 +95,9 @@ public class CPDefinitionDetailsScreenNavigationEntry
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, cpDefinitionsDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/definition/details.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/definition/details.jsp",
+			_servletContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -137,9 +132,6 @@ public class CPDefinitionDetailsScreenNavigationEntry
 
 	@Reference
 	private CPTypeRegistry _cpTypeRegistry;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(resource.name=" + CPConstants.RESOURCE_NAME_PRODUCT + ")"

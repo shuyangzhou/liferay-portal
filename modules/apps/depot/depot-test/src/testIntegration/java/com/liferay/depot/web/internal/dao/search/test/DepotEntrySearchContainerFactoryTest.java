@@ -150,6 +150,7 @@ public class DepotEntrySearchContainerFactoryTest {
 		String keywords = RandomTestUtil.randomString();
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(
@@ -161,6 +162,7 @@ public class DepotEntrySearchContainerFactoryTest {
 		_initialDepotEntries.add(depotEntry1);
 
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(
@@ -279,16 +281,16 @@ public class DepotEntrySearchContainerFactoryTest {
 	}
 
 	private void _addDepotEntries() throws Exception {
-		_keywords = RandomTestUtil.randomString();
+		_keywords = "a" + RandomTestUtil.randomString();
 
 		for (int i = 0; i < 3; i++) {
 			_addDepotEntry(true, _keywords + i);
 		}
 
-		_addDepotEntry(true, RandomTestUtil.randomString());
+		_addDepotEntry(true, "b" + RandomTestUtil.randomString());
 
 		DepotEntry stagedDepotEntry = _addDepotEntry(
-			true, RandomTestUtil.randomString());
+			true, "c" + RandomTestUtil.randomString());
 
 		GroupTestUtil.enableLocalStaging(stagedDepotEntry.getGroup());
 	}
@@ -297,6 +299,7 @@ public class DepotEntrySearchContainerFactoryTest {
 		throws Exception {
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(LocaleUtil.getDefault(), depotEntryName),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),

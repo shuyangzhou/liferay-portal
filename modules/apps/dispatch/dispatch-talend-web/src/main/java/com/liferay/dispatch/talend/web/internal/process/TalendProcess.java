@@ -27,6 +27,7 @@ import java.security.ProtectionDomain;
 import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -165,16 +166,9 @@ public class TalendProcess {
 		private static final String _BUNDLE_FILE_PATH;
 
 		private static final List<String> _requiredPetraArtifacts =
-			new ArrayList<String>() {
-				{
-					add("petra.concurrent");
-					add("petra.io");
-					add("petra.lang");
-					add("petra.process");
-					add("petra.reflect");
-					add("petra.string");
-				}
-			};
+			Arrays.asList(
+				"petra.concurrent", "petra.io", "petra.lang", "petra.process",
+				"petra.reflect", "petra.string");
 
 		static {
 			ProtectionDomain protectionDomain =

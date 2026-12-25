@@ -132,8 +132,11 @@ public class ProductOptionValueResourceImpl
 				GetterUtil.getLong(productOptionValue.getSkuId()));
 		}
 
-		if (cpInstance == null) {
-			_cpInstanceService.fetchCProductInstance(
+		if ((cpInstance == null) && (productOptionValue.getSkuId() == null) &&
+			Validator.isNull(
+				productOptionValue.getSkuExternalReferenceCode())) {
+
+			cpInstance = _cpInstanceService.fetchCProductInstance(
 				cpDefinitionOptionValueRel.getCProductId(),
 				cpDefinitionOptionValueRel.getCPInstanceUuid());
 		}

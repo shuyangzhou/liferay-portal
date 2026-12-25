@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.MimeResponse;
 import jakarta.portlet.PortletModeException;
-import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.WindowStateException;
 
@@ -34,8 +33,7 @@ public class LiferayPortletURLPrivilegedAction {
 
 	public LiferayPortletURLPrivilegedAction(
 		long plid, String portletName, String lifecycle, MimeResponse.Copy copy,
-		boolean includeLinkToLayoutUuid, Layout layout, Portlet portlet,
-		PortletPreferences portletPreferences, PortletRequest portletRequest,
+		Layout layout, Portlet portlet, PortletRequest portletRequest,
 		PortletResponseImpl portletResponseImpl, long requestPlid,
 		Map<String, Constructor<? extends PortletURLImpl>> constructors) {
 
@@ -43,10 +41,8 @@ public class LiferayPortletURLPrivilegedAction {
 		_portletName = portletName;
 		_lifecycle = lifecycle;
 		_copy = copy;
-		_includeLinkToLayoutUuid = includeLinkToLayoutUuid;
 		_layout = layout;
 		_portlet = portlet;
-		_portletPreferences = portletPreferences;
 		_portletRequest = portletRequest;
 		_portletResponseImpl = portletResponseImpl;
 		_requestPlid = requestPlid;
@@ -67,9 +63,7 @@ public class LiferayPortletURLPrivilegedAction {
 		_httpServletRequest = httpServletRequest;
 
 		_constructors = null;
-		_includeLinkToLayoutUuid = false;
 		_plid = 0;
-		_portletPreferences = null;
 		_portletRequest = null;
 		_portletResponseImpl = null;
 		_requestPlid = 0;
@@ -168,13 +162,11 @@ public class LiferayPortletURLPrivilegedAction {
 		_constructors;
 	private final MimeResponse.Copy _copy;
 	private final HttpServletRequest _httpServletRequest;
-	private final boolean _includeLinkToLayoutUuid;
 	private final Layout _layout;
 	private final String _lifecycle;
 	private final long _plid;
 	private final Portlet _portlet;
 	private final String _portletName;
-	private final PortletPreferences _portletPreferences;
 	private final PortletRequest _portletRequest;
 	private final PortletResponseImpl _portletResponseImpl;
 	private final long _requestPlid;

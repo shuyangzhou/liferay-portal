@@ -161,27 +161,10 @@ public class AttachmentUtil {
 			int type, ServiceContext serviceContext)
 		throws Exception {
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		if (attachmentBase64.getDisplayDate() != null) {
-			displayCalendar = DateConfigUtil.convertDateToCalendar(
-				attachmentBase64.getDisplayDate());
-		}
-
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		if (attachmentBase64.getExpirationDate() != null) {
-			expirationCalendar = DateConfigUtil.convertDateToCalendar(
-				attachmentBase64.getExpirationDate());
-		}
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			attachmentBase64.getDisplayDate(), serviceContext.getTimeZone());
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			attachmentBase64.getExpirationDate(), serviceContext.getTimeZone());
 
 		long fileEntryId = 0;
 
@@ -232,27 +215,10 @@ public class AttachmentUtil {
 			int type, ServiceContext serviceContext)
 		throws Exception {
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		if (attachmentUrl.getDisplayDate() != null) {
-			displayCalendar = DateConfigUtil.convertDateToCalendar(
-				attachmentUrl.getDisplayDate());
-		}
-
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		if (attachmentUrl.getExpirationDate() != null) {
-			expirationCalendar = DateConfigUtil.convertDateToCalendar(
-				attachmentUrl.getExpirationDate());
-		}
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			attachmentUrl.getDisplayDate(), serviceContext.getTimeZone());
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			attachmentUrl.getExpirationDate(), serviceContext.getTimeZone());
 
 		long fileEntryId = 0;
 
@@ -389,27 +355,10 @@ public class AttachmentUtil {
 		cloneServiceContext.setTimeZone(serviceContext.getTimeZone());
 		cloneServiceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
-			cloneServiceContext.getTimeZone());
-
-		if (attachment.getDisplayDate() != null) {
-			displayCalendar = DateConfigUtil.convertDateToCalendar(
-				attachment.getDisplayDate());
-		}
-
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			cloneServiceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		if (attachment.getExpirationDate() != null) {
-			expirationCalendar = DateConfigUtil.convertDateToCalendar(
-				attachment.getExpirationDate());
-		}
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			attachment.getDisplayDate(), cloneServiceContext.getTimeZone());
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			attachment.getExpirationDate(), cloneServiceContext.getTimeZone());
 
 		long cpAttachmentFileEntryId = 0;
 
@@ -517,27 +466,22 @@ public class AttachmentUtil {
 				ActionKeys.VIEW);
 		}
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			GetterUtil.getObject(
+				attachment.getDisplayDate(),
+				cpAttachmentFileEntry::getDisplayDate),
 			serviceContext.getTimeZone());
 
-		if (attachment.getDisplayDate() != null) {
-			displayCalendar = DateConfigUtil.convertDateToCalendar(
-				attachment.getDisplayDate());
+		Date expirationDate = attachment.getExpirationDate();
+
+		if ((expirationDate == null) &&
+			!LazyReferencingThreadLocal.isEnabled()) {
+
+			expirationDate = cpAttachmentFileEntry.getExpirationDate();
 		}
 
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		if (attachment.getExpirationDate() != null) {
-			expirationCalendar = DateConfigUtil.convertDateToCalendar(
-				attachment.getExpirationDate());
-		}
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			expirationDate, serviceContext.getTimeZone());
 
 		String options = _getJSON(
 			cpAttachmentFileEntry, cpDefinitionOptionRelService,
@@ -548,7 +492,10 @@ public class AttachmentUtil {
 			GetterUtil.getLong(
 				attachment.getId(),
 				cpAttachmentFileEntry.getCPAttachmentFileEntryId()),
-			fileEntryId, GetterUtil.get(attachment.getCdnEnabled(), false),
+			fileEntryId,
+			GetterUtil.get(
+				attachment.getCdnEnabled(),
+				cpAttachmentFileEntry.isCDNEnabled()),
 			GetterUtil.getString(
 				attachment.getCdnURL(), cpAttachmentFileEntry.getCDNURL()),
 			displayDateConfig.getMonth(), displayDateConfig.getDay(),
@@ -556,9 +503,10 @@ public class AttachmentUtil {
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			_isNeverExpire(
-				attachment.getExpirationDate(), attachment.getNeverExpire()),
-			GetterUtil.get(attachment.getGalleryEnabled(), true),
+			GetterUtil.get(attachment.getNeverExpire(), expirationDate == null),
+			GetterUtil.get(
+				attachment.getGalleryEnabled(),
+				cpAttachmentFileEntry.isGalleryEnabled()),
 			getTitleMap(cpAttachmentFileEntry, attachment.getTitle()), options,
 			GetterUtil.getDouble(
 				attachment.getPriority(), cpAttachmentFileEntry.getPriority()),

@@ -241,6 +241,11 @@ public class AssetLibraryResourceImpl
 				return true;
 			}
 
+			@Override
+			public boolean isStagingSupported() {
+				return true;
+			}
+
 		};
 	}
 
@@ -533,6 +538,13 @@ public class AssetLibraryResourceImpl
 				group = _groupLocalService.updateGroup(group);
 			}
 
+			if (unicodeProperties == null) {
+				mimeTypeSizeLimits =
+					_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+						group.getGroupId());
+				unicodeProperties = new UnicodeProperties(true);
+			}
+
 			_store(group, "googleMapsAPIKey", unicodeProperties);
 
 			DepotEntry updatedDepotEntry = _depotEntryService.updateDepotEntry(
@@ -577,7 +589,7 @@ public class AssetLibraryResourceImpl
 			_store(group, "googleMapsAPIKey", unicodeProperties);
 
 			group = _groupLocalService.updateGroup(
-				group.getGroupId(),
+				group,
 				UnicodePropertiesBuilder.create(
 					group.getTypeSettingsProperties(), true
 				).putAll(

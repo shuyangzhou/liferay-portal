@@ -11,6 +11,7 @@ import com.liferay.depot.search.DepotEntrySearch;
 import com.liferay.depot.service.DepotEntryService;
 import com.liferay.item.selector.criteria.group.criterion.GroupItemSelectorCriterion;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -28,15 +29,18 @@ import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.TermsFilter;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.util.comparator.GroupNameComparator;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletURL;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author Roberto Díaz
@@ -75,12 +79,23 @@ public class DepotEntrySearchContainerFactory {
 
 		depotEntrySearch.setEmptyResultsMessage(
 			language.get(
-				portletRequest.getLocale(), "no-asset-libraries-were-found"));
+				portletRequest.getLocale(),
+				_getEmptyResultsMessageKey(depotEntryType)));
+
+		Hits hits = _search(depotEntrySearch, depotEntryType, portletRequest);
+		int start = depotEntrySearch.getStart();
+
 		depotEntrySearch.setResultsAndTotal(
-			() -> _getResults(
-				depotEntrySearch, depotEntryService, depotEntryType,
-				portletRequest),
-			_getTotal(depotEntryType, portletRequest));
+			() -> {
+				if (start == depotEntrySearch.getStart()) {
+					return _getResults(depotEntryService, hits);
+				}
+
+				return _getResults(
+					depotEntryService,
+					_search(depotEntrySearch, depotEntryType, portletRequest));
+			},
+			hits.getLength());
 
 		return depotEntrySearch;
 	}
@@ -100,14 +115,25 @@ public class DepotEntrySearchContainerFactory {
 		depotEntrySearch.setEmptyResultsMessage(
 			language.get(
 				portletRequest.getLocale(),
-				(depotEntryType == DepotConstants.TYPE_SPACE) ?
-					"no-spaces-were-found" : "no-asset-libraries-were-found"));
+				_getEmptyResultsMessageKey(depotEntryType)));
+
+		GroupNameComparator groupNameComparator = new GroupNameComparator(
+			!_isDescending(depotEntrySearch), themeDisplay.getLocale());
+
 		depotEntrySearch.setResultsAndTotal(
-			() -> depotEntryService.getGroupConnectedDepotEntries(
-				themeDisplay.getScopeGroupId(), depotEntryType,
-				depotEntrySearch.getStart(), depotEntrySearch.getEnd()),
-			depotEntryService.getGroupConnectedDepotEntriesCount(
-				themeDisplay.getScopeGroupId(), depotEntryType));
+			ListUtil.sort(
+				depotEntryService.getGroupConnectedDepotEntries(
+					themeDisplay.getScopeGroupId(), depotEntryType,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+				(depotEntry1, depotEntry2) -> {
+					try {
+						return groupNameComparator.compare(
+							depotEntry1.getGroup(), depotEntry2.getGroup());
+					}
+					catch (PortalException portalException) {
+						return ReflectionUtil.throwException(portalException);
+					}
+				}));
 
 		return depotEntrySearch;
 	}
@@ -130,23 +156,21 @@ public class DepotEntrySearchContainerFactory {
 		};
 	}
 
+	private static String _getEmptyResultsMessageKey(int depotEntryType) {
+		if (depotEntryType == DepotConstants.TYPE_DESIGN_LIBRARY) {
+			return "no-design-libraries-were-found";
+		}
+
+		if (depotEntryType == DepotConstants.TYPE_SPACE) {
+			return "no-spaces-were-found";
+		}
+
+		return "no-asset-libraries-were-found";
+	}
+
 	private static List<DepotEntry> _getResults(
-			DepotEntrySearch depotEntrySearch,
-			DepotEntryService depotEntryService, int depotEntryType,
-			PortletRequest portletRequest)
+			DepotEntryService depotEntryService, Hits hits)
 		throws PortalException {
-
-		Indexer<Object> indexer = IndexerRegistryUtil.getIndexer(
-			DepotEntry.class.getName());
-
-		SearchContext searchContext = _getSearchContext(
-			depotEntryType, portletRequest);
-
-		searchContext.setEnd(depotEntrySearch.getEnd());
-		searchContext.setSorts(new Sort(Field.NAME, false));
-		searchContext.setStart(depotEntrySearch.getStart());
-
-		Hits hits = indexer.search(searchContext);
 
 		return TransformUtil.transformToList(
 			hits.getDocs(),
@@ -154,15 +178,23 @@ public class DepotEntrySearchContainerFactory {
 				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
 	}
 
-	private static SearchContext _getSearchContext(
-		int depotEntryType, PortletRequest portletRequest) {
+	private static boolean _isDescending(DepotEntrySearch depotEntrySearch) {
+		return Objects.equals(depotEntrySearch.getOrderByType(), "desc");
+	}
+
+	private static Hits _search(
+			DepotEntrySearch depotEntrySearch, int depotEntryType,
+			PortletRequest portletRequest)
+		throws SearchException {
 
 		SearchContext searchContext = new SearchContext();
 
 		searchContext.setAttribute(Field.TYPE, depotEntryType);
 		searchContext.setBooleanClauses(_getBooleanClauses());
-		searchContext.setEnd(QueryUtil.ALL_POS);
-		searchContext.setStart(QueryUtil.ALL_POS);
+		searchContext.setEnd(depotEntrySearch.getEnd());
+		searchContext.setSorts(
+			new Sort(Field.NAME, _isDescending(depotEntrySearch)));
+		searchContext.setStart(depotEntrySearch.getStart());
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -175,18 +207,10 @@ public class DepotEntrySearchContainerFactory {
 			searchContext.setKeywords(keywords);
 		}
 
-		return searchContext;
-	}
-
-	private static int _getTotal(
-			int depotEntryType, PortletRequest portletRequest)
-		throws SearchException {
-
 		Indexer<Object> indexer = IndexerRegistryUtil.getIndexer(
 			DepotEntry.class.getName());
 
-		return (int)indexer.searchCount(
-			_getSearchContext(depotEntryType, portletRequest));
+		return indexer.search(searchContext);
 	}
 
 }

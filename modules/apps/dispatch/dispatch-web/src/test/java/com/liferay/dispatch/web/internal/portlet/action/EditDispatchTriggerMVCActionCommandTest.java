@@ -9,6 +9,8 @@ import com.liferay.dispatch.constants.DispatchConstants;
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.service.DispatchTriggerLocalService;
 import com.liferay.dispatch.web.internal.security.permisison.resource.DispatchTriggerPermission;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.module.service.Snapshot;
@@ -21,9 +23,15 @@ import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.portlet.ActionRequest;
+import jakarta.portlet.PortletRequest;
+
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -70,6 +78,9 @@ public class EditDispatchTriggerMVCActionCommandTest {
 			_editDispatchTriggerMVCActionCommand,
 			"_dispatchTriggerLocalService", _dispatchTriggerLocalService);
 		ReflectionTestUtil.setFieldValue(
+			_editDispatchTriggerMVCActionCommand, "_jsonFactory",
+			JSONFactoryUtil.getJSONFactory());
+		ReflectionTestUtil.setFieldValue(
 			_editDispatchTriggerMVCActionCommand, "_messageBus", _messageBus);
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
@@ -112,17 +123,36 @@ public class EditDispatchTriggerMVCActionCommandTest {
 		_mockLiferayPortletActionRequest.addParameter(
 			"dispatchTriggerId", String.valueOf(dispatchTriggerId));
 
-		PrincipalException.MustHavePermission principalException =
-			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
-				() -> ReflectionTestUtil.invoke(
-					_editDispatchTriggerMVCActionCommand, "_runProcess",
-					new Class<?>[] {ActionRequest.class},
-					_mockLiferayPortletActionRequest));
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				EditDispatchTriggerMVCActionCommand.class.getName(),
+				LoggerTestUtil.ERROR)) {
 
-		Assert.assertEquals(dispatchTriggerId, principalException.resourceId);
-		Assert.assertEquals(
-			DispatchTrigger.class.getName(), principalException.resourceName);
+			JSONObject jsonObject = ReflectionTestUtil.invoke(
+				_editDispatchTriggerMVCActionCommand, "_runProcess",
+				new Class<?>[] {ActionRequest.class},
+				_mockLiferayPortletActionRequest);
+
+			Assert.assertFalse(jsonObject.getBoolean("success", true));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				jsonObject.getString("error"), logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+
+			PrincipalException.MustHavePermission principalException =
+				(PrincipalException.MustHavePermission)logEntry.getThrowable();
+
+			Assert.assertEquals(
+				dispatchTriggerId, principalException.resourceId);
+			Assert.assertEquals(
+				DispatchTrigger.class.getName(),
+				principalException.resourceName);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 
 		Mockito.verify(
 			_messageBus, Mockito.never()
@@ -175,9 +205,18 @@ public class EditDispatchTriggerMVCActionCommandTest {
 	private final ModelResourcePermission<DispatchTrigger>
 		_dispatchTriggerModelResourcePermission = Mockito.mock(
 			ModelResourcePermission.class);
+
 	private final EditDispatchTriggerMVCActionCommand
 		_editDispatchTriggerMVCActionCommand =
-			new EditDispatchTriggerMVCActionCommand();
+			new EditDispatchTriggerMVCActionCommand() {
+
+				@Override
+				protected void hideDefaultErrorMessage(
+					PortletRequest portletRequest) {
+				}
+
+			};
+
 	private final MessageBus _messageBus = Mockito.mock(MessageBus.class);
 	private final MockLiferayPortletActionRequest
 		_mockLiferayPortletActionRequest =

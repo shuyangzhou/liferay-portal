@@ -40,11 +40,15 @@ public class DDMTemplateUpgradeProcess extends UpgradeProcess {
 
 			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
 				while (resultSet.next()) {
+					String script = resultSet.getString("script");
+
+					if ((script == null) || !script.contains("randomizer.")) {
+						continue;
+					}
+
 					preparedStatement2.setString(
 						1,
-						StringUtil.replace(
-							resultSet.getString("script"), "randomizer.",
-							"random."));
+						StringUtil.replace(script, "randomizer.", "random."));
 					preparedStatement2.setLong(
 						2, resultSet.getLong("ctCollectionId"));
 					preparedStatement2.setLong(
@@ -73,11 +77,15 @@ public class DDMTemplateUpgradeProcess extends UpgradeProcess {
 
 			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
 				while (resultSet.next()) {
+					String script = resultSet.getString("script");
+
+					if ((script == null) || !script.contains("randomizer.")) {
+						continue;
+					}
+
 					preparedStatement2.setString(
 						1,
-						StringUtil.replace(
-							resultSet.getString("script"), "randomizer.",
-							"random."));
+						StringUtil.replace(script, "randomizer.", "random."));
 					preparedStatement2.setLong(
 						2, resultSet.getLong("ctCollectionId"));
 					preparedStatement2.setLong(

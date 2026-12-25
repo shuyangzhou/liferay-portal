@@ -24,19 +24,19 @@ public class DepotPanelAppController {
 	public boolean isShow(PanelApp panelApp, long groupId) {
 		String portletId = panelApp.getPortletId();
 
-		if (_isAlwaysShow(portletId)) {
+		if (_depotApplicationController.isEnabled(portletId, groupId)) {
 			return true;
 		}
 
-		return _depotApplicationController.isEnabled(portletId, groupId);
+		return _isAlwaysShow(portletId);
 	}
 
 	public boolean isShow(String portletId) {
-		if (_isAlwaysShow(portletId)) {
+		if (_depotApplicationController.isEnabled(portletId)) {
 			return true;
 		}
 
-		return _depotApplicationController.isEnabled(portletId);
+		return _isAlwaysShow(portletId);
 	}
 
 	@Activate

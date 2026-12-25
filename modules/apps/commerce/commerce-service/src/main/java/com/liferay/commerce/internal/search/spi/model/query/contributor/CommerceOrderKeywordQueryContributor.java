@@ -51,15 +51,11 @@ public class CommerceOrderKeywordQueryContributor
 			booleanQuery, searchContext, "countryIsoCode", false);
 		_queryHelper.addSearchTerm(
 			booleanQuery, searchContext, "countryName", false);
-		_queryHelper.addSearchTerm(
-			booleanQuery, searchContext, "externalReferenceCode", false);
 		_queryHelper.addSearchTerm(booleanQuery, searchContext, "name", false);
 		_queryHelper.addSearchTerm(
 			booleanQuery, searchContext, "orderCreatorEmailAddress", false);
 		_queryHelper.addSearchTerm(
 			booleanQuery, searchContext, "orderItemNames", false);
-		_queryHelper.addSearchTerm(
-			booleanQuery, searchContext, "purchaseOrderNumber", false);
 		_queryHelper.addSearchTerm(
 			booleanQuery, searchContext, "regionName", false);
 		_queryHelper.addSearchTerm(
@@ -79,6 +75,12 @@ public class CommerceOrderKeywordQueryContributor
 
 			booleanQuery.add(
 				_getTrailingWildcardQuery(Field.ENTRY_CLASS_PK, keywords),
+				BooleanClauseOccur.SHOULD);
+			booleanQuery.add(
+				new TermQuery("externalReferenceCode", keywords),
+				BooleanClauseOccur.SHOULD);
+			booleanQuery.add(
+				new TermQuery("purchaseOrderNumber", keywords),
 				BooleanClauseOccur.SHOULD);
 
 			BooleanQuery searchBooleanQuery = new BooleanQuery();

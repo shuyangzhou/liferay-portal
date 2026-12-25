@@ -1098,7 +1098,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		throws Exception {
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_DESIGN_LIBRARY,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
@@ -1249,9 +1249,9 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_addMasterLayoutPageTemplateEntry(testGroup.getGroupId());
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		_assertMasterPage(
 			layout.getFriendlyURL(),

@@ -9,7 +9,9 @@ import com.liferay.layout.admin.kernel.model.LayoutTypePortletConstants;
 import com.liferay.layout.seo.model.LayoutSEOEntry;
 import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -50,7 +52,8 @@ public class SitemapURLProviderHelperImpl implements SitemapURLProviderHelper {
 			_layoutSEOEntryLocalService.fetchLayoutSEOEntry(layout);
 
 		if ((layoutSEOEntry != null) &&
-			(layoutSEOEntry.getGroupId() == layout.getGroupId()) &&
+			((layoutSEOEntry.getGroupId() == layout.getGroupId()) ||
+			 _isUserGroup(layoutSEOEntry.getGroupId())) &&
 			layoutSEOEntry.isCanonicalURLEnabled()) {
 
 			return true;
@@ -95,6 +98,19 @@ public class SitemapURLProviderHelperImpl implements SitemapURLProviderHelper {
 
 		return false;
 	}
+
+	private boolean _isUserGroup(long groupId) {
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if ((group != null) && group.isUserGroup()) {
+			return true;
+		}
+
+		return false;
+	}
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

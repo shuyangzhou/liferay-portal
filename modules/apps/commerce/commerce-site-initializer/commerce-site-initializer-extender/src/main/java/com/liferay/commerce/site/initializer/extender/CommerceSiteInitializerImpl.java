@@ -19,6 +19,7 @@ import com.liferay.commerce.initializer.util.PortletSettingsImporter;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderType;
+import com.liferay.commerce.notification.model.CommerceNotificationTemplate;
 import com.liferay.commerce.notification.service.CommerceNotificationTemplateLocalService;
 import com.liferay.commerce.price.list.constants.CommercePriceListConstants;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
@@ -27,11 +28,14 @@ import com.liferay.commerce.price.list.service.CommercePriceEntryLocalService;
 import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.commerce.product.model.CPDefinitionSpecificationOptionValue;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPOption;
+import com.liferay.commerce.product.model.CPSpecificationOption;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
+import com.liferay.commerce.product.service.CPDefinitionSpecificationOptionValueLocalService;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPMeasurementUnitLocalService;
 import com.liferay.commerce.product.service.CPOptionLocalService;
@@ -96,6 +100,7 @@ import java.math.BigDecimal;
 import java.net.URL;
 
 import java.util.Enumeration;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -496,9 +501,44 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 			}
 		}
 
+		CommerceNotificationTemplate commerceNotificationTemplate =
+			_fetchCommerceNotificationTemplate(
+				commerceChannel.getGroupId(),
+				commerceNotificationTemplateJSONObject.getString("name"),
+				StringUtil.replace(
+					commerceNotificationTemplateJSONObject.getString("type"),
+					"[$", "$]", stringUtilReplaceValues));
+
+		if (commerceNotificationTemplate != null) {
+			_commerceNotificationTemplateLocalService.
+				updateCommerceNotificationTemplate(
+					commerceNotificationTemplate.
+						getCommerceNotificationTemplateId(),
+					commerceNotificationTemplate.getName(),
+					commerceNotificationTemplateJSONObject.getString(
+						"description"),
+					commerceNotificationTemplateJSONObject.getString("from"),
+					SiteInitializerUtil.toMap(
+						commerceNotificationTemplateJSONObject.getString(
+							"fromName")),
+					commerceNotificationTemplateJSONObject.getString("to"),
+					commerceNotificationTemplateJSONObject.getString("cc"),
+					commerceNotificationTemplateJSONObject.getString("bcc"),
+					commerceNotificationTemplate.getType(),
+					commerceNotificationTemplateJSONObject.getBoolean(
+						"enabled"),
+					SiteInitializerUtil.toMap(
+						commerceNotificationTemplateJSONObject.getString(
+							"subject")),
+					SiteInitializerUtil.toMap(bodyJSONObject.toString()),
+					serviceContext);
+
+			return;
+		}
+
 		_commerceNotificationTemplateLocalService.
 			addCommerceNotificationTemplate(
-				serviceContext.getUserId(), commerceChannel.getGroupId(),
+				null, serviceContext.getUserId(), commerceChannel.getGroupId(),
 				commerceNotificationTemplateJSONObject.getString("name"),
 				commerceNotificationTemplateJSONObject.getString("description"),
 				commerceNotificationTemplateJSONObject.getString("from"),
@@ -557,9 +597,12 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray(json);
 
-		_cpSpecificationOptionsImporter.importCPSpecificationOptions(
-			jsonArray, serviceContext.getScopeGroupId(),
-			serviceContext.getUserId());
+		List<CPSpecificationOption> cpSpecificationOptions =
+			_cpSpecificationOptionsImporter.importCPSpecificationOptions(
+				jsonArray, serviceContext.getScopeGroupId(),
+				serviceContext.getUserId());
+
+		Set<Long> productSpecificationIds = new HashSet<>();
 
 		for (int i = 0; i < jsonArray.length(); i++) {
 			JSONObject jsonObject = jsonArray.getJSONObject(i);
@@ -587,8 +630,39 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 					}
 				};
 
-			productSpecificationResource.postProductIdProductSpecification(
-				cpDefinition.getCProductId(), productSpecification);
+			CPSpecificationOption cpSpecificationOption =
+				cpSpecificationOptions.get(i);
+
+			List<CPDefinitionSpecificationOptionValue>
+				cpDefinitionSpecificationOptionValues = ListUtil.filter(
+					_cpDefinitionSpecificationOptionValueLocalService.
+						getCPDefinitionSpecificationOptionValuesByC_CSO(
+							cpDefinition.getCPDefinitionId(),
+							cpSpecificationOption.getCPSpecificationOptionId()),
+					cpDefinitionSpecificationOptionValue ->
+						!productSpecificationIds.contains(
+							cpDefinitionSpecificationOptionValue.
+								getCPDefinitionSpecificationOptionValueId()));
+
+			if (cpDefinitionSpecificationOptionValues.isEmpty()) {
+				productSpecification =
+					productSpecificationResource.
+						postProductIdProductSpecification(
+							cpDefinition.getCProductId(), productSpecification);
+			}
+			else {
+				CPDefinitionSpecificationOptionValue
+					cpDefinitionSpecificationOptionValue =
+						cpDefinitionSpecificationOptionValues.get(0);
+
+				productSpecification =
+					productSpecificationResource.patchProductSpecification(
+						cpDefinitionSpecificationOptionValue.
+							getCPDefinitionSpecificationOptionValueId(),
+						productSpecification);
+			}
+
+			productSpecificationIds.add(productSpecification.getId());
 		}
 	}
 
@@ -948,6 +1022,24 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 		}
 	}
 
+	private CommerceNotificationTemplate _fetchCommerceNotificationTemplate(
+		long groupId, String name, String type) {
+
+		for (boolean enabled : new boolean[] {true, false}) {
+			for (CommerceNotificationTemplate commerceNotificationTemplate :
+					_commerceNotificationTemplateLocalService.
+						getCommerceNotificationTemplates(
+							groupId, type, enabled)) {
+
+				if (name.equals(commerceNotificationTemplate.getName())) {
+					return commerceNotificationTemplate;
+				}
+			}
+		}
+
+		return null;
+	}
+
 	private String[] _getAllowedTypes(long commerceChannelGroupId)
 		throws Exception {
 
@@ -1075,6 +1167,10 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 
 	@Reference
 	private CPDefinitionLocalService _cpDefinitionLocalService;
+
+	@Reference
+	private CPDefinitionSpecificationOptionValueLocalService
+		_cpDefinitionSpecificationOptionValueLocalService;
 
 	@Reference
 	private CPDefinitionsImporter _cpDefinitionsImporter;

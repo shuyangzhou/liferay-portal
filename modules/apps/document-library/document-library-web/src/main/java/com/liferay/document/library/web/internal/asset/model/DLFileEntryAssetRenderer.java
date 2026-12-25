@@ -409,8 +409,14 @@ public class DLFileEntryAssetRenderer
 
 	@Override
 	public boolean isCategorizable(long groupId) {
+		String version = _fileVersion.getVersion();
+
+		if (version.equals(DLFileEntryConstants.PRIVATE_WORKING_COPY_VERSION)) {
+			return false;
+		}
+
 		DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
-			getClassPK());
+			_fileEntry.getFileEntryId());
 
 		if ((dlFileEntry == null) ||
 			(dlFileEntry.getRepositoryId() != groupId)) {

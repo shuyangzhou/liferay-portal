@@ -431,6 +431,12 @@ public class SpecificationResourceImpl extends BaseSpecificationResourceImpl {
 			Specification specification)
 		throws PortalException {
 
+		long cpOptionCategoryId = cpSpecificationOption.getCPOptionCategoryId();
+
+		if (specification.getOptionCategory() != null) {
+			cpOptionCategoryId = _getCPOptionCategoryId(specification);
+		}
+
 		Map<String, String> descriptionMap = specification.getDescription();
 
 		if (descriptionMap == null) {
@@ -479,10 +485,8 @@ public class SpecificationResourceImpl extends BaseSpecificationResourceImpl {
 				specification.getExternalReferenceCode(),
 				cpSpecificationOption.getExternalReferenceCode()),
 			cpSpecificationOption.getCPSpecificationOptionId(),
-			GetterUtil.getLong(
-				cpSpecificationOption.getCPOptionCategoryId(),
-				_getCPOptionCategoryId(specification)),
-			listTypeDefinitionIds, LanguageUtils.getLocalizedMap(titleMap),
+			cpOptionCategoryId, listTypeDefinitionIds,
+			LanguageUtils.getLocalizedMap(titleMap),
 			LanguageUtils.getLocalizedMap(descriptionMap),
 			GetterUtil.getBoolean(
 				specification.getFacetable(),

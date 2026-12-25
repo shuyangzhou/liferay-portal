@@ -426,7 +426,6 @@ public class EditInfoItemStrutsActionTest {
 		_testAddInfoItemWithInvalidData(null, null, "-9007199254740992");
 	}
 
-	@FeatureFlag("LPD-70668")
 	@Test
 	public void testAddInfoItemLocation() throws Exception {
 		_objectDefinitionLocalService.deleteObjectDefinition(
@@ -1241,7 +1240,7 @@ public class EditInfoItemStrutsActionTest {
 			UnicodePropertiesBuilder.put(
 				LayoutTypeSettingsConstants.KEY_PUBLISHED, "true"
 			).buildString(),
-			false, false, Collections.emptyMap(), null,
+			false, false, Collections.emptyMap(), null, null,
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), _user.getUserId()));
 

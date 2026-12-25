@@ -9,6 +9,8 @@ import java.io.IOException;
 
 import java.net.URL;
 
+import java.util.Objects;
+
 /**
  * @author Michael Hashimoto
  */
@@ -80,13 +82,20 @@ public class UpstreamPortalTopLevelBuild
 	private void _configurePortalBaseWorkspaceGitRepository(
 		PortalWorkspace portalWorkspace) {
 
+		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository =
+			portalWorkspace.getBasePortalWorkspaceGitRepository();
+
+		if (basePortalWorkspaceGitRepository == null) {
+			return;
+		}
+
 		PortalWorkspaceGitRepository portalWorkspaceGitRepository =
 			portalWorkspace.getPortalWorkspaceGitRepository();
 
-		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository =
-			portalWorkspaceGitRepository.getBasePortalWorkspaceGitRepository();
+		if (Objects.equals(
+				basePortalWorkspaceGitRepository.getDirectoryName(),
+				portalWorkspaceGitRepository.getDirectoryName())) {
 
-		if (basePortalWorkspaceGitRepository == null) {
 			return;
 		}
 
@@ -138,7 +147,10 @@ public class UpstreamPortalTopLevelBuild
 			}
 		}
 
-		return "https://github.com/liferay/liferay-portal/tree/master";
+		return JenkinsResultsParserUtil.combine(
+			"https://github.com/liferay/",
+			JenkinsResultsParserUtil.getPortalRepositoryName("master"),
+			"/tree/master");
 	}
 
 	private String _getPortalBaseGitCommit() {
@@ -262,14 +274,9 @@ public class UpstreamPortalTopLevelBuild
 
 		sb.append("https://github.com/");
 		sb.append(gitHubBranchUsername);
-		sb.append("/liferay-portal");
-
-		String branchName = getBranchName();
-
-		if (!branchName.equals("master")) {
-			sb.append("-ee");
-		}
-
+		sb.append("/");
+		sb.append(
+			JenkinsResultsParserUtil.getPortalRepositoryName(getBranchName()));
 		sb.append("/tree/");
 		sb.append(gitHubBranchName);
 

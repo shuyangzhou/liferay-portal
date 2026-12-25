@@ -647,22 +647,18 @@ public class DLFileEntryLocalServiceImpl
 
 		DLFileEntry sourceDLFileEntry = getFileEntry(sourceFileEntryId);
 
-		String sourceFileName = "A";
-
-		if (!Validator.isBlank(fileName)) {
-			sourceFileName = fileName;
-		}
-
-		String sourceExtension = sourceDLFileEntry.getExtension();
-
-		if (Validator.isNotNull(sourceExtension)) {
-			sourceFileName = StringBundler.concat(
-				sourceFileName, StringPool.PERIOD, sourceExtension);
-		}
-
+		String sourceFileName = sourceDLFileEntry.getFileName();
 		String sourceTitle = sourceDLFileEntry.getTitle();
 
 		if (!Validator.isBlank(fileName)) {
+			sourceFileName = fileName;
+
+			String sourceExtension = sourceDLFileEntry.getExtension();
+
+			if (Validator.isNotNull(sourceExtension)) {
+				sourceFileName = fileName + StringPool.PERIOD + sourceExtension;
+			}
+
 			sourceTitle = fileName;
 		}
 
@@ -671,7 +667,7 @@ public class DLFileEntryLocalServiceImpl
 		InputStream sourceInputStream = _getInputStream(
 			sourceDLFileEntry, sourceDLFileVersion);
 
-		DLFileEntry targetDLFileEntry = addFileEntry(
+		DLFileEntry targetDLFileEntry = dlFileEntryLocalService.addFileEntry(
 			null, userId, groupId, repositoryId, targetFolderId, sourceFileName,
 			sourceDLFileEntry.getMimeType(), sourceTitle, sourceTitle,
 			sourceDLFileEntry.getDescription(), null,
@@ -689,7 +685,8 @@ public class DLFileEntryLocalServiceImpl
 
 		copyFileEntryMetadata(
 			sourceDLFileVersion.getCompanyId(),
-			sourceDLFileVersion.getFileEntryTypeId(), sourceFileEntryId,
+			sourceDLFileVersion.getFileEntryTypeId(),
+			targetDLFileEntry.getFileEntryId(),
 			sourceDLFileVersion.getFileVersionId(),
 			targetDLFileVersion.getFileVersionId(), serviceContext);
 

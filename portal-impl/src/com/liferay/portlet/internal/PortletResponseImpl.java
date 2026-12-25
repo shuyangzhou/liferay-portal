@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.PortletApp;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.security.xml.SecureXMLFactoryProviderUtil;
 import com.liferay.portal.kernel.servlet.TransferHeadersHelperUtil;
 import com.liferay.portal.kernel.servlet.URLEncoder;
@@ -28,7 +27,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionURL;
 import jakarta.portlet.MimeResponse;
-import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderURL;
@@ -201,7 +199,7 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		PortletApp portletApp = portlet.getPortletApp();
 
-		if (portletApp.getSpecMajorVersion() == 3) {
+		if (portletApp.getSpecMajorVersion() >= 3) {
 			return (T)createActionURL(portletName, MimeResponse.Copy.PUBLIC);
 		}
 
@@ -285,16 +283,10 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		Layout layout = getLayout(portletRequestImpl, themeDisplay);
 
-		if (_portletPreferences == null) {
-			_portletPreferences = getPortletPreferences(
-				themeDisplay, layout, portletName);
-		}
-
 		LiferayPortletURLPrivilegedAction liferayPortletURLPrivilegedAction =
 			new LiferayPortletURLPrivilegedAction(
-				plid, portletName, lifecycle, copy, includeLinkToLayoutUuid,
-				layout, getPortlet(), _portletPreferences, portletRequestImpl,
-				this, _plid, _constructors);
+				plid, portletName, lifecycle, copy, layout, getPortlet(),
+				portletRequestImpl, this, _plid, _constructors);
 
 		return liferayPortletURLPrivilegedAction.run();
 	}
@@ -324,7 +316,7 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		PortletApp portletApp = portlet.getPortletApp();
 
-		if (portletApp.getSpecMajorVersion() == 3) {
+		if (portletApp.getSpecMajorVersion() >= 3) {
 			return (T)createRenderURL(portletName, MimeResponse.Copy.PUBLIC);
 		}
 
@@ -646,17 +638,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 		return layout;
 	}
 
-	protected PortletPreferences getPortletPreferences(
-		ThemeDisplay themeDisplay, Layout layout, String portletName) {
-
-		if (themeDisplay == null) {
-			return PortletPreferencesFactoryUtil.getStrictLayoutPortletSetup(
-				layout, portletName);
-		}
-
-		return themeDisplay.getStrictLayoutPortletSetup(layout, portletName);
-	}
-
 	protected HttpServletResponse httpServletResponse;
 	protected String portletName;
 	protected PortletRequestImpl portletRequestImpl;
@@ -674,7 +655,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 	private String _namespace;
 	private long _plid;
 	private Portlet _portlet;
-	private PortletPreferences _portletPreferences;
 	private URLEncoder _urlEncoder;
 
 }

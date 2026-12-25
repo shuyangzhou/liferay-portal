@@ -323,7 +323,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 		CommerceOrder commerceOrder =
 			_commerceOrderLocalService.getCommerceOrder(cart.getId());
 
-		commerceOrder.setBillingAddressId(RandomTestUtil.randomLong());
+		commerceOrder.setShippingAddressId(RandomTestUtil.randomLong());
 
 		commerceOrder = _commerceOrderLocalService.updateCommerceOrder(
 			commerceOrder);
@@ -343,7 +343,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 		commerceOrder = _commerceOrderLocalService.getCommerceOrder(
 			cart.getId());
 
-		commerceOrder.setBillingAddressId(RandomTestUtil.randomLong());
+		commerceOrder.setShippingAddressId(RandomTestUtil.randomLong());
 
 		_commerceOrderLocalService.updateCommerceOrder(commerceOrder);
 
@@ -358,7 +358,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 		commerceOrder = _commerceOrderLocalService.getCommerceOrder(
 			cart.getId());
 
-		commerceOrder.setBillingAddressId(RandomTestUtil.randomLong());
+		commerceOrder.setShippingAddressId(RandomTestUtil.randomLong());
 
 		commerceOrder = _commerceOrderLocalService.updateCommerceOrder(
 			commerceOrder);
@@ -378,7 +378,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 		commerceOrder = _commerceOrderLocalService.getCommerceOrder(
 			cart.getId());
 
-		commerceOrder.setBillingAddressId(RandomTestUtil.randomLong());
+		commerceOrder.setShippingAddressId(RandomTestUtil.randomLong());
 
 		_commerceOrderLocalService.updateCommerceOrder(commerceOrder);
 
@@ -393,7 +393,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 		commerceOrder = _commerceOrderLocalService.getCommerceOrder(
 			cart.getId());
 
-		commerceOrder.setBillingAddressId(RandomTestUtil.randomLong());
+		commerceOrder.setShippingAddressId(RandomTestUtil.randomLong());
 
 		_commerceOrderLocalService.updateCommerceOrder(commerceOrder);
 
@@ -1170,7 +1170,7 @@ public class CartResourceTest extends BaseCartResourceTestCase {
 				RandomTestUtil.randomString(),
 				Collections.singletonMap(
 					LocaleUtil.US, RandomTestUtil.randomString()),
-				listTypeDefinition.isSystem());
+				0, listTypeDefinition.isSystem());
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =

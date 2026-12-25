@@ -253,6 +253,18 @@ public class WidgetInstanceLayoutStructureItemImporter
 			WidgetInstance widgetInstance)
 		throws Exception {
 
+		Layout layout = layoutStructureItemImporterContext.getLayout();
+
+		if ((fragmentEntryLink.getPlid() != layout.getPlid()) ||
+			(fragmentEntryLink.getSegmentsExperienceId() !=
+				layoutStructureItemImporterContext.getSegmentsExperienceId())) {
+
+			throw new IllegalArgumentException(
+				"The widget instance with the external reference code \"" +
+					fragmentEntryLink.getExternalReferenceCode() +
+						"\" belongs to another page or page experience");
+		}
+
 		JSONObject editableValuesJSONObject =
 			fragmentEntryLink.getEditableValuesJSONObject();
 
@@ -266,8 +278,6 @@ public class WidgetInstanceLayoutStructureItemImporter
 
 		if (!StringUtil.equals(
 				fragmentEntryLinkPortletId, widgetInstancePortletId)) {
-
-			Layout layout = layoutStructureItemImporterContext.getLayout();
 
 			PortletPreferencesLocalServiceUtil.deletePortletPreferences(
 				PortletKeys.PREFS_OWNER_ID_DEFAULT,

@@ -57,7 +57,7 @@ public class GCloudVisionImageAssetAutoTagProvider
 
 			if (!gCloudVisionAssetAutoTagProviderCompanyConfiguration.
 					enabled() ||
-				_isTemporary(fileEntry) ||
+				_isTemporary(fileEntry) || (fileEntry.getSize() > _MAX_SIZE) ||
 				!_isSupportedMimeType(fileEntry.getMimeType())) {
 
 				return Collections.emptyList();
@@ -146,6 +146,8 @@ public class GCloudVisionImageAssetAutoTagProvider
 
 		return _jsonFactory.createJSONObject(responseJSON);
 	}
+
+	private static final int _MAX_SIZE = 7 * 1024 * 1024;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		GCloudVisionImageAssetAutoTagProvider.class);

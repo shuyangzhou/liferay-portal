@@ -27,10 +27,12 @@ import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Reference;
 
@@ -69,8 +71,11 @@ public abstract class BaseDepotGroupItemSelectorProvider
 			}
 
 			return TransformUtil.transform(
-				depotEntryService.getCurrentAndGroupConnectedDepotEntries(
-					_getGroupId(groupId), getDepotEntryType(), start, end),
+				ListUtil.subList(
+					depotEntryService.getCurrentAndGroupConnectedDepotEntries(
+						_getGroupId(groupId), getDepotEntryType(),
+						QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+					start, end),
 				depotEntry -> depotEntry.getGroup());
 		}
 		catch (PortalException portalException) {
@@ -99,8 +104,12 @@ public abstract class BaseDepotGroupItemSelectorProvider
 				return groups.size();
 			}
 
-			return depotEntryService.getGroupConnectedDepotEntriesCount(
-				_getGroupId(groupId), getDepotEntryType());
+			List<DepotEntry> depotEntries =
+				depotEntryService.getCurrentAndGroupConnectedDepotEntries(
+					_getGroupId(groupId), getDepotEntryType(),
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+			return depotEntries.size();
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -173,6 +182,10 @@ public abstract class BaseDepotGroupItemSelectorProvider
 	private List<Group> _getDepotGroups(long companyId, String keywords)
 		throws PortalException {
 
+		Set<Long> depotEntryGroupIds = SetUtil.fromList(
+			depotEntryLocalService.getDepotEntryGroupIds(
+				companyId, getDepotEntryType()));
+
 		return ListUtil.filter(
 			groupService.search(
 				companyId, new long[] {portal.getClassNameId(DepotEntry.class)},
@@ -182,7 +195,7 @@ public abstract class BaseDepotGroupItemSelectorProvider
 					Collections.singletonList(GroupConstants.TYPE_DEPOT)
 				).build(),
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
-			this::isGroupType);
+			group -> depotEntryGroupIds.contains(group.getGroupId()));
 	}
 
 	private long _getGroupId(long groupId) throws PortalException {

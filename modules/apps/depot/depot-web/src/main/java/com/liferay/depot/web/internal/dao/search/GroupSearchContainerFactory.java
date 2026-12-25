@@ -38,6 +38,8 @@ public class GroupSearchContainerFactory {
 
 		groupSearch.setEmptyResultsMessage(
 			depotEntrySearch.getEmptyResultsMessage());
+		groupSearch.setOrderByCol(depotEntrySearch.getOrderByCol());
+		groupSearch.setOrderByType(depotEntrySearch.getOrderByType());
 		groupSearch.setResultsAndTotal(
 			() -> TransformUtil.transform(
 				depotEntrySearch.getResults(),

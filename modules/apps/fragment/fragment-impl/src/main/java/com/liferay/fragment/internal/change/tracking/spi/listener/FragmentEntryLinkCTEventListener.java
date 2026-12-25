@@ -11,8 +11,11 @@ import com.liferay.change.tracking.spi.exception.CTEventException;
 import com.liferay.change.tracking.spi.listener.CTEventListener;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -25,6 +28,10 @@ public class FragmentEntryLinkCTEventListener implements CTEventListener {
 
 	@Override
 	public void onAfterPublish(long ctCollectionId) throws CTEventException {
+		Pattern pattern = Pattern.compile(
+			"(\\?|&(?:amp;)?)previewCTCollectionId=" + ctCollectionId +
+				"(?!\\d)(&(?:amp;)?)?");
+
 		for (CTEntry ctEntry :
 				_ctEntryLocalService.getCTEntries(
 					ctCollectionId,
@@ -41,10 +48,10 @@ public class FragmentEntryLinkCTEventListener implements CTEventListener {
 
 			fragmentEntryLink.setHtml(
 				_removePreviewCTCollectionId(
-					ctCollectionId, fragmentEntryLink.getHtml()));
+					pattern, fragmentEntryLink.getHtml()));
 			fragmentEntryLink.setEditableValues(
 				_removePreviewCTCollectionId(
-					ctCollectionId, fragmentEntryLink.getEditableValues()));
+					pattern, fragmentEntryLink.getEditableValues()));
 
 			_fragmentEntryLinkLocalService.updateFragmentEntryLink(
 				fragmentEntryLink);
@@ -52,36 +59,18 @@ public class FragmentEntryLinkCTEventListener implements CTEventListener {
 	}
 
 	private String _removePreviewCTCollectionId(
-		long ctCollectionId, String string) {
+		Pattern pattern, String string) {
 
-		String substring = "previewCTCollectionId=" + ctCollectionId;
+		Matcher matcher = pattern.matcher(string);
 
-		while (string.contains(substring)) {
-			int index = string.indexOf(substring);
+		return matcher.replaceAll(
+			matchResult -> {
+				if (matchResult.group(2) == null) {
+					return StringPool.BLANK;
+				}
 
-			if (((index + substring.length()) < string.length()) &&
-				(string.charAt(index + substring.length()) == '&')) {
-
-				string = StringUtil.removeSubstring(
-					string,
-					string.substring(index, index + substring.length() + 1));
-			}
-			else if (((index - 1) >= 0) &&
-					 ((string.charAt(index - 1) == '?') ||
-					  (string.charAt(index - 1) == '&'))) {
-
-				string = StringUtil.removeSubstring(
-					string,
-					string.substring(index - 1, index + substring.length()));
-			}
-			else {
-				string = StringUtil.removeSubstring(
-					string,
-					string.substring(index, index + substring.length()));
-			}
-		}
-
-		return string;
+				return matchResult.group(1);
+			});
 	}
 
 	@Reference

@@ -6,10 +6,14 @@
 package com.liferay.depot.web.internal.portlet.action;
 
 import com.liferay.depot.constants.DepotPortletKeys;
+import com.liferay.depot.exception.DepotEntryNameException;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryService;
 import com.liferay.document.library.configuration.DLSizeLimitConfigurationProvider;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
+import com.liferay.portal.kernel.exception.DuplicateGroupException;
+import com.liferay.portal.kernel.exception.GroupKeyException;
+import com.liferay.portal.kernel.exception.LocaleException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -21,7 +25,6 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Localization;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -96,7 +99,13 @@ public class EditDepotEntryMVCActionCommand extends BaseMVCActionCommand {
 				ParamUtil.getString(actionRequest, "redirect"));
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			if (!(portalException instanceof DepotEntryNameException) &&
+				!(portalException instanceof DuplicateGroupException) &&
+				!(portalException instanceof GroupKeyException) &&
+				!(portalException instanceof LocaleException)) {
+
+				_log.error(portalException);
+			}
 
 			SessionErrors.add(
 				actionRequest, portalException.getClass(), portalException);
@@ -122,9 +131,15 @@ public class EditDepotEntryMVCActionCommand extends BaseMVCActionCommand {
 			long groupId, ActionRequest actionRequest)
 		throws Exception {
 
-		Map<String, Long> mimeTypeSizeLimits = new LinkedHashMap<>();
-
 		Map<String, String[]> parameterMap = actionRequest.getParameterMap();
+
+		String[] fileMaxSizes = parameterMap.get("fileMaxSize");
+
+		if (fileMaxSizes == null) {
+			return;
+		}
+
+		Map<String, Long> mimeTypeSizeLimits = new LinkedHashMap<>();
 
 		for (int i = 0; parameterMap.containsKey("mimeType_" + i); i++) {
 			String mimeType = null;
@@ -151,7 +166,8 @@ public class EditDepotEntryMVCActionCommand extends BaseMVCActionCommand {
 		}
 
 		_dlSizeLimitConfigurationProvider.updateGroupSizeLimit(
-			groupId, MapUtil.getLong(parameterMap, "fileMaxSize", 0L), 0L,
+			groupId, GetterUtil.getLong(fileMaxSizes[0]),
+			_dlSizeLimitConfigurationProvider.getGroupMaxSizeToCopy(groupId),
 			mimeTypeSizeLimits);
 	}
 

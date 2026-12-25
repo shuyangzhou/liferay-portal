@@ -23,7 +23,10 @@ import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.InetAddressUtil;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
@@ -144,7 +147,9 @@ public class MSCognitiveServicesImageAssetAutoTagProvider
 		HttpURLConnection httpURLConnection =
 			(HttpURLConnection)url.openConnection();
 
+		httpURLConnection.setConnectTimeout(_TIMEOUT);
 		httpURLConnection.setDoOutput(true);
+		httpURLConnection.setReadTimeout(_TIMEOUT);
 		httpURLConnection.setRequestMethod("POST");
 		httpURLConnection.setRequestProperty(
 			"Content-Type", "application/octet-stream");
@@ -173,6 +178,9 @@ public class MSCognitiveServicesImageAssetAutoTagProvider
 	}
 
 	private static final int _MAX_SIZE = 4 * 1024 * 1024;
+
+	private static final int _TIMEOUT = GetterUtil.getInteger(
+		PropsUtil.get(Http.class.getName() + ".timeout"), 5000);
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		MSCognitiveServicesImageAssetAutoTagProvider.class);
