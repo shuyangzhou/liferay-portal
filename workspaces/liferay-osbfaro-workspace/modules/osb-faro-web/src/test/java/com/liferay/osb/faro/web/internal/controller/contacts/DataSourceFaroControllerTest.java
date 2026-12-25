@@ -7,6 +7,7 @@ package com.liferay.osb.faro.web.internal.controller.contacts;
 
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.constants.FieldMappingConstants;
+import com.liferay.osb.faro.engine.client.model.ChannelsConfiguration;
 import com.liferay.osb.faro.engine.client.model.DataSource;
 import com.liferay.osb.faro.engine.client.model.DataSourceEntity;
 import com.liferay.osb.faro.engine.client.model.DataSourceField;
@@ -20,6 +21,7 @@ import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
+import com.liferay.osb.faro.service.FaroUserLocalServiceUtil;
 import com.liferay.osb.faro.util.FaroPropsValues;
 import com.liferay.osb.faro.web.internal.exception.FaroException;
 import com.liferay.osb.faro.web.internal.helper.ContactsCSVHelper;
@@ -75,8 +77,8 @@ public class DataSourceFaroControllerTest {
 	public void setUp() throws Exception {
 		Mockito.when(
 			_contactsCSVHelper.getDataSourceFields(
-				Mockito.eq(32783L), Mockito.isNull(), Mockito.eq(1),
-				Mockito.eq(true))
+				Mockito.eq(32719L), Mockito.eq(32783L), Mockito.isNull(),
+				Mockito.eq(1), Mockito.eq(true))
 		).thenReturn(
 			Arrays.asList(
 				new DataSourceField("City", Arrays.asList("Mountain View")),
@@ -201,12 +203,24 @@ public class DataSourceFaroControllerTest {
 	@Test
 	public void testCreateDataSourceDisplay() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
+
 		DataSource dataSource = Mockito.mock(DataSource.class);
 
 		Mockito.when(
 			dataSource.getAuthScheme()
 		).thenReturn(
 			authScheme
+		);
+
+		Map<String, Object> connectionTestResult =
+			HashMapBuilder.<String, Object>put(
+				"message", RandomTestUtil.randomString()
+			).build();
+
+		Mockito.when(
+			dataSource.getConnectionTestResult()
+		).thenReturn(
+			connectionTestResult
 		);
 
 		String providerType = RandomTestUtil.randomString();
@@ -241,6 +255,11 @@ public class DataSourceFaroControllerTest {
 			"Liferay Data Platform"
 		);
 
+		ChannelsConfiguration channelsConfiguration =
+			new ChannelsConfiguration();
+
+		channelsConfiguration.setEnableAllChannels(true);
+
 		DataSourceDisplay dataSourceDisplay = null;
 
 		try (MockedStatic<PermissionThreadLocal>
@@ -256,6 +275,7 @@ public class DataSourceFaroControllerTest {
 			dataSourceDisplay =
 				_dataSourceFaroController.createDataSourceDisplay(
 					RandomTestUtil.randomLong(), authScheme,
+					new FaroParam<>(channelsConfiguration),
 					new FaroParam<>(entities), new FaroParam<>(inputs), name,
 					providerType, "ACTIVE");
 		}
@@ -263,6 +283,10 @@ public class DataSourceFaroControllerTest {
 		Assert.assertEquals(
 			authScheme,
 			ReflectionTestUtil.getFieldValue(dataSourceDisplay, "_authScheme"));
+		Assert.assertEquals(
+			connectionTestResult,
+			ReflectionTestUtil.getFieldValue(
+				dataSourceDisplay, "_connectionTestResult"));
 
 		ArgumentCaptor<Provider> providerArgumentCaptor =
 			ArgumentCaptor.forClass(Provider.class);
@@ -278,6 +302,8 @@ public class DataSourceFaroControllerTest {
 
 		Provider provider = providerArgumentCaptor.getValue();
 
+		Assert.assertSame(
+			channelsConfiguration, provider.getChannelsConfiguration());
 		Assert.assertEquals(providerType, provider.getType());
 	}
 
@@ -296,7 +322,7 @@ public class DataSourceFaroControllerTest {
 		try {
 			_dataSourceFaroController.createDataSourceDisplay(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
-				new FaroParam<>(), new FaroParam<>(),
+				new FaroParam<>(), new FaroParam<>(), new FaroParam<>(),
 				RandomTestUtil.randomString(), providerType,
 				RandomTestUtil.randomString());
 
@@ -319,7 +345,7 @@ public class DataSourceFaroControllerTest {
 		try {
 			_dataSourceFaroController.createDataSourceDisplay(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
-				new FaroParam<>(), new FaroParam<>(),
+				new FaroParam<>(), new FaroParam<>(), new FaroParam<>(),
 				RandomTestUtil.randomString(), null,
 				RandomTestUtil.randomString());
 
@@ -493,6 +519,37 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testGetDataSourceAuthorizationURL() throws Exception {
+		Map<String, Object> dataSourceAuthorizationURL =
+			HashMapBuilder.<String, Object>put(
+				"authorizationURL", RandomTestUtil.randomString()
+			).build();
+		String id = RandomTestUtil.randomString();
+		String redirectURI = RandomTestUtil.randomString();
+		String state = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.getDataSourceAuthorizationURL(
+				_faroProject, id, redirectURI, state)
+		).thenReturn(
+			dataSourceAuthorizationURL
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			dataSourceAuthorizationURL,
+			_dataSourceFaroController.getDataSourceAuthorizationURL(
+				groupId, id, redirectURI, state));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
 	public void testGetDataSourceEntities() throws Exception {
 		List<DataSourceEntity> entities = Collections.singletonList(
 			new DataSourceEntity());
@@ -644,6 +701,12 @@ public class DataSourceFaroControllerTest {
 			);
 
 			Mockito.when(
+				permissionChecker.isOmniadmin()
+			).thenReturn(
+				true
+			);
+
+			Mockito.when(
 				permissionChecker.getUser()
 			).thenReturn(
 				user
@@ -663,6 +726,39 @@ public class DataSourceFaroControllerTest {
 				dataSourceMappingDisplays.toString(), 13,
 				dataSourceMappingDisplays.size());
 		}
+	}
+
+	@Test
+	public void testGetFieldValuesDisplaysWithoutId() throws Exception {
+		try (MockedStatic<FaroUserLocalServiceUtil>
+				faroUserLocalServiceUtilMockedStatic = Mockito.mockStatic(
+					FaroUserLocalServiceUtil.class);
+			MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				Mockito.mock(PermissionChecker.class)
+			);
+
+			_dataSourceFaroController.getFieldValuesDisplays(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomInt(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomLong(),
+				null);
+
+			Assert.fail();
+		}
+		catch (FaroException faroException) {
+			Response response = faroException.getResponse();
+
+			Assert.assertEquals(
+				Response.Status.FORBIDDEN.getStatusCode(),
+				response.getStatus());
+		}
+
+		Mockito.verifyNoInteractions(_contactsCSVHelper);
 	}
 
 	@Test
@@ -881,8 +977,78 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testPostDataSourceAuthorizationCode() throws Exception {
+		String code = RandomTestUtil.randomString();
+		Map<String, Object> dataSourceAuthorizationCode =
+			HashMapBuilder.<String, Object>put(
+				"state", RandomTestUtil.randomString()
+			).build();
+		String id = RandomTestUtil.randomString();
+		String redirectURI = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.updateDataSourceAuthorizationCode(
+				_faroProject, id, code, redirectURI)
+		).thenReturn(
+			dataSourceAuthorizationCode
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			dataSourceAuthorizationCode,
+			_dataSourceFaroController.postDataSourceAuthorizationCode(
+				groupId, id, code, redirectURI));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
+	public void testPostDataSourceConnectionTest() throws Exception {
+		Map<String, Object> dataSourceConnectionTest =
+			HashMapBuilder.<String, Object>put(
+				"success", true
+			).build();
+		String id = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.testDataSourceConnection(_faroProject, id)
+		).thenReturn(
+			dataSourceConnectionTest
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			dataSourceConnectionTest,
+			_dataSourceFaroController.postDataSourceConnectionTest(
+				groupId, id));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
 	public void testReconnect() throws Exception {
 		DataSource dataSource = Mockito.mock(DataSource.class);
+
+		Map<String, Object> connectionTestResult =
+			HashMapBuilder.<String, Object>put(
+				"message", RandomTestUtil.randomString()
+			).build();
+
+		Mockito.when(
+			dataSource.getConnectionTestResult()
+		).thenReturn(
+			connectionTestResult
+		);
 
 		Mockito.when(
 			dataSource.getProvider()
@@ -906,6 +1072,8 @@ public class DataSourceFaroControllerTest {
 			dataSource
 		);
 
+		DataSourceDisplay dataSourceDisplay = null;
+
 		try (MockedStatic<PermissionThreadLocal>
 				permissionThreadLocalMockedStatic = Mockito.mockStatic(
 					PermissionThreadLocal.class)) {
@@ -916,10 +1084,15 @@ public class DataSourceFaroControllerTest {
 				Mockito.mock(PermissionChecker.class)
 			);
 
-			_dataSourceFaroController.reconnect(
+			dataSourceDisplay = _dataSourceFaroController.reconnect(
 				RandomTestUtil.randomLong(), id, authScheme,
 				new FaroParam<>(inputs));
 		}
+
+		Assert.assertEquals(
+			connectionTestResult,
+			ReflectionTestUtil.getFieldValue(
+				dataSourceDisplay, "_connectionTestResult"));
 
 		Mockito.verify(
 			_contactsEngineClient
@@ -928,6 +1101,27 @@ public class DataSourceFaroControllerTest {
 			Mockito.isNull(), Mockito.isNull(), Mockito.eq(inputs),
 			Mockito.isNull(), Mockito.isNull(), Mockito.eq("ACTIVE"),
 			Mockito.isNull(), Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testRetryDataSourceMarketoActivitiesImport() throws Exception {
+		long groupId = RandomTestUtil.randomLong();
+		String id = RandomTestUtil.randomString();
+
+		_dataSourceFaroController.retryDataSourceMarketoActivitiesImport(
+			groupId, id);
+
+		Mockito.verify(
+			_contactsEngineClient
+		).retryDataSourceMarketoActivitiesImport(
+			_faroProject, id
+		);
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
 		);
 	}
 

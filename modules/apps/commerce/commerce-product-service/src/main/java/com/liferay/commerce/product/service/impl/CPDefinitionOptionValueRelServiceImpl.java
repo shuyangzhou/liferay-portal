@@ -9,11 +9,13 @@ import com.liferay.commerce.product.exception.NoSuchCPDefinitionException;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
+import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPDefinitionOptionValueRelServiceBaseImpl;
 import com.liferay.commerce.product.service.persistence.CPDefinitionOptionRelPersistence;
 import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
+import com.liferay.commerce.product.service.persistence.CPInstancePersistence;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -62,7 +64,9 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionRelId);
 
 		_checkCommerceCatalog(
-			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
+
+		_checkCPInstance(cpInstanceId);
 
 		return cpDefinitionOptionValueRelLocalService.
 			addCPDefinitionOptionValueRel(
@@ -83,7 +87,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionRelId);
 
 		_checkCommerceCatalog(
-			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
 
 		return cpDefinitionOptionValueRelLocalService.
 			addCPDefinitionOptionValueRel(
@@ -105,7 +109,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionValueRel.getCPDefinitionOptionRelId());
 
 		_checkCommerceCatalog(
-			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
 
 		return cpDefinitionOptionValueRelLocalService.
 			deleteCPDefinitionOptionValueRel(cpDefinitionOptionValueRelId);
@@ -270,7 +274,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionRelId);
 
 		_checkCommerceCatalog(
-			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
 
 		PermissionChecker permissionChecker = getPermissionChecker();
 
@@ -358,6 +362,8 @@ public class CPDefinitionOptionValueRelServiceImpl
 		_checkCommerceCatalog(
 			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
 
+		_checkCPInstance(cpInstanceId);
+
 		return cpDefinitionOptionValueRelLocalService.
 			updateCPDefinitionOptionValueRel(
 				cpDefinitionOptionValueRelId, cpInstanceId, key, nameMap,
@@ -408,6 +414,17 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionValueRelId, externalReferenceCode);
 	}
 
+	private void _checkCPInstance(long cpInstanceId) throws PortalException {
+		if (cpInstanceId <= 0) {
+			return;
+		}
+
+		CPInstance cpInstance = _cpInstancePersistence.findByPrimaryKey(
+			cpInstanceId);
+
+		_checkCommerceCatalog(cpInstance.getCPDefinitionId(), ActionKeys.VIEW);
+	}
+
 	private void _checkCommerceCatalog(long cpDefinitionId, String actionId)
 		throws PortalException {
 
@@ -444,5 +461,8 @@ public class CPDefinitionOptionValueRelServiceImpl
 
 	@Reference
 	private CPDefinitionPersistence _cpDefinitionPersistence;
+
+	@Reference
+	private CPInstancePersistence _cpInstancePersistence;
 
 }
