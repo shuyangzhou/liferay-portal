@@ -102,6 +102,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -912,6 +913,34 @@ public class EditInfoItemStrutsAction implements StrutsAction {
 		return false;
 	}
 
+	private boolean _isEmpty(Object value) {
+		if (value instanceof InfoLocalizedValue<?> infoLocalizedValue) {
+			Map<Locale, ?> values = infoLocalizedValue.getValues();
+
+			for (Object localizedValue : values.values()) {
+				if (!_isEmpty(localizedValue)) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		if (value instanceof List<?> list) {
+			return list.isEmpty();
+		}
+
+		if (value instanceof String string) {
+			return Validator.isBlank(string);
+		}
+
+		if (value == null) {
+			return true;
+		}
+
+		return false;
+	}
+
 	private void _validateRequiredField(
 			Map<Long, FragmentEntryLink> fragmentEntryLinks,
 			Map<String, InfoFieldValue<Object>> infoFieldValues,
@@ -950,9 +979,10 @@ public class EditInfoItemStrutsAction implements StrutsAction {
 					"inputFieldId", "string", "", false, "text"),
 				LocaleUtil.getMostRelevantLocale()));
 
-		if (!infoFieldValues.containsKey(inputFieldId) ||
-			Validator.isNull(infoFieldValues.get(inputFieldId))) {
+		InfoFieldValue<Object> infoFieldValue = infoFieldValues.get(
+			inputFieldId);
 
+		if ((infoFieldValue == null) || _isEmpty(infoFieldValue.getValue())) {
 			throw new InfoFormValidationException.RequiredInfoField(
 				inputFieldId);
 		}

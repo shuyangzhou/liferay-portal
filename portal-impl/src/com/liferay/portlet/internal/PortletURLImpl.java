@@ -610,10 +610,6 @@ public class PortletURLImpl
 				PortletQName.PRIVATE_RENDER_PARAMETER_NAMESPACE.length());
 		}
 
-		if (value == null) {
-			liferayMutablePortletParameters.removeParameter(name);
-		}
-
 		liferayMutablePortletParameters.setValue(name, value, append);
 	}
 

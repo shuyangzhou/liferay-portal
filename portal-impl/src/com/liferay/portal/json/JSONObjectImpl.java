@@ -34,34 +34,12 @@ public class JSONObjectImpl implements JSONObject {
 		_jsonObject = new org.json.JSONObject();
 	}
 
-	public JSONObjectImpl(JSONObject jsonObject, String[] names)
-		throws JSONException {
-
-		try {
-			JSONObjectImpl jsonObjectImpl = (JSONObjectImpl)jsonObject;
-
-			_jsonObject = new org.json.JSONObject(
-				jsonObjectImpl.getJSONObject(), names);
-		}
-		catch (Exception exception) {
-			throw new JSONException(exception);
-		}
-	}
-
 	public JSONObjectImpl(org.json.JSONObject jsonObject) {
 		_jsonObject = jsonObject;
 	}
 
 	public JSONObjectImpl(Map<?, ?> map) {
 		_jsonObject = new org.json.JSONObject(map);
-	}
-
-	public JSONObjectImpl(Object bean) {
-		_jsonObject = new org.json.JSONObject(bean);
-	}
-
-	public JSONObjectImpl(Object object, String[] names) {
-		_jsonObject = new org.json.JSONObject(object, names);
 	}
 
 	public JSONObjectImpl(String json) throws JSONException {

@@ -210,7 +210,8 @@ public class ObjectValidationRuleResourceImpl
 		return _toObjectValidationRule(
 			_objectValidationRuleService.updateObjectValidationRule(
 				objectValidationRule.getExternalReferenceCode(),
-				objectValidationRuleId, objectValidationRule.getActive(),
+				objectValidationRuleId,
+				GetterUtil.getBoolean(objectValidationRule.getActive()),
 				objectValidationRule.getEngine(),
 				LocalizedMapUtil.populateLocalizedMap(
 					objectValidationRule.getErrorLabel()),

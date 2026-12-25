@@ -1581,7 +1581,7 @@ public class OrganizationLocalServiceImpl
 
 		if (!indexer.isIndexerEnabled() ||
 			!PropsValues.ORGANIZATIONS_SEARCH_WITH_INDEX ||
-			isUseCustomSQL(params)) {
+			Validator.isNotNull(keywords) || isUseCustomSQL(params)) {
 
 			String parentOrganizationIdComparator = StringPool.EQUAL;
 
@@ -1597,29 +1597,9 @@ public class OrganizationLocalServiceImpl
 		}
 
 		try {
-			String name = null;
-			String street = null;
-			String city = null;
-			String zip = null;
-			boolean andOperator = false;
-
-			if (Validator.isNotNull(keywords)) {
-				name = keywords;
-				street = keywords;
-				city = keywords;
-				zip = keywords;
-			}
-			else {
-				andOperator = true;
-			}
-
-			if (params != null) {
-				params.put("keywords", keywords);
-			}
-
 			SearchContext searchContext = buildSearchContext(
-				companyId, parentOrganizationId, name, type, street, city, zip,
-				regionId, countryId, params, andOperator, QueryUtil.ALL_POS,
+				companyId, parentOrganizationId, null, type, null, null, null,
+				regionId, countryId, params, true, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
 			return (int)indexer.searchCount(searchContext);

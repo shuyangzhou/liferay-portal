@@ -86,6 +86,13 @@ public class SiteResourceImpl extends BaseSiteResourceImpl {
 
 	@Override
 	public void deleteSite(Long siteId) throws Exception {
+		Group group = _groupLocalService.getGroup(siteId);
+
+		if (!group.isSite()) {
+			throw new NoSuchGroupException(
+				"No site exists with site ID " + siteId);
+		}
+
 		_groupService.deleteGroup(siteId);
 	}
 
@@ -96,7 +103,7 @@ public class SiteResourceImpl extends BaseSiteResourceImpl {
 		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
 			externalReferenceCode, contextCompany.getCompanyId());
 
-		if (group == null) {
+		if ((group == null) || !group.isSite()) {
 			throw new NoSuchGroupException(
 				"No site exists with external reference code " +
 					externalReferenceCode);
@@ -652,7 +659,12 @@ public class SiteResourceImpl extends BaseSiteResourceImpl {
 		return manualMembership;
 	}
 
-	private Site _toSite(Group group) {
+	private Site _toSite(Group group) throws Exception {
+		if (!group.isSite()) {
+			throw new NoSuchGroupException(
+				"No site exists with site ID " + group.getGroupId());
+		}
+
 		String[] availableLanguageIds = group.getAvailableLanguageIds();
 
 		return new Site() {

@@ -832,7 +832,6 @@ public abstract class PortletRequestImpl implements LiferayPortletRequest {
 
 		_httpServletRequest = dynamicServletRequest;
 		_originalHttpServletRequest = httpServletRequest;
-		_portlet = portlet;
 		_portalContext = new PortalContextImpl();
 		_portletContext = portletContext;
 		_windowState = windowState;

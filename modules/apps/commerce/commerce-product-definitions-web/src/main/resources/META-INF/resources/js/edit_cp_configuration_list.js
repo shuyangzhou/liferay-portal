@@ -219,6 +219,7 @@ export default function (context) {
 					Liferay.Util.openToast({
 						message:
 							error.message ||
+							error.title ||
 							Liferay.Language.get(
 								'an-unexpected-error-occurred'
 							),

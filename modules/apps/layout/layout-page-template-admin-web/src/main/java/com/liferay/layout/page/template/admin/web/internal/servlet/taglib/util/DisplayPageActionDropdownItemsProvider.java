@@ -579,8 +579,8 @@ public class DisplayPageActionDropdownItemsProvider {
 						"do-you-want-to-replace-x-for-x-as-the-default-" +
 							"display-page-template",
 						new String[] {
-							_layoutPageTemplateEntry.getName(),
-							defaultLayoutPageTemplateEntry.getName()
+							defaultLayoutPageTemplateEntry.getName(),
+							_layoutPageTemplateEntry.getName()
 						});
 				}
 			}

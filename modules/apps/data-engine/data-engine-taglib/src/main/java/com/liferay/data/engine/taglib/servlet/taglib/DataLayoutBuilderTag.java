@@ -81,6 +81,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.jsp.JspException;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -310,11 +311,14 @@ public class DataLayoutBuilderTag extends BaseDataLayoutBuilderTag {
 				ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(
 					ddmFormField.getType());
 
-			DDMForm ddmForm = DDMFormFactory.create(
-				ddmFormFieldType.getDDMFormFieldTypeSettings());
+			Class<?> ddmFormFieldTypeSettings =
+				ddmFormFieldType.getDDMFormFieldTypeSettings();
 
-			DDMFormLayout ddmFormLayout = DDMFormLayoutFactory.create(
-				ddmFormFieldType.getDDMFormFieldTypeSettings());
+			DDMForm ddmForm = _settingsDDMForms.computeIfAbsent(
+				ddmFormFieldTypeSettings, DDMFormFactory::create);
+			DDMFormLayout ddmFormLayout =
+				_settingsDDMFormLayouts.computeIfAbsent(
+					ddmFormFieldTypeSettings, DDMFormLayoutFactory::create);
 
 			_removeDisabledProperties(ddmForm, ddmFormLayout);
 
@@ -632,6 +636,10 @@ public class DataLayoutBuilderTag extends BaseDataLayoutBuilderTag {
 		private final DataLayout _dataLayout;
 		private final HttpServletRequest _httpServletRequest;
 		private final HttpServletResponse _httpServletResponse;
+		private final Map<Class<?>, DDMFormLayout> _settingsDDMFormLayouts =
+			new HashMap<>();
+		private final Map<Class<?>, DDMForm> _settingsDDMForms =
+			new HashMap<>();
 
 	}
 

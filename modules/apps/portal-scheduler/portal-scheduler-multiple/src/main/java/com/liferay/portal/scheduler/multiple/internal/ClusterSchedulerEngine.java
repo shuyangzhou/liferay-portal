@@ -71,13 +71,10 @@ public class ClusterSchedulerEngine
 	public void delete(String groupName, StorageType storageType)
 		throws SchedulerException {
 
-		boolean memoryClusteredSlaveJob = _isMemoryClusteredSlaveJob(
-			storageType);
-
 		_readLock.lock();
 
 		try {
-			if (memoryClusteredSlaveJob) {
+			if (_isMemoryClusteredSlaveJob(storageType)) {
 				_removeMemoryClusteredJobs(groupName);
 			}
 			else {
@@ -97,13 +94,10 @@ public class ClusterSchedulerEngine
 			String jobName, String groupName, StorageType storageType)
 		throws SchedulerException {
 
-		boolean memoryClusteredSlaveJob = _isMemoryClusteredSlaveJob(
-			storageType);
-
 		_readLock.lock();
 
 		try {
-			if (memoryClusteredSlaveJob) {
+			if (_isMemoryClusteredSlaveJob(storageType)) {
 				_memoryClusteredJobs.remove(_getFullName(jobName, groupName));
 			}
 			else {
@@ -190,13 +184,10 @@ public class ClusterSchedulerEngine
 	public void pause(String jobName, String groupName, StorageType storageType)
 		throws SchedulerException {
 
-		boolean memoryClusteredSlaveJob = _isMemoryClusteredSlaveJob(
-			storageType);
-
 		_readLock.lock();
 
 		try {
-			if (memoryClusteredSlaveJob) {
+			if (_isMemoryClusteredSlaveJob(storageType)) {
 				_updateMemoryClusteredJob(
 					jobName, groupName, TriggerState.PAUSED);
 			}
@@ -217,13 +208,10 @@ public class ClusterSchedulerEngine
 			String jobName, String groupName, StorageType storageType)
 		throws SchedulerException {
 
-		boolean memoryClusteredSlaveJob = _isMemoryClusteredSlaveJob(
-			storageType);
-
 		_readLock.lock();
 
 		try {
-			if (memoryClusteredSlaveJob) {
+			if (_isMemoryClusteredSlaveJob(storageType)) {
 				_updateMemoryClusteredJob(
 					jobName, groupName, TriggerState.NORMAL);
 			}
@@ -238,7 +226,6 @@ public class ClusterSchedulerEngine
 		setClusterableThreadLocal(storageType);
 	}
 
-	@Clusterable(acceptor = SchedulerClusterInvokeAcceptor.class)
 	@Override
 	public void run(
 			long companyId, String jobName, String groupName,

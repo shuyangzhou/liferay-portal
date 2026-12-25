@@ -9,7 +9,13 @@ import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunction;
 import com.liferay.dynamic.data.mapping.form.validation.util.DateParameterUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.sql.Timestamp;
+
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Carolina Barbosa
@@ -25,16 +31,35 @@ public class PastDatesFunction
 			return false;
 		}
 
-		LocalDateTime localDateTime = DateParameterUtil.getLocalDateTime(
-			object1.toString());
+		LocalDateTime localDateTime = _toLocalDateTime(object1);
 
-		return !localDateTime.isAfter(
-			DateParameterUtil.getLocalDateTime(object2.toString()));
+		if ((object1 instanceof Timestamp) && _isDate(object2)) {
+			localDateTime = localDateTime.truncatedTo(ChronoUnit.DAYS);
+		}
+
+		return !localDateTime.isAfter(_toLocalDateTime(object2));
 	}
 
 	@Override
 	public String getName() {
 		return NAME;
 	}
+
+	private boolean _isDate(Object object) {
+		Matcher matcher = _pattern.matcher(object.toString());
+
+		return matcher.matches();
+	}
+
+	private LocalDateTime _toLocalDateTime(Object object) {
+		if (object instanceof Timestamp timestamp) {
+			return timestamp.toLocalDateTime();
+		}
+
+		return DateParameterUtil.getLocalDateTime(object.toString());
+	}
+
+	private static final Pattern _pattern = Pattern.compile(
+		"\\d{4}-\\d{2}-\\d{2}( 00:00:00\\.0)?");
 
 }

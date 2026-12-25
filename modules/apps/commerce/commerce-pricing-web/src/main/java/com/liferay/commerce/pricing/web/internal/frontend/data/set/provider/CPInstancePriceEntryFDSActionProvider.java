@@ -136,8 +136,6 @@ public class CPInstancePriceEntryFDSActionProvider
 				PortletProvider.Action.MANAGE)
 		).setMVCRenderCommandName(
 			"/cp_definitions/edit_cp_instance_commerce_price_entry"
-		).setRedirect(
-			"/cp_definitions/edit_cp_instance_commerce_price_entry"
 		).setParameter(
 			"commercePriceEntryId", commercePriceEntry.getCommercePriceEntryId()
 		).setParameter(

@@ -58,7 +58,6 @@ import java.io.InputStream;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -210,23 +209,12 @@ public class PortletHotDeployListener extends BaseHotDeployListener {
 			servletContextName, servletContext, xmls,
 			hotDeployEvent.getPluginPackage());
 
-		boolean portletAppInitialized = false;
-
 		ClassLoader classLoader = hotDeployEvent.getContextClassLoader();
 
-		Iterator<Portlet> iterator = portlets.iterator();
-
-		while (iterator.hasNext()) {
-			Portlet portlet = iterator.next();
-
-			if (portletAppInitialized) {
-				continue;
-			}
-
+		if (!portlets.isEmpty()) {
 			initPortletApp(
-				servletContextName, servletContext, classLoader, portlet);
-
-			portletAppInitialized = true;
+				servletContextName, servletContext, classLoader,
+				portlets.get(0));
 		}
 
 		String xml = StreamUtil.toString(

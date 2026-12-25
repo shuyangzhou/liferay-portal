@@ -161,10 +161,6 @@ public class PortletAsyncContextImpl implements PortletAsyncContext {
 		return _hasOriginalRequestAndResponse;
 	}
 
-	public boolean isCalledDispatch() {
-		return _calledDispatch;
-	}
-
 	public void setReturnedToContainer() {
 		_returnedToContainer = true;
 	}
@@ -194,10 +190,10 @@ public class PortletAsyncContextImpl implements PortletAsyncContext {
 
 		PortletContext portletContext = portletConfig.getPortletContext();
 
-		_servletContextName = portletContext.getPortletContextName();
+		String servletContextName = portletContext.getPortletContextName();
 
 		_portletAsyncScopeManager = _getPortletAsyncScopeManager(
-			_servletContextName);
+			servletContextName);
 
 		// Activate scope contexts in the main thread so that
 		// @PortletRequestScoped beans will not get destroyed when
@@ -212,7 +208,7 @@ public class PortletAsyncContextImpl implements PortletAsyncContext {
 			resourceRequest, resourceResponse, portletConfig);
 
 		_portletAsyncListenerFactory = _getPortletAsyncListenerFactory(
-			_servletContextName);
+			servletContextName);
 
 		_calledDispatch = false;
 		_calledComplete = false;
@@ -334,6 +330,5 @@ public class PortletAsyncContextImpl implements PortletAsyncContext {
 	private ResourceRequest _resourceRequest;
 	private ResourceResponse _resourceResponse;
 	private boolean _returnedToContainer;
-	private String _servletContextName;
 
 }

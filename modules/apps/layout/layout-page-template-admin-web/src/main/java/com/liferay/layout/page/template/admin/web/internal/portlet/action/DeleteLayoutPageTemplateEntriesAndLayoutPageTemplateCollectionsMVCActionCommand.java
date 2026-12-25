@@ -123,6 +123,25 @@ public class
 		int displayPageTemplates, int folders,
 		HttpServletRequest httpServletRequest) {
 
+		if (folders == 0) {
+			return _language.format(
+				httpServletRequest,
+				"you-successfully-deleted-x-display-page-templates",
+				new Object[] {displayPageTemplates});
+		}
+
+		if ((displayPageTemplates == 0) && (folders == 1)) {
+			return _language.format(
+				httpServletRequest, "you-successfully-deleted-x-folder",
+				new Object[] {folders});
+		}
+
+		if (displayPageTemplates == 0) {
+			return _language.format(
+				httpServletRequest, "you-successfully-deleted-x-folders",
+				new Object[] {folders});
+		}
+
 		if ((displayPageTemplates == 1) && (folders == 1)) {
 			return _language.format(
 				httpServletRequest,

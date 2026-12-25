@@ -130,7 +130,6 @@ import java.util.TimeZone;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Brian Wing Shun Chan
@@ -627,7 +626,7 @@ public class MainServlet extends HttpServlet {
 	}
 
 	private void _checkBuildDate() {
-		ReleaseManager releaseManager = _serviceTracker.getService();
+		ReleaseManager releaseManager = _releaseManagerSnapshot.get();
 
 		if ((releaseManager == null) || !StartupHelperUtil.isNewRelease()) {
 			return;
@@ -973,8 +972,7 @@ public class MainServlet extends HttpServlet {
 
 				if (type != null) {
 					Class<? extends Action> clazz =
-						(Class<? extends Action>)classLoader.loadClass(
-							actionElement.attributeValue("type"));
+						(Class<? extends Action>)classLoader.loadClass(type);
 
 					action = ReflectionUtil.newInstance(clazz);
 				}
@@ -1438,19 +1436,8 @@ public class MainServlet extends HttpServlet {
 	private static final Snapshot<InactiveRequestHandler>
 		_inactiveRequestHandlerSnapshot = new Snapshot<>(
 			MainServlet.class, InactiveRequestHandler.class);
-	private static final ServiceTracker<ReleaseManager, ReleaseManager>
-		_serviceTracker;
-
-	static {
-		ServiceTracker<ReleaseManager, ReleaseManager> serviceTracker =
-			new ServiceTracker<>(
-				SystemBundleUtil.getBundleContext(), ReleaseManager.class,
-				null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static final Snapshot<ReleaseManager> _releaseManagerSnapshot =
+		new Snapshot<>(MainServlet.class, ReleaseManager.class);
 
 	private PortalRequestProcessor _portalRequestProcessor;
 	private final List<ServiceRegistration<?>> _serviceRegistrations =

@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.product.service.impl;
 
+import com.liferay.commerce.product.exception.CPConfigurationEntryQuantityException;
 import com.liferay.commerce.product.model.CPConfigurationEntry;
 import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CPDefinition;
@@ -18,6 +19,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 
 import java.math.BigDecimal;
 
@@ -66,6 +68,9 @@ public class CPConfigurationEntryServiceImpl
 			_cpDefinitionModelResourcePermission.check(
 				permissionChecker, classPK, ActionKeys.UPDATE);
 		}
+
+		_validateOrderQuantity(
+			maxOrderQuantity, minOrderQuantity, multipleOrderQuantity);
 
 		return cpConfigurationEntryLocalService.addCPConfigurationEntry(
 			externalReferenceCode, getUserId(), groupId, classNameId, classPK,
@@ -160,6 +165,9 @@ public class CPConfigurationEntryServiceImpl
 		_checkCommerceCatalog(
 			cpConfigurationEntry.getGroupId(), ActionKeys.UPDATE);
 
+		_validateOrderQuantity(
+			maxOrderQuantity, minOrderQuantity, multipleOrderQuantity);
+
 		return cpConfigurationEntryLocalService.updateCPConfigurationEntry(
 			externalReferenceCode, cpConfigurationEntryId, cpTaxCategoryId,
 			allowedOrderQuantities, backOrders, commerceAvailabilityEstimateId,
@@ -182,6 +190,25 @@ public class CPConfigurationEntryServiceImpl
 
 		_commerceCatalogModelResourcePermission.check(
 			getPermissionChecker(), commerceCatalog, actionId);
+	}
+
+	private void _validateOrderQuantity(
+			BigDecimal maxOrderQuantity, BigDecimal minOrderQuantity,
+			BigDecimal multipleOrderQuantity)
+		throws PortalException {
+
+		if (BigDecimalUtil.gt(maxOrderQuantity, BigDecimal.ZERO) &&
+			BigDecimalUtil.lt(maxOrderQuantity, minOrderQuantity)) {
+
+			throw new CPConfigurationEntryQuantityException(
+				"Maximum order quantity must not be less than the minimum " +
+					"order quantity");
+		}
+
+		if (BigDecimalUtil.lte(multipleOrderQuantity, BigDecimal.ZERO)) {
+			throw new CPConfigurationEntryQuantityException(
+				"Multiple order quantity must be greater than 0");
+		}
 	}
 
 	@Reference

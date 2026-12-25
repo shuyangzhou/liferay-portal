@@ -248,26 +248,15 @@ public class BatchablePipeTest {
 
 		ReflectionTestUtil.setFieldValue(
 			batchablePipe, "concurrentMap",
-			new ConcurrentHashMap
-				<String,
-				 BatchablePipe.IncreasableEntryWrapper<String, Integer>>() {
+			new ConcurrentHashMap<String, IncreasableEntry<String, Integer>>() {
 
 				@Override
 				public boolean replace(
-					String key,
-					BatchablePipe.IncreasableEntryWrapper<String, Integer>
-						oldValue,
-					BatchablePipe.IncreasableEntryWrapper<String, Integer>
-						newValue) {
+					String key, IncreasableEntry<String, Integer> oldValue,
+					IncreasableEntry<String, Integer> newValue) {
 
-					if (oldValue.increasableEntry == increasableEntry1) {
-						IncreasableEntry<String, Integer> increasableEntry2 =
-							new IntegerIncreasableEntry("test", 2);
-
-						put(
-							key,
-							new BatchablePipe.IncreasableEntryWrapper
-								<String, Integer>(increasableEntry2));
+					if (oldValue == increasableEntry1) {
+						put(key, new IntegerIncreasableEntry("test", 2));
 					}
 
 					return super.replace(key, oldValue, newValue);
@@ -293,34 +282,6 @@ public class BatchablePipeTest {
 		Assert.assertNull(batchablePipe.take());
 		Assert.assertNull(batchablePipe.take());
 		Assert.assertNull(batchablePipe.take());
-	}
-
-	@Test
-	public void testIncreasableEntryWrapper() {
-		IncreasableEntry<String, Integer> increasableEntry1 =
-			new IntegerIncreasableEntry("test", 1);
-		IncreasableEntry<String, Integer> increasableEntry2 =
-			new IntegerIncreasableEntry("test", 1);
-
-		Assert.assertEquals(
-			new BatchablePipe.IncreasableEntryWrapper<String, Integer>(
-				increasableEntry1),
-			new BatchablePipe.IncreasableEntryWrapper<String, Integer>(
-				increasableEntry1));
-		Assert.assertNotEquals(
-			new BatchablePipe.IncreasableEntryWrapper<String, Integer>(
-				increasableEntry1),
-			new BatchablePipe.IncreasableEntryWrapper<String, Integer>(
-				increasableEntry2));
-
-		BatchablePipe.IncreasableEntryWrapper<String, Integer>
-			increasableEntryWrapper =
-				new BatchablePipe.IncreasableEntryWrapper<>(increasableEntry1);
-
-		Assert.assertEquals(
-			increasableEntry1.hashCode(), increasableEntryWrapper.hashCode());
-		Assert.assertEquals(
-			increasableEntry1.toString(), increasableEntryWrapper.toString());
 	}
 
 	@Test

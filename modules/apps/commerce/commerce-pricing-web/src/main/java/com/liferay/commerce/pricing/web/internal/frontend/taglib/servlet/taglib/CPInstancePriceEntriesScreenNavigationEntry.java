@@ -71,21 +71,16 @@ public class CPInstancePriceEntriesScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		try {
-			CPInstanceCommercePriceEntryDisplayContext
-				cpInstanceCommercePriceEntryDisplayContext =
-					new CPInstanceCommercePriceEntryDisplayContext(
-						_actionHelper, _commercePriceEntryService,
-						_commercePriceFormatter, _commercePriceListActionHelper,
-						_commercePriceListService, httpServletRequest);
+		CPInstanceCommercePriceEntryDisplayContext
+			cpInstanceCommercePriceEntryDisplayContext =
+				new CPInstanceCommercePriceEntryDisplayContext(
+					_actionHelper, _commercePriceEntryService,
+					_commercePriceFormatter, _commercePriceListActionHelper,
+					_commercePriceListService, httpServletRequest);
 
-			httpServletRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				cpInstanceCommercePriceEntryDisplayContext);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
+		httpServletRequest.setAttribute(
+			WebKeys.PORTLET_DISPLAY_CONTEXT,
+			cpInstanceCommercePriceEntryDisplayContext);
 
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,

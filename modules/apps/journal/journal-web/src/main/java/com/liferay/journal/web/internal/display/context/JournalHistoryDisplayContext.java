@@ -65,6 +65,10 @@ public class JournalHistoryDisplayContext {
 	}
 
 	public SearchContainer<JournalArticle> getArticleSearchContainer() {
+		if (_articleSearchContainer != null) {
+			return _articleSearchContainer;
+		}
+
 		SearchContainer<JournalArticle> articleSearchContainer =
 			new SearchContainer(_renderRequest, getPortletURL(), null, null);
 
@@ -100,7 +104,9 @@ public class JournalHistoryDisplayContext {
 		articleSearchContainer.setRowChecker(
 			new EmptyOnClickRowChecker(_renderResponse));
 
-		return articleSearchContainer;
+		_articleSearchContainer = articleSearchContainer;
+
+		return _articleSearchContainer;
 	}
 
 	public String getBackURL() {
@@ -226,6 +232,10 @@ public class JournalHistoryDisplayContext {
 			return new Sort(Field.DISPLAY_DATE, Sort.LONG_TYPE, !orderByAsc);
 		}
 
+		if (Objects.equals(getOrderByCol(), "version")) {
+			return new Sort("versionCount", Sort.DOUBLE_TYPE, !orderByAsc);
+		}
+
 		return new Sort(Field.MODIFIED_DATE, Sort.LONG_TYPE, !orderByAsc);
 	}
 
@@ -272,6 +282,7 @@ public class JournalHistoryDisplayContext {
 	}
 
 	private final JournalArticle _article;
+	private SearchContainer<JournalArticle> _articleSearchContainer;
 	private String _backURL;
 	private String _displayStyle;
 	private final HttpServletRequest _httpServletRequest;

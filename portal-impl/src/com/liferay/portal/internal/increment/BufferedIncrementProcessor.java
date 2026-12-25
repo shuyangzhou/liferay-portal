@@ -47,10 +47,6 @@ public class BufferedIncrementProcessor {
 		_executorService = threadPoolExecutor;
 	}
 
-	public void destroy() {
-		_executorService.shutdown();
-	}
-
 	@SuppressWarnings("rawtypes")
 	public void process(BufferedIncreasableEntry bufferedIncreasableEntry) {
 		if (_batchablePipe.put(bufferedIncreasableEntry)) {

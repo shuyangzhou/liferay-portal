@@ -75,8 +75,6 @@ import com.liferay.object.service.ObjectLayoutLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.tree.Edge;
 import com.liferay.object.tree.Node;
-import com.liferay.object.tree.ObjectEntryTreeFactory;
-import com.liferay.object.tree.Tree;
 import com.liferay.object.web.internal.display.context.helper.ObjectRequestHelper;
 import com.liferay.object.web.internal.security.permission.resource.util.ObjectDefinitionResourcePermissionUtil;
 import com.liferay.object.web.internal.util.ObjectEntryPortletURLUtil;
@@ -280,14 +278,7 @@ public class ObjectEntryDisplayContextImpl
 			return backURL;
 		}
 
-		ObjectEntryTreeFactory objectEntryTreeFactory =
-			new ObjectEntryTreeFactory(
-				_objectEntryLocalService, _objectRelationshipLocalService);
-
-		Tree tree = objectEntryTreeFactory.create(
-			serviceBuilderObjectEntry.getRootObjectEntryId());
-
-		Node node = tree.getNode(serviceBuilderObjectEntry.getObjectEntryId());
+		Node node = _createNode(serviceBuilderObjectEntry);
 
 		Node parentNode = node.getParentNode();
 
@@ -1114,6 +1105,36 @@ public class ObjectEntryDisplayContextImpl
 			new DDMFormLayoutColumn(12, fieldName));
 
 		ddmFormLayoutPage.addDDMFormLayoutRow(ddmFormLayoutRow);
+	}
+
+	private Node _createNode(
+			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry)
+		throws PortalException {
+
+		for (ObjectRelationship objectRelationship :
+				_objectRelationshipLocalService.
+					getObjectRelationshipsByObjectDefinitionId2(
+						serviceBuilderObjectEntry.getObjectDefinitionId(),
+						true)) {
+
+			ObjectField objectField = _objectFieldLocalService.getObjectField(
+				objectRelationship.getObjectFieldId2());
+
+			long parentObjectEntryId = MapUtil.getLong(
+				serviceBuilderObjectEntry.getValues(), objectField.getName());
+
+			if (parentObjectEntryId != 0) {
+				return new Node(
+					new Edge(objectRelationship.getObjectRelationshipId()),
+					_createNode(
+						_objectEntryLocalService.getObjectEntry(
+							parentObjectEntryId)),
+					serviceBuilderObjectEntry.getObjectEntryId());
+			}
+		}
+
+		return new Node(
+			null, null, serviceBuilderObjectEntry.getObjectEntryId());
 	}
 
 	private ObjectFieldRenderingContext _createObjectFieldRenderingContext(

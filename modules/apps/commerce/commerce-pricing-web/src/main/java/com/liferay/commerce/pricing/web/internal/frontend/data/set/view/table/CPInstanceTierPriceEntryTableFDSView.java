@@ -38,7 +38,7 @@ public class CPInstanceTierPriceEntryTableFDSView extends BaseTableFDSView {
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
 				"actionLink")
 		).add(
-			"createDateString", "publish-date"
+			"startDate", "publish-date"
 		).add(
 			"endDateString", "expiration-date"
 		).add(

@@ -230,6 +230,9 @@ public class CommerceShipmentItemLocalServiceImpl
 					commerceShipmentItem.getCommerceOrderItemId(), 0);
 			}
 
+			_reindexCommerceShipment(
+				commerceShipmentItem.getCommerceShipmentId());
+
 			return commerceShipmentItem;
 		}
 

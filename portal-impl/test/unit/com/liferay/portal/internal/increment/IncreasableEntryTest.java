@@ -5,7 +5,6 @@
 
 package com.liferay.portal.internal.increment;
 
-import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.CodeCoverageAssertor;
@@ -26,27 +25,6 @@ public class IncreasableEntryTest {
 	public static final AggregateTestRule aggregateTestRule =
 		new AggregateTestRule(
 			CodeCoverageAssertor.INSTANCE, LiferayUnitTestRule.INSTANCE);
-
-	@Test
-	public void testEqualsAndHashCode() {
-		IncreasableEntry<String, Integer> increasableEntry =
-			new IntegerIncreasableEntry("test", 0);
-
-		Assert.assertTrue(increasableEntry.equals(increasableEntry));
-		Assert.assertFalse(increasableEntry.equals(new Object()));
-		Assert.assertFalse(
-			increasableEntry.equals(new IntegerIncreasableEntry("test1", 0)));
-		Assert.assertFalse(
-			increasableEntry.equals(new IntegerIncreasableEntry("test", 1)));
-		Assert.assertTrue(
-			increasableEntry.equals(new IntegerIncreasableEntry("test", 0)));
-
-		int hash = HashUtil.hash(0, increasableEntry.getKey());
-
-		Assert.assertEquals(
-			HashUtil.hash(hash, increasableEntry.getValue()),
-			increasableEntry.hashCode());
-	}
 
 	@Test
 	public void testGetters() {

@@ -688,7 +688,7 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 		for (WikiPage curPage :
 				wikiPageLocalService.getPages(
 					nodeId, title, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					PageCreateDateComparator.getInstance(true))) {
+					PageVersionComparator.getInstance(false))) {
 
 			if (pages.size() >= max) {
 				break;
@@ -698,7 +698,7 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 				continue;
 			}
 
-			pages.add(curPage);
+			pages.add(0, curPage);
 		}
 
 		return _exportToRSS(

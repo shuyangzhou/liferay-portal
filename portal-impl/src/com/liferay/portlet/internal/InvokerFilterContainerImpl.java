@@ -125,10 +125,6 @@ public class InvokerFilterContainerImpl
 						serviceReference.getProperty("preinitialized.filter"));
 
 					if (!preinitializedFilter) {
-						String filterName = GetterUtil.getString(
-							serviceReference.getProperty("service.id"),
-							ClassUtil.getClassName(portletFilter));
-
 						Map<String, String> params = new HashMap<>();
 
 						for (String key : serviceReference.getPropertyKeys()) {
@@ -146,7 +142,8 @@ public class InvokerFilterContainerImpl
 						}
 
 						FilterConfig filterConfig = new FilterConfigImpl(
-							filterName, portletContext, params);
+							ClassUtil.getClassName(portletFilter),
+							portletContext, params);
 
 						try {
 							portletFilter.init(filterConfig);

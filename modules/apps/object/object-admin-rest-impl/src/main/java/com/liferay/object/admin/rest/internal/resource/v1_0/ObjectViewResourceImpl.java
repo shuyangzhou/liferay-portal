@@ -192,7 +192,7 @@ public class ObjectViewResourceImpl extends BaseObjectViewResourceImpl {
 		return _toObjectView(
 			_objectViewService.updateObjectView(
 				objectView.getExternalReferenceCode(), objectViewId,
-				objectView.getDefaultObjectView(),
+				GetterUtil.getBoolean(objectView.getDefaultObjectView()),
 				LocalizedMapUtil.populateLocalizedMap(objectView.getName()),
 				transformToList(
 					objectView.getObjectViewColumns(),

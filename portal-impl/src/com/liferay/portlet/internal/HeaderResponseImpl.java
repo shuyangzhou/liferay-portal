@@ -32,7 +32,6 @@ import jakarta.portlet.HeaderRequest;
 import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.OutputStream;
 import java.io.PrintWriter;
@@ -112,8 +111,7 @@ public class HeaderResponseImpl
 			 portlet.isPortletDependencyCssEnabled()) ||
 			((PortletDependency.Type.JAVASCRIPT ==
 				portletDependency.getType()) &&
-			 portlet.isPortletDependencyJavaScriptEnabled()) ||
-			(PortletDependency.Type.OTHER == portletDependency.getType())) {
+			 portlet.isPortletDependencyJavaScriptEnabled())) {
 
 			_addDependencyToHead(name, scope, version, null, portletDependency);
 		}
@@ -172,22 +170,6 @@ public class HeaderResponseImpl
 		return _printWriter;
 	}
 
-	public void init(
-		PortletRequestImpl portletRequestImpl,
-		HttpServletResponse httpServletResponse,
-		List<PortletDependency> portletDependencies) {
-
-		super.init(portletRequestImpl, httpServletResponse);
-
-		if (portletDependencies != null) {
-			for (PortletDependency portletDependency : portletDependencies) {
-				addDependency(
-					portletDependency.getName(), portletDependency.getScope(),
-					portletDependency.getVersion());
-			}
-		}
-	}
-
 	@Override
 	public boolean isCalledFlushBuffer() {
 		return _calledFlushBuffer;
@@ -196,11 +178,6 @@ public class HeaderResponseImpl
 	@Override
 	public boolean isCalledGetPortletOutputStream() {
 		return _calledGetPortletOutputStream;
-	}
-
-	@Override
-	public boolean isCalledGetWriter() {
-		return _calledGetWriter;
 	}
 
 	@Override

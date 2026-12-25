@@ -154,7 +154,8 @@ public class ObjectActionResourceImpl extends BaseObjectActionResourceImpl {
 		return _toObjectAction(
 			_objectActionService.addObjectAction(
 				objectAction.getExternalReferenceCode(), objectDefinitionId,
-				objectAction.getActive(), objectAction.getConditionExpression(),
+				GetterUtil.getBoolean(objectAction.getActive()),
+				objectAction.getConditionExpression(),
 				LocalizedMapUtil.populateLocalizedMap(
 					objectAction.getDescription()),
 				LocalizedMapUtil.populateLocalizedMap(
@@ -176,7 +177,8 @@ public class ObjectActionResourceImpl extends BaseObjectActionResourceImpl {
 		return _toObjectAction(
 			_objectActionService.updateObjectAction(
 				objectAction.getExternalReferenceCode(), objectActionId,
-				objectAction.getActive(), objectAction.getConditionExpression(),
+				GetterUtil.getBoolean(objectAction.getActive()),
+				objectAction.getConditionExpression(),
 				LocalizedMapUtil.populateLocalizedMap(
 					objectAction.getDescription()),
 				LocalizedMapUtil.populateLocalizedMap(

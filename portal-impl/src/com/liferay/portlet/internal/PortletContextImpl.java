@@ -211,12 +211,6 @@ public class PortletContextImpl implements LiferayPortletContext {
 		return _servletContext;
 	}
 
-	public boolean isWARFile() {
-		PortletApp portletApp = _portlet.getPortletApp();
-
-		return portletApp.isWARFile();
-	}
-
 	@Override
 	public void log(String msg) {
 		if (_log.isInfoEnabled()) {

@@ -109,20 +109,21 @@ public class DDMFormBuilderContextFactoryHelper {
 			DDMFormField ddmFormField)
 		throws PortalException {
 
-		DDMFormFieldType ddmFormFieldType =
-			_ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(
-				ddmFormField.getType());
-
-		DDMForm ddmForm = DDMFormFactory.create(
-			ddmFormFieldType.getDDMFormFieldTypeSettings());
-
-		DDMFormLayout ddmFormLayout = DDMFormLayoutFactory.create(
-			ddmFormFieldType.getDDMFormFieldTypeSettings());
-
 		DDMFormRenderingContext ddmFormRenderingContext =
 			new DDMFormRenderingContext();
 
 		ddmFormRenderingContext.setContainerId("settings");
+
+		DDMFormFieldType ddmFormFieldType =
+			_ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(
+				ddmFormField.getType());
+
+		Class<?> ddmFormFieldTypeSettings =
+			ddmFormFieldType.getDDMFormFieldTypeSettings();
+
+		DDMForm ddmForm = _settingsDDMForms.computeIfAbsent(
+			ddmFormFieldTypeSettings, DDMFormFactory::create);
+
 		ddmFormRenderingContext.setDDMFormValues(
 			_createDDMFormFieldSettingContextDDMFormValues(
 				ddmForm, ddmFormField));
@@ -138,7 +139,10 @@ public class DDMFormBuilderContextFactoryHelper {
 		ddmFormRenderingContext.setPortletNamespace(_portletNamespace);
 
 		return _ddmFormTemplateContextFactory.create(
-			ddmForm, ddmFormLayout, ddmFormRenderingContext);
+			ddmForm,
+			_settingsDDMFormLayouts.computeIfAbsent(
+				ddmFormFieldTypeSettings, DDMFormLayoutFactory::create),
+			ddmFormRenderingContext);
 	}
 
 	private DDMFormValues _createDDMFormFieldSettingContextDDMFormValues(
@@ -497,6 +501,9 @@ public class DDMFormBuilderContextFactoryHelper {
 	private final NPMResolver _npmResolver;
 	private final String _portletNamespace;
 	private final boolean _readOnly;
+	private final Map<Class<?>, DDMFormLayout> _settingsDDMFormLayouts =
+		new HashMap<>();
+	private final Map<Class<?>, DDMForm> _settingsDDMForms = new HashMap<>();
 
 	private static class DDMFormBuilderContextFieldVisitor {
 

@@ -131,7 +131,7 @@ public class SiteResourceImpl
 		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
 			externalReferenceCode, contextCompany.getCompanyId());
 
-		if (group == null) {
+		if ((group == null) || !group.isSite()) {
 			throw new NoSuchGroupException(
 				"No site exists with external reference code " +
 					externalReferenceCode);
