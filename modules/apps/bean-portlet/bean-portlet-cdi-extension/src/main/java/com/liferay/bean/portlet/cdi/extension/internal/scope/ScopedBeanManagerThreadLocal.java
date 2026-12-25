@@ -45,12 +45,9 @@ public class ScopedBeanManagerThreadLocal {
 					"Unable to destroy scoped beans when scopes are inactive");
 			}
 			else {
-				ScopedBeanManager closingScopedBeanManager =
-					scopedBeanManagerStack.pop();
+				_destroyScopedBeansAndPop(scopedBeanManagerStack);
 
 				if (scopedBeanManagerStack.isEmpty()) {
-					closingScopedBeanManager.destroyScopedBeans();
-
 					_scopedBeanManager.remove();
 				}
 			}
@@ -70,16 +67,27 @@ public class ScopedBeanManagerThreadLocal {
 			unsafeRunnable.run();
 		}
 		finally {
-			ScopedBeanManager scopedBeanManager = scopedBeanManagers.pop();
-
-			if (scopedBeanManagers.isEmpty()) {
-				scopedBeanManager.destroyScopedBeans();
-			}
+			_destroyScopedBeansAndPop(scopedBeanManagers);
 		}
 	}
 
 	public static void remove() {
 		_scopedBeanManager.remove();
+	}
+
+	private static void _destroyScopedBeansAndPop(
+		Deque<ScopedBeanManager> scopedBeanManagers) {
+
+		try {
+			if (scopedBeanManagers.size() == 1) {
+				ScopedBeanManager scopedBeanManager = scopedBeanManagers.peek();
+
+				scopedBeanManager.destroyScopedBeans();
+			}
+		}
+		finally {
+			scopedBeanManagers.pop();
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

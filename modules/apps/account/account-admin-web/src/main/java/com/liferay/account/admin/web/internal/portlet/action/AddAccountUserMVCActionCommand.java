@@ -115,19 +115,14 @@ public class AddAccountUserMVCActionCommand
 							actionRequest));
 			}
 
-			byte[] portraitBytes = null;
-
 			long fileEntryId = ParamUtil.getLong(actionRequest, "fileEntryId");
 
 			if (fileEntryId > 0) {
 				FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
 
-				portraitBytes = _file.getBytes(fileEntry.getContentStream());
-			}
-
-			if (portraitBytes != null) {
 				_userService.updatePortrait(
-					accountEntryUserRel.getAccountUserId(), portraitBytes);
+					accountEntryUserRel.getAccountUserId(),
+					_file.getBytes(fileEntry.getContentStream()));
 			}
 
 			String portletId = _portal.getPortletId(actionRequest);
@@ -171,9 +166,8 @@ public class AddAccountUserMVCActionCommand
 				actionResponse.setRenderParameter(
 					"mvcRenderCommandName", "/account_admin/add_account_user");
 			}
-			else {
-				throw portalException;
-			}
+
+			throw portalException;
 		}
 	}
 

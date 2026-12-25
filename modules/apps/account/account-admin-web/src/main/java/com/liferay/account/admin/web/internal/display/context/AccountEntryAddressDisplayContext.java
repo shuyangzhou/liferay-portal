@@ -27,7 +27,6 @@ public class AccountEntryAddressDisplayContext {
 		RenderResponse renderResponse) {
 
 		_addressDisplay = addressDisplay;
-		_portal = portal;
 
 		_liferayPortletResponse = portal.getLiferayPortletResponse(
 			renderResponse);
@@ -75,6 +74,5 @@ public class AccountEntryAddressDisplayContext {
 
 	private final AddressDisplay _addressDisplay;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private final Portal _portal;
 
 }

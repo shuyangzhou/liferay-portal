@@ -18,7 +18,6 @@ import com.liferay.info.display.url.provider.InfoEditURLProvider;
 import com.liferay.info.display.url.provider.InfoEditURLProviderRegistry;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemFieldValues;
-import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
@@ -81,31 +80,31 @@ public class ListItemsActionDropdownItems {
 			return null;
 		}
 
-		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class, className);
-
-		InfoItemFieldValues infoItemFieldValues =
-			infoItemFieldValuesProvider.getInfoItemFieldValues(object);
-
-		InfoItemReference infoItemReference =
-			infoItemFieldValues.getInfoItemReference();
-
 		long classPK = 0;
 
-		if (object instanceof AssetEntry) {
-			AssetEntry assetEntry = (AssetEntry)object;
-
+		if (object instanceof AssetEntry assetEntry) {
 			classPK = assetEntry.getClassPK();
 			className = assetEntry.getClassName();
 		}
+		else {
+			InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
+				_infoItemServiceRegistry.getFirstInfoItemService(
+					InfoItemFieldValuesProvider.class, className);
 
-		InfoItemIdentifier infoItemIdentifier =
-			infoItemReference.getInfoItemIdentifier();
+			InfoItemFieldValues infoItemFieldValues =
+				infoItemFieldValuesProvider.getInfoItemFieldValues(object);
 
-		if ((classPK == 0) &&
-			!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
+			InfoItemReference infoItemReference =
+				infoItemFieldValues.getInfoItemReference();
 
+			if (infoItemReference.getInfoItemIdentifier() instanceof
+					ClassPKInfoItemIdentifier classPKInfoItemIdentifier) {
+
+				classPK = classPKInfoItemIdentifier.getClassPK();
+			}
+		}
+
+		if (classPK == 0) {
 			return null;
 		}
 
@@ -160,9 +159,7 @@ public class ListItemsActionDropdownItems {
 	private String _getEditContentURL(String className, Object object)
 		throws Exception {
 
-		if (object instanceof AssetEntry) {
-			AssetEntry assetEntry = (AssetEntry)object;
-
+		if (object instanceof AssetEntry assetEntry) {
 			className = assetEntry.getClassName();
 			object = _getAssetEntryObject(assetEntry);
 		}

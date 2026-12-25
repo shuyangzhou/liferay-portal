@@ -88,19 +88,15 @@ public class AnalyticsTopHeadJSPDynamicInclude extends BaseJSPDynamicInclude {
 				_getAnalyticsCloudClientConfig(
 					analyticsConfiguration, themeDisplay)));
 
-		if (GetterUtil.getBoolean(
-				PropsUtil.get(PropsKeys.ANALYTICS_CLOUD_MOCK_ENABLED))) {
+		Group group = themeDisplay.getScopeGroup();
 
-			httpServletRequest.setAttribute(
-				AnalyticsWebKeys.ANALYTICS_CLIENT_GROUP_IDS,
-				_serialize(new Long[] {themeDisplay.getScopeGroupId()}));
-		}
-		else {
-			httpServletRequest.setAttribute(
-				AnalyticsWebKeys.ANALYTICS_CLIENT_GROUP_IDS,
-				_serialize(analyticsConfiguration.syncedGroupIds()));
+		if (group.isStagingGroup()) {
+			group = group.getLiveGroup();
 		}
 
+		httpServletRequest.setAttribute(
+			AnalyticsWebKeys.ANALYTICS_CLIENT_GROUP_IDS,
+			_serialize(new String[] {String.valueOf(group.getGroupId())}));
 		httpServletRequest.setAttribute(
 			AnalyticsWebKeys.ANALYTICS_COOKIES_EXPLICIT_CONSENT_MODE,
 			_isCookiesExplicitConsentMode(themeDisplay));

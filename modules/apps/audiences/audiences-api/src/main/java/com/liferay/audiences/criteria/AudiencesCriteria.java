@@ -103,7 +103,13 @@ public class AudiencesCriteria {
 		BOOLEAN("boolean"), NUMBER("number"), SET("set"), STRING("string");
 
 		public static Type parse(String value) {
-			return valueOf(StringUtil.toUpperCase(value));
+			for (Type type : values()) {
+				if (StringUtil.equalsIgnoreCase(type.getValue(), value)) {
+					return type;
+				}
+			}
+
+			return null;
 		}
 
 		public String getValue() {

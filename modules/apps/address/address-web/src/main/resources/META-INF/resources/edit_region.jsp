@@ -45,6 +45,7 @@ renderResponse.setTitle((region == null) ? LanguageUtil.get(request, "add-region
 
 			<liferay-ui:input-localized
 				cssClass="form-group"
+				maxLength='<%= String.valueOf(ModelHintsUtil.getMaxLength(RegionLocalization.class.getName(), "title")) %>'
 				name="title"
 				xml="<%= (region == null) ? StringPool.BLANK : region.getTitleMapAsXML() %>"
 			/>

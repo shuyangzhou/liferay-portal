@@ -125,8 +125,9 @@ public class BookmarksFolderServiceImpl extends BookmarksFolderServiceBaseImpl {
 		long groupId, long parentFolderId, int status, int start, int end) {
 
 		if (status == WorkflowConstants.STATUS_ANY) {
-			return bookmarksFolderPersistence.filterFindByG_P(
-				groupId, parentFolderId, start, end);
+			return bookmarksFolderPersistence.filterFindByG_P_NotS(
+				groupId, parentFolderId, WorkflowConstants.STATUS_IN_TRASH,
+				start, end);
 		}
 
 		return bookmarksFolderPersistence.filterFindByG_P_S(

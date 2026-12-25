@@ -240,24 +240,14 @@ public class AssetCategoriesSelectorTag extends IncludeTag {
 				}
 
 				if (!_ignoreRequestValue) {
-					if (Validator.isNotNull(_className)) {
-						String[] categoryIdsParam =
-							httpServletRequest.getParameterValues(
-								_hiddenInput + StringPool.UNDERLINE +
-									vocabulary.getVocabularyId());
+					String[] categoryIdsParam =
+						httpServletRequest.getParameterValues(
+							_hiddenInput + StringPool.UNDERLINE +
+								vocabulary.getVocabularyId());
 
-						if (categoryIdsParam != null) {
-							categoryIds = StringUtil.merge(
-								categoryIdsParam, StringPool.COMMA);
-						}
-					}
-					else {
-						String categoryIdsParam =
-							httpServletRequest.getParameter(_hiddenInput);
-
-						if (categoryIdsParam != null) {
-							categoryIds = categoryIdsParam;
-						}
+					if (categoryIdsParam != null) {
+						categoryIds = StringUtil.merge(
+							categoryIdsParam, StringPool.COMMA);
 					}
 				}
 

@@ -11,8 +11,6 @@ import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCache;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
@@ -97,7 +95,7 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 			return new ArrayList<>();
 		}
 
-		Object[] results = filterEntryQuery(filteredEntryQuery, false);
+		Object[] results = filterEntryQuery(filteredEntryQuery);
 
 		return (List<AssetEntry>)results[0];
 	}
@@ -113,7 +111,7 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 			return 0;
 		}
 
-		Object[] results = filterEntryQuery(filteredEntryQuery, true);
+		Object[] results = filterEntryQuery(filteredEntryQuery);
 
 		return (Integer)results[1];
 	}
@@ -224,8 +222,7 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 		return filteredEntryQuery;
 	}
 
-	protected Object[] filterEntryQuery(
-			AssetEntryQuery entryQuery, boolean returnEntriesCountOnly)
+	protected Object[] filterEntryQuery(AssetEntryQuery entryQuery)
 		throws PortalException {
 
 		ThreadLocalCache<Object[]> threadLocalCache =
@@ -234,83 +231,61 @@ public class AssetEntryServiceImpl extends AssetEntryServiceBaseImpl {
 
 		String key = entryQuery.toString();
 
-		key = StringBundler.concat(
-			key, StringPool.POUND, Boolean.toString(returnEntriesCountOnly));
-
 		Object[] results = threadLocalCache.get(key);
 
 		if (results != null) {
 			return results;
 		}
 
-		List<AssetEntry> entries = null;
+		int end = entryQuery.getEnd();
+		int start = entryQuery.getStart();
 
-		int count = 0;
+		entryQuery.setEnd(end + PropsValues.ASSET_FILTER_SEARCH_LIMIT);
+		entryQuery.setStart(0);
 
-		if (!entryQuery.isEnablePermissions()) {
-			if (returnEntriesCountOnly) {
-				count = assetEntryLocalService.getEntriesCount(entryQuery);
+		List<AssetEntry> entries = assetEntryLocalService.getEntries(
+			entryQuery);
 
-				results = new Object[] {null, count};
-			}
-			else {
-				entries = assetEntryLocalService.getEntries(entryQuery);
+		List<AssetEntry> filteredEntries = new ArrayList<>();
+		PermissionChecker permissionChecker = getPermissionChecker();
 
-				results = new Object[] {entries, entries.size()};
-			}
-		}
-		else {
-			int end = entryQuery.getEnd();
-			int start = entryQuery.getStart();
+		for (AssetEntry entry : entries) {
+			long classPK = entry.getClassPK();
 
-			entryQuery.setEnd(end + PropsValues.ASSET_FILTER_SEARCH_LIMIT);
-			entryQuery.setStart(0);
+			AssetRendererFactory<?> assetRendererFactory =
+				AssetRendererFactoryRegistryUtil.
+					getAssetRendererFactoryByClassName(entry.getClassName());
 
-			entries = assetEntryLocalService.getEntries(entryQuery);
+			try {
+				if (assetRendererFactory.hasPermission(
+						permissionChecker, classPK, ActionKeys.VIEW)) {
 
-			List<AssetEntry> filteredEntries = new ArrayList<>();
-
-			PermissionChecker permissionChecker = getPermissionChecker();
-
-			for (AssetEntry entry : entries) {
-				long classPK = entry.getClassPK();
-
-				AssetRendererFactory<?> assetRendererFactory =
-					AssetRendererFactoryRegistryUtil.
-						getAssetRendererFactoryByClassName(
-							entry.getClassName());
-
-				try {
-					if (assetRendererFactory.hasPermission(
-							permissionChecker, classPK, ActionKeys.VIEW)) {
-
-						filteredEntries.add(entry);
-					}
-				}
-				catch (Exception exception) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(exception);
-					}
+					filteredEntries.add(entry);
 				}
 			}
-
-			count = filteredEntries.size();
-
-			if ((end != QueryUtil.ALL_POS) && (start != QueryUtil.ALL_POS)) {
-				int[] startAndEnd = SearchPaginationUtil.calculateStartAndEnd(
-					start, end, count);
-
-				start = startAndEnd[0];
-				end = startAndEnd[1];
-
-				filteredEntries = filteredEntries.subList(start, end);
+			catch (Exception exception) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(exception);
+				}
 			}
-
-			entryQuery.setEnd(end);
-			entryQuery.setStart(start);
-
-			results = new Object[] {filteredEntries, count};
 		}
+
+		int count = filteredEntries.size();
+
+		if ((end != QueryUtil.ALL_POS) && (start != QueryUtil.ALL_POS)) {
+			int[] startAndEnd = SearchPaginationUtil.calculateStartAndEnd(
+				start, end, count);
+
+			start = startAndEnd[0];
+			end = startAndEnd[1];
+
+			filteredEntries = filteredEntries.subList(start, end);
+		}
+
+		entryQuery.setEnd(end);
+		entryQuery.setStart(start);
+
+		results = new Object[] {filteredEntries, count};
 
 		threadLocalCache.put(key, results);
 

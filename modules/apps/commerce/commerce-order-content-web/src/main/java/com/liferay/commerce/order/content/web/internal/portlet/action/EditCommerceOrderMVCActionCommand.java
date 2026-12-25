@@ -561,19 +561,35 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				CommerceOrder.class.getName(), actionRequest);
 
-			AccountEntry accountEntry =
-				_accountEntryLocalService.addAccountEntry(
-					StringPool.BLANK, serviceContext.getUserId(),
-					AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
-					emailAddress, null, null, emailAddress, null, null,
-					AccountConstants.ACCOUNT_ENTRY_TYPE_GUEST,
-					WorkflowConstants.STATUS_APPROVED, serviceContext);
+			if (commerceOrder.getCommerceAccountId() ==
+					AccountConstants.ACCOUNT_ENTRY_ID_GUEST) {
 
-			commerceOrder.setCommerceAccountId(
-				accountEntry.getAccountEntryId());
+				AccountEntry accountEntry =
+					_accountEntryLocalService.addAccountEntry(
+						StringPool.BLANK, serviceContext.getUserId(),
+						AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
+						emailAddress, null, null, emailAddress, null, null,
+						AccountConstants.ACCOUNT_ENTRY_TYPE_GUEST,
+						WorkflowConstants.STATUS_APPROVED, serviceContext);
 
-			commerceOrder = _commerceOrderService.updateCommerceOrder(
-				commerceOrder);
+				commerceOrder.setCommerceAccountId(
+					accountEntry.getAccountEntryId());
+
+				commerceOrder = _commerceOrderService.updateCommerceOrder(
+					commerceOrder);
+			}
+			else {
+				AccountEntry accountEntry = commerceOrder.getAccountEntry();
+
+				_accountEntryLocalService.updateAccountEntry(
+					accountEntry.getExternalReferenceCode(),
+					accountEntry.getAccountEntryId(),
+					accountEntry.getParentAccountEntryId(),
+					accountEntry.getName(), accountEntry.getDescription(),
+					false, null, emailAddress, null,
+					accountEntry.getTaxIdNumber(), accountEntry.getStatus(),
+					serviceContext);
+			}
 		}
 
 		_commerceOrderEngine.transitionCommerceOrder(

@@ -80,10 +80,7 @@ public abstract class BaseSaveConfigurationMVCActionCommand
 				model = imageModel;
 
 				if (Validator.isNull(model)) {
-					model =
-						aiCreatorOpenAIConfigurationManager.
-							getAICreatorOpenAICompanyImageModel(
-								themeDisplay.getCompanyId());
+					model = getInheritedImageModel(themeDisplay);
 				}
 			}
 
@@ -124,6 +121,9 @@ public abstract class BaseSaveConfigurationMVCActionCommand
 	}
 
 	protected abstract String getInheritedAPIKey(ThemeDisplay themeDisplay)
+		throws ConfigurationException;
+
+	protected abstract String getInheritedImageModel(ThemeDisplay themeDisplay)
 		throws ConfigurationException;
 
 	protected abstract void saveAICreatorOpenAIConfiguration(

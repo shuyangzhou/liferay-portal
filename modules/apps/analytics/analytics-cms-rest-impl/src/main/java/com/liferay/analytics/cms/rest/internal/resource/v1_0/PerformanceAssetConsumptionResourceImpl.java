@@ -78,9 +78,14 @@ public class PerformanceAssetConsumptionResourceImpl
 				_objectDefinitionLocalService.fetchObjectDefinition(
 					structureId);
 
-			if (objectDefinition != null) {
-				objectType = objectDefinition.getName();
+			if ((objectDefinition == null) ||
+				(objectDefinition.getCompanyId() !=
+					contextCompany.getCompanyId())) {
+
+				return _getEmptyPerformanceAssetConsumption();
 			}
+
+			objectType = objectDefinition.getName();
 		}
 
 		return _analyticsCloudClient.getPerformanceAssetConsumption(

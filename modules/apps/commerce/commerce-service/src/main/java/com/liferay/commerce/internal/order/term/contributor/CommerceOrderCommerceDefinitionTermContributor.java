@@ -17,7 +17,6 @@ import com.liferay.commerce.model.CommerceShippingEngine;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.model.CommerceShippingOption;
 import com.liferay.commerce.order.CommerceDefinitionTermContributor;
-import com.liferay.commerce.payment.exception.NoSuchPaymentMethodGroupRelException;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
@@ -417,17 +416,18 @@ public class CommerceOrderCommerceDefinitionTermContributor
 	}
 
 	private String _getOrderPaymentMethodTerm(
-			CommerceOrder commerceOrder, Locale locale)
-		throws NoSuchPaymentMethodGroupRelException {
+		CommerceOrder commerceOrder, Locale locale) {
 
 		if (!Validator.isBlank(commerceOrder.getCommercePaymentMethodKey())) {
 			CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
 				_commercePaymentMethodGroupRelLocalService.
-					getCommercePaymentMethodGroupRel(
+					fetchCommercePaymentMethodGroupRel(
 						commerceOrder.getGroupId(),
 						commerceOrder.getCommercePaymentMethodKey());
 
-			return commercePaymentMethodGroupRel.getName(locale);
+			if (commercePaymentMethodGroupRel != null) {
+				return commercePaymentMethodGroupRel.getName(locale);
+			}
 		}
 
 		return "";

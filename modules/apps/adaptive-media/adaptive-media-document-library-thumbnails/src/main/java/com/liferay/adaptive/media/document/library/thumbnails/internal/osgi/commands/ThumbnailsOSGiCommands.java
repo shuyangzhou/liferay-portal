@@ -109,6 +109,10 @@ public class ThumbnailsOSGiCommands implements OSGiCommands {
 	}
 
 	private void _countPendingThumbnails(Long companyId, AtomicInteger count) {
+		Collection<AMImageConfigurationEntry> amImageConfigurationEntries =
+			_amImageConfigurationHelper.getAMImageConfigurationEntries(
+				companyId);
+
 		String[] fileNames = _store.getFileNames(
 			companyId, BasePreviewableDLProcessor.REPOSITORY_ID,
 			BasePreviewableDLProcessor.THUMBNAIL_PATH);
@@ -129,6 +133,23 @@ public class ThumbnailsOSGiCommands implements OSGiCommands {
 					thumbnailConfiguration.getFileVersionId(actualFileName));
 
 				if (fileVersion == null) {
+					continue;
+				}
+
+				AMImageConfigurationEntry amImageConfigurationEntry =
+					thumbnailConfiguration.selectMatchingConfigurationEntry(
+						amImageConfigurationEntries);
+
+				if (amImageConfigurationEntry == null) {
+					continue;
+				}
+
+				AMImageEntry amImageEntry =
+					_amImageEntryLocalService.fetchAMImageEntry(
+						amImageConfigurationEntry.getUUID(),
+						fileVersion.getFileVersionId());
+
+				if (amImageEntry != null) {
 					continue;
 				}
 

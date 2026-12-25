@@ -12,6 +12,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.FromStep;
 import com.liferay.petra.sql.dsl.query.JoinStep;
 import com.liferay.petra.sql.dsl.query.OrderByStep;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.DuplicateRegionException;
@@ -20,9 +21,11 @@ import com.liferay.portal.kernel.exception.RegionCodeException;
 import com.liferay.portal.kernel.exception.RegionNameException;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationTable;
 import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.model.RegionLocalization;
 import com.liferay.portal.kernel.model.RegionLocalizationTable;
 import com.liferay.portal.kernel.model.RegionTable;
 import com.liferay.portal.kernel.model.SystemEventConstants;
@@ -47,6 +50,7 @@ import com.liferay.util.dao.orm.CustomSQLUtil;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Brian Wing Shun Chan
@@ -239,6 +243,26 @@ public class RegionLocalServiceImpl extends RegionLocalServiceBaseImpl {
 		}
 
 		return regionPersistence.update(region);
+	}
+
+	@Override
+	public List<RegionLocalization> updateRegionLocalizations(
+			Region region, Map<String, String> titleMap)
+		throws PortalException {
+
+		int titleMaxLength = ModelHintsUtil.getMaxLength(
+			RegionLocalization.class.getName(), "title");
+
+		for (String title : titleMap.values()) {
+			if ((title != null) && (title.length() > titleMaxLength)) {
+				throw new RegionNameException(
+					StringBundler.concat(
+						"Title ", title, " has more than ", titleMaxLength,
+						" characters"));
+			}
+		}
+
+		return super.updateRegionLocalizations(region, titleMap);
 	}
 
 	private OrderByStep _getGroupByStep(

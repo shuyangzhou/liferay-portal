@@ -7,6 +7,7 @@ package com.liferay.dynamic.data.lists.util.comparator;
 
 import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
+import com.liferay.portal.kernel.util.DateUtil;
 
 /**
  * Used to order records according to their modified dates during listing
@@ -29,8 +30,44 @@ public class DDLRecordModifiedDateComparator
 	}
 
 	@Override
-	public String getOrderBy() {
-		return "DDLRecord." + super.getOrderBy();
+	public int compare(DDLRecord ddlRecord1, DDLRecord ddlRecord2) {
+		int value = DateUtil.compareTo(
+			ddlRecord1.getModifiedDate(), ddlRecord2.getModifiedDate());
+
+		if (value == 0) {
+			value = Long.compare(
+				ddlRecord1.getRecordId(), ddlRecord2.getRecordId());
+		}
+
+		if (isAscending()) {
+			return value;
+		}
+
+		return -value;
 	}
+
+	@Override
+	public String getOrderBy() {
+		if (isAscending()) {
+			return _ORDER_BY_ASC;
+		}
+
+		return _ORDER_BY_DESC;
+	}
+
+	@Override
+	public String[] getOrderByFields() {
+		return _ORDER_BY_FIELDS;
+	}
+
+	private static final String _ORDER_BY_ASC =
+		"DDLRecord.modifiedDate ASC, DDLRecord.recordId ASC";
+
+	private static final String _ORDER_BY_DESC =
+		"DDLRecord.modifiedDate DESC, DDLRecord.recordId DESC";
+
+	private static final String[] _ORDER_BY_FIELDS = {
+		"modifiedDate", "recordId"
+	};
 
 }

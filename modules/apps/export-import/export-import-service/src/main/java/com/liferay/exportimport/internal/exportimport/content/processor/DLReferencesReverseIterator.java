@@ -48,8 +48,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang.StringUtils;
-
 /**
  * @author Carlos Correa
  */
@@ -128,13 +126,6 @@ public class DLReferencesReverseIterator
 				continue;
 			}
 
-			FileEntry fileEntry = _getFileEntry(dlReferenceParameters);
-
-			if (fileEntry == null) {
-				fileEntry = _getFileEntry(
-					_content, beginPos + _pathContext.length());
-			}
-
 			try {
 				if (_isExternalURL(_groupId, _content, beginPos, _endPos)) {
 					_endPos = beginPos - 1;
@@ -148,6 +139,13 @@ public class DLReferencesReverseIterator
 				_endPos = beginPos - 1;
 
 				continue;
+			}
+
+			FileEntry fileEntry = _getFileEntry(dlReferenceParameters);
+
+			if (fileEntry == null) {
+				fileEntry = _getFileEntry(
+					_content, beginPos + _pathContext.length());
 			}
 
 			_endPos = beginPos - 1;
@@ -268,9 +266,7 @@ public class DLReferencesReverseIterator
 					map.put(
 						"friendlyURL",
 						new String[] {
-							StringUtils.substringBefore(
-								HttpComponentsUtil.decodeURL(pathArray[4]),
-								StringPool.POUND)
+							HttpComponentsUtil.decodeURL(pathArray[4])
 						});
 				}
 
@@ -287,9 +283,7 @@ public class DLReferencesReverseIterator
 					map.put(
 						"title",
 						new String[] {
-							StringUtils.substringBefore(
-								HttpComponentsUtil.decodeURL(pathArray[4]),
-								StringPool.POUND)
+							HttpComponentsUtil.decodeURL(pathArray[4])
 						});
 				}
 			}
@@ -301,9 +295,7 @@ public class DLReferencesReverseIterator
 					map.put(
 						"title",
 						new String[] {
-							StringUtils.substringBefore(
-								HttpComponentsUtil.decodeURL(pathArray[4]),
-								StringPool.POUND)
+							HttpComponentsUtil.decodeURL(pathArray[4])
 						});
 				}
 			}
@@ -629,9 +621,7 @@ public class DLReferencesReverseIterator
 				continue;
 			}
 
-			String substring = content.substring(curBeginPos, endPos);
-
-			if (substring.startsWith(hostname) &&
+			if (content.startsWith(hostname, curBeginPos) &&
 				(((curBeginPos == 0) && (endPos == content.length())) ||
 				 _isCreoleReference(content, curBeginPos) ||
 				 _isHTMLReference(content, curBeginPos) ||

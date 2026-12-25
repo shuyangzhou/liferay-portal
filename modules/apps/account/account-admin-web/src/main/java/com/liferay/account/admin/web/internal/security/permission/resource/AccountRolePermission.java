@@ -19,26 +19,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 public class AccountRolePermission {
 
 	public static boolean contains(
-		PermissionChecker permissionChecker, AccountRole accountRole,
-		String actionId) {
-
-		try {
-			ModelResourcePermission<AccountRole> modelResourcePermission =
-				_accountRoleModelResourcePermissionSnapshot.get();
-
-			return modelResourcePermission.contains(
-				permissionChecker, accountRole, actionId);
-		}
-		catch (PortalException portalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
-			}
-		}
-
-		return false;
-	}
-
-	public static boolean contains(
 		PermissionChecker permissionChecker, long accountRoleId,
 		String actionId) {
 

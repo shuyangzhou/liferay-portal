@@ -5,6 +5,9 @@
 
 package com.liferay.bean.portlet.spring.extension.internal;
 
+import com.liferay.bean.portlet.spring.extension.internal.scope.SpringScopedBeanManager;
+import com.liferay.bean.portlet.spring.extension.internal.scope.SpringScopedBeanManagerThreadLocal;
+
 import jakarta.el.ELContext;
 import jakarta.el.ELResolver;
 
@@ -43,8 +46,15 @@ public class SpringBeanELResolver extends ELResolver {
 			return null;
 		}
 
-		PortletRequest portletRequest = _beanFactory.getBean(
-			"portletRequest", PortletRequest.class);
+		SpringScopedBeanManager springScopedBeanManager =
+			SpringScopedBeanManagerThreadLocal.getCurrentScopedBeanManager();
+
+		if (springScopedBeanManager == null) {
+			return null;
+		}
+
+		PortletRequest portletRequest =
+			springScopedBeanManager.getPortletRequest();
 
 		Object bean = portletRequest.getAttribute(beanName);
 

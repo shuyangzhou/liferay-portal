@@ -52,35 +52,23 @@ public class AssetDisplayPageUtil {
 			return null;
 		}
 
-		LayoutPageTemplateEntry defaultLayoutPageTemplateEntry =
-			LayoutPageTemplateEntryUtil.fetchDefaultLayoutPageTemplateEntry(
-				layoutDisplayPageObjectProvider.getClassNameId(),
-				layoutDisplayPageObjectProvider.getClassTypeId(),
-				DesignLibraryUtil.fetchConnectedDesignLibraryGroupIds(groupId),
-				groupId);
-
 		return _getAssetDisplayPage(
 			groupId, layoutDisplayPageObjectProvider.getClassNameId(),
 			layoutDisplayPageObjectProvider.getClassPK(),
-			defaultLayoutPageTemplateEntry, layoutDisplayPageProvider);
+			layoutDisplayPageObjectProvider.getClassTypeId(),
+			layoutDisplayPageProvider);
 	}
 
 	public static LayoutPageTemplateEntry
 		getAssetDisplayPageLayoutPageTemplateEntry(
 			long groupId, long classNameId, long classPK, long classTypeId) {
 
-		LayoutPageTemplateEntry defaultLayoutPageTemplateEntry =
-			LayoutPageTemplateEntryUtil.fetchDefaultLayoutPageTemplateEntry(
-				classNameId, classTypeId,
-				DesignLibraryUtil.fetchConnectedDesignLibraryGroupIds(groupId),
-				groupId);
-
 		LayoutDisplayPageProviderRegistry layoutDisplayPageProviderRegistry =
 			LayoutDisplayPageProviderRegistryUtil.
 				getLayoutDisplayPageProviderRegistry();
 
 		return _getAssetDisplayPage(
-			groupId, classNameId, classPK, defaultLayoutPageTemplateEntry,
+			groupId, classNameId, classPK, classTypeId,
 			layoutDisplayPageProviderRegistry.
 				getLayoutDisplayPageProviderByClassName(
 					CompanyThreadLocal.getCompanyId(),
@@ -147,9 +135,17 @@ public class AssetDisplayPageUtil {
 		return false;
 	}
 
+	private static LayoutPageTemplateEntry _fetchDefaultLayoutPageTemplateEntry(
+		long groupId, long classNameId, long classTypeId) {
+
+		return LayoutPageTemplateEntryUtil.fetchDefaultLayoutPageTemplateEntry(
+			classNameId, classTypeId,
+			DesignLibraryUtil.fetchConnectedDesignLibraryGroupIds(groupId),
+			groupId);
+	}
+
 	private static LayoutPageTemplateEntry _getAssetDisplayPage(
-		long groupId, long classNameId, long classPK,
-		LayoutPageTemplateEntry defaultLayoutPageTemplateEntry,
+		long groupId, long classNameId, long classPK, long classTypeId,
 		LayoutDisplayPageProvider<?> layoutDisplayPageProvider) {
 
 		int count =
@@ -157,7 +153,8 @@ public class AssetDisplayPageUtil {
 				getAssetDisplayPageEntriesCount(groupId, classNameId);
 
 		if (count == 0) {
-			return defaultLayoutPageTemplateEntry;
+			return _fetchDefaultLayoutPageTemplateEntry(
+				groupId, classNameId, classTypeId);
 		}
 
 		AssetDisplayPageEntry assetDisplayPageEntry =
@@ -167,7 +164,8 @@ public class AssetDisplayPageUtil {
 		if ((assetDisplayPageEntry == null) ||
 			(layoutDisplayPageProvider == null)) {
 
-			return defaultLayoutPageTemplateEntry;
+			return _fetchDefaultLayoutPageTemplateEntry(
+				groupId, classNameId, classTypeId);
 		}
 
 		if (layoutDisplayPageProvider.inheritable() &&
@@ -187,7 +185,7 @@ public class AssetDisplayPageUtil {
 				return _getAssetDisplayPage(
 					groupId, classNameId,
 					parentLayoutDisplayPageObjectProvider.getClassPK(),
-					defaultLayoutPageTemplateEntry, layoutDisplayPageProvider);
+					classTypeId, layoutDisplayPageProvider);
 			}
 		}
 
@@ -205,7 +203,8 @@ public class AssetDisplayPageUtil {
 					assetDisplayPageEntry.getLayoutPageTemplateEntryId());
 		}
 
-		return defaultLayoutPageTemplateEntry;
+		return _fetchDefaultLayoutPageTemplateEntry(
+			groupId, classNameId, classTypeId);
 	}
 
 }

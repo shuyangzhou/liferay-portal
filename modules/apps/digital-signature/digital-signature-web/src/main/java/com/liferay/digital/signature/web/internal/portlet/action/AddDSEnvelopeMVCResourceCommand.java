@@ -94,7 +94,10 @@ public class AddDSEnvelopeMVCResourceCommand
 
 		DSEnvelope dsEnvelope = new DSEnvelope() {
 			{
-				dsDocuments = _getDSDocuments(fileEntryIds);
+				if (!embeddedViewEnabled) {
+					dsDocuments = _getDSDocuments(fileEntryIds);
+				}
+
 				dsRecipients = _getDSRecipients(resourceRequest);
 				emailBlurb = ParamUtil.getString(
 					resourceRequest, "emailMessage");

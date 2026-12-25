@@ -14,11 +14,13 @@ import jakarta.servlet.ServletContext;
 
 import java.net.URL;
 
-import java.util.EventListener;
 import java.util.Set;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
+
+import org.springframework.web.context.ConfigurableWebApplicationContext;
+import org.springframework.web.context.ContextLoaderListener;
 
 /**
  * @author Neil Griffin
@@ -31,16 +33,10 @@ public class SpringServletContainerInitializer
 		Set<Class<?>> scannedClasses, ServletContext servletContext) {
 
 		try {
-			Class<?> discoveredClass = Class.forName(
-				"org.springframework.web.context.ContextLoaderListener");
+			ContextLoaderListener contextLoaderListener =
+				new ContextLoaderListener();
 
-			if (EventListener.class.isAssignableFrom(discoveredClass)) {
-				@SuppressWarnings("unchecked")
-				Class<? extends EventListener> contextLoaderListenerClass =
-					(Class<? extends EventListener>)discoveredClass;
-
-				servletContext.addListener(contextLoaderListenerClass);
-			}
+			servletContext.addListener(contextLoaderListener);
 
 			String contextConfigLocation = servletContext.getInitParameter(
 				"contextConfigLocation");
@@ -89,15 +85,24 @@ public class SpringServletContainerInitializer
 			else if (!contextConfigLocation.contains(
 						_CONTEXT_CONFIG_CLASSPATH_LOCATION)) {
 
-				servletContext.setInitParameter(
-					"contextConfigLocation",
-					StringBundler.concat(
-						_CONTEXT_CONFIG_CLASSPATH_LOCATION, " ",
-						contextConfigLocation));
+				String configLocation =
+					_CONTEXT_CONFIG_CLASSPATH_LOCATION + " " +
+						contextConfigLocation;
+
+				contextLoaderListener.setContextInitializers(
+					applicationContext -> {
+						ConfigurableWebApplicationContext
+							configurableWebApplicationContext =
+								(ConfigurableWebApplicationContext)
+									applicationContext;
+
+						configurableWebApplicationContext.setConfigLocation(
+							configLocation);
+					});
 			}
 		}
-		catch (ClassNotFoundException classNotFoundException) {
-			_log.error(classNotFoundException);
+		catch (NoClassDefFoundError noClassDefFoundError) {
+			_log.error(noClassDefFoundError);
 		}
 
 		servletContext.addListener(SpringHttpSessionListener.class);

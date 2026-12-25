@@ -54,6 +54,7 @@ public class PerformanceMetricResourceImpl
 
 		EntitlementManagerUtil.checkFreeTier();
 
+		_validateGroupBy(groupBy);
 		_validateMetricType(metricType);
 
 		AnalyticsSettingsManagerUtil.checkAnalyticsEnabled(
@@ -90,6 +91,7 @@ public class PerformanceMetricResourceImpl
 
 		EntitlementManagerUtil.checkFreeTier();
 
+		_validateGroupBy(groupBy);
 		_validateMetricType(metricType);
 
 		AnalyticsSettingsManagerUtil.checkAnalyticsEnabled(
@@ -143,11 +145,7 @@ public class PerformanceMetricResourceImpl
 			return "/categories";
 		}
 
-		if (StringUtil.equalsIgnoreCase(groupBy, "location")) {
-			return "/geolocation";
-		}
-
-		throw new ValidationException("Invalid group by: " + groupBy);
+		return "/geolocation";
 	}
 
 	private Response _getResponse(
@@ -161,6 +159,14 @@ public class PerformanceMetricResourceImpl
 				"attachment; filename=performance-metric-",
 				StringUtil.toLowerCase(groupBy), "-", LocalDate.now(), ".csv")
 		).build();
+	}
+
+	private void _validateGroupBy(String groupBy) {
+		if (!StringUtil.equalsIgnoreCase(groupBy, "categories") &&
+			!StringUtil.equalsIgnoreCase(groupBy, "location")) {
+
+			throw new ValidationException("Invalid group by: " + groupBy);
+		}
 	}
 
 	private void _validateMetricType(String metricType) {

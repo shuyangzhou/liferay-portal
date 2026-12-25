@@ -79,8 +79,10 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			resourceRequest, "version", RSSUtil.VERSION_DEFAULT);
 		String displayStyle = ParamUtil.getString(
 			resourceRequest, "displayStyle", RSSUtil.DISPLAY_STYLE_DEFAULT);
-		int max = ParamUtil.getInteger(
-			resourceRequest, "max", SearchContainer.DEFAULT_DELTA);
+		int max = Math.min(
+			ParamUtil.getInteger(
+				resourceRequest, "max", SearchContainer.DEFAULT_DELTA),
+			SearchContainer.MAX_DELTA);
 
 		Group group = _groupLocalService.getGroup(
 			themeDisplay.getScopeGroupId());

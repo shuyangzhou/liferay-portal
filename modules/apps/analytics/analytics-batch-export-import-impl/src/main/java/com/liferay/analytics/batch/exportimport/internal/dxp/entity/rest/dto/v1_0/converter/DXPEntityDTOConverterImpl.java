@@ -530,16 +530,8 @@ public class DXPEntityDTOConverterImpl implements DXPEntityDTOConverter {
 		}
 
 		if ((organizationIds.length != 0) || (userGroupIds.length != 0)) {
-			List<Group> userGroups = _groupLocalService.getUserGroups(
-				user.getUserId(), true);
-
-			for (Group userGroup : userGroups) {
-				if (!userGroup.isSite()) {
-					continue;
-				}
-
-				userSiteGroups.add(userGroup);
-			}
+			userSiteGroups = ListUtil.filter(
+				_groupLocalService.getUserGroups(user, true), Group::isSite);
 		}
 
 		userSiteGroups.sort(new GroupNameComparator(true));

@@ -10,13 +10,17 @@ import com.liferay.batch.planner.model.BatchPlannerPlan;
 import com.liferay.batch.planner.web.internal.util.BatchPlannerPlanUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
-import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCActionCommand;
+import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+import jakarta.portlet.PortletException;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -31,10 +35,10 @@ import org.osgi.service.component.annotations.Component;
 	service = MVCActionCommand.class
 )
 public class EditExportBatchPlannerPlanTemplateMVCActionCommand
-	extends BaseTransactionalMVCActionCommand {
+	extends BaseMVCActionCommand {
 
 	@Override
-	protected void doTransactionalCommand(
+	protected void doProcessAction(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
@@ -44,7 +48,15 @@ public class EditExportBatchPlannerPlanTemplateMVCActionCommand
 			_addBatchPlannerPlan(actionRequest, actionResponse);
 		}
 		else if (cmd.equals(Constants.UPDATE)) {
-			BatchPlannerPlanUtil.updateExportBatchPlannerPlan(actionRequest);
+			try {
+				TransactionInvokerUtil.invoke(
+					_transactionConfig,
+					() -> BatchPlannerPlanUtil.updateExportBatchPlannerPlan(
+						actionRequest));
+			}
+			catch (Throwable throwable) {
+				throw new PortletException(throwable);
+			}
 		}
 	}
 
@@ -53,10 +65,11 @@ public class EditExportBatchPlannerPlanTemplateMVCActionCommand
 		throws Exception {
 
 		try {
-			BatchPlannerPlan batchPlannerPlan =
-				BatchPlannerPlanUtil.addExportBatchPlannerPlan(
+			BatchPlannerPlan batchPlannerPlan = TransactionInvokerUtil.invoke(
+				_transactionConfig,
+				() -> BatchPlannerPlanUtil.addExportBatchPlannerPlan(
 					actionRequest,
-					ParamUtil.getString(actionRequest, "templateName"));
+					ParamUtil.getString(actionRequest, "templateName")));
 
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse,
@@ -69,11 +82,15 @@ public class EditExportBatchPlannerPlanTemplateMVCActionCommand
 					"success", Boolean.TRUE
 				));
 		}
-		catch (Exception exception) {
+		catch (Throwable throwable) {
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse,
-				JSONUtil.put("error", exception.getMessage()));
+				JSONUtil.put("error", throwable.getMessage()));
 		}
 	}
+
+	private static final TransactionConfig _transactionConfig =
+		TransactionConfig.Factory.create(
+			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
 }

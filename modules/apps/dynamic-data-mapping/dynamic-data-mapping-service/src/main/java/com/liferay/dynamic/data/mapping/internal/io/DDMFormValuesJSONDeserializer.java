@@ -237,13 +237,9 @@ public class DDMFormValuesJSONDeserializer
 		JSONObject jsonObject, DDMFormField ddmFormField,
 		DDMFormFieldValue ddmFormFieldValue) {
 
-		if ((ddmFormField != null) && ddmFormField.isTransient()) {
-			return;
-		}
+		if (((ddmFormField != null) && ddmFormField.isTransient()) ||
+			jsonObject.isNull("value")) {
 
-		String valueString = jsonObject.getString("value", null);
-
-		if (valueString == null) {
 			return;
 		}
 

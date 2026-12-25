@@ -78,6 +78,10 @@ public class ExpiredAssetResourceImpl extends BaseExpiredAssetResourceImpl {
 			locale = contextUser.getLocale();
 		}
 
+		if (Validator.isNotNull(languageId)) {
+			languageId = LanguageUtil.getLanguageId(locale);
+		}
+
 		return Page.of(
 			transform(
 				_getExpiredObjectsList(
@@ -99,17 +103,17 @@ public class ExpiredAssetResourceImpl extends BaseExpiredAssetResourceImpl {
 
 					expiredAsset.setTitle(
 						() -> {
-							String localizedTitle = String.valueOf(objects[1]);
+							String localizedTitle = (String)objects[1];
 
 							if (Validator.isNotNull(localizedTitle)) {
 								return localizedTitle;
 							}
 
-							return String.valueOf(objects[4]);
+							return (String)objects[4];
 						});
 					expiredAsset.setUsages(
 						() -> _getUsagesCount(
-							String.valueOf(objects[0]), (Long)objects[2],
+							(String)objects[0], (Long)objects[2],
 							objectEntryId));
 
 					return expiredAsset;

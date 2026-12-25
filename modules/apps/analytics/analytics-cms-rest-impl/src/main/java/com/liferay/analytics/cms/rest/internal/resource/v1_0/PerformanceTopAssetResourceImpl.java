@@ -15,9 +15,11 @@ import com.liferay.analytics.settings.rest.util.AnalyticsSettingsManagerUtil;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.model.ObjectEntryTable;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.search.Sort;
@@ -46,6 +48,7 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -198,13 +201,27 @@ public class PerformanceTopAssetResourceImpl
 				objectDefinition.getObjectDefinitionId());
 		}
 
-		for (Long groupId : groupIds) {
-			ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
-				externalReferenceCode, groupId,
-				objectDefinition.getObjectDefinitionId());
+		List<ObjectEntry> objectEntries = _objectEntryLocalService.dslQuery(
+			DSLQueryFactoryUtil.select(
+				ObjectEntryTable.INSTANCE
+			).from(
+				ObjectEntryTable.INSTANCE
+			).where(
+				ObjectEntryTable.INSTANCE.externalReferenceCode.eq(
+					externalReferenceCode
+				).and(
+					ObjectEntryTable.INSTANCE.groupId.in(groupIds)
+				).and(
+					ObjectEntryTable.INSTANCE.objectDefinitionId.eq(
+						objectDefinition.getObjectDefinitionId())
+				)
+			));
 
-			if (objectEntry != null) {
-				return objectEntry;
+		for (Long groupId : groupIds) {
+			for (ObjectEntry objectEntry : objectEntries) {
+				if (groupId == objectEntry.getGroupId()) {
+					return objectEntry;
+				}
 			}
 		}
 

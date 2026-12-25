@@ -13,6 +13,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.context.SessionScoped;
 
+import jakarta.portlet.Portlet;
 import jakarta.portlet.PortletSession;
 import jakarta.portlet.annotations.PortletRequestScoped;
 import jakarta.portlet.annotations.PortletSerializable;
@@ -20,6 +21,7 @@ import jakarta.portlet.annotations.PortletSessionScoped;
 import jakarta.portlet.annotations.RenderStateScoped;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
@@ -38,6 +40,25 @@ public class PortletScopeResolver extends AnnotationScopeMetadataResolver {
 
 	@Override
 	public ScopeMetadata resolveScopeMetadata(BeanDefinition beanDefinition) {
+		ScopeMetadata scopeMetadata = _getScopeMetadata(beanDefinition);
+
+		if (Objects.equals(
+				scopeMetadata.getScopeName(), BeanDefinition.SCOPE_SINGLETON) ||
+			!_isPortlet(beanDefinition.getBeanClassName())) {
+
+			return scopeMetadata;
+		}
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				"Automatically used the singleton scope for " +
+					beanDefinition.getBeanClassName());
+		}
+
+		return new ScopeMetadata();
+	}
+
+	private ScopeMetadata _getScopeMetadata(BeanDefinition beanDefinition) {
 		if (beanDefinition instanceof AnnotatedBeanDefinition) {
 			AnnotatedBeanDefinition annotatedBeanDefinition =
 				(AnnotatedBeanDefinition)beanDefinition;
@@ -176,6 +197,17 @@ public class PortletScopeResolver extends AnnotationScopeMetadataResolver {
 			if (scopeName.equals(annotatedScopeName)) {
 				return true;
 			}
+		}
+
+		return false;
+	}
+
+	private boolean _isPortlet(String className) {
+		try {
+			return Portlet.class.isAssignableFrom(Class.forName(className));
+		}
+		catch (ClassNotFoundException classNotFoundException) {
+			_log.error(classNotFoundException);
 		}
 
 		return false;

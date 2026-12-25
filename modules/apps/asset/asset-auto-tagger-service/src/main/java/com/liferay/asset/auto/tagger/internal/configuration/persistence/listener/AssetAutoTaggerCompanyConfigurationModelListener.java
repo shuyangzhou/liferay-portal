@@ -57,9 +57,7 @@ public class AssetAutoTaggerCompanyConfigurationModelListener
 			systemAssetAutoTaggerConfiguration.getMaximumNumberOfTagsPerAsset();
 
 		if ((systemMaximumNumberOfTagsPerAsset != 0) &&
-			((maximumNumberOfTagsPerAsset == 0) ||
-			 (systemMaximumNumberOfTagsPerAsset <
-				 maximumNumberOfTagsPerAsset))) {
+			(systemMaximumNumberOfTagsPerAsset < maximumNumberOfTagsPerAsset)) {
 
 			throw new ConfigurationModelListenerException(
 				ResourceBundleUtil.getString(

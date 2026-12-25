@@ -102,8 +102,10 @@ public class RSSStrutsAction implements StrutsAction {
 		long organizationId = ParamUtil.getLong(
 			httpServletRequest, "organizationId");
 		int status = WorkflowConstants.STATUS_APPROVED;
-		int max = ParamUtil.getInteger(
-			httpServletRequest, "max", SearchContainer.DEFAULT_DELTA);
+		int max = Math.min(
+			ParamUtil.getInteger(
+				httpServletRequest, "max", SearchContainer.DEFAULT_DELTA),
+			SearchContainer.MAX_DELTA);
 		String type = ParamUtil.getString(
 			httpServletRequest, "type", RSSUtil.FORMAT_DEFAULT);
 		double version = ParamUtil.getDouble(
@@ -140,11 +142,13 @@ public class RSSStrutsAction implements StrutsAction {
 				displayStyle, StringPool.BLANK, entryURL, themeDisplay);
 		}
 		else if (themeDisplay.getLayout() != null) {
+			String entryURL = _getFindEntryURL(
+				themeDisplay.getPlid(), themeDisplay);
 			String feedURL = themeDisplay.getPathMain() + "/blogs/rss";
 
 			rss = _blogsEntryService.getGroupEntriesRSS(
 				themeDisplay.getScopeGroupId(), new Date(), status, max, type,
-				version, displayStyle, feedURL, feedURL, themeDisplay);
+				version, displayStyle, feedURL, entryURL, themeDisplay);
 		}
 
 		return rss.getBytes(StandardCharsets.UTF_8);

@@ -22,8 +22,6 @@ import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
@@ -363,20 +361,6 @@ public class AccountUsersAdminManagementToolbarDisplayContext
 	}
 
 	@Override
-	public PortletURL getPortletURL() {
-		try {
-			return PortletURLUtil.clone(currentURLObj, liferayPortletResponse);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-
-			return liferayPortletResponse.createRenderURL();
-		}
-	}
-
-	@Override
 	public Boolean isShowCreationMenu() {
 		return PortalPermissionUtil.contains(
 			_themeDisplay.getPermissionChecker(), ActionKeys.ADD_USER);
@@ -391,12 +375,6 @@ public class AccountUsersAdminManagementToolbarDisplayContext
 	@Override
 	protected String[] getNavigationKeys() {
 		return new String[] {"active", "inactive"};
-	}
-
-	@Override
-	protected String getOrderByCol() {
-		return ParamUtil.getString(
-			liferayPortletRequest, getOrderByColParam(), "last-name");
 	}
 
 	@Override
@@ -463,9 +441,6 @@ public class AccountUsersAdminManagementToolbarDisplayContext
 			}
 		).build();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		AccountUsersAdminManagementToolbarDisplayContext.class);
 
 	private final ThemeDisplay _themeDisplay;
 

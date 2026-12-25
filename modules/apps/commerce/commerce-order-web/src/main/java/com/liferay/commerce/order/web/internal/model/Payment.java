@@ -13,10 +13,9 @@ import com.liferay.commerce.frontend.model.LabelField;
 public class Payment {
 
 	public Payment(
-		long paymentId, LabelField type, String amount, String createDateString,
+		LabelField type, String amount, String createDateString,
 		String content) {
 
-		_paymentId = paymentId;
 		_type = type;
 		_amount = amount;
 		_createDateString = createDateString;
@@ -35,10 +34,6 @@ public class Payment {
 		return _createDateString;
 	}
 
-	public long getPaymentId() {
-		return _paymentId;
-	}
-
 	public LabelField getType() {
 		return _type;
 	}
@@ -46,7 +41,6 @@ public class Payment {
 	private final String _amount;
 	private final String _content;
 	private final String _createDateString;
-	private final long _paymentId;
 	private final LabelField _type;
 
 }

@@ -7,9 +7,7 @@ package com.liferay.account.admin.web.internal.servlet.taglib.util;
 
 import com.liferay.account.admin.web.internal.display.AccountEntryDisplay;
 import com.liferay.account.admin.web.internal.display.AccountUserDisplay;
-import com.liferay.account.admin.web.internal.security.permission.resource.AccountEntryPermission;
 import com.liferay.account.admin.web.internal.security.permission.resource.AccountUserPermission;
-import com.liferay.account.constants.AccountActionKeys;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -34,42 +32,35 @@ public class AccountUserActionDropdownItemsProvider {
 
 	public AccountUserActionDropdownItemsProvider(
 		AccountEntryDisplay accountEntryDisplay,
-		AccountUserDisplay accountUserDisplay,
+		AccountUserDisplay accountUserDisplay, boolean assignRolesPermission,
 		PermissionChecker permissionChecker, RenderRequest renderRequest,
-		RenderResponse renderResponse) {
+		RenderResponse renderResponse, boolean unassignUsersPermission) {
 
 		_accountEntryDisplay = accountEntryDisplay;
 		_accountUserDisplay = accountUserDisplay;
-		_permissionChecker = permissionChecker;
+		_assignRolesPermission = assignRolesPermission;
 		_renderResponse = renderResponse;
+		_unassignUsersPermission = unassignUsersPermission;
 
 		_httpServletRequest = PortalUtil.getHttpServletRequest(renderRequest);
 
+		_editUserPermission = AccountUserPermission.hasEditUserPermission(
+			permissionChecker, PortalUtil.getPortletId(_httpServletRequest),
+			accountEntryDisplay, accountUserDisplay.getUser());
 		_themeDisplay = (ThemeDisplay)_httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 	}
 
 	public List<DropdownItem> getActionDropdownItems() throws Exception {
 		return DropdownItemListBuilder.add(
-			() -> AccountUserPermission.hasEditUserPermission(
-				_permissionChecker,
-				PortalUtil.getPortletId(_httpServletRequest),
-				_accountEntryDisplay, _accountUserDisplay.getUser()),
+			() -> _editUserPermission,
 			dropdownItem -> {
 				dropdownItem.setHref(getEditAccountUserURL());
 				dropdownItem.setLabel(
 					LanguageUtil.get(_httpServletRequest, "edit"));
 			}
 		).add(
-			() ->
-				AccountEntryPermission.contains(
-					_permissionChecker,
-					_accountEntryDisplay.getAccountEntryId(),
-					AccountActionKeys.ASSIGN_USERS) &&
-				AccountEntryPermission.contains(
-					_permissionChecker,
-					_accountEntryDisplay.getAccountEntryId(),
-					AccountActionKeys.VIEW_ACCOUNT_ROLES),
+			() -> _assignRolesPermission,
 			dropdownItem -> {
 				dropdownItem.putData("action", "assignRoleAccountUsers");
 				dropdownItem.putData(
@@ -106,9 +97,7 @@ public class AccountUserActionDropdownItemsProvider {
 					LanguageUtil.get(_httpServletRequest, "assign-roles"));
 			}
 		).add(
-			() -> AccountEntryPermission.contains(
-				_permissionChecker, _accountEntryDisplay.getAccountEntryId(),
-				AccountActionKeys.UNASSIGN_USERS),
+			() -> _unassignUsersPermission,
 			dropdownItem -> {
 				dropdownItem.putData("action", "removeAccountUsers");
 				dropdownItem.putData(
@@ -145,11 +134,17 @@ public class AccountUserActionDropdownItemsProvider {
 		).buildString();
 	}
 
+	public boolean hasEditUserPermission() {
+		return _editUserPermission;
+	}
+
 	private final AccountEntryDisplay _accountEntryDisplay;
 	private final AccountUserDisplay _accountUserDisplay;
+	private final boolean _assignRolesPermission;
+	private final boolean _editUserPermission;
 	private final HttpServletRequest _httpServletRequest;
-	private final PermissionChecker _permissionChecker;
 	private final RenderResponse _renderResponse;
 	private final ThemeDisplay _themeDisplay;
+	private final boolean _unassignUsersPermission;
 
 }

@@ -14,10 +14,9 @@ import com.liferay.commerce.frontend.model.LabelField;
 public class Notification {
 
 	public Notification(
-		long notificationId, AuthorField author, String date, LabelField status,
-		String subject, String summary, String href) {
+		AuthorField author, String date, LabelField status, String subject,
+		String summary, String href) {
 
-		_notificationId = notificationId;
 		_author = author;
 		_date = date;
 		_status = status;
@@ -38,10 +37,6 @@ public class Notification {
 		return _href;
 	}
 
-	public long getNotificationId() {
-		return _notificationId;
-	}
-
 	public LabelField getStatus() {
 		return _status;
 	}
@@ -57,7 +52,6 @@ public class Notification {
 	private final AuthorField _author;
 	private final String _date;
 	private final String _href;
-	private final long _notificationId;
 	private final LabelField _status;
 	private final String _subject;
 	private final String _summary;

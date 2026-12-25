@@ -99,7 +99,11 @@ public class AccountUserDisplay {
 	}
 
 	public String getAccountEntryNamesStyle() {
-		return _accountEntryNamesStyle;
+		if (ListUtil.isEmpty(_getAccountEntryUserRels(getUserId()))) {
+			return "font-italic text-muted";
+		}
+
+		return StringPool.BLANK;
 	}
 
 	public String getAccountRoleNamesString(long accountEntryId, Locale locale)
@@ -229,7 +233,6 @@ public class AccountUserDisplay {
 	private AccountUserDisplay(User user) {
 		_user = user;
 
-		_accountEntryNamesStyle = _getAccountEntryNamesStyle(user.getUserId());
 		_companyId = user.getCompanyId();
 		_emailAddress = user.getEmailAddress();
 		_jobTitle = user.getJobTitle();
@@ -238,14 +241,6 @@ public class AccountUserDisplay {
 		_statusLabel = _getStatusLabel(user);
 		_statusLabelStyle = _getStatusLabelStyle(user);
 		_userId = user.getUserId();
-	}
-
-	private String _getAccountEntryNamesStyle(long userId) {
-		if (ListUtil.isEmpty(_getAccountEntryUserRels(userId))) {
-			return "font-italic text-muted";
-		}
-
-		return StringPool.BLANK;
 	}
 
 	private List<AccountEntryUserRel> _getAccountEntryUserRels(long userId) {
@@ -291,7 +286,6 @@ public class AccountUserDisplay {
 	private static final Log _log = LogFactoryUtil.getLog(
 		AccountUserDisplay.class);
 
-	private final String _accountEntryNamesStyle;
 	private final long _companyId;
 	private final String _emailAddress;
 	private final String _jobTitle;

@@ -26,7 +26,7 @@ Country country = CountryLocalServiceUtil.fetchCountry(countryId);
 	<liferay-ui:error exception="<%= CountryA3Exception.class %>" message="please-enter-a-valid-three-letter-iso-code" />
 	<liferay-ui:error exception="<%= CountryNameException.class %>" message="please-enter-a-valid-name" />
 	<liferay-ui:error exception="<%= CountryNumberException.class %>" message="please-enter-a-valid-number" />
-	<liferay-ui:error exception="<%= DuplicateCountryException.class %>" message="the-two-letter-iso-code-is-already-used" />
+	<liferay-ui:error exception="<%= DuplicateCountryException.class %>" message="the-field-values-are-already-in-use" />
 
 	<%
 	int titleMaxLength = ModelHintsUtil.getMaxLength(CountryLocalization.class.getName(), "title");

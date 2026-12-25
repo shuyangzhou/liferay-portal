@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.aggregation.Aggregations;
 import com.liferay.portal.search.aggregation.bucket.Bucket;
+import com.liferay.portal.search.aggregation.bucket.TermsAggregation;
 import com.liferay.portal.search.aggregation.bucket.TermsAggregationResult;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -162,9 +163,14 @@ public class ContentDashboardFileExtensionItemSelectorView
 			false
 		);
 
+		TermsAggregation termsAggregation = _aggregations.terms(
+			"extensions", "extension");
+
+		termsAggregation.setSize(10000);
+
 		SearchResponse searchResponse = _searcher.search(
 			searchRequestBuilder.addAggregation(
-				_aggregations.terms("extensions", "extension")
+				termsAggregation
 			).size(
 				0
 			).build());

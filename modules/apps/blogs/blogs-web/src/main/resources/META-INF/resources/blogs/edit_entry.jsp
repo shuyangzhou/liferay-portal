@@ -258,10 +258,6 @@ renderResponse.setTitle(blogsEditEntryDisplayContext.getPageTitle(resourceBundle
 						<div class="clearfix form-group">
 							<label><liferay-ui:message key="abstract" /> <liferay-ui:icon-help message="an-abstract-is-a-brief-summary-of-a-blog-entry" /></label>
 
-							<liferay-ui:error exception="<%= EntrySmallImageNameException.class %>">
-								<liferay-ui:message key="image-names-must-end-with-one-of-the-following-extensions" /> <%= StringUtil.merge(blogsEditEntryDisplayContext.getImageExtensions()) %>.
-							</liferay-ui:error>
-
 							<liferay-ui:error exception="<%= EntrySmallImageScaleException.class %>">
 								<liferay-ui:message key="an-error-occurred-while-scaling-the-abstract-image" />
 							</liferay-ui:error>

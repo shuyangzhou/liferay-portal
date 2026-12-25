@@ -14,6 +14,7 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServ
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.util.GroupThreadLocal;
 
 import java.util.List;
 
@@ -31,6 +32,10 @@ public class LayoutPageTemplateCollectionModelListener
 	public void onBeforeRemove(
 			LayoutPageTemplateCollection layoutPageTemplateCollection)
 		throws ModelListenerException {
+
+		if (GroupThreadLocal.isDeleteInProcess()) {
+			return;
+		}
 
 		if (_hasAssetDisplayPageEntry(
 				layoutPageTemplateCollection.getGroupId(),

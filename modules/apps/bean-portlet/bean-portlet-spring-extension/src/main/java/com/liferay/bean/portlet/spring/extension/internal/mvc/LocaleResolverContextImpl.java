@@ -5,16 +5,21 @@
 
 package com.liferay.bean.portlet.spring.extension.internal.mvc;
 
+import com.liferay.portal.kernel.util.StringUtil;
+
 import jakarta.mvc.locale.LocaleResolverContext;
+
+import jakarta.portlet.PortletRequest;
 
 import jakarta.ws.rs.core.Configuration;
 import jakarta.ws.rs.core.Cookie;
 import jakarta.ws.rs.core.Request;
 import jakarta.ws.rs.core.UriInfo;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author Neil Griffin
@@ -23,13 +28,11 @@ public class LocaleResolverContextImpl implements LocaleResolverContext {
 
 	public LocaleResolverContextImpl(
 		List<Locale> acceptableLanguages, Configuration configuration,
-		Map<String, Cookie> cookies, Map<String, String> headers,
-		UriInfo uriInfo) {
+		PortletRequest portletRequest, UriInfo uriInfo) {
 
 		_acceptableLanguages = acceptableLanguages;
 		_configuration = configuration;
-		_cookies = cookies;
-		_headers = headers;
+		_portletRequest = portletRequest;
 		_uriInfo = uriInfo;
 	}
 
@@ -45,12 +48,31 @@ public class LocaleResolverContextImpl implements LocaleResolverContext {
 
 	@Override
 	public Cookie getCookie(String name) {
-		return _cookies.get(name);
+		jakarta.servlet.http.Cookie[] cookies = _portletRequest.getCookies();
+
+		if (cookies == null) {
+			return null;
+		}
+
+		for (jakarta.servlet.http.Cookie cookie : cookies) {
+			if (Objects.equals(cookie.getName(), name)) {
+				return new Cookie(cookie.getName(), cookie.getValue());
+			}
+		}
+
+		return null;
 	}
 
 	@Override
 	public String getHeaderString(String name) {
-		return _headers.get(name);
+		List<String> values = Collections.list(
+			_portletRequest.getProperties(name));
+
+		if (values.isEmpty()) {
+			return null;
+		}
+
+		return StringUtil.merge(values);
 	}
 
 	@Override
@@ -65,8 +87,7 @@ public class LocaleResolverContextImpl implements LocaleResolverContext {
 
 	private final List<Locale> _acceptableLanguages;
 	private final Configuration _configuration;
-	private final Map<String, Cookie> _cookies;
-	private final Map<String, String> _headers;
+	private final PortletRequest _portletRequest;
 	private final UriInfo _uriInfo;
 
 }

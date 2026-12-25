@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.taglib.aui.ScriptTag;
 
-import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.jsp.JspException;
@@ -110,9 +109,10 @@ public class AnalyticsRenderFragmentLayoutPostDynamicInclude
 				new InfoItemClassDetails(
 					layoutDisplayPageObjectProvider.getClassName());
 
-			ServletRequest servletRequest = pageContext.getRequest();
+			HttpServletRequest httpServletRequest =
+				(HttpServletRequest)pageContext.getRequest();
 
-			Locale locale = servletRequest.getLocale();
+			Locale locale = _portal.getLocale(httpServletRequest);
 
 			String label = infoItemClassDetails.getLabel(locale);
 

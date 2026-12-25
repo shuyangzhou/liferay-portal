@@ -179,12 +179,13 @@ public class PlacedOrderDTOConverter
 						CommercePaymentMethodGroupRel
 							commercePaymentMethodGroupRel =
 								_commercePaymentMethodGroupRelLocalService.
-									getCommercePaymentMethodGroupRel(
+									fetchCommercePaymentMethodGroupRel(
 										commerceOrder.getGroupId(),
 										paymentMethodKey);
 
 						if (commercePaymentMethodGroupRel != null) {
-							return commercePaymentMethodGroupRel.getName();
+							return commercePaymentMethodGroupRel.getName(
+								locale);
 						}
 
 						return null;

@@ -21,10 +21,10 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PrimitiveLongList;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletPreferences;
 
@@ -105,7 +105,9 @@ public class CustomUserAttributesAssetEntryQueryProcessor
 					LocaleUtil.getMostRelevantLocale());
 			}
 
-			if (userCustomFieldValue == null) {
+			String categoryName = String.valueOf(userCustomFieldValue);
+
+			if (Validator.isNull(categoryName)) {
 				continue;
 			}
 
@@ -117,14 +119,20 @@ public class CustomUserAttributesAssetEntryQueryProcessor
 				continue;
 			}
 
-			allCategoryIdsList.addAll(
-				ListUtil.toLongArray(
+			for (AssetCategory assetCategory :
 					_assetCategoryLocalService.getVocabularyCategories(
-						companyGroup.getGroupId(),
-						userCustomFieldValue.toString(),
+						companyGroup.getGroupId(), categoryName,
 						assetVocabulary.getVocabularyId(), QueryUtil.ALL_POS,
-						QueryUtil.ALL_POS, null),
-					AssetCategory.CATEGORY_ID_ACCESSOR));
+						QueryUtil.ALL_POS, null)) {
+
+				if (!StringUtil.equalsIgnoreCase(
+						assetCategory.getName(), categoryName)) {
+
+					continue;
+				}
+
+				allCategoryIdsList.add(assetCategory.getCategoryId());
+			}
 		}
 
 		assetEntryQuery.setAllCategoryIds(allCategoryIdsList.getArray());

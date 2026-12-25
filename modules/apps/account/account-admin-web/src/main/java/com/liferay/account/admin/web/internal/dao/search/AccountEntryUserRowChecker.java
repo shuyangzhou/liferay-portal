@@ -26,6 +26,9 @@ public class AccountEntryUserRowChecker extends EmptyOnClickRowChecker {
 		super(portletResponse);
 
 		_accountEntryId = accountEntryId;
+
+		_accountEntryEmailAddressValidator =
+			_createAccountEntryEmailAddressValidator(accountEntryId);
 	}
 
 	@Override
@@ -42,22 +45,32 @@ public class AccountEntryUserRowChecker extends EmptyOnClickRowChecker {
 			return true;
 		}
 
-		AccountEntry accountEntry =
-			AccountEntryLocalServiceUtil.fetchAccountEntry(_accountEntryId);
-
-		if ((accountEntry == null) || !accountEntry.isRestrictMembership()) {
+		if (_accountEntryEmailAddressValidator == null) {
 			return false;
 		}
 
-		AccountEntryEmailAddressValidator accountEntryEmailAddressValidator =
-			AccountEntryEmailAddressValidatorFactoryUtil.create(
-				accountEntry.getCompanyId(), accountEntry.getDomainsArray());
 		AccountUserDisplay accountUserDisplay = (AccountUserDisplay)object;
 
-		return !accountEntryEmailAddressValidator.isValidDomain(
+		return !_accountEntryEmailAddressValidator.isValidDomain(
 			accountUserDisplay.getEmailAddress());
 	}
 
+	private AccountEntryEmailAddressValidator
+		_createAccountEntryEmailAddressValidator(long accountEntryId) {
+
+		AccountEntry accountEntry =
+			AccountEntryLocalServiceUtil.fetchAccountEntry(accountEntryId);
+
+		if ((accountEntry == null) || !accountEntry.isRestrictMembership()) {
+			return null;
+		}
+
+		return AccountEntryEmailAddressValidatorFactoryUtil.create(
+			accountEntry.getCompanyId(), accountEntry.getDomainsArray());
+	}
+
+	private final AccountEntryEmailAddressValidator
+		_accountEntryEmailAddressValidator;
 	private final long _accountEntryId;
 
 }

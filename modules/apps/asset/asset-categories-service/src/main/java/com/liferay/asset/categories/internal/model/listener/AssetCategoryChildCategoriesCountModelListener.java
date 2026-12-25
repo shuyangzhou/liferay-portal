@@ -7,7 +7,9 @@ package com.liferay.asset.categories.internal.model.listener;
 
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetCategoryConstants;
+import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
@@ -29,6 +31,7 @@ public class AssetCategoryChildCategoriesCountModelListener
 	public void onAfterCreate(AssetCategory assetCategory)
 		throws ModelListenerException {
 
+		_reindexAssetVocabulary(assetCategory.getVocabularyId());
 		_reindexParentAssetCategory(assetCategory.getParentCategoryId());
 	}
 
@@ -36,6 +39,7 @@ public class AssetCategoryChildCategoriesCountModelListener
 	public void onAfterRemove(AssetCategory assetCategory)
 		throws ModelListenerException {
 
+		_reindexAssetVocabulary(assetCategory.getVocabularyId());
 		_reindexParentAssetCategory(assetCategory.getParentCategoryId());
 	}
 
@@ -44,15 +48,41 @@ public class AssetCategoryChildCategoriesCountModelListener
 			AssetCategory originalAssetCategory, AssetCategory assetCategory)
 		throws ModelListenerException {
 
-		if (originalAssetCategory.getParentCategoryId() ==
+		if (originalAssetCategory.getParentCategoryId() !=
 				assetCategory.getParentCategoryId()) {
 
+			_reindexParentAssetCategory(
+				originalAssetCategory.getParentCategoryId());
+			_reindexParentAssetCategory(assetCategory.getParentCategoryId());
+		}
+
+		if (originalAssetCategory.getVocabularyId() !=
+				assetCategory.getVocabularyId()) {
+
+			_reindexAssetVocabulary(originalAssetCategory.getVocabularyId());
+			_reindexAssetVocabulary(assetCategory.getVocabularyId());
+		}
+	}
+
+	private void _reindexAssetVocabulary(long vocabularyId)
+		throws ModelListenerException {
+
+		AssetVocabulary assetVocabulary =
+			_assetVocabularyLocalService.fetchAssetVocabulary(vocabularyId);
+
+		if (assetVocabulary == null) {
 			return;
 		}
 
-		_reindexParentAssetCategory(
-			originalAssetCategory.getParentCategoryId());
-		_reindexParentAssetCategory(assetCategory.getParentCategoryId());
+		try {
+			Indexer<AssetVocabulary> indexer =
+				IndexerRegistryUtil.nullSafeGetIndexer(AssetVocabulary.class);
+
+			indexer.reindex(assetVocabulary);
+		}
+		catch (SearchException searchException) {
+			throw new ModelListenerException(searchException);
+		}
 	}
 
 	private void _reindexParentAssetCategory(long parentCategoryId)
@@ -84,5 +114,8 @@ public class AssetCategoryChildCategoriesCountModelListener
 
 	@Reference
 	private AssetCategoryLocalService _assetCategoryLocalService;
+
+	@Reference
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 }

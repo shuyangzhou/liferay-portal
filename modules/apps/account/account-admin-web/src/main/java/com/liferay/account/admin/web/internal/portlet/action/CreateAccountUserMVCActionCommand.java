@@ -168,18 +168,13 @@ public class CreateAccountUserMVCActionCommand
 			birthdayDay, birthdayYear, jobTitle, groupIds, organizationIds,
 			roleIds, userGroupIds, sendEmail, serviceContext);
 
-		byte[] portraitBytes = null;
-
 		long fileEntryId = ParamUtil.getLong(actionRequest, "fileEntryId");
 
 		if (fileEntryId > 0) {
 			FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
 
-			portraitBytes = _file.getBytes(fileEntry.getContentStream());
-		}
-
-		if (portraitBytes != null) {
-			_userService.updatePortrait(user.getUserId(), portraitBytes);
+			_userService.updatePortrait(
+				user.getUserId(), _file.getBytes(fileEntry.getContentStream()));
 		}
 
 		return user;

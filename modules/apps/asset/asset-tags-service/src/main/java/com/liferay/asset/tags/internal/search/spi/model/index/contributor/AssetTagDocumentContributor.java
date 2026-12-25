@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.DocumentContributor;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.ReindexCacheThreadLocal;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -103,15 +104,27 @@ public class AssetTagDocumentContributor
 	private List<Object[]> _getAssetTagObjectsList(
 		long classNameId, long classPK) {
 
+		long companyId = CompanyThreadLocal.getCompanyId();
+
 		Map<Long, Map<Long, List<Object[]>>> assetTagObjectsListsMap =
-			ReindexCacheThreadLocal.getGlobalReindexCache(
+			ReindexCacheThreadLocal.getScopeReindexCache(
+				AssetTagDocumentContributor.class.getName(),
+				String.valueOf(companyId),
 				() -> _assetTagLocalService.dslQueryCount(
 					DSLQueryFactoryUtil.count(
 					).from(
-						AssetTagTable.INSTANCE
+						AssetEntries_AssetTagsTable.INSTANCE
 					),
 					false),
-				AssetTagDocumentContributor.class.getName(),
+				() -> _assetTagLocalService.dslQueryCount(
+					DSLQueryFactoryUtil.count(
+					).from(
+						AssetEntries_AssetTagsTable.INSTANCE
+					).where(
+						AssetEntries_AssetTagsTable.INSTANCE.companyId.eq(
+							companyId)
+					),
+					false),
 				count -> {
 					Map<Long, Map<Long, List<Object[]>>>
 						localAssetTagObjectsListsMap = new HashMap<>();
@@ -135,6 +148,8 @@ public class AssetTagDocumentContributor
 						AssetEntryTable.INSTANCE,
 						AssetEntries_AssetTagsTable.INSTANCE.entryId.eq(
 							AssetEntryTable.INSTANCE.entryId)
+					).where(
+						AssetTagTable.INSTANCE.companyId.eq(companyId)
 					);
 
 					for (Object[] values :

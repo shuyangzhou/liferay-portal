@@ -274,17 +274,20 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 				RestrictionsFactoryUtil.eq(
 					"changesetCollectionId",
 					changesetCollection.getChangesetCollectionId())));
+
+		Map<String, String> portletIds = new HashMap<>();
+
 		actionableDynamicQuery.setPerformActionMethod(
 			(ActionableDynamicQuery.PerformActionMethod<ChangesetEntry>)
 				changesetEntry -> _exportStagedModel(
-					portletDataContext, changesetEntry));
+					portletDataContext, changesetEntry, portletIds));
 
 		actionableDynamicQuery.performActions();
 	}
 
 	private boolean _exportStagedModel(
 			PortletDataContext portletDataContext,
-			ChangesetEntry changesetEntry)
+			ChangesetEntry changesetEntry, Map<String, String> portletIds)
 		throws PortalException {
 
 		ClassName className = _classNameLocalService.getClassName(
@@ -334,8 +337,9 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 		String originalPortletId = portletDataContext.getPortletId();
 
 		try {
-			String portletId = _getPortletId(
-				ExportImportClassedModelUtil.getClassName(stagedModel));
+			String portletId = portletIds.computeIfAbsent(
+				ExportImportClassedModelUtil.getClassName(stagedModel),
+				this::_getPortletId);
 
 			if (Validator.isNotNull(portletId)) {
 				portletDataContext.setPortletId(portletId);
@@ -389,7 +393,7 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 				className, CompanyThreadLocal.getCompanyId(), true);
 
 		if (dataSiteLevelPortlet == null) {
-			return null;
+			return StringPool.BLANK;
 		}
 
 		return dataSiteLevelPortlet.getRootPortletId();

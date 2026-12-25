@@ -8,6 +8,7 @@ package com.liferay.headless.commerce.admin.catalog.internal.odata.entity.v1_0;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.odata.entity.CollectionEntityField;
 import com.liferay.portal.odata.entity.DateTimeEntityField;
+import com.liferay.portal.odata.entity.DoubleEntityField;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.entity.IntegerEntityField;
@@ -40,6 +41,7 @@ public class ProductConfigurationListEntityModel implements EntityModel {
 				"createDate",
 				locale -> Field.getSortableFieldName(Field.CREATE_DATE),
 				locale -> Field.CREATE_DATE),
+			new DoubleEntityField(Field.PRIORITY, locale -> Field.PRIORITY),
 			new StringEntityField(
 				"name", locale -> Field.getSortableFieldName("name")));
 	}

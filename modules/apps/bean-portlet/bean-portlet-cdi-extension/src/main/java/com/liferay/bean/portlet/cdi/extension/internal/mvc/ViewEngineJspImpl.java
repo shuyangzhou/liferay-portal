@@ -5,6 +5,8 @@
 
 package com.liferay.bean.portlet.cdi.extension.internal.mvc;
 
+import com.liferay.petra.string.StringPool;
+
 import jakarta.annotation.Priority;
 
 import jakarta.mvc.engine.ViewEngine;
@@ -24,10 +26,7 @@ import jakarta.ws.rs.core.Configuration;
 @Priority(ViewEngine.PRIORITY_BUILTIN)
 public class ViewEngineJspImpl implements ViewEngine {
 
-	public ViewEngineJspImpl(
-		Configuration configuration, PortletContext portletContext) {
-
-		_configuration = configuration;
+	public ViewEngineJspImpl(PortletContext portletContext) {
 		_portletContext = portletContext;
 	}
 
@@ -35,16 +34,23 @@ public class ViewEngineJspImpl implements ViewEngine {
 	public void processView(ViewEngineContext viewEngineContext)
 		throws ViewEngineException {
 
-		String view = viewEngineContext.getView();
+		String viewPath = viewEngineContext.getView();
 
-		String viewFolder = (String)_configuration.getProperty(
-			ViewEngine.VIEW_FOLDER);
+		if (!viewPath.startsWith(StringPool.SLASH)) {
+			Configuration configuration = viewEngineContext.getConfiguration();
 
-		if (viewFolder == null) {
-			viewFolder = ViewEngine.DEFAULT_VIEW_FOLDER;
+			String viewFolder = (String)configuration.getProperty(
+				ViewEngine.VIEW_FOLDER);
+
+			if (viewFolder == null) {
+				viewFolder = ViewEngine.DEFAULT_VIEW_FOLDER;
+			}
+			else if (!viewFolder.endsWith(StringPool.SLASH)) {
+				viewFolder = viewFolder.concat(StringPool.SLASH);
+			}
+
+			viewPath = viewFolder.concat(viewPath);
 		}
-
-		String viewPath = viewFolder.concat(view);
 
 		PortletRequestDispatcher requestDispatcher =
 			_portletContext.getRequestDispatcher(viewPath);
@@ -70,7 +76,6 @@ public class ViewEngineJspImpl implements ViewEngine {
 		return false;
 	}
 
-	private final Configuration _configuration;
 	private final PortletContext _portletContext;
 
 }

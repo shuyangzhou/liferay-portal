@@ -11,6 +11,8 @@
 ResultRow row = (ResultRow)request.getAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW);
 
 AccountUserDisplay accountUserDisplay = (AccountUserDisplay)row.getObject();
+
+boolean assignAccountsPermission = (boolean)request.getAttribute("view.jsp-assignAccountsPermission");
 %>
 
 <liferay-ui:icon-menu
@@ -20,7 +22,7 @@ AccountUserDisplay accountUserDisplay = (AccountUserDisplay)row.getObject();
 	message="<%= StringPool.BLANK %>"
 	showWhenSingleIcon="<%= true %>"
 >
-	<c:if test="<%= AccountPermission.contains(permissionChecker, AccountPortletKeys.ACCOUNT_USERS_ADMIN, AccountActionKeys.ASSIGN_ACCOUNTS) || UserPermissionUtil.contains(permissionChecker, accountUserDisplay.getUserId(), ActionKeys.UPDATE) %>">
+	<c:if test="<%= assignAccountsPermission || UserPermissionUtil.contains(permissionChecker, accountUserDisplay.getUserId(), ActionKeys.UPDATE) %>">
 		<portlet:renderURL var="editUserURL">
 			<portlet:param name="p_u_i_d" value="<%= String.valueOf(accountUserDisplay.getUserId()) %>" />
 			<portlet:param name="mvcPath" value="/account_users_admin/edit_account_user.jsp" />

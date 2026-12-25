@@ -73,13 +73,13 @@ public abstract class BaseAnalyticsDXPEntityModelListener
 
 	@Override
 	public void onBeforeRemove(T model) throws ModelListenerException {
-		if (!analyticsConfigurationRegistry.isActive() || !isTracked(model)) {
-			return;
-		}
-
 		ShardedModel shardedModel = (ShardedModel)model;
 
 		long companyId = shardedModel.getCompanyId();
+
+		if (!_isConnected(companyId) || !isTracked(model)) {
+			return;
+		}
 
 		try {
 			analyticsDeleteMessageLocalService.addAnalyticsDeleteMessage(
@@ -199,6 +199,10 @@ public abstract class BaseAnalyticsDXPEntityModelListener
 
 			long companyId = shardedModel.getCompanyId();
 
+			if (!_isConnected(companyId)) {
+				return;
+			}
+
 			if (StringUtil.equals(User.class.getName(), associationClassName)) {
 				User user = userLocalService.fetchUserByScreenName(
 					companyId,
@@ -226,6 +230,13 @@ public abstract class BaseAnalyticsDXPEntityModelListener
 					exception);
 			}
 		}
+	}
+
+	private boolean _isConnected(long companyId) {
+		AnalyticsConfiguration analyticsConfiguration =
+			analyticsConfigurationRegistry.getAnalyticsConfiguration(companyId);
+
+		return Validator.isNotNull(analyticsConfiguration.token());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

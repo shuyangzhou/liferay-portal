@@ -21,7 +21,6 @@ import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
-import com.liferay.petra.sql.dsl.query.JoinStep;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.User;
@@ -142,13 +141,12 @@ public class AnalyticsAssociationAnalyticsDXPEntityBatchEngineTaskItemDelegate
 	}
 
 	private Predicate _buildPredicate(
-		AnalyticsAssociationTable analyticsAssociationTable, long companyId,
-		Map<String, Serializable> parameters) {
+		long companyId, Map<String, Serializable> parameters) {
 
 		Predicate predicate = Predicate.and(
-			analyticsAssociationTable.associationClassName.eq(
+			AnalyticsAssociationTable.INSTANCE.associationClassName.eq(
 				User.class.getName()),
-			analyticsAssociationTable.companyId.eq(companyId));
+			AnalyticsAssociationTable.INSTANCE.companyId.eq(companyId));
 
 		Serializable resourceLastModifiedDate = parameters.get(
 			"resourceLastModifiedDate");
@@ -158,141 +156,64 @@ public class AnalyticsAssociationAnalyticsDXPEntityBatchEngineTaskItemDelegate
 		}
 
 		return predicate.and(
-			analyticsAssociationTable.modifiedDate.gt(
+			AnalyticsAssociationTable.INSTANCE.modifiedDate.gt(
 				(Date)resourceLastModifiedDate));
 	}
 
 	private DSLQuery _createCountDSLQuery(
 		long companyId, Map<String, Serializable> parameters) {
 
-		AnalyticsAssociationTable analyticsAssociationTableAlias =
-			AnalyticsAssociationTable.INSTANCE.as("analyticsAssociationTable");
 		UserTable userTableAlias = UserTable.INSTANCE.as("userTable");
 
-		JoinStep joinStep = DSLQueryFactoryUtil.count(
+		return DSLQueryFactoryUtil.count(
 		).from(
-			analyticsAssociationTableAlias
-		).innerJoinON(
-			userTableAlias,
-			userTableAlias.userId.eq(
-				analyticsAssociationTableAlias.associationClassPK)
-		);
-
-		Predicate predicate = null;
-
-		AnalyticsConfiguration analyticsConfiguration =
-			_analyticsConfigurationRegistry.getAnalyticsConfiguration(
-				companyId);
-
-		if (!analyticsConfiguration.syncAllContacts()) {
-			String[] syncedOrganizationIds =
-				analyticsConfiguration.syncedOrganizationIds();
-
-			if (ArrayUtil.isNotEmpty(syncedOrganizationIds)) {
-				joinStep = joinStep.leftJoinOn(
-					Users_OrgsTable.INSTANCE,
-					Users_OrgsTable.INSTANCE.userId.eq(userTableAlias.userId));
-
-				predicate = Users_OrgsTable.INSTANCE.organizationId.in(
-					TransformUtil.transform(
-						syncedOrganizationIds, Long::parseLong, Long.class));
-			}
-
-			String[] syncedUserGroupIds =
-				analyticsConfiguration.syncedUserGroupIds();
-
-			if (ArrayUtil.isNotEmpty(syncedUserGroupIds)) {
-				joinStep = joinStep.leftJoinOn(
-					Users_UserGroupsTable.INSTANCE,
-					Users_UserGroupsTable.INSTANCE.userId.eq(
-						userTableAlias.userId));
-
-				predicate = Predicate.or(
-					predicate,
-					Users_UserGroupsTable.INSTANCE.userGroupId.in(
-						TransformUtil.transform(
-							syncedUserGroupIds, Long::parseLong, Long.class)));
-			}
-		}
-
-		return joinStep.where(
+			userTableAlias
+		).where(
 			Predicate.and(
-				_buildPredicate(
-					analyticsAssociationTableAlias, companyId, parameters),
+				userTableAlias.userId.in(
+					DSLQueryFactoryUtil.select(
+						AnalyticsAssociationTable.INSTANCE.associationClassPK
+					).from(
+						AnalyticsAssociationTable.INSTANCE
+					).where(
+						_buildPredicate(companyId, parameters)
+					)),
 				userTableAlias.screenName.neq(
 					AnalyticsSecurityConstants.SCREEN_NAME_ANALYTICS_ADMIN
 				).and(
 					userTableAlias.status.neq(WorkflowConstants.STATUS_INACTIVE)
 				).and(
-					Predicate.withParentheses(predicate)
-				)));
+					_getSyncedUsersPredicate(companyId, userTableAlias)
+				))
+		);
 	}
 
 	private DSLQuery _createSelectDSLQuery(
 		long companyId, Pagination pagination,
 		Map<String, Serializable> parameters) {
 
-		AnalyticsAssociationTable analyticsAssociationTableAlias =
-			AnalyticsAssociationTable.INSTANCE.as("analyticsAssociationTable");
 		UserTable userTableAlias = UserTable.INSTANCE.as("userTable");
 
-		JoinStep joinStep = DSLQueryFactoryUtil.select(
+		return DSLQueryFactoryUtil.select(
 			userTableAlias
 		).from(
-			analyticsAssociationTableAlias
-		).innerJoinON(
-			userTableAlias,
-			userTableAlias.userId.eq(
-				analyticsAssociationTableAlias.associationClassPK)
-		);
-
-		Predicate predicate = null;
-
-		AnalyticsConfiguration analyticsConfiguration =
-			_analyticsConfigurationRegistry.getAnalyticsConfiguration(
-				companyId);
-
-		if (!analyticsConfiguration.syncAllContacts()) {
-			String[] syncedOrganizationIds =
-				analyticsConfiguration.syncedOrganizationIds();
-
-			if (ArrayUtil.isNotEmpty(syncedOrganizationIds)) {
-				joinStep = joinStep.leftJoinOn(
-					Users_OrgsTable.INSTANCE,
-					Users_OrgsTable.INSTANCE.userId.eq(userTableAlias.userId));
-
-				predicate = Users_OrgsTable.INSTANCE.organizationId.in(
-					TransformUtil.transform(
-						syncedOrganizationIds, Long::parseLong, Long.class));
-			}
-
-			String[] syncedUserGroupIds =
-				analyticsConfiguration.syncedUserGroupIds();
-
-			if (ArrayUtil.isNotEmpty(syncedUserGroupIds)) {
-				joinStep = joinStep.leftJoinOn(
-					Users_UserGroupsTable.INSTANCE,
-					Users_UserGroupsTable.INSTANCE.userId.eq(
-						userTableAlias.userId));
-
-				predicate = Predicate.or(
-					predicate,
-					Users_UserGroupsTable.INSTANCE.userGroupId.in(
-						TransformUtil.transform(
-							syncedUserGroupIds, Long::parseLong, Long.class)));
-			}
-		}
-
-		return joinStep.where(
+			userTableAlias
+		).where(
 			Predicate.and(
-				_buildPredicate(
-					analyticsAssociationTableAlias, companyId, parameters),
+				userTableAlias.userId.in(
+					DSLQueryFactoryUtil.select(
+						AnalyticsAssociationTable.INSTANCE.associationClassPK
+					).from(
+						AnalyticsAssociationTable.INSTANCE
+					).where(
+						_buildPredicate(companyId, parameters)
+					)),
 				userTableAlias.screenName.neq(
 					AnalyticsSecurityConstants.SCREEN_NAME_ANALYTICS_ADMIN
 				).and(
 					userTableAlias.status.neq(WorkflowConstants.STATUS_INACTIVE)
 				).and(
-					Predicate.withParentheses(predicate)
+					_getSyncedUsersPredicate(companyId, userTableAlias)
 				).and(
 					userTableAlias.userId.gt(_lastSeenUserId.get())
 				))
@@ -383,6 +304,57 @@ public class AnalyticsAssociationAnalyticsDXPEntityBatchEngineTaskItemDelegate
 		}
 
 		return idsMap;
+	}
+
+	private Predicate _getSyncedUsersPredicate(
+		long companyId, UserTable userTable) {
+
+		AnalyticsConfiguration analyticsConfiguration =
+			_analyticsConfigurationRegistry.getAnalyticsConfiguration(
+				companyId);
+
+		if (analyticsConfiguration.syncAllContacts()) {
+			return null;
+		}
+
+		Predicate predicate = null;
+
+		String[] syncedOrganizationIds =
+			analyticsConfiguration.syncedOrganizationIds();
+
+		if (ArrayUtil.isNotEmpty(syncedOrganizationIds)) {
+			predicate = userTable.userId.in(
+				DSLQueryFactoryUtil.select(
+					Users_OrgsTable.INSTANCE.userId
+				).from(
+					Users_OrgsTable.INSTANCE
+				).where(
+					Users_OrgsTable.INSTANCE.organizationId.in(
+						TransformUtil.transform(
+							syncedOrganizationIds, Long::parseLong, Long.class))
+				));
+		}
+
+		String[] syncedUserGroupIds =
+			analyticsConfiguration.syncedUserGroupIds();
+
+		if (ArrayUtil.isNotEmpty(syncedUserGroupIds)) {
+			predicate = Predicate.or(
+				predicate,
+				userTable.userId.in(
+					DSLQueryFactoryUtil.select(
+						Users_UserGroupsTable.INSTANCE.userId
+					).from(
+						Users_UserGroupsTable.INSTANCE
+					).where(
+						Users_UserGroupsTable.INSTANCE.userGroupId.in(
+							TransformUtil.transform(
+								syncedUserGroupIds, Long::parseLong,
+								Long.class))
+					)));
+		}
+
+		return Predicate.withParentheses(predicate);
 	}
 
 	private Map<Long, List<Long>> _getTeamIdsMap(Long[] userIds) {

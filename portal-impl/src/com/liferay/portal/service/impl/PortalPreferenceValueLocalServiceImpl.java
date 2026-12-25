@@ -15,6 +15,7 @@ import com.liferay.portlet.PortalPreferenceKey;
 import com.liferay.portlet.PortalPreferencesImpl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -131,6 +132,19 @@ public class PortalPreferenceValueLocalServiceImpl
 			preferenceMaps.put(entry1.getKey(), preferenceMap);
 
 			PortalPreferencesCacheUtil.put(entry1.getKey(), preferenceMap);
+		}
+
+		for (long portalPreferencesId : portalPreferencesIds) {
+			Map<PortalPreferenceKey, String[]> preferenceMap =
+				preferenceMaps.putIfAbsent(
+					portalPreferencesId, Collections.emptyMap());
+
+			if (preferenceMap != null) {
+				continue;
+			}
+
+			PortalPreferencesCacheUtil.put(
+				portalPreferencesId, Collections.emptyMap());
 		}
 
 		return preferenceMaps;

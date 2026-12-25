@@ -49,9 +49,23 @@ public class AssetAutoTaggerImpl implements AssetAutoTagger {
 			return;
 		}
 
+		int maximumNumberOfTagsPerAsset =
+			assetAutoTaggerConfiguration.getMaximumNumberOfTagsPerAsset();
+
+		if (maximumNumberOfTagsPerAsset > 0) {
+			List<AssetAutoTaggerEntry> assetAutoTaggerEntries =
+				_assetAutoTaggerEntryLocalService.getAssetAutoTaggerEntries(
+					assetEntry);
+
+			maximumNumberOfTagsPerAsset -= assetAutoTaggerEntries.size();
+
+			if (maximumNumberOfTagsPerAsset <= 0) {
+				return;
+			}
+		}
+
 		List<String> assetTagNames = _getAutoAssetTagNames(
-			assetEntry,
-			assetAutoTaggerConfiguration.getMaximumNumberOfTagsPerAsset());
+			assetEntry, maximumNumberOfTagsPerAsset);
 
 		if (assetTagNames.isEmpty()) {
 			return;

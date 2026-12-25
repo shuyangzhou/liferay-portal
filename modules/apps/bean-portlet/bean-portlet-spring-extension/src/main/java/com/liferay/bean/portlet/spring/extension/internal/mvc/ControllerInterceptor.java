@@ -20,10 +20,11 @@ import jakarta.portlet.BaseURL;
 import jakarta.portlet.MimeResponse;
 import jakarta.portlet.MutableRenderParameters;
 import jakarta.portlet.MutableResourceParameters;
+import jakarta.portlet.PortletParameters;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletSession;
-import jakarta.portlet.RenderParameters;
+import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 import jakarta.portlet.filter.RenderURLWrapper;
 import jakarta.portlet.filter.ResourceURLWrapper;
@@ -75,27 +76,34 @@ public class ControllerInterceptor extends BeanPortletMethodInterceptor {
 		BeanPortletMethodType beanPortletMethodType =
 			getBeanPortletMethodType();
 
-		if ((beanPortletMethodType == BeanPortletMethodType.RENDER) ||
-			(beanPortletMethodType == BeanPortletMethodType.SERVE_RESOURCE)) {
+		PortletParameters portletParameters = null;
 
-			RenderParameters renderParameters =
-				_portletRequest.getRenderParameters();
+		if (beanPortletMethodType == BeanPortletMethodType.RENDER) {
+			portletParameters = _portletRequest.getRenderParameters();
+		}
+		else if (beanPortletMethodType ==
+					BeanPortletMethodType.SERVE_RESOURCE) {
 
-			if (renderParameters.getValue(ViewRenderer.REDIRECTED_VIEW) !=
-					null) {
+			ResourceRequest resourceRequest = (ResourceRequest)_portletRequest;
 
-				PortletSession portletSession =
-					_portletRequest.getPortletSession(true);
+			portletParameters = resourceRequest.getResourceParameters();
+		}
 
-				actionPhaseViewName = (String)portletSession.getAttribute(
-					ViewRenderer.VIEW_NAME);
+		if ((portletParameters != null) &&
+			(portletParameters.getValue(ViewRenderer.REDIRECTED_VIEW) !=
+				null)) {
 
-				portletSession.removeAttribute(ViewRenderer.VIEW_NAME);
+			PortletSession portletSession = _portletRequest.getPortletSession(
+				true);
 
-				if (actionPhaseViewName != null) {
-					_portletRequest.setAttribute(
-						ViewRenderer.VIEW_NAME, actionPhaseViewName);
-				}
+			actionPhaseViewName = (String)portletSession.getAttribute(
+				ViewRenderer.VIEW_NAME);
+
+			portletSession.removeAttribute(ViewRenderer.VIEW_NAME);
+
+			if (actionPhaseViewName != null) {
+				_portletRequest.setAttribute(
+					ViewRenderer.VIEW_NAME, actionPhaseViewName);
 			}
 		}
 
@@ -134,9 +142,6 @@ public class ControllerInterceptor extends BeanPortletMethodInterceptor {
 			((beanPortletMethodType == BeanPortletMethodType.ACTION) ||
 			 (beanPortletMethodType == BeanPortletMethodType.SERVE_RESOURCE))) {
 
-			PortletSession portletSession = _portletRequest.getPortletSession(
-				true);
-
 			if (viewName.startsWith(ViewRenderer.REDIRECT_PREFIX)) {
 				viewName = viewName.substring(
 					ViewRenderer.REDIRECT_PREFIX.length());
@@ -151,7 +156,14 @@ public class ControllerInterceptor extends BeanPortletMethodInterceptor {
 				}
 			}
 
-			portletSession.setAttribute(ViewRenderer.VIEW_NAME, viewName);
+			if ((beanPortletMethodType == BeanPortletMethodType.ACTION) ||
+				(redirectURL != null)) {
+
+				PortletSession portletSession =
+					_portletRequest.getPortletSession(true);
+
+				portletSession.setAttribute(ViewRenderer.VIEW_NAME, viewName);
+			}
 
 			if (beanPortletMethodType == BeanPortletMethodType.ACTION) {
 				ActionResponse actionResponse =

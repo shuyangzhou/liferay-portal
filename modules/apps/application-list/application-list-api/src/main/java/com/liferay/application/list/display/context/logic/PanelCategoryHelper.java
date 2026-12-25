@@ -28,32 +28,35 @@ public class PanelCategoryHelper {
 	}
 
 	public boolean containsPortlet(String portletId, String panelCategoryKey) {
+		if (hasPortlet(portletId, panelCategoryKey)) {
+			return true;
+		}
+
 		for (PanelCategory curPanelCategory :
 				PanelCategoryRegistryUtil.getChildPanelCategories(
 					panelCategoryKey)) {
 
-			if (hasPortlet(portletId, curPanelCategory.getKey()) ||
-				containsPortlet(portletId, curPanelCategory.getKey())) {
-
+			if (containsPortlet(portletId, curPanelCategory.getKey())) {
 				return true;
 			}
 		}
 
-		return hasPortlet(portletId, panelCategoryKey);
+		return false;
 	}
 
 	public boolean containsPortlet(
 		String portletId, String panelCategoryKey,
 		PermissionChecker permissionChecker, Group group) {
 
+		if (hasPortlet(portletId, panelCategoryKey, permissionChecker, group)) {
+			return true;
+		}
+
 		for (PanelCategory curPanelCategory :
 				PanelCategoryRegistryUtil.getChildPanelCategories(
 					panelCategoryKey, permissionChecker, group)) {
 
-			if (hasPortlet(
-					portletId, curPanelCategory.getKey(), permissionChecker,
-					group) ||
-				containsPortlet(
+			if (containsPortlet(
 					portletId, curPanelCategory.getKey(), permissionChecker,
 					group)) {
 
@@ -61,8 +64,7 @@ public class PanelCategoryHelper {
 			}
 		}
 
-		return hasPortlet(
-			portletId, panelCategoryKey, permissionChecker, group);
+		return false;
 	}
 
 	public PanelCategory getActivePanelCategory(

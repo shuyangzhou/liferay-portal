@@ -233,9 +233,13 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 						CommercePaymentMethodGroupRel
 							commercePaymentMethodGroupRel =
 								_commercePaymentMethodGroupRelLocalService.
-									getCommercePaymentMethodGroupRel(
+									fetchCommercePaymentMethodGroupRel(
 										commerceOrder.getGroupId(),
 										paymentMethodKey);
+
+						if (commercePaymentMethodGroupRel == null) {
+							return null;
+						}
 
 						return commercePaymentMethodGroupRel.getName(locale);
 					});

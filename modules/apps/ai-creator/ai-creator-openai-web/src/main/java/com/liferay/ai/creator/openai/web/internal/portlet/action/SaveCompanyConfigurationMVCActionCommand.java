@@ -5,7 +5,9 @@
 
 package com.liferay.ai.creator.openai.web.internal.portlet.action;
 
+import com.liferay.ai.creator.openai.configuration.AICreatorOpenAICompanyConfiguration;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -14,6 +16,8 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 
 import jakarta.portlet.PortletException;
+
+import java.util.Collections;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -49,6 +53,17 @@ public class SaveCompanyConfigurationMVCActionCommand
 	@Override
 	protected String getInheritedAPIKey(ThemeDisplay themeDisplay) {
 		return null;
+	}
+
+	@Override
+	protected String getInheritedImageModel(ThemeDisplay themeDisplay) {
+		AICreatorOpenAICompanyConfiguration
+			aiCreatorOpenAICompanyConfiguration =
+				ConfigurableUtil.createConfigurable(
+					AICreatorOpenAICompanyConfiguration.class,
+					Collections.emptyMap());
+
+		return aiCreatorOpenAICompanyConfiguration.imageModel();
 	}
 
 	@Override

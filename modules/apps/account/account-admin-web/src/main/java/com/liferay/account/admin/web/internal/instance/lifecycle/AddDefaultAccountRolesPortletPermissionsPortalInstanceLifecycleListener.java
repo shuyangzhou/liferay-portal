@@ -49,7 +49,6 @@ public class
 
 		_checkResourcePermissions(
 			company.getCompanyId(),
-			AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_MANAGER,
 			HashMapBuilder.put(
 				AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN,
 				new String[] {ActionKeys.ACCESS_IN_CONTROL_PANEL}
@@ -59,15 +58,14 @@ public class
 					AccountActionKeys.ASSIGN_ACCOUNTS,
 					ActionKeys.ACCESS_IN_CONTROL_PANEL
 				}
-			).build());
+			).build(),
+			role.getRoleId());
 	}
 
 	private void _checkResourcePermissions(
-			long companyId, String roleName,
-			Map<String, String[]> resourceActionsMap)
+			long companyId, Map<String, String[]> resourceActionsMap,
+			long roleId)
 		throws Exception {
-
-		Role role = _roleLocalService.fetchRole(companyId, roleName);
 
 		for (Map.Entry<String, String[]> entry :
 				resourceActionsMap.entrySet()) {
@@ -78,8 +76,7 @@ public class
 				ResourcePermission resourcePermission =
 					_resourcePermissionLocalService.fetchResourcePermission(
 						companyId, resourceName,
-						ResourceConstants.SCOPE_GROUP_TEMPLATE, "0",
-						role.getRoleId());
+						ResourceConstants.SCOPE_GROUP_TEMPLATE, "0", roleId);
 
 				if ((resourcePermission != null) &&
 					resourcePermission.hasActionId(resourceAction)) {
@@ -89,8 +86,8 @@ public class
 
 				_resourcePermissionLocalService.addResourcePermission(
 					companyId, resourceName,
-					ResourceConstants.SCOPE_GROUP_TEMPLATE, "0",
-					role.getRoleId(), resourceAction);
+					ResourceConstants.SCOPE_GROUP_TEMPLATE, "0", roleId,
+					resourceAction);
 			}
 		}
 	}

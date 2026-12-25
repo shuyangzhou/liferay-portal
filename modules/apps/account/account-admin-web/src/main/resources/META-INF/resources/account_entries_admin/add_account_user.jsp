@@ -111,10 +111,20 @@ renderResponse.setTitle(LanguageUtil.format(request, "add-new-user-to-x", accoun
 				</c:if>
 			</aui:input>
 
+			<liferay-ui:error exception="<%= UserEmailAddressException.MustHaveValidDomain.class %>" focusField="emailAddress">
+
+				<%
+				UserEmailAddressException.MustHaveValidDomain ueae = (UserEmailAddressException.MustHaveValidDomain)errorException;
+				%>
+
+				<liferay-ui:message arguments="<%= HtmlUtil.escape(ueae.emailAddress) %>" key="x-has-an-invalid-email-domain" translateArguments="<%= false %>" />
+			</liferay-ui:error>
+
 			<liferay-ui:error exception="<%= UserEmailAddressException.MustNotBeDuplicate.class %>" focusField="emailAddress" message="the-email-address-you-requested-is-already-taken" />
 			<liferay-ui:error exception="<%= UserEmailAddressException.MustNotBeNull.class %>" focusField="emailAddress" message="please-enter-an-email-address" />
 			<liferay-ui:error exception="<%= UserEmailAddressException.MustNotBePOP3User.class %>" focusField="emailAddress" message="the-email-address-you-requested-is-reserved" />
 			<liferay-ui:error exception="<%= UserEmailAddressException.MustNotBeReserved.class %>" focusField="emailAddress" message="the-email-address-you-requested-is-reserved" />
+			<liferay-ui:error exception="<%= UserEmailAddressException.MustNotUseBlockedDomain.class %>" focusField="emailAddress" message="the-email-address-domain-is-not-allowed-enter-an-email-address-with-a-different-domain" />
 			<liferay-ui:error exception="<%= UserEmailAddressException.MustNotUseCompanyMx.class %>" focusField="emailAddress" message="the-email-address-you-requested-is-not-valid-because-its-domain-is-reserved" />
 			<liferay-ui:error exception="<%= UserEmailAddressException.MustValidate.class %>" focusField="emailAddress" message="please-enter-a-valid-email-address" />
 

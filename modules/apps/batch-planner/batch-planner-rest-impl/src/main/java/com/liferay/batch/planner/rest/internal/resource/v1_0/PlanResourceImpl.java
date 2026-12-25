@@ -227,9 +227,12 @@ public class PlanResourceImpl extends BasePlanResourceImpl {
 							batchPlannerPlan.getBatchPlannerPlanId()),
 						batchPlannerPolicy -> _toPolicy(batchPlannerPolicy),
 						Policy.class));
+				setSize(batchPlannerPlan::getSize);
+				setStatus(batchPlannerPlan::getStatus);
 				setTaskItemDelegateName(
 					batchPlannerPlan::getTaskItemDelegateName);
 				setTemplate(batchPlannerPlan::isTemplate);
+				setTotal(batchPlannerPlan::getTotal);
 			}
 		};
 	}

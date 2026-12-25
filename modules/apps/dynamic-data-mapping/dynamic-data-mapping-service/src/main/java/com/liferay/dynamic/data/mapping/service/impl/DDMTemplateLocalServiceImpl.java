@@ -259,9 +259,11 @@ public class DDMTemplateLocalServiceImpl
 
 		// Small image
 
-		_saveImages(
-			template.getCompanyId(), smallImage, template.getSmallImageId(),
-			smallImageFile, smallImageBytes);
+		if (smallImage) {
+			_saveImages(
+				template.getCompanyId(), smallImage, template.getSmallImageId(),
+				smallImageFile, smallImageBytes);
+		}
 
 		// Template version
 
@@ -1237,9 +1239,12 @@ public class DDMTemplateLocalServiceImpl
 
 		// Small image
 
-		_saveImages(
-			targetTemplate.getCompanyId(), smallImage,
-			targetTemplate.getSmallImageId(), smallImageFile, smallImageBytes);
+		if (smallImage) {
+			_saveImages(
+				targetTemplate.getCompanyId(), smallImage,
+				targetTemplate.getSmallImageId(), smallImageFile,
+				smallImageBytes);
+		}
 
 		// Template version
 
