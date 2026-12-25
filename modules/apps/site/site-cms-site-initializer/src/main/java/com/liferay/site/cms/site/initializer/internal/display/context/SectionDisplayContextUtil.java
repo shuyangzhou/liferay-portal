@@ -35,7 +35,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -57,6 +57,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -421,7 +422,8 @@ public class SectionDisplayContextUtil {
 			GroupConstants.CMS_FRIENDLY_URL,
 			"/edit_content_item?p_l_mode=read&p_p_state=",
 			LiferayWindowState.POP_UP, "&redirect=",
-			themeDisplay.getURLCurrent(), "&objectEntryId={embedded.id}");
+			URLCodec.encodeURL(themeDisplay.getURLCurrent()),
+			"&objectEntryId={embedded.id}");
 	}
 
 	public static List<DropdownItem> getContentsBulkActionDropdownItems(
@@ -660,7 +662,8 @@ public class SectionDisplayContextUtil {
 					themeDisplay.getPathFriendlyURLPublic(),
 					GroupConstants.CMS_FRIENDLY_URL, "/e/edit-folder/",
 					PortalUtil.getClassNameId(ObjectEntryFolder.class),
-					"/{embedded.id}?redirect=", themeDisplay.getURLCurrent())
+					"/{embedded.id}?redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"pencil"
 			).setLabel(
@@ -681,7 +684,8 @@ public class SectionDisplayContextUtil {
 					themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?objectEntryId={embedded.id}&",
-					"redirect=", themeDisplay.getURLCurrent())
+					"redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"pencil"
 			).setLabel(
@@ -699,7 +703,7 @@ public class SectionDisplayContextUtil {
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?p_l_mode=read&p_p_state=",
 					LiferayWindowState.POP_UP, "&redirect=",
-					themeDisplay.getURLCurrent(),
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()),
 					"&objectEntryId={embedded.id}")
 			).setIcon(
 				"view"
@@ -754,7 +758,8 @@ public class SectionDisplayContextUtil {
 					themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/translate_content_item?objectEntryId={embedded.id}&",
-					"redirect=", themeDisplay.getURLCurrent())
+					"redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"automatic-translate"
 			).setLabel(
@@ -790,7 +795,7 @@ public class SectionDisplayContextUtil {
 					themeDisplay.getPathFriendlyURLPublic(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/version-history?objectEntryId={embedded.id}&backURL=",
-					themeDisplay.getURLCurrent())
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"date-time"
 			).setLabel(
@@ -842,7 +847,8 @@ public class SectionDisplayContextUtil {
 					themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?objectEntryId={embedded.id}&",
-					"redirect=", themeDisplay.getURLCurrent())
+					"redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"download"
 			).setLabel(
@@ -1139,7 +1145,7 @@ public class SectionDisplayContextUtil {
 		List<DropdownItem> bulkActionDropdownItems,
 		HttpServletRequest httpServletRequest) {
 
-		if (!LicenseManagerUtil.isAppEnabled(App.CMP)) {
+		if (!EntitlementManagerUtil.isAppEnabled(App.CMP)) {
 			return;
 		}
 
@@ -1261,7 +1267,8 @@ public class SectionDisplayContextUtil {
 					themeDisplay.getPathFriendlyURLPublic(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/permissions?className={entryClassName}&classPK=",
-					"{embedded.id}&redirect=", themeDisplay.getURLCurrent())
+					"{embedded.id}&redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"password-policies"
 			).setLabel(

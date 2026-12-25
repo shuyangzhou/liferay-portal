@@ -99,6 +99,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.SetUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -1118,40 +1119,7 @@ public class ActionUtil {
 		return DropdownItemBuilder.putData(
 			"action", "generateContentWithAI"
 		).putData(
-			"contentTypes",
-			() -> {
-				ThemeDisplay themeDisplay =
-					(ThemeDisplay)httpServletRequest.getAttribute(
-						WebKeys.THEME_DISPLAY);
-
-				try {
-					return String.valueOf(
-						JSONUtil.toJSONArray(
-							ObjectDefinitionServiceUtil.getCMSObjectDefinitions(
-								themeDisplay.getCompanyId(),
-								new String[] {
-									ObjectFolderConstants.
-										EXTERNAL_REFERENCE_CODE_CONTENT_STRUCTURES
-								}),
-							objectDefinition -> JSONUtil.put(
-								"externalReferenceCode",
-								objectDefinition.getExternalReferenceCode()
-							).put(
-								"label",
-								objectDefinition.getLabel(
-									themeDisplay.getLocale())
-							).put(
-								"name", objectDefinition.getName()
-							)));
-				}
-				catch (Exception exception) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(exception);
-					}
-
-					return String.valueOf(JSONFactoryUtil.createJSONArray());
-				}
-			}
+			"message", LanguageUtil.get(httpServletRequest, "generate-content")
 		).setIcon(
 			"stars"
 		).setLabel(
@@ -1191,7 +1159,7 @@ public class ActionUtil {
 		String url = getBaseSpaceSettingsURL(themeDisplay) + classPK;
 
 		if (Validator.isNotNull(redirectURL)) {
-			return url + "?redirect=" + redirectURL;
+			return url + "?redirect=" + URLCodec.encodeURL(redirectURL);
 		}
 
 		return url;
@@ -1269,7 +1237,7 @@ public class ActionUtil {
 				"&objectEntryFolderExternalReferenceCode=",
 				objectEntryFolderExternalReferenceCode, "&plid=",
 				themeDisplay.getPlid(), "&redirect=",
-				themeDisplay.getURLCurrent())
+				URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 		).putData(
 			"title", objectDefinition.getLabel(themeDisplay.getLocale())
 		).setIcon(

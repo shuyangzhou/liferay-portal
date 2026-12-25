@@ -53,6 +53,13 @@ public class CartTotalCommerceDiscountRuleTypeImpl
 			return false;
 		}
 
+		String settingsProperty = commerceDiscountRule.getSettingsProperty(
+			commerceDiscountRule.getType());
+
+		if (!validate(settingsProperty)) {
+			return false;
+		}
+
 		CommerceMoney orderPriceCommerceMoney =
 			_commerceOrderPriceCalculation.getSubtotal(
 				commerceOrder, commerceContext);
@@ -61,12 +68,8 @@ public class CartTotalCommerceDiscountRuleTypeImpl
 			return false;
 		}
 
-		BigDecimal orderPrice = orderPriceCommerceMoney.getPrice();
-
-		String settingsProperty = commerceDiscountRule.getSettingsProperty(
-			commerceDiscountRule.getType());
-
 		BigDecimal cartTotal = new BigDecimal(settingsProperty);
+		BigDecimal orderPrice = orderPriceCommerceMoney.getPrice();
 
 		return BigDecimalUtil.gt(orderPrice, cartTotal);
 	}

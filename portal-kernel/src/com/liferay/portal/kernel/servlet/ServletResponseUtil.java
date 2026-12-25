@@ -715,15 +715,10 @@ public class ServletResponseUtil {
 		try (OutputStream outputStream =
 				httpServletResponse.getOutputStream()) {
 
+			Range firstRange = ranges.get(0);
 			Range fullRange = new Range(0, fullLength - 1, fullLength);
 
-			Range firstRange = null;
-
-			if (!ranges.isEmpty()) {
-				firstRange = ranges.get(0);
-			}
-
-			if ((firstRange == null) || firstRange.equals(fullRange)) {
+			if (firstRange.equals(fullRange)) {
 				if (_log.isDebugEnabled()) {
 					_log.debug("Writing full range");
 				}
@@ -743,22 +738,20 @@ public class ServletResponseUtil {
 					_log.debug("Attempting to write a single range");
 				}
 
-				Range range = ranges.get(0);
-
 				httpServletResponse.setContentType(contentType);
 
 				setHeaders(
 					httpServletRequest, httpServletResponse, fileName,
-					contentType, null, range);
+					contentType, null, firstRange);
 
 				httpServletResponse.setStatus(
 					HttpServletResponse.SC_PARTIAL_CONTENT);
 
 				_copyRangeSkipping(
-					inputStream, outputStream, range.getStart(),
-					range.getLength());
+					inputStream, outputStream, firstRange.getStart(),
+					firstRange.getLength());
 			}
-			else if (ranges.size() > 1) {
+			else {
 				if (_log.isDebugEnabled()) {
 					_log.debug("Attempting to write multiple ranges");
 				}

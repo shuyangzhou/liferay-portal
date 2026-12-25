@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.security.permission.resource.PortletResourcePer
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -125,7 +126,7 @@ public class ViewSpacesDisplayContext {
 		return StringBundler.concat(
 			_themeDisplay.getPathFriendlyURLPublic(),
 			GroupConstants.CMS_FRIENDLY_URL, "/new-space?backURL=",
-			_themeDisplay.getURLCurrent());
+			URLCodec.encodeURL(_themeDisplay.getURLCurrent()));
 	}
 
 	private Page<AssetLibrary> _getPage() throws Exception {

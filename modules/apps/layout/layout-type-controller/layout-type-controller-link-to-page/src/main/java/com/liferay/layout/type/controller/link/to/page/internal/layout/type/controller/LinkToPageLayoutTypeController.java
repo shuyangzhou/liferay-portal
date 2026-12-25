@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.servlet.PipingServletResponse;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -76,10 +77,11 @@ public class LinkToPageLayoutTypeController
 			_layoutLocalService.getLayoutByExternalReferenceCode(
 				linkToLayoutExternalReferenceCode, layout.getGroupId());
 
-		typeSettingsUnicodeProperties.put(
-			"linkToLayoutId", String.valueOf(linkToLayout.getLayoutId()));
-
-		return typeSettingsUnicodeProperties;
+		return UnicodePropertiesBuilder.create(
+			typeSettingsUnicodeProperties, true
+		).setProperty(
+			"linkToLayoutId", String.valueOf(linkToLayout.getLayoutId())
+		).build();
 	}
 
 	@Override

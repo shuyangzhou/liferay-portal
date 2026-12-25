@@ -72,7 +72,7 @@ public class DeletePagePortletConfigurationIcon
 
 				portletURL.setParameter(Constants.CMD, Constants.MOVE_TO_TRASH);
 			}
-			else {
+			else if (!page.isHead()) {
 				portletURL.setParameter(
 					"version", String.valueOf(page.getVersion()));
 			}

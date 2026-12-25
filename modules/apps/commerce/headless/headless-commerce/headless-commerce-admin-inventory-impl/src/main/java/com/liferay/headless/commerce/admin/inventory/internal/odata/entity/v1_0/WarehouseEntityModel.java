@@ -33,16 +33,23 @@ public class WarehouseEntityModel implements EntityModel {
 				locale -> Field.MODIFIED_DATE),
 			new DoubleEntityField("latitude", locale -> "latitude"),
 			new DoubleEntityField("longitude", locale -> "longitude"),
-			new StringEntityField("city", locale -> "city"),
 			new StringEntityField(
-				"countryISOCode", locale -> "countryTwoLettersISOCode"),
+				"city", locale -> Field.getSortableFieldName("city")),
+			new StringEntityField(
+				"countryISOCode",
+				locale -> Field.getSortableFieldName(
+					"countryTwoLettersISOCode")),
 			new StringEntityField(
 				"externalReferenceCode",
 				locale -> Field.getSortableFieldName("externalReferenceCode"),
 				locale -> "externalReferenceCode"),
-			new StringEntityField("name", locale -> "name"),
-			new StringEntityField("regionISOCode", locale -> "regionCode"),
-			new StringEntityField("street1", locale -> "street1"));
+			new StringEntityField(
+				"name", locale -> Field.getSortableFieldName(Field.NAME)),
+			new StringEntityField(
+				"regionISOCode",
+				locale -> Field.getSortableFieldName("regionCode")),
+			new StringEntityField(
+				"street1", locale -> Field.getSortableFieldName("street1")));
 	}
 
 	@Override

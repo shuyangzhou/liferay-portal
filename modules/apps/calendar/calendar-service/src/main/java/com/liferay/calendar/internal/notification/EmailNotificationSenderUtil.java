@@ -51,20 +51,6 @@ public class EmailNotificationSenderUtil {
 			notificationTemplateContext.setToName(
 				notificationRecipient.getName());
 
-			_sendNotification(
-				notificationRecipient, notificationTemplateContext);
-		}
-		catch (Exception exception) {
-			throw new NotificationSenderException(exception);
-		}
-	}
-
-	private static void _sendNotification(
-			NotificationRecipient notificationRecipient,
-			NotificationTemplateContext notificationTemplateContext)
-		throws NotificationSenderException {
-
-		try {
 			SubscriptionSender subscriptionSender = new SubscriptionSender();
 
 			byte[] icsFile = (byte[])notificationTemplateContext.getAttribute(
@@ -119,9 +105,6 @@ public class EmailNotificationSenderUtil {
 					PortletProvider.Action.EDIT));
 			subscriptionSender.setScopeGroupId(
 				notificationTemplateContext.getGroupId());
-
-			CalendarNotificationTemplate calendarNotificationTemplate =
-				notificationTemplateContext.getCalendarNotificationTemplate();
 
 			if (calendarNotificationTemplate != null) {
 				subscriptionSender.setCreatorUserId(

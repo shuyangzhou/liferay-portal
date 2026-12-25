@@ -817,12 +817,10 @@ public class ObjectEntryInfoItemValuesProviderUtil {
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(exception);
-
-				return null;
 			}
-		}
 
-		return value;
+			return null;
+		}
 	}
 
 	private static ObjectDefinition _getParentObjectDefinition(
@@ -920,9 +918,9 @@ public class ObjectEntryInfoItemValuesProviderUtil {
 			catch (Exception exception) {
 				if (_log.isDebugEnabled()) {
 					_log.debug(exception);
-
-					return null;
 				}
+
+				return null;
 			}
 		}
 		else if (objectField.compareBusinessType(

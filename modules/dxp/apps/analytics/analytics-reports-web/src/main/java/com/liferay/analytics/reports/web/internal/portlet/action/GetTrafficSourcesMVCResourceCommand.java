@@ -11,6 +11,7 @@ import com.liferay.analytics.reports.web.internal.model.TimeRange;
 import com.liferay.analytics.reports.web.internal.model.TimeSpan;
 import com.liferay.analytics.reports.web.internal.model.TrafficChannel;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -23,9 +24,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -35,7 +34,6 @@ import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -109,51 +107,22 @@ public class GetTrafficSourcesMVCResourceCommand
 		}
 	}
 
+	private List<TrafficChannel> _getErrorTrafficChannels() {
+		return TransformUtil.transformToList(
+			TrafficChannel.Type.values(),
+			type -> new TrafficChannel(true, type));
+	}
+
 	private List<TrafficChannel> _getTrafficChannels(
 			AnalyticsReportsDataProvider analyticsReportsDataProvider,
 			String canonicalURL, long companyId, String experienceId,
 			TimeRange timeRange)
 		throws Exception {
 
-		Map<TrafficChannel.Type, TrafficChannel> emptyMap = HashMapBuilder.put(
-			TrafficChannel.Type.CHATBOT,
-			TrafficChannel.newInstance(0, 0.0, TrafficChannel.Type.CHATBOT)
-		).put(
-			TrafficChannel.Type.DIRECT,
-			TrafficChannel.newInstance(0, 0.0, TrafficChannel.Type.DIRECT)
-		).put(
-			TrafficChannel.Type.ORGANIC,
-			TrafficChannel.newInstance(0, 0.0, TrafficChannel.Type.ORGANIC)
-		).put(
-			TrafficChannel.Type.PAID,
-			TrafficChannel.newInstance(0, 0.0, TrafficChannel.Type.PAID)
-		).put(
-			TrafficChannel.Type.REFERRAL,
-			TrafficChannel.newInstance(0, 0.0, TrafficChannel.Type.REFERRAL)
-		).put(
-			TrafficChannel.Type.SOCIAL,
-			TrafficChannel.newInstance(0, 0.0, TrafficChannel.Type.SOCIAL)
-		).build();
-
 		if (!analyticsReportsDataProvider.isValidAnalyticsConnection(
 				companyId)) {
 
-			PortalException portalException = new PortalException(
-				"Invalid Analytics Connection");
-
-			return Arrays.asList(
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.CHATBOT),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.DIRECT),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.ORGANIC),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.PAID),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.REFERRAL),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.SOCIAL));
+			return _getErrorTrafficChannels();
 		}
 
 		try {
@@ -161,29 +130,17 @@ public class GetTrafficSourcesMVCResourceCommand
 				analyticsReportsDataProvider.getTrafficChannels(
 					companyId, experienceId, timeRange, canonicalURL);
 
-			emptyMap.forEach(
-				(type, trafficChannel) -> trafficChannels.merge(
-					type, trafficChannel,
-					(trafficChannel1, trafficChannel2) -> trafficChannel1));
+			for (TrafficChannel.Type type : TrafficChannel.Type.values()) {
+				trafficChannels.putIfAbsent(
+					type, TrafficChannel.newInstance(0, 0.0, type));
+			}
 
 			return new ArrayList<>(trafficChannels.values());
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
 
-			return Arrays.asList(
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.CHATBOT),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.DIRECT),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.ORGANIC),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.PAID),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.REFERRAL),
-				TrafficChannel.newInstance(
-					portalException, TrafficChannel.Type.SOCIAL));
+			return _getErrorTrafficChannels();
 		}
 	}
 
@@ -201,8 +158,6 @@ public class GetTrafficSourcesMVCResourceCommand
 
 		Comparator<TrafficChannel> comparator = Comparator.comparing(
 			TrafficChannel::getTrafficShare);
-
-		trafficChannels = ListUtil.copy(trafficChannels);
 
 		trafficChannels.sort(comparator.reversed());
 

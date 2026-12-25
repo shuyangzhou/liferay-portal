@@ -720,14 +720,13 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 		Company company = CompanyLocalServiceUtil.getCompany(
 			calendarBooking.getCompanyId());
 
+		String portalURL = company.getPortalURL(calendarBooking.getGroupId());
+
 		String calendarBookingDescription = StringUtil.replace(
 			calendarBooking.getDescription(locale),
 			new String[] {"href=\"/", "src=\"/"},
 			new String[] {
-				"href=\"" + company.getPortalURL(calendarBooking.getGroupId()) +
-					"/",
-				"src=\"" + company.getPortalURL(calendarBooking.getGroupId()) +
-					"/"
+				"href=\"" + portalURL + "/", "src=\"" + portalURL + "/"
 			});
 
 		propertyList.add(

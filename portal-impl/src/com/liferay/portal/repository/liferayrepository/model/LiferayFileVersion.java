@@ -28,7 +28,7 @@ import java.util.Objects;
 /**
  * @author Alexander Chow
  */
-public class LiferayFileVersion extends LiferayModel implements FileVersion {
+public class LiferayFileVersion implements FileVersion {
 
 	public LiferayFileVersion(DLFileVersion dlFileVersion) {
 		this(dlFileVersion, dlFileVersion.isEscapedModel());
@@ -74,10 +74,6 @@ public class LiferayFileVersion extends LiferayModel implements FileVersion {
 		ExpandoBridge expandoBridge = _dlFileVersion.getExpandoBridge();
 
 		return expandoBridge.getAttributes();
-	}
-
-	public long getCTCollectionId() {
-		return _dlFileVersion.getCtCollectionId();
 	}
 
 	@Override

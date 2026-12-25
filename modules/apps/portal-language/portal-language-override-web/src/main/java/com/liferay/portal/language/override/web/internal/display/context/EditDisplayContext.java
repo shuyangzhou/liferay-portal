@@ -35,10 +35,6 @@ public class EditDisplayContext {
 		return _pageTitle;
 	}
 
-	public String getSelectedLanguageId() {
-		return _selectedLanguageId;
-	}
-
 	public LocalizedValuesMap getValuesLocalizedValuesMap() {
 		return _valuesLocalizedValuesMap;
 	}
@@ -69,10 +65,6 @@ public class EditDisplayContext {
 		_pageTitle = pageTitle;
 	}
 
-	public void setSelectedLanguageId(String selectedLanguageId) {
-		_selectedLanguageId = selectedLanguageId;
-	}
-
 	public void setShowOriginalValues(boolean showOriginalValues) {
 		_showOriginalValues = showOriginalValues;
 	}
@@ -88,7 +80,6 @@ public class EditDisplayContext {
 	private String _key;
 	private LocalizedValuesMap _originalValuesLocalizedValuesMap;
 	private String _pageTitle;
-	private String _selectedLanguageId;
 	private boolean _showOriginalValues;
 	private LocalizedValuesMap _valuesLocalizedValuesMap;
 

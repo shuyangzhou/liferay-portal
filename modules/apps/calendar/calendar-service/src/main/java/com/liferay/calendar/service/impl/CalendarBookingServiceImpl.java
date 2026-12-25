@@ -716,17 +716,12 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 		CalendarBooking calendarBooking =
 			calendarBookingPersistence.fetchByPrimaryKey(calendarBookingId);
 
-		java.util.Calendar startTimeJCalendar = JCalendarUtil.getJCalendar(
-			calendarBooking.getStartTime() + offset);
-
-		java.util.Calendar endTimeJCalendar = JCalendarUtil.getJCalendar(
-			startTimeJCalendar.getTimeInMillis() + duration);
+		long startTime = calendarBooking.getStartTime() + offset;
 
 		return calendarBookingService.updateCalendarBooking(
 			calendarBookingId, calendarId, childCalendarIds, titleMap,
-			descriptionMap, location, startTimeJCalendar.getTimeInMillis(),
-			endTimeJCalendar.getTimeInMillis(), allDay, recurrence,
-			firstReminder, firstReminderType, secondReminder,
+			descriptionMap, location, startTime, startTime + duration, allDay,
+			recurrence, firstReminder, firstReminderType, secondReminder,
 			secondReminderType, serviceContext);
 	}
 

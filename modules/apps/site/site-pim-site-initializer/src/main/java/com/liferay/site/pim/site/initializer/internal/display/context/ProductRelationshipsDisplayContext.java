@@ -143,7 +143,7 @@ public class ProductRelationshipsDisplayContext {
 					themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?objectEntryId={id}&redirect=",
-					themeDisplay.getURLCurrent())
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"pencil"
 			).setLabel(

@@ -5,6 +5,8 @@
 
 package com.liferay.sharing.taglib.internal.portlet.action;
 
+import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
@@ -64,14 +66,22 @@ public class CollaboratorsMVCResourceCommand extends BaseMVCResourceCommand {
 				themeDisplay.getUserId());
 		}
 
-		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
+		ClassName className = _classNameLocalService.fetchClassName(
+			ParamUtil.getString(httpServletRequest, "className"));
+
+		if (className == null) {
+			JSONPortletResponseUtil.writeJSON(
+				resourceRequest, resourceResponse, JSONUtil.put("total", 0));
+
+			return;
+		}
 
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse,
 			CollaboratorsUtil.getCollaboratorsJSONObject(
-				_classNameLocalService.getClassNameId(
-					ParamUtil.getString(httpServletRequest, "className")),
-				classPK, themeDisplay));
+				className.getClassNameId(),
+				ParamUtil.getLong(httpServletRequest, "classPK"),
+				themeDisplay));
 	}
 
 	@Reference

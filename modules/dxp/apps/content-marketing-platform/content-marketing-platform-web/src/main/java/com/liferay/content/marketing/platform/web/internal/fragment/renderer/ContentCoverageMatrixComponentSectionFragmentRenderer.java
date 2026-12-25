@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -129,7 +130,7 @@ public class ContentCoverageMatrixComponentSectionFragmentRenderer
 					ActionUtil.getBaseEditProjectURL(
 						objectDefinition, themeDisplay),
 					objectEntry.getObjectEntryId(), "?redirect=",
-					themeDisplay.getURLCurrent());
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()));
 			}
 		).put(
 			"hasFunnelStagesOrPersonas",

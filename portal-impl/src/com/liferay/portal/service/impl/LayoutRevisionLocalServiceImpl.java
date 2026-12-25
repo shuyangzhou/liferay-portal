@@ -213,7 +213,7 @@ public class LayoutRevisionLocalServiceImpl
 		LayoutRevision layoutRevision =
 			layoutRevisionPersistence.findByPrimaryKey(layoutRevisionId);
 
-		return deleteLayoutRevision(layoutRevision);
+		return layoutRevisionLocalService.deleteLayoutRevision(layoutRevision);
 	}
 
 	@Override
@@ -597,8 +597,8 @@ public class LayoutRevisionLocalServiceImpl
 
 		if (status == WorkflowConstants.STATUS_APPROVED) {
 			List<LayoutRevision> layoutRevisions =
-				layoutRevisionPersistence.findByL_P(
-					layoutRevision.getLayoutSetBranchId(),
+				layoutRevisionPersistence.findByL_H_P_Collection(
+					layoutRevision.getLayoutSetBranchId(), true,
 					layoutRevision.getPlid());
 
 			for (LayoutRevision curLayoutRevision : layoutRevisions) {

@@ -28,7 +28,7 @@ import java.util.Objects;
  * @author Adolfo Pérez
  * @author Roberto Díaz
  */
-public class LiferayFileShortcut extends LiferayModel implements FileShortcut {
+public class LiferayFileShortcut implements FileShortcut {
 
 	public LiferayFileShortcut(DLFileShortcut dlFileShortcut) {
 		this(dlFileShortcut, dlFileShortcut.isEscapedModel());

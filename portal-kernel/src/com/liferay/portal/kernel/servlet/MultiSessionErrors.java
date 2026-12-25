@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.portlet.PortletRequest;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 /**
  * @author Alicia Garcia
  */
@@ -51,7 +49,8 @@ public class MultiSessionErrors {
 
 	public static boolean isEmpty(PortletRequest portletRequest) {
 		if (SessionErrors.isEmpty(portletRequest) &&
-			_isEmpty(PortalUtil.getHttpServletRequest(portletRequest))) {
+			SessionErrors.isEmpty(
+				PortalUtil.getHttpServletRequest(portletRequest))) {
 
 			return true;
 		}
@@ -77,10 +76,6 @@ public class MultiSessionErrors {
 		}
 
 		return false;
-	}
-
-	private static boolean _isEmpty(HttpServletRequest httpServletRequest) {
-		return SessionErrors.isEmpty(httpServletRequest);
 	}
 
 	private static final Class<?>[] _CLASSES_HIDE_DEFAULT_ERROR_MESSAGE =

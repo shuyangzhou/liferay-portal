@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portlet.asset.service.permission.AssetCategoriesPermission;
 import com.liferay.site.cms.site.initializer.internal.util.ActionUtil;
 
@@ -77,7 +78,7 @@ public class ViewHomeQuickActionsDisplayContext {
 				"&objectEntryFolderExternalReferenceCode=",
 				_getObjectEntryFolderExternalReferenceCode(objectDefinition),
 				"&plid=", _themeDisplay.getPlid(), "&redirect=",
-				_themeDisplay.getURLCurrent())
+				URLCodec.encodeURL(_themeDisplay.getURLCurrent()))
 		).put(
 			"title", objectDefinition.getLabel(_themeDisplay.getLocale())
 		).build();
@@ -204,7 +205,8 @@ public class ViewHomeQuickActionsDisplayContext {
 								_themeDisplay.getScopeGroupId(), false,
 								"/categorization/new-vocabulary"),
 							_themeDisplay),
-						"?backURL=", _themeDisplay.getURLCurrent())
+						"?backURL=",
+						URLCodec.encodeURL(_themeDisplay.getURLCurrent()))
 				).put(
 					"title",
 					LanguageUtil.get(_themeDisplay.getLocale(), "vocabulary")

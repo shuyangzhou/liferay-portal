@@ -183,23 +183,26 @@ public class MBDiscussionPermissionImpl extends BaseDiscussionPermission {
 				message.getGroupId(), ActionKeys.VIEW);
 		}
 
-		CommentGroupServiceConfiguration commentGroupServiceConfiguration =
-			_configurationProvider.getGroupConfiguration(
-				CommentGroupServiceConfiguration.class, message.getCompanyId(),
-				message.getGroupId());
+		if (permissionChecker.getUserId() == message.getUserId()) {
+			CommentGroupServiceConfiguration commentGroupServiceConfiguration =
+				_configurationProvider.getGroupConfiguration(
+					CommentGroupServiceConfiguration.class,
+					message.getCompanyId(), message.getGroupId());
 
-		int depotEntryType = _getDepotEntryType(message);
+			if (commentGroupServiceConfiguration.alwaysEditableByOwner()) {
+				return true;
+			}
 
-		if ((commentGroupServiceConfiguration.alwaysEditableByOwner() ||
-			 (depotEntryType == DepotConstants.TYPE_PROJECT) ||
-			 (depotEntryType == DepotConstants.TYPE_SPACE)) &&
-			(permissionChecker.getUserId() == message.getUserId())) {
+			int depotEntryType = _getDepotEntryType(message);
 
-			return true;
+			if ((depotEntryType == DepotConstants.TYPE_PROJECT) ||
+				(depotEntryType == DepotConstants.TYPE_SPACE)) {
+
+				return true;
+			}
 		}
-
-		if ((depotEntryType == DepotConstants.TYPE_PROJECT) &&
-			actionId.equals(ActionKeys.UPDATE_DISCUSSION)) {
+		else if (actionId.equals(ActionKeys.UPDATE_DISCUSSION) &&
+				 (_getDepotEntryType(message) == DepotConstants.TYPE_PROJECT)) {
 
 			return false;
 		}

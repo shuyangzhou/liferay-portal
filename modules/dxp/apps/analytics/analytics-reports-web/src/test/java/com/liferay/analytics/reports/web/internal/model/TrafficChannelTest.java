@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Arrays;
@@ -41,13 +40,11 @@ public class TrafficChannelTest {
 			"this-is-the-number-of-page-views-generated-by-people-arriving-" +
 				"directly-to-your-page",
 			trafficChannel.getHelpMessageKey());
-
+		Assert.assertNull(trafficChannel.getResourceID());
 		Assert.assertEquals(1, trafficChannel.getTrafficAmount());
 		Assert.assertEquals(7.0, trafficChannel.getTrafficShare(), 0);
 		Assert.assertEquals(
 			TrafficChannel.Type.DIRECT, trafficChannel.getType());
-
-		Assert.assertNull(trafficChannel.getTuple());
 	}
 
 	@Test
@@ -105,8 +102,8 @@ public class TrafficChannelTest {
 
 	@Test
 	public void testToJSONObjectWithError() {
-		TrafficChannel trafficChannel = TrafficChannel.newInstance(
-			new IllegalArgumentException(""), TrafficChannel.Type.DIRECT);
+		TrafficChannel trafficChannel = new TrafficChannel(
+			true, TrafficChannel.Type.DIRECT);
 
 		Assert.assertEquals(
 			JSONUtil.put(
@@ -167,13 +164,13 @@ public class TrafficChannelTest {
 			"this-is-the-number-of-page-views-generated-by-people-coming-to-" +
 				"your-page-from-ai-chatbots",
 			trafficChannel.getHelpMessageKey());
+		Assert.assertNull(trafficChannel.getResourceID());
 		Assert.assertEquals(
 			acquisitionChannel.getTrafficAmount(),
 			trafficChannel.getTrafficAmount());
 		Assert.assertEquals(
 			acquisitionChannel.getTrafficShare(),
 			trafficChannel.getTrafficShare(), 0);
-		Assert.assertNull(trafficChannel.getTuple());
 		Assert.assertEquals(
 			TrafficChannel.Type.valueOf(acquisitionChannel.getName()),
 			trafficChannel.getType());
@@ -192,6 +189,7 @@ public class TrafficChannelTest {
 			"this-is-the-number-of-page-views-generated-by-people-coming-" +
 				"from-a-search-engine",
 			trafficChannel.getHelpMessageKey());
+		Assert.assertNull(trafficChannel.getResourceID());
 		Assert.assertEquals(
 			acquisitionChannel.getTrafficAmount(),
 			trafficChannel.getTrafficAmount());
@@ -201,7 +199,6 @@ public class TrafficChannelTest {
 		Assert.assertEquals(
 			TrafficChannel.Type.valueOf(acquisitionChannel.getName()),
 			trafficChannel.getType());
-		Assert.assertNull(trafficChannel.getTuple());
 	}
 
 	@Test
@@ -216,6 +213,7 @@ public class TrafficChannelTest {
 			"this-is-the-number-of-page-views-generated-by-people-that-find-" +
 				"your-page-through-google-adwords",
 			trafficChannel.getHelpMessageKey());
+		Assert.assertNull(trafficChannel.getResourceID());
 		Assert.assertEquals(
 			acquisitionChannel.getTrafficAmount(),
 			trafficChannel.getTrafficAmount());
@@ -225,7 +223,6 @@ public class TrafficChannelTest {
 		Assert.assertEquals(
 			TrafficChannel.Type.valueOf(acquisitionChannel.getName()),
 			trafficChannel.getType());
-		Assert.assertNull(trafficChannel.getTuple());
 	}
 
 	@Test
@@ -243,6 +240,9 @@ public class TrafficChannelTest {
 					"pages-or-social-sites",
 			trafficChannel.getHelpMessageKey());
 		Assert.assertEquals(
+			"/analytics_reports/get_referral_traffic_sources",
+			trafficChannel.getResourceID());
+		Assert.assertEquals(
 			acquisitionChannel.getTrafficAmount(),
 			trafficChannel.getTrafficAmount());
 		Assert.assertEquals(
@@ -251,12 +251,6 @@ public class TrafficChannelTest {
 		Assert.assertEquals(
 			TrafficChannel.Type.valueOf(acquisitionChannel.getName()),
 			trafficChannel.getType());
-
-		Tuple tuple = trafficChannel.getTuple();
-
-		Assert.assertEquals(
-			"/analytics_reports/get_referral_traffic_sources",
-			tuple.getObject(0));
 	}
 
 	@Test
@@ -273,6 +267,9 @@ public class TrafficChannelTest {
 				"your-page-from-social-sites",
 			trafficChannel.getHelpMessageKey());
 		Assert.assertEquals(
+			"/analytics_reports/get_social_traffic_sources",
+			trafficChannel.getResourceID());
+		Assert.assertEquals(
 			acquisitionChannel.getTrafficAmount(),
 			trafficChannel.getTrafficAmount());
 		Assert.assertEquals(
@@ -281,12 +278,6 @@ public class TrafficChannelTest {
 		Assert.assertEquals(
 			TrafficChannel.Type.valueOf(acquisitionChannel.getName()),
 			trafficChannel.getType());
-
-		Tuple tuple = trafficChannel.getTuple();
-
-		Assert.assertEquals(
-			"/analytics_reports/get_social_traffic_sources",
-			tuple.getObject(0));
 	}
 
 	private ResourceBundle _getResourceBundle(TrafficChannel trafficChannel) {

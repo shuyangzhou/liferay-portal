@@ -154,9 +154,7 @@ public class CalendarBookingLocalServiceImpl
 		for (Map.Entry<Locale, String> entry : descriptionMap.entrySet()) {
 			String description = null;
 
-			if (FeatureFlagManagerUtil.isEnabled(
-					calendar.getCompanyId(), "LPD-11235") &&
-				!FeatureFlagManagerUtil.isEnabled(
+			if (!FeatureFlagManagerUtil.isEnabled(
 					calendar.getCompanyId(), "LPD-31212")) {
 
 				description = SanitizerUtil.sanitize(
@@ -1142,9 +1140,7 @@ public class CalendarBookingLocalServiceImpl
 		for (Map.Entry<Locale, String> entry : descriptionMap.entrySet()) {
 			String description = null;
 
-			if (FeatureFlagManagerUtil.isEnabled(
-					calendar.getCompanyId(), "LPD-11235") &&
-				!FeatureFlagManagerUtil.isEnabled(
+			if (!FeatureFlagManagerUtil.isEnabled(
 					calendar.getCompanyId(), "LPD-31212")) {
 
 				description = SanitizerUtil.sanitize(
@@ -2519,8 +2515,6 @@ public class CalendarBookingLocalServiceImpl
 
 		List<CalendarBooking> childCalendarBookings = new ArrayList<>();
 
-		List<CalendarBooking> recurringCalendarBookings = new ArrayList<>();
-
 		if (calendarBooking.isMasterBooking()) {
 			childCalendarBookings = getChildCalendarBookings(
 				calendarBooking.getCalendarBookingId());
@@ -2530,11 +2524,6 @@ public class CalendarBookingLocalServiceImpl
 		}
 
 		for (CalendarBooking childCalendarBooking : childCalendarBookings) {
-			recurringCalendarBookings.addAll(
-				getRecurringCalendarBookings(childCalendarBooking));
-
-			recurringCalendarBookings.remove(childCalendarBooking);
-
 			childCalendarBooking.setModifiedDate(modifiedDate);
 			childCalendarBooking.setRecurrence(recurrence);
 

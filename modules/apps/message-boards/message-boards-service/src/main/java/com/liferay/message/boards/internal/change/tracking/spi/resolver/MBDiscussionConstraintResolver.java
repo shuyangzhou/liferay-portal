@@ -8,7 +8,9 @@ package com.liferay.message.boards.internal.change.tracking.spi.resolver;
 import com.liferay.change.tracking.spi.resolver.ConstraintResolver;
 import com.liferay.change.tracking.spi.resolver.context.ConstraintResolverContext;
 import com.liferay.message.boards.model.MBDiscussion;
+import com.liferay.message.boards.model.MBThread;
 import com.liferay.message.boards.service.MBDiscussionLocalService;
+import com.liferay.message.boards.service.MBThreadLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
@@ -59,10 +61,21 @@ public class MBDiscussionConstraintResolver
 		MBDiscussion mbDiscussion =
 			constraintResolverContext.getSourceCTModel();
 
-		_mbDiscussionLocalService.deleteMBDiscussion(mbDiscussion);
+		MBThread mbThread = _mbThreadLocalService.fetchMBThread(
+			mbDiscussion.getThreadId());
+
+		if (mbThread == null) {
+			_mbDiscussionLocalService.deleteMBDiscussion(mbDiscussion);
+		}
+		else {
+			_mbThreadLocalService.deleteThread(mbThread);
+		}
 	}
 
 	@Reference
 	private MBDiscussionLocalService _mbDiscussionLocalService;
+
+	@Reference
+	private MBThreadLocalService _mbThreadLocalService;
 
 }

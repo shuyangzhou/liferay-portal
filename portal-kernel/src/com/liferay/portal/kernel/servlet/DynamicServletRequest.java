@@ -68,13 +68,7 @@ public class DynamicServletRequest extends HttpServletRequestWrapper {
 				parameterMap.put(name, new String[] {value});
 			}
 			else {
-				String[] newValues = new String[values.length + 1];
-
-				System.arraycopy(values, 0, newValues, 0, values.length);
-
-				newValues[newValues.length - 1] = value;
-
-				parameterMap.put(name, newValues);
+				parameterMap.put(name, ArrayUtil.append(values, value));
 			}
 		}
 
@@ -166,13 +160,7 @@ public class DynamicServletRequest extends HttpServletRequestWrapper {
 			values = new String[] {value};
 		}
 		else {
-			String[] newValues = new String[values.length + 1];
-
-			System.arraycopy(values, 0, newValues, 0, values.length);
-
-			newValues[newValues.length - 1] = value;
-
-			values = newValues;
+			values = ArrayUtil.append(values, value);
 		}
 
 		_params.put(name, values);

@@ -129,8 +129,12 @@ public class CPSpecificationOptionsFacetDisplayContextBuilder
 		cpSpecificationOptionsSearchFacetDisplayContext.setRenderRequest(
 			_renderRequest);
 
-		CPSpecificationOption cpSpecificationOption = _getCPSpecificationOption(
-			_facet.getFieldName());
+		CPSpecificationOption cpSpecificationOption =
+			_cpSpecificationOptionLocalService.fetchCPSpecificationOption(
+				PortalUtil.getCompanyId(_renderRequest),
+				CPSpecificationOptionFacetsUtil.
+					getCPSpecificationOptionKeyFromIndexFieldName(
+						_facet.getFieldName()));
 
 		cpSpecificationOptionsSearchFacetDisplayContext.setPriority(
 			_getCPSpecificationOptionsSearchFacetDisplayContextPriority(
@@ -372,13 +376,6 @@ public class CPSpecificationOptionsFacetDisplayContextBuilder
 		return cpSpecificationOptionsSearchFacetTermDisplayContexts;
 	}
 
-	private CPSpecificationOption _getCPSpecificationOption(String fieldName) {
-		return _cpSpecificationOptionLocalService.fetchCPSpecificationOption(
-			PortalUtil.getCompanyId(_renderRequest),
-			CPSpecificationOptionFacetsUtil.
-				getCPSpecificationOptionKeyFromIndexFieldName(fieldName));
-	}
-
 	private double _getCPSpecificationOptionsSearchFacetDisplayContextPriority(
 		CPOptionCategory cpOptionCategory,
 		CPSpecificationOption cpSpecificationOption,
@@ -450,12 +447,11 @@ public class CPSpecificationOptionsFacetDisplayContextBuilder
 	private boolean _isCPDefinitionSpecificationOptionValueSelected(
 		String fieldName, String fieldValue) {
 
-		CPSpecificationOption cpSpecificationOption = _getCPSpecificationOption(
-			fieldName);
-
 		return ArrayUtil.contains(
 			_portletSharedSearchResponse.getParameterValues(
-				cpSpecificationOption.getKey(), _renderRequest),
+				CPSpecificationOptionFacetsUtil.
+					getCPSpecificationOptionKeyFromIndexFieldName(fieldName),
+				_renderRequest),
 			fieldValue);
 	}
 

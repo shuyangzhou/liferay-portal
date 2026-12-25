@@ -5,7 +5,6 @@
 
 package com.liferay.calendar.internal.notification;
 
-import com.liferay.calendar.model.CalendarNotificationTemplate;
 import com.liferay.calendar.notification.NotificationField;
 import com.liferay.calendar.notification.NotificationTemplateContext;
 import com.liferay.calendar.notification.NotificationUtil;
@@ -32,26 +31,12 @@ public class NotificationTemplateRenderer {
 			NotificationField notificationField, int mode)
 		throws Exception {
 
-		String notificationTemplate = NotificationUtil.getDefaultTemplate(
-			notificationTemplateContext.getNotificationType(),
-			notificationTemplateContext.getNotificationTemplateType(),
-			notificationField);
-
-		CalendarNotificationTemplate calendarNotificationTemplate =
-			notificationTemplateContext.getCalendarNotificationTemplate();
-
-		if (calendarNotificationTemplate != null) {
-			if (notificationField == NotificationField.BODY) {
-				notificationTemplate = calendarNotificationTemplate.getBody();
-			}
-			else {
-				notificationTemplate =
-					calendarNotificationTemplate.getSubject();
-			}
-		}
-
 		return _replaceTokens(
-			notificationTemplate, notificationTemplateContext, mode);
+			NotificationUtil.getDefaultTemplate(
+				notificationTemplateContext.getNotificationType(),
+				notificationTemplateContext.getNotificationTemplateType(),
+				notificationField),
+			notificationTemplateContext, mode);
 	}
 
 	private static String _replaceTokens(

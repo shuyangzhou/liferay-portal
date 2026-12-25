@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -162,7 +163,7 @@ public class ViewSharedWithMeSectionDisplayContextTest
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/edit_content_item?p_l_mode=read&p_p_state=",
 					LiferayWindowState.POP_UP, "&redirect=",
-					themeDisplay.getURLCurrent(),
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()),
 					"&objectEntryId={embedded.id}")
 			).build(),
 			getAdditionalProps());

@@ -36,10 +36,10 @@ public class NormalizerUtil {
 		return false;
 	}
 
-	private static final String[] _NORMALIZED_TEXT = {"l", "'", "\""};
+	private static final String[] _NORMALIZED_TEXT = {"L", "l", "'", "\""};
 
 	private static final String[] _UNICODE_TEXT = {
-		"\u0142", "\u02B9", "\u02BA"
+		"\u0141", "\u0142", "\u02B9", "\u02BA"
 	};
 
 	private static class TransliteratorHolder {

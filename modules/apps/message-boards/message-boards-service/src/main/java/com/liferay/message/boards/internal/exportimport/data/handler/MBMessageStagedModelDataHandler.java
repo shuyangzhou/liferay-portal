@@ -309,6 +309,7 @@ public class MBMessageStagedModelDataHandler
 
 					if (message.isDiscussion()) {
 						importedMessage = _addDiscussionMessage(
+							message.getExternalReferenceCode(),
 							portletDataContext, userId, threadId,
 							parentMessageId, message, serviceContext);
 					}
@@ -365,8 +366,8 @@ public class MBMessageStagedModelDataHandler
 			else {
 				if (message.isDiscussion()) {
 					importedMessage = _addDiscussionMessage(
-						portletDataContext, userId, threadId, parentMessageId,
-						message, serviceContext);
+						null, portletDataContext, userId, threadId,
+						parentMessageId, message, serviceContext);
 				}
 				else {
 					importedMessage = _mbMessageLocalService.addMessage(
@@ -471,8 +472,8 @@ public class MBMessageStagedModelDataHandler
 	}
 
 	private MBMessage _addDiscussionMessage(
-			PortletDataContext portletDataContext, long userId, long threadId,
-			long parentMessageId, MBMessage message,
+			String externalReferenceCode, PortletDataContext portletDataContext,
+			long userId, long threadId, long parentMessageId, MBMessage message,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -481,7 +482,7 @@ public class MBMessageStagedModelDataHandler
 				_mbDiscussionLocalService.getThreadDiscussion(threadId);
 
 			return _mbMessageLocalService.addDiscussionMessage(
-				null, userId, message.getUserName(),
+				externalReferenceCode, userId, message.getUserName(),
 				portletDataContext.getScopeGroupId(), discussion.getClassName(),
 				discussion.getClassPK(), threadId, parentMessageId,
 				message.getSubject(), message.getBody(), serviceContext);

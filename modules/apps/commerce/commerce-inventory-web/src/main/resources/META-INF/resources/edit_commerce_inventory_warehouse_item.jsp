@@ -33,12 +33,12 @@ CommerceInventoryWarehouseItem commerceInventoryWarehouseItem = commerceInventor
 
 			<aui:model-context bean="<%= commerceInventoryWarehouseItem %>" model="<%= CommerceInventoryWarehouseItem.class %>" />
 
-			<aui:input ignoreRequestValue="<%= true %>" label="quantity-on-hand" name="quantity" type="text" value="<%= commerceInventoryDisplayContext.getFormattedQuantity(commerceInventoryWarehouseItem.getQuantity()) %>">
+			<aui:input ignoreRequestValue="<%= true %>" label="quantity-on-hand" name="quantity" type="text" value="<%= commerceInventoryDisplayContext.getFormattedQuantity(commerceInventoryWarehouseItem, commerceInventoryWarehouseItem.getQuantity()) %>">
 				<aui:validator name="min">0</aui:validator>
 				<aui:validator name="number" />
 			</aui:input>
 
-			<aui:input ignoreRequestValue="<%= true %>" label="safety-stock-quantity" name="reservedQuantity" type="text" value="<%= commerceInventoryDisplayContext.getFormattedQuantity(commerceInventoryWarehouseItem.getReservedQuantity()) %>">
+			<aui:input ignoreRequestValue="<%= true %>" label="safety-stock-quantity" name="reservedQuantity" type="text" value="<%= commerceInventoryDisplayContext.getFormattedQuantity(commerceInventoryWarehouseItem, commerceInventoryWarehouseItem.getReservedQuantity()) %>">
 				<aui:validator name="min">0</aui:validator>
 				<aui:validator name="number" />
 			</aui:input>

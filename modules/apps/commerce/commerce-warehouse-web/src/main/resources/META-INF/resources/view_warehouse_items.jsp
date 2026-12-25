@@ -46,6 +46,8 @@ if (Validator.isNotNull(backURL)) {
 				<aui:input name="mvccVersion" type="hidden" />
 
 				<liferay-ui:error exception="<%= CommerceInventoryWarehouseItemQuantityException.class %>" message="please-enter-a-valid-quantity" />
+				<liferay-ui:error exception="<%= MVCCException.class %>" message="this-item-is-no-longer-valid-please-try-again" />
+				<liferay-ui:error exception="<%= NoSuchInventoryWarehouseItemException.class %>" message="this-item-is-no-longer-valid-please-try-again" />
 
 				<table class="show-quick-actions-on-hover table table-autofit table-list table-responsive-lg">
 					<thead>

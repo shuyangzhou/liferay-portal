@@ -560,6 +560,10 @@ public class FragmentEditableElementUtil {
 	private static FragmentInlineValue _getFragmentInlineValue(
 		JSONObject jsonObject) {
 
+		if (jsonObject == null) {
+			return null;
+		}
+
 		Map<String, String> i18nMap = LocalizedMapUtil.getI18nMap(
 			true,
 			LocalizedMapUtil.populateLocalizedMap(
@@ -731,6 +735,18 @@ public class FragmentEditableElementUtil {
 							() -> LocalizedValueUtil.toJSONObject(
 								fragmentImage.getDescription_i18n())
 						).put(
+							"altFieldId",
+							() -> {
+								if (Validator.isNull(
+										fragmentImage.
+											getDescriptionFieldKey())) {
+
+									return null;
+								}
+
+								return fragmentImage.getDescriptionFieldKey();
+							}
+						).put(
 							"imageConfiguration",
 							() -> _getImageConfigurationJSONObject(
 								fragmentImage)
@@ -863,12 +879,16 @@ public class FragmentEditableElementUtil {
 	private static ActionInteraction _toActionInteraction(
 		long companyId, JSONObject jsonObject, long scopeGroupId) {
 
-		if ((jsonObject == null) || !jsonObject.has("interaction")) {
+		if ((jsonObject == null) ||
+			(!jsonObject.has("interaction") && !jsonObject.has("reload"))) {
+
 			return null;
 		}
 
 		ActionInteraction.Type type = ActionInteractionTypeUtil.toExternalType(
-			jsonObject.getString("interaction"));
+			jsonObject.getString(
+				"interaction",
+				ActionEditableElementConstants.INTERACTION_NONE));
 
 		if (Objects.equals(ActionInteraction.Type.DISPLAY_PAGE, type)) {
 			return _toDisplayPageActionInteraction(jsonObject);
@@ -1125,6 +1145,7 @@ public class FragmentEditableElementUtil {
 		if ((fragmentImageValue == null) &&
 			((configJSONObject == null) ||
 			 (!configJSONObject.has("alt") &&
+			  Validator.isNull(configJSONObject.getString("altFieldId")) &&
 			  !configJSONObject.has("imageConfiguration") &&
 			  !configJSONObject.has("lazyLoading")))) {
 
@@ -1138,6 +1159,17 @@ public class FragmentEditableElementUtil {
 		if (configJSONObject == null) {
 			return fragmentImage;
 		}
+
+		fragmentImage.setDescriptionFieldKey(
+			() -> {
+				String altFieldId = configJSONObject.getString("altFieldId");
+
+				if (Validator.isNull(altFieldId)) {
+					return null;
+				}
+
+				return altFieldId;
+			});
 
 		fragmentImage.setDescription_i18n(
 			() -> {

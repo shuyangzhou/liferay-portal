@@ -28,13 +28,12 @@ public class TimeRangeTest {
 	@Test
 	public void testOf() {
 		TimeSpan timeSpan = TimeSpan.LAST_7_DAYS;
-		int timeSpanOffset = RandomTestUtil.randomInt();
 
-		TimeRange timeRange = TimeRange.of(timeSpan, timeSpanOffset);
+		TimeRange timeRange = TimeRange.of(
+			timeSpan, RandomTestUtil.randomInt());
 
 		Assert.assertNotNull(timeRange);
 		Assert.assertEquals(timeSpan, timeRange.getTimeSpan());
-		Assert.assertEquals(timeSpanOffset, timeRange.getTimeSpanOffset());
 	}
 
 	@Test

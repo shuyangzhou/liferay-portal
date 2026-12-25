@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.ProxyFactory;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.servlet.ServletContext;
@@ -23,6 +24,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author Brian Wing Shun Chan
@@ -216,7 +218,7 @@ public class SharedSession implements HttpSession {
 			return _portalHttpSession;
 		}
 
-		if (_sharedSessionAttributesExcludes.containsKey(name)) {
+		if (_sharedSessionAttributesExcludes.contains(name)) {
 			return _portletHttpSession;
 		}
 		else if (containsSharedAttribute(name)) {
@@ -231,17 +233,9 @@ public class SharedSession implements HttpSession {
 
 	private static final Log _log = LogFactoryUtil.getLog(SharedSession.class);
 
-	private static final Map<String, String> _sharedSessionAttributesExcludes =
-		new HashMap<String, String>() {
-			{
-				for (String name :
-						PropsUtil.getArray(
-							PropsKeys.SESSION_SHARED_ATTRIBUTES_EXCLUDES)) {
-
-					put(name, name);
-				}
-			}
-		};
+	private static final Set<String> _sharedSessionAttributesExcludes =
+		SetUtil.fromArray(
+			PropsUtil.getArray(PropsKeys.SESSION_SHARED_ATTRIBUTES_EXCLUDES));
 
 	private final HttpSession _portalHttpSession;
 	private final HttpSession _portletHttpSession;

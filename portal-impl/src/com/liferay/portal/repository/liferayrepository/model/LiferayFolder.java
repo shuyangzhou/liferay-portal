@@ -32,8 +32,7 @@ import java.util.Objects;
 /**
  * @author Alexander Chow
  */
-public class LiferayFolder
-	extends LiferayModel implements ExternalReferenceCodeModel, Folder {
+public class LiferayFolder implements ExternalReferenceCodeModel, Folder {
 
 	public LiferayFolder(DLFolder dlFolder) {
 		_dlFolder = dlFolder;

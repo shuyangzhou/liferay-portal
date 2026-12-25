@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.persistence.impl;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.CustomSQLParam;
@@ -145,12 +146,19 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 		String[] emailAddresses = null;
 		boolean andOperator = false;
 
+		if (params == null) {
+			params = _emptyLinkedHashMap;
+		}
+
 		if (Validator.isNotNull(keywords)) {
-			firstNames = CustomSQLUtil.keywords(keywords);
-			middleNames = CustomSQLUtil.keywords(keywords);
-			lastNames = CustomSQLUtil.keywords(keywords);
-			screenNames = CustomSQLUtil.keywords(keywords);
-			emailAddresses = CustomSQLUtil.keywords(keywords);
+			WildcardMode wildcardMode = (WildcardMode)GetterUtil.getObject(
+				params.get("wildcardMode"), WildcardMode.SURROUND);
+
+			firstNames = CustomSQLUtil.keywords(keywords, wildcardMode);
+			middleNames = CustomSQLUtil.keywords(keywords, wildcardMode);
+			lastNames = CustomSQLUtil.keywords(keywords, wildcardMode);
+			screenNames = CustomSQLUtil.keywords(keywords, wildcardMode);
+			emailAddresses = CustomSQLUtil.keywords(keywords, wildcardMode);
 		}
 		else {
 			andOperator = true;
@@ -622,25 +630,15 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 		int status, LinkedHashMap<String, Object> params, boolean andOperator,
 		int start, int end, OrderByComparator<User> orderByComparator) {
 
-		try {
-			List<Long> userIds = doFindByC_FN_MN_LN_SN_EA_S(
-				companyId, firstNames, middleNames, lastNames, screenNames,
-				emailAddresses, status, params, andOperator, start, end,
-				orderByComparator);
+		List<Long> userIds = doFindByC_FN_MN_LN_SN_EA_S(
+			companyId, firstNames, middleNames, lastNames, screenNames,
+			emailAddresses, status, params, andOperator, start, end,
+			orderByComparator);
 
-			List<User> users = new ArrayList<>(userIds.size());
+		Map<Serializable, User> usersMap = UserUtil.fetchByPrimaryKeys(
+			new HashSet<>(userIds));
 
-			for (Long userId : userIds) {
-				User user = UserUtil.findByPrimaryKey(userId);
-
-				users.add(user);
-			}
-
-			return users;
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
+		return TransformUtil.transform(userIds, usersMap::get);
 	}
 
 	protected List<Long> doFindByC_FN_MN_LN_SN_EA_S(

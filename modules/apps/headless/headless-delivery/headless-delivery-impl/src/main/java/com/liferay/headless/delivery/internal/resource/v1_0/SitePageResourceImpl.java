@@ -433,7 +433,7 @@ public class SitePageResourceImpl
 			descriptionMap, keywordsMap, robotsMap,
 			LayoutConstants.TYPE_CONTENT,
 			typeSettingsUnicodeProperties.toString(), hidden, friendlyUrlMap,
-			null, serviceContext);
+			null, null, serviceContext);
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
@@ -600,7 +600,7 @@ public class SitePageResourceImpl
 			return _getUserSegmentsExperience(httpServletRequest, layout);
 		}
 
-		return _segmentsExperienceService.fetchSegmentsExperience(
+		return _segmentsExperienceService.getSegmentsExperience(
 			layout.getGroupId(), segmentsExperienceKey, layout.getPlid());
 	}
 

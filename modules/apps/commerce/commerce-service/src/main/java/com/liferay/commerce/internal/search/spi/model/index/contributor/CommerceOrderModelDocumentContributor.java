@@ -14,6 +14,7 @@ import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderTypeLocalService;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -62,7 +63,8 @@ public class CommerceOrderModelDocumentContributor
 					new String[] {
 						Field.NAME, Field.USER_NAME, "accountName",
 						"commerceOrderTypeExternalReferenceCode",
-						"externalReferenceCode", "purchaseOrderNumber"
+						"externalReferenceCode", "orderCreatorEmailAddress",
+						"purchaseOrderNumber"
 					}));
 
 			document.addNumberSortable(
@@ -112,7 +114,7 @@ public class CommerceOrderModelDocumentContributor
 				_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
 					commerceOrder.getGroupId());
 
-			document.addKeyword(
+			document.addNumber(
 				"commerceChannelId", commerceChannel.getCommerceChannelId());
 
 			CommerceOrderType commerceOrderType =
@@ -125,7 +127,7 @@ public class CommerceOrderModelDocumentContributor
 					commerceOrderType.getExternalReferenceCode(), true);
 			}
 
-			document.addKeyword(
+			document.addNumber(
 				"commerceOrderTypeId", commerceOrder.getCommerceOrderTypeId());
 
 			if (commerceOrderType != null) {
@@ -144,8 +146,12 @@ public class CommerceOrderModelDocumentContributor
 			document.addKeyword(
 				"externalReferenceCode",
 				commerceOrder.getExternalReferenceCode(), true);
+
+			List<CommerceOrderItem> commerceOrderItems =
+				commerceOrder.getCommerceOrderItems();
+
 			document.addNumber(
-				"itemsQuantity", _getItemsQuantity(commerceOrder));
+				"itemsQuantity", _getItemsQuantity(commerceOrderItems));
 
 			if (user != null) {
 				document.addKeyword(
@@ -156,8 +162,10 @@ public class CommerceOrderModelDocumentContributor
 			document.addDate("orderDate", commerceOrder.getOrderDate());
 			document.addDateSortable("orderDate", commerceOrder.getOrderDate());
 			document.addKeyword(
-				"orderItemNames", _getCommerceOrderItemNames(commerceOrder));
-			document.addKeyword("orderStatus", commerceOrder.getOrderStatus());
+				"orderItemNames",
+				_getCommerceOrderItemNames(
+					commerceOrderItems, commerceOrder.getGroupId()));
+			document.addNumber("orderStatus", commerceOrder.getOrderStatus());
 			document.addNumber(
 				"paymentStatus", commerceOrder.getPaymentStatus());
 			document.addKeyword(
@@ -187,7 +195,10 @@ public class CommerceOrderModelDocumentContributor
 			}
 
 			document.addKeyword(
-				"sku", _getCommerceOrderItemSKUs(commerceOrder));
+				"sku",
+				TransformUtil.transformToArray(
+					commerceOrderItems, CommerceOrderItem::getSku,
+					String.class));
 
 			if (address != null) {
 				document.addKeyword("street1", address.getStreet1());
@@ -212,15 +223,13 @@ public class CommerceOrderModelDocumentContributor
 		}
 	}
 
-	private String[] _getCommerceOrderItemNames(CommerceOrder commerceOrder) {
+	private String[] _getCommerceOrderItemNames(
+		List<CommerceOrderItem> commerceOrderItems, long groupId) {
+
 		List<String> commerceOrderItemNamesList = new ArrayList<>();
 
-		for (Locale locale :
-				_language.getAvailableLocales(commerceOrder.getGroupId())) {
-
-			for (CommerceOrderItem commerceOrderItem :
-					commerceOrder.getCommerceOrderItems()) {
-
+		for (Locale locale : _language.getAvailableLocales(groupId)) {
+			for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
 				String commerceOrderItemName = commerceOrderItem.getName(
 					locale);
 
@@ -236,25 +245,12 @@ public class CommerceOrderModelDocumentContributor
 		return commerceOrderItemNamesList.toArray(new String[0]);
 	}
 
-	private String[] _getCommerceOrderItemSKUs(CommerceOrder commerceOrder) {
-		List<String> commerceOrderItemSKUsList = new ArrayList<>();
+	private BigDecimal _getItemsQuantity(
+		List<CommerceOrderItem> commerceOrderItems) {
 
-		List<CommerceOrderItem> commerceOrderItems =
-			commerceOrder.getCommerceOrderItems();
-
-		for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
-			commerceOrderItemSKUsList.add(commerceOrderItem.getSku());
-		}
-
-		return commerceOrderItemSKUsList.toArray(new String[0]);
-	}
-
-	private BigDecimal _getItemsQuantity(CommerceOrder commerceOrder) {
 		BigDecimal count = BigDecimal.ZERO;
 
-		for (CommerceOrderItem commerceOrderItem :
-				commerceOrder.getCommerceOrderItems()) {
-
+		for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
 			count = count.add(commerceOrderItem.getQuantity());
 		}
 

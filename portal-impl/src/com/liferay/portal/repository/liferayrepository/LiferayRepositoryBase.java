@@ -146,13 +146,8 @@ public abstract class LiferayRepositoryBase implements CapabilityProvider {
 	protected SortedArrayList<Long> getLongList(
 		ServiceContext serviceContext, String name) {
 
-		String value = ParamUtil.getString(serviceContext, name);
-
-		if (value == null) {
-			return new SortedArrayList<>();
-		}
-
-		long[] longArray = StringUtil.split(value, 0L);
+		long[] longArray = StringUtil.split(
+			ParamUtil.getString(serviceContext, name), 0L);
 
 		SortedArrayList<Long> longList = new SortedArrayList<>();
 
@@ -161,14 +156,6 @@ public abstract class LiferayRepositoryBase implements CapabilityProvider {
 		}
 
 		return longList;
-	}
-
-	protected boolean isDefaultRepository() {
-		if (_groupId == _repositoryId) {
-			return true;
-		}
-
-		return false;
 	}
 
 	protected long toFolderId(long folderId) {

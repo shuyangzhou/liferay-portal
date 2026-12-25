@@ -45,7 +45,6 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 			HttpServletRequest httpServletRequest)
 		throws ConfigurationException {
 
-		_configurationProvider = configurationProvider;
 		_groupLocalService = groupLocalService;
 		_httpServletRequest = httpServletRequest;
 
@@ -262,7 +261,6 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 			cpOptionsSearchFacetTermDisplayContext;
 	}
 
-	private final ConfigurationProvider _configurationProvider;
 	private final CPOptionFacetsPortletInstanceConfiguration
 		_cpOptionFacetsPortletInstanceConfiguration;
 	private CPOptionLocalService _cpOptionLocalService;

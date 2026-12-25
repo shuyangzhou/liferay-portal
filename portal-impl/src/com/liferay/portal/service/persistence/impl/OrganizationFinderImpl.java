@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.persistence.impl;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryPos;
@@ -28,7 +29,9 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.model.impl.OrganizationImpl;
 import com.liferay.util.dao.orm.CustomSQLUtil;
 
-import java.util.ArrayList;
+import java.io.Serializable;
+
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -236,7 +239,9 @@ public class OrganizationFinderImpl
 			}
 
 			queryPos.add(names, 2);
-			queryPos.add(streets, 6);
+			queryPos.add(streets, 2);
+			queryPos.add(streets, 2);
+			queryPos.add(streets, 2);
 
 			if (regionId != null) {
 				queryPos.add(regionId);
@@ -453,7 +458,9 @@ public class OrganizationFinderImpl
 			}
 
 			queryPos.add(names, 2);
-			queryPos.add(streets, 6);
+			queryPos.add(streets, 2);
+			queryPos.add(streets, 2);
+			queryPos.add(streets, 2);
 
 			if (regionId != null) {
 				queryPos.add(regionId);
@@ -468,21 +475,15 @@ public class OrganizationFinderImpl
 			queryPos.add(cities, 2);
 			queryPos.add(zips, 2);
 
-			List<Organization> organizations = new ArrayList<>();
-
-			Iterator<Long> iterator = (Iterator<Long>)QueryUtil.iterate(
+			List<Long> organizationIds = (List<Long>)QueryUtil.list(
 				sqlQuery, getDialect(), start, end);
 
-			while (iterator.hasNext()) {
-				Long organizationId = iterator.next();
+			Map<Serializable, Organization> organizationsMap =
+				OrganizationUtil.fetchByPrimaryKeys(
+					new HashSet<>(organizationIds));
 
-				Organization organization = OrganizationUtil.findByPrimaryKey(
-					organizationId.longValue());
-
-				organizations.add(organization);
-			}
-
-			return organizations;
+			return TransformUtil.transform(
+				organizationIds, organizationsMap::get);
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);

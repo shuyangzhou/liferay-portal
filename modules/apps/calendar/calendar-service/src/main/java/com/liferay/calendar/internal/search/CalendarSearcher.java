@@ -27,7 +27,7 @@ public class CalendarSearcher extends BaseSearcher {
 			Field.COMPANY_ID, Field.ENTRY_CLASS_NAME, Field.ENTRY_CLASS_PK,
 			Field.UID);
 		setDefaultSelectedLocalizedFieldNames(
-			Field.DESCRIPTION, Field.NAME, "resourceName");
+			Field.DESCRIPTION, Field.NAME, CalendarField.RESOURCE_NAME);
 		setFilterSearch(true);
 		setPermissionAware(true);
 		setSelectAllLocales(true);

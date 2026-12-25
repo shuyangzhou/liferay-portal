@@ -32,7 +32,6 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
-import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
@@ -80,6 +79,16 @@ public class MicroblogsEntryLocalServiceImpl
 		Date date = new Date();
 
 		_validate(type, parentMicroblogsEntryId);
+
+		if ((type == MicroblogsEntryConstants.TYPE_REPOST) &&
+			(parentMicroblogsEntryId != 0)) {
+
+			MicroblogsEntry parentMicroblogsEntry =
+				microblogsEntryPersistence.findByPrimaryKey(
+					parentMicroblogsEntryId);
+
+			content = parentMicroblogsEntry.getContent();
+		}
 
 		long microblogsEntryId = counterLocalService.increment();
 
@@ -153,7 +162,8 @@ public class MicroblogsEntryLocalServiceImpl
 		MicroblogsEntry microblogsEntry =
 			microblogsEntryPersistence.findByPrimaryKey(microblogsEntryId);
 
-		return deleteMicroblogsEntry(microblogsEntry);
+		return microblogsEntryLocalService.deleteMicroblogsEntry(
+			microblogsEntry);
 	}
 
 	@Override
@@ -193,6 +203,13 @@ public class MicroblogsEntryLocalServiceImpl
 			// Social
 
 			_socialActivityLocalService.deleteActivities(
+				MicroblogsEntry.class.getName(),
+				curMicroblogsEntry.getMicroblogsEntryId());
+
+			// Subscriptions
+
+			_subscriptionLocalService.deleteSubscriptions(
+				curMicroblogsEntry.getCompanyId(),
 				MicroblogsEntry.class.getName(),
 				curMicroblogsEntry.getMicroblogsEntryId());
 		}
@@ -280,7 +297,11 @@ public class MicroblogsEntryLocalServiceImpl
 			microblogsEntryPersistence.findByPrimaryKey(microblogsEntryId);
 
 		microblogsEntry.setModifiedDate(new Date());
-		microblogsEntry.setContent(content);
+
+		if (microblogsEntry.getType() != MicroblogsEntryConstants.TYPE_REPOST) {
+			microblogsEntry.setContent(content);
+		}
+
 		microblogsEntry.setSocialRelationType(socialRelationType);
 
 		microblogsEntry = microblogsEntryPersistence.update(microblogsEntry);
@@ -326,7 +347,7 @@ public class MicroblogsEntryLocalServiceImpl
 				_subscriptionLocalService.getSubscription(
 					microblogsEntry.getCompanyId(), userId,
 					MicroblogsEntry.class.getName(),
-					microblogsEntry.getParentMicroblogsEntryId());
+					MicroblogsUtil.getRootMicroblogsEntryId(microblogsEntry));
 
 			return subscription.getSubscriptionId();
 		}
@@ -512,69 +533,47 @@ public class MicroblogsEntryLocalServiceImpl
 				JSONObject notificationEventJSONObject)
 			throws PortalException {
 
-			int count = receiverUserIds.size();
+			for (long receiverUserId : receiverUserIds) {
+				notificationEventJSONObject.put(
+					"subscriptionId",
+					_getSubscriptionId(receiverUserId, microblogsEntry));
 
-			int pages = count / Indexer.DEFAULT_INTERVAL;
+				int notificationType = MicroblogsUtil.getNotificationType(
+					microblogsEntry, receiverUserId,
+					UserNotificationDeliveryConstants.TYPE_PUSH);
 
-			for (int i = 0; i <= pages; i++) {
-				int start = i * Indexer.DEFAULT_INTERVAL;
-
-				int end = start + Indexer.DEFAULT_INTERVAL;
-
-				if (count < end) {
-					end = count;
-				}
-
-				for (int j = start; j < end; j++) {
-					notificationEventJSONObject.put(
-						"subscriptionId",
-						_getSubscriptionId(
-							receiverUserIds.get(j), microblogsEntry));
-
-					int notificationType = MicroblogsUtil.getNotificationType(
-						microblogsEntry, receiverUserIds.get(j),
-						UserNotificationDeliveryConstants.TYPE_PUSH);
-
-					if (notificationType !=
-							MicroblogsEntryConstants.
-								NOTIFICATION_TYPE_UNKNOWN) {
-
-						notificationEventJSONObject.put(
-							"notificationType", notificationType);
-
-						_userNotificationEventLocalService.
-							sendUserNotificationEvents(
-								receiverUserIds.get(j),
-								MicroblogsPortletKeys.MICROBLOGS,
-								UserNotificationDeliveryConstants.TYPE_PUSH,
-								notificationEventJSONObject);
-					}
-
-					notificationType = MicroblogsUtil.getNotificationType(
-						microblogsEntry, receiverUserIds.get(j),
-						UserNotificationDeliveryConstants.TYPE_WEBSITE);
-
-					if (notificationType ==
-							MicroblogsEntryConstants.
-								NOTIFICATION_TYPE_UNKNOWN) {
-
-						continue;
-					}
+				if (notificationType !=
+						MicroblogsEntryConstants.NOTIFICATION_TYPE_UNKNOWN) {
 
 					notificationEventJSONObject.put(
 						"notificationType", notificationType);
 
 					_userNotificationEventLocalService.
 						sendUserNotificationEvents(
-							receiverUserIds.get(j),
-							MicroblogsPortletKeys.MICROBLOGS,
-							UserNotificationDeliveryConstants.TYPE_WEBSITE,
+							receiverUserId, MicroblogsPortletKeys.MICROBLOGS,
+							UserNotificationDeliveryConstants.TYPE_PUSH,
 							notificationEventJSONObject);
 				}
+
+				notificationType = MicroblogsUtil.getNotificationType(
+					microblogsEntry, receiverUserId,
+					UserNotificationDeliveryConstants.TYPE_WEBSITE);
+
+				if (notificationType ==
+						MicroblogsEntryConstants.NOTIFICATION_TYPE_UNKNOWN) {
+
+					continue;
+				}
+
+				notificationEventJSONObject.put(
+					"notificationType", notificationType);
+
+				_userNotificationEventLocalService.sendUserNotificationEvents(
+					receiverUserId, MicroblogsPortletKeys.MICROBLOGS,
+					UserNotificationDeliveryConstants.TYPE_WEBSITE,
+					notificationEventJSONObject);
 			}
 		}
-
-		private static final long serialVersionUID = 1L;
 
 		private final MicroblogsEntry _microblogsEntry;
 		private final JSONObject _notificationEventJSONObject;

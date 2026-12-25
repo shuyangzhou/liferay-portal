@@ -76,6 +76,20 @@ public class LiferayDispatchTargets {
 			servletName, servletPath);
 	}
 
+	public LiferayDispatchTargets(
+		LiferayDispatchTargets liferayDispatchTargets) {
+
+		this(
+			liferayDispatchTargets._endpointRegistration,
+			liferayDispatchTargets._liferayContextController,
+			liferayDispatchTargets._matchingFilterRegistrations,
+			liferayDispatchTargets._pathInfo,
+			liferayDispatchTargets._queryString,
+			liferayDispatchTargets._requestURI,
+			liferayDispatchTargets._servletName,
+			liferayDispatchTargets._servletPath);
+	}
+
 	public void addRequestParameters(HttpServletRequest httpServletRequest) {
 		if (_queryString == null) {
 			_parameterMap = httpServletRequest.getParameterMap();

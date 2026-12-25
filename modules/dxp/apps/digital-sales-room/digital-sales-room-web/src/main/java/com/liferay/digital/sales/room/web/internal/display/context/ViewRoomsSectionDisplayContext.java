@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.service.UserGroupRoleLocalServiceUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -210,7 +211,8 @@ public class ViewRoomsSectionDisplayContext extends BaseSectionDisplayContext {
 					themeDisplay.getPathFriendlyURLPublic(),
 					DSRConstants.DSR_FRIENDLY_URL, "/e/room-settings/",
 					PortalUtil.getClassNameId(objectDefinition.getClassName()),
-					"/{id}?redirect=", themeDisplay.getURLCurrent())
+					"/{id}?redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).setIcon(
 				"cog"
 			).setLabel(

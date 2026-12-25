@@ -105,6 +105,10 @@ public class CustomFieldsUtil {
 		for (CustomField customField : customFields) {
 			CustomValue customValue = customField.getCustomValue();
 
+			if (customValue == null) {
+				continue;
+			}
+
 			Object data = customValue.getData();
 
 			if ((data == null) && (customValue.getData_i18n() == null) &&
@@ -182,6 +186,11 @@ public class CustomFieldsUtil {
 			}
 			else if (ExpandoColumnConstants.GEOLOCATION == attributeType) {
 				Geo geo = customValue.getGeo();
+
+				if (geo == null) {
+					throw new IllegalArgumentException(
+						"Unable to read geolocation of custom field " + name);
+				}
 
 				map.put(
 					name,

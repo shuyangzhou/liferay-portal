@@ -26,6 +26,7 @@ page import="com.liferay.commerce.inventory.exception.CommerceInventoryWarehouse
 page import="com.liferay.commerce.inventory.exception.DuplicateCommerceInventoryWarehouseExternalReferenceCodeException" %><%@
 page import="com.liferay.commerce.inventory.exception.MVCCException" %><%@
 page import="com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseException" %><%@
+page import="com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseItemException" %><%@
 page import="com.liferay.commerce.inventory.model.CommerceInventoryWarehouse" %><%@
 page import="com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem" %><%@
 page import="com.liferay.commerce.product.model.CPInstance" %><%@

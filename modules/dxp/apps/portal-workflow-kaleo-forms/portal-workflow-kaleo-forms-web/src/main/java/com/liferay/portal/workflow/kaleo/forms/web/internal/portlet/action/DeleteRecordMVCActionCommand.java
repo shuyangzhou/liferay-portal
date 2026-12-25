@@ -85,6 +85,9 @@ public class DeleteRecordMVCActionCommand
 					public Void call() throws Exception {
 						ddlRecordLocalService.deleteRecord(ddlRecordId);
 
+						assetEntryLocalService.deleteEntry(
+							KaleoProcess.class.getName(), ddlRecordId);
+
 						_workflowInstanceLinkLocalService.
 							deleteWorkflowInstanceLinks(
 								themeDisplay.getCompanyId(),

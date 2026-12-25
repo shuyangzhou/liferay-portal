@@ -19,7 +19,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -70,8 +71,8 @@ public class ViewRoomsSectionDisplayContextTest {
 
 	@Before
 	public void setUp() throws PortalException {
-		_licenseManagerUtilMockedStatic.when(
-			() -> LicenseManagerUtil.isAppEnabled(App.DSR)
+		_entitlementManagerUtilMockedStatic.when(
+			() -> EntitlementManagerUtil.isAppEnabled(App.DSR)
 		).thenReturn(
 			true
 		);
@@ -241,9 +242,9 @@ public class ViewRoomsSectionDisplayContextTest {
 
 	@After
 	public void tearDown() {
+		_entitlementManagerUtilMockedStatic.close();
 		_languageUtilMockedStatic.close();
 		_layoutSetPrototypeLocalServiceUtilMockedStatic.close();
-		_licenseManagerUtilMockedStatic.close();
 		_portalUtilMockedStatic.close();
 		_roleLocalServiceUtilMockedStatic.close();
 		_userGroupRoleLocalServiceUtilMockedStatic.close();
@@ -349,7 +350,8 @@ public class ViewRoomsSectionDisplayContextTest {
 		_assertFDSActionDropdownItem(
 			StringBundler.concat(
 				DSRConstants.DSR_FRIENDLY_URL, "/e/room-settings/",
-				_CLASS_NAME_ID, "/{id}?redirect=", _URL_CURRENT),
+				_CLASS_NAME_ID, "/{id}?redirect=",
+				URLCodec.encodeURL(_URL_CURRENT)),
 			"cog", "settings", "Room Settings", null, "update", null,
 			fdsActionDropdownItems.get(3));
 		_assertFDSActionDropdownItem(
@@ -522,8 +524,8 @@ public class ViewRoomsSectionDisplayContextTest {
 			true
 		);
 
-		_licenseManagerUtilMockedStatic.when(
-			() -> LicenseManagerUtil.isAppEnabled(App.DSR)
+		_entitlementManagerUtilMockedStatic.when(
+			() -> EntitlementManagerUtil.isAppEnabled(App.DSR)
 		).thenReturn(
 			false
 		);
@@ -565,8 +567,11 @@ public class ViewRoomsSectionDisplayContextTest {
 
 	private static final String _GROUP_DISPLAY_URL = "groupDisplayURL";
 
-	private static final String _URL_CURRENT = "currentURL";
+	private static final String _URL_CURRENT = "/rooms?delta=20&start=2";
 
+	private final MockedStatic<EntitlementManagerUtil>
+		_entitlementManagerUtilMockedStatic = Mockito.mockStatic(
+			EntitlementManagerUtil.class);
 	private final Group _group = Mockito.mock(Group.class);
 	private final MockedStatic<LanguageUtil> _languageUtilMockedStatic =
 		Mockito.mockStatic(LanguageUtil.class);
@@ -575,9 +580,6 @@ public class ViewRoomsSectionDisplayContextTest {
 	private final MockedStatic<LayoutSetPrototypeLocalServiceUtil>
 		_layoutSetPrototypeLocalServiceUtilMockedStatic = Mockito.mockStatic(
 			LayoutSetPrototypeLocalServiceUtil.class);
-	private final MockedStatic<LicenseManagerUtil>
-		_licenseManagerUtilMockedStatic = Mockito.mockStatic(
-			LicenseManagerUtil.class);
 	private final ObjectDefinition _objectDefinition = Mockito.mock(
 		ObjectDefinition.class);
 	private final PermissionChecker _permissionChecker = Mockito.mock(

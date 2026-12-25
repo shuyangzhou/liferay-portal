@@ -5,16 +5,17 @@
 
 package com.liferay.frontend.taglib.form.navigator.internal.osgi.commands;
 
+import com.liferay.frontend.taglib.form.navigator.FormNavigatorCategoryProvider;
+import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.osgi.util.osgi.commands.OSGiCommands;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.servlet.taglib.ui.FormNavigatorCategoryUtil;
-import com.liferay.portal.kernel.servlet.taglib.ui.FormNavigatorEntry;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.HashSet;
@@ -25,6 +26,7 @@ import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alejandro Tardín
@@ -41,7 +43,7 @@ public class FormNavigatorOSGiCommands implements OSGiCommands {
 	public void getPossibleConfigurations() {
 		for (String formNavigatorId : _getAllFormNavigatorIds()) {
 			String[] formNavigatorCategoryKeys =
-				FormNavigatorCategoryUtil.getKeys(formNavigatorId);
+				_formNavigatorCategoryProvider.getKeys(formNavigatorId);
 
 			System.out.println(formNavigatorId);
 
@@ -56,8 +58,8 @@ public class FormNavigatorOSGiCommands implements OSGiCommands {
 	}
 
 	public void getPossibleConfigurations(String formNavigatorId) {
-		String[] formNavigatorCategoryKeys = FormNavigatorCategoryUtil.getKeys(
-			formNavigatorId);
+		String[] formNavigatorCategoryKeys =
+			_formNavigatorCategoryProvider.getKeys(formNavigatorId);
 
 		for (String formNavigatorCategoryKey : formNavigatorCategoryKeys) {
 			System.out.print(
@@ -83,7 +85,9 @@ public class FormNavigatorOSGiCommands implements OSGiCommands {
 							formNavigatorEntry.getCategoryKey()));
 
 					bundleContext.ungetService(serviceReference);
-				}));
+				},
+				new PropertyServiceReferenceComparator<>(
+					"form.navigator.entry.order")));
 	}
 
 	@Deactivate
@@ -139,6 +143,10 @@ public class FormNavigatorOSGiCommands implements OSGiCommands {
 	}
 
 	private final ActivationScope _activationScope = new ActivationScope();
+
+	@Reference
+	private FormNavigatorCategoryProvider _formNavigatorCategoryProvider;
+
 	private ServiceTrackerList<FormNavigatorEntry<?>> _formNavigatorEntries;
 	private ServiceTrackerMap<String, List<FormNavigatorEntry<?>>>
 		_serviceTrackerMap;

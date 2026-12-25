@@ -5,7 +5,6 @@
 
 package com.liferay.calendar.internal.search.spi.model.result.contributor;
 
-import com.liferay.calendar.internal.util.SummaryUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
@@ -31,20 +30,16 @@ public class CalendarBookingModelSummaryContributor
 	public Summary getSummary(
 		Document document, Locale locale, String snippet) {
 
-		Locale snippetLocale = SummaryUtil.getSnippetLocale(document, locale);
-
 		Locale defaultLocale = LocaleUtil.fromLanguageId(
 			document.get("defaultLanguageId"));
 
-		String localizedTitleName = Field.getLocalizedName(locale, Field.TITLE);
+		Locale snippetLocale = locale;
 
-		if ((snippetLocale == null) &&
-			(document.getField(localizedTitleName) == null)) {
+		if (!_hasSnippet(document, locale) &&
+			(document.getField(Field.getLocalizedName(locale, Field.TITLE)) ==
+				null)) {
 
 			snippetLocale = defaultLocale;
-		}
-		else {
-			snippetLocale = locale;
 		}
 
 		String prefix = Field.SNIPPET + StringPool.UNDERLINE;
@@ -74,6 +69,26 @@ public class CalendarBookingModelSummaryContributor
 		summary.setMaxContentLength(200);
 
 		return summary;
+	}
+
+	private boolean _hasSnippet(Document document, Locale locale) {
+		String prefix = Field.SNIPPET + StringPool.UNDERLINE;
+
+		for (String name :
+				new String[] {
+					Field.ASSET_CATEGORY_TITLES, Field.CONTENT,
+					Field.DESCRIPTION, Field.TITLE
+				}) {
+
+			Field field = document.getField(
+				prefix + Field.getLocalizedName(locale, name));
+
+			if (field != null) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private final HtmlParser _htmlParser;

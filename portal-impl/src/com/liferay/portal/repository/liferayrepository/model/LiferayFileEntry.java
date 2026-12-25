@@ -45,7 +45,7 @@ import java.util.Objects;
 /**
  * @author Alexander Chow
  */
-public class LiferayFileEntry extends LiferayModel implements FileEntry {
+public class LiferayFileEntry implements FileEntry {
 
 	public LiferayFileEntry(DLFileEntry dlFileEntry) {
 		this(dlFileEntry, dlFileEntry.isEscapedModel());
@@ -102,14 +102,6 @@ public class LiferayFileEntry extends LiferayModel implements FileEntry {
 		ExpandoBridge expandoBridge = getExpandoBridge();
 
 		return expandoBridge.getAttributes();
-	}
-
-	public FileVersion getCachedFileVersion() {
-		if (_dlFileVersion == null) {
-			return null;
-		}
-
-		return new LiferayFileVersion(_dlFileVersion);
 	}
 
 	@Override

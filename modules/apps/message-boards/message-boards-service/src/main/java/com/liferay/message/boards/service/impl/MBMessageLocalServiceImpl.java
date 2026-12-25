@@ -55,6 +55,7 @@ import com.liferay.message.boards.util.comparator.MessageCreateDateComparator;
 import com.liferay.message.boards.util.comparator.MessageThreadComparator;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -134,6 +135,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.SubscriptionSender;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.view.count.ViewCountManager;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 import com.liferay.portal.kernel.workflow.WorkflowThreadLocal;
@@ -718,6 +720,18 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 				message.getCompanyId(), MBThread.class.getName(),
 				message.getThreadId());
 
+			// Asset
+
+			_assetEntryLocalService.deleteEntry(
+				MBThread.class.getName(), message.getThreadId());
+
+			// View count
+
+			_viewCountManager.deleteViewCount(
+				message.getCompanyId(),
+				_classNameLocalService.getClassNameId(MBThread.class),
+				message.getThreadId());
+
 			// Thread
 
 			MBThread thread = _mbThreadPersistence.findByPrimaryKey(
@@ -1234,50 +1248,12 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 	public List<MBMessage> getGroupUserMessageBoardMessagesActivity(
 		long groupId, long userId, int start, int end) {
 
-		MBMessageTable aliasMBMessageTable = MBMessageTable.INSTANCE.as(
-			"aliasMBMessageTable");
-
 		DSLQuery dslQuery = DSLQueryFactoryUtil.select(
 			MBMessageTable.INSTANCE
 		).from(
 			MBMessageTable.INSTANCE
 		).where(
-			MBMessageTable.INSTANCE.modifiedDate.in(
-				DSLQueryFactoryUtil.selectDistinct(
-					MBMessageTable.INSTANCE.modifiedDate
-				).from(
-					aliasMBMessageTable
-				).where(
-					MBMessageTable.INSTANCE.rootMessageId.eq(
-						MBMessageTable.INSTANCE.parentMessageId
-					).and(
-						MBMessageTable.INSTANCE.categoryId.eq(
-							aliasMBMessageTable.categoryId)
-					).and(
-						MBMessageTable.INSTANCE.groupId.eq(groupId)
-					).and(
-						MBMessageTable.INSTANCE.userId.eq(userId)
-					)
-				)
-			).or(
-				MBMessageTable.INSTANCE.parentMessageId.eq(
-					0L
-				).and(
-					MBMessageTable.INSTANCE.rootMessageId.notIn(
-						DSLQueryFactoryUtil.select(
-							MBMessageTable.INSTANCE.parentMessageId
-						).from(
-							MBMessageTable.INSTANCE
-						).where(
-							MBMessageTable.INSTANCE.rootMessageId.eq(
-								MBMessageTable.INSTANCE.parentMessageId)
-						))
-				).and(
-					MBMessageTable.INSTANCE.groupId.eq(groupId)
-				).and(
-					MBMessageTable.INSTANCE.userId.eq(userId)
-				)
-			)
+			_getActivityPredicate(groupId, userId)
 		).orderBy(
 			MBMessageTable.INSTANCE.modifiedDate.descending()
 		).limit(
@@ -1291,50 +1267,12 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 	public int getGroupUserMessageBoardMessagesActivityCount(
 		long groupId, long userId) {
 
-		MBMessageTable aliasMBMessageTable = MBMessageTable.INSTANCE.as(
-			"aliasMBMessageTable");
-
 		return mbMessagePersistence.dslQueryCount(
 			DSLQueryFactoryUtil.count(
 			).from(
 				MBMessageTable.INSTANCE
 			).where(
-				MBMessageTable.INSTANCE.modifiedDate.in(
-					DSLQueryFactoryUtil.selectDistinct(
-						MBMessageTable.INSTANCE.modifiedDate
-					).from(
-						aliasMBMessageTable
-					).where(
-						MBMessageTable.INSTANCE.rootMessageId.eq(
-							MBMessageTable.INSTANCE.parentMessageId
-						).and(
-							MBMessageTable.INSTANCE.categoryId.eq(
-								aliasMBMessageTable.categoryId)
-						).and(
-							MBMessageTable.INSTANCE.groupId.eq(groupId)
-						).and(
-							MBMessageTable.INSTANCE.userId.eq(userId)
-						)
-					)
-				).or(
-					MBMessageTable.INSTANCE.parentMessageId.eq(
-						0L
-					).and(
-						MBMessageTable.INSTANCE.groupId.eq(groupId)
-					).and(
-						MBMessageTable.INSTANCE.rootMessageId.notIn(
-							DSLQueryFactoryUtil.select(
-								MBMessageTable.INSTANCE.parentMessageId
-							).from(
-								MBMessageTable.INSTANCE
-							).where(
-								MBMessageTable.INSTANCE.rootMessageId.eq(
-									MBMessageTable.INSTANCE.parentMessageId)
-							))
-					).and(
-						MBMessageTable.INSTANCE.userId.eq(userId)
-					)
-				)
+				_getActivityPredicate(groupId, userId)
 			));
 	}
 
@@ -1850,6 +1788,69 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 		}
 	}
 
+	private Layout _fetchPublishedLayout(MBMessage message, String portletId) {
+		Layout publishedLayout = null;
+
+		for (boolean privateLayout : new boolean[] {false, true}) {
+			for (PortletPreferences portletPreferences :
+					_portletPreferencesLocalService.getPortletPreferences(
+						message.getCompanyId(), message.getGroupId(),
+						PortletKeys.PREFS_OWNER_ID_DEFAULT,
+						PortletKeys.PREFS_OWNER_TYPE_LAYOUT, portletId,
+						privateLayout)) {
+
+				if (!portletId.equals(portletPreferences.getPortletId())) {
+					continue;
+				}
+
+				Layout layout = _layoutLocalService.fetchLayout(
+					portletPreferences.getPlid());
+
+				if ((layout == null) || layout.isSystem() ||
+					!layout.isPublished() ||
+					((publishedLayout != null) &&
+					 (layout.getPriority() >= publishedLayout.getPriority()))) {
+
+					continue;
+				}
+
+				publishedLayout = layout;
+			}
+		}
+
+		return publishedLayout;
+	}
+
+	private Predicate _getActivityPredicate(long groupId, long userId) {
+		return MBMessageTable.INSTANCE.groupId.eq(
+			groupId
+		).and(
+			MBMessageTable.INSTANCE.userId.eq(userId)
+		).and(
+			MBMessageTable.INSTANCE.rootMessageId.eq(
+				MBMessageTable.INSTANCE.parentMessageId
+			).or(
+				MBMessageTable.INSTANCE.parentMessageId.eq(
+					0L
+				).and(
+					MBMessageTable.INSTANCE.rootMessageId.notIn(
+						DSLQueryFactoryUtil.select(
+							MBMessageTable.INSTANCE.parentMessageId
+						).from(
+							MBMessageTable.INSTANCE
+						).where(
+							MBMessageTable.INSTANCE.groupId.eq(
+								groupId
+							).and(
+								MBMessageTable.INSTANCE.rootMessageId.eq(
+									MBMessageTable.INSTANCE.parentMessageId)
+							)
+						))
+				)
+			).withParentheses()
+		);
+	}
+
 	private String _getBody(String subject, String body, String format) {
 		if (!Validator.isBlank(body)) {
 			return body;
@@ -1937,20 +1938,11 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 			MBMessage message, String portletId, ServiceContext serviceContext)
 		throws PortalException {
 
-		List<Layout> layouts = _layoutLocalService.getPublishedLayouts(
-			message.getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+		Layout publishedLayout = _fetchPublishedLayout(message, portletId);
 
-		for (Layout curLayout : layouts) {
-			PortletPreferences portletPreferences =
-				_portletPreferencesLocalService.fetchPortletPreferences(
-					PortletKeys.PREFS_OWNER_ID_DEFAULT,
-					PortletKeys.PREFS_OWNER_TYPE_LAYOUT, curLayout.getPlid(),
-					portletId);
-
-			if (portletPreferences != null) {
-				return _portal.getLayoutFullURL(
-					curLayout, serviceContext.getThemeDisplay(), false);
-			}
+		if (publishedLayout != null) {
+			return _portal.getLayoutFullURL(
+				publishedLayout, serviceContext.getThemeDisplay(), false);
 		}
 
 		String layoutFullURL = StringPool.BLANK;
@@ -2963,6 +2955,9 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 
 	@Reference
 	private UserLocalService _userLocalService;
+
+	@Reference
+	private ViewCountManager _viewCountManager;
 
 	@Reference
 	private WorkflowInstanceLinkLocalService _workflowInstanceLinkLocalService;

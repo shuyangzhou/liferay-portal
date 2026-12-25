@@ -48,6 +48,8 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.Localization;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -84,6 +86,14 @@ public class CPDefinitionModelDocumentContributor
 				_log.debug(
 					"Indexing commerce product definition " + cpDefinition);
 			}
+
+			document.setSortableTextFields(
+				ArrayUtil.append(
+					PropsUtil.getArray(PropsKeys.INDEX_SORTABLE_TEXT_FIELDS),
+					new String[] {
+						CPField.EXTERNAL_REFERENCE_CODE,
+						CPField.PRODUCT_TYPE_NAME
+					}));
 
 			String cpDefinitionDefaultLanguageId =
 				_localization.getDefaultLanguageId(cpDefinition.getName());
@@ -213,7 +223,7 @@ public class CPDefinitionModelDocumentContributor
 					_getCPOptions(cpDefinitionOptionRels), CPOption::getKey,
 					String.class));
 
-			document.addKeyword(
+			document.addNumber(
 				CPField.PRODUCT_ID, cpDefinition.getCProductId());
 			document.addKeyword(
 				CPField.PRODUCT_TYPE_NAME, cpDefinition.getProductTypeName(),
@@ -345,7 +355,7 @@ public class CPDefinitionModelDocumentContributor
 			CommerceCatalog commerceCatalog = cpDefinition.getCommerceCatalog();
 
 			if (commerceCatalog != null) {
-				document.addKeyword(
+				document.addNumber(
 					"commerceCatalogId",
 					commerceCatalog.getCommerceCatalogId());
 			}

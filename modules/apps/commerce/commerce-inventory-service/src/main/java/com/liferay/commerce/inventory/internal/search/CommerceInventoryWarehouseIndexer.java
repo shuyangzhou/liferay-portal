@@ -23,6 +23,9 @@ import com.liferay.portal.kernel.search.Summary;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
@@ -130,6 +133,14 @@ public class CommerceInventoryWarehouseIndexer
 
 		Document document = getBaseModelDocument(
 			CLASS_NAME, commerceInventoryWarehouse);
+
+		document.setSortableTextFields(
+			ArrayUtil.append(
+				PropsUtil.getArray(PropsKeys.INDEX_SORTABLE_TEXT_FIELDS),
+				new String[] {
+					FIELD_CITY, FIELD_COUNTRY_TWO_LETTERS_ISO_CODE,
+					FIELD_STREET_1, "externalReferenceCode", "regionCode"
+				}));
 
 		document.addKeyword(
 			Field.DESCRIPTION, commerceInventoryWarehouse.getDescription(),

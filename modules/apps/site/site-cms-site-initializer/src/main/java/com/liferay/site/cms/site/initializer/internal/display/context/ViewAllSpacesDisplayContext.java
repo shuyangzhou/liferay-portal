@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.cms.site.initializer.internal.util.ActionUtil;
 import com.liferay.site.cms.site.initializer.internal.util.PermissionUtil;
@@ -178,7 +179,8 @@ public class ViewAllSpacesDisplayContext {
 			new FDSActionDropdownItem(
 				StringBundler.concat(
 					ActionUtil.getBaseSpaceSettingsURL(_themeDisplay),
-					"{id}?redirect=", _themeDisplay.getURLCurrent()),
+					"{id}?redirect=",
+					URLCodec.encodeURL(_themeDisplay.getURLCurrent())),
 				"cog", "edit",
 				LanguageUtil.get(_httpServletRequest, "space-settings"), "get",
 				"update", null),
@@ -240,7 +242,7 @@ public class ViewAllSpacesDisplayContext {
 		return StringBundler.concat(
 			_themeDisplay.getPathFriendlyURLPublic(),
 			GroupConstants.CMS_FRIENDLY_URL, "/new-space?backURL=",
-			_themeDisplay.getURLCurrent());
+			URLCodec.encodeURL(_themeDisplay.getURLCurrent()));
 	}
 
 	private FDSActionDropdownItem _getPermissionsFDSActionDropdownItem(

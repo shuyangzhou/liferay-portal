@@ -410,9 +410,14 @@ public class SalesforceObjectEntryManagerImpl
 		if (Validator.isNotNull(search)) {
 			JSONObject responseJSONObject = _objectEntryManagerHttp.get(
 				companyId, getGroupId(objectDefinition, scopeKey),
-				_getLocation(
-					objectDefinition, Pagination.of(1, 200), predicateString,
-					search, null));
+				HttpComponentsUtil.addParameter(
+					"search", "q",
+					StringBundler.concat(
+						"FIND {`",
+						_escape(StringPool.CLOSE_CURLY_BRACE, search),
+						"`} IN ALL FIELDS RETURNING ",
+						objectDefinition.getExternalReferenceCode(), "(Id",
+						predicateString, " LIMIT 2000)")));
 
 			JSONArray jsonArray = responseJSONObject.getJSONArray(
 				"searchRecords");

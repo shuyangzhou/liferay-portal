@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.cms.site.initializer.internal.util.CommentUtil;
 
@@ -69,8 +70,8 @@ public class ViewAssetDisplayContext {
 				GroupConstants.CMS_FRIENDLY_URL,
 				"/edit_content_item?p_l_mode=read&p_p_state=",
 				LiferayWindowState.POP_UP, "&redirect=",
-				_themeDisplay.getURLCurrent(), "&objectEntryId=",
-				_objectEntry.getObjectEntryId())
+				URLCodec.encodeURL(_themeDisplay.getURLCurrent()),
+				"&objectEntryId=", _objectEntry.getObjectEntryId())
 		).put(
 			"getObjectEntryURL",
 			StringBundler.concat(
