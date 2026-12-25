@@ -538,6 +538,13 @@ public class AssetLibraryResourceImpl
 				group = _groupLocalService.updateGroup(group);
 			}
 
+			if (unicodeProperties == null) {
+				mimeTypeSizeLimits =
+					_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+						group.getGroupId());
+				unicodeProperties = new UnicodeProperties(true);
+			}
+
 			_store(group, "googleMapsAPIKey", unicodeProperties);
 
 			DepotEntry updatedDepotEntry = _depotEntryService.updateDepotEntry(

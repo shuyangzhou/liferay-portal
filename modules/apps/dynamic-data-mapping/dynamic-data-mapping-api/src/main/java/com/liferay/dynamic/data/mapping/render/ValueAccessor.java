@@ -12,7 +12,6 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.portal.kernel.util.Accessor;
 
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * @author Marcellus Tavares
@@ -45,10 +44,7 @@ public abstract class ValueAccessor
 
 		DDMForm ddmForm = getDDMForm(ddmFormFieldValue);
 
-		Map<String, DDMFormField> ddmFormFieldsMap =
-			ddmForm.getDDMFormFieldsMap(true);
-
-		return ddmFormFieldsMap.get(ddmFormFieldValue.getName());
+		return ddmForm.getDDMFormField(ddmFormFieldValue.getName(), true);
 	}
 
 	protected Locale locale;

@@ -64,10 +64,6 @@ public class TalendDispatchTaskExecutor extends BaseDispatchTaskExecutor {
 		TalendArchive talendArchive = _fetchTalendArchive(
 			dispatchTrigger.getDispatchTriggerId());
 
-		if (talendArchive == null) {
-			throw new PortalException("Unable to fetch Talend archive");
-		}
-
 		try {
 			if (_log.isTraceEnabled()) {
 				_log.trace(

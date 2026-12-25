@@ -55,16 +55,20 @@ public class DefaultDLViewFileEntryHistoryDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						_uiItemsBuilder::isDownloadActionAvailable,
-						_uiItemsBuilder.createDownloadDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createDownloadDropdownItem())
 					).add(
 						_uiItemsBuilder::isViewVersionActionAvailable,
-						_uiItemsBuilder.createViewVersionDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createViewVersionDropdownItem())
 					).add(
 						_uiItemsBuilder::isRevertToVersionActionAvailable,
-						_uiItemsBuilder.createRevertVersionDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createRevertVersionDropdownItem())
 					).add(
 						_uiItemsBuilder::isCompareToActionAvailable,
-						_uiItemsBuilder.createCompareToDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createCompareToDropdownItem())
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
@@ -73,7 +77,8 @@ public class DefaultDLViewFileEntryHistoryDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						_uiItemsBuilder::isDeleteVersionActionAvailable,
-						_uiItemsBuilder.createDeleteVersionDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createDeleteVersionDropdownItem())
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}

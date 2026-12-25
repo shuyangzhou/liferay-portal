@@ -87,13 +87,17 @@ public class DefaultIGViewFileVersionDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						_uiItemsBuilder::isDownloadActionAvailable,
-						_uiItemsBuilder.createDownloadDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createDownloadDropdownItem())
 					).add(
 						_uiItemsBuilder::isViewOriginalFileActionAvailable,
-						_uiItemsBuilder.createViewOriginalFileDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.
+								createViewOriginalFileDropdownItem())
 					).add(
 						_uiItemsBuilder::isEditActionAvailable,
-						_uiItemsBuilder.createEditDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createEditDropdownItem())
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
@@ -102,10 +106,12 @@ public class DefaultIGViewFileVersionDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						_uiItemsBuilder::isPermissionsActionAvailable,
-						_uiItemsBuilder.createPermissionsDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createPermissionsDropdownItem())
 					).add(
 						_uiItemsBuilder::isDeleteActionAvailable,
-						_uiItemsBuilder.createDeleteDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createDeleteDropdownItem())
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}

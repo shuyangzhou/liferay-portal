@@ -10,11 +10,13 @@ import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.spi.listener.CTEventListener;
 import com.liferay.dynamic.data.mapping.model.DDMFieldAttribute;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.service.change.tracking.CTService;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -39,6 +41,10 @@ public class DDMFieldAttributeCTEventListener implements CTEventListener {
 			(CTService<DDMFieldAttribute>)_ctServiceRegistry.getCTService(
 				_portal.getClassNameId(DDMFieldAttribute.class.getName()));
 
+		Pattern pattern = Pattern.compile(
+			"(\\?|&(?:amp;)?)previewCTCollectionId=" + ctCollectionId +
+				"(?!\\d)(&(?:amp;)?)?");
+
 		ctService.updateWithUnsafeFunction(
 			ddmFieldAttributeCTPersistence -> {
 				for (CTEntry ctEntry : ctEntries) {
@@ -50,21 +56,22 @@ public class DDMFieldAttributeCTEventListener implements CTEventListener {
 						continue;
 					}
 
-					String value = ddmFieldAttribute.getAttributeValue();
+					Matcher matcher = pattern.matcher(
+						ddmFieldAttribute.getAttributeValue());
 
-					String parameter =
-						"previewCTCollectionId=" + ctCollectionId;
-
-					while (value.contains(parameter)) {
-						int index = value.indexOf(parameter);
-
-						value = StringUtil.removeSubstring(
-							value,
-							value.substring(
-								index - 1, index + parameter.length()));
+					if (!matcher.find()) {
+						continue;
 					}
 
-					ddmFieldAttribute.setAttributeValue(value);
+					ddmFieldAttribute.setAttributeValue(
+						matcher.replaceAll(
+							matchResult -> {
+								if (matchResult.group(2) == null) {
+									return StringPool.BLANK;
+								}
+
+								return matchResult.group(1);
+							}));
 
 					ddmFieldAttributeCTPersistence.update(ddmFieldAttribute);
 				}

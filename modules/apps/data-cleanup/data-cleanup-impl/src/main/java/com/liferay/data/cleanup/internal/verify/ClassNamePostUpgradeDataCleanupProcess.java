@@ -95,23 +95,35 @@ public class ClassNamePostUpgradeDataCleanupProcess
 		List<String> tableNames = new ArrayList<>();
 
 		for (String tableName : dbInspector.getTableNames(null)) {
-			if (!dbInspector.hasColumn(tableName, "classNameId") ||
-				StringUtil.equalsIgnoreCase(tableName, "ClassName_")) {
-
+			if (StringUtil.equalsIgnoreCase(tableName, "ClassName_")) {
 				continue;
 			}
 
-			if (!tableNames.isEmpty()) {
-				sb.append(" union all ");
+			try (ResultSet resultSet = dbInspector.getColumnsResultSet(
+					tableName)) {
+
+				while (resultSet.next()) {
+					String columnName = resultSet.getString("COLUMN_NAME");
+
+					if (!StringUtil.endsWith(columnName, "classNameId")) {
+						continue;
+					}
+
+					if (!tableNames.isEmpty()) {
+						sb.append(" union all ");
+					}
+
+					tableNames.add(tableName);
+
+					sb.append("select distinct '");
+					sb.append(tableName);
+					sb.append("' from ");
+					sb.append(tableName);
+					sb.append(" where ");
+					sb.append(columnName);
+					sb.append(" = ?");
+				}
 			}
-
-			tableNames.add(tableName);
-
-			sb.append("select distinct '");
-			sb.append(tableName);
-			sb.append("' from ");
-			sb.append(tableName);
-			sb.append(" where classNameId = ?");
 		}
 
 		String usedTableNamesSQL = sb.toString();

@@ -34,7 +34,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.servlet.BrowserSnifferUtil;
-import com.liferay.portlet.asset.util.comparator.AssetVocabularyGroupLocalizedTitleComparator;
 import com.liferay.taglib.security.PermissionsURLTag;
 
 import jakarta.portlet.PortletException;
@@ -46,7 +45,6 @@ import jakarta.portlet.WindowStateException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -387,6 +385,26 @@ public class DLViewDisplayContext {
 	}
 
 	public boolean isUploadable() throws PortalException {
+		if (_uploadable == null) {
+			_uploadable = _isUploadable();
+		}
+
+		return _uploadable;
+	}
+
+	private PortletURL _getCurrentPortletURL() {
+		return PortletURLUtil.getCurrent(_renderRequest, _renderResponse);
+	}
+
+	private long _getFileEntryTypeId() {
+		return _dlAdminDisplayContext.getFileEntryTypeId();
+	}
+
+	private String _getNavigation() {
+		return _dlAdminDisplayContext.getNavigation();
+	}
+
+	private boolean _isUploadable() throws PortalException {
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
@@ -400,16 +418,11 @@ public class DLViewDisplayContext {
 			return false;
 		}
 
-		List<AssetVocabulary> assetVocabularies = new ArrayList<>(
+		List<AssetVocabulary> assetVocabularies =
 			AssetVocabularyServiceUtil.getGroupVocabularies(
 				SiteConnectedGroupGroupProviderUtil.
 					getCurrentAndAncestorSiteAndDepotGroupIds(
-						themeDisplay.getScopeGroupId())));
-
-		assetVocabularies.sort(
-			new AssetVocabularyGroupLocalizedTitleComparator(
-				themeDisplay.getScopeGroupId(), themeDisplay.getLocale(),
-				true));
+						themeDisplay.getScopeGroupId()));
 
 		long classNameId = ClassNameLocalServiceUtil.getClassNameId(
 			DLFileEntryConstants.getClassName());
@@ -427,23 +440,12 @@ public class DLViewDisplayContext {
 		return true;
 	}
 
-	private PortletURL _getCurrentPortletURL() {
-		return PortletURLUtil.getCurrent(_renderRequest, _renderResponse);
-	}
-
-	private long _getFileEntryTypeId() {
-		return _dlAdminDisplayContext.getFileEntryTypeId();
-	}
-
-	private String _getNavigation() {
-		return _dlAdminDisplayContext.getNavigation();
-	}
-
 	private final DLAdminDisplayContext _dlAdminDisplayContext;
 	private final DLPortletInstanceSettingsHelper
 		_dlPortletInstanceSettingsHelper;
 	private final HttpServletRequest _httpServletRequest;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
+	private Boolean _uploadable;
 
 }

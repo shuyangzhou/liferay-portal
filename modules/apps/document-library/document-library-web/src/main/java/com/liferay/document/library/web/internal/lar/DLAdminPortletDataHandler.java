@@ -206,6 +206,13 @@ public class DLAdminPortletDataHandler extends BasePortletDataHandler {
 		portletPreferences.setValue("showFoldersSearch", StringPool.BLANK);
 		portletPreferences.setValue("showSubfolders", StringPool.BLANK);
 
+		portletPreferences.reset("displayViews");
+		portletPreferences.reset("enableRatings");
+		portletPreferences.reset("enableRelatedAssets");
+		portletPreferences.reset("entriesPerPage");
+		portletPreferences.reset("entryColumns");
+		portletPreferences.reset("showActions");
+
 		return portletPreferences;
 	}
 

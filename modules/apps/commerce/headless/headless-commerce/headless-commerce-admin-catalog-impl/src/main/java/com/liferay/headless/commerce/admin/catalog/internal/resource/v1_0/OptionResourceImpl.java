@@ -332,8 +332,6 @@ public class OptionResourceImpl
 	private Option _updateOption(CPOption cpOption, Option option)
 		throws Exception {
 
-		Option.FieldType fieldType = option.getFieldType();
-
 		ServiceContext serviceContext =
 			_serviceContextHelper.getServiceContext();
 
@@ -344,12 +342,15 @@ public class OptionResourceImpl
 			cpOption.getCPOptionId(),
 			LanguageUtils.getLocalizedMap(option.getName()),
 			LanguageUtils.getLocalizedMap(option.getDescription()),
-			fieldType.getValue(),
+			GetterUtil.getString(
+				option.getFieldTypeAsString(),
+				cpOption.getCommerceOptionTypeKey()),
 			GetterUtil.get(option.getFacetable(), cpOption.isFacetable()),
 			GetterUtil.get(option.getRequired(), cpOption.isRequired()),
 			GetterUtil.get(
 				option.getSkuContributor(), cpOption.isSkuContributor()),
-			option.getKey(), serviceContext);
+			GetterUtil.getString(option.getKey(), cpOption.getKey()),
+			serviceContext);
 
 		return _toOption(cpOption.getCPOptionId());
 	}

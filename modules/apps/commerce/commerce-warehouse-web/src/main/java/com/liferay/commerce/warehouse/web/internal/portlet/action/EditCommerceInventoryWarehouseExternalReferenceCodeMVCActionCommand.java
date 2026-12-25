@@ -10,10 +10,9 @@ import com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseExceptio
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.commerce.product.constants.CPPortletKeys;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 
@@ -61,26 +60,18 @@ public class EditCommerceInventoryWarehouseExternalReferenceCodeMVCActionCommand
 		catch (Exception exception) {
 			if (exception instanceof
 					DuplicateCommerceInventoryWarehouseExternalReferenceCodeException ||
-				exception instanceof NoSuchInventoryWarehouseException) {
+				exception instanceof NoSuchInventoryWarehouseException ||
+				exception instanceof PrincipalException) {
 
 				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCommerceInventoryWarehouseExternalReferenceCodeMVCActionCommand.
-			class);
 
 	@Reference
 	private CommerceInventoryWarehouseService

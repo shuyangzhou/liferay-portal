@@ -458,9 +458,25 @@ public class ShipmentResourceImpl
 			shipment.getShippingMethodExternalReferenceCode();
 
 		if (Validator.isNull(shippingMethodExternalReferenceCode)) {
-			return GetterUtil.get(
+			long commerceShippingMethodId = GetterUtil.get(
 				shipment.getShippingMethodId(),
 				defaultCommerceShippingMethodId);
+
+			if ((commerceShippingMethodId == 0) ||
+				(commerceShippingMethodId == defaultCommerceShippingMethodId)) {
+
+				return commerceShippingMethodId;
+			}
+
+			CommerceShippingMethod commerceShippingMethod =
+				_commerceShippingMethodService.getCommerceShippingMethod(
+					commerceShippingMethodId);
+
+			if (commerceShippingMethod.getGroupId() != groupId) {
+				throw new NoSuchShippingMethodException();
+			}
+
+			return commerceShippingMethodId;
 		}
 
 		CommerceShippingMethod commerceShippingMethod =

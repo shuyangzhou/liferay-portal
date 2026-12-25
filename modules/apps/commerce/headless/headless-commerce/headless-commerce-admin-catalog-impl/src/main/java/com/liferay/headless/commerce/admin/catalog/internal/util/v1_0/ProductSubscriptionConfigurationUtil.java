@@ -10,7 +10,10 @@ import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductSubscriptionConfiguration;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
+
+import java.util.Map;
 
 /**
  * @author Alessio Antonio Rendina
@@ -23,25 +26,6 @@ public class ProductSubscriptionConfigurationUtil {
 			CPDefinition cpDefinition)
 		throws PortalException {
 
-		String deliverySubscriptionTypeValue = null;
-
-		ProductSubscriptionConfiguration.DeliverySubscriptionType
-			deliverySubscriptionType =
-				productSubscriptionConfiguration.getDeliverySubscriptionType();
-
-		if (deliverySubscriptionType != null) {
-			deliverySubscriptionTypeValue = deliverySubscriptionType.getValue();
-		}
-
-		String subscriptionTypeValue = null;
-
-		ProductSubscriptionConfiguration.SubscriptionType subscriptionType =
-			productSubscriptionConfiguration.getSubscriptionType();
-
-		if (subscriptionType != null) {
-			subscriptionTypeValue = subscriptionType.getValue();
-		}
-
 		return cpDefinitionService.updateSubscriptionInfo(
 			cpDefinition.getCPDefinitionId(),
 			GetterUtil.get(
@@ -50,11 +34,12 @@ public class ProductSubscriptionConfigurationUtil {
 			GetterUtil.get(
 				productSubscriptionConfiguration.getLength(),
 				cpDefinition.getSubscriptionLength()),
-			subscriptionTypeValue,
-			UnicodePropertiesBuilder.create(
-				productSubscriptionConfiguration.getSubscriptionTypeSettings(),
-				true
-			).build(),
+			GetterUtil.getString(
+				productSubscriptionConfiguration.getSubscriptionTypeAsString(),
+				cpDefinition.getSubscriptionType()),
+			_getUnicodeProperties(
+				cpDefinition.getSubscriptionTypeSettingsUnicodeProperties(),
+				productSubscriptionConfiguration.getSubscriptionTypeSettings()),
 			GetterUtil.get(
 				productSubscriptionConfiguration.getNumberOfLength(),
 				cpDefinition.getMaxSubscriptionCycles()),
@@ -66,16 +51,31 @@ public class ProductSubscriptionConfigurationUtil {
 				productSubscriptionConfiguration.
 					getDeliverySubscriptionLength(),
 				cpDefinition.getDeliverySubscriptionLength()),
-			deliverySubscriptionTypeValue,
-			UnicodePropertiesBuilder.create(
+			GetterUtil.getString(
 				productSubscriptionConfiguration.
-					getDeliverySubscriptionTypeSettings(),
-				true
-			).build(),
+					getDeliverySubscriptionTypeAsString(),
+				cpDefinition.getDeliverySubscriptionType()),
+			_getUnicodeProperties(
+				cpDefinition.
+					getDeliverySubscriptionTypeSettingsUnicodeProperties(),
+				productSubscriptionConfiguration.
+					getDeliverySubscriptionTypeSettings()),
 			GetterUtil.get(
 				productSubscriptionConfiguration.
 					getDeliverySubscriptionNumberOfLength(),
 				cpDefinition.getDeliveryMaxSubscriptionCycles()));
+	}
+
+	private static UnicodeProperties _getUnicodeProperties(
+		UnicodeProperties defaultUnicodeProperties, Map<String, String> map) {
+
+		if (map == null) {
+			return defaultUnicodeProperties;
+		}
+
+		return UnicodePropertiesBuilder.create(
+			map, true
+		).build();
 	}
 
 }

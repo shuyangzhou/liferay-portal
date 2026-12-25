@@ -49,9 +49,6 @@ public class CPDefinitionKeywordQueryContributor
 			booleanQuery, searchContext, CPField.ASSET_CATEGORY_NAMES + ".text",
 			false);
 		_queryHelper.addSearchTerm(
-			booleanQuery, searchContext, CPField.EXTERNAL_REFERENCE_CODE,
-			false);
-		_queryHelper.addSearchTerm(
 			booleanQuery, searchContext, CPField.GTINS, false);
 		_queryHelper.addSearchTerm(
 			booleanQuery, searchContext, CPField.PRODUCT_ID, false);
@@ -103,6 +100,9 @@ public class CPDefinitionKeywordQueryContributor
 			booleanQuery.add(
 				_getTrailingWildcardQuery(
 					CPField.ASSET_CATEGORY_NAMES, keywords),
+				BooleanClauseOccur.SHOULD);
+			booleanQuery.add(
+				new TermQuery(CPField.EXTERNAL_REFERENCE_CODE, keywords),
 				BooleanClauseOccur.SHOULD);
 
 			BooleanQuery searchQuery = new BooleanQuery();

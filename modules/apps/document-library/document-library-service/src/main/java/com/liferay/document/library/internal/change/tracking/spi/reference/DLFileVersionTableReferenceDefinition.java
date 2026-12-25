@@ -13,6 +13,7 @@ import com.liferay.document.library.content.model.DLContentTable;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryTable;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeTable;
+import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFileVersionTable;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.model.DLFolderTable;
@@ -163,6 +164,122 @@ public class DLFileVersionTableReferenceDefinition
 				DLContentTable.INSTANCE
 			).innerJoinON(
 				DLFileVersionTable.INSTANCE,
+				DSLFunctionFactoryUtil.concat(
+					DLFileVersionTable.INSTANCE.version,
+					new Scalar<>(StringPool.TILDE),
+					DLFileVersionTable.INSTANCE.storeUUID
+				).eq(
+					DLContentTable.INSTANCE.version
+				)
+			).innerJoinON(
+				DLFileEntryTable.INSTANCE,
+				DLFileEntryTable.INSTANCE.companyId.eq(
+					DLContentTable.INSTANCE.companyId
+				).and(
+					DLFileEntryTable.INSTANCE.repositoryId.eq(
+						DLContentTable.INSTANCE.repositoryId)
+				).and(
+					DLFileEntryTable.INSTANCE.folderId.eq(
+						DLFolderConstants.DEFAULT_PARENT_FOLDER_ID)
+				).and(
+					DLFileEntryTable.INSTANCE.name.eq(
+						DLContentTable.INSTANCE.path)
+				).and(
+					DLFileEntryTable.INSTANCE.fileEntryId.eq(
+						DLFileVersionTable.INSTANCE.fileEntryId)
+				)
+			)
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				DLContentTable.INSTANCE
+			).innerJoinON(
+				DLFileVersionTable.INSTANCE,
+				DSLFunctionFactoryUtil.concat(
+					DLFileVersionTable.INSTANCE.version,
+					new Scalar<>(StringPool.TILDE),
+					DLFileVersionTable.INSTANCE.storeUUID,
+					new Scalar<>(".index")
+				).eq(
+					DLContentTable.INSTANCE.version
+				)
+			).innerJoinON(
+				DLFileEntryTable.INSTANCE,
+				DLFileEntryTable.INSTANCE.companyId.eq(
+					DLContentTable.INSTANCE.companyId
+				).and(
+					DLFileEntryTable.INSTANCE.repositoryId.eq(
+						DLContentTable.INSTANCE.repositoryId)
+				).and(
+					DLFileEntryTable.INSTANCE.folderId.eq(
+						DLFolderConstants.DEFAULT_PARENT_FOLDER_ID)
+				).and(
+					DLFileEntryTable.INSTANCE.name.eq(
+						DLContentTable.INSTANCE.path)
+				).and(
+					DLFileEntryTable.INSTANCE.fileEntryId.eq(
+						DLFileVersionTable.INSTANCE.fileEntryId)
+				)
+			)
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				DLContentTable.INSTANCE
+			).innerJoinON(
+				DLFileVersionTable.INSTANCE,
+				DSLFunctionFactoryUtil.concat(
+					DLFileVersionTable.INSTANCE.version,
+					new Scalar<>(StringPool.TILDE),
+					DLFileVersionTable.INSTANCE.storeUUID
+				).eq(
+					DLContentTable.INSTANCE.version
+				)
+			).innerJoinON(
+				DLFileEntryTable.INSTANCE,
+				DLFileEntryTable.INSTANCE.companyId.eq(
+					DLContentTable.INSTANCE.companyId
+				).and(
+					DLFileEntryTable.INSTANCE.folderId.eq(
+						DLContentTable.INSTANCE.repositoryId)
+				).and(
+					DLFileEntryTable.INSTANCE.name.eq(
+						DLContentTable.INSTANCE.path)
+				).and(
+					DLFileEntryTable.INSTANCE.fileEntryId.eq(
+						DLFileVersionTable.INSTANCE.fileEntryId)
+				)
+			)
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				DLContentTable.INSTANCE
+			).innerJoinON(
+				DLFileVersionTable.INSTANCE,
+				DSLFunctionFactoryUtil.concat(
+					DLFileVersionTable.INSTANCE.version,
+					new Scalar<>(StringPool.TILDE),
+					DLFileVersionTable.INSTANCE.storeUUID,
+					new Scalar<>(".index")
+				).eq(
+					DLContentTable.INSTANCE.version
+				)
+			).innerJoinON(
+				DLFileEntryTable.INSTANCE,
+				DLFileEntryTable.INSTANCE.companyId.eq(
+					DLContentTable.INSTANCE.companyId
+				).and(
+					DLFileEntryTable.INSTANCE.folderId.eq(
+						DLContentTable.INSTANCE.repositoryId)
+				).and(
+					DLFileEntryTable.INSTANCE.name.eq(
+						DLContentTable.INSTANCE.path)
+				).and(
+					DLFileEntryTable.INSTANCE.fileEntryId.eq(
+						DLFileVersionTable.INSTANCE.fileEntryId)
+				)
+			)
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				DLContentTable.INSTANCE
+			).innerJoinON(
+				DLFileVersionTable.INSTANCE,
 				DLFileVersionTable.INSTANCE.version.eq(
 					DLContentTable.INSTANCE.version)
 			).innerJoinON(
@@ -220,6 +337,22 @@ public class DLFileVersionTableReferenceDefinition
 				).and(
 					ClassNameTable.INSTANCE.value.eq(
 						DLFileEntry.class.getName())
+				)
+			)
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				TrashVersionTable.INSTANCE
+			).innerJoinON(
+				DLFileVersionTable.INSTANCE,
+				DLFileVersionTable.INSTANCE.fileVersionId.eq(
+					TrashVersionTable.INSTANCE.classPK)
+			).innerJoinON(
+				ClassNameTable.INSTANCE,
+				ClassNameTable.INSTANCE.classNameId.eq(
+					TrashVersionTable.INSTANCE.classNameId
+				).and(
+					ClassNameTable.INSTANCE.value.eq(
+						DLFileVersion.class.getName())
 				)
 			)
 		).referenceInnerJoin(

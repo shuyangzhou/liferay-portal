@@ -27,6 +27,13 @@ public class EqualsFunction
 
 	@Override
 	public Boolean apply(Object object1, Object object2) {
+		if ((object1 instanceof Number) && (object2 instanceof Number)) {
+			BigDecimal bigDecimal1 = new BigDecimal(object1.toString());
+			BigDecimal bigDecimal2 = new BigDecimal(object2.toString());
+
+			return bigDecimal1.compareTo(bigDecimal2) == 0;
+		}
+
 		Object value1 = _getValue(object1);
 		Object value2 = _getValue(object2);
 

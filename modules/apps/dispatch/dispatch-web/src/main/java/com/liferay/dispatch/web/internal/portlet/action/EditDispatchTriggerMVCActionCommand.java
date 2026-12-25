@@ -157,17 +157,15 @@ public class EditDispatchTriggerMVCActionCommand extends BaseMVCActionCommand {
 		return dispatchTaskClusterMode;
 	}
 
-	private JSONObject _runProcess(ActionRequest actionRequest)
-		throws PortalException {
-
-		long dispatchTriggerId = ParamUtil.getLong(
-			actionRequest, "dispatchTriggerId");
-
-		_checkPermission(actionRequest, dispatchTriggerId);
-
+	private JSONObject _runProcess(ActionRequest actionRequest) {
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
 		try {
+			long dispatchTriggerId = ParamUtil.getLong(
+				actionRequest, "dispatchTriggerId");
+
+			_checkPermission(actionRequest, dispatchTriggerId);
+
 			_sendMessage(dispatchTriggerId);
 
 			jsonObject.put("success", true);
@@ -262,7 +260,7 @@ public class EditDispatchTriggerMVCActionCommand extends BaseMVCActionCommand {
 			DispatchConstants.EXECUTOR_DESTINATION_NAME, message);
 	}
 
-	private DispatchTrigger _updateDispatchTrigger(ActionRequest actionRequest)
+	private void _updateDispatchTrigger(ActionRequest actionRequest)
 		throws Exception {
 
 		long dispatchTriggerId = ParamUtil.getLong(
@@ -277,23 +275,19 @@ public class EditDispatchTriggerMVCActionCommand extends BaseMVCActionCommand {
 				ParamUtil.getString(actionRequest, "dispatchTaskSettings")
 			).build();
 
-		DispatchTrigger dispatchTrigger = null;
-
 		if (dispatchTriggerId > 0) {
-			dispatchTrigger = _dispatchTriggerService.updateDispatchTrigger(
+			_dispatchTriggerService.updateDispatchTrigger(
 				dispatchTriggerId, dispatchTaskSettingsUnicodeProperties, name);
 		}
 		else {
 			String dispatchTaskExecutorType = ParamUtil.getString(
 				actionRequest, "dispatchTaskExecutorType");
 
-			dispatchTrigger = _dispatchTriggerService.addDispatchTrigger(
+			_dispatchTriggerService.addDispatchTrigger(
 				null, _portal.getUserId(actionRequest),
 				dispatchTaskExecutorType, dispatchTaskSettingsUnicodeProperties,
 				name);
 		}
-
-		return dispatchTrigger;
 	}
 
 	private void _writeJSON(ActionResponse actionResponse, Object object)

@@ -28,6 +28,7 @@ import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.fields.NestedField;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
+import com.liferay.portal.vulcan.util.ActionUtil;
 
 import java.util.Map;
 
@@ -167,11 +168,14 @@ public class WarehouseOrderTypeResourceImpl
 
 		return HashMapBuilder.<String, Map<String, String>>put(
 			"delete",
-			addAction(
-				"UPDATE",
+			ActionUtil.addAction(
+				"UPDATE", getClass(),
 				commerceInventoryWarehouseRel.getCommerceInventoryWarehouseId(),
 				"deleteWarehouseOrderType",
-				_commerceInventoryWarehouseModelResourcePermission)
+				_commerceInventoryWarehouseModelResourcePermission,
+				commerceInventoryWarehouseRel.
+					getCommerceInventoryWarehouseRelId(),
+				contextUriInfo)
 		).build();
 	}
 

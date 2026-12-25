@@ -5,7 +5,6 @@
 
 package com.liferay.dispatch.web.internal.display.context;
 
-import com.liferay.dispatch.constants.DispatchPortletKeys;
 import com.liferay.dispatch.web.internal.security.permisison.resource.SchedulerResponsePermission;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
@@ -13,7 +12,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.model.CompanyConstants;
-import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.scheduler.SchedulerEngineHelper;
 import com.liferay.portal.kernel.scheduler.SchedulerException;
@@ -21,6 +19,8 @@ import com.liferay.portal.kernel.scheduler.StorageType;
 import com.liferay.portal.kernel.scheduler.TriggerState;
 import com.liferay.portal.kernel.scheduler.messaging.SchedulerResponse;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.FastDateFormatConstants;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -49,8 +49,11 @@ public class SchedulerResponseDisplayContext extends BaseDisplayContext {
 
 		_schedulerEngineHelper = schedulerEngineHelper;
 
+		ThemeDisplay themeDisplay = dispatchRequestHelper.getThemeDisplay();
+
 		_dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(
-			dispatchRequestHelper.getLocale());
+			FastDateFormatConstants.SHORT, FastDateFormatConstants.LONG,
+			themeDisplay.getLocale(), themeDisplay.getTimeZone());
 	}
 
 	public String getNextFireDateString(SchedulerResponse schedulerResponse)
@@ -65,30 +68,6 @@ public class SchedulerResponseDisplayContext extends BaseDisplayContext {
 		}
 
 		return StringPool.BLANK;
-	}
-
-	public String getOrderByCol() {
-		if (Validator.isNotNull(_orderByCol)) {
-			return _orderByCol;
-		}
-
-		_orderByCol = SearchOrderByUtil.getOrderByCol(
-			dispatchRequestHelper.getRequest(), DispatchPortletKeys.DISPATCH,
-			"scheduler-response-order-by-col", "start-date");
-
-		return _orderByCol;
-	}
-
-	public String getOrderByType() {
-		if (Validator.isNotNull(_orderByType)) {
-			return _orderByType;
-		}
-
-		_orderByType = SearchOrderByUtil.getOrderByType(
-			dispatchRequestHelper.getRequest(), DispatchPortletKeys.DISPATCH,
-			"scheduler-response-order-by-type", "desc");
-
-		return _orderByType;
 	}
 
 	public PortletURL getPortletURL() {
@@ -133,9 +112,6 @@ public class SchedulerResponseDisplayContext extends BaseDisplayContext {
 			dispatchRequestHelper.getLiferayPortletRequest(), getPortletURL(),
 			null, "no-items-were-found");
 
-		_searchContainer.setOrderByCol(getOrderByCol());
-		_searchContainer.setOrderByComparator(null);
-		_searchContainer.setOrderByType(getOrderByType());
 		_searchContainer.setResultsAndTotal(
 			() -> _getSchedulerResponses(
 				_searchContainer.getEnd(),
@@ -248,8 +224,6 @@ public class SchedulerResponseDisplayContext extends BaseDisplayContext {
 		SchedulerResponseDisplayContext.class);
 
 	private final Format _dateTimeFormat;
-	private String _orderByCol;
-	private String _orderByType;
 	private final SchedulerEngineHelper _schedulerEngineHelper;
 	private SearchContainer<SchedulerResponse> _searchContainer;
 

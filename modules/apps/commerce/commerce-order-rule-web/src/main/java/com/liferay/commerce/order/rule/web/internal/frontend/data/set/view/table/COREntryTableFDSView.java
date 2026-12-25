@@ -42,17 +42,11 @@ public class COREntryTableFDSView extends BaseTableFDSView {
 		).add(
 			"displayDate", "start-date",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"dateTime"
-			).setSortable(
-				true
-			)
+				"dateTime")
 		).add(
 			"expirationDate", "end-date",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"dateTime"
-			).setSortable(
-				true
-			)
+				"dateTime")
 		).add(
 			"workflowStatusInfo", "status",
 			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(

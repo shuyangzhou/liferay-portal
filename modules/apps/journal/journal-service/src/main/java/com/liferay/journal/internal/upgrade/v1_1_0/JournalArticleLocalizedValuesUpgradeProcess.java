@@ -131,11 +131,12 @@ public class JournalArticleLocalizedValuesUpgradeProcess
 					"select id_, groupId, ", columnName,
 					" from JournalArticle where defaultLanguageId is null or ",
 					"defaultLanguageId = ''"),
+				"update JournalArticle set defaultLanguageId = ? where id_ = ?",
 				resultSet -> new Object[] {
 					resultSet.getLong(1), resultSet.getLong(2),
 					resultSet.getString(3)
 				},
-				values -> {
+				(values, preparedStatement) -> {
 					String columnValue = (String)values[2];
 
 					if (Validator.isXml(columnValue) || strictUpdate) {
@@ -151,31 +152,17 @@ public class JournalArticleLocalizedValuesUpgradeProcess
 							defaultSiteLocales.put(groupId, defaultSiteLocale);
 						}
 
-						long id = (Long)values[0];
-
-						String defaultLanguageId =
+						preparedStatement.setString(
+							1,
 							LocalizationUtil.getDefaultLanguageId(
-								columnValue, defaultSiteLocale);
+								columnValue, defaultSiteLocale));
 
-						try {
-							runSQL(
-								connection,
-								StringBundler.concat(
-									"update JournalArticle set ",
-									"defaultLanguageId = '", defaultLanguageId,
-									"' where id_ = ", id));
-						}
-						catch (Exception exception) {
-							_log.error(
-								"Unable to update default language ID for " +
-									"article " + id,
-								exception);
+						preparedStatement.setLong(2, (Long)values[0]);
 
-							throw exception;
-						}
+						preparedStatement.addBatch();
 					}
 				},
-				null);
+				"Unable to update the default language IDs of articles");
 		}
 	}
 

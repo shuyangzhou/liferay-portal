@@ -225,9 +225,11 @@ public class DLFileEntryModelPreFilterContributor
 			}
 		}
 
-		if (subtypeBooleanFilter.hasClauses()) {
-			booleanFilter.add(subtypeBooleanFilter, BooleanClauseOccur.MUST);
+		if (!subtypeBooleanFilter.hasClauses()) {
+			subtypeBooleanFilter.addTerm("fileEntryTypeId", -1);
 		}
+
+		booleanFilter.add(subtypeBooleanFilter, BooleanClauseOccur.MUST);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

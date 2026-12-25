@@ -312,6 +312,19 @@ public class PriceEntryResourceImpl extends BasePriceEntryResourceImpl {
 				priceEntry.getSkuExternalReferenceCode(),
 				priceEntry.getUnitOfMeasureKey(), serviceContext);
 
+		Boolean bulkPricing = priceEntry.getBulkPricing();
+
+		if ((bulkPricing != null) &&
+			(bulkPricing != commercePriceEntry.isBulkPricing())) {
+
+			commercePriceEntry = _commercePriceEntryService.updatePricingInfo(
+				commercePriceEntry.getCommercePriceEntryId(), bulkPricing,
+				commercePriceEntry.getPrice(),
+				commercePriceEntry.isPriceOnApplication(),
+				commercePriceEntry.getPromoPrice(),
+				commercePriceEntry.getUnitOfMeasureKey(), serviceContext);
+		}
+
 		// Update nested resources
 
 		_updateNestedResources(priceEntry, commercePriceEntry);

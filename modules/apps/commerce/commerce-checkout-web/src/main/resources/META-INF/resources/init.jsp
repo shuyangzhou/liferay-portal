@@ -56,6 +56,7 @@ page import="com.liferay.commerce.exception.CommerceOrderPaymentMethodException"
 page import="com.liferay.commerce.exception.CommerceOrderShippingAddressException" %><%@
 page import="com.liferay.commerce.exception.CommerceOrderShippingAndBillingException" %><%@
 page import="com.liferay.commerce.exception.CommerceOrderShippingMethodException" %><%@
+page import="com.liferay.commerce.exception.CommerceOrderStatusException" %><%@
 page import="com.liferay.commerce.model.CommerceAddress" %><%@
 page import="com.liferay.commerce.model.CommerceOrder" %><%@
 page import="com.liferay.commerce.model.CommerceOrderPayment" %><%@

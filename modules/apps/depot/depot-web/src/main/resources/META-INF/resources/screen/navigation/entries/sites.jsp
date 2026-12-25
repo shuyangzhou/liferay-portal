@@ -102,11 +102,17 @@ List<DepotEntryGroupRel> depotEntryGroupRels = depotAdminSitesDisplayContext.get
 			keyPropertyName="depotEntryGroupRelId"
 			modelVar="depotEntryGroupRel"
 		>
+
+			<%
+			boolean designLibrary = depotAdminSitesDisplayContext.isDesignLibrary(depotEntryGroupRel);
+			Group group = depotAdminSitesDisplayContext.getGroup(depotEntryGroupRel);
+			%>
+
 			<liferay-ui:search-container-column-text
 				cssClass="table-cell-expand"
 				name="name"
 			>
-				<%= HtmlUtil.escape(depotAdminSitesDisplayContext.getSiteName(depotEntryGroupRel)) %>
+				<%= HtmlUtil.escape(depotAdminSitesDisplayContext.getSiteName(designLibrary, group)) %>
 			</liferay-ui:search-container-column-text>
 
 			<liferay-ui:search-container-column-text
@@ -130,7 +136,7 @@ List<DepotEntryGroupRel> depotEntryGroupRels = depotAdminSitesDisplayContext.get
 					<clay:dropdown-menu
 						borderless="<%= true %>"
 						displayType="secondary"
-						dropdownItems="<%= depotAdminSitesDisplayContext.getConnectedSiteDropdownItems(depotEntryGroupRel) %>"
+						dropdownItems="<%= depotAdminSitesDisplayContext.getConnectedSiteDropdownItems(depotEntryGroupRel, designLibrary, group) %>"
 						icon="ellipsis-v"
 						monospaced="<%= true %>"
 						propsTransformer="{ConnectedSiteDropdownPropsTransformer} from depot-web"

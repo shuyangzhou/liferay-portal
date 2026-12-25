@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.ArrayList;
@@ -112,17 +113,20 @@ public class IndexCPCatalogEntryImpl implements CPCatalogEntry {
 
 	@Override
 	public String getMetaDescription(String languageId) {
-		return _document.get(_locale, CPField.META_DESCRIPTION);
+		return _document.get(
+			LocaleUtil.fromLanguageId(languageId), CPField.META_DESCRIPTION);
 	}
 
 	@Override
 	public String getMetaKeywords(String languageId) {
-		return _document.get(_locale, CPField.META_KEYWORDS);
+		return _document.get(
+			LocaleUtil.fromLanguageId(languageId), CPField.META_KEYWORDS);
 	}
 
 	@Override
 	public String getMetaTitle(String languageId) {
-		return _document.get(_locale, CPField.META_TITLE);
+		return _document.get(
+			LocaleUtil.fromLanguageId(languageId), CPField.META_TITLE);
 	}
 
 	@Override

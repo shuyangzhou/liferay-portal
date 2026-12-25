@@ -281,16 +281,16 @@ public class DepotEntrySearchContainerFactoryTest {
 	}
 
 	private void _addDepotEntries() throws Exception {
-		_keywords = RandomTestUtil.randomString();
+		_keywords = "a" + RandomTestUtil.randomString();
 
 		for (int i = 0; i < 3; i++) {
 			_addDepotEntry(true, _keywords + i);
 		}
 
-		_addDepotEntry(true, RandomTestUtil.randomString());
+		_addDepotEntry(true, "b" + RandomTestUtil.randomString());
 
 		DepotEntry stagedDepotEntry = _addDepotEntry(
-			true, RandomTestUtil.randomString());
+			true, "c" + RandomTestUtil.randomString());
 
 		GroupTestUtil.enableLocalStaging(stagedDepotEntry.getGroup());
 	}

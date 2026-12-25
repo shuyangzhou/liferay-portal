@@ -467,7 +467,7 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 		private int _cellIndex;
 		private final Locale _locale;
 		private Row _row;
-		private short _rowIndex;
+		private int _rowIndex;
 		private final Sheet _sheet;
 		private final Workbook _workbook = new HSSFWorkbook();
 
