@@ -7,6 +7,7 @@ package com.liferay.commerce.model;
 
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.io.Serializable;
 
@@ -43,8 +44,15 @@ public class CommerceReturn {
 			String.valueOf(objectEntryValues.get("requestedItems")));
 		_returnStatus = (String)objectEntryValues.get("returnStatus");
 		_status = objectEntry.getStatus();
-		_totalAmount = new BigDecimal(
-			GetterUtil.getDouble(objectEntryValues.get("totalAmount")));
+
+		Serializable totalAmount = objectEntryValues.get("totalAmount");
+
+		if (Validator.isNull(totalAmount)) {
+			_totalAmount = BigDecimal.ZERO;
+		}
+		else {
+			_totalAmount = new BigDecimal(String.valueOf(totalAmount));
+		}
 	}
 
 	public long getAccountId() {

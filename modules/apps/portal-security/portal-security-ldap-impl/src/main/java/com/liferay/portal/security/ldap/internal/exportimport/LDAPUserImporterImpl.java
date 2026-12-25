@@ -1680,10 +1680,22 @@ public class LDAPUserImporterImpl implements LDAPUserImporter {
 			}
 
 			int type = expandoBridge.getAttributeType(name);
+			String[] values = expandoAttribute.getValue();
+
+			if ((type == ExpandoColumnConstants.DATE) ||
+				(type == ExpandoColumnConstants.DATE_ARRAY)) {
+
+				values = _toISO8601DateStrings(values);
+			}
 
 			Serializable value =
-				ExpandoConverterUtil.getAttributeFromStringArray(
-					type, expandoAttribute.getValue());
+				ExpandoConverterUtil.getAttributeFromStringArray(type, values);
+
+			if ((value == null) &&
+				ArrayUtil.contains(_NOT_NULL_EXPANDO_COLUMN_TYPES, type)) {
+
+				continue;
+			}
 
 			if ((type == ExpandoColumnConstants.STRING_LOCALIZED) &&
 				(value != null)) {
@@ -1747,6 +1759,30 @@ public class LDAPUserImporterImpl implements LDAPUserImporter {
 
 		attributeSetterBiConsumer.accept(
 			baseModel1, attributeGetterFunction.apply(baseModel2));
+	}
+
+	private String[] _toISO8601DateStrings(String[] values) {
+		String[] dateStrings = values.clone();
+
+		for (int i = 0; i < values.length; i++) {
+			String value = values[i];
+
+			if (Validator.isNumber(value) && (value.length() != 14)) {
+				continue;
+			}
+
+			try {
+				dateStrings[i] = ExpandoConverterUtil.getStringFromAttribute(
+					ExpandoColumnConstants.DATE, LDAPUtil.parseDate(value));
+			}
+			catch (Exception exception) {
+				if (_log.isDebugEnabled()) {
+					_log.debug("Unable to parse LDAP date " + value, exception);
+				}
+			}
+		}
+
+		return dateStrings;
 	}
 
 	private void _updateLDAPUser(
@@ -2135,6 +2171,14 @@ public class LDAPUserImporterImpl implements LDAPUserImporter {
 	private static final String _IMPORT_BY_GROUP = "group";
 
 	private static final String _IMPORT_BY_USER = "user";
+
+	private static final int[] _NOT_NULL_EXPANDO_COLUMN_TYPES = {
+		ExpandoColumnConstants.BOOLEAN, ExpandoColumnConstants.DATE,
+		ExpandoColumnConstants.DATE_ARRAY, ExpandoColumnConstants.DOUBLE,
+		ExpandoColumnConstants.FLOAT, ExpandoColumnConstants.GEOLOCATION,
+		ExpandoColumnConstants.INTEGER, ExpandoColumnConstants.LONG,
+		ExpandoColumnConstants.NUMBER, ExpandoColumnConstants.SHORT
+	};
 
 	private static final String _USER_PASSWORD_SCREEN_NAME = "screenName";
 

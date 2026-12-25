@@ -829,7 +829,18 @@ public class CommercePriceEntryLocalServiceImpl
 		commercePriceEntry.setStatusByUserName(user.getFullName());
 		commercePriceEntry.setStatusDate(modifiedDate);
 
-		return commercePriceEntryPersistence.update(commercePriceEntry);
+		commercePriceEntry = commercePriceEntryPersistence.update(
+			commercePriceEntry);
+
+		CPInstance cpInstance = _cpInstanceLocalService.fetchCPInstance(
+			commercePriceEntry.getCProductId(),
+			commercePriceEntry.getCPInstanceUuid());
+
+		if (cpInstance != null) {
+			_reindexCPDefinition(cpInstance.getCPDefinitionId());
+		}
+
+		return commercePriceEntry;
 	}
 
 	private SearchContext _buildSearchContext(

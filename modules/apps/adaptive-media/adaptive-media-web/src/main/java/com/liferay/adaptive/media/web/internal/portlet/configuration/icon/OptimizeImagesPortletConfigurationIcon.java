@@ -11,6 +11,7 @@ import com.liferay.adaptive.media.web.internal.background.task.OptimizeImagesAll
 import com.liferay.adaptive.media.web.internal.constants.AMPortletKeys;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.portlet.configuration.icon.BasePortletConfigurationIcon;
@@ -20,6 +21,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -101,18 +103,15 @@ public class OptimizeImagesPortletConfigurationIcon
 			_amImageConfigurationHelper.getAMImageConfigurationEntries(
 				companyId);
 
-		if (amImageConfigurationEntries.isEmpty()) {
-			return true;
-		}
+		if (amImageConfigurationEntries.isEmpty() ||
+			ListUtil.exists(
+				_backgroundTaskManager.getBackgroundTasks(
+					CompanyConstants.SYSTEM,
+					OptimizeImagesAllConfigurationsBackgroundTaskExecutor.class.
+						getName(),
+					false, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+				backgroundTask -> backgroundTask.getCompanyId() == companyId)) {
 
-		int backgroundTasksCount =
-			_backgroundTaskManager.getBackgroundTasksCount(
-				CompanyConstants.SYSTEM,
-				OptimizeImagesAllConfigurationsBackgroundTaskExecutor.class.
-					getName(),
-				false);
-
-		if (backgroundTasksCount != 0) {
 			return true;
 		}
 

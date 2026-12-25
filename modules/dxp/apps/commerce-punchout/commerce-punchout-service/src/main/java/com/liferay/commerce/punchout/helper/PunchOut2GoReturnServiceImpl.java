@@ -226,8 +226,8 @@ public class PunchOut2GoReturnServiceImpl implements PunchOutReturnService {
 			int responseCode = httpURLConnection.getResponseCode();
 
 			if (responseCode == HttpURLConnection.HTTP_OK) {
-				String response = StringUtil.toLowerCase(
-					StringUtil.read(httpURLConnection.getInputStream()));
+				String response = StringUtil.read(
+					httpURLConnection.getInputStream());
 
 				if (_log.isDebugEnabled()) {
 					_log.debug(
@@ -240,7 +240,13 @@ public class PunchOut2GoReturnServiceImpl implements PunchOutReturnService {
 
 				JSONObject jsonObject = jsonArray.getJSONObject(0);
 
-				return jsonObject.getString("redirecturl");
+				for (String key : jsonObject.keySet()) {
+					if (StringUtil.equalsIgnoreCase(key, "redirecturl")) {
+						return jsonObject.getString(key);
+					}
+				}
+
+				return StringPool.BLANK;
 			}
 
 			_log.error(

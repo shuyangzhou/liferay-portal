@@ -290,6 +290,8 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 				serviceBuilderCTCollection)
 		throws Exception {
 
+		boolean publishEnabled = _isPublishEnabled(serviceBuilderCTCollection);
+
 		return new DefaultDTOConverterContext(
 			contextAcceptLanguage.isAcceptAllLanguages(),
 			HashMapBuilder.put(
@@ -336,9 +338,7 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 			).put(
 				"publish",
 				() -> {
-					if (!_isPublishEnabled(
-							serviceBuilderCTCollection.getCtCollectionId())) {
-
+					if (!publishEnabled) {
 						return null;
 					}
 
@@ -366,10 +366,7 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 			).put(
 				"schedule",
 				() -> {
-					if (!_isPublishEnabled(
-							serviceBuilderCTCollection.getCtCollectionId()) ||
-						!PropsValues.SCHEDULER_ENABLED) {
-
+					if (!publishEnabled || !PropsValues.SCHEDULER_ENABLED) {
 						return null;
 					}
 
@@ -420,26 +417,26 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 		return sb.toString();
 	}
 
-	private boolean _isPublishEnabled(long ctCollectionId) {
+	private boolean _isPublishEnabled(
+		com.liferay.change.tracking.model.CTCollection
+			serviceBuilderCTCollection) {
+
+		if (serviceBuilderCTCollection.isInProgress()) {
+			return true;
+		}
+
 		int count = _ctEntryLocalService.getCTCollectionCTEntriesCount(
-			ctCollectionId);
+			serviceBuilderCTCollection.getCtCollectionId());
 
 		if (count > 0) {
 			return true;
 		}
 
 		List<CTMappingTableInfo> mappingTableInfos =
-			_ctCollectionLocalService.getCTMappingTableInfos(ctCollectionId);
+			_ctCollectionLocalService.getCTMappingTableInfos(
+				serviceBuilderCTCollection.getCtCollectionId());
 
-		if (!mappingTableInfos.isEmpty()) {
-			return true;
-		}
-
-		com.liferay.change.tracking.model.CTCollection
-			serviceBuilderCTCollection =
-				_ctCollectionLocalService.fetchCTCollection(ctCollectionId);
-
-		return serviceBuilderCTCollection.isInProgress();
+		return !mappingTableInfos.isEmpty();
 	}
 
 	private void _schedulePublish(long ctCollectionId, Date publishDate)

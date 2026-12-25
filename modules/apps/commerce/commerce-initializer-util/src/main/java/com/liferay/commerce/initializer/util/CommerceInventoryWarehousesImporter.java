@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.service.RegionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -93,9 +92,7 @@ public class CommerceInventoryWarehousesImporter {
 				fetchCommerceInventoryWarehouseByExternalReferenceCode(
 					externalReferenceCode, serviceContext.getCompanyId());
 
-		if (Validator.isNotNull(externalReferenceCode) &&
-			(commerceInventoryWarehouse == null)) {
-
+		if (commerceInventoryWarehouse == null) {
 			String countryNumericISOCode = jsonObject.getString("country");
 
 			Country country = _countryLocalService.fetchCountryByNumber(

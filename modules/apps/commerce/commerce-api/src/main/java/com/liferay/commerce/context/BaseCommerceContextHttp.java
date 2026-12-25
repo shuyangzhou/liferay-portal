@@ -19,7 +19,6 @@ import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelCons
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.discovery.CPConfigurationListDiscovery;
 import com.liferay.commerce.product.model.CPConfigurationList;
-import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
@@ -36,7 +35,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -128,10 +126,7 @@ public class BaseCommerceContextHttp implements CommerceContext {
 
 	@Override
 	public long getCPConfigurationListId(long groupId) throws PortalException {
-		Map<Long, CPConfigurationList> cpConfigurationLists =
-			_getCPConfigurationLists();
-
-		CPConfigurationList cpConfigurationList = cpConfigurationLists.get(
+		CPConfigurationList cpConfigurationList = _getCPConfigurationList(
 			groupId);
 
 		return cpConfigurationList.getCPConfigurationListId();
@@ -139,12 +134,11 @@ public class BaseCommerceContextHttp implements CommerceContext {
 
 	@Override
 	public long[] getCPConfigurationListIds() throws PortalException {
-		Map<Long, CPConfigurationList> cpConfigurationLists =
-			_getCPConfigurationLists();
-
-		return TransformUtil.transformToLongArray(
-			cpConfigurationLists.values(),
-			CPConfigurationList::getCPConfigurationListId);
+		return TransformUtil.unsafeTransformToLongArray(
+			_commerceCatalogLocalService.getCommerceCatalogs(
+				_portal.getCompanyId(_httpServletRequest)),
+			commerceCatalog -> getCPConfigurationListId(
+				commerceCatalog.getGroupId()));
 	}
 
 	@Override
@@ -174,9 +168,7 @@ public class BaseCommerceContextHttp implements CommerceContext {
 
 	@Override
 	public long getCommerceChannelId() throws PortalException {
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
-				_portal.getScopeGroupId(_httpServletRequest));
+		CommerceChannel commerceChannel = _fetchCommerceChannel();
 
 		if (commerceChannel == null) {
 			return 0;
@@ -260,18 +252,17 @@ public class BaseCommerceContextHttp implements CommerceContext {
 	@Override
 	public CommerceOrder getCommerceOrder() {
 		try {
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
-					_portal.getScopeGroupId(_httpServletRequest));
+			CommerceChannel commerceChannel = _fetchCommerceChannel();
 
 			if (commerceChannel == null) {
 				return null;
 			}
 
-			_commerceOrder = _commerceOrderHttpHelper.getCurrentCommerceOrder(
-				_httpServletRequest);
+			CommerceOrder commerceOrder =
+				_commerceOrderHttpHelper.getCurrentCommerceOrder(
+					_httpServletRequest);
 
-			if (_commerceOrder != null) {
+			if ((commerceOrder != null) && (commerceOrder != _commerceOrder)) {
 				HttpServletRequest originalHttpServletRequest =
 					_portal.getOriginalServletRequest(_httpServletRequest);
 
@@ -280,22 +271,24 @@ public class BaseCommerceContextHttp implements CommerceContext {
 				HttpSession httpSession =
 					originalHttpServletRequest.getSession();
 
-				if (_commerceOrder.isGuestOrder()) {
+				if (commerceOrder.isGuestOrder()) {
 					httpSession.removeAttribute(
 						CommerceOrder.class.getName() + StringPool.POUND +
 							groupId);
 
-					return _commerceOrder;
+					return commerceOrder;
 				}
 
 				if (_isChannelAccountEntry(
-						_commerceOrder.getCommerceAccountId(),
-						getCommerceChannelId())) {
+						commerceOrder.getCommerceAccountId(),
+						commerceChannel.getCommerceChannelId())) {
 
 					httpSession.setAttribute(
 						CommerceOrder.class.getName() + StringPool.POUND +
 							groupId,
-						_commerceOrder.getUuid());
+						commerceOrder.getUuid());
+
+					_commerceOrder = commerceOrder;
 				}
 				else {
 					httpSession.setAttribute(
@@ -303,11 +296,11 @@ public class BaseCommerceContextHttp implements CommerceContext {
 							groupId,
 						StringPool.BLANK);
 
-					_commerceOrder = null;
+					commerceOrder = null;
 				}
 			}
 
-			return _commerceOrder;
+			return commerceOrder;
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -332,14 +325,15 @@ public class BaseCommerceContextHttp implements CommerceContext {
 			_portal.getScopeGroupId(_httpServletRequest));
 	}
 
-	private Map<Long, CPConfigurationList> _getCPConfigurationLists()
+	private CPConfigurationList _getCPConfigurationList(long groupId)
 		throws PortalException {
 
-		if (MapUtil.isNotEmpty(_cpConfigurationLists)) {
-			return _cpConfigurationLists;
-		}
+		CPConfigurationList cpConfigurationList = _cpConfigurationLists.get(
+			groupId);
 
-		_cpConfigurationLists = new HashMap<>();
+		if (cpConfigurationList != null) {
+			return cpConfigurationList;
+		}
 
 		long orderTypeId = 0;
 
@@ -349,21 +343,15 @@ public class BaseCommerceContextHttp implements CommerceContext {
 			orderTypeId = commerceOrder.getCommerceOrderTypeId();
 		}
 
-		for (long groupId :
-				TransformUtil.transformToLongArray(
-					_commerceCatalogLocalService.getCommerceCatalogs(
-						_portal.getCompanyId(_httpServletRequest)),
-					CommerceCatalog::getGroupId)) {
+		cpConfigurationList =
+			_cpConfigurationListDiscovery.getCPConfigurationList(
+				_portal.getCompanyId(_httpServletRequest), groupId,
+				CommerceUtil.getCommerceAccountId(this), getCommerceChannelId(),
+				orderTypeId);
 
-			_cpConfigurationLists.put(
-				groupId,
-				_cpConfigurationListDiscovery.getCPConfigurationList(
-					_portal.getCompanyId(_httpServletRequest), groupId,
-					CommerceUtil.getCommerceAccountId(this),
-					getCommerceChannelId(), orderTypeId));
-		}
+		_cpConfigurationLists.put(groupId, cpConfigurationList);
 
-		return _cpConfigurationLists;
+		return cpConfigurationList;
 	}
 
 	private CommerceCurrency _getCommerceCurrency(
@@ -438,7 +426,8 @@ public class BaseCommerceContextHttp implements CommerceContext {
 	private CommerceOrder _commerceOrder;
 	private final CommerceOrderHttpHelper _commerceOrderHttpHelper;
 	private final CPConfigurationListDiscovery _cpConfigurationListDiscovery;
-	private Map<Long, CPConfigurationList> _cpConfigurationLists;
+	private final Map<Long, CPConfigurationList> _cpConfigurationLists =
+		new HashMap<>();
 	private final HttpServletRequest _httpServletRequest;
 	private final Portal _portal;
 

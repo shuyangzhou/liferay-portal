@@ -298,12 +298,12 @@ public class CommerceUsersImporter {
 
 		Calendar calendar = CalendarFactoryUtil.getCalendar(timeZone);
 
-		int birthdayMonth = calendar.get(
-			jsonObject.getInt("birthdayMonth", Calendar.MONTH));
-		int birthdayDay = calendar.get(
-			jsonObject.getInt("birthdayDay", Calendar.DAY_OF_MONTH));
-		int birthdayYear = calendar.get(
-			jsonObject.getInt("birthdayYear", Calendar.YEAR));
+		int birthdayMonth = jsonObject.getInt(
+			"birthdayMonth", calendar.get(Calendar.MONTH));
+		int birthdayDay = jsonObject.getInt(
+			"birthdayDay", calendar.get(Calendar.DAY_OF_MONTH));
+		int birthdayYear = jsonObject.getInt(
+			"birthdayYear", calendar.get(Calendar.YEAR));
 
 		String birthday = jsonObject.getString("birthday");
 

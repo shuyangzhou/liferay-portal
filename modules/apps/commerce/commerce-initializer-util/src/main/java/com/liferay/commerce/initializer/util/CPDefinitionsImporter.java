@@ -423,6 +423,13 @@ public class CPDefinitionsImporter {
 					serviceContext);
 			}
 
+			serviceContext.setAssetTagNames(
+				ArrayUtil.append(
+					_assetTagLocalService.getTagNames(
+						cpDefinition.getModelClassName(),
+						cpDefinition.getCPDefinitionId()),
+					ArrayUtil.toStringArray(tagsJSONArray)));
+
 			List<AssetCategory> cpDefinitionAssetCategories =
 				_assetCategoryLocalService.getCategories(
 					cpDefinition.getModelClassName(),

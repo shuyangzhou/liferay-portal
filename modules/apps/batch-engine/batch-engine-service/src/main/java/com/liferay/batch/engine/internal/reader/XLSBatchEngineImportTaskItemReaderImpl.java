@@ -81,16 +81,22 @@ public class XLSBatchEngineImportTaskItemReaderImpl
 				continue;
 			}
 
-			if (CellType.BOOLEAN == cell.getCellType()) {
+			CellType cellType = cell.getCellType();
+
+			if (CellType.FORMULA == cellType) {
+				cellType = cell.getCachedFormulaResultType();
+			}
+
+			if (CellType.BOOLEAN == cellType) {
 				fieldNameValueMap.put(fieldName, cell.getBooleanCellValue());
 			}
-			else if (CellType.NUMERIC == cell.getCellType()) {
+			else if (CellType.NUMERIC == cellType) {
 				if (DateUtil.isCellDateFormatted(cell)) {
 					fieldNameValueMap.put(fieldName, cell.getDateCellValue());
 				}
 				else {
 					fieldNameValueMap.put(
-						fieldName, cell.getNumericCellValue());
+						fieldName, _getNumber(cell.getNumericCellValue()));
 				}
 			}
 			else {
@@ -105,6 +111,16 @@ public class XLSBatchEngineImportTaskItemReaderImpl
 		}
 
 		return _fieldNameFilter.apply(fieldNameValueMap);
+	}
+
+	private Number _getNumber(double value) {
+		long wholeNumber = (long)value;
+
+		if (wholeNumber == value) {
+			return wholeNumber;
+		}
+
+		return value;
 	}
 
 	private Function<Map<String, Object>, Map<String, Object>>

@@ -14,7 +14,6 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryVersion;
 import com.liferay.object.model.ObjectEntryVersionTable;
 import com.liferay.object.service.base.ObjectEntryVersionLocalServiceBaseImpl;
-import com.liferay.object.util.comparator.ObjectEntryVersionCreateDateComparator;
 import com.liferay.object.util.comparator.ObjectEntryVersionVersionComparator;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.aop.AopService;
@@ -26,6 +25,9 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -66,7 +68,7 @@ public class ObjectEntryVersionLocalServiceImpl
 			ObjectEntryVersion oldestObjectEntryVersion =
 				objectEntryVersionPersistence.findByObjectEntryId_First(
 					objectEntry.getObjectEntryId(),
-					ObjectEntryVersionCreateDateComparator.getInstance(true));
+					ObjectEntryVersionVersionComparator.getInstance(true));
 
 			if (oldestObjectEntryVersion != null) {
 				deleteObjectEntryVersion(
@@ -128,7 +130,8 @@ public class ObjectEntryVersionLocalServiceImpl
 					ObjectEntryVersionTable.INSTANCE.companyId.eq(
 						companyId
 					).and(
-						ObjectEntryVersionTable.INSTANCE.createDate.lt(endDate)
+						ObjectEntryVersionTable.INSTANCE.modifiedDate.lt(
+							endDate)
 					)
 				).limit(
 					0, objectEntryScheduleConfiguration.checkBatchSize()
@@ -218,9 +221,7 @@ public class ObjectEntryVersionLocalServiceImpl
 		for (ObjectEntryVersion objectEntryVersion :
 				getObjectEntryVersions(objectEntry.getObjectEntryId())) {
 
-			expireObjectEntryVersion(
-				userId, objectEntry, objectEntryVersion.getVersion(),
-				serviceContext);
+			_expireObjectEntryVersion(userId, objectEntryVersion);
 		}
 	}
 
@@ -381,10 +382,17 @@ public class ObjectEntryVersionLocalServiceImpl
 			objectEntry.getObjectDefinitionId());
 		objectEntryVersion.setObjectEntryId(objectEntry.getObjectEntryId());
 
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
 		boolean skipObjectEntryResourcePermission =
 			ObjectEntryThreadLocal.isSkipObjectEntryResourcePermission();
 
 		try {
+			if (permissionChecker == null) {
+				PermissionThreadLocal.setPermissionChecker(
+					_permissionCheckerFactory.create(user));
+			}
+
 			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
 
 			objectEntryVersion.setContent(
@@ -397,6 +405,7 @@ public class ObjectEntryVersionLocalServiceImpl
 		finally {
 			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(
 				skipObjectEntryResourcePermission);
+			PermissionThreadLocal.setPermissionChecker(permissionChecker);
 		}
 
 		objectEntryVersion.setDisplayDate(objectEntry.getDisplayDate());
@@ -439,6 +448,9 @@ public class ObjectEntryVersionLocalServiceImpl
 
 	@Reference
 	private JSONFactory _jsonFactory;
+
+	@Reference
+	private PermissionCheckerFactory _permissionCheckerFactory;
 
 	@Reference
 	private UserLocalService _userLocalService;

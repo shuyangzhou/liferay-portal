@@ -86,7 +86,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
@@ -581,8 +580,6 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 			FileEntry fileEntry)
 		throws Exception {
 
-		ManifestSummary manifestSummary = null;
-
 		File file = FileUtil.createTempFile("lar");
 
 		try (InputStream inputStream = _dlFileEntryLocalService.getFileAsStream(
@@ -590,24 +587,11 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 
 			FileUtil.write(file, inputStream);
 
-			Group group = _groupLocalService.getGroup(groupId);
-			String userIdStrategy = MapUtil.getString(
-				parameterMap, PortletDataHandlerKeys.USER_ID_STRATEGY);
-
-			try (ZipReader zipReader = new ZipReader(file)) {
-				PortletDataContext portletDataContext =
-					_portletDataContextFactory.createImportPortletDataContext(
-						group.getCompanyId(), groupId, parameterMap,
-						getUserIdStrategy(userId, userIdStrategy), zipReader);
-
-				manifestSummary = getManifestSummary(portletDataContext);
-			}
+			return _getManifestSummary(file, groupId, parameterMap, userId);
 		}
 		finally {
 			FileUtil.delete(file);
 		}
-
-		return manifestSummary;
 	}
 
 	@Override
@@ -970,15 +954,9 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 			File file)
 		throws PortalException {
 
-		FileEntry fileEntry = null;
-
 		try {
-			fileEntry = TempFileEntryUtil.addTempFileEntry(
-				sourceGroupId, userId, ExportImportHelper.TEMP_FOLDER_NAME,
-				file.getName(), file, MimeTypesUtil.getContentType(file));
-
-			ManifestSummary manifestSummary = getManifestSummary(
-				userId, sourceGroupId, new HashMap<>(), fileEntry);
+			ManifestSummary manifestSummary = _getManifestSummary(
+				file, sourceGroupId, new HashMap<>(), userId);
 
 			Map<String, Serializable> taskContextMap =
 				backgroundTask.getTaskContextMap();
@@ -1004,12 +982,6 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 				_log.warn(
 					"Unable to process manifest for the process summary screen",
 					exception);
-			}
-		}
-		finally {
-			if (fileEntry != null) {
-				TempFileEntryUtil.deleteTempFileEntry(
-					fileEntry.getFileEntryId());
 			}
 		}
 	}
@@ -1560,6 +1532,25 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 		}
 
 		return importPortletSetupControlsMap;
+	}
+
+	private ManifestSummary _getManifestSummary(
+			File file, long groupId, Map<String, String[]> parameterMap,
+			long userId)
+		throws Exception {
+
+		Group group = _groupLocalService.getGroup(groupId);
+		String userIdStrategy = MapUtil.getString(
+			parameterMap, PortletDataHandlerKeys.USER_ID_STRATEGY);
+
+		try (ZipReader zipReader = new ZipReader(file)) {
+			PortletDataContext portletDataContext =
+				_portletDataContextFactory.createImportPortletDataContext(
+					group.getCompanyId(), groupId, parameterMap,
+					getUserIdStrategy(userId, userIdStrategy), zipReader);
+
+			return getManifestSummary(portletDataContext);
+		}
 	}
 
 	private List<Portlet> _getPortlets(

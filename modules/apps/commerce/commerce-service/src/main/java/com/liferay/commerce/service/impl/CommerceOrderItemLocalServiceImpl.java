@@ -86,6 +86,7 @@ import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
@@ -102,7 +103,6 @@ import com.liferay.portal.kernel.search.IndexerRegistry;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -1626,11 +1626,10 @@ public class CommerceOrderItemLocalServiceImpl
 				commerceOrderItemId);
 
 			if (commerceOrderItem == null) {
-				commerceOrderItems = null;
+				continue;
 			}
-			else if (commerceOrderItems != null) {
-				commerceOrderItems.add(commerceOrderItem);
-			}
+
+			commerceOrderItems.add(commerceOrderItem);
 		}
 
 		return commerceOrderItems;
@@ -2301,20 +2300,10 @@ public class CommerceOrderItemLocalServiceImpl
 		Indexer<CommerceOrderItem> indexer =
 			_indexerRegistry.nullSafeGetIndexer(CommerceOrderItem.class);
 
-		for (int i = 0; i < 10; i++) {
-			Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
+		Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
 
-			List<CommerceOrderItem> commerceOrderItems = _getCommerceOrderItems(
-				hits);
-
-			if (commerceOrderItems != null) {
-				return new BaseModelSearchResult<>(
-					commerceOrderItems, hits.getLength());
-			}
-		}
-
-		throw new SearchException(
-			"Unable to fix the search index after 10 attempts");
+		return new BaseModelSearchResult<>(
+			_getCommerceOrderItems(hits), hits.getLength());
 	}
 
 	private void _setCommerceOrderItemDiscountValue(
@@ -2854,10 +2843,12 @@ public class CommerceOrderItemLocalServiceImpl
 			GetterUtil.getBoolean(
 				serviceContext.getAttribute("validateOrder"), true));
 
-		_updateCommerceInventoryBookedQuantity(
-			userId, commerceOrderItem,
-			commerceOrderItem.getCommerceInventoryBookedQuantityId(), quantity,
-			commerceOrderItem.getQuantity());
+		if (!LazyReferencingThreadLocal.isEnabled()) {
+			_updateCommerceInventoryBookedQuantity(
+				userId, commerceOrderItem,
+				commerceOrderItem.getCommerceInventoryBookedQuantityId(),
+				quantity, commerceOrderItem.getQuantity());
+		}
 
 		commerceOrder = _updateWorkflow(userId, commerceOrder);
 
@@ -2868,7 +2859,7 @@ public class CommerceOrderItemLocalServiceImpl
 			unitOfMeasureIncrementalOrderQuantity);
 		commerceOrderItem.setUnitOfMeasureKey(unitOfMeasureKey);
 
-		if (commerceOrder.isOpen()) {
+		if (commerceOrder.isOpen() && !LazyReferencingThreadLocal.isEnabled()) {
 			if (commerceProductPrice == null) {
 				commerceProductPrice = _getCommerceProductPrice(
 					commerceOrderItem.getCommerceOrder(),
@@ -2896,7 +2887,7 @@ public class CommerceOrderItemLocalServiceImpl
 		commerceOrderItem = commerceOrderItemPersistence.update(
 			commerceOrderItem);
 
-		if (commerceOrder.isOpen()) {
+		if (commerceOrder.isOpen() && !LazyReferencingThreadLocal.isEnabled()) {
 			CommerceOrderLocalService commerceOrderLocalService =
 				_commerceOrderLocalServiceSnapshot.get();
 
@@ -2910,6 +2901,10 @@ public class CommerceOrderItemLocalServiceImpl
 	private CommerceOrder _updateWorkflow(
 			long userId, CommerceOrder commerceOrder)
 		throws PortalException {
+
+		if (LazyReferencingThreadLocal.isEnabled()) {
+			return commerceOrder;
+		}
 
 		WorkflowDefinitionLink workflowDefinitionLink =
 			_workflowDefinitionLinkLocalService.fetchWorkflowDefinitionLink(

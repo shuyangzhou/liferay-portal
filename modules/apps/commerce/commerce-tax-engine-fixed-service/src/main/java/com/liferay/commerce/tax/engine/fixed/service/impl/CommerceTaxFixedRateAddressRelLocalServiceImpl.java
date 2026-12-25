@@ -7,6 +7,7 @@ package com.liferay.commerce.tax.engine.fixed.service.impl;
 
 import com.liferay.commerce.product.model.CPTaxCategory;
 import com.liferay.commerce.product.service.CPTaxCategoryLocalService;
+import com.liferay.commerce.tax.engine.fixed.exception.DuplicateCommerceTaxFixedRateException;
 import com.liferay.commerce.tax.engine.fixed.model.CommerceTaxFixedRateAddressRel;
 import com.liferay.commerce.tax.engine.fixed.model.impl.CommerceTaxFixedRateAddressRelModelImpl;
 import com.liferay.commerce.tax.engine.fixed.service.base.CommerceTaxFixedRateAddressRelLocalServiceBaseImpl;
@@ -46,6 +47,10 @@ public class CommerceTaxFixedRateAddressRelLocalServiceImpl
 
 		CPTaxCategory cpTaxCategory =
 			_cpTaxCategoryLocalService.getCPTaxCategory(cpTaxCategoryId);
+
+		_validate(
+			null, commerceTaxMethodId, cpTaxCategory.getCPTaxCategoryId(),
+			countryId, regionId, zip);
 
 		long commerceTaxFixedRateAddressRelId = counterLocalService.increment();
 
@@ -125,6 +130,12 @@ public class CommerceTaxFixedRateAddressRelLocalServiceImpl
 			commerceTaxFixedRateAddressRelPersistence.findByPrimaryKey(
 				commerceTaxFixedRateAddressRelId);
 
+		_validate(
+			commerceTaxFixedRateAddressRel,
+			commerceTaxFixedRateAddressRel.getCommerceTaxMethodId(),
+			commerceTaxFixedRateAddressRel.getCPTaxCategoryId(), countryId,
+			regionId, zip);
+
 		commerceTaxFixedRateAddressRel.setCountryId(countryId);
 		commerceTaxFixedRateAddressRel.setRegionId(regionId);
 		commerceTaxFixedRateAddressRel.setZip(zip);
@@ -169,6 +180,24 @@ public class CommerceTaxFixedRateAddressRelLocalServiceImpl
 		}
 
 		return commerceTaxFixedRateAddressRel;
+	}
+
+	private void _validate(
+			CommerceTaxFixedRateAddressRel commerceTaxFixedRateAddressRel,
+			long commerceTaxMethodId, long cpTaxCategoryId, long countryId,
+			long regionId, String zip)
+		throws PortalException {
+
+		List<CommerceTaxFixedRateAddressRel> commerceTaxFixedRateAddressRels =
+			commerceTaxFixedRateAddressRelPersistence.findByC_C_C_R_Z(
+				commerceTaxMethodId, cpTaxCategoryId, countryId, regionId, zip);
+
+		if (!commerceTaxFixedRateAddressRels.isEmpty() &&
+			!commerceTaxFixedRateAddressRels.contains(
+				commerceTaxFixedRateAddressRel)) {
+
+			throw new DuplicateCommerceTaxFixedRateException();
+		}
 	}
 
 	private static final OrderByComparator<CommerceTaxFixedRateAddressRel>

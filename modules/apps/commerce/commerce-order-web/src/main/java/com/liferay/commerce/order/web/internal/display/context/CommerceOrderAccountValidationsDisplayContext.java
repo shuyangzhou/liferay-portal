@@ -82,10 +82,10 @@ public class CommerceOrderAccountValidationsDisplayContext {
 		).build();
 	}
 
-	public List<FDSFilter> getFDSFilters() {
+	public List<FDSFilter> getFDSFilters() throws PortalException {
 		return ListUtil.<FDSFilter>fromArray(
 			new AccountEntryValidatorClassNameSelectionFDSFilter(
-				_accountEntryValidatorRegistry.getAccountEntryValidators()),
+				_getEnabledAccountEntryValidators()),
 			new AccountEntryValidatorResultSelectionFDSFilter());
 	}
 
@@ -103,16 +103,7 @@ public class CommerceOrderAccountValidationsDisplayContext {
 		List<String> validatorClauses = new ArrayList<>();
 
 		for (AccountEntryValidator accountEntryValidator :
-				_accountEntryValidatorRegistry.getAccountEntryValidators()) {
-
-			AccountEntryValidatorConfiguration
-				accountEntryValidatorConfiguration =
-					accountEntryValidator.getAccountEntryValidatorConfiguration(
-						accountEntry.getCompanyId());
-
-			if (!accountEntryValidatorConfiguration.enabled()) {
-				continue;
-			}
+				_getEnabledAccountEntryValidators()) {
 
 			Class<? extends AccountEntryValidator> clazz =
 				accountEntryValidator.getClass();
@@ -169,6 +160,29 @@ public class CommerceOrderAccountValidationsDisplayContext {
 		}
 
 		return false;
+	}
+
+	private List<AccountEntryValidator> _getEnabledAccountEntryValidators()
+		throws PortalException {
+
+		List<AccountEntryValidator> accountEntryValidators = new ArrayList<>();
+
+		for (AccountEntryValidator accountEntryValidator :
+				_accountEntryValidatorRegistry.getAccountEntryValidators()) {
+
+			AccountEntryValidatorConfiguration
+				accountEntryValidatorConfiguration =
+					accountEntryValidator.getAccountEntryValidatorConfiguration(
+						_commerceOrder.getCompanyId());
+
+			if (!accountEntryValidatorConfiguration.enabled()) {
+				continue;
+			}
+
+			accountEntryValidators.add(accountEntryValidator);
+		}
+
+		return accountEntryValidators;
 	}
 
 	private JSONObject _getJSONObject() {

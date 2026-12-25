@@ -175,9 +175,7 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderId);
 
-		httpSession.removeAttribute(
-			CommerceOrder.class.getName() + StringPool.POUND +
-				commerceOrder.getGroupId());
+		httpSession.removeAttribute(getCookieName(commerceOrder.getGroupId()));
 
 		_commerceOrderService.deleteCommerceOrder(commerceOrderId);
 	}
@@ -536,13 +534,11 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 				CookiesManagerUtil.deleteCookies(
 					CookiesManagerUtil.getDomain(httpServletRequest),
 					httpServletRequest, themeDisplay.getResponse(),
-					CommerceOrder.class.getName() + StringPool.POUND +
-						commerceOrder.getGroupId());
+					getCookieName(commerceOrder.getGroupId()));
 			}
 
 			httpSession.removeAttribute(
-				CommerceOrder.class.getName() + StringPool.POUND +
-					commerceOrder.getGroupId());
+				getCookieName(commerceOrder.getGroupId()));
 
 			commerceOrder = null;
 		}
@@ -563,8 +559,7 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 						accountEntry.getAccountEntryId()) {
 
 					httpSession.removeAttribute(
-						CommerceOrder.class.getName() + StringPool.POUND +
-							commerceOrder.getGroupId());
+						getCookieName(commerceOrder.getGroupId()));
 
 					_setCurrentCommerceOrder(null);
 
@@ -573,8 +568,8 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 			}
 		}
 
-		if (((commerceOrder != null) && !commerceOrder.isOpen()) ||
-			((commerceOrder != null) &&
+		if ((commerceOrder != null) &&
+			(!commerceOrder.isOpen() ||
 			 !_commerceOrderModelResourcePermission.contains(
 				 PermissionThreadLocal.getPermissionChecker(), commerceOrder,
 				 ActionKeys.UPDATE))) {

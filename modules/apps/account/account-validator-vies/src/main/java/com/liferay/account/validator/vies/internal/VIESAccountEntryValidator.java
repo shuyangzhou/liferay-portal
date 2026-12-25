@@ -135,6 +135,8 @@ public class VIESAccountEntryValidator extends BaseAccountEntryValidator {
 		JSONObject additionalPropsJSONObject = _getAdditionalPropsJSONObject(
 			accountEntry, jsonObject
 		).put(
+			"countryId", country.getCountryId()
+		).put(
 			"request", requestJSONObject
 		).put(
 			"response", responseJSONObject
@@ -244,6 +246,43 @@ public class VIESAccountEntryValidator extends BaseAccountEntryValidator {
 
 		return !_isValidCountry(
 			address.getCountry(), viesAccountEntryValidatorConfiguration);
+	}
+
+	@Override
+	protected boolean isReusable(
+		AccountEntry accountEntry,
+		AccountEntryValidatorResult accountEntryValidatorResult,
+		JSONObject jsonObject) {
+
+		JSONObject additionalPropsJSONObject =
+			accountEntryValidatorResult.getAdditionalProps();
+
+		JSONObject requestJSONObject = additionalPropsJSONObject.getJSONObject(
+			"request");
+
+		if (requestJSONObject == null) {
+			return true;
+		}
+
+		Address address = _addressLocalService.fetchAddress(
+			jsonObject.getLong("billingAddressId", 0));
+
+		if (address == null) {
+			return false;
+		}
+
+		long countryId = additionalPropsJSONObject.getLong(
+			"countryId", address.getCountryId());
+
+		if ((countryId == address.getCountryId()) &&
+			Objects.equals(
+				accountEntry.getTaxIdNumber(),
+				requestJSONObject.getString("vatNumber"))) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private AccountEntryValidatorResult _getAccountEntryValidatorResult(

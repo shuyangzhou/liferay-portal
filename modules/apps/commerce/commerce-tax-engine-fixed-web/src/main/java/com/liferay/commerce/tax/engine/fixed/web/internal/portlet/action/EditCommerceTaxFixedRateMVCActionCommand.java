@@ -9,7 +9,6 @@ import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.product.exception.NoSuchCPTaxCategoryException;
 import com.liferay.commerce.tax.engine.fixed.exception.DuplicateCommerceTaxFixedRateException;
 import com.liferay.commerce.tax.engine.fixed.exception.NoSuchTaxFixedRateException;
-import com.liferay.commerce.tax.engine.fixed.model.CommerceTaxFixedRate;
 import com.liferay.commerce.tax.engine.fixed.service.CommerceTaxFixedRateService;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
@@ -109,10 +108,6 @@ public class EditCommerceTaxFixedRateMVCActionCommand
 
 		long commerceTaxFixedRateId = ParamUtil.getLong(
 			actionRequest, "commerceTaxFixedRateId");
-		long commerceTaxMethodId = ParamUtil.getLong(
-			actionRequest, "commerceTaxMethodId");
-		long cpTaxCategoryId = ParamUtil.getLong(
-			actionRequest, "CPTaxCategoryId");
 
 		String localizedRate = ParamUtil.getString(actionRequest, "rate");
 
@@ -121,23 +116,20 @@ public class EditCommerceTaxFixedRateMVCActionCommand
 
 		Number rate = numberFormat.parse(localizedRate);
 
-		CommerceTaxFixedRate commerceTaxFixedRate =
-			_commerceTaxFixedRateService.fetchCommerceTaxFixedRate(
-				cpTaxCategoryId, commerceTaxMethodId);
-
-		if (commerceTaxFixedRate != null) {
-			commerceTaxFixedRateId =
-				commerceTaxFixedRate.getCommerceTaxFixedRateId();
-		}
-
 		if (commerceTaxFixedRateId > 0) {
 			_commerceTaxFixedRateService.updateCommerceTaxFixedRate(
 				commerceTaxFixedRateId, rate.doubleValue());
 		}
 		else {
+			long commerceTaxMethodId = ParamUtil.getLong(
+				actionRequest, "commerceTaxMethodId");
+
 			CommerceTaxMethod commerceTaxMethod =
 				_commerceTaxMethodService.getCommerceTaxMethod(
 					commerceTaxMethodId);
+
+			long cpTaxCategoryId = ParamUtil.getLong(
+				actionRequest, "CPTaxCategoryId");
 
 			_commerceTaxFixedRateService.addCommerceTaxFixedRate(
 				commerceTaxMethod.getGroupId(),

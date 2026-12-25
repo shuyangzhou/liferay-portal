@@ -8,7 +8,9 @@ package com.liferay.asset.list.web.internal.portlet.action;
 import com.liferay.asset.list.constants.AssetListEntryTypeConstants;
 import com.liferay.asset.list.constants.AssetListPortletKeys;
 import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.model.AssetListEntrySegmentsEntryRel;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
+import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryService;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -74,12 +76,19 @@ public class AddAssetListEntryVariationMVCActionCommand
 					SegmentsEntryConstants.ID_DEFAULT));
 		}
 
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			actionRequest);
+		AssetListEntrySegmentsEntryRel assetListEntrySegmentsEntryRel =
+			_assetListEntrySegmentsEntryRelLocalService.
+				fetchAssetListEntrySegmentsEntryRel(
+					assetListEntryId, segmentsEntryId);
 
-		_assetListEntryService.updateAssetListEntry(
-			assetListEntryId, segmentsEntryId, unicodeProperties.toString(),
-			serviceContext);
+		if (assetListEntrySegmentsEntryRel == null) {
+			ServiceContext serviceContext = ServiceContextFactory.getInstance(
+				actionRequest);
+
+			_assetListEntryService.updateAssetListEntry(
+				assetListEntryId, segmentsEntryId, unicodeProperties.toString(),
+				serviceContext);
+		}
 
 		sendRedirect(
 			actionRequest, actionResponse,
@@ -116,6 +125,10 @@ public class AddAssetListEntryVariationMVCActionCommand
 
 	@Reference
 	private AssetListEntryLocalService _assetListEntryLocalService;
+
+	@Reference
+	private AssetListEntrySegmentsEntryRelLocalService
+		_assetListEntrySegmentsEntryRelLocalService;
 
 	@Reference
 	private AssetListEntryService _assetListEntryService;

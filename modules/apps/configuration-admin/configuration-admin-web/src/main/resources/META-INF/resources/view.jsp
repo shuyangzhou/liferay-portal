@@ -8,8 +8,8 @@
 <%@ include file="/init.jsp" %>
 
 <%
+Map<String, ConfigurationCategoryMenuDisplay> configurationCategoryMenuDisplays = (Map<String, ConfigurationCategoryMenuDisplay>)request.getAttribute(ConfigurationAdminWebKeys.CONFIGURATION_CATEGORY_MENU_DISPLAYS);
 List<ConfigurationCategorySectionDisplay> configurationCategorySectionDisplays = (List<ConfigurationCategorySectionDisplay>)request.getAttribute(ConfigurationAdminWebKeys.CONFIGURATION_CATEGORY_SECTION_DISPLAYS);
-ConfigurationEntryRetriever configurationEntryRetriever = (ConfigurationEntryRetriever)request.getAttribute(ConfigurationAdminWebKeys.CONFIGURATION_ENTRY_RETRIEVER);
 
 ConfigurationScopeDisplayContext configurationScopeDisplayContext = ConfigurationScopeDisplayContextFactory.create(renderRequest);
 
@@ -61,8 +61,6 @@ ExtendedObjectClassDefinition.Scope scope = configurationScopeDisplayContext.get
 	<ul class="list-group <%= configurationCategorySectionDisplays.isEmpty() ? "hide" : StringPool.BLANK %>">
 
 		<%
-		Map<String, ConfigurationCategoryMenuDisplay> configurationCategoryMenuDisplays = configurationEntryRetriever.getConfigurationCategoryMenuDisplays(themeDisplay.getLanguageId(), scope, configurationScopeDisplayContext.getScopePK());
-
 		for (ConfigurationCategorySectionDisplay configurationCategorySectionDisplay : configurationCategorySectionDisplays) {
 			List<ConfigurationCategoryMenuDisplay> curConfigurationCategoryMenuDisplays = TransformUtil.transform(
 				configurationCategorySectionDisplay.getConfigurationCategoryDisplays(),

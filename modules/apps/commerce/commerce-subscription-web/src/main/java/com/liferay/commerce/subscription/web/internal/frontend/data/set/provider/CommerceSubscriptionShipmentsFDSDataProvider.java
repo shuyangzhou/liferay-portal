@@ -81,6 +81,10 @@ public class CommerceSubscriptionShipmentsFDSDataProvider
 			_commerceSubscriptionEntryLocalService.getCommerceSubscriptionEntry(
 				commerceSubscriptionEntryId);
 
+		CommerceOrderItem commerceOrderItem =
+			_commerceOrderItemService.getCommerceOrderItem(
+				commerceSubscriptionEntry.getCommerceOrderItemId());
+
 		List<CommerceShipmentItem> commerceShipmentItems =
 			_commerceShipmentItemService.
 				getCommerceShipmentItemsByCommerceOrderItemId(
@@ -92,10 +96,6 @@ public class CommerceSubscriptionShipmentsFDSDataProvider
 				CommerceShipment commerceShipment =
 					_commerceShipmentService.getCommerceShipment(
 						commerceShipmentItem.getCommerceShipmentId());
-
-				CommerceOrderItem commerceOrderItem =
-					_commerceOrderItemService.getCommerceOrderItem(
-						commerceShipmentItem.getCommerceOrderItemId());
 
 				CommerceAddress commerceAddress =
 					_commerceAddressService.getCommerceAddress(

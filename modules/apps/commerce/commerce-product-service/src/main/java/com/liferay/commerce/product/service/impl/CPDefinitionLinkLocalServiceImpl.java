@@ -122,23 +122,30 @@ public class CPDefinitionLinkLocalServiceImpl
 			_cpDefinitionLinkTypeRegistry.getCPDefinitionLinkType(
 				cpDefinitionLink.getType());
 
-		if ((cpDefinitionLink == null) ||
+		if ((cpDefinitionLinkType == null) ||
 			!cpDefinitionLinkType.isBiDirectional()) {
 
 			return cpDefinitionLink;
 		}
 
-		CProduct cProduct = _cProductPersistence.findByPrimaryKey(
+		CProduct cProduct = _cProductPersistence.fetchByPrimaryKey(
 			cpDefinitionLink.getCProductId());
+
+		if (cProduct == null) {
+			return cpDefinitionLink;
+		}
+
 		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
 			cpDefinitionLink.getCPDefinitionId());
 
 		CPDefinitionLink relatedCPDefinitionLink =
 			cpDefinitionLinkPersistence.fetchByC_C_T(
-				cProduct.getPublishedCPDefinitionId(),
+				_getLatestCPDefinitionId(cProduct),
 				cpDefinition.getCProductId(), cpDefinitionLink.getType());
 
-		_deleteCPDefinitionLink(relatedCPDefinitionLink);
+		if (relatedCPDefinitionLink != null) {
+			_deleteCPDefinitionLink(relatedCPDefinitionLink);
+		}
 
 		return cpDefinitionLink;
 	}
@@ -596,13 +603,17 @@ public class CPDefinitionLinkLocalServiceImpl
 					CPDefinitionLocalServiceCircularDependencyUtil.
 						copyCPDefinition(cpDefinitionLink.getCPDefinitionId());
 
-				cpDefinitionLink = cpDefinitionLinkPersistence.findByC_C_T(
+				cpDefinitionLink = cpDefinitionLinkPersistence.fetchByC_C_T(
 					newCPDefinition.getCPDefinitionId(),
 					cpDefinitionLink.getCProductId(),
 					cpDefinitionLink.getType());
 			}
 			catch (PortalException portalException) {
 				throw new SystemException(portalException);
+			}
+
+			if (cpDefinitionLink == null) {
+				return null;
 			}
 		}
 
@@ -625,6 +636,25 @@ public class CPDefinitionLinkLocalServiceImpl
 		_reindexCPDefinition(cpDefinitionLink.getCPDefinitionId());
 
 		return cpDefinitionLink;
+	}
+
+	private long _getLatestCPDefinitionId(CProduct cProduct) {
+		long publishedCPDefinitionId = cProduct.getPublishedCPDefinitionId();
+
+		if (!CPDefinitionLocalServiceCircularDependencyUtil.isVersionable(
+				publishedCPDefinitionId)) {
+
+			return publishedCPDefinitionId;
+		}
+
+		CPDefinition cpDefinition = _cpDefinitionPersistence.fetchByC_S_First(
+			cProduct.getCProductId(), WorkflowConstants.STATUS_DRAFT, null);
+
+		if (cpDefinition == null) {
+			return publishedCPDefinitionId;
+		}
+
+		return cpDefinition.getCPDefinitionId();
 	}
 
 	private void _reindexCPDefinition(long cpDefinitionId)

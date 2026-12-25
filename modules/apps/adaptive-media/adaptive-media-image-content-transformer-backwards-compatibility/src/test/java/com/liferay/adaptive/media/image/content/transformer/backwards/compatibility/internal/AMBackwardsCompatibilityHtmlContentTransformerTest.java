@@ -8,12 +8,18 @@ package com.liferay.adaptive.media.image.content.transformer.backwards.compatibi
 import com.liferay.adaptive.media.image.content.transformer.backwards.compatibility.internal.configuration.AMBackwardsCompatibilityHtmlContentTransformerConfiguration;
 import com.liferay.adaptive.media.image.html.AMImageHTMLTagFactory;
 import com.liferay.adaptive.media.image.mime.type.AMImageMimeTypeProvider;
+import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
+import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.exception.NoSuchGroupException;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.friendly.url.resolver.FileEntryFriendlyURLResolver;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -89,6 +95,9 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 			_contentTransformer, "_amImageMimeTypeProvider",
 			_amImageMimeTypeProvider);
 		ReflectionTestUtil.setFieldValue(
+			_contentTransformer, "_configurationProvider",
+			_configurationProvider);
+		ReflectionTestUtil.setFieldValue(
 			_contentTransformer, "_dlAppLocalService", _dlAppLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_contentTransformer, "_fileEntryFriendlyURLResolver",
@@ -104,6 +113,29 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 		Assert.assertEquals(
 			_CONTENT_WITH_IMAGE_FRIENDLY_URL,
 			_contentTransformer.transform(_CONTENT_WITH_IMAGE_FRIENDLY_URL));
+	}
+
+	@Test
+	public void testLeavesImageTagsOfMissingFileEntriesAsIs() throws Exception {
+		_testLeavesImageTagsOfMissingFileEntriesAsIs(
+			new NoSuchFileEntryException());
+		_testLeavesImageTagsOfMissingFileEntriesAsIs(
+			new NoSuchFolderException());
+		_testLeavesImageTagsOfMissingFileEntriesAsIs(
+			new NoSuchGroupException());
+	}
+
+	@Test
+	public void testLeavesImageTagsWithoutClosingQuoteAsIs() throws Exception {
+		_testLeavesImageTagsAsIs("<img src='/documents/d/site_name/sample />");
+		_testLeavesImageTagsAsIs("<img src=\"/documents/d/site_name/sample />");
+	}
+
+	@Test
+	public void testLeavesImageTagsWithoutEndAsIs() throws Exception {
+		String imageTag = "<img src='/documents/d/site_name/sample'";
+
+		Assert.assertEquals(imageTag, _contentTransformer.transform(imageTag));
 	}
 
 	@Test
@@ -206,10 +238,13 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 			_contentTransformer.transform(_CONTENT_WITH_IMAGE_AND_NEWLINES));
 	}
 
-	private void _enableContentTransformer(boolean enabled) {
-		ReflectionTestUtil.setFieldValue(
-			_contentTransformer,
-			"_amBackwardsCompatibilityHtmlContentTransformerConfiguration",
+	private void _enableContentTransformer(boolean enabled) throws Exception {
+		Mockito.when(
+			_configurationProvider.getCompanyConfiguration(
+				AMBackwardsCompatibilityHtmlContentTransformerConfiguration.
+					class,
+				CompanyThreadLocal.getCompanyId())
+		).thenReturn(
 			new AMBackwardsCompatibilityHtmlContentTransformerConfiguration() {
 
 				@Override
@@ -217,7 +252,35 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 					return enabled;
 				}
 
-			});
+			}
+		);
+	}
+
+	private void _testLeavesImageTagsAsIs(String imageTag) throws Exception {
+		Assert.assertEquals(
+			StringBundler.concat(
+				_CONTENT_PREFIX, imageTag, "[REPLACED]", _CONTENT_SUFFIX),
+			_contentTransformer.transform(
+				StringBundler.concat(
+					_CONTENT_PREFIX, imageTag,
+					"<img src=\"/documents/d/site_name/sample\" />",
+					_CONTENT_SUFFIX)));
+	}
+
+	private void _testLeavesImageTagsOfMissingFileEntriesAsIs(
+			PortalException portalException)
+		throws Exception {
+
+		Mockito.doThrow(
+			portalException
+		).when(
+			_dlAppLocalService
+		).fetchFileEntry(
+			20138, 1, "sample.jpg"
+		);
+
+		_testLeavesImageTagsAsIs(
+			"<img src=\"/documents/20138/1/sample.jpg\" />");
 	}
 
 	private static final String _CONTENT_PREFIX = "<p>Prefix";
@@ -284,6 +347,8 @@ public class AMBackwardsCompatibilityHtmlContentTransformerTest {
 		AMImageHTMLTagFactory.class);
 	private final AMImageMimeTypeProvider _amImageMimeTypeProvider =
 		Mockito.mock(AMImageMimeTypeProvider.class);
+	private final ConfigurationProvider _configurationProvider = Mockito.mock(
+		ConfigurationProvider.class);
 	private final AMBackwardsCompatibilityHtmlContentTransformer
 		_contentTransformer =
 			new AMBackwardsCompatibilityHtmlContentTransformer();

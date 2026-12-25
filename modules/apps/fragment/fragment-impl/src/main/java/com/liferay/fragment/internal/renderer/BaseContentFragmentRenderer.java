@@ -12,6 +12,7 @@ import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.fragment.util.configuration.FragmentEntryConfigurationParser;
 import com.liferay.info.exception.NoSuchInfoItemException;
+import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
@@ -61,7 +62,10 @@ public abstract class BaseContentFragmentRenderer implements FragmentRenderer {
 		AssetEntry assetEntry = (AssetEntry)httpServletRequest.getAttribute(
 			WebKeys.LAYOUT_ASSET_ENTRY);
 
-		if (assetEntry != null) {
+		if ((assetEntry != null) &&
+			!(fragmentRendererContext.getContextInfoItem() instanceof
+				ClassedModel)) {
+
 			return new Tuple(
 				assetEntry.getClassName(), assetEntry.getClassPK());
 		}
@@ -88,6 +92,13 @@ public abstract class BaseContentFragmentRenderer implements FragmentRenderer {
 
 					Serializable primaryKeyObj =
 						classedModel.getPrimaryKeyObj();
+
+					if (infoItemIdentifier instanceof
+							ClassPKInfoItemIdentifier
+								classPKInfoItemIdentifier) {
+
+						primaryKeyObj = classPKInfoItemIdentifier.getClassPK();
+					}
 
 					if (!Objects.equals(
 							classedModel.getModelClassName(),

@@ -68,18 +68,6 @@ public class UserRolesDisplayContext {
 		return _displayStyle;
 	}
 
-	public String getEventName() {
-		if (Validator.isNotNull(_eventName)) {
-			return _eventName;
-		}
-
-		_eventName = ParamUtil.getString(
-			_httpServletRequest, "eventName",
-			_renderResponse.getNamespace() + "selectUsersRoles");
-
-		return _eventName;
-	}
-
 	public String getOrderByCol() {
 		if (Validator.isNotNull(_orderByCol)) {
 			return _orderByCol;
@@ -121,14 +109,19 @@ public class UserRolesDisplayContext {
 			_renderRequest, _getPortletURL());
 
 		Group group = GroupLocalServiceUtil.fetchGroup(_getGroupId());
+		int roleType = RoleConstants.TYPE_SITE;
+
+		if (group.isDepot()) {
+			roleType = RoleConstants.TYPE_DEPOT;
+		}
 
 		RoleSearchTerms searchTerms =
 			(RoleSearchTerms)roleSearch.getSearchTerms();
 
 		List<Role> roles = RoleLocalServiceUtil.search(
 			themeDisplay.getCompanyId(), searchTerms.getKeywords(),
-			new Integer[] {_getRoleType()}, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, roleSearch.getOrderByComparator());
+			new Integer[] {roleType}, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			roleSearch.getOrderByComparator());
 
 		List<Role> selectedRoles = _getSelectedRoles();
 
@@ -226,29 +219,7 @@ public class UserRolesDisplayContext {
 			}
 		).setParameter(
 			"p_u_i_d", _getUserId()
-		).setParameter(
-			"roleType",
-			() -> {
-				int roleType = _getRoleType();
-
-				if (roleType > 0) {
-					return roleType;
-				}
-
-				return null;
-			}
 		).buildPortletURL();
-	}
-
-	private int _getRoleType() {
-		if (_roleType != null) {
-			return _roleType;
-		}
-
-		_roleType = ParamUtil.getInteger(
-			_httpServletRequest, "roleType", RoleConstants.TYPE_SITE);
-
-		return _roleType;
 	}
 
 	private List<Role> _getSelectedRoles() throws PortalException {
@@ -282,7 +253,6 @@ public class UserRolesDisplayContext {
 
 	private Boolean _assignRoles;
 	private String _displayStyle;
-	private String _eventName;
 	private Long _groupId;
 	private final HttpServletRequest _httpServletRequest;
 	private String _orderByCol;
@@ -290,6 +260,5 @@ public class UserRolesDisplayContext {
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
 	private RoleSearch _roleSearch;
-	private Integer _roleType;
 
 }

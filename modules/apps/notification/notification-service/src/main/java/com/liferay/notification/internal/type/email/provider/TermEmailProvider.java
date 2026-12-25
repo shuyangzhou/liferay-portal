@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -56,6 +57,8 @@ public class TermEmailProvider implements EmailProvider {
 		Set<String> emailAddresses = new HashSet<>();
 
 		for (String termName : StringUtil.split(GetterUtil.getString(value))) {
+			termName = termName.trim();
+
 			if (!NotificationTypeUtil.isTermValue(termName)) {
 				continue;
 			}
@@ -69,7 +72,9 @@ public class TermEmailProvider implements EmailProvider {
 					NotificationTermEvaluator.Context.RECIPIENT,
 					notificationContext.getTermValues(), termName);
 
-				if (Objects.equals(termName, termValue)) {
+				if (Validator.isNull(termValue) ||
+					Objects.equals(termName, termValue)) {
+
 					continue;
 				}
 
@@ -79,21 +84,30 @@ public class TermEmailProvider implements EmailProvider {
 					continue;
 				}
 
-				Role role = _roleLocalService.fetchRole(
-					GetterUtil.getLong(termValue));
+				long id = GetterUtil.getLong(termValue);
 
-				if (role != null) {
-					return _roleEmailProvider.provide(
-						notificationContext,
-						Collections.singletonList(
-							Collections.singletonMap(
-								NotificationRecipientSettingConstants.
-									NAME_ROLE_NAME,
-								role.getName())));
+				if (id <= 0) {
+					continue;
 				}
 
-				User user = _userLocalService.getUser(
-					GetterUtil.getLong(termValue));
+				Role role = _roleLocalService.fetchRole(id);
+
+				if (role != null) {
+					Collections.addAll(
+						emailAddresses,
+						StringUtil.split(
+							_roleEmailProvider.provide(
+								notificationContext,
+								Collections.singletonList(
+									Collections.singletonMap(
+										NotificationRecipientSettingConstants.
+											NAME_ROLE_NAME,
+										role.getName())))));
+
+					continue;
+				}
+
+				User user = _userLocalService.getUser(id);
 
 				if (!ModelResourcePermissionUtil.contains(
 						_permissionCheckerFactory.create(user),

@@ -53,7 +53,7 @@ function undoAction({
 					itemIds: [form.itemId],
 					layoutData,
 					movedItemIds: nextMovedItems,
-					removedFragmentEntryLinkIds: removedItemIds
+					restoredFragmentEntryLinkIds: removedItemIds
 						.map((itemId) => {
 							const item = layoutData.items[itemId];
 

@@ -199,10 +199,25 @@ public class AttachmentUtil {
 				attachmentBase64.getId());
 		}
 
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			_fetchCPAttachmentFileEntry(
+				serviceContext.getCompanyId(), cpAttachmentFileEntryId,
+				cpAttachmentFileEntryService,
+				attachmentBase64.getExternalReferenceCode());
+
+		boolean cdnEnabled = false;
+		String cdnURL = null;
+
+		if ((cpAttachmentFileEntry != null) && (fileEntryId == 0)) {
+			cdnEnabled = cpAttachmentFileEntry.isCDNEnabled();
+			cdnURL = cpAttachmentFileEntry.getCDNURL();
+			fileEntryId = cpAttachmentFileEntry.getFileEntryId();
+		}
+
 		return cpAttachmentFileEntryService.addOrUpdateCPAttachmentFileEntry(
 			attachmentBase64.getExternalReferenceCode(),
 			serviceContext.getScopeGroupId(), classNameId, classPK,
-			cpAttachmentFileEntryId, fileEntryId, false, null,
+			cpAttachmentFileEntryId, fileEntryId, cdnEnabled, cdnURL,
 			displayDateConfig.getMonth(), displayDateConfig.getDay(),
 			displayDateConfig.getYear(), displayDateConfig.getHour(),
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
@@ -212,9 +227,9 @@ public class AttachmentUtil {
 				attachmentBase64.getExpirationDate(),
 				attachmentBase64.getNeverExpire()),
 			GetterUtil.get(attachmentBase64.getGalleryEnabled(), true),
-			getTitleMap(null, attachmentBase64.getTitle()),
+			getTitleMap(cpAttachmentFileEntry, attachmentBase64.getTitle()),
 			_getJSON(
-				null, cpDefinitionOptionRelService,
+				cpAttachmentFileEntry, cpDefinitionOptionRelService,
 				cpDefinitionOptionValueRelService, cpOptionService,
 				attachmentBase64.getOptions(), classPK,
 				serviceContext.getCompanyId()),
@@ -269,10 +284,25 @@ public class AttachmentUtil {
 			cpAttachmentFileEntryId = GetterUtil.getLong(attachmentUrl.getId());
 		}
 
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			_fetchCPAttachmentFileEntry(
+				serviceContext.getCompanyId(), cpAttachmentFileEntryId,
+				cpAttachmentFileEntryService,
+				attachmentUrl.getExternalReferenceCode());
+
+		boolean cdnEnabled = false;
+		String cdnURL = null;
+
+		if ((cpAttachmentFileEntry != null) && (fileEntryId == 0)) {
+			cdnEnabled = cpAttachmentFileEntry.isCDNEnabled();
+			cdnURL = cpAttachmentFileEntry.getCDNURL();
+			fileEntryId = cpAttachmentFileEntry.getFileEntryId();
+		}
+
 		return cpAttachmentFileEntryService.addOrUpdateCPAttachmentFileEntry(
 			attachmentUrl.getExternalReferenceCode(),
 			serviceContext.getScopeGroupId(), classNameId, classPK,
-			cpAttachmentFileEntryId, fileEntryId, false, null,
+			cpAttachmentFileEntryId, fileEntryId, cdnEnabled, cdnURL,
 			displayDateConfig.getMonth(), displayDateConfig.getDay(),
 			displayDateConfig.getYear(), displayDateConfig.getHour(),
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
@@ -282,9 +312,9 @@ public class AttachmentUtil {
 				attachmentUrl.getExpirationDate(),
 				attachmentUrl.getNeverExpire()),
 			GetterUtil.get(attachmentUrl.getGalleryEnabled(), true),
-			getTitleMap(null, attachmentUrl.getTitle()),
+			getTitleMap(cpAttachmentFileEntry, attachmentUrl.getTitle()),
 			_getJSON(
-				null, cpDefinitionOptionRelService,
+				cpAttachmentFileEntry, cpDefinitionOptionRelService,
 				cpDefinitionOptionValueRelService, cpOptionService,
 				attachmentUrl.getOptions(), classPK,
 				serviceContext.getCompanyId()),
@@ -417,11 +447,30 @@ public class AttachmentUtil {
 			cpAttachmentFileEntryId = GetterUtil.getLong(attachment.getId());
 		}
 
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			_fetchCPAttachmentFileEntry(
+				serviceContext.getCompanyId(), cpAttachmentFileEntryId,
+				cpAttachmentFileEntryService,
+				attachment.getExternalReferenceCode());
+
+		boolean cdnEnabled = GetterUtil.get(attachment.getCdnEnabled(), false);
+		String cdnURL = GetterUtil.getString(attachment.getCdnURL());
+
+		if ((cpAttachmentFileEntry != null) && (fileEntryId == 0)) {
+			cdnEnabled = GetterUtil.get(
+				attachment.getCdnEnabled(),
+				cpAttachmentFileEntry.isCDNEnabled());
+			cdnURL = GetterUtil.getString(
+				attachment.getCdnURL(), cpAttachmentFileEntry.getCDNURL());
+
+			if (!cdnEnabled) {
+				fileEntryId = cpAttachmentFileEntry.getFileEntryId();
+			}
+		}
+
 		return cpAttachmentFileEntryService.addOrUpdateCPAttachmentFileEntry(
 			attachment.getExternalReferenceCode(), groupId, classNameId,
-			classPK, cpAttachmentFileEntryId, fileEntryId,
-			GetterUtil.get(attachment.getCdnEnabled(), false),
-			GetterUtil.getString(attachment.getCdnURL()),
+			classPK, cpAttachmentFileEntryId, fileEntryId, cdnEnabled, cdnURL,
 			displayDateConfig.getMonth(), displayDateConfig.getDay(),
 			displayDateConfig.getYear(), displayDateConfig.getHour(),
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
@@ -430,9 +479,9 @@ public class AttachmentUtil {
 			_isNeverExpire(
 				attachment.getExpirationDate(), attachment.getNeverExpire()),
 			GetterUtil.get(attachment.getGalleryEnabled(), true),
-			getTitleMap(null, attachment.getTitle()),
+			getTitleMap(cpAttachmentFileEntry, attachment.getTitle()),
 			_getJSON(
-				null, cpDefinitionOptionRelService,
+				cpAttachmentFileEntry, cpDefinitionOptionRelService,
 				cpDefinitionOptionValueRelService, cpOptionService,
 				attachment.getOptions(), classPK,
 				serviceContext.getCompanyId()),
@@ -632,6 +681,26 @@ public class AttachmentUtil {
 
 			return false;
 		}
+	}
+
+	private static CPAttachmentFileEntry _fetchCPAttachmentFileEntry(
+			long companyId, long cpAttachmentFileEntryId,
+			CPAttachmentFileEntryService cpAttachmentFileEntryService,
+			String externalReferenceCode)
+		throws Exception {
+
+		if (cpAttachmentFileEntryId > 0) {
+			return cpAttachmentFileEntryService.fetchCPAttachmentFileEntry(
+				cpAttachmentFileEntryId);
+		}
+
+		if (Validator.isNotNull(externalReferenceCode)) {
+			return cpAttachmentFileEntryService.
+				fetchCPAttachmentFileEntryByExternalReferenceCode(
+					externalReferenceCode, companyId);
+		}
+
+		return null;
 	}
 
 	private static InputStream _getInputStream(long companyId, String location)

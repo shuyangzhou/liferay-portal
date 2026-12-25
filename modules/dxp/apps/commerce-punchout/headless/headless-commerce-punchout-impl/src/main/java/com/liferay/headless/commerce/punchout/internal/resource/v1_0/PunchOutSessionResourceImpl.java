@@ -13,6 +13,7 @@ import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.product.constants.CPConstants;
+import com.liferay.commerce.product.exception.NoSuchChannelException;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.punchout.configuration.PunchOutConfiguration;
@@ -96,6 +97,10 @@ public class PunchOutSessionResourceImpl
 
 		CommerceChannel commerceChannel = _fetchChannel(
 			buyerGroup.getGroupId());
+
+		if (commerceChannel == null) {
+			throw new NoSuchChannelException();
+		}
 
 		_portletResourcePermission.check(
 			PermissionThreadLocal.getPermissionChecker(),

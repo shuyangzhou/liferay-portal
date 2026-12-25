@@ -21,7 +21,13 @@ public class StringLiteral extends Term {
 
 	@Override
 	public String toString() {
-		return String.format("'%s'", getValue());
+		String value = getValue();
+
+		if (value.contains("'")) {
+			return String.format("\"%s\"", value);
+		}
+
+		return String.format("'%s'", value);
 	}
 
 }

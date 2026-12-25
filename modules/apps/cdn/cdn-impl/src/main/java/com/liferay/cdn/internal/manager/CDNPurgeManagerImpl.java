@@ -9,6 +9,7 @@ import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.configuration.CDNPurgeManagerConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
+import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.cdn.provider.CDNProvider;
@@ -18,8 +19,6 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -299,7 +298,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
-				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				_classedModelCDNCacheTagProviderRegistry::
+					getClassedModelCDNCacheTagProvider,
 				cdnConfiguration.namespace());
 
 		for (Map.Entry<Long, Set<String>> entry : cacheTagsMap.entrySet()) {
@@ -387,7 +387,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
-				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				_classedModelCDNCacheTagProviderRegistry::
+					getClassedModelCDNCacheTagProvider,
 				cdnConfiguration.namespace());
 
 		cdnCacheTagsContributor.contribute(
@@ -672,6 +673,11 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	private CDNProviderRegistry _cdnProviderRegistry;
 
 	private final Map<Long, Long> _changesCounts = new HashMap<>();
+
+	@Reference
+	private ClassedModelCDNCacheTagProviderRegistry
+		_classedModelCDNCacheTagProviderRegistry;
+
 	private final Map<Long, Long> _coalesceStartTimes = new HashMap<>();
 
 	@Reference
@@ -690,13 +696,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	private final Map<Long, Map<Long, Set<String>>> _hardPurgeCacheTagsMaps =
 		new HashMap<>();
-
-	@Reference
-	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Reference
-	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
-
 	private ScheduledExecutorService _scheduledExecutorService;
 	private ServiceTrackerMap<String, List<CDNCacheTagsContributor>>
 		_serviceTrackerMap;

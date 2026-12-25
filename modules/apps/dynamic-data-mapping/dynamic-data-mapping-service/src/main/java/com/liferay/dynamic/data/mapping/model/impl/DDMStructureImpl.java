@@ -303,7 +303,15 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 
 	@Override
 	public Set<String> getFieldNames() {
-		return SetUtil.fromList(getDDMFormFieldNames(getDDMFormFields(false)));
+		DDMForm ddmForm = getFullHierarchyDDMForm(false);
+
+		Map<String, DDMFormField> ddmFormFieldsMap =
+			ddmForm.getDDMFormFieldsMap(true);
+
+		return SetUtil.fromList(
+			getDDMFormFieldNames(
+				filterTransientDDMFormFields(
+					new ArrayList<>(ddmFormFieldsMap.values()))));
 	}
 
 	@Override
@@ -409,7 +417,7 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 
 	@Override
 	public List<String> getRootFieldNames() {
-		DDMForm ddmForm = getFullHierarchyDDMForm();
+		DDMForm ddmForm = getFullHierarchyDDMForm(false);
 
 		List<DDMFormField> ddmFormFields = ddmForm.getDDMFormFields();
 

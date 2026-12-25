@@ -8,6 +8,7 @@ package com.liferay.expando.util;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -23,6 +24,7 @@ import java.text.DateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author Edward Han
@@ -215,7 +217,13 @@ public class ExpandoConverterUtil {
 			return new Date(GetterUtil.getLong(dateString));
 		}
 
-		return GetterUtil.getDate(dateString, _getDateFormat());
+		return GetterUtil.getDate(
+			dateString, _getDateFormat(),
+			GetterUtil.getDate(
+				dateString,
+				DateFormatFactoryUtil.getSimpleDateFormat(
+					"yyyy-MM-dd'T'HH:mm:ssXXX"),
+				null));
 	}
 
 	private static DateFormat _getDateFormat() {
@@ -229,7 +237,7 @@ public class ExpandoConverterUtil {
 			dates[i] = _getDate(dateStrings[i]);
 		}
 
-		return dates;
+		return ArrayUtil.filter(dates, Objects::nonNull);
 	}
 
 }

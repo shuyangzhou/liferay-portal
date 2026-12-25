@@ -10,7 +10,9 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.template.TemplateContextContributor;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuEntry;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,6 +38,19 @@ public class LayoutReportsTemplateContextContributor
 		Map<String, Object> contextObjects,
 		HttpServletRequest httpServletRequest) {
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		if (!themeDisplay.isSignedIn() ||
+			!_layoutReportsProductNavigationControlMenuEntry.isPanelStateOpen(
+				httpServletRequest,
+				ProductNavigationControlMenuEntryConstants.
+					SESSION_CLICKS_KEY)) {
+
+			return;
+		}
+
 		try {
 			if (!_layoutReportsProductNavigationControlMenuEntry.isShow(
 					httpServletRequest)) {
@@ -49,19 +64,12 @@ public class LayoutReportsTemplateContextContributor
 			return;
 		}
 
-		if (_layoutReportsProductNavigationControlMenuEntry.isPanelStateOpen(
-				httpServletRequest,
-				ProductNavigationControlMenuEntryConstants.
-					SESSION_CLICKS_KEY)) {
+		String cssClass = GetterUtil.getString(
+			contextObjects.get("bodyCssClass"));
 
-			String cssClass = GetterUtil.getString(
-				contextObjects.get("bodyCssClass"));
-
-			contextObjects.put(
-				"bodyCssClass",
-				cssClass +
-					" lfr-has-layout-reports-panel open open-admin-panel");
-		}
+		contextObjects.put(
+			"bodyCssClass",
+			cssClass + " lfr-has-layout-reports-panel open open-admin-panel");
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

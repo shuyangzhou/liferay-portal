@@ -224,7 +224,8 @@ public class CPOptionCategoryLocalServiceImpl
 
 	@Override
 	public CPOptionCategory fetchCPOptionCategory(long companyId, String key) {
-		return cpOptionCategoryPersistence.fetchByC_K(companyId, key);
+		return cpOptionCategoryPersistence.fetchByC_K(
+			companyId, _friendlyURLNormalizer.normalize(key));
 	}
 
 	@Override
@@ -239,7 +240,8 @@ public class CPOptionCategoryLocalServiceImpl
 	public CPOptionCategory getCPOptionCategory(long companyId, String key)
 		throws PortalException {
 
-		return cpOptionCategoryPersistence.findByC_K(companyId, key);
+		return cpOptionCategoryPersistence.findByC_K(
+			companyId, _friendlyURLNormalizer.normalize(key));
 	}
 
 	@Override

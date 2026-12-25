@@ -3,9 +3,13 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {CommerceServiceProvider, commerceEvents} from 'commerce-frontend-js';
+import {
+	CommerceServiceProvider,
+	CurrencyUtils,
+	commerceEvents,
+} from 'commerce-frontend-js';
 import {openConfirmModal, openToast} from 'frontend-js-components-web';
-import {sub} from 'frontend-js-web';
+import {createPortletURL, sub} from 'frontend-js-web';
 
 import PendingOrderIdDataRenderer, {
 	wipeCurrencyAndNavigate,
@@ -155,14 +159,12 @@ const PendingOrdersFDSPropsTransformer = (props) => ({
 					});
 
 					if (isCheckoutAvailable) {
-						const checkoutActionURL = new URL(
-							props.additionalProps.checkoutActionURL
+						const checkoutActionURL = createPortletURL(
+							props.additionalProps.checkoutActionURL,
+							{commerceOrderId: cartId}
 						);
 
-						checkoutActionURL.searchParams.set(
-							'commerceOrderId',
-							cartId
-						);
+						CurrencyUtils.resetCommerceCurrency();
 
 						window.location.href = checkoutActionURL.toString();
 					}

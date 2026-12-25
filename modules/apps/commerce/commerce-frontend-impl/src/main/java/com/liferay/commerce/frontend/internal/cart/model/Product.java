@@ -87,72 +87,26 @@ public class Product {
 		return _unitOfMeasureKey;
 	}
 
-	public void setCPInstanceId(long cpInstanceId) {
-		_cpInstanceId = cpInstanceId;
-	}
-
 	public void setChildItems(List<Product> childItems) {
 		_childItems = childItems;
-	}
-
-	public void setErrorMessages(String[] errorMessages) {
-		_errorMessages = errorMessages;
-	}
-
-	public void setId(long id) {
-		_id = id;
-	}
-
-	public void setName(String name) {
-		_name = name;
 	}
 
 	public void setOptions(List<KeyValuePair> options) {
 		_options = options;
 	}
 
-	public void setParentProductId(long parentProductId) {
-		_parentProductId = parentProductId;
-	}
-
-	public void setPriceModel(PriceModel priceModel) {
-		_priceModel = priceModel;
-	}
-
-	public void setProductSettingsModel(
-		ProductSettingsModel productSettingsModel) {
-
-		_productSettingsModel = productSettingsModel;
-	}
-
-	public void setQuantity(int quantity) {
-		_quantity = quantity;
-	}
-
-	public void setSku(String sku) {
-		_sku = sku;
-	}
-
-	public void setThumbnail(String thumbnail) {
-		_thumbnail = thumbnail;
-	}
-
-	public void setUnitOfMeasureKey(String unitOfMeasureKey) {
-		_unitOfMeasureKey = unitOfMeasureKey;
-	}
-
 	private List<Product> _childItems;
-	private long _cpInstanceId;
-	private String[] _errorMessages;
-	private long _id;
-	private String _name;
+	private final long _cpInstanceId;
+	private final String[] _errorMessages;
+	private final long _id;
+	private final String _name;
 	private List<KeyValuePair> _options;
-	private long _parentProductId;
-	private PriceModel _priceModel;
-	private ProductSettingsModel _productSettingsModel;
-	private int _quantity;
-	private String _sku;
-	private String _thumbnail;
-	private String _unitOfMeasureKey;
+	private final long _parentProductId;
+	private final PriceModel _priceModel;
+	private final ProductSettingsModel _productSettingsModel;
+	private final int _quantity;
+	private final String _sku;
+	private final String _thumbnail;
+	private final String _unitOfMeasureKey;
 
 }

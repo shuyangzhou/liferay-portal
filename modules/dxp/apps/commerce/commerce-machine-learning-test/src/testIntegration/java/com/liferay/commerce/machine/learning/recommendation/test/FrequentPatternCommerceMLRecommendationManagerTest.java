@@ -54,6 +54,34 @@ public class FrequentPatternCommerceMLRecommendationManagerTest {
 	}
 
 	@Test
+	public void testAddFrequentPatternCommerceMLRecommendation()
+		throws Exception {
+
+		long antecedentId = RandomTestUtil.randomLong();
+		long recommendedEntryClassPK = RandomTestUtil.randomLong();
+
+		_frequentPatternCommerceMLRecommendationManager.
+			addFrequentPatternCommerceMLRecommendation(
+				_createFrequentPatternCommerceMLRecommendation(
+					new long[] {antecedentId}, recommendedEntryClassPK, 1.0F));
+
+		FrequentPatternCommerceMLRecommendation
+			frequentPatternCommerceMLRecommendation =
+				_createFrequentPatternCommerceMLRecommendation(
+					new long[] {antecedentId}, recommendedEntryClassPK, 0.5F);
+
+		_frequentPatternCommerceMLRecommendationManager.
+			addFrequentPatternCommerceMLRecommendation(
+				frequentPatternCommerceMLRecommendation);
+
+		_refreshIndex();
+
+		_assetResultEquals(
+			frequentPatternCommerceMLRecommendation.getAntecedentIds(),
+			Collections.singletonList(frequentPatternCommerceMLRecommendation));
+	}
+
+	@Test
 	public void testGetFrequentPatternCommerceMLRecommendations()
 		throws Exception {
 
@@ -123,7 +151,7 @@ public class FrequentPatternCommerceMLRecommendationManagerTest {
 
 				frequentPatternCommerceMLRecommendations.add(
 					_createFrequentPatternCommerceMLRecommendation(
-						ArrayUtil.toLongArray(antecedentIds), score));
+						ArrayUtil.toLongArray(antecedentIds), j + 1, score));
 			}
 		}
 
@@ -138,10 +166,7 @@ public class FrequentPatternCommerceMLRecommendationManagerTest {
 					frequentPatternCommerceMLRecommendation);
 		}
 
-		_searchEngineAdapter.execute(
-			new RefreshIndexRequest(
-				_indexNameBuilder.getIndexName(TestPropsValues.getCompanyId()) +
-					"-frequent-pattern-commerce-ml-recommendation"));
+		_refreshIndex();
 
 		return frequentPatternCommerceMLRecommendations;
 	}
@@ -188,7 +213,7 @@ public class FrequentPatternCommerceMLRecommendationManagerTest {
 
 	private FrequentPatternCommerceMLRecommendation
 			_createFrequentPatternCommerceMLRecommendation(
-				long[] antecedentIds, float score)
+				long[] antecedentIds, long recommendedEntryClassPK, float score)
 		throws Exception {
 
 		FrequentPatternCommerceMLRecommendation
@@ -202,7 +227,7 @@ public class FrequentPatternCommerceMLRecommendationManagerTest {
 			TestPropsValues.getCompanyId());
 		frequentPatternCommerceMLRecommendation.setCreateDate(new Date());
 		frequentPatternCommerceMLRecommendation.setRecommendedEntryClassPK(
-			RandomTestUtil.randomInt(1, _PRODUCT_COUNT));
+			recommendedEntryClassPK);
 		frequentPatternCommerceMLRecommendation.setScore(score);
 
 		return frequentPatternCommerceMLRecommendation;
@@ -236,6 +261,13 @@ public class FrequentPatternCommerceMLRecommendationManagerTest {
 		return _filterAntecedentIds(
 			frequentPatternCommerceMLRecommendation.getAntecedentIds(),
 			expectedAntecedentIds);
+	}
+
+	private void _refreshIndex() throws Exception {
+		_searchEngineAdapter.execute(
+			new RefreshIndexRequest(
+				_indexNameBuilder.getIndexName(TestPropsValues.getCompanyId()) +
+					"-frequent-pattern-commerce-ml-recommendation"));
 	}
 
 	private static final int _MAX_ANTECEDENT_COUNT = 6;

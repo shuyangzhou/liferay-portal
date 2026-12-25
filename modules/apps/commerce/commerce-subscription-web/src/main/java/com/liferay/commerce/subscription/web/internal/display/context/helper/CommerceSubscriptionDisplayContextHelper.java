@@ -65,19 +65,13 @@ public class CommerceSubscriptionDisplayContextHelper {
 						CommerceSubscriptionConfiguration.class);
 
 			if (commerceSubscriptionConfiguration.
-					subscriptionSuspensionAllowed() &&
-				(subscriptionStatus !=
-					CommerceSubscriptionEntryConstants.
-						SUBSCRIPTION_STATUS_SUSPENDED)) {
+					subscriptionSuspensionAllowed()) {
 
 				dropdownItems.add(_getDropdownItem("suspend"));
 			}
 
 			if (commerceSubscriptionConfiguration.
-					subscriptionCancellationAllowed() &&
-				(subscriptionStatus !=
-					CommerceSubscriptionEntryConstants.
-						SUBSCRIPTION_STATUS_CANCELLED)) {
+					subscriptionCancellationAllowed()) {
 
 				dropdownItems.add(_getDropdownItem("cancel"));
 			}

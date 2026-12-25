@@ -125,7 +125,9 @@ public class StagingAssetEntryHelperImpl implements StagingAssetEntryHelper {
 		AssetEntry companyGroupAssetEntry = assetEntryMap.get(
 			companyGroup.getGroupId());
 
-		if (companyGroupAssetEntry != null) {
+		if ((companyGroupAssetEntry != null) &&
+			isAssetEntryApplicable(companyGroupAssetEntry)) {
+
 			return companyGroupAssetEntry;
 		}
 

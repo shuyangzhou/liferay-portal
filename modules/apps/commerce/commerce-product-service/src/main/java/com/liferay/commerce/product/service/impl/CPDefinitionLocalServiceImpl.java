@@ -493,14 +493,16 @@ public class CPDefinitionLocalServiceImpl
 						telcoOrElectronics, urlTitleMap, weight, width,
 						serviceContext);
 
-				return cpDefinitionLocalService.updateSubscriptionInfo(
-					cpDefinition.getCPDefinitionId(), subscriptionEnabled,
-					subscriptionLength, subscriptionType,
-					subscriptionTypeSettingsUnicodeProperties,
+				_setSubscriptionInfo(
+					cpDefinition, subscriptionEnabled, subscriptionLength,
+					subscriptionType, subscriptionTypeSettingsUnicodeProperties,
 					maxSubscriptionCycles, deliverySubscriptionEnabled,
 					deliverySubscriptionLength, deliverySubscriptionType,
 					deliverySubscriptionTypeSettingsUnicodeProperties,
 					deliveryMaxSubscriptionCycles);
+
+				return cpDefinitionLocalService.updateCPDefinition(
+					cpDefinition);
 			}
 		}
 		else {
@@ -2353,6 +2355,13 @@ public class CPDefinitionLocalServiceImpl
 			cpDefinition = cpDefinitionLocalService.copyCPDefinition(
 				cpDefinitionId, groupId, WorkflowConstants.STATUS_APPROVED);
 		}
+		else if ((serviceContext.getWorkflowAction() !=
+					WorkflowConstants.ACTION_PUBLISH) &&
+				 cpDefinitionLocalService.isVersionable(cpDefinition)) {
+
+			cpDefinition = cpDefinitionLocalService.copyCPDefinition(
+				cpDefinitionId);
+		}
 
 		cpDefinition.setCPTaxCategoryId(cpTaxCategoryId);
 		cpDefinition.setAccountGroupFilterEnabled(accountGroupFilterEnabled);
@@ -2460,7 +2469,7 @@ public class CPDefinitionLocalServiceImpl
 			cpDefinitionId = cpDefinition.getCPDefinitionId();
 		}
 
-		updateStatus(
+		cpDefinition = updateStatus(
 			serviceContext.getUserId(), cpDefinitionId,
 			cpDefinition.getStatus(), serviceContext,
 			new HashMap<String, Serializable>());
@@ -2476,7 +2485,7 @@ public class CPDefinitionLocalServiceImpl
 			serviceContext.getAssetCategoryIds(),
 			serviceContext.getAssetTagNames());
 
-		return cpDefinitionPersistence.update(cpDefinition);
+		return cpDefinition;
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -2712,36 +2721,6 @@ public class CPDefinitionLocalServiceImpl
 			long deliveryMaxSubscriptionCycles)
 		throws PortalException {
 
-		if (!subscriptionEnabled) {
-			subscriptionLength = 1;
-			subscriptionType = null;
-			subscriptionTypeSettingsUnicodeProperties = null;
-			maxSubscriptionCycles = 0L;
-		}
-		else {
-			_validateSubscriptionLength(subscriptionLength, "length");
-			_validateSubscriptionCycles(
-				maxSubscriptionCycles, "subscriptionCycles");
-			_validateSubscriptionTypeSettingsUnicodeProperties(
-				subscriptionType, subscriptionTypeSettingsUnicodeProperties);
-		}
-
-		if (!deliverySubscriptionEnabled) {
-			deliverySubscriptionLength = 1;
-			deliverySubscriptionType = null;
-			deliverySubscriptionTypeSettingsUnicodeProperties = null;
-			deliveryMaxSubscriptionCycles = 0L;
-		}
-		else {
-			_validateSubscriptionLength(
-				deliverySubscriptionLength, "deliverySubscriptionLength");
-			_validateSubscriptionCycles(
-				deliveryMaxSubscriptionCycles, "deliverySubscriptionCycles");
-			_validateDeliverySubscriptionTypeSettingsUnicodeProperties(
-				deliverySubscriptionType,
-				deliverySubscriptionTypeSettingsUnicodeProperties);
-		}
-
 		CPDefinition cpDefinition = cpDefinitionPersistence.findByPrimaryKey(
 			cpDefinitionId);
 
@@ -2750,20 +2729,13 @@ public class CPDefinitionLocalServiceImpl
 				cpDefinitionId);
 		}
 
-		cpDefinition.setDeliveryMaxSubscriptionCycles(
+		_setSubscriptionInfo(
+			cpDefinition, subscriptionEnabled, subscriptionLength,
+			subscriptionType, subscriptionTypeSettingsUnicodeProperties,
+			maxSubscriptionCycles, deliverySubscriptionEnabled,
+			deliverySubscriptionLength, deliverySubscriptionType,
+			deliverySubscriptionTypeSettingsUnicodeProperties,
 			deliveryMaxSubscriptionCycles);
-		cpDefinition.setDeliverySubscriptionEnabled(
-			deliverySubscriptionEnabled);
-		cpDefinition.setDeliverySubscriptionLength(deliverySubscriptionLength);
-		cpDefinition.setDeliverySubscriptionType(deliverySubscriptionType);
-		cpDefinition.setDeliverySubscriptionTypeSettingsUnicodeProperties(
-			deliverySubscriptionTypeSettingsUnicodeProperties);
-		cpDefinition.setMaxSubscriptionCycles(maxSubscriptionCycles);
-		cpDefinition.setSubscriptionEnabled(subscriptionEnabled);
-		cpDefinition.setSubscriptionLength(subscriptionLength);
-		cpDefinition.setSubscriptionType(subscriptionType);
-		cpDefinition.setSubscriptionTypeSettingsUnicodeProperties(
-			subscriptionTypeSettingsUnicodeProperties);
 
 		return cpDefinitionPersistence.update(cpDefinition);
 	}
@@ -3535,6 +3507,62 @@ public class CPDefinitionLocalServiceImpl
 
 		throw new SearchException(
 			"Unable to fix the search index after 10 attempts");
+	}
+
+	private void _setSubscriptionInfo(
+			CPDefinition cpDefinition, boolean subscriptionEnabled,
+			int subscriptionLength, String subscriptionType,
+			UnicodeProperties subscriptionTypeSettingsUnicodeProperties,
+			long maxSubscriptionCycles, boolean deliverySubscriptionEnabled,
+			int deliverySubscriptionLength, String deliverySubscriptionType,
+			UnicodeProperties deliverySubscriptionTypeSettingsUnicodeProperties,
+			long deliveryMaxSubscriptionCycles)
+		throws PortalException {
+
+		if (!subscriptionEnabled) {
+			subscriptionLength = 1;
+			subscriptionType = null;
+			subscriptionTypeSettingsUnicodeProperties = null;
+			maxSubscriptionCycles = 0L;
+		}
+		else {
+			_validateSubscriptionLength(subscriptionLength, "length");
+			_validateSubscriptionCycles(
+				maxSubscriptionCycles, "subscriptionCycles");
+			_validateSubscriptionTypeSettingsUnicodeProperties(
+				subscriptionType, subscriptionTypeSettingsUnicodeProperties);
+		}
+
+		if (!deliverySubscriptionEnabled) {
+			deliverySubscriptionLength = 1;
+			deliverySubscriptionType = null;
+			deliverySubscriptionTypeSettingsUnicodeProperties = null;
+			deliveryMaxSubscriptionCycles = 0L;
+		}
+		else {
+			_validateSubscriptionLength(
+				deliverySubscriptionLength, "deliverySubscriptionLength");
+			_validateSubscriptionCycles(
+				deliveryMaxSubscriptionCycles, "deliverySubscriptionCycles");
+			_validateDeliverySubscriptionTypeSettingsUnicodeProperties(
+				deliverySubscriptionType,
+				deliverySubscriptionTypeSettingsUnicodeProperties);
+		}
+
+		cpDefinition.setDeliveryMaxSubscriptionCycles(
+			deliveryMaxSubscriptionCycles);
+		cpDefinition.setDeliverySubscriptionEnabled(
+			deliverySubscriptionEnabled);
+		cpDefinition.setDeliverySubscriptionLength(deliverySubscriptionLength);
+		cpDefinition.setDeliverySubscriptionType(deliverySubscriptionType);
+		cpDefinition.setDeliverySubscriptionTypeSettingsUnicodeProperties(
+			deliverySubscriptionTypeSettingsUnicodeProperties);
+		cpDefinition.setMaxSubscriptionCycles(maxSubscriptionCycles);
+		cpDefinition.setSubscriptionEnabled(subscriptionEnabled);
+		cpDefinition.setSubscriptionLength(subscriptionLength);
+		cpDefinition.setSubscriptionType(subscriptionType);
+		cpDefinition.setSubscriptionTypeSettingsUnicodeProperties(
+			subscriptionTypeSettingsUnicodeProperties);
 	}
 
 	private CPDefinition _startWorkflowInstance(

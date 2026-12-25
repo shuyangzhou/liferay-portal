@@ -14,6 +14,7 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
+import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.payment.constants.CommercePaymentIntegrationConstants;
 import com.liferay.commerce.payment.integration.CommercePaymentIntegration;
 import com.liferay.commerce.payment.method.paypal.internal.configuration.PayPalGroupServiceConfiguration;
@@ -22,7 +23,6 @@ import com.liferay.commerce.payment.model.CommercePaymentEntry;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -87,6 +88,7 @@ import java.nio.charset.StandardCharsets;
 
 import java.security.MessageDigest;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -463,6 +465,48 @@ public class PayPalCommercePaymentIntegration
 		_log.debug("Request body: " + gson.toJson(httpRequest.requestBody()));
 	}
 
+	private AmountBreakdown _getAmountBreakdown(
+		CommerceCurrency commerceCurrency, CommerceOrder commerceOrder) {
+
+		BigDecimal itemTotal = commerceCurrency.round(
+			commerceOrder.getSubtotal());
+		BigDecimal shipping = commerceCurrency.round(
+			commerceOrder.getShippingAmount());
+
+		BigDecimal discount = itemTotal.add(shipping);
+
+		BigDecimal shippingDiscount = commerceCurrency.round(
+			BigDecimalUtil.get(
+				commerceOrder.getShippingDiscountAmount(), BigDecimal.ZERO));
+
+		discount = discount.subtract(shippingDiscount);
+
+		BigDecimal taxTotal = commerceCurrency.round(
+			commerceOrder.getTaxAmount());
+
+		discount = discount.add(taxTotal);
+
+		discount = discount.subtract(
+			commerceCurrency.round(commerceOrder.getTotal()));
+
+		if (BigDecimalUtil.lt(discount, BigDecimal.ZERO)) {
+			return null;
+		}
+
+		return new AmountBreakdown(
+		).discount(
+			_toMoney(commerceCurrency, discount)
+		).itemTotal(
+			_toMoney(commerceCurrency, itemTotal)
+		).shipping(
+			_toMoney(commerceCurrency, shipping)
+		).shippingDiscount(
+			_toMoney(commerceCurrency, shippingDiscount)
+		).taxTotal(
+			_toMoney(commerceCurrency, taxTotal)
+		);
+	}
+
 	private String _getApplicationContextURL(
 		CommercePaymentEntry commercePaymentEntry,
 		HttpServletRequest httpServletRequest, String queryString,
@@ -535,8 +579,9 @@ public class PayPalCommercePaymentIntegration
 
 		CommerceCurrency commerceCurrency = commerceOrder.getCommerceCurrency();
 
-		Locale locale = LocaleUtil.fromLanguageId(
-			commercePaymentEntry.getLanguageId());
+		AmountBreakdown amountBreakdown = _getAmountBreakdown(
+			commerceCurrency, commerceOrder);
+
 		PayPalGroupServiceConfiguration payPalGroupServiceConfiguration =
 			_getPayPalGroupServiceConfiguration(commerceOrder.getGroupId());
 
@@ -544,15 +589,7 @@ public class PayPalCommercePaymentIntegration
 		).amountWithBreakdown(
 			new AmountWithBreakdown(
 			).amountBreakdown(
-				new AmountBreakdown(
-				).itemTotal(
-					_toMoney(commerceCurrency, commerceOrder.getSubtotal())
-				).shipping(
-					_toMoney(
-						commerceCurrency, commerceOrder.getShippingAmount())
-				).taxTotal(
-					_toMoney(commerceCurrency, commerceOrder.getTaxAmount())
-				)
+				amountBreakdown
 			).currencyCode(
 				commerceCurrency.getCode()
 			).value(
@@ -560,27 +597,6 @@ public class PayPalCommercePaymentIntegration
 			)
 		).description(
 			"Payment: " + commercePaymentEntry.getCommercePaymentEntryId()
-		).items(
-			TransformUtil.transform(
-				commerceOrder.getCommerceOrderItems(),
-				commerceOrderItem -> {
-					BigDecimal finalPrice = commerceOrderItem.getFinalPrice();
-					BigDecimal quantity = commerceOrderItem.getQuantity();
-
-					BigDecimal unitAmount = finalPrice.divide(quantity);
-
-					return new Item(
-					).name(
-						commerceOrderItem.getName(locale)
-					).quantity(
-						quantity.stripTrailingZeros(
-						).toPlainString()
-					).sku(
-						commerceOrderItem.getSku()
-					).unitAmount(
-						_toMoney(commerceCurrency, unitAmount)
-					);
-				})
 		).payee(
 			new Payee(
 			).merchantId(
@@ -589,6 +605,14 @@ public class PayPalCommercePaymentIntegration
 		).referenceId(
 			String.valueOf(commercePaymentEntry.getCommercePaymentEntryId())
 		);
+
+		if (amountBreakdown != null) {
+			purchaseUnitRequest.items(
+				_getItems(
+					commerceCurrency, commerceOrder,
+					LocaleUtil.fromLanguageId(
+						commercePaymentEntry.getLanguageId())));
+		}
 
 		if (commerceOrder.isShippable()) {
 			purchaseUnitRequest.shippingDetail(
@@ -676,6 +700,55 @@ public class PayPalCommercePaymentIntegration
 		}
 
 		return stringBuilder.toString();
+	}
+
+	private List<Item> _getItems(
+		CommerceCurrency commerceCurrency, CommerceOrder commerceOrder,
+		Locale locale) {
+
+		List<Item> items = new ArrayList<>();
+
+		BigDecimal itemTotal = BigDecimal.ZERO;
+
+		for (CommerceOrderItem commerceOrderItem :
+				commerceOrder.getCommerceOrderItems()) {
+
+			BigDecimal quantity = BigDecimalUtil.stripTrailingZeros(
+				commerceOrderItem.getQuantity());
+
+			if (quantity.scale() > 0) {
+				return null;
+			}
+
+			BigDecimal finalPrice = commerceOrderItem.getFinalPrice();
+
+			BigDecimal unitAmount = finalPrice.divide(
+				quantity, commerceCurrency.getMaxFractionDigits(),
+				RoundingMode.valueOf(commerceCurrency.getRoundingMode()));
+
+			itemTotal = itemTotal.add(unitAmount.multiply(quantity));
+
+			items.add(
+				new Item(
+				).name(
+					commerceOrderItem.getName(locale)
+				).quantity(
+					quantity.toPlainString()
+				).sku(
+					commerceOrderItem.getSku()
+				).unitAmount(
+					_toMoney(commerceCurrency, unitAmount)
+				));
+		}
+
+		if (!BigDecimalUtil.eq(
+				itemTotal,
+				commerceCurrency.round(commerceOrder.getSubtotal()))) {
+
+			return null;
+		}
+
+		return items;
 	}
 
 	private PayPalGroupServiceConfiguration _getPayPalGroupServiceConfiguration(

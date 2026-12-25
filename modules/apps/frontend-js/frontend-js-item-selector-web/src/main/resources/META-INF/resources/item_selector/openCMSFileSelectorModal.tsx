@@ -39,20 +39,6 @@ import {
 
 const lastActiveKeyMap = new Map<string, ActiveKey>();
 
-const IMAGE_EXTENSIONS = new Set([
-	'avif',
-	'bmp',
-	'gif',
-	'ico',
-	'jpeg',
-	'jpg',
-	'png',
-	'svg',
-	'tif',
-	'tiff',
-	'webp',
-]);
-
 const CMS_FILE_ITEM_SELECTOR_CONFIG: CMSFileItemSelectorModalConfig = {
 	items: [],
 	locator: {
@@ -216,14 +202,10 @@ const FDS_PROPS: Omit<
 
 function SourceSidebar({
 	activeKey,
-	extensionList,
+	allowURLSource,
 	onActiveKeyChange,
 	sites,
 }: SourceSidebarProps) {
-	const showURLSource =
-		!extensionList.length ||
-		extensionList.some((ext) => IMAGE_EXTENSIONS.has(ext.toLowerCase()));
-
 	const sourceItems: Array<{icon: string; key: ActiveKey; label: string}> = [
 		{
 			icon: 'box-container',
@@ -231,11 +213,11 @@ function SourceSidebar({
 			label: Liferay.Language.get('spaces'),
 		},
 		...sites.map((site) => ({
-			icon: 'sites',
+			icon: site.kind === 'assetLibrary' ? 'organizations' : 'sites',
 			key: `dm-${site.id}` as ActiveKey,
 			label: site.name,
 		})),
-		...(showURLSource
+		...(allowURLSource
 			? [
 					{
 						icon: 'link',
@@ -280,6 +262,7 @@ function SourceSidebar({
 
 function CMSFileSelectorModal({
 	allowDragAndDrop,
+	allowURLSource,
 	allowedExtensions,
 	cmsFdsFilters,
 	extensionList,
@@ -290,6 +273,7 @@ function CMSFileSelectorModal({
 	itemTypeLabel,
 	maxFileSize,
 	onSelect,
+	siteScoped,
 }: CMSFileSelectorModalProps) {
 	const [activeKey, setActiveKey] = useState<ActiveKey>(
 		() =>
@@ -305,12 +289,12 @@ function CMSFileSelectorModal({
 	const isSidebarEnabled = Liferay.FeatureFlags['LPD-95652'];
 
 	useEffect(() => {
-		if (!isSidebarEnabled) {
+		if (!isSidebarEnabled || !siteScoped) {
 			return;
 		}
 
-		fetchSites().then(setSites);
-	}, [isSidebarEnabled]);
+		fetchSites(groupId).then(setSites);
+	}, [groupId, isSidebarEnabled, siteScoped]);
 
 	useEffect(() => {
 		if (folderMemoryKey) {
@@ -365,7 +349,7 @@ function CMSFileSelectorModal({
 	const sidebar = isSidebarEnabled ? (
 		<SourceSidebar
 			activeKey={activeKey}
-			extensionList={extensionList}
+			allowURLSource={allowURLSource}
 			onActiveKeyChange={setActiveKey}
 			sites={sites}
 		/>
@@ -464,6 +448,7 @@ function CMSFileSelectorModal({
 
 export default function openCMSFileSelectorModal({
 	allowDragAndDrop = false,
+	allowURLSource = false,
 	allowedExtensions,
 	config,
 	fdsProps,
@@ -473,8 +458,10 @@ export default function openCMSFileSelectorModal({
 	itemTypeLabel,
 	maxFileSize,
 	onSelect,
+	siteScoped = false,
 }: {
 	allowDragAndDrop?: boolean;
+	allowURLSource?: boolean;
 	allowedExtensions?: string;
 	config?: Partial<CMSFileItemSelectorModalConfig>;
 	fdsProps?: Partial<CMSFileItemSelectorModalProps['fdsProps']>;
@@ -491,6 +478,7 @@ export default function openCMSFileSelectorModal({
 	itemTypeLabel?: string;
 	maxFileSize?: number;
 	onSelect: (items: Array<CMSFile>) => void;
+	siteScoped?: boolean;
 }) {
 	let cmsFdsFilters: string[] = [];
 	let extensionList: string[] = [];
@@ -515,6 +503,7 @@ export default function openCMSFileSelectorModal({
 		CMSFileSelectorModal,
 		{
 			allowDragAndDrop,
+			allowURLSource,
 			allowedExtensions,
 			cmsFdsFilters,
 			extensionList,
@@ -525,6 +514,7 @@ export default function openCMSFileSelectorModal({
 			itemTypeLabel,
 			maxFileSize,
 			onSelect,
+			siteScoped,
 		},
 		document.createElement('div')
 	);

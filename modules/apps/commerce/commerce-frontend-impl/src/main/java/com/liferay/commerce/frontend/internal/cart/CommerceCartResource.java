@@ -17,6 +17,9 @@ import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.discount.CommerceDiscountValue;
+import com.liferay.commerce.discount.exception.CommerceDiscountCouponCodeException;
+import com.liferay.commerce.discount.exception.CommerceDiscountLimitationTimesException;
+import com.liferay.commerce.discount.exception.CommerceDiscountValidatorException;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.frontend.helper.ProductHelper;
 import com.liferay.commerce.frontend.internal.cart.model.Cart;
@@ -91,77 +94,20 @@ public class CommerceCartResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response applyCouponCode(
 		@PathParam("orderId") long commerceOrderId,
-		@PathParam("couponCode") String couponCode,
-		@Context HttpServletRequest httpServletRequest) {
+		@PathParam("couponCode") String couponCode) {
 
-		Coupon coupon = null;
-
-		try {
-			CommerceOrder commerceOrder =
-				_commerceOrderService.getCommerceOrder(commerceOrderId);
-
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
-					commerceOrder.getGroupId());
-
-			CommerceContext commerceContext = _commerceContextFactory.create(
-				commerceOrder.getCommerceAccountId(),
-				commerceChannel.getGroupId(), null,
-				commerceOrder.getCommerceOrderId(),
-				commerceOrder.getCompanyId());
-
-			_commerceOrderService.applyCouponCode(
-				commerceOrder.getCommerceOrderId(), couponCode,
-				commerceContext);
-
-			coupon = new Coupon(couponCode);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-
-			coupon = new Coupon(
-				StringUtil.split(exception.getLocalizedMessage()));
-		}
-
-		return _getResponse(coupon);
+		return _applyCouponCode(
+			commerceOrderId, new Coupon(couponCode), couponCode);
 	}
 
 	@Path("/order/{orderId}/coupon-code")
 	@POST
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response removeCouponCode(
-		@PathParam("orderId") long commerceOrderId,
-		@Context HttpServletRequest httpServletRequest) {
+		@PathParam("orderId") long commerceOrderId) {
 
-		Coupon coupon = null;
-
-		try {
-			CommerceOrder commerceOrder =
-				_commerceOrderService.getCommerceOrder(commerceOrderId);
-
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
-					commerceOrder.getGroupId());
-
-			CommerceContext commerceContext = _commerceContextFactory.create(
-				commerceOrder.getCommerceAccountId(),
-				commerceChannel.getGroupId(), null,
-				commerceOrder.getCommerceOrderId(),
-				commerceOrder.getCompanyId());
-
-			_commerceOrderService.applyCouponCode(
-				commerceOrder.getCommerceOrderId(), null, commerceContext);
-
-			coupon = new Coupon(StringPool.BLANK);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-
-			coupon = new Coupon(
-				StringUtil.split(exception.getLocalizedMessage()));
-		}
-
-		return _getResponse(coupon);
+		return _applyCouponCode(
+			commerceOrderId, new Coupon(StringPool.BLANK), null);
 	}
 
 	@Path("/cart-item")
@@ -242,6 +188,45 @@ public class CommerceCartResource {
 		}
 
 		return _getResponse(cart);
+	}
+
+	private Response _applyCouponCode(
+		long commerceOrderId, Coupon coupon, String couponCode) {
+
+		try {
+			CommerceOrder commerceOrder =
+				_commerceOrderService.getCommerceOrder(commerceOrderId);
+
+			CommerceChannel commerceChannel =
+				_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
+					commerceOrder.getGroupId());
+
+			_commerceOrderService.applyCouponCode(
+				commerceOrder.getCommerceOrderId(), couponCode,
+				_commerceContextFactory.create(
+					commerceOrder.getCommerceAccountId(),
+					commerceChannel.getGroupId(), null,
+					commerceOrder.getCommerceOrderId(),
+					commerceOrder.getCompanyId()));
+
+			return _getResponse(coupon);
+		}
+		catch (Exception exception) {
+			if (exception instanceof CommerceDiscountCouponCodeException ||
+				exception instanceof CommerceDiscountLimitationTimesException ||
+				exception instanceof CommerceDiscountValidatorException) {
+
+				if (_log.isDebugEnabled()) {
+					_log.debug(exception);
+				}
+			}
+			else {
+				_log.error(exception);
+			}
+
+			return _getResponse(
+				new Coupon(StringUtil.split(exception.getLocalizedMessage())));
+		}
 	}
 
 	private Cart _getCart(
@@ -484,12 +469,6 @@ public class CommerceCartResource {
 	}
 
 	private Response _getResponse(Object object) {
-		if (object == null) {
-			return Response.status(
-				Response.Status.NOT_FOUND
-			).build();
-		}
-
 		try {
 			String json = _OBJECT_MAPPER.writeValueAsString(object);
 

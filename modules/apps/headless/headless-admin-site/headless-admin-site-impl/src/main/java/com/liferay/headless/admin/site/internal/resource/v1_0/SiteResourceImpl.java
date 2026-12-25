@@ -9,13 +9,12 @@ import com.liferay.asset.categories.thread.local.AssetVocabularyThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
-import com.liferay.google.places.constants.GooglePlacesWebKeys;
 import com.liferay.headless.admin.site.dto.v1_0.AnalyticsConfiguration;
 import com.liferay.headless.admin.site.dto.v1_0.GoogleAnalyticsConfiguration;
 import com.liferay.headless.admin.site.dto.v1_0.RatingsTypes;
 import com.liferay.headless.admin.site.dto.v1_0.Site;
-import com.liferay.headless.admin.site.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.site.resource.v1_0.SiteResource;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.layout.util.LayoutServiceContextHelper;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.string.StringPool;
@@ -989,7 +988,7 @@ public class SiteResourceImpl
 	private String _getTypeSettings(
 		Site site, UnicodeProperties oldUnicodeProperties) {
 
-		UnicodeProperties unicodeProperties = new UnicodeProperties();
+		UnicodeProperties unicodeProperties = new UnicodeProperties(true);
 
 		AnalyticsConfiguration analyticsConfiguration =
 			site.getAnalyticsConfiguration();
@@ -1154,15 +1153,14 @@ public class SiteResourceImpl
 			return unicodeProperties.toString();
 		}
 
-		for (String excludedTypeSetting : _EXCLUDED_TYPE_SETTINGS) {
-			String typeSettingValue = oldUnicodeProperties.get(
-				excludedTypeSetting);
+		for (Map.Entry<String, String> entry :
+				oldUnicodeProperties.entrySet()) {
 
-			if (typeSettingValue == null) {
+			if (ArrayUtil.contains(_SITE_TYPE_SETTINGS, entry.getKey())) {
 				continue;
 			}
 
-			unicodeProperties.put(excludedTypeSetting, typeSettingValue);
+			unicodeProperties.put(entry.getKey(), entry.getValue());
 		}
 
 		return unicodeProperties.toString();
@@ -1389,9 +1387,25 @@ public class SiteResourceImpl
 		}
 	}
 
-	private static final String[] _EXCLUDED_TYPE_SETTINGS = {
-		GooglePlacesWebKeys.GOOGLE_PLACES_API_KEY, "defaultSiteRoleIds",
-		"defaultTeamIds", "googleMapsAPIKey"
+	private static final String[] _SITE_TYPE_SETTINGS = {
+		"MAP_PROVIDER_KEY", "analytics_matomo", "assetAutoTaggingEnabled",
+		"com.liferay.blogs.model.BlogsEntry_RatingsType",
+		"com.liferay.bookmarks.model.BookmarksEntry_RatingsType",
+		"com.liferay.document.library.kernel.model.DLFileEntry_RatingsType",
+		"com.liferay.journal.model.JournalArticle_RatingsType",
+		"com.liferay.knowledge.base.model.KBArticle_RatingsType",
+		"com.liferay.message.boards.model.MBDiscussion_RatingsType",
+		"com.liferay.message.boards.model.MBMessage_RatingsType",
+		"com.liferay.portal.kernel.model.Layout_RatingsType",
+		"com.liferay.wiki.model.WikiPage_RatingsType",
+		"contentSharingWithChildrenEnabled", "directoryIndexingEnabled",
+		"googleAnalytics4CustomConfiguration", "googleAnalytics4Id",
+		"googleAnalyticsCreateCustomConfiguration",
+		"googleAnalyticsCustomConfiguration", "googleAnalyticsId",
+		GroupConstants.TYPE_SETTINGS_KEY_INHERIT_LOCALES, "languageId",
+		PropsKeys.LOCALES, GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE,
+		"mentionsEnabled", "sharingEnabled", "trashEnabled",
+		"trashEntriesMaxAge"
 	};
 
 	@Reference

@@ -18,7 +18,6 @@ import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelCons
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.discovery.CPConfigurationListDiscovery;
 import com.liferay.commerce.product.model.CPConfigurationList;
-import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
@@ -34,7 +33,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.HashMap;
@@ -122,10 +120,7 @@ public class BaseCommerceContext implements CommerceContext {
 
 	@Override
 	public long getCPConfigurationListId(long groupId) throws PortalException {
-		Map<Long, CPConfigurationList> cpConfigurationLists =
-			_getCPConfigurationLists();
-
-		CPConfigurationList cpConfigurationList = cpConfigurationLists.get(
+		CPConfigurationList cpConfigurationList = _getCPConfigurationList(
 			groupId);
 
 		return cpConfigurationList.getCPConfigurationListId();
@@ -133,12 +128,10 @@ public class BaseCommerceContext implements CommerceContext {
 
 	@Override
 	public long[] getCPConfigurationListIds() throws PortalException {
-		Map<Long, CPConfigurationList> cpConfigurationLists =
-			_getCPConfigurationLists();
-
-		return TransformUtil.transformToLongArray(
-			cpConfigurationLists.values(),
-			CPConfigurationList::getCPConfigurationListId);
+		return TransformUtil.unsafeTransformToLongArray(
+			_commerceCatalogLocalService.getCommerceCatalogs(_companyId),
+			commerceCatalog -> getCPConfigurationListId(
+				commerceCatalog.getGroupId()));
 	}
 
 	@Override
@@ -235,10 +228,7 @@ public class BaseCommerceContext implements CommerceContext {
 	@Override
 	public CommerceOrder getCommerceOrder() {
 		try {
-			_commerceOrder = _commerceOrderService.fetchCommerceOrder(
-				_commerceOrderId);
-
-			return _commerceOrder;
+			return _commerceOrderService.fetchCommerceOrder(_commerceOrderId);
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -258,38 +248,35 @@ public class BaseCommerceContext implements CommerceContext {
 		return _commerceAccountGroupServiceConfiguration.commerceSiteType();
 	}
 
-	private Map<Long, CPConfigurationList> _getCPConfigurationLists()
+	private CPConfigurationList _getCPConfigurationList(long groupId)
 		throws PortalException {
 
-		if (MapUtil.isNotEmpty(_cpConfigurationLists)) {
-			return _cpConfigurationLists;
+		CPConfigurationList cpConfigurationList = _cpConfigurationLists.get(
+			groupId);
+
+		if (cpConfigurationList != null) {
+			return cpConfigurationList;
 		}
 
-		_cpConfigurationLists = new HashMap<>();
+		if (_commerceOrderTypeId == null) {
+			CommerceOrder commerceOrder = getCommerceOrder();
 
-		long orderTypeId = 0;
-
-		CommerceOrder commerceOrder = getCommerceOrder();
-
-		if (commerceOrder != null) {
-			orderTypeId = commerceOrder.getCommerceOrderTypeId();
+			if (commerceOrder == null) {
+				_commerceOrderTypeId = 0L;
+			}
+			else {
+				_commerceOrderTypeId = commerceOrder.getCommerceOrderTypeId();
+			}
 		}
 
-		for (long groupId :
-				TransformUtil.transformToLongArray(
-					_commerceCatalogLocalService.getCommerceCatalogs(
-						_companyId),
-					CommerceCatalog::getGroupId)) {
+		cpConfigurationList =
+			_cpConfigurationListDiscovery.getCPConfigurationList(
+				_companyId, groupId, CommerceUtil.getCommerceAccountId(this),
+				getCommerceChannelId(), _commerceOrderTypeId);
 
-			_cpConfigurationLists.put(
-				groupId,
-				_cpConfigurationListDiscovery.getCPConfigurationList(
-					_companyId, groupId,
-					CommerceUtil.getCommerceAccountId(this),
-					getCommerceChannelId(), orderTypeId));
-		}
+		_cpConfigurationLists.put(groupId, cpConfigurationList);
 
-		return _cpConfigurationLists;
+		return cpConfigurationList;
 	}
 
 	private CommerceCurrency _getCommerceCurrency(
@@ -342,11 +329,12 @@ public class BaseCommerceContext implements CommerceContext {
 	private CommerceCurrency _commerceCurrency;
 	private final String _commerceCurrencyCode;
 	private final CommerceCurrencyLocalService _commerceCurrencyLocalService;
-	private CommerceOrder _commerceOrder;
 	private final long _commerceOrderId;
 	private final CommerceOrderService _commerceOrderService;
+	private Long _commerceOrderTypeId;
 	private final long _companyId;
 	private final CPConfigurationListDiscovery _cpConfigurationListDiscovery;
-	private Map<Long, CPConfigurationList> _cpConfigurationLists;
+	private final Map<Long, CPConfigurationList> _cpConfigurationLists =
+		new HashMap<>();
 
 }

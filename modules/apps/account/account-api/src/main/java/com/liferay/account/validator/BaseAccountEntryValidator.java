@@ -61,7 +61,9 @@ public abstract class BaseAccountEntryValidator
 					accountEntryValidatorConfiguration.checkInterval(),
 					clazz.getName(), classPK);
 
-		if (accountEntryValidatorResult != null) {
+		if ((accountEntryValidatorResult != null) &&
+			isReusable(accountEntry, accountEntryValidatorResult, jsonObject)) {
+
 			return accountEntryValidatorResult;
 		}
 
@@ -78,6 +80,15 @@ public abstract class BaseAccountEntryValidator
 	protected abstract AccountEntryValidatorResult doValidate(
 			AccountEntry accountEntry, JSONObject jsonObject)
 		throws PortalException;
+
+	protected boolean isReusable(
+			AccountEntry accountEntry,
+			AccountEntryValidatorResult accountEntryValidatorResult,
+			JSONObject jsonObject)
+		throws PortalException {
+
+		return true;
+	}
 
 	@Reference
 	protected AccountEntryValidatorResultManager

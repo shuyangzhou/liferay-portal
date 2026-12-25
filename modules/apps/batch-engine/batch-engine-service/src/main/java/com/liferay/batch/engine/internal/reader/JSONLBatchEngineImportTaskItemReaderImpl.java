@@ -50,11 +50,17 @@ public class JSONLBatchEngineImportTaskItemReaderImpl
 			return null;
 		}
 
-		return _fieldNameFilter.apply(
-			_objectMapper.readValue(
-				line,
-				new TypeReference<Map<String, Object>>() {
-				}));
+		Map<String, Object> fieldNameValueMap = _objectMapper.readValue(
+			line,
+			new TypeReference<Map<String, Object>>() {
+			});
+
+		if (fieldNameValueMap == null) {
+			throw new IllegalArgumentException(
+				"Provided item is not a JSON object");
+		}
+
+		return _fieldNameFilter.apply(fieldNameValueMap);
 	}
 
 	private static final ObjectMapper _objectMapper = new ObjectMapper();

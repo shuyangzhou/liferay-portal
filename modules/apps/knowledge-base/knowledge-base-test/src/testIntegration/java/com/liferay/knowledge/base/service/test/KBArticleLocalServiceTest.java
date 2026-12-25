@@ -1902,6 +1902,12 @@ public class KBArticleLocalServiceTest {
 
 		Assert.assertEquals(
 			WorkflowConstants.STATUS_SCHEDULED, kbArticle.getStatus());
+
+		Assert.assertEquals(
+			1,
+			_kbArticleLocalService.getKBArticlesCount(
+				_group.getGroupId(), KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				WorkflowConstants.STATUS_APPROVED));
 	}
 
 	@Test

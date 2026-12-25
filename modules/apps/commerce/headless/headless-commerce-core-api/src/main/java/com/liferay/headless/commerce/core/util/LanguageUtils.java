@@ -40,14 +40,16 @@ public class LanguageUtils {
 		Map<Locale, String> localizedMap = new HashMap<>();
 
 		for (Map.Entry<String, String> entry : map.entrySet()) {
-			Locale locale = LocaleUtil.fromLanguageId(entry.getKey());
+			Locale locale = LocaleUtil.fromLanguageId(
+				entry.getKey(), true, false);
 
 			if (locale == null) {
-				throw new PortalException(
-					"No Locale exist with languageId : " + entry.getKey());
+				localizedMap.putIfAbsent(
+					LocaleUtil.getDefault(), entry.getValue());
 			}
-
-			localizedMap.put(locale, entry.getValue());
+			else {
+				localizedMap.put(locale, entry.getValue());
+			}
 		}
 
 		return Collections.unmodifiableMap(localizedMap);

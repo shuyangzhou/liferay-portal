@@ -78,7 +78,14 @@ public class ContentDashboardItemVersion {
 		).put(
 			"changeLog", getChangeLog()
 		).put(
-			"createDate", getCreateDate()
+			"createDate",
+			() -> {
+				if (_createDate == null) {
+					return null;
+				}
+
+				return String.valueOf(_createDate.toInstant());
+			}
 		).put(
 			"statusLabel", getLabel()
 		).put(

@@ -134,7 +134,7 @@ public class CommerceTaxFixedRateAddressRelServiceTest {
 				_commerceTaxFixedRateAddressRelService.
 					addCommerceTaxFixedRateAddressRel(
 						0, _commerceTaxMethod1.getCommerceTaxMethodId(),
-						_cpTaxCategoryId, 0, 0, StringPool.BLANK,
+						_cpTaxCategoryId, 0, 0, RandomTestUtil.randomString(),
 						RandomTestUtil.randomDouble());
 
 			Assert.assertEquals(

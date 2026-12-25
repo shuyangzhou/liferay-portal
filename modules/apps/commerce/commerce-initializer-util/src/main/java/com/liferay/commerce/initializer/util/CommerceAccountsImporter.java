@@ -16,16 +16,12 @@ import com.liferay.account.service.AccountEntryOrganizationRelLocalService;
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.account.service.AccountGroupRelLocalService;
 import com.liferay.commerce.constants.CommerceAddressConstants;
-import com.liferay.commerce.exception.NoSuchCountryException;
 import com.liferay.commerce.price.list.exception.NoSuchPriceListException;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.service.CommercePriceListAccountRelLocalService;
 import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
 import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.dao.orm.DynamicQuery;
-import com.liferay.portal.kernel.dao.orm.Property;
-import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -50,8 +46,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -80,26 +74,6 @@ public class CommerceAccountsImporter {
 				jsonArray.getJSONObject(i), classLoader, dependenciesPath,
 				serviceContext);
 		}
-	}
-
-	protected Country getCountry(String twoLetterISOCode)
-		throws PortalException {
-
-		DynamicQuery dynamicQuery = _countryLocalService.dynamicQuery();
-
-		Property nameProperty = PropertyFactoryUtil.forName("a2");
-
-		dynamicQuery.add(nameProperty.eq(twoLetterISOCode));
-
-		List<Country> countries = _countryLocalService.dynamicQuery(
-			dynamicQuery, 0, 1);
-
-		if (countries.isEmpty()) {
-			throw new NoSuchCountryException(
-				"No country exists with two-letter ISO " + twoLetterISOCode);
-		}
-
-		return countries.get(0);
 	}
 
 	private void _importCommerceAccount(
@@ -132,7 +106,8 @@ public class CommerceAccountsImporter {
 
 		String twoLetterISOCode = jsonObject.getString("country");
 
-		Country country = getCountry(twoLetterISOCode);
+		Country country = _countryLocalService.getCountryByA2(
+			serviceContext.getCompanyId(), twoLetterISOCode);
 
 		long regionId = 0;
 
@@ -201,7 +176,7 @@ public class CommerceAccountsImporter {
 
 			if (organization == null) {
 				organization = _organizationLocalService.addOrganization(
-					null, serviceContext.getUserId(), 0, name,
+					null, serviceContext.getUserId(), 0, relatedOrganization,
 					OrganizationConstants.TYPE_ORGANIZATION, 0, 0,
 					_listTypeLocalService.getListTypeId(
 						serviceContext.getCompanyId(),
@@ -282,15 +257,6 @@ public class CommerceAccountsImporter {
 								externalReferenceCode,
 								serviceContext.getUserId(), null,
 								accountGroupName, serviceContext);
-
-						accountGroup.setDefaultAccountGroup(false);
-						accountGroup.setType(
-							AccountConstants.ACCOUNT_GROUP_TYPE_GUEST);
-						accountGroup.setExpandoBridgeAttributes(serviceContext);
-
-						accountGroup =
-							_accountGroupLocalService.updateAccountGroup(
-								accountGroup);
 					}
 
 					AccountGroupRel accountGroupRel =

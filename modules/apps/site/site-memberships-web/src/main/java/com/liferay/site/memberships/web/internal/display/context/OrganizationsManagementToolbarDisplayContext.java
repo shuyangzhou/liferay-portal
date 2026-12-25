@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.service.OrganizationLocalServiceUtil;
 import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.memberships.web.internal.util.GroupUtil;
 
@@ -183,16 +182,6 @@ public class OrganizationsManagementToolbarDisplayContext
 		return new String[] {"name", "type"};
 	}
 
-	private long _getGroupId() {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		return ParamUtil.getLong(
-			httpServletRequest, "groupId",
-			themeDisplay.getSiteGroupIdOrLiveGroupId());
-	}
-
 	private String _getOrganizationItemSelectorURL() {
 		ItemSelector itemSelector =
 			(ItemSelector)httpServletRequest.getAttribute(
@@ -215,7 +204,7 @@ public class OrganizationsManagementToolbarDisplayContext
 	}
 
 	private long[] _getSelectedOrganizationIds() {
-		long groupId = _getGroupId();
+		long groupId = _organizationsDisplayContext.getGroupId();
 
 		long[] selectedOrganizationIds = TransformUtil.transformToLongArray(
 			OrganizationLocalServiceUtil.getGroupOrganizations(groupId),

@@ -20,7 +20,6 @@ import com.liferay.dynamic.data.mapping.expression.model.StringLiteral;
 import com.liferay.dynamic.data.mapping.expression.model.Term;
 import com.liferay.dynamic.data.mapping.spi.converter.model.SPIDDMFormRuleCondition;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -59,7 +58,11 @@ public class ConditionExpressionVisitor extends ExpressionVisitor<Object> {
 		String value = arrayExpression.getValue();
 
 		return new SPIDDMFormRuleCondition.Operand(
-			"list", value.replaceAll("\\[|\\]|'", StringPool.BLANK));
+			"list",
+			StringUtil.merge(
+				TransformUtil.transformToList(
+					StringUtil.split(value.substring(1, value.length() - 1)),
+					StringUtil::unquote)));
 	}
 
 	@Override

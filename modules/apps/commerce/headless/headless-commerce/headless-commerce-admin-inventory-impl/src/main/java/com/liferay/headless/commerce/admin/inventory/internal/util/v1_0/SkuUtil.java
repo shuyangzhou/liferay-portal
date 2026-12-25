@@ -6,12 +6,15 @@
 package com.liferay.headless.commerce.admin.inventory.internal.util.v1_0;
 
 import com.liferay.commerce.product.exception.NoSuchCPInstanceException;
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPInstanceService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -40,11 +43,16 @@ public class SkuUtil {
 	}
 
 	public static String getSkuExternalReferenceCode(
-		long companyId, CPInstanceLocalService cpInstanceLocalService,
-		String sku) {
+			long companyId, CPInstanceLocalService cpInstanceLocalService,
+			String sku)
+		throws PortalException {
 
 		List<CPInstance> cpInstances = cpInstanceLocalService.getCPInstances(
 			companyId, sku);
+
+		if (cpInstances.size() > 1) {
+			cpInstances = _getCurrentCPInstances(cpInstances);
+		}
 
 		if (cpInstances.size() != 1) {
 			return null;
@@ -53,6 +61,32 @@ public class SkuUtil {
 		CPInstance cpInstance = cpInstances.get(0);
 
 		return cpInstance.getExternalReferenceCode();
+	}
+
+	private static List<CPInstance> _getCurrentCPInstances(
+			List<CPInstance> cpInstances)
+		throws PortalException {
+
+		List<CPInstance> currentCPInstances = new ArrayList<>();
+
+		for (CPInstance cpInstance : cpInstances) {
+			CPDefinition cpDefinition = cpInstance.getCPDefinition();
+
+			CProduct cProduct = cpDefinition.getCProduct();
+
+			long publishedCPDefinitionId =
+				cProduct.getPublishedCPDefinitionId();
+
+			if ((publishedCPDefinitionId != 0) &&
+				(publishedCPDefinitionId != cpInstance.getCPDefinitionId())) {
+
+				continue;
+			}
+
+			currentCPInstances.add(cpInstance);
+		}
+
+		return currentCPInstances;
 	}
 
 }
